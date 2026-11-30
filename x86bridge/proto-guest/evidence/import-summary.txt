@@ -1,0 +1,17 @@
+  SDK 391/392, missing ['??4CThreadSpinRWLock@@QAEAAV0@ABV0@@Z'], extra []
+tier0 exports = 391 imports = [('advapi32.dll', 5), ('kernel32.dll', 116), ('user32.dll', 16), ('winmm.dll', 1), ('ws2_32.dll', 5)]
+  SDK 46/46, missing [], extra []
+vstdlib exports = 46 imports = [('kernel32.dll', 74), ('tier0.dll', 64)]
+client tier0.dll 68/68 missing []
+client vstdlib.dll 12/12 missing []
+server tier0.dll 75/75 missing []
+server vstdlib.dll 9/9 missing []
+gamepadui tier0.dll 21/21 missing []
+gamepadui vstdlib.dll 2/2 missing []
+game_shader_dx6 tier0.dll 9/9 missing []
+game_shader_dx6 vstdlib.dll 2/2 missing []
+game_shader_dx9 tier0.dll 7/7 missing []
+shadereditor_2013 tier0.dll 45/45 missing []
+shadereditor_2013 vstdlib.dll 4/4 missing []
+tier0.dll all: 94/94 Clang, 94/94 MSVC
+vstdlib.dll all: 12/12 Clang, 12/12 MSVC

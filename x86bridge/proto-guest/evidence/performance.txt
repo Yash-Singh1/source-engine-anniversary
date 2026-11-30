@@ -1,0 +1,15 @@
+Apple M5 Pro, macOS 26.5.2, Homebrew Clang 23.1.6, Release x86bridge core.
+Times are medians of nine timed calls after an untimed checksum pass.
+
+Run 1
+concat 9600000 transforms, arm64 12.049 ms, i386/FEX 265.532 ms, 22.04x, 49b9ba01
+walk 12 KiB, 8000000 nodes visited, arm64 17.519 ms, i386/FEX 28.104 ms, 1.60x, 3b87b484
+walk 768 KiB, 8000000 nodes visited, arm64 37.696 ms, i386/FEX 41.603 ms, 1.10x, d9f96afe
+
+Run 2
+concat 9600000 transforms, arm64 11.817 ms, i386/FEX 276.275 ms, 23.38x, 49b9ba01
+walk 12 KiB, 8000000 nodes visited, arm64 18.437 ms, i386/FEX 29.068 ms, 1.58x, 3b87b484
+walk 768 KiB, 8000000 nodes visited, arm64 36.822 ms, i386/FEX 48.323 ms, 1.31x, d9f96afe
+
+Existing core round-trip fixture spot check
+1000000 host->guest->host stub->guest->host round trips in 0.183300 s (5455525/s, 183.3 ns/trip)

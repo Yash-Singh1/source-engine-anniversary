@@ -1,0 +1,144 @@
+### virtualmodel_t
+--- mapbase
++++ aug-retail
+@@ -2,3 +2,3 @@
+          0 |   class CThreadFastMutex m_Lock
+-         0 |     volatile uint32 m_ownerID
++         0 |     volatile uintp m_ownerID
+          4 |     int m_depth
+
+### CStudioHdr
+--- mapbase
++++ aug-retail
+@@ -13,3 +13,3 @@
+         36 |   class CThreadFastMutex m_FrameUnlockCounterMutex
+-        36 |     volatile uint32 m_ownerID
++        36 |     volatile uintp m_ownerID
+         40 |     int m_depth
+
+### bf_write
+--- mapbase
++++ aug-retail
+@@ -1,3 +1,3 @@
+ size/align 24/4
+-         0 |   unsigned long * m_pData
++         0 |   bitbuf_ulong_t * m_pData
+          4 |   int m_nDataBytes
+
+### KeyValues
+--- mapbase
++++ aug-retail
+@@ -1,3 +1,3 @@
+ size/align 32/4
+-         0 |   int m_iKeyName
++         0 |   intp m_iKeyName
+          4 |   char * m_sValue
+
+### CBaseHandle
+--- aug
++++ aug-retail
+@@ -1,2 +1,2 @@
+ size/align 4/4
+-         0 |   uintp m_Index
++         0 |   unsigned long m_Index
+
+### CSaveRestoreData
+--- sdk
++++ mapbase
+@@ -25,4 +25,4 @@
+       1392 |       vec_t z
+-      1396 |     int tableCount
+-      1400 |     entitytable_t * pTable
++      1396 |     int m_iTableCount
++      1400 |     entitytable_t * m_pTable
+       1404 |     CBaseEntity * m_pCurrentEntity
+
+### CSaveRestoreData
+--- mapbase
++++ aug-retail
+@@ -25,4 +25,4 @@
+       1392 |       vec_t z
+-      1396 |     int m_iTableCount
+-      1400 |     entitytable_t * m_pTable
++      1396 |     int tableCount
++      1400 |     entitytable_t * pTable
+       1404 |     CBaseEntity * m_pCurrentEntity
+
+### CGameSaveRestoreInfo
+--- sdk
++++ mapbase
+@@ -17,4 +17,4 @@
+       1368 |     vec_t z
+-      1372 |   int tableCount
+-      1376 |   entitytable_t * pTable
++      1372 |   int m_iTableCount
++      1376 |   entitytable_t * m_pTable
+       1380 |   CBaseEntity * m_pCurrentEntity
+
+### CGameSaveRestoreInfo
+--- mapbase
++++ aug-retail
+@@ -17,4 +17,4 @@
+       1368 |     vec_t z
+-      1372 |   int m_iTableCount
+-      1376 |   entitytable_t * m_pTable
++      1372 |   int tableCount
++      1376 |   entitytable_t * pTable
+       1380 |   CBaseEntity * m_pCurrentEntity
+
+### CMoveData
+--- aug
++++ aug-retail
+@@ -4,3 +4,3 @@
+          4 |   class CBaseHandle m_nPlayerHandle
+-         4 |     uintp m_Index
++         4 |     unsigned long m_Index
+          8 |   int m_nImpulseCommand
+
+### FlashlightState_t
+--- sdk
++++ mapbase
+@@ -29,3 +29,4 @@
+        108 |   int m_nShadowQuality
+-       112 |   _Bool m_bScissor
++       112 |   _Bool m_bAlwaysDraw
++       113 |   _Bool m_bScissor
+        116 |   int m_nLeft
+
+### FlashlightState_t
+--- mapbase
++++ aug-retail
+@@ -29,4 +29,3 @@
+        108 |   int m_nShadowQuality
+-       112 |   _Bool m_bAlwaysDraw
+-       113 |   _Bool m_bScissor
++       112 |   _Bool m_bScissor
+        116 |   int m_nLeft
+
+### CThreadFastMutex
+--- mapbase
++++ aug-retail
+@@ -1,3 +1,3 @@
+ size/align 8/4
+-         0 |   volatile uint32 m_ownerID
++         0 |   volatile uintp m_ownerID
+          4 |   int m_depth
+
+### CUniformRandomStream
+--- mapbase
++++ aug-retail
+@@ -7,3 +7,3 @@
+        140 |   class CThreadFastMutex m_mutex
+-       140 |     volatile uint32 m_ownerID
++       140 |     volatile uintp m_ownerID
+        144 |     int m_depth
+
+### CGaussianRandomStream
+--- mapbase
++++ aug-retail
+@@ -5,3 +5,3 @@
+         12 |   class CThreadFastMutex m_mutex
+-        12 |     volatile uint32 m_ownerID
++        12 |     volatile uintp m_ownerID
+         16 |     int m_depth
+
