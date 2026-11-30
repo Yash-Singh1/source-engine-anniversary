@@ -1,0 +1,102 @@
+type	SDK x86 size/alignment	Anniversary arm64 size/alignment	Mapbase x86 size/alignment	SDK vs host	Mapbase vs SDK dump	notes
+CGlobalVarsBase	60/4	72/8	60/4	differs-only-in-pointer-size	same	
+CGlobalVars	88/4	112/8	88/4	differs-only-in-pointer-size	same	nested string_t and pSaveData; sync at lifecycle boundaries
+CBaseEdict	16/4	24/8	16/4	differs-only-in-pointer-size	same	
+edict_t	20/4	32/8	20/4	differs-only-in-pointer-size	same	
+CEdictChangeInfo	40/2	40/2	40/2	identical	same	
+CSharedEdictChangeInfo	4004/2	4004/2	4004/2	identical	same	
+ClientClass	24/4	48/8	24/4	differs-only-in-pointer-size	same	
+ServerClass	20/4	32/8	20/4	differs-only-in-pointer-size	same	
+SendProp	80/4	128/8	80/4	differs-only-in-pointer-size	same	object vptr and native callback representations differ despite the same source field order
+SendTable	20/4	40/8	20/4	differs-only-in-pointer-size	same	
+RecvProp	60/4	96/8	60/4	differs-only-in-pointer-size	same	
+RecvTable	20/4	40/8	20/4	differs-only-in-pointer-size	same	
+DVariant	16/4	24/8	16/4	differs-only-in-pointer-size	same	
+CRecvProxyData	28/4	40/8	28/4	differs-only-in-pointer-size	same	
+CSendProxyRecipients	32/4	32/4	32/4	identical	same	
+CStandardSendProxies	44/4	88/8	44/4	differs-only-in-pointer-size	same	
+CStandardRecvProxies	20/4	40/8	20/4	differs-only-in-pointer-size	same	
+Vector	12/4	12/4	12/4	identical	same	
+VectorAligned	16/16	16/16	16/16	identical	same	
+QAngle	12/4	12/4	12/4	identical	same	
+matrix3x4_t	48/4	48/4	48/4	identical	same	
+VMatrix	64/4	64/4	64/4	identical	same	
+cplane_t	20/4	20/4	20/4	identical	same	
+csurface_t	8/4	16/8	8/4	differs-only-in-pointer-size	same	
+CBaseTrace	56/4	56/4	56/4	identical	same	
+trace_t	84/4	104/8	84/4	differs-only-in-pointer-size	same	
+Ray_t	80/16	80/16	80/16	identical	same	four 16-byte aligned vectors and flags in this branch
+studiohdr_t	408/4	408/4	408/4	differs-otherwise	same	same size, relocated runtime pointer fields and different meaning at their old offsets
+studiohdr2_t	256/4	256/4	256/4	differs-otherwise	same	host uses reserved space for runtime pointer fields
+mstudiobone_t	216/4	216/4	216/4	identical	same	
+mstudioseqdesc_t	212/4	212/4	212/4	identical	same	
+mstudioanimdesc_t	100/4	100/4	100/4	identical	same	
+virtualmodel_t	168/4	272/8	168/4	differs-otherwise	same	platform mutex and container element layouts
+CStudioHdr	144/4	232/8	144/4	differs-otherwise	same	mutable cache and platform mutex plus host-only BYTEMATCH state
+vcollide_t	12/4	24/8	12/4	differs-only-in-pointer-size	same	array of opaque CPhysCollide handles plus keyvalue bytes
+solid_t	1596/4	1616/8	1596/4	differs-only-in-pointer-size	same	
+surfacedata_t	96/4	96/4	96/4	identical	same	
+IPhysicsCollisionEvent	4/4	8/8	4/4	differs-only-in-pointer-size	same	object vptr only; callback interface
+vcollisionevent_t	32/4	48/8	32/4	differs-only-in-pointer-size	same	
+objectparams_t	44/4	64/8	44/4	differs-only-in-pointer-size	same	
+CUserCmd (generic probe)	64/4	72/8	64/4	differs-only-in-pointer-size	same	object vptr; serialize members and preserve feature-macro branch
+CUserCmd (HL2 game flags)	84/4	72/8	84/4	differs-otherwise	same	Guest adds CUtlVector<CEntityGroundContact> compared with ENGINE_DLL host probe; transport usercmd bitstreams when possible.
+bf_read	24/4	32/8	24/4	differs-only-in-pointer-size	same	
+bf_write	24/4	32/8	24/4	differs-only-in-pointer-size	same	host uses uint32 bitbuf_ulong_t; guest uses 32-bit unsigned long
+KeyValues	32/4	64/8	32/4	differs-otherwise	same	symbol widens to intp; wchar_t contents and symbol IDs require semantic translation
+CUtlVector<int>	20/4	32/8	20/4	differs-only-in-pointer-size	same	
+CUtlVector<void*>	20/4	32/8	20/4	differs-only-in-pointer-size	same	
+CUtlString	16/4	24/8	16/4	differs-only-in-pointer-size	same	
+CBaseHandle	4/4	8/8	4/4	differs-otherwise	same	unsigned long m_Index widens; translate handle and invalid sentinel
+ConVar	72/4	120/8	72/4	differs-only-in-pointer-size	same	
+ConCommand	36/4	72/8	36/4	differs-only-in-pointer-size	same	
+ConCommandBase	24/4	48/8	24/4	differs-only-in-pointer-size	same	
+CCommand	1288/4	1544/8	1288/4	differs-only-in-pointer-size	same	
+vgui::Vertex_t	16/4	16/4	16/4	identical	same	numeric value; panel object pointers still require routing
+InputEvent_t	20/4	20/4	20/4	identical	same	
+CViewSetup	200/4	200/4	200/4	identical	same	
+player_info_t	132/4	132/4	132/4	identical	same	SDK and host probe use player_info_s tag
+MeshDesc_t	180/4	264/8	180/4	differs-only-in-pointer-size	same	
+VertexDesc_t	164/4	240/8	164/4	differs-only-in-pointer-size	same	
+IndexDesc_t	16/4	24/8	16/4	differs-only-in-pointer-size	same	
+IChangeInfoAccessor	4/2	4/2	4/2	identical	same	
+PVSInfo_t	32/4	40/8	32/4	differs-only-in-pointer-size	same	
+CCheckTransmitInfo	8504/4	8520/8	8504/4	differs-only-in-pointer-size	same	inspect embedded bit vectors and edict references as well as pointer width
+string_t	4/4	8/8	4/4	differs-only-in-pointer-size	same	pointer to pooled game string; preserve ownership and null semantics
+CSaveRestoreData	1440/4	1616/8	1440/4	differs-only-in-pointer-size	same offsets; Mapbase renames two fields	
+CSaveRestoreSegment	24/4	40/8	24/4	differs-only-in-pointer-size	same	
+CGameSaveRestoreInfo	1412/4	1568/8	1412/4	differs-only-in-pointer-size	same offsets; Mapbase renames two fields	
+typedescription_t	52/4	96/8	52/4	differs-only-in-pointer-size	same	
+datamap_t	24/4	40/8	24/4	differs-only-in-pointer-size	same	
+CMoveData	164/4	176/8	164/4	differs-otherwise	same	embedded CBaseHandle widens
+ModelRenderInfo_t	68/4	88/8	68/4	differs-only-in-pointer-size	same	
+StaticPropRenderInfo_t	20/4	40/8	20/4	differs-only-in-pointer-size	same	
+DrawModelState_t	28/4	48/8	28/4	differs-only-in-pointer-size	same	
+DrawModelInfo_t	468/4	496/8	468/4	differs-only-in-pointer-size	same	
+FlashlightState_t	132/4	136/8	132/4	differs-only-in-pointer-size	differs-otherwise; Mapbase inserts m_bAlwaysDraw and shifts m_bScissor	retained texture pointer plus flags; check build-specific fields
+Frustum_t	192/4	192/4	192/4	identical	same	
+mstudiohitboxset_t	12/4	12/4	12/4	identical	same	
+mstudioevent_t	80/4	80/4	80/4	identical	same	
+mstudiobbox_t	68/4	68/4	68/4	identical	same	
+vertexFileHeader_t	64/4	64/4	64/4	identical	same	
+mstudio_modelvertexdata_t	8/4	16/4	8/4	differs-otherwise	same	host packs 64-bit vertex/tangent pointers and adjusts outer padding
+mstudio_meshvertexdata_t	36/4	36/4	36/4	differs-otherwise	same	host backpointer uses an offset or placeholder in the disk record
+mstudiomodel_t	148/4	148/4	148/4	differs-otherwise	same	same size, different embedded vertex data and padding
+mstudiomesh_t	116/4	116/4	116/4	differs-otherwise	same	same size, placeholder vs runtime vertex-data backpointer
+virtualgroup_t	144/4	232/8	144/4	differs-only-in-pointer-size	same	
+virtualsequence_t	16/4	16/4	16/4	identical	same	
+VisibleFogVolumeInfo_t	24/4	32/8	24/4	differs-only-in-pointer-size	same	
+BrushVertex_t	64/4	64/4	64/4	identical	same	
+client_textmessage_t	64/4	88/8	64/4	differs-only-in-pointer-size	same	
+SurfInfo	216/4	224/8	216/4	differs-only-in-pointer-size	same	
+SndInfo_t	52/4	72/8	52/4	differs-only-in-pointer-size	same	
+EmitSound_t	72/4	112/8	72/4	differs-only-in-pointer-size	same	
+FileAsyncRequest_t	44/4	72/8	44/4	differs-only-in-pointer-size	same	
+FileFindHandle_t	4/4	4/4	4/4	identical	same width as SDK	same integer width; handle ownership stays in filesystem
+CUtlMemory<int>	12/4	16/8	12/4	differs-only-in-pointer-size	same	
+CUtlBuffer	48/4	80/8	48/4	differs-only-in-pointer-size	same	
+CUtlSymbol	2/2	2/2	2/2	identical	same	
+vgui::VPANEL	4/4	8/8	4/4	differs-otherwise	same width as SDK	uintp-sized token or pointer; use a stable ID registry
+vgui::HFont	4/4	8/8	4/4	differs-otherwise	same width as SDK	unsigned long handle; use a stable ID registry
+wchar_t	2/2	4/4	2/2	differs-otherwise	same width as SDK	Windows UTF-16 vs Darwin 32-bit wchar_t
+long	4/4	8/8	4/4	differs-otherwise	same width as SDK	Windows LLP32/ILP32 width 32 here vs Darwin LP64 width 64

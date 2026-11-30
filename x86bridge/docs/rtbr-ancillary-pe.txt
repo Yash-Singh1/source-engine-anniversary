@@ -1,0 +1,29 @@
+File: /Volumes/Storage/sco/mods/rtbr/RaisingTheBarRedux_Release/bin/fmod.dll
+  Machine: IMAGE_FILE_MACHINE_I386 (0x14C)
+  Name: WS2_32.dll
+  Name: WINMM.dll
+  Name: MSACM32.dll
+  Name: KERNEL32.dll
+  Name: USER32.dll
+  Name: ADVAPI32.dll
+  Name: ole32.dll
+File: /Volumes/Storage/sco/mods/rtbr/RaisingTheBarRedux_Release/bin/gamepadui.dll
+  Machine: IMAGE_FILE_MACHINE_I386 (0x14C)
+  Name: tier0.dll
+  Name: vstdlib.dll
+  Name: KERNEL32.dll
+File: /Volumes/Storage/sco/mods/rtbr/RaisingTheBarRedux_Release/bin/game_shader_dx6.dll
+  Machine: IMAGE_FILE_MACHINE_I386 (0x14C)
+  Name: tier0.dll
+  Name: vstdlib.dll
+  Name: KERNEL32.dll
+File: /Volumes/Storage/sco/mods/rtbr/RaisingTheBarRedux_Release/bin/game_shader_dx9.dll
+  Machine: IMAGE_FILE_MACHINE_I386 (0x14C)
+  Name: tier0.dll
+  Name: KERNEL32.dll
+File: /Volumes/Storage/sco/mods/rtbr/RaisingTheBarRedux_Release/bin/shadereditor_2013.dll
+  Machine: IMAGE_FILE_MACHINE_I386 (0x14C)
+  Name: tier0.dll
+  Name: vstdlib.dll
+  Name: KERNEL32.dll
+  Name: SHELL32.dll

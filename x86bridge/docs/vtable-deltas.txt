@@ -1,0 +1,1034 @@
+### IBaseClientDLL
+--- SDK x86
++++ Anniversary arm64
+@@ -64,3 +64,2 @@
+ void IBaseClientDLL::GetPropertyDisplayString(uint, uint, char *, int)
+-void IBaseClientDLL::StartStatsReporting(HANDLE, bool)
+ void IBaseClientDLL::InvalidateMdlCache()
+@@ -68,2 +67,3 @@
+ void IBaseClientDLL::ReloadFilesInList(IFileList *)
++void IBaseClientDLL::StartStatsReporting(HANDLE, bool)
+ bool IBaseClientDLL::HandleUiToggle()
+
+### IBaseFileSystem
+--- SDK x86
++++ Anniversary arm64
+@@ -6,4 +6,4 @@
+ unsigned int IBaseFileSystem::Tell(FileHandle_t)
++unsigned int IBaseFileSystem::Size(FileHandle_t)
+ unsigned int IBaseFileSystem::Size(const char *, const char *)
+-unsigned int IBaseFileSystem::Size(FileHandle_t)
+ void IBaseFileSystem::Flush(FileHandle_t)
+
+### ICenterPrint
+--- SDK x86
++++ Anniversary arm64
+@@ -1,6 +1,6 @@
+ void ICenterPrint::SetTextColor(int, int, int, int)
++void ICenterPrint::Print(char *)
+ void ICenterPrint::Print(wchar_t *)
+-void ICenterPrint::Print(char *)
++void ICenterPrint::ColorPrint(int, int, int, int, char *)
+ void ICenterPrint::ColorPrint(int, int, int, int, wchar_t *)
+-void ICenterPrint::ColorPrint(int, int, int, int, char *)
+ void ICenterPrint::Clear()
+
+### IClientEngineTools
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IClientEngineTools::~Probe_IClientEngineTools()
+ Probe_IClientEngineTools::~Probe_IClientEngineTools()
+
+### IClientEntity
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IClientEntity::~Probe_IClientEntity()
+ Probe_IClientEntity::~Probe_IClientEntity()
+@@ -9,2 +10,3 @@
+ IClientThinkable *IClientUnknown::GetClientThinkable()
++void IClientEntity::Release()
+ const Vector &IClientEntity::GetAbsOrigin() const
+@@ -49,4 +51,4 @@
+ int IClientRenderable::LookupAttachment(const char *)
++bool IClientRenderable::GetAttachment(int, Vector &, QAngle &)
+ bool IClientRenderable::GetAttachment(int, matrix3x4_t &)
+-bool IClientRenderable::GetAttachment(int, Vector &, QAngle &)
+ float *IClientRenderable::GetRenderClipPlane()
+
+### IClientRenderable
+--- SDK x86
++++ Anniversary arm64
+@@ -36,4 +36,4 @@
+ int IClientRenderable::LookupAttachment(const char *)
++bool IClientRenderable::GetAttachment(int, Vector &, QAngle &)
+ bool IClientRenderable::GetAttachment(int, matrix3x4_t &)
+-bool IClientRenderable::GetAttachment(int, Vector &, QAngle &)
+ float *IClientRenderable::GetRenderClipPlane()
+
+### IClientReplay
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IClientReplay::~Probe_IClientReplay()
+ Probe_IClientReplay::~Probe_IClientReplay()
+@@ -6,4 +7,4 @@
+ IReplayCamera *IClientReplay::GetReplayCamera()
++void IClientReplay::DisplayReplayMessage(const char *, bool, bool, const char *)
+ void IClientReplay::DisplayReplayMessage(const wchar_t *, bool, bool, const char *)
+-void IClientReplay::DisplayReplayMessage(const char *, bool, bool, const char *)
+ void IClientReplay::InitPerformanceEditor(ReplayHandle_t)
+
+### IClientTools
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IClientTools::~Probe_IClientTools()
+ Probe_IClientTools::~Probe_IClientTools()
+
+### IClientUnknown
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IClientUnknown::~Probe_IClientUnknown()
+ Probe_IClientUnknown::~Probe_IClientUnknown()
+
+### IClientVirtualReality
+--- SDK x86
++++ Anniversary arm64
+@@ -6,2 +6,3 @@
+ Probe_IClientVirtualReality::~Probe_IClientVirtualReality()
++Probe_IClientVirtualReality::~Probe_IClientVirtualReality()
+ void IClientVirtualReality::DrawMainMenu()
+
+### ICollisionQuery
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_ICollisionQuery::~Probe_ICollisionQuery()
+ Probe_ICollisionQuery::~Probe_ICollisionQuery()
+
+### ICommandLine
+--- SDK x86
++++ Anniversary arm64
+@@ -1,3 +1,3 @@
++void ICommandLine::CreateCmdLine(const char *)
+ void ICommandLine::CreateCmdLine(int, char **)
+-void ICommandLine::CreateCmdLine(const char *)
+ const char *ICommandLine::GetCmdLine() const
+@@ -6,5 +6,5 @@
+ void ICommandLine::AppendParm(const char *, const char *)
++const char *ICommandLine::ParmValue(const char *, const char *) const
++int ICommandLine::ParmValue(const char *, int) const
+ float ICommandLine::ParmValue(const char *, float) const
+-int ICommandLine::ParmValue(const char *, int) const
+-const char *ICommandLine::ParmValue(const char *, const char *) const
+ int ICommandLine::ParmCount() const
+
+### IConVar
+--- SDK x86
++++ Anniversary arm64
+@@ -1,4 +1,4 @@
++void IConVar::SetValue(const char *)
++void IConVar::SetValue(float)
+ void IConVar::SetValue(int)
+-void IConVar::SetValue(float)
+-void IConVar::SetValue(const char *)
+ const char *IConVar::GetName() const
+
+### ICvar
+--- SDK x86
++++ Anniversary arm64
+@@ -10,10 +10,10 @@
+ const char *ICvar::GetCommandLineValue(const char *)
++ConCommandBase *ICvar::FindCommandBase(const char *)
+ const ConCommandBase *ICvar::FindCommandBase(const char *) const
+-ConCommandBase *ICvar::FindCommandBase(const char *)
++ConVar *ICvar::FindVar(const char *)
+ const ConVar *ICvar::FindVar(const char *) const
+-ConVar *ICvar::FindVar(const char *)
++ConCommand *ICvar::FindCommand(const char *)
+ const ConCommand *ICvar::FindCommand(const char *) const
+-ConCommand *ICvar::FindCommand(const char *)
++ConCommandBase *ICvar::GetCommands()
+ const ConCommandBase *ICvar::GetCommands() const
+-ConCommandBase *ICvar::GetCommands()
+ void ICvar::InstallGlobalChangeCallback(FnChangeCallback_t)
+@@ -29,5 +29,5 @@
+ bool ICvar::IsMaterialThreadSetAllowed() const
++void ICvar::QueueMaterialThreadSetValue(ConVar *, const char *)
++void ICvar::QueueMaterialThreadSetValue(ConVar *, int)
+ void ICvar::QueueMaterialThreadSetValue(ConVar *, float)
+-void ICvar::QueueMaterialThreadSetValue(ConVar *, int)
+-void ICvar::QueueMaterialThreadSetValue(ConVar *, const char *)
+ bool ICvar::HasQueuedMaterialThreadConVarSets() const
+
+### IEngineClientReplay
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IEngineClientReplay::~Probe_IEngineClientReplay()
+ Probe_IEngineClientReplay::~Probe_IEngineClientReplay()
+
+### IEngineReplay
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IEngineReplay::~Probe_IEngineReplay()
+ Probe_IEngineReplay::~Probe_IEngineReplay()
+
+### IEngineSound
+--- SDK x86
++++ Anniversary arm64
+@@ -4,4 +4,4 @@
+ float IEngineSound::GetSoundDuration(const char *)
++void IEngineSound::EmitSound(IRecipientFilter &, int, int, const char *, float, float, int, int, int, const Vector *, const Vector *, CUtlVector<Vector> *, bool, float, int)
+ void IEngineSound::EmitSound(IRecipientFilter &, int, int, const char *, float, soundlevel_t, int, int, int, const Vector *, const Vector *, CUtlVector<Vector> *, bool, float, int)
+-void IEngineSound::EmitSound(IRecipientFilter &, int, int, const char *, float, float, int, int, int, const Vector *, const Vector *, CUtlVector<Vector> *, bool, float, int)
+ void IEngineSound::EmitSentenceByIndex(IRecipientFilter &, int, int, int, float, soundlevel_t, int, int, int, const Vector *, const Vector *, CUtlVector<Vector> *, bool, float, int)
+
+### IEngineTrace
+--- SDK x86
++++ Anniversary arm64
+@@ -9,4 +9,4 @@
+ void IEngineTrace::SweepCollideable(ICollideable *, const Vector &, const Vector &, const QAngle &, unsigned int, ITraceFilter *, trace_t *)
++void IEngineTrace::EnumerateEntities(const Ray_t &, bool, IEntityEnumerator *)
+ void IEngineTrace::EnumerateEntities(const Vector &, const Vector &, IEntityEnumerator *)
+-void IEngineTrace::EnumerateEntities(const Ray_t &, bool, IEntityEnumerator *)
+ ICollideable *IEngineTrace::GetCollideable(IHandleEntity *)
+
+### IEngineVGui
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IEngineVGui::~Probe_IEngineVGui()
+ Probe_IEngineVGui::~Probe_IEngineVGui()
+
+### IFileSystem
+--- SDK x86
++++ Anniversary arm64
+@@ -76,4 +76,4 @@
+ void IFileSystem::LoadCompiledKeyValues(KeyValuesPreloadType_t, const char *)
++KeyValues *IFileSystem::LoadKeyValues(KeyValuesPreloadType_t, const char *, const char *)
+ bool IFileSystem::LoadKeyValues(KeyValues &, KeyValuesPreloadType_t, const char *, const char *)
+-KeyValues *IFileSystem::LoadKeyValues(KeyValuesPreloadType_t, const char *, const char *)
+ bool IFileSystem::ExtractRootKeyName(KeyValuesPreloadType_t, char *, size_t, const char *, const char *)
+@@ -112,2 +112,13 @@
+ void IFileSystem::NotifyFileUnloaded(const char *, const char *)
++void IFileSystem::SetCurrentGameExpansionId(const char *)
++bool IFileSystem::GetCurrentGameExpansionId(char *, int)
++void IFileSystem::UpdateSearchPathsForCurrentGameExpansion()
++void IFileSystem::AddGameAndModSearchPathsFromGameInfo(const char *, const char *, KeyValues *)
++void IFileSystem::SetUseLowViolancePaths(bool)
++void IFileSystem::SetUseHDMount(bool)
++void IFileSystem::SetAudioLanguageOverride(const char *)
++int IFileSystem::GetSearchPaths2(const char *, bool, CUtlVector<CUtlString> &)
++bool IFileSystem::GetFontTempFile(const char *, char *, int)
++void IFileSystem::PushNoFinishAllOnSearchPaths()
++void IFileSystem::PopNoFinishAllOnSearchPaths()
+ int IBaseFileSystem::Read(void *, int, FileHandle_t)
+@@ -118,4 +129,4 @@
+ unsigned int IBaseFileSystem::Tell(FileHandle_t)
++unsigned int IBaseFileSystem::Size(FileHandle_t)
+ unsigned int IBaseFileSystem::Size(const char *, const char *)
+-unsigned int IBaseFileSystem::Size(FileHandle_t)
+ void IBaseFileSystem::Flush(FileHandle_t)
+
+### IGameClientExports
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IGameClientExports::~Probe_IGameClientExports()
+ Probe_IGameClientExports::~Probe_IGameClientExports()
+
+### IGameEvent
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IGameEvent::~Probe_IGameEvent()
+ Probe_IGameEvent::~Probe_IGameEvent()
+
+### IGameEventListener2
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IGameEventListener2::~Probe_IGameEventListener2()
+ Probe_IGameEventListener2::~Probe_IGameEventListener2()
+
+### IGameEventManager2
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IGameEventManager2::~Probe_IGameEventManager2()
+ Probe_IGameEventManager2::~Probe_IGameEventManager2()
+
+### IGameMovement
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IGameMovement::~Probe_IGameMovement()
+ Probe_IGameMovement::~Probe_IGameMovement()
+
+### IGameUI
+--- SDK x86
++++ Anniversary arm64
+@@ -38 +38,2 @@
+ void IGameUI::SendMainMenuCommand(const char *)
++CBonusMapsDatabase *IGameUI::GetBonusMapsDatabase()
+
+### IHLTVDirector
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IHLTVDirector::~Probe_IHLTVDirector()
+ Probe_IHLTVDirector::~Probe_IHLTVDirector()
+
+### IHandleEntity
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IHandleEntity::~Probe_IHandleEntity()
+ Probe_IHandleEntity::~Probe_IHandleEntity()
+
+### IInputSystem
+--- SDK x86
++++ Anniversary arm64
+@@ -41 +41,16 @@
+ void IInputSystem::SetConsoleTextMode(bool)
++uint32 IInputSystem::GetNumSteamControllersConnected()
++bool IInputSystem::IsSteamControllerActive()
++bool IInputSystem::IsSteamControllerConnected()
++void IInputSystem::PulseHapticOnSteamController(uint32, ESteamControllerPad, unsigned short)
++int IInputSystem::GetSteamControllerIndexForSlot(int)
++int IInputSystem::GetControllerTypeForSlot(int)
++bool IInputSystem::GetRadialMenuStickValues(int, float &, float &)
++void IInputSystem::ActivateSteamControllerActionSetForSlot(uint64, GameActionSet_t)
++ControllerActionSetHandle_t IInputSystem::GetActionSetHandle(GameActionSet_t)
++EControllerActionOrigin IInputSystem::GetActionOriginForSlotAndCode(int, ButtonCode_t)
++void IInputSystem::SetActiveInputType(EActiveInputType_t, uint64)
++uint64 IInputSystem::GetActiveSteamInputHandle()
++bool IInputSystem::IsXinputControllerActive()
++bool IInputSystem::IsMouseKeyboardActive()
++void IInputSystem::SteamControllerSkipVideo(bool *, bool *)
+
+### IMDLCache
+--- SDK x86
++++ Anniversary arm64
+@@ -21,4 +21,4 @@
+ bool IMDLCache::IsErrorModel(MDLHandle_t)
++void IMDLCache::Flush(MDLCacheFlush_t)
+ void IMDLCache::Flush(MDLHandle_t, int)
+-void IMDLCache::Flush(MDLCacheFlush_t)
+ const char *IMDLCache::GetModelName(MDLHandle_t)
+
+### IMatRenderContext
+--- SDK x86
++++ Anniversary arm64
+@@ -23,10 +23,10 @@
+ void IMatRenderContext::PopMatrix()
++void IMatRenderContext::LoadMatrix(const VMatrix &)
+ void IMatRenderContext::LoadMatrix(const matrix3x4_t &)
+-void IMatRenderContext::LoadMatrix(const VMatrix &)
++void IMatRenderContext::MultMatrix(const VMatrix &)
+ void IMatRenderContext::MultMatrix(const matrix3x4_t &)
+-void IMatRenderContext::MultMatrix(const VMatrix &)
++void IMatRenderContext::MultMatrixLocal(const VMatrix &)
+ void IMatRenderContext::MultMatrixLocal(const matrix3x4_t &)
+-void IMatRenderContext::MultMatrixLocal(const VMatrix &)
++void IMatRenderContext::GetMatrix(MaterialMatrixMode_t, VMatrix *)
+ void IMatRenderContext::GetMatrix(MaterialMatrixMode_t, matrix3x4_t *)
+-void IMatRenderContext::GetMatrix(MaterialMatrixMode_t, VMatrix *)
+ void IMatRenderContext::LoadIdentity()
+@@ -105,6 +105,6 @@
+ void IMatRenderContext::LoadBoneMatrix(int, const matrix3x4_t &)
++void IMatRenderContext::PushRenderTargetAndViewport()
++void IMatRenderContext::PushRenderTargetAndViewport(ITexture *)
++void IMatRenderContext::PushRenderTargetAndViewport(ITexture *, int, int, int, int)
+ void IMatRenderContext::PushRenderTargetAndViewport(ITexture *, ITexture *, int, int, int, int)
+-void IMatRenderContext::PushRenderTargetAndViewport(ITexture *, int, int, int, int)
+-void IMatRenderContext::PushRenderTargetAndViewport(ITexture *)
+-void IMatRenderContext::PushRenderTargetAndViewport()
+ void IMatRenderContext::PopRenderTargetAndViewport()
+@@ -196 +196,3 @@
+ void IMatRenderContext::ClearBuffersObeyStencilEx(bool, bool, bool)
++void IMatRenderContext::FogRadial(bool)
++bool IMatRenderContext::GetFogRadial()
+
+### IMatSystemSurface
+--- SDK x86
++++ Anniversary arm64
+@@ -10,4 +10,4 @@
+ void vgui::ISurface::PopMakeCurrent(VPANEL)
++void vgui::ISurface::DrawSetColor(int, int, int, int)
+ void vgui::ISurface::DrawSetColor(Color)
+-void vgui::ISurface::DrawSetColor(int, int, int, int)
+ void vgui::ISurface::DrawFilledRect(int, int, int, int)
+@@ -18,4 +18,4 @@
+ void vgui::ISurface::DrawSetTextFont(HFont)
++void vgui::ISurface::DrawSetTextColor(int, int, int, int)
+ void vgui::ISurface::DrawSetTextColor(Color)
+-void vgui::ISurface::DrawSetTextColor(int, int, int, int)
+ void vgui::ISurface::DrawSetTextPos(int, int)
+@@ -145,3 +145,3 @@
+ const char *vgui::ISurface::GetWebkitHTMLUserAgentString()
+-IHTMLChromeController *vgui::ISurface::AccessChromeHTMLController()
++void *vgui::ISurface::AccessChromeHTMLController()
+ void vgui::ISurface::SetFullscreenViewport(int, int, int, int)
+@@ -174 +174,2 @@
+ void IMatSystemSurface::SetFullscreenViewportAndRenderTarget(int, int, int, int, ITexture *)
++void IMatSystemSurface::DrawSetTextureRGBAEx2(int, const unsigned char *, int, int, ImageFormat, bool, bool)
+
+### IMaterialProxy
+--- SDK x86
++++ Anniversary arm64
+@@ -5 +5,2 @@
+ Probe_IMaterialProxy::~Probe_IMaterialProxy()
++Probe_IMaterialProxy::~Probe_IMaterialProxy()
+
+### IMaterialSystem
+--- SDK x86
++++ Anniversary arm64
+@@ -122,2 +122,3 @@
+ IMaterial *IMaterialSystem::FindMaterialEx(const char *, const char *, int, bool, const char *)
++void IMaterialSystem::DoStartupShaderPreloading()
+ void IMaterialSystem::SetRenderTargetFrameBufferSizeOverrides(int, int)
+@@ -125 +126,2 @@
+ char *IMaterialSystem::GetDisplayDeviceName() const
++RenderBackend_t IMaterialSystem::GetRenderBackend() const
+
+### IMaterialSystemStub
+--- SDK x86
++++ Anniversary arm64
+@@ -122,2 +122,3 @@
+ IMaterial *IMaterialSystem::FindMaterialEx(const char *, const char *, int, bool, const char *)
++void IMaterialSystem::DoStartupShaderPreloading()
+ void IMaterialSystem::SetRenderTargetFrameBufferSizeOverrides(int, int)
+@@ -125,2 +126,3 @@
+ char *IMaterialSystem::GetDisplayDeviceName() const
++RenderBackend_t IMaterialSystem::GetRenderBackend() const
+ void IMaterialSystemStub::SetRealMaterialSystem(IMaterialSystem *)
+
+### IMaterialVar
+--- SDK x86
++++ Anniversary arm64
+@@ -9,6 +9,6 @@
+ void IMaterialVar::GetFourCCValue(FourCC *, void **)
++void IMaterialVar::SetVecValue(const float *, int)
++void IMaterialVar::SetVecValue(float, float)
++void IMaterialVar::SetVecValue(float, float, float)
+ void IMaterialVar::SetVecValue(float, float, float, float)
+-void IMaterialVar::SetVecValue(float, float, float)
+-void IMaterialVar::SetVecValue(float, float)
+-void IMaterialVar::SetVecValue(const float *, int)
+ void IMaterialVar::GetLinearVecValue(float *, int) const
+@@ -28,4 +28,4 @@
+ float IMaterialVar::GetFloatValueInternal() const
++const float *IMaterialVar::GetVecValueInternal() const
+ void IMaterialVar::GetVecValueInternal(float *, int) const
+-const float *IMaterialVar::GetVecValueInternal() const
+ int IMaterialVar::VectorSizeInternal() const
+
+### IMemAlloc
+--- SDK x86
++++ Anniversary arm64
+@@ -1,9 +1,9 @@
++void *IMemAlloc::Alloc(size_t)
++void *IMemAlloc::Realloc(void *, size_t)
++void IMemAlloc::Free(void *)
++void *IMemAlloc::Expand_NoLongerSupported(void *, size_t)
+ void *IMemAlloc::Alloc(size_t, const char *, int)
+-void *IMemAlloc::Alloc(size_t)
+ void *IMemAlloc::Realloc(void *, size_t, const char *, int)
+-void *IMemAlloc::Realloc(void *, size_t)
+ void IMemAlloc::Free(void *, const char *, int)
+-void IMemAlloc::Free(void *)
+ void *IMemAlloc::Expand_NoLongerSupported(void *, size_t, const char *, int)
+-void *IMemAlloc::Expand_NoLongerSupported(void *, size_t)
+ size_t IMemAlloc::GetSize(void *)
+@@ -26,4 +26,4 @@
+ void IMemAlloc::GetActualDbgInfo(const char *&, int &)
+-void IMemAlloc::RegisterAllocation(const char *, int, int, int, unsigned int)
+-void IMemAlloc::RegisterDeallocation(const char *, int, int, int, unsigned int)
++void IMemAlloc::RegisterAllocation(const char *, int, size_t, size_t, unsigned int)
++void IMemAlloc::RegisterDeallocation(const char *, int, size_t, size_t, unsigned int)
+ int IMemAlloc::GetVersion()
+
+### IMesh
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IMesh::~Probe_IMesh()
+ Probe_IMesh::~Probe_IMesh()
+@@ -12,5 +13,5 @@
+ void IMesh::SetPrimitiveType(MaterialPrimitiveType_t)
+-void IMesh::Draw(CPrimList *, int)
+ void IMesh::Draw(int, int)
+ void IMesh::SetColorMesh(IMesh *, int)
++void IMesh::Draw(CPrimList *, int)
+ void IMesh::CopyToMeshBuilder(int, int, int, int, int, CMeshBuilder &)
+@@ -28,2 +29,3 @@
+ Probe_IMesh::~Probe_IMesh()
++Probe_IMesh::~Probe_IMesh()
+ int IIndexBuffer::IndexCount() const
+
+### IMoveHelper
+--- SDK x86
++++ Anniversary arm64
+@@ -5,4 +5,4 @@
+ void IMoveHelper::Con_NPrintf(int, const char *, ...)
++void IMoveHelper::StartSound(const Vector &, int, const char *, float, soundlevel_t, int, int)
+ void IMoveHelper::StartSound(const Vector &, const char *)
+-void IMoveHelper::StartSound(const Vector &, int, const char *, float, soundlevel_t, int, int)
+ void IMoveHelper::PlaybackEventFull(int, int, unsigned short, float, Vector &, Vector &, float, float, int, int, int, int)
+@@ -13 +13,2 @@
+ Probe_IMoveHelper::~Probe_IMoveHelper()
++Probe_IMoveHelper::~Probe_IMoveHelper()
+
+### INetworkStringTable
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_INetworkStringTable::~Probe_INetworkStringTable()
+ Probe_INetworkStringTable::~Probe_INetworkStringTable()
+
+### INetworkStringTableContainer
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_INetworkStringTableContainer::~Probe_INetworkStringTableContainer()
+ Probe_INetworkStringTableContainer::~Probe_INetworkStringTableContainer()
+
+### IPhysicsCollision
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IPhysicsCollision::~Probe_IPhysicsCollision()
+ Probe_IPhysicsCollision::~Probe_IPhysicsCollision()
+@@ -31,5 +32,5 @@
+ int IPhysicsCollision::GetConvexesUsedInCollideable(const CPhysCollide *, CPhysConvex **, int)
++void IPhysicsCollision::TraceBox(const Vector &, const Vector &, const Vector &, const Vector &, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)
++void IPhysicsCollision::TraceBox(const Ray_t &, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)
+ void IPhysicsCollision::TraceBox(const Ray_t &, unsigned int, IConvexInfo *, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)
+-void IPhysicsCollision::TraceBox(const Ray_t &, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)
+-void IPhysicsCollision::TraceBox(const Vector &, const Vector &, const Vector &, const Vector &, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)
+ void IPhysicsCollision::TraceCollide(const Vector &, const Vector &, const CPhysCollide *, const QAngle &, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)
+
+### IPhysicsConstraint
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IPhysicsConstraint::~Probe_IPhysicsConstraint()
+ Probe_IPhysicsConstraint::~Probe_IPhysicsConstraint()
+
+### IPhysicsEnvironment
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IPhysicsEnvironment::~Probe_IPhysicsEnvironment()
+ Probe_IPhysicsEnvironment::~Probe_IPhysicsEnvironment()
+
+### IPhysicsFrictionSnapshot
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IPhysicsFrictionSnapshot::~Probe_IPhysicsFrictionSnapshot()
+ Probe_IPhysicsFrictionSnapshot::~Probe_IPhysicsFrictionSnapshot()
+
+### IPhysicsMotionController
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IPhysicsMotionController::~Probe_IPhysicsMotionController()
+ Probe_IPhysicsMotionController::~Probe_IPhysicsMotionController()
+
+### IPhysicsObject
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IPhysicsObject::~Probe_IPhysicsObject()
+ Probe_IPhysicsObject::~Probe_IPhysicsObject()
+
+### IPhysicsPlayerController
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IPhysicsPlayerController::~Probe_IPhysicsPlayerController()
+ Probe_IPhysicsPlayerController::~Probe_IPhysicsPlayerController()
+
+### IPhysicsShadowController
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IPhysicsShadowController::~Probe_IPhysicsShadowController()
+ Probe_IPhysicsShadowController::~Probe_IPhysicsShadowController()
+
+### IPhysicsSurfaceProps
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IPhysicsSurfaceProps::~Probe_IPhysicsSurfaceProps()
+ Probe_IPhysicsSurfaceProps::~Probe_IPhysicsSurfaceProps()
+@@ -10 +11,2 @@
+ void IPhysicsSurfaceProps::GetPhysicsParameters(int, surfacephysicsparams_t *) const
++void IPhysicsSurfaceProps::PurgeAllSurfaceData()
+
+### IPhysicsVehicleController
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IPhysicsVehicleController::~Probe_IPhysicsVehicleController()
+ Probe_IPhysicsVehicleController::~Probe_IPhysicsVehicleController()
+
+### IPrediction
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IPrediction::~Probe_IPrediction()
+ Probe_IPrediction::~Probe_IPrediction()
+
+### IProcessUtils
+--- SDK x86
++++ Anniversary arm64
+@@ -5,4 +5,4 @@
+ void IAppSystem::Shutdown()
++ProcessHandle_t IProcessUtils::StartProcess(const char *, bool)
+ ProcessHandle_t IProcessUtils::StartProcess(int, const char **, bool)
+-ProcessHandle_t IProcessUtils::StartProcess(const char *, bool)
+ void IProcessUtils::CloseProcess(ProcessHandle_t)
+
+### IQueuedLoader
+--- SDK x86
++++ Anniversary arm64
+@@ -14,4 +14,4 @@
+ bool IQueuedLoader::CompleteDynamicLoad()
++bool IQueuedLoader::ClaimAnonymousJob(const char *, QueuedLoaderCallback_t, void *, void *)
+ bool IQueuedLoader::ClaimAnonymousJob(const char *, void **, int *, LoaderError_t *)
+-bool IQueuedLoader::ClaimAnonymousJob(const char *, QueuedLoaderCallback_t, void *, void *)
+ bool IQueuedLoader::IsMapLoading() const
+
+### IRecipientFilter
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IRecipientFilter::~Probe_IRecipientFilter()
+ Probe_IRecipientFilter::~Probe_IRecipientFilter()
+
+### IReplaySystem
+--- SDK x86
++++ Anniversary arm64
+@@ -15,4 +15,4 @@
+ void IReplaySystem::SV_EndRecordingSession(bool)
++void IReplaySystem::SV_SendReplayEvent(const char *, int)
+ void IReplaySystem::SV_SendReplayEvent(IGameEvent *, int)
+-void IReplaySystem::SV_SendReplayEvent(const char *, int)
+ bool IReplaySystem::SV_ShouldBeginRecording(bool)
+
+### IServerChoreoTools
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IServerChoreoTools::~Probe_IServerChoreoTools()
+ Probe_IServerChoreoTools::~Probe_IServerChoreoTools()
+
+### IServerEngineTools
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IServerEngineTools::~Probe_IServerEngineTools()
+ Probe_IServerEngineTools::~Probe_IServerEngineTools()
+
+### IServerEntity
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IServerEntity::~Probe_IServerEntity()
+ Probe_IServerEntity::~Probe_IServerEntity()
+
+### IServerGameEnts
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IServerGameEnts::~Probe_IServerGameEnts()
+ Probe_IServerGameEnts::~Probe_IServerGameEnts()
+
+### IServerNetworkable
+--- SDK x86
++++ Anniversary arm64
+@@ -10 +10,2 @@
+ Probe_IServerNetworkable::~Probe_IServerNetworkable()
++Probe_IServerNetworkable::~Probe_IServerNetworkable()
+
+### IServerReplay
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IServerReplay::~Probe_IServerReplay()
+ Probe_IServerReplay::~Probe_IServerReplay()
+
+### IServerTools
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IServerTools::~Probe_IServerTools()
+ Probe_IServerTools::~Probe_IServerTools()
+@@ -11,5 +12,5 @@
+ bool IServerTools::GetKeyValue(CBaseEntity *, const char *, char *, int)
++bool IServerTools::SetKeyValue(CBaseEntity *, const char *, const char *)
++bool IServerTools::SetKeyValue(CBaseEntity *, const char *, float)
+ bool IServerTools::SetKeyValue(CBaseEntity *, const char *, const Vector &)
+-bool IServerTools::SetKeyValue(CBaseEntity *, const char *, float)
+-bool IServerTools::SetKeyValue(CBaseEntity *, const char *, const char *)
+ CBaseEntity *IServerTools::CreateEntityByName(const char *)
+@@ -24,4 +25,4 @@
+ IEntityFactoryDictionary *IServerTools::GetEntityFactoryDictionary()
++void IServerTools::SetMoveType(CBaseEntity *, int)
+ void IServerTools::SetMoveType(CBaseEntity *, int, int)
+-void IServerTools::SetMoveType(CBaseEntity *, int)
+ void IServerTools::ResetSequence(CBaseAnimating *, int)
+
+### IServerTools001
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IServerTools001::~Probe_IServerTools001()
+ Probe_IServerTools001::~Probe_IServerTools001()
+@@ -11,5 +12,5 @@
+ bool IServerTools::GetKeyValue(CBaseEntity *, const char *, char *, int)
++bool IServerTools::SetKeyValue(CBaseEntity *, const char *, const char *)
++bool IServerTools::SetKeyValue(CBaseEntity *, const char *, float)
+ bool IServerTools::SetKeyValue(CBaseEntity *, const char *, const Vector &)
+-bool IServerTools::SetKeyValue(CBaseEntity *, const char *, float)
+-bool IServerTools::SetKeyValue(CBaseEntity *, const char *, const char *)
+ CBaseEntity *IServerTools::CreateEntityByName(const char *)
+@@ -24,4 +25,4 @@
+ IEntityFactoryDictionary *IServerTools::GetEntityFactoryDictionary()
++void IServerTools::SetMoveType(CBaseEntity *, int)
+ void IServerTools::SetMoveType(CBaseEntity *, int, int)
+-void IServerTools::SetMoveType(CBaseEntity *, int)
+ void IServerTools::ResetSequence(CBaseAnimating *, int)
+
+### IServerUnknown
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IServerUnknown::~Probe_IServerUnknown()
+ Probe_IServerUnknown::~Probe_IServerUnknown()
+
+### IShaderDynamicAPI
+--- SDK x86
++++ Anniversary arm64
+@@ -99 +99,2 @@
+ void IShaderDynamicAPI::SetDepthFeatheringPixelShaderConstant(int, float)
++int IShaderDynamicAPI::GetPixelFogCombo1(bool)
+
+### ISoundEmitterSystemBase
+--- SDK x86
++++ Anniversary arm64
+@@ -15,4 +15,4 @@
+ soundlevel_t ISoundEmitterSystemBase::LookupSoundLevel(const char *)
++const char *ISoundEmitterSystemBase::GetWavFileForSound(const char *, const char *)
+ const char *ISoundEmitterSystemBase::GetWavFileForSound(const char *, gender_t)
+-const char *ISoundEmitterSystemBase::GetWavFileForSound(const char *, const char *)
+ int ISoundEmitterSystemBase::CheckForMissingWavFiles(bool)
+@@ -35,4 +35,4 @@
+ gender_t ISoundEmitterSystemBase::GetActorGender(const char *)
++void ISoundEmitterSystemBase::GenderExpandString(const char *, const char *, char *, int)
+ void ISoundEmitterSystemBase::GenderExpandString(gender_t, const char *, char *, int)
+-void ISoundEmitterSystemBase::GenderExpandString(const char *, const char *, char *, int)
+ bool ISoundEmitterSystemBase::IsUsingGenderToken(const char *)
+
+### ISourceVirtualReality
+--- SDK x86
++++ Anniversary arm64
+@@ -5,2 +5,3 @@
+ void ISourceVirtualReality::Shutdown()
++Probe_ISourceVirtualReality::~Probe_ISourceVirtualReality()
+ Probe_ISourceVirtualReality::~Probe_ISourceVirtualReality()
+@@ -26 +27,2 @@
+ void ISourceVirtualReality::SetShouldForceVRMode()
++bool ISourceVirtualReality::IsHmdAvailable()
+
+### ISpatialPartition
+--- SDK x86
++++ Anniversary arm64
+@@ -1,9 +1,10 @@
+ Probe_ISpatialPartition::~Probe_ISpatialPartition()
++Probe_ISpatialPartition::~Probe_ISpatialPartition()
++SpatialPartitionHandle_t ISpatialPartition::CreateHandle(IHandleEntity *)
+ SpatialPartitionHandle_t ISpatialPartition::CreateHandle(IHandleEntity *, SpatialPartitionListMask_t, const Vector &, const Vector &)
+-SpatialPartitionHandle_t ISpatialPartition::CreateHandle(IHandleEntity *)
+ void ISpatialPartition::DestroyHandle(SpatialPartitionHandle_t)
+ void ISpatialPartition::Insert(SpatialPartitionListMask_t, SpatialPartitionHandle_t)
+-void ISpatialPartition::Remove(SpatialPartitionHandle_t)
+ void ISpatialPartition::Remove(SpatialPartitionListMask_t, SpatialPartitionHandle_t)
+ void ISpatialPartition::RemoveAndInsert(SpatialPartitionListMask_t, SpatialPartitionListMask_t, SpatialPartitionHandle_t)
++void ISpatialPartition::Remove(SpatialPartitionHandle_t)
+ void ISpatialPartition::ElementMoved(SpatialPartitionHandle_t, const Vector &, const Vector &)
+
+### IStaticPropMgrClient
+--- SDK x86
++++ Anniversary arm64
+@@ -2,4 +2,4 @@
+ void IStaticPropMgr::TraceRayAgainstStaticProp(const Ray_t &, int, trace_t &)
++bool IStaticPropMgr::IsStaticProp(IHandleEntity *) const
+ bool IStaticPropMgr::IsStaticProp(CBaseHandle) const
+-bool IStaticPropMgr::IsStaticProp(IHandleEntity *) const
+ ICollideable *IStaticPropMgr::GetStaticPropByIndex(int)
+
+### IStaticPropMgrServer
+--- SDK x86
++++ Anniversary arm64
+@@ -2,4 +2,4 @@
+ void IStaticPropMgr::TraceRayAgainstStaticProp(const Ray_t &, int, trace_t &)
++bool IStaticPropMgr::IsStaticProp(IHandleEntity *) const
+ bool IStaticPropMgr::IsStaticProp(CBaseHandle) const
+-bool IStaticPropMgr::IsStaticProp(IHandleEntity *) const
+ ICollideable *IStaticPropMgr::GetStaticPropByIndex(int)
+
+### IStudioRender
+--- SDK x86
++++ Anniversary arm64
+@@ -16,4 +16,4 @@
+ const Vector *IStudioRender::GetAmbientLightDirections()
++void IStudioRender::SetAmbientLightColors(const Vector4D *)
+ void IStudioRender::SetAmbientLightColors(const Vector *)
+-void IStudioRender::SetAmbientLightColors(const Vector4D *)
+ void IStudioRender::SetLocalLights(int, const LightDesc_t *)
+
+### IThreadPool
+--- SDK x86
++++ Anniversary arm64
+@@ -3,3 +3,3 @@
+ Probe_IThreadPool::~Probe_IThreadPool()
+-bool IThreadPool::Start(const ThreadPoolStartParams_t &, const char *)
++Probe_IThreadPool::~Probe_IThreadPool()
+ bool IThreadPool::Start(const ThreadPoolStartParams_t &)
+@@ -11,4 +11,4 @@
+ int IThreadPool::ResumeExecution()
++int IThreadPool::YieldWait(CThreadEvent **, int, bool, unsigned int)
+ int IThreadPool::YieldWait(CJob **, int, bool, unsigned int)
+-int IThreadPool::YieldWait(CThreadEvent **, int, bool, unsigned int)
+ void IThreadPool::Yield(unsigned int)
+@@ -24 +24,2 @@
+ void IThreadPool::Distribute(bool, int *)
++bool IThreadPool::Start(const ThreadPoolStartParams_t &, const char *)
+
+### IVDebugOverlay
+--- SDK x86
++++ Anniversary arm64
+@@ -4,4 +4,4 @@
+ void IVDebugOverlay::AddLineOverlay(const Vector &, const Vector &, int, int, int, bool, float)
++void IVDebugOverlay::AddTextOverlay(const Vector &, float, const char *, ...)
+ void IVDebugOverlay::AddTextOverlay(const Vector &, int, float, const char *, ...)
+-void IVDebugOverlay::AddTextOverlay(const Vector &, float, const char *, ...)
+ void IVDebugOverlay::AddScreenTextOverlay(float, float, float, int, int, int, int, const char *)
+@@ -9,4 +9,4 @@
+ void IVDebugOverlay::AddGridOverlay(const Vector &)
++int IVDebugOverlay::ScreenPosition(const Vector &, Vector &)
+ int IVDebugOverlay::ScreenPosition(float, float, Vector &)
+-int IVDebugOverlay::ScreenPosition(const Vector &, Vector &)
+ OverlayText_t *IVDebugOverlay::GetFirst()
+@@ -15,4 +15,4 @@
+ void IVDebugOverlay::ClearAllOverlays()
++void IVDebugOverlay::AddTextOverlayRGB(const Vector &, int, float, float, float, float, float, const char *, ...)
+ void IVDebugOverlay::AddTextOverlayRGB(const Vector &, int, float, int, int, int, int, const char *, ...)
+-void IVDebugOverlay::AddTextOverlayRGB(const Vector &, int, float, float, float, float, float, const char *, ...)
+ void IVDebugOverlay::AddLineOverlayAlpha(const Vector &, const Vector &, int, int, int, int, bool, float)
+
+### IVEngineClient
+--- SDK x86
++++ Anniversary arm64
+@@ -139 +139,6 @@
+ int IVEngineClient::GetInstancesRunningCount()
++void IVEngineClient::OnHL2ExpansionLoaded()
++IMatchEventsSubscription *IVEngineClient::GetEventsSubscription()
++const char *IVEngineClient::GetMapName()
++const char *IVEngineClient::GetPatchVersion()
++bool IVEngineClient::IsInCommentaryMode()
+
+### IVEngineServer
+--- SDK x86
++++ Anniversary arm64
+@@ -119 +119,2 @@
+ float IVEngineServer::GetServerTime() const
++IReplaySystem *IVEngineServer::GetReplay()
+
+### IVModelInfo
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IVModelInfo::~Probe_IVModelInfo()
+ Probe_IVModelInfo::~Probe_IVModelInfo()
+@@ -4,4 +5,4 @@
+ const char *IVModelInfo::GetModelName(const model_t *) const
++vcollide_t *IVModelInfo::GetVCollide(const model_t *)
+ vcollide_t *IVModelInfo::GetVCollide(int)
+-vcollide_t *IVModelInfo::GetVCollide(const model_t *)
+ void IVModelInfo::GetModelBounds(const model_t *, Vector &, Vector &) const
+@@ -21,4 +22,4 @@
+ float IVModelInfo::GetModelRadius(const model_t *)
++const studiohdr_t *IVModelInfo::FindModel(const studiohdr_t *, void **, const char *) const
+ const studiohdr_t *IVModelInfo::FindModel(void *) const
+-const studiohdr_t *IVModelInfo::FindModel(const studiohdr_t *, void **, const char *) const
+ virtualmodel_t *IVModelInfo::GetVirtualModel(const studiohdr_t *) const
+
+### IVModelInfoClient
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IVModelInfoClient::~Probe_IVModelInfoClient()
+ Probe_IVModelInfoClient::~Probe_IVModelInfoClient()
+@@ -4,4 +5,4 @@
+ const char *IVModelInfo::GetModelName(const model_t *) const
++vcollide_t *IVModelInfo::GetVCollide(const model_t *)
+ vcollide_t *IVModelInfo::GetVCollide(int)
+-vcollide_t *IVModelInfo::GetVCollide(const model_t *)
+ void IVModelInfo::GetModelBounds(const model_t *, Vector &, Vector &) const
+@@ -21,4 +22,4 @@
+ float IVModelInfo::GetModelRadius(const model_t *)
++const studiohdr_t *IVModelInfo::FindModel(const studiohdr_t *, void **, const char *) const
+ const studiohdr_t *IVModelInfo::FindModel(void *) const
+-const studiohdr_t *IVModelInfo::FindModel(const studiohdr_t *, void **, const char *) const
+ virtualmodel_t *IVModelInfo::GetVirtualModel(const studiohdr_t *) const
+
+### IVPhysicsDebugOverlay
+--- SDK x86
++++ Anniversary arm64
+@@ -4,4 +4,4 @@
+ void IVPhysicsDebugOverlay::AddLineOverlay(const Vector &, const Vector &, int, int, int, bool, float)
++void IVPhysicsDebugOverlay::AddTextOverlay(const Vector &, float, const char *, ...)
+ void IVPhysicsDebugOverlay::AddTextOverlay(const Vector &, int, float, const char *, ...)
+-void IVPhysicsDebugOverlay::AddTextOverlay(const Vector &, float, const char *, ...)
+ void IVPhysicsDebugOverlay::AddScreenTextOverlay(float, float, float, int, int, int, int, const char *)
+
+### IVRenderView
+--- SDK x86
++++ Anniversary arm64
+@@ -37,3 +37,2 @@
+ void IVRenderView::VGui_Paint(int)
+-void IVRenderView::Push3DView(const CViewSetup &, int, ITexture *, VPlane *, ITexture *)
+ void IVRenderView::Push3DView(const CViewSetup &, int, ITexture *, VPlane *)
+@@ -50,2 +49,3 @@
+ void IVRenderView::OLD_SetProjectionMatrixOrtho(float, float, float, float, float, float)
++void IVRenderView::Push3DView(const CViewSetup &, int, ITexture *, VPlane *, ITexture *)
+ void IVRenderView::GetMatricesForView(const CViewSetup &, VMatrix *, VMatrix *, VMatrix *, VMatrix *)
+
+### IVTFTexture
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IVTFTexture::~Probe_IVTFTexture()
+ Probe_IVTFTexture::~Probe_IVTFTexture()
+@@ -37,5 +38,5 @@
+ int IVTFTexture::ComputeTotalSize() const
++unsigned char *IVTFTexture::ImageData()
++unsigned char *IVTFTexture::ImageData(int, int, int)
+ unsigned char *IVTFTexture::ImageData(int, int, int, int, int, int)
+-unsigned char *IVTFTexture::ImageData(int, int, int)
+-unsigned char *IVTFTexture::ImageData()
+ unsigned char *IVTFTexture::LowResImageData()
+
+### IVTex
+--- SDK x86
++++ Anniversary arm64
+@@ -5,3 +5,3 @@
+ void IAppSystem::Shutdown()
++int IVTex::VTex(int, char **)
+ int IVTex::VTex(CreateInterfaceFn, const char *, int, char **)
+-int IVTex::VTex(int, char **)
+
+### IVoiceServer
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_IVoiceServer::~Probe_IVoiceServer()
+ Probe_IVoiceServer::~Probe_IVoiceServer()
+
+### vgui_IInput
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_vgui_IInput::~Probe_vgui_IInput()
+ Probe_vgui_IInput::~Probe_vgui_IInput()
+
+### vgui_IInputInternal
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_vgui_IInputInternal::~Probe_vgui_IInputInternal()
+ Probe_vgui_IInputInternal::~Probe_vgui_IInputInternal()
+
+### vgui_ILocalize
+--- SDK x86
++++ Anniversary arm64
+@@ -16,3 +16,3 @@
+ const char *ILocalize::FindAsUTF8(const char *)
++void ILocalize::ConstructString(wchar_t *, int, const char *, KeyValues *)
+ void ILocalize::ConstructString(wchar_t *, int, StringIndex_t, KeyValues *)
+-void ILocalize::ConstructString(wchar_t *, int, const char *, KeyValues *)
+
+### vgui_IPanel
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_vgui_IPanel::~Probe_vgui_IPanel()
+ Probe_vgui_IPanel::~Probe_vgui_IPanel()
+
+### vgui_IScheme
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_vgui_IScheme::~Probe_vgui_IScheme()
+ Probe_vgui_IScheme::~Probe_vgui_IScheme()
+@@ -11 +12,2 @@
+ const KeyValues *vgui::IScheme::GetColorData() const
++IBorder *vgui::IScheme::GetBorder2(const char *)
+
+### vgui_ISchemeManager
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_vgui_ISchemeManager::~Probe_vgui_ISchemeManager()
+ Probe_vgui_ISchemeManager::~Probe_vgui_ISchemeManager()
+@@ -16 +17,2 @@
+ bool vgui::ISchemeManager::DeleteImage(const char *)
++void vgui::ISchemeManager::UpdateBorders()
+
+### vgui_ISurface
+--- SDK x86
++++ Anniversary arm64
+@@ -10,4 +10,4 @@
+ void vgui::ISurface::PopMakeCurrent(VPANEL)
++void vgui::ISurface::DrawSetColor(int, int, int, int)
+ void vgui::ISurface::DrawSetColor(Color)
+-void vgui::ISurface::DrawSetColor(int, int, int, int)
+ void vgui::ISurface::DrawFilledRect(int, int, int, int)
+@@ -18,4 +18,4 @@
+ void vgui::ISurface::DrawSetTextFont(HFont)
++void vgui::ISurface::DrawSetTextColor(int, int, int, int)
+ void vgui::ISurface::DrawSetTextColor(Color)
+-void vgui::ISurface::DrawSetTextColor(int, int, int, int)
+ void vgui::ISurface::DrawSetTextPos(int, int)
+@@ -145,3 +145,3 @@
+ const char *vgui::ISurface::GetWebkitHTMLUserAgentString()
+-IHTMLChromeController *vgui::ISurface::AccessChromeHTMLController()
++void *vgui::ISurface::AccessChromeHTMLController()
+ void vgui::ISurface::SetFullscreenViewport(int, int, int, int)
+
+### vgui_ISystem
+--- SDK x86
++++ Anniversary arm64
+@@ -1 +1,2 @@
++Probe_vgui_ISystem::~Probe_vgui_ISystem()
+ Probe_vgui_ISystem::~Probe_vgui_ISystem()
+@@ -8,6 +9,6 @@
+ int vgui::ISystem::GetClipboardTextCount()
++void vgui::ISystem::SetClipboardText(const char *, int)
+ void vgui::ISystem::SetClipboardText(const wchar_t *, int)
+-void vgui::ISystem::SetClipboardText(const char *, int)
++int vgui::ISystem::GetClipboardText(int, char *, int)
+ int vgui::ISystem::GetClipboardText(int, wchar_t *, int)
+-int vgui::ISystem::GetClipboardText(int, char *, int)
+ bool vgui::ISystem::SetRegistryString(const char *, const char *)
+

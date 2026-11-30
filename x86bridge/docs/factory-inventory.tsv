@@ -1,0 +1,105 @@
+direction	DLL or build	lookup token	SDK version	Anniversary version via token or exact string	RTBR strings	interface	origin / qualification	Anniversary EXPOSE_* candidates	SDK EXPOSE_* candidates
+game>host	C	VENGINE_CLIENT_INTERFACE_VERSION	VEngineClient014	VEngineClient014	C	IVEngineClient	CHLClient::Init	engine/cdll_engine_int.cpp:596	
+game>host	S,M	INTERFACEVERSION_VENGINESERVER	VEngineServer021	VEngineServer021	C,S	IVEngineServer	CServerGameDLL::DLLInit; also Mapbase client	engine/vengineserver_impl.cpp:1791	
+game>host	C	VENGINE_HUDMODEL_INTERFACE_VERSION	VEngineModel016	VEngineModel016	C	IVModelRender	CHLClient::Init	engine/l_studio.cpp:990	
+game>host	C	VENGINE_EFFECTS_INTERFACE_VERSION	VEngineEffects001	VEngineEffects001	C	IVEfx	CHLClient::Init	engine/r_efx.cpp:166	
+game>host	C	INTERFACEVERSION_ENGINETRACE_CLIENT	EngineTraceClient003	EngineTraceClient003	C	IEngineTrace	CHLClient::Init	engine/enginetrace.cpp:205	
+game>host	C	VENGINE_RENDERVIEW_INTERFACE_VERSION	VEngineRenderView014	VEngineRenderView014	C	IVRenderView	CHLClient::Init	engine/view.cpp:628	
+game>host	C,S	VDEBUG_OVERLAY_INTERFACE_VERSION	VDebugOverlay003	VDebugOverlay003	C,S	IVDebugOverlay	Init; server late	engine/debugoverlay.cpp:1306	
+game>host	C,S	DATACACHE_INTERFACE_VERSION	VDataCache003	VDataCache003	C,S	IDataCache	Init	datacache/datacache.cpp:35	
+game>host	C	VMODELINFO_CLIENT_INTERFACE_VERSION	VModelInfoClient006	VModelInfoClient006	C	IVModelInfoClient	CHLClient::Init	engine/ModelInfo.cpp:1303	
+game>host	C	VENGINE_VGUI_VERSION	VEngineVGui001	VEngineVGui001	C	IEngineVGui	CHLClient::Init	engine/vgui_baseui_interface.cpp:472	
+game>host	C	INTERFACENAME_NETWORKSTRINGTABLECLIENT	VEngineClientStringTable001	VEngineClientStringTable001	C	INetworkStringTableContainer	CHLClient::Init	engine/networkstringtableclient.cpp:19, engine/networkstringtableserver.cpp:32	
+game>host	C,S	INTERFACEVERSION_SPATIALPARTITION	SpatialPartition001	SpatialPartition001	C,S	ISpatialPartition	Init	engine/spatialpartition.cpp:2401	
+game>host	C	ENGINE_SHADOWMGR_INTERFACE_VERSION	VEngineShadowMgr002	VEngineShadowMgr002	C	IShadowMgr	CHLClient::Init	engine/shadowmgr.cpp:505	
+game>host	C	INTERFACEVERSION_STATICPROPMGR_CLIENT	StaticPropMgrClient004	StaticPropMgrClient004	C	IStaticPropMgrClient	CHLClient::Init	engine/staticpropmgr.cpp:454	
+game>host	C	IENGINESOUND_CLIENT_INTERFACE_VERSION	IEngineSoundClient003	IEngineSoundClient003	C	IEngineSound	CHLClient::Init	engine/EngineSoundClient.cpp:96	
+game>host	C,S	FILESYSTEM_INTERFACE_VERSION	VFileSystem022	VFileSystem022	C,S	IFileSystem	Init; server fileSystemFactory; also tier2	filesystem/filesystem_stdio.cpp:232, filesystem/filesystem_steam.cpp:187	
+game>host	C	VENGINE_CLIENT_RANDOM_INTERFACE_VERSION	VEngineRandom001	VEngineRandom001	C,S	IUniformRandomStream	CHLClient::Init	engine/randomstream.cpp:47	
+game>host	C	VENGINE_GAMEUIFUNCS_VERSION	VENGINE_GAMEUIFUNCS_VERSION005	VENGINE_GAMEUIFUNCS_VERSION005	C	IGameUIFuncs	CHLClient::Init	engine/sys_dll2.cpp:2985	
+game>host	C,S	INTERFACEVERSION_GAMEEVENTSMANAGER2	GAMEEVENTSMANAGER002	GAMEEVENTSMANAGER002	C,S	IGameEventManager2	Init	engine/GameEventManager.cpp:42	
+game>host	C,S	SOUNDEMITTERSYSTEM_INTERFACE_VERSION	VSoundEmitter002	VSoundEmitter002	C,S	ISoundEmitterSystemBase	Init and shared app systems	soundemittersystem/soundemittersystembase.cpp:1629	
+game>host	C,S	INPUTSYSTEM_INTERFACE_VERSION	InputSystemVersion001	InputSystemVersion001	C,S	IInputSystem	CHLClient::Init and tier2	inputsystem/inputsystem.cpp:30	
+game>host	C,S	SCENE_FILE_CACHE_INTERFACE_VERSION	SceneFileCache002	SceneFileCache002	C,S	ISceneFileCache	Init and shared app systems	scenefilecache/SceneFileCache.cpp:336	
+game>host	C,S	XBOXSYSTEM_INTERFACE_VERSION	XboxSystemInterface001	XboxSystemInterface001		IXboxSystem	Xbox only	engine/xboxsystem.cpp:85	
+game>host	C,S	VENGINE_MATCHMAKING_VERSION	VENGINE_MATCHMAKING_VERSION001	VENGINE_MATCHMAKING_VERSION001		IMatchmaking	Xbox only	engine/matchmakingshared.cpp:37	
+game>host	C,S	INTERFACEVERSION_UPLOADGAMESTATS	ServerUploadGameStats001	ServerUploadGameStats001	C,S	IUploadGameStats	SDK non-Xbox path; RTBR evidence per DLL	engine/sv_uploadgamestats.cpp:557	
+game>host	C	ENGINE_REPLAY_INTERFACE_VERSION	EngineReplay001	EngineReplay001		IEngineReplay	REPLAY_ENABLED	engine/engine_replay_int.cpp:344	
+game>host	C	ENGINE_REPLAY_CLIENT_INTERFACE_VERSION	EngineClientReplay001	EngineClientReplay001		IEngineClientReplay	REPLAY_ENABLED	engine/engine_replay_int.cpp:349	
+game>host	C	SOURCE_VIRTUAL_REALITY_INTERFACE_VERSION	SourceVirtualReality001	SourceVirtualReality001	C	ISourceVirtualReality	Optional	sourcevr/sourcevirtualreality.cpp:21	
+game>host	C	MATERIAL_SYSTEM_STUB_INTERFACE_VERSION	VMaterialSystemStub001	VMaterialSystemStub001	C	IMaterialSystemStub	Optional	materialsystem/mat_stub.cpp:2338	
+game>host	C,S	REPLAY_INTERFACE_VERSION	ReplaySystem001	ReplaySystem001		IReplaySystem	Replay factory; conditional	replay/replaysystem.cpp:414	
+game>host	S	INTERFACEVERSION_VOICESERVER	VoiceServer002	VoiceServer002	S	IVoiceServer	CServerGameDLL::DLLInit	engine/voiceserver_impl.cpp:64	
+game>host	S	INTERFACENAME_NETWORKSTRINGTABLESERVER	VEngineServerStringTable001	VEngineServerStringTable001	S	INetworkStringTableContainer	CServerGameDLL::DLLInit	engine/networkstringtableserver.cpp:28	
+game>host	S	INTERFACEVERSION_STATICPROPMGR_SERVER	StaticPropMgrServer002	StaticPropMgrServer002	S	IStaticPropMgrServer	CServerGameDLL::DLLInit	engine/staticpropmgr.cpp:455	
+game>host	S	VENGINE_SERVER_RANDOM_INTERFACE_VERSION	VEngineRandom001	VEngineRandom001	C,S	IUniformRandomStream	CServerGameDLL::DLLInit	engine/randomstream.cpp:47	
+game>host	S	IENGINESOUND_SERVER_INTERFACE_VERSION	IEngineSoundServer003	IEngineSoundServer003	S	IEngineSound	CServerGameDLL::DLLInit	engine/EngineSoundServer.cpp:126	
+game>host	S	VMODELINFO_SERVER_INTERFACE_VERSION	VModelInfoServer004	VModelInfoServer004	S	IVModelInfo	CServerGameDLL::DLLInit	engine/ModelInfo.cpp:990	
+game>host	S	INTERFACEVERSION_ENGINETRACE_SERVER	EngineTraceServer003	EngineTraceServer003	S	IEngineTrace	CServerGameDLL::DLLInit	engine/enginetrace.cpp:201	
+game>host	S	INTERFACEVERSION_ISERVERPLUGINHELPERS	ISERVERPLUGINHELPERS001	ISERVERPLUGINHELPERS001	S	IServerPluginHelpers	CServerGameDLL::DLLInit	engine/sv_plugin.cpp:27	
+game>host	S	VSERVERENGINETOOLS_INTERFACE_VERSION	VSERVERENGINETOOLS001	VSERVERENGINETOOLS001	S	IServerEngineTools	Optional, tools/listen server	engine/toolframework.cpp:1170	
+game>host	C	VCLIENTENGINETOOLS_INTERFACE_VERSION	VCLIENTENGINETOOLS001	VCLIENTENGINETOOLS001	C	IClientEngineTools	Tool framework	engine/toolframework.cpp:1034	
+game>host	C,S	VPHYSICS_INTERFACE_VERSION	VPhysics031	VPhysics031	C,S	IPhysics	client/server physics init	vphysics/main.cpp:127	
+game>host	C,S	VPHYSICS_COLLISION_INTERFACE_VERSION	VPhysicsCollision007	VPhysicsCollision007	C,S	IPhysicsCollision	physics init and tier3	vphysics/physics_collide.cpp:150	
+game>host	C,S	VPHYSICS_SURFACEPROPS_INTERFACE_VERSION	VPhysicsSurfaceProps001	VPhysicsSurfaceProps001	C,S	IPhysicsSurfaceProps	physics init	vphysics/physics_material.cpp:173	
+game>host	C	VGUI_INPUTINTERNAL_INTERFACE_VERSION	VGUI_InputInternal001	VGUI_InputInternal001	C	vgui_IInputInternal	client VGUI init	vgui2/src/InputWin32.cpp:316	
+game>host	S	GAMEUI_INTERFACE_VERSION	GameUI011	GameUI011	S	IGameUI	bonus maps accessor; gameui module factory	gameui/GameUI_Interface.cpp:129	
+game>host	C	G15_INTERFACE_VERSION	G15_INTERFACE_VERSION001	G15_INTERFACE_VERSION001	C	IG15	optional Win32 LCD module		
+game>host	C,S	CVAR_INTERFACE_VERSION	VEngineCvar004	VEngineCvar004	C,S	ICvar	tier1	materialsystem/cmaterialsystem.cpp:139, vstdlib/cvar.cpp:207	
+game>host	C,S	PROCESS_UTILS_INTERFACE_VERSION	VProcessUtils001	VProcessUtils001	C,S	IProcessUtils	tier1	vstdlib/processutils.cpp:78	
+game>host	C,S	=VMaterialSystem080	VMaterialSystem080	VMaterialSystem080	C,S	IMaterialSystem	tier2	materialsystem/cmaterialsystem.cpp:94	
+game>host	C,S	=MaterialSystemHardwareConfig012	MaterialSystemHardwareConfig012	MaterialSystemHardwareConfig012	C,S	IMaterialSystemHardwareConfig	tier2	materialsystem/cmaterialsystem.cpp:129, materialsystem/shaderapidx9/hardwareconfig.cpp:29, materialsystem/shaderapiempty/shaderapiempty.cpp:1251	
+game>host	C,S	=DebugTextureInfo001	DebugTextureInfo001	DebugTextureInfo001	C,S	IDebugTextureInfo	tier2 or linked code	materialsystem/shaderapidx9/shaderapidx10.cpp:320, materialsystem/shaderapidx9/shaderapidx8.cpp:1861, materialsystem/shaderapiempty/shaderapiempty.cpp:1254	
+game>host	C,S	=VBAllocTracker001	VBAllocTracker001	VBAllocTracker001	C,S	IVBAllocTracker	tier2 or linked code	materialsystem/shaderapidx9/cvballoctracker.cpp:226	
+game>host	C,S	=VMDLLIB001	VMDLLIB001	VMDLLIB001	C,S	IMDLLib	tier2	mdllib/mdllib.cpp:13	
+game>host	C,S	=VP4001	VP4001	VP4001	C,S	IP4	tier2; tools		
+game>host	C,S	=NetworkSystemVersion001		NetworkSystemVersion001	C,S	INetworkSystem	tier2	networksystem/networksystem.cpp:26	
+game>host	C,S	=QueuedLoaderVersion004	QueuedLoaderVersion004	QueuedLoaderVersion004	C,S	IQueuedLoader	tier2	filesystem/QueuedLoader.cpp:224	
+game>host	C,S	=MDLCache004	MDLCache004	MDLCache004	C,S	IMDLCache	tier3	datacache/mdlcache.cpp:565	
+game>host	C,S	=MatSystemSurface008	MatSystemSurface008	MatSystemSurface008	C,S	IMatSystemSurface	tier3; client uses		
+game>host	C,S	=VGUI_Input005	VGUI_Input005	VGUI_Input005	C,S	vgui_IInput	tier3	vgui2/src/InputWin32.cpp:315	
+game>host	C,S	=VGUI_Localize005	VGUI_Localize005	VGUI_Localize005	C,S	vgui_ILocalize	tier3		
+game>host	C,S	=VGUI_Panel009	VGUI_Panel009	VGUI_Panel009	C,S	vgui_IPanel	tier3	vgui2/src/VPanelWrapper.cpp:361	
+game>host	C,S	=VGUI_Scheme010	VGUI_Scheme010	VGUI_Scheme010	C,S	vgui_ISchemeManager	tier3	vgui2/src/Scheme.cpp:246	
+game>host	C,S	=VGUI_Surface030	VGUI_Surface030	VGUI_Surface030	C,S	vgui_ISurface	tier3	vgui2/src/Surface.cpp:459, vguimatsurface/MatSystemSurface.cpp:146	
+game>host	C,S	=VGUI_System010	VGUI_System010	VGUI_System010	C,S	vgui_ISystem	tier3	vgui2/src/System.cpp:222, vgui2/src/system_posix.cpp:152	
+game>host	C,S	=VGUI_ivgui008	VGUI_ivgui008	VGUI_ivgui008	C,S	vgui_IVGui	tier3	vgui2/src/vgui.cpp:259	
+game>host	C,S	=VStudioRender025	VStudioRender025	VStudioRender025	C,S	IStudioRender	tier3	studiorender/studiorendercontext.cpp:55	
+game>host	C,S	=IVideoServices002	IVideoServices002	IVideoServices002	C,S	IVideoServices	tier3	video/videoservices.cpp:99	
+game>host	C,S	=VTEX_003	VTEX_003	VTEX_003	C,S	IVTex	tier3	utils/vtex/vtex.cpp:3213	
+game>host	C,S	=VDmeMakeFileUtils001		VDmeMakeFileUtils001	C,S	IDmeMakefileUtils	tier3		
+game>host	C	=HapticsInterface001	HapticsInterface001	HapticsInterface001	C	IHaptics	client optional module		
+game>host	C,S	=VScriptManager009			C,S	IScriptManager	Mapbase app factory then local static fallback in reference		
+game>host	C	=GamepadUI001		GamepadUI001	C	IGamepadUI	RTBR extension; match module and ABI before routing	game/gamepadui/gamepadui_interface.cpp:56	
+host>game	C	CLIENT_DLL_INTERFACE_VERSION	VClient017	VClient017	C	IBaseClientDLL	ClientDLL_Load	game/client/cdll_client_int.cpp:759	game/client/cdll_client_int.cpp:742
+host>game	C	VCLIENT_PREDICTION_INTERFACE_VERSION	VClientPrediction001	VClientPrediction001	C	IPrediction	ClientDLL_Init	game/client/cstrike/cs_prediction.cpp:52, game/client/dod/dod_prediction.cpp:52, game/client/hl2/hl_prediction.cpp:21, game/client/sdk/sdk_prediction.cpp:50	game/client/hl2/hl_prediction.cpp:21, game/client/sdk/sdk_prediction.cpp:50
+host>game	C	VCLIENTENTITYLIST_INTERFACE_VERSION	VClientEntityList003	VClientEntityList003	C	IClientEntityList	ClientDLL_Init	game/client/cliententitylist.cpp:27	game/client/cliententitylist.cpp:27
+host>game	C	VCENTERPRINT_INTERFACE_VERSION	VCENTERPRINT002	VCENTERPRINT002	C	ICenterPrint	ClientDLL_Init	game/client/vgui_centerstringpanel.cpp:310	game/client/vgui_centerstringpanel.cpp:310
+host>game	C	CLIENTLEAFSYSTEM_INTERFACE_VERSION	ClientLeafSystem002	ClientLeafSystem002	C	IClientLeafSystemEngine	ClientDLL_Init	game/client/clientleafsystem.cpp:335	game/client/clientleafsystem.cpp:335
+host>game	C	CLIENTLEAFSYSTEM_INTERFACE_VERSION_1	ClientLeafSystem001	ClientLeafSystem001		IClientLeafSystemEngine	ClientDLL_Init legacy fallback		
+host>game	C	CLIENTVIRTUALREALITY_INTERFACE_VERSION	ClientVirtualReality001	ClientVirtualReality001	C	IClientVirtualReality	ClientDLL_Load optional VR	game/client/client_virtualreality.cpp:29	game/client/client_virtualreality.cpp:29
+host>game	C	CLIENTRENDERTARGETS_INTERFACE_VERSION	ClientRenderTargets001	ClientRenderTargets001		IClientRenderTargets	ClientDLL_Init optional	game/client/portal/portal_render_targets.cpp:228	
+host>game	C	CLIENT_REPLAY_INTERFACE_VERSION	ClientReplay001	ClientReplay001		IClientReplay	ClientDLL_Init replay	game/client/replay/cdll_replay.cpp:208	game/client/replay/cdll_replay.cpp:208
+host>game	C	CLIENT_DLL_SHARED_APPSYSTEMS	VClientDllSharedAppSystems001	VClientDllSharedAppSystems001	C	IClientDLLSharedAppSystems	CModAppSystemGroup::Create	game/client/cdll_client_int.cpp:487	game/client/cdll_client_int.cpp:470
+host>game	C	GAMECLIENTEXPORTS_INTERFACE_VERSION	GameClientExports001	GameClientExports001	C	IGameClientExports	GameUI initialization	game/client/cdll_client_int.cpp:452	game/client/cdll_client_int.cpp:435
+host>game	C	VCLIENTTOOLS_INTERFACE_VERSION	VCLIENTTOOLS001	VCLIENTTOOLS001	C	IClientTools	tools observer	game/client/entity_client_tools.cpp:165	game/client/entity_client_tools.cpp:165
+host>game	C	=*_IMaterialProxy003			C	IMaterialProxy	client factory queried by name from materials		
+host>game	S	INTERFACEVERSION_SERVERGAMEDLL	ServerGameDLL009	ServerGameDLL009	S	IServerGameDLL	LoadThisDll probes 009 down to 004	game/server/gameinterface.cpp:575	game/server/gameinterface.cpp:563
+host>game	S	INTERFACEVERSION_SERVERGAMEDLL_VERSION_8	ServerGameDLL008	ServerGameDLL008	S	IServerGameDLL008	LoadThisDll fallback	game/server/gameinterface.cpp:574	game/server/gameinterface.cpp:562
+host>game	S	INTERFACEVERSION_SERVERGAMEENTS	ServerGameEnts001	ServerGameEnts001	S	IServerGameEnts	LoadThisDll	game/server/gameinterface.cpp:2447	game/server/gameinterface.cpp:2331
+host>game	S	INTERFACEVERSION_SERVERGAMECLIENTS	ServerGameClients004	ServerGameClients004	S	IServerGameClients	LoadThisDll	game/server/gameinterface.cpp:2708	game/server/gameinterface.cpp:2592
+host>game	S	=ServerGameClients003	ServerGameClients003	ServerGameClients003	S	IServerGameClients003	LoadThisDll fallback	game/server/gameinterface.cpp:2707	game/server/gameinterface.cpp:2591
+host>game	S	INTERFACEVERSION_HLTVDIRECTOR	HLTVDirector001	HLTVDirector001	S	IHLTVDirector	LoadThisDll optional	game/server/cstrike/cs_hltvdirector.cpp:139, game/server/dod/dod_hltvdirector.cpp:130, game/server/hltvdirector.cpp:77	game/server/hltvdirector.cpp:77
+host>game	S	INTERFACEVERSION_SERVERGAMETAGS	ServerGameTags001	ServerGameTags001	S	IServerGameTags	LoadThisDll optional	game/server/gameinterface.h:210	game/server/gameinterface.h:210
+host>game	S	SERVER_DLL_SHARED_APPSYSTEMS	VServerDllSharedAppSystems001	VServerDllSharedAppSystems001	S	IServerDLLSharedAppSystems	CModAppSystemGroup::Create	game/server/gameinterface.cpp:3534	game/server/gameinterface.cpp:3412
+host>game	S	=PlayerInfoManager001	PlayerInfoManager001	PlayerInfoManager001		IPlayerInfoManager_V1	SDK compatibility export; plugin caller	game/server/playerinfomanager.cpp:74	game/server/playerinfomanager.cpp:74
+host>game	S	INTERFACEVERSION_PLAYERINFOMANAGER	PlayerInfoManager002	PlayerInfoManager002	S	IPlayerInfoManager	plugin/tool caller	game/server/playerinfomanager.cpp:132	game/server/playerinfomanager.cpp:132
+host>game	S	INTERFACEVERSION_PLAYERBOTMANAGER	BotManager001	BotManager001	S	IBotManager	plugin/tool caller	game/server/playerinfomanager.cpp:133	game/server/playerinfomanager.cpp:133
+host>game	S	INTERFACEVERSION_PLUGINHELPERSCHECK	PluginHelpersCheck001	PluginHelpersCheck001	S	IPluginHelpersCheck	plugin/tool caller	game/server/plugin_check.cpp:23	game/server/plugin_check.cpp:23
+host>game	S	VSERVERTOOLS_INTERFACE_VERSION	VSERVERTOOLS002	VSERVERTOOLS002	S	IServerTools	tool caller	game/server/entity_tools_server.cpp:67	game/server/entity_tools_server.cpp:67
+host>game	S	VSERVERTOOLS_INTERFACE_VERSION_1	VSERVERTOOLS001	VSERVERTOOLS001	S	IServerTools001	tool caller	game/server/entity_tools_server.cpp:66	game/server/entity_tools_server.cpp:66
+host>game	S	VSERVERCHOREOTOOLS_INTERFACE_VERSION	VSERVERCHOREOTOOLS001	VSERVERCHOREOTOOLS001	S	IServerChoreoTools	tool caller	game/server/entity_tools_server.cpp:397	game/server/entity_tools_server.cpp:397
+host>game	S	SERVER_REPLAY_INTERFACE_VERSION	ServerReplay001	ServerReplay001		IServerReplay	replay caller	game/server/gamedll_replay.cpp:21	game/server/gamedll_replay.cpp:21
+game export	C,S	=VParticleSystemQuery001	VParticleSystemQuery001	VParticleSystemQuery001	C	IParticleSystemQuery	local particle query; present at least client	game/shared/particlesystemquery.cpp:86	game/shared/particlesystemquery.cpp:86
+game export	C,S	=GameMovement001	GameMovement001	GameMovement001	C,S	IGameMovement	SDK exposure, guest-local unless a caller requests it	game/shared/cstrike/cs_gamemovement.cpp:114, game/shared/dod/dod_gamemovement.cpp:98, game/shared/hl1/hl1_gamemovement.cpp:30, game/shared/hl2/hl_gamemovement.cpp:1151, game/shared/portal/portal_gamemovement.cpp:751, game/shared/sdk/sdk_gamemovement.cpp:42	game/shared/hl2/hl_gamemovement.cpp:1151, game/shared/sdk/sdk_gamemovement.cpp:42
+game export	C,S	=IEffects001	IEffects001	IEffects001	C	IEffects	SDK exposure, guest-local unless a caller requests it	game/client/EffectsClient.cpp:74, game/server/EffectsServer.cpp:84	game/client/EffectsClient.cpp:74, game/server/EffectsServer.cpp:84

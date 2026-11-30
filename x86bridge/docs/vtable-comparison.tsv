@@ -1,0 +1,149 @@
+interface	SDK x86 slots	Anniversary arm64 slots	Mapbase x86 slots	SDK vs host	SDK vs Mapbase
+IAppSystem	5	5	5	same reported sequence	same reported sequence
+IBaseClientDLL	77	77	77	order differs	same reported sequence
+IBaseFileSystem	17	17	17	order differs	same reported sequence
+IBotController	10	10	10	same reported sequence	same reported sequence
+IBotManager	2	2	2	same reported sequence	same reported sequence
+ICenterPrint	6	6	6	order differs	same reported sequence
+IClientDLLSharedAppSystems	3	3	3	same reported sequence	same reported sequence
+IClientEngineTools	15	16	15	signature, ownership, or slot changes	same reported sequence
+IClientEntity	13/45/13/5	15/45/13/5	13/45/13/5	signature, ownership, or slot changes	same reported sequence
+IClientEntityList	9	9	9	same reported sequence	same reported sequence
+IClientLeafSystemEngine	4	4	4	same reported sequence	same reported sequence
+IClientNetworkable	13	13	13	same reported sequence	same reported sequence
+IClientRenderTargets	2	2	2	same reported sequence	same reported sequence
+IClientRenderable	45	45	45	order differs	same reported sequence
+IClientReplay	21	22	21	signature, ownership, or slot changes	same reported sequence
+IClientThinkable	5	5	5	same reported sequence	same reported sequence
+IClientTools	46	47	46	signature, ownership, or slot changes	same reported sequence
+IClientUnknown	9	10	9	signature, ownership, or slot changes	same reported sequence
+IClientVirtualReality	7	8	7	signature, ownership, or slot changes	same reported sequence
+ICollideable	20	20	20	same reported sequence	same reported sequence
+ICollisionQuery	8	9	8	signature, ownership, or slot changes	same reported sequence
+ICommandCallback	1	1	1	same reported sequence	same reported sequence
+ICommandCompletionCallback	1	1	1	same reported sequence	same reported sequence
+ICommandLine	13	13	13	order differs	same reported sequence
+IConVar	5	5	5	order differs	same reported sequence
+IConsoleDisplayFunc	3	3	3	same reported sequence	same reported sequence
+ICvar	35	35	35	order differs	same reported sequence
+IDataCache	15	15	15	same reported sequence	same reported sequence
+IDebugTextureInfo	6	6	6	same reported sequence	same reported sequence
+IEngineClientReplay	25	26	25	signature, ownership, or slot changes	same reported sequence
+IEngineReplay	26	27	26	signature, ownership, or slot changes	same reported sequence
+IEngineSound	21	21	21	order differs	same reported sequence
+IEngineTrace	18	18	18	order differs	same reported sequence
+IEngineVGui	3	4	3	signature, ownership, or slot changes	same reported sequence
+IEntityEnumerator	1	1	1	same reported sequence	same reported sequence
+IFileSystem	112/17	123/17	112/17	signature, ownership, or slot changes	same reported sequence
+IGameClientExports	11	12	11	signature, ownership, or slot changes	same reported sequence
+IGameEvent	13	14	13	signature, ownership, or slot changes	same reported sequence
+IGameEventListener2	2	3	2	signature, ownership, or slot changes	same reported sequence
+IGameEventManager2	13	14	13	signature, ownership, or slot changes	same reported sequence
+IGameMovement	8	9	8	signature, ownership, or slot changes	same reported sequence
+IGameUI	38	39	38	signature, ownership, or slot changes	same reported sequence
+IGameUIFuncs	7	7	7	same reported sequence	same reported sequence
+IHLTVDirector	9	10	9	signature, ownership, or slot changes	same reported sequence
+IHandleEntity	3	4	3	signature, ownership, or slot changes	same reported sequence
+IHaptics	26	26	26	same reported sequence	same reported sequence
+IInputSystem	41	56	41	signature, ownership, or slot changes	same reported sequence
+IKeyValuesSystem	7	7	7	same reported sequence	same reported sequence
+IMDLCache	45	45	45	order differs	same reported sequence
+IMDLCacheNotify	2	2	2	same reported sequence	same reported sequence
+IMatRenderContext	196	198	196	signature, ownership, or slot changes	same reported sequence
+IMatSystemSurface	174	175	174	signature, ownership, or slot changes	same reported sequence
+IMaterial	57	57	57	same reported sequence	same reported sequence
+IMaterialProxy	5	6	5	signature, ownership, or slot changes	same reported sequence
+IMaterialProxyFactory	2	2	2	same reported sequence	same reported sequence
+IMaterialSystem	125	127	125	signature, ownership, or slot changes	same reported sequence
+IMaterialSystemHardwareConfig	73	73	73	same reported sequence	same reported sequence
+IMaterialSystemStub	126	128	126	signature, ownership, or slot changes	same reported sequence
+IMaterialVar	31	31	31	order differs	same reported sequence
+IMemAlloc	38	38	38	signature, ownership, or slot changes	same reported sequence
+IMesh	27/13	28/14	27/13	signature, ownership, or slot changes	same reported sequence
+IModelLoadCallback	1	1	1	same reported sequence	same reported sequence
+IMotionEvent	1	1	1	same reported sequence	same reported sequence
+IMoveHelper	13	14	13	signature, ownership, or slot changes	same reported sequence
+INetworkStringTable	14	15	14	signature, ownership, or slot changes	same reported sequence
+INetworkStringTableContainer	8	9	8	signature, ownership, or slot changes	same reported sequence
+IPartitionEnumerator	1	1	1	same reported sequence	same reported sequence
+IPhysics	13	13	13	same reported sequence	same reported sequence
+IPhysicsCollision	52	53	52	signature, ownership, or slot changes	same reported sequence
+IPhysicsCollisionEvent	10	10	10	same reported sequence	same reported sequence
+IPhysicsCollisionSolver	5	5	5	same reported sequence	same reported sequence
+IPhysicsConstraint	13	14	13	signature, ownership, or slot changes	same reported sequence
+IPhysicsConstraintEvent	1	1	1	same reported sequence	same reported sequence
+IPhysicsEnvironment	67	68	67	signature, ownership, or slot changes	same reported sequence
+IPhysicsFrictionSnapshot	14	15	14	signature, ownership, or slot changes	same reported sequence
+IPhysicsGameTrace	3	3	3	same reported sequence	same reported sequence
+IPhysicsMotionController	9	10	9	signature, ownership, or slot changes	same reported sequence
+IPhysicsObject	82	83	82	signature, ownership, or slot changes	same reported sequence
+IPhysicsObjectEvent	2	2	2	same reported sequence	same reported sequence
+IPhysicsPlayerController	17	18	17	signature, ownership, or slot changes	same reported sequence
+IPhysicsShadowController	15	16	15	signature, ownership, or slot changes	same reported sequence
+IPhysicsSurfaceProps	10	12	10	signature, ownership, or slot changes	same reported sequence
+IPhysicsVehicleController	17	18	17	signature, ownership, or slot changes	same reported sequence
+IPlayerInfo	25	25	25	same reported sequence	same reported sequence
+IPlayerInfoManager	2	2	2	same reported sequence	same reported sequence
+IPluginHelpersCheck	1	1	1	same reported sequence	same reported sequence
+IPrediction	14	15	14	signature, ownership, or slot changes	same reported sequence
+IProcessUtils	15	15	15	order differs	same reported sequence
+IQueuedLoader	23	23	23	order differs	same reported sequence
+IRecipientFilter	5	6	5	signature, ownership, or slot changes	same reported sequence
+IReplaySystem	20	20	20	order differs	same reported sequence
+ISaveRestoreBlockHandler	9	9	9	same reported sequence	same reported sequence
+ISceneFileCache	11	11	11	same reported sequence	same reported sequence
+IServerChoreoTools	5	6	5	signature, ownership, or slot changes	same reported sequence
+IServerDLLSharedAppSystems	3	3	3	same reported sequence	same reported sequence
+IServerEngineTools	11	12	11	signature, ownership, or slot changes	same reported sequence
+IServerEntity	9	10	9	signature, ownership, or slot changes	same reported sequence
+IServerGameClients	18	18	18	same reported sequence	same reported sequence
+IServerGameDLL	42	42	42	same reported sequence	same reported sequence
+IServerGameEnts	7	8	7	signature, ownership, or slot changes	same reported sequence
+IServerGameTags	1	1	1	same reported sequence	same reported sequence
+IServerNetworkable	10	11	10	signature, ownership, or slot changes	same reported sequence
+IServerPluginHelpers	3	3	3	same reported sequence	same reported sequence
+IServerReplay	2	3	2	signature, ownership, or slot changes	same reported sequence
+IServerTools	33	34	33	signature, ownership, or slot changes	same reported sequence
+IServerTools001	33	34	33	signature, ownership, or slot changes	same reported sequence
+IServerUnknown	6	7	6	signature, ownership, or slot changes	same reported sequence
+IShader	16	16	16	same reported sequence	same reported sequence
+IShaderDynamicAPI	99	100	99	signature, ownership, or slot changes	same reported sequence
+IShaderShadow	52	52	52	same reported sequence	same reported sequence
+IShadowMgr	23	23	23	same reported sequence	same reported sequence
+ISoundEmitterSystemBase	44	44	44	order differs	same reported sequence
+ISourceVirtualReality	26	28	26	signature, ownership, or slot changes	same reported sequence
+ISpatialPartition	34	35	34	signature, ownership, or slot changes	same reported sequence
+IStaticPropMgrClient	15	15	15	order differs	same reported sequence
+IStaticPropMgrServer	8	8	8	order differs	same reported sequence
+IStudioRender	47	47	47	order differs	same reported sequence
+ITexture	30	30	30	same reported sequence	same reported sequence
+ITextureRegenerator	2	2	2	same reported sequence	same reported sequence
+IThreadPool	24	25	24	signature, ownership, or slot changes	same reported sequence
+ITraceFilter	2	2	2	same reported sequence	same reported sequence
+IUniformRandomStream	4	4	4	same reported sequence	same reported sequence
+IUploadGameStats	7	7	7	same reported sequence	same reported sequence
+IVBAllocTracker	3	3	3	same reported sequence	same reported sequence
+IVDebugOverlay	19	19	19	order differs	same reported sequence
+IVEfx	9	9	9	same reported sequence	same reported sequence
+IVEngineClient	139	144	139	signature, ownership, or slot changes	same reported sequence
+IVEngineServer	119	120	119	signature, ownership, or slot changes	same reported sequence
+IVModelInfo	58	59	58	signature, ownership, or slot changes	same reported sequence
+IVModelInfoClient	59	60	59	signature, ownership, or slot changes	same reported sequence
+IVModelRender	25	25	25	same reported sequence	same reported sequence
+IVPhysicsDebugOverlay	9	9	9	order differs	same reported sequence
+IVPhysicsKeyHandler	2	2	2	same reported sequence	same reported sequence
+IVRenderView	52	52	52	order differs	same reported sequence
+IVTFTexture	54	55	54	signature, ownership, or slot changes	same reported sequence
+IVTex	7	7	7	order differs	same reported sequence
+IVideoServices	27	27	27	same reported sequence	same reported sequence
+IVoiceServer	4	5	4	signature, ownership, or slot changes	same reported sequence
+vgui_IClientPanel	28	28	28	same reported sequence	same reported sequence
+vgui_IInput	63	64	63	signature, ownership, or slot changes	same reported sequence
+vgui_IInputInternal	85	86	85	signature, ownership, or slot changes	same reported sequence
+vgui_ILocalize	18	18	18	order differs	same reported sequence
+vgui_IPanel	61	62	61	signature, ownership, or slot changes	same reported sequence
+vgui_IScheme	11	13	11	signature, ownership, or slot changes	same reported sequence
+vgui_ISchemeManager	16	18	16	signature, ownership, or slot changes	same reported sequence
+vgui_ISurface	152	152	152	signature, ownership, or slot changes	same reported sequence
+vgui_ISystem	35	36	35	signature, ownership, or slot changes	same reported sequence
+vgui_IVGui	30	30	30	same reported sequence	same reported sequence
