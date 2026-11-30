@@ -1,0 +1,418 @@
+#include "platform_internal.h"
+
+#include <algorithm>
+#include <array>
+#include <mutex>
+#include <optional>
+#include <string>
+#include <tuple>
+#include <vector>
+
+namespace x86b_platform {
+namespace {
+
+bool onMainThread() {
+    if (pthread_main_np()) return true;
+    SDL_SetError("SDL video operations need the macOS main thread");
+    return false;
+}
+
+template<class... Args, size_t... I>
+auto decode(x86b_thread *t, std::index_sequence<I...>) {
+    constexpr std::array<unsigned, sizeof...(Args) + 1> widths{0, words<Args>...};
+    constexpr auto indices = [](auto lengths) {
+        for (size_t i = 1; i < lengths.size(); ++i) lengths[i] += lengths[i - 1];
+        return lengths;
+    }(widths);
+    return std::tuple<Args...>{arg<Args>(t, indices[I])...};
+}
+
+template<auto Fn, bool Main = false, char Destroy = 0> struct SDLThunk;
+
+template<class R, class... Args, R (*Fn)(Args...), bool Main, char Destroy>
+struct SDLThunk<Fn, Main, Destroy> {
+    static uint32_t call(x86b_thread *t, void *) {
+        if constexpr (Main) {
+            if (!onMainThread()) {
+                if constexpr (std::is_same_v<R, int>) result(t, -1);
+                else result(t, 0);
+                return 0;
+            }
+        }
+        auto args = decode<Args...>(t, std::index_sequence_for<Args...>{});
+        if constexpr (std::is_void_v<R>)
+            std::apply(Fn, args);
+        else {
+            auto value = std::apply(Fn, args);
+            if constexpr (handleKind<R>)
+                result(t, saveHandle(handleKind<R>, value));
+            else if constexpr (std::is_same_v<R, const char *>)
+                result(t, stableString(value));
+            else
+                scalarResult(t, value);
+        }
+        if constexpr (Destroy) forgetHandle(Destroy, x86b_arg(t, 0));
+        return 0;
+    }
+};
+
+uint32_t init(x86b_thread *t, void *) {
+    const auto flags = x86b_arg(t, 0);
+    result(t, (flags & SDL_INIT_VIDEO) && !onMainThread() ? -1 : SDL_InitSubSystem(flags));
+    return 0;
+}
+
+uint32_t quitSubsystem(x86b_thread *t, void *) {
+    const auto flags = x86b_arg(t, 0);
+    if ((flags & SDL_INIT_VIDEO) && !onMainThread()) return 0;
+    SDL_QuitSubSystem(flags);
+    if ((flags & SDL_INIT_AUDIO) && !SDL_WasInit(SDL_INIT_AUDIO)) clearAudioDevices();
+    if ((flags & SDL_INIT_VIDEO) && !SDL_WasInit(SDL_INIT_VIDEO)) {
+        glShutdown();
+        clearHandles("wcd");
+    }
+    if ((flags & SDL_INIT_JOYSTICK) && !SDL_WasInit(SDL_INIT_JOYSTICK)) clearHandles("gj");
+    if ((flags & SDL_INIT_HAPTIC) && !SDL_WasInit(SDL_INIT_HAPTIC)) clearHandles("h");
+    return 0;
+}
+
+void quitSDL() {
+    closeAudioDevices();
+    detachCallbacks();
+    glShutdown();
+    SDL_Quit();
+    clearHandles("wcgjhrsd");
+}
+
+uint32_t quit(x86b_thread *, void *) {
+    if (onMainThread()) quitSDL();
+    return 0;
+}
+
+struct DisplayMode32 {
+    uint32_t format;
+    int32_t w, h, refresh;
+    x86b_gptr driverdata;
+};
+static_assert(sizeof(DisplayMode32) == 20);
+
+template<int (*Fn)(int, SDL_DisplayMode *)>
+uint32_t getDisplayMode(x86b_thread *t, void *) {
+    auto *out = arg<DisplayMode32 *>(t, 1);
+    SDL_DisplayMode mode{};
+    const int status = onMainThread() && out ? Fn(arg<int>(t, 0), &mode) : -1;
+    if (!status) *out = {mode.format, mode.w, mode.h, mode.refresh_rate, saveHandle('d', mode.driverdata)};
+    result(t, status);
+    return 0;
+}
+
+uint32_t setDisplayMode(x86b_thread *t, void *) {
+    const auto *mode = arg<const DisplayMode32 *>(t, 1);
+    const SDL_DisplayMode native = mode ?
+        SDL_DisplayMode{mode->format, mode->w, mode->h, mode->refresh, getHandle('d', mode->driverdata)} :
+        SDL_DisplayMode{};
+    result(t, onMainThread() ? SDL_SetWindowDisplayMode(arg<SDL_Window *>(t, 0), mode ? &native : nullptr) : -1);
+    return 0;
+}
+
+struct WinInfo32 {
+    SDL_version version;
+    int32_t subsystem;
+    uint32_t window, dc, instance;
+};
+static_assert(offsetof(WinInfo32, window) == 8);
+
+uint32_t windowWMInfo(x86b_thread *t, void *) {
+    auto *info = arg<WinInfo32 *>(t, 1);
+    if (onMainThread() && info && info->version.major == 2 && arg<SDL_Window *>(t, 0)) {
+        // The guest selects the Windows arm of SDL_SysWMinfo. Reuse the
+        // logical window token for HWND so Win32 adapters can give it meaning.
+        info->subsystem = 1; // SDL_SYSWM_WINDOWS
+        info->window = x86b_arg(t, 0);
+        info->dc = info->instance = 0;
+        result(t, SDL_TRUE);
+    } else {
+        SDL_SetError("Invalid SDL window or Windows SDL_SysWMinfo version");
+        result(t, SDL_FALSE);
+    }
+    return 0;
+}
+
+uint32_t joystickGUID(x86b_thread *t, void *) {
+    // MSVC i386 cdecl returns the 16-byte GUID through a hidden first argument.
+    const auto out = x86b_arg(t, 0);
+    if (out) {
+        const auto guid = SDL_JoystickGetDeviceGUID(arg<int>(t, 1));
+        static_assert(sizeof(guid) == 16);
+        std::memcpy(x86b_host(out), &guid, sizeof(guid));
+    }
+    result(t, out);
+    return 0;
+}
+
+uint32_t joystickGUIDString(x86b_thread *t, void *) {
+    SDL_JoystickGUID guid;
+    for (unsigned i = 0; i < 4; ++i) {
+        const auto word = x86b_arg(t, i);
+        std::memcpy(guid.data + i * 4, &word, sizeof(word));
+    }
+    SDL_JoystickGetGUIDString(guid, arg<char *>(t, 4), arg<int>(t, 5));
+    return 0;
+}
+
+uint32_t clipboard(x86b_thread *t, void *) {
+    char *text = onMainThread() ? SDL_GetClipboardText() : nullptr;
+    result(t, text ? ownedString(text, std::strlen(text)) : 0);
+    SDL_free(text);
+    return 0;
+}
+
+uint32_t fillMemory(x86b_thread *t, void *) {
+    const auto address = x86b_arg(t, 0);
+    const auto size = x86b_arg(t, 2);
+    if (size) std::memset(x86b_host(address), arg<int>(t, 1), size);
+    result(t, address);
+    return 0;
+}
+
+uint32_t freeMemory(x86b_thread *t, void *) {
+    freeOwned(x86b_arg(t, 0));
+    return 0;
+}
+
+uint32_t rwFromFile(x86b_thread *t, void *) {
+    const auto *filename = arg<const char *>(t, 0);
+    std::string path = filename ? filename : "";
+    std::replace(path.begin(), path.end(), '\\', '/');
+    if (path.starts_with("//?/")) path.erase(0, 4);
+    // The PE filesystem exposes native absolute paths through the Z: drive.
+    if (path.size() >= 3 && (path[0] == 'Z' || path[0] == 'z') && path[1] == ':' && path[2] == '/')
+        path.erase(0, 2);
+    result(t, saveHandle('r', SDL_RWFromFile(path.c_str(), arg<const char *>(t, 1))));
+    return 0;
+}
+
+uint32_t rwClose(x86b_thread *t, void *) {
+    auto *rw = arg<SDL_RWops *>(t, 0);
+    result(t, rw ? SDL_RWclose(rw) : -1);
+    forgetHandle('r', x86b_arg(t, 0));
+    return 0;
+}
+
+uint32_t loadBMP(x86b_thread *t, void *) {
+    auto *rw = arg<SDL_RWops *>(t, 0);
+    const int owned = arg<int>(t, 1);
+    result(t, saveHandle('s', rw ? SDL_LoadBMP_RW(rw, owned) : nullptr));
+    if (owned) forgetHandle('r', x86b_arg(t, 0));
+    return 0;
+}
+
+struct MessageBox32 {
+    uint32_t flags;
+    x86b_gptr window, title, message;
+    int32_t count;
+    x86b_gptr buttons, colors;
+};
+struct MessageButton32 {
+    uint32_t flags;
+    int32_t id;
+    x86b_gptr text;
+};
+static_assert(sizeof(SDL_MessageBoxColorScheme) == 15);
+
+uint32_t messageBox(x86b_thread *t, void *) {
+    const auto *box = arg<const MessageBox32 *>(t, 0);
+    if (!onMainThread() || !box || box->count < 0 || (box->count && !box->buttons)) {
+        result(t, SDL_SetError("Invalid SDL message box"));
+        return 0;
+    }
+    std::vector<SDL_MessageBoxButtonData> buttons;
+    const auto *src = pointerArg<const MessageButton32 *>(box->buttons);
+    for (int i = 0; i < box->count; ++i)
+        buttons.push_back({src[i].flags, src[i].id, pointerArg<const char *>(src[i].text)});
+    const SDL_MessageBoxData native{box->flags, pointerArg<SDL_Window *>(box->window),
+        pointerArg<const char *>(box->title), pointerArg<const char *>(box->message), box->count,
+        buttons.data(), pointerArg<const SDL_MessageBoxColorScheme *>(box->colors)};
+    result(t, SDL_ShowMessageBox(&native, arg<int *>(t, 1)));
+    return 0;
+}
+
+uint32_t createWindow(x86b_thread *t, void *) {
+    SDL_Window *window = nullptr;
+    if (onMainThread()) {
+        auto flags = x86b_arg(t, 5);
+        const bool offscreen = glOffscreen();
+        constexpr char externalContext[] = "SDL_VIDEO_EXTERNAL_CONTEXT";
+        std::optional<std::string> prior;
+        if (offscreen) {
+            flags = (flags & ~SDL_WINDOW_OPENGL) | SDL_WINDOW_HIDDEN;
+            if (const auto *value = SDL_GetHint(externalContext)) prior.emplace(value);
+            SDL_SetHintWithPriority(externalContext, "1", SDL_HINT_OVERRIDE);
+        }
+        window = SDL_CreateWindow(arg<const char *>(t, 0), arg<int>(t, 1), arg<int>(t, 2),
+                                  arg<int>(t, 3), arg<int>(t, 4), flags);
+        if (offscreen) {
+            SDL_ResetHint(externalContext);
+            if (prior) SDL_SetHint(externalContext, prior->c_str());
+        }
+    }
+    result(t, saveHandle('w', window));
+    return 0;
+}
+
+uint32_t glCreateContext(x86b_thread *t, void *) {
+    result(t, onMainThread() ? glCreate(arg<SDL_Window *>(t, 0)) : 0);
+    return 0;
+}
+
+uint32_t glMakeContextCurrent(x86b_thread *t, void *) {
+    result(t, glMakeCurrent(arg<SDL_Window *>(t, 0), x86b_arg(t, 1)));
+    return 0;
+}
+
+uint32_t glDeleteContext(x86b_thread *t, void *) {
+    if (onMainThread()) glDelete(x86b_arg(t, 0));
+    return 0;
+}
+
+uint32_t glLoadLibrary(x86b_thread *t, void *) {
+    result(t, !onMainThread() ? -1 : glOffscreen() ? 0 : SDL_GL_LoadLibrary(arg<const char *>(t, 0)));
+    return 0;
+}
+
+uint32_t glUnloadLibrary(x86b_thread *, void *) {
+    if (onMainThread() && !glOffscreen()) SDL_GL_UnloadLibrary();
+    return 0;
+}
+
+uint32_t glDrawableSize(x86b_thread *t, void *) {
+    const auto size = glOffscreen() ? SDL_GetWindowSize : SDL_GL_GetDrawableSize;
+    if (onMainThread()) size(arg<SDL_Window *>(t, 0), arg<int *>(t, 1), arg<int *>(t, 2));
+    return 0;
+}
+
+uint32_t glSwapWindow(x86b_thread *t, void *) {
+    if (onMainThread() && !glOffscreen()) SDL_GL_SwapWindow(arg<SDL_Window *>(t, 0));
+    return 0;
+}
+
+uint32_t glSwapInterval(x86b_thread *t, void *) {
+    result(t, !onMainThread() ? -1 : glOffscreen() ? 0 : SDL_GL_SetSwapInterval(arg<int>(t, 0)));
+    return 0;
+}
+
+uint32_t glSetAttribute(x86b_thread *t, void *) {
+    if (!onMainThread()) {
+        result(t, -1);
+        return 0;
+    }
+    const auto key = arg<SDL_GLattr>(t, 0);
+    const auto value = arg<int>(t, 1);
+    const int status = SDL_GL_SetAttribute(key, value);
+    if (!status) glRecordAttribute(key, value);
+    result(t, status);
+    return 0;
+}
+
+uint32_t glGetProcAddress(x86b_thread *t, void *) {
+    result(t, glProc(arg<const char *>(t, 0)));
+    return 0;
+}
+
+#define DIRECT(fn) {#fn, SDLThunk<fn>::call}
+#define MAIN(fn) {#fn, SDLThunk<fn, true>::call}
+#define DESTROY(fn, main, kind) {#fn, SDLThunk<fn, main, kind>::call}
+Entry sdlEntries[] = {
+    {"SDL_Init", init},
+    {"SDL_InitSubSystem", init},
+    {"SDL_QuitSubSystem", quitSubsystem},
+    {"SDL_Quit", quit},
+    DIRECT(SDL_SetMainReady), DIRECT(SDL_WasInit), DIRECT(SDL_SetHint), DIRECT(SDL_GetHint), DIRECT(SDL_setenv),
+    DIRECT(SDL_GetError), DIRECT(SDL_ClearError), DIRECT(SDL_GetRevision), DIRECT(SDL_GetVersion),
+    DIRECT(SDL_GetTicks), DIRECT(SDL_Delay), DIRECT(SDL_GetPerformanceCounter), DIRECT(SDL_GetPerformanceFrequency),
+    MAIN(SDL_GetNumVideoDisplays), MAIN(SDL_GetCurrentVideoDriver),
+    MAIN(SDL_GetDisplayBounds), MAIN(SDL_GetDisplayUsableBounds),
+    {"SDL_GetDesktopDisplayMode", getDisplayMode<SDL_GetDesktopDisplayMode>},
+    {"SDL_GetCurrentDisplayMode", getDisplayMode<SDL_GetCurrentDisplayMode>},
+    {"SDL_SetWindowDisplayMode", setDisplayMode},
+    {"SDL_GetWindowWMInfo", windowWMInfo},
+    {"SDL_CreateWindow", createWindow},
+    DESTROY(SDL_DestroyWindow, true, 'w'),
+    MAIN(SDL_GetWindowDisplayIndex), MAIN(SDL_GetWindowFlags), MAIN(SDL_GetWindowGrab),
+    MAIN(SDL_GetWindowPosition), MAIN(SDL_GetWindowSize), MAIN(SDL_GetWindowID),
+    MAIN(SDL_HideWindow), MAIN(SDL_RaiseWindow), MAIN(SDL_ShowWindow),
+    MAIN(SDL_SetWindowFullscreen), MAIN(SDL_SetWindowBordered), MAIN(SDL_SetWindowGrab),
+    MAIN(SDL_SetWindowPosition), MAIN(SDL_SetWindowSize), MAIN(SDL_SetWindowTitle), MAIN(SDL_SetWindowGammaRamp),
+    MAIN(SDL_SetRelativeMouseMode), MAIN(SDL_GetMouseState), MAIN(SDL_ShowCursor),
+    MAIN(SDL_CreateSystemCursor), DESTROY(SDL_FreeCursor, true, 'c'), MAIN(SDL_SetCursor),
+    MAIN(SDL_WarpMouseInWindow),
+    MAIN(SDL_HasClipboardText), MAIN(SDL_SetClipboardText), {"SDL_GetClipboardText", clipboard},
+    {"SDL_free", freeMemory}, {"SDL_memset", fillMemory}, MAIN(SDL_ShowSimpleMessageBox), {"SDL_ShowMessageBox", messageBox},
+    MAIN(SDL_OpenURL),
+    {"SDL_RWFromFile", rwFromFile}, {"SDL_RWclose", rwClose}, {"SDL_LoadBMP_RW", loadBMP},
+    DESTROY(SDL_FreeSurface, false, 's'), MAIN(SDL_SetWindowIcon),
+    {"SDL_GL_CreateContext", glCreateContext}, {"SDL_GL_DeleteContext", glDeleteContext},
+    {"SDL_GL_MakeCurrent", glMakeContextCurrent}, {"SDL_GL_GetProcAddress", glGetProcAddress},
+    {"SDL_GL_GetDrawableSize", glDrawableSize}, {"SDL_GL_LoadLibrary", glLoadLibrary},
+    {"SDL_GL_UnloadLibrary", glUnloadLibrary}, {"SDL_GL_SwapWindow", glSwapWindow},
+    {"SDL_GL_SetSwapInterval", glSwapInterval}, {"SDL_GL_SetAttribute", glSetAttribute}, MAIN(SDL_GL_GetAttribute),
+    DIRECT(SDL_NumJoysticks), DIRECT(SDL_IsGameController), DIRECT(SDL_GameControllerOpen),
+    DIRECT(SDL_GameControllerGetJoystick), DESTROY(SDL_GameControllerClose, false, 'g'),
+    DIRECT(SDL_JoystickOpen), DESTROY(SDL_JoystickClose, false, 'j'), DIRECT(SDL_JoystickInstanceID),
+    DIRECT(SDL_JoystickNameForIndex), {"SDL_JoystickGetDeviceGUID", joystickGUID},
+    {"SDL_JoystickGetGUIDString", joystickGUIDString},
+    DIRECT(SDL_HapticOpenFromJoystick), DESTROY(SDL_HapticClose, false, 'h'),
+    DIRECT(SDL_HapticRumbleInit), DIRECT(SDL_HapticRumblePlay), DIRECT(SDL_HapticRumbleStop),
+    {}
+};
+#undef DIRECT
+#undef MAIN
+#undef DESTROY
+
+Entry *const tables[]{sdlEntries, audioEntries, eventEntries};
+std::mutex lookupMutex;
+bool active = false;
+} // namespace
+} // namespace x86b_platform
+
+using namespace x86b_platform;
+
+int x86b_platform_init(void) {
+    if (!pthread_main_np() || !x86b_base() || active) return -1;
+    SDL_SetMainReady();
+    active = true;
+    return 0;
+}
+
+int x86b_platform_has_module(const char *dll, void *) {
+    return active && dll && strcasecmp(dll, "sdl2.dll") == 0;
+}
+
+x86b_gptr x86b_platform_resolve(const char *dll, const char *name, unsigned, void *user) {
+    if (!name || !x86b_platform_has_module(dll, user)) return 0;
+    std::lock_guard lock(lookupMutex);
+    for (auto *table : tables) {
+        for (auto *entry = table; entry->name; ++entry) {
+            if (std::strcmp(entry->name, name) != 0) continue;
+            if (!entry->guest) entry->guest = x86b_make_host_stub(entry->call, nullptr, entry->name);
+            return entry->guest;
+        }
+    }
+    return 0;
+}
+
+void x86b_platform_quiesce(void) {
+    if (!active || !pthread_main_np()) return;
+    closeAudioDevices();
+    detachCallbacks();
+}
+
+void x86b_platform_shutdown(void) {
+    if (!active || !pthread_main_np()) return;
+    quitSDL();
+    clearHandles("d");
+    clearGuestStorage();
+    for (auto *table : tables)
+        for (auto *entry = table; entry->name; ++entry) entry->guest = 0;
+    active = false;
+}
