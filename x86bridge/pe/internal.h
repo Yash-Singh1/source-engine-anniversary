@@ -31,6 +31,8 @@ struct Thread {
     x86b_gptr teb = 0;
     x86b_gptr staticTls = 0;
     x86b_gptr tlsExpansion = 0;
+    x86b_gptr socketScratch = 0;
+    x86b_gptr crtScratch = 0;
     std::array<x86b_gptr, SlotCount> fls{};
 };
 struct Symbol {
@@ -124,6 +126,7 @@ struct Api {
 };
 struct ApiTable { const Api *data; size_t size; };
 ApiTable win32Table(std::string_view dll);
+x86b_gptr win32Data(std::string_view dll, std::string_view name);
 ApiTable sourceTable(std::string_view dll);
 x86b_gptr sourceData(std::string_view dll, std::string_view name);
 bool builtin(std::string_view dll);
@@ -133,7 +136,11 @@ void clearShim();
 void clearSource();
 uint32_t raiseException(x86b_thread *, const Api &);
 uint32_t rtlUnwind(x86b_thread *, const Api &);
-void installSeh();
+bool installSeh();
+void clearSeh();
+uint32_t vectoredException(x86b_thread *, const Api &);
+bool installThreadShim();
+void abandonThreadMutexes();
 x86b_gptr getUnhandledFilter();
 
 x86b_value call(x86b_gptr fn, x86b_conv conv, x86b_ret result,

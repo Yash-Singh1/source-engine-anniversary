@@ -26,7 +26,7 @@ constexpr uint32_t UnwindStatus = 0xc0000027;
 
 struct Scratch {
     x86b_gptr base = allocate(4096);
-    static constexpr uint32_t ContextOffset = 128, DispatchOffset = 1024, PointersOffset = 1032;
+    static constexpr uint32_t ContextOffset = 128, DispatchOffset = 1024;
     ~Scratch() { release(base); }
     Record &record() const { return at<Record>(base, 0); }
     Context &context() const { return at<Context>(base, ContextOffset); }
@@ -75,7 +75,7 @@ struct HandlerScope {
     ~HandlerScope() { active = previous; }
 };
 thread_local const HandlerScope *HandlerScope::active = nullptr;
-thread_local bool runningFilter;
+
 
 uint32_t invoke(x86b_thread *thread, const Scratch &scratch, x86b_gptr record, x86b_gptr frame) {
     const HandlerScope handler(frame, x86b_get_reg(thread, X86B_ESP));
@@ -85,73 +85,114 @@ uint32_t invoke(x86b_thread *thread, const Scratch &scratch, x86b_gptr record, x
                  scratch.base + Scratch::DispatchOffset}).u32;
 }
 
-bool dispatch(x86b_thread *thread, uint32_t code, uint32_t flags, const uint32_t *parameters,
-              uint32_t count, x86b_cpu_context &cpu) {
+// Keep dispatch state on the guest stack. The x86 CRT can abandon the
+// handler call and jump directly to a catch frame after RtlUnwind returns.
+struct Dispatch {
+    Record record;
+    Context context;
+    x86b_gptr frame, nestedFrame, collidedFrame;
+    uint32_t nextVectored, vectoredCount;
+    enum Phase { Vectored, Chain, Filter } phase;
+    x86b_gptr pointers[2];
+};
+x86b_gptr dispatcher;
+struct VectoredHandler {
+    uint32_t id;
+    x86b_gptr function;
+};
+std::mutex vectoredLock;
+std::vector<VectoredHandler> vectoredHandlers;
+uint32_t nextVectoredId = 1;
+
+void prepareHandler(x86b_cpu_context &cpu, x86b_gptr state, x86b_gptr handler,
+                    std::initializer_list<uint32_t> args) {
+    const auto stack = state - 16;
+    std::copy(args.begin(), args.end(), guest<uint32_t>(stack));
+    cpu.reg[X86B_ESP] = stack;
+    cpu.reg[X86B_EAX] = handler;
+    cpu.reg[X86B_ESI] = state;
+    cpu.eip = dispatcher;
+}
+
+bool advance(x86b_thread *thread, x86b_gptr state, x86b_cpu_context &cpu) {
+    auto &dispatch = at<Dispatch>(state, 0);
     const auto teb = x86b_get_fs_base(thread);
-    if (!teb) return false;
-    Scratch scratch;
-    if (!scratch.base) return false;
-    auto &record = scratch.record();
-    record = {code, flags, 0, cpu.eip, std::min(count, 15U), {}};
-    if (record.count) memcpy(record.parameters, parameters, record.count * 4);
-    save(scratch.context(), cpu);
-    x86b_gptr nestedFrame = 0;
-    for (auto frame = at<x86b_gptr>(teb, 0); frame != Invalid;) {
+    const x86b_gptr pointers = state + offsetof(Dispatch, pointers);
+    for (; dispatch.nextVectored < dispatch.vectoredCount;) {
+        const auto id = at<uint32_t>(state, sizeof(Dispatch) + 4 * dispatch.nextVectored++);
+        std::lock_guard lock(vectoredLock);
+        const auto handler = std::find_if(vectoredHandlers.begin(), vectoredHandlers.end(),
+                                         [id](const auto &entry) { return entry.id == id; });
+        if (handler == vectoredHandlers.end()) continue;
+        dispatch.phase = Dispatch::Vectored;
+        prepareHandler(cpu, state, handler->function, {pointers});
+        return true;
+    }
+    dispatch.phase = Dispatch::Chain;
+    for (auto frame = dispatch.frame; frame != Invalid;) {
         if (!validFrame(teb, frame)) {
-            record.flags |= InvalidStack;
+            dispatch.record.flags |= InvalidStack;
             break;
         }
         const auto next = at<x86b_gptr>(frame, 0);
-        if (next <= frame || !at<x86b_gptr>(frame, 4)) {
-            record.flags |= InvalidStack;
+        const auto handler = at<x86b_gptr>(frame, 4);
+        if (next <= frame || !handler) {
+            dispatch.record.flags |= InvalidStack;
             break;
         }
-        bool insideHandler = false;
+        bool active = false;
         for (auto *scope = HandlerScope::active; scope; scope = scope->previous) {
             if (frame >= scope->stack && frame <= scope->frame) {
-                insideHandler = true;
+                active = true;
                 break;
             }
         }
-        if (insideHandler) {
-            frame = next;
-            continue;
-        }
-        const auto disposition = invoke(thread, scratch, scratch.base, frame);
-        if (frame == nestedFrame) {
-            nestedFrame = 0;
-            record.flags &= ~NestedCall;
-        }
-        if (disposition == 2) {
-            nestedFrame = std::max(nestedFrame, at<x86b_gptr>(scratch.base, Scratch::DispatchOffset));
-            record.flags |= NestedCall;
-        }
-        if (disposition == 0 && !(record.flags & Noncontinuable)) {
-            restore(cpu, scratch.context());
+        if (!active) {
+            dispatch.frame = frame;
+            dispatch.collidedFrame = 0;
+            prepareHandler(cpu, state, handler, {state, frame, state + uint32_t(offsetof(Dispatch, context)),
+                                                  state + uint32_t(offsetof(Dispatch, collidedFrame))});
             return true;
         }
-        if (disposition != 1 && disposition != 2) break;
         frame = next;
     }
     const auto filter = getUnhandledFilter();
-    if (filter && !runningFilter) {
-        at<x86b_gptr>(scratch.base, Scratch::PointersOffset) = scratch.base;
-        at<x86b_gptr>(scratch.base, Scratch::PointersOffset + 4) = scratch.base + Scratch::ContextOffset;
-        runningFilter = true;
-        const auto disposition = call(filter, X86B_STDCALL, X86B_RET_U32,
-                                      {scratch.base + Scratch::PointersOffset}).u32;
-        runningFilter = false;
-        if (disposition == Invalid && !(record.flags & Noncontinuable)) {
-            restore(cpu, scratch.context());
-            return true;
-        }
+    if (!filter) return false;
+    dispatch.phase = Dispatch::Filter;
+    prepareHandler(cpu, state, filter, {pointers});
+    return true;
+}
+
+bool beginDispatch(x86b_thread *thread, uint32_t code, uint32_t flags, const uint32_t *parameters,
+                   uint32_t count, x86b_cpu_context &cpu, x86b_gptr stack) {
+    const auto teb = x86b_get_fs_base(thread);
+    if (!teb) return false;
+    x86b_gptr state;
+    {
+        std::lock_guard lock(vectoredLock);
+        const auto bytes = sizeof(Dispatch) + 4 * vectoredHandlers.size();
+        if (stack < at<x86b_gptr>(teb, 8) + bytes + 64) return false;
+        state = (stack - bytes) & ~15U;
+        auto &dispatch = at<Dispatch>(state, 0);
+        dispatch = {};
+        dispatch.vectoredCount = vectoredHandlers.size();
+        for (size_t i = 0; i < vectoredHandlers.size(); ++i)
+            at<uint32_t>(state, sizeof(Dispatch) + 4 * i) = vectoredHandlers[i].id;
     }
-    return false;
+    auto &dispatch = at<Dispatch>(state, 0);
+    dispatch.pointers[0] = state;
+    dispatch.pointers[1] = state + uint32_t(offsetof(Dispatch, context));
+    dispatch.record = {code, flags, 0, cpu.eip, std::min(count, 15U), {}};
+    if (dispatch.record.count)
+        memcpy(dispatch.record.parameters, parameters, dispatch.record.count * 4);
+    save(dispatch.context, cpu);
+    dispatch.frame = at<x86b_gptr>(teb, 0);
+    return advance(thread, state, cpu);
 }
 
 int faultHook(x86b_thread *thread, uint32_t code, const uint32_t *parameters, uint32_t count,
               x86b_cpu_context *context) {
-    return dispatch(thread, code, 0, parameters, count, *context);
+    return beginDispatch(thread, code, 0, parameters, count, *context, context->reg[X86B_ESP]);
 }
 
 x86b_cpu_context callerContext(x86b_thread *thread, unsigned words) {
@@ -163,23 +204,97 @@ x86b_cpu_context callerContext(x86b_thread *thread, unsigned words) {
 }
 
 [[noreturn]] void unhandled(const char *source, uint32_t code, uint32_t address) {
-    char text[96];
-    snprintf(text, sizeof(text), "%s: unhandled guest exception 0x%08x at 0x%08x", source, code, address);
+    char text[160];
+    std::unique_lock lock(loaderLock, std::try_to_lock);
+    const auto *module = lock ? containing(address) : nullptr;
+    if (module) {
+        snprintf(text, sizeof(text), "%s: unhandled guest exception 0x%08x at %s+0x%x (%08x)",
+                 source, code, module->name.c_str(), address - module->base, address);
+    } else {
+        snprintf(text, sizeof(text), "%s: unhandled guest exception 0x%08x at 0x%08x", source, code, address);
+    }
     log(text);
     std::abort();
 }
+uint32_t handlerReturned(x86b_thread *thread, void *) {
+    const auto result = arg(thread, 0);
+    const auto state = arg(thread, 1);
+    auto &dispatch = at<Dispatch>(state, 0);
+    x86b_cpu_context cpu{};
+    if ((dispatch.phase == Dispatch::Chain ? result == 0 : result == Invalid) &&
+        !(dispatch.record.flags & Noncontinuable)) {
+        restore(cpu, dispatch.context);
+    } else {
+        if (dispatch.phase == Dispatch::Filter)
+            unhandled("SEH dispatch", dispatch.record.code, dispatch.record.address);
+        if (dispatch.phase == Dispatch::Chain) {
+            if (result != 1 && result != 2)
+                unhandled("SEH dispatch", dispatch.record.code, dispatch.record.address);
+            if (dispatch.frame == dispatch.nestedFrame) {
+                dispatch.nestedFrame = 0;
+                dispatch.record.flags &= ~NestedCall;
+            }
+            if (result == 2) {
+                dispatch.nestedFrame = std::max(dispatch.nestedFrame, dispatch.collidedFrame);
+                dispatch.record.flags |= NestedCall;
+            }
+            dispatch.frame = at<x86b_gptr>(dispatch.frame, 0);
+        }
+        if (!advance(thread, state, cpu)) {
+            if (dispatch.record.code == 0xc0000005 && dispatch.record.count >= 2) {
+                char report[160];
+                snprintf(report, sizeof(report), "guest access violation type %u at %08x (eax=%08x ecx=%08x edx=%08x)",
+                         dispatch.record.parameters[0], dispatch.record.parameters[1],
+                         dispatch.context.eax, dispatch.context.ecx, dispatch.context.edx);
+                log(report);
+            }
+            unhandled("SEH dispatch", dispatch.record.code, dispatch.record.address);
+        }
+    }
+    x86b_resume(thread, &cpu);
+    return 0;
+}
 } // namespace
 
-void installSeh() {
+bool installSeh() {
+    dispatcher = allocate(4096);
+    const auto step = x86b_make_host_stub(handlerReturned, nullptr, "PE SEH handler return");
+    if (!dispatcher || !step) return false;
+    // call eax; push esi; push eax; mov eax, step; call eax; ud2
+    uint8_t code[]{0xff, 0xd0, 0x56, 0x50, 0xb8, 0, 0, 0, 0, 0xff, 0xd0, 0x0f, 0x0b};
+    memcpy(code + 5, &step, sizeof(step));
+    memcpy(guest<void>(dispatcher), code, sizeof(code));
+    if (x86b_protect(dispatcher, 4096, X86B_PROT_R | X86B_PROT_X)) return false;
     x86b_set_fault_hook(faultHook);
+    return true;
+}
+
+void clearSeh() {
+    std::lock_guard lock(vectoredLock);
+    vectoredHandlers.clear();
+    nextVectoredId = 1;
+}
+
+uint32_t vectoredException(x86b_thread *thread, const Api &api) {
+    std::lock_guard lock(vectoredLock);
+    if (std::string_view(api.name).starts_with("Remove"))
+        return std::erase_if(vectoredHandlers, [id = arg(thread, 0)](const auto &entry) {
+            return entry.id == id;
+        }) != 0;
+    const auto function = arg(thread, 1);
+    if (!function) return 0;
+    const VectoredHandler handler{nextVectoredId++, function};
+    if (arg(thread, 0)) vectoredHandlers.insert(vectoredHandlers.begin(), handler);
+    else vectoredHandlers.push_back(handler);
+    return handler.id;
 }
 
 uint32_t raiseException(x86b_thread *thread, const Api &api) {
     const uint32_t code = arg(thread, 0);
     auto cpu = callerContext(thread, api.words);
     const auto parameters = guest<uint32_t>(arg(thread, 3));
-    if (!dispatch(thread, code, arg(thread, 1) & Noncontinuable, parameters,
-                  parameters ? arg(thread, 2) : 0, cpu))
+    if (!beginDispatch(thread, code, arg(thread, 1) & Noncontinuable, parameters,
+                       parameters ? arg(thread, 2) : 0, cpu, x86b_get_reg(thread, X86B_ESP)))
         unhandled("RaiseException", code, cpu.eip);
     x86b_resume(thread, &cpu);
     return 0;

@@ -21,6 +21,9 @@ typedef struct {
     // Optional. Make a named engine module visible to LoadLibrary even when
     // there is no guest PE on disk. Its exports are supplied by resolve.
     int (*has_module)(const char *dll, void *user);
+    // Optional G1 directory. Guest Source DLLs here precede the mod bin
+    // directory and the built-in Source DLL shims.
+    const char *guest_bin_directory;
 } x86bp_config;
 
 int x86bp_init(const x86bp_config *config);

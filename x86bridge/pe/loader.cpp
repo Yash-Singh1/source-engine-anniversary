@@ -19,6 +19,7 @@ std::string binDirectory, executable, commandLine;
 std::filesystem::path currentDirectory;
 x86b_gptr peb, mainModule;
 bool inspectOnly;
+static std::filesystem::path guestBinDirectory;
 
 namespace {
 x86bp_config config{};
@@ -134,6 +135,7 @@ void threadHook(x86b_thread *core, int attach) {
             }
         }
     }
+    abandonThreadMutexes();
     for (const auto &module : modules) removeTls(*thread, *module);
     std::erase(threads, thread);
     x86b_set_fs_base(core, 0);
@@ -141,6 +143,8 @@ void threadHook(x86b_thread *core, int attach) {
     release(thread->teb);
     release(thread->staticTls);
     release(thread->tlsExpansion);
+    release(thread->socketScratch);
+    heapFree(thread->crtScratch);
     if (core == initialThread) initialThread = nullptr;
     delete thread;
 }
@@ -486,6 +490,10 @@ x86b_gptr exportAddress(Module &module, const char *name, unsigned ordinal,
     }
     if (module.builtin) {
         if (name) {
+            if (auto address = win32Data(module.name, key)) {
+                binding = X86BP_RESOLVED;
+                return address;
+            }
             if (auto address = sourceData(module.name, key)) {
                 binding = key == "g_pThreadPool" || key == "g_Telemetry" || key == "vtune" ||
                           key == "g_pSteamClientGameServer" ? X86BP_STUBBED : X86BP_RESOLVED;
@@ -646,22 +654,36 @@ Module *acquire(std::string_view name) {
     auto module = std::make_unique<Module>();
     auto &m = *module;
     m.name = key;
-    m.builtin = builtin(key) || key.starts_with("api-ms-win-") || key.starts_with("ext-ms-win-");
-    m.pinned = m.builtin;
-    m.loading = true;
-    m.path = m.builtin ? std::filesystem::path("/Windows/System32") / key : hostPath(name);
-    if (!m.builtin) {
-        std::error_code ec;
-        if (name.find_first_of("/\\:") == name.npos)
-            m.path = hostPath(windowsPath(std::filesystem::path(binDirectory) / key));
-        if (!std::filesystem::is_regular_file(m.path, ec)) {
-            if (!config.has_module || !config.has_module(key.c_str(), config.user)) {
-                error("module not found: " + std::string(name));
-                return nullptr;
-            }
-            m.builtin = true;
-        }
+    const bool explicitPath = name.find_first_of("/\\:") != name.npos;
+    const bool sourceShim = sourceTable(key).size != 0;
+    const auto search = [&](const std::filesystem::path &directory) {
+        return hostPath(windowsPath(directory / key));
+    };
+    std::error_code ec;
+    if (explicitPath) {
+        m.path = hostPath(name);
+    } else if (!guestBinDirectory.empty()) {
+        m.path = search(guestBinDirectory);
+        if (!std::filesystem::is_regular_file(m.path, ec))
+            m.path = search(binDirectory);
+    } else {
+        m.path = search(binDirectory);
     }
+    const bool system = key.starts_with("api-ms-win-") || key.starts_with("ext-ms-win-") ||
+                        (builtin(key) && !sourceShim);
+    const bool disk = !system && (!sourceShim || !guestBinDirectory.empty()) &&
+                      std::filesystem::is_regular_file(m.path, ec);
+    if (!disk) {
+        if (!system && !sourceShim &&
+            (!config.has_module || !config.has_module(key.c_str(), config.user))) {
+            error("module not found: " + std::string(name));
+            return nullptr;
+        }
+        m.builtin = true;
+        m.pinned = system || sourceShim;
+        m.path = std::filesystem::path("/Windows/System32") / key;
+    }
+    m.loading = true;
     if (!(m.builtin ? createStubImage(m) : loadImage(m))) {
         if (m.base) x86b_unmap(m.base, m.size);
         return nullptr;
@@ -739,6 +761,9 @@ int x86bp_init(const x86bp_config *options) {
     config = *options;
     inspectOnly = config.inspect_only;
     binDirectory = std::filesystem::absolute(config.bin_directory).lexically_normal().string();
+    guestBinDirectory = config.guest_bin_directory
+        ? std::filesystem::absolute(config.guest_bin_directory).lexically_normal()
+        : std::filesystem::path{};
     currentDirectory = std::filesystem::path(binDirectory).parent_path();
     executable = config.executable ? config.executable : (currentDirectory / "hl2.exe").string();
     commandLine = config.command_line ? config.command_line : '"' + windowsPath(executable) + '"';
@@ -759,7 +784,10 @@ int x86bp_init(const x86bp_config *options) {
     at<x86b_gptr>(peb, 0x0c) = ldr;
     at<x86b_gptr>(peb, 0x10) = params;
     at<x86b_gptr>(peb, 0x18) = 0x100; // GetProcessHeap pseudo-handle
-    at<uint32_t>(peb, 0xa4) = 10;
+    at<uint32_t>(peb, 0xa4) = 6;
+    at<uint32_t>(peb, 0xa8) = 1;
+    at<uint16_t>(peb, 0xac) = 7601;
+    at<uint16_t>(peb, 0xae) = 0x100;
     at<uint32_t>(peb, 0xb0) = 2;
     at<uint32_t>(ldr, 0) = 0x30;
     at<uint8_t>(ldr, 4) = 1;
@@ -783,8 +811,7 @@ int x86bp_init(const x86bp_config *options) {
     }
     x86b_set_symbolizer(symbolize);
     x86b_set_thread_hook(threadHook);
-    installSeh();
-    if (!x86b_current_thread()) {
+    if (!installSeh() || !installThreadShim() || !x86b_current_thread()) {
         x86bp_shutdown();
         return -1;
     }
@@ -810,6 +837,7 @@ void x86bp_shutdown(void) {
     for (const auto &module : modules) x86b_unmap(module->base, module->size);
     modules.clear();
     attachOrder.clear();
+    clearSeh();
     clearShim();
     clearSource();
     while (!allocations.empty()) release(allocations.begin()->first);

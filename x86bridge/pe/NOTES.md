@@ -59,6 +59,45 @@ lookups from the FEX run. To regenerate it, capture both output streams
 with tracing enabled and give the log to `inventory.py --runtime-trace`.
 `X86B_CORE_BUILD` selects the core build directory for the tests.
 
+## G1 guest engine
+
+Set `guest_bin_directory` to the guest build's `out/bin` and
+`bin_directory` to the mod's `bin`. The loader searches the guest bin first
+for DLL basenames, then the mod bin. Guest Source DLLs take precedence over
+the built-in Source shims in this profile. A basename resolves to one
+module instance. Pass the launcher arguments in `command_line`, and
+register the SDL platform resolver through `resolve` and `has_module`.
+
+The arm64 tests use the real guest tier0 and vstdlib. They run four jobs on
+two guest workers, exercise the worker pool's suspend and resume messaging,
+and stop the pool. They also send a UDP datagram over loopback, test mixed-case
+file access, overlapped I/O, named file mappings, wait-all, mutexes, registry
+values, and Windows version reporting. The exception fixture links the
+VS2013 static CRT into two Clang-built PE32 DLLs. It checks a typed catch
+across DLLs, destructor order, rethrow, and vectored exception dispatch.
+
+```sh
+x86bridge/tests/run-guest-eh.sh
+x86bridge/tests/run-guest-engine.sh --services
+x86bridge/tests/run-guest-engine.sh --coverage
+x86bridge/tests/run-guest-engine.sh --all
+x86bridge/tests/run-guest-engine.sh --vpk
+```
+
+The coverage test resolves each name and ordinal in
+`guest-build/out/win32-imports-needed.txt`. The attachment test runs each
+packaged DLL in its own process through `DLL_PROCESS_ATTACH`. The VPK test
+initializes `filesystem_stdio.dll`, mounts the Mapbase shared VPK, and
+verifies the 886-byte `scripts/talker/mapbase.txt` by CRC32. It accepts an
+explicit filesystem DLL path after `--vpk` for testing a scratch build.
+
+The tested package's `filesystem_stdio.dll` and `GameUI.dll` fault during a
+Crypto++ base constructor. A scratch-only relink qualified the call to
+`IteratedHashWithStaticTransform::Init()` in `iterhash.h` to avoid a virtual
+call through the base object's unset vtable. With those scratch DLLs,
+all 32 packaged DLLs passed attachment in one process and the VPK test passed.
+The scratch relinks emitted Crypto++ integrity-check warnings.
+
 ## Factory bindings
 
 The six DLLs have no static `CreateInterface` imports. All six export it.
@@ -94,11 +133,11 @@ Win32 TLS/FLS storage, and an SEH dispatcher on top. Crash reports use the
 module RVA and the nearest named export when available.
 
 The SEH dispatcher uses the integer and control parts of the x86 exception
-context. It has fixture coverage for basic SEH dispatch and unwinding.
-There is no fixture for a real MSVC C++ catch, collided unwind across
-nested native calls, fully populated floating-point context, vectored
-handlers or delay-load failure recovery. An unresolved delay import
-currently terminates the guest run with its qualified symbol name.
+context. Handlers run directly on the guest stack so the MSVC CRT can jump
+to a catch continuation after `RtlUnwind`. Collided unwind across native
+callbacks, the floating-point context, and delay-load failure recovery
+remain unverified. An unresolved delay import currently terminates the
+guest run with its qualified symbol name.
 
 The PE field layout follows the [PE format specification](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format).
 The callback order and x86 unwind behavior were checked against the
@@ -112,10 +151,12 @@ and [Wine i386 exception implementation](https://github.com/wine-mirror/wine/blo
   and loader operations. It uses a guest-local current directory and
   environment. `C:` points to the mod root and `Z:` maps host absolute
   paths. Process enumeration exposes the emulated process. Process
-  launch/termination, shell execution, named file mapping, full console
-  and UI behavior, and several optional CRT APIs remain partial or
-  unavailable. Unsupported bound functions return documented-style
-  failure values and log their names once.
+  launch/termination, shell execution, full console and UI behavior, and
+  several optional CRT APIs remain partial. File mappings use Darwin VM
+  mappings. Overlapped operations perform positioned I/O and complete
+  inline. Suspend and resume cover workers before their entry points run.
+  Unsupported bound functions return failure values and log their names
+  once.
 - Modern MSVC CRT lookup strings include FLS functions, NLS functions,
   `InitializeCriticalSectionEx`, `GetSystemTimePreciseAsFileTime`,
   `GetTempPath2W` and app policy. Ancillary DLLs also contain old CRT
@@ -131,11 +172,11 @@ and [Wine i386 exception implementation](https://github.com/wine-mirror/wine/blo
   Alloc at 1, Realloc at 3, Free at 5 and GetSize at 8, as verified in
   the Windows call sites. The older local header declaration order
   differs from the binary vtable order.
-- Basic tier0 locking, event, TLS and thread operations use guest-aware
-  implementations. Worker message exchange, thread pool scheduling,
-  profiling and telemetry are incomplete. KeyValues symbol IDs stay in
-  the guest, so any KeyValues data crossing into native code needs
-  translation.
+- The built-in tier0 and vstdlib shims cover basic locking, events, TLS
+  and thread operations. G1 runs worker messaging and pool scheduling in
+  the file-backed tier0 and vstdlib. Profiling and telemetry in the
+  built-in shims remain partial. KeyValues symbol IDs stay in the guest,
+  so any KeyValues data crossing into native code needs translation.
 - Steam API initialization returns false for offline use. Handles and
   interfaces are null, callbacks are inert, and the shim opens no Steam
   connection. The headless tests did not run client/server Init or gameplay.
