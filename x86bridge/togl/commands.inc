@@ -1,0 +1,17 @@
+// Native methods that return S_OK or void. Arguments exclude the device.
+// The last column is the number of DWORDs per copied shader constant.
+TOGL_COMMAND(SetRenderState, 1, 2, 0)
+TOGL_COMMAND(SetTextureNonInline, 1, 2, 0)
+TOGL_COMMAND(SetIndicesNonInline, 1, 1, 0)
+TOGL_COMMAND(SetStreamSourceNonInline, 0, 4, 0)
+TOGL_COMMAND(SetSamplerStateNonInline, 1, 3, 0)
+TOGL_SAMPLERS(SetSamplerStatesNonInline, 1, 7, 0)
+TOGL_COMMAND(SetPixelShaderNonInline, 1, 1, 0)
+TOGL_COMMAND(SetPixelShaderConstantFNonInline, 1, 3, 4)
+TOGL_COMMAND(SetVertexShaderNonInline, 1, 1, 0)
+TOGL_COMMAND(SetVertexShaderConstantFNonInline, 1, 3, 4)
+TOGL_COMMAND(SetVertexShaderConstantBNonInline, 1, 3, 1)
+TOGL_COMMAND(SetVertexShaderConstantINonInline, 1, 3, 4)
+TOGL_COMMAND(SetPixelShaderConstantB, 1, 3, 1)
+TOGL_COMMAND(SetVertexDeclarationNonInline, 1, 1, 0)
+TOGL_COMMAND(SetMaxUsedVertexShaderConstantsHintNonInline, 1, 1, 0)

@@ -63,6 +63,8 @@ int main(int argc, char **argv) {
     const auto device = words[16];
     require(device != 0, "D3D9 device proxy");
 
+    const char *setting = std::getenv("X86B_TOGL_BATCH");
+    const bool batch = !setting || strcmp(setting, "0") != 0;
     call("togl.dll", "?ReleaseThreadOwnership@IDirect3DDevice9@@QAGXXZ", {device}, X86B_STDCALL);
     std::thread render([&] {
         call("togl.dll", "?AcquireThreadOwnership@IDirect3DDevice9@@QAGXXZ", {device}, X86B_STDCALL);
@@ -110,10 +112,10 @@ int main(int argc, char **argv) {
             0x02000001, 0xc00f0000, 0x90e40000,
             0x02000001, 0xd00f0000, 0x90e40001, 0x0000ffff
         };
-        // D3D9 ps_2_0 returns the interpolated color.
+        // D3D9 ps_2_0 multiplies the interpolated color by c0.
         const uint32_t ps[]{
             0xffff0200, 0x0200001f, 0x80000000, 0x900f0000,
-            0x02000001, 0x800f0800, 0x90e40000, 0x0000ffff
+            0x03000005, 0x800f0800, 0x90e40000, 0xa0e40000, 0x0000ffff
         };
         const uint32_t decl[]{0, 2, 12 << 16, 4 | (10 << 16), 255, 17};
         memcpy(words + 32, vs, sizeof(vs));
@@ -126,16 +128,32 @@ int main(int argc, char **argv) {
             {device, memory + 192, memory + 100, memory + 288, memory + 288, 0});
         d3d("?CreateVertexDeclaration@IDirect3DDevice9@@QAGJPBU_D3DVERTEXELEMENT9@@PAPAUIDirect3DVertexDeclaration9@@@Z",
             {device, memory + 256, memory + 104});
+        constexpr auto renderState = "?SetRenderState@IDirect3DDevice9@@QAGJW4_D3DRENDERSTATETYPE@@K@Z";
+        const auto *thread = x86b_current_thread();
+        // Refill the command buffer several times before a synchronous call.
+        const auto start = x86b_host_calls(thread);
+        for (int i = 0; i < 2300; ++i) d3d(renderState, {device, 7, uint32_t(i % 2)});
+        const auto crossings = x86b_host_calls(thread) - start;
+        require(batch ? crossings > 0 && crossings < 10 : crossings == 2300,
+                "Bounded batch fallback");
+        d3d("?GetRenderTarget@IDirect3DDevice9@@QAGJKPAPAUIDirect3DSurface9@@@Z", {device, 0, memory + 108});
+        const auto beforeBindings = x86b_host_calls(thread);
         d3d("?SetVertexShaderNonInline@IDirect3DDevice9@@QAGJPAUIDirect3DVertexShader9@@@Z", {device, words[24]});
         d3d("?SetPixelShaderNonInline@IDirect3DDevice9@@QAGJPAUIDirect3DPixelShader9@@@Z", {device, words[25]});
         d3d("?SetVertexDeclarationNonInline@IDirect3DDevice9@@QAGJPAUIDirect3DVertexDeclaration9@@@Z", {device, words[26]});
         buffer("?SetStreamSourceNonInline@IDirect3DDevice9@@QAEJIPAUIDirect3DVertexBuffer9@@II@Z",
                device, {0, vertexBuffer, 0, 16});
         d3d("?SetIndicesNonInline@IDirect3DDevice9@@QAGJPAUIDirect3DIndexBuffer9@@@Z", {device, indexBuffer});
-        d3d("?SetRenderState@IDirect3DDevice9@@QAGJW4_D3DRENDERSTATETYPE@@K@Z", {device, 22, 1});
-        d3d("?SetRenderState@IDirect3DDevice9@@QAGJW4_D3DRENDERSTATETYPE@@K@Z", {device, 7, 0});
+        d3d(renderState, {device, 22, 1});
+        d3d(renderState, {device, 7, 0});
+        constexpr uint32_t constantsOffset = 320;
+        const float tint[]{1, 1, 1, 1};
+        memcpy(words + constantsOffset / 4, tint, sizeof(tint));
+        d3d("?SetPixelShaderConstantFNonInline@IDirect3DDevice9@@QAGJIPBMI@Z",
+            {device, 0, memory + constantsOffset, 1});
+        memset(words + constantsOffset / 4, 0, sizeof(tint));
+        require(x86b_host_calls(thread) - beforeBindings == (batch ? 0 : 8), "Binding crossings");
         d3d("?DrawIndexedPrimitive@IDirect3DDevice9@@QAGJW4_D3DPRIMITIVETYPE@@HIIII@Z", {device, 4, 0, 0, 3, 0, 1});
-        d3d("?GetRenderTarget@IDirect3DDevice9@@QAGJKPAPAUIDirect3DSurface9@@@Z", {device, 0, memory + 108});
         d3d(lock, {words[27], memory + 76, 0, 0x10});
         const auto *target = static_cast<const uint8_t *>(x86b_host(words[20]));
         auto *pixel = target + 240 * words[19] + 320 * 4;
@@ -145,8 +163,11 @@ int main(int argc, char **argv) {
         for (const auto resource : {words[24], words[25], words[26], indexBuffer})
             call("togl.dll", "X86BridgeToGLRelease", {resource, 0});
 
-        for (const auto object : {vertexBuffer, surface, texture})
+        for (const auto object : {vertexBuffer, surface})
             call("togl.dll", "X86BridgeToGLRelease", {object, 0});
+        // Release must replay the pending binding before it frees the proxy.
+        d3d("?SetTextureNonInline@IDirect3DDevice9@@QAGJKPAUIDirect3DBaseTexture9@@@Z", {device, 0, texture});
+        call("togl.dll", "X86BridgeToGLRelease", {texture, 0});
         // The native renderer processes deferred texture deletes at Present.
         d3d("?Present@IDirect3DDevice9@@QAGJPBUtagRECT@@0PAXPBU_RGNDATA@@@Z", {device, 0, 0, 0, 0});
         call("togl.dll", "?ReleaseThreadOwnership@IDirect3DDevice9@@QAGXXZ", {device}, X86B_STDCALL);

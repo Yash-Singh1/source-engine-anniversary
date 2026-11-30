@@ -20,6 +20,7 @@ extern "C" void glDeleteVertexArraysAPPLE(GLsizei, const GLuint *);
 
 namespace x86b_platform {
 thread_local uint64_t glCalls;
+void (*beforeGuestGL)();
 namespace {
 
 #if !defined(__arm64__) || !defined(__APPLE__)
@@ -271,6 +272,7 @@ template<Id id, class R, class... Args> struct GLThunk<id, R(Args...)> {
     }
 
     static uint32_t call(x86b_thread *t, void *native) {
+        guestGLBarrier();
         ++glCalls;
         if constexpr (id == Id::glBindVertexArray || id == Id::glGenVertexArrays ||
                       id == Id::glDeleteVertexArrays) {

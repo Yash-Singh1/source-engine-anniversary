@@ -32,6 +32,15 @@ thread ownership calls transfer that same context between the main and
 queued material threads. Native Present uses the platform swap and frame
 statistics.
 
+Native togl records state setters and shader-constant uploads in a per-device
+guest command buffer on the thread that owns the CGL context. Uploads copy
+their input when recorded. All synchronous D3D9 adapters replay pending
+commands in order before running, including draws that can fail, locks,
+queries, reference operations, Present and thread ownership transfers. A
+record that does not fit takes the same synchronous path. Direct guest GL
+calls also drain the queue before touching the shared context. Set
+`X86B_TOGL_BATCH=0` to run the synchronous adapters for every call.
+
 The bridge widens presentation parameters and translates SDL window tokens,
 resource pointers, object outputs and locked records. Native textures
 allocate backing in the 4 GiB guest window, so texture locks and readback

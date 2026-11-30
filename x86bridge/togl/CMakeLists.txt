@@ -1,10 +1,26 @@
 enable_language(OBJCXX)
 find_package(SDL2 CONFIG REQUIRED)
+find_program(X86B_GUEST_CLANG NAMES clang HINTS /opt/homebrew/opt/llvm/bin REQUIRED)
+find_program(X86B_GUEST_OBJCOPY NAMES llvm-objcopy HINTS /opt/homebrew/opt/llvm/bin REQUIRED)
+find_program(X86B_XXD NAMES xxd REQUIRED)
+
+set(guest_batch "${CMAKE_CURRENT_BINARY_DIR}/togl_guest.inc")
+add_custom_command(
+  OUTPUT "${guest_batch}"
+  BYPRODUCTS togl_guest.obj togl_guest.bin togl_guest-copy.obj
+  COMMAND "${X86B_GUEST_CLANG}" -target i686-pc-windows-msvc -c
+          "${CMAKE_CURRENT_SOURCE_DIR}/guest_batch.S" -o togl_guest.obj
+  COMMAND "${X86B_GUEST_OBJCOPY}" --dump-section .text=togl_guest.bin togl_guest.obj togl_guest-copy.obj
+  COMMAND "${X86B_XXD}" -i togl_guest.bin "${guest_batch}"
+  DEPENDS guest_batch.S guest_layout.h commands.inc
+  WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}"
+  VERBATIM
+)
 
 set(source "${PROJECT_SOURCE_DIR}/..")
 set(togl "${source}/togl/linuxwin")
 add_library(x86bridge_native_togl STATIC
-  bridge.cpp launcher.cpp
+  bridge.cpp launcher.cpp "${guest_batch}"
   "${togl}/dx9asmtogl2.cpp" "${togl}/dxabstract.cpp"
   "${togl}/glentrypoints.cpp" "${togl}/glmgr.cpp" "${togl}/glmgrbasics.cpp"
   "${togl}/cglmtex.cpp" "${togl}/cglmfbo.cpp" "${togl}/cglmprogram.cpp"
@@ -13,6 +29,7 @@ add_library(x86bridge_native_togl STATIC
 )
 target_compile_features(x86bridge_native_togl PRIVATE cxx_std_17)
 target_include_directories(x86bridge_native_togl PRIVATE
+  "${CMAKE_CURRENT_BINARY_DIR}"
   "${source}/public" "${source}/public/tier0" "${source}/public/tier1"
   "${source}/common" "${PROJECT_SOURCE_DIR}/platform" "${PROJECT_SOURCE_DIR}/include")
 target_compile_definitions(x86bridge_native_togl PRIVATE

@@ -57,6 +57,9 @@ if(TARGET x86bridge_native_togl)
     set_property(TARGET x86b_native_togl_tests APPEND PROPERTY BUILD_RPATH "${X86B_NATIVE_SOURCE_BUILD}/${lib}")
   endforeach()
   add_test(NAME x86bridge-native-togl COMMAND x86b_native_togl_tests)
+  add_test(NAME x86bridge-native-togl-unbatched COMMAND x86b_native_togl_tests)
   set_tests_properties(x86bridge-native-togl PROPERTIES TIMEOUT 30
-    ENVIRONMENT "SDL_VIDEODRIVER=offscreen;SDL_AUDIODRIVER=dummy")
+    ENVIRONMENT "SDL_VIDEODRIVER=offscreen;SDL_AUDIODRIVER=dummy;X86B_TOGL_BATCH=1")
+  set_tests_properties(x86bridge-native-togl-unbatched PROPERTIES TIMEOUT 30
+    ENVIRONMENT "SDL_VIDEODRIVER=offscreen;SDL_AUDIODRIVER=dummy;X86B_TOGL_BATCH=0")
 endif()

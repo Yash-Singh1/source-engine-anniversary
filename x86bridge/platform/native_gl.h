@@ -17,4 +17,9 @@ bool backgroundMode();
 void *getHandle(char kind, x86b_gptr token);
 extern thread_local uint64_t glCalls;
 extern thread_local uint64_t d3dCalls;
+// Native togl installs a barrier for guest GL calls on its shared context.
+extern void (*beforeGuestGL)();
+inline void guestGLBarrier() {
+    if (beforeGuestGL) beforeGuestGL();
+}
 } // namespace x86b_platform

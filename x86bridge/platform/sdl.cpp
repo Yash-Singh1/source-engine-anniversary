@@ -311,16 +311,19 @@ uint32_t createWindow(x86b_thread *t, void *) {
 }
 
 uint32_t glCreateContext(x86b_thread *t, void *) {
+    guestGLBarrier();
     result(t, onMainThread() ? glCreate(arg<SDL_Window *>(t, 0)) : 0);
     return 0;
 }
 
 uint32_t glMakeContextCurrent(x86b_thread *t, void *) {
+    guestGLBarrier();
     result(t, glMakeCurrent(arg<SDL_Window *>(t, 0), x86b_arg(t, 1)));
     return 0;
 }
 
 uint32_t glDeleteContext(x86b_thread *t, void *) {
+    guestGLBarrier();
     if (onMainThread()) glDelete(x86b_arg(t, 0));
     return 0;
 }
@@ -395,11 +398,13 @@ void frameStats(std::chrono::steady_clock::time_point before) {
 }
 
 uint32_t glSwapWindow(x86b_thread *t, void *) {
+    guestGLBarrier();
     swapWindow(arg<SDL_Window *>(t, 0));
     return 0;
 }
 
 uint32_t glSwapInterval(x86b_thread *t, void *) {
+    guestGLBarrier();
     result(t, glOffscreen() ? 0 : SDL_GL_SetSwapInterval(arg<int>(t, 0)));
     return 0;
 }

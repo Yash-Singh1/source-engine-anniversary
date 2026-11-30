@@ -1,5 +1,6 @@
 #include "x86bridge_togl.h"
 #include "launcher.h"
+#include "guest_layout.h"
 
 #include "togl/linuxwin/dxabstract.h"
 #include "tier0/icommandline.h"
@@ -8,6 +9,7 @@
 
 #include <SDL.h>
 #include <array>
+#include <cstdlib>
 #include <cstring>
 #include <limits>
 #include <mutex>
@@ -24,9 +26,30 @@ struct Proxy32 {
     x86b_gptr vtable;
     int32_t unusedRefCount;
     int32_t nativeMarker;
-    uint32_t reserved;
+    x86b_gptr batch;
 };
 static_assert(sizeof(Proxy32) == 16);
+static_assert(offsetof(Proxy32, batch) == TOGL_PROXY_BATCH);
+
+struct CommandBuffer {
+    uint32_t cursor;
+    x86b_gptr stackLow;
+    x86b_gptr stackHigh;
+    uint32_t data[(TOGL_BATCH_SIZE - TOGL_BATCH_DATA) / sizeof(uint32_t)];
+};
+static_assert(sizeof(CommandBuffer) == TOGL_BATCH_SIZE);
+static_assert(offsetof(CommandBuffer, cursor) == TOGL_BATCH_CURSOR);
+static_assert(offsetof(CommandBuffer, stackLow) == TOGL_BATCH_STACK_LOW);
+static_assert(offsetof(CommandBuffer, stackHigh) == TOGL_BATCH_STACK_HIGH);
+static_assert(offsetof(CommandBuffer, data) == TOGL_BATCH_DATA);
+
+// togl grants a thread exclusive use of the device and its CGL context.
+struct ActiveBatch {
+    CommandBuffer *buffer;
+    IDirect3DDevice9 *device;
+};
+thread_local ActiveBatch activeBatch;
+x86b_gptr recorders;
 
 struct Object {
     IUnknown *native = nullptr;
@@ -49,6 +72,10 @@ void *guestPointer(uint32_t address) {
     return x86b_host(address);
 }
 
+Proxy32 &proxy(x86b_gptr address) {
+    return *static_cast<Proxy32 *>(guestPointer(address));
+}
+
 void result(x86b_thread *thread, uint32_t value) {
     x86b_set_reg(thread, X86B_EAX, value);
 }
@@ -67,6 +94,15 @@ template<class T> T *unwrap(x86b_gptr address) {
     return address ? static_cast<T *>(object(address).native) : nullptr;
 }
 
+void setBatchOwner(x86b_gptr address, x86b_thread *thread) {
+    if (auto *buffer = activeBatch.buffer) buffer->stackLow = buffer->stackHigh = 0;
+    activeBatch = {};
+    if (!address || !proxy(address).batch) return;
+    auto *buffer = static_cast<CommandBuffer *>(guestPointer(proxy(address).batch));
+    x86b_stack_bounds(thread, &buffer->stackLow, &buffer->stackHigh);
+    activeBatch = {buffer, unwrap<IDirect3DDevice9>(address)};
+}
+
 x86b_gptr wrap(IUnknown *native) {
     if (!native) return 0;
     std::lock_guard lock(objectsMutex);
@@ -83,8 +119,7 @@ x86b_gptr wrap(IUnknown *native) {
         slot = nextSlot++;
     }
     const x86b_gptr address = proxies + slot * sizeof(Proxy32);
-    *static_cast<Proxy32 *>(guestPointer(address)) =
-        {vtable, 0, (std::numeric_limits<int32_t>::min)(), 0};
+    proxy(address) = {vtable, 0, (std::numeric_limits<int32_t>::min)(), 0};
     objects[slot] = {native, {1, 0}};
     guestObjects.emplace(native, address);
     return address;
@@ -102,6 +137,10 @@ uint32_t ref(x86b_gptr address, unsigned which, bool add) {
     }
     --entry.references[which];
     if (!entry.references[0] && !entry.references[1]) {
+        if (const auto buffer = proxy(address).batch) {
+            if (activeBatch.buffer == guestPointer(buffer)) setBatchOwner(0, nullptr);
+            x86b_unmap(buffer, sizeof(CommandBuffer));
+        }
         guestObjects.erase(native);
         if (entry.shadow) x86b_unmap(entry.shadow, entry.capacity);
         entry = {};
@@ -111,13 +150,11 @@ uint32_t ref(x86b_gptr address, unsigned which, bool add) {
 }
 
 uint32_t addRef(x86b_thread *thread, void *) {
-    ++x86b_platform::d3dCalls;
     ref(x86b_arg(thread, 0), x86b_arg(thread, 1), true);
     return 0;
 }
 
 uint32_t release(x86b_thread *thread, void *) {
-    ++x86b_platform::d3dCalls;
     result(thread, ref(x86b_arg(thread, 0), x86b_arg(thread, 1), false));
     return 0;
 }
@@ -208,34 +245,48 @@ template<auto Member, bool Stdcall> struct Method;
 
 template<class R, class C, class... A, R (C::*Member)(A...), bool Stdcall>
 struct Method<Member, Stdcall> {
-    template<size_t... I>
-    static uint32_t invoke(x86b_thread *thread, std::index_sequence<I...>) {
-        ++x86b_platform::d3dCalls;
-        C *self = unwrap<C>(Stdcall ? x86b_arg(thread, 0) : x86b_get_reg(thread, X86B_ECX));
-        std::tuple<Argument<A>...> args{Argument<A>(x86b_arg(thread, I + Stdcall))...};
-        if (std::apply([](const auto &...arg) { return (arg.valid() && ...); }, args)) {
-            auto call = [&](auto &...arg) { return (self->*Member)(arg.get()...); };
-            if constexpr (std::is_void_v<R>) {
-                std::apply(call, args);
-            } else {
-                const R status = std::apply(call, args);
-                result(thread, uint32_t(status));
-                if constexpr (std::is_same_v<R, HRESULT>) {
-                    if (status >= 0) std::apply([](auto &...arg) { (arg.finish(), ...); }, args);
-                }
-            }
+    template<class Word, size_t... I>
+    static R apply(C *self, Word word, std::index_sequence<I...>) {
+        std::tuple<Argument<A>...> args{Argument<A>(word(I))...};
+        auto call = [&](auto &...arg) { return (self->*Member)(arg.get()...); };
+        if constexpr (std::is_void_v<R>) {
+            std::apply(call, args);
         } else {
-            result(thread, D3DERR_INVALIDCALL);
+            if (!std::apply([](const auto &...arg) { return (arg.valid() && ...); }, args))
+                return static_cast<R>(D3DERR_INVALIDCALL);
+            const R status = std::apply(call, args);
+            if constexpr (std::is_same_v<R, HRESULT>) {
+                if (status >= 0) std::apply([](auto &...arg) { (arg.finish(), ...); }, args);
+            }
+            return status;
         }
+    }
+
+    static uint32_t call(x86b_thread *thread, void *) {
+        C *self = unwrap<C>(Stdcall ? x86b_arg(thread, 0) : x86b_get_reg(thread, X86B_ECX));
+        auto word = [&](size_t i) { return x86b_arg(thread, i + Stdcall); };
+        if constexpr (std::is_void_v<R>)
+            apply(self, word, std::index_sequence_for<A...>{});
+        else
+            result(thread, uint32_t(apply(self, word, std::index_sequence_for<A...>{})));
         return 4 * (sizeof...(A) + Stdcall);
     }
-    static uint32_t call(x86b_thread *thread, void *) {
-        return invoke(thread, std::index_sequence_for<A...>{});
+
+    template<size_t ArgCount, bool CopyConstants>
+    static void replay(IDirect3DDevice9 *device, const uint32_t *words) {
+        static_assert(ArgCount == sizeof...(A));
+        if constexpr (CopyConstants) {
+            static_assert(Stdcall && ArgCount == 3);
+            // The copied record stores start, count, then the constant data.
+            using Data = std::tuple_element_t<1, std::tuple<A...>>;
+            (device->*Member)(words[0], reinterpret_cast<Data>(words + 2), words[1]);
+        } else {
+            apply(device, [words](size_t i) { return words[i]; }, std::index_sequence_for<A...>{});
+        }
     }
 };
 
 uint32_t createD3D9(x86b_thread *thread, void *) {
-    ++x86b_platform::d3dCalls;
     if (!initNativeToGL()) {
         fprintf(stderr, "x86bridge native togl: guest SDL context is missing\n");
         abort();
@@ -245,7 +296,6 @@ uint32_t createD3D9(x86b_thread *thread, void *) {
 }
 
 uint32_t createDevice(x86b_thread *thread, void *) {
-    ++x86b_platform::d3dCalls;
     auto *self = unwrap<IDirect3D9>(x86b_arg(thread, 0));
     const auto focus = x86b_arg(thread, 3);
     const auto *parameters = static_cast<Present32 *>(guestPointer(x86b_arg(thread, 5)));
@@ -256,14 +306,23 @@ uint32_t createDevice(x86b_thread *thread, void *) {
         IDirect3DDevice9 *device = nullptr;
         status = self->CreateDevice(x86b_arg(thread, 1), static_cast<D3DDEVTYPE>(x86b_arg(thread, 2)),
                                     window(focus), x86b_arg(thread, 4), &native, &device);
-        if (status >= 0) *out = wrap(device);
+        if (status >= 0) {
+            *out = wrap(device);
+            if (recorders && *out && !proxy(*out).batch) {
+                auto &address = proxy(*out).batch;
+                address = x86b_map(0, sizeof(CommandBuffer), X86B_PROT_R | X86B_PROT_W);
+                if (address) {
+                    static_cast<CommandBuffer *>(guestPointer(address))->cursor = TOGL_BATCH_DATA;
+                    setBatchOwner(*out, thread);
+                }
+            }
+        }
     }
     result(thread, status);
     return 28;
 }
 
 uint32_t reset(x86b_thread *thread, void *) {
-    ++x86b_platform::d3dCalls;
     auto *self = unwrap<IDirect3DDevice9>(x86b_arg(thread, 0));
     const auto *parameters = static_cast<Present32 *>(guestPointer(x86b_arg(thread, 1)));
     HRESULT status = D3DERR_INVALIDCALL;
@@ -276,7 +335,6 @@ uint32_t reset(x86b_thread *thread, void *) {
 }
 
 uint32_t present(x86b_thread *thread, void *) {
-    ++x86b_platform::d3dCalls;
     auto *self = unwrap<IDirect3DDevice9>(x86b_arg(thread, 0));
     const auto overrideWindow = x86b_arg(thread, 3);
     HRESULT status = D3DERR_INVALIDCALL;
@@ -295,7 +353,6 @@ static_assert(offsetof(D3DADAPTER_IDENTIFIER9, DriverVersion) == 1056);
 static_assert(offsetof(D3DADAPTER_IDENTIFIER9, VideoMemory) == 1080);
 
 uint32_t adapterIdentifier(x86b_thread *thread, void *) {
-    ++x86b_platform::d3dCalls;
     auto *self = unwrap<IDirect3D9>(x86b_arg(thread, 0));
     auto *out = guestPointer(x86b_arg(thread, 3));
     D3DADAPTER_IDENTIFIER9 native{};
@@ -306,19 +363,36 @@ uint32_t adapterIdentifier(x86b_thread *thread, void *) {
     return 16;
 }
 
+void replaySamplerStates(IDirect3DDevice9 *device, const uint32_t *words) {
+    device->SetSamplerStates(words[0], words[1], words[2], words[3],
+                             words[4], words[5], words[6], 0, 0.0f);
+}
+
 uint32_t samplerStates(x86b_thread *thread, void *) {
-    ++x86b_platform::d3dCalls;
     auto *self = unwrap<IDirect3DDevice9>(x86b_arg(thread, 0));
-    self->SetSamplerStates(x86b_arg(thread, 1), x86b_arg(thread, 2), x86b_arg(thread, 3),
-        x86b_arg(thread, 4), x86b_arg(thread, 5), x86b_arg(thread, 6), x86b_arg(thread, 7), 0, 0.0f);
+    uint32_t words[7];
+    for (size_t i = 0; i < std::size(words); ++i) words[i] = x86b_arg(thread, i + 1);
+    replaySamplerStates(self, words);
     return 32;
+}
+
+template<bool Acquire> uint32_t threadOwnership(x86b_thread *thread, void *) {
+    const auto address = x86b_arg(thread, 0);
+    auto *device = unwrap<IDirect3DDevice9>(address);
+    if constexpr (Acquire) {
+        device->AcquireThreadOwnership();
+        setBatchOwner(address, thread);
+    } else {
+        setBatchOwner(0, nullptr);
+        device->ReleaseThreadOwnership();
+    }
+    return 4;
 }
 
 struct LockedRect32 { int32_t pitch; x86b_gptr bits; };
 struct LockedBox32 { int32_t rowPitch, slicePitch; x86b_gptr bits; };
 
 uint32_t lockRect(x86b_thread *thread, void *) {
-    ++x86b_platform::d3dCalls;
     auto *self = unwrap<IDirect3DSurface9>(x86b_arg(thread, 0));
     auto *out = static_cast<LockedRect32 *>(guestPointer(x86b_arg(thread, 1)));
     const auto *region = static_cast<const RECT *>(guestPointer(x86b_arg(thread, 2)));
@@ -336,7 +410,6 @@ uint32_t lockRect(x86b_thread *thread, void *) {
 }
 
 uint32_t lockBox(x86b_thread *thread, void *) {
-    ++x86b_platform::d3dCalls;
     auto *self = unwrap<IDirect3DVolumeTexture9>(x86b_arg(thread, 0));
     const auto level = x86b_arg(thread, 1);
     auto *out = static_cast<LockedBox32 *>(guestPointer(x86b_arg(thread, 2)));
@@ -363,7 +436,6 @@ uint32_t lockBox(x86b_thread *thread, void *) {
 }
 
 template<class Buffer> uint32_t lockBuffer(x86b_thread *thread, void *) {
-    ++x86b_platform::d3dCalls;
     const auto address = x86b_get_reg(thread, X86B_ECX);
     auto &entry = object(address);
     auto *buffer = static_cast<Buffer *>(entry.native);
@@ -409,7 +481,6 @@ template<class Buffer> uint32_t lockBuffer(x86b_thread *thread, void *) {
 }
 
 template<class Buffer, bool Actual> uint32_t unlockBuffer(x86b_thread *thread, void *) {
-    ++x86b_platform::d3dCalls;
     auto &entry = object(x86b_get_reg(thread, X86B_ECX));
     auto *buffer = static_cast<Buffer *>(entry.native);
     const auto size = Actual ? x86b_arg(thread, 0) : entry.lockSize;
@@ -424,6 +495,91 @@ template<class Buffer, bool Actual> uint32_t unlockBuffer(x86b_thread *thread, v
     return Actual ? 8 : 0;
 }
 
+struct Command {
+    std::string_view name;
+    x86b_host_fn synchronous;
+    void (*replay)(IDirect3DDevice9 *, const uint32_t *);
+    uint32_t argc, constantWords;
+    x86b_gptr recorder = 0;
+    x86b_gptr stub = 0;
+};
+
+void flushCommands();
+
+template<x86b_host_fn Call> uint32_t dispatch(x86b_thread *thread, void *context) {
+    ++x86b_platform::d3dCalls;
+    if (recorders) flushCommands();
+    return Call(thread, context);
+}
+
+#define TOGL_NAME_0(name) "?" #name "@IDirect3DDevice9@@QAE"
+#define TOGL_NAME_1(name) "?" #name "@IDirect3DDevice9@@QAG"
+#define TOGL_COMMAND(name, stdcall, argc, vectors) \
+    {TOGL_NAME_##stdcall(name), dispatch<Method<&IDirect3DDevice9::name, stdcall>::call>, \
+     Method<&IDirect3DDevice9::name, stdcall>::replay<argc, vectors != 0>, argc, vectors},
+#define TOGL_SAMPLERS(name, stdcall, argc, vectors) \
+    {TOGL_NAME_##stdcall(name), dispatch<samplerStates>, replaySamplerStates, argc, vectors},
+Command commands[]{
+#include "commands.inc"
+};
+#undef TOGL_SAMPLERS
+#undef TOGL_COMMAND
+#undef TOGL_NAME_1
+#undef TOGL_NAME_0
+
+[[noreturn]] void invalidCommandBuffer() {
+    fputs("x86bridge native togl: invalid command buffer\n", stderr);
+    abort();
+}
+
+void flushCommands() {
+    auto *buffer = activeBatch.buffer;
+    if (!buffer || buffer->cursor == TOGL_BATCH_DATA) return;
+    const auto cursor = buffer->cursor;
+    if (cursor < TOGL_BATCH_DATA || cursor > sizeof(*buffer) || cursor % sizeof(uint32_t))
+        invalidCommandBuffer();
+    auto *device = activeBatch.device;
+    const uint32_t *next = buffer->data;
+    const auto *end = next + (cursor - TOGL_BATCH_DATA) / sizeof(uint32_t);
+    while (next < end) {
+        const auto opcode = *next++;
+        if (opcode >= std::size(commands)) invalidCommandBuffer();
+        const auto &command = commands[opcode];
+        uint32_t size = command.argc;
+        if (command.constantWords) {
+            if (end - next < 2 || next[1] > TOGL_BATCH_MAX_CONSTANTS) invalidCommandBuffer();
+            size = 2 + next[1] * command.constantWords;
+        }
+        if (size > end - next) invalidCommandBuffer();
+        command.replay(device, next);
+        next += size;
+    }
+    buffer->cursor = TOGL_BATCH_DATA;
+}
+
+uint32_t commandFallback(x86b_thread *thread, void *) {
+    const auto opcode = x86b_get_reg(thread, X86B_EAX);
+    if (opcode >= std::size(commands)) invalidCommandBuffer();
+    return commands[opcode].synchronous(thread, nullptr);
+}
+
+#include "togl_guest.inc"
+
+bool initRecorders() {
+    const auto fallback = x86b_make_host_stub(commandFallback, nullptr, "togl!batch fallback");
+    if (!fallback) return false;
+    static_assert(sizeof(togl_guest_bin) <= 16384 - 16);
+    recorders = vtable + 16;
+    auto *code = static_cast<uint8_t *>(guestPointer(recorders));
+    memcpy(code, togl_guest_bin, sizeof(togl_guest_bin));
+    const uint32_t displacement = fallback - (recorders + 5);
+    memcpy(code + 1, &displacement, sizeof(displacement));
+    const auto *offsets = reinterpret_cast<const uint32_t *>(code + 8);
+    for (size_t i = 0; i < std::size(commands); ++i) commands[i].recorder = recorders + offsets[i];
+    x86b_platform::beforeGuestGL = flushCommands;
+    return true;
+}
+
 struct Export {
     std::string_view name;
     x86b_host_fn call;
@@ -432,27 +588,27 @@ struct Export {
 
 // The prefix includes the i386 convention: QAG is stdcall and QAE is thiscall.
 // The effective shaderapidx9 imports contain no overloads within these classes.
-#define STD(cls, name) {"?" #name "@" #cls "@@QAG", Method<&cls::name, true>::call}
-#define THIS(cls, name) {"?" #name "@" #cls "@@QAE", Method<&cls::name, false>::call}
+#define STD(cls, name) {"?" #name "@" #cls "@@QAG", dispatch<Method<&cls::name, true>::call>}
+#define THIS(cls, name) {"?" #name "@" #cls "@@QAE", dispatch<Method<&cls::name, false>::call>}
 #define D3D(name) STD(IDirect3D9, name)
 #define DEVICE(name) STD(IDirect3DDevice9, name)
 #define BUFFER(cls) \
-    {"?Lock@" #cls "@@QAE", lockBuffer<cls>}, \
-    {"?Unlock@" #cls "@@QAE", unlockBuffer<cls, false>}, \
-    {"?UnlockActualSize@" #cls "@@QAE", unlockBuffer<cls, true>}
+    {"?Lock@" #cls "@@QAE", dispatch<lockBuffer<cls>>}, \
+    {"?Unlock@" #cls "@@QAE", dispatch<unlockBuffer<cls, false>>}, \
+    {"?UnlockActualSize@" #cls "@@QAE", dispatch<unlockBuffer<cls, true>>}
 Export exports[]{
-    {"Direct3DCreate9", createD3D9},
-    {"X86BridgeToGLAddRef", addRef},
-    {"X86BridgeToGLRelease", release},
+    {"Direct3DCreate9", dispatch<createD3D9>},
+    {"X86BridgeToGLAddRef", dispatch<addRef>},
+    {"X86BridgeToGLRelease", dispatch<release>},
     D3D(GetAdapterCount), D3D(GetAdapterDisplayMode), D3D(GetAdapterModeCount),
     D3D(GetDeviceCaps), D3D(EnumAdapterModes), D3D(CheckDeviceFormat),
     D3D(CheckDepthStencilMatch), D3D(CheckDeviceMultiSampleType), D3D(CheckDeviceType),
-    {"?GetAdapterIdentifier@IDirect3D9@@QAG", adapterIdentifier},
-    {"?CreateDevice@IDirect3D9@@QAG", createDevice},
-    {"?Present@IDirect3DDevice9@@QAG", present},
-    {"?Reset@IDirect3DDevice9@@QAG", reset},
-    {"?SetSamplerStatesNonInline@IDirect3DDevice9@@QAG", samplerStates},
-    DEVICE(AcquireThreadOwnership), DEVICE(ReleaseThreadOwnership),
+    {"?GetAdapterIdentifier@IDirect3D9@@QAG", dispatch<adapterIdentifier>},
+    {"?CreateDevice@IDirect3D9@@QAG", dispatch<createDevice>},
+    {"?Present@IDirect3DDevice9@@QAG", dispatch<present>},
+    {"?Reset@IDirect3DDevice9@@QAG", dispatch<reset>},
+    {"?AcquireThreadOwnership@IDirect3DDevice9@@QAG", dispatch<threadOwnership<true>>},
+    {"?ReleaseThreadOwnership@IDirect3DDevice9@@QAG", dispatch<threadOwnership<false>>},
     DEVICE(BeginScene), DEVICE(EndScene), DEVICE(Clear),
     DEVICE(CreateCubeTexture), DEVICE(CreateDepthStencilSurface), DEVICE(CreateIndexBuffer),
     DEVICE(CreateOffscreenPlainSurface), DEVICE(CreatePixelShader), DEVICE(CreateQuery),
@@ -463,22 +619,16 @@ Export exports[]{
     DEVICE(GetRenderTarget), DEVICE(GetRenderTargetData), DEVICE(GetFrontBufferData),
     DEVICE(GetTexture), DEVICE(LightEnable), DEVICE(LinkShaderPair), DEVICE(ValidateShaderPair),
     DEVICE(QueryShaderPair), DEVICE(SetClipPlane), DEVICE(SetDepthStencilSurface),
-    DEVICE(SetGammaRamp), DEVICE(SetLight), DEVICE(SetMaterial), DEVICE(SetPixelShaderConstantB),
-    DEVICE(SetPixelShaderConstantI), DEVICE(SetRenderState), DEVICE(SetRenderTarget),
+    DEVICE(SetGammaRamp), DEVICE(SetLight), DEVICE(SetMaterial),
+    DEVICE(SetPixelShaderConstantI), DEVICE(SetRenderTarget),
     DEVICE(SetScissorRect), DEVICE(SetTextureStageState), DEVICE(SetTransform), DEVICE(SetViewport),
     DEVICE(ShowCursor), DEVICE(StretchRect), DEVICE(TestCooperativeLevel), DEVICE(ValidateDevice),
-    DEVICE(SetTextureNonInline), DEVICE(SetIndicesNonInline),
-    THIS(IDirect3DDevice9, SetStreamSourceNonInline), DEVICE(SetSamplerStateNonInline),
-    DEVICE(SetPixelShaderNonInline), DEVICE(SetPixelShaderConstantFNonInline),
-    DEVICE(SetVertexShaderNonInline), DEVICE(SetVertexShaderConstantFNonInline),
-    DEVICE(SetVertexShaderConstantBNonInline), DEVICE(SetVertexShaderConstantINonInline),
-    DEVICE(SetVertexDeclarationNonInline), DEVICE(SetMaxUsedVertexShaderConstantsHintNonInline),
     STD(IDirect3DBaseTexture9, GetType), STD(IDirect3DBaseTexture9, GetLevelCount),
     STD(IDirect3DBaseTexture9, GetLevelDesc), STD(IDirect3DCubeTexture9, GetLevelDesc),
     STD(IDirect3DCubeTexture9, GetCubeMapSurface), STD(IDirect3DVolumeTexture9, GetLevelDesc),
     STD(IDirect3DVolumeTexture9, UnlockBox), STD(IDirect3DTexture9, GetSurfaceLevel),
-    {"?LockBox@IDirect3DVolumeTexture9@@QAG", lockBox},
-    {"?LockRect@IDirect3DSurface9@@QAG", lockRect},
+    {"?LockBox@IDirect3DVolumeTexture9@@QAG", dispatch<lockBox>},
+    {"?LockRect@IDirect3DSurface9@@QAG", dispatch<lockRect>},
     STD(IDirect3DSurface9, UnlockRect), STD(IDirect3DSurface9, GetDesc),
     THIS(IDirect3DResource9, SetPriority), THIS(IDirect3DQuery9, Issue), THIS(IDirect3DQuery9, GetData),
     THIS(IDirect3DIndexBuffer9, GetDesc), BUFFER(IDirect3DIndexBuffer9), BUFFER(IDirect3DVertexBuffer9),
@@ -492,12 +642,16 @@ Export exports[]{
 
 bool x86b_togl_init(int argc, char **argv) {
     CommandLine()->CreateCmdLine(argc, argv);
+    const char *setting = std::getenv("X86B_TOGL_BATCH");
+    const bool batch = !setting || strcmp(setting, "0") != 0;
+    const size_t codeSize = batch ? 16384 : 4096;
+    vtable = x86b_map(0, codeSize, X86B_PROT_R | X86B_PROT_W);
     proxies = x86b_map(0, MaxObjects * sizeof(Proxy32), X86B_PROT_R | X86B_PROT_W);
-    vtable = x86b_map(0, 4096, X86B_PROT_R | X86B_PROT_W);
     if (!proxies || !vtable) return false;
-    const auto stub = x86b_make_host_stub(deletingDestructor, nullptr, "togl!scalar deleting destructor");
+    const auto stub = x86b_make_host_stub(dispatch<deletingDestructor>, nullptr, "togl!scalar deleting destructor");
     *static_cast<x86b_gptr *>(guestPointer(vtable)) = stub;
-    return stub && x86b_protect(vtable, 4096, X86B_PROT_R) == 0;
+    return stub && (!batch || initRecorders()) &&
+           x86b_protect(vtable, codeSize, X86B_PROT_R | (batch ? X86B_PROT_X : 0)) == 0;
 }
 
 x86b_gptr x86b_togl_resolve(const char *dll, const char *name, unsigned ordinal, void *user) {
@@ -505,6 +659,12 @@ x86b_gptr x86b_togl_resolve(const char *dll, const char *name, unsigned ordinal,
         return x86b_platform_resolve(dll, name, ordinal, user);
 
     const std::string_view symbol(name);
+    for (auto &command : commands) {
+        if (symbol.substr(0, command.name.size()) != command.name) continue;
+        if (command.recorder) return command.recorder;
+        if (!command.stub) command.stub = x86b_make_host_stub(command.synchronous, nullptr, name);
+        return command.stub;
+    }
     for (auto &entry : exports) {
         if (entry.name.front() == '?' ? symbol.substr(0, entry.name.size()) != entry.name : symbol != entry.name)
             continue;
