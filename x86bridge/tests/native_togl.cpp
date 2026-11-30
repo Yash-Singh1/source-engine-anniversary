@@ -2,6 +2,7 @@
 #include "x86bridge_platform.h"
 #include "x86bridge_togl.h"
 
+#include <OpenGL/OpenGL.h>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -49,9 +50,11 @@ int main(int argc, char **argv) {
     const auto window = call("sdl2.dll", "SDL_CreateWindow", {memory, 0, 0, 640, 480, 0xa});
     require(window && call("sdl2.dll", "SDL_GL_CreateContext", {window}), "CGL setup");
 
+    const auto context = CGLGetCurrentContext();
     const auto adapter = call("togl.dll", "Direct3DCreate9", {32});
     require(adapter && call("togl.dll", "?GetAdapterCount@IDirect3D9@@QAGIXZ", {adapter}, X86B_STDCALL),
             "D3D9 adapter");
+    require(context && CGLGetCurrentContext() == context, "Display probe restores the guest CGL context");
     // PE32 D3DPRESENT_PARAMETERS for a 640x480 window with a depth buffer.
     const uint32_t parameters[]{640, 480, 22, 1, 0, 0, 1, window, 1, 1, 75, 0, 0, 0x80000000};
     memcpy(words, parameters, sizeof(parameters));
@@ -86,8 +89,59 @@ int main(int argc, char **argv) {
         const auto vertexBuffer = words[21];
         buffer("?Lock@IDirect3DVertexBuffer9@@QAEJIIPAPAXK@Z", vertexBuffer, {0, 64, memory + 88, 0x2000});
         require(words[22] != 0, "Vertex buffer guest shadow");
-        memset(x86b_host(words[22]), 0x12, 32);
-        buffer("?UnlockActualSize@IDirect3DVertexBuffer9@@QAEXIPBX@Z", vertexBuffer, {32, 0});
+        struct Point { float x, y, z; int16_t u, v; };
+        const Point points[]{{-0.8f,-0.8f,0.5f,0,0}, {0.8f,-0.8f,0.5f,0,0}, {0.0f,0.8f,0.5f,0,0}};
+        memcpy(x86b_host(words[22]), points, sizeof(points));
+        buffer("?UnlockActualSize@IDirect3DVertexBuffer9@@QAEXIPBX@Z", vertexBuffer, {sizeof(points), 0});
+
+        d3d("?CreateIndexBuffer@IDirect3DDevice9@@QAGJIKW4_D3DFORMAT@@W4_D3DPOOL@@PAPAUIDirect3DIndexBuffer9@@PAPAX@Z",
+            {device, 256, 0x208, 101, 0, memory + 92, 0});
+        const auto indexBuffer = words[23];
+        buffer("?Lock@IDirect3DIndexBuffer9@@QAEJIIPAPAXK@Z", indexBuffer, {0, 6, memory + 88, 0x2000});
+        const uint16_t indices[]{0,1,2};
+        memcpy(x86b_host(words[22]), indices, sizeof(indices));
+        buffer("?UnlockActualSize@IDirect3DIndexBuffer9@@QAEXIPBX@Z", indexBuffer, {sizeof(indices), 0});
+
+        // D3D9 vs_2_0 adds a zero SHORT2 input to the position.
+        const uint32_t vs[]{
+            0xfffe0200, 0x0200001f, 0x80000000, 0x900f0000,
+            0x0200001f, 0x80000005, 0x900f0001,
+            0x03000002, 0xc00f0000, 0x90e40000, 0x90440001, 0x0000ffff
+        };
+        // D3D9 ps_2_0 returns solid red.
+        const uint32_t ps[]{
+            0xffff0200, 0x05000051, 0xa00f0000, 0x3f800000, 0, 0, 0x3f800000,
+            0x02000001, 0x800f0800, 0xa0e40000, 0x0000ffff
+        };
+        const uint32_t decl[]{0, 2, 12 << 16, 6 | (5 << 16), 255, 17};
+        memcpy(words + 32, vs, sizeof(vs));
+        memcpy(words + 48, ps, sizeof(ps));
+        memcpy(words + 64, decl, sizeof(decl));
+        memcpy(words + 72, "probe", 6);
+        d3d("?CreateVertexShader@IDirect3DDevice9@@QAGJPBKPAPAUIDirect3DVertexShader9@@PBDPAD@Z",
+            {device, memory + 128, memory + 96, memory + 288, memory + 288});
+        d3d("?CreatePixelShader@IDirect3DDevice9@@QAGJPBKPAPAUIDirect3DPixelShader9@@PBDPADPBI@Z",
+            {device, memory + 192, memory + 100, memory + 288, memory + 288, 0});
+        d3d("?CreateVertexDeclaration@IDirect3DDevice9@@QAGJPBU_D3DVERTEXELEMENT9@@PAPAUIDirect3DVertexDeclaration9@@@Z",
+            {device, memory + 256, memory + 104});
+        d3d("?SetVertexShaderNonInline@IDirect3DDevice9@@QAGJPAUIDirect3DVertexShader9@@@Z", {device, words[24]});
+        d3d("?SetPixelShaderNonInline@IDirect3DDevice9@@QAGJPAUIDirect3DPixelShader9@@@Z", {device, words[25]});
+        d3d("?SetVertexDeclarationNonInline@IDirect3DDevice9@@QAGJPAUIDirect3DVertexDeclaration9@@@Z", {device, words[26]});
+        buffer("?SetStreamSourceNonInline@IDirect3DDevice9@@QAEJIPAUIDirect3DVertexBuffer9@@II@Z",
+               device, {0, vertexBuffer, 0, 16});
+        d3d("?SetIndicesNonInline@IDirect3DDevice9@@QAGJPAUIDirect3DIndexBuffer9@@@Z", {device, indexBuffer});
+        d3d("?SetRenderState@IDirect3DDevice9@@QAGJW4_D3DRENDERSTATETYPE@@K@Z", {device, 22, 1});
+        d3d("?SetRenderState@IDirect3DDevice9@@QAGJW4_D3DRENDERSTATETYPE@@K@Z", {device, 7, 0});
+        d3d("?DrawIndexedPrimitive@IDirect3DDevice9@@QAGJW4_D3DPRIMITIVETYPE@@HIIII@Z", {device, 4, 0, 0, 3, 0, 1});
+        d3d("?GetRenderTarget@IDirect3DDevice9@@QAGJKPAPAUIDirect3DSurface9@@@Z", {device, 0, memory + 108});
+        d3d(lock, {words[27], memory + 76, 0, 0x10});
+        const auto *target = static_cast<const uint8_t *>(x86b_host(words[20]));
+        auto *pixel = target + 240 * words[19] + 320 * 4;
+        require(pixel[0] == 0 && pixel[1] == 0 && pixel[2] == 255, "Indexed triangle readback");
+        d3d(unlock, {words[27]});
+        call("togl.dll", "X86BridgeToGLRelease", {words[27], 0});
+        for (const auto resource : {words[24], words[25], words[26], indexBuffer})
+            call("togl.dll", "X86BridgeToGLRelease", {resource, 0});
 
         for (const auto object : {vertexBuffer, surface, texture})
             call("togl.dll", "X86BridgeToGLRelease", {object, 0});

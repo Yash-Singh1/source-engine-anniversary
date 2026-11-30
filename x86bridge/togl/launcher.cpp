@@ -133,10 +133,14 @@ bool initNativeToGL() {
     launcher = new BridgeLauncher;
     launcher->window = binding.window;
     launcher->context = reinterpret_cast<PseudoGLContextPtr>(uintptr_t(binding.context));
+    const auto context = CGLGetCurrentContext();
     GetOpenGLEntryPoints(lookup);
     ToGLConnectLibraries(factory);
     launcher->display.Populate();
-    return true;
+
+    // The macOS display probes can leave a temporary CGL context current.
+    // SDL still tracks the original context and can elide a redundant bind.
+    return CGLGetCurrentContext() == context || CGLSetCurrentContext(context) == kCGLNoError;
 }
 
 bool useToGLWindow(const SDL_Window *window) {
