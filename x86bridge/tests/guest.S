@@ -5,7 +5,7 @@ blob:
 .long u64_func - blob, float_func - blob, double_func - blob, sse2_func - blob
 .long stdcall_stub - blob, nested_func - blob, thread_func - blob, fault_func - blob
 .long fault_resume - blob, stub_resume - blob, stub_resume_target - blob, callback_float - blob
-.long fs_reload - blob, callback_rounding - blob, round_nearest - blob
+.long fs_reload - blob, callback_rounding - blob, round_nearest - blob, pressure_func - blob
 
 cdecl_func:
     mov eax, [esp + 4]
@@ -118,6 +118,23 @@ callback_rounding:
     mov DWORD PTR [esp], 0x1f80
     ldmxcsr [esp]
     add esp, 4
+    ret
+
+# A long block with many absolute operands and stack accesses. It makes the JIT's
+# register allocator use its whole pool, which once overlapped the guest base register.
+pressure_func:
+    sub esp, 0x20
+    pxor xmm0, xmm0
+.irp i, 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23
+    paddd xmm0, [0x50000000 + \i * 16]
+.endr
+    movdqu [esp], xmm0
+.irp i, 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23
+    paddd xmm0, [0x50000000 + \i * 16]
+    movdqu [esp + 16], xmm0
+.endr
+    movd eax, xmm0
+    add esp, 0x20
     ret
 
 round_nearest:

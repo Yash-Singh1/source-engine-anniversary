@@ -18,6 +18,10 @@ cmake --build x86bridge/build
 ctest --test-dir x86bridge/build -V
 ```
 
+Configuration applies `core/patches/*.patch` to the FEX checkout once, so the
+submodule shows local changes afterwards. The FEX build step always runs, which
+lets Ninja pick up patched or updated sources.
+
 Build with Apple Clang, Python 3.9 or newer, CMake and Ninja on arm64 macOS.
 The default deployment target is macOS 15. The tests use Homebrew LLVM
 tools to build relocation-free i386 COFF fixtures and extract their `.text`.
@@ -105,6 +109,17 @@ ordering than on x86. Set `X86B_STRICT_TSO=1` before `x86b_init` to enable both
 memory operations and uses acquire/release accesses in the string loops.
 Unaligned SIMD accesses and split locks retain FEX's atomicity limits. The
 bridge retains full x87 precision and FEX's default multiblock compilation.
+
+## FEX patches
+
+- `fex-x32-guest-base-register.patch`: the fork pins the guest base in `x24` but
+  left `x24` in the 32-bit dynamic register pool (the 64-bit pool already omits
+  it). A block that needed 13 live registers overwrote the guest base, and every
+  later memory access in it went to `address + that value`. In the guest engine
+  this faulted in the vectorised half-float conversion that loads HDR cubemaps.
+  The `register-pressure` core test fails without the patch. Its code runs from a
+  16 KiB page of its own, because per-instruction code validation ends every JIT
+  block after one instruction.
 
 ## Persistent translation cache
 

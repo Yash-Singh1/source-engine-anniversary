@@ -15,6 +15,20 @@ if(NOT EXISTS "${X86B_FEX_SOURCE}/FEXCore/CMakeLists.txt")
   message(FATAL_ERROR "FEX checkout missing. See core/NOTES.md.")
 endif()
 
+# Fixes to the pinned checkout, applied in place once (see core/NOTES.md).
+foreach(patch fex-x32-guest-base-register.patch)
+  set(patch "${CMAKE_CURRENT_SOURCE_DIR}/core/patches/${patch}")
+  execute_process(COMMAND git -C "${X86B_FEX_SOURCE}" apply --reverse --check "${patch}"
+                  RESULT_VARIABLE applied OUTPUT_QUIET ERROR_QUIET)
+  if(NOT applied EQUAL 0)
+    execute_process(COMMAND git -C "${X86B_FEX_SOURCE}" apply "${patch}" RESULT_VARIABLE failed)
+    if(failed)
+      message(FATAL_ERROR "Cannot apply ${patch} to ${X86B_FEX_SOURCE}")
+    endif()
+  endif()
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${patch}")
+endforeach()
+
 # The Darwin FEX build assumes it owns the CMake source and binary roots.
 include(ExternalProject)
 set(fex_build "${CMAKE_CURRENT_BINARY_DIR}/fex")
@@ -50,6 +64,8 @@ ExternalProject_Add(x86b_fex
     -DENABLE_OFFLINE_TELEMETRY=OFF
   BUILD_COMMAND "${CMAKE_COMMAND}" --build <BINARY_DIR> --target FEXCore FEXCore_Base JemallocDummy cephes_128bit softfloat_3e fmt xxhash
   BUILD_BYPRODUCTS ${fex_archives}
+  # Let ninja in the FEX tree notice patched or updated sources.
+  BUILD_ALWAYS ON
   INSTALL_COMMAND ""
 )
 

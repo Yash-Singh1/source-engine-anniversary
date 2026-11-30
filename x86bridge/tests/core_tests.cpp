@@ -31,7 +31,7 @@ constexpr size_t GuestPage = 4096;
 enum Entry {
     Cdecl, Stdcall, Thiscall, Fastcall, U64, Float, Double, SSE2,
     StdcallStub, Nested, Thread, Fault, FaultResume, StubResume,
-    StubResumeTarget, CallbackFloat, FsReload, CallbackRounding, RoundNearest, EntryCount
+    StubResumeTarget, CallbackFloat, FsReload, CallbackRounding, RoundNearest, Pressure, EntryCount
 };
 
 std::array<x86b_gptr, EntryCount> entry;
@@ -297,6 +297,28 @@ void test_core() {
     CHECK(call(entry[Fault], X86B_RET_U32).u32 == 99);
     x86b_set_fault_hook(nullptr);
     std::puts("guest fault hook, nested exception callback, and edited contexts passed");
+
+    // pressure_func reads 24 words at a fixed address twice and returns their sum.
+    constexpr x86b_gptr Data = 0x50000000;
+    CHECK(x86b_map(Data, GuestPage, ReadWrite) == Data);
+    auto *words = static_cast<uint32_t *>(x86b_host(Data));
+    uint32_t sum = 0;
+    for (uint32_t i = 0; i < 24; ++i) {
+        words[i * 4] = i * i + 1;
+        sum += 2 * (i * i + 1);
+    }
+    // Run it from a host page of its own: code sharing a page with writable data is
+    // validated per instruction, which ends the JIT block after each one.
+    constexpr x86b_gptr Code = 0x51000000;
+    constexpr size_t HostPage = 0x4000;
+    CHECK(x86b_map(Code, HostPage, ReadWrite) == Code);
+    CHECK(entry[RoundNearest] > entry[Pressure] && entry[RoundNearest] - entry[Pressure] < HostPage);
+    std::memcpy(x86b_host(Code), x86b_host(entry[Pressure]), entry[RoundNearest] - entry[Pressure]);
+    CHECK(x86b_protect(Code, HostPage, ReadExec) == 0);
+    CHECK(call(Code, X86B_RET_U32).u32 == sum);
+    CHECK(x86b_unmap(Code, HostPage) == 0);
+    CHECK(x86b_unmap(Data, GuestPage) == 0);
+    std::puts("register-pressure block with absolute and stack operands passed");
     test_memory();
     test_threads();
 }

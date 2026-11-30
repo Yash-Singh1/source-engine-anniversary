@@ -1,0 +1,29 @@
+diff --git a/FEXCore/Source/Interface/Core/ArchHelpers/Arm64Emitter.cpp b/FEXCore/Source/Interface/Core/ArchHelpers/Arm64Emitter.cpp
+index 000f42d..e830fdc 100644
+--- a/FEXCore/Source/Interface/Core/ArchHelpers/Arm64Emitter.cpp
++++ b/FEXCore/Source/Interface/Core/ArchHelpers/Arm64Emitter.cpp
+@@ -266,7 +266,12 @@ namespace x32 {
+     REG_AF,
+   };
+ 
+-  constexpr std::array<ARMEmitter::Register, 14> RA = {
++#ifdef __APPLE__
++  constexpr size_t RACount = 13;
++#else
++  constexpr size_t RACount = 14;
++#endif
++  constexpr std::array<ARMEmitter::Register, RACount> RA = {
+     // All these callee saved
+     ARMEmitter::Reg::r20,
+     ARMEmitter::Reg::r21,
+@@ -284,7 +289,10 @@ namespace x32 {
+     ARMEmitter::Reg::r29,
+     ARMEmitter::Reg::r30,
+ 
++#ifndef __APPLE__
++    // Darwin port: x24 holds GUESTBASE, as in the 64-bit pool.
+     ARMEmitter::Reg::r24,
++#endif
+     ARMEmitter::Reg::r19,
+   };
+ 
