@@ -211,7 +211,23 @@ std::string describeAddress(x86b_gptr address) {
     return text;
 }
 
-void logGuestStack() {
+namespace {
+// A word that follows a call instruction inside an executable page of a loaded image.
+bool returnAddress(uint32_t address) {
+    const auto *module = containing(address);
+    if (!module || module->builtin || address - module->base < 4096 + 7) return false;
+    const auto index = (address - module->base) / 4096;
+    // pages holds each page's Windows protection; keep executable ones.
+    if (index >= module->pages.size() || !(module->pages[index] & 0xf0)) return false;
+    const auto *code = guest<uint8_t>(address);
+    // E8 rel32, or the FF /2 encodings.
+    const auto indirect = [&](int back) { return code[-back] == 0xff && (code[1 - back] & 0x38) == 0x10; };
+    return code[-5] == 0xe8 || indirect(2) || indirect(3) || indirect(6) || indirect(7);
+}
+
+// Return addresses on the calling thread's guest stack: every word that
+// passes returnAddress().
+template <class Visit> void walkGuestStack(Visit &&visit) {
     auto *thread = x86b_current_thread();
     x86b_gptr low = 0, high = 0;
     if (!thread || x86b_stack_bounds(thread, &low, &high)) return;
@@ -219,24 +235,64 @@ void logGuestStack() {
     x86b_get_context(thread, &context);
     std::unique_lock lock(loaderLock, std::try_to_lock);
     if (!lock) return;
-    unsigned found = 0;
-    for (uint64_t slot = context.reg[X86B_ESP]; slot >= low && slot + 4 <= high && found < 32; slot += 4) {
+    for (uint64_t slot = context.reg[X86B_ESP]; slot >= low && slot + 4 <= high; slot += 4) {
         const auto address = at<uint32_t>(static_cast<x86b_gptr>(slot), 0);
-        const auto *module = containing(address);
-        if (!module || module->builtin || address - module->base < 4096 + 7) continue;
-        const auto index = (address - module->base) / 4096;
-        // pages holds each page's Windows protection; keep executable ones.
-        if (index >= module->pages.size() || !(module->pages[index] & 0xf0)) continue;
-        const auto *code = guest<uint8_t>(address);
-        // Keep words that follow a call: E8 rel32, or the FF /2 encodings.
-        const auto indirect = [&](int back) { return code[-back] == 0xff && (code[1 - back] & 0x38) == 0x10; };
-        if (code[-5] != 0xe8 && !indirect(2) && !indirect(3) && !indirect(6) && !indirect(7)) continue;
+        if (returnAddress(address) && !visit(address)) return;
+    }
+}
+} // namespace
+
+unsigned captureGuestStack(uint32_t *out, unsigned max) {
+    // Follow EBP frames. Modules built without frame pointers break the chain;
+    // there, take the next return address on the stack and look above it for
+    // the next frame record ([ebp] = older frame, [ebp+4] = return address).
+    // A plain scan also reports stale return addresses left in locals.
+    auto *thread = x86b_current_thread();
+    x86b_gptr low = 0, high = 0;
+    if (!max || !thread || x86b_stack_bounds(thread, &low, &high)) return 0;
+    x86b_cpu_context context{};
+    x86b_get_context(thread, &context);
+    std::unique_lock lock(loaderLock, std::try_to_lock);
+    if (!lock) return 0;
+    const auto word = [](uint64_t slot) { return at<uint32_t>(static_cast<x86b_gptr>(slot), 0); };
+    const auto frameAt = [&](uint64_t frame, uint64_t floor) {
+        return frame >= floor && frame >= low && frame + 8 <= high && word(frame) > frame &&
+               word(frame) + 8 <= high && returnAddress(word(frame + 4));
+    };
+    unsigned found = 0;
+    uint64_t position = context.reg[X86B_ESP], frame = context.reg[X86B_EBP];
+    if (position < low || position + 4 > high) return 0;
+    // The current call's own return address.
+    if (returnAddress(word(position))) out[found++] = word(position);
+    position += 4;
+    while (found < max) {
+        if (frameAt(frame, position)) {
+            out[found++] = word(frame + 4);
+            position = frame + 8;
+            frame = word(frame);
+            continue;
+        }
+        uint64_t slot = position;
+        while (slot + 4 <= high && slot < position + 4096 && !returnAddress(word(slot))) slot += 4;
+        if (slot + 4 > high || slot >= position + 4096) break;
+        out[found++] = word(slot);
+        position = slot + 4;
+        frame = position;
+        while (frame + 8 <= high && frame < position + 4096 && !frameAt(frame, position)) frame += 4;
+    }
+    return found;
+}
+
+void logGuestStack() {
+    unsigned found = 0;
+    walkGuestStack([&](uint32_t address) {
         char text[192];
         if (symbolize(address, text, sizeof(text))) {
             log("  guest stack " + std::string(text));
             ++found;
         }
-    }
+        return found < 32;
+    });
 }
 
 void exitProcess(uint32_t code) {

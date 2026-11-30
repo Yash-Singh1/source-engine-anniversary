@@ -210,6 +210,12 @@ bool beginDispatch(x86b_thread *thread, uint32_t code, uint32_t flags, const uin
                 bytes += hex;
             }
             log(bytes);
+            static const char *const names[] = {"eax", "ecx", "edx", "ebx", "esp", "ebp", "esi", "edi"};
+            for (unsigned i = 0; i < 8; ++i) {
+                if (i == 4) continue;
+                if (const auto heap = heapDescribe(cpu.reg[i]); !heap.empty())
+                    log(std::string("  ") + names[i] + ": " + heap);
+            }
             logGuestStack();
         }
     }

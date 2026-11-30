@@ -15,6 +15,8 @@
 #include <fcntl.h>
 #include <fnmatch.h>
 #include <iconv.h>
+#include <array>
+#include <deque>
 #include <map>
 #include <set>
 #include <mach/mach.h>
@@ -140,6 +142,73 @@ std::map<x86b_gptr, size_t> freeBlocks, heapRegions;
 std::set<std::pair<size_t, x86b_gptr>> freeBlocksBySize;
 struct HeapBlock { size_t requested, capacity; };
 std::unordered_map<x86b_gptr, HeapBlock> heapBlocks;
+
+// Blocks up to 16 KiB come in size classes, like the Windows low-fragmentation
+// heap: a freed block is only reused by an allocation of the same class, oldest
+// first, and never merges with its neighbours. Game code that reads an object
+// shortly after freeing it then sees stale data, as it does on Windows, rather
+// than a larger allocation that was carved over it.
+constexpr size_t SmallBlockLimit = 16384;
+constexpr size_t smallClass(size_t size) {
+    // 16-byte steps to 1 KiB, then 16 steps per doubling.
+    if (size <= 1024) return (size + 15) & ~size_t(15);
+    size_t step = 64;
+    while (size > step * 32) step <<= 1;
+    return (size + step - 1) & ~(step - 1);
+}
+constexpr size_t smallIndex(size_t size) {
+    if (size <= 1024) return size / 16 - 1;
+    size_t step = 64, index = 63;
+    while (size > step * 32) { step <<= 1; index += 16; }
+    return index + (size - step * 16) / step;
+}
+static_assert(smallIndex(16) == 0 && smallIndex(1024) == 63 && smallIndex(1088) == 64 &&
+              smallIndex(2048) == 79 && smallIndex(2176) == 80 && smallIndex(16384) == 127 &&
+              smallClass(7059) == 7168 && smallClass(1025) == 1088);
+std::array<std::deque<x86b_gptr>, smallIndex(SmallBlockLimit) + 1> smallBins;
+
+// X86B_HEAP_DEBUG=quarantine[,poison][,fill][,nostacks][,<MiB>][,track=<bytes>]
+// holds freed blocks back from reuse (default 512 MiB; 0 releases them at once)
+// and records where each block was allocated and freed, so a fault report can
+// say which block a register points into. `poison` fills freed blocks with 0xdd,
+// `fill` fills new ones with 0xcd, `nostacks` skips the stack captures. `track`
+// keeps the history of every freed block of that requested size after the
+// quarantine lets it go.
+struct HeapDebug {
+    bool enabled = false, poison = false, fill = false, stacks = true;
+    size_t limit = size_t(512) << 20, held = 0;
+    struct Stack { uint32_t pc[40]; unsigned count; uint64_t thread; };
+    struct Freed { x86b_gptr pointer; size_t size, requested; Stack allocated, freed; };
+    std::deque<Freed> quarantine;
+    std::unordered_map<x86b_gptr, Stack> allocations;
+    size_t track = 0;
+    std::map<x86b_gptr, Freed> history;
+    HeapDebug() {
+        const char *value = std::getenv("X86B_HEAP_DEBUG");
+        if (!value || !*value || !strcmp(value, "0")) return;
+        enabled = true;
+        poison = strstr(value, "poison") != nullptr;
+        fill = strstr(value, "fill") != nullptr;
+        stacks = strstr(value, "nostacks") == nullptr;
+        if (const char *t = strstr(value, "track=")) track = strtoul(t + 6, nullptr, 10);
+        for (const char *c = value; *c; ++c) {
+            if (*c >= '0' && *c <= '9' && (c == value || c[-1] == ',')) {
+                limit = size_t(strtoul(c, nullptr, 10)) << 20;
+                break;
+            }
+        }
+    }
+    static Stack capture() {
+        Stack stack{};
+        stack.count = captureGuestStack(stack.pc, 40);
+        pthread_threadid_np(nullptr, &stack.thread);
+        return stack;
+    }
+};
+HeapDebug &heapDebug() {
+    static HeapDebug debug;
+    return debug;
+}
 std::mutex objectLock;
 std::condition_variable objectChanged;
 
@@ -2569,10 +2638,43 @@ uint32_t simpleApi(x86b_thread *t, const Api &api) {
 }
 } // namespace
 
+namespace {
+void heapNew(x86b_gptr pointer, size_t size, size_t bytes, bool clear) {
+    if (auto &debug = heapDebug(); debug.enabled) {
+        // Report allocations placed over a tracked freed block.
+        for (auto it = debug.history.lower_bound(pointer); it != debug.history.begin();) {
+            --it;
+            if (it->first + it->second.size <= pointer) break;
+            log("heap debug: freed " + std::to_string(it->second.requested) + "-byte block reused by a " +
+                std::to_string(bytes) + "-byte allocation");
+            it = debug.history.erase(it);
+        }
+        for (auto it = debug.history.lower_bound(pointer); it != debug.history.end() && it->first < pointer + size;) {
+            log("heap debug: freed " + std::to_string(it->second.requested) + "-byte block reused by a " +
+                std::to_string(bytes) + "-byte allocation");
+            it = debug.history.erase(it);
+        }
+        if (debug.stacks) debug.allocations[pointer] = HeapDebug::capture();
+        if (debug.fill && !clear) memset(guest<void>(pointer), 0xcd, size);
+    }
+    if (clear) memset(guest<void>(pointer), 0, size);
+}
+} // namespace
+
 x86b_gptr heapAlloc(size_t bytes, bool clear) {
     if (bytes > 0xfffe0000) return 0;
-    const auto size = (std::max<size_t>(1, bytes) + 15) & ~size_t(15);
+    auto size = (std::max<size_t>(1, bytes) + 15) & ~size_t(15);
     std::lock_guard lock(heapLock);
+    if (size <= SmallBlockLimit) {
+        size = smallClass(size);
+        if (auto &bin = smallBins[smallIndex(size)]; !bin.empty()) {
+            const auto pointer = bin.front();
+            bin.pop_front();
+            heapBlocks.emplace(pointer, HeapBlock{bytes, size});
+            heapNew(pointer, size, bytes, clear);
+            return pointer;
+        }
+    }
     auto it = freeBlocksBySize.lower_bound({size, 0});
     size_t capacity;
     x86b_gptr pointer;
@@ -2593,17 +2695,18 @@ x86b_gptr heapAlloc(size_t bytes, bool clear) {
         freeBlocksBySize.emplace(remaining, pointer + size);
     }
     heapBlocks.emplace(pointer, HeapBlock{bytes, size});
-    if (clear) memset(guest<void>(pointer), 0, size);
+    heapNew(pointer, size, bytes, clear);
     return pointer;
 }
 
-bool heapFree(x86b_gptr pointer) {
-    if (!pointer) return true;
-    std::lock_guard lock(heapLock);
-    const auto allocation = heapBlocks.find(pointer);
-    if (allocation == heapBlocks.end()) return false;
-    size_t size = allocation->second.capacity;
-    heapBlocks.erase(allocation);
+namespace {
+// Returns a block's range to the free lists: a small block to its size class,
+// a large one to the address-ordered list, merged with its neighbours.
+void heapRelease(x86b_gptr pointer, size_t size) {
+    if (size <= SmallBlockLimit) {
+        smallBins[smallIndex(size)].push_back(pointer);
+        return;
+    }
     auto next = freeBlocks.lower_bound(pointer);
     if (next != freeBlocks.end() && uint64_t(pointer) + size == next->first) {
         freeBlocksBySize.erase({next->second, next->first});
@@ -2616,12 +2719,82 @@ bool heapFree(x86b_gptr pointer) {
             freeBlocksBySize.erase({previous->second, previous->first});
             previous->second += size;
             freeBlocksBySize.emplace(previous->second, previous->first);
-            return true;
+            return;
         }
     }
     freeBlocks.emplace(pointer, size);
     freeBlocksBySize.emplace(size, pointer);
+}
+
+std::string describeStack(const HeapDebug::Stack &stack) {
+    std::string text = " (thread " + std::to_string(stack.thread) + ")";
+    for (unsigned i = 0; i < stack.count; ++i) text += "\n      " + describeAddress(stack.pc[i]);
+    return text;
+}
+} // namespace
+
+bool heapFree(x86b_gptr pointer) {
+    if (!pointer) return true;
+    std::lock_guard lock(heapLock);
+    const auto allocation = heapBlocks.find(pointer);
+    if (allocation == heapBlocks.end()) return false;
+    const size_t size = allocation->second.capacity;
+    auto &debug = heapDebug();
+    if (debug.enabled) {
+        HeapDebug::Freed freed{pointer, size, allocation->second.requested, {}, {}};
+        if (debug.stacks) freed.freed = HeapDebug::capture();
+        if (const auto found = debug.allocations.find(pointer); found != debug.allocations.end()) {
+            freed.allocated = found->second;
+            debug.allocations.erase(found);
+        }
+        heapBlocks.erase(allocation);
+        if (debug.poison) memset(guest<void>(pointer), 0xdd, size);
+        if (debug.track && freed.requested == debug.track) debug.history[pointer] = freed;
+        debug.quarantine.push_back(freed);
+        debug.held += size;
+        while (debug.held > debug.limit) {
+            const auto &oldest = debug.quarantine.front();
+            debug.held -= oldest.size;
+            heapRelease(oldest.pointer, oldest.size);
+            debug.quarantine.pop_front();
+        }
+        return true;
+    }
+    heapBlocks.erase(allocation);
+    heapRelease(pointer, size);
     return true;
+}
+
+std::string heapDescribe(x86b_gptr address) {
+    auto &debug = heapDebug();
+    if (!debug.enabled) return {};
+    // Heap calls never wait on the faulting thread, so this lock is safe to take.
+    std::lock_guard lock(heapLock);
+    char text[160];
+    std::string result;
+    for (const auto &[pointer, block] : heapBlocks) {
+        if (address < pointer || address >= pointer + block.capacity) continue;
+        snprintf(text, sizeof(text), "live heap block 0x%08x+0x%x (%zu bytes), allocated at:", pointer,
+                 address - pointer, block.requested);
+        const auto found = debug.allocations.find(pointer);
+        result = text + (found == debug.allocations.end() ? std::string() : describeStack(found->second));
+        break;
+    }
+    for (auto it = debug.quarantine.rbegin(); result.empty() && it != debug.quarantine.rend(); ++it) {
+        if (address < it->pointer || address >= it->pointer + it->size) continue;
+        snprintf(text, sizeof(text), "FREED heap block 0x%08x+0x%x (%zu bytes), allocated at:", it->pointer,
+                 address - it->pointer, it->requested);
+        result = text + describeStack(it->allocated) + "\n    freed at:" + describeStack(it->freed);
+    }
+    if (auto it = debug.history.upper_bound(address); it != debug.history.begin()) {
+        --it;
+        if (address < it->first + it->second.size) {
+            snprintf(text, sizeof(text), "%stracked block 0x%08x+0x%x (%zu bytes) was allocated at:",
+                     result.empty() ? "" : "\n    earlier, ", it->first, address - it->first, it->second.requested);
+            result += text + describeStack(it->second.allocated) + "\n    freed at:" + describeStack(it->second.freed);
+        }
+    }
+    return result;
 }
 
 size_t heapSize(x86b_gptr pointer) {
@@ -2848,6 +3021,7 @@ void clearShim() {
         std::lock_guard lock(heapLock);
         for (const auto &[base, bytes] : heapRegions) x86b_unmap(base, bytes);
         heapRegions.clear(); heapBlocks.clear(); freeBlocks.clear(); freeBlocksBySize.clear();
+        for (auto &bin : smallBins) bin.clear();
     }
     std::lock_guard lock(stateLock);
     commandA = commandW = exceptionFilter = 0;

@@ -219,3 +219,30 @@ Literal FindFirstFile misses on case-insensitive volumes skip enumeration.
 
 The guest heap indexes free blocks by size for allocation and by address
 for coalescing adjacent ranges on free. Both indices share the heap lock.
+
+Blocks up to 16 KiB use size classes, like the Windows low-fragmentation
+heap: 16-byte steps to 1 KiB, then 16 steps per doubling. A freed small
+block goes to its class's FIFO list and is only reused by an allocation of
+the same class; it never merges with its neighbours. Game code depends on
+this. RTBR's `C_FireSmoke` keeps a raw pointer to its particle effect. The
+particle manager deletes the effect when it finishes, and the destructor
+then calls `StopEmission` on the freed object at level shutdown. On Windows
+the freed 7 KiB block still holds the old effect, or another effect of the
+same size. With best-fit coalescing, a 32 KiB render scratch buffer was
+carved over it, and the shutdown crashed in client.dll+0x3142ba on some
+transitions. With `X86B_HEAP_DEBUG=track=7059,nostacks,0` on the
+underground→facility01 stress route, the old heap placed 32 KiB, 23 KiB,
+1 KiB and larger allocations over freed effects; with size classes only
+allocations of 6.9 to 7.2 KiB did.
+
+`X86B_HEAP_DEBUG=quarantine[,poison][,fill][,nostacks][,<MiB>][,track=<bytes>]`
+is a diagnostic mode for heap misuse. It holds freed blocks back from reuse
+(512 MiB by default, `0` releases them at once) and records where each block
+was allocated and freed. A guest fault report then says which block each
+register points into, with both stacks. `poison` fills freed blocks with
+0xdd, which turns a use-after-free into a deterministic fault; `fill` fills
+new blocks with 0xcd; `nostacks` skips the stack captures. `track=<bytes>`
+keeps the history of freed blocks with that exact requested size after the
+quarantine releases them, and logs each allocation placed over one. The
+size is the allocator's request: RTBR's aligned `operator new` asks for the
+object size plus 0x13. With the variable unset, the heap only tests a flag.

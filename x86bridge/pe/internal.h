@@ -88,6 +88,8 @@ void error(const std::string &message);
 [[noreturn]] void exitProcess(uint32_t code);
 // Log the return addresses found on the calling thread's guest stack.
 void logGuestStack();
+// Up to `max` return addresses from the calling thread's guest stack.
+unsigned captureGuestStack(uint32_t *out, unsigned max);
 // "module.dll+0x1234" with the nearest export, or the bare address.
 std::string describeAddress(x86b_gptr address);
 std::string moduleName(std::string_view name);
@@ -158,6 +160,8 @@ x86b_gptr heapAlloc(size_t size, bool clear = false);
 x86b_gptr heapRealloc(x86b_gptr pointer, size_t size, bool clear = false, bool inPlace = false);
 bool heapFree(x86b_gptr pointer);
 size_t heapSize(x86b_gptr pointer);
+// X86B_HEAP_DEBUG: what the heap knows about an address, for fault reports.
+std::string heapDescribe(x86b_gptr address);
 uint32_t createEvent(bool manual, bool signaled);
 bool setEvent(uint32_t handle, bool signaled);
 uint32_t waitObjects(const uint32_t *handles, size_t count, bool all, uint32_t timeout);
