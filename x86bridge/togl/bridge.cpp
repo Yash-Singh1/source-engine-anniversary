@@ -34,13 +34,13 @@ static_assert(offsetof(Proxy32, batch) == TOGL_PROXY_BATCH);
 struct CommandBuffer {
     uint32_t cursor;
     x86b_gptr stackLow;
-    x86b_gptr stackHigh;
+    x86b_gptr stackSize;
     uint32_t data[(TOGL_BATCH_SIZE - TOGL_BATCH_DATA) / sizeof(uint32_t)];
 };
 static_assert(sizeof(CommandBuffer) == TOGL_BATCH_SIZE);
 static_assert(offsetof(CommandBuffer, cursor) == TOGL_BATCH_CURSOR);
 static_assert(offsetof(CommandBuffer, stackLow) == TOGL_BATCH_STACK_LOW);
-static_assert(offsetof(CommandBuffer, stackHigh) == TOGL_BATCH_STACK_HIGH);
+static_assert(offsetof(CommandBuffer, stackSize) == TOGL_BATCH_STACK_SIZE);
 static_assert(offsetof(CommandBuffer, data) == TOGL_BATCH_DATA);
 
 // togl grants a thread exclusive use of the device and its CGL context.
@@ -95,11 +95,13 @@ template<class T> T *unwrap(x86b_gptr address) {
 }
 
 void setBatchOwner(x86b_gptr address, x86b_thread *thread) {
-    if (auto *buffer = activeBatch.buffer) buffer->stackLow = buffer->stackHigh = 0;
+    if (auto *buffer = activeBatch.buffer) buffer->stackLow = buffer->stackSize = 0;
     activeBatch = {};
     if (!address || !proxy(address).batch) return;
     auto *buffer = static_cast<CommandBuffer *>(guestPointer(proxy(address).batch));
-    x86b_stack_bounds(thread, &buffer->stackLow, &buffer->stackHigh);
+    x86b_gptr high;
+    x86b_stack_bounds(thread, &buffer->stackLow, &high);
+    buffer->stackSize = high - buffer->stackLow;
     activeBatch = {buffer, unwrap<IDirect3DDevice9>(address)};
 }
 

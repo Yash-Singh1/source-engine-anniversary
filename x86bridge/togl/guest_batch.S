@@ -29,9 +29,9 @@
     mov eax, [edx + TOGL_PROXY_BATCH]
     test eax, eax
     jz .Lslow\@
-    cmp esp, [eax + TOGL_BATCH_STACK_LOW]
-    jb .Lslow\@
-    cmp esp, [eax + TOGL_BATCH_STACK_HIGH]
+    mov edx, esp
+    sub edx, [eax + TOGL_BATCH_STACK_LOW]
+    cmp edx, [eax + TOGL_BATCH_STACK_SIZE]
     jae .Lslow\@
     mov edx, [eax + TOGL_BATCH_CURSOR]
     cmp edx, TOGL_BATCH_SIZE - TOGL_BATCH_MAX_RECORD
@@ -44,6 +44,23 @@
         ja .Lslow\@
         cmp dword ptr [esp + 12], 0
         je .Lslow\@
+        // XMM0 is caller-saved. A single float vector fits in one load and store.
+        .if \vector_words == 4
+            cmp dword ptr [esp + 16], 1
+            jne .Lcopy\@
+            mov ecx, [esp + 12]
+            movups xmm0, [ecx]
+            movups [eax + edx + 12], xmm0
+            mov dword ptr [eax + edx], opcode
+            mov ecx, [esp + 8]
+            mov [eax + edx + 4], ecx
+            mov dword ptr [eax + edx + 8], 1
+            add edx, 28
+            mov [eax + TOGL_BATCH_CURSOR], edx
+            xor eax, eax
+            ret 16
+.Lcopy\@:
+        .endif
         push esi
         push edi
         lea edi, [eax + edx]
@@ -65,11 +82,20 @@
     .else
         mov dword ptr [eax + edx], opcode
         .set param, 0
-        .rept \argc
+        .rept \argc / 4
+            movups xmm0, [esp + 4 * (1 + \stdcall + param)]
+            movups [eax + edx + 4 * (1 + param)], xmm0
+            .set param, param + 4
+        .endr
+        .if (\argc - param) >= 2
+            movq xmm0, [esp + 4 * (1 + \stdcall + param)]
+            movq [eax + edx + 4 * (1 + param)], xmm0
+            .set param, param + 2
+        .endif
+        .if \argc > param
             mov ecx, [esp + 4 * (1 + \stdcall + param)]
             mov [eax + edx + 4 * (1 + param)], ecx
-            .set param, param + 1
-        .endr
+        .endif
         add edx, 4 * (1 + \argc)
         mov [eax + TOGL_BATCH_CURSOR], edx
     .endif

@@ -1961,7 +1961,8 @@ void CStudioRender::R_StudioFlexMeshGroup( studiomeshgroup_t *pGroup )
 			meshBuilder.NormalDelta3f( 0.0f, 0.0f, 0.0f );
 			meshBuilder.Wrinkle1f( 0.0f );
 		}
-		meshBuilder.AdvanceVertex();
+		// Wrinkle uses the vertex index. Only position and normal need cursor updates.
+		meshBuilder.AdvanceVertexF<VTX_HAVEPOS | VTX_HAVENORMAL, 0>();
 	}
 
 	meshBuilder.End( false, false );
