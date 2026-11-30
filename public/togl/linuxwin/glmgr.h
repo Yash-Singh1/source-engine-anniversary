@@ -2251,6 +2251,28 @@ FORCEINLINE void GLMContext::SetSamplerDirty( int sampler )
 FORCEINLINE void GLMContext::SetSamplerTex( int sampler, CGLMTex *tex ) 
 { 
 	Assert( sampler < GLM_SAMPLER_COUNT );
+#if defined( X86BRIDGE_GUEST ) || defined( X86BRIDGE_NATIVE_TOGL )
+	// A Direct3D stage holds one texture, GL one per target. Unbind the previous
+	// target so that a shader sampling another type reads black, as on Windows, not a
+	// stale texture. (A map without built cubemaps binds the 2D error texture there.)
+	CGLMTex *prev = m_samplers[sampler].m_pBoundTex;
+	if ( prev && ( !tex || prev->m_texGLTarget != tex->m_texGLTarget ) )
+	{
+		if ( !gGL->m_bHave_GL_EXT_direct_state_access )
+		{
+			if ( sampler != m_activeTexture )
+			{
+				gGL->glActiveTexture( GL_TEXTURE0 + sampler );
+				m_activeTexture = sampler;
+			}
+			gGL->glBindTexture( prev->m_texGLTarget, 0 );
+		}
+		else
+		{
+			gGL->glBindMultiTextureEXT( GL_TEXTURE0 + sampler, prev->m_texGLTarget, 0 );
+		}
+	}
+#endif
 	m_samplers[sampler].m_pBoundTex = tex;
 	if ( tex )
 	{

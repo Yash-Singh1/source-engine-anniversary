@@ -63,6 +63,33 @@ s_a
 
 Screenshots land in `rtbr/screenshots`.
 
+## Map tests
+
+`maptest/` drives `run-rtbr.sh` runs from the host: the game polls
+`cfg/x86b/c<n>.cfg` through a self-redefining alias, so Python sends one console
+batch at a time and reads the reply from `console.log` (`session.py`). A small
+VScript file in the stage's `custom/` reports the map, player state and
+changelevel triggers. Each session holds `rtbr-scratch/game.lock`, uses its own
+stage (`MAPTEST_STAGE`) and a copied build (`MAPTEST_SNAPSHOT`), sets
+`X86BP_TRACE_SEH=1` and records the frontmost application.
+
+```sh
+x86bridge/runner/maptest/tour.py                 # every map: shots, save/load, transitions
+x86bridge/runner/maptest/tour.py --transitions-only MAP:DESTINATION
+x86bridge/runner/maptest/natural.py MAP --fire 'ent_fire relay Trigger'
+x86bridge/runner/maptest/menu.py                 # dialogs, chapters, saves, video options
+x86bridge/runner/maptest/chain.py                # the whole campaign in one process
+x86bridge/runner/maptest/probe.py MAP script.txt # a scripted experiment
+x86bridge/runner/maptest/analyze.py --assets     # missing files against every search path
+x86bridge/runner/maptest/report.py               # status lines and chapter contact sheets
+```
+
+Driver rules that matter: `sv_cheats` is re-asserted after every load; a refused
+changelevel latches its trigger, so each attempt starts from a save; a noclip
+player does not touch a changelevel; an input outside the trigger_transition
+volume (or the landmark's PVS) is refused. The report is
+`../docs/rtbr-map-status.md`.
+
 ## Measuring
 
 The profiler's sampler adds enough load to lower the frame rate, so measure frame

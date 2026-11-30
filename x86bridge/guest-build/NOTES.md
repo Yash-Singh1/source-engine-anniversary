@@ -55,6 +55,27 @@ The build uses Clang's i686 Windows MSVC target with VS2013 Update 5 compatibili
   `/System/Library/Fonts/Supplemental` unless fontconfig has a registered game
   font of that name.
 
+Found by the all-map tests (`../runner/maptest`):
+
+- Every module is compiled with `-fno-delete-null-pointer-checks`. MSVC keeps
+  null checks that Clang may delete, and the engine relies on them. vphysics
+  gives a virtual-mesh (displacement) ledge `ledgetree_node_offset = -(int)ledge`
+  so that `ledge + offset` is a NULL node. Clang assumed the sum could not be
+  null, dropped the test and read address 0x14 in
+  `IVP_Mindist_Recursive::exact_mindist_went_invalid`: `construction01`,
+  `construction02` and `consulplaza01` ended the game while loading.
+- Streamed MP3s (every `*#` music track) are loaded into memory
+  (`overlays/engine__audio__snd_wave_source.cpp.patch`). The guest decodes with
+  minimp3 instead of Miles, and minimp3 seeks back while it opens a stream, which
+  the engine's streaming buffer cannot do. Each play failed with "Failed to load
+  sound".
+- togl's `SetSamplerTex` unbinds the previous GL target when a sampler changes
+  to another texture type or to none (`public/togl/linuxwin/glmgr.h`, guarded
+  for the guest and native togl builds). Direct3D reads black when a shader
+  samples a type the stage does not hold; GL kept the previous texture. Reflective
+  materials on `quarrytown01`, which ships without built cubemaps, sampled stale
+  cube maps and glowed magenta and white.
+
 Each link writes `out/map/<name>.map`. `symbolize.py` names `module.dll+0xRVA`
 locations from those maps.
 

@@ -31,9 +31,11 @@ SDK = VS / "sdk71a/Lib"
 VC = VS / "VC/lib"
 TARGET = ["-target", "i686-pc-windows-msvc", "-fms-compatibility-version=18.00.40629"]
 SYSTEM = ["-idirafter", VS / "VC/include", "-idirafter", VS / "sdk71a/Include"]
+# MSVC keeps null checks that C++ lets a compiler delete, and the engine relies on them:
+# vphysics stores -(int)ledge so that "ledge + offset" yields a NULL ledgetree node.
 FLAGS = ["-O2", "-fno-stack-protector", "-fno-sized-deallocation", "-fno-threadsafe-statics",
-         "-ffunction-sections", "-fdata-sections", "-ffp-contract=off", "-msse2", "-Wno-everything",
-         "-Xclang", "--dependent-lib=libcmt", "-MMD"]
+         "-fno-delete-null-pointer-checks", "-ffunction-sections", "-fdata-sections", "-ffp-contract=off",
+         "-msse2", "-Wno-everything", "-Xclang", "--dependent-lib=libcmt", "-MMD"]
 # MSVC binds a virtual call made from a constructor of a __declspec(novtable) class directly,
 # so the unset vtable pointer is never read. Clang keeps the indirect call (Crypto++'s
 # IteratedHashWithStaticTransform() calls this->Init()), so define the keyword away and

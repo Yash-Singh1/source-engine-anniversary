@@ -1,0 +1,13 @@
+--- engine/audio/snd_wave_source.cpp
++++ engine/audio/snd_wave_source.cpp
+@@ -1842,7 +1842,9 @@
+ #if defined( MP3_SUPPORT )
+ 	if ( Audio_IsMP3( pSfx->GetFileName() ) )
+ 	{
+-#ifdef BYTEMATCH_RETAIL
++// The guest decodes with minimp3, which seeks back while it opens a stream.
++// The streaming buffer only moves forward, so keep the whole file in memory.
++#if defined( BYTEMATCH_RETAIL ) && !defined( X86BRIDGE_GUEST )
+ 		return Audio_CreateStreamedMP3( pSfx );
+ #else
+ 		return Audio_CreateMemoryMP3(pSfx); // TOSUCK: Dont work with streamed mp3, idk why
