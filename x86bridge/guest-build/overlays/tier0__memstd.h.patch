@@ -1,0 +1,13 @@
+--- tier0/memstd.h
++++ tier0/memstd.h
+@@ -257,8 +257,8 @@
+ 	virtual bool IsDebugHeap() { return false; }
+ 
+ 	virtual void GetActualDbgInfo( const char *&pFileName, int &nLine ) {}
+-	virtual void RegisterAllocation( const char *pFileName, int nLine, size_t nLogicalSize, size_t nActualSize, unsigned nTime ) {}
+-	virtual void RegisterDeallocation( const char *pFileName, int nLine, size_t nLogicalSize, size_t nActualSize, unsigned nTime ) {}
++	virtual void RegisterAllocation( const char *pFileName, int nLine, MemAllocRegistrationSize nLogicalSize, MemAllocRegistrationSize nActualSize, unsigned nTime ) {}
++	virtual void RegisterDeallocation( const char *pFileName, int nLine, MemAllocRegistrationSize nLogicalSize, MemAllocRegistrationSize nActualSize, unsigned nTime ) {}
+ 
+ 	virtual int GetVersion() { return MEMALLOC_VERSION; }
+ 

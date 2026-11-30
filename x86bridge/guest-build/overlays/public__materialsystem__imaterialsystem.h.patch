@@ -1,0 +1,71 @@
+--- public/materialsystem/imaterialsystem.h
++++ public/materialsystem/imaterialsystem.h
+@@ -433,6 +433,9 @@
+ 		m_flShadowDepthBias = 0.0005f;
+ 		m_flShadowJitterSeed = 0.0f;
+ 		m_flShadowAtten = 0.0f;
++#ifdef X86BRIDGE_GUEST
++		m_bAlwaysDraw = false;
++#endif
+ 		m_bScissor = false; 
+ 		m_nLeft = -1;
+ 		m_nTop = -1;
+@@ -471,6 +474,10 @@
+ 	int GetTop()	 { return m_nTop; }
+ 	int GetRight()	 { return m_nRight; }
+ 	int GetBottom()	 { return m_nBottom; }
++
++#ifdef X86BRIDGE_GUEST
++	bool m_bAlwaysDraw;
++#endif
+ 
+ private:
+ 
+@@ -1057,7 +1064,7 @@
+ 	// Contains context in so it can make decisions (i.e. if it's a model, ignore certain cheat parameters)
+ 	virtual IMaterial *			FindMaterialEx( char const* pMaterialName, const char *pTextureGroupName, int nContext, bool complain = true, const char *pComplainPrefix = NULL ) = 0;
+ 
+-#ifdef DX_TO_GL_ABSTRACTION
++#if defined( DX_TO_GL_ABSTRACTION ) && !defined( X86BRIDGE_GUEST )
+ 	virtual void				DoStartupShaderPreloading( void ) = 0;
+ #endif	
+ 
+@@ -1071,7 +1078,11 @@
+ 	// returns the display device name that matches the adapter index we were started with
+ 	virtual char *GetDisplayDeviceName() const = 0;
+ 
++#ifdef X86BRIDGE_GUEST
++	RenderBackend_t GetRenderBackend() const;
++#else
+ 	virtual RenderBackend_t		GetRenderBackend() const = 0;
++#endif
+ };
+ 
+ 
+@@ -1821,15 +1832,26 @@
+ 	RenderBackend_t eBackend = RENDER_BACKEND_NULL;
+ 	if ( !CommandLine()->FindParm( "-noshaderapi" ) )
+ 	{
++#ifdef X86BRIDGE_GUEST
++		eBackend = RENDER_BACKEND_TOGL;
++#else
+ 		bool bSteamDeck = IsSteamDeck( true );
+ 		ICommandLine *pCommandLine = CommandLine();
+ 		if ( bSteamDeck )
+ 			eBackend = pCommandLine->FindParm( "-opengl" ) ? ( IsPlatformOpenGL() ? RENDER_BACKEND_TOGL : RENDER_BACKEND_D3D9 ) : RENDER_BACKEND_VULKAN;
+ 		else
+ 			eBackend = pCommandLine->FindParm( "-vulkan" ) ? RENDER_BACKEND_VULKAN : ( IsPlatformOpenGL() ? RENDER_BACKEND_TOGL : RENDER_BACKEND_D3D9 );
++#endif
+ 	}
+ 	return eBackend;
+ }
+ #endif
+ 
++#ifdef X86BRIDGE_GUEST
++inline RenderBackend_t IMaterialSystem::GetRenderBackend() const
++{
++	return GetCommandLineRenderBackend();
++}
++#endif
++
+ #endif // IMATERIALSYSTEM_H

@@ -1,0 +1,27 @@
+--- vgui2/src/Surface.cpp
++++ vgui2/src/Surface.cpp
+@@ -359,7 +359,11 @@
+ 
+ 	virtual const char *GetWebkitHTMLUserAgentString();
+ 
++#ifdef X86BRIDGE_GUEST
++	virtual IHTMLChromeController *AccessChromeHTMLController() { return NULL; }
++#else
+ 	virtual void *AccessChromeHTMLController() { return NULL; }
++#endif
+ 
+ 	virtual void SetFullscreenViewport( int x, int y, int w, int h ) OVERRIDE 
+ 	{
+@@ -3757,10 +3761,12 @@
+ 	bool sendToDefWindowProc = true;
+ 	// md: temporarily disabled until the infinite recursion gets fixed.
+ 	
++#ifndef X86BRIDGE_GUEST
+ 	if ( ImmIsUIMessage( NULL, msg, wparam, lparam ) )
+ 	{
+ 		sendToDefWindowProc = false;
+ 	}
++#endif
+ 	
+ 	switch (msg)
+ 	{

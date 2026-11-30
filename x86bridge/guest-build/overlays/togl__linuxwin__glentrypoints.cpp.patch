@@ -1,0 +1,14 @@
+--- togl/linuxwin/glentrypoints.cpp
++++ togl/linuxwin/glentrypoints.cpp
+@@ -281,7 +281,10 @@
+ 	while ((extensions) && (*extensions))
+ 	{
+ 		const char *ptr = strstr(extensions, ext);
+-#if _WIN32
++#if defined( X86BRIDGE_GUEST )
++		if (!ptr)
++			return false;
++#elif _WIN32
+ 		if (!ptr)
+ 		{
+ 			static CDynamicFunctionOpenGL< true, const char *( APIENTRY *)( ), const char * > wglGetExtensionsStringEXT("wglGetExtensionsStringEXT");

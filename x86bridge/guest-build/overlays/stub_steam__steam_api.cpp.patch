@@ -1,0 +1,16 @@
+--- stub_steam/steam_api.cpp
++++ stub_steam/steam_api.cpp
+@@ -593,11 +593,11 @@
+ 
+ //steam_api.h
+ S_API bool SteamAPI_Init() {
+-	return true;
++	return false;
+ }
+ 
+ S_API bool SteamAPI_InitSafe() {
+-	return true;
++	return false;
+ }
+ 
+ S_API void SteamAPI_Shutdown() {

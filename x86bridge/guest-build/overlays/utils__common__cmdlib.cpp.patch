@@ -1,0 +1,19 @@
+--- utils/common/cmdlib.cpp
++++ utils/common/cmdlib.cpp
+@@ -42,6 +42,7 @@
+ #include "xbox/xbox_win32stubs.h"
+ #endif
+ 
++#include "tier0/vcrmode.h"
+ #include "tier0/memdbgon.h"
+ 
+ // set these before calling CheckParm
+@@ -232,7 +233,7 @@
+ 	WORD old;
+ 	SpewRetval_t retVal;
+ 	
+-	EnterCriticalSection( &g_SpewCS );
++	VCRHook_EnterCriticalSection( &g_SpewCS );
+ 	{
+ 		if (( type == SPEW_MESSAGE ) || (type == SPEW_LOG ))
+ 		{

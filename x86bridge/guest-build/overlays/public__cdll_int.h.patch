@@ -1,0 +1,11 @@
+--- public/cdll_int.h
++++ public/cdll_int.h
+@@ -526,7 +526,7 @@
+ 	virtual void SetGamestatsData( CGamestatsData *pGamestatsData ) = 0;
+ 	virtual CGamestatsData *GetGamestatsData() = 0;
+ 
+-#if defined( USE_SDL )
++#if defined( USE_SDL ) && !defined( X86BRIDGE_GUEST )
+ 	// we need to pull delta's from the cocoa mgr, the engine vectors this for us
+ 	virtual void GetMouseDelta( int &x, int &y, bool bIgnoreNextMouseDelta = false ) = 0;
+ #endif

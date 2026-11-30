@@ -1,0 +1,12 @@
+--- appframework/sdlmgr.cpp
++++ appframework/sdlmgr.cpp
+@@ -523,6 +523,9 @@
+ 	{
+ #if defined( OSX ) && defined( PLATFORM_64BITS )
+ 		SDL_SetHint( "SDL_MOUSE_FOCUS_CLICKTHROUGH", "1" );
++#endif
++#ifdef X86BRIDGE_GUEST
++		SDL_SetMainReady();
+ #endif
+ 		if (SDL_Init(SDL_INIT_VIDEO) == -1)
+ 			Error( "SDL_Init(SDL_INIT_VIDEO) failed: %s", SDL_GetError() );

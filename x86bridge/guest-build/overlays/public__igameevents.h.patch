@@ -1,0 +1,13 @@
+--- public/igameevents.h
++++ public/igameevents.h
+@@ -95,6 +95,10 @@
+ 	virtual void FireGameEvent( IGameEvent *event ) = 0;
+ };
+ 
++#ifdef X86BRIDGE_GUEST
++#undef CreateEvent
++#endif
++
+ abstract_class IGameEventManager2 : public IBaseInterface
+ {
+ public:

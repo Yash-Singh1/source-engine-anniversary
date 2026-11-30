@@ -1,0 +1,38 @@
+--- public/mathlib/ssemath.h
++++ public/mathlib/ssemath.h
+@@ -1828,7 +1828,7 @@
+ FORCEINLINE float SubFloat( const fltx4 & a, int idx )
+ {
+ 	// NOTE: if the output goes into a register, this causes a Load-Hit-Store stall (don't mix fpu/vpu math!)
+-#ifndef POSIX
++#if !defined( POSIX ) && !defined( X86BRIDGE_GUEST )
+ 	return a.m128_f32[ idx ];
+ #else
+ 	return (reinterpret_cast<float const *>(&a))[idx];
+@@ -1837,7 +1837,7 @@
+ 
+ FORCEINLINE float & SubFloat( fltx4 & a, int idx )
+ {
+-#ifndef POSIX
++#if !defined( POSIX ) && !defined( X86BRIDGE_GUEST )
+ 	return a.m128_f32[ idx ];
+ #else
+ 	return (reinterpret_cast<float *>(&a))[idx];
+@@ -1851,7 +1851,7 @@
+ 
+ FORCEINLINE uint32 SubInt( const fltx4 & a, int idx )
+ {
+-#ifndef POSIX
++#if !defined( POSIX ) && !defined( X86BRIDGE_GUEST )
+ 	return a.m128_u32[idx];
+ #else
+ 	return (reinterpret_cast<uint32 const *>(&a))[idx];
+@@ -1860,7 +1860,7 @@
+ 
+ FORCEINLINE uint32 & SubInt( fltx4 & a, int idx )
+ {
+-#ifndef POSIX
++#if !defined( POSIX ) && !defined( X86BRIDGE_GUEST )
+ 	return a.m128_u32[idx];
+ #else
+ 	return (reinterpret_cast<uint32 *>(&a))[idx];

@@ -1,0 +1,20 @@
+--- engine/cdll_engine_int.cpp
++++ engine/cdll_engine_int.cpp
+@@ -552,7 +552,7 @@
+ 	virtual void SetGamestatsData( CGamestatsData *pGamestatsData );
+ 	virtual CGamestatsData *GetGamestatsData();
+ 
+-#if defined( USE_SDL )
++#if defined( USE_SDL ) && !defined( X86BRIDGE_GUEST )
+ 	virtual void GetMouseDelta( int &x, int &y, bool bIgnoreNextMouseDelta );
+ #endif
+ 
+@@ -1648,7 +1648,7 @@
+ 
+ //-----------------------------------------------------------------------------
+ 
+-#if defined( USE_SDL )
++#if defined( USE_SDL ) && !defined( X86BRIDGE_GUEST )
+ 
+ void CEngineClient::GetMouseDelta( int &x, int &y, bool bIgnoreNextMouseDelta )
+ {

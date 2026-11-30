@@ -1,0 +1,29 @@
+--- launcher/launcher.cpp
++++ launcher/launcher.cpp
+@@ -683,7 +683,7 @@
+ 		{ "vguimatsurface" DLL_EXT_STRING,	VGUI_SURFACE_INTERFACE_VERSION },
+ 		{ "vgui2" DLL_EXT_STRING,			VGUI_IVGUI_INTERFACE_VERSION },
+ 		{ "engine" DLL_EXT_STRING,			VENGINE_LAUNCHER_API_VERSION },
+-#if !defined( OSX ) || defined( PLATFORM_64BITS )
++#if ( !defined( OSX ) || defined( PLATFORM_64BITS ) ) && !defined( X86BRIDGE_GUEST )
+ 		{ "engine" DLL_EXT_STRING,			"VWorkshop001" },
+ #endif
+ 
+@@ -1570,7 +1570,7 @@
+ 	// Allow other source apps to run
+ 	ReleaseSourceMutex();
+ 
+-#if defined( WIN32 ) && !defined( _X360 )
++#if defined( WIN32 ) && !defined( _X360 ) && !defined( X86BRIDGE_GUEST )
+ 
+ 	// Now that the mutex has been released, check HKEY_CURRENT_USER\Software\Valve\Source\Relaunch URL. If there is a URL here, exec it.
+ 	// This supports the capability of immediately re-launching the the game via Steam in a different audio language 
+@@ -1617,7 +1617,7 @@
+ 			unlink( RELAUNCH_FILE );
+ 		}
+ 	}
+-#elif defined( _X360 )
++#elif defined( _X360 ) || defined( X86BRIDGE_GUEST )
+ #else
+ #error
+ #endif

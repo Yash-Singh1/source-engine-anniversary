@@ -1,0 +1,11 @@
+--- mathlib/sse.cpp
++++ mathlib/sse.cpp
+@@ -1028,7 +1028,7 @@
+ }
+ #endif
+ 
+-#ifdef _WIN32
++#if defined( _WIN32 ) && !defined( X86BRIDGE_GUEST )
+ void _declspec(naked) _SSE_VectorMA( const float *start, float scale, const float *direction, float *dest )
+ {
+ 	// FIXME: This don't work!! It will overwrite memory in the write to dest

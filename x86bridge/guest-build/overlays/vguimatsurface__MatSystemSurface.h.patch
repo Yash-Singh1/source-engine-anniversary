@@ -1,0 +1,14 @@
+--- vguimatsurface/MatSystemSurface.h
++++ vguimatsurface/MatSystemSurface.h
+@@ -333,7 +333,11 @@
+ 
+ 	virtual const char *GetWebkitHTMLUserAgentString() { return "Valve Client"; }
+ 
++#ifdef X86BRIDGE_GUEST
++	virtual IHTMLChromeController *AccessChromeHTMLController() { return NULL; }
++#else
+ 	virtual void *AccessChromeHTMLController() { return m_pChromeHTMLController; }
++#endif
+ 
+ 	virtual void SetFullscreenViewport( int x, int y, int w, int h ) OVERRIDE;
+ 	virtual void SetFullscreenViewportAndRenderTarget( int x, int y, int w, int h, ITexture *pRenderTarget ) OVERRIDE;

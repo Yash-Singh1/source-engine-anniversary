@@ -1,0 +1,26 @@
+--- public/tier0/memalloc.h
++++ public/tier0/memalloc.h
+@@ -51,6 +51,12 @@
+ // NOTE! This should never be called directly from leaf code
+ // Just use new,delete,malloc,free etc. They will call into this eventually
+ //-----------------------------------------------------------------------------
++#ifdef X86BRIDGE_GUEST
++using MemAllocRegistrationSize = int;
++#else
++using MemAllocRegistrationSize = size_t;
++#endif
++
+ abstract_class IMemAlloc
+ {
+ public:
+@@ -98,8 +104,8 @@
+ 	virtual bool IsDebugHeap() = 0;
+ 
+ 	virtual void GetActualDbgInfo( const char *&pFileName, int &nLine ) = 0;
+-	virtual void RegisterAllocation( const char *pFileName, int nLine, size_t nLogicalSize, size_t nActualSize, unsigned nTime ) = 0;
+-	virtual void RegisterDeallocation( const char *pFileName, int nLine, size_t nLogicalSize, size_t nActualSize, unsigned nTime ) = 0;
++	virtual void RegisterAllocation( const char *pFileName, int nLine, MemAllocRegistrationSize nLogicalSize, MemAllocRegistrationSize nActualSize, unsigned nTime ) = 0;
++	virtual void RegisterDeallocation( const char *pFileName, int nLine, MemAllocRegistrationSize nLogicalSize, MemAllocRegistrationSize nActualSize, unsigned nTime ) = 0;
+ 
+ 	virtual int GetVersion() = 0;
+ 

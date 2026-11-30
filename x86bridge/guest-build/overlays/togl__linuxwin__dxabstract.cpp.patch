@@ -1,0 +1,11 @@
+--- togl/linuxwin/dxabstract.cpp
++++ togl/linuxwin/dxabstract.cpp
+@@ -112,7 +112,7 @@
+ 
+ // ------------------------------------------------------------------------------------------------------------------------------ //
+ 
+-#if defined( WIN32 )
++#if defined( WIN32 ) && !defined( BYTEMATCH_RETAIL )
+ 
+ bool D3DMATRIX::operator == ( CONST D3DMATRIX& src) const 
+ {

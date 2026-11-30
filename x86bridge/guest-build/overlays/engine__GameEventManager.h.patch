@@ -1,0 +1,13 @@
+--- engine/GameEventManager.h
++++ engine/GameEventManager.h
+@@ -18,6 +18,10 @@
+ #include <KeyValues.h>
+ #include <networkstringtabledefs.h>
+ #include <utlsymbol.h>
++
++#ifdef X86BRIDGE_GUEST
++#undef CreateEvent
++#endif
+ 
+ class SVC_GameEventList;
+ class CLC_ListenEvents;

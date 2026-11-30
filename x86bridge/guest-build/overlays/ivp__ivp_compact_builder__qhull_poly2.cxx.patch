@@ -1,0 +1,11 @@
+--- ivp/ivp_compact_builder/qhull_poly2.cxx
++++ ivp/ivp_compact_builder/qhull_poly2.cxx
+@@ -2047,7 +2047,7 @@
+   }else if (!qh KEEPcoplanar || !qh KEEPinside) {
+     qh_outerinner (NULL, NULL, &innerplane);
+     if (qh JOGGLEmax < REALmax/2)
+-      innerplane -= qh JOGGLEmax * sqrt (qh hull_dim);
++      innerplane -= qh JOGGLEmax * sqrt( static_cast<double>( qh hull_dim ) );
+     numpart= 0;
+     FORALLfacets { 
+       if (facet->coplanarset) {

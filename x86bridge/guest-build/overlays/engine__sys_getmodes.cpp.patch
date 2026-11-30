@@ -1,0 +1,11 @@
+--- engine/sys_getmodes.cpp
++++ engine/sys_getmodes.cpp
+@@ -1098,7 +1098,7 @@
+ 		}
+ 	}
+ 
+-#ifdef DX_TO_GL_ABSTRACTION
++#if defined( DX_TO_GL_ABSTRACTION ) && !defined( X86BRIDGE_GUEST )
+ 	g_pMaterialSystem->DoStartupShaderPreloading();
+ #endif
+ 
