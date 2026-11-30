@@ -9,5 +9,7 @@ mod="${RTBR_ROOT:-/Volumes/Storage/sco/mods/rtbr/RaisingTheBarRedux_Release}"
 steam="${HL2_ROOT:-/Volumes/Expansion/SteamLibrary/steamapps/common/Half-Life 2}"
 runner="${X86B_RUNNER:-$here/../build/x86bridge-run}"
 cd "$stage/root"
+# Native togl (D3D9 crossing) is ~50% faster than the guest renderer.
+export X86B_TOGL="${X86B_TOGL:-native}"
 exec "$runner" --deny-write "$mod" --deny-write "$steam" \
     "$stage/root" -game rtbr -windowed -w 1920 -h 1080 -novid -condebug "$@"
