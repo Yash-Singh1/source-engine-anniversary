@@ -12,6 +12,21 @@ configuration or compose them with the existing engine resolver. The
 loader already supports built-in DLLs through these callbacks. This work
 required no edits to `pe/`, `core/`, or `guest-build/`.
 
+`x86b_platform_set_background()` is for unattended runs on a desktop in use:
+fullscreen and input-grab window flags are removed; raising, pointer warping,
+grabbing, hiding and cursor changes, clipboard access, URL opening and message
+boxes answer without doing anything (box text is logged); and an audio device
+opens only on SDL's dummy driver. It does not hide windows. The runner's test
+script injects `libnofocus.dylib` for that.
+
+The queued material system renders on a worker thread. Buffer swaps, the swap
+interval, the drawable size and read-only window queries therefore run on the
+calling thread. Other window calls from a worker are dropped and named once in
+the log. Before this, every in-game swap was silently ignored.
+
+`X86B_FRAME_STATS=<seconds>` prints frame count, rate, percentiles and time in
+the native swap at that interval.
+
 Run the guest launcher and event pump on the macOS main thread. Join guest
 workers, call `x86b_platform_quiesce()` to stop SDL audio and unregister
 guest callbacks, detach PE modules, then call `x86b_platform_shutdown()`
@@ -93,9 +108,9 @@ calls to it. The CGL 2.1 audit resolved 173 of the 193 engine GL names and
 all names marked required. A direct native probe found that
 `glGenSamplers` returns `GL_INVALID_OPERATION` in that profile. The
 retail Windows togl source initializes sampler objects even with
-`-gl_disablesamplerobjects`. The guest renderer needs the macOS
-compatibility branches for those paths. Switching to CGL core would
-also require adapting its legacy fixed-function and ARB shader calls.
+`-gl_disablesamplerobjects`. The guest build's `togl` overlay takes the macOS
+path (per-texture sampling state) instead. Switching to CGL core would also
+require adapting its legacy fixed-function and ARB shader calls.
 
 ## Headless verification
 

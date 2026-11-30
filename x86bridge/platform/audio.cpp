@@ -69,6 +69,14 @@ uint32_t openAudio(x86b_thread *t, void *) {
         result(t, 0);
         return 0;
     }
+    // An unattended run must stay silent even if the driver hint was not honoured.
+    if (const char *driver = SDL_GetCurrentAudioDriver();
+        backgroundMode() && (!driver || std::strcmp(driver, "dummy"))) {
+        SDL_Log("refusing audio driver %s in a background run", driver ? driver : "(none)");
+        SDL_SetError("No audible audio in a background run");
+        result(t, 0);
+        return 0;
+    }
     const AudioSpec32 spec = *desired;
     const int capture = arg<int>(t, 1);
     auto output = arg<AudioSpec32 *>(t, 3);

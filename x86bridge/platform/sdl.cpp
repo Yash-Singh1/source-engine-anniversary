@@ -2,6 +2,10 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <dlfcn.h>
 #include <mutex>
 #include <optional>
 #include <string>
@@ -9,6 +13,12 @@
 #include <vector>
 
 namespace x86b_platform {
+namespace {
+bool background = false;
+} // namespace
+
+bool backgroundMode() { return background; }
+
 namespace {
 
 bool onMainThread() {
@@ -27,6 +37,13 @@ auto decode(x86b_thread *t, std::index_sequence<I...>) {
     return std::tuple<Args...>{arg<Args>(t, indices[I])...};
 }
 
+// A dropped call can look like a rendering or input fault, so name it once.
+void reportOffThread(const void *function) {
+    Dl_info info{};
+    const char *name = dladdr(function, &info) && info.dli_sname ? info.dli_sname : "?";
+    fprintf(stderr, "x86bridge: %s ignored off the main thread\n", name);
+}
+
 template<auto Fn, bool Main = false, char Destroy = 0> struct SDLThunk;
 
 template<class R, class... Args, R (*Fn)(Args...), bool Main, char Destroy>
@@ -34,6 +51,8 @@ struct SDLThunk<Fn, Main, Destroy> {
     static uint32_t call(x86b_thread *t, void *) {
         if constexpr (Main) {
             if (!onMainThread()) {
+                static std::once_flag warning;
+                std::call_once(warning, [] { reportOffThread(reinterpret_cast<const void *>(Fn)); });
                 if constexpr (std::is_same_v<R, int>) result(t, -1);
                 else result(t, 0);
                 return 0;
@@ -55,6 +74,13 @@ struct SDLThunk<Fn, Main, Destroy> {
         return 0;
     }
 };
+
+// Calls that would reach into the user's session answer with a fixed value instead.
+template<uint32_t Quiet, auto Fn> uint32_t sessionCall(x86b_thread *t, void *context) {
+    if (!background) return SDLThunk<Fn, true>::call(t, context);
+    result(t, Quiet);
+    return 0;
+}
 
 uint32_t init(x86b_thread *t, void *) {
     const auto flags = x86b_arg(t, 0);
@@ -161,6 +187,10 @@ uint32_t joystickGUIDString(x86b_thread *t, void *) {
 }
 
 uint32_t clipboard(x86b_thread *t, void *) {
+    if (background) {
+        result(t, ownedString("", 0));
+        return 0;
+    }
     char *text = onMainThread() ? SDL_GetClipboardText() : nullptr;
     result(t, text ? ownedString(text, std::strlen(text)) : 0);
     SDL_free(text);
@@ -220,6 +250,14 @@ struct MessageButton32 {
 };
 static_assert(sizeof(SDL_MessageBoxColorScheme) == 15);
 
+uint32_t simpleMessageBox(x86b_thread *t, void *context) {
+    if (!background) return SDLThunk<SDL_ShowSimpleMessageBox, true>::call(t, context);
+    const auto *title = arg<const char *>(t, 1), *message = arg<const char *>(t, 2);
+    SDL_Log("suppressed message box: %s: %s", title ? title : "", message ? message : "");
+    result(t, 0);
+    return 0;
+}
+
 uint32_t messageBox(x86b_thread *t, void *) {
     const auto *box = arg<const MessageBox32 *>(t, 0);
     if (!onMainThread() || !box || box->count < 0 || (box->count && !box->buttons)) {
@@ -233,6 +271,14 @@ uint32_t messageBox(x86b_thread *t, void *) {
     const SDL_MessageBoxData native{box->flags, pointerArg<SDL_Window *>(box->window),
         pointerArg<const char *>(box->title), pointerArg<const char *>(box->message), box->count,
         buttons.data(), pointerArg<const SDL_MessageBoxColorScheme *>(box->colors)};
+    if (background) {
+        SDL_Log("suppressed message box: %s: %s", native.title ? native.title : "",
+                native.message ? native.message : "");
+        // Leave the choice unmade, as closing the dialog would.
+        if (auto *chosen = arg<int *>(t, 1)) *chosen = -1;
+        result(t, 0);
+        return 0;
+    }
     result(t, SDL_ShowMessageBox(&native, arg<int *>(t, 1)));
     return 0;
 }
@@ -241,6 +287,9 @@ uint32_t createWindow(x86b_thread *t, void *) {
     SDL_Window *window = nullptr;
     if (onMainThread()) {
         auto flags = x86b_arg(t, 5);
+        if (background)
+            flags &= ~uint32_t(SDL_WINDOW_FULLSCREEN_DESKTOP | SDL_WINDOW_INPUT_GRABBED |
+                               SDL_WINDOW_MOUSE_CAPTURE | SDL_WINDOW_ALWAYS_ON_TOP);
         const bool offscreen = glOffscreen();
         constexpr char externalContext[] = "SDL_VIDEO_EXTERNAL_CONTEXT";
         std::optional<std::string> prior;
@@ -285,19 +334,60 @@ uint32_t glUnloadLibrary(x86b_thread *, void *) {
     return 0;
 }
 
+// The queued material system renders on a worker thread: it asks for the drawable
+// size, sets the swap interval and swaps its current context there, as it does natively.
 uint32_t glDrawableSize(x86b_thread *t, void *) {
     const auto size = glOffscreen() ? SDL_GetWindowSize : SDL_GL_GetDrawableSize;
-    if (onMainThread()) size(arg<SDL_Window *>(t, 0), arg<int *>(t, 1), arg<int *>(t, 2));
+    size(arg<SDL_Window *>(t, 0), arg<int *>(t, 1), arg<int *>(t, 2));
     return 0;
 }
 
+// With X86B_FRAME_STATS=<seconds>, report the frame times between buffer swaps.
+// "swap" is the time inside the native swap, where a CPU waits for the GPU.
+void frameStats(std::chrono::steady_clock::time_point before) {
+    static const double interval = [] {
+        const char *value = std::getenv("X86B_FRAME_STATS");
+        return value ? std::atof(value) : 0.0;
+    }();
+    if (interval <= 0) return;
+    using Clock = std::chrono::steady_clock;
+    static Clock::time_point start, last;
+    static std::vector<double> frames;
+    static double swapping = 0;
+    static std::mutex mutex;
+    std::lock_guard lock(mutex);
+    const auto now = Clock::now();
+    const auto milliseconds = [](Clock::duration d) { return std::chrono::duration<double, std::milli>(d).count(); };
+    if (last == Clock::time_point{}) {
+        start = last = now;
+        return;
+    }
+    frames.push_back(milliseconds(now - last));
+    swapping += milliseconds(now - before);
+    last = now;
+    const double elapsed = milliseconds(now - start);
+    if (elapsed < interval * 1000) return;
+    std::sort(frames.begin(), frames.end());
+    const auto at = [&](double fraction) { return frames[size_t(fraction * (frames.size() - 1))]; };
+    fprintf(stderr, "x86bridge frames: %zu in %.1f s = %.1f fps, ms p50 %.2f p95 %.2f p99 %.2f max %.1f, swap %.2f\n",
+            frames.size(), elapsed / 1000, frames.size() * 1000 / elapsed, at(.5), at(.95), at(.99),
+            frames.back(), swapping / frames.size());
+    frames.clear();
+    swapping = 0;
+    start = now;
+}
+
 uint32_t glSwapWindow(x86b_thread *t, void *) {
-    if (onMainThread() && !glOffscreen()) SDL_GL_SwapWindow(arg<SDL_Window *>(t, 0));
+    if (!glOffscreen()) {
+        const auto before = std::chrono::steady_clock::now();
+        SDL_GL_SwapWindow(arg<SDL_Window *>(t, 0));
+        frameStats(before);
+    }
     return 0;
 }
 
 uint32_t glSwapInterval(x86b_thread *t, void *) {
-    result(t, !onMainThread() ? -1 : glOffscreen() ? 0 : SDL_GL_SetSwapInterval(arg<int>(t, 0)));
+    result(t, glOffscreen() ? 0 : SDL_GL_SetSwapInterval(arg<int>(t, 0)));
     return 0;
 }
 
@@ -322,6 +412,7 @@ uint32_t glGetProcAddress(x86b_thread *t, void *) {
 #define DIRECT(fn) {#fn, SDLThunk<fn>::call}
 #define MAIN(fn) {#fn, SDLThunk<fn, true>::call}
 #define DESTROY(fn, main, kind) {#fn, SDLThunk<fn, main, kind>::call}
+#define SESSION(fn, quiet) {#fn, sessionCall<quiet, fn>}
 Entry sdlEntries[] = {
     {"SDL_Init", init},
     {"SDL_InitSubSystem", init},
@@ -338,24 +429,24 @@ Entry sdlEntries[] = {
     {"SDL_GetWindowWMInfo", windowWMInfo},
     {"SDL_CreateWindow", createWindow},
     DESTROY(SDL_DestroyWindow, true, 'w'),
-    MAIN(SDL_GetWindowDisplayIndex), MAIN(SDL_GetWindowFlags), MAIN(SDL_GetWindowGrab),
-    MAIN(SDL_GetWindowPosition), MAIN(SDL_GetWindowSize), MAIN(SDL_GetWindowID),
-    MAIN(SDL_HideWindow), MAIN(SDL_RaiseWindow), MAIN(SDL_ShowWindow),
-    MAIN(SDL_SetWindowFullscreen), MAIN(SDL_SetWindowBordered), MAIN(SDL_SetWindowGrab),
+    MAIN(SDL_GetWindowDisplayIndex), DIRECT(SDL_GetWindowFlags), DIRECT(SDL_GetWindowGrab),
+    DIRECT(SDL_GetWindowPosition), DIRECT(SDL_GetWindowSize), DIRECT(SDL_GetWindowID),
+    MAIN(SDL_HideWindow), SESSION(SDL_RaiseWindow, 0), MAIN(SDL_ShowWindow),
+    SESSION(SDL_SetWindowFullscreen, 0), MAIN(SDL_SetWindowBordered), SESSION(SDL_SetWindowGrab, 0),
     MAIN(SDL_SetWindowPosition), MAIN(SDL_SetWindowSize), MAIN(SDL_SetWindowTitle), MAIN(SDL_SetWindowGammaRamp),
-    MAIN(SDL_SetRelativeMouseMode), MAIN(SDL_GetMouseState), MAIN(SDL_ShowCursor),
-    MAIN(SDL_CreateSystemCursor), DESTROY(SDL_FreeCursor, true, 'c'), MAIN(SDL_SetCursor),
-    MAIN(SDL_WarpMouseInWindow),
-    MAIN(SDL_HasClipboardText), MAIN(SDL_SetClipboardText), {"SDL_GetClipboardText", clipboard},
-    {"SDL_free", freeMemory}, {"SDL_memset", fillMemory}, MAIN(SDL_ShowSimpleMessageBox), {"SDL_ShowMessageBox", messageBox},
-    MAIN(SDL_OpenURL),
+    SESSION(SDL_SetRelativeMouseMode, 0), DIRECT(SDL_GetMouseState), SESSION(SDL_ShowCursor, 1),
+    MAIN(SDL_CreateSystemCursor), DESTROY(SDL_FreeCursor, true, 'c'), SESSION(SDL_SetCursor, 0),
+    SESSION(SDL_WarpMouseInWindow, 0),
+    SESSION(SDL_HasClipboardText, 0), SESSION(SDL_SetClipboardText, 0), {"SDL_GetClipboardText", clipboard},
+    {"SDL_free", freeMemory}, {"SDL_memset", fillMemory}, {"SDL_ShowSimpleMessageBox", simpleMessageBox},
+    {"SDL_ShowMessageBox", messageBox}, SESSION(SDL_OpenURL, 0),
     {"SDL_RWFromFile", rwFromFile}, {"SDL_RWclose", rwClose}, {"SDL_LoadBMP_RW", loadBMP},
     DESTROY(SDL_FreeSurface, false, 's'), MAIN(SDL_SetWindowIcon),
     {"SDL_GL_CreateContext", glCreateContext}, {"SDL_GL_DeleteContext", glDeleteContext},
     {"SDL_GL_MakeCurrent", glMakeContextCurrent}, {"SDL_GL_GetProcAddress", glGetProcAddress},
     {"SDL_GL_GetDrawableSize", glDrawableSize}, {"SDL_GL_LoadLibrary", glLoadLibrary},
     {"SDL_GL_UnloadLibrary", glUnloadLibrary}, {"SDL_GL_SwapWindow", glSwapWindow},
-    {"SDL_GL_SetSwapInterval", glSwapInterval}, {"SDL_GL_SetAttribute", glSetAttribute}, MAIN(SDL_GL_GetAttribute),
+    {"SDL_GL_SetSwapInterval", glSwapInterval}, {"SDL_GL_SetAttribute", glSetAttribute}, DIRECT(SDL_GL_GetAttribute),
     DIRECT(SDL_NumJoysticks), DIRECT(SDL_IsGameController), DIRECT(SDL_GameControllerOpen),
     DIRECT(SDL_GameControllerGetJoystick), DESTROY(SDL_GameControllerClose, false, 'g'),
     DIRECT(SDL_JoystickOpen), DESTROY(SDL_JoystickClose, false, 'j'), DIRECT(SDL_JoystickInstanceID),
@@ -368,6 +459,7 @@ Entry sdlEntries[] = {
 #undef DIRECT
 #undef MAIN
 #undef DESTROY
+#undef SESSION
 
 Entry *const tables[]{sdlEntries, audioEntries, eventEntries};
 std::mutex lookupMutex;
@@ -382,6 +474,18 @@ int x86b_platform_init(void) {
     SDL_SetMainReady();
     active = true;
     return 0;
+}
+
+void x86b_platform_set_background(void) {
+    background = true;
+    // sdl2-compat forwards these to SDL3. Override guest and environment values.
+    for (const auto &[hint, value] : {std::pair{"SDL_MAC_BACKGROUND_APP", "1"},
+             std::pair{"SDL_WINDOW_ACTIVATE_WHEN_RAISED", "0"},
+             std::pair{"SDL_WINDOW_ACTIVATE_WHEN_SHOWN", "0"},
+             std::pair{"SDL_VIDEO_MINIMIZE_ON_FOCUS_LOSS", "0"},
+             // The silent driver, under both the SDL2 and SDL3 hint names.
+             std::pair{"SDL_AUDIODRIVER", "dummy"}, std::pair{"SDL_AUDIO_DRIVER", "dummy"}})
+        SDL_SetHintWithPriority(hint, value, SDL_HINT_OVERRIDE);
 }
 
 int x86b_platform_has_module(const char *dll, void *) {

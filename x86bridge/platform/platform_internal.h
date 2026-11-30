@@ -21,6 +21,9 @@ struct GuestBlock {
     void *data() const { return x86b_host(address); }
 };
 
+// Set by x86b_platform_set_background.
+bool backgroundMode();
+
 x86b_gptr stableString(const char *text);
 x86b_gptr ownedString(const char *text, size_t length);
 void freeOwned(x86b_gptr address);

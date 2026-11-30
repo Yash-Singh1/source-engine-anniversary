@@ -1,4 +1,5 @@
 #define SDL_MAIN_HANDLED
+#include "../runner/quiet_crashes.h"
 #include <SDL.h>
 #include <OpenGL/gl.h>
 
@@ -88,6 +89,7 @@ void benchmark(x86b_gptr module) {
 } // namespace
 
 int main(int argc, char **argv) {
+    x86bridge::quietCrashes();
     if (argc != 3 || x86b_init() || x86b_platform_init()) return 1;
     x86bp_config config{};
     config.bin_directory = argv[1];
