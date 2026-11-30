@@ -24,12 +24,22 @@ typedef struct {
     // Optional G1 directory. Guest Source DLLs here precede the mod bin
     // directory and the built-in Source DLL shims.
     const char *guest_bin_directory;
+    // Optional. Called when the guest ends the process (ExitProcess, or
+    // TerminateProcess on itself). It must not return. The default aborts.
+    void (*exit_process)(uint32_t code, void *user);
+    // Optional initial guest working directory (a host path). The default is
+    // the parent of bin_directory.
+    const char *current_directory;
 } x86bp_config;
 
 int x86bp_init(const x86bp_config *config);
 // Call after guest workers have exited, before x86b_shutdown.
 void x86bp_shutdown(void);
 x86b_gptr x86bp_load(const char *path);
+// Map the configured executable from disk as the main module and return its
+// entry point (the CRT startup routine, which takes no arguments and ends the
+// process). Call once, after x86bp_init and before loading any DLL.
+x86b_gptr x86bp_load_executable(void);
 int x86bp_free(x86b_gptr module);
 // A NULL name and nonzero ordinal request an ordinal export.
 x86b_gptr x86bp_proc(x86b_gptr module, const char *name, unsigned ordinal);

@@ -144,6 +144,95 @@ int win32Services() {
     return 0;
 }
 
+// The shim runs critical sections, TLS, the last error and the thread ID as guest
+// code, so contend them from several threads.
+struct Contention {
+    CRITICAL_SECTION section;
+    DWORD low, high;
+    volatile LONG counter, ready;
+    void *condition;
+    void(WINAPI *wake)(void *);
+};
+
+DWORD WINAPI contend(void *argument) {
+    auto &shared = *static_cast<Contention *>(argument);
+    const auto id = GetCurrentThreadId();
+    if (!TlsSetValue(shared.low, reinterpret_cast<void *>(id)) ||
+        !TlsSetValue(shared.high, reinterpret_cast<void *>(id ^ 0x5a5a5a5a))) return 1;
+    for (unsigned i = 0; i < 20000; ++i) {
+        if (i % 7 == 0) {
+            while (!TryEnterCriticalSection(&shared.section)) Sleep(0);
+        } else {
+            EnterCriticalSection(&shared.section);
+        }
+        EnterCriticalSection(&shared.section);
+        if (shared.section.OwningThread != reinterpret_cast<HANDLE>(id) || shared.section.RecursionCount != 2)
+            return 2;
+        shared.counter = shared.counter + 1;
+        LeaveCriticalSection(&shared.section);
+        LeaveCriticalSection(&shared.section);
+        SetLastError(id + i);
+        if (TlsGetValue(shared.high) != reinterpret_cast<void *>(id ^ 0x5a5a5a5a) || GetLastError() != 0) return 3;
+        SetLastError(id + i);
+        if (GetLastError() != id + i || TlsGetValue(shared.low) != reinterpret_cast<void *>(id)) return 4;
+    }
+    EnterCriticalSection(&shared.section);
+    ++shared.ready;
+    shared.wake(shared.condition);
+    LeaveCriticalSection(&shared.section);
+    return 0;
+}
+
+DWORD WINAPI tryHeld(void *section) {
+    return TryEnterCriticalSection(static_cast<CRITICAL_SECTION *>(section)) ? 1 : 0;
+}
+
+int synchronization() {
+    const auto kernel = GetModuleHandleA("kernel32.dll");
+    const auto sleep = reinterpret_cast<BOOL(WINAPI *)(void **, CRITICAL_SECTION *, DWORD)>(
+        GetProcAddress(kernel, "SleepConditionVariableCS"));
+    const auto wake = reinterpret_cast<void(WINAPI *)(void *)>(GetProcAddress(kernel, "WakeConditionVariable"));
+    if (!sleep || !wake) return 1;
+    Contention shared{};
+    void *condition = nullptr; // CONDITION_VARIABLE_INIT
+    shared.condition = &condition;
+    shared.wake = wake;
+    InitializeCriticalSection(&shared.section);
+    // One slot in the TEB array and one in the expansion array.
+    shared.low = TlsAlloc();
+    for (unsigned i = 0; i < 70 && (shared.high = TlsAlloc()) < 64; ++i) {}
+    if (shared.low >= 64 || shared.high < 64 || shared.high == TLS_OUT_OF_INDEXES) return 2;
+
+    EnterCriticalSection(&shared.section);
+    const auto probe = CreateThread(nullptr, 0, tryHeld, &shared.section, 0, nullptr);
+    DWORD acquired = 1;
+    if (!probe || WaitForSingleObject(probe, 5000) != WAIT_OBJECT_0 || !GetExitCodeThread(probe, &acquired) ||
+        acquired) return 3;
+    CloseHandle(probe);
+    HANDLE threads[4];
+    for (auto &thread : threads) {
+        thread = CreateThread(nullptr, 0, contend, &shared, 0, nullptr);
+        if (!thread) return 4;
+    }
+    LeaveCriticalSection(&shared.section);
+    EnterCriticalSection(&shared.section);
+    while (shared.ready != 4) {
+        if (!sleep(&condition, &shared.section, 20000)) return 5;
+    }
+    if (shared.section.OwningThread != reinterpret_cast<HANDLE>(GetCurrentThreadId()) ||
+        shared.section.RecursionCount != 1) return 6;
+    LeaveCriticalSection(&shared.section);
+    if (WaitForMultipleObjects(4, threads, TRUE, 20000) != WAIT_OBJECT_0) return 7;
+    for (auto thread : threads) {
+        DWORD status = 1;
+        if (!GetExitCodeThread(thread, &status) || status) return 10 + status;
+        CloseHandle(thread);
+    }
+    if (shared.counter != 80000 || shared.section.OwningThread || shared.section.LockCount != -1) return 8;
+    DeleteCriticalSection(&shared.section);
+    return 0;
+}
+
 int loopback() {
     WSADATA data{};
     if (WSAStartup(MAKEWORD(2, 2), &data)) return 1;
@@ -182,5 +271,6 @@ extern "C" __declspec(dllexport) int engine_probe(const char *pack, unsigned ope
     if (operation == 0) return threadPool();
     if (operation == 1) return vpk(pack);
     if (operation == 2) return loopback();
+    if (operation == 4) return synchronization();
     return win32Services();
 }

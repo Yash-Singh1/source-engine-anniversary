@@ -434,9 +434,12 @@ uint32_t crtFunctions(x86b_thread *t, const Api &api) {
         return 0;
     }
     if (name == "__setusermatherr") return 0;
-    if (name == "abort" || name == "_amsg_exit" || name == "exit" || name == "_assert") {
-        log("guest MSVCRT " + std::string(name) + (name == "_assert" ? ": " + readA(a) : ""));
-        std::abort();
+    if (name == "exit") exitProcess(a);
+    if (name == "abort" || name == "_amsg_exit" || name == "_assert") {
+        log("guest MSVCRT " + std::string(name) +
+            (name == "_assert" ? ": " + readA(a) + " at " + readA(b) + ":" + std::to_string(arg(t, 2)) : ""));
+        logGuestStack();
+        exitProcess(3);
     }
     if (name == "rand") {
         auto value = crtRandom.load();

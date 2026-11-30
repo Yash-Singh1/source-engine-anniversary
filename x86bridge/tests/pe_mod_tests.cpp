@@ -1,3 +1,4 @@
+#include "../runner/quiet_crashes.h"
 #include "x86bridge_pe.h"
 
 #include <array>
@@ -80,6 +81,7 @@ int main(int argc, char **argv) {
     }
     if (dlls.empty()) dlls = {"client.dll", "server.dll", "game_shader_dx9.dll", "gamepadui.dll"};
     x86b_set_log(logLine);
+    x86bridge::quietCrashes();
     require(x86b_init() == 0, "cannot initialize core");
     const x86bp_config config{.bin_directory = argv[1], .log = logLine, .inspect_only = !attach};
     require(x86bp_init(&config) == 0, "cannot initialize PE runtime");

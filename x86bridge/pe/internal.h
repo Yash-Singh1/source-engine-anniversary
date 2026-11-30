@@ -84,6 +84,12 @@ extern bool inspectOnly;
 
 void log(const std::string &message);
 void error(const std::string &message);
+// Runs the embedder's exit hook, which must not return.
+[[noreturn]] void exitProcess(uint32_t code);
+// Log the return addresses found on the calling thread's guest stack.
+void logGuestStack();
+// "module.dll+0x1234" with the nearest export, or the bare address.
+std::string describeAddress(x86b_gptr address);
 std::string moduleName(std::string_view name);
 std::filesystem::path hostPath(std::string_view name);
 std::string windowsPath(const std::filesystem::path &path);

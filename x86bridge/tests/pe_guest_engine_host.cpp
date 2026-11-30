@@ -1,3 +1,4 @@
+#include "../runner/quiet_crashes.h"
 #include "internal.h"
 #include "x86bridge_platform.h"
 
@@ -79,6 +80,7 @@ bool coverage(const char *list) {
 
 int main(int argc, char **argv) {
     setvbuf(stdout, nullptr, _IONBF, 0);
+    x86bridge::quietCrashes();
     if (argc < 7 || x86b_init() || x86b_platform_init()) return 1;
     x86b_set_log(logLine);
     const std::string command = "\"" + windowsPath(argv[4]) + "\" -headless-guest-test";
@@ -103,6 +105,14 @@ int main(int argc, char **argv) {
             if (entry.path().extension() == ".dll") modules.push_back(entry.path().filename().string());
         std::sort(modules.begin(), modules.end());
         for (const auto &name : modules) ok &= attach(name.c_str());
+        // Trailing "address value" pairs check guest words after attachment.
+        for (int i = 7; i + 1 < argc; i += 2) {
+            const auto address = static_cast<x86b_gptr>(std::stoul(argv[i], nullptr, 16));
+            const auto expected = static_cast<uint32_t>(std::stoul(argv[i + 1], nullptr, 0));
+            const auto value = pe::containing(address) ? pe::at<uint32_t>(address, 0) : ~0u;
+            printf("word %08x = %u, expected %u\n", address, value, expected);
+            ok &= value == expected;
+        }
         std::_Exit(ok ? 0 : 1);
     } else if (mode == "--module") {
         if (argc != 8) return 1;
@@ -128,8 +138,9 @@ int main(int argc, char **argv) {
             if (pack.size() + 1 > 4096) return 1;
             memcpy(x86b_host(address), pack.c_str(), pack.size() + 1);
             const char *profiles[]{"worker pool and messaging", "VPK mount and checksum",
-                                   "UDP loopback", "Win32 waits, registry and files"};
-            for (const uint32_t i : {0, 2, 3, 1}) {
+                                   "UDP loopback", "Win32 waits, registry and files",
+                                   "contended critical sections and TLS"};
+            for (const uint32_t i : {0, 2, 3, 4, 1}) {
                 if ((mode == "--vpk" && i != 1) || (mode == "--services" && i == 1)) continue;
                 if (i == 1 && !attach(argc == 8 ? argv[7] : "filesystem_stdio.dll")) {
                     ok = false;

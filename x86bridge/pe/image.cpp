@@ -60,7 +60,7 @@ struct Header {
     std::vector<Section> sections;
 };
 
-bool readHeader(const std::vector<uint8_t> &file, Header &header) {
+bool readHeader(const std::vector<uint8_t> &file, bool executable, Header &header) {
     uint16_t mz, machine, magic, sectionCount, optionalSize, flags;
     uint32_t nt, signature, dirCount, alignment;
     if (!readFile(file, 0, mz) || mz != 0x5a4d ||
@@ -69,7 +69,7 @@ bool readHeader(const std::vector<uint8_t> &file, Header &header) {
         !readFile(file, nt + 4, machine) || machine != 0x14c ||
         !readFile(file, nt + 6, sectionCount) || !sectionCount || sectionCount > 96 ||
         !readFile(file, nt + 20, optionalSize) || optionalSize < 96 ||
-        !readFile(file, nt + 22, flags) || !(flags & 0x2000))
+        !readFile(file, nt + 22, flags) || !(flags & 0x2000) != executable)
         return false;
     const size_t opt = size_t(nt) + 24;
     if (!readFile(file, opt, magic) || magic != 0x10b ||
@@ -274,8 +274,8 @@ bool loadImage(Module &module) {
     std::vector<uint8_t> file(static_cast<size_t>(size));
     stream.seekg(0);
     Header header;
-    if (!stream.read(reinterpret_cast<char *>(file.data()), size) || !readHeader(file, header)) {
-        error("invalid i386 DLL: " + module.path.string());
+    if (!stream.read(reinterpret_cast<char *>(file.data()), size) || !readHeader(file, module.executable, header)) {
+        error("invalid i386 image: " + module.path.string());
         return false;
     }
     module.size = header.imageSize;

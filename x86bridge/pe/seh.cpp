@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 
 
@@ -187,6 +188,31 @@ bool beginDispatch(x86b_thread *thread, uint32_t code, uint32_t flags, const uin
         memcpy(dispatch.record.parameters, parameters, dispatch.record.count * 4);
     save(dispatch.context, cpu);
     dispatch.frame = at<x86b_gptr>(teb, 0);
+    // First-chance exceptions, handled or not, for diagnosing guest failures.
+    static const bool report = std::getenv("X86BP_TRACE_SEH") != nullptr;
+    if (report) {
+        char text[96];
+        snprintf(text, sizeof(text), "guest exception 0x%08x (%08x %08x) at ", code,
+                 dispatch.record.count > 0 ? dispatch.record.parameters[0] : 0,
+                 dispatch.record.count > 1 ? dispatch.record.parameters[1] : 0);
+        log(text + describeAddress(dispatch.record.address));
+        if (code == 0xc0000005) {
+            char registers[160];
+            snprintf(registers, sizeof(registers),
+                     "  eax=%08x ecx=%08x edx=%08x ebx=%08x esp=%08x ebp=%08x esi=%08x edi=%08x",
+                     cpu.reg[0], cpu.reg[1], cpu.reg[2], cpu.reg[3], cpu.reg[4], cpu.reg[5], cpu.reg[6],
+                     cpu.reg[7]);
+            log(registers);
+            std::string bytes = "  code:";
+            for (unsigned i = 0; i < 12; ++i) {
+                char hex[8];
+                snprintf(hex, sizeof(hex), " %02x", at<uint8_t>(dispatch.record.address, i));
+                bytes += hex;
+            }
+            log(bytes);
+            logGuestStack();
+        }
+    }
     return advance(thread, state, cpu);
 }
 
@@ -214,6 +240,7 @@ x86b_cpu_context callerContext(x86b_thread *thread, unsigned words) {
         snprintf(text, sizeof(text), "%s: unhandled guest exception 0x%08x at 0x%08x", source, code, address);
     }
     log(text);
+    logGuestStack();
     std::abort();
 }
 uint32_t handlerReturned(x86b_thread *thread, void *) {

@@ -1,3 +1,4 @@
+#include "../runner/quiet_crashes.h"
 #include "x86bridge_pe.h"
 
 #include <cstdio>
@@ -18,6 +19,7 @@ uint32_t call(x86b_gptr address, uint32_t value = 0, bool hasArgument = false) {
 }
 int main(int argc, char **argv) {
     require(argc == 2, "expected fixture directory");
+    x86bridge::quietCrashes();
     require(x86b_init() == 0, "cannot initialize core");
     const x86bp_config config{.bin_directory = argv[1]};
     require(x86bp_init(&config) == 0, "cannot initialize loader");

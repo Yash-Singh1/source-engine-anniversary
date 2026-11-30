@@ -43,14 +43,22 @@ export SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy
 cd "$TMPDIR"
 args=("$mod/bin" "$guest/bin" "$TMPDIR/probe.dll" "$guest/hl2.exe"
       "$mod/mapbase/mapbase_shared/shared_content_v7_0_dir.vpk")
-if [[ "${1:-}" == --all ]]; then
+if [[ "${1:-}" == --combined ]]; then
+    # Crypto++'s DLL self test (module MAC and known-answer tests) must report "passed" (2).
+    checks=()
+    for module in filesystem_stdio GameUI; do
+        address="$(awk '/g_powerUpSelfTestStatus@CryptoPP/ {print $3}' "$guest/map/$module.map")"
+        [[ -n "$address" ]] || { echo "no Crypto++ status symbol for $module" >&2; exit 1; }
+        checks+=("$address" 2)
+    done
+    "$TMPDIR/run" "${args[@]}" --combined "${checks[@]}"
+elif [[ "${1:-}" == --all ]]; then
     status=0
     for dll in "$guest/bin/"*.dll; do
         "$TMPDIR/run" "${args[@]}" --module "${dll##*/}" || status=1
     done
     exit "$status"
-fi
-if [[ "${1:-}" == --coverage ]]; then
+elif [[ "${1:-}" == --coverage ]]; then
     "$TMPDIR/run" "${args[@]}" --coverage "$guest/win32-imports-needed.txt"
 elif [[ $# == 0 ]]; then
     "$TMPDIR/run" "${args[@]}" --probes

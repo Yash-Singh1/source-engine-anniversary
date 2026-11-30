@@ -41,7 +41,7 @@ std::vector<std::unique_ptr<Stub>> stubs;
 uint32_t dispatch(x86b_thread *thread, void *data) {
     const auto &stub = *static_cast<Stub *>(data);
     const auto &api = *stub.api;
-    const bool trace = std::getenv("X86BP_TRACE") != nullptr;
+    static const bool trace = std::getenv("X86BP_TRACE") != nullptr;
     if (trace) {
         fprintf(stderr, "call %s", stub.qualified.c_str());
         for (uint8_t i = 0; i < api.words; ++i) fprintf(stderr, " %08x", arg(thread, i));
@@ -80,7 +80,8 @@ bool notify(Module &module, uint32_t reason) {
     if (inspectOnly || module.builtin || (reason >= 2 && module.disableThreadCalls)) return true;
     for (auto callback : module.callbacks)
         call(callback, X86B_STDCALL, X86B_RET_NONE, {module.base, reason, 0});
-    if (!module.entry) return true;
+    // An executable's entry point is its process startup, never a DllMain.
+    if (!module.entry || module.executable) return true;
     const auto result = call(module.entry, X86B_STDCALL, X86B_RET_U32, {module.base, reason, 0}).u32;
     return reason != 1 || result != 0;
 }
@@ -202,6 +203,48 @@ void log(const std::string &value) {
 }
 
 void error(const std::string &value) { message = value; }
+
+std::string describeAddress(x86b_gptr address) {
+    char text[192];
+    if (symbolize(address, text, sizeof(text))) return text;
+    snprintf(text, sizeof(text), "0x%08x", address);
+    return text;
+}
+
+void logGuestStack() {
+    auto *thread = x86b_current_thread();
+    x86b_gptr low = 0, high = 0;
+    if (!thread || x86b_stack_bounds(thread, &low, &high)) return;
+    x86b_cpu_context context{};
+    x86b_get_context(thread, &context);
+    std::unique_lock lock(loaderLock, std::try_to_lock);
+    if (!lock) return;
+    unsigned found = 0;
+    for (uint64_t slot = context.reg[X86B_ESP]; slot >= low && slot + 4 <= high && found < 32; slot += 4) {
+        const auto address = at<uint32_t>(static_cast<x86b_gptr>(slot), 0);
+        const auto *module = containing(address);
+        if (!module || module->builtin || address - module->base < 4096 + 7) continue;
+        const auto index = (address - module->base) / 4096;
+        // pages holds each page's Windows protection; keep executable ones.
+        if (index >= module->pages.size() || !(module->pages[index] & 0xf0)) continue;
+        const auto *code = guest<uint8_t>(address);
+        // Keep words that follow a call: E8 rel32, or the FF /2 encodings.
+        const auto indirect = [&](int back) { return code[-back] == 0xff && (code[1 - back] & 0x38) == 0x10; };
+        if (code[-5] != 0xe8 && !indirect(2) && !indirect(3) && !indirect(6) && !indirect(7)) continue;
+        char text[192];
+        if (symbolize(address, text, sizeof(text))) {
+            log("  guest stack " + std::string(text));
+            ++found;
+        }
+    }
+}
+
+void exitProcess(uint32_t code) {
+    log("guest ended the process with code " + std::to_string(code));
+    if (code) logGuestStack();
+    if (config.exit_process) config.exit_process(code, config.user);
+    std::abort();
+}
 
 x86b_gptr mapAligned(size_t size, int protection) {
     constexpr size_t granularity = 65536, page = 4096;
@@ -764,7 +807,9 @@ int x86bp_init(const x86bp_config *options) {
     guestBinDirectory = config.guest_bin_directory
         ? std::filesystem::absolute(config.guest_bin_directory).lexically_normal()
         : std::filesystem::path{};
-    currentDirectory = std::filesystem::path(binDirectory).parent_path();
+    currentDirectory = config.current_directory
+        ? std::filesystem::absolute(config.current_directory).lexically_normal()
+        : std::filesystem::path(binDirectory).parent_path();
     executable = config.executable ? config.executable : (currentDirectory / "hl2.exe").string();
     commandLine = config.command_line ? config.command_line : '"' + windowsPath(executable) + '"';
     peb = allocate(4096);
@@ -847,6 +892,43 @@ void x86bp_shutdown(void) {
     flsSlots.fill({});
     peb = mainModule = 0;
     initialThread = nullptr;
+}
+
+x86b_gptr x86bp_load_executable(void) {
+    std::lock_guard lock(loaderLock);
+    message.clear();
+    auto *stub = peb ? find(mainModule) : nullptr;
+    if (!stub || !stub->builtin || modules.size() != 1) {
+        error("the executable must be loaded once, before any DLL");
+        return 0;
+    }
+    auto module = std::make_unique<Module>();
+    auto &m = *module;
+    m.executable = m.pinned = m.loading = true;
+    m.name = stub->name;
+    m.path = hostPath(executable);
+    if (!loadImage(m)) {
+        if (m.base) x86b_unmap(m.base, m.size);
+        return 0;
+    }
+    release(stub->ldr);
+    x86b_unmap(stub->base, stub->size);
+    modules.clear();
+    modules.push_back(std::move(module));
+    mainModule = m.base;
+    at<x86b_gptr>(peb, 8) = mainModule;
+    if (!createLdrEntry(m) || !bindImports(m) || !protectImage(m)) {
+        if (message.empty()) error(m.name + ": cannot prepare the executable");
+        return 0;
+    }
+    for (auto *thread : threads) {
+        if (installTls(*thread, m)) continue;
+        error(m.name + ": cannot allocate static TLS");
+        return 0;
+    }
+    m.attached = true;
+    m.loading = false;
+    return m.entry;
 }
 
 x86b_gptr x86bp_load(const char *path) {

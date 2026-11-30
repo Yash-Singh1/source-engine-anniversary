@@ -1,8 +1,10 @@
+#include "../runner/quiet_crashes.h"
 #include "x86bridge_pe.h"
 
 #include <cstdio>
 
 int main(int argc, char **argv) {
+    x86bridge::quietCrashes();
     if (argc != 2 || x86b_init()) return 1;
     const x86bp_config config{.bin_directory = argv[1]};
     if (x86bp_init(&config)) return 1;

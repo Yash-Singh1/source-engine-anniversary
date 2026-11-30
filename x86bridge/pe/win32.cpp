@@ -17,6 +17,7 @@
 #include <iconv.h>
 #include <map>
 #include <mach/mach.h>
+#include <os/os_sync_wait_on_address.h>
 #include <pwd.h>
 #include <pthread.h>
 #include <shared_mutex>
@@ -209,7 +210,6 @@ uint32_t exitThread(x86b_thread *thread, const Api &) {
     x86b_resume(thread, &cpu);
     return 0;
 }
-std::unordered_map<x86b_gptr, std::shared_ptr<std::recursive_mutex>> critical;
 std::unordered_map<x86b_gptr, std::shared_ptr<std::shared_mutex>> srw;
 std::unordered_map<x86b_gptr, std::shared_ptr<std::condition_variable_any>> condition;
 
@@ -253,6 +253,21 @@ uint32_t addObject(std::shared_ptr<Object> object) {
 std::shared_ptr<Object> getObject(uint32_t id, Object::Type type) {
     const auto it = objects.find(id);
     return it != objects.end() && it->second->type == type ? it->second : nullptr;
+}
+
+// The object behind the calling thread's pseudo handle. objectLock is held.
+std::shared_ptr<Object> currentThreadObject() {
+    uint64_t id = 0;
+    pthread_threadid_np(nullptr, &id);
+    if (const auto found = threadHandles.find(id); found != threadHandles.end())
+        if (auto object = found->second.lock()) return object;
+    // Threads the guest did not create, such as the main thread, get one on demand.
+    thread_local std::shared_ptr<Object> self;
+    if (!self) self = std::make_shared<Object>(Object::Thread);
+    self->threadId = id;
+    self->started = true;
+    threadHandles[id] = self;
+    return self;
 }
 
 template<class T> std::shared_ptr<T> lockObject(std::unordered_map<x86b_gptr, std::shared_ptr<T>> &map,
@@ -451,7 +466,8 @@ uint32_t loadLibrary(x86b_thread *t, const Api &api) {
     // Data-file, image-resource and no-resolve loads require a separate handle type.
     if (api.words == 3 && (arg(t, 1) || (arg(t, 2) & ~0x1f08U))) return fail(t, NotImplemented);
     const auto name = string(t, api, 0);
-    if (std::getenv("X86BP_TRACE")) fprintf(stderr, "  module %s\n", name.c_str());
+    static const bool trace = std::getenv("X86BP_TRACE") != nullptr;
+    if (trace) fprintf(stderr, "  module %s\n", name.c_str());
     const auto handle = x86bp_load(name.c_str());
     return handle ? handle : fail(t, 126);
 }
@@ -495,7 +511,8 @@ uint32_t moduleFilename(x86b_thread *t, const Api &api) {
 uint32_t procAddress(x86b_thread *t, const Api &) {
     const auto address = arg(t, 1);
     const auto name = address > 0xffff ? readA(address) : std::string{};
-    if (std::getenv("X86BP_TRACE") && !name.empty()) fprintf(stderr, "  export %s\n", name.c_str());
+    static const bool trace = std::getenv("X86BP_TRACE") != nullptr;
+    if (trace && !name.empty()) fprintf(stderr, "  export %s\n", name.c_str());
     const auto proc = x86bp_proc(arg(t, 0), address > 0xffff ? name.c_str() : nullptr,
                                 address <= 0xffff ? address : 0);
     return proc ? proc : fail(t, 127);
@@ -716,23 +733,17 @@ uint32_t threadApi(x86b_thread *t, const Api &api) {
     return 1;
 }
 
+#include "fast.inl"
+
+// Entering and leaving are guest code (fast.inl).
 uint32_t criticalApi(x86b_thread *t, const Api &api) {
     const auto address = arg(t, 0);
     const std::string_view name(api.name);
     if (!address) return fail(t, InvalidParam);
-    if (name == "DeleteCriticalSection") {
-        std::lock_guard lock(objectLock);
-        critical.erase(address);
-    } else if (name.starts_with("Initialize")) {
-        lockObject(critical, address);
+    if (name.starts_with("Initialize")) {
         memset(guest<void>(address), 0, 24);
         at<uint32_t>(address, 4) = Invalid;
         if (api.words > 1) at<uint32_t>(address, 20) = arg(t, 1);
-    } else {
-        auto mutex = lockObject(critical, address);
-        if (name == "EnterCriticalSection") mutex->lock();
-        else if (name == "LeaveCriticalSection") mutex->unlock();
-        else return mutex->try_lock();
     }
     return 1;
 }
@@ -759,11 +770,8 @@ uint32_t srwApi(x86b_thread *t, const Api &api) {
         const auto target = arg(t, 1);
         if (!target) return fail(t, InvalidParam);
         auto cv = lockObject(condition, address);
-        auto mutex = lockObject(critical, target);
-        auto lock = std::unique_lock(*mutex, std::adopt_lock);
-        const auto result = conditionWait(t, *cv, lock, arg(t, 2));
-        lock.release();
-        return result;
+        SectionLock section{target, currentThreadId(t)};
+        return conditionWait(t, *cv, section, arg(t, 2));
     } else if (name == "SleepConditionVariableSRW") {
         if (!arg(t, 1)) return fail(t, InvalidParam);
         auto cv = lockObject(condition, address);
@@ -993,16 +1001,9 @@ uint32_t userSettings(x86b_thread *t, const Api &) {
 
 uint32_t infoApi(x86b_thread *t, const Api &api) {
     const std::string_view name(api.name);
-    if (name == "GetLastError") return lastError(t);
-    if (name == "SetLastError") { lastError(t, arg(t, 0)); return 0; }
     if (name == "GetCurrentProcess") return Invalid;
     if (name == "GetCurrentThread") return Invalid - 1;
     if (name == "GetCurrentProcessId") return getpid();
-    if (name == "GetCurrentThreadId") {
-        uint64_t id = 0;
-        pthread_threadid_np(nullptr, &id);
-        return id;
-    }
     if (name == "GetCurrentProcessorNumber" || name == "IsDebuggerPresent") return 0;
     if (name == "SetThreadStackGuarantee") {
         const auto output = arg(t, 0);
@@ -1656,12 +1657,13 @@ uint32_t fileApi(x86b_thread *t, const Api &api) {
             const auto isSelf = [](uint32_t handle) {
                 return handle == Invalid || bool(getObject(handle, Object::Process));
             };
+            const bool thread = arg(t, 1) == Invalid - 1;
             const auto source = objects.find(arg(t, 1));
-            if (!isSelf(arg(t, 0)) || !isSelf(arg(t, 2)) || source == objects.end())
+            if (!isSelf(arg(t, 0)) || !isSelf(arg(t, 2)) || (!thread && source == objects.end()))
                 return fail(t, InvalidHandle);
             if (!arg(t, 3)) return fail(t, InvalidParam);
-            auto retained = source->second;
-            if (arg(t, 6) & 1) objects.erase(source);
+            auto retained = thread ? currentThreadObject() : source->second;
+            if (!thread && (arg(t, 6) & 1)) objects.erase(source);
             at<uint32_t>(arg(t, 3), 0) = addObject(std::move(retained));
             return 1;
         }
@@ -1899,6 +1901,12 @@ uint32_t mappingApi(x86b_thread *t, const Api &api) {
     if (!label.empty()) namedObjects[label] = section;
     lastError(t, 0);
     return addObject(std::move(section));
+}
+
+// There is no GDI font table: the guest rasterises with FreeType. Registration
+// succeeds so that the engine treats game fonts as loaded.
+uint32_t fontResource(x86b_thread *t, const Api &) {
+    return arg(t, 0) && !readA(arg(t, 0)).empty();
 }
 
 uint32_t debugApi(x86b_thread *t, const Api &api) {
@@ -2538,9 +2546,11 @@ uint32_t simpleApi(x86b_thread *t, const Api &api) {
         { std::lock_guard lock(stateLock); filter = exceptionFilter; }
         return filter ? call(filter, X86B_STDCALL, X86B_RET_U32, {arg(t, 0)}).u32 : 0;
     }
-    if (name == "ExitProcess") {
-        log("guest called ExitProcess(" + std::to_string(arg(t, 0)) + ")");
-        std::abort();
+    if (name == "ExitProcess") exitProcess(arg(t, 0));
+    if (name == "TerminateProcess") {
+        // Only the emulated process exists, under its pseudo handle.
+        if (arg(t, 0) != Invalid) return fail(t, InvalidHandle);
+        exitProcess(arg(t, 1));
     }
     return 0;
 }
@@ -2705,6 +2715,7 @@ void abandonThreadMutexes() {
 }
 
 bool installThreadShim() {
+    if (!installFastPaths()) return false;
     threadEntry = allocate(4096);
     const auto capture = x86b_make_host_stub(registerThreadStart, nullptr, "PE thread entry");
     if (!threadEntry || !capture) return false;
@@ -2743,6 +2754,10 @@ uint32_t createGuestThread(x86b_gptr fn, uint32_t parameter, uint32_t flags, x86
                 std::thread thread([&] {
                     {
                         std::unique_lock lock(objectLock);
+                        uint64_t self = 0;
+                        pthread_threadid_np(nullptr, &self);
+                        worker->threadId = self;
+                        threadHandles[self] = worker;
                         objectChanged.wait(lock, [&] { return !worker->suspendCount; });
                         worker->started = true;
                     }
@@ -2798,7 +2813,7 @@ void clearShim() {
         for (const auto &[base, view] : mappedViews) x86b_unmap(base, view.length);
         mappedViews.clear();
         threadHandles.clear();
-        objects.clear(); namedObjects.clear(); critical.clear(); srw.clear(); condition.clear(); stdHandles.fill(0);
+        objects.clear(); namedObjects.clear(); srw.clear(); condition.clear(); stdHandles.fill(0);
     }
     {
         std::lock_guard lock(vmLock);
@@ -3261,7 +3276,6 @@ constexpr Api kernel[] = {
     {"DecodePointer", 0, 1, X86B_STDCALL, simpleApi},
     {"DeleteCriticalSection", 0, 1, X86B_STDCALL, criticalApi},
     {"EncodePointer", 0, 1, X86B_STDCALL, simpleApi},
-    {"EnterCriticalSection", 0, 1, X86B_STDCALL, criticalApi},
     {"EnumSystemLocalesEx", 0, 4, X86B_STDCALL, localeApi},
     {"EnumSystemLocalesW", 0, 2, X86B_STDCALL, localeApi},
     {"ExitProcess", 0, 1, X86B_STDCALL, simpleApi},
@@ -3295,7 +3309,6 @@ constexpr Api kernel[] = {
     {"GetCurrentProcessId", 0, 0, X86B_STDCALL, infoApi},
     {"GetCurrentProcessorNumber", 0, 0, X86B_STDCALL, infoApi},
     {"GetCurrentThread", 0, 0, X86B_STDCALL, infoApi},
-    {"GetCurrentThreadId", 0, 0, X86B_STDCALL, infoApi},
     {"GetDriveTypeW", 0, 1, X86B_STDCALL, infoApi},
     {"GetEnvironmentStringsW", 0, 0, X86B_STDCALL, environmentApi},
     {"GetEnvironmentVariableA", 0, 3, X86B_STDCALL, environmentApi},
@@ -3309,7 +3322,6 @@ constexpr Api kernel[] = {
     {"GetFileType", 0, 1, X86B_STDCALL, fileApi},
     {"GetFullPathNameA", 0, 4, X86B_STDCALL, directoryApi},
     {"GetFullPathNameW", 0, 4, X86B_STDCALL, directoryApi},
-    {"GetLastError", 0, 0, X86B_STDCALL, infoApi},
     {"GetLocaleInfoW", 0, 4, X86B_STDCALL, localeApi},
     {"GetLogicalProcessorInformation", 0, 2, X86B_STDCALL, cpuApi},
     {"GetModuleFileNameA", 0, 3, X86B_STDCALL, moduleFilename},
@@ -3360,7 +3372,6 @@ constexpr Api kernel[] = {
     {"IsValidLocale", 0, 2, X86B_STDCALL, localeApi},
     {"LCMapStringEx", 0, 9, X86B_STDCALL, mapStringApi},
     {"LCMapStringW", 0, 6, X86B_STDCALL, mapStringApi},
-    {"LeaveCriticalSection", 0, 1, X86B_STDCALL, criticalApi},
     {"LoadLibraryA", 0, 1, X86B_STDCALL, loadLibrary},
     {"LoadLibraryExA", 0, 3, X86B_STDCALL, loadLibrary},
     {"LoadLibraryExW", 0, 3, X86B_STDCALL, loadLibrary},
@@ -3393,7 +3404,6 @@ constexpr Api kernel[] = {
     {"SetEvent", 0, 1, X86B_STDCALL, eventApi},
     {"SetFilePointerEx", 0, 5, X86B_STDCALL, fileApi},
     {"SetHandleInformation", 0, 3, X86B_STDCALL, fileApi},
-    {"SetLastError", 0, 1, X86B_STDCALL, infoApi},
     {"SetPriorityClass", 0, 2, X86B_STDCALL, systemApi},
     {"SetStdHandle", 0, 2, X86B_STDCALL, fileApi},
     {"SetThreadStackGuarantee", 0, 1, X86B_STDCALL, infoApi},
@@ -3402,12 +3412,9 @@ constexpr Api kernel[] = {
     {"SleepConditionVariableCS", 0, 3, X86B_STDCALL, srwApi},
     {"SleepConditionVariableSRW", 0, 4, X86B_STDCALL, srwApi},
     {"SystemTimeToTzSpecificLocalTime", 0, 3, X86B_STDCALL, localTimeApi},
-    {"TerminateProcess", 0, 2, X86B_STDCALL, nullptr},
+    {"TerminateProcess", 0, 2, X86B_STDCALL, simpleApi},
     {"TlsAlloc", 0, 0, X86B_STDCALL, slots},
     {"TlsFree", 0, 1, X86B_STDCALL, slots},
-    {"TlsGetValue", 0, 1, X86B_STDCALL, slots},
-    {"TlsSetValue", 0, 2, X86B_STDCALL, slots},
-    {"TryEnterCriticalSection", 0, 1, X86B_STDCALL, criticalApi},
     {"UnhandledExceptionFilter", 0, 1, X86B_STDCALL, simpleApi},
     {"VirtualAlloc", 0, 4, X86B_STDCALL, virtualAlloc},
     {"VirtualFree", 0, 3, X86B_STDCALL, virtualFree},
@@ -3648,7 +3655,7 @@ constexpr Api advapi32[] = {
     {"RegOpenKeyA", 0, 3, X86B_STDCALL, registryApi},
 };
 constexpr Api gdi32[] = {
-    {"AddFontResourceA", 0, 1, X86B_STDCALL, nullptr, 0, 6},
+    {"AddFontResourceA", 0, 1, X86B_STDCALL, fontResource},
     {"BitBlt", 0, 9, X86B_STDCALL, nullptr, 0, 6},
     {"CreateBitmap", 0, 5, X86B_STDCALL, nullptr, 0, 6},
     {"CreateCompatibleBitmap", 0, 3, X86B_STDCALL, nullptr, 0, 6},
@@ -3677,7 +3684,8 @@ constexpr Api gdi32[] = {
     {"Polygon", 0, 3, X86B_STDCALL, nullptr, 0, 6},
     {"Polyline", 0, 3, X86B_STDCALL, nullptr, 0, 6},
     {"Rectangle", 0, 5, X86B_STDCALL, nullptr, 0, 6},
-    {"RemoveFontResourceA", 0, 1, X86B_STDCALL, nullptr, 0, 6},
+    // Nothing stays registered, so removal reports that none was left.
+    {"RemoveFontResourceA", 0, 1, X86B_STDCALL, nullptr, 0, 2},
     {"SelectObject", 0, 2, X86B_STDCALL, nullptr, 0, 6},
     {"SetBkColor", 0, 2, X86B_STDCALL, nullptr, Invalid, 6},
     {"SetBkMode", 0, 2, X86B_STDCALL, nullptr, 0, 6},
@@ -3863,6 +3871,8 @@ constexpr Api ntdll[] = {
 } // namespace
 
 x86b_gptr win32Data(std::string_view dll, std::string_view name) {
+    if (win32Table(dll).data == kernel)
+        if (const auto address = fastExport(name)) return address;
     return crtData(dll, name);
 }
 

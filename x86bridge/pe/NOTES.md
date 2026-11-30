@@ -84,6 +84,9 @@ x86bridge/tests/run-guest-engine.sh --all
 x86bridge/tests/run-guest-engine.sh --vpk
 ```
 
+`--services` includes a contended critical section, condition variable and TLS
+probe across five guest threads.
+
 The coverage test resolves each name and ordinal in
 `guest-build/out/win32-imports-needed.txt`. The attachment test runs each
 packaged DLL in its own process through `DLL_PROCESS_ATTACH`. The VPK test
@@ -91,12 +94,38 @@ initializes `filesystem_stdio.dll`, mounts the Mapbase shared VPK, and
 verifies the 886-byte `scripts/talker/mapbase.txt` by CRC32. It accepts an
 explicit filesystem DLL path after `--vpk` for testing a scratch build.
 
-The tested package's `filesystem_stdio.dll` and `GameUI.dll` fault during a
-Crypto++ base constructor. A scratch-only relink qualified the call to
-`IteratedHashWithStaticTransform::Init()` in `iterhash.h` to avoid a virtual
-call through the base object's unset vtable. With those scratch DLLs,
-all 32 packaged DLLs passed attachment in one process and the VPK test passed.
-The scratch relinks emitted Crypto++ integrity-check warnings.
+All 32 packaged DLLs attach in one process (`--combined`), which also checks that
+Crypto++'s self test in `filesystem_stdio.dll` and `GameUI.dll` reports success.
+See the guest build notes for the two build fixes behind that.
+
+## Running an executable
+
+`x86bp_load_executable()` maps the configured `hl2.exe` as the main module and
+returns its CRT entry point. `ExitProcess`, `TerminateProcess` on the process
+itself and the MSVCRT `exit`, `abort` and `_assert` paths end in the
+`exit_process` hook; the default aborts. `current_directory` sets the first
+guest working directory.
+
+Engine boot added `DuplicateHandle` on the current-thread pseudo handle
+(winpthreads in the font libraries aborts without it) and `AddFontResourceA`,
+which reports success because the guest rasterises with FreeType.
+
+## Guest fast paths
+
+`TlsGetValue`, `TlsSetValue`, `GetLastError`, `SetLastError`,
+`GetCurrentThreadId` and entering and leaving critical sections are guest code
+(`fast.inl`), because the engine calls them thousands of times a frame from the
+main and render threads. A critical section is a three-state word in `LockCount`
+beside the owner and recursion count; contention waits and wakes through a host
+stub on `os_sync_wait_on_address`. As on Windows, a section must be initialised,
+and TLS reads do not check that the index was allocated.
+
+## Diagnostics
+
+Aborts, nonzero exits and unhandled exceptions print the return addresses found on
+the guest stack. `X86BP_TRACE_SEH=1` also reports every first-chance exception,
+with registers, instruction bytes and that stack for access violations. Name the
+addresses with `../guest-build/symbolize.py < run.log`.
 
 ## Factory bindings
 
