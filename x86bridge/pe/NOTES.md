@@ -1,0 +1,141 @@
+# PE32 loader and Win32 shim
+
+Initialize the core with `x86b_init()`, then call `x86bp_init()` before
+starting any guest worker threads. Set `bin_directory` to the mod's binary
+directory. The main executable path and Windows command line are configurable.
+Use `x86bp_load()`, `x86bp_proc()` and `x86bp_free()` for module lifetime.
+Link the `x86bridge_pe` CMake target as a subdirectory after the core target.
+The shell runners also build directly against the core archive. Join all
+guest workers, call `x86bp_shutdown()`, then call `x86b_shutdown()`.
+
+## Headless verification
+
+The fake core and FEX both loaded the six shipped game DLLs in one process
+with zero missing static imports. The fake core checked that the first image
+used 0x10000000, later images relocated, and static TLS templates were copied
+into distinct guest slots. The loader's full per-image audit is in
+[imports.tsv](imports.tsv). The generator compares it against
+`llvm-readobj --coff-imports` and preserves Winsock ordinals.
+
+| DLL | Resolved | Stubbed | Missing | Interface returned after process attach |
+| --- | ---: | ---: | ---: | --- |
+| client.dll | 193 | 26 | 0 | VClient017 |
+| server.dll | 187 | 22 | 0 | ServerGameDLL009 |
+| game_shader_dx9.dll | 68 | 3 | 0 | ShaderDLL004 |
+| gamepadui.dll | 96 | 3 | 0 | GamepadUI001 |
+| game_shader_dx6.dll | 64 | 3 | 0 | ShaderDLL004 |
+| shadereditor_2013.dll | 130 | 8 | 0 | ShaderEditor005 |
+
+Resolved means the IAT points to an implemented service or guest object.
+Stubbed means the IAT points to a defined failure, offline or placeholder
+implementation. The audit counts imports only. A resolved object can still
+contain optional or unsupported vtable entries.
+
+Each factory also returned `IFACE_FAILED` for a fabricated interface name.
+A separate pthread received DLL thread attach and detach with a distinct
+TEB and distinct static TLS blocks for all four TLS-enabled images. Explicit
+unload ran process detach. Client and server emitted expected headless
+warnings about engine ConVars. Client registered a Steam callback against the
+offline shim.
+
+The generated i386 fixture tests delay loading and forwarding by name and
+ordinal. It tests software exception continuation, a recovered read access
+violation and i386 `RtlUnwind`. It also starts a suspended guest thread,
+checks its exit code after detach, and exercises virtual memory reserve,
+commit, protection, query, decommit and release.
+
+```sh
+bin='/Volumes/Storage/sco/mods/rtbr/RaisingTheBarRedux_Release/bin'
+pe=x86bridge/pe
+"$pe/inventory.py" "$bin"
+"$pe/run-tests.sh" --real "$bin" --attach client.dll server.dll \
+    game_shader_dx9.dll gamepadui.dll game_shader_dx6.dll shadereditor_2013.dll
+"$pe/run-fixtures.sh"
+```
+
+Set `X86BP_TRACE=1` to see shim calls and runtime module and symbol lookups.
+[dynamic-imports.tsv](dynamic-imports.tsv) records the named startup
+lookups from the FEX run. To regenerate it, capture both output streams
+with tracing enabled and give the log to `inventory.py --runtime-trace`.
+`X86B_CORE_BUILD` selects the core build directory for the tests.
+
+## Factory bindings
+
+The six DLLs have no static `CreateInterface` imports. All six export it.
+The server's factory is ordinal 7, and the other five factories are ordinal
+1. Each factory is i386 cdecl with a guest string and a guest pointer to an
+optional result code. To attach native factory adapters, have
+`x86bp_config.has_module` declare the normalized DLL basename and
+`x86bp_config.resolve` return an i386 host stub for its `CreateInterface`.
+The static import resolver also accepts individual export overrides.
+The boundary team's [factory inventory](../docs/factory-inventory.tsv)
+covers the interface version requests and registrations.
+
+There is no `fmod.dll` import in any of the six images or in `propper.exe`.
+The six DLLs contain no exact ASCII or UTF-16 `fmod.dll` string. The
+`FMod` identifiers in client and server are frequency-modulation names used
+by pose controllers. This inspection leaves computed library names and
+other modules outside its scope.
+
+## Loader and core contract
+
+The loader checks PE32 bounds, copies sections, applies i386 base
+relocations, and resolves imports and forwarded exports. It reports
+logical 4 KiB protections to the core. The core applies the 16 KiB host-page
+union and tracks executable ranges. `VirtualProtect` also handles loaded
+image pages, which the MSVC CRT needs for its floating-point function table.
+Delay-import thunks resolve and cache their destination on first use, then
+tail-transfer to it with the caller's guest registers and stack layout.
+
+The shared header adds `x86b_stack_bounds`, `x86b_set_fault_hook`,
+`x86b_get_context` and `x86b_resume`. The core lane implemented all four.
+The PE lane installs the TEB, PEB loader lists, separate static TLS and
+Win32 TLS/FLS storage, and an SEH dispatcher on top. Crash reports use the
+module RVA and the nearest named export when available.
+
+The SEH dispatcher uses the integer and control parts of the x86 exception
+context. It has fixture coverage for basic SEH dispatch and unwinding.
+There is no fixture for a real MSVC C++ catch, collided unwind across
+nested native calls, fully populated floating-point context, vectored
+handlers or delay-load failure recovery. An unresolved delay import
+currently terminates the guest run with its qualified symbol name.
+
+The PE field layout follows the [PE format specification](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format).
+The callback order and x86 unwind behavior were checked against the
+[Wine loader](https://github.com/wine-mirror/wine/blob/master/dlls/ntdll/loader.c)
+and [Wine i386 exception implementation](https://github.com/wine-mirror/wine/blob/master/dlls/ntdll/signal_i386.c).
+
+## Compatibility limits
+
+- The Win32 table implements the paths exercised by the CRT and common
+  file, heap, synchronization, thread, UDP/TCP socket, code-page, timing
+  and loader operations. It uses a guest-local current directory and
+  environment. `C:` points to the mod root and `Z:` maps host absolute
+  paths. Process enumeration exposes the emulated process. Process
+  launch/termination, shell execution, named file mapping, full console
+  and UI behavior, and several optional CRT APIs remain partial or
+  unavailable. Unsupported bound functions return documented-style
+  failure values and log their names once.
+- Modern MSVC CRT lookup strings include FLS functions, NLS functions,
+  `InitializeCriticalSectionEx`, `GetSystemTimePreciseAsFileTime`,
+  `GetTempPath2W` and app policy. Ancillary DLLs also contain old CRT
+  lookups for threadpool timers and waits, package queries, file and CPU
+  information, and window-station functions. Supported exports are
+  explicit table entries. Unknown optional exports get
+  `ERROR_PROC_NOT_FOUND`. A string scan can identify candidates without
+  establishing that execution reaches the lookup.
+- Tier0 logging formats i386 varargs before using native logging where
+  symbols are available. Timing and global random functions can forward
+  to native symbols. The command line, KeyValues and memory allocator
+  return guest objects. For RTBR, the release allocator slots are
+  Alloc at 1, Realloc at 3, Free at 5 and GetSize at 8, as verified in
+  the Windows call sites. The older local header declaration order
+  differs from the binary vtable order.
+- Basic tier0 locking, event, TLS and thread operations use guest-aware
+  implementations. Worker message exchange, thread pool scheduling,
+  profiling and telemetry are incomplete. KeyValues symbol IDs stay in
+  the guest, so any KeyValues data crossing into native code needs
+  translation.
+- Steam API initialization returns false for offline use. Handles and
+  interfaces are null, callbacks are inert, and the shim opens no Steam
+  connection. The headless tests did not run client/server Init or gameplay.

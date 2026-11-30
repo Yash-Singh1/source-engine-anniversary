@@ -1,0 +1,106 @@
+    .text
+    .globl _DllMain@12
+_DllMain@12:
+    movl $1, %eax
+    retl $12
+
+    .globl _delay_probe
+_delay_probe:
+    pushl 4(%esp)
+    calll *__imp__add42
+    addl $4, %esp
+    retl
+
+    # The loader replaces the delay IAT with its own thunk. If the linker
+    # helper runs, fail rather than accidentally masking a loader bug.
+    .globl ___delayLoadHelper2@8
+___delayLoadHelper2@8:
+    ud2
+
+    .globl _raise_probe
+_raise_probe:
+    pushl $_handler
+    pushl %fs:0
+    movl %esp, %fs:0
+    pushl $0
+    pushl $0
+    pushl $0
+    pushl $0xe1234567
+    calll *__imp__RaiseException@16
+    popl %fs:0
+    addl $4, %esp
+    retl
+
+    .globl _fault_probe
+_fault_probe:
+    pushl $_handler
+    pushl %fs:0
+    movl %esp, %fs:0
+    xorl %eax, %eax
+    movl (%eax), %eax
+    ud2
+.Lfault_continue:
+    popl %fs:0
+    addl $4, %esp
+    retl
+
+    .globl _unwind_probe
+_unwind_probe:
+    pushl $_handler
+    pushl %fs:0
+    movl %esp, %fs:0
+    xorl %eax, %eax
+    movl %eax, _unwind_observed
+    pushl $0x1234
+    pushl $0
+    pushl $0
+    pushl $0
+    calll *__imp__RtlUnwind@16
+    addl $8, %esp
+    cmpl $0x1234, %eax
+    jne .Lunwind_failed
+    cmpl $0xffffffff, %fs:0
+    jne .Lunwind_failed
+    movl _unwind_observed, %eax
+    retl
+.Lunwind_failed:
+    xorl %eax, %eax
+    retl
+
+_handler:
+    movl 4(%esp), %ecx
+    movl 12(%esp), %edx
+    cmpl $0xe1234567, (%ecx)
+    je .Lraise
+    cmpl $0xc0000005, (%ecx)
+    je .Lfault
+    cmpl $0xc0000027, (%ecx)
+    jne .Lsearch
+    movl 4(%ecx), %eax
+    movl %eax, _unwind_observed
+.Lsearch:
+    movl $1, %eax
+    retl
+.Lfault:
+    cmpl $2, 16(%ecx)
+    jne .Lsearch
+    cmpl $0, 20(%ecx)
+    jne .Lsearch
+    cmpl $0, 24(%ecx)
+    jne .Lsearch
+    movl $.Lfault_continue, 0xb8(%edx)
+.Lraise:
+    movl $0x23232323, 0xb0(%edx)
+    xorl %eax, %eax
+    retl
+
+    .data
+_unwind_observed:
+    .long 0
+
+    .text
+    .globl _thread_probe@4
+_thread_probe@4:
+    movl 4(%esp), %eax
+    addl $1, %eax
+    retl $4

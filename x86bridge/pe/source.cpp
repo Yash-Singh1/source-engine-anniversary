@@ -1,0 +1,900 @@
+#include "internal.h"
+
+#include <algorithm>
+#include <atomic>
+#include <bit>
+#include <chrono>
+#include <cmath>
+#include <cstdio>
+#include <cstring>
+#include <dlfcn.h>
+#include <shared_mutex>
+#include <thread>
+#include <unordered_map>
+#include <unordered_set>
+
+namespace pe {
+namespace {
+std::recursive_mutex sourceLock;
+std::unordered_map<std::string, x86b_gptr> data;
+std::unordered_map<x86b_gptr, std::shared_ptr<std::recursive_mutex>> mutexes;
+std::unordered_map<x86b_gptr, std::shared_ptr<std::shared_mutex>> rwlocks;
+std::unordered_map<x86b_gptr, uint32_t> workers;
+struct UniformStream {
+    static constexpr uint32_t Modulus = 2147483647;
+    std::array<uint32_t, 32> shuffle{};
+    uint32_t state = 1, sample = 0;
+
+    void seed(int32_t value) {
+        state = std::max<int64_t>(1, std::abs(int64_t(value))) % Modulus;
+        if (!state) state = 1;
+        sample = 0;
+    }
+    uint32_t step() {
+        const auto next = [&] { return (state = uint64_t(state) * 16807 % Modulus); };
+        if (!sample) {
+            for (unsigned n = shuffle.size() + 8; n--;) {
+                next();
+                if (n < shuffle.size()) shuffle[n] = state;
+            }
+            sample = shuffle[0];
+        }
+        const auto index = sample / (1 + (Modulus - 1) / shuffle.size());
+        sample = shuffle[index];
+        shuffle[index] = next();
+        return sample;
+    }
+    float unit() { return std::min(float(double(step()) / Modulus), float(1.0 - 1.2e-7)); }
+};
+std::unordered_map<x86b_gptr, UniformStream> streams;
+std::unordered_map<std::string, uint32_t> keyIds;
+std::vector<x86b_gptr> keyNames;
+std::unordered_map<std::string, x86b_gptr> counters;
+std::vector<x86b_gptr> commandWords;
+x86b_gptr memAlloc, commandObject, keyObject, commandText, randomTable, threadTable,
+          workerTable, workerEntry, cpuInfo, noThreadedLoader;
+std::atomic<bool> benchmark;
+std::atomic<uint32_t> lastFailed;
+uint64_t mainId;
+thread_local std::vector<x86b_gptr> scratch;
+constexpr uint64_t guestClock = 1000000000;
+
+uint64_t threadId() {
+    uint64_t tid = 0;
+    pthread_threadid_np(nullptr, &tid);
+    return tid;
+}
+
+x86b_gptr self(x86b_thread *thread) { return x86b_get_reg(thread, X86B_ECX); }
+uint32_t returnTime(x86b_thread *t, double value) { x86b_set_st0(t, value); return 0; }
+uint32_t returnWide(x86b_thread *t, uint64_t value) {
+    x86b_set_reg(t, X86B_EDX, value >> 32);
+    return value;
+}
+template<class T> T native(const char *name) {
+    return reinterpret_cast<T>(dlsym(RTLD_DEFAULT, name));
+}
+
+struct Method {
+    const char *name;
+    uint8_t words;
+    Handler handler;
+    uint32_t failure = 0;
+    x86b_ret result = X86B_RET_U32;
+    x86b_conv conv = X86B_THISCALL;
+};
+
+uint32_t methodStub(x86b_thread *t, void *context) {
+    const auto &method = *static_cast<const Method *>(context);
+    if (std::getenv("X86BP_TRACE")) {
+        fprintf(stderr, "method %s self=%08x", method.name, self(t));
+        for (uint8_t i = 0; i < method.words; ++i) fprintf(stderr, " %08x", arg(t, i));
+        fputc('\n', stderr);
+    }
+    auto result = method.failure;
+    if (method.handler) {
+        const Api api{method.name, 0, method.words, method.conv, method.handler};
+        result = method.handler(t, api);
+    } else {
+        static std::mutex warningsLock;
+        static std::unordered_set<const Method *> warnings;
+        {
+            std::lock_guard lock(warningsLock);
+            if (warnings.insert(&method).second) log(std::string("unsupported guest method: ") + method.name);
+        }
+        if (method.result == X86B_RET_DOUBLE || method.result == X86B_RET_FLOAT) x86b_set_st0(t, 0);
+    }
+    if (method.result != X86B_RET_NONE) x86b_set_reg(t, X86B_EAX, result);
+    return method.conv == X86B_CDECL ? 0 : method.words * 4;
+}
+
+x86b_gptr table(const Method *methods, size_t count) {
+    const auto address = allocate(count * 4);
+    if (!address) return 0;
+    for (size_t i = 0; i < count; ++i) {
+        const auto fn = x86b_make_host_stub(methodStub, const_cast<Method *>(methods + i), methods[i].name);
+        if (!fn) { release(address); return 0; }
+        at<x86b_gptr>(address, i * 4) = fn;
+    }
+    return address;
+}
+
+template<size_t N> x86b_gptr object(const Method (&methods)[N]) {
+    auto vtable = table(methods, N);
+    if (!vtable) return 0;
+    auto address = allocate(4);
+    if (!address) { release(vtable); return 0; }
+    at<x86b_gptr>(address, 0) = vtable;
+    return address;
+}
+
+uint32_t memApi(x86b_thread *t, const Api &api) {
+    const std::string_view name(api.name);
+    if (name == "GetSize") return heapSize(arg(t, 0));
+    if (name == "MemoryAllocFailed") return lastFailed;
+    if (name == "CrtIsValidHeapPointer" || name == "CrtIsValidPointer") return heapSize(arg(t, 0)) != Invalid;
+    if (name.starts_with("Free")) { heapFree(arg(t, 0)); return 0; }
+    if (name == "GetVersion" || name == "CrtCheckMemory") return 1;
+    if (name == "heapchk") return -2; // _HEAPOK
+    if (name == "Alloc" || name == "Realloc") {
+        const auto size = arg(t, name == "Alloc" ? 0 : 1);
+        const auto pointer = name == "Alloc" ? heapAlloc(size) : heapRealloc(arg(t, 0), size);
+        if (!pointer) lastFailed = size;
+        return pointer;
+    }
+    return 0;
+}
+
+constexpr Method memMethods[] = {
+    // The shipped MSVC binaries interleave overloads, with debug overloads first.
+    {"Alloc", 3, memApi}, {"Alloc", 1, memApi},
+    {"Realloc", 4, memApi}, {"Realloc", 2, memApi},
+    {"Free", 3, memApi}, {"Free", 1, memApi},
+    {"Expand_NoLongerSupported", 4, nullptr}, {"Expand_NoLongerSupported", 2, nullptr},
+    {"GetSize", 1, memApi},
+    {"PushAllocDbgInfo", 2, nullptr}, {"PopAllocDbgInfo", 0, nullptr},
+    {"CrtSetBreakAlloc", 1, nullptr}, {"CrtSetReportMode", 2, nullptr},
+    {"CrtIsValidHeapPointer", 1, memApi}, {"CrtIsValidPointer", 3, memApi},
+    {"CrtCheckMemory", 0, memApi}, {"CrtSetDbgFlag", 1, nullptr},
+    {"CrtMemCheckpoint", 1, nullptr}, {"DumpStats", 0, nullptr},
+    {"DumpStatsFileBase", 1, nullptr}, {"CrtSetReportFile", 2, nullptr},
+    {"CrtSetReportHook", 1, nullptr}, {"CrtDbgReport", 5, nullptr},
+    {"heapchk", 0, memApi}, {"IsDebugHeap", 0, nullptr},
+    {"GetActualDbgInfo", 2, nullptr}, {"RegisterAllocation", 5, nullptr},
+    {"RegisterDeallocation", 5, nullptr}, {"GetVersion", 0, memApi},
+    {"CompactHeap", 0, nullptr}, {"SetAllocFailHandler", 1, nullptr},
+    {"DumpBlockStats", 1, nullptr}, {"MemoryAllocFailed", 0, memApi},
+    {"GetDebugInfoSize", 0, nullptr}, {"SaveDebugInfo", 1, nullptr},
+    {"RestoreDebugInfo", 1, nullptr}, {"InitDebugInfo", 3, nullptr},
+    {"GlobalMemoryStatus", 2, nullptr},
+};
+
+x86b_gptr guestString(std::string_view value) {
+    const auto result = heapAlloc(value.size() + 1);
+    if (result) {
+        if (!value.empty()) memcpy(guest<void>(result), value.data(), value.size());
+        at<char>(result, value.size()) = 0;
+    }
+    return result;
+}
+
+std::string lower(std::string value) {
+    for (auto &c : value) if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
+    return value;
+}
+
+void parseCommand(std::string_view text) {
+    commandText = guestString(text);
+    commandWords.clear();
+    size_t i = 0;
+    while (i < text.size()) {
+        while (i < text.size() && (text[i] == ' ' || text[i] == '\t')) ++i;
+        if (i == text.size()) break;
+        std::string word;
+        bool quoted = false;
+        while (i < text.size() && (quoted || (text[i] != ' ' && text[i] != '\t'))) {
+            size_t slashes = 0;
+            while (i < text.size() && text[i] == '\\') { ++slashes; ++i; }
+            if (i < text.size() && text[i] == '"') {
+                word.append(slashes / 2, '\\');
+                if (slashes & 1) word += '"';
+                else quoted = !quoted;
+                ++i;
+            } else {
+                word.append(slashes, '\\');
+                if (i < text.size() && (quoted || (text[i] != ' ' && text[i] != '\t')))
+                    word += text[i++];
+            }
+        }
+        commandWords.push_back(guestString(word));
+    }
+}
+
+void rebuildCommand() {
+    std::string result;
+    for (auto word : commandWords) {
+        if (!result.empty()) result += ' ';
+        const auto text = readA(word);
+        if (text.find_first_of(" \t") != text.npos) result += '"' + text + '"';
+        else result += text;
+    }
+    commandText = guestString(result);
+}
+
+uint32_t cmdApi(x86b_thread *t, const Api &api) {
+    std::lock_guard loader(loaderLock);
+    std::lock_guard lock(sourceLock);
+    const std::string_view name(api.name);
+    if (name == "CreateCmdLine") { parseCommand(readA(arg(t, 0))); return 0; }
+    if (name == "CreateCmdLineArgv") {
+        commandWords.clear();
+        if (!arg(t, 1) || arg(t, 0) > 16384) return 0;
+        for (uint32_t i = 0; i < arg(t, 0); ++i)
+            commandWords.push_back(guestString(readA(at<x86b_gptr>(arg(t, 1), i * 4))));
+        rebuildCommand();
+        return 0;
+    }
+    if (!commandText) parseCommand(commandLine);
+    if (name == "GetCmdLine") return commandText;
+    if (name == "ParmCount") return commandWords.size();
+    if (name == "GetParm" || name == "SetParm") {
+        const auto index = arg(t, 0);
+        if (index >= commandWords.size()) return 0;
+        if (name == "GetParm") return commandWords[index];
+        commandWords[index] = guestString(readA(arg(t, 1)));
+        rebuildCommand();
+        return 0;
+    }
+    auto key = lower(readA(arg(t, 0)));
+    size_t i = 1;
+    for (; i < commandWords.size(); ++i) if (lower(readA(commandWords[i])) == key) break;
+    const bool matched = i < commandWords.size();
+    const auto value = matched && i + 1 < commandWords.size() ? commandWords[i + 1] : 0;
+    const auto text = readA(value);
+    const bool hasValue = value && !text.starts_with('-') && !text.starts_with('+');
+    if (name == "FindParm") return matched ? i : 0;
+    if (name == "CheckParm") {
+        if (arg(t, 1)) at<x86b_gptr>(arg(t, 1), 0) = hasValue ? value : 0;
+        return matched ? commandWords[i] : 0;
+    }
+    if (name == "ParmValue") return hasValue ? value : arg(t, 1);
+    if (name == "ParmValueInt") return hasValue ? strtol(text.c_str(), nullptr, 10) : arg(t, 1);
+    if (name == "ParmValueFloat") return returnTime(t, hasValue ? strtof(text.c_str(), nullptr) :
+                                                     std::bit_cast<float>(arg(t, 1)));
+    if (matched) commandWords.erase(commandWords.begin() + i, commandWords.begin() + i + 1 + hasValue);
+    if (name == "AppendParm") {
+        commandWords.push_back(guestString(readA(arg(t, 0))));
+        if (arg(t, 1)) commandWords.push_back(guestString(readA(arg(t, 1))));
+    }
+    rebuildCommand();
+    return 0;
+}
+
+constexpr Method cmdMethods[] = {
+    {"CreateCmdLineArgv", 2, cmdApi}, {"CreateCmdLine", 1, cmdApi}, {"GetCmdLine", 0, cmdApi},
+    {"CheckParm", 2, cmdApi}, {"RemoveParm", 1, cmdApi}, {"AppendParm", 2, cmdApi},
+    {"ParmValueFloat", 2, cmdApi}, {"ParmValueInt", 2, cmdApi}, {"ParmValue", 2, cmdApi},
+    {"ParmCount", 0, cmdApi}, {"FindParm", 1, cmdApi}, {"GetParm", 1, cmdApi}, {"SetParm", 2, cmdApi},
+};
+
+uint32_t keysApi(x86b_thread *t, const Api &api) {
+    std::lock_guard loader(loaderLock);
+    std::lock_guard lock(sourceLock);
+    const std::string_view name(api.name);
+    if (name == "AllocKeyValuesMemory") return heapAlloc(arg(t, 0), true);
+    if (name == "FreeKeyValuesMemory") { heapFree(arg(t, 0)); return 0; }
+    if (name == "GetStringForSymbol") {
+        const auto id = arg(t, 0);
+        return id < keyNames.size() ? keyNames[id] : 0;
+    }
+    if (name != "GetSymbolForString") return 0;
+    if (!arg(t, 0)) return Invalid;
+    const auto value = readA(arg(t, 0));
+    const auto key = lower(value);
+    auto found = keyIds.find(key);
+    if (found != keyIds.end()) return found->second;
+    if (!arg(t, 1)) return Invalid;
+    const auto string = guestString(value);
+    if (!string) return Invalid;
+    const auto id = keyNames.size();
+    keyNames.push_back(string);
+    keyIds.emplace(key, id);
+    return id;
+}
+
+constexpr Method keyMethods[] = {
+    {"RegisterSizeofKeyValues", 1, keysApi}, {"AllocKeyValuesMemory", 1, keysApi},
+    {"FreeKeyValuesMemory", 1, keysApi}, {"GetSymbolForString", 2, keysApi},
+    {"GetStringForSymbol", 1, keysApi}, {"AddKeyValuesToMemoryLeakList", 2, keysApi},
+    {"RemoveKeyValuesFromMemoryLeakList", 1, keysApi},
+};
+
+uint32_t logApi(x86b_thread *t, const Api &api) {
+    std::string_view name(api.name);
+    unsigned format = 0;
+    const char *host = api.name;
+    if (name == "DevMsg" || name == "DevWarning") format = 1;
+    if (name == "ConColorMsg") format = 2;
+    if (name.starts_with("?")) {
+        const auto separator = name.find('@');
+        name = name.substr(1, separator - 1);
+        if (name == "ConColorMsg") format = 1;
+        host = name == "DevWarning" || name == "Warning" ? "Warning" : "Msg";
+    }
+    if (name == "_SpewInfo") return 0;
+    if (name == "CallAssertFailedNotifyFunc") {
+        log(readA(arg(t, 0)) + ":" + std::to_string(arg(t, 1)) + ": " + readA(arg(t, 2)));
+        return 0;
+    }
+    const auto text = guestFormat(t, format);
+    if (format == 1 && api.name[0] != '?' && (name == "DevMsg" || name == "DevWarning")) {
+        if (auto fn = native<void (*)(int, const char *, ...)>(host)) {
+            fn(arg(t, 0), "%s", text.c_str());
+            return 0;
+        }
+        host = name == "DevWarning" ? "Warning" : "Msg";
+    }
+    if (name == "ConColorMsg") host = "Msg";
+    if (auto fn = native<void (*)(const char *, ...)>(host); fn && name != "_SpewMessage")
+        fn("%s", text.c_str());
+    else log(text);
+    if (name == "Error") std::abort();
+    return 0;
+}
+
+uint32_t threadLock(x86b_thread *t, const Api &api) {
+    const auto address = self(t);
+    const std::string_view name(api.name);
+    if (name.find("CThreadFastMutex") != name.npos) {
+        std::atomic_ref owner(at<uint32_t>(address, 0));
+        const auto id = arg(t, 0);
+        const auto delay = arg(t, 1);
+        for (;;) {
+            uint32_t expected = 0;
+            if (owner.load() == id || owner.compare_exchange_weak(expected, id)) break;
+            if (delay) std::this_thread::sleep_for(std::chrono::milliseconds(delay));
+            else std::this_thread::yield();
+        }
+        ++at<uint32_t>(address, 4);
+        return 0;
+    }
+    if (name.find("CThreadMutex") != name.npos) {
+        std::shared_ptr<std::recursive_mutex> mutex;
+        {
+            std::lock_guard lock(sourceLock);
+            auto &value = mutexes[address];
+            if (!value) value = std::make_shared<std::recursive_mutex>();
+            mutex = value;
+            if (name.starts_with("??1")) mutexes.erase(address);
+        }
+        if (name.starts_with("??0")) {
+            memset(guest<void>(address), 0, 24);
+            at<uint32_t>(address, 4) = Invalid;
+        } else if (name.starts_with("?Lock")) mutex->lock();
+        else if (name.starts_with("?Unlock")) mutex->unlock();
+        return address;
+    }
+    std::shared_ptr<std::shared_mutex> lock;
+    {
+        std::lock_guard guard(sourceLock);
+        auto &value = rwlocks[address];
+        if (!value || name.starts_with("??0")) value = std::make_shared<std::shared_mutex>();
+        lock = value;
+    }
+    if (name.starts_with("??0")) memset(guest<void>(address), 0, 16);
+    else if (name.starts_with("?LockForRead")) lock->lock_shared();
+    else if (name.starts_with("?LockForWrite")) lock->lock();
+    else if (name.starts_with("?UnlockRead")) lock->unlock_shared();
+    else if (name.starts_with("?UnlockWrite")) lock->unlock();
+    return address;
+}
+
+uint32_t threadLocal(x86b_thread *t, const Api &api) {
+    const auto address = self(t);
+    const std::string_view name(api.name);
+    auto &index = at<uint32_t>(address, 0);
+    if (name.starts_with("??0")) { index = slotAlloc(false); return address; }
+    if (name.starts_with("??1")) { slotFree(false, index); return 0; }
+    if (name.starts_with("?Set")) { slotSet(t, false, index, arg(t, 0)); return 0; }
+    x86b_gptr value = 0;
+    slotGet(t, false, index, value);
+    return value;
+}
+
+uint32_t threadEvent(x86b_thread *t, const Api &api) {
+    const auto address = self(t);
+    const std::string_view name(api.name);
+    auto &handle = at<uint32_t>(address, 0);
+    if (name.starts_with("??0")) {
+        handle = createEvent(arg(t, 0), false);
+        at<uint8_t>(address, 4) = 1;
+        return address;
+    }
+    if (name.starts_with("??1")) {
+        if (at<uint8_t>(address, 4)) closeHandle(handle);
+        at<uint8_t>(address, 4) = 0;
+        handle = 0;
+        return 0;
+    }
+    if (name.starts_with("?Set")) return setEvent(handle, true);
+    return waitObjects(&handle, 1, false, arg(t, 0)) == 0;
+}
+
+uint32_t threadClass(x86b_thread *t, const Api &api);
+uint32_t threadStart(x86b_thread *t, const Api &) {
+    const auto address = arg(t, 0);
+    const auto vtable = at<x86b_gptr>(address, 0);
+    const auto run = at<x86b_gptr>(vtable, 12);
+    const auto exit = at<x86b_gptr>(vtable, 16);
+    const auto count = call(run, X86B_THISCALL, X86B_RET_U32, {}, address).u32;
+    if (exit) call(exit, X86B_THISCALL, X86B_RET_NONE, {}, address);
+    return count;
+}
+constexpr Method workerProc{"CThread::ThreadProc", 1, threadStart, 0, X86B_RET_U32, X86B_STDCALL};
+constexpr Method threadMethods[] = {
+    {"??1CThread@@UAE@XZ", 1, threadClass}, {"?Start@CThread@@UAE_NI@Z", 1, threadClass},
+    {"?Init@CThread@@MAE_NXZ", 0, threadClass}, {"CThread::Run", 0, nullptr},
+    {"?OnExit@CThread@@MAEXXZ", 0, threadClass}, {"?GetThreadProc@CThread@@MAEP6GIPAX@ZXZ", 0, threadClass},
+    {"?IsThreadRunning@CThread@@MAE_NXZ", 0, threadClass},
+};
+
+uint32_t threadClass(x86b_thread *t, const Api &api) {
+    const auto address = self(t);
+    const std::string_view name(api.name);
+    if (name.starts_with("??0")) {
+        std::lock_guard loader(loaderLock);
+        std::lock_guard lock(sourceLock);
+        auto &slots = name.find("CWorkerThread") != name.npos ? workerTable : threadTable;
+        if (!slots) slots = table(threadMethods, std::size(threadMethods));
+        at<uint32_t>(address, 0) = slots;
+        workers[address] = 0;
+        return address;
+    }
+    if (name.starts_with("?Init")) return 1;
+    if (name.starts_with("?OnExit") || name.starts_with("?SetName")) return 0;
+    std::lock_guard lock(sourceLock);
+    auto entry = workers.find(address);
+    if (entry == workers.end()) return 0;
+    auto &handle = entry->second;
+    if (name.starts_with("??1")) {
+        if (handle) closeHandle(handle);
+        workers.erase(entry);
+    } else if (name.starts_with("?GetThreadProc")) {
+        if (!workerEntry) workerEntry = x86b_make_host_stub(methodStub, const_cast<Method *>(&workerProc), workerProc.name);
+        return workerEntry;
+    } else if (name.starts_with("?GetThreadHandle")) {
+        return handle;
+    } else if (name.starts_with("?IsAlive") || name.starts_with("?IsThreadRunning")) {
+        return handle && waitObjects(&handle, 1, false, 0) == 258;
+    } else if (name.starts_with("?Start")) {
+        if (handle && waitObjects(&handle, 1, false, 0) == 258) return 0;
+        const auto vtable = at<x86b_gptr>(address, 0);
+        if (!call(at<x86b_gptr>(vtable, 8), X86B_THISCALL, X86B_RET_U32, {}, address).u32) return 0;
+        const auto proc = call(at<x86b_gptr>(vtable, 20), X86B_THISCALL, X86B_RET_U32, {}, address).u32;
+        if (!proc) return 0;
+        if (handle) closeHandle(handle);
+        handle = createGuestThread(proc, address, 0, 0);
+        return handle != 0;
+    }
+    return 0;
+}
+
+uint32_t randomApi(x86b_thread *t, const Api &api);
+constexpr Method randomMethods[] = {
+    {"?SetSeed@CUniformRandomStream@@UAEXH@Z", 1, randomApi},
+    {"?RandomFloat@CUniformRandomStream@@UAEMMM@Z", 2, randomApi},
+    {"RandomInt", 2, randomApi}, {"RandomFloatExp", 3, randomApi},
+};
+
+uint32_t randomApi(x86b_thread *t, const Api &api) {
+    const std::string_view name(api.name);
+    const auto address = api.convention == X86B_THISCALL ? self(t) : 0;
+    const auto vf = [&](unsigned i) { return std::bit_cast<float>(arg(t, i)); };
+    if (!address) {
+        if (name == "RandomSeed") {
+            if (auto fn = native<void (*)(int)>("RandomSeed")) { fn(arg(t, 0)); return 0; }
+        }
+        if (name == "RandomFloat") {
+            if (auto fn = native<float (*)(float, float)>("RandomFloat")) return returnTime(t, fn(vf(0), vf(1)));
+        }
+        if (name == "RandomInt") {
+            if (auto fn = native<int (*)(int, int)>("RandomInt")) return fn(arg(t, 0), arg(t, 1));
+        }
+    }
+
+    std::lock_guard loader(loaderLock);
+    std::lock_guard lock(sourceLock);
+    if (name.starts_with("??0CUniform")) {
+        if (!randomTable) randomTable = table(randomMethods, std::size(randomMethods));
+        at<x86b_gptr>(address, 0) = randomTable;
+        streams.insert_or_assign(address, UniformStream{});
+        return address;
+    }
+    if (name.starts_with("??0CGaussian") || name.starts_with("?AttachToStream")) {
+        at<x86b_gptr>(address, 0) = arg(t, 0);
+        at<uint8_t>(address, 4) = 0;
+        return address;
+    }
+    if (name.starts_with("?RandomFloat@CGaussian")) {
+        auto &hasSample = at<uint8_t>(address, 4);
+        auto &sample = at<float>(address, 8);
+        const auto source = at<x86b_gptr>(address, 0);
+        if (hasSample) {
+            hasSample = false;
+            return returnTime(t, vf(0) + vf(1) * sample);
+        }
+        const auto unit = [&] {
+            if (source) {
+                const auto method = at<x86b_gptr>(at<x86b_gptr>(source, 0), 4);
+                return call(method, X86B_THISCALL, X86B_RET_FLOAT, {0, 0x3f800000}, source).f;
+            }
+            if (auto fn = native<float (*)(float, float)>("RandomFloat")) return fn(0, 1);
+            return streams[0].unit();
+        };
+        float first, second, radius;
+        do {
+            first = 2 * unit() - 1;
+            second = 2 * unit() - 1;
+            radius = first * first + second * second;
+        } while (radius <= 0 || radius > 1);
+        const auto scale = std::sqrt(-2 * std::log(radius) / radius);
+        sample = first * scale;
+        hasSample = true;
+        return returnTime(t, vf(0) + vf(1) * second * scale);
+    }
+    auto &generator = streams[address];
+    if (name == "RandomSeed" || name.starts_with("?SetSeed")) {
+        generator.seed(arg(t, 0));
+    } else if (name == "RandomInt") {
+        const int a = arg(t, 0), b = arg(t, 1);
+        constexpr uint64_t maxRandom = INT32_MAX;
+        const auto range = int64_t(b) - a + 1;
+        if (range <= 1 || uint64_t(range - 1) > maxRandom) return a;
+        const auto limit = maxRandom - (maxRandom + 1) % range;
+        uint32_t value;
+        do { value = generator.step(); } while (value > limit);
+        return int64_t(a) + value % range;
+    } else {
+        auto value = generator.unit();
+        if (name == "RandomFloatExp") value = std::pow(value, vf(2));
+        return returnTime(t, vf(0) + (vf(1) - vf(0)) * value);
+    }
+    return 0;
+}
+
+uint32_t profileApi(x86b_thread *t, const Api &api) {
+    const std::string_view name(api.name);
+    if (name.starts_with("?FindOrCreateCounter")) {
+        std::lock_guard loader(loaderLock);
+        std::lock_guard lock(sourceLock);
+        auto &counter = counters[readA(arg(t, 0))];
+        if (!counter) counter = heapAlloc(4, true);
+        return counter;
+    }
+    return 0;
+}
+
+uint32_t platformApi(x86b_thread *t, const Api &api) {
+    const std::string_view name(api.name);
+    if (name == "Plat_FloatTime") {
+        if (auto fn = native<double (*)()>("Plat_FloatTime")) return returnTime(t, fn());
+        return returnTime(t, elapsed());
+    }
+    if (name == "Plat_MSTime") {
+        if (auto fn = native<unsigned long (*)()>("Plat_MSTime")) return fn();
+        return static_cast<uint32_t>(elapsed() * 1000);
+    }
+    if (name == "GetCPUUsage") return returnTime(t, 0);
+    if (name.starts_with("ETW")) return returnWide(t, 0);
+    if (name == "Plat_IsInBenchmarkMode") return benchmark;
+    if (name == "Plat_SetBenchmarkMode") { benchmark = arg(t, 0); return 0; }
+    if (name == "ThreadInMainThread") return threadId() == mainId;
+    if (name == "ThreadSleep" || name.starts_with("?Sleep"))
+        std::this_thread::sleep_for(std::chrono::milliseconds(arg(t, 0)));
+    if (name == "ThreadWaitForObjects")
+        return waitObjects(guest<uint32_t>(arg(t, 1)), arg(t, 0), arg(t, 2), arg(t, 3));
+    if (name == "ThreadInterlockedAssignIf64") {
+        const auto value = uint64_t(arg(t, 1)) | uint64_t(arg(t, 2)) << 32;
+        auto compare = uint64_t(arg(t, 3)) | uint64_t(arg(t, 4)) << 32;
+        return std::atomic_ref(at<uint64_t>(arg(t, 0), 0)).compare_exchange_strong(compare, value);
+    }
+    if (name == "ReleaseThreadHandle") return closeHandle(arg(t, 0));
+    if (name == "MemAllocScratch") {
+        const auto pointer = heapAlloc(arg(t, 0));
+        if (pointer) scratch.push_back(pointer);
+        return pointer;
+    }
+    if (name == "MemFreeScratch") {
+        if (!scratch.empty()) { heapFree(scratch.back()); scratch.pop_back(); }
+        return 0;
+    }
+    if (name == "CreateSimpleThread") {
+        // Valve's ThreadFunc_t is cdecl. A guest bridge performs the right call.
+        static const Method thunk{"CreateSimpleThread callback", 1, [](x86b_thread *worker, const Api &) -> uint32_t {
+            const auto data = arg(worker, 0);
+            const auto fn = at<x86b_gptr>(data, 0);
+            const auto parameter = at<uint32_t>(data, 4);
+            heapFree(data);
+            return call(fn, X86B_CDECL, X86B_RET_U32, {parameter}).u32;
+        }, 0, X86B_RET_U32, X86B_STDCALL};
+        const auto context = heapAlloc(8);
+        if (!context) return 0;
+        at<x86b_gptr>(context, 0) = arg(t, 0);
+        at<uint32_t>(context, 4) = arg(t, 1);
+        const auto fn = x86b_make_host_stub(methodStub, const_cast<Method *>(&thunk), thunk.name);
+        const auto thread = fn ? createGuestThread(fn, context, 0, 0) : 0;
+        if (!thread) heapFree(context);
+        return thread;
+    }
+    std::lock_guard loader(loaderLock);
+    std::lock_guard lock(sourceLock);
+    if (name == "CommandLine_Tier0") {
+        if (!commandObject) commandObject = object(cmdMethods);
+        return commandObject;
+    }
+    if (name == "KeyValuesSystem") {
+        if (!keyObject) keyObject = object(keyMethods);
+        return keyObject;
+    }
+    if (name == "Plat_GetCommandLineA") {
+        if (!commandText) parseCommand(commandLine);
+        return commandText;
+    }
+    if (name == "GetThreadedLoadLibraryFunc") {
+        static const Method noLoader{"ThreadedLoadLibraryFunc", 0, nullptr, 0, X86B_RET_U32, X86B_CDECL};
+        if (!noThreadedLoader) noThreadedLoader = x86b_make_host_stub(methodStub, const_cast<Method *>(&noLoader), noLoader.name);
+        return noThreadedLoader;
+    }
+    if (name == "GetCPUInformation") {
+        if (!cpuInfo) {
+            cpuInfo = allocate(24);
+            if (!cpuInfo) return 0;
+            at<uint32_t>(cpuInfo, 0) = 24;
+            at<uint8_t>(cpuInfo, 4) = 0x5f;
+            at<uint8_t>(cpuInfo, 5) = at<uint8_t>(cpuInfo, 6) = std::clamp(std::thread::hardware_concurrency(), 1U, 32U);
+            at<uint8_t>(cpuInfo, 7) = 0x1b;
+            at<uint64_t>(cpuInfo, 8) = guestClock;
+            at<x86b_gptr>(cpuInfo, 16) = copyA("GenuineIntel");
+        }
+        return cpuInfo;
+    }
+    return 0;
+}
+
+constexpr Api tier[] = {
+    {"??0CThread@@QAE@XZ", 0, 0, X86B_THISCALL, threadClass, 0, 0},
+    {"??0CThreadEvent@@QAE@_N@Z", 0, 1, X86B_THISCALL, threadEvent, 0, 0},
+    {"??0CThreadLocalBase@@QAE@XZ", 0, 0, X86B_THISCALL, threadLocal, 0, 0},
+    {"??0CThreadMutex@@QAE@XZ", 0, 0, X86B_THISCALL, threadLock, 0, 0},
+    {"??0CThreadSpinRWLock@@QAE@XZ", 0, 0, X86B_THISCALL, threadLock, 0, 0},
+    {"??0CWorkerThread@@QAE@XZ", 0, 0, X86B_THISCALL, threadClass, 0, 0},
+    {"??1CThread@@UAE@XZ", 0, 0, X86B_THISCALL, threadClass, 0, 0},
+    {"??1CThreadEvent@@QAE@XZ", 0, 0, X86B_THISCALL, threadEvent, 0, 0},
+    {"??1CThreadLocalBase@@QAE@XZ", 0, 0, X86B_THISCALL, threadLocal, 0, 0},
+    {"??1CThreadMutex@@QAE@XZ", 0, 0, X86B_THISCALL, threadLock, 0, 0},
+    {"??1CThreadSyncObject@@QAE@XZ", 0, 0, X86B_THISCALL, threadEvent, 0, 0},
+    {"?BudgetGroupNameToBudgetGroupID@CVProfile@@QAEHPBD@Z", 0, 1, X86B_THISCALL, profileApi, 0, 0},
+    {"?CallWorker@CWorkerThread@@QAEHII_NPAVCFunctor@@@Z", 0, 4, X86B_THISCALL, nullptr, Invalid, 0},
+    {"?ConColorMsg@@YAXABVColor@@PBDZZ", 0, 3, X86B_CDECL, logApi, 0, 0},
+    {"?ConMsg@@YAXPBDZZ", 0, 2, X86B_CDECL, logApi, 0, 0},
+    {"?DevMsg@@YAXPBDZZ", 0, 2, X86B_CDECL, logApi, 0, 0},
+    {"?DevWarning@@YAXPBDZZ", 0, 2, X86B_CDECL, logApi, 0, 0},
+    {"?EnterScope@CVProfNode@@QAEXXZ", 0, 0, X86B_THISCALL, profileApi, 0, 0},
+    {"?EnterScope@CVProfile@@QAEXPBDH0_NH@Z", 0, 5, X86B_THISCALL, profileApi, 0, 0},
+    {"?ExitScope@CVProfile@@QAEXXZ", 0, 0, X86B_THISCALL, profileApi, 0, 0},
+    {"?FindOrCreateCounter@CVProfile@@QAEPAHPBDW4CounterGroup_t@@@Z", 0, 2, X86B_THISCALL, profileApi, 0, 0},
+    {"?Get@CThreadLocalBase@@QBEPAXXZ", 0, 0, X86B_THISCALL, threadLocal, 0, 0},
+    {"?GetThreadHandle@CThread@@QAEPAXXZ", 0, 0, X86B_THISCALL, threadClass, 0, 0},
+    {"?GetThreadProc@CThread@@MAEP6GIPAX@ZXZ", 0, 0, X86B_THISCALL, threadClass, 0, 0},
+    {"?Init@CThread@@MAE_NXZ", 0, 0, X86B_THISCALL, threadClass, 0, 0},
+    {"?IsAlive@CThread@@QAE_NXZ", 0, 0, X86B_THISCALL, threadClass, 0, 0},
+    {"?IsThreadRunning@CThread@@MAE_NXZ", 0, 0, X86B_THISCALL, threadClass, 0, 0},
+    {"?Lock@CThreadFastMutex@@ACEXII@Z", 0, 2, X86B_THISCALL, threadLock, 0, 0},
+    {"?Lock@CThreadMutex@@QAEXXZ", 0, 0, X86B_THISCALL, threadLock, 0, 0},
+    {"?LockForRead@CThreadSpinRWLock@@QAEXXZ", 0, 0, X86B_THISCALL, threadLock, 0, 0},
+    {"?LockForWrite@CThreadSpinRWLock@@QAEXXZ", 0, 0, X86B_THISCALL, threadLock, 0, 0},
+    {"?MarkFrame@CVProfile@@QAEXXZ", 0, 0, X86B_THISCALL, profileApi, 0, 0},
+    {"?OnExit@CThread@@MAEXXZ", 0, 0, X86B_THISCALL, threadClass, 0, 0},
+    {"?OutputReport@CVProfile@@QAEXHPBDH@Z", 0, 3, X86B_THISCALL, profileApi, 0, 0},
+    {"?Pause@CVProfile@@QAEXXZ", 0, 0, X86B_THISCALL, profileApi, 0, 0},
+    {"?Reply@CWorkerThread@@QAEXI@Z", 0, 1, X86B_THISCALL, nullptr, 0, 0},
+    {"?Reset@CVProfNode@@QAEXXZ", 0, 0, X86B_THISCALL, profileApi, 0, 0},
+    {"?Resume@CVProfNode@@QAEXXZ", 0, 0, X86B_THISCALL, profileApi, 0, 0},
+    {"?Set@CThreadEvent@@QAE_NXZ", 0, 0, X86B_THISCALL, threadEvent, 0, 0},
+    {"?Set@CThreadLocalBase@@QAEXPAX@Z", 0, 1, X86B_THISCALL, threadLocal, 0, 0},
+    {"?SetName@CThread@@QAEXPBD@Z", 0, 1, X86B_THISCALL, threadClass, 0, 0},
+    {"?Sleep@CThread@@SAXI@Z", 0, 1, X86B_CDECL, platformApi, 0, 0},
+    {"?Start@CThread@@UAE_NI@Z", 0, 1, X86B_THISCALL, threadClass, 0, 0},
+    {"?Stop@CThread@@QAEXH@Z", 0, 1, X86B_THISCALL, nullptr, 0, 0},
+    {"?Terminate@CThread@@QAE_NH@Z", 0, 1, X86B_THISCALL, nullptr, 0, 0},
+    {"?Unlock@CThreadMutex@@QAEXXZ", 0, 0, X86B_THISCALL, threadLock, 0, 0},
+    {"?UnlockRead@CThreadSpinRWLock@@QAEXXZ", 0, 0, X86B_THISCALL, threadLock, 0, 0},
+    {"?UnlockWrite@CThreadSpinRWLock@@QAEXXZ", 0, 0, X86B_THISCALL, threadLock, 0, 0},
+    {"?Wait@CThreadEvent@@QAE_NI@Z", 0, 1, X86B_THISCALL, threadEvent, 0, 0},
+    {"?WaitForCall@CWorkerThread@@QAE_NPAI@Z", 0, 1, X86B_THISCALL, nullptr, 0, 0},
+    {"COM_TimestampedLog", 0, 1, X86B_CDECL, logApi, 0, 0},
+    {"CallAssertFailedNotifyFunc", 0, 3, X86B_CDECL, logApi, 0, 0},
+    {"CommandLine_Tier0", 0, 0, X86B_CDECL, platformApi, 0, 0},
+    {"ConColorMsg", 0, 3, X86B_CDECL, logApi, 0, 0},
+    {"CreateSimpleThread", 0, 3, X86B_CDECL, platformApi, 0, 0},
+    {"DevMsg", 0, 2, X86B_CDECL, logApi, 0, 0},
+    {"DevWarning", 0, 2, X86B_CDECL, logApi, 0, 0},
+    {"DoNewAssertDialog", 0, 3, X86B_CDECL, nullptr, 0, 0},
+    {"ETWBegin", 0, 1, X86B_CDECL, platformApi, 0, 0},
+    {"ETWEnd", 0, 3, X86B_CDECL, platformApi, 0, 0},
+    {"Error", 0, 1, X86B_CDECL, logApi, 0, 0},
+    {"GetCPUInformation", 0, 0, X86B_CDECL, platformApi, 0, 0},
+    {"GetCPUUsage", 0, 0, X86B_CDECL, platformApi, 0, 0},
+    {"GetThreadedLoadLibraryFunc", 0, 0, X86B_CDECL, platformApi, 0, 0},
+    {"IsSpewActive", 0, 2, X86B_CDECL, nullptr, 0, 0},
+    {"Log", 0, 1, X86B_CDECL, logApi, 0, 0},
+    {"MemAllocScratch", 0, 1, X86B_CDECL, platformApi, 0, 0},
+    {"MemFreeScratch", 0, 0, X86B_CDECL, platformApi, 0, 0},
+    {"Msg", 0, 1, X86B_CDECL, logApi, 0, 0},
+    {"Plat_FloatTime", 0, 0, X86B_CDECL, platformApi, 0, 0},
+    {"Plat_GetCommandLineA", 0, 0, X86B_CDECL, platformApi, 0, 0},
+    {"Plat_IsInBenchmarkMode", 0, 0, X86B_CDECL, platformApi, 0, 0},
+    {"Plat_IsInDebugSession", 0, 0, X86B_CDECL, nullptr, 0, 0},
+    {"Plat_MSTime", 0, 0, X86B_CDECL, platformApi, 0, 0},
+    {"Plat_SetBenchmarkMode", 0, 1, X86B_CDECL, platformApi, 0, 0},
+    {"ReleaseThreadHandle", 0, 1, X86B_CDECL, platformApi, 0, 0},
+    {"ShouldUseNewAssertDialog", 0, 0, X86B_CDECL, nullptr, 0, 0},
+    {"ThreadInMainThread", 0, 0, X86B_CDECL, platformApi, 0, 0},
+    {"ThreadInterlockedAssignIf64", 0, 5, X86B_CDECL, platformApi, 0, 0},
+    {"ThreadSleep", 0, 1, X86B_CDECL, platformApi, 0, 0},
+    {"ThreadWaitForObjects", 0, 4, X86B_CDECL, platformApi, 0, 0},
+    {"Warning", 0, 1, X86B_CDECL, logApi, 0, 0},
+    {"WriteMiniDump", 0, 1, X86B_CDECL, nullptr, 0, 0},
+    {"_ExitOnFatalAssert", 0, 2, X86B_CDECL, nullptr, 0, 0},
+    {"_SpewInfo", 0, 3, X86B_CDECL, logApi, 0, 0},
+    {"_SpewMessage", 0, 1, X86B_CDECL, logApi, 0, 0},
+};
+constexpr Api vstdlib[] = {
+    {"??0CGaussianRandomStream@@QAE@PAVIUniformRandomStream@@@Z", 0, 1, X86B_THISCALL, randomApi, 0, 0},
+    {"??0CUniformRandomStream@@QAE@XZ", 0, 0, X86B_THISCALL, randomApi, 0, 0},
+    {"?AttachToStream@CGaussianRandomStream@@QAEXPAVIUniformRandomStream@@@Z", 0, 1, X86B_THISCALL, randomApi, 0, 0},
+    {"?RandomFloat@CGaussianRandomStream@@QAEMMM@Z", 0, 2, X86B_THISCALL, randomApi, 0, 0},
+    {"?RandomFloat@CUniformRandomStream@@UAEMMM@Z", 0, 2, X86B_THISCALL, randomApi, 0, 0},
+    {"?SetSeed@CUniformRandomStream@@UAEXH@Z", 0, 1, X86B_THISCALL, randomApi, 0, 0},
+    {"DestroyThreadPool", 0, 1, X86B_CDECL, nullptr, 0, 0},
+    {"KeyValuesSystem", 0, 0, X86B_CDECL, platformApi, 0, 0},
+    {"RandomFloat", 0, 2, X86B_CDECL, randomApi, 0, 0},
+    {"RandomInt", 0, 2, X86B_CDECL, randomApi, 0, 0},
+    {"RandomSeed", 0, 1, X86B_CDECL, randomApi, 0, 0},
+};
+constexpr Api steam[] = {
+    {"SteamAPI_GetHSteamPipe", 0, 0, X86B_CDECL, nullptr, 0, 0},
+    {"SteamAPI_GetHSteamUser", 0, 0, X86B_CDECL, nullptr, 0, 0},
+    {"SteamAPI_Init", 0, 0, X86B_CDECL, nullptr, 0, 0},
+    {"SteamAPI_InitSafe", 0, 0, X86B_CDECL, nullptr, 0, 0},
+    {"SteamAPI_RegisterCallResult", 0, 2, X86B_CDECL, nullptr, 0, 0},
+    {"SteamAPI_RegisterCallback", 0, 2, X86B_CDECL, nullptr, 0, 0},
+    {"SteamAPI_RunCallbacks", 0, 0, X86B_CDECL, nullptr, 0, 0},
+    {"SteamAPI_SetTryCatchCallbacks", 0, 1, X86B_CDECL, nullptr, 0, 0},
+    {"SteamAPI_Shutdown", 0, 0, X86B_CDECL, nullptr, 0, 0},
+    {"SteamAPI_UnregisterCallResult", 0, 2, X86B_CDECL, nullptr, 0, 0},
+    {"SteamAPI_UnregisterCallback", 0, 1, X86B_CDECL, nullptr, 0, 0},
+    {"SteamClient", 0, 0, X86B_CDECL, nullptr, 0, 0},
+    {"SteamGameServer_GetHSteamPipe", 0, 0, X86B_CDECL, nullptr, 0, 0},
+    {"SteamGameServer_GetHSteamUser", 0, 0, X86B_CDECL, nullptr, 0, 0},
+};
+
+uint32_t vcrApi(x86b_thread *t, const Api &api) {
+    const std::string_view name(api.name);
+    if (name == "Hook_Sys_FloatTime") {
+        const auto value = uint64_t(arg(t, 0)) | uint64_t(arg(t, 1)) << 32;
+        return returnTime(t, std::bit_cast<double>(value));
+    }
+    if (name == "Hook_Time") {
+        if (arg(t, 0)) at<int32_t>(arg(t, 0), 0) = time(nullptr);
+        return 0;
+    }
+    if (name == "Hook_CreateThread") return createGuestThread(arg(t, 2), arg(t, 3), arg(t, 4), arg(t, 5));
+    if (name == "Hook_WaitForSingleObject") {
+        const auto handle = arg(t, 0);
+        return waitObjects(&handle, 1, false, arg(t, 1));
+    }
+    if (name == "Hook_WaitForMultipleObjects")
+        return waitObjects(guest<uint32_t>(arg(t, 1)), arg(t, 0), arg(t, 2), arg(t, 3));
+    if (name == "Hook_GetCommandLine") {
+        const Api get{"Plat_GetCommandLineA", 0, 0, X86B_CDECL, platformApi};
+        return platformApi(t, get);
+    }
+    if (name == "Hook_EnterCriticalSection") {
+        const auto enter = x86bp_proc(x86bp_module("kernel32.dll"), "EnterCriticalSection", 0);
+        if (enter) call(enter, X86B_STDCALL, X86B_RET_NONE, {arg(t, 0)});
+    }
+    return 0;
+}
+
+#define VCR(name, words, fn) {#name, words, fn, 0, X86B_RET_U32, X86B_CDECL}
+constexpr Method vcrMethods[] = {
+    VCR(Start, 3, nullptr), VCR(End, 0, nullptr), VCR(GetVCRTraceInterface, 0, nullptr),
+    VCR(GetMode, 0, nullptr), VCR(SetEnabled, 1, nullptr), VCR(SyncToken, 1, nullptr),
+    VCR(Hook_Sys_FloatTime, 2, vcrApi), VCR(Hook_PeekMessage, 5, nullptr),
+    VCR(Hook_RecordGameMsg, 1, nullptr), VCR(Hook_RecordEndGameMsg, 0, nullptr),
+    VCR(Hook_PlaybackGameMsg, 1, nullptr), VCR(Hook_recvfrom, 6, nullptr),
+    VCR(Hook_GetCursorPos, 1, nullptr), VCR(Hook_ScreenToClient, 2, nullptr),
+    VCR(Hook_Cmd_Exec, 1, nullptr), VCR(Hook_GetCommandLine, 0, vcrApi),
+    VCR(Hook_RegOpenKeyEx, 5, nullptr), VCR(Hook_RegSetValueEx, 6, nullptr),
+    VCR(Hook_RegQueryValueEx, 6, nullptr), VCR(Hook_RegCreateKeyEx, 9, nullptr),
+    VCR(Hook_RegCloseKey, 1, nullptr), VCR(Hook_GetNumberOfConsoleInputEvents, 2, nullptr),
+    VCR(Hook_ReadConsoleInput, 4, nullptr), VCR(Hook_LocalTime, 1, nullptr),
+    VCR(Hook_GetKeyState, 1, nullptr), VCR(Hook_recv, 4, nullptr), VCR(Hook_send, 4, nullptr),
+    VCR(GenericRecord, 3, nullptr), VCR(GenericPlayback, 4, nullptr), VCR(GenericValue, 3, nullptr),
+    {"GetPercentCompleted", 0, nullptr, 0, X86B_RET_DOUBLE, X86B_CDECL},
+    VCR(Hook_CreateThread, 6, vcrApi), VCR(Hook_WaitForSingleObject, 2, vcrApi),
+    VCR(Hook_EnterCriticalSection, 1, vcrApi), VCR(Hook_Time, 1, vcrApi),
+    VCR(GenericString, 2, nullptr), VCR(GenericValueVerify, 3, nullptr),
+    VCR(Hook_WaitForMultipleObjects, 4, vcrApi),
+};
+#undef VCR
+
+constexpr Method poolMethods[] = {
+    {"AddRef", 0, nullptr, 1}, {"Release", 0, nullptr, 1}, {"Destroy", 1, nullptr},
+    {"Start", 1, nullptr}, {"Stop", 1, nullptr, 1}, {"GetJobCount", 0, nullptr},
+    {"NumThreads", 0, nullptr}, {"NumIdleThreads", 0, nullptr},
+    {"SuspendExecution", 0, nullptr}, {"ResumeExecution", 0, nullptr},
+    {"YieldWaitEvents", 4, nullptr, 258}, {"YieldWaitJobs", 4, nullptr, 258},
+    {"Yield", 1, nullptr}, {"AddJob", 1, nullptr}, {"ExecuteHighPriorityFunctor", 1, nullptr},
+    {"AddFunctor", 4, nullptr}, {"ChangePriority", 2, nullptr}, {"ExecuteToPriority", 2, nullptr},
+    {"AbortAll", 0, nullptr}, {"Reserved1", 0, nullptr}, {"AddFunctorInternal", 4, nullptr},
+    {"GetDummyJob", 0, nullptr}, {"Distribute", 2, nullptr}, {"StartNamed", 2, nullptr},
+};
+} // namespace
+
+ApiTable sourceTable(std::string_view dll) {
+    if (dll == "tier0.dll") return {tier, std::size(tier)};
+    if (dll == "vstdlib.dll") return {vstdlib, std::size(vstdlib)};
+    if (dll == "steam_api.dll") return {steam, std::size(steam)};
+    return {};
+}
+
+bool isDataImport(std::string_view name) {
+    return name == "g_pMemAlloc" || name == "g_ClockSpeed" ||
+           name == "g_ClockSpeedMillisecondsMultiplier" || name == "g_ClockSpeedSecondsMultiplier" ||
+           name == "g_Telemetry" || name == "g_VProfCurrentProfile" || name == "g_pVCR" ||
+           name == "vtune" || name == "g_pThreadPool" || name == "g_pSteamClientGameServer";
+}
+
+x86b_gptr sourceData(std::string_view dll, std::string_view name) {
+    if (!isDataImport(name)) return 0;
+    if (name == "g_pThreadPool" ? dll != "vstdlib.dll" :
+        name == "g_pSteamClientGameServer" ? dll != "steam_api.dll" : dll != "tier0.dll")
+        return 0;
+    std::lock_guard lock(sourceLock);
+    if (!mainId) mainId = threadId();
+    auto &value = data[std::string(name)];
+    if (value) return value;
+    value = allocate(4096);
+    if (!value) return 0;
+    if (name == "g_pMemAlloc") {
+        if (!memAlloc) memAlloc = object(memMethods);
+        if (!memAlloc) { release(value); return value = 0; }
+        at<x86b_gptr>(value, 0) = memAlloc;
+    } else if (name == "g_ClockSpeed") {
+        at<uint64_t>(value, 0) = guestClock;
+    } else if (name == "g_ClockSpeedMillisecondsMultiplier") {
+        at<double>(value, 0) = 1000.0 / guestClock;
+    } else if (name == "g_ClockSpeedSecondsMultiplier") {
+        at<double>(value, 0) = 1.0 / guestClock;
+    } else if (name == "g_pVCR") {
+        at<x86b_gptr>(value, 0) = table(vcrMethods, std::size(vcrMethods));
+    } else if (name == "g_pThreadPool") {
+        at<x86b_gptr>(value, 0) = object(poolMethods);
+    }
+    return value;
+}
+
+void clearSource() {
+    std::lock_guard lock(sourceLock);
+    data.clear();
+    mutexes.clear(); rwlocks.clear(); workers.clear(); streams.clear();
+    keyIds.clear(); keyNames.clear(); counters.clear(); commandWords.clear();
+    memAlloc = commandObject = keyObject = commandText = randomTable = threadTable =
+        workerTable = workerEntry = cpuInfo = noThreadedLoader = 0;
+    mainId = 0;
+    benchmark = false;
+    lastFailed = 0;
+}
+} // namespace pe

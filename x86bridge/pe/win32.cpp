@@ -1,0 +1,2210 @@
+#include "internal.h"
+
+#include <CoreFoundation/CoreFoundation.h>
+#include <algorithm>
+#include <atomic>
+#include <cerrno>
+#include <chrono>
+#include <condition_variable>
+#include <cstdio>
+#include <cstring>
+#include <fcntl.h>
+#include <fnmatch.h>
+#include <iconv.h>
+#include <map>
+#include <pthread.h>
+#include <shared_mutex>
+#include <sys/ioctl.h>
+#include <poll.h>
+#include <sys/stat.h>
+#include <thread>
+#include <unordered_map>
+#include <unistd.h>
+#include <uuid/uuid.h>
+
+namespace pe {
+namespace {
+using Clock = std::chrono::steady_clock;
+const auto start = Clock::now();
+constexpr uint32_t Heap = 0x100, InvalidParam = 87, InvalidHandle = 6;
+constexpr uint32_t BufferTooSmall = 122, OutOfMemory = 8, NotImplemented = 120;
+constexpr uint32_t WaitTimeout = 258, StillActive = 259;
+constexpr uint64_t FileTimeEpoch = 11644473600ULL;
+
+std::recursive_mutex heapLock;
+std::map<x86b_gptr, size_t> freeBlocks, heapRegions;
+struct HeapBlock { size_t requested, capacity; };
+std::unordered_map<x86b_gptr, HeapBlock> heapBlocks;
+std::mutex objectLock;
+std::condition_variable objectChanged;
+
+struct Object {
+    enum Type { File, Event, Thread, Search, Semaphore, Socket, Process, ProcessSnapshot } type;
+    int fd = -1;
+    bool ready = false;
+    bool manual = false;
+    uint32_t count = 0, maximum = 0;
+    uint32_t status = StillActive;
+    uint32_t suspendCount = 0;
+    std::vector<std::filesystem::path> matches;
+    size_t next = 0;
+    explicit Object(Type kind) : type(kind) {}
+    ~Object() { if (fd >= 0) close(fd); }
+};
+std::unordered_map<uint32_t, std::shared_ptr<Object>> objects;
+uint32_t nextHandle = 0x1000;
+std::array<uint32_t, 3> stdHandles{};
+std::unordered_map<std::string, std::weak_ptr<Object>> namedObjects;
+std::unordered_map<x86b_gptr, std::shared_ptr<std::recursive_mutex>> critical;
+std::unordered_map<x86b_gptr, std::shared_ptr<std::shared_mutex>> srw;
+std::unordered_map<x86b_gptr, std::shared_ptr<std::condition_variable_any>> condition;
+
+struct VmRange {
+    std::vector<uint32_t> pages;
+    uint32_t protection;
+};
+std::mutex vmLock;
+std::map<x86b_gptr, VmRange> virtualRegions;
+std::recursive_mutex stateLock;
+x86b_gptr commandA, commandW, exceptionFilter;
+std::map<std::string, std::string> environment;
+std::unordered_map<x86b_gptr, bool> environmentBlocks;
+
+uint32_t fail(x86b_thread *thread, uint32_t code, uint32_t value = 0) {
+    lastError(thread, code);
+    return value;
+}
+
+uint32_t fileError(int code) {
+    switch (code) {
+    case ENOENT: return 2;
+    case ENOTDIR: return 3;
+    case EACCES: case EPERM: return 5;
+    case EBADF: return 6;
+    case EEXIST: return 80;
+    case ENOSPC: return 112;
+    case EPIPE: return 109;
+    default: return 87;
+    }
+}
+
+uint32_t addObject(std::shared_ptr<Object> object) {
+    const auto id = nextHandle++;
+    objects.emplace(id, std::move(object));
+    return id;
+}
+
+std::shared_ptr<Object> getObject(uint32_t id, Object::Type type) {
+    const auto it = objects.find(id);
+    return it != objects.end() && it->second->type == type ? it->second : nullptr;
+}
+
+template<class T> std::shared_ptr<T> lockObject(std::unordered_map<x86b_gptr, std::shared_ptr<T>> &map,
+                                                x86b_gptr address) {
+    std::lock_guard lock(objectLock);
+    auto &object = map[address];
+    if (!object) object = std::make_shared<T>();
+    return object;
+}
+
+int pageFlags(uint32_t protect) {
+    switch (protect) {
+    case 1: return 0;
+    case 2: return X86B_PROT_R;
+    case 4: case 8: return X86B_PROT_R | X86B_PROT_W;
+    case 0x10: return X86B_PROT_X;
+    case 0x20: return X86B_PROT_X | X86B_PROT_R;
+    case 0x40: case 0x80: return X86B_PROT_X | X86B_PROT_R | X86B_PROT_W;
+    default: return -1;
+    }
+}
+
+auto vmRegion(x86b_gptr address) {
+    auto it = virtualRegions.upper_bound(address);
+    if (it == virtualRegions.begin()) return virtualRegions.end();
+    --it;
+    return (address - it->first) / 4096 < it->second.pages.size() ? it : virtualRegions.end();
+}
+
+bool vmProtect(x86b_gptr base, const std::vector<uint32_t> &pages, size_t first, size_t last) {
+    for (size_t page = first; page < last;) {
+        const auto protection = pages[page] ? pageFlags(pages[page]) : 0;
+        size_t end = page + 1;
+        while (end < last && pages[end] == pages[page]) ++end;
+        if (x86b_protect(base + page * 4096, (end - page) * 4096, protection)) return false;
+        page = end;
+    }
+    return true;
+}
+
+uint32_t virtualAlloc(x86b_thread *t, const Api &) {
+    const auto address = arg(t, 0), size = arg(t, 1), type = arg(t, 2), protection = arg(t, 3);
+    constexpr uint32_t commit = 0x1000, reserve = 0x2000;
+    if (!size || !type || (type & ~(commit | reserve)) || pageFlags(protection) < 0)
+        return fail(t, InvalidParam);
+    std::lock_guard lock(vmLock);
+    auto region = vmRegion(address);
+    x86b_gptr base = address & ~0xfff;
+    if (!(type & reserve) && address && region != virtualRegions.end()) {
+        const size_t first = (base - region->first) / 4096;
+        const size_t last = (uint64_t(address) - region->first + size + 4095) / 4096;
+        if (last > region->second.pages.size()) return fail(t, 487);
+        auto &pages = region->second.pages;
+        std::fill(pages.begin() + first, pages.begin() + last, protection);
+        if (!vmProtect(region->first, pages, first, last)) return fail(t, 487);
+        return base;
+    }
+    if (!(type & reserve) && address) return fail(t, 487);
+    base = address & ~0xffff;
+    const size_t bytes = (uint64_t(address) - base + size + 4095) & ~size_t(4095);
+    if (!bytes || bytes > UINT32_MAX || uint64_t(base) + bytes > (1ULL << 32))
+        return fail(t, OutOfMemory);
+    const int flags = type & commit ? pageFlags(protection) : 0;
+    auto mapped = base ? x86b_map(base, bytes, flags) : address ? 0 : mapAligned(bytes, flags);
+    if (!mapped) return fail(t, address ? 487 : OutOfMemory);
+    virtualRegions.emplace(mapped, VmRange{std::vector<uint32_t>(bytes / 4096, type & commit ? protection : 0), protection});
+    return mapped;
+}
+
+uint32_t virtualFree(x86b_thread *t, const Api &) {
+    const auto address = arg(t, 0), size = arg(t, 1), type = arg(t, 2);
+    std::lock_guard lock(vmLock);
+    auto region = vmRegion(address);
+    if (region == virtualRegions.end()) return fail(t, 487);
+    auto &range = region->second;
+    if (type == 0x8000 && !size && region->first == address) {
+        if (x86b_unmap(address, range.pages.size() * 4096)) return fail(t, 487);
+        virtualRegions.erase(region);
+        return 1;
+    }
+    if (type != 0x4000) return fail(t, InvalidParam);
+    const size_t first = (address - region->first) / 4096;
+    const size_t last = size ? (uint64_t(address) - region->first + size + 4095) / 4096 : range.pages.size();
+    if ((!size && address != region->first) || last > range.pages.size()) return fail(t, 487);
+    // Clear complete host pages before making them inaccessible so recommit sees zeroes.
+    for (size_t i = first; i < last; ++i) {
+        if (!range.pages[i]) continue;
+        const auto at = region->first + i * 4096;
+        if (x86b_protect(at, 4096, X86B_PROT_R | X86B_PROT_W))
+            return fail(t, 487);
+        memset(guest<void>(at), 0, 4096);
+    }
+    std::fill(range.pages.begin() + first, range.pages.begin() + last, 0);
+    return vmProtect(region->first, range.pages, first, last) ? 1 : fail(t, 487);
+}
+
+uint32_t virtualProtect(x86b_thread *t, const Api &) {
+    const auto address = arg(t, 0), size = arg(t, 1), protection = arg(t, 2), old = arg(t, 3);
+    if (!old || !size || pageFlags(protection) < 0) return fail(t, InvalidParam);
+    const auto apply = [&](x86b_gptr base, std::vector<uint32_t> &pages) {
+        const size_t first = (address - base) / 4096;
+        const size_t last = (uint64_t(address) - base + size + 4095) / 4096;
+        if (last > pages.size() ||
+            std::find(pages.begin() + first, pages.begin() + last, 0) != pages.begin() + last)
+            return fail(t, 487);
+        const auto original = pages[first];
+        const std::vector<uint32_t> saved(pages.begin() + first, pages.begin() + last);
+        std::fill(pages.begin() + first, pages.begin() + last, protection);
+        if (!vmProtect(base, pages, first, last)) {
+            std::copy(saved.begin(), saved.end(), pages.begin() + first);
+            vmProtect(base, pages, first, last);
+            return fail(t, 487);
+        }
+        at<uint32_t>(old, 0) = original;
+        return 1U;
+    };
+    {
+        std::lock_guard lock(vmLock);
+        auto region = vmRegion(address);
+        if (region != virtualRegions.end()) return apply(region->first, region->second.pages);
+    }
+    std::lock_guard lock(loaderLock);
+    auto *module = containing(address);
+    return module && !module->pages.empty() && address >= module->base && address - module->base < module->size
+        ? apply(module->base, module->pages) : fail(t, 487);
+}
+
+uint32_t virtualQuery(x86b_thread *t, const Api &) {
+    const auto address = arg(t, 0), buffer = arg(t, 1);
+    if (!buffer || arg(t, 2) < 28) return fail(t, InvalidParam);
+    uint32_t info[7]{address & ~0xfff, 0, 0, 4096, 0x10000, 1, 0};
+    {
+        std::lock_guard lock(vmLock);
+        auto region = vmRegion(address);
+        if (region != virtualRegions.end()) {
+            const auto &pages = region->second.pages;
+            const size_t first = (address - region->first) / 4096;
+            size_t last = first + 1;
+            while (last < pages.size() && pages[last] == pages[first]) ++last;
+            info[1] = region->first;
+            info[2] = region->second.protection;
+            info[3] = (last - first) * 4096;
+            info[4] = pages[first] ? 0x1000 : 0x2000;
+            info[5] = pages[first];
+            info[6] = 0x20000;
+        }
+    }
+    if (!info[1]) {
+        std::lock_guard lock(loaderLock);
+        if (auto *module = containing(address); module && address >= module->base &&
+            address - module->base < module->size) {
+            info[1] = module->base;
+            info[2] = module->builtin ? 2 : 0x20;
+            info[4] = 0x1000;
+            info[5] = info[2];
+            if (!module->pages.empty()) {
+                const auto index = (address - module->base) / 4096;
+                info[5] = module->pages[index];
+                size_t end = index + 1;
+                while (end < module->pages.size() && module->pages[end] == info[5]) ++end;
+                info[3] = (end - index) * 4096;
+            }
+            info[6] = 0x1000000;
+        }
+    }
+    memcpy(guest<void>(buffer), info, sizeof(info));
+    return sizeof(info);
+}
+
+uint32_t writeString(x86b_gptr buffer, uint32_t count, std::string_view string, bool unicode,
+                     bool truncate = false) {
+    if (unicode) {
+        const auto value = wide(string);
+        if (count <= value.size() && !truncate) return value.size() + 1;
+        if (!count || !buffer) return value.size() + 1;
+        const size_t chars = std::min<size_t>(value.size(), count - 1);
+        memcpy(guest<void>(buffer), value.data(), chars * 2);
+        at<char16_t>(buffer, chars * 2) = 0;
+        return count <= value.size() ? count : chars;
+    }
+    if (count <= string.size() && !truncate) return string.size() + 1;
+    if (!count || !buffer) return string.size() + 1;
+    const size_t chars = std::min<size_t>(string.size(), count - 1);
+    memcpy(guest<void>(buffer), string.data(), chars);
+    at<char>(buffer, chars) = 0;
+    return count <= string.size() ? count : chars;
+}
+
+bool unicode(const Api &api) { return std::string_view(api.name).ends_with('W'); }
+std::string string(x86b_thread *t, const Api &api, unsigned index) {
+    return unicode(api) ? readW(arg(t, index)) : readA(arg(t, index));
+}
+
+uint32_t loadLibrary(x86b_thread *t, const Api &api) {
+    if (!arg(t, 0)) return fail(t, InvalidParam);
+    // Data-file, image-resource and no-resolve loads require a separate handle type.
+    if (api.words == 3 && (arg(t, 1) || (arg(t, 2) & ~0x1f08U))) return fail(t, NotImplemented);
+    const auto name = string(t, api, 0);
+    if (std::getenv("X86BP_TRACE")) fprintf(stderr, "  module %s\n", name.c_str());
+    const auto handle = x86bp_load(name.c_str());
+    return handle ? handle : fail(t, 126);
+}
+
+uint32_t freeLibrary(x86b_thread *t, const Api &) {
+    return x86bp_free(arg(t, 0)) ? 1 : fail(t, InvalidHandle);
+}
+
+uint32_t getModule(x86b_thread *t, const Api &api) {
+    const auto name = string(t, api, 0);
+    const auto module = x86bp_module(arg(t, 0) ? name.c_str() : nullptr);
+    return module ? module : fail(t, 126);
+}
+
+uint32_t getModuleEx(x86b_thread *t, const Api &api) {
+    const auto flags = arg(t, 0), name = arg(t, 1), output = arg(t, 2);
+    if (!output) return fail(t, InvalidParam);
+    at<uint32_t>(output, 0) = 0;
+    if (flags > 7 || (flags & 3) == 3 || (!name && (flags & 4)))
+        return fail(t, InvalidParam);
+    std::lock_guard lock(loaderLock);
+    auto *module = (flags & 4) ? containing(name) : (name ? find(string(t, api, 1)) : find(mainModule));
+    if (!module) return fail(t, 126);
+    if (flags & 1) module->pinned = true;
+    else if (!(flags & 2)) ++module->refs;
+    at<uint32_t>(output, 0) = module->base;
+    return 1;
+}
+
+uint32_t moduleFilename(x86b_thread *t, const Api &api) {
+    std::lock_guard lock(loaderLock);
+    auto *module = find(arg(t, 0) ? arg(t, 0) : mainModule);
+    if (!module) return fail(t, InvalidHandle);
+    const auto capacity = arg(t, 2);
+    if (!capacity || !arg(t, 1)) return fail(t, BufferTooSmall);
+    const auto n = writeString(arg(t, 1), capacity, windowsPath(module->path), unicode(api), true);
+    if (n == capacity) lastError(t, BufferTooSmall);
+    return n;
+}
+
+uint32_t procAddress(x86b_thread *t, const Api &) {
+    const auto address = arg(t, 1);
+    const auto name = address > 0xffff ? readA(address) : std::string{};
+    if (std::getenv("X86BP_TRACE") && !name.empty()) fprintf(stderr, "  export %s\n", name.c_str());
+    const auto proc = x86bp_proc(arg(t, 0), address > 0xffff ? name.c_str() : nullptr,
+                                address <= 0xffff ? address : 0);
+    return proc ? proc : fail(t, 127);
+}
+
+uint32_t slots(x86b_thread *t, const Api &api) {
+    const bool fls = api.name[0] == 'F';
+    const std::string_view operation(api.name + 3);
+    if (operation == "Alloc") {
+        const auto index = slotAlloc(fls, fls ? arg(t, 0) : 0);
+        return index == Invalid ? fail(t, OutOfMemory, Invalid) : index;
+    }
+    if (operation == "Free") return slotFree(fls, arg(t, 0)) ? 1 : fail(t, InvalidParam);
+    if (operation == "SetValue") return slotSet(t, fls, arg(t, 0), arg(t, 1)) ? 1 : fail(t, InvalidParam);
+    x86b_gptr value = 0;
+    if (!slotGet(t, fls, arg(t, 0), value)) return fail(t, InvalidParam);
+    if (operation != "GetValue2") lastError(t, 0);
+    return value;
+}
+
+uint32_t heapApi(x86b_thread *t, const Api &api) {
+    const std::string_view name(api.name);
+    if (name == "GetProcessHeap") return Heap;
+    if (arg(t, 0) != Heap) return fail(t, InvalidHandle, name == "HeapSize" ? Invalid : 0);
+    const bool clear = arg(t, 1) & 8;
+    if (name == "HeapFree") return arg(t, 2) && heapFree(arg(t, 2)) ? 1 : fail(t, InvalidParam);
+    if (name == "HeapSize") return heapSize(arg(t, 2));
+    if (name == "HeapReAlloc" && !arg(t, 2)) return fail(t, InvalidParam);
+    const auto pointer = name == "HeapAlloc" ? heapAlloc(arg(t, 2), clear)
+        : heapRealloc(arg(t, 2), arg(t, 3), clear, arg(t, 1) & 16);
+    return pointer ? pointer : fail(t, OutOfMemory);
+}
+
+uint32_t eventApi(x86b_thread *t, const Api &api) {
+    const std::string_view name(api.name);
+    if (name.starts_with("CreateEvent") || name.starts_with("CreateSemaphore")) {
+        const bool event = name.starts_with("CreateEvent");
+        const bool extended = name.find("Ex") != name.npos;
+        const auto label = string(t, api, extended ? 1 : 3);
+        auto object = std::make_shared<Object>(event ? Object::Event : Object::Semaphore);
+        if (event) {
+            const auto flags = arg(t, 2);
+            if (extended && (flags & ~3U)) return fail(t, InvalidParam);
+            object->manual = extended ? flags & 1 : arg(t, 1);
+            object->ready = extended ? flags & 2 : arg(t, 2);
+        } else {
+            object->count = arg(t, extended ? 2 : 1);
+            object->maximum = arg(t, extended ? 3 : 2);
+            if (!object->maximum || object->maximum > INT32_MAX || object->count > object->maximum)
+                return fail(t, InvalidParam);
+        }
+        std::lock_guard lock(objectLock);
+        if (!label.empty()) {
+            auto &slot = namedObjects[label];
+            if (auto prior = slot.lock()) {
+                if (prior->type != object->type) return fail(t, InvalidHandle);
+                lastError(t, 183);
+                return addObject(std::move(prior));
+            }
+            slot = object;
+        }
+        return addObject(std::move(object));
+    }
+    if (name == "ReleaseSemaphore") {
+        std::lock_guard lock(objectLock);
+        auto object = getObject(arg(t, 0), Object::Semaphore);
+        if (!object) return fail(t, InvalidHandle);
+        const auto count = arg(t, 1);
+        if (!count || count > object->maximum - object->count) return fail(t, 298);
+        if (arg(t, 2)) at<uint32_t>(arg(t, 2), 0) = object->count;
+        object->count += count;
+        objectChanged.notify_all();
+        return 1;
+    }
+    return setEvent(arg(t, 0), name == "SetEvent") ? 1 : fail(t, InvalidHandle);
+}
+
+uint32_t waitApi(x86b_thread *t, const Api &api) {
+    const std::string_view name(api.name);
+    const auto handle = arg(t, 0);
+    const auto result = name.starts_with("WaitForSingle")
+        ? waitObjects(&handle, 1, false, arg(t, 1))
+        : waitObjects(guest<uint32_t>(arg(t, 1)), handle, arg(t, 2), arg(t, 3));
+    return result == Invalid ? fail(t, InvalidHandle, Invalid) : result;
+}
+
+uint32_t threadApi(x86b_thread *t, const Api &api) {
+    const std::string_view name(api.name);
+    if (name == "CreateThread") {
+        if (!arg(t, 2) || (arg(t, 4) & ~0x10004U)) return fail(t, InvalidParam);
+        const auto handle = createGuestThread(arg(t, 2), arg(t, 3), arg(t, 4), arg(t, 5));
+        return handle ? handle : fail(t, OutOfMemory);
+    }
+    std::lock_guard lock(objectLock);
+    auto object = getObject(arg(t, 0), Object::Thread);
+    if (!object) return fail(t, InvalidHandle, name == "ResumeThread" ? Invalid : 0);
+    if (name == "ResumeThread") {
+        const auto previous = object->suspendCount;
+        if (previous) {
+            --object->suspendCount;
+            objectChanged.notify_all();
+        }
+        return previous;
+    }
+    if (!arg(t, 1)) return fail(t, InvalidParam);
+    at<uint32_t>(arg(t, 1), 0) = object->status;
+    return 1;
+}
+
+uint32_t criticalApi(x86b_thread *t, const Api &api) {
+    const auto address = arg(t, 0);
+    const std::string_view name(api.name);
+    if (!address) return fail(t, InvalidParam);
+    if (name == "DeleteCriticalSection") {
+        std::lock_guard lock(objectLock);
+        critical.erase(address);
+    } else if (name.starts_with("Initialize")) {
+        lockObject(critical, address);
+        memset(guest<void>(address), 0, 24);
+        at<uint32_t>(address, 4) = Invalid;
+        if (api.words > 1) at<uint32_t>(address, 20) = arg(t, 1);
+    } else {
+        auto mutex = lockObject(critical, address);
+        if (name == "EnterCriticalSection") mutex->lock();
+        else if (name == "LeaveCriticalSection") mutex->unlock();
+        else return mutex->try_lock();
+    }
+    return 1;
+}
+
+template<class Lock> uint32_t conditionWait(x86b_thread *t, std::condition_variable_any &cv,
+                                             Lock &lock, uint32_t timeout) {
+    if (timeout == Invalid) {
+        cv.wait(lock);
+        return 1;
+    }
+    return cv.wait_for(lock, std::chrono::milliseconds(timeout)) == std::cv_status::timeout
+        ? fail(t, 1460) : 1;
+}
+
+uint32_t srwApi(x86b_thread *t, const Api &api) {
+    const auto address = arg(t, 0);
+    const std::string_view name(api.name);
+    if (!address) return fail(t, InvalidParam);
+    if (name.starts_with("Wake")) {
+        auto cv = lockObject(condition, address);
+        if (name == "WakeAllConditionVariable") cv->notify_all();
+        else cv->notify_one();
+    } else if (name == "SleepConditionVariableCS") {
+        const auto target = arg(t, 1);
+        if (!target) return fail(t, InvalidParam);
+        auto cv = lockObject(condition, address);
+        auto mutex = lockObject(critical, target);
+        auto lock = std::unique_lock(*mutex, std::adopt_lock);
+        const auto result = conditionWait(t, *cv, lock, arg(t, 2));
+        lock.release();
+        return result;
+    } else if (name == "SleepConditionVariableSRW") {
+        if (!arg(t, 1)) return fail(t, InvalidParam);
+        auto cv = lockObject(condition, address);
+        auto mutex = lockObject(srw, arg(t, 1));
+        if (arg(t, 3) & 1) {
+            auto lock = std::shared_lock(*mutex, std::adopt_lock);
+            const auto result = conditionWait(t, *cv, lock, arg(t, 2));
+            lock.release();
+            return result;
+        }
+        auto lock = std::unique_lock(*mutex, std::adopt_lock);
+        const auto result = conditionWait(t, *cv, lock, arg(t, 2));
+        lock.release();
+        return result;
+    } else {
+        auto mutex = lockObject(srw, address);
+        if (name == "AcquireSRWLockExclusive") mutex->lock();
+        else if (name == "AcquireSRWLockShared") mutex->lock_shared();
+        else if (name == "ReleaseSRWLockExclusive") mutex->unlock();
+        else if (name == "ReleaseSRWLockShared") mutex->unlock_shared();
+        else at<uint32_t>(address, 0) = 0;
+    }
+    return 1;
+}
+
+uint32_t interlocked(x86b_thread *t, const Api &api) {
+    const std::string_view name(api.name);
+    const auto address = arg(t, 0), value = api.words > 1 ? arg(t, 1) : 0;
+    if (name.find("SList") != name.npos) {
+        if (address & 7) return 0;
+        auto &head = at<uint64_t>(address, 0);
+        std::atomic_ref atomic(head);
+        if (name == "InitializeSListHead") { atomic.store(0); return 0; }
+        auto previous = atomic.load();
+        uint64_t next;
+        do {
+            const uint32_t depth = previous >> 32 & 0xffff;
+            const uint32_t sequence = ((previous >> 48) + 1) & 0xffff;
+            if (value) at<uint32_t>(value, 0) = previous;
+            next = value | (uint64_t(value ? (depth + 1) & 0xffff : 0) << 32) |
+                   (uint64_t(sequence) << 48);
+        } while (!atomic.compare_exchange_weak(previous, next));
+        return previous;
+    }
+    std::atomic_ref atomic(at<uint32_t>(address, 0));
+    if (name == "InterlockedIncrement") return atomic.fetch_add(1) + 1;
+    if (name == "InterlockedDecrement") return atomic.fetch_sub(1) - 1;
+    if (name == "InterlockedExchangeAdd") return atomic.fetch_add(value);
+    if (name == "InterlockedExchange") return atomic.exchange(value);
+    auto expected = arg(t, 2);
+    atomic.compare_exchange_strong(expected, value);
+    return expected;
+}
+
+uint64_t filetime(const timespec &ts) {
+    return (FileTimeEpoch + ts.tv_sec) * 10000000 + ts.tv_nsec / 100;
+}
+void systemtime(x86b_gptr output, const tm &tm, unsigned milliseconds) {
+    const uint16_t data[]{uint16_t(tm.tm_year + 1900), uint16_t(tm.tm_mon + 1), uint16_t(tm.tm_wday),
+                          uint16_t(tm.tm_mday), uint16_t(tm.tm_hour), uint16_t(tm.tm_min),
+                          uint16_t(tm.tm_sec), uint16_t(milliseconds)};
+    memcpy(guest<void>(output), data, sizeof(data));
+}
+uint32_t timeApi(x86b_thread *t, const Api &api) {
+    const std::string_view name(api.name);
+    if (name == "Sleep") { std::this_thread::sleep_for(std::chrono::milliseconds(arg(t, 0))); return 0; }
+    const auto now = Clock::now() - start;
+    if (name.starts_with("GetTickCount")) {
+        const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(now).count();
+        if (name.ends_with("64")) x86b_set_reg(t, X86B_EDX, uint64_t(ms) >> 32);
+        return ms;
+    }
+    const auto output = arg(t, 0);
+    if (!output) return fail(t, InvalidParam);
+    if (name == "QueryPerformanceFrequency") {
+        at<int64_t>(output, 0) = 1000000000;
+    } else if (name == "QueryPerformanceCounter") {
+        at<int64_t>(output, 0) = std::chrono::duration_cast<std::chrono::nanoseconds>(now).count();
+    } else if (name == "GetSystemTimeAsFileTime" || name == "GetSystemTimePreciseAsFileTime") {
+        timespec time{};
+        clock_gettime(CLOCK_REALTIME, &time);
+        at<uint64_t>(output, 0) = filetime(time);
+    } else if (name == "GetSystemTime") {
+        timespec time{};
+        clock_gettime(CLOCK_REALTIME, &time);
+        tm result{};
+        gmtime_r(&time.tv_sec, &result);
+        systemtime(output, result, time.tv_nsec / 1000000);
+    } else if (name == "GetTimeZoneInformation") {
+        const auto now = time(nullptr);
+        tm local{};
+        if (!localtime_r(&now, &local)) return fail(t, InvalidParam, Invalid);
+        memset(guest<void>(output), 0, 172);
+        at<int32_t>(output, 0) = -local.tm_gmtoff / 60;
+        writeString(output + 4, 32, local.tm_zone, true, true);
+        return 0;
+    } else if (name == "SystemTimeToTzSpecificLocalTime") {
+        // A caller-supplied time zone includes its own daylight rules.
+        if (output) return fail(t, NotImplemented);
+    } else {
+        const auto value = at<uint64_t>(output, 0);
+        const time_t seconds = static_cast<int64_t>(value / 10000000) - FileTimeEpoch;
+        const auto destination = arg(t, 1);
+        if (!destination) return fail(t, InvalidParam);
+        tm result{};
+        if (name == "FileTimeToSystemTime") {
+            if (!gmtime_r(&seconds, &result)) return fail(t, InvalidParam);
+            systemtime(destination, result, (value / 10000) % 1000);
+        } else {
+            if (!localtime_r(&seconds, &result)) return fail(t, InvalidParam);
+            at<uint64_t>(destination, 0) = value + int64_t(result.tm_gmtoff) * 10000000;
+        }
+    }
+    return 1;
+}
+
+uint32_t localTimeApi(x86b_thread *t, const Api &) {
+    if (arg(t, 0) || !arg(t, 1) || !arg(t, 2)) return fail(t, InvalidParam);
+    const auto *input = guest<uint16_t>(arg(t, 1));
+    tm utc{};
+    utc.tm_year = input[0] - 1900;
+    utc.tm_mon = input[1] - 1;
+    utc.tm_mday = input[3];
+    utc.tm_hour = input[4];
+    utc.tm_min = input[5];
+    utc.tm_sec = input[6];
+    const auto seconds = timegm(&utc);
+    tm local{};
+    if (!localtime_r(&seconds, &local)) return fail(t, InvalidParam);
+    systemtime(arg(t, 2), local, input[7]);
+    return 1;
+}
+
+uint32_t processApi(x86b_thread *t, const Api &api) {
+    const std::string_view name(api.name);
+    if (name == "CreateToolhelp32Snapshot") {
+        if (arg(t, 0) != 2) return fail(t, NotImplemented, Invalid);
+        std::lock_guard lock(objectLock);
+        return addObject(std::make_shared<Object>(Object::ProcessSnapshot));
+    }
+    if (name == "OpenProcess") {
+        if (arg(t, 2) != static_cast<uint32_t>(getpid())) return fail(t, InvalidParam);
+        std::lock_guard lock(objectLock);
+        return addObject(std::make_shared<Object>(Object::Process));
+    }
+    if (name == "GetExitCodeProcess") {
+        const auto handle = arg(t, 0);
+        std::lock_guard lock(objectLock);
+        if (handle != Invalid && !getObject(handle, Object::Process)) return fail(t, InvalidHandle);
+        if (!arg(t, 1)) return fail(t, InvalidParam);
+        at<uint32_t>(arg(t, 1), 0) = StillActive;
+        return 1;
+    }
+    const auto output = arg(t, 1);
+    if (!output || at<uint32_t>(output, 0) < 296) return fail(t, InvalidParam);
+    std::lock_guard loader(loaderLock);
+    std::lock_guard lock(objectLock);
+    auto snapshot = getObject(arg(t, 0), Object::ProcessSnapshot);
+    if (!snapshot) return fail(t, InvalidHandle);
+    if (name == "Process32Next") return fail(t, 18);
+    memset(guest<void>(output), 0, 296);
+    at<uint32_t>(output, 0) = 296;
+    at<uint32_t>(output, 8) = getpid();
+    at<uint32_t>(output, 20) = threads.size();
+    at<uint32_t>(output, 28) = 8;
+    writeString(output + 36, 260, std::filesystem::path(executable).filename().string(), false, true);
+    return 1;
+}
+
+uint32_t cpuApi(x86b_thread *t, const Api &) {
+    const auto output = arg(t, 0), size = arg(t, 1);
+    if (!size) return fail(t, InvalidParam);
+    const uint32_t count = std::clamp(std::thread::hardware_concurrency(), 1U, 32U);
+    const size_t bytes = (count + 1) * 24;
+    const auto available = at<uint32_t>(size, 0);
+    at<uint32_t>(size, 0) = bytes;
+    if (!output || available < bytes) return fail(t, BufferTooSmall);
+    memset(guest<void>(output), 0, bytes);
+    for (uint32_t cpu = 0; cpu < count; ++cpu) {
+        at<uint32_t>(output, cpu * 24) = 1U << cpu;
+        at<uint32_t>(output, cpu * 24 + 4) = 0; // RelationProcessorCore
+    }
+    at<uint32_t>(output, count * 24) = (1ULL << count) - 1;
+    at<uint32_t>(output, count * 24 + 4) = 3; // RelationProcessorPackage
+    return 1;
+}
+
+uint32_t userSettings(x86b_thread *t, const Api &) {
+    const auto operation = arg(t, 0), output = arg(t, 2);
+    if (!output) return fail(t, InvalidParam);
+    switch (operation) {
+    case 0x68: // SPI_GETWHEELSCROLLLINES
+        at<uint32_t>(output, 0) = 3;
+        return 1;
+    case 0x6c: // SPI_GETKEYBOARDCUES
+        at<uint32_t>(output, 0) = 0;
+        return 1;
+    case 0x70: // SPI_GETMOUSESPEED
+        at<uint32_t>(output, 0) = 10;
+        return 1;
+    default:
+        return fail(t, 1439); // ERROR_INVALID_SPI_VALUE
+    }
+}
+
+uint32_t infoApi(x86b_thread *t, const Api &api) {
+    const std::string_view name(api.name);
+    if (name == "GetLastError") return lastError(t);
+    if (name == "SetLastError") { lastError(t, arg(t, 0)); return 0; }
+    if (name == "GetCurrentProcess") return Invalid;
+    if (name == "GetCurrentThread") return Invalid - 1;
+    if (name == "GetCurrentProcessId") return getpid();
+    if (name == "GetCurrentThreadId") {
+        uint64_t id = 0;
+        pthread_threadid_np(nullptr, &id);
+        return id;
+    }
+    if (name == "GetCurrentProcessorNumber" || name == "IsDebuggerPresent") return 0;
+    if (name == "SetThreadStackGuarantee") {
+        const auto output = arg(t, 0);
+        if (!output) return fail(t, InvalidParam);
+        const auto amount = at<uint32_t>(output, 0);
+        if (amount > HostPage) return fail(t, OutOfMemory);
+        at<uint32_t>(output, 0) = HostPage;
+        return 1;
+    }
+    if (name == "AreFileApisANSI") return 1;
+    if (name == "IsProcessorFeaturePresent") {
+        switch (arg(t, 0)) {
+        case 1: case 2: case 3: case 6: case 8: case 10: case 12: case 13: case 14: return 1;
+        default: return 0;
+        }
+    }
+    if (name == "GetDriveTypeW") {
+        auto path = readW(arg(t, 0));
+        return path.empty() || path.starts_with("C:") || path.starts_with("Z:") ||
+               path.starts_with("c:") || path.starts_with("z:") ? 3 : 1;
+    }
+    if (name == "GetStartupInfoW") {
+        if (!arg(t, 0)) return 0;
+        memset(guest<void>(arg(t, 0)), 0, 68);
+        at<uint32_t>(arg(t, 0), 0) = 68;
+        return 0;
+    }
+    if (name == "GetSystemInfo" || name == "GetNativeSystemInfo") {
+        if (!arg(t, 0)) return 0;
+        // SYSTEM_INFO, using the guest's page size and processor architecture.
+        const uint32_t cpus = std::clamp(std::thread::hardware_concurrency(), 1U, 32U);
+        const uint32_t info[]{0, 4096, 0x10000, 0xfffeffff, uint32_t((1ULL << cpus) - 1),
+                              cpus, 586, 65536, 6};
+        memcpy(guest<void>(arg(t, 0)), info, sizeof(info));
+        return 0;
+    }
+    if (name == "SetUnhandledExceptionFilter") {
+        std::lock_guard lock(stateLock);
+        const auto previous = exceptionFilter;
+        exceptionFilter = arg(t, 0);
+        return previous;
+    }
+    return 0;
+}
+
+uint32_t directoryApi(x86b_thread *t, const Api &api) {
+    const std::string_view name(api.name);
+    std::lock_guard lock(loaderLock);
+    const bool w = unicode(api);
+    if (name.starts_with("GetCurrentDirectory"))
+        return writeString(arg(t, 1), arg(t, 0), windowsPath(currentDirectory), w);
+    if (name.starts_with("GetTempPath")) {
+        const auto temporary = windowsPath(std::filesystem::temp_directory_path()) + "\\";
+        return writeString(arg(t, 1), arg(t, 0), temporary, w);
+    }
+    const auto resolved = hostPath(string(t, api, 0));
+    if (resolved.empty()) return fail(t, 3);
+    if (name.starts_with("SetCurrentDirectory")) {
+        std::error_code ec;
+        if (!std::filesystem::is_directory(resolved, ec)) return fail(t, 3);
+        currentDirectory = resolved;
+        return 1;
+    }
+    const auto path = windowsPath(resolved);
+    const auto value = writeString(arg(t, 2), arg(t, 1), path, w);
+    const auto part = arg(t, 3);
+    if (part) {
+        const size_t length = w ? wide(path).size() : path.size();
+        const auto component = resolved.filename().string();
+        at<x86b_gptr>(part, 0) = arg(t, 2) && value == length && !component.empty()
+            ? arg(t, 2) + (length - (w ? wide(component).size() : component.size())) * (w ? 2 : 1) : 0;
+    }
+    return value;
+}
+
+uint32_t environmentApi(x86b_thread *t, const Api &api) {
+    const std::string_view name(api.name);
+    if (name.starts_with("GetCommandLine")) {
+        std::lock_guard loader(loaderLock);
+        std::lock_guard state(stateLock);
+        auto &pointer = unicode(api) ? commandW : commandA;
+        if (!pointer) pointer = unicode(api) ? copyW(commandLine) : copyA(commandLine);
+        return pointer;
+    }
+    std::lock_guard state(stateLock);
+    if (name == "FreeEnvironmentStringsW") {
+        const auto pointer = arg(t, 0);
+        if (!environmentBlocks.erase(pointer)) return fail(t, InvalidParam);
+        return heapFree(pointer);
+    }
+    if (name == "GetEnvironmentStringsW") {
+        std::u16string block;
+        for (const auto &[key, value] : environment) {
+            block += wide(key + "=" + value);
+            block.push_back(0);
+        }
+        if (block.empty()) block.push_back(0);
+        block.push_back(0);
+        const auto pointer = heapAlloc(block.size() * 2);
+        if (!pointer) return fail(t, OutOfMemory);
+        memcpy(guest<void>(pointer), block.data(), block.size() * 2);
+        environmentBlocks[pointer] = true;
+        return pointer;
+    }
+    auto key = string(t, api, 0);
+    if (key.empty() || key.find('=') != key.npos) return fail(t, InvalidParam);
+    for (char &c : key) if (c >= 'a' && c <= 'z') c -= 'a' - 'A';
+    if (name.starts_with("GetEnvironmentVariable")) {
+        const auto it = environment.find(key);
+        return it != environment.end() ? writeString(arg(t, 1), arg(t, 2), it->second, unicode(api))
+                                       : fail(t, 203);
+    }
+    if (!arg(t, 1)) return environment.erase(key) ? 1 : fail(t, 203);
+    environment[key] = string(t, api, 1);
+    return 1;
+}
+
+const char *encoding(uint32_t code) {
+    switch (code) {
+    case 0: case 3: case 65001: return "UTF-8";
+    case 1: case 437: return "CP437";
+    case 1252: return "CP1252";
+    case 932: return "CP932";
+    case 936: return "CP936";
+    case 949: return "CP949";
+    case 950: return "CP950";
+    default: return nullptr;
+    }
+}
+
+uint32_t convert(x86b_thread *t, const Api &api) {
+    const bool toUnicode = std::string_view(api.name) == "MultiByteToWideChar";
+    const auto code = arg(t, 0), flags = arg(t, 1), input = arg(t, 2), output = arg(t, 4);
+    const int32_t inChars = arg(t, 3), outChars = arg(t, 5);
+    const auto *page = encoding(code);
+    if (!page || !input || !inChars || inChars < -1 || outChars < 0 || (outChars && !output))
+        return fail(t, InvalidParam);
+    if (!toUnicode && (code == 65001 || code == 0 || code == 3) && (arg(t, 6) || arg(t, 7)))
+        return fail(t, InvalidParam);
+    size_t bytes = inChars > 0 ? uint64_t(inChars) * (toUnicode ? 1 : 2) : 0;
+    if (inChars == -1) {
+        if (toUnicode) bytes = strlen(guest<char>(input)) + 1;
+        else {
+            const auto *p = guest<char16_t>(input);
+            while (p[bytes / 2]) bytes += 2;
+            bytes += 2;
+        }
+    }
+    if (bytes > 64 * 1024 * 1024) return fail(t, InvalidParam);
+    auto converter = iconv_open(toUnicode ? "UTF-16LE" : page, toUnicode ? page : "UTF-16LE");
+    if (converter == reinterpret_cast<iconv_t>(-1)) return fail(t, InvalidParam);
+    std::vector<char> result(bytes * 4 + 4);
+    auto *read = guest<char>(input);
+    auto *write = result.data();
+    auto available = result.size();
+    bool usedDefault = false;
+    while (bytes && iconv(converter, &read, &bytes, &write, &available) == size_t(-1)) {
+        if (flags & (toUnicode ? 8 : 0x80)) {
+            iconv_close(converter);
+            return fail(t, 1113);
+        }
+        usedDefault = true;
+        if (toUnicode) {
+            *write++ = char(0xfd);
+            *write++ = char(0xff);
+            available -= 2;
+            ++read;
+            --bytes;
+        } else {
+            *write++ = arg(t, 6) ? at<char>(arg(t, 6), 0) : '?';
+            --available;
+            read += 2;
+            bytes -= 2;
+        }
+    }
+    iconv_close(converter);
+    const size_t produced = write - result.data();
+    const size_t units = produced / (toUnicode ? 2 : 1);
+    if (!toUnicode && arg(t, 7)) at<uint32_t>(arg(t, 7), 0) = usedDefault;
+    if (!outChars) return units;
+    if (size_t(outChars) < units) return fail(t, BufferTooSmall);
+    memcpy(guest<void>(output), result.data(), produced);
+    return units;
+}
+
+uint32_t localeApi(x86b_thread *t, const Api &api) {
+    const std::string_view name(api.name);
+    if (name == "GetACP" || name == "GetConsoleCP" || name == "GetConsoleOutputCP") return 65001;
+    if (name == "GetOEMCP") return 437;
+    if (name == "IsValidCodePage") return arg(t, 0) != 0 && encoding(arg(t, 0));
+    if (name == "GetUserDefaultLCID") return 0x409;
+    if (name == "LocaleNameToLCID" || name == "IsValidLocaleName") {
+        const auto locale = readW(arg(t, 0));
+        const bool invariant = arg(t, 0) && locale.empty();
+        const bool supported = !arg(t, 0) || invariant || !strcasecmp(locale.c_str(), "en-US");
+        if (name == "IsValidLocaleName") return supported;
+        return supported ? (invariant ? 0x7f : 0x409) : fail(t, InvalidParam);
+    }
+    if (name == "LCIDToLocaleName") {
+        const auto locale = arg(t, 0), output = arg(t, 1), count = arg(t, 2);
+        if (locale != 0x409 && locale != 0x7f && locale != 0x400 && locale != 0x800)
+            return fail(t, InvalidParam);
+        const auto text = locale == 0x7f ? "" : "en-US";
+        const auto needed = strlen(text) + 1;
+        if (count && (!output || count < needed)) return fail(t, BufferTooSmall);
+        return count ? writeString(output, count, text, true) + 1 : needed;
+    }
+    if (name == "IsValidLocale") return arg(t, 0) == 0x409 || arg(t, 0) == 0x7f;
+    if (name == "GetUserDefaultLocaleName") {
+        if (!arg(t, 0) || arg(t, 1) < 6) return fail(t, BufferTooSmall);
+        return writeString(arg(t, 0), arg(t, 1), "en-US", true) + 1;
+    }
+    if (name == "GetCPInfo") {
+        if (!arg(t, 1) || !encoding(arg(t, 0))) return fail(t, InvalidParam);
+        memset(guest<void>(arg(t, 1)), 0, 20);
+        const auto code = arg(t, 0);
+        const bool dbcs = code == 932 || code == 936 || code == 949 || code == 950;
+        at<uint32_t>(arg(t, 1), 0) = code == 65001 || !code ? 4 : dbcs ? 2 : 1;
+        at<char>(arg(t, 1), 4) = '?';
+        if (dbcs) {
+            at<uint8_t>(arg(t, 1), 6) = 0x81;
+            at<uint8_t>(arg(t, 1), 7) = code == 932 ? 0x9f : 0xfe;
+            if (code == 932) {
+                at<uint8_t>(arg(t, 1), 8) = 0xe0;
+                at<uint8_t>(arg(t, 1), 9) = 0xfc;
+            }
+        }
+        return 1;
+    }
+    if (name == "GetLocaleInfoW" || name == "GetLocaleInfoEx") {
+        std::string value;
+        switch (arg(t, 1)) {
+        case 0x1: value = "0409"; break;
+        case 0x2: value = "English (United States)"; break;
+        case 0x3: value = "ENU"; break;
+        case 0x4: value = "English"; break;
+        case 0x5: value = "1"; break;
+        case 0x6: value = "United States"; break;
+        case 0x7: value = "USA"; break;
+        case 0x0e: value = "."; break;
+        case 0x0f: value = ","; break;
+        case 0x10: value = "3;0"; break;
+        case 0x14: value = "$"; break;
+        case 0x15: value = "USD"; break;
+        case 0x1004: value = "1252"; break;
+        case 0x5c: value = "en-US"; break;
+        default: return fail(t, InvalidParam);
+        }
+        const auto out = arg(t, 2), count = arg(t, 3);
+        if (!count) return value.size() + 1;
+        if (!out || count <= value.size()) return fail(t, BufferTooSmall);
+        return writeString(out, count, value, true) + 1;
+    }
+    if (name == "EnumSystemLocalesW" || name == "EnumSystemLocalesEx") {
+        if (!arg(t, 0)) return fail(t, InvalidParam);
+        const bool x = name.ends_with("Ex");
+        const auto value = copyW(x ? "en-US" : "00000409");
+        if (!value) return fail(t, OutOfMemory);
+        if (x) call(arg(t, 0), X86B_STDCALL, X86B_RET_U32, {value, 1, arg(t, 2)});
+        else call(arg(t, 0), X86B_STDCALL, X86B_RET_U32, {value});
+        release(value);
+        return 1;
+    }
+    return fail(t, NotImplemented);
+}
+
+CFStringRef cfGuestString(x86b_gptr address, int32_t count) {
+    if (!address || count < -1) return nullptr;
+    const auto *value = guest<UniChar>(address);
+    if (count < 0) { count = 0; while (value[count]) ++count; }
+    return CFStringCreateWithCharacters(nullptr, value, count);
+}
+
+uint32_t compareApi(x86b_thread *t, const Api &) {
+    auto a = cfGuestString(arg(t, 2), arg(t, 3));
+    auto b = cfGuestString(arg(t, 4), arg(t, 5));
+    uint32_t result = 0;
+    if (a && b) result = CFStringCompare(a, b, arg(t, 1) & 1 ? kCFCompareCaseInsensitive : 0) + 2;
+    if (a) CFRelease(a);
+    if (b) CFRelease(b);
+    return result ? result : fail(t, InvalidParam);
+}
+
+uint32_t mapStringApi(x86b_thread *t, const Api &) {
+    auto input = cfGuestString(arg(t, 2), arg(t, 3));
+    if (!input) return fail(t, InvalidParam);
+    auto value = CFStringCreateMutableCopy(nullptr, 0, input);
+    CFRelease(input);
+    const uint32_t flags = arg(t, 1);
+    if (flags == 0x100) CFStringLowercase(value, nullptr);
+    else if (flags == 0x200) CFStringUppercase(value, nullptr);
+    else {
+        CFRelease(value);
+        return fail(t, NotImplemented);
+    }
+    const auto units = CFStringGetLength(value);
+    const auto result = units + (int32_t(arg(t, 3)) == -1);
+    const auto output = arg(t, 4), count = arg(t, 5);
+    if (count && output && count >= result) {
+        CFStringGetCharacters(value, CFRangeMake(0, units), guest<UniChar>(output));
+        if (result != units) at<uint16_t>(output, units * 2) = 0;
+    }
+    CFRelease(value);
+    return count && (!output || count < result) ? fail(t, BufferTooSmall) : result;
+}
+
+uint32_t dateTimeFormat(x86b_thread *t, const Api &api) {
+    const bool date = std::string_view(api.name) == "GetDateFormatEx";
+    const auto flags = arg(t, 1);
+    const auto output = arg(t, 4), capacity = arg(t, 5);
+    auto seconds = time(nullptr);
+    if (const auto fields = guest<uint16_t>(arg(t, 2))) {
+        tm local{};
+        if (!localtime_r(&seconds, &local)) return fail(t, InvalidParam);
+        if (date) {
+            local.tm_year = fields[0] - 1900;
+            local.tm_mon = fields[1] - 1;
+            local.tm_mday = fields[3];
+        } else {
+            local.tm_hour = fields[4];
+            local.tm_min = fields[5];
+            local.tm_sec = fields[6];
+        }
+        local.tm_isdst = -1;
+        seconds = mktime(&local);
+        if (seconds == -1) return fail(t, InvalidParam);
+    }
+    const auto localeId = arg(t, 0) ? cfGuestString(arg(t, 0), -1) : CFStringCreateCopy(nullptr, CFSTR("en_US"));
+    if (!localeId) return fail(t, InvalidParam);
+    const auto locale = CFLocaleCreate(nullptr, localeId);
+    CFRelease(localeId);
+    if (!locale) return fail(t, InvalidParam);
+    auto formatter = CFDateFormatterCreate(nullptr, locale,
+        date ? (flags & 2 ? kCFDateFormatterLongStyle : kCFDateFormatterShortStyle) : kCFDateFormatterNoStyle,
+        date ? kCFDateFormatterNoStyle : (flags & 2 ? kCFDateFormatterShortStyle : kCFDateFormatterMediumStyle));
+    CFRelease(locale);
+    if (!formatter) return fail(t, InvalidParam);
+    if (const auto format = arg(t, 3)) {
+        const auto text = readW(format);
+        std::string pattern;
+        bool quoted = false;
+        for (size_t i = 0; i < text.size();) {
+            const char character = text[i];
+            size_t end = i + 1;
+            while (end < text.size() && text[end] == character) ++end;
+            const size_t count = end - i;
+            if (character == '\'' && count % 2) quoted = !quoted;
+            if (!quoted && character == 'd' && count >= 3) pattern.append(count, 'E');
+            else if (!quoted && character == 't') pattern += 'a';
+            else pattern.append(text, i, count);
+            i = end;
+        }
+        auto fmt = CFStringCreateWithBytes(nullptr, reinterpret_cast<const UInt8 *>(pattern.data()),
+                                          pattern.size(), kCFStringEncodingUTF8, false);
+        if (fmt) {
+            CFDateFormatterSetFormat(formatter, fmt);
+            CFRelease(fmt);
+        }
+    } else if (!date && (flags & 8)) {
+        CFDateFormatterSetFormat(formatter, flags & 1 ? CFSTR("HH") :
+                                            flags & 2 ? CFSTR("HH:mm") : CFSTR("HH:mm:ss"));
+    }
+    const auto result = CFDateFormatterCreateStringWithAbsoluteTime(nullptr, formatter,
+                        double(seconds) - kCFAbsoluteTimeIntervalSince1970);
+    CFRelease(formatter);
+    if (!result) return fail(t, InvalidParam);
+    const auto chars = CFStringGetLength(result);
+    const auto needed = chars + 1;
+    if (capacity && output && capacity >= needed) {
+        CFStringGetCharacters(result, CFRangeMake(0, chars), guest<UniChar>(output));
+        at<uint16_t>(output, chars * 2) = 0;
+    }
+    CFRelease(result);
+    return capacity && (!output || capacity < needed) ? fail(t, BufferTooSmall) : needed;
+}
+
+uint32_t stringTypeApi(x86b_thread *t, const Api &) {
+    const auto kind = arg(t, 0);
+    const int32_t count = arg(t, 2);
+    auto *input = guest<uint16_t>(arg(t, 1));
+    auto *output = guest<uint16_t>(arg(t, 3));
+    if (!input || !output || count == 0 || count < -1) return fail(t, InvalidParam);
+    if (kind != 1) return fail(t, NotImplemented);
+    for (int32_t i = 0; count < 0 || i < count; ++i) {
+        const auto c = input[i];
+        uint16_t flags = 0;
+        if (iswupper(c)) flags |= 1;
+        if (iswlower(c)) flags |= 2;
+        if (iswdigit(c)) flags |= 4;
+        if (iswspace(c)) flags |= 8;
+        if (iswpunct(c)) flags |= 0x10;
+        if (iswcntrl(c)) flags |= 0x20;
+        if (iswblank(c)) flags |= 0x40;
+        if (iswxdigit(c)) flags |= 0x80;
+        if (iswalpha(c)) flags |= 0x100;
+        output[i] = flags | 0x200;
+        if (count < 0 && !c) break;
+    }
+    return 1;
+}
+
+uint32_t fileAttributes(const struct stat &st) {
+    return (st.st_mode & S_IWUSR ? 0 : 1) | (S_ISDIR(st.st_mode) ? 0x10 : 0x80);
+}
+void fileTimes(x86b_gptr output, size_t offset, const struct stat &st) {
+    at<uint64_t>(output, offset) = filetime(st.st_birthtimespec);
+    at<uint64_t>(output, offset + 8) = filetime(st.st_atimespec);
+    at<uint64_t>(output, offset + 16) = filetime(st.st_mtimespec);
+}
+void fileSize(x86b_gptr output, size_t offset, const struct stat &st) {
+    at<uint32_t>(output, offset) = uint64_t(st.st_size) >> 32;
+    at<uint32_t>(output, offset + 4) = st.st_size;
+}
+uint32_t findData(x86b_thread *t, const Object &object, x86b_gptr output, bool unicode) {
+    if (!output) return fail(t, InvalidParam);
+    const auto &path = object.matches[object.next];
+    struct stat st{};
+    if (stat(path.c_str(), &st)) return fail(t, fileError(errno));
+    memset(guest<void>(output), 0, unicode ? 592 : 320);
+    at<uint32_t>(output, 0) = fileAttributes(st);
+    fileTimes(output, 4, st);
+    fileSize(output, 28, st);
+    writeString(output + 44, 260, path.filename().string(), unicode, true);
+    return 1;
+}
+
+uint32_t findApi(x86b_thread *t, const Api &api) {
+    const std::string_view name(api.name);
+    if (name == "FindClose") return closeHandle(arg(t, 0)) ? 1 : fail(t, InvalidHandle);
+    if (name.starts_with("FindNext")) {
+        std::lock_guard lock(objectLock);
+        auto object = getObject(arg(t, 0), Object::Search);
+        if (!object) return fail(t, InvalidHandle);
+        if (object->next + 1 >= object->matches.size()) return fail(t, 18);
+        ++object->next;
+        return findData(t, *object, arg(t, 1), unicode(api));
+    }
+    const auto path = [&] {
+        std::lock_guard lock(loaderLock);
+        return hostPath(string(t, api, 0));
+    }();
+    const auto pattern = path.filename().string();
+    auto object = std::make_shared<Object>(Object::Search);
+    std::error_code ec;
+    for (std::filesystem::directory_iterator it(path.parent_path(), ec), end;
+         it != end && !ec; it.increment(ec)) {
+        if (pattern == "*.*" || !fnmatch(pattern.c_str(), it->path().filename().c_str(), FNM_CASEFOLD))
+            object->matches.push_back(it->path());
+    }
+    if (object->matches.empty()) return fail(t, 2, Invalid);
+    if (!findData(t, *object, arg(t, api.words == 2 ? 1 : 2), unicode(api))) return Invalid;
+    std::lock_guard lock(objectLock);
+    return addObject(std::move(object));
+}
+
+uint32_t createSymbolicLink(x86b_thread *t, const Api &) {
+    const auto flags = arg(t, 2);
+    if (flags & ~3U) return fail(t, InvalidParam);
+    const auto link = readW(arg(t, 0));
+    auto target = readW(arg(t, 1));
+    if (link.empty() || target.empty()) return fail(t, InvalidParam);
+    std::lock_guard lock(loaderLock);
+    if (target.front() == '\\' || target.front() == '/' || (target.size() >= 2 && target[1] == ':'))
+        target = hostPath(target).string();
+    else
+        std::replace(target.begin(), target.end(), '\\', '/');
+    const auto path = hostPath(link);
+    if (target.empty() || path.empty()) return fail(t, InvalidParam);
+    return symlink(target.c_str(), path.c_str()) ? fail(t, fileError(errno)) : 1;
+}
+
+uint32_t fileApi(x86b_thread *t, const Api &api) {
+    const std::string_view name(api.name);
+    if (name.starts_with("CreateFile") || name.starts_with("GetFileAttributesEx")) {
+        const auto path = [&] {
+            std::lock_guard lock(loaderLock);
+            return hostPath(string(t, api, 0));
+        }();
+        struct stat st{};
+        if (name.starts_with("GetFileAttributesEx")) {
+            if (arg(t, 1) || !arg(t, 2)) return fail(t, InvalidParam);
+            if (stat(path.c_str(), &st)) return fail(t, fileError(errno));
+            const auto output = arg(t, 2);
+            at<uint32_t>(output, 0) = fileAttributes(st);
+            fileTimes(output, 4, st);
+            fileSize(output, 28, st);
+            return 1;
+        }
+        const auto access = arg(t, 1);
+        const bool read = access & 0x80000000, write = access & 0x40000000;
+        int flags = write ? (read ? O_RDWR : O_WRONLY) : O_RDONLY;
+        switch (arg(t, 4)) {
+        case 1: flags |= O_CREAT | O_EXCL; break;
+        case 2: flags |= O_CREAT | O_TRUNC; break;
+        case 3: break;
+        case 4: flags |= O_CREAT; break;
+        case 5: flags |= O_TRUNC; break;
+        default: return fail(t, InvalidParam, Invalid);
+        }
+        const bool existed = stat(path.c_str(), &st) == 0;
+        const auto fd = open(path.c_str(), flags | O_CLOEXEC, 0666);
+        if (fd < 0) return fail(t, fileError(errno), Invalid);
+        if (arg(t, 4) == 2 || arg(t, 4) == 4) lastError(t, existed ? 183 : 0);
+        auto file = std::make_shared<Object>(Object::File);
+        file->fd = fd;
+        std::lock_guard lock(objectLock);
+        return addObject(std::move(file));
+    }
+    if (name == "CreatePipe") {
+        if (!arg(t, 0) || !arg(t, 1)) return fail(t, InvalidParam);
+        int fds[2];
+        if (pipe(fds)) return fail(t, fileError(errno));
+        std::lock_guard lock(objectLock);
+        for (unsigned i = 0; i < 2; ++i) {
+            auto object = std::make_shared<Object>(Object::File);
+            object->fd = fds[i];
+            at<uint32_t>(arg(t, i), 0) = addObject(std::move(object));
+        }
+        return 1;
+    }
+    if (name == "GetStdHandle" || name == "SetStdHandle") {
+        const auto slot = -10 - int32_t(arg(t, 0));
+        if (slot < 0 || slot > 2) return fail(t, InvalidParam, name == "GetStdHandle" ? Invalid : 0);
+        std::lock_guard lock(objectLock);
+        if (name == "SetStdHandle") {
+            stdHandles[slot] = arg(t, 1);
+            return 1;
+        }
+        if (!stdHandles[slot]) {
+            auto object = std::make_shared<Object>(Object::File);
+            object->fd = dup(slot);
+            if (object->fd < 0) return fail(t, InvalidHandle, Invalid);
+            stdHandles[slot] = addObject(std::move(object));
+        }
+        return stdHandles[slot];
+    }
+    std::shared_ptr<Object> object;
+    {
+        std::lock_guard lock(objectLock);
+        if (name == "SetHandleInformation")
+            return objects.contains(arg(t, 0)) ? 1 : fail(t, InvalidHandle);
+        object = getObject(arg(t, 0), Object::File);
+    }
+    if (!object) return fail(t, InvalidHandle);
+    const auto fd = object->fd;
+    const auto output = arg(t, 1);
+    if (name == "FlushFileBuffers") return fsync(fd) == 0 ? 1 : fail(t, fileError(errno));
+    if (name == "GetConsoleMode" || name == "ReadConsoleW") return fail(t, InvalidHandle);
+    if (name == "ReadFile" || name == "WriteFile" || name == "WriteConsoleW") {
+        if (arg(t, 4) || !arg(t, 3)) return fail(t, InvalidParam);
+        auto &transferred = at<uint32_t>(arg(t, 3), 0);
+        transferred = 0;
+        if (!output && arg(t, 2)) return fail(t, InvalidParam);
+        if (name == "WriteConsoleW") {
+            auto value = cfGuestString(output, arg(t, 2));
+            if (!value) return fail(t, InvalidParam);
+            std::vector<char> text(CFStringGetMaximumSizeForEncoding(CFStringGetLength(value),
+                                                                    kCFStringEncodingUTF8) + 1);
+            CFIndex bytes = 0;
+            CFStringGetBytes(value, CFRangeMake(0, CFStringGetLength(value)), kCFStringEncodingUTF8,
+                             '?', false, reinterpret_cast<UInt8 *>(text.data()), text.size(), &bytes);
+            CFRelease(value);
+            if (write(fd, text.data(), bytes) != bytes) return fail(t, fileError(errno));
+            transferred = arg(t, 2);
+        } else {
+            const auto result = name == "ReadFile" ? read(fd, guest<void>(output), arg(t, 2))
+                                                    : write(fd, guest<void>(output), arg(t, 2));
+            if (result < 0) return fail(t, fileError(errno));
+            transferred = result;
+        }
+        return 1;
+    }
+    if (name == "SetFilePointerEx") {
+        const auto distance = int64_t(uint64_t(arg(t, 1)) | uint64_t(arg(t, 2)) << 32);
+        if (arg(t, 4) > 2) return fail(t, InvalidParam);
+        const auto offset = lseek(fd, distance, arg(t, 4));
+        if (offset < 0) return fail(t, fileError(errno));
+        if (arg(t, 3)) at<int64_t>(arg(t, 3), 0) = offset;
+        return 1;
+    }
+    if (name == "PeekNamedPipe") {
+        if (output && arg(t, 2)) return fail(t, NotImplemented);
+        int bytes = 0;
+        if (ioctl(fd, FIONREAD, &bytes)) return fail(t, fileError(errno));
+        if (arg(t, 3)) at<uint32_t>(arg(t, 3), 0) = 0;
+        if (arg(t, 4)) at<uint32_t>(arg(t, 4), 0) = bytes;
+        if (arg(t, 5)) at<uint32_t>(arg(t, 5), 0) = 0;
+        return 1;
+    }
+    struct stat st{};
+    if (fstat(fd, &st)) return fail(t, fileError(errno));
+    if (name == "GetFileType")
+        return S_ISFIFO(st.st_mode) || S_ISSOCK(st.st_mode) ? 3 : S_ISCHR(st.st_mode) ? 2 : 1;
+    if (!output) return fail(t, InvalidParam);
+    if (name == "GetFileSizeEx") at<uint64_t>(output, 0) = st.st_size;
+    else if (name == "GetFileInformationByHandle") {
+        at<uint32_t>(output, 0) = fileAttributes(st);
+        fileTimes(output, 4, st);
+        at<uint32_t>(output, 28) = st.st_dev;
+        fileSize(output, 32, st);
+        at<uint32_t>(output, 40) = st.st_nlink;
+        at<uint32_t>(output, 44) = uint64_t(st.st_ino) >> 32;
+        at<uint32_t>(output, 48) = st.st_ino;
+    }
+    return 1;
+}
+
+uint32_t debugApi(x86b_thread *t, const Api &api) {
+    const std::string_view name(api.name);
+    if (name.starts_with("OutputDebugString")) {
+        log(string(t, api, 0));
+        return 0;
+    }
+    if (name == "MessageBoxA" || name == "MessageBoxW") {
+        log(string(t, api, 2) + ": " + string(t, api, 1));
+        switch (arg(t, 3) & 15) {
+        case 1: case 3: case 5: case 6: return 2; // Cancel
+        case 2: return 3; // Abort
+        case 4: return 7; // No
+        default: return 1; // OK
+        }
+    }
+    if (name == "wsprintfA") {
+        const auto text = guestFormat(t, 1, true);
+        return writeString(arg(t, 0), 1024, text, false, true);
+    }
+    if (name == "FormatMessageA") {
+        const auto flags = arg(t, 0), code = arg(t, 2);
+        std::string message;
+        if (flags & 0x400) message = readA(arg(t, 1));
+        else if (flags & 0x1000) {
+            switch (code) {
+            case 2: message = "The system cannot find the file specified.\r\n"; break;
+            case 5: message = "Access is denied.\r\n"; break;
+            case 6: message = "The handle is invalid.\r\n"; break;
+            case 87: message = "The parameter is incorrect.\r\n"; break;
+            case 126: message = "The specified module could not be found.\r\n"; break;
+            default: return fail(t, 317);
+            }
+        } else return fail(t, NotImplemented);
+        const auto buffer = arg(t, 4);
+        if (!buffer) return fail(t, InvalidParam);
+        if (flags & 0x100) {
+            const auto result = heapAlloc(message.size() + 1);
+            if (!result) return fail(t, OutOfMemory);
+            writeString(result, message.size() + 1, message, false);
+            at<x86b_gptr>(buffer, 0) = result;
+        } else {
+            if (arg(t, 5) <= message.size()) return fail(t, BufferTooSmall);
+            writeString(buffer, arg(t, 5), message, false);
+        }
+        return message.size();
+    }
+    return 0;
+}
+
+void uuidConvert(uint8_t *output, const uint8_t *input) {
+    const uint8_t offsets[]{3, 2, 1, 0, 5, 4, 7, 6, 8, 9, 10, 11, 12, 13, 14, 15};
+    for (unsigned i = 0; i < 16; ++i) output[i] = input[offsets[i]];
+}
+
+uint32_t rpcApi(x86b_thread *t, const Api &api) {
+    const std::string_view name(api.name);
+    const auto a = arg(t, 0), b = api.words > 1 ? arg(t, 1) : 0;
+    uuid_t uuid{};
+    if (name == "UuidCreate") {
+        if (!a) return InvalidParam;
+        uuid_generate_random(uuid);
+        uuidConvert(guest<uint8_t>(a), uuid);
+    } else if (name == "UuidFromStringA") {
+        if (!b || (a && uuid_parse(readA(a).c_str(), uuid))) return 1705;
+        uuidConvert(guest<uint8_t>(b), uuid);
+    } else if (name == "UuidToStringA") {
+        if (!b) return InvalidParam;
+        if (a) uuidConvert(uuid, guest<uint8_t>(a));
+        char result[37];
+        uuid_unparse_lower(uuid, result);
+        const auto output = heapAlloc(sizeof(result));
+        if (!output) return 14;
+        memcpy(guest<void>(output), result, sizeof(result));
+        at<x86b_gptr>(b, 0) = output;
+    } else {
+        if (!a || !heapFree(at<x86b_gptr>(a, 0))) return InvalidParam;
+        at<x86b_gptr>(a, 0) = 0;
+    }
+    return 0;
+}
+
+uint32_t simpleApi(x86b_thread *t, const Api &api) {
+    const std::string_view name(api.name);
+    if (name == "CloseHandle") return closeHandle(arg(t, 0)) ? 1 : fail(t, InvalidHandle);
+    if (name == "DisableThreadLibraryCalls") {
+        std::lock_guard lock(loaderLock);
+        auto *module = find(arg(t, 0));
+        if (!module || module->tlsIndex != Invalid) return fail(t, InvalidParam);
+        module->disableThreadCalls = true;
+        return 1;
+    }
+    if (name == "GetCurrentPackageId") {
+        if (!arg(t, 0)) return InvalidParam;
+        at<uint32_t>(arg(t, 0), 0) = 0;
+        return 15700; // APPMODEL_ERROR_NO_PACKAGE
+    }
+    if (name == "AppPolicyGetProcessTerminationMethod") {
+        if (!arg(t, 1)) return InvalidParam;
+        at<uint32_t>(arg(t, 1), 0) = 0; // AppPolicyProcessTerminationMethod_ExitProcess
+        return 0;
+    }
+    if (name == "FlushProcessWriteBuffers") {
+        std::atomic_thread_fence(std::memory_order_seq_cst);
+        return 0;
+    }
+    if (name == "LocalFree") return heapFree(arg(t, 0)) ? 0 : arg(t, 0);
+    if (name == "EncodePointer" || name == "DecodePointer") return arg(t, 0) ^ 0xba12e719;
+    if (name == "UnhandledExceptionFilter") {
+        x86b_gptr filter;
+        { std::lock_guard lock(stateLock); filter = exceptionFilter; }
+        return filter ? call(filter, X86B_STDCALL, X86B_RET_U32, {arg(t, 0)}).u32 : 0;
+    }
+    if (name == "ExitProcess") {
+        log("guest called ExitProcess(" + std::to_string(arg(t, 0)) + ")");
+        std::abort();
+    }
+    return 0;
+}
+} // namespace
+
+x86b_gptr heapAlloc(size_t bytes, bool clear) {
+    if (bytes > 0xfffe0000) return 0;
+    const auto size = (std::max<size_t>(1, bytes) + 15) & ~size_t(15);
+    std::lock_guard lock(heapLock);
+    auto it = std::find_if(freeBlocks.begin(), freeBlocks.end(), [=](auto &i) { return i.second >= size; });
+    if (it == freeBlocks.end()) {
+        const auto pages = std::max<size_t>(1 << 20, (size + HostPage - 1) & ~(HostPage - 1));
+        const auto base = x86b_map(0, pages, X86B_PROT_R | X86B_PROT_W);
+        if (!base) return 0;
+        heapRegions.emplace(base, pages);
+        it = freeBlocks.emplace(base, pages).first;
+    }
+    const auto pointer = it->first;
+    const auto remaining = it->second - size;
+    freeBlocks.erase(it);
+    if (remaining) freeBlocks.emplace(pointer + size, remaining);
+    heapBlocks.emplace(pointer, HeapBlock{bytes, size});
+    if (clear) memset(guest<void>(pointer), 0, size);
+    return pointer;
+}
+
+bool heapFree(x86b_gptr pointer) {
+    if (!pointer) return true;
+    std::lock_guard lock(heapLock);
+    const auto allocation = heapBlocks.find(pointer);
+    if (allocation == heapBlocks.end()) return false;
+    size_t size = allocation->second.capacity;
+    heapBlocks.erase(allocation);
+    auto next = freeBlocks.lower_bound(pointer);
+    if (next != freeBlocks.end() && uint64_t(pointer) + size == next->first) {
+        size += next->second;
+        next = freeBlocks.erase(next);
+    }
+    if (next != freeBlocks.begin()) {
+        const auto previous = std::prev(next);
+        if (uint64_t(previous->first) + previous->second == pointer) {
+            previous->second += size;
+            return true;
+        }
+    }
+    freeBlocks.emplace(pointer, size);
+    return true;
+}
+
+size_t heapSize(x86b_gptr pointer) {
+    std::lock_guard lock(heapLock);
+    const auto it = heapBlocks.find(pointer);
+    return it == heapBlocks.end() ? Invalid : it->second.requested;
+}
+
+x86b_gptr heapRealloc(x86b_gptr pointer, size_t size, bool clear, bool inPlace) {
+    std::lock_guard lock(heapLock);
+    if (!pointer) return heapAlloc(size, clear);
+    auto it = heapBlocks.find(pointer);
+    if (it == heapBlocks.end()) return 0;
+    auto &block = it->second;
+    const auto old = block.requested;
+    if (size <= block.capacity) {
+        if (clear && size > old) memset(guest<void>(pointer + old), 0, size - old);
+        block.requested = size;
+        return pointer;
+    }
+    if (inPlace) return 0;
+    const auto result = heapAlloc(size, clear);
+    if (!result) return 0;
+    memcpy(guest<void>(result), guest<void>(pointer), old);
+    heapFree(pointer);
+    return result;
+}
+
+uint32_t createEvent(bool manual, bool signaled) {
+    auto event = std::make_shared<Object>(Object::Event);
+    event->manual = manual;
+    event->ready = signaled;
+    std::lock_guard lock(objectLock);
+    return addObject(std::move(event));
+}
+
+bool setEvent(uint32_t handle, bool signaled) {
+    std::lock_guard lock(objectLock);
+    auto event = getObject(handle, Object::Event);
+    if (!event) return false;
+    event->ready = signaled;
+    if (signaled) objectChanged.notify_all();
+    return true;
+}
+
+uint32_t waitObjects(const uint32_t *handles, size_t count, bool all, uint32_t timeout) {
+    if (!handles || !count || count > 64) return Invalid;
+    std::vector<std::shared_ptr<Object>> wait;
+    std::unique_lock lock(objectLock);
+    for (size_t i = 0; i < count; ++i) {
+        const auto found = objects.find(handles[i]);
+        if (found == objects.end() || found->second->type == Object::File || found->second->type == Object::Socket ||
+            found->second->type == Object::Search ||
+            (all && std::find(wait.begin(), wait.end(), found->second) != wait.end()))
+            return Invalid;
+        wait.push_back(found->second);
+    }
+    const auto ready = [](const auto &object) { return object->type == Object::Semaphore ? object->count != 0 : object->ready; };
+    const auto consume = [](auto &object) {
+        if (object->type == Object::Semaphore) --object->count;
+        else if (object->type == Object::Event && !object->manual) object->ready = false;
+    };
+    const auto end = Clock::now() + std::chrono::milliseconds(timeout);
+    for (;;) {
+        if (all && std::all_of(wait.begin(), wait.end(), ready)) {
+            for (auto &object : wait) consume(object);
+            return 0;
+        }
+        if (!all) {
+            const auto it = std::find_if(wait.begin(), wait.end(), ready);
+            if (it != wait.end()) {
+                consume(*it);
+                return it - wait.begin();
+            }
+        }
+        if (timeout == Invalid) objectChanged.wait(lock);
+        else if (Clock::now() >= end) return WaitTimeout;
+        else objectChanged.wait_until(lock, end);
+    }
+}
+
+bool closeHandle(uint32_t handle) {
+    std::lock_guard lock(objectLock);
+    return objects.erase(handle) != 0;
+}
+
+uint32_t createGuestThread(x86b_gptr fn, uint32_t parameter, uint32_t flags, x86b_gptr tid) {
+    if (!fn) return 0;
+    auto worker = std::make_shared<Object>(Object::Thread);
+    worker->suspendCount = flags & 4 ? 1 : 0;
+    struct Startup {
+        bool done = false;
+        bool started = false;
+        uint64_t id = 0;
+    };
+    auto startup = std::make_shared<Startup>();
+    try {
+        // The join thread publishes completion after guest thread detach and stack cleanup.
+        std::thread([=] {
+            uint32_t status = StillActive;
+            try {
+                std::thread thread([&] {
+                    {
+                        std::unique_lock lock(objectLock);
+                        objectChanged.wait(lock, [&] { return !worker->suspendCount; });
+                    }
+                    status = call(fn, X86B_STDCALL, X86B_RET_U32, {parameter}).u32;
+                });
+                uint64_t id = 0;
+                pthread_threadid_np(thread.native_handle(), &id);
+                {
+                    std::lock_guard lock(objectLock);
+                    *startup = {true, true, id};
+                    objectChanged.notify_all();
+                }
+                thread.join();
+            } catch (const std::system_error &) {
+                std::lock_guard lock(objectLock);
+                startup->done = true;
+                objectChanged.notify_all();
+                return;
+            }
+            std::lock_guard lock(objectLock);
+            worker->status = status;
+            worker->ready = true;
+            objectChanged.notify_all();
+        }).detach();
+    } catch (const std::system_error &) {
+        return 0;
+    }
+    std::unique_lock lock(objectLock);
+    objectChanged.wait(lock, [&] { return startup->done; });
+    if (!startup->started) return 0;
+    if (tid) at<uint32_t>(tid, 0) = startup->id;
+    return addObject(std::move(worker));
+}
+
+x86b_gptr getUnhandledFilter() {
+    std::lock_guard lock(stateLock);
+    return exceptionFilter;
+}
+
+double elapsed() { return std::chrono::duration<double>(Clock::now() - start).count(); }
+
+std::string guestFormat(x86b_thread *t, unsigned index, bool windowsPrintf) {
+    const auto format = readA(arg(t, index++));
+    std::string result;
+    for (size_t i = 0; i < format.size() && result.size() < 32768; ++i) {
+        if (format[i] != '%') { result += format[i]; continue; }
+        if (++i == format.size()) break;
+        if (format[i] == '%') { result += '%'; continue; }
+        const auto digits = [&](size_t &position) {
+            int value = 0;
+            while (position < format.size() && format[position] >= '0' && format[position] <= '9')
+                value = std::min(4096, value * 10 + format[position++] - '0');
+            return value;
+        };
+        std::string spec = "%";
+        while (i < format.size() && strchr("-+ #0", format[i])) spec += format[i++];
+        if (i < format.size() && format[i] == '*') {
+            const auto width = int32_t(arg(t, index++));
+            spec += std::to_string(std::clamp(width, -4096, 4096));
+            ++i;
+        } else {
+            const int width = digits(i);
+            if (width) spec += std::to_string(width);
+        }
+        if (i < format.size() && format[i] == '.') {
+            ++i;
+            if (i < format.size() && format[i] == '*') {
+                const auto precision = int32_t(arg(t, index++));
+                if (precision >= 0) spec += "." + std::to_string(std::min(precision, 4096));
+                ++i;
+            } else spec += "." + std::to_string(digits(i));
+        }
+        std::string length;
+        for (auto marker : {"I64", "I32", "ll", "hh", "l", "h", "z", "t", "j", "L", "w", "I"}) {
+            if (std::string_view(format).substr(i).starts_with(marker)) {
+                length = marker;
+                i += length.size();
+                break;
+            }
+        }
+        if (i == format.size()) break;
+        const char conversion = format[i];
+        char buffer[8192]{};
+        const auto read64 = [&] {
+            const auto low = arg(t, index++);
+            return uint64_t(low) | uint64_t(arg(t, index++)) << 32;
+        };
+        if (strchr("diouxX", conversion)) {
+            const bool big = length == "ll" || length == "I64" || length == "j";
+            uint64_t value = big ? read64() : arg(t, index++);
+            spec += "ll";
+            spec += conversion;
+            if (conversion == 'd' || conversion == 'i') {
+                const auto signedValue = big ? int64_t(value) : length == "hh" ? int8_t(value) :
+                                         length == "h" ? int16_t(value) : int32_t(value);
+                snprintf(buffer, sizeof(buffer), spec.c_str(), static_cast<long long>(signedValue));
+            } else {
+                if (length == "hh") value = uint8_t(value);
+                if (length == "h") value = uint16_t(value);
+                snprintf(buffer, sizeof(buffer), spec.c_str(), static_cast<unsigned long long>(value));
+            }
+        } else if (strchr("aAeEfFgG", conversion) && !windowsPrintf) {
+            const auto bits = read64();
+            double number;
+            memcpy(&number, &bits, sizeof(number));
+            spec += conversion;
+            snprintf(buffer, sizeof(buffer), spec.c_str(), number);
+        } else if (conversion == 's' || conversion == 'S') {
+            const auto address = arg(t, index++);
+            const auto string = !address ? "(null)" :
+                (length == "l" || length == "w" || (conversion == 'S' && length != "h"))
+                ? readW(address) : readA(address);
+            spec += 's';
+            snprintf(buffer, sizeof(buffer), spec.c_str(), string.c_str());
+        } else if (conversion == 'c' || conversion == 'C') {
+            spec += 'c';
+            snprintf(buffer, sizeof(buffer), spec.c_str(), int(arg(t, index++)));
+        } else if (conversion == 'p') {
+            snprintf(buffer, sizeof(buffer), "%08X", arg(t, index++));
+        } else if (conversion == 'n') {
+            ++index; // Do not allow a logging call to write into the guest.
+        } else {
+            result += '%';
+            result += conversion;
+        }
+        result += buffer;
+    }
+    return result;
+}
+
+void clearShim() {
+    {
+        std::lock_guard lock(objectLock);
+        objects.clear(); namedObjects.clear(); critical.clear(); srw.clear(); condition.clear(); stdHandles.fill(0);
+    }
+    {
+        std::lock_guard lock(vmLock);
+        for (const auto &[base, range] : virtualRegions) x86b_unmap(base, range.pages.size() * 4096);
+        virtualRegions.clear();
+    }
+    {
+        std::lock_guard lock(heapLock);
+        for (const auto &[base, bytes] : heapRegions) x86b_unmap(base, bytes);
+        heapRegions.clear(); heapBlocks.clear(); freeBlocks.clear();
+    }
+    std::lock_guard lock(stateLock);
+    commandA = commandW = exceptionFilter = 0;
+    environment.clear(); environmentBlocks.clear();
+}
+
+} // namespace pe
+
+#include <arpa/inet.h>
+
+namespace pe {
+namespace {
+thread_local uint32_t socketError;
+std::atomic<unsigned> socketUsers;
+
+uint32_t socketFailure(uint32_t error) {
+    socketError = error;
+    return Invalid;
+}
+uint32_t socketErrno() {
+    switch (errno) {
+    case EWOULDBLOCK: return socketFailure(10035);
+    case EINTR: return socketFailure(10004);
+    case EACCES: return socketFailure(10013);
+    case EINVAL: return socketFailure(10022);
+    case EBADF: case ENOTSOCK: return socketFailure(10038);
+    case EADDRINUSE: return socketFailure(10048);
+    case EADDRNOTAVAIL: return socketFailure(10049);
+    case ECONNRESET: return socketFailure(10054);
+    case ENOTCONN: return socketFailure(10057);
+    case ETIMEDOUT: return socketFailure(10060);
+    case ECONNREFUSED: return socketFailure(10061);
+    default: return socketFailure(10022);
+    }
+}
+
+uint32_t addSocket(int fd) {
+    int yes = 1;
+    setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &yes, sizeof(yes));
+    auto object = std::make_shared<Object>(Object::Socket);
+    object->fd = fd;
+    std::lock_guard lock(objectLock);
+    return addObject(std::move(object));
+}
+
+bool hostSocketAddress(sockaddr_storage &storage, socklen_t &size, x86b_gptr guestAddress, uint32_t length) {
+    if (!guestAddress || length < 2) return false;
+    const auto family = at<uint16_t>(guestAddress, 0);
+    size = family == 2 ? sizeof(sockaddr_in) : family == 23 ? sizeof(sockaddr_in6) : 0;
+    if (!size || length < size) return false;
+    memcpy(reinterpret_cast<char *>(&storage) + 2, guest<char>(guestAddress) + 2, size - 2);
+    storage.ss_len = size;
+    storage.ss_family = family == 2 ? AF_INET : AF_INET6;
+    return true;
+}
+
+bool guestSocketAddress(x86b_gptr output, x86b_gptr length, const sockaddr_storage &storage, socklen_t size) {
+    if (!output) return true;
+    if (!length || at<uint32_t>(length, 0) < size ||
+        (storage.ss_family != AF_INET && storage.ss_family != AF_INET6)) return false;
+    at<uint16_t>(output, 0) = storage.ss_family == AF_INET ? 2 : 23;
+    memcpy(guest<char>(output) + 2, reinterpret_cast<const char *>(&storage) + 2, size - 2);
+    at<uint32_t>(length, 0) = size;
+    return true;
+}
+
+uint32_t socketSelect(x86b_thread *t) {
+    std::array<std::vector<uint32_t>, 3> sets;
+    std::map<uint32_t, std::shared_ptr<Object>> retained;
+    constexpr short events[]{POLLIN, POLLOUT, POLLPRI};
+    std::map<uint32_t, short> wanted;
+    {
+        std::lock_guard lock(objectLock);
+        for (unsigned i = 0; i < 3; ++i) {
+            const auto *set = guest<uint32_t>(arg(t, i + 1));
+            if (!set) continue;
+            if (set[0] > 64) return socketFailure(10022);
+            sets[i].assign(set + 1, set + 1 + set[0]);
+            for (auto handle : sets[i]) {
+                auto socket = getObject(handle, Object::Socket);
+                if (!socket) return socketFailure(10038);
+                retained.try_emplace(handle, std::move(socket));
+                wanted[handle] |= events[i];
+            }
+        }
+    }
+    if (wanted.empty()) return socketFailure(10022);
+    std::vector<pollfd> list;
+    std::map<uint32_t, size_t> indices;
+    for (auto [handle, flags] : wanted) {
+        indices[handle] = list.size();
+        list.push_back({retained.at(handle)->fd, flags, 0});
+    }
+    int timeout = -1;
+    if (auto pair = guest<int32_t>(arg(t, 4))) {
+        if (pair[0] < 0 || pair[1] < 0) return socketFailure(10022);
+        timeout = std::min<int64_t>(INT32_MAX, int64_t(pair[0]) * 1000 + (int64_t(pair[1]) + 999) / 1000);
+    }
+    if (poll(list.data(), list.size(), timeout) < 0) return socketErrno();
+    uint32_t result = 0;
+    for (unsigned i = 0; i < 3; ++i) {
+        auto *set = guest<uint32_t>(arg(t, i + 1));
+        if (!set) continue;
+        set[0] = 0;
+        for (auto handle : sets[i]) {
+            const auto flags = list[indices.at(handle)].revents;
+            if (flags & (events[i] | (i == 0 ? POLLHUP | POLLERR : 0)))
+                set[++set[0]] = handle;
+        }
+        result += set[0];
+    }
+    return result;
+}
+
+uint32_t socketApi(x86b_thread *t, const Api &api) {
+    switch (api.ordinal) {
+    case 8: return htonl(arg(t, 0));
+    case 9: return htons(arg(t, 0));
+    case 15: return ntohs(arg(t, 0));
+    case 12: {
+        const auto teb = x86b_get_fs_base(t);
+        struct in_addr address{arg(t, 0)};
+        return teb && inet_ntop(AF_INET, &address, guest<char>(teb + 0x800), 16) ? teb + 0x800 : 0;
+    }
+    case 111: return socketError;
+    case 112: socketError = arg(t, 0); return 0;
+    case 115: {
+        const auto output = arg(t, 1);
+        if (!output) return 10014;
+        const auto version = arg(t, 0) & 0xffff;
+        if (!(version & 0xff)) return 10092;
+        memset(guest<void>(output), 0, 400);
+        at<uint16_t>(output, 0) = (version & 0xff) > 2 || version == 0x302 ? 0x202 : version;
+        at<uint16_t>(output, 2) = 0x202;
+        memcpy(guest<void>(output + 4), "WinSock 2.2", sizeof("WinSock 2.2"));
+        memcpy(guest<void>(output + 261), "Running", sizeof("Running"));
+        ++socketUsers;
+        return 0;
+    }
+    case 116: {
+        unsigned users = socketUsers;
+        while (users && !socketUsers.compare_exchange_weak(users, users - 1)) {}
+        return users ? 0 : socketFailure(10093);
+    }
+    case 151: {
+        const auto address = arg(t, 1);
+        if (!address) return 0;
+        const auto *set = guest<uint32_t>(address);
+        return std::find(set + 1, set + 1 + std::min(set[0], 64U), arg(t, 0)) !=
+               set + 1 + std::min(set[0], 64U);
+    }
+    default: break;
+    }
+    if (!socketUsers) return socketFailure(10093);
+    if (api.ordinal == 23) {
+        const auto family = arg(t, 0);
+        if (family != 2 && family != 23) return socketFailure(10047);
+        const auto fd = socket(family == 2 ? AF_INET : AF_INET6, arg(t, 1), arg(t, 2));
+        return fd < 0 ? socketErrno() : addSocket(fd);
+    }
+    if (api.ordinal == 18) return socketSelect(t);
+    std::shared_ptr<Object> object;
+    {
+        std::lock_guard lock(objectLock);
+        object = getObject(arg(t, 0), Object::Socket);
+        if (!object) return socketFailure(10038);
+        if (api.ordinal == 3) { objects.erase(arg(t, 0)); return 0; }
+    }
+    const auto fd = object->fd;
+    sockaddr_storage address{};
+    socklen_t length = sizeof(address);
+    switch (api.ordinal) {
+    case 1: {
+        const int accepted = accept(fd, reinterpret_cast<sockaddr *>(&address), &length);
+        if (accepted < 0) return socketErrno();
+        if (!guestSocketAddress(arg(t, 1), arg(t, 2), address, length)) {
+            close(accepted);
+            return socketFailure(10014);
+        }
+        return addSocket(accepted);
+    }
+    case 2: case 4:
+        if (!hostSocketAddress(address, length, arg(t, 1), arg(t, 2))) return socketFailure(10014);
+        if (api.ordinal == 2) {
+            if (bind(fd, reinterpret_cast<sockaddr *>(&address), length)) return socketErrno();
+        } else if (connect(fd, reinterpret_cast<sockaddr *>(&address), length)) return socketErrno();
+        return 0;
+    case 6:
+        if (!arg(t, 1)) return socketFailure(10014);
+        if (getsockname(fd, reinterpret_cast<sockaddr *>(&address), &length)) return socketErrno();
+        return guestSocketAddress(arg(t, 1), arg(t, 2), address, length) ? 0 : socketFailure(10014);
+    case 10: {
+        const auto op = arg(t, 1);
+        if (op != 0x8004667e && op != 0x4004667f) return socketFailure(10022);
+        if (!arg(t, 2)) return socketFailure(10014);
+        return ioctl(fd, op == 0x8004667e ? FIONBIO : FIONREAD, guest<void>(arg(t, 2))) ? socketErrno() : 0;
+    }
+    case 13: return listen(fd, arg(t, 1)) ? socketErrno() : 0;
+    case 16: case 19: {
+        if (arg(t, 2) > INT32_MAX || (arg(t, 2) && !arg(t, 1))) return socketFailure(10014);
+        const auto flags = arg(t, 3);
+        if (flags & ~3U) return socketFailure(10045);
+        const auto transfer = api.ordinal == 16
+            ? recv(fd, guest<void>(arg(t, 1)), arg(t, 2), flags)
+            : send(fd, guest<void>(arg(t, 1)), arg(t, 2), flags);
+        return transfer < 0 ? socketErrno() : transfer;
+    }
+    case 21: {
+        int level = arg(t, 1), option = arg(t, 2);
+        if (level == 0xffff) level = SOL_SOCKET;
+        if (level == SOL_SOCKET) {
+            switch (option) {
+            case 0x1001: option = SO_SNDBUF; break;
+            case 0x1002: option = SO_RCVBUF; break;
+            case 4: option = SO_REUSEADDR; break;
+            case 8: option = SO_KEEPALIVE; break;
+            case 32: option = SO_BROADCAST; break;
+            default: return socketFailure(10042);
+            }
+        } else if (level != IPPROTO_TCP || option != 1) return socketFailure(10042);
+        return setsockopt(fd, level, option, guest<void>(arg(t, 3)), arg(t, 4)) ? socketErrno() : 0;
+    }
+    case 22: return shutdown(fd, arg(t, 1)) ? socketErrno() : 0;
+    default: return socketFailure(10045);
+    }
+}
+constexpr Api kernel[] = {
+    {"AppPolicyGetProcessTerminationMethod", 0, 2, X86B_STDCALL, simpleApi},
+    {"CreateEventExW", 0, 4, X86B_STDCALL, eventApi},
+    {"CreateSemaphoreExW", 0, 6, X86B_STDCALL, eventApi},
+    {"CreateSymbolicLinkW", 0, 3, X86B_STDCALL, createSymbolicLink},
+    {"DisableThreadLibraryCalls", 0, 1, X86B_STDCALL, simpleApi},
+    {"FlushProcessWriteBuffers", 0, 0, X86B_STDCALL, simpleApi},
+    {"GetCurrentPackageId", 0, 2, X86B_STDCALL, simpleApi},
+    {"GetDateFormatEx", 0, 7, X86B_STDCALL, dateTimeFormat},
+    {"GetTimeFormatEx", 0, 6, X86B_STDCALL, dateTimeFormat},
+    {"GetLocaleInfoEx", 0, 4, X86B_STDCALL, localeApi},
+    {"IsValidLocaleName", 0, 1, X86B_STDCALL, localeApi},
+    {"LCIDToLocaleName", 0, 4, X86B_STDCALL, localeApi},
+    {"LocaleNameToLCID", 0, 2, X86B_STDCALL, localeApi},
+    {"AcquireSRWLockExclusive", 0, 1, X86B_STDCALL, srwApi},
+    {"AcquireSRWLockShared", 0, 1, X86B_STDCALL, srwApi},
+    {"AreFileApisANSI", 0, 0, X86B_STDCALL, infoApi},
+    {"CloseHandle", 0, 1, X86B_STDCALL, simpleApi},
+    {"CompareStringEx", 0, 9, X86B_STDCALL, compareApi},
+    {"CompareStringW", 0, 6, X86B_STDCALL, compareApi},
+    {"CreateEventA", 0, 4, X86B_STDCALL, eventApi},
+    {"CreateEventW", 0, 4, X86B_STDCALL, eventApi},
+    {"CreateFileA", 0, 7, X86B_STDCALL, fileApi},
+    {"CreateFileW", 0, 7, X86B_STDCALL, fileApi},
+    {"CreatePipe", 0, 4, X86B_STDCALL, fileApi},
+    {"CreateProcessA", 0, 10, X86B_STDCALL, nullptr},
+    {"CreateSemaphoreA", 0, 4, X86B_STDCALL, eventApi},
+    {"CreateSemaphoreW", 0, 4, X86B_STDCALL, eventApi},
+    {"CreateThread", 0, 6, X86B_STDCALL, threadApi},
+    {"CreateToolhelp32Snapshot", 0, 2, X86B_STDCALL, processApi},
+    {"DecodePointer", 0, 1, X86B_STDCALL, simpleApi},
+    {"DeleteCriticalSection", 0, 1, X86B_STDCALL, criticalApi},
+    {"EncodePointer", 0, 1, X86B_STDCALL, simpleApi},
+    {"EnterCriticalSection", 0, 1, X86B_STDCALL, criticalApi},
+    {"EnumSystemLocalesEx", 0, 4, X86B_STDCALL, localeApi},
+    {"EnumSystemLocalesW", 0, 2, X86B_STDCALL, localeApi},
+    {"ExitProcess", 0, 1, X86B_STDCALL, simpleApi},
+    {"FileTimeToLocalFileTime", 0, 2, X86B_STDCALL, timeApi},
+    {"FileTimeToSystemTime", 0, 2, X86B_STDCALL, timeApi},
+    {"FindClose", 0, 1, X86B_STDCALL, findApi},
+    {"FindFirstFileA", 0, 2, X86B_STDCALL, findApi},
+    {"FindFirstFileExW", 0, 6, X86B_STDCALL, findApi},
+    {"FindFirstFileW", 0, 2, X86B_STDCALL, findApi},
+    {"FindNextFileA", 0, 2, X86B_STDCALL, findApi},
+    {"FindNextFileW", 0, 2, X86B_STDCALL, findApi},
+    {"FlsAlloc", 0, 1, X86B_STDCALL, slots},
+    {"FlsFree", 0, 1, X86B_STDCALL, slots},
+    {"FlsGetValue", 0, 1, X86B_STDCALL, slots},
+    {"FlsGetValue2", 0, 1, X86B_STDCALL, slots},
+    {"FlsSetValue", 0, 2, X86B_STDCALL, slots},
+    {"FlushFileBuffers", 0, 1, X86B_STDCALL, fileApi},
+    {"FormatMessageA", 0, 7, X86B_STDCALL, debugApi},
+    {"FreeEnvironmentStringsW", 0, 1, X86B_STDCALL, environmentApi},
+    {"FreeLibrary", 0, 1, X86B_STDCALL, freeLibrary},
+    {"GetACP", 0, 0, X86B_STDCALL, localeApi},
+    {"GetCPInfo", 0, 2, X86B_STDCALL, localeApi},
+    {"GetCommandLineA", 0, 0, X86B_STDCALL, environmentApi},
+    {"GetCommandLineW", 0, 0, X86B_STDCALL, environmentApi},
+    {"GetConsoleCP", 0, 0, X86B_STDCALL, localeApi},
+    {"GetConsoleMode", 0, 2, X86B_STDCALL, fileApi},
+    {"GetConsoleOutputCP", 0, 0, X86B_STDCALL, localeApi},
+    {"GetCurrentDirectoryA", 0, 2, X86B_STDCALL, directoryApi},
+    {"GetCurrentDirectoryW", 0, 2, X86B_STDCALL, directoryApi},
+    {"GetCurrentProcess", 0, 0, X86B_STDCALL, infoApi},
+    {"GetCurrentProcessId", 0, 0, X86B_STDCALL, infoApi},
+    {"GetCurrentProcessorNumber", 0, 0, X86B_STDCALL, infoApi},
+    {"GetCurrentThread", 0, 0, X86B_STDCALL, infoApi},
+    {"GetCurrentThreadId", 0, 0, X86B_STDCALL, infoApi},
+    {"GetDriveTypeW", 0, 1, X86B_STDCALL, infoApi},
+    {"GetEnvironmentStringsW", 0, 0, X86B_STDCALL, environmentApi},
+    {"GetEnvironmentVariableA", 0, 3, X86B_STDCALL, environmentApi},
+    {"GetEnvironmentVariableW", 0, 3, X86B_STDCALL, environmentApi},
+    {"GetExitCodeProcess", 0, 2, X86B_STDCALL, processApi},
+    {"GetExitCodeThread", 0, 2, X86B_STDCALL, threadApi},
+    {"GetFileAttributesExA", 0, 3, X86B_STDCALL, fileApi},
+    {"GetFileAttributesExW", 0, 3, X86B_STDCALL, fileApi},
+    {"GetFileInformationByHandle", 0, 2, X86B_STDCALL, fileApi},
+    {"GetFileSizeEx", 0, 2, X86B_STDCALL, fileApi},
+    {"GetFileType", 0, 1, X86B_STDCALL, fileApi},
+    {"GetFullPathNameA", 0, 4, X86B_STDCALL, directoryApi},
+    {"GetFullPathNameW", 0, 4, X86B_STDCALL, directoryApi},
+    {"GetLastError", 0, 0, X86B_STDCALL, infoApi},
+    {"GetLocaleInfoW", 0, 4, X86B_STDCALL, localeApi},
+    {"GetLogicalProcessorInformation", 0, 2, X86B_STDCALL, cpuApi},
+    {"GetModuleFileNameA", 0, 3, X86B_STDCALL, moduleFilename},
+    {"GetModuleFileNameW", 0, 3, X86B_STDCALL, moduleFilename},
+    {"GetModuleHandleA", 0, 1, X86B_STDCALL, getModule},
+    {"GetModuleHandleExA", 0, 3, X86B_STDCALL, getModuleEx},
+    {"GetModuleHandleExW", 0, 3, X86B_STDCALL, getModuleEx},
+    {"GetModuleHandleW", 0, 1, X86B_STDCALL, getModule},
+    {"GetNativeSystemInfo", 0, 1, X86B_STDCALL, infoApi},
+    {"GetOEMCP", 0, 0, X86B_STDCALL, localeApi},
+    {"GetProcAddress", 0, 2, X86B_STDCALL, procAddress},
+    {"GetProcessHeap", 0, 0, X86B_STDCALL, heapApi},
+    {"GetProcessWindowStation", 0, 0, X86B_STDCALL, nullptr},
+    {"GetStartupInfoW", 0, 1, X86B_STDCALL, infoApi},
+    {"GetStdHandle", 0, 1, X86B_STDCALL, fileApi},
+    {"GetStringTypeW", 0, 4, X86B_STDCALL, stringTypeApi},
+    {"GetSystemInfo", 0, 1, X86B_STDCALL, infoApi},
+    {"GetSystemTime", 0, 1, X86B_STDCALL, timeApi},
+    {"GetSystemTimeAsFileTime", 0, 1, X86B_STDCALL, timeApi},
+    {"GetSystemTimePreciseAsFileTime", 0, 1, X86B_STDCALL, timeApi},
+    {"GetTempPath2W", 0, 2, X86B_STDCALL, directoryApi},
+    {"GetTempPathW", 0, 2, X86B_STDCALL, directoryApi},
+    {"GetTickCount", 0, 0, X86B_STDCALL, timeApi},
+    {"GetTickCount64", 0, 0, X86B_STDCALL, timeApi},
+    {"GetTimeZoneInformation", 0, 1, X86B_STDCALL, timeApi},
+    {"GetUserDefaultLCID", 0, 0, X86B_STDCALL, localeApi},
+    {"GetUserDefaultLocaleName", 0, 2, X86B_STDCALL, localeApi},
+    {"GetUserObjectInformationW", 0, 5, X86B_STDCALL, nullptr},
+    {"HeapAlloc", 0, 3, X86B_STDCALL, heapApi},
+    {"HeapFree", 0, 3, X86B_STDCALL, heapApi},
+    {"HeapReAlloc", 0, 4, X86B_STDCALL, heapApi},
+    {"HeapSize", 0, 3, X86B_STDCALL, heapApi},
+    {"InitializeCriticalSection", 0, 1, X86B_STDCALL, criticalApi},
+    {"InitializeCriticalSectionAndSpinCount", 0, 2, X86B_STDCALL, criticalApi},
+    {"InitializeCriticalSectionEx", 0, 3, X86B_STDCALL, criticalApi},
+    {"InitializeSListHead", 0, 1, X86B_STDCALL, interlocked},
+    {"InitializeSRWLock", 0, 1, X86B_STDCALL, srwApi},
+    {"InterlockedCompareExchange", 0, 3, X86B_STDCALL, interlocked},
+    {"InterlockedDecrement", 0, 1, X86B_STDCALL, interlocked},
+    {"InterlockedExchange", 0, 2, X86B_STDCALL, interlocked},
+    {"InterlockedExchangeAdd", 0, 2, X86B_STDCALL, interlocked},
+    {"InterlockedFlushSList", 0, 1, X86B_STDCALL, interlocked},
+    {"InterlockedIncrement", 0, 1, X86B_STDCALL, interlocked},
+    {"InterlockedPushEntrySList", 0, 2, X86B_STDCALL, interlocked},
+    {"IsDebuggerPresent", 0, 0, X86B_STDCALL, infoApi},
+    {"IsProcessorFeaturePresent", 0, 1, X86B_STDCALL, infoApi},
+    {"IsValidCodePage", 0, 1, X86B_STDCALL, localeApi},
+    {"IsValidLocale", 0, 2, X86B_STDCALL, localeApi},
+    {"LCMapStringEx", 0, 9, X86B_STDCALL, mapStringApi},
+    {"LCMapStringW", 0, 6, X86B_STDCALL, mapStringApi},
+    {"LeaveCriticalSection", 0, 1, X86B_STDCALL, criticalApi},
+    {"LoadLibraryA", 0, 1, X86B_STDCALL, loadLibrary},
+    {"LoadLibraryExA", 0, 3, X86B_STDCALL, loadLibrary},
+    {"LoadLibraryExW", 0, 3, X86B_STDCALL, loadLibrary},
+    {"LoadLibraryW", 0, 1, X86B_STDCALL, loadLibrary},
+    {"LocalFree", 0, 1, X86B_STDCALL, simpleApi},
+    {"MapViewOfFile", 0, 5, X86B_STDCALL, nullptr},
+    {"MultiByteToWideChar", 0, 6, X86B_STDCALL, convert},
+    {"OpenFileMappingW", 0, 3, X86B_STDCALL, nullptr},
+    {"OpenProcess", 0, 3, X86B_STDCALL, processApi},
+    {"OutputDebugStringA", 0, 1, X86B_STDCALL, debugApi},
+    {"OutputDebugStringW", 0, 1, X86B_STDCALL, debugApi},
+    {"PeekNamedPipe", 0, 6, X86B_STDCALL, fileApi},
+    {"Process32First", 0, 2, X86B_STDCALL, processApi},
+    {"Process32Next", 0, 2, X86B_STDCALL, processApi},
+    {"QueryPerformanceCounter", 0, 1, X86B_STDCALL, timeApi},
+    {"QueryPerformanceFrequency", 0, 1, X86B_STDCALL, timeApi},
+    {"RaiseException", 0, 4, X86B_STDCALL, raiseException},
+    {"ReadConsoleW", 0, 5, X86B_STDCALL, fileApi},
+    {"ReadFile", 0, 5, X86B_STDCALL, fileApi},
+    {"ReleaseSRWLockExclusive", 0, 1, X86B_STDCALL, srwApi},
+    {"ReleaseSRWLockShared", 0, 1, X86B_STDCALL, srwApi},
+    {"ReleaseSemaphore", 0, 3, X86B_STDCALL, eventApi},
+    {"ResetEvent", 0, 1, X86B_STDCALL, eventApi},
+    {"ResumeThread", 0, 1, X86B_STDCALL, threadApi},
+    {"RtlUnwind", 0, 4, X86B_STDCALL, rtlUnwind},
+    {"SetCurrentDirectoryA", 0, 1, X86B_STDCALL, directoryApi},
+    {"SetCurrentDirectoryW", 0, 1, X86B_STDCALL, directoryApi},
+    {"SetEnvironmentVariableA", 0, 2, X86B_STDCALL, environmentApi},
+    {"SetEnvironmentVariableW", 0, 2, X86B_STDCALL, environmentApi},
+    {"SetEvent", 0, 1, X86B_STDCALL, eventApi},
+    {"SetFilePointerEx", 0, 5, X86B_STDCALL, fileApi},
+    {"SetHandleInformation", 0, 3, X86B_STDCALL, fileApi},
+    {"SetLastError", 0, 1, X86B_STDCALL, infoApi},
+    {"SetPriorityClass", 0, 2, X86B_STDCALL, nullptr},
+    {"SetStdHandle", 0, 2, X86B_STDCALL, fileApi},
+    {"SetThreadStackGuarantee", 0, 1, X86B_STDCALL, infoApi},
+    {"SetUnhandledExceptionFilter", 0, 1, X86B_STDCALL, infoApi},
+    {"Sleep", 0, 1, X86B_STDCALL, timeApi},
+    {"SleepConditionVariableCS", 0, 3, X86B_STDCALL, srwApi},
+    {"SleepConditionVariableSRW", 0, 4, X86B_STDCALL, srwApi},
+    {"SystemTimeToTzSpecificLocalTime", 0, 3, X86B_STDCALL, localTimeApi},
+    {"TerminateProcess", 0, 2, X86B_STDCALL, nullptr},
+    {"TlsAlloc", 0, 0, X86B_STDCALL, slots},
+    {"TlsFree", 0, 1, X86B_STDCALL, slots},
+    {"TlsGetValue", 0, 1, X86B_STDCALL, slots},
+    {"TlsSetValue", 0, 2, X86B_STDCALL, slots},
+    {"TryEnterCriticalSection", 0, 1, X86B_STDCALL, criticalApi},
+    {"UnhandledExceptionFilter", 0, 1, X86B_STDCALL, simpleApi},
+    {"VirtualAlloc", 0, 4, X86B_STDCALL, virtualAlloc},
+    {"VirtualFree", 0, 3, X86B_STDCALL, virtualFree},
+    {"VirtualProtect", 0, 4, X86B_STDCALL, virtualProtect},
+    {"VirtualQuery", 0, 3, X86B_STDCALL, virtualQuery},
+    {"WaitForMultipleObjects", 0, 4, X86B_STDCALL, waitApi},
+    {"WaitForMultipleObjectsEx", 0, 5, X86B_STDCALL, waitApi},
+    {"WaitForSingleObject", 0, 2, X86B_STDCALL, waitApi},
+    {"WaitForSingleObjectEx", 0, 3, X86B_STDCALL, waitApi},
+    {"WakeAllConditionVariable", 0, 1, X86B_STDCALL, srwApi},
+    {"WakeConditionVariable", 0, 1, X86B_STDCALL, srwApi},
+    {"WideCharToMultiByte", 0, 8, X86B_STDCALL, convert},
+    {"WriteConsoleW", 0, 5, X86B_STDCALL, fileApi},
+    {"WriteFile", 0, 5, X86B_STDCALL, fileApi},
+};
+constexpr Api rpc[] = {
+    {"RpcStringFreeA", 0, 1, X86B_STDCALL, rpcApi},
+    {"UuidCreate", 0, 1, X86B_STDCALL, rpcApi},
+    {"UuidFromStringA", 0, 2, X86B_STDCALL, rpcApi},
+    {"UuidToStringA", 0, 2, X86B_STDCALL, rpcApi},
+};
+constexpr Api user[] = {
+    {"FindWindowA", 0, 2, X86B_STDCALL, nullptr, 0, 0},
+    {"LoadImageA", 0, 6, X86B_STDCALL, nullptr},
+    {"MessageBoxA", 0, 4, X86B_STDCALL, debugApi},
+    {"MessageBoxW", 0, 4, X86B_STDCALL, debugApi},
+    {"SendMessageA", 0, 4, X86B_STDCALL, nullptr, 0, 1400},
+    {"SystemParametersInfoA", 0, 4, X86B_STDCALL, userSettings},
+    {"wsprintfA", 0, 2, X86B_CDECL, debugApi},
+};
+constexpr Api shell[] = {{"ShellExecuteA", 0, 6, X86B_STDCALL, nullptr, 5, 5}};
+constexpr Api sockets[] = {
+    {"accept", 1, 3, X86B_STDCALL, socketApi},
+    {"bind", 2, 3, X86B_STDCALL, socketApi},
+    {"closesocket", 3, 1, X86B_STDCALL, socketApi},
+    {"connect", 4, 3, X86B_STDCALL, socketApi},
+    {"getsockname", 6, 3, X86B_STDCALL, socketApi},
+    {"htonl", 8, 1, X86B_STDCALL, socketApi},
+    {"htons", 9, 1, X86B_STDCALL, socketApi},
+    {"ioctlsocket", 10, 3, X86B_STDCALL, socketApi},
+    {"inet_ntoa", 12, 1, X86B_STDCALL, socketApi},
+    {"listen", 13, 2, X86B_STDCALL, socketApi},
+    {"ntohs", 15, 1, X86B_STDCALL, socketApi},
+    {"recv", 16, 4, X86B_STDCALL, socketApi},
+    {"select", 18, 5, X86B_STDCALL, socketApi},
+    {"send", 19, 4, X86B_STDCALL, socketApi},
+    {"setsockopt", 21, 5, X86B_STDCALL, socketApi},
+    {"shutdown", 22, 2, X86B_STDCALL, socketApi},
+    {"socket", 23, 3, X86B_STDCALL, socketApi},
+    {"WSAGetLastError", 111, 0, X86B_STDCALL, socketApi},
+    {"WSASetLastError", 112, 1, X86B_STDCALL, socketApi},
+    {"WSAStartup", 115, 2, X86B_STDCALL, socketApi},
+    {"WSACleanup", 116, 0, X86B_STDCALL, socketApi},
+    {"__WSAFDIsSet", 151, 2, X86B_STDCALL, socketApi},
+};
+constexpr Api ntdll[] = {
+    {"RtlUnwind", 0, 4, X86B_STDCALL, rtlUnwind},
+};
+} // namespace
+
+ApiTable win32Table(std::string_view dll) {
+    if (dll == "kernel32.dll" || dll == "kernelbase.dll" || dll.starts_with("api-ms-win-core-") ||
+        dll.starts_with("api-ms-win-appmodel-") || dll.starts_with("api-ms-win-crt-"))
+        return {kernel, std::size(kernel)};
+    if (dll == "rpcrt4.dll") return {rpc, std::size(rpc)};
+    if (dll == "user32.dll") return {user, std::size(user)};
+    if (dll == "shell32.dll") return {shell, std::size(shell)};
+    if (dll == "ws2_32.dll") return {sockets, std::size(sockets)};
+    if (dll == "ntdll.dll") return {ntdll, std::size(ntdll)};
+    return {};
+}
+} // namespace pe
