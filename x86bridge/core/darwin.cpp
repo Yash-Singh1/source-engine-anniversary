@@ -1,0 +1,264 @@
+// SPDX-License-Identifier: MIT
+// Uses the Darwin register recovery and dispatcher conventions from voile-lkd's
+// MIT-licensed fexdarwin signal delegator.
+#include "internal.h"
+
+#include <FEXCore/Utils/ArchHelpers/Arm64.h>
+#include <FEXCore/Utils/LongJump.h>
+
+#include <bit>
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+#include <sys/mman.h>
+#include <sys/sysctl.h>
+#include <sys/ucontext.h>
+#include <unistd.h>
+
+namespace x86b {
+namespace {
+
+DarwinSignals *signal_owner{};
+thread_local x86b_thread *running{};
+constexpr size_t SignalStackSize = 256 * 1024;
+
+uint64_t sysctl_integer(const char *name, uint64_t fallback = 0) {
+    uint64_t value = 0;
+    size_t size = sizeof(value);
+    return sysctlbyname(name, &value, &size, nullptr, 0) == 0 ? value : fallback;
+}
+
+uint64_t read_fpcr() {
+    uint64_t value;
+    asm volatile("mrs %0, fpcr" : "=r"(value));
+    return value;
+}
+
+void write_fpcr(uint64_t value) {
+    asm volatile("msr fpcr, %0" :: "r"(value));
+}
+
+uint64_t read_fpsr() {
+    uint64_t value;
+    asm volatile("mrs %0, fpsr" : "=r"(value));
+    return value;
+}
+
+void write_fpsr(uint64_t value) {
+    asm volatile("msr fpsr, %0" :: "r"(value));
+}
+
+} // namespace
+
+FEXCore::HostFeatures host_features() {
+    FEXCore::HostFeatures features{};
+    features.SupportsCacheMaintenanceOps = true;
+    features.SupportsAES = sysctl_integer("hw.optional.arm.FEAT_AES");
+    features.SupportsPMULL_128Bit = sysctl_integer("hw.optional.arm.FEAT_PMULL");
+    features.SupportsSHA = sysctl_integer("hw.optional.arm.FEAT_SHA1") && sysctl_integer("hw.optional.arm.FEAT_SHA256");
+    features.SupportsCRC = sysctl_integer("hw.optional.arm.FEAT_CRC32");
+    features.SupportsAtomics = sysctl_integer("hw.optional.arm.FEAT_LSE");
+    features.SupportsRCPC = sysctl_integer("hw.optional.arm.FEAT_LRCPC");
+    features.SupportsTSOImm9 = sysctl_integer("hw.optional.arm.FEAT_LRCPC2");
+    features.SupportsCSSC = sysctl_integer("hw.optional.arm.FEAT_CSSC");
+    features.SupportsFCMA = sysctl_integer("hw.optional.arm.FEAT_FCMA");
+    features.SupportsFlagM = sysctl_integer("hw.optional.arm.FEAT_FlagM");
+    features.SupportsFlagM2 = sysctl_integer("hw.optional.arm.FEAT_FlagM2");
+    features.SupportsFRINTTS = sysctl_integer("hw.optional.arm.FEAT_FRINTTS");
+    features.SupportsRPRES = sysctl_integer("hw.optional.arm.FEAT_RPRES");
+    features.SupportsAFP = sysctl_integer("hw.optional.arm.FEAT_AFP");
+    features.SupportsECV = sysctl_integer("hw.optional.arm.FEAT_ECV");
+    features.SupportsWFXT = sysctl_integer("hw.optional.arm.FEAT_WFxT");
+    features.SupportsI8MM = sysctl_integer("hw.optional.arm.FEAT_I8MM");
+    features.SupportsDotProd = sysctl_integer("hw.optional.arm.FEAT_DotProd");
+    features.SupportsMOPS = sysctl_integer("hw.optional.arm.FEAT_MOPS");
+    features.Supports3DNow = true;
+    features.ProcessFeatures.SupportsAVX = true; // NEON pairs on Apple Silicon.
+    features.SupportsAES256 = features.SupportsAES;
+    features.SupportsPreserveAllABI = FEX_HAS_PRESERVE_ALL_ATTR;
+
+    uint64_t dczid;
+    asm volatile("mrs %0, dczid_el0" : "=r"(dczid));
+    features.SupportsCLZERO = (dczid & 0x1f) == 4;
+    features.DCacheLineLog2 = std::bit_width((sysctl_integer("hw.cachelinesize", 64) / 4) - 1);
+
+    constexpr uint64_t traps = 0x9f00;
+    const uint64_t fpcr = read_fpcr();
+    write_fpcr(fpcr | traps);
+    features.SupportsFloatExceptions = (read_fpcr() & traps) == traps;
+    write_fpcr(fpcr);
+
+    features.ProcessFeatures.HostType = FEXCore::HostFeatures::HostTypeEnum::Unknown;
+    features.ProcessFeatures.Is64BitMode = false;
+    features.ProcessPID = getpid();
+    features.CPUMIDRs.assign(sysctl_integer("hw.logicalcpu", 1), 0x61000000);
+    return features;
+}
+
+bool DarwinSignals::install() {
+    struct sigaction action{};
+    action.sa_sigaction = handle;
+    sigemptyset(&action.sa_mask);
+    action.sa_flags = SA_SIGINFO | SA_ONSTACK;
+    signal_owner = this;
+    for (const int signal : FaultSignals) {
+        if (sigaction(signal, &action, &previous[installed]) != 0) {
+            return false;
+        }
+        ++installed;
+    }
+    return true;
+}
+
+DarwinSignals::~DarwinSignals() {
+    while (installed != 0) {
+        --installed;
+        struct sigaction current{};
+        if (sigaction(FaultSignals[installed], nullptr, &current) == 0 &&
+            (current.sa_flags & SA_SIGINFO) && current.sa_sigaction == handle) {
+            sigaction(FaultSignals[installed], &previous[installed], nullptr);
+        }
+    }
+    signal_owner = nullptr;
+}
+
+bool DarwinSignals::attach(x86b_thread &thread) {
+    auto *stack = mmap(nullptr, SignalStackSize, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+    if (stack == MAP_FAILED) {
+        return false;
+    }
+    stack_t replacement{};
+    replacement.ss_sp = stack;
+    replacement.ss_size = SignalStackSize;
+    if (sigaltstack(&replacement, &thread.previous_signal_stack) != 0) {
+        munmap(stack, SignalStackSize);
+        return false;
+    }
+    thread.signal_stack = stack;
+    return true;
+}
+
+void DarwinSignals::detach(x86b_thread &thread) {
+    if (!thread.signal_stack) {
+        return;
+    }
+    auto previous = thread.previous_signal_stack;
+    if (previous.ss_flags & SS_DISABLE) {
+        previous.ss_size = MINSIGSTKSZ; // Darwin checks the size even for SS_DISABLE.
+    }
+    if (sigaltstack(&previous, nullptr) == 0) {
+        munmap(thread.signal_stack, SignalStackSize);
+    }
+}
+
+void DarwinSignals::run(x86b_thread &thread, FEXCore::Context::Context &fex) {
+    const uint64_t fpcr = read_fpcr();
+    const uint64_t fpsr = read_fpsr();
+    write_fpcr(thread.guest_fpcr);
+    write_fpsr(thread.guest_fpsr);
+    running = &thread;
+    fex.ExecuteThread(thread.state);
+    running = nullptr;
+    thread.guest_fpcr = read_fpcr();
+    thread.guest_fpsr = read_fpsr();
+    write_fpcr(fpcr);
+    write_fpsr(fpsr);
+}
+
+void DarwinSignals::handle(int signal, siginfo_t *info, void *context) {
+    auto *self = signal_owner;
+    auto *thread = running;
+    if (thread) {
+        const auto &config = self->GetConfig();
+        auto *uc = static_cast<ucontext_t *>(context);
+        auto &ss = uc->uc_mcontext->__ss;
+        auto &ns = uc->uc_mcontext->__ns;
+        const auto pc = ss.__pc;
+        const auto address = reinterpret_cast<uintptr_t>(info->si_addr);
+        const bool memory_signal = signal == SIGBUS || signal == SIGSEGV;
+        auto *gprs = reinterpret_cast<uint64_t *>(ss.__x);
+        static_assert(offsetof(__darwin_arm_thread_state64, __pc) == 32 * sizeof(uint64_t));
+
+        auto *state = thread->state;
+        if (memory_signal && state->JITGuardPage && address - state->JITGuardPage < HostPage) {
+            FEXCore::UncheckedLongJump::ManuallyLoadJumpBuf(
+                state->RestartJump, state->JITGuardOverflowArgument, gprs,
+                reinterpret_cast<__uint128_t *>(ns.__v), reinterpret_cast<uint64_t *>(&ss.__pc));
+            return;
+        }
+
+        const auto callret = reinterpret_cast<uintptr_t>(thread->callret_mapping);
+        const size_t callret_size = FEXCore::Core::InternalThreadState::CALLRET_STACK_SIZE;
+        const bool in_jit = thread->fex->IsAddressInCodeBuffer(state, pc);
+        const bool in_dispatcher = pc >= config.DispatcherBegin && pc < config.DispatcherEnd;
+        if (memory_signal && (in_jit || in_dispatcher) && address - callret < callret_size + 2 * HostPage) {
+            ss.__x[25] = callret + HostPage + callret_size / 4; // FEX's Darwin call/return register.
+            return;
+        }
+
+        const auto esr = uc->uc_mcontext->__es.__esr;
+        if (signal == SIGBUS && in_jit && (esr >> 26) == 0x24 && (esr & 0x3f) == 0x21) {
+            // An emulated unaligned atomic can itself fault on a guest address.
+            // Permit that SIGBUS to reach the handler before returning to the JIT.
+            sigset_t bus, mask;
+            sigemptyset(&bus);
+            sigaddset(&bus, SIGBUS);
+            pthread_sigmask(SIG_UNBLOCK, &bus, &mask);
+            const auto skip = FEXCore::ArchHelpers::Arm64::HandleUnalignedAccess(
+                state, FEXCore::ArchHelpers::Arm64::UnalignedHandlerType::HalfBarrier, pc, gprs);
+            pthread_sigmask(SIG_SETMASK, &mask, nullptr);
+            if (skip) {
+                ss.__pc += *skip;
+                return;
+            }
+        }
+
+        if (in_jit || in_dispatcher) {
+            auto &cpu = thread->cpu();
+            auto &frame = thread->frame();
+            if (in_jit) {
+                cpu.rip = thread->fex->RestoreRIPFromHostPC(state, pc);
+                for (size_t i = 0; i < config.SRAGPRCount; ++i) {
+                    const auto reg = config.SRAGPRMapping[i];
+                    if (!(frame.InSyscallInfo & (uint64_t{1} << reg))) {
+                        cpu.gregs[i] = gprs[reg];
+                    }
+                }
+                for (size_t i = 0; i < config.SRAFPRCount; ++i) {
+                    std::memcpy(cpu.xmm.sse.data[i], &ns.__v[config.SRAFPRMapping[i]], sizeof(__uint128_t));
+                }
+                const auto flags = thread->fex->ReconstructCompactedEFLAGS(state, true, gprs, ss.__cpsr);
+                thread->fex->SetFlagsFromCompactedEFLAGS(state, flags);
+                cpu.callret_sp = ss.__x[25];
+            }
+
+            // Return to native code before calling the symbolizer, logger or abort.
+            thread->fault = {"synchronous fault", address, signal, (esr & (1u << 6)) ? 1u : 0u};
+            ss.__sp = frame.ReturningStackLocation;
+            ss.__pc = config.ThreadStopHandlerAddress;
+            return;
+        }
+    }
+
+    // Faults in ordinary host code belong to the handler that preceded x86bridge.
+    for (size_t i = 0; i < std::size(FaultSignals); ++i) {
+        if (FaultSignals[i] != signal) {
+            continue;
+        }
+        const auto &old = self->previous[i];
+        if (old.sa_handler == SIG_DFL || old.sa_handler == SIG_IGN) {
+            sigaction(signal, &old, nullptr);
+            if (old.sa_handler == SIG_IGN) {
+                _exit(128 + signal); // A synchronous fault cannot be ignored and retried.
+            }
+            raise(signal);
+        } else if (old.sa_flags & SA_SIGINFO) {
+            old.sa_sigaction(signal, info, context);
+        } else {
+            old.sa_handler(signal);
+        }
+        return;
+    }
+}
+
+} // namespace x86b

@@ -1,0 +1,110 @@
+# x86bridge core
+
+## Build
+
+`../thirdparty-fex` is a plain clone of the MIT-licensed
+[Zagrios/FEX Darwin fork](https://github.com/Zagrios/FEX), detached at
+`2a1728358a7025f7e0b016c01de039bd9614952e`. This is also the FEX revision pinned by the
+[Voile embedding reference](https://github.com/Zagrios/voile-lkd/tree/23911c4601425e58509b56041af5ab882b7c87bd/fexdarwin).
+The FEX checkout is pristine. To recreate it, run these commands from the engine checkout.
+
+```sh
+git clone https://github.com/Zagrios/FEX thirdparty-fex
+git -C thirdparty-fex checkout --detach 2a1728358a7025f7e0b016c01de039bd9614952e
+git -C thirdparty-fex submodule update --init --depth 1 \
+  External/fmt External/xxhash External/unordered_dense External/range-v3
+cmake -S x86bridge -B x86bridge/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build x86bridge/build
+ctest --test-dir x86bridge/build -V
+```
+
+Build with Apple Clang, Python 3.9 or newer, CMake and Ninja on arm64 macOS.
+The default deployment target is macOS 15. The tests use Homebrew LLVM
+`clang` and `llvm-objcopy` to assemble a relocation-free i386 COFF fixture and
+extract its `.text`. Set `X86B_BUILD_TESTS=OFF` for a library-only build.
+Consumers can link the `x86bridge` CMake target. It links FEXCore's static
+dependencies alongside `build/core/libx86bridge.a`.
+
+## Mapping and calling conventions
+
+- The bridge reserves 4 GiB at a 4 GiB-aligned host address and sets
+  `FEXCore::GuestBase` before creating the i386 context. The first 64 KiB
+  stays inaccessible.
+- The allocator tracks ownership and requested protections in 4 KiB units.
+  Darwin data access uses the union on each 16 KiB host page. FEX separately
+  checks the 4 KiB execute permission and runs with full self-modifying-code
+  validation. Protection changes and explicit invalidations update FEX's
+  shared translations and thread-local lookups.
+- A host thread gets one 1 MiB guest stack with a 16 KiB lower guard, a FEX
+  thread, and an FS selector on first use. The attach and detach hooks can
+  call the guest. PE owns the TEB data and stores its pointer with
+  `x86b_set_fs_base`. Join guest-using worker threads and finish guest calls
+  before shutting the bridge down on the owner thread.
+- `x86b_call` writes the specified stack words and argument registers and
+  restores the starting ESP when the call finishes. It checks cdecl and callee
+  cleanup separately. For MSVC struct returns, supply the hidden result pointer
+  in the descriptor as dictated by the guest signature. The API marshals
+  scalar returns and leaves struct storage and layout to the caller.
+
+## Trap and fault handling
+
+A bridge stub is one x86 `HLT` byte in an execute-enabled guest slab. An
+internal return address points at another `HLT`. FEX's `EnableExitOnHLT`
+uses its generated general-protection exit to spill state and return to the
+host dispatcher without a Darwin signal. The bridge recognizes only the
+registered stub addresses and the internal return address. The host handler
+receives the original guest ESP, and the dispatcher advances ESP past the
+return address and the byte count returned by that handler. A suspended
+call keeps its guest registers and FP state while a nested `x86b_call` runs
+below its current ESP.
+
+Darwin signal handlers recover the guest EIP and register state from translated
+code and return to the host dispatcher. Reports include a symbolizer lookup,
+registers and, when available, the fault address. The optional PE APIs
+already in the shared header are implemented: stack bounds, the synchronous
+fault hook, integer context snapshots and explicit continuation from a stub.
+The core made no edits to the public header.
+
+An unhandled guest fault emits a report and aborts. The PE fault hook handles
+common access violations and x86 traps. Its context exposes general registers,
+EIP and EFLAGS, so complete Windows exception context support is still pending.
+FEX can report the guest instruction during faults in translated code, but an
+instruction that faults after a partial update or inside an out-of-line runtime
+helper may require additional recovery. The bridge expects guest calls and
+callbacks to use their assigned stack. Windows fibers and switching to an
+alternate guest stack are outside this build. Callers must coordinate changes
+to code and memory with any threads actively executing or using those ranges.
+This build has only been exercised headless with the test fixture.
+
+## Persistent translation cache
+
+The fork has two cache paths. `EnableCodeCachingWIP` and the AOT generator
+support file-backed translated sections in the Linux frontend. On Darwin,
+`CodeCache::FinalizeCodePages` explicitly rejects this path because the
+publication step depends on Linux `mremap(MREMAP_DONTUNMAP)` and the executable
+buffers need Darwin `MAP_JIT` handling.
+
+The fork also has a block-level Fossilize `DiskCache`. File-backed entries
+need the frontend to return executable section identities and addresses from
+`LookupExecutableFileSection`. The anonymous path still dereferences raw
+guest addresses in `DiskCache::Lookup`, which is incompatible with this
+bridge's nonzero guest base. Both disk paths remain disabled. FEX's normal
+in-process JIT cache is active.
+
+## Verification
+
+The CTest suite covers all four i386 call conventions, integer and x87 returns,
+SSE2 and x87 arithmetic, nested floating-point state, stdcall host stub cleanup,
+eight nested re-entries, four concurrent threads with distinct stacks and FS
+bases, the page allocator and code invalidation, and the PE context hooks.
+A child process reads guest address zero and the test checks its symbolized
+report, recovered ECX, and termination by SIGABRT.
+
+All three CTest targets passed in the clean Release build. The functional and
+null-fault targets also passed 100 consecutive runs each.
+
+On an Apple M5 Pro with macOS 26.5.2, the single-thread Release benchmark had a
+median of **5.18 million round trips/s** or **193 ns per trip** across five runs
+of one million iterations. Each warm trip calls an i386 function, executes a
+stdcall host stub that adds two arguments, resumes the guest, and returns to
+the native caller. The five runs ranged from 4.75 to 5.24 million trips/s.
