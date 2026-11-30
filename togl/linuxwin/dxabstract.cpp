@@ -4645,17 +4645,11 @@ HRESULT IDirect3DDevice9::CreateVertexDeclaration(CONST D3DVERTEXELEMENT9* pVert
 			case D3DDECLTYPE_UBYTE4N:
 #endif
 				
-#if !defined( OSX )
-				if ( elem->m_dxdecl.Type == D3DDECLTYPE_UBYTE4 )
-				{
-					elem->m_gldecl.m_nCompCount = 4; elem->m_gldecl.m_datatype = GL_UNSIGNED_BYTE;
-				}
-				else
-				{
-					elem->m_gldecl.m_nCompCount = GL_BGRA; elem->m_gldecl.m_datatype = GL_UNSIGNED_BYTE;
-				}
-
-				elem->m_gldecl.m_normalized = ( elem->m_dxdecl.Type == D3DDECLTYPE_D3DCOLOR );
+#if !defined( OSX ) || defined( X86BRIDGE_NATIVE_TOGL )
+				// The PE32 renderer supplies D3DCOLOR in BGRA byte order.
+				elem->m_gldecl.m_nCompCount = elem->m_dxdecl.Type == D3DDECLTYPE_D3DCOLOR ? GL_BGRA : 4;
+				elem->m_gldecl.m_datatype = GL_UNSIGNED_BYTE;
+				elem->m_gldecl.m_normalized = elem->m_dxdecl.Type != D3DDECLTYPE_UBYTE4;
 #else
 				// Force this path since we're on 10.6.2 and can't rely on EXT_vertex_array_bgra
 				if ( 1 )

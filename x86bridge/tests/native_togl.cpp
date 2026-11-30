@@ -89,8 +89,9 @@ int main(int argc, char **argv) {
         const auto vertexBuffer = words[21];
         buffer("?Lock@IDirect3DVertexBuffer9@@QAEJIIPAPAXK@Z", vertexBuffer, {0, 64, memory + 88, 0x2000});
         require(words[22] != 0, "Vertex buffer guest shadow");
-        struct Point { float x, y, z; int16_t u, v; };
-        const Point points[]{{-0.8f,-0.8f,0.5f,0,0}, {0.8f,-0.8f,0.5f,0,0}, {0.0f,0.8f,0.5f,0,0}};
+        struct Point { float x, y, z; uint32_t color; };
+        constexpr uint32_t red = 0xffff0000;  // D3DCOLOR ARGB, stored as BGRA.
+        const Point points[]{{-0.8f, -0.8f, 0.5f, red}, {0.8f, -0.8f, 0.5f, red}, {0.0f, 0.8f, 0.5f, red}};
         memcpy(x86b_host(words[22]), points, sizeof(points));
         buffer("?UnlockActualSize@IDirect3DVertexBuffer9@@QAEXIPBX@Z", vertexBuffer, {sizeof(points), 0});
 
@@ -102,18 +103,19 @@ int main(int argc, char **argv) {
         memcpy(x86b_host(words[22]), indices, sizeof(indices));
         buffer("?UnlockActualSize@IDirect3DIndexBuffer9@@QAEXIPBX@Z", indexBuffer, {sizeof(indices), 0});
 
-        // D3D9 vs_2_0 adds a zero SHORT2 input to the position.
+        // D3D9 vs_2_0 passes position and color through unchanged.
         const uint32_t vs[]{
             0xfffe0200, 0x0200001f, 0x80000000, 0x900f0000,
-            0x0200001f, 0x80000005, 0x900f0001,
-            0x03000002, 0xc00f0000, 0x90e40000, 0x90440001, 0x0000ffff
+            0x0200001f, 0x8000000a, 0x900f0001,
+            0x02000001, 0xc00f0000, 0x90e40000,
+            0x02000001, 0xd00f0000, 0x90e40001, 0x0000ffff
         };
-        // D3D9 ps_2_0 returns solid red.
+        // D3D9 ps_2_0 returns the interpolated color.
         const uint32_t ps[]{
-            0xffff0200, 0x05000051, 0xa00f0000, 0x3f800000, 0, 0, 0x3f800000,
-            0x02000001, 0x800f0800, 0xa0e40000, 0x0000ffff
+            0xffff0200, 0x0200001f, 0x80000000, 0x900f0000,
+            0x02000001, 0x800f0800, 0x90e40000, 0x0000ffff
         };
-        const uint32_t decl[]{0, 2, 12 << 16, 6 | (5 << 16), 255, 17};
+        const uint32_t decl[]{0, 2, 12 << 16, 4 | (10 << 16), 255, 17};
         memcpy(words + 32, vs, sizeof(vs));
         memcpy(words + 48, ps, sizeof(ps));
         memcpy(words + 64, decl, sizeof(decl));
@@ -137,7 +139,7 @@ int main(int argc, char **argv) {
         d3d(lock, {words[27], memory + 76, 0, 0x10});
         const auto *target = static_cast<const uint8_t *>(x86b_host(words[20]));
         auto *pixel = target + 240 * words[19] + 320 * 4;
-        require(pixel[0] == 0 && pixel[1] == 0 && pixel[2] == 255, "Indexed triangle readback");
+        require(pixel[0] == 0 && pixel[1] == 0 && pixel[2] == 255, "Packed D3D vertex color readback");
         d3d(unlock, {words[27]});
         call("togl.dll", "X86BridgeToGLRelease", {words[27], 0});
         for (const auto resource : {words[24], words[25], words[26], indexBuffer})

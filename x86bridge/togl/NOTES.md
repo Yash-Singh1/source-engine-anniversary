@@ -38,6 +38,7 @@ allocate backing in the 4 GiB guest window, so texture locks and readback
 share the backing directly. Vertex and index buffer locks use reusable
 guest shadows and hand the written range to native togl at unlock. Plain
 D3D records and shader bytecode use the existing guest memory in place.
+Native vertex declarations read the guest's packed D3DCOLOR as BGRA.
 
 The bridge expects a single SDL window and unshared D3D resources. Native
 renderer ConVars use their host defaults. GLM program-cache file writes
