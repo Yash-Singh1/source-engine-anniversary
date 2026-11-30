@@ -297,22 +297,29 @@ bool dispatch_fault(x86b_thread *thread) {
     return handled;
 }
 
+softfloat_state float_conversion() {
+    softfloat_state conversion{};
+    conversion.roundingMode = softfloat_round_near_even;
+    conversion.detectTininess = softfloat_tininess_afterRounding;
+    return conversion;
+}
+
+// With reduced x87 precision the JIT keeps a double in each x87 register.
+bool x87_doubles;
+
 extFloat80_t pop_st0(x86b_thread *thread) {
     auto &cpu = thread->cpu();
     auto &top = cpu.flags[X87FLAG_TOP_LOC];
     extFloat80_t value{};
     value.signif = cpu.mm[top][0];
     value.signExp = cpu.mm[top][1];
+    if (x87_doubles) {
+        auto conversion = float_conversion();
+        value = f64_to_extF80(&conversion, {cpu.mm[top][0]});
+    }
     cpu.AbridgedFTW &= ~(1u << top);
     top = (top + 1) & 7;
     return value;
-}
-
-softfloat_state float_conversion() {
-    softfloat_state conversion{};
-    conversion.roundingMode = softfloat_round_near_even;
-    conversion.detectTininess = softfloat_tininess_afterRounding;
-    return conversion;
 }
 
 } // namespace
@@ -344,7 +351,10 @@ int x86b_init() {
         FEXCore::Config::Set(FEXCore::Config::CONFIG_VECTORTSOENABLED, "1");
         FEXCore::Config::Set(FEXCore::Config::CONFIG_MEMCPYSETTSOENABLED, "1");
     }
-    FEXCore::Config::Set(FEXCore::Config::CONFIG_X87REDUCEDPRECISION, "0");
+    // Windows runs x87 at 53-bit precision, which native doubles provide. Emulating
+    // 80-bit registers in software is much slower.
+    x87_doubles = !env_enabled("X86B_X87_FULL");
+    FEXCore::Config::Set(FEXCore::Config::CONFIG_X87REDUCEDPRECISION, x87_doubles ? "1" : "0");
     bridge->fex = FEXCore::Context::Context::CreateNewContext(host_features());
     bridge->fex->SetSignalDelegator(&bridge->signals);
     bridge->fex->SetSyscallHandler(bridge.get());
@@ -519,8 +529,8 @@ void x86b_set_st0(x86b_thread *thread, double number) {
     auto &cpu = thread->cpu();
     auto &top = cpu.flags[X87FLAG_TOP_LOC];
     top = (top + 7) & 7;
-    cpu.mm[top][0] = value.signif;
-    cpu.mm[top][1] = value.signExp;
+    cpu.mm[top][0] = x87_doubles ? std::bit_cast<uint64_t>(number) : value.signif;
+    cpu.mm[top][1] = x87_doubles ? 0 : value.signExp;
     cpu.AbridgedFTW |= 1u << top;
 }
 
@@ -674,6 +684,13 @@ x86b_value x86b_call(x86b_gptr function, const x86b_call_desc *desc) {
     --thread->call_depth;
     return result;
 }
+
+namespace x86b {
+bool symbolize(x86b_gptr address, char *out, size_t length) {
+    const auto hook = symbolizer.load();
+    return hook && hook(address, out, length);
+}
+} // namespace x86b
 
 void x86b_set_log(x86b_log_fn hook) { log_hook.store(hook); }
 void x86b_set_symbolizer(x86b_symbolize_fn hook) { symbolizer.store(hook); }

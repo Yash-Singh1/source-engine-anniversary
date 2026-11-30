@@ -42,6 +42,16 @@ private:
 
 FEXCore::HostFeatures host_features();
 
+// A sample of the interrupted thread, taken in a signal handler.
+struct ProfileSample {
+    uint32_t milliseconds;
+    uint8_t kind; // 0 translated guest code, 1 JIT dispatcher, 2 host code
+    uint8_t main;
+    uint32_t thread;
+    uint64_t address;
+};
+void profile_sample(void *ucontext, ProfileSample &sample);
+
 } // namespace x86b
 
 struct x86b_thread {

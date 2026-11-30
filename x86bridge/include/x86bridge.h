@@ -82,6 +82,12 @@ void x86b_set_log(x86b_log_fn fn);
 typedef int (*x86b_symbolize_fn)(x86b_gptr addr, char *out, size_t outlen);
 void x86b_set_symbolizer(x86b_symbolize_fn fn);
 
+// Sample every running thread each millisecond: the guest instruction for translated
+// code, the host address otherwise. x86b_profile_write() appends one line per sample,
+// "<ms> <main|thread id> <guest|jit|host> <address> <symbol>".
+int  x86b_profile_start(const char *path);
+void x86b_profile_write(void);
+
 // Optional PE integration. Stack limits are guest addresses, with high exclusive.
 // PE can omit these entry points when using a core without exception dispatch.
 int x86b_stack_bounds(x86b_thread *t, x86b_gptr *low, x86b_gptr *high);

@@ -108,7 +108,11 @@ ordering than on x86. Set `X86B_STRICT_TSO=1` before `x86b_init` to enable both
 `VectorTSOEnabled` and `MemcpySetTSOEnabled`. That adds barriers around FP/SIMD
 memory operations and uses acquire/release accesses in the string loops.
 Unaligned SIMD accesses and split locks retain FEX's atomicity limits. The
-bridge retains full x87 precision and FEX's default multiblock compilation.
+bridge retains FEX's default multiblock compilation.
+
+x87 registers are doubles by default (FEX's reduced precision mode). Windows runs
+x87 at 53-bit precision, and FEX's 80-bit software arithmetic showed up in the
+engine's main thread. `X86B_X87_FULL=1` restores 80-bit emulation.
 
 ## FEX patches
 
@@ -120,6 +124,17 @@ bridge retains full x87 precision and FEX's default multiblock compilation.
   The `register-pressure` core test fails without the patch. Its code runs from a
   16 KiB page of its own, because per-instruction code validation ends every JIT
   block after one instruction.
+
+## Profiling
+
+`x86b_profile_start(file)` starts a thread that signals every running thread with
+`SIGPROF` each millisecond; blocked threads are not sampled. (A process CPU timer
+delivers to arbitrary threads on Darwin and mostly reported blocked ones.)
+Translated code is reported as the guest instruction (FEX's host PC to RIP
+recovery, named by the embedder's symbolizer while its module is still loaded),
+other time by the host symbol from `dladdr`. `x86b_profile_write()` appends what
+is left. The sampler itself slows a busy process noticeably. The runner's
+`--profile` option and `runner/profile-report.py` wrap both.
 
 ## Persistent translation cache
 
