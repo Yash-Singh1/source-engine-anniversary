@@ -70,6 +70,9 @@ ExternalProject_Add(x86b_fex
 )
 
 add_subdirectory(core)
+add_subdirectory(pe)
+add_subdirectory(platform)
+add_subdirectory(runner)
 option(X86B_BUILD_TESTS "Build standalone i386 guest and host tests" ON)
 if(X86B_BUILD_TESTS)
   enable_testing()

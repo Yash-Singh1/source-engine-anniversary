@@ -1,0 +1,5 @@
+add_executable(x86bridge-run main.cpp)
+target_compile_features(x86bridge-run PRIVATE cxx_std_20)
+target_compile_options(x86bridge-run PRIVATE -Wall -Wextra -Wno-deprecated-declarations)
+target_link_libraries(x86bridge-run PRIVATE x86bridge_pe x86bridge_platform x86bridge)
+set_target_properties(x86bridge-run PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
