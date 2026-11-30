@@ -65,6 +65,10 @@ return address and the byte count returned by that handler. A suspended
 call keeps its guest registers and FP state while a nested `x86b_call` runs
 below its current ESP.
 
+Each thread caches recently used stub addresses to avoid locking the
+registry on every call. Darwin only writes FPCR and FPSR when switching
+between different host and guest values.
+
 Darwin signal handlers recover the guest EIP and register state from translated
 code and return to the host dispatcher. Reports include a symbolizer lookup,
 registers and, when available, the fault address. The optional PE APIs

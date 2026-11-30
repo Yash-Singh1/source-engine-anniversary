@@ -19,4 +19,4 @@ exec env DYLD_INSERT_LIBRARIES="$nofocus" SDL_AUDIODRIVER=dummy SDL_AUDIO_DRIVER
     "$runner" --background --require-image "${nofocus##*/}" ${extra[@]+"${extra[@]}"} \
     --deny-write "$mod" --deny-write "$steam" \
     --timeout "${RTBR_TIMEOUT:-600}" "$stage/root" -game rtbr \
-    -windowed -w 1280 -h 720 -novid -nojoy ${sound[@]+"${sound[@]}"} -condebug "$@"
+    -windowed -w "${RTBR_WIDTH:-1280}" -h "${RTBR_HEIGHT:-720}" -novid -nojoy ${sound[@]+"${sound[@]}"} -condebug "$@"

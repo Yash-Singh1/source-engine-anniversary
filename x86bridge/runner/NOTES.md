@@ -44,8 +44,9 @@ passes `--deny-write` for both source folders.
 `run-rtbr.sh` is for a Mac that is in use: it refuses to run without
 `libnofocus.dylib` (invisible, click-through, never activating windows), uses
 `--background`, a silent audio driver, `-nosound` and a 1280x720 window.
-`RTBR_TIMEOUT`, `X86B_RUNNER_OPTS` and `RTBR_SOUND=1` (engine audio running on
-the silent driver) adjust it. The engine's output goes to stderr and
+`RTBR_WIDTH` and `RTBR_HEIGHT` set the window size. `RTBR_TIMEOUT`,
+`X86B_RUNNER_OPTS` and `RTBR_SOUND=1` (engine audio running on the silent
+driver) also apply. The engine's output goes to stderr and
 `rtbr/console.log` in the stage.
 
 Drive a run from a cfg in the staged `rtbr/cfg`; `stage.py` copies the scripts in

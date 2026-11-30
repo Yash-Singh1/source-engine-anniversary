@@ -9,6 +9,7 @@
 #include <array>
 #include <csignal>
 #include <optional>
+#include <string>
 
 namespace x86b {
 
@@ -16,6 +17,17 @@ constexpr size_t HostPage = 16 * 1024;
 constexpr size_t GuestPage = 4 * 1024;
 constexpr size_t WindowSize = size_t{1} << 32;
 constexpr int FaultSignals[] = {SIGSEGV, SIGBUS, SIGILL, SIGTRAP, SIGFPE};
+
+struct HostStub {
+    x86b_host_fn fn;
+    void *user;
+    std::string name;
+};
+
+struct StubCacheEntry {
+    x86b_gptr gate{};
+    const HostStub *stub{};
+};
 
 struct Fault {
     const char *reason{};
@@ -61,6 +73,7 @@ struct x86b_thread {
     void *user{};
     x86b_thread_hook hook{};
     unsigned call_depth{};
+    std::array<x86b::StubCacheEntry, 512> stub_cache{};
     void *callret_mapping{};
     void *signal_stack{};
     stack_t previous_signal_stack{};

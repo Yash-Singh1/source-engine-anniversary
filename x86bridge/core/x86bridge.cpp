@@ -98,12 +98,6 @@ void log(const char *message) {
     std::abort();
 }
 
-struct Stub {
-    x86b_host_fn fn;
-    void *user;
-    std::string name;
-};
-
 struct Runtime final : FEXCore::HLE::SyscallHandler {
     GuestMemory memory;
     DarwinSignals signals;
@@ -112,7 +106,7 @@ struct Runtime final : FEXCore::HLE::SyscallHandler {
     std::vector<x86b_thread *> threads;
 
     std::shared_mutex stubs_mutex;
-    std::unordered_map<x86b_gptr, Stub> stubs;
+    std::unordered_map<x86b_gptr, HostStub> stubs;
     uint64_t next_stub{};
     uint64_t stub_end{};
     x86b_gptr return_gate{};
@@ -154,6 +148,18 @@ struct Runtime final : FEXCore::HLE::SyscallHandler {
             invalidate_locked(invalidate);
         }
         return range.start;
+    }
+
+    const HostStub *find_stub(x86b_thread &thread, x86b_gptr gate) {
+        auto &cached = thread.stub_cache[gate % thread.stub_cache.size()];
+        if (cached.gate == gate) return cached.stub;
+
+        std::shared_lock lock(stubs_mutex);
+        const auto found = stubs.find(gate);
+        if (found == stubs.end()) return nullptr;
+        // Stubs are never erased and rehashing leaves their addresses valid.
+        cached = {gate, &found->second};
+        return cached.stub;
     }
 
     x86b_gptr allocate_gate() {
@@ -546,7 +552,7 @@ x86b_gptr x86b_make_host_stub(x86b_host_fn fn, void *ctx, const char *debug_name
     std::unique_lock lock(runtime->stubs_mutex);
     const auto gate = runtime->allocate_gate();
     if (gate) {
-        runtime->stubs.emplace(gate, Stub{fn, ctx, debug_name ? debug_name : ""});
+        runtime->stubs.emplace(gate, HostStub{fn, ctx, debug_name ? debug_name : ""});
     }
     return gate;
 }
@@ -609,16 +615,12 @@ x86b_value x86b_call(x86b_gptr function, const x86b_call_desc *desc) {
         const auto fault = thread->frame().SynchronousFaultData;
         const bool is_gate = !thread->fault.reason && fault.FaultToTopAndGeneratedException &&
                              fault.TrapNo == X86_TRAPNO_GP && fault.err_code == 0;
-        const Stub *stub = nullptr;
+        const HostStub *stub = nullptr;
         if (is_gate) {
             if (cpu.rip == runtime->return_gate) {
                 break;
             }
-            std::shared_lock lock(runtime->stubs_mutex);
-            if (const auto found = runtime->stubs.find(static_cast<x86b_gptr>(cpu.rip)); found != runtime->stubs.end()) {
-                // The map never erases stubs. Insertion does not invalidate references.
-                stub = &found->second;
-            }
+            stub = runtime->find_stub(*thread, static_cast<x86b_gptr>(cpu.rip));
         }
         if (!stub) {
             if (dispatch_fault(thread)) {

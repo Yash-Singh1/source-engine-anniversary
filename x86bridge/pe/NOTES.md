@@ -209,3 +209,13 @@ and [Wine i386 exception implementation](https://github.com/wine-mirror/wine/blo
 - Steam API initialization returns false for offline use. Handles and
   interfaces are null, callbacks are inert, and the shim opens no Steam
   connection. The headless tests did not run client/server Init or gameplay.
+
+## File lookup and heap costs
+
+The shim uses native path resolution for exact paths and for leaf lookups
+in case-insensitive directories. It still scans directories when it needs
+to find the spelling on a case-sensitive filesystem or expand a wildcard.
+Literal FindFirstFile misses on case-insensitive volumes skip enumeration.
+
+The guest heap indexes free blocks by size for allocation and by address
+for coalescing adjacent ranges on free. Both indices share the heap lock.

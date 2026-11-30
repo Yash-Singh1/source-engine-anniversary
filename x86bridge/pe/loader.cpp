@@ -308,10 +308,19 @@ std::filesystem::path hostPath(std::string_view name) {
     } else {
         root = currentDirectory;
     }
+    const auto relative = std::filesystem::path(path).relative_path();
+    if (relative.empty()) return root.lexically_normal();
+    const auto full = root / relative;
     std::error_code ec;
-    for (const auto &part : std::filesystem::path(path).relative_path()) {
+    if (std::filesystem::exists(full, ec) ||
+        pathconf(full.parent_path().c_str(), _PC_CASE_SENSITIVE) == 0) {
+        return full.lexically_normal();
+    }
+
+    for (const auto &part : relative) {
         const auto exact = root / part;
-        if (std::filesystem::exists(exact, ec) || part == "." || part == "..") {
+        if (part == "." || part == ".." || std::filesystem::exists(exact, ec) ||
+            pathconf(root.c_str(), _PC_CASE_SENSITIVE) == 0) {
             root = exact;
             continue;
         }

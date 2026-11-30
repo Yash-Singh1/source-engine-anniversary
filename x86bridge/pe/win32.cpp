@@ -16,6 +16,7 @@
 #include <fnmatch.h>
 #include <iconv.h>
 #include <map>
+#include <set>
 #include <mach/mach.h>
 #include <os/os_sync_wait_on_address.h>
 #include <pwd.h>
@@ -133,7 +134,10 @@ constexpr uint32_t WaitTimeout = 258, StillActive = 259;
 constexpr uint64_t FileTimeEpoch = 11644473600ULL;
 
 std::recursive_mutex heapLock;
+// Address order finds adjacent blocks on free. Size order avoids walking every
+// undersized hole on allocation.
 std::map<x86b_gptr, size_t> freeBlocks, heapRegions;
+std::set<std::pair<size_t, x86b_gptr>> freeBlocksBySize;
 struct HeapBlock { size_t requested, capacity; };
 std::unordered_map<x86b_gptr, HeapBlock> heapBlocks;
 std::mutex objectLock;
@@ -1459,9 +1463,18 @@ uint32_t findApi(x86b_thread *t, const Api &api) {
         return hostPath(string(t, api, 0));
     }();
     const auto pattern = path.filename().string();
+    const auto directory = path.parent_path();
+    if (pattern.find_first_of("*?[\\") == pattern.npos &&
+        pathconf(directory.c_str(), _PC_CASE_SENSITIVE) == 0) {
+        // A literal miss on a case-insensitive volume cannot match a directory entry.
+        struct stat st{};
+        if (lstat(path.c_str(), &st) && (errno == ENOENT || errno == ENOTDIR))
+            return fail(t, 2, Invalid);
+    }
+
     auto object = std::make_shared<Object>(Object::Search);
     std::error_code ec;
-    for (std::filesystem::directory_iterator it(path.parent_path(), ec), end;
+    for (std::filesystem::directory_iterator it(directory, ec), end;
          it != end && !ec; it.increment(ec)) {
         if (pattern == "*.*" || !fnmatch(pattern.c_str(), it->path().filename().c_str(), FNM_CASEFOLD))
             object->matches.push_back(it->path());
@@ -2560,18 +2573,25 @@ x86b_gptr heapAlloc(size_t bytes, bool clear) {
     if (bytes > 0xfffe0000) return 0;
     const auto size = (std::max<size_t>(1, bytes) + 15) & ~size_t(15);
     std::lock_guard lock(heapLock);
-    auto it = std::find_if(freeBlocks.begin(), freeBlocks.end(), [=](auto &i) { return i.second >= size; });
-    if (it == freeBlocks.end()) {
-        const auto pages = std::max<size_t>(1 << 20, (size + HostPage - 1) & ~(HostPage - 1));
-        const auto base = x86b_map(0, pages, X86B_PROT_R | X86B_PROT_W);
-        if (!base) return 0;
-        heapRegions.emplace(base, pages);
-        it = freeBlocks.emplace(base, pages).first;
+    auto it = freeBlocksBySize.lower_bound({size, 0});
+    size_t capacity;
+    x86b_gptr pointer;
+    if (it == freeBlocksBySize.end()) {
+        capacity = std::max<size_t>(1 << 20, (size + HostPage - 1) & ~(HostPage - 1));
+        pointer = x86b_map(0, capacity, X86B_PROT_R | X86B_PROT_W);
+        if (!pointer) return 0;
+        heapRegions.emplace(pointer, capacity);
+    } else {
+        const auto [blockSize, blockAddress] = *it;
+        capacity = blockSize;
+        pointer = blockAddress;
+        freeBlocksBySize.erase(it);
+        freeBlocks.erase(pointer);
     }
-    const auto pointer = it->first;
-    const auto remaining = it->second - size;
-    freeBlocks.erase(it);
-    if (remaining) freeBlocks.emplace(pointer + size, remaining);
+    if (const auto remaining = capacity - size) {
+        freeBlocks.emplace(pointer + size, remaining);
+        freeBlocksBySize.emplace(remaining, pointer + size);
+    }
     heapBlocks.emplace(pointer, HeapBlock{bytes, size});
     if (clear) memset(guest<void>(pointer), 0, size);
     return pointer;
@@ -2586,17 +2606,21 @@ bool heapFree(x86b_gptr pointer) {
     heapBlocks.erase(allocation);
     auto next = freeBlocks.lower_bound(pointer);
     if (next != freeBlocks.end() && uint64_t(pointer) + size == next->first) {
+        freeBlocksBySize.erase({next->second, next->first});
         size += next->second;
         next = freeBlocks.erase(next);
     }
     if (next != freeBlocks.begin()) {
         const auto previous = std::prev(next);
         if (uint64_t(previous->first) + previous->second == pointer) {
+            freeBlocksBySize.erase({previous->second, previous->first});
             previous->second += size;
+            freeBlocksBySize.emplace(previous->second, previous->first);
             return true;
         }
     }
     freeBlocks.emplace(pointer, size);
+    freeBlocksBySize.emplace(size, pointer);
     return true;
 }
 
@@ -2823,7 +2847,7 @@ void clearShim() {
     {
         std::lock_guard lock(heapLock);
         for (const auto &[base, bytes] : heapRegions) x86b_unmap(base, bytes);
-        heapRegions.clear(); heapBlocks.clear(); freeBlocks.clear();
+        heapRegions.clear(); heapBlocks.clear(); freeBlocks.clear(); freeBlocksBySize.clear();
     }
     std::lock_guard lock(stateLock);
     commandA = commandW = exceptionFilter = 0;
