@@ -56,6 +56,7 @@
 #include "reslistgenerator.h"
 #include "tier1/fmtstr.h"
 #include "sourcevr/isourcevirtualreality.h"
+#include "x86bridge_handoff.h"
 
 #define VERSION_SAFE_STEAM_API_INTERFACES
 #include "steam/steam_api.h"
@@ -1376,6 +1377,13 @@ DLL_EXPORT int LauncherMain( int argc, char **argv )
 			}
 		}
 	}
+#endif
+
+#if defined( OSX ) && defined( __aarch64__ )
+	// Mods that ship only 32-bit Windows game libraries run under x86bridge.
+	int nBridgeResult = X86Bridge_Handoff( argc, argv );
+	if ( nBridgeResult >= 0 )
+		return nBridgeResult;
 #endif
 
 #ifdef WIN32

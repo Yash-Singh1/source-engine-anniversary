@@ -3,15 +3,85 @@
 `x86bridge-run` starts the PE32 engine from `guest-build/` on the macOS main
 thread and gives it the mod's Windows DLLs.
 
+## Playing a Windows-only mod
+
+Install the mod as on Windows, in `sourcemods/` or any folder, and start it with
+the native launcher from the Half-Life 2 directory:
+
 ```sh
-cmake -S x86bridge -B x86bridge/build -G Ninja && cmake --build x86bridge/build
-python3 x86bridge/guest-build/build.py
-python3 x86bridge/runner/stage.py
-x86bridge/runner/run-rtbr.sh +map rtbr_d1_intro
+./hl2_launcher -game /path/to/sourcemods/mymod
 ```
 
+Adding `-game <path>` to Half-Life 2's launch options in Steam reaches the same
+code, since the last `-game` wins. Nothing else is needed: the launcher sees
+Windows game libraries and execs `x86bridge-run`.
+
+The first run creates the mod's stage, where its saves and settings are kept:
+`~/Library/Application Support/x86bridge/<mod folder, at most 20 bytes>-<hash of its path>/root/<mod folder>`.
+Nothing is written into the mod or Half-Life 2 folders. Moving the mod folder
+gives it a new stage; copy `save/` and `cfg/` across to keep them. Saves that the
+mod folder already holds are copied into a new stage.
+
+| Launcher option | Environment | Meaning |
+| --- | --- | --- |
+| `-x86bridge_hl2 <dir>` | `X86B_HL2_ROOT` | Half-Life 2 content. Default: where the native game reads it (`-basedir`, or the launcher's directory). |
+| `-x86bridge_stage <dir>` | `X86B_STAGE_ROOT` | The option names this mod's stage; the variable names the folder that holds all stages. |
+| `-nox86bridge` | | Load the mod natively. |
+| | `X86B_RUNNER`, `X86B_GUEST` | Another runner or guest engine build. |
+| | `X86B_TOGL=guest` | The guest renderer instead of the native one. |
+| | `X86B_NO_DIALOG=1` | Report start failures on stderr only (unattended runs). |
+
+Other arguments go to the guest engine, apart from `-steam` (it has no Steam
+connection). `-novid` is added.
+
+### Detection (`../../launcher/x86bridge_handoff.cpp`)
+
+The launcher reads the `-game` directory's `gameinfo.txt` and resolves its
+`GameBin` search paths as the file system does. It hands off when a `GameBin`
+directory inside the mod folder holds a PE32 `client.dll` or `server.dll`, and
+none there holds an arm64 `client.dylib`, `server.dylib` or their `lib` forms.
+Libraries listed from other games (`episodic/bin`) do not count. Mods with native
+libraries, content mods and Half-Life 2's own games start natively. An x86-only
+Mac library does not count as native.
+
+A failure inside the guest engine after it starts is reported on stderr only.
+
+## Building and installing
+
+```sh
+python3 ./waf build                                  # the native engine, as usual
+cmake -S x86bridge -B x86bridge/build -G Ninja \
+    -DX86B_NATIVE_SOURCE_BUILD="$PWD/build"          # your waf output directory
+cmake --build x86bridge/build
+python3 x86bridge/guest-build/build.py               # see ../guest-build/NOTES.md
+python3 ./waf install --destdir="<Half-Life 2 directory>"
 ```
+
+`waf install` copies `x86bridge/build/x86bridge-run` and `guest-build/out` to
+`bin/x86bridge/` (`guest/` below it) when both exist. Without them the install is
+unchanged and the launcher says what is missing. `X86B_NATIVE_SOURCE_BUILD`
+selects the native renderer; the guest one works without it and is about a third
+slower. The installed runner uses the `tier0` and `vstdlib` in `bin/`, and the
+same Homebrew SDL2 as the engine.
+
+Tests, neither of which starts the game:
+
+```sh
+ctest --test-dir x86bridge/build -R runner_stage     # staging, on fake trees
+x86bridge/runner/test_handoff.py <waf install directory> --mod <Windows-only mod>
+```
+
+## Running the bridge by hand
+
+```
+x86bridge-run [options] --mod <mod directory> --hl2 <Half-Life 2> [--] [engine arguments]
 x86bridge-run [options] <game root> -game <mod directory> [engine arguments]
+  --stage <dir>         --mod: this stage instead of the per-mod default
+  --mod-name <name>     --mod: staged directory name (default: the mod folder's)
+  --engine <dir>        --mod: guest build (default: guest/ or ../guest-build/out)
+  --fresh               --mod: rebuild the stage, dropping saves and configs
+  --stage-only          --mod: prepare the stage, print its root and exit
+  --alert               also show start failures in a dialog
   --background          unattended run (see platform/NOTES.md)
   --deny-write <dir>    every write beneath <dir> fails (Seatbelt, repeatable)
   --require-image <s>   refuse to start unless a loaded dylib path contains <s>
@@ -26,18 +96,28 @@ with a stack trace instead of raising a crash report dialog.
 
 ## Staging
 
-`stage.py` builds `/Volumes/Storage/sco/mods/rtbr-stage/root` so nothing is
-written into the mod or Steam folders.
+`--mod` (`stage.cpp`) builds `<stage>/root`, and refreshes it on every start,
+with the mod and Half-Life 2 folders write-protected.
 
-- `hl2.exe` and `bin` link into `guest-build/out`.
-- `hl2`, `episodic`, `ep2` and `platform` are real directories with one link per
-  Steam file. Files the engine rewrites (`cfg`, sound caches) are copies.
-- `rtbr` links the large mod content. `cfg`, `save`, `screenshots`, `custom`,
-  `maps`, node graphs, `mapbase` and the directories that receive new files are
-  real.
+- `hl2.exe` and `bin` link into the guest build.
+- `hl2`, `episodic`, `ep2`, `platform` and any other Half-Life 2 directory that
+  `gameinfo.txt` names are real directories with one link per file. Files the
+  engine rewrites (`cfg`, sound caches) are copies.
+- The mod directory links the large content. `cfg`, `save`, `screenshots`,
+  `custom`, `maps`, node graphs, `mapbase` and the directories that receive new
+  files are real; configs, saves, node graphs and sound caches are copies.
 
-`--fresh` rebuilds the root and drops saves and configs. `run-rtbr.sh` also
-passes `--deny-write` for both source folders.
+A refresh keeps existing copies, so saves and configs survive, and drops links
+to files a mod update removed. `--fresh` rebuilds the root.
+
+`stage.py` builds the same layout for development, in
+`/Volumes/Storage/sco/mods/rtbr-stage/root`, and also copies the scripts in
+`cfg/`. `test_stage.py` compares the two on fake trees (`ctest -R runner_stage`).
+
+```sh
+python3 x86bridge/runner/stage.py
+x86bridge/runner/run-rtbr.sh +map rtbr_d1_intro
+```
 
 ## Background test runs
 

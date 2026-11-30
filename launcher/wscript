@@ -1,7 +1,7 @@
 #! /usr/bin/env python
 # encoding: utf-8
 
-from waflib import Utils
+from waflib import Logs, Utils
 import os
 
 top = '.'
@@ -21,6 +21,7 @@ def build(bld):
 		'../public/filesystem_init.cpp',
 		'launcher.cpp',
 		'reslistgenerator.cpp',
+		'x86bridge_handoff.cpp',
 		'../public/tier0/memoverride.cpp'
 	]
 
@@ -60,4 +61,24 @@ def build(bld):
 		subsystem = bld.env.MSVC_SUBSYSTEM,
 		idx      = bld.get_taskgen_count()
 	)
+
+	if bld.env.DEST_OS == 'darwin' and bld.env.DEST_CPU == 'aarch64':
+		install_x86bridge(bld)
+
+def install_x86bridge(bld):
+	# Windows-only mods run through x86bridge. Its runner and 32-bit guest engine
+	# are built separately (x86bridge/runner/NOTES.md); install what exists to
+	# bin/x86bridge, where the launcher looks for it.
+	if bld.cmd.split('_')[0] not in ('install', 'uninstall'):
+		return
+	source = bld.path.parent.make_node('x86bridge')
+	runner = source.find_node('build/x86bridge-run')
+	guest = source.find_node('guest-build/out')
+	if not (runner and guest and guest.find_node('hl2.exe') and guest.find_node('bin/launcher.dll')):
+		Logs.info('x86bridge is not built; this install cannot run Windows-only mods')
+		return
+	destination = os.path.join(bld.env.LIBDIR, 'x86bridge')
+	bld.install_as(destination + '/x86bridge-run', runner, chmod=Utils.O755)
+	bld.install_files(destination + '/guest', [guest.find_node('hl2.exe')])
+	bld.install_files(destination + '/guest/bin', guest.find_node('bin').ant_glob('*.dll', ignorecase=True))
 
