@@ -45,6 +45,11 @@ std::atomic<x86b_log_fn> log_hook{};
 std::atomic<x86b_symbolize_fn> symbolizer{};
 std::atomic<x86b_fault_hook> fault_hook{};
 
+bool env_enabled(const char *name) {
+    const auto *value = std::getenv(name);
+    return value && std::strcmp(value, "1") == 0;
+}
+
 void log(const char *message) {
     if (auto hook = log_hook.load()) {
         hook(message);
@@ -120,6 +125,10 @@ struct Runtime final : FEXCore::HLE::SyscallHandler {
         return memory.executable(address);
     }
 
+    bool NeedsCodeValidation(uint64_t page, uint64_t) override {
+        return memory.executable(page).Writable;
+    }
+
     std::optional<FEXCore::ExecutableFileSectionInfo> LookupExecutableFileSection(InternalThreadState *, uint64_t) override {
         return {};
     }
@@ -139,9 +148,10 @@ struct Runtime final : FEXCore::HLE::SyscallHandler {
     x86b_gptr map(x86b_gptr address, size_t size, int prot, size_t alignment = GuestPage,
                   uint64_t ceiling = WindowSize) {
         std::unique_lock lock(fex->GetCodeInvalidationMutex());
-        const auto range = memory.map(address, size, prot, alignment, ceiling);
-        if (range && (prot & X86B_PROT_X)) {
-            invalidate_locked(range);
+        GuestRange invalidate;
+        const auto range = memory.map(address, size, prot, invalidate, alignment, ceiling);
+        if (range && ((prot & X86B_PROT_X) || invalidate.start != range.start || invalidate.end != range.end)) {
+            invalidate_locked(invalidate);
         }
         return range.start;
     }
@@ -327,7 +337,13 @@ int x86b_init() {
     FEXCore::Config::Initialize();
     FEXCore::Config::Load();
     FEXCore::Config::Set(FEXCore::Config::CONFIG_IS64BIT_MODE, "0");
-    FEXCore::Config::Set(FEXCore::Config::CONFIG_SMCCHECKS, "2"); // Validate code bytes, including RWX guest pages.
+    const auto smc = env_enabled("X86B_FULL_SMC") ? FEXCore::Config::CONFIG_SMC_FULL
+                                                 : FEXCore::Config::CONFIG_SMC_MTRACK;
+    FEXCore::Config::Set(FEXCore::Config::CONFIG_SMCCHECKS, std::to_string(smc));
+    if (env_enabled("X86B_STRICT_TSO")) {
+        FEXCore::Config::Set(FEXCore::Config::CONFIG_VECTORTSOENABLED, "1");
+        FEXCore::Config::Set(FEXCore::Config::CONFIG_MEMCPYSETTSOENABLED, "1");
+    }
     FEXCore::Config::Set(FEXCore::Config::CONFIG_X87REDUCEDPRECISION, "0");
     bridge->fex = FEXCore::Context::Context::CreateNewContext(host_features());
     bridge->fex->SetSignalDelegator(&bridge->signals);
@@ -392,10 +408,11 @@ int x86b_protect(x86b_gptr address, size_t size, int prot) {
         return -1;
     }
     std::unique_lock lock(runtime->fex->GetCodeInvalidationMutex());
-    if (!runtime->memory.protect(range, prot)) {
+    const auto invalidate = runtime->memory.protect(range, prot);
+    if (!invalidate) {
         return -1;
     }
-    runtime->invalidate_locked(range);
+    runtime->invalidate_locked(invalidate);
     return 0;
 }
 
@@ -405,10 +422,11 @@ int x86b_unmap(x86b_gptr address, size_t size) {
         return -1;
     }
     std::unique_lock lock(runtime->fex->GetCodeInvalidationMutex());
-    if (!runtime->memory.unmap(range)) {
+    const auto invalidate = runtime->memory.unmap(range);
+    if (!invalidate) {
         return -1;
     }
-    runtime->invalidate_locked(range);
+    runtime->invalidate_locked(invalidate);
     return 0;
 }
 

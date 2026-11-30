@@ -22,3 +22,30 @@ add_test(NAME x86bridge-null-fault COMMAND x86b_core_tests "${guest_blob}" fault
 add_test(NAME x86bridge-round-trip COMMAND x86b_core_tests "${guest_blob}" bench)
 
 set_tests_properties(x86bridge-core x86bridge-null-fault x86bridge-round-trip PROPERTIES TIMEOUT 30)
+
+get_filename_component(guest_llvm_bin "${X86B_GUEST_CLANG}" DIRECTORY)
+find_program(X86B_GUEST_NM NAMES llvm-nm HINTS "${guest_llvm_bin}" REQUIRED)
+find_program(X86B_GUEST_READOBJ NAMES llvm-readobj HINTS "${guest_llvm_bin}" REQUIRED)
+
+set(bench_source "${PROJECT_SOURCE_DIR}/proto-guest")
+set(bench_out "${CMAKE_CURRENT_BINARY_DIR}/kernel-bench")
+set(bench_blob "${bench_out}/kernels.bin")
+set(bench_headers "${bench_out}/concat.inc" "${bench_out}/kernel_offsets.h")
+add_custom_command(
+  OUTPUT "${bench_blob}" ${bench_headers}
+  BYPRODUCTS "${bench_out}/kernels.obj" "${bench_out}/copy.obj"
+  COMMAND bash "${bench_source}/build-bench-guest.sh" "${bench_out}"
+          "${X86B_GUEST_CLANG}" "${X86B_GUEST_OBJCOPY}" "${X86B_GUEST_NM}" "${X86B_GUEST_READOBJ}"
+  DEPENDS "${bench_source}/build-bench-guest.sh" "${bench_source}/kernels.cpp"
+          "${bench_source}/kernels.h" "${PROJECT_SOURCE_DIR}/../mathlib/mathlib_base.cpp"
+  VERBATIM
+)
+
+add_executable(x86b_kernel_bench "${bench_source}/benchmark.cpp" "${bench_source}/kernels.cpp" ${bench_headers})
+target_compile_features(x86b_kernel_bench PRIVATE cxx_std_20)
+target_compile_options(x86b_kernel_bench PRIVATE -Wall -Wextra -O3 -ffp-contract=off -fno-slp-vectorize)
+target_include_directories(x86b_kernel_bench PRIVATE "${bench_out}")
+target_link_libraries(x86b_kernel_bench PRIVATE x86bridge)
+
+add_test(NAME x86bridge-kernels COMMAND x86b_kernel_bench "${bench_blob}")
+set_tests_properties(x86bridge-kernels PROPERTIES TIMEOUT 30)

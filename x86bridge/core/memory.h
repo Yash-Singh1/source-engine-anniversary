@@ -22,10 +22,11 @@ public:
     bool reserve();
     ~GuestMemory();
 
-    GuestRange map(x86b_gptr address, size_t size, int prot, size_t alignment = GuestPage,
-                   uint64_t ceiling = WindowSize);
-    bool protect(GuestRange range, int prot);
-    bool unmap(GuestRange range);
+    GuestRange map(x86b_gptr address, size_t size, int prot, GuestRange &invalidate,
+                   size_t alignment = GuestPage, uint64_t ceiling = WindowSize);
+    // Return the range to invalidate on success, empty on failure.
+    GuestRange protect(GuestRange range, int prot);
+    GuestRange unmap(GuestRange range);
     FEXCore::HLE::ExecutableRangeInfo executable(uint64_t address);
 
     uint8_t *base() const { return window; }
@@ -41,7 +42,7 @@ private:
         uint8_t after;
     };
 
-    bool change(GuestRange range, uint8_t replacement, bool allocating);
+    GuestRange change(GuestRange range, uint8_t replacement, bool allocating);
     uint8_t host_flags(size_t first) const;
     static int permissions(uint8_t flags);
 

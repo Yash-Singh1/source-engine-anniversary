@@ -220,6 +220,29 @@ void test_memory() {
     CHECK(x86b_map(code, GuestPage, ReadWrite) == code);
     CHECK(bytes[0] == 0);
     CHECK(x86b_unmap(code, GuestPage) == 0);
+    // Compile against an RX host page, then make it writable through a
+    // different guest page. The old translation must start checking bytes.
+    constexpr x86b_gptr split_code = 0x02000000;
+    constexpr x86b_gptr split_data = split_code + GuestPage;
+    CHECK(x86b_map(split_code, GuestPage, ReadWrite) == split_code);
+    auto *split_bytes = static_cast<uint8_t *>(x86b_host(split_code));
+    std::memcpy(split_bytes, mov_ret, sizeof(mov_ret));
+    CHECK(x86b_protect(split_code, GuestPage, ReadExec) == 0);
+    CHECK(call(split_code, X86B_RET_U32).u32 == 1);
+
+    CHECK(x86b_map(split_data, GuestPage, ReadWrite) == split_data);
+    CHECK(call(split_code, X86B_RET_U32).u32 == 1);
+    split_bytes[1] = 2;
+    CHECK(call(split_code, X86B_RET_U32).u32 == 2);
+    CHECK(x86b_unmap(split_data, GuestPage) == 0);
+    CHECK(call(split_code, X86B_RET_U32).u32 == 2);
+
+    CHECK(x86b_map(split_data, GuestPage, X86B_PROT_R) == split_data);
+    CHECK(x86b_protect(split_data, GuestPage, ReadWrite) == 0);
+    CHECK(call(split_code, X86B_RET_U32).u32 == 2);
+    split_bytes[1] = 3;
+    CHECK(call(split_code, X86B_RET_U32).u32 == 3);
+    CHECK(x86b_unmap(split_code, 2 * GuestPage) == 0);
     std::puts("4 GiB window, 4 KiB allocation, host-page protection union, and SMC invalidation passed");
 }
 

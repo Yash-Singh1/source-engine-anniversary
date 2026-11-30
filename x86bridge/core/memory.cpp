@@ -47,7 +47,8 @@ GuestRange GuestMemory::range(x86b_gptr address, size_t size) {
     return {address & ~(GuestPage - 1), (address + size + GuestPage - 1) & ~(GuestPage - 1)};
 }
 
-GuestRange GuestMemory::map(x86b_gptr address, size_t size, int prot, size_t alignment, uint64_t ceiling) {
+GuestRange GuestMemory::map(x86b_gptr address, size_t size, int prot, GuestRange &invalidate,
+                            size_t alignment, uint64_t ceiling) {
     if (!valid_prot(prot) || size == 0 || size > WindowSize - NullGuard) {
         return {};
     }
@@ -66,23 +67,23 @@ GuestRange GuestMemory::map(x86b_gptr address, size_t size, int prot, size_t ali
             }
         }
     }
-    if (!region || !change(region, Mapped | prot, true)) {
-        return {};
+    if (region) {
+        invalidate = change(region, Mapped | prot, true);
     }
-    return region;
+    return invalidate ? region : GuestRange{};
 }
 
-bool GuestMemory::protect(GuestRange region, int prot) {
+GuestRange GuestMemory::protect(GuestRange region, int prot) {
     if (!region || !valid_prot(prot)) {
-        return false;
+        return {};
     }
     std::lock_guard lock(mutex);
     return change(region, Mapped | prot, false);
 }
 
-bool GuestMemory::unmap(GuestRange region) {
+GuestRange GuestMemory::unmap(GuestRange region) {
     if (!region) {
-        return false;
+        return {};
     }
     std::lock_guard lock(mutex);
     return change(region, 0, false);
@@ -108,23 +109,29 @@ int GuestMemory::permissions(uint8_t flags) {
     return prot;
 }
 
-bool GuestMemory::change(GuestRange region, uint8_t replacement, bool allocating) {
+GuestRange GuestMemory::change(GuestRange region, uint8_t replacement, bool allocating) {
     const size_t first = region.start / GuestPage;
     const size_t last = region.end / GuestPage;
     for (size_t i = first; i < last; ++i) {
         if ((pages[i] != 0) == allocating) {
-            return false;
+            return {};
         }
     }
 
     // Group adjacent host pages that need the same VM operations. Delay updating
     // the 4 KiB metadata until each host operation has succeeded.
+    GuestRange invalidate = region;
     std::vector<HostRun> runs;
     for (size_t i = first & ~(PagesPerHostPage - 1); i < last; i += PagesPerHostPage) {
         const auto before = host_flags(i);
         uint8_t after = 0;
         for (size_t p = i; p < i + PagesPerHostPage; ++p) {
             after |= (p >= first && p < last) ? replacement : pages[p];
+        }
+        // Writable neighbors change whether existing code needs byte checks.
+        if (((before ^ after) & X86B_PROT_W) && (before & after & X86B_PROT_X)) {
+            invalidate.start = std::min<uint64_t>(invalidate.start, i * GuestPage);
+            invalidate.end = std::max<uint64_t>(invalidate.end, (i + PagesPerHostPage) * GuestPage);
         }
         if (!runs.empty() && runs.back().before == before && runs.back().after == after) {
             runs.back().last += PagesPerHostPage;
@@ -168,7 +175,7 @@ bool GuestMemory::change(GuestRange region, uint8_t replacement, bool allocating
                 std::abort();
             }
         }
-        return false;
+        return {};
     }
 
     std::fill(pages.begin() + first, pages.begin() + last, replacement);
@@ -179,7 +186,7 @@ bool GuestMemory::change(GuestRange region, uint8_t replacement, bool allocating
             }
         }
     }
-    return true;
+    return invalidate;
 }
 
 FEXCore::HLE::ExecutableRangeInfo GuestMemory::executable(uint64_t address) {

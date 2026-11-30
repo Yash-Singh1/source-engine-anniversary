@@ -13,3 +13,38 @@ walk 768 KiB, 8000000 nodes visited, arm64 36.822 ms, i386/FEX 48.323 ms, 1.31x,
 
 Existing core round-trip fixture spot check
 1000000 host->guest->host stub->guest->host round trips in 0.183300 s (5455525/s, 183.3 ns/trip)
+
+Page-aware SMC validation, same Apple M5 Pro and macOS 26.5.2
+Release build, Apple Clang 21.0.0 host and Homebrew Clang 23.1.6 guest.
+Each row is the median of nine calls following warm-up. Both columns use
+identical benchmark objects and the RX-only layout. The before executable
+links the original core archive, which used full validation on every page.
+
+                         Before (ms)                 After (ms)
+                        arm64     FEX   ratio      arm64     FEX   ratio
+ConcatTransforms       12.759 265.942  20.84x     13.002  28.935   2.23x
+Walk, 12 KiB           17.437  29.352   1.68x     17.532  19.761   1.13x
+Walk, 768 KiB          37.340  42.651   1.14x     36.642  38.846   1.06x
+Scalar SSE              4.609  56.572  12.27x      4.271   6.652   1.56x
+REP copy and clear      2.206   3.584   1.63x      2.222   2.408   1.08x
+
+With the updated core and --shared-code-page, ConcatTransforms took 267.206 ms
+and scalar SSE took 53.550 ms. Both kernels shared a host page with writable
+data, so the JIT still checked their instruction bytes. Forcing full SMC with
+the same layout took 265.931 ms and 54.518 ms, respectively.
+
+On RX-only pages, X86B_STRICT_TSO=1 took 85.459 ms for ConcatTransforms,
+39.978 ms for scalar SSE and 20.769 ms for REP copy and clear. In local
+diagnostic builds, disabling integer TSO or multiblock separately put
+ConcatTransforms at 29.016 ms and 29.594 ms, respectively, versus 30.027 ms
+with both on.
+
+The i386 object has packed SSE multiplies and additions for the matrix loop,
+scalar MULSS and ADDSS for the scalar loop, and REP MOVSL and REP STOSL for
+the copy and clear loop. The matrix loop uses unaligned SSE load/store
+opcodes. It has no x87 arithmetic. An instrumented bridge copied the emitted
+ARM64 for the first matrix translation from FEX's lookup cache. LLVM
+disassembly counted 153 CRC32 instructions with full validation and zero
+for RX-only code under page-aware validation. Both dumps have nine NEON
+FMUL instructions and nine NEON FADD instructions. The emitted span before
+the JIT metadata tail went from 14,052 bytes to 684 bytes.

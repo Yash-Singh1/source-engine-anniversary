@@ -20,8 +20,8 @@ ctest --test-dir x86bridge/build -V
 
 Build with Apple Clang, Python 3.9 or newer, CMake and Ninja on arm64 macOS.
 The default deployment target is macOS 15. The tests use Homebrew LLVM
-`clang` and `llvm-objcopy` to assemble a relocation-free i386 COFF fixture and
-extract its `.text`. Set `X86B_BUILD_TESTS=OFF` for a library-only build.
+tools to build relocation-free i386 COFF fixtures and extract their `.text`.
+Set `X86B_BUILD_TESTS=OFF` for a library-only build.
 Consumers can link the `x86bridge` CMake target. It links FEXCore's static
 dependencies alongside `build/core/libx86bridge.a`.
 
@@ -32,9 +32,12 @@ dependencies alongside `build/core/libx86bridge.a`.
   stays inaccessible.
 - The allocator tracks ownership and requested protections in 4 KiB units.
   Darwin data access uses the union on each 16 KiB host page. FEX separately
-  checks the 4 KiB execute permission and runs with full self-modifying-code
-  validation. Protection changes and explicit invalidations update FEX's
-  shared translations and thread-local lookups.
+  checks the 4 KiB execute permission. On an executable guest page, FEX checks
+  each instruction's bytes if any of the four subpages make the host page
+  writable. A mapping change that adds or removes host write access also
+  invalidates translations covering its executable neighbors. Protection
+  changes and explicit invalidations update shared translations and thread-local
+  lookups.
 - A host thread gets one 1 MiB guest stack with a 16 KiB lower guard, a FEX
   thread, and an FS selector on first use. The attach and detach hooks can
   call the guest. PE owns the TEB data and stores its pointer with
@@ -76,6 +79,33 @@ alternate guest stack are outside this build. Callers must coordinate changes
 to code and memory with any threads actively executing or using those ranges.
 This build has only been exercised headless with the test fixture.
 
+## Guest CPU settings
+
+The old `SMCChecks=full` default inserted a CRC check before every guest
+instruction. The bridge now uses `SMCChecks=mtrack` and reports writable code
+through FEX's `NeedsCodeValidation` hook. Read-only host pages rely on Darwin's
+write protection and the bridge's mapping invalidation. RWX guest pages and RX
+guest pages that share a 16 KiB host page with writable data still get byte
+checks. The shared-page benchmark models this case. Set `X86B_FULL_SMC=1` before
+calling `x86b_init` to restore checks on every page.
+
+The bridge keeps FEX's integer TSO emulation on. Apple Silicon with
+`FEAT_LRCPC2` gets acquire loads and release stores with immediate offsets.
+The Darwin signal handler keeps FEX's half-barrier backpatch for unaligned
+integer accesses that trap. That preserves ordering on the backpatched path,
+with atomicity limited by the resulting Arm load or store. This macOS embedding
+uses software ordering. Apple documents hardware TSO for
+[virtualized Linux](https://developer.apple.com/documentation/virtualization/accelerating-the-performance-of-rosetta).
+
+By default, the bridge keeps FEX's existing weaker ordering for floating-point
+and SIMD memory operations, and for REP MOVS and REP STOS. Guest code that uses
+those accesses to synchronize without explicit fences can observe weaker
+ordering than on x86. Set `X86B_STRICT_TSO=1` before `x86b_init` to enable both
+`VectorTSOEnabled` and `MemcpySetTSOEnabled`. That adds barriers around FP/SIMD
+memory operations and uses acquire/release accesses in the string loops.
+Unaligned SIMD accesses and split locks retain FEX's atomicity limits. The
+bridge retains full x87 precision and FEX's default multiblock compilation.
+
 ## Persistent translation cache
 
 The fork has two cache paths. `EnableCodeCachingWIP` and the AOT generator
@@ -100,8 +130,13 @@ bases, the page allocator and code invalidation, and the PE context hooks.
 A child process reads guest address zero and the test checks its symbolized
 report, recovered ECX, and termination by SIGABRT.
 
-All three CTest targets passed in the clean Release build. The functional and
-null-fault targets also passed 100 consecutive runs each.
+The kernel benchmark runs under CTest and checks guest results against native
+results for ConcatTransforms, a scalar SSE transform loop, two dependent pointer
+walks, and a REP MOVS/STOS workload. It reports timings without asserting a
+speed ratio. Run `bash x86bridge/proto-guest/bench.sh` against a configured
+Release build. Pass `--shared-code-page` to put code and writable data on the
+same host page. The functional test also covers an RX page that becomes writable
+when a neighbor is mapped or reprotected.
 
 On an Apple M5 Pro with macOS 26.5.2, the single-thread Release benchmark had a
 median of **5.18 million round trips/s** or **193 ns per trip** across five runs

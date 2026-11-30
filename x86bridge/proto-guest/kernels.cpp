@@ -46,3 +46,41 @@ extern "C" Word walk_nodes(const Node *nodes, Word rounds, Word seed) {
     }
     return total;
 }
+
+extern "C" Word transform_points(float *output, const Vector3 *points, const float *row, Word rounds) {
+    for (Word r = 0; r < rounds; ++r) {
+        // Blend one component of a bone-space transform into each output.
+#pragma clang loop vectorize(disable) interleave(disable) unroll(disable)
+        for (Word n = 0; n < PointCount; ++n) {
+            const auto &point = points[n];
+            const float transformed = point.x * row[0] + point.y * row[1] + point.z * row[2] + row[3];
+            output[n] = transformed + output[n] * row[4];
+        }
+    }
+    Word result;
+    __builtin_memcpy(&result, &output[0], sizeof(result));
+    return result;
+}
+
+extern "C" Word copy_clear(Word *output, const Word *input, Word rounds) {
+    Word result = 0;
+    for (Word r = 0; r < rounds; ++r) {
+        Word *copy = output;
+        Word *clear = output + CopyWords;
+        const auto byte = r & 255;
+#if defined(__i386__)
+        // Exercise the Windows-style string instructions without an imported CRT.
+        const Word *src = input;
+        Word count = CopyWords;
+        asm volatile("rep movsl" : "+D"(copy), "+S"(src), "+c"(count) :: "memory");
+        count = CopyWords;
+        asm volatile("rep stosl" : "+D"(clear), "+c"(count) : "a"(byte * 0x01010101u) : "memory");
+#else
+        __builtin_memcpy_inline(copy, input, CopyWords * sizeof(Word));
+        __builtin_memset(clear, byte, CopyWords * sizeof(Word));
+        asm volatile("" ::: "memory");
+#endif
+        result += output[r % CopyWords] ^ output[CopyWords + r % CopyWords];
+    }
+    return result;
+}

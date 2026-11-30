@@ -7,3 +7,10 @@ struct Node { Word next; Word flags; Word weight; };
 
 extern "C" Word transform_batch(MatrixBatch *, const matrix3x4_t *, Word);
 extern "C" Word walk_nodes(const Node *, Word, Word);
+
+struct Vector3 { float x, y, z; };
+constexpr Word PointCount = 256;
+constexpr Word CopyWords = 128;
+
+extern "C" Word transform_points(float *, const Vector3 *, const float *, Word);
+extern "C" Word copy_clear(Word *, const Word *, Word);
