@@ -44,6 +44,7 @@ def configure(manifest, root):
         "dx9asmtogl2", "dxabstract", "glentrypoints", "glmgr", "glmgrbasics",
         "cglmtex", "cglmfbo", "cglmprogram", "cglmbuffer", "cglmquery", "asanstubs")],
         ["TOGL_DLL_EXPORT"], (*tiers, "mathlib"))
+    sources(modules["togl"], ["x86bridge/guest-build/togl_refcount.cpp"])
     new("video_services", "video", ["video/videoservices.cpp", "public/tier0/memoverride.cpp"],
         deps=(*tiers, "tier3"))
     debug = deepcopy(modules["stdshader_dx9"])

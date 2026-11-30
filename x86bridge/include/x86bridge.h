@@ -75,6 +75,9 @@ typedef uint32_t (*x86b_host_fn)(x86b_thread *t, void *ctx);
 x86b_gptr x86b_make_host_stub(x86b_host_fn fn, void *ctx, const char *debug_name);
 uint32_t  x86b_arg(x86b_thread *t, uint32_t index);
 
+// Number of guest-to-host stubs entered by this thread.
+uint64_t x86b_host_calls(const x86b_thread *thread);
+
 // ---- diagnostics -------------------------------------------------------------------------
 typedef void (*x86b_log_fn)(const char *msg);
 void x86b_set_log(x86b_log_fn fn);

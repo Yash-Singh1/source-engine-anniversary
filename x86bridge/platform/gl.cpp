@@ -19,6 +19,7 @@ extern "C" void glGenVertexArraysAPPLE(GLsizei, GLuint *);
 extern "C" void glDeleteVertexArraysAPPLE(GLsizei, const GLuint *);
 
 namespace x86b_platform {
+thread_local uint64_t glCalls;
 namespace {
 
 #if !defined(__arm64__) || !defined(__APPLE__)
@@ -67,6 +68,7 @@ constexpr std::array<GLenum, 4> bindingQueries{GL_ARRAY_BUFFER_BINDING, GL_ELEME
     GL_PIXEL_PACK_BUFFER_BINDING, GL_PIXEL_UNPACK_BUFFER_BINDING};
 
 struct Context {
+    GLBinding binding{};
     SDL_GLContext native = nullptr;
     CGLContextObj offscreen = nullptr;
     std::shared_ptr<ShareGroup> group;
@@ -269,6 +271,7 @@ template<Id id, class R, class... Args> struct GLThunk<id, R(Args...)> {
     }
 
     static uint32_t call(x86b_thread *t, void *native) {
+        ++glCalls;
         if constexpr (id == Id::glBindVertexArray || id == Id::glGenVertexArrays ||
                       id == Id::glDeleteVertexArrays) {
             if (current && current->legacy) {
@@ -468,6 +471,14 @@ bool glOffscreen() {
     return driver && std::strcmp(driver, "offscreen") == 0;
 }
 
+GLBinding glCurrentBinding() {
+    return current ? current->binding : GLBinding{};
+}
+
+void *glNativeProc(const char *name) {
+    return nativeProc(name);
+}
+
 void glRecordAttribute(SDL_GLattr attr, int value) {
     switch (attr) {
         case SDL_GL_CONTEXT_PROFILE_MASK: requestedProfile = value; break;
@@ -516,6 +527,7 @@ x86b_gptr glCreate(SDL_Window *window) {
     }
     std::lock_guard lock(contextsMutex);
     const auto token = nextContext++;
+    record->binding = {window, token};
     current = record.get();
     const auto getString = reinterpret_cast<GetStringProc>(nativeProc("glGetString"));
     const auto *version = getString ? reinterpret_cast<const char *>(getString(GL_VERSION)) : nullptr;

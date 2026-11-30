@@ -1,4 +1,7 @@
 // x86bridge-run: start the PE32 guest engine (hl2.exe) on the macOS main thread.
+#ifdef X86BRIDGE_NATIVE_TOGL
+#include "x86bridge_togl.h"
+#endif
 #include "quiet_crashes.h"
 #include "x86bridge_pe.h"
 #include "x86bridge_platform.h"
@@ -182,6 +185,14 @@ int main(int argc, char **argv) {
     config.executable = executablePath.c_str();
     config.command_line = commandLine.c_str();
     config.resolve = x86b_platform_resolve;
+    if (const char *renderer = std::getenv("X86B_TOGL"); renderer && std::string_view(renderer) == "native") {
+#ifdef X86BRIDGE_NATIVE_TOGL
+        if (!x86b_togl_init(argc, argv)) fail("cannot initialize the native togl bridge");
+        config.resolve = x86b_togl_resolve;
+#else
+        fail("native togl requires X86B_NATIVE_SOURCE_BUILD at configure time");
+#endif
+    }
     config.log = logLine;
     config.has_module = x86b_platform_has_module;
     config.guest_bin_directory = guestBin.c_str();

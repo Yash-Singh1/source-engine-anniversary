@@ -557,6 +557,8 @@ x86b_gptr x86b_make_host_stub(x86b_host_fn fn, void *ctx, const char *debug_name
     return gate;
 }
 
+uint64_t x86b_host_calls(const x86b_thread *thread) { return thread->host_calls; }
+
 uint32_t x86b_arg(x86b_thread *thread, uint32_t index) {
     return read_stack(thread, uint64_t{x86b_get_reg(thread, X86B_ESP)} + (uint64_t{index} + 1) * 4);
 }
@@ -637,6 +639,7 @@ x86b_value x86b_call(x86b_gptr function, const x86b_call_desc *desc) {
         const auto target = read_stack(thread, stub_sp);
         std::optional<x86b_cpu_context> resume;
         auto *previous_resume = std::exchange(thread->resume_target, &resume);
+        ++thread->host_calls;
         const uint32_t pop = stub->fn(thread, stub->user);
         thread->resume_target = previous_resume;
         if (resume) {

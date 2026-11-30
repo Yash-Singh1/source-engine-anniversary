@@ -13,6 +13,7 @@
 #include <vector>
 
 namespace x86b_platform {
+thread_local uint64_t d3dCalls;
 namespace {
 bool background = false;
 } // namespace
@@ -354,9 +355,22 @@ void frameStats(std::chrono::steady_clock::time_point before) {
     static Clock::time_point start, last;
     static std::vector<double> frames;
     static double swapping = 0;
+    static uint64_t hostCount, glCount, d3dCount;
+    thread_local uint64_t lastHost, lastGL, lastD3D;
+    thread_local bool haveCounts;
     static std::mutex mutex;
     std::lock_guard lock(mutex);
     const auto now = Clock::now();
+    const auto host = x86b_host_calls(x86b_current_thread());
+    if (haveCounts) {
+        hostCount += host - lastHost;
+        glCount += glCalls - lastGL;
+        d3dCount += d3dCalls - lastD3D;
+    }
+    lastHost = host;
+    lastGL = glCalls;
+    lastD3D = d3dCalls;
+    haveCounts = true;
     const auto milliseconds = [](Clock::duration d) { return std::chrono::duration<double, std::milli>(d).count(); };
     if (last == Clock::time_point{}) {
         start = last = now;
@@ -372,17 +386,16 @@ void frameStats(std::chrono::steady_clock::time_point before) {
     fprintf(stderr, "x86bridge frames: %zu in %.1f s = %.1f fps, ms p50 %.2f p95 %.2f p99 %.2f max %.1f, swap %.2f\n",
             frames.size(), elapsed / 1000, frames.size() * 1000 / elapsed, at(.5), at(.95), at(.99),
             frames.back(), swapping / frames.size());
+    fprintf(stderr, "x86bridge crossings/frame: host %.0f, GL %.0f, D3D9 %.0f\n",
+            double(hostCount) / frames.size(), double(glCount) / frames.size(), double(d3dCount) / frames.size());
+    hostCount = glCount = d3dCount = 0;
     frames.clear();
     swapping = 0;
     start = now;
 }
 
 uint32_t glSwapWindow(x86b_thread *t, void *) {
-    if (!glOffscreen()) {
-        const auto before = std::chrono::steady_clock::now();
-        SDL_GL_SwapWindow(arg<SDL_Window *>(t, 0));
-        frameStats(before);
-    }
+    swapWindow(arg<SDL_Window *>(t, 0));
     return 0;
 }
 
@@ -465,6 +478,13 @@ Entry *const tables[]{sdlEntries, audioEntries, eventEntries};
 std::mutex lookupMutex;
 bool active = false;
 } // namespace
+
+void swapWindow(SDL_Window *window) {
+    if (glOffscreen()) return;
+    const auto before = std::chrono::steady_clock::now();
+    SDL_GL_SwapWindow(window);
+    frameStats(before);
+}
 } // namespace x86b_platform
 
 using namespace x86b_platform;

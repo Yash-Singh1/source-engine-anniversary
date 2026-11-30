@@ -73,6 +73,7 @@ struct x86b_thread {
     void *user{};
     x86b_thread_hook hook{};
     unsigned call_depth{};
+    uint64_t host_calls{};
     std::array<x86b::StubCacheEntry, 512> stub_cache{};
     void *callret_mapping{};
     void *signal_stack{};

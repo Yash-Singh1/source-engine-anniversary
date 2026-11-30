@@ -49,3 +49,14 @@ target_link_libraries(x86b_kernel_bench PRIVATE x86bridge)
 
 add_test(NAME x86bridge-kernels COMMAND x86b_kernel_bench "${bench_blob}")
 set_tests_properties(x86bridge-kernels PROPERTIES TIMEOUT 30)
+
+if(TARGET x86bridge_native_togl)
+  add_executable(x86b_native_togl_tests native_togl.cpp)
+  target_link_libraries(x86b_native_togl_tests PRIVATE x86bridge_native_togl x86bridge_platform)
+  foreach(lib tier0 vstdlib)
+    set_property(TARGET x86b_native_togl_tests APPEND PROPERTY BUILD_RPATH "${X86B_NATIVE_SOURCE_BUILD}/${lib}")
+  endforeach()
+  add_test(NAME x86bridge-native-togl COMMAND x86b_native_togl_tests)
+  set_tests_properties(x86bridge-native-togl PROPERTIES TIMEOUT 30
+    ENVIRONMENT "SDL_VIDEODRIVER=offscreen;SDL_AUDIODRIVER=dummy")
+endif()

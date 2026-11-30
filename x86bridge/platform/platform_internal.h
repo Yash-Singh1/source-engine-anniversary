@@ -3,7 +3,9 @@
 #include <SDL.h>
 
 #include "x86bridge_platform.h"
+#include "native_gl.h"
 #include <bit>
+#include <chrono>
 #include <cstdint>
 #include <cstring>
 #include <pthread.h>
@@ -21,9 +23,6 @@ struct GuestBlock {
     void *data() const { return x86b_host(address); }
 };
 
-// Set by x86b_platform_set_background.
-bool backgroundMode();
-
 x86b_gptr stableString(const char *text);
 x86b_gptr ownedString(const char *text, size_t length);
 void freeOwned(x86b_gptr address);
@@ -39,7 +38,6 @@ template<> inline constexpr char handleKind<SDL_RWops *> = 'r';
 template<> inline constexpr char handleKind<SDL_Surface *> = 's';
 
 x86b_gptr saveHandle(char kind, const void *handle);
-void *getHandle(char kind, x86b_gptr token);
 void forgetHandle(char kind, x86b_gptr token);
 void clearHandles(const char *kinds);
 
@@ -94,7 +92,6 @@ struct Entry {
 
 x86b_gptr glProc(const char *name);
 x86b_gptr glCreate(SDL_Window *window);
-int glMakeCurrent(SDL_Window *window, x86b_gptr context);
 void glDelete(x86b_gptr context);
 bool glOffscreen();
 void glRecordAttribute(SDL_GLattr attr, int value);
