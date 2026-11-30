@@ -1,0 +1,15 @@
+--- vgui2/vgui_surfacelib/FontManager.cpp
++++ vgui2/vgui_surfacelib/FontManager.cpp
+@@ -36,7 +36,12 @@
+ //-----------------------------------------------------------------------------
+ bool UseFreetypeFonts()
+ {
++#ifdef X86BRIDGE_GUEST
++	// The guest has no GDI rasteriser, so every font goes through FreeType.
++	return true;
++#else
+ 	return CommandLine()->CheckParm( "-freetype" ) != NULL;
++#endif
+ }
+ #line 27
+ 

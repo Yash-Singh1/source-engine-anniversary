@@ -1,0 +1,14 @@
+--- vgui2/src/Scheme.cpp
++++ vgui2/src/Scheme.cpp
+@@ -428,6 +428,11 @@
+ 			data->ProcessResolutionKeys( "_minmode" );
+ 		}
+ 	}
++#ifdef X86BRIDGE_GUEST
++	// The _lodef and _hidef keys are for the 360, as in BuildGroup. Applying them
++	// on PC moves SDK 2013 mods' main menu titles over their menu entries.
++	if ( IsX360() )
++#endif
+ 	data->ProcessResolutionKeys( g_pSurface->GetResolutionKey() );
+ 	if( g_pIVgui->GetVRMode() )
+ 	{

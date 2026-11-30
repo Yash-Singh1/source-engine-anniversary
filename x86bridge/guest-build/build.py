@@ -3,11 +3,13 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
+import hmac
 import json
 import os
 from pathlib import Path
 import shlex
 import shutil
+import struct
 import subprocess
 
 from modules import TARGETS, configure
@@ -32,8 +34,17 @@ SYSTEM = ["-idirafter", VS / "VC/include", "-idirafter", VS / "sdk71a/Include"]
 FLAGS = ["-O2", "-fno-stack-protector", "-fno-sized-deallocation", "-fno-threadsafe-statics",
          "-ffunction-sections", "-fdata-sections", "-ffp-contract=off", "-msse2", "-Wno-everything",
          "-Xclang", "--dependent-lib=libcmt", "-MMD"]
+# MSVC binds a virtual call made from a constructor of a __declspec(novtable) class directly,
+# so the unset vtable pointer is never read. Clang keeps the indirect call (Crypto++'s
+# IteratedHashWithStaticTransform() calls this->Init()), so define the keyword away and
+# let every constructor store its vtable pointer. Object layouts do not change.
 DEFINES = ["BYTEMATCH_RETAIL", "X86BRIDGE_GUEST", "NO_X360_XDK", "USE_SDL", "DX_TO_GL_ABSTRACTION",
-           "GL_GLEXT_PROTOTYPES", "__PRFCHWINTRIN_H", "RAD_TELEMETRY_DISABLED"]
+           "GL_GLEXT_PROTOTYPES", "__PRFCHWINTRIN_H", "RAD_TELEMETRY_DISABLED", "novtable="]
+# Modules that statically link Crypto++ get its DllMain, which verifies the module MAC.
+# A preferred base keeps the in-memory half of that check valid (no relocation).
+CRYPTO_BASES = {"filesystem_stdio": 0x2A000000, "GameUI": 0x2C000000}
+CRYPTO_DUMMY_MAC = b"MAC_51f34b8db820ae8\0"
+CRYPTO_MAC_KEY = bytes.fromhex("471e339665b16aed0bf86bfd016505cc")
 MODULES = configure(json.loads((ROOT / "devtools/bytematch/manifests/retail-win32.json")
                                .read_text())["modules"], ROOT)
 
@@ -139,6 +150,31 @@ def case_path(directory, filename):
     return next((p for p in directory.iterdir() if p.name.lower() == filename.lower()), expected)
 
 
+def seal_crypto_mac(binary):
+    """Store the real module MAC over Crypto++'s dummy, as its FIPS build step does.
+
+    Mirrors the on-disk hash in fipstest.cpp IntegrityCheckModule: HMAC-SHA1 of the file
+    without the PE checksum, the certificate directory and table, and the stored MAC.
+    """
+    data = bytearray(binary.read_bytes())
+    where = data.find(CRYPTO_DUMMY_MAC)
+    if where < 0 or data.find(CRYPTO_DUMMY_MAC, where + 1) >= 0:
+        return False
+    optional = struct.unpack_from("<I", data, 0x3C)[0] + 24
+    certificate = optional + 96 + 4 * 8
+    table, size = struct.unpack_from("<II", data, certificate)
+    skip = [(optional + 64, 4), (certificate, 8), (table, size), (where, len(CRYPTO_DUMMY_MAC))]
+    digest = hmac.new(CRYPTO_MAC_KEY, digestmod=hashlib.sha1)
+    position = 0
+    for start, length in sorted(r for r in skip if r[1]):
+        digest.update(data[position:start])
+        position = start + length
+    digest.update(data[position:])
+    data[where:where + len(CRYPTO_DUMMY_MAC)] = digest.digest()
+    binary.write_bytes(data)
+    return True
+
+
 def dependency(lib):
     if "project" in lib and lib["project"] in MODULES:
         name = MODULES[lib["project"]]["output"]
@@ -195,10 +231,19 @@ def link_module(name, objects):
         if res.exists():
             objects.append(res)
     mode = ["/dll", f"/implib:{implib}"] if dll else []
-    return invoke([LLD, *mode, "/machine:x86", "/incremental:no", "/manifest:no", "/safeseh:no",
+    crypto = dll and any(p.name == "cryptlib.lib" for p in libs)
+    if crypto:
+        mode.append(f"/base:{CRYPTO_BASES[name]:#x}")
+    mode.append(f"/map:{OUT / 'map' / (output + '.map')}")
+    if not invoke([LLD, *mode, "/machine:x86", "/incremental:no", "/manifest:no", "/safeseh:no",
                    "/opt:ref", "/errorlimit:0", "/nodefaultlib:libc.lib", "/largeaddressaware", "/subsystem:windows", f"/out:{binary}",
                    f"/libpath:{VC}", f"/libpath:{SDK}", *objects, *libs, *systems,
-                   "libcmt.lib", "libcpmt.lib", "oldnames.lib"], log)
+                   "libcmt.lib", "libcpmt.lib", "oldnames.lib"], log):
+        return False
+    if crypto and not seal_crypto_mac(binary):
+        print(f"  cannot find the Crypto++ module MAC placeholder in {binary.name}", flush=True)
+        return False
+    return True
 
 
 def main():
@@ -215,7 +260,7 @@ def main():
         parser.error(f"Unknown modules: {', '.join(sorted(unknown))}")
     names = order(args.modules or TARGETS)
     vfs = overlay()
-    for folder in ("obj", "bin", "lib"):
+    for folder in ("obj", "bin", "lib", "map"):
         (OUT / folder).mkdir(exist_ok=True)
     results = {name: [] for name in names}
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:

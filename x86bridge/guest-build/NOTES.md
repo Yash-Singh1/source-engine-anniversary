@@ -30,10 +30,38 @@ The build uses Clang's i686 Windows MSVC target with VS2013 Update 5 compatibili
 - The other Source modules are `datacache`, `vphysics`, `inputsystem`, `vgui2`, `vguimatsurface`, `soundemittersystem`, `scenefilecache`, `GameUI`, `ServerBrowser`, `video_services` and `bsppack`. The build copies the four local Windows font dependency DLLs to `out/bin`.
 - This profile uses the HL2 client launcher. Replay, Workshop, video codec plugins and a dedicated-server executable are outside the RTBR single-player package. Video services expose the normal factory with no bundled video codecs. Steam initialization returns failure and Steam interfaces return null. Shell launch, Win32 IME and minidumps are disabled. Win32 APIs still cover the CRT, engine services, simple registry settings and legacy UI calls.
 
+## Guest-only source changes found by running it
+
+- Every module is compiled with `-Dnovtable=`. MSVC binds virtual calls made in a
+  constructor of a `__declspec(novtable)` class directly; Clang emits the indirect
+  call through the vtable pointer that `novtable` left unset. Crypto++'s
+  `IteratedHashWithStaticTransform()` calls `this->Init()` and faulted in
+  `filesystem_stdio.dll` and `GameUI.dll`.
+- Those two DLLs link Crypto++'s DLL entry point, which checks a module MAC and
+  runs known-answer tests at load. The build writes the real MAC over the library's
+  placeholder after linking and gives each DLL its own preferred base, so both the
+  in-memory and on-disk checks pass.
+- `togl` runs without sampler objects, as the macOS build does: the host GL 2.1
+  profile exports `glGenSamplers` and rejects it.
+- `togl` also takes the macOS buffer upload path: dynamic buffers are mapped and
+  flushed through `GL_APPLE_flush_buffer_range` without synchronisation. The
+  Windows path's `glBufferSubData` waited for the GPU on the render thread; on
+  the RTBR intro this raised the frame rate from about 40-120 to 170-230 fps.
+- `vgui2` applies the 360-only `_lodef`/`_hidef` scheme keys only on the 360, as
+  `vgui_controls` does. On PC they moved the mod's main menu title over its menu.
+  The native engine's `vgui2/src/Scheme.cpp` still applies them.
+- The guest has no GDI rasteriser. `vgui_surfacelib` always uses FreeType, and
+  Windows system font names resolve to the Microsoft fonts macOS ships in
+  `/System/Library/Fonts/Supplemental` unless fontconfig has a registered game
+  font of that name.
+
+Each link writes `out/map/<name>.map`. `symbolize.py` names `module.dll+0xRVA`
+locations from those maps.
+
 ## ABI and static checks
 
 The guest profile removes the SDL mouse-delta insertion from the engine client table. It makes the material backend query and shader fog-combo query nonvirtual and moves the GL shader-cache preload into the shader device's initialization. Guest shaders use the legacy pixel fog combo query. The VGUI surface has the SDK's typed HTML-controller return. Allocator registration uses signed 32-bit sizes. The Mapbase flashlight record has `m_bAlwaysDraw` at offset 112, `m_bScissor` at offset 113, and a total size of 132 bytes. Existing tail extensions keep the Mapbase slot prefixes intact.
 
 `inventory.py` inspects PE32 IATs, including delay imports. It checks imports between packaged images and RTBR's imports from the tier and Steam DLLs. Reports are in `out/imports/`, `out/win32-imports-needed.txt`, `out/platform-imports.txt` and `out/rtbr-export-check.tsv`. The Win32 list covers PE imports. Runtime DLL and symbol lookups require separate loader coverage. The GL list comes from the preprocessed guest togl table and records signatures, extension groups and required flags. `check_abi.py` writes compiler dumps and the comparison table under `out/abi/`.
 
-The remaining integration checks are loading the guest images under FEX with the Win32 and SDL thunks, probing RTBR's private VScript, GamepadUI and shader interfaces, and testing togl against the host GL context. The static checks do not exercise these paths.
+The runner boots the images under FEX with the Win32 and SDL thunks and renders RTBR with togl on the host GL context (see `../runner/NOTES.md`). The static checks do not exercise those paths. RTBR's GamepadUI interface has not been exercised.

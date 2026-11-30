@@ -1,0 +1,58 @@
+--- togl/linuxwin/glmgr.cpp
++++ togl/linuxwin/glmgr.cpp
+@@ -1869,7 +1869,7 @@
+ 	}
+ 		
+ 	// bind texture and sampling params
+-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
++#if defined( BYTEMATCH_RETAIL ) && !defined( OSX ) && !defined( X86BRIDGE_GUEST )
+ 	GLMTexSampler prevSampler = m_samplers[15];
+ 	GLMTexSamplingParams samp;
+ 	memset( &samp, 0, sizeof( samp ) );
+@@ -1925,7 +1925,7 @@
+ 
+ 	gGL->glDisableVertexAttribArray( 0 );
+ 	
+-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
++#if defined( BYTEMATCH_RETAIL ) && !defined( OSX ) && !defined( X86BRIDGE_GUEST )
+ 	gGL->glBindSampler( 15, FindSamplerObject( prevSampler.m_samp ) );
+ 	BindTexToTMU( prevSampler.m_pBoundTex, 15 );
+ #else
+@@ -2697,6 +2697,11 @@
+ GLMContext::GLMContext( IDirect3DDevice9 *pDevice, GLMDisplayParams *params )
+ {
+ #if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
++#if defined( X86BRIDGE_GUEST )
++	// macOS exports glGenSamplers in its GL 2.1 profile but rejects it, so take the
++	// per-texture sampling state path the native macOS togl uses.
++	m_bUseSamplerObjects = false;
++#else
+ 	m_bUseSamplerObjects = true;
+ 	if ( CommandLine()->CheckParm( "-gl_disablesamplerobjects" ) )
+ 	{
+@@ -2706,6 +2711,7 @@
+ 	{
+ 		m_bUseSamplerObjects = true;
+ 	}
++#endif
+ 	GLMDebugPrintf( "GL sampler object usage: %s\n", m_bUseSamplerObjects ? "ENABLED" : "DISABLED" );
+ 
+ 	m_bPreferMapBufferRange = false;
+@@ -2880,7 +2886,7 @@
+ 	m_texLayoutTable = new CGLMTexLayoutTable;
+ 
+ #ifndef OSX
+-#if !defined( BYTEMATCH_RETAIL ) || defined( OSX )
++#if !defined( BYTEMATCH_RETAIL ) || defined( OSX ) || defined( X86BRIDGE_GUEST )
+ 	if ( m_bUseSamplerObjects )
+ #endif
+ 	{
+@@ -3166,7 +3172,7 @@
+ 		}
+ #endif
+ 	}
+-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
++#if defined( BYTEMATCH_RETAIL ) && !defined( OSX ) && !defined( X86BRIDGE_GUEST )
+ 	for( int i=0; i< cSamplerObjectHashSize; i++)
+ 	{
+ 		gGL->glDeleteSamplers( 1, &m_samplerObjectHash[i].m_samplerObject );
