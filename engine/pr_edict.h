@@ -25,6 +25,10 @@ int NUM_FOR_EDICT(const edict_t *e);
 
 void ED_AllowImmediateReuse();
 
+// The edict's ServerClass, as edict->GetNetworkable()->GetServerClass() gives it.
+class ServerClass;
+ServerClass *ED_GetServerClass( edict_t *e );
+
 #endif
 
 

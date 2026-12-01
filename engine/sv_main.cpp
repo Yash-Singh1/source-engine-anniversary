@@ -1990,7 +1990,7 @@ void SV_CreateBaseline (void)
 			if ( edict->IsFree() || !edict->GetUnknown() )
 				continue;
 
-			ServerClass *pClass   = edict->GetNetworkable() ? edict->GetNetworkable()->GetServerClass() : 0;
+			ServerClass *pClass   = ED_GetServerClass( edict );
 
 			if ( !pClass )
 			{

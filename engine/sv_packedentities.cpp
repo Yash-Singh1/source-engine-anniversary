@@ -7,6 +7,7 @@
 
 
 #include "server_pch.h"
+#include "pr_edict.h"
 #include "client.h"
 #include "sv_packedentities.h"
 #include "bspfile.h"
@@ -66,7 +67,7 @@ void SV_EnsureInstanceBaseline( ServerClass *pServerClass, int iEdict, const voi
 		("SV_EnsureInstanceBaseline: edict %d missing ent", iEdict)
 	);
 
-	ServerClass *pClass = pEnt->GetNetworkable()->GetServerClass();
+	ServerClass *pClass = ED_GetServerClass( pEnt );
 
 	// See if we already have a baseline for this class.
 	if ( pClass->m_InstanceBaselineIndex == INVALID_STRING_INDEX )
@@ -336,7 +337,7 @@ SendTable* GetEntSendTable(edict_t *pEdict)
 {
 	if ( pEdict->GetNetworkable() )
 	{
-		ServerClass *pClass = pEdict->GetNetworkable()->GetServerClass();
+		ServerClass *pClass = ED_GetServerClass( pEdict );
 		if ( pClass )
 		{
 			return pClass->m_pTable;

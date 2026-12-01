@@ -43,6 +43,61 @@ static ConVar		sv_useexplicitdelete( "sv_useexplicitdelete", "1", FCVAR_DEVELOPM
 static ConVar		sv_lowedict_threshold( "sv_lowedict_threshold", "8", FCVAR_NONE, "When only this many edicts are free, take the action specified by sv_lowedict_action.", true, 0, true, MAX_EDICTS );
 static ConVar		sv_lowedict_action( "sv_lowedict_action", "0", FCVAR_NONE, "0 - no action, 1 - warn to log file, 2 - attempt to restart the game, if applicable, 3 - restart the map, 4 - go to the next map in the map cycle.", true, 0, true, 4 );
 
+//-----------------------------------------------------------------------------
+// Server classes of entities that are guest objects (a 32-bit game library run through
+// x86bridge): every question is a call into the guest, and the engine asks for every
+// entity several times a tick. An entity's class never changes, so the answer is kept for
+// the entity, named by its edict, network serial number and guest addresses, and dropped
+// whenever the edict is allocated or freed.
+//-----------------------------------------------------------------------------
+#ifdef GUESTWINDOW_REFS
+struct EdictServerClass_t
+{
+	uint32 nNetworkable;
+	IServerUnknown *pUnknown;
+	int nSerial;
+	ServerClass *pClass;
+};
+static EdictServerClass_t s_EdictServerClass[MAX_EDICTS];
+
+static void ED_ForgetServerClass( int iEdict )
+{
+	if ( iEdict >= 0 && iEdict < MAX_EDICTS )
+		s_EdictServerClass[iEdict].pClass = NULL;
+}
+
+ServerClass *ED_GetServerClass( edict_t *e )
+{
+	IServerNetworkable *pNetworkable = e->GetNetworkable();
+	if ( !pNetworkable )
+		return NULL;
+	const uint32 nNetworkable = e->m_pNetworkable.Guest();
+	const int iEdict = e->m_EdictIndex;
+	if ( nNetworkable == hostslot<IServerNetworkable>::kNative || iEdict < 0 || iEdict >= MAX_EDICTS )
+		return pNetworkable->GetServerClass();
+	EdictServerClass_t &cache = s_EdictServerClass[iEdict];
+	IServerUnknown *pUnknown = e->GetUnknown();
+	if ( cache.pClass && cache.nNetworkable == nNetworkable && cache.pUnknown == pUnknown &&
+		 cache.nSerial == e->m_NetworkSerialNumber )
+		return cache.pClass;
+	ServerClass *pClass = pNetworkable->GetServerClass();
+	cache.pClass = NULL;
+	cache.nNetworkable = nNetworkable;
+	cache.pUnknown = pUnknown;
+	cache.nSerial = e->m_NetworkSerialNumber;
+	cache.pClass = pClass;
+	return pClass;
+}
+#else
+static void ED_ForgetServerClass( int ) {}
+
+ServerClass *ED_GetServerClass( edict_t *e )
+{
+	IServerNetworkable *pNetworkable = e->GetNetworkable();
+	return pNetworkable ? pNetworkable->GetServerClass() : NULL;
+}
+#endif
+
 /*
 =================
 ED_ClearEdict
@@ -61,6 +116,7 @@ void ED_ClearEdict( edict_t *e )
 
 	e->m_NetworkSerialNumber = -1;  // must be filled by game.dll
 	Assert( (int) e->m_EdictIndex == (e - sv.edicts) );
+	ED_ForgetServerClass( e - sv.edicts );
 }
 
 
@@ -217,6 +273,7 @@ void ED_Free (edict_t *ed)
 
 	// release the DLL entity that's attached to this edict, if any
 	serverGameEnts->FreeContainingEntity( ed );
+	ED_ForgetServerClass( ed - sv.edicts );
 
 	ed->SetFree();
 	ed->freetime = sv.GetTime();
