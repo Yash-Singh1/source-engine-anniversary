@@ -2,6 +2,7 @@
 #include "sdk_headers.h"
 #include "xb.h"
 #include "xbgen.h"
+#include "sdk_conv.h"
 #include <stdarg.h>
 
 #pragma clang diagnostic ignored "-Wunused-parameter"
@@ -10,6 +11,1135 @@
 #pragma clang diagnostic ignored "-Wcast-qual"
 
 namespace xbgen {
+
+// ==== vgui::IHTML (g2h+h2g) ========================================
+static uint32_t g2h_vgui__IHTML_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::OpenURL", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::OpenURL", 4, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->OpenURL((const char *)p0);
+    XB_CATCH(t, "vgui::IHTML::OpenURL")
+    return 4;
+}
+static uint32_t g2h_vgui__IHTML_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::StopLoading", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::StopLoading", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::vgui::IHTML *>(self)->StopLoading()) ? 1u : 0u);
+    XB_CATCH(t, "vgui::IHTML::StopLoading")
+    return 0;
+}
+static uint32_t g2h_vgui__IHTML_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::Refresh", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::Refresh", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::vgui::IHTML *>(self)->Refresh()) ? 1u : 0u);
+    XB_CATCH(t, "vgui::IHTML::Refresh")
+    return 0;
+}
+static uint32_t g2h_vgui__IHTML_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::Show", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::Show", 4, xb::RET_U32);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::vgui::IHTML *>(self)->Show((bool)p0)) ? 1u : 0u);
+    XB_CATCH(t, "vgui::IHTML::Show")
+    return 4;
+}
+static uint32_t g2h_vgui__IHTML_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::GetOpenedPage", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::GetOpenedPage", 0, xb::RET_U32);
+    XB_TRY
+        { const char *r_ = static_cast<::vgui::IHTML *>(self)->GetOpenedPage(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "vgui::IHTML::GetOpenedPage")
+    return 0;
+}
+static uint32_t g2h_vgui__IHTML_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::Obsolete_OnSize", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::Obsolete_OnSize", 16, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    auto p3 = (int32_t)(xb::arg(t, 3));
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->Obsolete_OnSize((int)p0, (int)p1, (int)p2, (int)p3);
+    XB_CATCH(t, "vgui::IHTML::Obsolete_OnSize")
+    return 16;
+}
+static uint32_t g2h_vgui__IHTML_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::GetHTMLSize", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::GetHTMLSize", 8, xb::RET_NONE);
+    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->GetHTMLSize(*p0, *p1);
+    XB_CATCH(t, "vgui::IHTML::GetHTMLSize")
+    return 8;
+}
+static uint32_t g2h_vgui__IHTML_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::Clear", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::Clear", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->Clear();
+    XB_CATCH(t, "vgui::IHTML::Clear")
+    return 0;
+}
+static uint32_t g2h_vgui__IHTML_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::AddText", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::AddText", 4, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->AddText((const char *)p0);
+    XB_CATCH(t, "vgui::IHTML::AddText")
+    return 4;
+}
+static uint32_t g2h_vgui__IHTML_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::Obsolete_OnMouse", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::Obsolete_OnMouse", 16, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    auto p3 = (int32_t)(xb::arg(t, 3));
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->Obsolete_OnMouse((vgui::MouseCode)p0, (vgui::IHTML::MOUSE_STATE)p1, (int)p2, (int)p3);
+    XB_CATCH(t, "vgui::IHTML::Obsolete_OnMouse")
+    return 16;
+}
+static uint32_t g2h_vgui__IHTML_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::Obsolete_OnChar", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::Obsolete_OnChar", 4, xb::RET_NONE);
+    auto p0 = (wchar_t)(uint16_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->Obsolete_OnChar((wchar_t)p0);
+    XB_CATCH(t, "vgui::IHTML::Obsolete_OnChar")
+    return 4;
+}
+static uint32_t g2h_vgui__IHTML_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::Obsolete_OnKeyDown", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::Obsolete_OnKeyDown", 4, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->Obsolete_OnKeyDown((vgui::KeyCode)p0);
+    XB_CATCH(t, "vgui::IHTML::Obsolete_OnKeyDown")
+    return 4;
+}
+static uint32_t g2h_vgui__IHTML_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::GetBitmap", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::GetBitmap", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::vgui::IImage *>(static_cast<const ::vgui::IImage *>((static_cast<::vgui::IHTML *>(self)->GetBitmap()))), IF_vgui__IImage));
+    XB_CATCH(t, "vgui::IHTML::GetBitmap")
+    return 0;
+}
+static uint32_t g2h_vgui__IHTML_0_13(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::SetVisible", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::SetVisible", 4, xb::RET_NONE);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->SetVisible((bool)p0);
+    XB_CATCH(t, "vgui::IHTML::SetVisible")
+    return 4;
+}
+static uint32_t g2h_vgui__IHTML_0_14(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::SetSize", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::SetSize", 8, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->SetSize((int)p0, (int)p1);
+    XB_CATCH(t, "vgui::IHTML::SetSize")
+    return 8;
+}
+static uint32_t g2h_vgui__IHTML_0_15(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::OnMouse", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::OnMouse", 20, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    auto p3 = (int32_t)(xb::arg(t, 3));
+    auto p4 = ((xb::arg(t, 4)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->OnMouse((vgui::MouseCode)p0, (vgui::IHTML::MOUSE_STATE)p1, (int)p2, (int)p3, (bool)p4);
+    XB_CATCH(t, "vgui::IHTML::OnMouse")
+    return 20;
+}
+static uint32_t g2h_vgui__IHTML_0_16(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::OnChar", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::OnChar", 8, xb::RET_NONE);
+    auto p0 = (wchar_t)(uint16_t)(xb::arg(t, 0));
+    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->OnChar((wchar_t)p0, (bool)p1);
+    XB_CATCH(t, "vgui::IHTML::OnChar")
+    return 8;
+}
+static uint32_t g2h_vgui__IHTML_0_17(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::OnKeyDown", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::OnKeyDown", 8, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->OnKeyDown((vgui::KeyCode)p0, (bool)p1);
+    XB_CATCH(t, "vgui::IHTML::OnKeyDown")
+    return 8;
+}
+static uint32_t g2h_vgui__IHTML_0_18(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::ScrollV", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::ScrollV", 4, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->ScrollV((int)p0);
+    XB_CATCH(t, "vgui::IHTML::ScrollV")
+    return 4;
+}
+static uint32_t g2h_vgui__IHTML_0_19(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::ScrollH", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::ScrollH", 4, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->ScrollH((int)p0);
+    XB_CATCH(t, "vgui::IHTML::ScrollH")
+    return 4;
+}
+static uint32_t g2h_vgui__IHTML_0_20(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::OnMouseWheeled", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::OnMouseWheeled", 8, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->OnMouseWheeled((int)p0, (bool)p1);
+    XB_CATCH(t, "vgui::IHTML::OnMouseWheeled")
+    return 8;
+}
+static uint32_t g2h_vgui__IHTML_0_21(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::OnKeyUp", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::OnKeyUp", 8, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->OnKeyUp((vgui::KeyCode)p0, (bool)p1);
+    XB_CATCH(t, "vgui::IHTML::OnKeyUp")
+    return 8;
+}
+static uint32_t g2h_vgui__IHTML_0_22(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::PostURL", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::PostURL", 8, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->PostURL((const char *)p0, (const char *)p1);
+    XB_CATCH(t, "vgui::IHTML::PostURL")
+    return 8;
+}
+static uint32_t g2h_vgui__IHTML_0_23(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::RunJavascript", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::RunJavascript", 4, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->RunJavascript((const char *)p0);
+    XB_CATCH(t, "vgui::IHTML::RunJavascript")
+    return 4;
+}
+static uint32_t g2h_vgui__IHTML_0_24(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::SetMousePosition", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::SetMousePosition", 12, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->SetMousePosition((int)p0, (int)p1, (bool)p2);
+    XB_CATCH(t, "vgui::IHTML::SetMousePosition")
+    return 12;
+}
+static uint32_t g2h_vgui__IHTML_0_25(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::SetUserAgentInfo", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::SetUserAgentInfo", 4, xb::RET_NONE);
+    xb::WStr p0(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->SetUserAgentInfo(p0.get());
+    XB_CATCH(t, "vgui::IHTML::SetUserAgentInfo")
+    return 4;
+}
+static uint32_t g2h_vgui__IHTML_0_26(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::AddHeader", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::AddHeader", 8, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->AddHeader((const char *)p0, (const char *)p1);
+    XB_CATCH(t, "vgui::IHTML::AddHeader")
+    return 8;
+}
+static uint32_t g2h_vgui__IHTML_0_27(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::SetFileDialogChoice", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::SetFileDialogChoice", 4, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->SetFileDialogChoice((const char *)p0);
+    XB_CATCH(t, "vgui::IHTML::SetFileDialogChoice")
+    return 4;
+}
+static uint32_t g2h_vgui__IHTML_0_28(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::HidePopup", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::HidePopup", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->HidePopup();
+    XB_CATCH(t, "vgui::IHTML::HidePopup")
+    return 0;
+}
+static uint32_t g2h_vgui__IHTML_0_29(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::SetHTMLFocus", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::SetHTMLFocus", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->SetHTMLFocus();
+    XB_CATCH(t, "vgui::IHTML::SetHTMLFocus")
+    return 0;
+}
+static uint32_t g2h_vgui__IHTML_0_30(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::KillHTMLFocus", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::KillHTMLFocus", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->KillHTMLFocus();
+    XB_CATCH(t, "vgui::IHTML::KillHTMLFocus")
+    return 0;
+}
+static uint32_t g2h_vgui__IHTML_0_31(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::HorizontalScrollBarSize", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::HorizontalScrollBarSize", 16, xb::RET_NONE);
+    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
+    auto *p2 = xb::gptr<int>(xb::arg(t, 2));
+    auto *p3 = xb::gptr<int>(xb::arg(t, 3));
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->HorizontalScrollBarSize(*p0, *p1, *p2, *p3);
+    XB_CATCH(t, "vgui::IHTML::HorizontalScrollBarSize")
+    return 16;
+}
+static uint32_t g2h_vgui__IHTML_0_32(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::VerticalScrollBarSize", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::VerticalScrollBarSize", 16, xb::RET_NONE);
+    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
+    auto *p2 = xb::gptr<int>(xb::arg(t, 2));
+    auto *p3 = xb::gptr<int>(xb::arg(t, 3));
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->VerticalScrollBarSize(*p0, *p1, *p2, *p3);
+    XB_CATCH(t, "vgui::IHTML::VerticalScrollBarSize")
+    return 16;
+}
+static uint32_t g2h_vgui__IHTML_0_33(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::HorizontalScroll", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::HorizontalScroll", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::vgui::IHTML *>(self)->HorizontalScroll()));
+    XB_CATCH(t, "vgui::IHTML::HorizontalScroll")
+    return 0;
+}
+static uint32_t g2h_vgui__IHTML_0_34(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::VerticalScroll", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::VerticalScroll", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::vgui::IHTML *>(self)->VerticalScroll()));
+    XB_CATCH(t, "vgui::IHTML::VerticalScroll")
+    return 0;
+}
+static uint32_t g2h_vgui__IHTML_0_35(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::HorizontalScrollMax", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::HorizontalScrollMax", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::vgui::IHTML *>(self)->HorizontalScrollMax()));
+    XB_CATCH(t, "vgui::IHTML::HorizontalScrollMax")
+    return 0;
+}
+static uint32_t g2h_vgui__IHTML_0_36(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::VerticalScrollMax", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::VerticalScrollMax", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::vgui::IHTML *>(self)->VerticalScrollMax()));
+    XB_CATCH(t, "vgui::IHTML::VerticalScrollMax")
+    return 0;
+}
+static uint32_t g2h_vgui__IHTML_0_37(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::IsHorizontalScrollBarVisible", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::IsHorizontalScrollBarVisible", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::vgui::IHTML *>(self)->IsHorizontalScrollBarVisible()) ? 1u : 0u);
+    XB_CATCH(t, "vgui::IHTML::IsHorizontalScrollBarVisible")
+    return 0;
+}
+static uint32_t g2h_vgui__IHTML_0_38(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::IsVeritcalScrollBarVisible", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::IsVeritcalScrollBarVisible", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::vgui::IHTML *>(self)->IsVeritcalScrollBarVisible()) ? 1u : 0u);
+    XB_CATCH(t, "vgui::IHTML::IsVeritcalScrollBarVisible")
+    return 0;
+}
+static uint32_t g2h_vgui__IHTML_0_39(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::SetHorizontalScroll", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::SetHorizontalScroll", 4, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->SetHorizontalScroll((int)p0);
+    XB_CATCH(t, "vgui::IHTML::SetHorizontalScroll")
+    return 4;
+}
+static uint32_t g2h_vgui__IHTML_0_40(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::SetVerticalScroll", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::SetVerticalScroll", 4, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->SetVerticalScroll((int)p0);
+    XB_CATCH(t, "vgui::IHTML::SetVerticalScroll")
+    return 4;
+}
+static uint32_t g2h_vgui__IHTML_0_41(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::ViewSource", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::ViewSource", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->ViewSource();
+    XB_CATCH(t, "vgui::IHTML::ViewSource")
+    return 0;
+}
+static uint32_t g2h_vgui__IHTML_0_42(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::Copy", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::Copy", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->Copy();
+    XB_CATCH(t, "vgui::IHTML::Copy")
+    return 0;
+}
+static uint32_t g2h_vgui__IHTML_0_43(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::Paste", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::Paste", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->Paste();
+    XB_CATCH(t, "vgui::IHTML::Paste")
+    return 0;
+}
+static uint32_t g2h_vgui__IHTML_0_44(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::IsIERender", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::IsIERender", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::vgui::IHTML *>(self)->IsIERender()) ? 1u : 0u);
+    XB_CATCH(t, "vgui::IHTML::IsIERender")
+    return 0;
+}
+static uint32_t g2h_vgui__IHTML_0_45(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::GetIDispatchPtr", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::GetIDispatchPtr", 4, xb::RET_NONE);
+    uint32_t *p0_g = xb::gptr<uint32_t>(xb::arg(t, 0));
+    size_t p0_n = p0_g ? (size_t)1 : 0;
+    xb::Temp<xb_id<void *>> p0(p0_n);
+    for (size_t i_ = 0; i_ < p0_n; ++i_) p0[i_] = (xb_id<void *>)xb::opaque_to_host(p0_g[i_], nullptr);
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->GetIDispatchPtr((p0_g ? p0.data() : nullptr));
+        for (size_t i_ = 0; i_ < p0_n; ++i_) p0_g[i_] = xb::opaque_to_guest((const void *)(p0[i_]), nullptr);
+    XB_CATCH(t, "vgui::IHTML::GetIDispatchPtr")
+    return 4;
+}
+static uint32_t g2h_vgui__IHTML_0_46(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IHTML>(t, 0, "vgui::IHTML::GetHTMLScroll", false);
+    if (!self) return xb::bad_this(t, "vgui::IHTML::GetHTMLScroll", 8, xb::RET_NONE);
+    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::vgui::IHTML *>(self)->GetHTMLScroll(*p0, *p1);
+    XB_CATCH(t, "vgui::IHTML::GetHTMLScroll")
+    return 8;
+}
+static const xb::GuestSlot kSlots_vgui__IHTML_0[] = {
+    {g2h_vgui__IHTML_0_0, nullptr, "vgui::IHTML::OpenURL"},
+    {g2h_vgui__IHTML_0_1, nullptr, "vgui::IHTML::StopLoading"},
+    {g2h_vgui__IHTML_0_2, nullptr, "vgui::IHTML::Refresh"},
+    {g2h_vgui__IHTML_0_3, nullptr, "vgui::IHTML::Show"},
+    {g2h_vgui__IHTML_0_4, nullptr, "vgui::IHTML::GetOpenedPage"},
+    {g2h_vgui__IHTML_0_5, nullptr, "vgui::IHTML::Obsolete_OnSize"},
+    {g2h_vgui__IHTML_0_6, nullptr, "vgui::IHTML::GetHTMLSize"},
+    {g2h_vgui__IHTML_0_7, nullptr, "vgui::IHTML::Clear"},
+    {g2h_vgui__IHTML_0_8, nullptr, "vgui::IHTML::AddText"},
+    {g2h_vgui__IHTML_0_9, nullptr, "vgui::IHTML::Obsolete_OnMouse"},
+    {g2h_vgui__IHTML_0_10, nullptr, "vgui::IHTML::Obsolete_OnChar"},
+    {g2h_vgui__IHTML_0_11, nullptr, "vgui::IHTML::Obsolete_OnKeyDown"},
+    {g2h_vgui__IHTML_0_12, nullptr, "vgui::IHTML::GetBitmap"},
+    {g2h_vgui__IHTML_0_13, nullptr, "vgui::IHTML::SetVisible"},
+    {g2h_vgui__IHTML_0_14, nullptr, "vgui::IHTML::SetSize"},
+    {g2h_vgui__IHTML_0_15, nullptr, "vgui::IHTML::OnMouse"},
+    {g2h_vgui__IHTML_0_16, nullptr, "vgui::IHTML::OnChar"},
+    {g2h_vgui__IHTML_0_17, nullptr, "vgui::IHTML::OnKeyDown"},
+    {g2h_vgui__IHTML_0_18, nullptr, "vgui::IHTML::ScrollV"},
+    {g2h_vgui__IHTML_0_19, nullptr, "vgui::IHTML::ScrollH"},
+    {g2h_vgui__IHTML_0_20, nullptr, "vgui::IHTML::OnMouseWheeled"},
+    {g2h_vgui__IHTML_0_21, nullptr, "vgui::IHTML::OnKeyUp"},
+    {g2h_vgui__IHTML_0_22, nullptr, "vgui::IHTML::PostURL"},
+    {g2h_vgui__IHTML_0_23, nullptr, "vgui::IHTML::RunJavascript"},
+    {g2h_vgui__IHTML_0_24, nullptr, "vgui::IHTML::SetMousePosition"},
+    {g2h_vgui__IHTML_0_25, nullptr, "vgui::IHTML::SetUserAgentInfo"},
+    {g2h_vgui__IHTML_0_26, nullptr, "vgui::IHTML::AddHeader"},
+    {g2h_vgui__IHTML_0_27, nullptr, "vgui::IHTML::SetFileDialogChoice"},
+    {g2h_vgui__IHTML_0_28, nullptr, "vgui::IHTML::HidePopup"},
+    {g2h_vgui__IHTML_0_29, nullptr, "vgui::IHTML::SetHTMLFocus"},
+    {g2h_vgui__IHTML_0_30, nullptr, "vgui::IHTML::KillHTMLFocus"},
+    {g2h_vgui__IHTML_0_31, nullptr, "vgui::IHTML::HorizontalScrollBarSize"},
+    {g2h_vgui__IHTML_0_32, nullptr, "vgui::IHTML::VerticalScrollBarSize"},
+    {g2h_vgui__IHTML_0_33, nullptr, "vgui::IHTML::HorizontalScroll"},
+    {g2h_vgui__IHTML_0_34, nullptr, "vgui::IHTML::VerticalScroll"},
+    {g2h_vgui__IHTML_0_35, nullptr, "vgui::IHTML::HorizontalScrollMax"},
+    {g2h_vgui__IHTML_0_36, nullptr, "vgui::IHTML::VerticalScrollMax"},
+    {g2h_vgui__IHTML_0_37, nullptr, "vgui::IHTML::IsHorizontalScrollBarVisible"},
+    {g2h_vgui__IHTML_0_38, nullptr, "vgui::IHTML::IsVeritcalScrollBarVisible"},
+    {g2h_vgui__IHTML_0_39, nullptr, "vgui::IHTML::SetHorizontalScroll"},
+    {g2h_vgui__IHTML_0_40, nullptr, "vgui::IHTML::SetVerticalScroll"},
+    {g2h_vgui__IHTML_0_41, nullptr, "vgui::IHTML::ViewSource"},
+    {g2h_vgui__IHTML_0_42, nullptr, "vgui::IHTML::Copy"},
+    {g2h_vgui__IHTML_0_43, nullptr, "vgui::IHTML::Paste"},
+    {g2h_vgui__IHTML_0_44, nullptr, "vgui::IHTML::IsIERender"},
+    {g2h_vgui__IHTML_0_45, nullptr, "vgui::IHTML::GetIDispatchPtr"},
+    {g2h_vgui__IHTML_0_46, nullptr, "vgui::IHTML::GetHTMLScroll"},
+};
+static const xb::GuestVTable kVT_vgui__IHTML[] = {{0, 47, kSlots_vgui__IHTML_0}};
+struct HP_vgui__IHTML final : public ::vgui::IHTML, public xb::HostProxy {
+    explicit HP_vgui__IHTML(x86b_gptr g) : xb::HostProxy(g, &IF_vgui__IHTML) {}
+    ~HP_vgui__IHTML() { host_proxy_destroyed(this, 0, -1); }
+    auto OpenURL(const char * a0) -> void override {
+        xb::Call c(this, 0, 0, "vgui::IHTML::OpenURL", false);
+        c.ptr(c.str(a0));
+        c.run(X86B_RET_NONE);
+    }
+    auto StopLoading() -> bool override {
+        xb::Call c(this, 0, 1, "vgui::IHTML::StopLoading", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto Refresh() -> bool override {
+        xb::Call c(this, 0, 2, "vgui::IHTML::Refresh", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto Show(bool a0) -> bool override {
+        xb::Call c(this, 0, 3, "vgui::IHTML::Show", false);
+        c.u32(a0 ? 1u : 0u);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto GetOpenedPage() -> const char * override {
+        xb::Call c(this, 0, 4, "vgui::IHTML::GetOpenedPage", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (const char *)xb::gptr<const char>(r.u32);
+    }
+    auto Obsolete_OnSize(int a0, int a1, int a2, int a3) -> void override {
+        xb::Call c(this, 0, 5, "vgui::IHTML::Obsolete_OnSize", false);
+        c.u32((uint32_t)a0);
+        c.u32((uint32_t)a1);
+        c.u32((uint32_t)a2);
+        c.u32((uint32_t)a3);
+        c.run(X86B_RET_NONE);
+    }
+    auto GetHTMLSize(int & a0, int & a1) -> void override {
+        xb::Call c(this, 0, 6, "vgui::IHTML::GetHTMLSize", false);
+        c.ptr(c.inout((void *)&a0, sizeof(int) * (size_t)(1)));
+        c.ptr(c.inout((void *)&a1, sizeof(int) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto Clear() -> void override {
+        xb::Call c(this, 0, 7, "vgui::IHTML::Clear", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto AddText(const char * a0) -> void override {
+        xb::Call c(this, 0, 8, "vgui::IHTML::AddText", false);
+        c.ptr(c.str(a0));
+        c.run(X86B_RET_NONE);
+    }
+    auto Obsolete_OnMouse(vgui::MouseCode a0, vgui::IHTML::MOUSE_STATE a1, int a2, int a3) -> void override {
+        xb::Call c(this, 0, 9, "vgui::IHTML::Obsolete_OnMouse", false);
+        c.u32((uint32_t)a0);
+        c.u32((uint32_t)a1);
+        c.u32((uint32_t)a2);
+        c.u32((uint32_t)a3);
+        c.run(X86B_RET_NONE);
+    }
+    auto Obsolete_OnChar(wchar_t a0) -> void override {
+        xb::Call c(this, 0, 10, "vgui::IHTML::Obsolete_OnChar", false);
+        c.u32((uint16_t)a0);
+        c.run(X86B_RET_NONE);
+    }
+    auto Obsolete_OnKeyDown(vgui::KeyCode a0) -> void override {
+        xb::Call c(this, 0, 11, "vgui::IHTML::Obsolete_OnKeyDown", false);
+        c.u32((uint32_t)a0);
+        c.run(X86B_RET_NONE);
+    }
+    auto GetBitmap() -> vgui::IImage * override {
+        xb::Call c(this, 0, 12, "vgui::IHTML::GetBitmap", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return xb::to_host<::vgui::IImage>(r.u32, IF_vgui__IImage);
+    }
+    auto SetVisible(bool a0) -> void override {
+        xb::Call c(this, 0, 13, "vgui::IHTML::SetVisible", false);
+        c.u32(a0 ? 1u : 0u);
+        c.run(X86B_RET_NONE);
+    }
+    auto SetSize(int a0, int a1) -> void override {
+        xb::Call c(this, 0, 14, "vgui::IHTML::SetSize", false);
+        c.u32((uint32_t)a0);
+        c.u32((uint32_t)a1);
+        c.run(X86B_RET_NONE);
+    }
+    auto OnMouse(vgui::MouseCode a0, vgui::IHTML::MOUSE_STATE a1, int a2, int a3, bool a4) -> void override {
+        xb::Call c(this, 0, 15, "vgui::IHTML::OnMouse", false);
+        c.u32((uint32_t)a0);
+        c.u32((uint32_t)a1);
+        c.u32((uint32_t)a2);
+        c.u32((uint32_t)a3);
+        c.u32(a4 ? 1u : 0u);
+        c.run(X86B_RET_NONE);
+    }
+    auto OnChar(wchar_t a0, bool a1) -> void override {
+        xb::Call c(this, 0, 16, "vgui::IHTML::OnChar", false);
+        c.u32((uint16_t)a0);
+        c.u32(a1 ? 1u : 0u);
+        c.run(X86B_RET_NONE);
+    }
+    auto OnKeyDown(vgui::KeyCode a0, bool a1) -> void override {
+        xb::Call c(this, 0, 17, "vgui::IHTML::OnKeyDown", false);
+        c.u32((uint32_t)a0);
+        c.u32(a1 ? 1u : 0u);
+        c.run(X86B_RET_NONE);
+    }
+    auto ScrollV(int a0) -> void override {
+        xb::Call c(this, 0, 18, "vgui::IHTML::ScrollV", false);
+        c.u32((uint32_t)a0);
+        c.run(X86B_RET_NONE);
+    }
+    auto ScrollH(int a0) -> void override {
+        xb::Call c(this, 0, 19, "vgui::IHTML::ScrollH", false);
+        c.u32((uint32_t)a0);
+        c.run(X86B_RET_NONE);
+    }
+    auto OnMouseWheeled(int a0, bool a1) -> void override {
+        xb::Call c(this, 0, 20, "vgui::IHTML::OnMouseWheeled", false);
+        c.u32((uint32_t)a0);
+        c.u32(a1 ? 1u : 0u);
+        c.run(X86B_RET_NONE);
+    }
+    auto OnKeyUp(vgui::KeyCode a0, bool a1) -> void override {
+        xb::Call c(this, 0, 21, "vgui::IHTML::OnKeyUp", false);
+        c.u32((uint32_t)a0);
+        c.u32(a1 ? 1u : 0u);
+        c.run(X86B_RET_NONE);
+    }
+    auto PostURL(const char * a0, const char * a1) -> void override {
+        xb::Call c(this, 0, 22, "vgui::IHTML::PostURL", false);
+        c.ptr(c.str(a0));
+        c.ptr(c.str(a1));
+        c.run(X86B_RET_NONE);
+    }
+    auto RunJavascript(const char * a0) -> void override {
+        xb::Call c(this, 0, 23, "vgui::IHTML::RunJavascript", false);
+        c.ptr(c.str(a0));
+        c.run(X86B_RET_NONE);
+    }
+    auto SetMousePosition(int a0, int a1, bool a2) -> void override {
+        xb::Call c(this, 0, 24, "vgui::IHTML::SetMousePosition", false);
+        c.u32((uint32_t)a0);
+        c.u32((uint32_t)a1);
+        c.u32(a2 ? 1u : 0u);
+        c.run(X86B_RET_NONE);
+    }
+    auto SetUserAgentInfo(const wchar_t * a0) -> void override {
+        xb::Call c(this, 0, 25, "vgui::IHTML::SetUserAgentInfo", false);
+        c.ptr(c.wstr(a0));
+        c.run(X86B_RET_NONE);
+    }
+    auto AddHeader(const char * a0, const char * a1) -> void override {
+        xb::Call c(this, 0, 26, "vgui::IHTML::AddHeader", false);
+        c.ptr(c.str(a0));
+        c.ptr(c.str(a1));
+        c.run(X86B_RET_NONE);
+    }
+    auto SetFileDialogChoice(const char * a0) -> void override {
+        xb::Call c(this, 0, 27, "vgui::IHTML::SetFileDialogChoice", false);
+        c.ptr(c.str(a0));
+        c.run(X86B_RET_NONE);
+    }
+    auto HidePopup() -> void override {
+        xb::Call c(this, 0, 28, "vgui::IHTML::HidePopup", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto SetHTMLFocus() -> void override {
+        xb::Call c(this, 0, 29, "vgui::IHTML::SetHTMLFocus", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto KillHTMLFocus() -> void override {
+        xb::Call c(this, 0, 30, "vgui::IHTML::KillHTMLFocus", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto HorizontalScrollBarSize(int & a0, int & a1, int & a2, int & a3) -> void override {
+        xb::Call c(this, 0, 31, "vgui::IHTML::HorizontalScrollBarSize", false);
+        c.ptr(c.inout((void *)&a0, sizeof(int) * (size_t)(1)));
+        c.ptr(c.inout((void *)&a1, sizeof(int) * (size_t)(1)));
+        c.ptr(c.inout((void *)&a2, sizeof(int) * (size_t)(1)));
+        c.ptr(c.inout((void *)&a3, sizeof(int) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto VerticalScrollBarSize(int & a0, int & a1, int & a2, int & a3) -> void override {
+        xb::Call c(this, 0, 32, "vgui::IHTML::VerticalScrollBarSize", false);
+        c.ptr(c.inout((void *)&a0, sizeof(int) * (size_t)(1)));
+        c.ptr(c.inout((void *)&a1, sizeof(int) * (size_t)(1)));
+        c.ptr(c.inout((void *)&a2, sizeof(int) * (size_t)(1)));
+        c.ptr(c.inout((void *)&a3, sizeof(int) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto HorizontalScroll() -> int override {
+        xb::Call c(this, 0, 33, "vgui::IHTML::HorizontalScroll", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto VerticalScroll() -> int override {
+        xb::Call c(this, 0, 34, "vgui::IHTML::VerticalScroll", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto HorizontalScrollMax() -> int override {
+        xb::Call c(this, 0, 35, "vgui::IHTML::HorizontalScrollMax", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto VerticalScrollMax() -> int override {
+        xb::Call c(this, 0, 36, "vgui::IHTML::VerticalScrollMax", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto IsHorizontalScrollBarVisible() -> bool override {
+        xb::Call c(this, 0, 37, "vgui::IHTML::IsHorizontalScrollBarVisible", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto IsVeritcalScrollBarVisible() -> bool override {
+        xb::Call c(this, 0, 38, "vgui::IHTML::IsVeritcalScrollBarVisible", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto SetHorizontalScroll(int a0) -> void override {
+        xb::Call c(this, 0, 39, "vgui::IHTML::SetHorizontalScroll", false);
+        c.u32((uint32_t)a0);
+        c.run(X86B_RET_NONE);
+    }
+    auto SetVerticalScroll(int a0) -> void override {
+        xb::Call c(this, 0, 40, "vgui::IHTML::SetVerticalScroll", false);
+        c.u32((uint32_t)a0);
+        c.run(X86B_RET_NONE);
+    }
+    auto ViewSource() -> void override {
+        xb::Call c(this, 0, 41, "vgui::IHTML::ViewSource", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto Copy() -> void override {
+        xb::Call c(this, 0, 42, "vgui::IHTML::Copy", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto Paste() -> void override {
+        xb::Call c(this, 0, 43, "vgui::IHTML::Paste", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto IsIERender() -> bool override {
+        xb::Call c(this, 0, 44, "vgui::IHTML::IsIERender", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto GetIDispatchPtr(void ** a0) -> void override {
+        xb::Call c(this, 0, 45, "vgui::IHTML::GetIDispatchPtr", false);
+        size_t a0_n = a0 ? (size_t)1 : 0;
+        x86b_gptr a0_g = a0_n ? xb::Scratch::alloc(4 * a0_n, 4) : 0;
+        for (size_t i_ = 0; i_ < a0_n; ++i_) xb::gptr<uint32_t>(a0_g)[i_] = xb::opaque_to_guest((const void *)((a0)[i_]), nullptr);
+        c.u32(a0_g);
+        c.run(X86B_RET_NONE);
+        for (size_t i_ = 0; i_ < a0_n; ++i_) (a0)[i_] = (xb_id<void *>)xb::opaque_to_host(xb::gptr<uint32_t>(a0_g)[i_], nullptr);
+    }
+    auto GetHTMLScroll(int & a0, int & a1) -> void override {
+        xb::Call c(this, 0, 46, "vgui::IHTML::GetHTMLScroll", false);
+        c.ptr(c.inout((void *)&a0, sizeof(int) * (size_t)(1)));
+        c.ptr(c.inout((void *)&a1, sizeof(int) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+};
+static void *make_host_vgui__IHTML(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_vgui__IHTML(g); *base = p; return static_cast<::vgui::IHTML *>(p); }
+static void destroy_host_vgui__IHTML(xb::HostProxy *base) { delete static_cast<HP_vgui__IHTML *>(base); }
+static xb::IfaceState kState_vgui__IHTML;
+const xb::IfaceInfo IF_vgui__IHTML = {"vgui::IHTML", 4, 1, kVT_vgui__IHTML, make_host_vgui__IHTML, destroy_host_vgui__IHTML, 0, nullptr, &kState_vgui__IHTML};
+
+// ==== vgui::IHTMLEvents (h2g) ========================================
+struct HP_vgui__IHTMLEvents final : public ::vgui::IHTMLEvents, public xb::HostProxy {
+    explicit HP_vgui__IHTMLEvents(x86b_gptr g) : xb::HostProxy(g, &IF_vgui__IHTMLEvents) {}
+    ~HP_vgui__IHTMLEvents() { host_proxy_destroyed(this, 0, -1); }
+    auto Obsolete_OnStartURL(const char * a0, const char * a1, bool a2) -> bool override {
+        xb::Call c(this, 0, 0, "vgui::IHTMLEvents::Obsolete_OnStartURL", false);
+        c.ptr(c.str(a0));
+        c.ptr(c.str(a1));
+        c.u32(a2 ? 1u : 0u);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto Obsolete_OnFinishURL(const char * a0) -> void override {
+        xb::Call c(this, 0, 1, "vgui::IHTMLEvents::Obsolete_OnFinishURL", false);
+        c.ptr(c.str(a0));
+        c.run(X86B_RET_NONE);
+    }
+    auto Obsolete_OnProgressURL(long a0, long a1) -> void override {
+        xb::Call c(this, 0, 2, "vgui::IHTMLEvents::Obsolete_OnProgressURL", false);
+        c.u32(xb::narrow((uint64_t)a0, true, "vgui::IHTMLEvents::Obsolete_OnProgressURL"));
+        c.u32(xb::narrow((uint64_t)a1, true, "vgui::IHTMLEvents::Obsolete_OnProgressURL"));
+        c.run(X86B_RET_NONE);
+    }
+    auto Obsolete_OnSetStatusText(const char * a0) -> void override {
+        xb::Call c(this, 0, 3, "vgui::IHTMLEvents::Obsolete_OnSetStatusText", false);
+        c.ptr(c.str(a0));
+        c.run(X86B_RET_NONE);
+    }
+    auto Obsolete_OnUpdate() -> void override {
+        xb::Call c(this, 0, 4, "vgui::IHTMLEvents::Obsolete_OnUpdate", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto Obsolete_OnLink() -> void override {
+        xb::Call c(this, 0, 5, "vgui::IHTMLEvents::Obsolete_OnLink", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto Obsolete_OffLink() -> void override {
+        xb::Call c(this, 0, 6, "vgui::IHTMLEvents::Obsolete_OffLink", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto OnURLChanged(const char * a0, const char * a1, bool a2) -> void override {
+        xb::Call c(this, 0, 7, "vgui::IHTMLEvents::OnURLChanged", false);
+        c.ptr(c.str(a0));
+        c.ptr(c.str(a1));
+        c.u32(a2 ? 1u : 0u);
+        c.run(X86B_RET_NONE);
+    }
+    auto OnFinishRequest(const char * a0, const char * a1) -> void override {
+        xb::Call c(this, 0, 8, "vgui::IHTMLEvents::OnFinishRequest", false);
+        c.ptr(c.str(a0));
+        c.ptr(c.str(a1));
+        c.run(X86B_RET_NONE);
+    }
+    auto OnStartRequestInternal(const char * a0, const char * a1, const char * a2, bool a3) -> bool override {
+        xb::Call c(this, 0, 9, "vgui::IHTMLEvents::OnStartRequestInternal", false);
+        c.ptr(c.str(a0));
+        c.ptr(c.str(a1));
+        c.ptr(c.str(a2));
+        c.u32(a3 ? 1u : 0u);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto ShowPopup(int a0, int a1, int a2, int a3) -> void override {
+        xb::Call c(this, 0, 10, "vgui::IHTMLEvents::ShowPopup", false);
+        c.u32((uint32_t)a0);
+        c.u32((uint32_t)a1);
+        c.u32((uint32_t)a2);
+        c.u32((uint32_t)a3);
+        c.run(X86B_RET_NONE);
+    }
+    auto HidePopup() -> void override {
+        xb::Call c(this, 0, 11, "vgui::IHTMLEvents::HidePopup", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto OnPopupHTMLWindow(const char * a0, int a1, int a2, int a3, int a4) -> bool override {
+        xb::Call c(this, 0, 12, "vgui::IHTMLEvents::OnPopupHTMLWindow", false);
+        c.ptr(c.str(a0));
+        c.u32((uint32_t)a1);
+        c.u32((uint32_t)a2);
+        c.u32((uint32_t)a3);
+        c.u32((uint32_t)a4);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto SetHTMLTitle(const char * a0) -> void override {
+        xb::Call c(this, 0, 13, "vgui::IHTMLEvents::SetHTMLTitle", false);
+        c.ptr(c.str(a0));
+        c.run(X86B_RET_NONE);
+    }
+    auto OnLoadingResource(const char * a0) -> void override {
+        xb::Call c(this, 0, 14, "vgui::IHTMLEvents::OnLoadingResource", false);
+        c.ptr(c.str(a0));
+        c.run(X86B_RET_NONE);
+    }
+    auto OnSetStatusText(const char * a0) -> void override {
+        xb::Call c(this, 0, 15, "vgui::IHTMLEvents::OnSetStatusText", false);
+        c.ptr(c.str(a0));
+        c.run(X86B_RET_NONE);
+    }
+    auto OnSetCursor(vgui::CursorCode a0) -> void override {
+        xb::Call c(this, 0, 16, "vgui::IHTMLEvents::OnSetCursor", false);
+        c.u32((uint32_t)a0);
+        c.run(X86B_RET_NONE);
+    }
+    auto OnFileLoadDialog(const char * a0, const char * a1) -> void override {
+        xb::Call c(this, 0, 17, "vgui::IHTMLEvents::OnFileLoadDialog", false);
+        c.ptr(c.str(a0));
+        c.ptr(c.str(a1));
+        c.run(X86B_RET_NONE);
+    }
+    auto OnShowToolTip(const char * a0) -> void override {
+        xb::Call c(this, 0, 18, "vgui::IHTMLEvents::OnShowToolTip", false);
+        c.ptr(c.str(a0));
+        c.run(X86B_RET_NONE);
+    }
+    auto OnUpdateToolTip(const char * a0) -> void override {
+        xb::Call c(this, 0, 19, "vgui::IHTMLEvents::OnUpdateToolTip", false);
+        c.ptr(c.str(a0));
+        c.run(X86B_RET_NONE);
+    }
+    auto OnHideToolTip() -> void override {
+        xb::Call c(this, 0, 20, "vgui::IHTMLEvents::OnHideToolTip", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto BOnCreateNewWindow(void ** a0) -> bool override {
+        xb::Call c(this, 0, 21, "vgui::IHTMLEvents::BOnCreateNewWindow", false);
+        size_t a0_n = a0 ? (size_t)1 : 0;
+        x86b_gptr a0_g = a0_n ? xb::Scratch::alloc(4 * a0_n, 4) : 0;
+        for (size_t i_ = 0; i_ < a0_n; ++i_) xb::gptr<uint32_t>(a0_g)[i_] = xb::opaque_to_guest((const void *)((a0)[i_]), nullptr);
+        c.u32(a0_g);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        for (size_t i_ = 0; i_ < a0_n; ++i_) (a0)[i_] = (xb_id<void *>)xb::opaque_to_host(xb::gptr<uint32_t>(a0_g)[i_], nullptr);
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto OnLink() -> void override {
+        xb::Call c(this, 0, 22, "vgui::IHTMLEvents::OnLink", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto OffLink() -> void override {
+        xb::Call c(this, 0, 23, "vgui::IHTMLEvents::OffLink", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto OnCloseWindow() -> void override {
+        xb::Call c(this, 0, 24, "vgui::IHTMLEvents::OnCloseWindow", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto OnUpdate() -> void override {
+        xb::Call c(this, 0, 25, "vgui::IHTMLEvents::OnUpdate", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto OnProgressRequest(long a0, long a1) -> void override {
+        xb::Call c(this, 0, 26, "vgui::IHTMLEvents::OnProgressRequest", false);
+        c.u32(xb::narrow((uint64_t)a0, true, "vgui::IHTMLEvents::OnProgressRequest"));
+        c.u32(xb::narrow((uint64_t)a1, true, "vgui::IHTMLEvents::OnProgressRequest"));
+        c.run(X86B_RET_NONE);
+    }
+    auto OnOpenNewTab(const char * a0, bool a1) -> bool override {
+        xb::Call c(this, 0, 27, "vgui::IHTMLEvents::OnOpenNewTab", false);
+        c.ptr(c.str(a0));
+        c.u32(a1 ? 1u : 0u);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+};
+static void *make_host_vgui__IHTMLEvents(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_vgui__IHTMLEvents(g); *base = p; return static_cast<::vgui::IHTMLEvents *>(p); }
+static void destroy_host_vgui__IHTMLEvents(xb::HostProxy *base) { delete static_cast<HP_vgui__IHTMLEvents *>(base); }
+static xb::IfaceState kState_vgui__IHTMLEvents;
+const xb::IfaceInfo IF_vgui__IHTMLEvents = {"vgui::IHTMLEvents", 4, 0, nullptr, make_host_vgui__IHTMLEvents, destroy_host_vgui__IHTMLEvents, 0, nullptr, &kState_vgui__IHTMLEvents};
+
+// ==== vgui::IImage (g2h+h2g) ========================================
+static uint32_t g2h_vgui__IImage_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IImage>(t, 0, "vgui::IImage::Paint", false);
+    if (!self) return xb::bad_this(t, "vgui::IImage::Paint", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::vgui::IImage *>(self)->Paint();
+    XB_CATCH(t, "vgui::IImage::Paint")
+    return 0;
+}
+static uint32_t g2h_vgui__IImage_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IImage>(t, 0, "vgui::IImage::SetPos", false);
+    if (!self) return xb::bad_this(t, "vgui::IImage::SetPos", 8, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::vgui::IImage *>(self)->SetPos((int)p0, (int)p1);
+    XB_CATCH(t, "vgui::IImage::SetPos")
+    return 8;
+}
+static uint32_t g2h_vgui__IImage_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IImage>(t, 0, "vgui::IImage::GetContentSize", false);
+    if (!self) return xb::bad_this(t, "vgui::IImage::GetContentSize", 8, xb::RET_NONE);
+    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::vgui::IImage *>(self)->GetContentSize(*p0, *p1);
+    XB_CATCH(t, "vgui::IImage::GetContentSize")
+    return 8;
+}
+static uint32_t g2h_vgui__IImage_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IImage>(t, 0, "vgui::IImage::GetSize", false);
+    if (!self) return xb::bad_this(t, "vgui::IImage::GetSize", 8, xb::RET_NONE);
+    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::vgui::IImage *>(self)->GetSize(*p0, *p1);
+    XB_CATCH(t, "vgui::IImage::GetSize")
+    return 8;
+}
+static uint32_t g2h_vgui__IImage_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IImage>(t, 0, "vgui::IImage::SetSize", false);
+    if (!self) return xb::bad_this(t, "vgui::IImage::SetSize", 8, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::vgui::IImage *>(self)->SetSize((int)p0, (int)p1);
+    XB_CATCH(t, "vgui::IImage::SetSize")
+    return 8;
+}
+static uint32_t g2h_vgui__IImage_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IImage>(t, 0, "vgui::IImage::SetColor", false);
+    if (!self) return xb::bad_this(t, "vgui::IImage::SetColor", 4, xb::RET_NONE);
+    auto p0 = xb::load<Color>(xb::arg_addr(t, 0));
+    XB_TRY
+        static_cast<::vgui::IImage *>(self)->SetColor(p0);
+    XB_CATCH(t, "vgui::IImage::SetColor")
+    return 4;
+}
+static std::atomic<uint32_t> n_u_vgui__IImage_0_6{0};
+static const xb::UnsupportedInfo u_vgui__IImage_0_6 = {"vgui::IImage", "~", "guest deleting a native object; ignored", 6, 4, xb::RET_U32, false, &n_u_vgui__IImage_0_6};
+static uint32_t g2h_vgui__IImage_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IImage>(t, 0, "vgui::IImage::Evict", false);
+    if (!self) return xb::bad_this(t, "vgui::IImage::Evict", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::vgui::IImage *>(self)->Evict()) ? 1u : 0u);
+    XB_CATCH(t, "vgui::IImage::Evict")
+    return 0;
+}
+static uint32_t g2h_vgui__IImage_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IImage>(t, 0, "vgui::IImage::GetNumFrames", false);
+    if (!self) return xb::bad_this(t, "vgui::IImage::GetNumFrames", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::vgui::IImage *>(self)->GetNumFrames()));
+    XB_CATCH(t, "vgui::IImage::GetNumFrames")
+    return 0;
+}
+static uint32_t g2h_vgui__IImage_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IImage>(t, 0, "vgui::IImage::SetFrame", false);
+    if (!self) return xb::bad_this(t, "vgui::IImage::SetFrame", 4, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::vgui::IImage *>(self)->SetFrame((int)p0);
+    XB_CATCH(t, "vgui::IImage::SetFrame")
+    return 4;
+}
+static uint32_t g2h_vgui__IImage_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IImage>(t, 0, "vgui::IImage::GetID", false);
+    if (!self) return xb::bad_this(t, "vgui::IImage::GetID", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::narrow((uint64_t)(static_cast<::vgui::IImage *>(self)->GetID()), false, "vgui::IImage::GetID"));
+    XB_CATCH(t, "vgui::IImage::GetID")
+    return 0;
+}
+static uint32_t g2h_vgui__IImage_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IImage>(t, 0, "vgui::IImage::SetRotation", false);
+    if (!self) return xb::bad_this(t, "vgui::IImage::SetRotation", 4, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::vgui::IImage *>(self)->SetRotation((int)p0);
+    XB_CATCH(t, "vgui::IImage::SetRotation")
+    return 4;
+}
+static const xb::GuestSlot kSlots_vgui__IImage_0[] = {
+    {g2h_vgui__IImage_0_0, nullptr, "vgui::IImage::Paint"},
+    {g2h_vgui__IImage_0_1, nullptr, "vgui::IImage::SetPos"},
+    {g2h_vgui__IImage_0_2, nullptr, "vgui::IImage::GetContentSize"},
+    {g2h_vgui__IImage_0_3, nullptr, "vgui::IImage::GetSize"},
+    {g2h_vgui__IImage_0_4, nullptr, "vgui::IImage::SetSize"},
+    {g2h_vgui__IImage_0_5, nullptr, "vgui::IImage::SetColor"},
+    {xb::g2h_unsupported, &u_vgui__IImage_0_6, "vgui::IImage::~"},
+    {g2h_vgui__IImage_0_7, nullptr, "vgui::IImage::Evict"},
+    {g2h_vgui__IImage_0_8, nullptr, "vgui::IImage::GetNumFrames"},
+    {g2h_vgui__IImage_0_9, nullptr, "vgui::IImage::SetFrame"},
+    {g2h_vgui__IImage_0_10, nullptr, "vgui::IImage::GetID"},
+    {g2h_vgui__IImage_0_11, nullptr, "vgui::IImage::SetRotation"},
+};
+static const xb::GuestVTable kVT_vgui__IImage[] = {{0, 12, kSlots_vgui__IImage_0}};
+struct HP_vgui__IImage final : public ::vgui::IImage, public xb::HostProxy {
+    explicit HP_vgui__IImage(x86b_gptr g) : xb::HostProxy(g, &IF_vgui__IImage) {}
+    ~HP_vgui__IImage() override { host_proxy_destroyed(this, 4526117622690840599, -434705116192309271); }
+    auto Paint() -> void override {
+        xb::Call c(this, 0, 0, "vgui::IImage::Paint", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto SetPos(int a0, int a1) -> void override {
+        xb::Call c(this, 0, 1, "vgui::IImage::SetPos", false);
+        c.u32((uint32_t)a0);
+        c.u32((uint32_t)a1);
+        c.run(X86B_RET_NONE);
+    }
+    auto GetContentSize(int & a0, int & a1) -> void override {
+        xb::Call c(this, 0, 2, "vgui::IImage::GetContentSize", false);
+        c.ptr(c.inout((void *)&a0, sizeof(int) * (size_t)(1)));
+        c.ptr(c.inout((void *)&a1, sizeof(int) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto GetSize(int & a0, int & a1) -> void override {
+        xb::Call c(this, 0, 3, "vgui::IImage::GetSize", false);
+        c.ptr(c.inout((void *)&a0, sizeof(int) * (size_t)(1)));
+        c.ptr(c.inout((void *)&a1, sizeof(int) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto SetSize(int a0, int a1) -> void override {
+        xb::Call c(this, 0, 4, "vgui::IImage::SetSize", false);
+        c.u32((uint32_t)a0);
+        c.u32((uint32_t)a1);
+        c.run(X86B_RET_NONE);
+    }
+    auto SetColor(Color a0) -> void override {
+        xb::Call c(this, 0, 5, "vgui::IImage::SetColor", false);
+        c.bytes(&a0, sizeof(a0));
+        c.run(X86B_RET_NONE);
+    }
+    auto Evict() -> bool override {
+        xb::Call c(this, 0, 7, "vgui::IImage::Evict", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto GetNumFrames() -> int override {
+        xb::Call c(this, 0, 8, "vgui::IImage::GetNumFrames", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto SetFrame(int a0) -> void override {
+        xb::Call c(this, 0, 9, "vgui::IImage::SetFrame", false);
+        c.u32((uint32_t)a0);
+        c.run(X86B_RET_NONE);
+    }
+    auto GetID() -> vgui::HTexture override {
+        xb::Call c(this, 0, 10, "vgui::IImage::GetID", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (vgui::HTexture)((uint32_t)(r.u32));
+    }
+    auto SetRotation(int a0) -> void override {
+        xb::Call c(this, 0, 11, "vgui::IImage::SetRotation", false);
+        c.u32((uint32_t)a0);
+        c.run(X86B_RET_NONE);
+    }
+};
+static void *make_host_vgui__IImage(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_vgui__IImage(g); *base = p; return static_cast<::vgui::IImage *>(p); }
+static void destroy_host_vgui__IImage(xb::HostProxy *base) { delete static_cast<HP_vgui__IImage *>(base); }
+static xb::IfaceState kState_vgui__IImage;
+const xb::IfaceInfo IF_vgui__IImage = {"vgui::IImage", 4, 1, kVT_vgui__IImage, make_host_vgui__IImage, destroy_host_vgui__IImage, 0, nullptr, &kState_vgui__IImage};
 
 // ==== vgui::IInput (g2h) ========================================
 static std::atomic<uint32_t> n_u_vgui__IInput_0_0{0};
@@ -214,7 +1344,7 @@ static uint32_t g2h_vgui__IInput_0_22(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__IInput_0_23(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::IInput>(t, 0, "vgui::IInput::SetIMEWindow", false);
     if (!self) return xb::bad_this(t, "vgui::IInput::SetIMEWindow", 4, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
     XB_TRY
         static_cast<::vgui::IInput *>(self)->SetIMEWindow(p0);
     XB_CATCH(t, "vgui::IInput::SetIMEWindow")
@@ -224,7 +1354,7 @@ static uint32_t g2h_vgui__IInput_0_24(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::IInput>(t, 0, "vgui::IInput::GetIMEWindow", false);
     if (!self) return xb::bad_this(t, "vgui::IInput::GetIMEWindow", 0, xb::RET_U32);
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::vgui::IInput *>(self)->GetIMEWindow())));
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::vgui::IInput *>(self)->GetIMEWindow()), nullptr));
     XB_CATCH(t, "vgui::IInput::GetIMEWindow")
     return 0;
 }
@@ -607,7 +1737,7 @@ static const xb::GuestVTable kVT_vgui__IInput[] = {{0, 63, kSlots_vgui__IInput_0
 static xb::IfaceState kState_vgui__IInput;
 const xb::IfaceInfo IF_vgui__IInput = {"vgui::IInput", 4, 1, kVT_vgui__IInput, nullptr, nullptr, 0, nullptr, &kState_vgui__IInput};
 
-// ==== vgui::IInputInternal (g2h+h2g) ========================================
+// ==== vgui::IInputInternal (g2h) ========================================
 static std::atomic<uint32_t> n_u_vgui__IInputInternal_0_0{0};
 static const xb::UnsupportedInfo u_vgui__IInputInternal_0_0 = {"vgui::IInputInternal", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_vgui__IInputInternal_0_0};
 static uint32_t g2h_vgui__IInputInternal_0_1(x86b_thread *t, void *) {
@@ -810,7 +1940,7 @@ static uint32_t g2h_vgui__IInputInternal_0_22(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__IInputInternal_0_23(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::IInputInternal>(t, 0, "vgui::IInputInternal::SetIMEWindow", false);
     if (!self) return xb::bad_this(t, "vgui::IInputInternal::SetIMEWindow", 4, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
     XB_TRY
         static_cast<::vgui::IInput *>(self)->SetIMEWindow(p0);
     XB_CATCH(t, "vgui::IInputInternal::SetIMEWindow")
@@ -820,7 +1950,7 @@ static uint32_t g2h_vgui__IInputInternal_0_24(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::IInputInternal>(t, 0, "vgui::IInputInternal::GetIMEWindow", false);
     if (!self) return xb::bad_this(t, "vgui::IInputInternal::GetIMEWindow", 0, xb::RET_U32);
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::vgui::IInput *>(self)->GetIMEWindow())));
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::vgui::IInput *>(self)->GetIMEWindow()), nullptr));
     XB_CATCH(t, "vgui::IInputInternal::GetIMEWindow")
     return 0;
 }
@@ -1422,489 +2552,11 @@ static const xb::GuestSlot kSlots_vgui__IInputInternal_0[] = {
     {g2h_vgui__IInputInternal_0_84, nullptr, "vgui::IInputInternal::UpdateButtonState"},
 };
 static const xb::GuestVTable kVT_vgui__IInputInternal[] = {{0, 85, kSlots_vgui__IInputInternal_0}};
-struct HP_vgui__IInputInternal final : public ::vgui::IInputInternal, public xb::HostProxy {
-    explicit HP_vgui__IInputInternal(x86b_gptr g) : xb::HostProxy(g, &IF_vgui__IInputInternal) {}
-    ~HP_vgui__IInputInternal() override { host_proxy_destroyed(this, -526460439552064, 286015689687498735); }
-    auto RunFrame() -> void override {
-        xb::Call c(this, 0, 63, "vgui::IInputInternal::RunFrame", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto UpdateMouseFocus(int a0, int a1) -> void override {
-        xb::Call c(this, 0, 64, "vgui::IInputInternal::UpdateMouseFocus", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto PanelDeleted(vgui::VPANEL a0) -> void override {
-        xb::Call c(this, 0, 65, "vgui::IInputInternal::PanelDeleted", false);
-        c.u32(xb::handle_to_guest((uint64_t)a0, "vpanel"));
-        c.run(X86B_RET_NONE);
-    }
-    auto InternalCursorMoved(int a0, int a1) -> bool override {
-        xb::Call c(this, 0, 66, "vgui::IInputInternal::InternalCursorMoved", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto InternalMousePressed(vgui::MouseCode a0) -> bool override {
-        xb::Call c(this, 0, 67, "vgui::IInputInternal::InternalMousePressed", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto InternalMouseDoublePressed(vgui::MouseCode a0) -> bool override {
-        xb::Call c(this, 0, 68, "vgui::IInputInternal::InternalMouseDoublePressed", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto InternalMouseReleased(vgui::MouseCode a0) -> bool override {
-        xb::Call c(this, 0, 69, "vgui::IInputInternal::InternalMouseReleased", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto InternalMouseWheeled(int a0) -> bool override {
-        xb::Call c(this, 0, 70, "vgui::IInputInternal::InternalMouseWheeled", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto InternalKeyCodePressed(vgui::KeyCode a0) -> bool override {
-        xb::Call c(this, 0, 71, "vgui::IInputInternal::InternalKeyCodePressed", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto InternalKeyCodeTyped(vgui::KeyCode a0) -> void override {
-        xb::Call c(this, 0, 72, "vgui::IInputInternal::InternalKeyCodeTyped", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto InternalKeyTyped(wchar_t a0) -> void override {
-        xb::Call c(this, 0, 73, "vgui::IInputInternal::InternalKeyTyped", false);
-        c.u32((uint16_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto InternalKeyCodeReleased(vgui::KeyCode a0) -> bool override {
-        xb::Call c(this, 0, 74, "vgui::IInputInternal::InternalKeyCodeReleased", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto CreateInputContext() -> vgui::HInputContext override {
-        xb::Call c(this, 0, 75, "vgui::IInputInternal::CreateInputContext", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (vgui::HInputContext)((int32_t)(r.u32));
-    }
-    auto DestroyInputContext(vgui::HInputContext a0) -> void override {
-        xb::Call c(this, 0, 76, "vgui::IInputInternal::DestroyInputContext", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto AssociatePanelWithInputContext(vgui::HInputContext a0, vgui::VPANEL a1) -> void override {
-        xb::Call c(this, 0, 77, "vgui::IInputInternal::AssociatePanelWithInputContext", false);
-        c.u32((uint32_t)a0);
-        c.u32(xb::handle_to_guest((uint64_t)a1, "vpanel"));
-        c.run(X86B_RET_NONE);
-    }
-    auto ActivateInputContext(vgui::HInputContext a0) -> void override {
-        xb::Call c(this, 0, 78, "vgui::IInputInternal::ActivateInputContext", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto PostCursorMessage() -> void override {
-        xb::Call c(this, 0, 79, "vgui::IInputInternal::PostCursorMessage", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto UpdateCursorPosInternal(int a0, int a1) -> void override {
-        xb::Call c(this, 0, 80, "vgui::IInputInternal::UpdateCursorPosInternal", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto HandleExplicitSetCursor() -> void override {
-        xb::Call c(this, 0, 81, "vgui::IInputInternal::HandleExplicitSetCursor", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetKeyCodeState(vgui::KeyCode a0, bool a1) -> void override {
-        xb::Call c(this, 0, 82, "vgui::IInputInternal::SetKeyCodeState", false);
-        c.u32((uint32_t)a0);
-        c.u32(a1 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetMouseCodeState(vgui::MouseCode a0, vgui::MouseCodeState_t a1) -> void override {
-        xb::Call c(this, 0, 83, "vgui::IInputInternal::SetMouseCodeState", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto UpdateButtonState(const InputEvent_t & a0) -> void override {
-        xb::Call c(this, 0, 84, "vgui::IInputInternal::UpdateButtonState", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const InputEvent_t) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto SetMouseFocus(vgui::VPANEL a0) -> void override {
-        xb::Call c(this, 0, 1, "vgui::IInputInternal::SetMouseFocus", false);
-        c.u32(xb::handle_to_guest((uint64_t)a0, "vpanel"));
-        c.run(X86B_RET_NONE);
-    }
-    auto SetMouseCapture(vgui::VPANEL a0) -> void override {
-        xb::Call c(this, 0, 2, "vgui::IInputInternal::SetMouseCapture", false);
-        c.u32(xb::handle_to_guest((uint64_t)a0, "vpanel"));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetKeyCodeText(vgui::KeyCode a0, char * a1, int a2) -> void override {
-        xb::Call c(this, 0, 3, "vgui::IInputInternal::GetKeyCodeText", false);
-        c.u32((uint32_t)a0);
-        c.ptr(c.inout((void *)a1, (a1 && (a2) > 0) ? (size_t)(a2) : 0));
-        c.u32((uint32_t)a2);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetFocus() -> vgui::VPANEL override {
-        xb::Call c(this, 0, 4, "vgui::IInputInternal::GetFocus", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (vgui::VPANEL)xb::handle_to_host(r.u32, "vpanel");
-    }
-    auto GetCalculatedFocus() -> vgui::VPANEL override {
-        xb::Call c(this, 0, 5, "vgui::IInputInternal::GetCalculatedFocus", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (vgui::VPANEL)xb::handle_to_host(r.u32, "vpanel");
-    }
-    auto GetMouseOver() -> vgui::VPANEL override {
-        xb::Call c(this, 0, 6, "vgui::IInputInternal::GetMouseOver", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (vgui::VPANEL)xb::handle_to_host(r.u32, "vpanel");
-    }
-    auto SetCursorPos(int a0, int a1) -> void override {
-        xb::Call c(this, 0, 7, "vgui::IInputInternal::SetCursorPos", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetCursorPos(int & a0, int & a1) -> void override {
-        xb::Call c(this, 0, 8, "vgui::IInputInternal::GetCursorPos", false);
-        c.ptr(c.inout((void *)&a0, sizeof(int) * (size_t)(1)));
-        c.ptr(c.inout((void *)&a1, sizeof(int) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto WasMousePressed(vgui::MouseCode a0) -> bool override {
-        xb::Call c(this, 0, 9, "vgui::IInputInternal::WasMousePressed", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto WasMouseDoublePressed(vgui::MouseCode a0) -> bool override {
-        xb::Call c(this, 0, 10, "vgui::IInputInternal::WasMouseDoublePressed", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsMouseDown(vgui::MouseCode a0) -> bool override {
-        xb::Call c(this, 0, 11, "vgui::IInputInternal::IsMouseDown", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SetCursorOveride(vgui::HCursor a0) -> void override {
-        xb::Call c(this, 0, 12, "vgui::IInputInternal::SetCursorOveride", false);
-        c.u32(xb::narrow((uint64_t)a0, false, "vgui::IInputInternal::SetCursorOveride"));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetCursorOveride() -> vgui::HCursor override {
-        xb::Call c(this, 0, 13, "vgui::IInputInternal::GetCursorOveride", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (vgui::HCursor)((uint32_t)(r.u32));
-    }
-    auto WasMouseReleased(vgui::MouseCode a0) -> bool override {
-        xb::Call c(this, 0, 14, "vgui::IInputInternal::WasMouseReleased", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto WasKeyPressed(vgui::KeyCode a0) -> bool override {
-        xb::Call c(this, 0, 15, "vgui::IInputInternal::WasKeyPressed", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsKeyDown(vgui::KeyCode a0) -> bool override {
-        xb::Call c(this, 0, 16, "vgui::IInputInternal::IsKeyDown", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto WasKeyTyped(vgui::KeyCode a0) -> bool override {
-        xb::Call c(this, 0, 17, "vgui::IInputInternal::WasKeyTyped", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto WasKeyReleased(vgui::KeyCode a0) -> bool override {
-        xb::Call c(this, 0, 18, "vgui::IInputInternal::WasKeyReleased", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetAppModalSurface() -> vgui::VPANEL override {
-        xb::Call c(this, 0, 19, "vgui::IInputInternal::GetAppModalSurface", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (vgui::VPANEL)xb::handle_to_host(r.u32, "vpanel");
-    }
-    auto SetAppModalSurface(vgui::VPANEL a0) -> void override {
-        xb::Call c(this, 0, 20, "vgui::IInputInternal::SetAppModalSurface", false);
-        c.u32(xb::handle_to_guest((uint64_t)a0, "vpanel"));
-        c.run(X86B_RET_NONE);
-    }
-    auto ReleaseAppModalSurface() -> void override {
-        xb::Call c(this, 0, 21, "vgui::IInputInternal::ReleaseAppModalSurface", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetCursorPosition(int & a0, int & a1) -> void override {
-        xb::Call c(this, 0, 22, "vgui::IInputInternal::GetCursorPosition", false);
-        c.ptr(c.inout((void *)&a0, sizeof(int) * (size_t)(1)));
-        c.ptr(c.inout((void *)&a1, sizeof(int) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto SetIMEWindow(void * a0) -> void override {
-        xb::Call c(this, 0, 23, "vgui::IInputInternal::SetIMEWindow", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetIMEWindow() -> void * override {
-        xb::Call c(this, 0, 24, "vgui::IInputInternal::GetIMEWindow", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (void *)xb::opaque_to_host(r.u32);
-    }
-    auto OnChangeIME(bool a0) -> void override {
-        xb::Call c(this, 0, 25, "vgui::IInputInternal::OnChangeIME", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetCurrentIMEHandle() -> int override {
-        xb::Call c(this, 0, 26, "vgui::IInputInternal::GetCurrentIMEHandle", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetEnglishIMEHandle() -> int override {
-        xb::Call c(this, 0, 27, "vgui::IInputInternal::GetEnglishIMEHandle", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetIMELanguageName(wchar_t * a0, int a1) -> void override {
-        xb::Call c(this, 0, 28, "vgui::IInputInternal::GetIMELanguageName", false);
-        c.ptr(c.wbuf(a0, ((size_t)(a1) / 2), true));
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetIMELanguageShortCode(wchar_t * a0, int a1) -> void override {
-        xb::Call c(this, 0, 29, "vgui::IInputInternal::GetIMELanguageShortCode", false);
-        c.ptr(c.wbuf(a0, ((size_t)(a1) / 2), true));
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetIMELanguageList(vgui::IInput::LanguageItem * a0, int a1) -> int override {
-        xb::h2g_unsupported("vgui::IInputInternal", "GetIMELanguageList", "param 0 dest (vgui::IInput::LanguageItem *): pointer to vgui::IInput::LanguageItem with different layout", __builtin_return_address(0));
-        return xb::Zero<int>::get();
-    }
-    auto GetIMEConversionModes(vgui::IInput::ConversionModeItem * a0, int a1) -> int override {
-        xb::h2g_unsupported("vgui::IInputInternal", "GetIMEConversionModes", "param 0 dest (vgui::IInput::ConversionModeItem *): pointer to vgui::IInput::ConversionModeItem with different layout", __builtin_return_address(0));
-        return xb::Zero<int>::get();
-    }
-    auto GetIMESentenceModes(vgui::IInput::SentenceModeItem * a0, int a1) -> int override {
-        xb::h2g_unsupported("vgui::IInputInternal", "GetIMESentenceModes", "param 0 dest (vgui::IInput::SentenceModeItem *): pointer to vgui::IInput::SentenceModeItem with different layout", __builtin_return_address(0));
-        return xb::Zero<int>::get();
-    }
-    auto OnChangeIMEByHandle(int a0) -> void override {
-        xb::Call c(this, 0, 33, "vgui::IInputInternal::OnChangeIMEByHandle", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto OnChangeIMEConversionModeByHandle(int a0) -> void override {
-        xb::Call c(this, 0, 34, "vgui::IInputInternal::OnChangeIMEConversionModeByHandle", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto OnChangeIMESentenceModeByHandle(int a0) -> void override {
-        xb::Call c(this, 0, 35, "vgui::IInputInternal::OnChangeIMESentenceModeByHandle", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto OnInputLanguageChanged() -> void override {
-        xb::Call c(this, 0, 36, "vgui::IInputInternal::OnInputLanguageChanged", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto OnIMEStartComposition() -> void override {
-        xb::Call c(this, 0, 37, "vgui::IInputInternal::OnIMEStartComposition", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto OnIMEComposition(int a0) -> void override {
-        xb::Call c(this, 0, 38, "vgui::IInputInternal::OnIMEComposition", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto OnIMEEndComposition() -> void override {
-        xb::Call c(this, 0, 39, "vgui::IInputInternal::OnIMEEndComposition", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto OnIMEShowCandidates() -> void override {
-        xb::Call c(this, 0, 40, "vgui::IInputInternal::OnIMEShowCandidates", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto OnIMEChangeCandidates() -> void override {
-        xb::Call c(this, 0, 41, "vgui::IInputInternal::OnIMEChangeCandidates", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto OnIMECloseCandidates() -> void override {
-        xb::Call c(this, 0, 42, "vgui::IInputInternal::OnIMECloseCandidates", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto OnIMERecomputeModes() -> void override {
-        xb::Call c(this, 0, 43, "vgui::IInputInternal::OnIMERecomputeModes", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetCandidateListCount() -> int override {
-        xb::Call c(this, 0, 44, "vgui::IInputInternal::GetCandidateListCount", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetCandidate(int a0, wchar_t * a1, int a2) -> void override {
-        xb::Call c(this, 0, 45, "vgui::IInputInternal::GetCandidate", false);
-        c.u32((uint32_t)a0);
-        c.ptr(c.wbuf(a1, ((size_t)(a2) / 2), true));
-        c.u32((uint32_t)a2);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetCandidateListSelectedItem() -> int override {
-        xb::Call c(this, 0, 46, "vgui::IInputInternal::GetCandidateListSelectedItem", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetCandidateListPageSize() -> int override {
-        xb::Call c(this, 0, 47, "vgui::IInputInternal::GetCandidateListPageSize", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetCandidateListPageStart() -> int override {
-        xb::Call c(this, 0, 48, "vgui::IInputInternal::GetCandidateListPageStart", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto SetCandidateWindowPos(int a0, int a1) -> void override {
-        xb::Call c(this, 0, 49, "vgui::IInputInternal::SetCandidateWindowPos", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetShouldInvertCompositionString() -> bool override {
-        xb::Call c(this, 0, 50, "vgui::IInputInternal::GetShouldInvertCompositionString", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto CandidateListStartsAtOne() -> bool override {
-        xb::Call c(this, 0, 51, "vgui::IInputInternal::CandidateListStartsAtOne", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SetCandidateListPageStart(int a0) -> void override {
-        xb::Call c(this, 0, 52, "vgui::IInputInternal::SetCandidateListPageStart", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetMouseCaptureEx(vgui::VPANEL a0, vgui::MouseCode a1) -> void override {
-        xb::Call c(this, 0, 53, "vgui::IInputInternal::SetMouseCaptureEx", false);
-        c.u32(xb::handle_to_guest((uint64_t)a0, "vpanel"));
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto RegisterKeyCodeUnhandledListener(vgui::VPANEL a0) -> void override {
-        xb::Call c(this, 0, 54, "vgui::IInputInternal::RegisterKeyCodeUnhandledListener", false);
-        c.u32(xb::handle_to_guest((uint64_t)a0, "vpanel"));
-        c.run(X86B_RET_NONE);
-    }
-    auto UnregisterKeyCodeUnhandledListener(vgui::VPANEL a0) -> void override {
-        xb::Call c(this, 0, 55, "vgui::IInputInternal::UnregisterKeyCodeUnhandledListener", false);
-        c.u32(xb::handle_to_guest((uint64_t)a0, "vpanel"));
-        c.run(X86B_RET_NONE);
-    }
-    auto OnKeyCodeUnhandled(int a0) -> void override {
-        xb::Call c(this, 0, 56, "vgui::IInputInternal::OnKeyCodeUnhandled", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetModalSubTree(vgui::VPANEL a0, vgui::VPANEL a1, bool a2) -> void override {
-        xb::Call c(this, 0, 57, "vgui::IInputInternal::SetModalSubTree", false);
-        c.u32(xb::handle_to_guest((uint64_t)a0, "vpanel"));
-        c.u32(xb::handle_to_guest((uint64_t)a1, "vpanel"));
-        c.u32(a2 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto ReleaseModalSubTree() -> void override {
-        xb::Call c(this, 0, 58, "vgui::IInputInternal::ReleaseModalSubTree", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetModalSubTree() -> vgui::VPANEL override {
-        xb::Call c(this, 0, 59, "vgui::IInputInternal::GetModalSubTree", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (vgui::VPANEL)xb::handle_to_host(r.u32, "vpanel");
-    }
-    auto SetModalSubTreeReceiveMessages(bool a0) -> void override {
-        xb::Call c(this, 0, 60, "vgui::IInputInternal::SetModalSubTreeReceiveMessages", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto ShouldModalSubTreeReceiveMessages() const -> bool override {
-        xb::Call c(this, 0, 61, "vgui::IInputInternal::ShouldModalSubTreeReceiveMessages", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetMouseCapture() -> vgui::VPANEL override {
-        xb::Call c(this, 0, 62, "vgui::IInputInternal::GetMouseCapture", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (vgui::VPANEL)xb::handle_to_host(r.u32, "vpanel");
-    }
-};
-static void *make_host_vgui__IInputInternal(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_vgui__IInputInternal(g); *base = p; return static_cast<::vgui::IInputInternal *>(p); }
-static void destroy_host_vgui__IInputInternal(xb::HostProxy *base) { delete static_cast<HP_vgui__IInputInternal *>(base); }
 static const xb::BaseInfo kBases_vgui__IInputInternal[] = {
     {&IF_vgui__IInput, 0, [](void *p) -> void * { return static_cast<::vgui::IInput *>(static_cast<::vgui::IInputInternal *>(p)); }},
 };
 static xb::IfaceState kState_vgui__IInputInternal;
-const xb::IfaceInfo IF_vgui__IInputInternal = {"vgui::IInputInternal", 4, 1, kVT_vgui__IInputInternal, make_host_vgui__IInputInternal, destroy_host_vgui__IInputInternal, 1, kBases_vgui__IInputInternal, &kState_vgui__IInputInternal};
+const xb::IfaceInfo IF_vgui__IInputInternal = {"vgui::IInputInternal", 4, 1, kVT_vgui__IInputInternal, nullptr, nullptr, 1, kBases_vgui__IInputInternal, &kState_vgui__IInputInternal};
 
 // ==== vgui::ILocalize (g2h) ========================================
 static uint32_t g2h_vgui__ILocalize_0_0(x86b_thread *t, void *) {
@@ -1942,7 +2594,7 @@ static uint32_t g2h_vgui__ILocalize_0_4(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "vgui::ILocalize::GetNameByIndex", 4, xb::RET_U32);
     auto p0 = (uint32_t)(xb::arg(t, 0));
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::ILocalize *>(self)->GetNameByIndex((StringIndex_t)p0)));
+        { const char *r_ = static_cast<::ILocalize *>(self)->GetNameByIndex((StringIndex_t)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "vgui::ILocalize::GetNameByIndex")
     return 4;
 }
@@ -1991,7 +2643,7 @@ static uint32_t g2h_vgui__ILocalize_0_12(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "vgui::ILocalize::GetLocalizationFileName", 4, xb::RET_U32);
     auto p0 = (int32_t)(xb::arg(t, 0));
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::ILocalize *>(self)->GetLocalizationFileName((int)p0)));
+        { const char *r_ = static_cast<::ILocalize *>(self)->GetLocalizationFileName((int)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "vgui::ILocalize::GetLocalizationFileName")
     return 4;
 }
@@ -2000,7 +2652,7 @@ static uint32_t g2h_vgui__ILocalize_0_13(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "vgui::ILocalize::GetFileNameByIndex", 4, xb::RET_U32);
     auto p0 = (uint32_t)(xb::arg(t, 0));
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::ILocalize *>(self)->GetFileNameByIndex((StringIndex_t)p0)));
+        { const char *r_ = static_cast<::ILocalize *>(self)->GetFileNameByIndex((StringIndex_t)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "vgui::ILocalize::GetFileNameByIndex")
     return 4;
 }
@@ -2017,7 +2669,7 @@ static uint32_t g2h_vgui__ILocalize_0_15(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "vgui::ILocalize::FindAsUTF8", 4, xb::RET_U32);
     const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::ILocalize *>(self)->FindAsUTF8((const char *)p0)));
+        { const char *r_ = static_cast<::ILocalize *>(self)->FindAsUTF8((const char *)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "vgui::ILocalize::FindAsUTF8")
     return 4;
 }
@@ -2027,7 +2679,7 @@ static uint32_t g2h_vgui__ILocalize_0_16(x86b_thread *t, void *) {
     xb::WBuf p0(xb::arg(t, 0), ((size_t)((int32_t)xb::arg(t, 1)) / 2));
     auto p1 = (int32_t)(xb::arg(t, 1));
     auto p2 = (uint32_t)(xb::arg(t, 2));
-    auto *p3 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 3));
+    auto *p3 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 3), XB_TYPE("KeyValues"));
     XB_TRY
         static_cast<::ILocalize *>(self)->ConstructString(p0.get(), (int)p1, (StringIndex_t)p2, p3);
     XB_CATCH(t, "vgui::ILocalize::ConstructString")
@@ -2039,7 +2691,7 @@ static uint32_t g2h_vgui__ILocalize_0_17(x86b_thread *t, void *) {
     xb::WBuf p0(xb::arg(t, 0), ((size_t)((int32_t)xb::arg(t, 1)) / 2));
     auto p1 = (int32_t)(xb::arg(t, 1));
     const char *p2 = xb::gptr<const char>(xb::arg(t, 2));
-    auto *p3 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 3));
+    auto *p3 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 3), XB_TYPE("KeyValues"));
     XB_TRY
         static_cast<::ILocalize *>(self)->ConstructString(p0.get(), (int)p1, (const char *)p2, p3);
     XB_CATCH(t, "vgui::ILocalize::ConstructString")
@@ -2420,7 +3072,7 @@ static uint32_t g2h_vgui__IPanel_0_36(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "vgui::IPanel::GetName", 4, xb::RET_U32);
     auto p0 = (vgui::VPANEL)xb::handle_to_host(xb::arg(t, 0), "vpanel");
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::vgui::IPanel *>(self)->GetName(p0)));
+        { const char *r_ = static_cast<::vgui::IPanel *>(self)->GetName(p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "vgui::IPanel::GetName")
     return 4;
 }
@@ -2429,7 +3081,7 @@ static uint32_t g2h_vgui__IPanel_0_37(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "vgui::IPanel::GetClassName", 4, xb::RET_U32);
     auto p0 = (vgui::VPANEL)xb::handle_to_host(xb::arg(t, 0), "vpanel");
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::vgui::IPanel *>(self)->GetClassName(p0)));
+        { const char *r_ = static_cast<::vgui::IPanel *>(self)->GetClassName(p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "vgui::IPanel::GetClassName")
     return 4;
 }
@@ -2437,7 +3089,7 @@ static uint32_t g2h_vgui__IPanel_0_38(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::IPanel>(t, 0, "vgui::IPanel::SendMessage", false);
     if (!self) return xb::bad_this(t, "vgui::IPanel::SendMessage", 12, xb::RET_NONE);
     auto p0 = (vgui::VPANEL)xb::handle_to_host(xb::arg(t, 0), "vpanel");
-    auto *p1 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 1));
+    auto *p1 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 1), XB_TYPE("KeyValues"));
     auto p2 = (vgui::VPANEL)xb::handle_to_host(xb::arg(t, 2), "vpanel");
     XB_TRY
         static_cast<::vgui::IPanel *>(self)->SendMessage(p0, p1, p2);
@@ -2529,7 +3181,7 @@ static uint32_t g2h_vgui__IPanel_0_47(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::IPanel>(t, 0, "vgui::IPanel::RequestInfo", false);
     if (!self) return xb::bad_this(t, "vgui::IPanel::RequestInfo", 8, xb::RET_U32);
     auto p0 = (vgui::VPANEL)xb::handle_to_host(xb::arg(t, 0), "vpanel");
-    auto *p1 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 1));
+    auto *p1 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 1), XB_TYPE("KeyValues"));
     XB_TRY
         xb::ret_u32(t, (static_cast<::vgui::IPanel *>(self)->RequestInfo(p0, p1)) ? 1u : 0u);
     XB_CATCH(t, "vgui::IPanel::RequestInfo")
@@ -2588,7 +3240,7 @@ static uint32_t g2h_vgui__IPanel_0_53(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "vgui::IPanel::Plat", 4, xb::RET_U32);
     auto p0 = (vgui::VPANEL)xb::handle_to_host(xb::arg(t, 0), "vpanel");
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::vgui::IPanel *>(self)->Plat(p0))));
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::vgui::IPanel *>(self)->Plat(p0)), XB_TYPE("vgui::SurfacePlat")));
     XB_CATCH(t, "vgui::IPanel::Plat")
     return 4;
 }
@@ -2596,7 +3248,7 @@ static uint32_t g2h_vgui__IPanel_0_54(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::IPanel>(t, 0, "vgui::IPanel::SetPlat", false);
     if (!self) return xb::bad_this(t, "vgui::IPanel::SetPlat", 8, xb::RET_NONE);
     auto p0 = (vgui::VPANEL)xb::handle_to_host(xb::arg(t, 0), "vpanel");
-    auto p1 = (vgui::SurfacePlat *)xb::opaque_to_host(xb::arg(t, 1));
+    auto p1 = (vgui::SurfacePlat *)xb::opaque_to_host(xb::arg(t, 1), XB_TYPE("vgui::SurfacePlat"));
     XB_TRY
         static_cast<::vgui::IPanel *>(self)->SetPlat(p0, p1);
     XB_CATCH(t, "vgui::IPanel::SetPlat")
@@ -2608,7 +3260,7 @@ static uint32_t g2h_vgui__IPanel_0_55(x86b_thread *t, void *) {
     auto p0 = (vgui::VPANEL)xb::handle_to_host(xb::arg(t, 0), "vpanel");
     const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::vgui::IPanel *>(self)->GetPanel(p0, (const char *)p1))));
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::vgui::IPanel *>(self)->GetPanel(p0, (const char *)p1)), XB_TYPE("vgui::Panel")));
     XB_CATCH(t, "vgui::IPanel::GetPanel")
     return 8;
 }
@@ -2737,7 +3389,7 @@ static uint32_t g2h_vgui__IScheme_0_1(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "vgui::IScheme::GetResourceString", 4, xb::RET_U32);
     const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::vgui::IScheme *>(self)->GetResourceString((const char *)p0)));
+        { const char *r_ = static_cast<::vgui::IScheme *>(self)->GetResourceString((const char *)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "vgui::IScheme::GetResourceString")
     return 4;
 }
@@ -2746,7 +3398,7 @@ static uint32_t g2h_vgui__IScheme_0_2(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "vgui::IScheme::GetBorder", 4, xb::RET_U32);
     const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::vgui::IScheme *>(self)->GetBorder((const char *)p0))));
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::vgui::IScheme *>(self)->GetBorder((const char *)p0)), XB_TYPE("vgui::IBorder")));
     XB_CATCH(t, "vgui::IScheme::GetBorder")
     return 4;
 }
@@ -2786,7 +3438,7 @@ static uint32_t g2h_vgui__IScheme_0_7(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "vgui::IScheme::GetBorderAtIndex", 4, xb::RET_U32);
     auto p0 = (int32_t)(xb::arg(t, 0));
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::vgui::IScheme *>(self)->GetBorderAtIndex((int)p0))));
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::vgui::IScheme *>(self)->GetBorderAtIndex((int)p0)), XB_TYPE("vgui::IBorder")));
     XB_CATCH(t, "vgui::IScheme::GetBorderAtIndex")
     return 4;
 }
@@ -2811,7 +3463,7 @@ static uint32_t g2h_vgui__IScheme_0_10(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::IScheme>(t, 0, "vgui::IScheme::GetColorData", false);
     if (!self) return xb::bad_this(t, "vgui::IScheme::GetColorData", 0, xb::RET_U32);
     XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest(static_cast<::vgui::IScheme *>(self)->GetColorData(), "KeyValues"));
+        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::vgui::IScheme *>(self)->GetColorData()), XB_TYPE("KeyValues")));
     XB_CATCH(t, "vgui::IScheme::GetColorData")
     return 0;
 }
@@ -4211,7 +4863,7 @@ static uint32_t g2h_vgui__ISurface_0_124(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "vgui::ISurface::GetBitmapFontName", 4, xb::RET_U32);
     const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::vgui::ISurface *>(self)->GetBitmapFontName((const char *)p0)));
+        { const char *r_ = static_cast<::vgui::ISurface *>(self)->GetBitmapFontName((const char *)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "vgui::ISurface::GetBitmapFontName")
     return 4;
 }
@@ -4256,7 +4908,7 @@ static uint32_t g2h_vgui__ISurface_0_129(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ISurface>(t, 0, "vgui::ISurface::GetResolutionKey", false);
     if (!self) return xb::bad_this(t, "vgui::ISurface::GetResolutionKey", 0, xb::RET_U32);
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::vgui::ISurface *>(self)->GetResolutionKey()));
+        { const char *r_ = static_cast<::vgui::ISurface *>(self)->GetResolutionKey(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "vgui::ISurface::GetResolutionKey")
     return 0;
 }
@@ -4265,7 +4917,7 @@ static uint32_t g2h_vgui__ISurface_0_130(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "vgui::ISurface::GetFontName", 4, xb::RET_U32);
     auto p0 = (uint32_t)(xb::arg(t, 0));
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::vgui::ISurface *>(self)->GetFontName((vgui::HFont)p0)));
+        { const char *r_ = static_cast<::vgui::ISurface *>(self)->GetFontName((vgui::HFont)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "vgui::ISurface::GetFontName")
     return 4;
 }
@@ -4274,7 +4926,7 @@ static uint32_t g2h_vgui__ISurface_0_131(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "vgui::ISurface::GetFontFamilyName", 4, xb::RET_U32);
     auto p0 = (uint32_t)(xb::arg(t, 0));
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::vgui::ISurface *>(self)->GetFontFamilyName((vgui::HFont)p0)));
+        { const char *r_ = static_cast<::vgui::ISurface *>(self)->GetFontFamilyName((vgui::HFont)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "vgui::ISurface::GetFontFamilyName")
     return 4;
 }
@@ -4405,7 +5057,7 @@ static uint32_t g2h_vgui__ISurface_0_144(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ISurface>(t, 0, "vgui::ISurface::GetWebkitHTMLUserAgentString", false);
     if (!self) return xb::bad_this(t, "vgui::ISurface::GetWebkitHTMLUserAgentString", 0, xb::RET_U32);
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::vgui::ISurface *>(self)->GetWebkitHTMLUserAgentString()));
+        { const char *r_ = static_cast<::vgui::ISurface *>(self)->GetWebkitHTMLUserAgentString(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "vgui::ISurface::GetWebkitHTMLUserAgentString")
     return 0;
 }
@@ -4776,7 +5428,7 @@ static uint32_t g2h_vgui__ISystem_0_16(x86b_thread *t, void *) {
     const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
     auto p1 = (int32_t)(xb::arg(t, 1));
     XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest(static_cast<::vgui::ISystem *>(self)->GetUserConfigFileData((const char *)p0, (int)p1), "KeyValues"));
+        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::vgui::ISystem *>(self)->GetUserConfigFileData((const char *)p0, (int)p1)), XB_TYPE("KeyValues")));
     XB_CATCH(t, "vgui::ISystem::GetUserConfigFileData")
     return 8;
 }
@@ -4838,7 +5490,7 @@ static uint32_t g2h_vgui__ISystem_0_23(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ISystem>(t, 0, "vgui::ISystem::GetFullCommandLine", false);
     if (!self) return xb::bad_this(t, "vgui::ISystem::GetFullCommandLine", 0, xb::RET_U32);
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::vgui::ISystem *>(self)->GetFullCommandLine()));
+        { const char *r_ = static_cast<::vgui::ISystem *>(self)->GetFullCommandLine(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "vgui::ISystem::GetFullCommandLine")
     return 0;
 }
@@ -4936,7 +5588,7 @@ static uint32_t g2h_vgui__ISystem_0_32(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ISystem>(t, 0, "vgui::ISystem::GetDesktopFolderPath", false);
     if (!self) return xb::bad_this(t, "vgui::ISystem::GetDesktopFolderPath", 0, xb::RET_U32);
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::vgui::ISystem *>(self)->GetDesktopFolderPath()));
+        { const char *r_ = static_cast<::vgui::ISystem *>(self)->GetDesktopFolderPath(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "vgui::ISystem::GetDesktopFolderPath")
     return 0;
 }
@@ -4954,7 +5606,7 @@ static uint32_t g2h_vgui__ISystem_0_33(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__ISystem_0_34(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ISystem>(t, 0, "vgui::ISystem::SetClipboardImage", false);
     if (!self) return xb::bad_this(t, "vgui::ISystem::SetClipboardImage", 20, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
     auto p1 = (int32_t)(xb::arg(t, 1));
     auto p2 = (int32_t)(xb::arg(t, 2));
     auto p3 = (int32_t)(xb::arg(t, 3));
@@ -5186,7 +5838,7 @@ static uint32_t g2h_vgui__IVGui_0_20(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::IVGui>(t, 0, "vgui::IVGui::PostMessage", false);
     if (!self) return xb::bad_this(t, "vgui::IVGui::PostMessage", 16, xb::RET_NONE);
     auto p0 = (vgui::VPANEL)xb::handle_to_host(xb::arg(t, 0), "vpanel");
-    auto *p1 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 1));
+    auto *p1 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 1), XB_TYPE("KeyValues"));
     auto p2 = (vgui::VPANEL)xb::handle_to_host(xb::arg(t, 2), "vpanel");
     float p3; { uint32_t w = xb::arg(t, 3); memcpy(&p3, &w, 4); }
     XB_TRY

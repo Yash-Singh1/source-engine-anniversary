@@ -5,10 +5,12 @@
 namespace xbtest {
 extern const xb::IfaceInfo IF_IBtBaseA; // IBtBaseA: g2h+h2g
 extern const xb::IfaceInfo IF_IBtBaseB; // IBtBaseB: g2h+h2g
-extern const xb::IfaceInfo IF_IBtGuestCallback; // IBtGuestCallback: g2h+h2g
+extern const xb::IfaceInfo IF_IBtGuestCallback; // IBtGuestCallback: h2g
 extern const xb::IfaceInfo IF_IBtGuestRoot; // IBtGuestRoot: h2g
-extern const xb::IfaceInfo IF_IBtHostService; // IBtHostService: g2h+h2g
+extern const xb::IfaceInfo IF_IBtHostService; // IBtHostService: g2h
 extern const xb::IfaceInfo IF_IBtMulti; // IBtMulti: g2h+h2g
+void *fp_0_to_host(x86b_gptr guest_fn);   // void (*)(int)
+x86b_gptr fp_0_to_guest(void *host_fn);
 // Registers every factory name below with xb::register_versions.
 void register_versions();
 } // namespace xbtest

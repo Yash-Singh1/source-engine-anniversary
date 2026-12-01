@@ -2,6 +2,7 @@
 #include "sdk_headers.h"
 #include "xb.h"
 #include "xbgen.h"
+#include "sdk_conv.h"
 #include <stdarg.h>
 
 #pragma clang diagnostic ignored "-Wunused-parameter"
@@ -11,14 +12,410 @@
 
 namespace xbgen {
 
+// ==== IConsoleDisplayFunc (h2g) ========================================
+struct HP_IConsoleDisplayFunc final : public ::IConsoleDisplayFunc, public xb::HostProxy {
+    explicit HP_IConsoleDisplayFunc(x86b_gptr g) : xb::HostProxy(g, &IF_IConsoleDisplayFunc) {}
+    ~HP_IConsoleDisplayFunc() { host_proxy_destroyed(this, 0, -1); }
+    auto ColorPrint(const Color & a0, const char * a1) -> void override {
+        xb::Call c(this, 0, 0, "IConsoleDisplayFunc::ColorPrint", false);
+        c.ptr(c.in((const void *)&a0, sizeof(const Color) * (size_t)(1)));
+        c.ptr(c.str(a1));
+        c.run(X86B_RET_NONE);
+    }
+    auto Print(const char * a0) -> void override {
+        xb::Call c(this, 0, 1, "IConsoleDisplayFunc::Print", false);
+        c.ptr(c.str(a0));
+        c.run(X86B_RET_NONE);
+    }
+    auto DPrint(const char * a0) -> void override {
+        xb::Call c(this, 0, 2, "IConsoleDisplayFunc::DPrint", false);
+        c.ptr(c.str(a0));
+        c.run(X86B_RET_NONE);
+    }
+};
+static void *make_host_IConsoleDisplayFunc(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IConsoleDisplayFunc(g); *base = p; return static_cast<::IConsoleDisplayFunc *>(p); }
+static void destroy_host_IConsoleDisplayFunc(xb::HostProxy *base) { delete static_cast<HP_IConsoleDisplayFunc *>(base); }
+static xb::IfaceState kState_IConsoleDisplayFunc;
+const xb::IfaceInfo IF_IConsoleDisplayFunc = {"IConsoleDisplayFunc", 4, 0, nullptr, make_host_IConsoleDisplayFunc, destroy_host_IConsoleDisplayFunc, 0, nullptr, &kState_IConsoleDisplayFunc};
+
+// ==== IConvexInfo (h2g) ========================================
+struct HP_IConvexInfo final : public ::IConvexInfo, public xb::HostProxy {
+    explicit HP_IConvexInfo(x86b_gptr g) : xb::HostProxy(g, &IF_IConvexInfo) {}
+    ~HP_IConvexInfo() { host_proxy_destroyed(this, 0, -1); }
+    auto GetContents(int a0) -> unsigned int override {
+        xb::Call c(this, 0, 0, "IConvexInfo::GetContents", false);
+        c.u32((uint32_t)a0);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (unsigned int)((uint32_t)(r.u32));
+    }
+};
+static void *make_host_IConvexInfo(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IConvexInfo(g); *base = p; return static_cast<::IConvexInfo *>(p); }
+static void destroy_host_IConvexInfo(xb::HostProxy *base) { delete static_cast<HP_IConvexInfo *>(base); }
+static xb::IfaceState kState_IConvexInfo;
+const xb::IfaceInfo IF_IConvexInfo = {"IConvexInfo", 4, 0, nullptr, make_host_IConvexInfo, destroy_host_IConvexInfo, 0, nullptr, &kState_IConvexInfo};
+
+// ==== ICvar (g2h) ========================================
+static uint32_t g2h_ICvar_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::Connect", false);
+    if (!self) return xb::bad_this(t, "ICvar::Connect", 4, xb::RET_U32);
+    auto p0 = (CreateInterfaceFn)xb::factory_to_host(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IAppSystem *>(self)->Connect(p0)) ? 1u : 0u);
+    XB_CATCH(t, "ICvar::Connect")
+    return 4;
+}
+static uint32_t g2h_ICvar_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::Disconnect", false);
+    if (!self) return xb::bad_this(t, "ICvar::Disconnect", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IAppSystem *>(self)->Disconnect();
+    XB_CATCH(t, "ICvar::Disconnect")
+    return 0;
+}
+static uint32_t g2h_ICvar_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::QueryInterface", false);
+    if (!self) return xb::bad_this(t, "ICvar::QueryInterface", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::wrap_native_by_name(p0, (void *)(static_cast<::IAppSystem *>(self)->QueryInterface((const char *)p0))));
+    XB_CATCH(t, "ICvar::QueryInterface")
+    return 4;
+}
+static uint32_t g2h_ICvar_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::Init", false);
+    if (!self) return xb::bad_this(t, "ICvar::Init", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IAppSystem *>(self)->Init()));
+    XB_CATCH(t, "ICvar::Init")
+    return 0;
+}
+static uint32_t g2h_ICvar_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::Shutdown", false);
+    if (!self) return xb::bad_this(t, "ICvar::Shutdown", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IAppSystem *>(self)->Shutdown();
+    XB_CATCH(t, "ICvar::Shutdown")
+    return 0;
+}
+static uint32_t g2h_ICvar_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::AllocateDLLIdentifier", false);
+    if (!self) return xb::bad_this(t, "ICvar::AllocateDLLIdentifier", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ICvar *>(self)->AllocateDLLIdentifier()));
+    XB_CATCH(t, "ICvar::AllocateDLLIdentifier")
+    return 0;
+}
+static uint32_t g2h_ICvar_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::RegisterConCommand", false);
+    if (!self) return xb::bad_this(t, "ICvar::RegisterConCommand", 4, xb::RET_NONE);
+    auto *p0 = (ConCommandBase *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("ConCommandBase"));
+    XB_TRY
+        static_cast<::ICvar *>(self)->RegisterConCommand(p0);
+    XB_CATCH(t, "ICvar::RegisterConCommand")
+    return 4;
+}
+static uint32_t g2h_ICvar_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::UnregisterConCommand", false);
+    if (!self) return xb::bad_this(t, "ICvar::UnregisterConCommand", 4, xb::RET_NONE);
+    auto *p0 = (ConCommandBase *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("ConCommandBase"));
+    XB_TRY
+        static_cast<::ICvar *>(self)->UnregisterConCommand(p0);
+    XB_CATCH(t, "ICvar::UnregisterConCommand")
+    return 4;
+}
+static uint32_t g2h_ICvar_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::UnregisterConCommands", false);
+    if (!self) return xb::bad_this(t, "ICvar::UnregisterConCommands", 4, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::ICvar *>(self)->UnregisterConCommands((CVarDLLIdentifier_t)p0);
+    XB_CATCH(t, "ICvar::UnregisterConCommands")
+    return 4;
+}
+static uint32_t g2h_ICvar_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::GetCommandLineValue", false);
+    if (!self) return xb::bad_this(t, "ICvar::GetCommandLineValue", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        { const char *r_ = static_cast<::ICvar *>(self)->GetCommandLineValue((const char *)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "ICvar::GetCommandLineValue")
+    return 4;
+}
+static uint32_t g2h_ICvar_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::FindCommandBase", false);
+    if (!self) return xb::bad_this(t, "ICvar::FindCommandBase", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::ICvar *>(self)->FindCommandBase((const char *)p0)), XB_TYPE("ConCommandBase")));
+    XB_CATCH(t, "ICvar::FindCommandBase")
+    return 4;
+}
+static uint32_t g2h_ICvar_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::FindCommandBase", false);
+    if (!self) return xb::bad_this(t, "ICvar::FindCommandBase", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::ICvar *>(self)->FindCommandBase((const char *)p0)), XB_TYPE("ConCommandBase")));
+    XB_CATCH(t, "ICvar::FindCommandBase")
+    return 4;
+}
+static uint32_t g2h_ICvar_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::FindVar", false);
+    if (!self) return xb::bad_this(t, "ICvar::FindVar", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::ICvar *>(self)->FindVar((const char *)p0)), XB_TYPE("ConVar")));
+    XB_CATCH(t, "ICvar::FindVar")
+    return 4;
+}
+static uint32_t g2h_ICvar_0_13(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::FindVar", false);
+    if (!self) return xb::bad_this(t, "ICvar::FindVar", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::ICvar *>(self)->FindVar((const char *)p0)), XB_TYPE("ConVar")));
+    XB_CATCH(t, "ICvar::FindVar")
+    return 4;
+}
+static uint32_t g2h_ICvar_0_14(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::FindCommand", false);
+    if (!self) return xb::bad_this(t, "ICvar::FindCommand", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::ICvar *>(self)->FindCommand((const char *)p0)), XB_TYPE("ConCommand")));
+    XB_CATCH(t, "ICvar::FindCommand")
+    return 4;
+}
+static uint32_t g2h_ICvar_0_15(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::FindCommand", false);
+    if (!self) return xb::bad_this(t, "ICvar::FindCommand", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::ICvar *>(self)->FindCommand((const char *)p0)), XB_TYPE("ConCommand")));
+    XB_CATCH(t, "ICvar::FindCommand")
+    return 4;
+}
+static uint32_t g2h_ICvar_0_16(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::GetCommands", false);
+    if (!self) return xb::bad_this(t, "ICvar::GetCommands", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::ICvar *>(self)->GetCommands()), XB_TYPE("ConCommandBase")));
+    XB_CATCH(t, "ICvar::GetCommands")
+    return 0;
+}
+static uint32_t g2h_ICvar_0_17(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::GetCommands", false);
+    if (!self) return xb::bad_this(t, "ICvar::GetCommands", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::ICvar *>(self)->GetCommands()), XB_TYPE("ConCommandBase")));
+    XB_CATCH(t, "ICvar::GetCommands")
+    return 0;
+}
+static uint32_t g2h_ICvar_0_18(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::InstallGlobalChangeCallback", false);
+    if (!self) return xb::bad_this(t, "ICvar::InstallGlobalChangeCallback", 4, xb::RET_NONE);
+    auto p0 = (FnChangeCallback_t)fp_0_to_host(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::ICvar *>(self)->InstallGlobalChangeCallback(p0);
+    XB_CATCH(t, "ICvar::InstallGlobalChangeCallback")
+    return 4;
+}
+static uint32_t g2h_ICvar_0_19(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::RemoveGlobalChangeCallback", false);
+    if (!self) return xb::bad_this(t, "ICvar::RemoveGlobalChangeCallback", 4, xb::RET_NONE);
+    auto p0 = (FnChangeCallback_t)fp_0_to_host(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::ICvar *>(self)->RemoveGlobalChangeCallback(p0);
+    XB_CATCH(t, "ICvar::RemoveGlobalChangeCallback")
+    return 4;
+}
+static uint32_t g2h_ICvar_0_20(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::CallGlobalChangeCallbacks", false);
+    if (!self) return xb::bad_this(t, "ICvar::CallGlobalChangeCallbacks", 12, xb::RET_NONE);
+    auto *p0 = (ConVar *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("ConVar"));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
+    XB_TRY
+        static_cast<::ICvar *>(self)->CallGlobalChangeCallbacks(p0, (const char *)p1, (float)p2);
+    XB_CATCH(t, "ICvar::CallGlobalChangeCallbacks")
+    return 12;
+}
+static uint32_t g2h_ICvar_0_21(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::InstallConsoleDisplayFunc", false);
+    if (!self) return xb::bad_this(t, "ICvar::InstallConsoleDisplayFunc", 4, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IConsoleDisplayFunc>(xb::arg(t, 0), IF_IConsoleDisplayFunc);
+    XB_TRY
+        static_cast<::ICvar *>(self)->InstallConsoleDisplayFunc(p0);
+    XB_CATCH(t, "ICvar::InstallConsoleDisplayFunc")
+    return 4;
+}
+static uint32_t g2h_ICvar_0_22(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::RemoveConsoleDisplayFunc", false);
+    if (!self) return xb::bad_this(t, "ICvar::RemoveConsoleDisplayFunc", 4, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IConsoleDisplayFunc>(xb::arg(t, 0), IF_IConsoleDisplayFunc);
+    XB_TRY
+        static_cast<::ICvar *>(self)->RemoveConsoleDisplayFunc(p0);
+    XB_CATCH(t, "ICvar::RemoveConsoleDisplayFunc")
+    return 4;
+}
+static uint32_t g2h_ICvar_0_23(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::ConsoleColorPrintf", true);
+    if (!self) return xb::bad_this(t, "ICvar::ConsoleColorPrintf", 0, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Color>(xb::arg(t, 1));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 2));
+    char fmtbuf_[4096];
+    xb::format_guest(fmtbuf_, sizeof(fmtbuf_), p1, t, 3);
+    XB_TRY
+        static_cast<::ICvar *>(self)->ConsoleColorPrintf(*p0, "%s", fmtbuf_);
+    XB_CATCH(t, "ICvar::ConsoleColorPrintf")
+    return 0;
+}
+static uint32_t g2h_ICvar_0_24(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::ConsolePrintf", true);
+    if (!self) return xb::bad_this(t, "ICvar::ConsolePrintf", 0, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 1));
+    char fmtbuf_[4096];
+    xb::format_guest(fmtbuf_, sizeof(fmtbuf_), p0, t, 2);
+    XB_TRY
+        static_cast<::ICvar *>(self)->ConsolePrintf("%s", fmtbuf_);
+    XB_CATCH(t, "ICvar::ConsolePrintf")
+    return 0;
+}
+static uint32_t g2h_ICvar_0_25(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::ConsoleDPrintf", true);
+    if (!self) return xb::bad_this(t, "ICvar::ConsoleDPrintf", 0, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 1));
+    char fmtbuf_[4096];
+    xb::format_guest(fmtbuf_, sizeof(fmtbuf_), p0, t, 2);
+    XB_TRY
+        static_cast<::ICvar *>(self)->ConsoleDPrintf("%s", fmtbuf_);
+    XB_CATCH(t, "ICvar::ConsoleDPrintf")
+    return 0;
+}
+static uint32_t g2h_ICvar_0_26(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::RevertFlaggedConVars", false);
+    if (!self) return xb::bad_this(t, "ICvar::RevertFlaggedConVars", 4, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::ICvar *>(self)->RevertFlaggedConVars((int)p0);
+    XB_CATCH(t, "ICvar::RevertFlaggedConVars")
+    return 4;
+}
+static uint32_t g2h_ICvar_0_27(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::InstallCVarQuery", false);
+    if (!self) return xb::bad_this(t, "ICvar::InstallCVarQuery", 4, xb::RET_NONE);
+    auto *p0 = xb::to_host<::ICvarQuery>(xb::arg(t, 0), IF_ICvarQuery);
+    XB_TRY
+        static_cast<::ICvar *>(self)->InstallCVarQuery(p0);
+    XB_CATCH(t, "ICvar::InstallCVarQuery")
+    return 4;
+}
+static uint32_t g2h_ICvar_0_28(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::IsMaterialThreadSetAllowed", false);
+    if (!self) return xb::bad_this(t, "ICvar::IsMaterialThreadSetAllowed", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ICvar *>(self)->IsMaterialThreadSetAllowed()) ? 1u : 0u);
+    XB_CATCH(t, "ICvar::IsMaterialThreadSetAllowed")
+    return 0;
+}
+static uint32_t g2h_ICvar_0_29(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::QueueMaterialThreadSetValue", false);
+    if (!self) return xb::bad_this(t, "ICvar::QueueMaterialThreadSetValue", 8, xb::RET_NONE);
+    auto *p0 = (ConVar *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("ConVar"));
+    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
+    XB_TRY
+        static_cast<::ICvar *>(self)->QueueMaterialThreadSetValue(p0, (float)p1);
+    XB_CATCH(t, "ICvar::QueueMaterialThreadSetValue")
+    return 8;
+}
+static uint32_t g2h_ICvar_0_30(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::QueueMaterialThreadSetValue", false);
+    if (!self) return xb::bad_this(t, "ICvar::QueueMaterialThreadSetValue", 8, xb::RET_NONE);
+    auto *p0 = (ConVar *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("ConVar"));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::ICvar *>(self)->QueueMaterialThreadSetValue(p0, (int)p1);
+    XB_CATCH(t, "ICvar::QueueMaterialThreadSetValue")
+    return 8;
+}
+static uint32_t g2h_ICvar_0_31(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::QueueMaterialThreadSetValue", false);
+    if (!self) return xb::bad_this(t, "ICvar::QueueMaterialThreadSetValue", 8, xb::RET_NONE);
+    auto *p0 = (ConVar *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("ConVar"));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::ICvar *>(self)->QueueMaterialThreadSetValue(p0, (const char *)p1);
+    XB_CATCH(t, "ICvar::QueueMaterialThreadSetValue")
+    return 8;
+}
+static uint32_t g2h_ICvar_0_32(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::HasQueuedMaterialThreadConVarSets", false);
+    if (!self) return xb::bad_this(t, "ICvar::HasQueuedMaterialThreadConVarSets", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ICvar *>(self)->HasQueuedMaterialThreadConVarSets()) ? 1u : 0u);
+    XB_CATCH(t, "ICvar::HasQueuedMaterialThreadConVarSets")
+    return 0;
+}
+static uint32_t g2h_ICvar_0_33(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::ProcessQueuedMaterialThreadConVarSets", false);
+    if (!self) return xb::bad_this(t, "ICvar::ProcessQueuedMaterialThreadConVarSets", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ICvar *>(self)->ProcessQueuedMaterialThreadConVarSets()));
+    XB_CATCH(t, "ICvar::ProcessQueuedMaterialThreadConVarSets")
+    return 0;
+}
+static std::atomic<uint32_t> n_u_ICvar_0_34{0};
+static const xb::UnsupportedInfo u_ICvar_0_34 = {"ICvar", "FactoryInternalIterator", "return ICvar::ICVarIteratorInternal *: polymorphic ICvar::ICVarIteratorInternal is not bridged", 34, 0, xb::RET_U32, false, &n_u_ICvar_0_34};
+static const xb::GuestSlot kSlots_ICvar_0[] = {
+    {g2h_ICvar_0_0, nullptr, "ICvar::Connect"},
+    {g2h_ICvar_0_1, nullptr, "ICvar::Disconnect"},
+    {g2h_ICvar_0_2, nullptr, "ICvar::QueryInterface"},
+    {g2h_ICvar_0_3, nullptr, "ICvar::Init"},
+    {g2h_ICvar_0_4, nullptr, "ICvar::Shutdown"},
+    {g2h_ICvar_0_5, nullptr, "ICvar::AllocateDLLIdentifier"},
+    {g2h_ICvar_0_6, nullptr, "ICvar::RegisterConCommand"},
+    {g2h_ICvar_0_7, nullptr, "ICvar::UnregisterConCommand"},
+    {g2h_ICvar_0_8, nullptr, "ICvar::UnregisterConCommands"},
+    {g2h_ICvar_0_9, nullptr, "ICvar::GetCommandLineValue"},
+    {g2h_ICvar_0_10, nullptr, "ICvar::FindCommandBase"},
+    {g2h_ICvar_0_11, nullptr, "ICvar::FindCommandBase"},
+    {g2h_ICvar_0_12, nullptr, "ICvar::FindVar"},
+    {g2h_ICvar_0_13, nullptr, "ICvar::FindVar"},
+    {g2h_ICvar_0_14, nullptr, "ICvar::FindCommand"},
+    {g2h_ICvar_0_15, nullptr, "ICvar::FindCommand"},
+    {g2h_ICvar_0_16, nullptr, "ICvar::GetCommands"},
+    {g2h_ICvar_0_17, nullptr, "ICvar::GetCommands"},
+    {g2h_ICvar_0_18, nullptr, "ICvar::InstallGlobalChangeCallback"},
+    {g2h_ICvar_0_19, nullptr, "ICvar::RemoveGlobalChangeCallback"},
+    {g2h_ICvar_0_20, nullptr, "ICvar::CallGlobalChangeCallbacks"},
+    {g2h_ICvar_0_21, nullptr, "ICvar::InstallConsoleDisplayFunc"},
+    {g2h_ICvar_0_22, nullptr, "ICvar::RemoveConsoleDisplayFunc"},
+    {g2h_ICvar_0_23, nullptr, "ICvar::ConsoleColorPrintf"},
+    {g2h_ICvar_0_24, nullptr, "ICvar::ConsolePrintf"},
+    {g2h_ICvar_0_25, nullptr, "ICvar::ConsoleDPrintf"},
+    {g2h_ICvar_0_26, nullptr, "ICvar::RevertFlaggedConVars"},
+    {g2h_ICvar_0_27, nullptr, "ICvar::InstallCVarQuery"},
+    {g2h_ICvar_0_28, nullptr, "ICvar::IsMaterialThreadSetAllowed"},
+    {g2h_ICvar_0_29, nullptr, "ICvar::QueueMaterialThreadSetValue"},
+    {g2h_ICvar_0_30, nullptr, "ICvar::QueueMaterialThreadSetValue"},
+    {g2h_ICvar_0_31, nullptr, "ICvar::QueueMaterialThreadSetValue"},
+    {g2h_ICvar_0_32, nullptr, "ICvar::HasQueuedMaterialThreadConVarSets"},
+    {g2h_ICvar_0_33, nullptr, "ICvar::ProcessQueuedMaterialThreadConVarSets"},
+    {xb::g2h_unsupported, &u_ICvar_0_34, "ICvar::FactoryInternalIterator"},
+};
+static const xb::GuestVTable kVT_ICvar[] = {{0, 35, kSlots_ICvar_0}};
+static xb::IfaceState kState_ICvar;
+const xb::IfaceInfo IF_ICvar = {"ICvar", 4, 1, kVT_ICvar, nullptr, nullptr, 0, nullptr, &kState_ICvar};
+
 // ==== ICvarQuery (h2g) ========================================
 struct HP_ICvarQuery final : public ::ICvarQuery, public xb::HostProxy {
     explicit HP_ICvarQuery(x86b_gptr g) : xb::HostProxy(g, &IF_ICvarQuery) {}
     ~HP_ICvarQuery() { host_proxy_destroyed(this, 0, -1); }
     auto AreConVarsLinkable(const ConVar * a0, const ConVar * a1) -> bool override {
         xb::Call c(this, 0, 5, "ICvarQuery::AreConVarsLinkable", false);
-        c.u32(xb::mirror_to_guest(a0, "ConVar"));
-        c.u32(xb::mirror_to_guest(a1, "ConVar"));
+        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("ConVar")));
+        c.u32(xb::mirror_to_guest((const void *)a1, XB_TYPE("ConVar")));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
         return (bool)(((r.u32) & 0xff) != 0);
@@ -230,7 +627,7 @@ struct HP_IDataCacheClient final : public ::IDataCacheClient, public xb::HostPro
     auto GetItemName(DataCacheClientID_t a0, const void * a1, char * a2, unsigned int a3) -> bool override {
         xb::Call c(this, 0, 1, "IDataCacheClient::GetItemName", false);
         c.u32(xb::narrow((uint64_t)a0, false, "IDataCacheClient::GetItemName"));
-        c.u32(xb::opaque_to_guest((const void *)a1));
+        c.u32(xb::opaque_to_guest((const void *)a1, nullptr));
         c.ptr(c.inout((void *)a2, (a2 && (a3) > 0) ? (size_t)(a3) : 0));
         c.u32((uint32_t)a3);
         x86b_value r = c.run(X86B_RET_U32);
@@ -256,7 +653,7 @@ static uint32_t g2h_IDataCacheSection_0_1(x86b_thread *t, void *) {
     auto *self = xb::self<::IDataCacheSection>(t, 0, "IDataCacheSection::GetName", false);
     if (!self) return xb::bad_this(t, "IDataCacheSection::GetName", 0, xb::RET_U32);
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::IDataCacheSection *>(self)->GetName()));
+        { const char *r_ = static_cast<::IDataCacheSection *>(self)->GetName(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "IDataCacheSection::GetName")
     return 0;
 }
@@ -298,23 +695,51 @@ static uint32_t g2h_IDataCacheSection_0_5(x86b_thread *t, void *) {
     XB_CATCH(t, "IDataCacheSection::EnsureCapacity")
     return 8;
 }
-static std::atomic<uint32_t> n_u_IDataCacheSection_0_6{0};
-static const xb::UnsupportedInfo u_IDataCacheSection_0_6 = {"IDataCacheSection", "Add", "param 3 pHandle (DataCacheHandle_t *): pointer to pointer DataCacheHandle_t * needs an annotation", 6, 16, xb::RET_U32, false, &n_u_IDataCacheSection_0_6};
+static uint32_t g2h_IDataCacheSection_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IDataCacheSection>(t, 0, "IDataCacheSection::Add", false);
+    if (!self) return xb::bad_this(t, "IDataCacheSection::Add", 16, xb::RET_U32);
+    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const void>(xb::arg(t, 1));
+    auto p2 = (uint32_t)(xb::arg(t, 2));
+    uint32_t *p3_g = xb::gptr<uint32_t>(xb::arg(t, 3));
+    size_t p3_n = p3_g ? (size_t)1 : 0;
+    xb::Temp<xb_id<DataCacheHandle_t>> p3(p3_n);
+    for (size_t i_ = 0; i_ < p3_n; ++i_) p3[i_] = (xb_id<DataCacheHandle_t>)xb::opaque_to_host(p3_g[i_], XB_TYPE("memhandle_t__"));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IDataCacheSection *>(self)->Add((DataCacheClientID_t)p0, p1, (unsigned int)p2, (p3_g ? p3.data() : nullptr))) ? 1u : 0u);
+        for (size_t i_ = 0; i_ < p3_n; ++i_) p3_g[i_] = xb::opaque_to_guest((const void *)(p3[i_]), XB_TYPE("memhandle_t__"));
+    XB_CATCH(t, "IDataCacheSection::Add")
+    return 16;
+}
 static uint32_t g2h_IDataCacheSection_0_7(x86b_thread *t, void *) {
     auto *self = xb::self<::IDataCacheSection>(t, 0, "IDataCacheSection::Find", false);
     if (!self) return xb::bad_this(t, "IDataCacheSection::Find", 4, xb::RET_U32);
     auto p0 = (uint32_t)(xb::arg(t, 0));
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IDataCacheSection *>(self)->Find((DataCacheClientID_t)p0))));
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IDataCacheSection *>(self)->Find((DataCacheClientID_t)p0)), XB_TYPE("memhandle_t__")));
     XB_CATCH(t, "IDataCacheSection::Find")
     return 4;
 }
-static std::atomic<uint32_t> n_u_IDataCacheSection_0_8{0};
-static const xb::UnsupportedInfo u_IDataCacheSection_0_8 = {"IDataCacheSection", "Remove", "param 1 ppItemData (const void **): pointer to pointer const void ** needs an annotation", 8, 16, xb::RET_U32, false, &n_u_IDataCacheSection_0_8};
+static uint32_t g2h_IDataCacheSection_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IDataCacheSection>(t, 0, "IDataCacheSection::Remove", false);
+    if (!self) return xb::bad_this(t, "IDataCacheSection::Remove", 16, xb::RET_U32);
+    auto p0 = (DataCacheHandle_t)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("memhandle_t__"));
+    uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
+    size_t p1_n = p1_g ? (size_t)1 : 0;
+    xb::Temp<xb_id<const void *>> p1(p1_n);
+    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = (xb_id<const void *>)xb::opaque_to_host(p1_g[i_], nullptr);
+    auto *p2 = xb::gptr<unsigned int>(xb::arg(t, 2));
+    auto p3 = ((xb::arg(t, 3)) & 0xff) != 0;
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IDataCacheSection *>(self)->Remove(p0, (p1_g ? p1.data() : nullptr), p2, (bool)p3)));
+        for (size_t i_ = 0; i_ < p1_n; ++i_) p1_g[i_] = xb::opaque_to_guest((const void *)(p1[i_]), nullptr);
+    XB_CATCH(t, "IDataCacheSection::Remove")
+    return 16;
+}
 static uint32_t g2h_IDataCacheSection_0_9(x86b_thread *t, void *) {
     auto *self = xb::self<::IDataCacheSection>(t, 0, "IDataCacheSection::IsPresent", false);
     if (!self) return xb::bad_this(t, "IDataCacheSection::IsPresent", 4, xb::RET_U32);
-    auto p0 = (DataCacheHandle_t)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (DataCacheHandle_t)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("memhandle_t__"));
     XB_TRY
         xb::ret_u32(t, (static_cast<::IDataCacheSection *>(self)->IsPresent(p0)) ? 1u : 0u);
     XB_CATCH(t, "IDataCacheSection::IsPresent")
@@ -323,16 +748,16 @@ static uint32_t g2h_IDataCacheSection_0_9(x86b_thread *t, void *) {
 static uint32_t g2h_IDataCacheSection_0_10(x86b_thread *t, void *) {
     auto *self = xb::self<::IDataCacheSection>(t, 0, "IDataCacheSection::Lock", false);
     if (!self) return xb::bad_this(t, "IDataCacheSection::Lock", 4, xb::RET_U32);
-    auto p0 = (DataCacheHandle_t)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (DataCacheHandle_t)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("memhandle_t__"));
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IDataCacheSection *>(self)->Lock(p0))));
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IDataCacheSection *>(self)->Lock(p0)), nullptr));
     XB_CATCH(t, "IDataCacheSection::Lock")
     return 4;
 }
 static uint32_t g2h_IDataCacheSection_0_11(x86b_thread *t, void *) {
     auto *self = xb::self<::IDataCacheSection>(t, 0, "IDataCacheSection::Unlock", false);
     if (!self) return xb::bad_this(t, "IDataCacheSection::Unlock", 4, xb::RET_U32);
-    auto p0 = (DataCacheHandle_t)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (DataCacheHandle_t)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("memhandle_t__"));
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::IDataCacheSection *>(self)->Unlock(p0)));
     XB_CATCH(t, "IDataCacheSection::Unlock")
@@ -341,20 +766,20 @@ static uint32_t g2h_IDataCacheSection_0_11(x86b_thread *t, void *) {
 static uint32_t g2h_IDataCacheSection_0_12(x86b_thread *t, void *) {
     auto *self = xb::self<::IDataCacheSection>(t, 0, "IDataCacheSection::Get", false);
     if (!self) return xb::bad_this(t, "IDataCacheSection::Get", 8, xb::RET_U32);
-    auto p0 = (DataCacheHandle_t)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (DataCacheHandle_t)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("memhandle_t__"));
     auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IDataCacheSection *>(self)->Get(p0, (bool)p1))));
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IDataCacheSection *>(self)->Get(p0, (bool)p1)), nullptr));
     XB_CATCH(t, "IDataCacheSection::Get")
     return 8;
 }
 static uint32_t g2h_IDataCacheSection_0_13(x86b_thread *t, void *) {
     auto *self = xb::self<::IDataCacheSection>(t, 0, "IDataCacheSection::GetNoTouch", false);
     if (!self) return xb::bad_this(t, "IDataCacheSection::GetNoTouch", 8, xb::RET_U32);
-    auto p0 = (DataCacheHandle_t)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (DataCacheHandle_t)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("memhandle_t__"));
     auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IDataCacheSection *>(self)->GetNoTouch(p0, (bool)p1))));
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IDataCacheSection *>(self)->GetNoTouch(p0, (bool)p1)), nullptr));
     XB_CATCH(t, "IDataCacheSection::GetNoTouch")
     return 8;
 }
@@ -377,9 +802,9 @@ static uint32_t g2h_IDataCacheSection_0_15(x86b_thread *t, void *) {
 static uint32_t g2h_IDataCacheSection_0_16(x86b_thread *t, void *) {
     auto *self = xb::self<::IDataCacheSection>(t, 0, "IDataCacheSection::FrameLock", false);
     if (!self) return xb::bad_this(t, "IDataCacheSection::FrameLock", 4, xb::RET_U32);
-    auto p0 = (DataCacheHandle_t)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (DataCacheHandle_t)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("memhandle_t__"));
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IDataCacheSection *>(self)->FrameLock(p0))));
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IDataCacheSection *>(self)->FrameLock(p0)), nullptr));
     XB_CATCH(t, "IDataCacheSection::FrameLock")
     return 4;
 }
@@ -402,7 +827,7 @@ static uint32_t g2h_IDataCacheSection_0_18(x86b_thread *t, void *) {
 static uint32_t g2h_IDataCacheSection_0_19(x86b_thread *t, void *) {
     auto *self = xb::self<::IDataCacheSection>(t, 0, "IDataCacheSection::GetLockCount", false);
     if (!self) return xb::bad_this(t, "IDataCacheSection::GetLockCount", 4, xb::RET_U32);
-    auto p0 = (DataCacheHandle_t)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (DataCacheHandle_t)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("memhandle_t__"));
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::IDataCacheSection *>(self)->GetLockCount(p0)));
     XB_CATCH(t, "IDataCacheSection::GetLockCount")
@@ -411,7 +836,7 @@ static uint32_t g2h_IDataCacheSection_0_19(x86b_thread *t, void *) {
 static uint32_t g2h_IDataCacheSection_0_20(x86b_thread *t, void *) {
     auto *self = xb::self<::IDataCacheSection>(t, 0, "IDataCacheSection::BreakLock", false);
     if (!self) return xb::bad_this(t, "IDataCacheSection::BreakLock", 4, xb::RET_U32);
-    auto p0 = (DataCacheHandle_t)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (DataCacheHandle_t)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("memhandle_t__"));
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::IDataCacheSection *>(self)->BreakLock(p0)));
     XB_CATCH(t, "IDataCacheSection::BreakLock")
@@ -420,7 +845,7 @@ static uint32_t g2h_IDataCacheSection_0_20(x86b_thread *t, void *) {
 static uint32_t g2h_IDataCacheSection_0_21(x86b_thread *t, void *) {
     auto *self = xb::self<::IDataCacheSection>(t, 0, "IDataCacheSection::Touch", false);
     if (!self) return xb::bad_this(t, "IDataCacheSection::Touch", 4, xb::RET_U32);
-    auto p0 = (DataCacheHandle_t)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (DataCacheHandle_t)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("memhandle_t__"));
     XB_TRY
         xb::ret_u32(t, (static_cast<::IDataCacheSection *>(self)->Touch(p0)) ? 1u : 0u);
     XB_CATCH(t, "IDataCacheSection::Touch")
@@ -429,7 +854,7 @@ static uint32_t g2h_IDataCacheSection_0_21(x86b_thread *t, void *) {
 static uint32_t g2h_IDataCacheSection_0_22(x86b_thread *t, void *) {
     auto *self = xb::self<::IDataCacheSection>(t, 0, "IDataCacheSection::Age", false);
     if (!self) return xb::bad_this(t, "IDataCacheSection::Age", 4, xb::RET_U32);
-    auto p0 = (DataCacheHandle_t)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (DataCacheHandle_t)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("memhandle_t__"));
     XB_TRY
         xb::ret_u32(t, (static_cast<::IDataCacheSection *>(self)->Age(p0)) ? 1u : 0u);
     XB_CATCH(t, "IDataCacheSection::Age")
@@ -466,7 +891,7 @@ static uint32_t g2h_IDataCacheSection_0_25(x86b_thread *t, void *) {
 static uint32_t g2h_IDataCacheSection_0_26(x86b_thread *t, void *) {
     auto *self = xb::self<::IDataCacheSection>(t, 0, "IDataCacheSection::UpdateSize", false);
     if (!self) return xb::bad_this(t, "IDataCacheSection::UpdateSize", 8, xb::RET_NONE);
-    auto p0 = (DataCacheHandle_t)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (DataCacheHandle_t)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("memhandle_t__"));
     auto p1 = (uint32_t)(xb::arg(t, 1));
     XB_TRY
         static_cast<::IDataCacheSection *>(self)->UpdateSize(p0, (unsigned int)p1);
@@ -489,8 +914,23 @@ static uint32_t g2h_IDataCacheSection_0_28(x86b_thread *t, void *) {
     XB_CATCH(t, "IDataCacheSection::UnlockMutex")
     return 0;
 }
-static std::atomic<uint32_t> n_u_IDataCacheSection_0_29{0};
-static const xb::UnsupportedInfo u_IDataCacheSection_0_29 = {"IDataCacheSection", "AddEx", "param 4 pHandle (DataCacheHandle_t *): pointer to pointer DataCacheHandle_t * needs an annotation", 29, 20, xb::RET_U32, false, &n_u_IDataCacheSection_0_29};
+static uint32_t g2h_IDataCacheSection_0_29(x86b_thread *t, void *) {
+    auto *self = xb::self<::IDataCacheSection>(t, 0, "IDataCacheSection::AddEx", false);
+    if (!self) return xb::bad_this(t, "IDataCacheSection::AddEx", 20, xb::RET_U32);
+    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const void>(xb::arg(t, 1));
+    auto p2 = (uint32_t)(xb::arg(t, 2));
+    auto p3 = (uint32_t)(xb::arg(t, 3));
+    uint32_t *p4_g = xb::gptr<uint32_t>(xb::arg(t, 4));
+    size_t p4_n = p4_g ? (size_t)1 : 0;
+    xb::Temp<xb_id<DataCacheHandle_t>> p4(p4_n);
+    for (size_t i_ = 0; i_ < p4_n; ++i_) p4[i_] = (xb_id<DataCacheHandle_t>)xb::opaque_to_host(p4_g[i_], XB_TYPE("memhandle_t__"));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IDataCacheSection *>(self)->AddEx((DataCacheClientID_t)p0, p1, (unsigned int)p2, (unsigned int)p3, (p4_g ? p4.data() : nullptr))) ? 1u : 0u);
+        for (size_t i_ = 0; i_ < p4_n; ++i_) p4_g[i_] = xb::opaque_to_guest((const void *)(p4[i_]), XB_TYPE("memhandle_t__"));
+    XB_CATCH(t, "IDataCacheSection::AddEx")
+    return 20;
+}
 static const xb::GuestSlot kSlots_IDataCacheSection_0[] = {
     {g2h_IDataCacheSection_0_0, nullptr, "IDataCacheSection::GetSharedCache"},
     {g2h_IDataCacheSection_0_1, nullptr, "IDataCacheSection::GetName"},
@@ -498,9 +938,9 @@ static const xb::GuestSlot kSlots_IDataCacheSection_0[] = {
     {g2h_IDataCacheSection_0_3, nullptr, "IDataCacheSection::SetOptions"},
     {g2h_IDataCacheSection_0_4, nullptr, "IDataCacheSection::GetStatus"},
     {g2h_IDataCacheSection_0_5, nullptr, "IDataCacheSection::EnsureCapacity"},
-    {xb::g2h_unsupported, &u_IDataCacheSection_0_6, "IDataCacheSection::Add"},
+    {g2h_IDataCacheSection_0_6, nullptr, "IDataCacheSection::Add"},
     {g2h_IDataCacheSection_0_7, nullptr, "IDataCacheSection::Find"},
-    {xb::g2h_unsupported, &u_IDataCacheSection_0_8, "IDataCacheSection::Remove"},
+    {g2h_IDataCacheSection_0_8, nullptr, "IDataCacheSection::Remove"},
     {g2h_IDataCacheSection_0_9, nullptr, "IDataCacheSection::IsPresent"},
     {g2h_IDataCacheSection_0_10, nullptr, "IDataCacheSection::Lock"},
     {g2h_IDataCacheSection_0_11, nullptr, "IDataCacheSection::Unlock"},
@@ -521,7 +961,7 @@ static const xb::GuestSlot kSlots_IDataCacheSection_0[] = {
     {g2h_IDataCacheSection_0_26, nullptr, "IDataCacheSection::UpdateSize"},
     {g2h_IDataCacheSection_0_27, nullptr, "IDataCacheSection::LockMutex"},
     {g2h_IDataCacheSection_0_28, nullptr, "IDataCacheSection::UnlockMutex"},
-    {xb::g2h_unsupported, &u_IDataCacheSection_0_29, "IDataCacheSection::AddEx"},
+    {g2h_IDataCacheSection_0_29, nullptr, "IDataCacheSection::AddEx"},
 };
 static const xb::GuestVTable kVT_IDataCacheSection[] = {{0, 30, kSlots_IDataCacheSection_0}};
 static xb::IfaceState kState_IDataCacheSection;
@@ -550,7 +990,7 @@ static uint32_t g2h_IDebugTextureInfo_0_2(x86b_thread *t, void *) {
     auto *self = xb::self<::IDebugTextureInfo>(t, 0, "IDebugTextureInfo::GetDebugTextureList", false);
     if (!self) return xb::bad_this(t, "IDebugTextureInfo::GetDebugTextureList", 0, xb::RET_U32);
     XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest(static_cast<::IDebugTextureInfo *>(self)->GetDebugTextureList(), "KeyValues"));
+        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IDebugTextureInfo *>(self)->GetDebugTextureList()), XB_TYPE("KeyValues")));
     XB_CATCH(t, "IDebugTextureInfo::GetDebugTextureList")
     return 0;
 }
@@ -793,8 +1233,20 @@ static xb::IfaceState kState_IEngineSound;
 const xb::IfaceInfo IF_IEngineSound = {"IEngineSound", 4, 1, kVT_IEngineSound, nullptr, nullptr, 0, nullptr, &kState_IEngineSound};
 
 // ==== IEngineTrace (g2h) ========================================
-static std::atomic<uint32_t> n_u_IEngineTrace_0_0{0};
-static const xb::UnsupportedInfo u_IEngineTrace_0_0 = {"IEngineTrace", "GetPointContents", "param 1 ppEntity (IHandleEntity **): pointer to pointer IHandleEntity ** needs an annotation", 0, 8, xb::RET_U32, false, &n_u_IEngineTrace_0_0};
+static uint32_t g2h_IEngineTrace_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::GetPointContents", false);
+    if (!self) return xb::bad_this(t, "IEngineTrace::GetPointContents", 8, xb::RET_U32);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
+    size_t p1_n = p1_g ? (size_t)1 : 0;
+    xb::Temp<xb_id<IHandleEntity *>> p1(p1_n);
+    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = (xb_id<IHandleEntity *>)xb::to_host<::IHandleEntity>(p1_g[i_], IF_IHandleEntity);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IEngineTrace *>(self)->GetPointContents(*p0, (p1_g ? p1.data() : nullptr))));
+        for (size_t i_ = 0; i_ < p1_n; ++i_) p1_g[i_] = xb::to_guest(const_cast<::IHandleEntity *>(p1[i_]), IF_IHandleEntity);
+    XB_CATCH(t, "IEngineTrace::GetPointContents")
+    return 8;
+}
 static uint32_t g2h_IEngineTrace_0_1(x86b_thread *t, void *) {
     auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::GetPointContents_Collideable", false);
     if (!self) return xb::bad_this(t, "IEngineTrace::GetPointContents_Collideable", 8, xb::RET_U32);
@@ -868,7 +1320,7 @@ static uint32_t g2h_IEngineTrace_0_14(x86b_thread *t, void *) {
     auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
     auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IEngineTrace *>(self)->GetCollidableFromDisplacementsInAABB(*p0, *p1))));
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IEngineTrace *>(self)->GetCollidableFromDisplacementsInAABB(*p0, *p1)), XB_TYPE("CPhysCollide")));
     XB_CATCH(t, "IEngineTrace::GetCollidableFromDisplacementsInAABB")
     return 8;
 }
@@ -893,7 +1345,7 @@ static uint32_t g2h_IEngineTrace_0_17(x86b_thread *t, void *) {
     return 4;
 }
 static const xb::GuestSlot kSlots_IEngineTrace_0[] = {
-    {xb::g2h_unsupported, &u_IEngineTrace_0_0, "IEngineTrace::GetPointContents"},
+    {g2h_IEngineTrace_0_0, nullptr, "IEngineTrace::GetPointContents"},
     {g2h_IEngineTrace_0_1, nullptr, "IEngineTrace::GetPointContents_Collideable"},
     {xb::g2h_unsupported, &u_IEngineTrace_0_2, "IEngineTrace::ClipRayToEntity"},
     {xb::g2h_unsupported, &u_IEngineTrace_0_3, "IEngineTrace::ClipRayToCollideable"},
@@ -916,7 +1368,7 @@ static const xb::GuestVTable kVT_IEngineTrace[] = {{0, 18, kSlots_IEngineTrace_0
 static xb::IfaceState kState_IEngineTrace;
 const xb::IfaceInfo IF_IEngineTrace = {"IEngineTrace", 4, 1, kVT_IEngineTrace, nullptr, nullptr, 0, nullptr, &kState_IEngineTrace};
 
-// ==== IEngineVGui (g2h+h2g) ========================================
+// ==== IEngineVGui (g2h) ========================================
 static std::atomic<uint32_t> n_u_IEngineVGui_0_0{0};
 static const xb::UnsupportedInfo u_IEngineVGui_0_0 = {"IEngineVGui", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IEngineVGui_0_0};
 static uint32_t g2h_IEngineVGui_0_1(x86b_thread *t, void *) {
@@ -942,27 +1394,8 @@ static const xb::GuestSlot kSlots_IEngineVGui_0[] = {
     {g2h_IEngineVGui_0_2, nullptr, "IEngineVGui::IsGameUIVisible"},
 };
 static const xb::GuestVTable kVT_IEngineVGui[] = {{0, 3, kSlots_IEngineVGui_0}};
-struct HP_IEngineVGui final : public ::IEngineVGui, public xb::HostProxy {
-    explicit HP_IEngineVGui(x86b_gptr g) : xb::HostProxy(g, &IF_IEngineVGui) {}
-    ~HP_IEngineVGui() override { host_proxy_destroyed(this, 2461041274661112724, 2452235841557513716); }
-    auto GetPanel(VGuiPanel_t a0) -> vgui::VPANEL override {
-        xb::Call c(this, 0, 1, "IEngineVGui::GetPanel", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (vgui::VPANEL)xb::handle_to_host(r.u32, "vpanel");
-    }
-    auto IsGameUIVisible() -> bool override {
-        xb::Call c(this, 0, 2, "IEngineVGui::IsGameUIVisible", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-};
-static void *make_host_IEngineVGui(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IEngineVGui(g); *base = p; return static_cast<::IEngineVGui *>(p); }
-static void destroy_host_IEngineVGui(xb::HostProxy *base) { delete static_cast<HP_IEngineVGui *>(base); }
 static xb::IfaceState kState_IEngineVGui;
-const xb::IfaceInfo IF_IEngineVGui = {"IEngineVGui", 4, 1, kVT_IEngineVGui, make_host_IEngineVGui, destroy_host_IEngineVGui, 0, nullptr, &kState_IEngineVGui};
+const xb::IfaceInfo IF_IEngineVGui = {"IEngineVGui", 4, 1, kVT_IEngineVGui, nullptr, nullptr, 0, nullptr, &kState_IEngineVGui};
 
 // ==== IEntityEnumerator (h2g) ========================================
 struct HP_IEntityEnumerator final : public ::IEntityEnumerator, public xb::HostProxy {
@@ -980,2274 +1413,5 @@ static void *make_host_IEntityEnumerator(x86b_gptr g, xb::HostProxy **base) { au
 static void destroy_host_IEntityEnumerator(xb::HostProxy *base) { delete static_cast<HP_IEntityEnumerator *>(base); }
 static xb::IfaceState kState_IEntityEnumerator;
 const xb::IfaceInfo IF_IEntityEnumerator = {"IEntityEnumerator", 4, 0, nullptr, make_host_IEntityEnumerator, destroy_host_IEntityEnumerator, 0, nullptr, &kState_IEntityEnumerator};
-
-// ==== IFileSystem (g2h+h2g) ========================================
-static uint32_t g2h_IFileSystem_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::Connect", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::Connect", 4, xb::RET_U32);
-    auto p0 = (CreateInterfaceFn)xb::factory_to_host(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IAppSystem *>(self)->Connect(p0)) ? 1u : 0u);
-    XB_CATCH(t, "IFileSystem::Connect")
-    return 4;
-}
-static uint32_t g2h_IFileSystem_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::Disconnect", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::Disconnect", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IAppSystem *>(self)->Disconnect();
-    XB_CATCH(t, "IFileSystem::Disconnect")
-    return 0;
-}
-static uint32_t g2h_IFileSystem_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::QueryInterface", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::QueryInterface", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::wrap_native_by_name(p0, (void *)(static_cast<::IAppSystem *>(self)->QueryInterface((const char *)p0))));
-    XB_CATCH(t, "IFileSystem::QueryInterface")
-    return 4;
-}
-static uint32_t g2h_IFileSystem_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::Init", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::Init", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IAppSystem *>(self)->Init()));
-    XB_CATCH(t, "IFileSystem::Init")
-    return 0;
-}
-static uint32_t g2h_IFileSystem_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::Shutdown", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::Shutdown", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IAppSystem *>(self)->Shutdown();
-    XB_CATCH(t, "IFileSystem::Shutdown")
-    return 0;
-}
-static uint32_t g2h_IFileSystem_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::IsSteam", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::IsSteam", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IFileSystem *>(self)->IsSteam()) ? 1u : 0u);
-    XB_CATCH(t, "IFileSystem::IsSteam")
-    return 0;
-}
-static uint32_t g2h_IFileSystem_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::MountSteamContent", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::MountSteamContent", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->MountSteamContent((int)p0)));
-    XB_CATCH(t, "IFileSystem::MountSteamContent")
-    return 4;
-}
-static uint32_t g2h_IFileSystem_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AddSearchPath", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::AddSearchPath", 12, xb::RET_NONE);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->AddSearchPath((const char *)p0, (const char *)p1, (SearchPathAdd_t)p2);
-    XB_CATCH(t, "IFileSystem::AddSearchPath")
-    return 12;
-}
-static uint32_t g2h_IFileSystem_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::RemoveSearchPath", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::RemoveSearchPath", 8, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IFileSystem *>(self)->RemoveSearchPath((const char *)p0, (const char *)p1)) ? 1u : 0u);
-    XB_CATCH(t, "IFileSystem::RemoveSearchPath")
-    return 8;
-}
-static uint32_t g2h_IFileSystem_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::RemoveAllSearchPaths", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::RemoveAllSearchPaths", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->RemoveAllSearchPaths();
-    XB_CATCH(t, "IFileSystem::RemoveAllSearchPaths")
-    return 0;
-}
-static uint32_t g2h_IFileSystem_0_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::RemoveSearchPaths", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::RemoveSearchPaths", 4, xb::RET_NONE);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->RemoveSearchPaths((const char *)p0);
-    XB_CATCH(t, "IFileSystem::RemoveSearchPaths")
-    return 4;
-}
-static uint32_t g2h_IFileSystem_0_11(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::MarkPathIDByRequestOnly", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::MarkPathIDByRequestOnly", 8, xb::RET_NONE);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->MarkPathIDByRequestOnly((const char *)p0, (bool)p1);
-    XB_CATCH(t, "IFileSystem::MarkPathIDByRequestOnly")
-    return 8;
-}
-static uint32_t g2h_IFileSystem_0_12(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::RelativePathToFullPath", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::RelativePathToFullPath", 24, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<char>(xb::arg(t, 2));
-    auto p3 = (int32_t)(xb::arg(t, 3));
-    auto p4 = (int32_t)(xb::arg(t, 4));
-    auto *p5 = xb::gptr<PathTypeQuery_t>(xb::arg(t, 5));
-    XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::IFileSystem *>(self)->RelativePathToFullPath((const char *)p0, (const char *)p1, p2, (int)p3, (PathTypeFilter_t)p4, p5)));
-    XB_CATCH(t, "IFileSystem::RelativePathToFullPath")
-    return 24;
-}
-static uint32_t g2h_IFileSystem_0_13(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::GetSearchPath", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::GetSearchPath", 16, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
-    auto *p2 = xb::gptr<char>(xb::arg(t, 2));
-    auto p3 = (int32_t)(xb::arg(t, 3));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->GetSearchPath((const char *)p0, (bool)p1, p2, (int)p3)));
-    XB_CATCH(t, "IFileSystem::GetSearchPath")
-    return 16;
-}
-static uint32_t g2h_IFileSystem_0_14(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AddPackFile", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::AddPackFile", 8, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IFileSystem *>(self)->AddPackFile((const char *)p0, (const char *)p1)) ? 1u : 0u);
-    XB_CATCH(t, "IFileSystem::AddPackFile")
-    return 8;
-}
-static uint32_t g2h_IFileSystem_0_15(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::RemoveFile", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::RemoveFile", 8, xb::RET_NONE);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->RemoveFile((const char *)p0, (const char *)p1);
-    XB_CATCH(t, "IFileSystem::RemoveFile")
-    return 8;
-}
-static uint32_t g2h_IFileSystem_0_16(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::RenameFile", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::RenameFile", 12, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    const char *p2 = xb::gptr<const char>(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IFileSystem *>(self)->RenameFile((const char *)p0, (const char *)p1, (const char *)p2)) ? 1u : 0u);
-    XB_CATCH(t, "IFileSystem::RenameFile")
-    return 12;
-}
-static uint32_t g2h_IFileSystem_0_17(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::CreateDirHierarchy", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::CreateDirHierarchy", 8, xb::RET_NONE);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->CreateDirHierarchy((const char *)p0, (const char *)p1);
-    XB_CATCH(t, "IFileSystem::CreateDirHierarchy")
-    return 8;
-}
-static uint32_t g2h_IFileSystem_0_18(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::IsDirectory", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::IsDirectory", 8, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IFileSystem *>(self)->IsDirectory((const char *)p0, (const char *)p1)) ? 1u : 0u);
-    XB_CATCH(t, "IFileSystem::IsDirectory")
-    return 8;
-}
-static uint32_t g2h_IFileSystem_0_19(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::FileTimeToString", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::FileTimeToString", 12, xb::RET_NONE);
-    auto *p0 = xb::gptr<char>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->FileTimeToString(p0, (int)p1, (long)p2);
-    XB_CATCH(t, "IFileSystem::FileTimeToString")
-    return 12;
-}
-static uint32_t g2h_IFileSystem_0_20(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::SetBufferSize", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::SetBufferSize", 8, xb::RET_NONE);
-    auto p0 = (FileHandle_t)xb::opaque_to_host(xb::arg(t, 0));
-    auto p1 = (uint32_t)(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->SetBufferSize(p0, (unsigned int)p1);
-    XB_CATCH(t, "IFileSystem::SetBufferSize")
-    return 8;
-}
-static uint32_t g2h_IFileSystem_0_21(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::IsOk", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::IsOk", 4, xb::RET_U32);
-    auto p0 = (FileHandle_t)xb::opaque_to_host(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IFileSystem *>(self)->IsOk(p0)) ? 1u : 0u);
-    XB_CATCH(t, "IFileSystem::IsOk")
-    return 4;
-}
-static uint32_t g2h_IFileSystem_0_22(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::EndOfFile", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::EndOfFile", 4, xb::RET_U32);
-    auto p0 = (FileHandle_t)xb::opaque_to_host(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IFileSystem *>(self)->EndOfFile(p0)) ? 1u : 0u);
-    XB_CATCH(t, "IFileSystem::EndOfFile")
-    return 4;
-}
-static std::atomic<uint32_t> n_u_IFileSystem_0_23{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_23 = {"IFileSystem", "ReadLine", "return char *: returns a mutable char *", 23, 12, xb::RET_U32, false, &n_u_IFileSystem_0_23};
-static uint32_t g2h_IFileSystem_0_24(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::FPrintf", true);
-    if (!self) return xb::bad_this(t, "IFileSystem::FPrintf", 0, xb::RET_U32);
-    auto p0 = (FileHandle_t)xb::opaque_to_host(xb::arg(t, 1));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 2));
-    char fmtbuf_[4096];
-    xb::format_guest(fmtbuf_, sizeof(fmtbuf_), p1, t, 3);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->FPrintf(p0, "%s", fmtbuf_)));
-    XB_CATCH(t, "IFileSystem::FPrintf")
-    return 0;
-}
-static uint32_t g2h_IFileSystem_0_25(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::LoadModule", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::LoadModule", 12, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IFileSystem *>(self)->LoadModule((const char *)p0, (const char *)p1, (bool)p2))));
-    XB_CATCH(t, "IFileSystem::LoadModule")
-    return 12;
-}
-static uint32_t g2h_IFileSystem_0_26(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::UnloadModule", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::UnloadModule", 4, xb::RET_NONE);
-    auto p0 = (CSysModule *)xb::opaque_to_host(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->UnloadModule(p0);
-    XB_CATCH(t, "IFileSystem::UnloadModule")
-    return 4;
-}
-static uint32_t g2h_IFileSystem_0_27(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::FindFirst", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::FindFirst", 8, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<FileFindHandle_t>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::IFileSystem *>(self)->FindFirst((const char *)p0, p1)));
-    XB_CATCH(t, "IFileSystem::FindFirst")
-    return 8;
-}
-static uint32_t g2h_IFileSystem_0_28(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::FindNext", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::FindNext", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::IFileSystem *>(self)->FindNext((FileFindHandle_t)p0)));
-    XB_CATCH(t, "IFileSystem::FindNext")
-    return 4;
-}
-static uint32_t g2h_IFileSystem_0_29(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::FindIsDirectory", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::FindIsDirectory", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IFileSystem *>(self)->FindIsDirectory((FileFindHandle_t)p0)) ? 1u : 0u);
-    XB_CATCH(t, "IFileSystem::FindIsDirectory")
-    return 4;
-}
-static uint32_t g2h_IFileSystem_0_30(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::FindClose", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::FindClose", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->FindClose((FileFindHandle_t)p0);
-    XB_CATCH(t, "IFileSystem::FindClose")
-    return 4;
-}
-static uint32_t g2h_IFileSystem_0_31(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::FindFirstEx", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::FindFirstEx", 12, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<FileFindHandle_t>(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::IFileSystem *>(self)->FindFirstEx((const char *)p0, (const char *)p1, p2)));
-    XB_CATCH(t, "IFileSystem::FindFirstEx")
-    return 12;
-}
-static uint32_t g2h_IFileSystem_0_32(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::GetLocalPath", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::GetLocalPath", 12, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<char>(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::IFileSystem *>(self)->GetLocalPath((const char *)p0, p1, (int)p2)));
-    XB_CATCH(t, "IFileSystem::GetLocalPath")
-    return 12;
-}
-static uint32_t g2h_IFileSystem_0_33(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::FullPathToRelativePath", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::FullPathToRelativePath", 12, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<char>(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IFileSystem *>(self)->FullPathToRelativePath((const char *)p0, p1, (int)p2)) ? 1u : 0u);
-    XB_CATCH(t, "IFileSystem::FullPathToRelativePath")
-    return 12;
-}
-static uint32_t g2h_IFileSystem_0_34(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::GetCurrentDirectory", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::GetCurrentDirectory", 8, xb::RET_U32);
-    auto *p0 = xb::gptr<char>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IFileSystem *>(self)->GetCurrentDirectory(p0, (int)p1)) ? 1u : 0u);
-    XB_CATCH(t, "IFileSystem::GetCurrentDirectory")
-    return 8;
-}
-static uint32_t g2h_IFileSystem_0_35(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::FindOrAddFileName", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::FindOrAddFileName", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IFileSystem *>(self)->FindOrAddFileName((const char *)p0))));
-    XB_CATCH(t, "IFileSystem::FindOrAddFileName")
-    return 4;
-}
-static std::atomic<uint32_t> n_u_IFileSystem_0_36{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_36 = {"IFileSystem", "String", "param 0 handle (const FileNameHandle_t &): pointer to pointer const FileNameHandle_t & needs an annotation", 36, 12, xb::RET_U32, false, &n_u_IFileSystem_0_36};
-static std::atomic<uint32_t> n_u_IFileSystem_0_37{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_37 = {"IFileSystem", "AsyncReadMultiple", "param 0 pRequests (const FileAsyncRequest_t *): pointer to FileAsyncRequest_t with different layout", 37, 12, xb::RET_U32, false, &n_u_IFileSystem_0_37};
-static std::atomic<uint32_t> n_u_IFileSystem_0_38{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_38 = {"IFileSystem", "AsyncAppend", "param 4 pControl (FSAsyncControl_t *): pointer to pointer FSAsyncControl_t * needs an annotation", 38, 20, xb::RET_U32, false, &n_u_IFileSystem_0_38};
-static std::atomic<uint32_t> n_u_IFileSystem_0_39{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_39 = {"IFileSystem", "AsyncAppendFile", "param 2 pControl (FSAsyncControl_t *): pointer to pointer FSAsyncControl_t * needs an annotation", 39, 12, xb::RET_U32, false, &n_u_IFileSystem_0_39};
-static uint32_t g2h_IFileSystem_0_40(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncFinishAll", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::AsyncFinishAll", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->AsyncFinishAll((int)p0);
-    XB_CATCH(t, "IFileSystem::AsyncFinishAll")
-    return 4;
-}
-static uint32_t g2h_IFileSystem_0_41(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncFinishAllWrites", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::AsyncFinishAllWrites", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->AsyncFinishAllWrites();
-    XB_CATCH(t, "IFileSystem::AsyncFinishAllWrites")
-    return 0;
-}
-static uint32_t g2h_IFileSystem_0_42(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncFlush", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::AsyncFlush", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->AsyncFlush()));
-    XB_CATCH(t, "IFileSystem::AsyncFlush")
-    return 0;
-}
-static uint32_t g2h_IFileSystem_0_43(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncSuspend", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::AsyncSuspend", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IFileSystem *>(self)->AsyncSuspend()) ? 1u : 0u);
-    XB_CATCH(t, "IFileSystem::AsyncSuspend")
-    return 0;
-}
-static uint32_t g2h_IFileSystem_0_44(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncResume", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::AsyncResume", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IFileSystem *>(self)->AsyncResume()) ? 1u : 0u);
-    XB_CATCH(t, "IFileSystem::AsyncResume")
-    return 0;
-}
-static uint32_t g2h_IFileSystem_0_45(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncAddFetcher", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::AsyncAddFetcher", 4, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IAsyncFileFetch>(xb::arg(t, 0), IF_IAsyncFileFetch);
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->AsyncAddFetcher(p0);
-    XB_CATCH(t, "IFileSystem::AsyncAddFetcher")
-    return 4;
-}
-static uint32_t g2h_IFileSystem_0_46(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncRemoveFetcher", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::AsyncRemoveFetcher", 4, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IAsyncFileFetch>(xb::arg(t, 0), IF_IAsyncFileFetch);
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->AsyncRemoveFetcher(p0);
-    XB_CATCH(t, "IFileSystem::AsyncRemoveFetcher")
-    return 4;
-}
-static std::atomic<uint32_t> n_u_IFileSystem_0_47{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_47 = {"IFileSystem", "AsyncBeginRead", "param 1 phFile (FSAsyncFile_t *): pointer to pointer FSAsyncFile_t * needs an annotation", 47, 8, xb::RET_U32, false, &n_u_IFileSystem_0_47};
-static uint32_t g2h_IFileSystem_0_48(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncEndRead", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::AsyncEndRead", 4, xb::RET_U32);
-    auto *p0 = xb::gptr<struct FSAsyncFile_t__>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->AsyncEndRead(p0)));
-    XB_CATCH(t, "IFileSystem::AsyncEndRead")
-    return 4;
-}
-static uint32_t g2h_IFileSystem_0_49(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncFinish", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::AsyncFinish", 8, xb::RET_U32);
-    auto *p0 = xb::gptr<struct FSAsyncControl_t__>(xb::arg(t, 0));
-    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->AsyncFinish(p0, (bool)p1)));
-    XB_CATCH(t, "IFileSystem::AsyncFinish")
-    return 8;
-}
-static std::atomic<uint32_t> n_u_IFileSystem_0_50{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_50 = {"IFileSystem", "AsyncGetResult", "param 1 ppData (void **): pointer to pointer void ** needs an annotation", 50, 12, xb::RET_U32, false, &n_u_IFileSystem_0_50};
-static uint32_t g2h_IFileSystem_0_51(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncAbort", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::AsyncAbort", 4, xb::RET_U32);
-    auto *p0 = xb::gptr<struct FSAsyncControl_t__>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->AsyncAbort(p0)));
-    XB_CATCH(t, "IFileSystem::AsyncAbort")
-    return 4;
-}
-static uint32_t g2h_IFileSystem_0_52(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncStatus", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::AsyncStatus", 4, xb::RET_U32);
-    auto *p0 = xb::gptr<struct FSAsyncControl_t__>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->AsyncStatus(p0)));
-    XB_CATCH(t, "IFileSystem::AsyncStatus")
-    return 4;
-}
-static uint32_t g2h_IFileSystem_0_53(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncSetPriority", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::AsyncSetPriority", 8, xb::RET_U32);
-    auto *p0 = xb::gptr<struct FSAsyncControl_t__>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->AsyncSetPriority(p0, (int)p1)));
-    XB_CATCH(t, "IFileSystem::AsyncSetPriority")
-    return 8;
-}
-static uint32_t g2h_IFileSystem_0_54(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncAddRef", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::AsyncAddRef", 4, xb::RET_NONE);
-    auto *p0 = xb::gptr<struct FSAsyncControl_t__>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->AsyncAddRef(p0);
-    XB_CATCH(t, "IFileSystem::AsyncAddRef")
-    return 4;
-}
-static uint32_t g2h_IFileSystem_0_55(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncRelease", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::AsyncRelease", 4, xb::RET_NONE);
-    auto *p0 = xb::gptr<struct FSAsyncControl_t__>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->AsyncRelease(p0);
-    XB_CATCH(t, "IFileSystem::AsyncRelease")
-    return 4;
-}
-static uint32_t g2h_IFileSystem_0_56(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::WaitForResources", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::WaitForResources", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->WaitForResources((const char *)p0)));
-    XB_CATCH(t, "IFileSystem::WaitForResources")
-    return 4;
-}
-static uint32_t g2h_IFileSystem_0_57(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::GetWaitForResourcesProgress", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::GetWaitForResourcesProgress", 12, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = xb::gptr<float>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<bool>(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IFileSystem *>(self)->GetWaitForResourcesProgress((WaitForResourcesHandle_t)p0, p1, p2)) ? 1u : 0u);
-    XB_CATCH(t, "IFileSystem::GetWaitForResourcesProgress")
-    return 12;
-}
-static uint32_t g2h_IFileSystem_0_58(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::CancelWaitForResources", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::CancelWaitForResources", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->CancelWaitForResources((WaitForResourcesHandle_t)p0);
-    XB_CATCH(t, "IFileSystem::CancelWaitForResources")
-    return 4;
-}
-static uint32_t g2h_IFileSystem_0_59(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::HintResourceNeed", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::HintResourceNeed", 8, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->HintResourceNeed((const char *)p0, (int)p1)));
-    XB_CATCH(t, "IFileSystem::HintResourceNeed")
-    return 8;
-}
-static uint32_t g2h_IFileSystem_0_60(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::IsFileImmediatelyAvailable", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::IsFileImmediatelyAvailable", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IFileSystem *>(self)->IsFileImmediatelyAvailable((const char *)p0)) ? 1u : 0u);
-    XB_CATCH(t, "IFileSystem::IsFileImmediatelyAvailable")
-    return 4;
-}
-static uint32_t g2h_IFileSystem_0_61(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::GetLocalCopy", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::GetLocalCopy", 4, xb::RET_NONE);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->GetLocalCopy((const char *)p0);
-    XB_CATCH(t, "IFileSystem::GetLocalCopy")
-    return 4;
-}
-static uint32_t g2h_IFileSystem_0_62(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::PrintOpenedFiles", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::PrintOpenedFiles", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->PrintOpenedFiles();
-    XB_CATCH(t, "IFileSystem::PrintOpenedFiles")
-    return 0;
-}
-static uint32_t g2h_IFileSystem_0_63(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::PrintSearchPaths", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::PrintSearchPaths", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->PrintSearchPaths();
-    XB_CATCH(t, "IFileSystem::PrintSearchPaths")
-    return 0;
-}
-static std::atomic<uint32_t> n_u_IFileSystem_0_64{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_64 = {"IFileSystem", "SetWarningFunc", "param 0 pfnWarning (void (*)(const char *, ...)): function pointer void (*)(const char *, ...) needs an annotation", 64, 4, xb::RET_NONE, false, &n_u_IFileSystem_0_64};
-static uint32_t g2h_IFileSystem_0_65(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::SetWarningLevel", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::SetWarningLevel", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->SetWarningLevel((FileWarningLevel_t)p0);
-    XB_CATCH(t, "IFileSystem::SetWarningLevel")
-    return 4;
-}
-static std::atomic<uint32_t> n_u_IFileSystem_0_66{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_66 = {"IFileSystem", "AddLoggingFunc", "param 0 pfnLogFunc (void (*)(const char *, const char *)): function pointer void (*)(const char *, const char *) needs an annotation", 66, 4, xb::RET_NONE, false, &n_u_IFileSystem_0_66};
-static std::atomic<uint32_t> n_u_IFileSystem_0_67{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_67 = {"IFileSystem", "RemoveLoggingFunc", "param 0 logFunc (FileSystemLoggingFunc_t): function pointer FileSystemLoggingFunc_t needs an annotation", 67, 4, xb::RET_NONE, false, &n_u_IFileSystem_0_67};
-static std::atomic<uint32_t> n_u_IFileSystem_0_68{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_68 = {"IFileSystem", "GetFilesystemStatistics", "return const FileSystemStatistics *: pointer to FileSystemStatistics with different layout", 68, 0, xb::RET_U32, false, &n_u_IFileSystem_0_68};
-static std::atomic<uint32_t> n_u_IFileSystem_0_69{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_69 = {"IFileSystem", "OpenEx", "param 4 ppszResolvedFilename (char **): pointer to pointer char ** needs an annotation", 69, 20, xb::RET_U32, false, &n_u_IFileSystem_0_69};
-static uint32_t g2h_IFileSystem_0_70(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::ReadEx", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::ReadEx", 16, xb::RET_U32);
-    auto *p0 = xb::gptr<void>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    auto p3 = (FileHandle_t)xb::opaque_to_host(xb::arg(t, 3));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->ReadEx(p0, (int)p1, (int)p2, p3)));
-    XB_CATCH(t, "IFileSystem::ReadEx")
-    return 16;
-}
-static std::atomic<uint32_t> n_u_IFileSystem_0_71{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_71 = {"IFileSystem", "ReadFileEx", "param 2 ppBuf (void **): pointer to pointer void ** needs an annotation", 71, 32, xb::RET_U32, false, &n_u_IFileSystem_0_71};
-static uint32_t g2h_IFileSystem_0_72(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::FindFileName", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::FindFileName", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IFileSystem *>(self)->FindFileName((const char *)p0))));
-    XB_CATCH(t, "IFileSystem::FindFileName")
-    return 4;
-}
-static uint32_t g2h_IFileSystem_0_73(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::SetupPreloadData", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::SetupPreloadData", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->SetupPreloadData();
-    XB_CATCH(t, "IFileSystem::SetupPreloadData")
-    return 0;
-}
-static uint32_t g2h_IFileSystem_0_74(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::DiscardPreloadData", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::DiscardPreloadData", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->DiscardPreloadData();
-    XB_CATCH(t, "IFileSystem::DiscardPreloadData")
-    return 0;
-}
-static uint32_t g2h_IFileSystem_0_75(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::LoadCompiledKeyValues", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::LoadCompiledKeyValues", 8, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->LoadCompiledKeyValues((IFileSystem::KeyValuesPreloadType_t)p0, (const char *)p1);
-    XB_CATCH(t, "IFileSystem::LoadCompiledKeyValues")
-    return 8;
-}
-static uint32_t g2h_IFileSystem_0_76(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::LoadKeyValues", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::LoadKeyValues", 16, xb::RET_U32);
-    auto *p0 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    const char *p2 = xb::gptr<const char>(xb::arg(t, 2));
-    const char *p3 = xb::gptr<const char>(xb::arg(t, 3));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IFileSystem *>(self)->LoadKeyValues(*p0, (IFileSystem::KeyValuesPreloadType_t)p1, (const char *)p2, (const char *)p3)) ? 1u : 0u);
-    XB_CATCH(t, "IFileSystem::LoadKeyValues")
-    return 16;
-}
-static uint32_t g2h_IFileSystem_0_77(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::LoadKeyValues", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::LoadKeyValues", 12, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    const char *p2 = xb::gptr<const char>(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest(static_cast<::IFileSystem *>(self)->LoadKeyValues((IFileSystem::KeyValuesPreloadType_t)p0, (const char *)p1, (const char *)p2), "KeyValues"));
-    XB_CATCH(t, "IFileSystem::LoadKeyValues")
-    return 12;
-}
-static uint32_t g2h_IFileSystem_0_78(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::ExtractRootKeyName", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::ExtractRootKeyName", 20, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = xb::gptr<char>(xb::arg(t, 1));
-    auto p2 = (uint32_t)(xb::arg(t, 2));
-    const char *p3 = xb::gptr<const char>(xb::arg(t, 3));
-    const char *p4 = xb::gptr<const char>(xb::arg(t, 4));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IFileSystem *>(self)->ExtractRootKeyName((IFileSystem::KeyValuesPreloadType_t)p0, p1, (size_t)p2, (const char *)p3, (const char *)p4)) ? 1u : 0u);
-    XB_CATCH(t, "IFileSystem::ExtractRootKeyName")
-    return 20;
-}
-static std::atomic<uint32_t> n_u_IFileSystem_0_79{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_79 = {"IFileSystem", "AsyncWrite", "param 5 pControl (FSAsyncControl_t *): pointer to pointer FSAsyncControl_t * needs an annotation", 79, 24, xb::RET_U32, false, &n_u_IFileSystem_0_79};
-static std::atomic<uint32_t> n_u_IFileSystem_0_80{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_80 = {"IFileSystem", "AsyncWriteFile", "param 1 pSrc (const CUtlBuffer *): pointer to CUtlBuffer with different layout", 80, 24, xb::RET_U32, false, &n_u_IFileSystem_0_80};
-static std::atomic<uint32_t> n_u_IFileSystem_0_81{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_81 = {"IFileSystem", "AsyncReadMultipleCreditAlloc", "param 0 pRequests (const FileAsyncRequest_t *): pointer to FileAsyncRequest_t with different layout", 81, 20, xb::RET_U32, false, &n_u_IFileSystem_0_81};
-static uint32_t g2h_IFileSystem_0_82(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::GetFileTypeForFullPath", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::GetFileTypeForFullPath", 12, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    xb::WBuf p1(xb::arg(t, 1), ((size_t)((int32_t)xb::arg(t, 2)) / 2));
-    auto p2 = (uint32_t)(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IFileSystem *>(self)->GetFileTypeForFullPath((const char *)p0, p1.get(), (size_t)p2)) ? 1u : 0u);
-    XB_CATCH(t, "IFileSystem::GetFileTypeForFullPath")
-    return 12;
-}
-static std::atomic<uint32_t> n_u_IFileSystem_0_83{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_83 = {"IFileSystem", "ReadToBuffer", "param 1 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout", 83, 16, xb::RET_U32, false, &n_u_IFileSystem_0_83};
-static uint32_t g2h_IFileSystem_0_84(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::GetOptimalIOConstraints", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::GetOptimalIOConstraints", 16, xb::RET_U32);
-    auto p0 = (FileHandle_t)xb::opaque_to_host(xb::arg(t, 0));
-    auto *p1 = xb::gptr<unsigned int>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<unsigned int>(xb::arg(t, 2));
-    auto *p3 = xb::gptr<unsigned int>(xb::arg(t, 3));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IFileSystem *>(self)->GetOptimalIOConstraints(p0, p1, p2, p3)) ? 1u : 0u);
-    XB_CATCH(t, "IFileSystem::GetOptimalIOConstraints")
-    return 16;
-}
-static uint32_t g2h_IFileSystem_0_85(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AllocOptimalReadBuffer", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::AllocOptimalReadBuffer", 12, xb::RET_U32);
-    auto p0 = (FileHandle_t)xb::opaque_to_host(xb::arg(t, 0));
-    auto p1 = (uint32_t)(xb::arg(t, 1));
-    auto p2 = (uint32_t)(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IFileSystem *>(self)->AllocOptimalReadBuffer(p0, (unsigned int)p1, (unsigned int)p2))));
-    XB_CATCH(t, "IFileSystem::AllocOptimalReadBuffer")
-    return 12;
-}
-static uint32_t g2h_IFileSystem_0_86(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::FreeOptimalReadBuffer", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::FreeOptimalReadBuffer", 4, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->FreeOptimalReadBuffer(p0);
-    XB_CATCH(t, "IFileSystem::FreeOptimalReadBuffer")
-    return 4;
-}
-static uint32_t g2h_IFileSystem_0_87(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::BeginMapAccess", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::BeginMapAccess", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->BeginMapAccess();
-    XB_CATCH(t, "IFileSystem::BeginMapAccess")
-    return 0;
-}
-static uint32_t g2h_IFileSystem_0_88(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::EndMapAccess", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::EndMapAccess", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->EndMapAccess();
-    XB_CATCH(t, "IFileSystem::EndMapAccess")
-    return 0;
-}
-static uint32_t g2h_IFileSystem_0_89(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::FullPathToRelativePathEx", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::FullPathToRelativePathEx", 16, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<char>(xb::arg(t, 2));
-    auto p3 = (int32_t)(xb::arg(t, 3));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IFileSystem *>(self)->FullPathToRelativePathEx((const char *)p0, (const char *)p1, p2, (int)p3)) ? 1u : 0u);
-    XB_CATCH(t, "IFileSystem::FullPathToRelativePathEx")
-    return 16;
-}
-static std::atomic<uint32_t> n_u_IFileSystem_0_90{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_90 = {"IFileSystem", "GetPathIndex", "param 0 handle (const FileNameHandle_t &): pointer to pointer const FileNameHandle_t & needs an annotation", 90, 4, xb::RET_U32, false, &n_u_IFileSystem_0_90};
-static uint32_t g2h_IFileSystem_0_91(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::GetPathTime", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::GetPathTime", 8, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, xb::narrow((uint64_t)(static_cast<::IFileSystem *>(self)->GetPathTime((const char *)p0, (const char *)p1)), true, "IFileSystem::GetPathTime"));
-    XB_CATCH(t, "IFileSystem::GetPathTime")
-    return 8;
-}
-static uint32_t g2h_IFileSystem_0_92(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::GetDVDMode", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::GetDVDMode", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->GetDVDMode()));
-    XB_CATCH(t, "IFileSystem::GetDVDMode")
-    return 0;
-}
-static uint32_t g2h_IFileSystem_0_93(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::EnableWhitelistFileTracking", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::EnableWhitelistFileTracking", 12, xb::RET_NONE);
-    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
-    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
-    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->EnableWhitelistFileTracking((bool)p0, (bool)p1, (bool)p2);
-    XB_CATCH(t, "IFileSystem::EnableWhitelistFileTracking")
-    return 12;
-}
-static std::atomic<uint32_t> n_u_IFileSystem_0_94{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_94 = {"IFileSystem", "RegisterFileWhitelist", "param 1 pFilesToReload (IFileList **): pointer to pointer IFileList ** needs an annotation", 94, 8, xb::RET_NONE, false, &n_u_IFileSystem_0_94};
-static uint32_t g2h_IFileSystem_0_95(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::MarkAllCRCsUnverified", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::MarkAllCRCsUnverified", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->MarkAllCRCsUnverified();
-    XB_CATCH(t, "IFileSystem::MarkAllCRCsUnverified")
-    return 0;
-}
-static uint32_t g2h_IFileSystem_0_96(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::CacheFileCRCs", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::CacheFileCRCs", 12, xb::RET_NONE);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (IFileList *)xb::opaque_to_host(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->CacheFileCRCs((const char *)p0, (ECacheCRCType)p1, p2);
-    XB_CATCH(t, "IFileSystem::CacheFileCRCs")
-    return 12;
-}
-static uint32_t g2h_IFileSystem_0_97(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::CheckCachedFileHash", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::CheckCachedFileHash", 16, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    auto *p3 = xb::gptr<FileHash_t>(xb::arg(t, 3));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->CheckCachedFileHash((const char *)p0, (const char *)p1, (int)p2, p3)));
-    XB_CATCH(t, "IFileSystem::CheckCachedFileHash")
-    return 16;
-}
-static uint32_t g2h_IFileSystem_0_98(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::GetUnverifiedFileHashes", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::GetUnverifiedFileHashes", 8, xb::RET_U32);
-    auto *p0 = xb::gptr<CUnverifiedFileHash>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->GetUnverifiedFileHashes(p0, (int)p1)));
-    XB_CATCH(t, "IFileSystem::GetUnverifiedFileHashes")
-    return 8;
-}
-static uint32_t g2h_IFileSystem_0_99(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::GetWhitelistSpewFlags", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::GetWhitelistSpewFlags", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->GetWhitelistSpewFlags()));
-    XB_CATCH(t, "IFileSystem::GetWhitelistSpewFlags")
-    return 0;
-}
-static uint32_t g2h_IFileSystem_0_100(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::SetWhitelistSpewFlags", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::SetWhitelistSpewFlags", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->SetWhitelistSpewFlags((int)p0);
-    XB_CATCH(t, "IFileSystem::SetWhitelistSpewFlags")
-    return 4;
-}
-static std::atomic<uint32_t> n_u_IFileSystem_0_101{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_101 = {"IFileSystem", "InstallDirtyDiskReportFunc", "param 0 func (FSDirtyDiskReportFunc_t): function pointer FSDirtyDiskReportFunc_t needs an annotation", 101, 4, xb::RET_NONE, false, &n_u_IFileSystem_0_101};
-static uint32_t g2h_IFileSystem_0_102(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::CreateFileCache", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::CreateFileCache", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IFileSystem *>(self)->CreateFileCache())));
-    XB_CATCH(t, "IFileSystem::CreateFileCache")
-    return 0;
-}
-static std::atomic<uint32_t> n_u_IFileSystem_0_103{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_103 = {"IFileSystem", "AddFilesToFileCache", "param 1 ppFileNames (const char **): pointer to pointer const char ** needs an annotation", 103, 16, xb::RET_NONE, false, &n_u_IFileSystem_0_103};
-static uint32_t g2h_IFileSystem_0_104(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::IsFileCacheFileLoaded", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::IsFileCacheFileLoaded", 8, xb::RET_U32);
-    auto p0 = (FileCacheHandle_t)xb::opaque_to_host(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IFileSystem *>(self)->IsFileCacheFileLoaded(p0, (const char *)p1)) ? 1u : 0u);
-    XB_CATCH(t, "IFileSystem::IsFileCacheFileLoaded")
-    return 8;
-}
-static uint32_t g2h_IFileSystem_0_105(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::IsFileCacheLoaded", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::IsFileCacheLoaded", 4, xb::RET_U32);
-    auto p0 = (FileCacheHandle_t)xb::opaque_to_host(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IFileSystem *>(self)->IsFileCacheLoaded(p0)) ? 1u : 0u);
-    XB_CATCH(t, "IFileSystem::IsFileCacheLoaded")
-    return 4;
-}
-static uint32_t g2h_IFileSystem_0_106(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::DestroyFileCache", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::DestroyFileCache", 4, xb::RET_NONE);
-    auto p0 = (FileCacheHandle_t)xb::opaque_to_host(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->DestroyFileCache(p0);
-    XB_CATCH(t, "IFileSystem::DestroyFileCache")
-    return 4;
-}
-static std::atomic<uint32_t> n_u_IFileSystem_0_107{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_107 = {"IFileSystem", "RegisterMemoryFile", "param 0 pFile (CMemoryFileBacking *): polymorphic CMemoryFileBacking is not bridged", 107, 8, xb::RET_U32, false, &n_u_IFileSystem_0_107};
-static std::atomic<uint32_t> n_u_IFileSystem_0_108{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_108 = {"IFileSystem", "UnregisterMemoryFile", "param 0 pFile (CMemoryFileBacking *): polymorphic CMemoryFileBacking is not bridged", 108, 4, xb::RET_NONE, false, &n_u_IFileSystem_0_108};
-static uint32_t g2h_IFileSystem_0_109(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::CacheAllVPKFileHashes", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::CacheAllVPKFileHashes", 8, xb::RET_NONE);
-    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
-    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->CacheAllVPKFileHashes((bool)p0, (bool)p1);
-    XB_CATCH(t, "IFileSystem::CacheAllVPKFileHashes")
-    return 8;
-}
-static uint32_t g2h_IFileSystem_0_110(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::CheckVPKFileHash", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::CheckVPKFileHash", 16, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    auto *p3 = xb::gptr<MD5Value_t>(xb::arg(t, 3));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IFileSystem *>(self)->CheckVPKFileHash((int)p0, (int)p1, (int)p2, *p3)) ? 1u : 0u);
-    XB_CATCH(t, "IFileSystem::CheckVPKFileHash")
-    return 16;
-}
-static uint32_t g2h_IFileSystem_0_111(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::NotifyFileUnloaded", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::NotifyFileUnloaded", 8, xb::RET_NONE);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IFileSystem *>(self)->NotifyFileUnloaded((const char *)p0, (const char *)p1);
-    XB_CATCH(t, "IFileSystem::NotifyFileUnloaded")
-    return 8;
-}
-static uint32_t g2h_IFileSystem_4_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 4, "IFileSystem::Read", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::Read", 12, xb::RET_U32);
-    auto *p0 = xb::gptr<void>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (FileHandle_t)xb::opaque_to_host(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IBaseFileSystem *>(self)->Read(p0, (int)p1, p2)));
-    XB_CATCH(t, "IFileSystem::Read")
-    return 12;
-}
-static uint32_t g2h_IFileSystem_4_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 4, "IFileSystem::Write", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::Write", 12, xb::RET_U32);
-    auto *p0 = xb::gptr<const void>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (FileHandle_t)xb::opaque_to_host(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IBaseFileSystem *>(self)->Write(p0, (int)p1, p2)));
-    XB_CATCH(t, "IFileSystem::Write")
-    return 12;
-}
-static uint32_t g2h_IFileSystem_4_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 4, "IFileSystem::Open", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::Open", 12, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    const char *p2 = xb::gptr<const char>(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IBaseFileSystem *>(self)->Open((const char *)p0, (const char *)p1, (const char *)p2))));
-    XB_CATCH(t, "IFileSystem::Open")
-    return 12;
-}
-static uint32_t g2h_IFileSystem_4_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 4, "IFileSystem::Close", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::Close", 4, xb::RET_NONE);
-    auto p0 = (FileHandle_t)xb::opaque_to_host(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IBaseFileSystem *>(self)->Close(p0);
-    XB_CATCH(t, "IFileSystem::Close")
-    return 4;
-}
-static uint32_t g2h_IFileSystem_4_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 4, "IFileSystem::Seek", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::Seek", 12, xb::RET_NONE);
-    auto p0 = (FileHandle_t)xb::opaque_to_host(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::IBaseFileSystem *>(self)->Seek(p0, (int)p1, (FileSystemSeek_t)p2);
-    XB_CATCH(t, "IFileSystem::Seek")
-    return 12;
-}
-static uint32_t g2h_IFileSystem_4_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 4, "IFileSystem::Tell", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::Tell", 4, xb::RET_U32);
-    auto p0 = (FileHandle_t)xb::opaque_to_host(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IBaseFileSystem *>(self)->Tell(p0)));
-    XB_CATCH(t, "IFileSystem::Tell")
-    return 4;
-}
-static uint32_t g2h_IFileSystem_4_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 4, "IFileSystem::Size", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::Size", 8, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IBaseFileSystem *>(self)->Size((const char *)p0, (const char *)p1)));
-    XB_CATCH(t, "IFileSystem::Size")
-    return 8;
-}
-static uint32_t g2h_IFileSystem_4_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 4, "IFileSystem::Size", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::Size", 4, xb::RET_U32);
-    auto p0 = (FileHandle_t)xb::opaque_to_host(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IBaseFileSystem *>(self)->Size(p0)));
-    XB_CATCH(t, "IFileSystem::Size")
-    return 4;
-}
-static uint32_t g2h_IFileSystem_4_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 4, "IFileSystem::Flush", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::Flush", 4, xb::RET_NONE);
-    auto p0 = (FileHandle_t)xb::opaque_to_host(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IBaseFileSystem *>(self)->Flush(p0);
-    XB_CATCH(t, "IFileSystem::Flush")
-    return 4;
-}
-static uint32_t g2h_IFileSystem_4_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 4, "IFileSystem::Precache", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::Precache", 8, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IBaseFileSystem *>(self)->Precache((const char *)p0, (const char *)p1)) ? 1u : 0u);
-    XB_CATCH(t, "IFileSystem::Precache")
-    return 8;
-}
-static uint32_t g2h_IFileSystem_4_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 4, "IFileSystem::FileExists", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::FileExists", 8, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IBaseFileSystem *>(self)->FileExists((const char *)p0, (const char *)p1)) ? 1u : 0u);
-    XB_CATCH(t, "IFileSystem::FileExists")
-    return 8;
-}
-static uint32_t g2h_IFileSystem_4_11(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 4, "IFileSystem::IsFileWritable", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::IsFileWritable", 8, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IBaseFileSystem *>(self)->IsFileWritable((const char *)p0, (const char *)p1)) ? 1u : 0u);
-    XB_CATCH(t, "IFileSystem::IsFileWritable")
-    return 8;
-}
-static uint32_t g2h_IFileSystem_4_12(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 4, "IFileSystem::SetFileWritable", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::SetFileWritable", 12, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
-    const char *p2 = xb::gptr<const char>(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IBaseFileSystem *>(self)->SetFileWritable((const char *)p0, (bool)p1, (const char *)p2)) ? 1u : 0u);
-    XB_CATCH(t, "IFileSystem::SetFileWritable")
-    return 12;
-}
-static uint32_t g2h_IFileSystem_4_13(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 4, "IFileSystem::GetFileTime", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::GetFileTime", 8, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, xb::narrow((uint64_t)(static_cast<::IBaseFileSystem *>(self)->GetFileTime((const char *)p0, (const char *)p1)), true, "IFileSystem::GetFileTime"));
-    XB_CATCH(t, "IFileSystem::GetFileTime")
-    return 8;
-}
-static std::atomic<uint32_t> n_u_IFileSystem_4_14{0};
-static const xb::UnsupportedInfo u_IFileSystem_4_14 = {"IFileSystem", "ReadFile", "param 2 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout", 14, 24, xb::RET_U32, false, &n_u_IFileSystem_4_14};
-static std::atomic<uint32_t> n_u_IFileSystem_4_15{0};
-static const xb::UnsupportedInfo u_IFileSystem_4_15 = {"IFileSystem", "WriteFile", "param 2 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout", 15, 12, xb::RET_U32, false, &n_u_IFileSystem_4_15};
-static uint32_t g2h_IFileSystem_4_16(x86b_thread *t, void *) {
-    auto *self = xb::self<::IFileSystem>(t, 4, "IFileSystem::UnzipFile", false);
-    if (!self) return xb::bad_this(t, "IFileSystem::UnzipFile", 12, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    const char *p2 = xb::gptr<const char>(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IBaseFileSystem *>(self)->UnzipFile((const char *)p0, (const char *)p1, (const char *)p2)) ? 1u : 0u);
-    XB_CATCH(t, "IFileSystem::UnzipFile")
-    return 12;
-}
-static const xb::GuestSlot kSlots_IFileSystem_0[] = {
-    {g2h_IFileSystem_0_0, nullptr, "IFileSystem::Connect"},
-    {g2h_IFileSystem_0_1, nullptr, "IFileSystem::Disconnect"},
-    {g2h_IFileSystem_0_2, nullptr, "IFileSystem::QueryInterface"},
-    {g2h_IFileSystem_0_3, nullptr, "IFileSystem::Init"},
-    {g2h_IFileSystem_0_4, nullptr, "IFileSystem::Shutdown"},
-    {g2h_IFileSystem_0_5, nullptr, "IFileSystem::IsSteam"},
-    {g2h_IFileSystem_0_6, nullptr, "IFileSystem::MountSteamContent"},
-    {g2h_IFileSystem_0_7, nullptr, "IFileSystem::AddSearchPath"},
-    {g2h_IFileSystem_0_8, nullptr, "IFileSystem::RemoveSearchPath"},
-    {g2h_IFileSystem_0_9, nullptr, "IFileSystem::RemoveAllSearchPaths"},
-    {g2h_IFileSystem_0_10, nullptr, "IFileSystem::RemoveSearchPaths"},
-    {g2h_IFileSystem_0_11, nullptr, "IFileSystem::MarkPathIDByRequestOnly"},
-    {g2h_IFileSystem_0_12, nullptr, "IFileSystem::RelativePathToFullPath"},
-    {g2h_IFileSystem_0_13, nullptr, "IFileSystem::GetSearchPath"},
-    {g2h_IFileSystem_0_14, nullptr, "IFileSystem::AddPackFile"},
-    {g2h_IFileSystem_0_15, nullptr, "IFileSystem::RemoveFile"},
-    {g2h_IFileSystem_0_16, nullptr, "IFileSystem::RenameFile"},
-    {g2h_IFileSystem_0_17, nullptr, "IFileSystem::CreateDirHierarchy"},
-    {g2h_IFileSystem_0_18, nullptr, "IFileSystem::IsDirectory"},
-    {g2h_IFileSystem_0_19, nullptr, "IFileSystem::FileTimeToString"},
-    {g2h_IFileSystem_0_20, nullptr, "IFileSystem::SetBufferSize"},
-    {g2h_IFileSystem_0_21, nullptr, "IFileSystem::IsOk"},
-    {g2h_IFileSystem_0_22, nullptr, "IFileSystem::EndOfFile"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_23, "IFileSystem::ReadLine"},
-    {g2h_IFileSystem_0_24, nullptr, "IFileSystem::FPrintf"},
-    {g2h_IFileSystem_0_25, nullptr, "IFileSystem::LoadModule"},
-    {g2h_IFileSystem_0_26, nullptr, "IFileSystem::UnloadModule"},
-    {g2h_IFileSystem_0_27, nullptr, "IFileSystem::FindFirst"},
-    {g2h_IFileSystem_0_28, nullptr, "IFileSystem::FindNext"},
-    {g2h_IFileSystem_0_29, nullptr, "IFileSystem::FindIsDirectory"},
-    {g2h_IFileSystem_0_30, nullptr, "IFileSystem::FindClose"},
-    {g2h_IFileSystem_0_31, nullptr, "IFileSystem::FindFirstEx"},
-    {g2h_IFileSystem_0_32, nullptr, "IFileSystem::GetLocalPath"},
-    {g2h_IFileSystem_0_33, nullptr, "IFileSystem::FullPathToRelativePath"},
-    {g2h_IFileSystem_0_34, nullptr, "IFileSystem::GetCurrentDirectory"},
-    {g2h_IFileSystem_0_35, nullptr, "IFileSystem::FindOrAddFileName"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_36, "IFileSystem::String"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_37, "IFileSystem::AsyncReadMultiple"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_38, "IFileSystem::AsyncAppend"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_39, "IFileSystem::AsyncAppendFile"},
-    {g2h_IFileSystem_0_40, nullptr, "IFileSystem::AsyncFinishAll"},
-    {g2h_IFileSystem_0_41, nullptr, "IFileSystem::AsyncFinishAllWrites"},
-    {g2h_IFileSystem_0_42, nullptr, "IFileSystem::AsyncFlush"},
-    {g2h_IFileSystem_0_43, nullptr, "IFileSystem::AsyncSuspend"},
-    {g2h_IFileSystem_0_44, nullptr, "IFileSystem::AsyncResume"},
-    {g2h_IFileSystem_0_45, nullptr, "IFileSystem::AsyncAddFetcher"},
-    {g2h_IFileSystem_0_46, nullptr, "IFileSystem::AsyncRemoveFetcher"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_47, "IFileSystem::AsyncBeginRead"},
-    {g2h_IFileSystem_0_48, nullptr, "IFileSystem::AsyncEndRead"},
-    {g2h_IFileSystem_0_49, nullptr, "IFileSystem::AsyncFinish"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_50, "IFileSystem::AsyncGetResult"},
-    {g2h_IFileSystem_0_51, nullptr, "IFileSystem::AsyncAbort"},
-    {g2h_IFileSystem_0_52, nullptr, "IFileSystem::AsyncStatus"},
-    {g2h_IFileSystem_0_53, nullptr, "IFileSystem::AsyncSetPriority"},
-    {g2h_IFileSystem_0_54, nullptr, "IFileSystem::AsyncAddRef"},
-    {g2h_IFileSystem_0_55, nullptr, "IFileSystem::AsyncRelease"},
-    {g2h_IFileSystem_0_56, nullptr, "IFileSystem::WaitForResources"},
-    {g2h_IFileSystem_0_57, nullptr, "IFileSystem::GetWaitForResourcesProgress"},
-    {g2h_IFileSystem_0_58, nullptr, "IFileSystem::CancelWaitForResources"},
-    {g2h_IFileSystem_0_59, nullptr, "IFileSystem::HintResourceNeed"},
-    {g2h_IFileSystem_0_60, nullptr, "IFileSystem::IsFileImmediatelyAvailable"},
-    {g2h_IFileSystem_0_61, nullptr, "IFileSystem::GetLocalCopy"},
-    {g2h_IFileSystem_0_62, nullptr, "IFileSystem::PrintOpenedFiles"},
-    {g2h_IFileSystem_0_63, nullptr, "IFileSystem::PrintSearchPaths"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_64, "IFileSystem::SetWarningFunc"},
-    {g2h_IFileSystem_0_65, nullptr, "IFileSystem::SetWarningLevel"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_66, "IFileSystem::AddLoggingFunc"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_67, "IFileSystem::RemoveLoggingFunc"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_68, "IFileSystem::GetFilesystemStatistics"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_69, "IFileSystem::OpenEx"},
-    {g2h_IFileSystem_0_70, nullptr, "IFileSystem::ReadEx"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_71, "IFileSystem::ReadFileEx"},
-    {g2h_IFileSystem_0_72, nullptr, "IFileSystem::FindFileName"},
-    {g2h_IFileSystem_0_73, nullptr, "IFileSystem::SetupPreloadData"},
-    {g2h_IFileSystem_0_74, nullptr, "IFileSystem::DiscardPreloadData"},
-    {g2h_IFileSystem_0_75, nullptr, "IFileSystem::LoadCompiledKeyValues"},
-    {g2h_IFileSystem_0_76, nullptr, "IFileSystem::LoadKeyValues"},
-    {g2h_IFileSystem_0_77, nullptr, "IFileSystem::LoadKeyValues"},
-    {g2h_IFileSystem_0_78, nullptr, "IFileSystem::ExtractRootKeyName"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_79, "IFileSystem::AsyncWrite"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_80, "IFileSystem::AsyncWriteFile"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_81, "IFileSystem::AsyncReadMultipleCreditAlloc"},
-    {g2h_IFileSystem_0_82, nullptr, "IFileSystem::GetFileTypeForFullPath"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_83, "IFileSystem::ReadToBuffer"},
-    {g2h_IFileSystem_0_84, nullptr, "IFileSystem::GetOptimalIOConstraints"},
-    {g2h_IFileSystem_0_85, nullptr, "IFileSystem::AllocOptimalReadBuffer"},
-    {g2h_IFileSystem_0_86, nullptr, "IFileSystem::FreeOptimalReadBuffer"},
-    {g2h_IFileSystem_0_87, nullptr, "IFileSystem::BeginMapAccess"},
-    {g2h_IFileSystem_0_88, nullptr, "IFileSystem::EndMapAccess"},
-    {g2h_IFileSystem_0_89, nullptr, "IFileSystem::FullPathToRelativePathEx"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_90, "IFileSystem::GetPathIndex"},
-    {g2h_IFileSystem_0_91, nullptr, "IFileSystem::GetPathTime"},
-    {g2h_IFileSystem_0_92, nullptr, "IFileSystem::GetDVDMode"},
-    {g2h_IFileSystem_0_93, nullptr, "IFileSystem::EnableWhitelistFileTracking"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_94, "IFileSystem::RegisterFileWhitelist"},
-    {g2h_IFileSystem_0_95, nullptr, "IFileSystem::MarkAllCRCsUnverified"},
-    {g2h_IFileSystem_0_96, nullptr, "IFileSystem::CacheFileCRCs"},
-    {g2h_IFileSystem_0_97, nullptr, "IFileSystem::CheckCachedFileHash"},
-    {g2h_IFileSystem_0_98, nullptr, "IFileSystem::GetUnverifiedFileHashes"},
-    {g2h_IFileSystem_0_99, nullptr, "IFileSystem::GetWhitelistSpewFlags"},
-    {g2h_IFileSystem_0_100, nullptr, "IFileSystem::SetWhitelistSpewFlags"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_101, "IFileSystem::InstallDirtyDiskReportFunc"},
-    {g2h_IFileSystem_0_102, nullptr, "IFileSystem::CreateFileCache"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_103, "IFileSystem::AddFilesToFileCache"},
-    {g2h_IFileSystem_0_104, nullptr, "IFileSystem::IsFileCacheFileLoaded"},
-    {g2h_IFileSystem_0_105, nullptr, "IFileSystem::IsFileCacheLoaded"},
-    {g2h_IFileSystem_0_106, nullptr, "IFileSystem::DestroyFileCache"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_107, "IFileSystem::RegisterMemoryFile"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_108, "IFileSystem::UnregisterMemoryFile"},
-    {g2h_IFileSystem_0_109, nullptr, "IFileSystem::CacheAllVPKFileHashes"},
-    {g2h_IFileSystem_0_110, nullptr, "IFileSystem::CheckVPKFileHash"},
-    {g2h_IFileSystem_0_111, nullptr, "IFileSystem::NotifyFileUnloaded"},
-};
-static const xb::GuestSlot kSlots_IFileSystem_1[] = {
-    {g2h_IFileSystem_4_0, nullptr, "IFileSystem::Read"},
-    {g2h_IFileSystem_4_1, nullptr, "IFileSystem::Write"},
-    {g2h_IFileSystem_4_2, nullptr, "IFileSystem::Open"},
-    {g2h_IFileSystem_4_3, nullptr, "IFileSystem::Close"},
-    {g2h_IFileSystem_4_4, nullptr, "IFileSystem::Seek"},
-    {g2h_IFileSystem_4_5, nullptr, "IFileSystem::Tell"},
-    {g2h_IFileSystem_4_6, nullptr, "IFileSystem::Size"},
-    {g2h_IFileSystem_4_7, nullptr, "IFileSystem::Size"},
-    {g2h_IFileSystem_4_8, nullptr, "IFileSystem::Flush"},
-    {g2h_IFileSystem_4_9, nullptr, "IFileSystem::Precache"},
-    {g2h_IFileSystem_4_10, nullptr, "IFileSystem::FileExists"},
-    {g2h_IFileSystem_4_11, nullptr, "IFileSystem::IsFileWritable"},
-    {g2h_IFileSystem_4_12, nullptr, "IFileSystem::SetFileWritable"},
-    {g2h_IFileSystem_4_13, nullptr, "IFileSystem::GetFileTime"},
-    {xb::g2h_unsupported, &u_IFileSystem_4_14, "IFileSystem::ReadFile"},
-    {xb::g2h_unsupported, &u_IFileSystem_4_15, "IFileSystem::WriteFile"},
-    {g2h_IFileSystem_4_16, nullptr, "IFileSystem::UnzipFile"},
-};
-static const xb::GuestVTable kVT_IFileSystem[] = {{0, 112, kSlots_IFileSystem_0}, {4, 17, kSlots_IFileSystem_1}};
-struct HP_IFileSystem final : public ::IFileSystem, public xb::HostProxy {
-    explicit HP_IFileSystem(x86b_gptr g) : xb::HostProxy(g, &IF_IFileSystem) {}
-    ~HP_IFileSystem() { host_proxy_destroyed(this, 0, -1); }
-    auto IsSteam() const -> bool override {
-        xb::Call c(this, 0, 5, "IFileSystem::IsSteam", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto MountSteamContent(int a0) -> FilesystemMountRetval_t override {
-        xb::Call c(this, 0, 6, "IFileSystem::MountSteamContent", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (FilesystemMountRetval_t)((int32_t)(r.u32));
-    }
-    auto AddSearchPath(const char * a0, const char * a1, SearchPathAdd_t a2) -> void override {
-        xb::Call c(this, 0, 7, "IFileSystem::AddSearchPath", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        c.u32((uint32_t)a2);
-        c.run(X86B_RET_NONE);
-    }
-    auto RemoveSearchPath(const char * a0, const char * a1) -> bool override {
-        xb::Call c(this, 0, 8, "IFileSystem::RemoveSearchPath", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto RemoveAllSearchPaths() -> void override {
-        xb::Call c(this, 0, 9, "IFileSystem::RemoveAllSearchPaths", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto RemoveSearchPaths(const char * a0) -> void override {
-        xb::Call c(this, 0, 10, "IFileSystem::RemoveSearchPaths", false);
-        c.ptr(c.str(a0));
-        c.run(X86B_RET_NONE);
-    }
-    auto MarkPathIDByRequestOnly(const char * a0, bool a1) -> void override {
-        xb::Call c(this, 0, 11, "IFileSystem::MarkPathIDByRequestOnly", false);
-        c.ptr(c.str(a0));
-        c.u32(a1 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto RelativePathToFullPath(const char * a0, const char * a1, char * a2, int a3, PathTypeFilter_t a4, PathTypeQuery_t * a5) -> const char * override {
-        xb::Call c(this, 0, 12, "IFileSystem::RelativePathToFullPath", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        c.ptr(c.inout((void *)a2, (a2 && (a3) > 0) ? (size_t)(a3) : 0));
-        c.u32((uint32_t)a3);
-        c.u32((uint32_t)a4);
-        c.ptr(c.inout((void *)a5, sizeof(PathTypeQuery_t) * (size_t)(1)));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto GetSearchPath(const char * a0, bool a1, char * a2, int a3) -> int override {
-        xb::Call c(this, 0, 13, "IFileSystem::GetSearchPath", false);
-        c.ptr(c.str(a0));
-        c.u32(a1 ? 1u : 0u);
-        c.ptr(c.inout((void *)a2, (a2 && (a3) > 0) ? (size_t)(a3) : 0));
-        c.u32((uint32_t)a3);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto AddPackFile(const char * a0, const char * a1) -> bool override {
-        xb::Call c(this, 0, 14, "IFileSystem::AddPackFile", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto RemoveFile(const char * a0, const char * a1) -> void override {
-        xb::Call c(this, 0, 15, "IFileSystem::RemoveFile", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        c.run(X86B_RET_NONE);
-    }
-    auto RenameFile(const char * a0, const char * a1, const char * a2) -> bool override {
-        xb::Call c(this, 0, 16, "IFileSystem::RenameFile", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        c.ptr(c.str(a2));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto CreateDirHierarchy(const char * a0, const char * a1) -> void override {
-        xb::Call c(this, 0, 17, "IFileSystem::CreateDirHierarchy", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        c.run(X86B_RET_NONE);
-    }
-    auto IsDirectory(const char * a0, const char * a1) -> bool override {
-        xb::Call c(this, 0, 18, "IFileSystem::IsDirectory", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto FileTimeToString(char * a0, int a1, long a2) -> void override {
-        xb::Call c(this, 0, 19, "IFileSystem::FileTimeToString", false);
-        c.ptr(c.inout((void *)a0, (a0 && (a1) > 0) ? (size_t)(a1) : 0));
-        c.u32((uint32_t)a1);
-        c.u32(xb::narrow((uint64_t)a2, true, "IFileSystem::FileTimeToString"));
-        c.run(X86B_RET_NONE);
-    }
-    auto SetBufferSize(FileHandle_t a0, unsigned int a1) -> void override {
-        xb::Call c(this, 0, 20, "IFileSystem::SetBufferSize", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto IsOk(FileHandle_t a0) -> bool override {
-        xb::Call c(this, 0, 21, "IFileSystem::IsOk", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto EndOfFile(FileHandle_t a0) -> bool override {
-        xb::Call c(this, 0, 22, "IFileSystem::EndOfFile", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto ReadLine(char * a0, int a1, FileHandle_t a2) -> char * override {
-        xb::h2g_unsupported("IFileSystem", "ReadLine", "return char *: returns a mutable char *", __builtin_return_address(0));
-        return xb::Zero<char *>::get();
-    }
-    auto FPrintf(FileHandle_t a0, const char * a1, ...) -> int override {
-        va_list ap_; va_start(ap_, a1); const char *text_ = xb::vformat_tmp(a1, ap_); va_end(ap_);
-        xb::Call c(this, 0, 24, "IFileSystem::FPrintf", true);
-        c.u32(xb::opaque_to_guest((const void *)a0));
-        c.ptr(c.str("%s"));
-        c.ptr(c.str(text_));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto LoadModule(const char * a0, const char * a1, bool a2) -> CSysModule * override {
-        xb::Call c(this, 0, 25, "IFileSystem::LoadModule", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        c.u32(a2 ? 1u : 0u);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (CSysModule *)xb::opaque_to_host(r.u32);
-    }
-    auto UnloadModule(CSysModule * a0) -> void override {
-        xb::Call c(this, 0, 26, "IFileSystem::UnloadModule", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
-        c.run(X86B_RET_NONE);
-    }
-    auto FindFirst(const char * a0, FileFindHandle_t * a1) -> const char * override {
-        xb::Call c(this, 0, 27, "IFileSystem::FindFirst", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.inout((void *)a1, sizeof(FileFindHandle_t) * (size_t)(1)));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto FindNext(FileFindHandle_t a0) -> const char * override {
-        xb::Call c(this, 0, 28, "IFileSystem::FindNext", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto FindIsDirectory(FileFindHandle_t a0) -> bool override {
-        xb::Call c(this, 0, 29, "IFileSystem::FindIsDirectory", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto FindClose(FileFindHandle_t a0) -> void override {
-        xb::Call c(this, 0, 30, "IFileSystem::FindClose", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto FindFirstEx(const char * a0, const char * a1, FileFindHandle_t * a2) -> const char * override {
-        xb::Call c(this, 0, 31, "IFileSystem::FindFirstEx", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        c.ptr(c.inout((void *)a2, sizeof(FileFindHandle_t) * (size_t)(1)));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto GetLocalPath(const char * a0, char * a1, int a2) -> const char * override {
-        xb::Call c(this, 0, 32, "IFileSystem::GetLocalPath", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.inout((void *)a1, (a1 && (a2) > 0) ? (size_t)(a2) : 0));
-        c.u32((uint32_t)a2);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto FullPathToRelativePath(const char * a0, char * a1, int a2) -> bool override {
-        xb::Call c(this, 0, 33, "IFileSystem::FullPathToRelativePath", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.inout((void *)a1, (a1 && (a2) > 0) ? (size_t)(a2) : 0));
-        c.u32((uint32_t)a2);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetCurrentDirectory(char * a0, int a1) -> bool override {
-        xb::Call c(this, 0, 34, "IFileSystem::GetCurrentDirectory", false);
-        c.ptr(c.inout((void *)a0, (a0 && (a1) > 0) ? (size_t)(a1) : 0));
-        c.u32((uint32_t)a1);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto FindOrAddFileName(const char * a0) -> FileNameHandle_t override {
-        xb::Call c(this, 0, 35, "IFileSystem::FindOrAddFileName", false);
-        c.ptr(c.str(a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (FileNameHandle_t)xb::opaque_to_host(r.u32);
-    }
-    auto String(const FileNameHandle_t & a0, char * a1, int a2) -> bool override {
-        xb::h2g_unsupported("IFileSystem", "String", "param 0 handle (const FileNameHandle_t &): pointer to pointer const FileNameHandle_t & needs an annotation", __builtin_return_address(0));
-        return xb::Zero<bool>::get();
-    }
-    auto AsyncReadMultiple(const FileAsyncRequest_t * a0, int a1, FSAsyncControl_t * a2) -> FSAsyncStatus_t override {
-        xb::h2g_unsupported("IFileSystem", "AsyncReadMultiple", "param 0 pRequests (const FileAsyncRequest_t *): pointer to FileAsyncRequest_t with different layout", __builtin_return_address(0));
-        return xb::Zero<FSAsyncStatus_t>::get();
-    }
-    auto AsyncAppend(const char * a0, const void * a1, int a2, bool a3, FSAsyncControl_t * a4) -> FSAsyncStatus_t override {
-        xb::h2g_unsupported("IFileSystem", "AsyncAppend", "param 4 pControl (FSAsyncControl_t *): pointer to pointer FSAsyncControl_t * needs an annotation", __builtin_return_address(0));
-        return xb::Zero<FSAsyncStatus_t>::get();
-    }
-    auto AsyncAppendFile(const char * a0, const char * a1, FSAsyncControl_t * a2) -> FSAsyncStatus_t override {
-        xb::h2g_unsupported("IFileSystem", "AsyncAppendFile", "param 2 pControl (FSAsyncControl_t *): pointer to pointer FSAsyncControl_t * needs an annotation", __builtin_return_address(0));
-        return xb::Zero<FSAsyncStatus_t>::get();
-    }
-    auto AsyncFinishAll(int a0) -> void override {
-        xb::Call c(this, 0, 40, "IFileSystem::AsyncFinishAll", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto AsyncFinishAllWrites() -> void override {
-        xb::Call c(this, 0, 41, "IFileSystem::AsyncFinishAllWrites", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto AsyncFlush() -> FSAsyncStatus_t override {
-        xb::Call c(this, 0, 42, "IFileSystem::AsyncFlush", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (FSAsyncStatus_t)((int32_t)(r.u32));
-    }
-    auto AsyncSuspend() -> bool override {
-        xb::Call c(this, 0, 43, "IFileSystem::AsyncSuspend", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto AsyncResume() -> bool override {
-        xb::Call c(this, 0, 44, "IFileSystem::AsyncResume", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto AsyncAddFetcher(IAsyncFileFetch * a0) -> void override {
-        xb::Call c(this, 0, 45, "IFileSystem::AsyncAddFetcher", false);
-        c.u32(xb::to_guest(const_cast<::IAsyncFileFetch *>(static_cast<const ::IAsyncFileFetch *>(a0)), IF_IAsyncFileFetch));
-        c.run(X86B_RET_NONE);
-    }
-    auto AsyncRemoveFetcher(IAsyncFileFetch * a0) -> void override {
-        xb::Call c(this, 0, 46, "IFileSystem::AsyncRemoveFetcher", false);
-        c.u32(xb::to_guest(const_cast<::IAsyncFileFetch *>(static_cast<const ::IAsyncFileFetch *>(a0)), IF_IAsyncFileFetch));
-        c.run(X86B_RET_NONE);
-    }
-    auto AsyncBeginRead(const char * a0, FSAsyncFile_t * a1) -> FSAsyncStatus_t override {
-        xb::h2g_unsupported("IFileSystem", "AsyncBeginRead", "param 1 phFile (FSAsyncFile_t *): pointer to pointer FSAsyncFile_t * needs an annotation", __builtin_return_address(0));
-        return xb::Zero<FSAsyncStatus_t>::get();
-    }
-    auto AsyncEndRead(FSAsyncFile_t a0) -> FSAsyncStatus_t override {
-        xb::Call c(this, 0, 48, "IFileSystem::AsyncEndRead", false);
-        c.ptr(c.inout((void *)a0, sizeof(struct FSAsyncFile_t__) * (size_t)(1)));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (FSAsyncStatus_t)((int32_t)(r.u32));
-    }
-    auto AsyncFinish(FSAsyncControl_t a0, bool a1) -> FSAsyncStatus_t override {
-        xb::Call c(this, 0, 49, "IFileSystem::AsyncFinish", false);
-        c.ptr(c.inout((void *)a0, sizeof(struct FSAsyncControl_t__) * (size_t)(1)));
-        c.u32(a1 ? 1u : 0u);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (FSAsyncStatus_t)((int32_t)(r.u32));
-    }
-    auto AsyncGetResult(FSAsyncControl_t a0, void ** a1, int * a2) -> FSAsyncStatus_t override {
-        xb::h2g_unsupported("IFileSystem", "AsyncGetResult", "param 1 ppData (void **): pointer to pointer void ** needs an annotation", __builtin_return_address(0));
-        return xb::Zero<FSAsyncStatus_t>::get();
-    }
-    auto AsyncAbort(FSAsyncControl_t a0) -> FSAsyncStatus_t override {
-        xb::Call c(this, 0, 51, "IFileSystem::AsyncAbort", false);
-        c.ptr(c.inout((void *)a0, sizeof(struct FSAsyncControl_t__) * (size_t)(1)));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (FSAsyncStatus_t)((int32_t)(r.u32));
-    }
-    auto AsyncStatus(FSAsyncControl_t a0) -> FSAsyncStatus_t override {
-        xb::Call c(this, 0, 52, "IFileSystem::AsyncStatus", false);
-        c.ptr(c.inout((void *)a0, sizeof(struct FSAsyncControl_t__) * (size_t)(1)));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (FSAsyncStatus_t)((int32_t)(r.u32));
-    }
-    auto AsyncSetPriority(FSAsyncControl_t a0, int a1) -> FSAsyncStatus_t override {
-        xb::Call c(this, 0, 53, "IFileSystem::AsyncSetPriority", false);
-        c.ptr(c.inout((void *)a0, sizeof(struct FSAsyncControl_t__) * (size_t)(1)));
-        c.u32((uint32_t)a1);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (FSAsyncStatus_t)((int32_t)(r.u32));
-    }
-    auto AsyncAddRef(FSAsyncControl_t a0) -> void override {
-        xb::Call c(this, 0, 54, "IFileSystem::AsyncAddRef", false);
-        c.ptr(c.inout((void *)a0, sizeof(struct FSAsyncControl_t__) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto AsyncRelease(FSAsyncControl_t a0) -> void override {
-        xb::Call c(this, 0, 55, "IFileSystem::AsyncRelease", false);
-        c.ptr(c.inout((void *)a0, sizeof(struct FSAsyncControl_t__) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto WaitForResources(const char * a0) -> WaitForResourcesHandle_t override {
-        xb::Call c(this, 0, 56, "IFileSystem::WaitForResources", false);
-        c.ptr(c.str(a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (WaitForResourcesHandle_t)((int32_t)(r.u32));
-    }
-    auto GetWaitForResourcesProgress(WaitForResourcesHandle_t a0, float * a1, bool * a2) -> bool override {
-        xb::Call c(this, 0, 57, "IFileSystem::GetWaitForResourcesProgress", false);
-        c.u32((uint32_t)a0);
-        c.ptr(c.inout((void *)a1, sizeof(float) * (size_t)(1)));
-        c.ptr(c.inout((void *)a2, sizeof(bool) * (size_t)(1)));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto CancelWaitForResources(WaitForResourcesHandle_t a0) -> void override {
-        xb::Call c(this, 0, 58, "IFileSystem::CancelWaitForResources", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto HintResourceNeed(const char * a0, int a1) -> int override {
-        xb::Call c(this, 0, 59, "IFileSystem::HintResourceNeed", false);
-        c.ptr(c.str(a0));
-        c.u32((uint32_t)a1);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto IsFileImmediatelyAvailable(const char * a0) -> bool override {
-        xb::Call c(this, 0, 60, "IFileSystem::IsFileImmediatelyAvailable", false);
-        c.ptr(c.str(a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetLocalCopy(const char * a0) -> void override {
-        xb::Call c(this, 0, 61, "IFileSystem::GetLocalCopy", false);
-        c.ptr(c.str(a0));
-        c.run(X86B_RET_NONE);
-    }
-    auto PrintOpenedFiles() -> void override {
-        xb::Call c(this, 0, 62, "IFileSystem::PrintOpenedFiles", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto PrintSearchPaths() -> void override {
-        xb::Call c(this, 0, 63, "IFileSystem::PrintSearchPaths", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetWarningFunc(xb_id<void (*)(const char *, ...)> a0) -> void override {
-        xb::h2g_unsupported("IFileSystem", "SetWarningFunc", "param 0 pfnWarning (void (*)(const char *, ...)): function pointer void (*)(const char *, ...) needs an annotation", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto SetWarningLevel(FileWarningLevel_t a0) -> void override {
-        xb::Call c(this, 0, 65, "IFileSystem::SetWarningLevel", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto AddLoggingFunc(xb_id<void (*)(const char *, const char *)> a0) -> void override {
-        xb::h2g_unsupported("IFileSystem", "AddLoggingFunc", "param 0 pfnLogFunc (void (*)(const char *, const char *)): function pointer void (*)(const char *, const char *) needs an annotation", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto RemoveLoggingFunc(FileSystemLoggingFunc_t a0) -> void override {
-        xb::h2g_unsupported("IFileSystem", "RemoveLoggingFunc", "param 0 logFunc (FileSystemLoggingFunc_t): function pointer FileSystemLoggingFunc_t needs an annotation", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto GetFilesystemStatistics() -> const FileSystemStatistics * override {
-        xb::h2g_unsupported("IFileSystem", "GetFilesystemStatistics", "return const FileSystemStatistics *: pointer to FileSystemStatistics with different layout", __builtin_return_address(0));
-        return xb::Zero<const FileSystemStatistics *>::get();
-    }
-    auto OpenEx(const char * a0, const char * a1, unsigned int a2, const char * a3, char ** a4) -> FileHandle_t override {
-        xb::h2g_unsupported("IFileSystem", "OpenEx", "param 4 ppszResolvedFilename (char **): pointer to pointer char ** needs an annotation", __builtin_return_address(0));
-        return xb::Zero<FileHandle_t>::get();
-    }
-    auto ReadEx(void * a0, int a1, int a2, FileHandle_t a3) -> int override {
-        xb::Call c(this, 0, 70, "IFileSystem::ReadEx", false);
-        c.ptr(c.inout((void *)a0, (a0 && (a1) > 0) ? (size_t)(a1) : 0));
-        c.u32((uint32_t)a1);
-        c.u32((uint32_t)a2);
-        c.u32(xb::opaque_to_guest((const void *)a3));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto ReadFileEx(const char * a0, const char * a1, void ** a2, bool a3, bool a4, int a5, int a6, FSAllocFunc_t a7) -> int override {
-        xb::h2g_unsupported("IFileSystem", "ReadFileEx", "param 2 ppBuf (void **): pointer to pointer void ** needs an annotation", __builtin_return_address(0));
-        return xb::Zero<int>::get();
-    }
-    auto FindFileName(const char * a0) -> FileNameHandle_t override {
-        xb::Call c(this, 0, 72, "IFileSystem::FindFileName", false);
-        c.ptr(c.str(a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (FileNameHandle_t)xb::opaque_to_host(r.u32);
-    }
-    auto SetupPreloadData() -> void override {
-        xb::Call c(this, 0, 73, "IFileSystem::SetupPreloadData", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto DiscardPreloadData() -> void override {
-        xb::Call c(this, 0, 74, "IFileSystem::DiscardPreloadData", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto LoadCompiledKeyValues(IFileSystem::KeyValuesPreloadType_t a0, const char * a1) -> void override {
-        xb::Call c(this, 0, 75, "IFileSystem::LoadCompiledKeyValues", false);
-        c.u32((uint32_t)a0);
-        c.ptr(c.str(a1));
-        c.run(X86B_RET_NONE);
-    }
-    auto LoadKeyValues(IFileSystem::KeyValuesPreloadType_t a0, const char * a1, const char * a2) -> KeyValues * override {
-        xb::Call c(this, 0, 77, "IFileSystem::LoadKeyValues", false);
-        c.u32((uint32_t)a0);
-        c.ptr(c.str(a1));
-        c.ptr(c.str(a2));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (KeyValues *)xb::mirror_to_host(r.u32);
-    }
-    auto LoadKeyValues(KeyValues & a0, IFileSystem::KeyValuesPreloadType_t a1, const char * a2, const char * a3) -> bool override {
-        xb::Call c(this, 0, 76, "IFileSystem::LoadKeyValues", false);
-        c.u32(xb::mirror_to_guest(&a0, "KeyValues"));
-        c.u32((uint32_t)a1);
-        c.ptr(c.str(a2));
-        c.ptr(c.str(a3));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto ExtractRootKeyName(IFileSystem::KeyValuesPreloadType_t a0, char * a1, size_t a2, const char * a3, const char * a4) -> bool override {
-        xb::Call c(this, 0, 78, "IFileSystem::ExtractRootKeyName", false);
-        c.u32((uint32_t)a0);
-        c.ptr(c.inout((void *)a1, (a1 && (a2) > 0) ? (size_t)(a2) : 0));
-        c.u32(xb::narrow((uint64_t)a2, false, "IFileSystem::ExtractRootKeyName"));
-        c.ptr(c.str(a3));
-        c.ptr(c.str(a4));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto AsyncWrite(const char * a0, const void * a1, int a2, bool a3, bool a4, FSAsyncControl_t * a5) -> FSAsyncStatus_t override {
-        xb::h2g_unsupported("IFileSystem", "AsyncWrite", "param 5 pControl (FSAsyncControl_t *): pointer to pointer FSAsyncControl_t * needs an annotation", __builtin_return_address(0));
-        return xb::Zero<FSAsyncStatus_t>::get();
-    }
-    auto AsyncWriteFile(const char * a0, const CUtlBuffer * a1, int a2, bool a3, bool a4, FSAsyncControl_t * a5) -> FSAsyncStatus_t override {
-        xb::h2g_unsupported("IFileSystem", "AsyncWriteFile", "param 1 pSrc (const CUtlBuffer *): pointer to CUtlBuffer with different layout", __builtin_return_address(0));
-        return xb::Zero<FSAsyncStatus_t>::get();
-    }
-    auto AsyncReadMultipleCreditAlloc(const FileAsyncRequest_t * a0, int a1, const char * a2, int a3, FSAsyncControl_t * a4) -> FSAsyncStatus_t override {
-        xb::h2g_unsupported("IFileSystem", "AsyncReadMultipleCreditAlloc", "param 0 pRequests (const FileAsyncRequest_t *): pointer to FileAsyncRequest_t with different layout", __builtin_return_address(0));
-        return xb::Zero<FSAsyncStatus_t>::get();
-    }
-    auto GetFileTypeForFullPath(const char * a0, wchar_t * a1, size_t a2) -> bool override {
-        xb::Call c(this, 0, 82, "IFileSystem::GetFileTypeForFullPath", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.wbuf(a1, ((size_t)(a2) / 2), true));
-        c.u32(xb::narrow((uint64_t)a2, false, "IFileSystem::GetFileTypeForFullPath"));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto ReadToBuffer(FileHandle_t a0, CUtlBuffer & a1, int a2, FSAllocFunc_t a3) -> bool override {
-        xb::h2g_unsupported("IFileSystem", "ReadToBuffer", "param 1 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout", __builtin_return_address(0));
-        return xb::Zero<bool>::get();
-    }
-    auto GetOptimalIOConstraints(FileHandle_t a0, unsigned int * a1, unsigned int * a2, unsigned int * a3) -> bool override {
-        xb::Call c(this, 0, 84, "IFileSystem::GetOptimalIOConstraints", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
-        c.ptr(c.inout((void *)a1, sizeof(unsigned int) * (size_t)(1)));
-        c.ptr(c.inout((void *)a2, sizeof(unsigned int) * (size_t)(1)));
-        c.ptr(c.inout((void *)a3, sizeof(unsigned int) * (size_t)(1)));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto AllocOptimalReadBuffer(FileHandle_t a0, unsigned int a1, unsigned int a2) -> void * override {
-        xb::Call c(this, 0, 85, "IFileSystem::AllocOptimalReadBuffer", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
-        c.u32((uint32_t)a1);
-        c.u32((uint32_t)a2);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (void *)xb::opaque_to_host(r.u32);
-    }
-    auto FreeOptimalReadBuffer(void * a0) -> void override {
-        xb::Call c(this, 0, 86, "IFileSystem::FreeOptimalReadBuffer", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
-        c.run(X86B_RET_NONE);
-    }
-    auto BeginMapAccess() -> void override {
-        xb::Call c(this, 0, 87, "IFileSystem::BeginMapAccess", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto EndMapAccess() -> void override {
-        xb::Call c(this, 0, 88, "IFileSystem::EndMapAccess", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto FullPathToRelativePathEx(const char * a0, const char * a1, char * a2, int a3) -> bool override {
-        xb::Call c(this, 0, 89, "IFileSystem::FullPathToRelativePathEx", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        c.ptr(c.inout((void *)a2, (a2 && (a3) > 0) ? (size_t)(a3) : 0));
-        c.u32((uint32_t)a3);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetPathIndex(const FileNameHandle_t & a0) -> int override {
-        xb::h2g_unsupported("IFileSystem", "GetPathIndex", "param 0 handle (const FileNameHandle_t &): pointer to pointer const FileNameHandle_t & needs an annotation", __builtin_return_address(0));
-        return xb::Zero<int>::get();
-    }
-    auto GetPathTime(const char * a0, const char * a1) -> long override {
-        xb::Call c(this, 0, 91, "IFileSystem::GetPathTime", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (long)((int32_t)(r.u32));
-    }
-    auto GetDVDMode() -> DVDMode_t override {
-        xb::Call c(this, 0, 92, "IFileSystem::GetDVDMode", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (DVDMode_t)((int32_t)(r.u32));
-    }
-    auto EnableWhitelistFileTracking(bool a0, bool a1, bool a2) -> void override {
-        xb::Call c(this, 0, 93, "IFileSystem::EnableWhitelistFileTracking", false);
-        c.u32(a0 ? 1u : 0u);
-        c.u32(a1 ? 1u : 0u);
-        c.u32(a2 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto RegisterFileWhitelist(IPureServerWhitelist * a0, IFileList ** a1) -> void override {
-        xb::h2g_unsupported("IFileSystem", "RegisterFileWhitelist", "param 1 pFilesToReload (IFileList **): pointer to pointer IFileList ** needs an annotation", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto MarkAllCRCsUnverified() -> void override {
-        xb::Call c(this, 0, 95, "IFileSystem::MarkAllCRCsUnverified", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto CacheFileCRCs(const char * a0, ECacheCRCType a1, IFileList * a2) -> void override {
-        xb::Call c(this, 0, 96, "IFileSystem::CacheFileCRCs", false);
-        c.ptr(c.str(a0));
-        c.u32((uint32_t)a1);
-        c.u32(xb::opaque_to_guest((const void *)a2));
-        c.run(X86B_RET_NONE);
-    }
-    auto CheckCachedFileHash(const char * a0, const char * a1, int a2, FileHash_t * a3) -> EFileCRCStatus override {
-        xb::Call c(this, 0, 97, "IFileSystem::CheckCachedFileHash", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        c.u32((uint32_t)a2);
-        c.ptr(c.inout((void *)a3, sizeof(FileHash_t) * (size_t)(1)));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (EFileCRCStatus)((int32_t)(r.u32));
-    }
-    auto GetUnverifiedFileHashes(CUnverifiedFileHash * a0, int a1) -> int override {
-        xb::Call c(this, 0, 98, "IFileSystem::GetUnverifiedFileHashes", false);
-        c.ptr(c.inout((void *)a0, sizeof(CUnverifiedFileHash) * (size_t)(1)));
-        c.u32((uint32_t)a1);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetWhitelistSpewFlags() -> int override {
-        xb::Call c(this, 0, 99, "IFileSystem::GetWhitelistSpewFlags", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto SetWhitelistSpewFlags(int a0) -> void override {
-        xb::Call c(this, 0, 100, "IFileSystem::SetWhitelistSpewFlags", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto InstallDirtyDiskReportFunc(FSDirtyDiskReportFunc_t a0) -> void override {
-        xb::h2g_unsupported("IFileSystem", "InstallDirtyDiskReportFunc", "param 0 func (FSDirtyDiskReportFunc_t): function pointer FSDirtyDiskReportFunc_t needs an annotation", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto CreateFileCache() -> FileCacheHandle_t override {
-        xb::Call c(this, 0, 102, "IFileSystem::CreateFileCache", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (FileCacheHandle_t)xb::opaque_to_host(r.u32);
-    }
-    auto AddFilesToFileCache(FileCacheHandle_t a0, const char ** a1, int a2, const char * a3) -> void override {
-        xb::h2g_unsupported("IFileSystem", "AddFilesToFileCache", "param 1 ppFileNames (const char **): pointer to pointer const char ** needs an annotation", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto IsFileCacheFileLoaded(FileCacheHandle_t a0, const char * a1) -> bool override {
-        xb::Call c(this, 0, 104, "IFileSystem::IsFileCacheFileLoaded", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
-        c.ptr(c.str(a1));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsFileCacheLoaded(FileCacheHandle_t a0) -> bool override {
-        xb::Call c(this, 0, 105, "IFileSystem::IsFileCacheLoaded", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto DestroyFileCache(FileCacheHandle_t a0) -> void override {
-        xb::Call c(this, 0, 106, "IFileSystem::DestroyFileCache", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
-        c.run(X86B_RET_NONE);
-    }
-    auto RegisterMemoryFile(CMemoryFileBacking * a0, CMemoryFileBacking ** a1) -> bool override {
-        xb::h2g_unsupported("IFileSystem", "RegisterMemoryFile", "param 0 pFile (CMemoryFileBacking *): polymorphic CMemoryFileBacking is not bridged", __builtin_return_address(0));
-        return xb::Zero<bool>::get();
-    }
-    auto UnregisterMemoryFile(CMemoryFileBacking * a0) -> void override {
-        xb::h2g_unsupported("IFileSystem", "UnregisterMemoryFile", "param 0 pFile (CMemoryFileBacking *): polymorphic CMemoryFileBacking is not bridged", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto CacheAllVPKFileHashes(bool a0, bool a1) -> void override {
-        xb::Call c(this, 0, 109, "IFileSystem::CacheAllVPKFileHashes", false);
-        c.u32(a0 ? 1u : 0u);
-        c.u32(a1 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto CheckVPKFileHash(int a0, int a1, int a2, MD5Value_t & a3) -> bool override {
-        xb::Call c(this, 0, 110, "IFileSystem::CheckVPKFileHash", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.u32((uint32_t)a2);
-        c.ptr(c.inout((void *)&a3, sizeof(MD5Value_t) * (size_t)(1)));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto NotifyFileUnloaded(const char * a0, const char * a1) -> void override {
-        xb::Call c(this, 0, 111, "IFileSystem::NotifyFileUnloaded", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        c.run(X86B_RET_NONE);
-    }
-    auto SetCurrentGameExpansionId(const char * a0) -> void override {
-        xb::h2g_unsupported("IFileSystem", "SetCurrentGameExpansionId", "not in the guest version of this interface", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto GetCurrentGameExpansionId(char * a0, int a1) -> bool override {
-        xb::h2g_unsupported("IFileSystem", "GetCurrentGameExpansionId", "not in the guest version of this interface", __builtin_return_address(0));
-        return xb::Zero<bool>::get();
-    }
-    auto UpdateSearchPathsForCurrentGameExpansion() -> void override {
-        xb::h2g_unsupported("IFileSystem", "UpdateSearchPathsForCurrentGameExpansion", "not in the guest version of this interface", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto AddGameAndModSearchPathsFromGameInfo(const char * a0, const char * a1, KeyValues * a2) -> void override {
-        xb::h2g_unsupported("IFileSystem", "AddGameAndModSearchPathsFromGameInfo", "not in the guest version of this interface", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto SetUseLowViolancePaths(bool a0) -> void override {
-        xb::h2g_unsupported("IFileSystem", "SetUseLowViolancePaths", "not in the guest version of this interface", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto SetUseHDMount(bool a0) -> void override {
-        xb::h2g_unsupported("IFileSystem", "SetUseHDMount", "not in the guest version of this interface", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto SetAudioLanguageOverride(const char * a0) -> void override {
-        xb::h2g_unsupported("IFileSystem", "SetAudioLanguageOverride", "not in the guest version of this interface", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto GetSearchPaths2(const char * a0, bool a1, CUtlVector<CUtlString> & a2) -> int override {
-        xb::h2g_unsupported("IFileSystem", "GetSearchPaths2", "not in the guest version of this interface", __builtin_return_address(0));
-        return xb::Zero<int>::get();
-    }
-    auto GetFontTempFile(const char * a0, char * a1, int a2) -> bool override {
-        xb::h2g_unsupported("IFileSystem", "GetFontTempFile", "not in the guest version of this interface", __builtin_return_address(0));
-        return xb::Zero<bool>::get();
-    }
-    auto PushNoFinishAllOnSearchPaths() -> void override {
-        xb::h2g_unsupported("IFileSystem", "PushNoFinishAllOnSearchPaths", "not in the guest version of this interface", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto PopNoFinishAllOnSearchPaths() -> void override {
-        xb::h2g_unsupported("IFileSystem", "PopNoFinishAllOnSearchPaths", "not in the guest version of this interface", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto Connect(CreateInterfaceFn a0) -> bool override {
-        xb::Call c(this, 0, 0, "IFileSystem::Connect", false);
-        c.u32(xb::factory_to_guest((xb::CreateFn)a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto Disconnect() -> void override {
-        xb::Call c(this, 0, 1, "IFileSystem::Disconnect", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto QueryInterface(const char * a0) -> void * override {
-        xb::Call c(this, 0, 2, "IFileSystem::QueryInterface", false);
-        c.ptr(c.str(a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (void *)xb::wrap_guest_by_name(a0, r.u32);
-    }
-    auto Init() -> InitReturnVal_t override {
-        xb::Call c(this, 0, 3, "IFileSystem::Init", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (InitReturnVal_t)((int32_t)(r.u32));
-    }
-    auto Shutdown() -> void override {
-        xb::Call c(this, 0, 4, "IFileSystem::Shutdown", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto Read(void * a0, int a1, FileHandle_t a2) -> int override {
-        xb::Call c(this, 4, 0, "IFileSystem::Read", false);
-        c.ptr(c.inout((void *)a0, (a0 && (a1) > 0) ? (size_t)(a1) : 0));
-        c.u32((uint32_t)a1);
-        c.u32(xb::opaque_to_guest((const void *)a2));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto Write(const void * a0, int a1, FileHandle_t a2) -> int override {
-        xb::Call c(this, 4, 1, "IFileSystem::Write", false);
-        c.ptr(c.in((const void *)a0, sizeof(char) * (size_t)(a1)));
-        c.u32((uint32_t)a1);
-        c.u32(xb::opaque_to_guest((const void *)a2));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto Open(const char * a0, const char * a1, const char * a2) -> FileHandle_t override {
-        xb::Call c(this, 4, 2, "IFileSystem::Open", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        c.ptr(c.str(a2));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (FileHandle_t)xb::opaque_to_host(r.u32);
-    }
-    auto Close(FileHandle_t a0) -> void override {
-        xb::Call c(this, 4, 3, "IFileSystem::Close", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
-        c.run(X86B_RET_NONE);
-    }
-    auto Seek(FileHandle_t a0, int a1, FileSystemSeek_t a2) -> void override {
-        xb::Call c(this, 4, 4, "IFileSystem::Seek", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
-        c.u32((uint32_t)a1);
-        c.u32((uint32_t)a2);
-        c.run(X86B_RET_NONE);
-    }
-    auto Tell(FileHandle_t a0) -> unsigned int override {
-        xb::Call c(this, 4, 5, "IFileSystem::Tell", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (unsigned int)((uint32_t)(r.u32));
-    }
-    auto Size(FileHandle_t a0) -> unsigned int override {
-        xb::Call c(this, 4, 7, "IFileSystem::Size", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (unsigned int)((uint32_t)(r.u32));
-    }
-    auto Size(const char * a0, const char * a1) -> unsigned int override {
-        xb::Call c(this, 4, 6, "IFileSystem::Size", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (unsigned int)((uint32_t)(r.u32));
-    }
-    auto Flush(FileHandle_t a0) -> void override {
-        xb::Call c(this, 4, 8, "IFileSystem::Flush", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
-        c.run(X86B_RET_NONE);
-    }
-    auto Precache(const char * a0, const char * a1) -> bool override {
-        xb::Call c(this, 4, 9, "IFileSystem::Precache", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto FileExists(const char * a0, const char * a1) -> bool override {
-        xb::Call c(this, 4, 10, "IFileSystem::FileExists", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsFileWritable(const char * a0, const char * a1) -> bool override {
-        xb::Call c(this, 4, 11, "IFileSystem::IsFileWritable", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SetFileWritable(const char * a0, bool a1, const char * a2) -> bool override {
-        xb::Call c(this, 4, 12, "IFileSystem::SetFileWritable", false);
-        c.ptr(c.str(a0));
-        c.u32(a1 ? 1u : 0u);
-        c.ptr(c.str(a2));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetFileTime(const char * a0, const char * a1) -> long override {
-        xb::Call c(this, 4, 13, "IFileSystem::GetFileTime", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (long)((int32_t)(r.u32));
-    }
-    auto ReadFile(const char * a0, const char * a1, CUtlBuffer & a2, int a3, int a4, FSAllocFunc_t a5) -> bool override {
-        xb::h2g_unsupported("IFileSystem", "ReadFile", "param 2 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout", __builtin_return_address(0));
-        return xb::Zero<bool>::get();
-    }
-    auto WriteFile(const char * a0, const char * a1, CUtlBuffer & a2) -> bool override {
-        xb::h2g_unsupported("IFileSystem", "WriteFile", "param 2 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout", __builtin_return_address(0));
-        return xb::Zero<bool>::get();
-    }
-    auto UnzipFile(const char * a0, const char * a1, const char * a2) -> bool override {
-        xb::Call c(this, 4, 16, "IFileSystem::UnzipFile", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        c.ptr(c.str(a2));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-};
-static void *make_host_IFileSystem(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IFileSystem(g); *base = p; return static_cast<::IFileSystem *>(p); }
-static void destroy_host_IFileSystem(xb::HostProxy *base) { delete static_cast<HP_IFileSystem *>(base); }
-static xb::IfaceState kState_IFileSystem;
-const xb::IfaceInfo IF_IFileSystem = {"IFileSystem", 8, 2, kVT_IFileSystem, make_host_IFileSystem, destroy_host_IFileSystem, 0, nullptr, &kState_IFileSystem};
-
-// ==== IG15 (g2h) ========================================
-static uint32_t g2h_IG15_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IG15>(t, 0, "IG15::GetLCDSize", false);
-    if (!self) return xb::bad_this(t, "IG15::GetLCDSize", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IG15 *>(self)->GetLCDSize(*p0, *p1);
-    XB_CATCH(t, "IG15::GetLCDSize")
-    return 8;
-}
-static uint32_t g2h_IG15_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IG15>(t, 0, "IG15::Init", false);
-    if (!self) return xb::bad_this(t, "IG15::Init", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IG15 *>(self)->Init((const char *)p0)) ? 1u : 0u);
-    XB_CATCH(t, "IG15::Init")
-    return 4;
-}
-static uint32_t g2h_IG15_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IG15>(t, 0, "IG15::Shutdown", false);
-    if (!self) return xb::bad_this(t, "IG15::Shutdown", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IG15 *>(self)->Shutdown();
-    XB_CATCH(t, "IG15::Shutdown")
-    return 0;
-}
-static uint32_t g2h_IG15_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IG15>(t, 0, "IG15::IsConnected", false);
-    if (!self) return xb::bad_this(t, "IG15::IsConnected", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IG15 *>(self)->IsConnected()) ? 1u : 0u);
-    XB_CATCH(t, "IG15::IsConnected")
-    return 0;
-}
-static uint32_t g2h_IG15_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IG15>(t, 0, "IG15::AddText", false);
-    if (!self) return xb::bad_this(t, "IG15::AddText", 16, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    auto p3 = (int32_t)(xb::arg(t, 3));
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IG15 *>(self)->AddText((G15ObjectType)p0, (G15TextSize)p1, (int)p2, (int)p3))));
-    XB_CATCH(t, "IG15::AddText")
-    return 16;
-}
-static uint32_t g2h_IG15_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IG15>(t, 0, "IG15::AddIcon", false);
-    if (!self) return xb::bad_this(t, "IG15::AddIcon", 12, xb::RET_U32);
-    auto *p0 = xb::gptr<void>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IG15 *>(self)->AddIcon(p0, (int)p1, (int)p2))));
-    XB_CATCH(t, "IG15::AddIcon")
-    return 12;
-}
-static uint32_t g2h_IG15_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IG15>(t, 0, "IG15::RemoveAndDestroyObject", false);
-    if (!self) return xb::bad_this(t, "IG15::RemoveAndDestroyObject", 4, xb::RET_NONE);
-    auto p0 = (G15_HANDLE)xb::opaque_to_host(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IG15 *>(self)->RemoveAndDestroyObject(p0);
-    XB_CATCH(t, "IG15::RemoveAndDestroyObject")
-    return 4;
-}
-static uint32_t g2h_IG15_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::IG15>(t, 0, "IG15::SetText", false);
-    if (!self) return xb::bad_this(t, "IG15::SetText", 8, xb::RET_U32);
-    auto p0 = (G15_HANDLE)xb::opaque_to_host(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IG15 *>(self)->SetText(p0, (const char *)p1)));
-    XB_CATCH(t, "IG15::SetText")
-    return 8;
-}
-static uint32_t g2h_IG15_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::IG15>(t, 0, "IG15::SetOrigin", false);
-    if (!self) return xb::bad_this(t, "IG15::SetOrigin", 12, xb::RET_U32);
-    auto p0 = (G15_HANDLE)xb::opaque_to_host(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IG15 *>(self)->SetOrigin(p0, (int)p1, (int)p2)));
-    XB_CATCH(t, "IG15::SetOrigin")
-    return 12;
-}
-static uint32_t g2h_IG15_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::IG15>(t, 0, "IG15::SetVisible", false);
-    if (!self) return xb::bad_this(t, "IG15::SetVisible", 8, xb::RET_U32);
-    auto p0 = (G15_HANDLE)xb::opaque_to_host(xb::arg(t, 0));
-    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IG15 *>(self)->SetVisible(p0, (bool)p1)));
-    XB_CATCH(t, "IG15::SetVisible")
-    return 8;
-}
-static uint32_t g2h_IG15_0_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::IG15>(t, 0, "IG15::ButtonTriggered", false);
-    if (!self) return xb::bad_this(t, "IG15::ButtonTriggered", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IG15 *>(self)->ButtonTriggered((int)p0)) ? 1u : 0u);
-    XB_CATCH(t, "IG15::ButtonTriggered")
-    return 4;
-}
-static uint32_t g2h_IG15_0_11(x86b_thread *t, void *) {
-    auto *self = xb::self<::IG15>(t, 0, "IG15::UpdateLCD", false);
-    if (!self) return xb::bad_this(t, "IG15::UpdateLCD", 4, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IG15 *>(self)->UpdateLCD((unsigned int)p0);
-    XB_CATCH(t, "IG15::UpdateLCD")
-    return 4;
-}
-static const xb::GuestSlot kSlots_IG15_0[] = {
-    {g2h_IG15_0_0, nullptr, "IG15::GetLCDSize"},
-    {g2h_IG15_0_1, nullptr, "IG15::Init"},
-    {g2h_IG15_0_2, nullptr, "IG15::Shutdown"},
-    {g2h_IG15_0_3, nullptr, "IG15::IsConnected"},
-    {g2h_IG15_0_4, nullptr, "IG15::AddText"},
-    {g2h_IG15_0_5, nullptr, "IG15::AddIcon"},
-    {g2h_IG15_0_6, nullptr, "IG15::RemoveAndDestroyObject"},
-    {g2h_IG15_0_7, nullptr, "IG15::SetText"},
-    {g2h_IG15_0_8, nullptr, "IG15::SetOrigin"},
-    {g2h_IG15_0_9, nullptr, "IG15::SetVisible"},
-    {g2h_IG15_0_10, nullptr, "IG15::ButtonTriggered"},
-    {g2h_IG15_0_11, nullptr, "IG15::UpdateLCD"},
-};
-static const xb::GuestVTable kVT_IG15[] = {{0, 12, kSlots_IG15_0}};
-static xb::IfaceState kState_IG15;
-const xb::IfaceInfo IF_IG15 = {"IG15", 4, 1, kVT_IG15, nullptr, nullptr, 0, nullptr, &kState_IG15};
-
-// ==== IGameClientExports (h2g) ========================================
-struct HP_IGameClientExports final : public ::IGameClientExports, public xb::HostProxy {
-    explicit HP_IGameClientExports(x86b_gptr g) : xb::HostProxy(g, &IF_IGameClientExports) {}
-    ~HP_IGameClientExports() override { host_proxy_destroyed(this, -1121352341580348, -9080271967920916401); }
-    auto IsPlayerGameVoiceMuted(int a0) -> bool override {
-        xb::Call c(this, 0, 1, "IGameClientExports::IsPlayerGameVoiceMuted", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto MutePlayerGameVoice(int a0) -> void override {
-        xb::Call c(this, 0, 2, "IGameClientExports::MutePlayerGameVoice", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto UnmutePlayerGameVoice(int a0) -> void override {
-        xb::Call c(this, 0, 3, "IGameClientExports::UnmutePlayerGameVoice", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto OnGameUIActivated() -> void override {
-        xb::Call c(this, 0, 4, "IGameClientExports::OnGameUIActivated", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto OnGameUIHidden() -> void override {
-        xb::Call c(this, 0, 5, "IGameClientExports::OnGameUIHidden", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto CreateAchievementsPanel(vgui::Panel * a0) -> void override {
-        xb::Call c(this, 0, 6, "IGameClientExports::CreateAchievementsPanel", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
-        c.run(X86B_RET_NONE);
-    }
-    auto DisplayAchievementPanel() -> void override {
-        xb::Call c(this, 0, 7, "IGameClientExports::DisplayAchievementPanel", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto ShutdownAchievementPanel() -> void override {
-        xb::Call c(this, 0, 8, "IGameClientExports::ShutdownAchievementPanel", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetAchievementsPanelMinWidth() const -> int override {
-        xb::Call c(this, 0, 9, "IGameClientExports::GetAchievementsPanelMinWidth", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetHolidayString() -> const char * override {
-        xb::Call c(this, 0, 10, "IGameClientExports::GetHolidayString", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-};
-static void *make_host_IGameClientExports(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IGameClientExports(g); *base = p; return static_cast<::IGameClientExports *>(p); }
-static void destroy_host_IGameClientExports(xb::HostProxy *base) { delete static_cast<HP_IGameClientExports *>(base); }
-static xb::IfaceState kState_IGameClientExports;
-const xb::IfaceInfo IF_IGameClientExports = {"IGameClientExports", 4, 0, nullptr, make_host_IGameClientExports, destroy_host_IGameClientExports, 0, nullptr, &kState_IGameClientExports};
 
 } // namespace xbgen

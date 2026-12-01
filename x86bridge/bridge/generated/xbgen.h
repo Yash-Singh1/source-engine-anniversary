@@ -3,7 +3,10 @@
 #include "xb.h"
 
 namespace xbgen {
-extern const xb::IfaceInfo IF_IAsyncFileFetch; // IAsyncFileFetch: g2h+h2g
+extern const xb::IfaceInfo IF_ConCommand; // ConCommand: mirror
+extern const xb::IfaceInfo IF_ConCommandBase; // ConCommandBase: mirror
+extern const xb::IfaceInfo IF_ConVar; // ConVar: mirror
+extern const xb::IfaceInfo IF_IAsyncFileFetch; // IAsyncFileFetch: h2g
 extern const xb::IfaceInfo IF_IBaseClientDLL; // IBaseClientDLL: h2g
 extern const xb::IfaceInfo IF_IBotController; // IBotController: h2g
 extern const xb::IfaceInfo IF_IBotManager; // IBotManager: h2g
@@ -25,7 +28,7 @@ extern const xb::IfaceInfo IF_ICollideable; // ICollideable: g2h+h2g
 extern const xb::IfaceInfo IF_ICollisionQuery; // ICollisionQuery: g2h+h2g
 extern const xb::IfaceInfo IF_IConCommandBaseAccessor; // IConCommandBaseAccessor: h2g
 extern const xb::IfaceInfo IF_IConsoleDisplayFunc; // IConsoleDisplayFunc: h2g
-extern const xb::IfaceInfo IF_IConvexInfo; // IConvexInfo: g2h+h2g
+extern const xb::IfaceInfo IF_IConvexInfo; // IConvexInfo: h2g
 extern const xb::IfaceInfo IF_ICvar; // ICvar: g2h
 extern const xb::IfaceInfo IF_ICvarQuery; // ICvarQuery: h2g
 extern const xb::IfaceInfo IF_IDataCache; // IDataCache: g2h
@@ -34,9 +37,9 @@ extern const xb::IfaceInfo IF_IDataCacheSection; // IDataCacheSection: g2h
 extern const xb::IfaceInfo IF_IDebugTextureInfo; // IDebugTextureInfo: g2h
 extern const xb::IfaceInfo IF_IEngineSound; // IEngineSound: g2h
 extern const xb::IfaceInfo IF_IEngineTrace; // IEngineTrace: g2h
-extern const xb::IfaceInfo IF_IEngineVGui; // IEngineVGui: g2h+h2g
+extern const xb::IfaceInfo IF_IEngineVGui; // IEngineVGui: g2h
 extern const xb::IfaceInfo IF_IEntityEnumerator; // IEntityEnumerator: h2g
-extern const xb::IfaceInfo IF_IFileSystem; // IFileSystem: g2h+h2g
+extern const xb::IfaceInfo IF_IFileSystem; // IFileSystem: g2h
 extern const xb::IfaceInfo IF_IG15; // IG15: g2h
 extern const xb::IfaceInfo IF_IGameClientExports; // IGameClientExports: h2g
 extern const xb::IfaceInfo IF_IGameEvent; // IGameEvent: g2h+h2g
@@ -55,10 +58,10 @@ extern const xb::IfaceInfo IF_IMDLCacheNotify; // IMDLCacheNotify: h2g
 extern const xb::IfaceInfo IF_IMatRenderContext; // IMatRenderContext: g2h+h2g
 extern const xb::IfaceInfo IF_IMatSystemSurface; // IMatSystemSurface: g2h
 extern const xb::IfaceInfo IF_IMaterial; // IMaterial: g2h+h2g
-extern const xb::IfaceInfo IF_IMaterialProxy; // IMaterialProxy: g2h+h2g
+extern const xb::IfaceInfo IF_IMaterialProxy; // IMaterialProxy: h2g
 extern const xb::IfaceInfo IF_IMaterialProxyFactory; // IMaterialProxyFactory: g2h+h2g
-extern const xb::IfaceInfo IF_IMaterialSystem; // IMaterialSystem: g2h+h2g
-extern const xb::IfaceInfo IF_IMaterialSystemHardwareConfig; // IMaterialSystemHardwareConfig: g2h+h2g
+extern const xb::IfaceInfo IF_IMaterialSystem; // IMaterialSystem: g2h
+extern const xb::IfaceInfo IF_IMaterialSystemHardwareConfig; // IMaterialSystemHardwareConfig: g2h
 extern const xb::IfaceInfo IF_IMaterialSystemStub; // IMaterialSystemStub: g2h
 extern const xb::IfaceInfo IF_IMaterialVar; // IMaterialVar: g2h+h2g
 extern const xb::IfaceInfo IF_IMesh; // IMesh: g2h+h2g
@@ -68,10 +71,10 @@ extern const xb::IfaceInfo IF_INetworkStringTable; // INetworkStringTable: g2h+h
 extern const xb::IfaceInfo IF_INetworkStringTableContainer; // INetworkStringTableContainer: g2h
 extern const xb::IfaceInfo IF_IP4; // IP4: g2h
 extern const xb::IfaceInfo IF_IPVSNotify; // IPVSNotify: g2h+h2g
-extern const xb::IfaceInfo IF_IPartitionEnumerator; // IPartitionEnumerator: g2h+h2g
-extern const xb::IfaceInfo IF_IPartitionQueryCallback; // IPartitionQueryCallback: g2h+h2g
+extern const xb::IfaceInfo IF_IPartitionEnumerator; // IPartitionEnumerator: h2g
+extern const xb::IfaceInfo IF_IPartitionQueryCallback; // IPartitionQueryCallback: h2g
 extern const xb::IfaceInfo IF_IPhysics; // IPhysics: g2h
-extern const xb::IfaceInfo IF_IPhysicsCollision; // IPhysicsCollision: g2h+h2g
+extern const xb::IfaceInfo IF_IPhysicsCollision; // IPhysicsCollision: g2h
 extern const xb::IfaceInfo IF_IPhysicsCollisionData; // IPhysicsCollisionData: g2h+h2g
 extern const xb::IfaceInfo IF_IPhysicsCollisionEvent; // IPhysicsCollisionEvent: g2h+h2g
 extern const xb::IfaceInfo IF_IPhysicsCollisionSolver; // IPhysicsCollisionSolver: g2h+h2g
@@ -97,7 +100,7 @@ extern const xb::IfaceInfo IF_IPlayerInfoManager; // IPlayerInfoManager: h2g
 extern const xb::IfaceInfo IF_IPluginHelpersCheck; // IPluginHelpersCheck: h2g
 extern const xb::IfaceInfo IF_IPrediction; // IPrediction: h2g
 extern const xb::IfaceInfo IF_IProcessUtils; // IProcessUtils: g2h
-extern const xb::IfaceInfo IF_IPureServerWhitelist; // IPureServerWhitelist: g2h+h2g
+extern const xb::IfaceInfo IF_IPureServerWhitelist; // IPureServerWhitelist: h2g
 extern const xb::IfaceInfo IF_IQueuedLoader; // IQueuedLoader: g2h
 extern const xb::IfaceInfo IF_IRecipientFilter; // IRecipientFilter: h2g
 extern const xb::IfaceInfo IF_IResourcePreload; // IResourcePreload: h2g
@@ -124,7 +127,7 @@ extern const xb::IfaceInfo IF_IShaderShadow; // IShaderShadow: g2h+h2g
 extern const xb::IfaceInfo IF_IShadowMgr; // IShadowMgr: g2h
 extern const xb::IfaceInfo IF_ISoundEmitterSystemBase; // ISoundEmitterSystemBase: g2h
 extern const xb::IfaceInfo IF_ISourceVirtualReality; // ISourceVirtualReality: g2h
-extern const xb::IfaceInfo IF_ISpatialPartition; // ISpatialPartition: g2h+h2g
+extern const xb::IfaceInfo IF_ISpatialPartition; // ISpatialPartition: g2h
 extern const xb::IfaceInfo IF_IStaticPropMgrClient; // IStaticPropMgrClient: g2h
 extern const xb::IfaceInfo IF_IStaticPropMgrServer; // IStaticPropMgrServer: g2h
 extern const xb::IfaceInfo IF_IStudioRender; // IStudioRender: g2h
@@ -136,7 +139,7 @@ extern const xb::IfaceInfo IF_IUploadGameStats; // IUploadGameStats: g2h
 extern const xb::IfaceInfo IF_IVBAllocTracker; // IVBAllocTracker: g2h
 extern const xb::IfaceInfo IF_IVDebugOverlay; // IVDebugOverlay: g2h
 extern const xb::IfaceInfo IF_IVEfx; // IVEfx: g2h
-extern const xb::IfaceInfo IF_IVEngineClient; // IVEngineClient: g2h+h2g
+extern const xb::IfaceInfo IF_IVEngineClient; // IVEngineClient: g2h
 extern const xb::IfaceInfo IF_IVEngineServer; // IVEngineServer: g2h
 extern const xb::IfaceInfo IF_IVModelInfo; // IVModelInfo: g2h
 extern const xb::IfaceInfo IF_IVModelInfoClient; // IVModelInfoClient: g2h
@@ -160,7 +163,7 @@ extern const xb::IfaceInfo IF_vgui__IHTML; // vgui::IHTML: g2h+h2g
 extern const xb::IfaceInfo IF_vgui__IHTMLEvents; // vgui::IHTMLEvents: h2g
 extern const xb::IfaceInfo IF_vgui__IImage; // vgui::IImage: g2h+h2g
 extern const xb::IfaceInfo IF_vgui__IInput; // vgui::IInput: g2h
-extern const xb::IfaceInfo IF_vgui__IInputInternal; // vgui::IInputInternal: g2h+h2g
+extern const xb::IfaceInfo IF_vgui__IInputInternal; // vgui::IInputInternal: g2h
 extern const xb::IfaceInfo IF_vgui__ILocalize; // vgui::ILocalize: g2h
 extern const xb::IfaceInfo IF_vgui__IPanel; // vgui::IPanel: g2h
 extern const xb::IfaceInfo IF_vgui__IScheme; // vgui::IScheme: g2h
@@ -168,6 +171,34 @@ extern const xb::IfaceInfo IF_vgui__ISchemeManager; // vgui::ISchemeManager: g2h
 extern const xb::IfaceInfo IF_vgui__ISurface; // vgui::ISurface: g2h
 extern const xb::IfaceInfo IF_vgui__ISystem; // vgui::ISystem: g2h
 extern const xb::IfaceInfo IF_vgui__IVGui; // vgui::IVGui: g2h
+void *fp_0_to_host(x86b_gptr guest_fn);   // void (*)(IConVar *, const char *, float)
+x86b_gptr fp_0_to_guest(void *host_fn);
+void *fp_1_to_host(x86b_gptr guest_fn);   // void (*)(const char *, ...)
+x86b_gptr fp_1_to_guest(void *host_fn);
+void *fp_2_to_host(x86b_gptr guest_fn);   // void (*)(const char *, const char *)
+x86b_gptr fp_2_to_guest(void *host_fn);
+void *fp_3_to_host(x86b_gptr guest_fn);   // void *(*)(const char *, unsigned int)
+x86b_gptr fp_3_to_guest(void *host_fn);
+void *fp_4_to_host(x86b_gptr guest_fn);   // void (*)()
+x86b_gptr fp_4_to_guest(void *host_fn);
+void *fp_5_to_host(x86b_gptr guest_fn);   // int (*)(const char *)
+x86b_gptr fp_5_to_guest(void *host_fn);
+void *fp_6_to_host(x86b_gptr guest_fn);   // const char *(*)(int)
+x86b_gptr fp_6_to_guest(void *host_fn);
+void *fp_7_to_host(x86b_gptr guest_fn);   // void (*)(int &, int &)
+x86b_gptr fp_7_to_guest(void *host_fn);
+void *fp_8_to_host(x86b_gptr guest_fn);   // void (*)(int, int)
+x86b_gptr fp_8_to_guest(void *host_fn);
+void *fp_9_to_host(x86b_gptr guest_fn);   // void (*)(const char *)
+x86b_gptr fp_9_to_guest(void *host_fn);
+void *fp_10_to_host(x86b_gptr guest_fn);   // void (*)(int)
+x86b_gptr fp_10_to_guest(void *host_fn);
+void *fp_11_to_host(x86b_gptr guest_fn);   // void (*)(void *, INetworkStringTable *, int, const char *, const void *)
+x86b_gptr fp_11_to_guest(void *host_fn);
+void *fp_12_to_host(x86b_gptr guest_fn);   // void (*)(const char *, void *, void *)
+x86b_gptr fp_12_to_guest(void *host_fn);
+void *fp_13_to_host(x86b_gptr guest_fn);   // void (*)(void *, void *, const void *, int, LoaderError_t)
+x86b_gptr fp_13_to_guest(void *host_fn);
 // Registers every factory name below with xb::register_versions.
 void register_versions();
 } // namespace xbgen

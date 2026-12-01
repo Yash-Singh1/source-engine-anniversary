@@ -1,30 +1,30 @@
-interfaces bridged: 165 (g2h 122, h2g 110)
-g2h: 3595 methods: auto 2762, heuristic 166, annotated 312, unsupported 308, dtor 47
-h2g: 2334 methods: auto 1947, heuristic 102, annotated 75, unsupported 188, host-only 22
+interfaces bridged: 168 (g2h 116, h2g 102)
+g2h: 3577 methods: auto 2797, heuristic 213, annotated 325, unsupported 196, dtor 46
+h2g: 1679 methods: auto 1461, heuristic 85, annotated 49, unsupported 81, host-only 3
 top unsupported reasons:
-     31  pointer to CGameTrace with different layout
+     27  pointer to CGameTrace with different layout
      24  pointer to IndexDesc_t with different layout
-     20  pointer to studiohdr_t with different layout
-     20  pointer to pointer IMaterialVar ** needs an annotation
-     19  pointer to CSaveRestoreData with different layout
-     16  pointer to CBaseHandle with different layout
      16  pointer to VertexDesc_t with different layout
-     14  pointer to CUtlBuffer with different layout
      14  pointer to MeshDesc_t with different layout
-     11  pointer to FlashlightState_t with different layout
-     10  pointer to pointer void ** needs an annotation
-     10  pointer to vcollide_t with different layout
-      9  pointer to pointer const char ** needs an annotation
-      8  pointer to pointer CPhysConvex ** needs an annotation
-      8  pointer to pointer IPhysicsObject ** needs an annotation
-      7  pointer to studiohwdata_t with different layout
+     13  pointer to FlashlightState_t with different layout
+     10  pointer to CUtlBuffer with different layout
+      9  pointer to studiohwdata_t with different layout
+      8  reference return of an int-like class
+      7  host method is private
       7  pointer to DrawModelInfo_t with different layout
-      6  pointer to FileAsyncRequest_t with different layout
-      6  record CBaseHandle by value with different layout
-      6  host method is protected
-      6  pointer to pointer FSAsyncControl_t * needs an annotation
-      6  function pointer ModeChangeCallbackFunc_t needs an annotation
-      6  function pointer MaterialBufferReleaseFunc_t needs an annotation
-      6  function pointer MaterialBufferRestoreFunc_t needs an annotation
       6  pointer to objectparams_t with different layout
+      6  uninstantiated template CUtlVector<ICollideable *>
+      6  pointer to size_t with different width
+      5  uninstantiated template CUtlVector<P4File_t>
+      4  char * without a size parameter needs an annotation
+      4  wchar_t * buffer without a size parameter needs an annotation
+      4  pointer to vgui::CharRenderInfo with different layout
+      4  pointer to CMeshBuilder with different layout
+      4  pointer to vcollisionevent_t with different layout
+      4  CSteamID complete on one side only
+      4  pointer to CSoundParametersInternal with different layout
+      3  pointer to FileAsyncRequest_t with different layout
+      3  pointer to CUtlVector<Vector> with different layout
+      3  polymorphic CTraceListData is not bridged
+      3  pointer to pointer FSAsyncControl_t * needs an annotation
 present on one side only: IHTMLChromeController, IReplaySystem

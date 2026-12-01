@@ -2,6 +2,7 @@
 #include "sdk_headers.h"
 #include "xb.h"
 #include "xbgen.h"
+#include "sdk_conv.h"
 #include <stdarg.h>
 
 #pragma clang diagnostic ignored "-Wunused-parameter"
@@ -11,10 +12,441 @@
 
 namespace xbgen {
 
+// ==== IProcessUtils (g2h) ========================================
+static uint32_t g2h_IProcessUtils_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IProcessUtils>(t, 0, "IProcessUtils::Connect", false);
+    if (!self) return xb::bad_this(t, "IProcessUtils::Connect", 4, xb::RET_U32);
+    auto p0 = (CreateInterfaceFn)xb::factory_to_host(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IAppSystem *>(self)->Connect(p0)) ? 1u : 0u);
+    XB_CATCH(t, "IProcessUtils::Connect")
+    return 4;
+}
+static uint32_t g2h_IProcessUtils_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IProcessUtils>(t, 0, "IProcessUtils::Disconnect", false);
+    if (!self) return xb::bad_this(t, "IProcessUtils::Disconnect", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IAppSystem *>(self)->Disconnect();
+    XB_CATCH(t, "IProcessUtils::Disconnect")
+    return 0;
+}
+static uint32_t g2h_IProcessUtils_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IProcessUtils>(t, 0, "IProcessUtils::QueryInterface", false);
+    if (!self) return xb::bad_this(t, "IProcessUtils::QueryInterface", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::wrap_native_by_name(p0, (void *)(static_cast<::IAppSystem *>(self)->QueryInterface((const char *)p0))));
+    XB_CATCH(t, "IProcessUtils::QueryInterface")
+    return 4;
+}
+static uint32_t g2h_IProcessUtils_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IProcessUtils>(t, 0, "IProcessUtils::Init", false);
+    if (!self) return xb::bad_this(t, "IProcessUtils::Init", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IAppSystem *>(self)->Init()));
+    XB_CATCH(t, "IProcessUtils::Init")
+    return 0;
+}
+static uint32_t g2h_IProcessUtils_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IProcessUtils>(t, 0, "IProcessUtils::Shutdown", false);
+    if (!self) return xb::bad_this(t, "IProcessUtils::Shutdown", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IAppSystem *>(self)->Shutdown();
+    XB_CATCH(t, "IProcessUtils::Shutdown")
+    return 0;
+}
+static uint32_t g2h_IProcessUtils_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IProcessUtils>(t, 0, "IProcessUtils::StartProcess", false);
+    if (!self) return xb::bad_this(t, "IProcessUtils::StartProcess", 12, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
+    size_t p1_n = p1_g ? (size_t)1 : 0;
+    xb::Temp<xb_id<const char *>> p1(p1_n);
+    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = (xb_id<const char *>)xb::gptr<const char>(p1_g[i_]);
+    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IProcessUtils *>(self)->StartProcess((int)p0, (p1_g ? p1.data() : nullptr), (bool)p2)));
+    XB_CATCH(t, "IProcessUtils::StartProcess")
+    return 12;
+}
+static uint32_t g2h_IProcessUtils_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IProcessUtils>(t, 0, "IProcessUtils::StartProcess", false);
+    if (!self) return xb::bad_this(t, "IProcessUtils::StartProcess", 8, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IProcessUtils *>(self)->StartProcess((const char *)p0, (bool)p1)));
+    XB_CATCH(t, "IProcessUtils::StartProcess")
+    return 8;
+}
+static uint32_t g2h_IProcessUtils_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IProcessUtils>(t, 0, "IProcessUtils::CloseProcess", false);
+    if (!self) return xb::bad_this(t, "IProcessUtils::CloseProcess", 4, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IProcessUtils *>(self)->CloseProcess((ProcessHandle_t)p0);
+    XB_CATCH(t, "IProcessUtils::CloseProcess")
+    return 4;
+}
+static uint32_t g2h_IProcessUtils_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IProcessUtils>(t, 0, "IProcessUtils::AbortProcess", false);
+    if (!self) return xb::bad_this(t, "IProcessUtils::AbortProcess", 4, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IProcessUtils *>(self)->AbortProcess((ProcessHandle_t)p0);
+    XB_CATCH(t, "IProcessUtils::AbortProcess")
+    return 4;
+}
+static uint32_t g2h_IProcessUtils_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IProcessUtils>(t, 0, "IProcessUtils::IsProcessComplete", false);
+    if (!self) return xb::bad_this(t, "IProcessUtils::IsProcessComplete", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IProcessUtils *>(self)->IsProcessComplete((ProcessHandle_t)p0)) ? 1u : 0u);
+    XB_CATCH(t, "IProcessUtils::IsProcessComplete")
+    return 4;
+}
+static uint32_t g2h_IProcessUtils_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IProcessUtils>(t, 0, "IProcessUtils::WaitUntilProcessCompletes", false);
+    if (!self) return xb::bad_this(t, "IProcessUtils::WaitUntilProcessCompletes", 4, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IProcessUtils *>(self)->WaitUntilProcessCompletes((ProcessHandle_t)p0);
+    XB_CATCH(t, "IProcessUtils::WaitUntilProcessCompletes")
+    return 4;
+}
+static uint32_t g2h_IProcessUtils_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::IProcessUtils>(t, 0, "IProcessUtils::SendProcessInput", false);
+    if (!self) return xb::bad_this(t, "IProcessUtils::SendProcessInput", 12, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto *p1 = xb::gptr<char>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IProcessUtils *>(self)->SendProcessInput((ProcessHandle_t)p0, p1, (int)p2)));
+    XB_CATCH(t, "IProcessUtils::SendProcessInput")
+    return 12;
+}
+static uint32_t g2h_IProcessUtils_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::IProcessUtils>(t, 0, "IProcessUtils::GetProcessOutputSize", false);
+    if (!self) return xb::bad_this(t, "IProcessUtils::GetProcessOutputSize", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IProcessUtils *>(self)->GetProcessOutputSize((ProcessHandle_t)p0)));
+    XB_CATCH(t, "IProcessUtils::GetProcessOutputSize")
+    return 4;
+}
+static uint32_t g2h_IProcessUtils_0_13(x86b_thread *t, void *) {
+    auto *self = xb::self<::IProcessUtils>(t, 0, "IProcessUtils::GetProcessOutput", false);
+    if (!self) return xb::bad_this(t, "IProcessUtils::GetProcessOutput", 12, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto *p1 = xb::gptr<char>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IProcessUtils *>(self)->GetProcessOutput((ProcessHandle_t)p0, p1, (int)p2)));
+    XB_CATCH(t, "IProcessUtils::GetProcessOutput")
+    return 12;
+}
+static uint32_t g2h_IProcessUtils_0_14(x86b_thread *t, void *) {
+    auto *self = xb::self<::IProcessUtils>(t, 0, "IProcessUtils::GetProcessExitCode", false);
+    if (!self) return xb::bad_this(t, "IProcessUtils::GetProcessExitCode", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IProcessUtils *>(self)->GetProcessExitCode((ProcessHandle_t)p0)));
+    XB_CATCH(t, "IProcessUtils::GetProcessExitCode")
+    return 4;
+}
+static const xb::GuestSlot kSlots_IProcessUtils_0[] = {
+    {g2h_IProcessUtils_0_0, nullptr, "IProcessUtils::Connect"},
+    {g2h_IProcessUtils_0_1, nullptr, "IProcessUtils::Disconnect"},
+    {g2h_IProcessUtils_0_2, nullptr, "IProcessUtils::QueryInterface"},
+    {g2h_IProcessUtils_0_3, nullptr, "IProcessUtils::Init"},
+    {g2h_IProcessUtils_0_4, nullptr, "IProcessUtils::Shutdown"},
+    {g2h_IProcessUtils_0_5, nullptr, "IProcessUtils::StartProcess"},
+    {g2h_IProcessUtils_0_6, nullptr, "IProcessUtils::StartProcess"},
+    {g2h_IProcessUtils_0_7, nullptr, "IProcessUtils::CloseProcess"},
+    {g2h_IProcessUtils_0_8, nullptr, "IProcessUtils::AbortProcess"},
+    {g2h_IProcessUtils_0_9, nullptr, "IProcessUtils::IsProcessComplete"},
+    {g2h_IProcessUtils_0_10, nullptr, "IProcessUtils::WaitUntilProcessCompletes"},
+    {g2h_IProcessUtils_0_11, nullptr, "IProcessUtils::SendProcessInput"},
+    {g2h_IProcessUtils_0_12, nullptr, "IProcessUtils::GetProcessOutputSize"},
+    {g2h_IProcessUtils_0_13, nullptr, "IProcessUtils::GetProcessOutput"},
+    {g2h_IProcessUtils_0_14, nullptr, "IProcessUtils::GetProcessExitCode"},
+};
+static const xb::GuestVTable kVT_IProcessUtils[] = {{0, 15, kSlots_IProcessUtils_0}};
+static xb::IfaceState kState_IProcessUtils;
+const xb::IfaceInfo IF_IProcessUtils = {"IProcessUtils", 4, 1, kVT_IProcessUtils, nullptr, nullptr, 0, nullptr, &kState_IProcessUtils};
+
+// ==== IPureServerWhitelist (h2g) ========================================
+struct HP_IPureServerWhitelist final : public ::IPureServerWhitelist, public xb::HostProxy {
+    explicit HP_IPureServerWhitelist(x86b_gptr g) : xb::HostProxy(g, &IF_IPureServerWhitelist) {}
+    ~HP_IPureServerWhitelist() { host_proxy_destroyed(this, 0, -1); }
+    auto AddRef() -> void override {
+        xb::Call c(this, 0, 0, "IPureServerWhitelist::AddRef", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto Release() -> void override {
+        xb::Call c(this, 0, 1, "IPureServerWhitelist::Release", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto GetFileClass(const char * a0) -> EPureServerFileClass override {
+        xb::Call c(this, 0, 2, "IPureServerWhitelist::GetFileClass", false);
+        c.ptr(c.str(a0));
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (EPureServerFileClass)((int32_t)(r.u32));
+    }
+    auto GetTrustedKeyCount() const -> int override {
+        xb::Call c(this, 0, 3, "IPureServerWhitelist::GetTrustedKeyCount", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto GetTrustedKey(int a0, int * a1) const -> const byte * override {
+        xb::Call c(this, 0, 4, "IPureServerWhitelist::GetTrustedKey", false);
+        c.u32((uint32_t)a0);
+        c.ptr(c.inout((void *)a1, sizeof(int) * (size_t)(1)));
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return xb::gptr<const byte>(r.u32);
+    }
+};
+static void *make_host_IPureServerWhitelist(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IPureServerWhitelist(g); *base = p; return static_cast<::IPureServerWhitelist *>(p); }
+static void destroy_host_IPureServerWhitelist(xb::HostProxy *base) { delete static_cast<HP_IPureServerWhitelist *>(base); }
+static xb::IfaceState kState_IPureServerWhitelist;
+const xb::IfaceInfo IF_IPureServerWhitelist = {"IPureServerWhitelist", 4, 0, nullptr, make_host_IPureServerWhitelist, destroy_host_IPureServerWhitelist, 0, nullptr, &kState_IPureServerWhitelist};
+
+// ==== IQueuedLoader (g2h) ========================================
+static uint32_t g2h_IQueuedLoader_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IQueuedLoader>(t, 0, "IQueuedLoader::Connect", false);
+    if (!self) return xb::bad_this(t, "IQueuedLoader::Connect", 4, xb::RET_U32);
+    auto p0 = (CreateInterfaceFn)xb::factory_to_host(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IAppSystem *>(self)->Connect(p0)) ? 1u : 0u);
+    XB_CATCH(t, "IQueuedLoader::Connect")
+    return 4;
+}
+static uint32_t g2h_IQueuedLoader_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IQueuedLoader>(t, 0, "IQueuedLoader::Disconnect", false);
+    if (!self) return xb::bad_this(t, "IQueuedLoader::Disconnect", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IAppSystem *>(self)->Disconnect();
+    XB_CATCH(t, "IQueuedLoader::Disconnect")
+    return 0;
+}
+static uint32_t g2h_IQueuedLoader_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IQueuedLoader>(t, 0, "IQueuedLoader::QueryInterface", false);
+    if (!self) return xb::bad_this(t, "IQueuedLoader::QueryInterface", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::wrap_native_by_name(p0, (void *)(static_cast<::IAppSystem *>(self)->QueryInterface((const char *)p0))));
+    XB_CATCH(t, "IQueuedLoader::QueryInterface")
+    return 4;
+}
+static uint32_t g2h_IQueuedLoader_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IQueuedLoader>(t, 0, "IQueuedLoader::Init", false);
+    if (!self) return xb::bad_this(t, "IQueuedLoader::Init", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IAppSystem *>(self)->Init()));
+    XB_CATCH(t, "IQueuedLoader::Init")
+    return 0;
+}
+static uint32_t g2h_IQueuedLoader_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IQueuedLoader>(t, 0, "IQueuedLoader::Shutdown", false);
+    if (!self) return xb::bad_this(t, "IQueuedLoader::Shutdown", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IAppSystem *>(self)->Shutdown();
+    XB_CATCH(t, "IQueuedLoader::Shutdown")
+    return 0;
+}
+static uint32_t g2h_IQueuedLoader_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IQueuedLoader>(t, 0, "IQueuedLoader::InstallLoader", false);
+    if (!self) return xb::bad_this(t, "IQueuedLoader::InstallLoader", 8, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto *p1 = xb::to_host<::IResourcePreload>(xb::arg(t, 1), IF_IResourcePreload);
+    XB_TRY
+        static_cast<::IQueuedLoader *>(self)->InstallLoader((ResourcePreload_t)p0, p1);
+    XB_CATCH(t, "IQueuedLoader::InstallLoader")
+    return 8;
+}
+static uint32_t g2h_IQueuedLoader_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IQueuedLoader>(t, 0, "IQueuedLoader::InstallProgress", false);
+    if (!self) return xb::bad_this(t, "IQueuedLoader::InstallProgress", 4, xb::RET_NONE);
+    auto *p0 = xb::to_host<::ILoaderProgress>(xb::arg(t, 0), IF_ILoaderProgress);
+    XB_TRY
+        static_cast<::IQueuedLoader *>(self)->InstallProgress(p0);
+    XB_CATCH(t, "IQueuedLoader::InstallProgress")
+    return 4;
+}
+static uint32_t g2h_IQueuedLoader_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IQueuedLoader>(t, 0, "IQueuedLoader::BeginMapLoading", false);
+    if (!self) return xb::bad_this(t, "IQueuedLoader::BeginMapLoading", 12, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
+    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IQueuedLoader *>(self)->BeginMapLoading((const char *)p0, (bool)p1, (bool)p2)) ? 1u : 0u);
+    XB_CATCH(t, "IQueuedLoader::BeginMapLoading")
+    return 12;
+}
+static uint32_t g2h_IQueuedLoader_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IQueuedLoader>(t, 0, "IQueuedLoader::EndMapLoading", false);
+    if (!self) return xb::bad_this(t, "IQueuedLoader::EndMapLoading", 4, xb::RET_NONE);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IQueuedLoader *>(self)->EndMapLoading((bool)p0);
+    XB_CATCH(t, "IQueuedLoader::EndMapLoading")
+    return 4;
+}
+static std::atomic<uint32_t> n_u_IQueuedLoader_0_9{0};
+static const xb::UnsupportedInfo u_IQueuedLoader_0_9 = {"IQueuedLoader", "AddJob", "param 0 pLoaderJob (const LoaderJob_t *): pointer to LoaderJob_t with different layout", 9, 4, xb::RET_U32, false, &n_u_IQueuedLoader_0_9};
+static uint32_t g2h_IQueuedLoader_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IQueuedLoader>(t, 0, "IQueuedLoader::AddMapResource", false);
+    if (!self) return xb::bad_this(t, "IQueuedLoader::AddMapResource", 4, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IQueuedLoader *>(self)->AddMapResource((const char *)p0);
+    XB_CATCH(t, "IQueuedLoader::AddMapResource")
+    return 4;
+}
+static uint32_t g2h_IQueuedLoader_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::IQueuedLoader>(t, 0, "IQueuedLoader::DynamicLoadMapResource", false);
+    if (!self) return xb::bad_this(t, "IQueuedLoader::DynamicLoadMapResource", 16, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    auto p1 = (DynamicResourceCallback_t)fp_12_to_host(xb::arg(t, 1));
+    auto p2 = (void *)xb::opaque_to_host(xb::arg(t, 2), nullptr);
+    auto p3 = (void *)xb::opaque_to_host(xb::arg(t, 3), nullptr);
+    XB_TRY
+        static_cast<::IQueuedLoader *>(self)->DynamicLoadMapResource((const char *)p0, p1, p2, p3);
+    XB_CATCH(t, "IQueuedLoader::DynamicLoadMapResource")
+    return 16;
+}
+static std::atomic<uint32_t> n_u_IQueuedLoader_0_12{0};
+static const xb::UnsupportedInfo u_IQueuedLoader_0_12 = {"IQueuedLoader", "QueueDynamicLoadFunctor", "param 0 pFunctor (CFunctor *): polymorphic CFunctor is not bridged", 12, 4, xb::RET_NONE, false, &n_u_IQueuedLoader_0_12};
+static uint32_t g2h_IQueuedLoader_0_13(x86b_thread *t, void *) {
+    auto *self = xb::self<::IQueuedLoader>(t, 0, "IQueuedLoader::CompleteDynamicLoad", false);
+    if (!self) return xb::bad_this(t, "IQueuedLoader::CompleteDynamicLoad", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IQueuedLoader *>(self)->CompleteDynamicLoad()) ? 1u : 0u);
+    XB_CATCH(t, "IQueuedLoader::CompleteDynamicLoad")
+    return 0;
+}
+static uint32_t g2h_IQueuedLoader_0_14(x86b_thread *t, void *) {
+    auto *self = xb::self<::IQueuedLoader>(t, 0, "IQueuedLoader::ClaimAnonymousJob", false);
+    if (!self) return xb::bad_this(t, "IQueuedLoader::ClaimAnonymousJob", 16, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
+    size_t p1_n = p1_g ? (size_t)1 : 0;
+    xb::Temp<xb_id<void *>> p1(p1_n);
+    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = (xb_id<void *>)xb::opaque_to_host(p1_g[i_], nullptr);
+    auto *p2 = xb::gptr<int>(xb::arg(t, 2));
+    auto *p3 = xb::gptr<LoaderError_t>(xb::arg(t, 3));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IQueuedLoader *>(self)->ClaimAnonymousJob((const char *)p0, (p1_g ? p1.data() : nullptr), p2, p3)) ? 1u : 0u);
+        for (size_t i_ = 0; i_ < p1_n; ++i_) p1_g[i_] = xb::opaque_to_guest((const void *)(p1[i_]), nullptr);
+    XB_CATCH(t, "IQueuedLoader::ClaimAnonymousJob")
+    return 16;
+}
+static uint32_t g2h_IQueuedLoader_0_15(x86b_thread *t, void *) {
+    auto *self = xb::self<::IQueuedLoader>(t, 0, "IQueuedLoader::ClaimAnonymousJob", false);
+    if (!self) return xb::bad_this(t, "IQueuedLoader::ClaimAnonymousJob", 16, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    auto p1 = (QueuedLoaderCallback_t)fp_13_to_host(xb::arg(t, 1));
+    auto p2 = (void *)xb::opaque_to_host(xb::arg(t, 2), nullptr);
+    auto p3 = (void *)xb::opaque_to_host(xb::arg(t, 3), nullptr);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IQueuedLoader *>(self)->ClaimAnonymousJob((const char *)p0, p1, p2, p3)) ? 1u : 0u);
+    XB_CATCH(t, "IQueuedLoader::ClaimAnonymousJob")
+    return 16;
+}
+static uint32_t g2h_IQueuedLoader_0_16(x86b_thread *t, void *) {
+    auto *self = xb::self<::IQueuedLoader>(t, 0, "IQueuedLoader::IsMapLoading", false);
+    if (!self) return xb::bad_this(t, "IQueuedLoader::IsMapLoading", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IQueuedLoader *>(self)->IsMapLoading()) ? 1u : 0u);
+    XB_CATCH(t, "IQueuedLoader::IsMapLoading")
+    return 0;
+}
+static uint32_t g2h_IQueuedLoader_0_17(x86b_thread *t, void *) {
+    auto *self = xb::self<::IQueuedLoader>(t, 0, "IQueuedLoader::IsSameMapLoading", false);
+    if (!self) return xb::bad_this(t, "IQueuedLoader::IsSameMapLoading", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IQueuedLoader *>(self)->IsSameMapLoading()) ? 1u : 0u);
+    XB_CATCH(t, "IQueuedLoader::IsSameMapLoading")
+    return 0;
+}
+static uint32_t g2h_IQueuedLoader_0_18(x86b_thread *t, void *) {
+    auto *self = xb::self<::IQueuedLoader>(t, 0, "IQueuedLoader::IsFinished", false);
+    if (!self) return xb::bad_this(t, "IQueuedLoader::IsFinished", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IQueuedLoader *>(self)->IsFinished()) ? 1u : 0u);
+    XB_CATCH(t, "IQueuedLoader::IsFinished")
+    return 0;
+}
+static uint32_t g2h_IQueuedLoader_0_19(x86b_thread *t, void *) {
+    auto *self = xb::self<::IQueuedLoader>(t, 0, "IQueuedLoader::IsBatching", false);
+    if (!self) return xb::bad_this(t, "IQueuedLoader::IsBatching", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IQueuedLoader *>(self)->IsBatching()) ? 1u : 0u);
+    XB_CATCH(t, "IQueuedLoader::IsBatching")
+    return 0;
+}
+static uint32_t g2h_IQueuedLoader_0_20(x86b_thread *t, void *) {
+    auto *self = xb::self<::IQueuedLoader>(t, 0, "IQueuedLoader::IsDynamic", false);
+    if (!self) return xb::bad_this(t, "IQueuedLoader::IsDynamic", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IQueuedLoader *>(self)->IsDynamic()) ? 1u : 0u);
+    XB_CATCH(t, "IQueuedLoader::IsDynamic")
+    return 0;
+}
+static uint32_t g2h_IQueuedLoader_0_21(x86b_thread *t, void *) {
+    auto *self = xb::self<::IQueuedLoader>(t, 0, "IQueuedLoader::GetSpewDetail", false);
+    if (!self) return xb::bad_this(t, "IQueuedLoader::GetSpewDetail", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IQueuedLoader *>(self)->GetSpewDetail()));
+    XB_CATCH(t, "IQueuedLoader::GetSpewDetail")
+    return 0;
+}
+static uint32_t g2h_IQueuedLoader_0_22(x86b_thread *t, void *) {
+    auto *self = xb::self<::IQueuedLoader>(t, 0, "IQueuedLoader::PurgeAll", false);
+    if (!self) return xb::bad_this(t, "IQueuedLoader::PurgeAll", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IQueuedLoader *>(self)->PurgeAll();
+    XB_CATCH(t, "IQueuedLoader::PurgeAll")
+    return 0;
+}
+static const xb::GuestSlot kSlots_IQueuedLoader_0[] = {
+    {g2h_IQueuedLoader_0_0, nullptr, "IQueuedLoader::Connect"},
+    {g2h_IQueuedLoader_0_1, nullptr, "IQueuedLoader::Disconnect"},
+    {g2h_IQueuedLoader_0_2, nullptr, "IQueuedLoader::QueryInterface"},
+    {g2h_IQueuedLoader_0_3, nullptr, "IQueuedLoader::Init"},
+    {g2h_IQueuedLoader_0_4, nullptr, "IQueuedLoader::Shutdown"},
+    {g2h_IQueuedLoader_0_5, nullptr, "IQueuedLoader::InstallLoader"},
+    {g2h_IQueuedLoader_0_6, nullptr, "IQueuedLoader::InstallProgress"},
+    {g2h_IQueuedLoader_0_7, nullptr, "IQueuedLoader::BeginMapLoading"},
+    {g2h_IQueuedLoader_0_8, nullptr, "IQueuedLoader::EndMapLoading"},
+    {xb::g2h_unsupported, &u_IQueuedLoader_0_9, "IQueuedLoader::AddJob"},
+    {g2h_IQueuedLoader_0_10, nullptr, "IQueuedLoader::AddMapResource"},
+    {g2h_IQueuedLoader_0_11, nullptr, "IQueuedLoader::DynamicLoadMapResource"},
+    {xb::g2h_unsupported, &u_IQueuedLoader_0_12, "IQueuedLoader::QueueDynamicLoadFunctor"},
+    {g2h_IQueuedLoader_0_13, nullptr, "IQueuedLoader::CompleteDynamicLoad"},
+    {g2h_IQueuedLoader_0_14, nullptr, "IQueuedLoader::ClaimAnonymousJob"},
+    {g2h_IQueuedLoader_0_15, nullptr, "IQueuedLoader::ClaimAnonymousJob"},
+    {g2h_IQueuedLoader_0_16, nullptr, "IQueuedLoader::IsMapLoading"},
+    {g2h_IQueuedLoader_0_17, nullptr, "IQueuedLoader::IsSameMapLoading"},
+    {g2h_IQueuedLoader_0_18, nullptr, "IQueuedLoader::IsFinished"},
+    {g2h_IQueuedLoader_0_19, nullptr, "IQueuedLoader::IsBatching"},
+    {g2h_IQueuedLoader_0_20, nullptr, "IQueuedLoader::IsDynamic"},
+    {g2h_IQueuedLoader_0_21, nullptr, "IQueuedLoader::GetSpewDetail"},
+    {g2h_IQueuedLoader_0_22, nullptr, "IQueuedLoader::PurgeAll"},
+};
+static const xb::GuestVTable kVT_IQueuedLoader[] = {{0, 23, kSlots_IQueuedLoader_0}};
+static xb::IfaceState kState_IQueuedLoader;
+const xb::IfaceInfo IF_IQueuedLoader = {"IQueuedLoader", 4, 1, kVT_IQueuedLoader, nullptr, nullptr, 0, nullptr, &kState_IQueuedLoader};
+
 // ==== IRecipientFilter (h2g) ========================================
 struct HP_IRecipientFilter final : public ::IRecipientFilter, public xb::HostProxy {
     explicit HP_IRecipientFilter(x86b_gptr g) : xb::HostProxy(g, &IF_IRecipientFilter) {}
-    ~HP_IRecipientFilter() override { host_proxy_destroyed(this, -1121352332659250, -9080271967878907265); }
+    ~HP_IRecipientFilter() override { host_proxy_destroyed(this, 4489807350426664983, -435277971552470039); }
     auto IsReliable() const -> bool override {
         xb::Call c(this, 0, 1, "IRecipientFilter::IsReliable", false);
         x86b_value r = c.run(X86B_RET_U32);
@@ -164,7 +596,7 @@ static uint32_t g2h_ISceneFileCache_0_9(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "ISceneFileCache::GetSceneString", 4, xb::RET_U32);
     auto p0 = (int16_t)(xb::arg(t, 0));
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::ISceneFileCache *>(self)->GetSceneString((short)p0)));
+        { const char *r_ = static_cast<::ISceneFileCache *>(self)->GetSceneString((short)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "ISceneFileCache::GetSceneString")
     return 4;
 }
@@ -196,24 +628,24 @@ const xb::IfaceInfo IF_ISceneFileCache = {"ISceneFileCache", 4, 1, kVT_ISceneFil
 // ==== IServerChoreoTools (h2g) ========================================
 struct HP_IServerChoreoTools final : public ::IServerChoreoTools, public xb::HostProxy {
     explicit HP_IServerChoreoTools(x86b_gptr g) : xb::HostProxy(g, &IF_IServerChoreoTools) {}
-    ~HP_IServerChoreoTools() override { host_proxy_destroyed(this, -1121352332667450, -9080271967920850817); }
+    ~HP_IServerChoreoTools() override { host_proxy_destroyed(this, 4469536754056953879, -444285175102178391); }
     auto NextChoreoEntity(EntitySearchResult a0) -> EntitySearchResult override {
         xb::Call c(this, 0, 1, "IServerChoreoTools::NextChoreoEntity", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
+        c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
-        return (EntitySearchResult)xb::opaque_to_host(r.u32);
+        return (EntitySearchResult)xb::opaque_to_host(r.u32, nullptr);
     }
     auto GetSceneFile(EntitySearchResult a0) -> const char * override {
         xb::Call c(this, 0, 2, "IServerChoreoTools::GetSceneFile", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
+        c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
         return (const char *)xb::gptr<const char>(r.u32);
     }
     auto GetEntIndex(EntitySearchResult a0) -> int override {
         xb::Call c(this, 0, 3, "IServerChoreoTools::GetEntIndex", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
+        c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
         return (int)((int32_t)(r.u32));
@@ -323,7 +755,7 @@ static uint32_t g2h_IServerEngineTools_0_8(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "IServerEngineTools::GetEntityData", 4, xb::RET_U32);
     const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::IServerEngineTools *>(self)->GetEntityData((const char *)p0)));
+        { const char *r_ = static_cast<::IServerEngineTools *>(self)->GetEntityData((const char *)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "IServerEngineTools::GetEntityData")
     return 4;
 }
@@ -363,7 +795,7 @@ const xb::IfaceInfo IF_IServerEngineTools = {"IServerEngineTools", 4, 1, kVT_ISe
 // ==== IServerEntity (h2g) ========================================
 struct HP_IServerEntity final : public ::IServerEntity, public xb::HostProxy {
     explicit HP_IServerEntity(x86b_gptr g) : xb::HostProxy(g, &IF_IServerEntity) {}
-    ~HP_IServerEntity() override { host_proxy_destroyed(this, -1121352332659250, -9080271967887295873); }
+    ~HP_IServerEntity() override { host_proxy_destroyed(this, 4487555550612979735, -444285175102178327); }
     auto GetModelIndex() const -> int override {
         xb::Call c(this, 0, 6, "IServerEntity::GetModelIndex", false);
         x86b_value r = c.run(X86B_RET_U32);
@@ -395,14 +827,17 @@ struct HP_IServerEntity final : public ::IServerEntity, public xb::HostProxy {
         xb::Call c(this, 0, 5, "IServerEntity::GetBaseEntity", false);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
-        return (CBaseEntity *)xb::opaque_to_host(r.u32);
+        return (CBaseEntity *)xb::opaque_to_host(r.u32, XB_TYPE("CBaseEntity"));
     }
     auto SetRefEHandle(const CBaseHandle & a0) -> void override {
-        xb::h2g_unsupported("IServerEntity", "SetRefEHandle", "param 0 handle (const CBaseHandle &): pointer to CBaseHandle with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
+        xb::Call c(this, 0, 1, "IServerEntity::SetRefEHandle", false);
+        x86b_gptr a0_g = (&a0) ? xb::Scratch::alloc(4, 4) : 0;
+        if (a0_g) *xb::gptr<uint32_t>(a0_g) = (uint32_t)((&a0))->ToInt();
+        c.u32(a0_g);
+        c.run(X86B_RET_NONE);
     }
     auto GetRefEHandle() const -> const CBaseHandle & override {
-        xb::h2g_unsupported("IServerEntity", "GetRefEHandle", "return const CBaseHandle &: pointer to CBaseHandle with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IServerEntity", "GetRefEHandle", "reference return of an int-like class", __builtin_return_address(0));
         return xb::Zero<const CBaseHandle &>::get();
     }
 };
@@ -458,7 +893,7 @@ struct HP_IServerGameClients final : public ::IServerGameClients, public xb::Hos
     }
     auto ClientConnect(edict_t * a0, const char * a1, const char * a2, char * a3, int a4) -> bool override {
         xb::Call c(this, 0, 1, "IServerGameClients::ClientConnect", false);
-        c.u32(xb::mirror_to_guest(a0, "edict_t"));
+        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
         c.ptr(c.str(a1));
         c.ptr(c.str(a2));
         c.ptr(c.inout((void *)a3, (a3 && (a4) > 0) ? (size_t)(a4) : 0));
@@ -469,25 +904,25 @@ struct HP_IServerGameClients final : public ::IServerGameClients, public xb::Hos
     }
     auto ClientActive(edict_t * a0, bool a1) -> void override {
         xb::Call c(this, 0, 2, "IServerGameClients::ClientActive", false);
-        c.u32(xb::mirror_to_guest(a0, "edict_t"));
+        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
         c.u32(a1 ? 1u : 0u);
         c.run(X86B_RET_NONE);
     }
     auto ClientDisconnect(edict_t * a0) -> void override {
         xb::Call c(this, 0, 3, "IServerGameClients::ClientDisconnect", false);
-        c.u32(xb::mirror_to_guest(a0, "edict_t"));
+        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
         c.run(X86B_RET_NONE);
     }
     auto ClientPutInServer(edict_t * a0, const char * a1) -> void override {
         xb::Call c(this, 0, 4, "IServerGameClients::ClientPutInServer", false);
-        c.u32(xb::mirror_to_guest(a0, "edict_t"));
+        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
         c.ptr(c.str(a1));
         c.run(X86B_RET_NONE);
     }
     auto ClientCommand(edict_t * a0, const CCommand & a1) -> void override {
         xb::Call c(this, 0, 5, "IServerGameClients::ClientCommand", false);
-        c.u32(xb::mirror_to_guest(a0, "edict_t"));
-        c.u32(xb::mirror_to_guest(&a1, "CCommand"));
+        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
+        c.u32(xbsdk::ccommand_to_guest(c, const_cast<CCommand *>(&a1)));
         c.run(X86B_RET_NONE);
     }
     auto SetCommandClient(int a0) -> void override {
@@ -497,27 +932,28 @@ struct HP_IServerGameClients final : public ::IServerGameClients, public xb::Hos
     }
     auto ClientSettingsChanged(edict_t * a0) -> void override {
         xb::Call c(this, 0, 7, "IServerGameClients::ClientSettingsChanged", false);
-        c.u32(xb::mirror_to_guest(a0, "edict_t"));
+        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
         c.run(X86B_RET_NONE);
     }
     auto ClientSetupVisibility(edict_t * a0, edict_t * a1, unsigned char * a2, int a3) -> void override {
         xb::Call c(this, 0, 8, "IServerGameClients::ClientSetupVisibility", false);
-        c.u32(xb::mirror_to_guest(a0, "edict_t"));
-        c.u32(xb::mirror_to_guest(a1, "edict_t"));
+        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
+        c.u32(xb::mirror_to_guest((const void *)a1, XB_TYPE("edict_t")));
         c.ptr(c.inout((void *)a2, sizeof(unsigned char) * (size_t)(1)));
         c.u32((uint32_t)a3);
         c.run(X86B_RET_NONE);
     }
     auto ProcessUsercmds(edict_t * a0, bf_read * a1, int a2, int a3, int a4, bool a5, bool a6) -> float override {
         xb::Call c(this, 0, 9, "IServerGameClients::ProcessUsercmds", false);
-        c.u32(xb::mirror_to_guest(a0, "edict_t"));
-        c.u32(xb::mirror_to_guest(a1, "bf_read"));
+        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
+        c.u32(xbsdk::bfread_to_guest(c, const_cast<bf_read *>(a1)));
         c.u32((uint32_t)a2);
         c.u32((uint32_t)a3);
         c.u32((uint32_t)a4);
         c.u32(a5 ? 1u : 0u);
         c.u32(a6 ? 1u : 0u);
         x86b_value r = c.run(X86B_RET_FLOAT);
+        (void)r;
         return (float)r.f;
     }
     auto PostClientMessagesSent_DEPRECIATED() -> void override {
@@ -526,20 +962,20 @@ struct HP_IServerGameClients final : public ::IServerGameClients, public xb::Hos
     }
     auto GetPlayerState(edict_t * a0) -> CPlayerState * override {
         xb::Call c(this, 0, 11, "IServerGameClients::GetPlayerState", false);
-        c.u32(xb::mirror_to_guest(a0, "edict_t"));
+        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
-        return (CPlayerState *)xb::opaque_to_host(r.u32);
+        return (CPlayerState *)xb::opaque_to_host(r.u32, XB_TYPE("CPlayerState"));
     }
     auto ClientEarPosition(edict_t * a0, Vector * a1) -> void override {
         xb::Call c(this, 0, 12, "IServerGameClients::ClientEarPosition", false);
-        c.u32(xb::mirror_to_guest(a0, "edict_t"));
+        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
         c.ptr(c.inout((void *)a1, sizeof(Vector) * (size_t)(1)));
         c.run(X86B_RET_NONE);
     }
     auto GetReplayDelay(edict_t * a0, int & a1) -> int override {
         xb::Call c(this, 0, 13, "IServerGameClients::GetReplayDelay", false);
-        c.u32(xb::mirror_to_guest(a0, "edict_t"));
+        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
         c.ptr(c.inout((void *)&a1, sizeof(int) * (size_t)(1)));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
@@ -559,13 +995,13 @@ struct HP_IServerGameClients final : public ::IServerGameClients, public xb::Hos
     }
     auto ClientCommandKeyValues(edict_t * a0, KeyValues * a1) -> void override {
         xb::Call c(this, 0, 16, "IServerGameClients::ClientCommandKeyValues", false);
-        c.u32(xb::mirror_to_guest(a0, "edict_t"));
-        c.u32(xb::mirror_to_guest(a1, "KeyValues"));
+        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
+        c.u32(xb::mirror_to_guest((const void *)a1, XB_TYPE("KeyValues")));
         c.run(X86B_RET_NONE);
     }
     auto ClientSpawned(edict_t * a0) -> void override {
         xb::Call c(this, 0, 17, "IServerGameClients::ClientSpawned", false);
-        c.u32(xb::mirror_to_guest(a0, "edict_t"));
+        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
         c.run(X86B_RET_NONE);
     }
 };
@@ -573,299 +1009,5 @@ static void *make_host_IServerGameClients(x86b_gptr g, xb::HostProxy **base) { a
 static void destroy_host_IServerGameClients(xb::HostProxy *base) { delete static_cast<HP_IServerGameClients *>(base); }
 static xb::IfaceState kState_IServerGameClients;
 const xb::IfaceInfo IF_IServerGameClients = {"IServerGameClients", 4, 0, nullptr, make_host_IServerGameClients, destroy_host_IServerGameClients, 0, nullptr, &kState_IServerGameClients};
-
-// ==== IServerGameDLL (h2g) ========================================
-struct HP_IServerGameDLL final : public ::IServerGameDLL, public xb::HostProxy {
-    explicit HP_IServerGameDLL(x86b_gptr g) : xb::HostProxy(g, &IF_IServerGameDLL) {}
-    ~HP_IServerGameDLL() { host_proxy_destroyed(this, 0, -1); }
-    auto DLLInit(CreateInterfaceFn a0, CreateInterfaceFn a1, CreateInterfaceFn a2, CGlobalVars * a3) -> bool override {
-        xb::Call c(this, 0, 0, "IServerGameDLL::DLLInit", false);
-        c.u32(xb::factory_to_guest((xb::CreateFn)a0));
-        c.u32(xb::factory_to_guest((xb::CreateFn)a1));
-        c.u32(xb::factory_to_guest((xb::CreateFn)a2));
-        c.u32(xb::mirror_to_guest(a3, "CGlobalVars"));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto ReplayInit(CreateInterfaceFn a0) -> bool override {
-        xb::Call c(this, 0, 1, "IServerGameDLL::ReplayInit", false);
-        c.u32(xb::factory_to_guest((xb::CreateFn)a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GameInit() -> bool override {
-        xb::Call c(this, 0, 2, "IServerGameDLL::GameInit", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto LevelInit(const char * a0, const char * a1, const char * a2, const char * a3, bool a4, bool a5) -> bool override {
-        xb::Call c(this, 0, 3, "IServerGameDLL::LevelInit", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        c.ptr(c.str(a2));
-        c.ptr(c.str(a3));
-        c.u32(a4 ? 1u : 0u);
-        c.u32(a5 ? 1u : 0u);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto ServerActivate(edict_t * a0, int a1, int a2) -> void override {
-        xb::Call c(this, 0, 4, "IServerGameDLL::ServerActivate", false);
-        c.u32(xb::mirror_to_guest(a0, "edict_t"));
-        c.u32((uint32_t)a1);
-        c.u32((uint32_t)a2);
-        c.run(X86B_RET_NONE);
-    }
-    auto GameFrame(bool a0) -> void override {
-        xb::Call c(this, 0, 5, "IServerGameDLL::GameFrame", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto PreClientUpdate(bool a0) -> void override {
-        xb::Call c(this, 0, 6, "IServerGameDLL::PreClientUpdate", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto LevelShutdown() -> void override {
-        xb::Call c(this, 0, 7, "IServerGameDLL::LevelShutdown", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto GameShutdown() -> void override {
-        xb::Call c(this, 0, 8, "IServerGameDLL::GameShutdown", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto DLLShutdown() -> void override {
-        xb::Call c(this, 0, 9, "IServerGameDLL::DLLShutdown", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetTickInterval() const -> float override {
-        xb::Call c(this, 0, 10, "IServerGameDLL::GetTickInterval", false);
-        x86b_value r = c.run(X86B_RET_FLOAT);
-        return (float)r.f;
-    }
-    auto GetAllServerClasses() -> ServerClass * override {
-        xb::h2g_unsupported("IServerGameDLL", "GetAllServerClasses", "return ServerClass *: pointer to ServerClass with different layout", __builtin_return_address(0));
-        return xb::Zero<ServerClass *>::get();
-    }
-    auto GetGameDescription() -> const char * override {
-        xb::Call c(this, 0, 12, "IServerGameDLL::GetGameDescription", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto CreateNetworkStringTables() -> void override {
-        xb::Call c(this, 0, 13, "IServerGameDLL::CreateNetworkStringTables", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto SaveInit(int a0) -> CSaveRestoreData * override {
-        xb::h2g_unsupported("IServerGameDLL", "SaveInit", "return CSaveRestoreData *: pointer to CSaveRestoreData with different layout", __builtin_return_address(0));
-        return xb::Zero<CSaveRestoreData *>::get();
-    }
-    auto SaveWriteFields(CSaveRestoreData * a0, const char * a1, void * a2, datamap_t * a3, typedescription_t * a4, int a5) -> void override {
-        xb::h2g_unsupported("IServerGameDLL", "SaveWriteFields", "param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto SaveReadFields(CSaveRestoreData * a0, const char * a1, void * a2, datamap_t * a3, typedescription_t * a4, int a5) -> void override {
-        xb::h2g_unsupported("IServerGameDLL", "SaveReadFields", "param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto SaveGlobalState(CSaveRestoreData * a0) -> void override {
-        xb::h2g_unsupported("IServerGameDLL", "SaveGlobalState", "param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto RestoreGlobalState(CSaveRestoreData * a0) -> void override {
-        xb::h2g_unsupported("IServerGameDLL", "RestoreGlobalState", "param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto PreSave(CSaveRestoreData * a0) -> void override {
-        xb::h2g_unsupported("IServerGameDLL", "PreSave", "param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto Save(CSaveRestoreData * a0) -> void override {
-        xb::h2g_unsupported("IServerGameDLL", "Save", "param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto GetSaveComment(char * a0, int a1, float a2, float a3, bool a4) -> void override {
-        xb::Call c(this, 0, 21, "IServerGameDLL::GetSaveComment", false);
-        c.ptr(c.inout((void *)a0, (a0 && (a1) > 0) ? (size_t)(a1) : 0));
-        c.u32((uint32_t)a1);
-        c.f32((float)a2);
-        c.f32((float)a3);
-        c.u32(a4 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto WriteSaveHeaders(CSaveRestoreData * a0) -> void override {
-        xb::h2g_unsupported("IServerGameDLL", "WriteSaveHeaders", "param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto ReadRestoreHeaders(CSaveRestoreData * a0) -> void override {
-        xb::h2g_unsupported("IServerGameDLL", "ReadRestoreHeaders", "param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto Restore(CSaveRestoreData * a0, bool a1) -> void override {
-        xb::h2g_unsupported("IServerGameDLL", "Restore", "param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto IsRestoring() -> bool override {
-        xb::Call c(this, 0, 25, "IServerGameDLL::IsRestoring", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto CreateEntityTransitionList(CSaveRestoreData * a0, int a1) -> int override {
-        xb::h2g_unsupported("IServerGameDLL", "CreateEntityTransitionList", "param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout", __builtin_return_address(0));
-        return xb::Zero<int>::get();
-    }
-    auto BuildAdjacentMapList() -> void override {
-        xb::Call c(this, 0, 27, "IServerGameDLL::BuildAdjacentMapList", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetUserMessageInfo(int a0, char * a1, int a2, int & a3) -> bool override {
-        xb::Call c(this, 0, 28, "IServerGameDLL::GetUserMessageInfo", false);
-        c.u32((uint32_t)a0);
-        c.ptr(c.inout((void *)a1, (a1 && (a2) > 0) ? (size_t)(a2) : 0));
-        c.u32((uint32_t)a2);
-        c.ptr(c.inout((void *)&a3, sizeof(int) * (size_t)(1)));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetStandardSendProxies() -> CStandardSendProxies * override {
-        xb::h2g_unsupported("IServerGameDLL", "GetStandardSendProxies", "return CStandardSendProxies *: pointer to CStandardSendProxies with different layout", __builtin_return_address(0));
-        return xb::Zero<CStandardSendProxies *>::get();
-    }
-    auto PostInit() -> void override {
-        xb::Call c(this, 0, 30, "IServerGameDLL::PostInit", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto Think(bool a0) -> void override {
-        xb::Call c(this, 0, 31, "IServerGameDLL::Think", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto PreSaveGameLoaded(const char * a0, bool a1) -> void override {
-        xb::Call c(this, 0, 32, "IServerGameDLL::PreSaveGameLoaded", false);
-        c.ptr(c.str(a0));
-        c.u32(a1 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto ShouldHideServer() -> bool override {
-        xb::Call c(this, 0, 33, "IServerGameDLL::ShouldHideServer", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto InvalidateMdlCache() -> void override {
-        xb::Call c(this, 0, 34, "IServerGameDLL::InvalidateMdlCache", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto OnQueryCvarValueFinished(QueryCvarCookie_t a0, edict_t * a1, EQueryCvarValueStatus a2, const char * a3, const char * a4) -> void override {
-        xb::Call c(this, 0, 35, "IServerGameDLL::OnQueryCvarValueFinished", false);
-        c.u32((uint32_t)a0);
-        c.u32(xb::mirror_to_guest(a1, "edict_t"));
-        c.u32((uint32_t)a2);
-        c.ptr(c.str(a3));
-        c.ptr(c.str(a4));
-        c.run(X86B_RET_NONE);
-    }
-    auto GameServerSteamAPIActivated() -> void override {
-        xb::Call c(this, 0, 36, "IServerGameDLL::GameServerSteamAPIActivated", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto GameServerSteamAPIShutdown() -> void override {
-        xb::Call c(this, 0, 37, "IServerGameDLL::GameServerSteamAPIShutdown", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetServerHibernation(bool a0) -> void override {
-        xb::Call c(this, 0, 38, "IServerGameDLL::SetServerHibernation", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetServerGCLobby() -> IServerGCLobby * override {
-        xb::Call c(this, 0, 39, "IServerGameDLL::GetServerGCLobby", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IServerGCLobby>(r.u32, IF_IServerGCLobby);
-    }
-    auto GetServerBrowserMapOverride() -> const char * override {
-        xb::Call c(this, 0, 40, "IServerGameDLL::GetServerBrowserMapOverride", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto GetServerBrowserGameData() -> const char * override {
-        xb::Call c(this, 0, 41, "IServerGameDLL::GetServerBrowserGameData", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-};
-static void *make_host_IServerGameDLL(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IServerGameDLL(g); *base = p; return static_cast<::IServerGameDLL *>(p); }
-static void destroy_host_IServerGameDLL(xb::HostProxy *base) { delete static_cast<HP_IServerGameDLL *>(base); }
-static xb::IfaceState kState_IServerGameDLL;
-const xb::IfaceInfo IF_IServerGameDLL = {"IServerGameDLL", 4, 0, nullptr, make_host_IServerGameDLL, destroy_host_IServerGameDLL, 0, nullptr, &kState_IServerGameDLL};
-
-// ==== IServerGameEnts (h2g) ========================================
-struct HP_IServerGameEnts final : public ::IServerGameEnts, public xb::HostProxy {
-    explicit HP_IServerGameEnts(x86b_gptr g) : xb::HostProxy(g, &IF_IServerGameEnts) {}
-    ~HP_IServerGameEnts() override { host_proxy_destroyed(this, -1121352333191740, -9080271967920850817); }
-    auto SetDebugEdictBase(edict_t * a0) -> void override {
-        xb::Call c(this, 0, 1, "IServerGameEnts::SetDebugEdictBase", false);
-        c.u32(xb::mirror_to_guest(a0, "edict_t"));
-        c.run(X86B_RET_NONE);
-    }
-    auto MarkEntitiesAsTouching(edict_t * a0, edict_t * a1) -> void override {
-        xb::Call c(this, 0, 2, "IServerGameEnts::MarkEntitiesAsTouching", false);
-        c.u32(xb::mirror_to_guest(a0, "edict_t"));
-        c.u32(xb::mirror_to_guest(a1, "edict_t"));
-        c.run(X86B_RET_NONE);
-    }
-    auto FreeContainingEntity(edict_t * a0) -> void override {
-        xb::Call c(this, 0, 3, "IServerGameEnts::FreeContainingEntity", false);
-        c.u32(xb::mirror_to_guest(a0, "edict_t"));
-        c.run(X86B_RET_NONE);
-    }
-    auto BaseEntityToEdict(CBaseEntity * a0) -> edict_t * override {
-        xb::Call c(this, 0, 4, "IServerGameEnts::BaseEntityToEdict", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (edict_t *)xb::mirror_to_host(r.u32);
-    }
-    auto EdictToBaseEntity(edict_t * a0) -> CBaseEntity * override {
-        xb::Call c(this, 0, 5, "IServerGameEnts::EdictToBaseEntity", false);
-        c.u32(xb::mirror_to_guest(a0, "edict_t"));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (CBaseEntity *)xb::opaque_to_host(r.u32);
-    }
-    auto CheckTransmit(CCheckTransmitInfo * a0, const unsigned short * a1, int a2) -> void override {
-        xb::h2g_unsupported("IServerGameEnts", "CheckTransmit", "param 0 pInfo (CCheckTransmitInfo *): pointer to CCheckTransmitInfo with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-};
-static void *make_host_IServerGameEnts(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IServerGameEnts(g); *base = p; return static_cast<::IServerGameEnts *>(p); }
-static void destroy_host_IServerGameEnts(xb::HostProxy *base) { delete static_cast<HP_IServerGameEnts *>(base); }
-static xb::IfaceState kState_IServerGameEnts;
-const xb::IfaceInfo IF_IServerGameEnts = {"IServerGameEnts", 4, 0, nullptr, make_host_IServerGameEnts, destroy_host_IServerGameEnts, 0, nullptr, &kState_IServerGameEnts};
-
-// ==== IServerGameTags (h2g) ========================================
-struct HP_IServerGameTags final : public ::IServerGameTags, public xb::HostProxy {
-    explicit HP_IServerGameTags(x86b_gptr g) : xb::HostProxy(g, &IF_IServerGameTags) {}
-    ~HP_IServerGameTags() { host_proxy_destroyed(this, 0, -1); }
-    auto GetTaggedConVarList(KeyValues * a0) -> void override {
-        xb::Call c(this, 0, 0, "IServerGameTags::GetTaggedConVarList", false);
-        c.u32(xb::mirror_to_guest(a0, "KeyValues"));
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IServerGameTags(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IServerGameTags(g); *base = p; return static_cast<::IServerGameTags *>(p); }
-static void destroy_host_IServerGameTags(xb::HostProxy *base) { delete static_cast<HP_IServerGameTags *>(base); }
-static xb::IfaceState kState_IServerGameTags;
-const xb::IfaceInfo IF_IServerGameTags = {"IServerGameTags", 4, 0, nullptr, make_host_IServerGameTags, destroy_host_IServerGameTags, 0, nullptr, &kState_IServerGameTags};
 
 } // namespace xbgen

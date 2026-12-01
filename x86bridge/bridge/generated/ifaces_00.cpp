@@ -2,6 +2,7 @@
 #include "sdk_headers.h"
 #include "xb.h"
 #include "xbgen.h"
+#include "sdk_conv.h"
 #include <stdarg.h>
 
 #pragma clang diagnostic ignored "-Wunused-parameter"
@@ -11,33 +12,397 @@
 
 namespace xbgen {
 
-// ==== IAsyncFileFetch (g2h+h2g) ========================================
-static std::atomic<uint32_t> n_u_IAsyncFileFetch_0_0{0};
-static const xb::UnsupportedInfo u_IAsyncFileFetch_0_0 = {"IAsyncFileFetch", "Start", "param 0 request (const FileAsyncRequest_t &): pointer to FileAsyncRequest_t with different layout", 0, 12, xb::RET_U32, false, &n_u_IAsyncFileFetch_0_0};
-static uint32_t g2h_IAsyncFileFetch_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IAsyncFileFetch>(t, 0, "IAsyncFileFetch::FinishSynchronous", false);
-    if (!self) return xb::bad_this(t, "IAsyncFileFetch::FinishSynchronous", 4, xb::RET_U32);
-    auto p0 = (IAsyncFileFetch::Handle)xb::opaque_to_host(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IAsyncFileFetch *>(self)->FinishSynchronous(p0)));
-    XB_CATCH(t, "IAsyncFileFetch::FinishSynchronous")
-    return 4;
-}
-static uint32_t g2h_IAsyncFileFetch_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IAsyncFileFetch>(t, 0, "IAsyncFileFetch::Abort", false);
-    if (!self) return xb::bad_this(t, "IAsyncFileFetch::Abort", 4, xb::RET_U32);
-    auto p0 = (IAsyncFileFetch::Handle)xb::opaque_to_host(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IAsyncFileFetch *>(self)->Abort(p0)));
-    XB_CATCH(t, "IAsyncFileFetch::Abort")
-    return 4;
-}
-static const xb::GuestSlot kSlots_IAsyncFileFetch_0[] = {
-    {xb::g2h_unsupported, &u_IAsyncFileFetch_0_0, "IAsyncFileFetch::Start"},
-    {g2h_IAsyncFileFetch_0_1, nullptr, "IAsyncFileFetch::FinishSynchronous"},
-    {g2h_IAsyncFileFetch_0_2, nullptr, "IAsyncFileFetch::Abort"},
+// ==== ConCommand (mirror) ========================================
+struct Acc_ConCommand__ConCommandBase : ::ConCommandBase {
+    static auto pm_0() { return static_cast<xb_id<void> (::ConCommandBase::*)(const char *, const char *, int)>(&Acc_ConCommand__ConCommandBase::Create); }
+    static auto pm_1() { return static_cast<xb_id<void> (::ConCommandBase::*)()>(&Acc_ConCommand__ConCommandBase::Init); }
 };
-static const xb::GuestVTable kVT_IAsyncFileFetch[] = {{0, 3, kSlots_IAsyncFileFetch_0}};
+static std::atomic<uint32_t> n_u_ConCommand_0_0{0};
+static const xb::UnsupportedInfo u_ConCommand_0_0 = {"ConCommand", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_ConCommand_0_0};
+static uint32_t g2h_ConCommand_0_1(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConCommand *>(xb::mirror_self(t, 0, XB_TYPE("ConCommand"), "ConCommand::IsCommand", false));
+    if (!self) return xb::bad_this(t, "ConCommand::IsCommand", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ConCommand *>(self)->IsCommand()) ? 1u : 0u);
+    XB_CATCH(t, "ConCommand::IsCommand")
+    return 0;
+}
+static uint32_t g2h_ConCommand_0_2(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConCommand *>(xb::mirror_self(t, 0, XB_TYPE("ConCommand"), "ConCommand::IsFlagSet", false));
+    if (!self) return xb::bad_this(t, "ConCommand::IsFlagSet", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ConCommandBase *>(self)->IsFlagSet((int)p0)) ? 1u : 0u);
+    XB_CATCH(t, "ConCommand::IsFlagSet")
+    return 4;
+}
+static uint32_t g2h_ConCommand_0_3(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConCommand *>(xb::mirror_self(t, 0, XB_TYPE("ConCommand"), "ConCommand::AddFlags", false));
+    if (!self) return xb::bad_this(t, "ConCommand::AddFlags", 4, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::ConCommandBase *>(self)->AddFlags((int)p0);
+    XB_CATCH(t, "ConCommand::AddFlags")
+    return 4;
+}
+static uint32_t g2h_ConCommand_0_4(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConCommand *>(xb::mirror_self(t, 0, XB_TYPE("ConCommand"), "ConCommand::GetName", false));
+    if (!self) return xb::bad_this(t, "ConCommand::GetName", 0, xb::RET_U32);
+    XB_TRY
+        { const char *r_ = static_cast<::ConCommandBase *>(self)->GetName(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "ConCommand::GetName")
+    return 0;
+}
+static uint32_t g2h_ConCommand_0_5(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConCommand *>(xb::mirror_self(t, 0, XB_TYPE("ConCommand"), "ConCommand::GetHelpText", false));
+    if (!self) return xb::bad_this(t, "ConCommand::GetHelpText", 0, xb::RET_U32);
+    XB_TRY
+        { const char *r_ = static_cast<::ConCommandBase *>(self)->GetHelpText(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "ConCommand::GetHelpText")
+    return 0;
+}
+static uint32_t g2h_ConCommand_0_6(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConCommand *>(xb::mirror_self(t, 0, XB_TYPE("ConCommand"), "ConCommand::IsRegistered", false));
+    if (!self) return xb::bad_this(t, "ConCommand::IsRegistered", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ConCommandBase *>(self)->IsRegistered()) ? 1u : 0u);
+    XB_CATCH(t, "ConCommand::IsRegistered")
+    return 0;
+}
+static uint32_t g2h_ConCommand_0_7(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConCommand *>(xb::mirror_self(t, 0, XB_TYPE("ConCommand"), "ConCommand::GetDLLIdentifier", false));
+    if (!self) return xb::bad_this(t, "ConCommand::GetDLLIdentifier", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ConCommandBase *>(self)->GetDLLIdentifier()));
+    XB_CATCH(t, "ConCommand::GetDLLIdentifier")
+    return 0;
+}
+static uint32_t g2h_ConCommand_0_8(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConCommand *>(xb::mirror_self(t, 0, XB_TYPE("ConCommand"), "ConCommand::Create", false));
+    if (!self) return xb::bad_this(t, "ConCommand::Create", 12, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        (static_cast<::ConCommandBase *>(self)->*Acc_ConCommand__ConCommandBase::pm_0())((const char *)p0, (const char *)p1, (int)p2);
+    XB_CATCH(t, "ConCommand::Create")
+    return 12;
+}
+static uint32_t g2h_ConCommand_0_9(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConCommand *>(xb::mirror_self(t, 0, XB_TYPE("ConCommand"), "ConCommand::Init", false));
+    if (!self) return xb::bad_this(t, "ConCommand::Init", 0, xb::RET_NONE);
+    XB_TRY
+        (static_cast<::ConCommandBase *>(self)->*Acc_ConCommand__ConCommandBase::pm_1())();
+    XB_CATCH(t, "ConCommand::Init")
+    return 0;
+}
+static std::atomic<uint32_t> n_u_ConCommand_0_10{0};
+static const xb::UnsupportedInfo u_ConCommand_0_10 = {"ConCommand", "AutoCompleteSuggest", "param 1 commands (CUtlVector<CUtlString> &): pointer to CUtlVector<CUtlString> with different layout", 10, 8, xb::RET_U32, false, &n_u_ConCommand_0_10};
+static uint32_t g2h_ConCommand_0_11(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConCommand *>(xb::mirror_self(t, 0, XB_TYPE("ConCommand"), "ConCommand::CanAutoComplete", false));
+    if (!self) return xb::bad_this(t, "ConCommand::CanAutoComplete", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ConCommand *>(self)->CanAutoComplete()) ? 1u : 0u);
+    XB_CATCH(t, "ConCommand::CanAutoComplete")
+    return 0;
+}
+static uint32_t g2h_ConCommand_0_12(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConCommand *>(xb::mirror_self(t, 0, XB_TYPE("ConCommand"), "ConCommand::Dispatch", false));
+    if (!self) return xb::bad_this(t, "ConCommand::Dispatch", 4, xb::RET_NONE);
+    auto *p0 = (const CCommand *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("CCommand"));
+    XB_TRY
+        static_cast<::ConCommand *>(self)->Dispatch(*p0);
+    XB_CATCH(t, "ConCommand::Dispatch")
+    return 4;
+}
+static const xb::GuestSlot kSlots_ConCommand_0[] = {
+    {xb::g2h_unsupported, &u_ConCommand_0_0, "ConCommand::~"},
+    {g2h_ConCommand_0_1, nullptr, "ConCommand::IsCommand"},
+    {g2h_ConCommand_0_2, nullptr, "ConCommand::IsFlagSet"},
+    {g2h_ConCommand_0_3, nullptr, "ConCommand::AddFlags"},
+    {g2h_ConCommand_0_4, nullptr, "ConCommand::GetName"},
+    {g2h_ConCommand_0_5, nullptr, "ConCommand::GetHelpText"},
+    {g2h_ConCommand_0_6, nullptr, "ConCommand::IsRegistered"},
+    {g2h_ConCommand_0_7, nullptr, "ConCommand::GetDLLIdentifier"},
+    {g2h_ConCommand_0_8, nullptr, "ConCommand::Create"},
+    {g2h_ConCommand_0_9, nullptr, "ConCommand::Init"},
+    {xb::g2h_unsupported, &u_ConCommand_0_10, "ConCommand::AutoCompleteSuggest"},
+    {g2h_ConCommand_0_11, nullptr, "ConCommand::CanAutoComplete"},
+    {g2h_ConCommand_0_12, nullptr, "ConCommand::Dispatch"},
+};
+static const xb::GuestVTable kVT_ConCommand[] = {{0, 13, kSlots_ConCommand_0}};
+static const xb::BaseInfo kBases_ConCommand[] = {
+    {&IF_ConCommandBase, 0, [](void *p) -> void * { return static_cast<::ConCommandBase *>(static_cast<::ConCommand *>(p)); }},
+};
+static xb::IfaceState kState_ConCommand;
+const xb::IfaceInfo IF_ConCommand = {"ConCommand", 36, 1, kVT_ConCommand, nullptr, nullptr, 1, kBases_ConCommand, &kState_ConCommand};
+
+// ==== ConCommandBase (mirror) ========================================
+struct Acc_ConCommandBase__ConCommandBase : ::ConCommandBase {
+    static auto pm_0() { return static_cast<xb_id<void> (::ConCommandBase::*)(const char *, const char *, int)>(&Acc_ConCommandBase__ConCommandBase::Create); }
+    static auto pm_1() { return static_cast<xb_id<void> (::ConCommandBase::*)()>(&Acc_ConCommandBase__ConCommandBase::Init); }
+};
+static std::atomic<uint32_t> n_u_ConCommandBase_0_0{0};
+static const xb::UnsupportedInfo u_ConCommandBase_0_0 = {"ConCommandBase", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_ConCommandBase_0_0};
+static uint32_t g2h_ConCommandBase_0_1(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConCommandBase *>(xb::mirror_self(t, 0, XB_TYPE("ConCommandBase"), "ConCommandBase::IsCommand", false));
+    if (!self) return xb::bad_this(t, "ConCommandBase::IsCommand", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ConCommandBase *>(self)->IsCommand()) ? 1u : 0u);
+    XB_CATCH(t, "ConCommandBase::IsCommand")
+    return 0;
+}
+static uint32_t g2h_ConCommandBase_0_2(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConCommandBase *>(xb::mirror_self(t, 0, XB_TYPE("ConCommandBase"), "ConCommandBase::IsFlagSet", false));
+    if (!self) return xb::bad_this(t, "ConCommandBase::IsFlagSet", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ConCommandBase *>(self)->IsFlagSet((int)p0)) ? 1u : 0u);
+    XB_CATCH(t, "ConCommandBase::IsFlagSet")
+    return 4;
+}
+static uint32_t g2h_ConCommandBase_0_3(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConCommandBase *>(xb::mirror_self(t, 0, XB_TYPE("ConCommandBase"), "ConCommandBase::AddFlags", false));
+    if (!self) return xb::bad_this(t, "ConCommandBase::AddFlags", 4, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::ConCommandBase *>(self)->AddFlags((int)p0);
+    XB_CATCH(t, "ConCommandBase::AddFlags")
+    return 4;
+}
+static uint32_t g2h_ConCommandBase_0_4(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConCommandBase *>(xb::mirror_self(t, 0, XB_TYPE("ConCommandBase"), "ConCommandBase::GetName", false));
+    if (!self) return xb::bad_this(t, "ConCommandBase::GetName", 0, xb::RET_U32);
+    XB_TRY
+        { const char *r_ = static_cast<::ConCommandBase *>(self)->GetName(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "ConCommandBase::GetName")
+    return 0;
+}
+static uint32_t g2h_ConCommandBase_0_5(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConCommandBase *>(xb::mirror_self(t, 0, XB_TYPE("ConCommandBase"), "ConCommandBase::GetHelpText", false));
+    if (!self) return xb::bad_this(t, "ConCommandBase::GetHelpText", 0, xb::RET_U32);
+    XB_TRY
+        { const char *r_ = static_cast<::ConCommandBase *>(self)->GetHelpText(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "ConCommandBase::GetHelpText")
+    return 0;
+}
+static uint32_t g2h_ConCommandBase_0_6(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConCommandBase *>(xb::mirror_self(t, 0, XB_TYPE("ConCommandBase"), "ConCommandBase::IsRegistered", false));
+    if (!self) return xb::bad_this(t, "ConCommandBase::IsRegistered", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ConCommandBase *>(self)->IsRegistered()) ? 1u : 0u);
+    XB_CATCH(t, "ConCommandBase::IsRegistered")
+    return 0;
+}
+static uint32_t g2h_ConCommandBase_0_7(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConCommandBase *>(xb::mirror_self(t, 0, XB_TYPE("ConCommandBase"), "ConCommandBase::GetDLLIdentifier", false));
+    if (!self) return xb::bad_this(t, "ConCommandBase::GetDLLIdentifier", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ConCommandBase *>(self)->GetDLLIdentifier()));
+    XB_CATCH(t, "ConCommandBase::GetDLLIdentifier")
+    return 0;
+}
+static uint32_t g2h_ConCommandBase_0_8(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConCommandBase *>(xb::mirror_self(t, 0, XB_TYPE("ConCommandBase"), "ConCommandBase::Create", false));
+    if (!self) return xb::bad_this(t, "ConCommandBase::Create", 12, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        (static_cast<::ConCommandBase *>(self)->*Acc_ConCommandBase__ConCommandBase::pm_0())((const char *)p0, (const char *)p1, (int)p2);
+    XB_CATCH(t, "ConCommandBase::Create")
+    return 12;
+}
+static uint32_t g2h_ConCommandBase_0_9(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConCommandBase *>(xb::mirror_self(t, 0, XB_TYPE("ConCommandBase"), "ConCommandBase::Init", false));
+    if (!self) return xb::bad_this(t, "ConCommandBase::Init", 0, xb::RET_NONE);
+    XB_TRY
+        (static_cast<::ConCommandBase *>(self)->*Acc_ConCommandBase__ConCommandBase::pm_1())();
+    XB_CATCH(t, "ConCommandBase::Init")
+    return 0;
+}
+static const xb::GuestSlot kSlots_ConCommandBase_0[] = {
+    {xb::g2h_unsupported, &u_ConCommandBase_0_0, "ConCommandBase::~"},
+    {g2h_ConCommandBase_0_1, nullptr, "ConCommandBase::IsCommand"},
+    {g2h_ConCommandBase_0_2, nullptr, "ConCommandBase::IsFlagSet"},
+    {g2h_ConCommandBase_0_3, nullptr, "ConCommandBase::AddFlags"},
+    {g2h_ConCommandBase_0_4, nullptr, "ConCommandBase::GetName"},
+    {g2h_ConCommandBase_0_5, nullptr, "ConCommandBase::GetHelpText"},
+    {g2h_ConCommandBase_0_6, nullptr, "ConCommandBase::IsRegistered"},
+    {g2h_ConCommandBase_0_7, nullptr, "ConCommandBase::GetDLLIdentifier"},
+    {g2h_ConCommandBase_0_8, nullptr, "ConCommandBase::Create"},
+    {g2h_ConCommandBase_0_9, nullptr, "ConCommandBase::Init"},
+};
+static const xb::GuestVTable kVT_ConCommandBase[] = {{0, 10, kSlots_ConCommandBase_0}};
+static xb::IfaceState kState_ConCommandBase;
+const xb::IfaceInfo IF_ConCommandBase = {"ConCommandBase", 24, 1, kVT_ConCommandBase, nullptr, nullptr, 0, nullptr, &kState_ConCommandBase};
+
+// ==== ConVar (mirror) ========================================
+struct Acc_ConVar__ConCommandBase : ::ConCommandBase {
+    static auto pm_0() { return static_cast<xb_id<void> (::ConCommandBase::*)(const char *, const char *, int)>(&Acc_ConVar__ConCommandBase::Create); }
+};
+static std::atomic<uint32_t> n_u_ConVar_0_0{0};
+static const xb::UnsupportedInfo u_ConVar_0_0 = {"ConVar", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_ConVar_0_0};
+static uint32_t g2h_ConVar_0_1(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConVar *>(xb::mirror_self(t, 0, XB_TYPE("ConVar"), "ConVar::IsCommand", false));
+    if (!self) return xb::bad_this(t, "ConVar::IsCommand", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ConVar *>(self)->IsCommand()) ? 1u : 0u);
+    XB_CATCH(t, "ConVar::IsCommand")
+    return 0;
+}
+static uint32_t g2h_ConVar_0_2(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConVar *>(xb::mirror_self(t, 0, XB_TYPE("ConVar"), "ConVar::IsFlagSet", false));
+    if (!self) return xb::bad_this(t, "ConVar::IsFlagSet", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ConVar *>(self)->IsFlagSet((int)p0)) ? 1u : 0u);
+    XB_CATCH(t, "ConVar::IsFlagSet")
+    return 4;
+}
+static uint32_t g2h_ConVar_0_3(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConVar *>(xb::mirror_self(t, 0, XB_TYPE("ConVar"), "ConVar::AddFlags", false));
+    if (!self) return xb::bad_this(t, "ConVar::AddFlags", 4, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::ConVar *>(self)->AddFlags((int)p0);
+    XB_CATCH(t, "ConVar::AddFlags")
+    return 4;
+}
+static uint32_t g2h_ConVar_0_4(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConVar *>(xb::mirror_self(t, 0, XB_TYPE("ConVar"), "ConVar::GetName", false));
+    if (!self) return xb::bad_this(t, "ConVar::GetName", 0, xb::RET_U32);
+    XB_TRY
+        { const char *r_ = static_cast<::ConVar *>(self)->GetName(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "ConVar::GetName")
+    return 0;
+}
+static uint32_t g2h_ConVar_0_5(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConVar *>(xb::mirror_self(t, 0, XB_TYPE("ConVar"), "ConVar::GetHelpText", false));
+    if (!self) return xb::bad_this(t, "ConVar::GetHelpText", 0, xb::RET_U32);
+    XB_TRY
+        { const char *r_ = static_cast<::ConVar *>(self)->GetHelpText(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "ConVar::GetHelpText")
+    return 0;
+}
+static uint32_t g2h_ConVar_0_6(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConVar *>(xb::mirror_self(t, 0, XB_TYPE("ConVar"), "ConVar::IsRegistered", false));
+    if (!self) return xb::bad_this(t, "ConVar::IsRegistered", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ConVar *>(self)->IsRegistered()) ? 1u : 0u);
+    XB_CATCH(t, "ConVar::IsRegistered")
+    return 0;
+}
+static uint32_t g2h_ConVar_0_7(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConVar *>(xb::mirror_self(t, 0, XB_TYPE("ConVar"), "ConVar::GetDLLIdentifier", false));
+    if (!self) return xb::bad_this(t, "ConVar::GetDLLIdentifier", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ConCommandBase *>(self)->GetDLLIdentifier()));
+    XB_CATCH(t, "ConVar::GetDLLIdentifier")
+    return 0;
+}
+static uint32_t g2h_ConVar_0_8(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConVar *>(xb::mirror_self(t, 0, XB_TYPE("ConVar"), "ConVar::Create", false));
+    if (!self) return xb::bad_this(t, "ConVar::Create", 12, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        (static_cast<::ConCommandBase *>(self)->*Acc_ConVar__ConCommandBase::pm_0())((const char *)p0, (const char *)p1, (int)p2);
+    XB_CATCH(t, "ConVar::Create")
+    return 12;
+}
+static std::atomic<uint32_t> n_u_ConVar_0_9{0};
+static const xb::UnsupportedInfo u_ConVar_0_9 = {"ConVar", "Init", "host method is private", 9, 0, xb::RET_NONE, false, &n_u_ConVar_0_9};
+static std::atomic<uint32_t> n_u_ConVar_0_10{0};
+static const xb::UnsupportedInfo u_ConVar_0_10 = {"ConVar", "InternalSetValue", "host method is private", 10, 4, xb::RET_NONE, false, &n_u_ConVar_0_10};
+static std::atomic<uint32_t> n_u_ConVar_0_11{0};
+static const xb::UnsupportedInfo u_ConVar_0_11 = {"ConVar", "InternalSetFloatValue", "host method is private", 11, 4, xb::RET_NONE, false, &n_u_ConVar_0_11};
+static std::atomic<uint32_t> n_u_ConVar_0_12{0};
+static const xb::UnsupportedInfo u_ConVar_0_12 = {"ConVar", "InternalSetIntValue", "host method is private", 12, 4, xb::RET_NONE, false, &n_u_ConVar_0_12};
+static std::atomic<uint32_t> n_u_ConVar_0_13{0};
+static const xb::UnsupportedInfo u_ConVar_0_13 = {"ConVar", "ClampValue", "host method is private", 13, 4, xb::RET_U32, false, &n_u_ConVar_0_13};
+static std::atomic<uint32_t> n_u_ConVar_0_14{0};
+static const xb::UnsupportedInfo u_ConVar_0_14 = {"ConVar", "ChangeStringValue", "host method is private", 14, 8, xb::RET_NONE, false, &n_u_ConVar_0_14};
+static std::atomic<uint32_t> n_u_ConVar_0_15{0};
+static const xb::UnsupportedInfo u_ConVar_0_15 = {"ConVar", "Create", "host method is private", 15, 36, xb::RET_NONE, false, &n_u_ConVar_0_15};
+static uint32_t g2h_ConVar_24_0(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConVar *>(xb::mirror_self(t, 24, XB_TYPE("ConVar"), "ConVar::SetValue", false));
+    if (!self) return xb::bad_this(t, "ConVar::SetValue", 4, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::ConVar *>(self)->SetValue((int)p0);
+    XB_CATCH(t, "ConVar::SetValue")
+    return 4;
+}
+static uint32_t g2h_ConVar_24_1(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConVar *>(xb::mirror_self(t, 24, XB_TYPE("ConVar"), "ConVar::SetValue", false));
+    if (!self) return xb::bad_this(t, "ConVar::SetValue", 4, xb::RET_NONE);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    XB_TRY
+        static_cast<::ConVar *>(self)->SetValue((float)p0);
+    XB_CATCH(t, "ConVar::SetValue")
+    return 4;
+}
+static uint32_t g2h_ConVar_24_2(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConVar *>(xb::mirror_self(t, 24, XB_TYPE("ConVar"), "ConVar::SetValue", false));
+    if (!self) return xb::bad_this(t, "ConVar::SetValue", 4, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::ConVar *>(self)->SetValue((const char *)p0);
+    XB_CATCH(t, "ConVar::SetValue")
+    return 4;
+}
+static uint32_t g2h_ConVar_24_3(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConVar *>(xb::mirror_self(t, 24, XB_TYPE("ConVar"), "ConVar::GetName", false));
+    if (!self) return xb::bad_this(t, "ConVar::GetName", 0, xb::RET_U32);
+    XB_TRY
+        { const char *r_ = static_cast<::ConVar *>(self)->GetName(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "ConVar::GetName")
+    return 0;
+}
+static uint32_t g2h_ConVar_24_4(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConVar *>(xb::mirror_self(t, 24, XB_TYPE("ConVar"), "ConVar::IsFlagSet", false));
+    if (!self) return xb::bad_this(t, "ConVar::IsFlagSet", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ConVar *>(self)->IsFlagSet((int)p0)) ? 1u : 0u);
+    XB_CATCH(t, "ConVar::IsFlagSet")
+    return 4;
+}
+static const xb::GuestSlot kSlots_ConVar_0[] = {
+    {xb::g2h_unsupported, &u_ConVar_0_0, "ConVar::~"},
+    {g2h_ConVar_0_1, nullptr, "ConVar::IsCommand"},
+    {g2h_ConVar_0_2, nullptr, "ConVar::IsFlagSet"},
+    {g2h_ConVar_0_3, nullptr, "ConVar::AddFlags"},
+    {g2h_ConVar_0_4, nullptr, "ConVar::GetName"},
+    {g2h_ConVar_0_5, nullptr, "ConVar::GetHelpText"},
+    {g2h_ConVar_0_6, nullptr, "ConVar::IsRegistered"},
+    {g2h_ConVar_0_7, nullptr, "ConVar::GetDLLIdentifier"},
+    {g2h_ConVar_0_8, nullptr, "ConVar::Create"},
+    {xb::g2h_unsupported, &u_ConVar_0_9, "ConVar::Init"},
+    {xb::g2h_unsupported, &u_ConVar_0_10, "ConVar::InternalSetValue"},
+    {xb::g2h_unsupported, &u_ConVar_0_11, "ConVar::InternalSetFloatValue"},
+    {xb::g2h_unsupported, &u_ConVar_0_12, "ConVar::InternalSetIntValue"},
+    {xb::g2h_unsupported, &u_ConVar_0_13, "ConVar::ClampValue"},
+    {xb::g2h_unsupported, &u_ConVar_0_14, "ConVar::ChangeStringValue"},
+    {xb::g2h_unsupported, &u_ConVar_0_15, "ConVar::Create"},
+};
+static const xb::GuestSlot kSlots_ConVar_1[] = {
+    {g2h_ConVar_24_0, nullptr, "ConVar::SetValue"},
+    {g2h_ConVar_24_1, nullptr, "ConVar::SetValue"},
+    {g2h_ConVar_24_2, nullptr, "ConVar::SetValue"},
+    {g2h_ConVar_24_3, nullptr, "ConVar::GetName"},
+    {g2h_ConVar_24_4, nullptr, "ConVar::IsFlagSet"},
+};
+static const xb::GuestVTable kVT_ConVar[] = {{0, 16, kSlots_ConVar_0}, {24, 5, kSlots_ConVar_1}};
+static const xb::BaseInfo kBases_ConVar[] = {
+    {&IF_ConCommandBase, 0, [](void *p) -> void * { return static_cast<::ConCommandBase *>(static_cast<::ConVar *>(p)); }},
+};
+static xb::IfaceState kState_ConVar;
+const xb::IfaceInfo IF_ConVar = {"ConVar", 72, 2, kVT_ConVar, nullptr, nullptr, 1, kBases_ConVar, &kState_ConVar};
+
+// ==== IAsyncFileFetch (h2g) ========================================
 struct HP_IAsyncFileFetch final : public ::IAsyncFileFetch, public xb::HostProxy {
     explicit HP_IAsyncFileFetch(x86b_gptr g) : xb::HostProxy(g, &IF_IAsyncFileFetch) {}
     ~HP_IAsyncFileFetch() { host_proxy_destroyed(this, 0, -1); }
@@ -47,14 +412,14 @@ struct HP_IAsyncFileFetch final : public ::IAsyncFileFetch, public xb::HostProxy
     }
     auto FinishSynchronous(IAsyncFileFetch::Handle a0) -> FSAsyncStatus_t override {
         xb::Call c(this, 0, 1, "IAsyncFileFetch::FinishSynchronous", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
+        c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
         return (FSAsyncStatus_t)((int32_t)(r.u32));
     }
     auto Abort(IAsyncFileFetch::Handle a0) -> FSAsyncStatus_t override {
         xb::Call c(this, 0, 2, "IAsyncFileFetch::Abort", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
+        c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
         return (FSAsyncStatus_t)((int32_t)(r.u32));
@@ -63,7 +428,7 @@ struct HP_IAsyncFileFetch final : public ::IAsyncFileFetch, public xb::HostProxy
 static void *make_host_IAsyncFileFetch(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IAsyncFileFetch(g); *base = p; return static_cast<::IAsyncFileFetch *>(p); }
 static void destroy_host_IAsyncFileFetch(xb::HostProxy *base) { delete static_cast<HP_IAsyncFileFetch *>(base); }
 static xb::IfaceState kState_IAsyncFileFetch;
-const xb::IfaceInfo IF_IAsyncFileFetch = {"IAsyncFileFetch", 4, 1, kVT_IAsyncFileFetch, make_host_IAsyncFileFetch, destroy_host_IAsyncFileFetch, 0, nullptr, &kState_IAsyncFileFetch};
+const xb::IfaceInfo IF_IAsyncFileFetch = {"IAsyncFileFetch", 4, 0, nullptr, make_host_IAsyncFileFetch, destroy_host_IAsyncFileFetch, 0, nullptr, &kState_IAsyncFileFetch};
 
 // ==== IBaseClientDLL (h2g) ========================================
 struct HP_IBaseClientDLL final : public ::IBaseClientDLL, public xb::HostProxy {
@@ -73,7 +438,7 @@ struct HP_IBaseClientDLL final : public ::IBaseClientDLL, public xb::HostProxy {
         xb::Call c(this, 0, 0, "IBaseClientDLL::Init", false);
         c.u32(xb::factory_to_guest((xb::CreateFn)a0));
         c.u32(xb::factory_to_guest((xb::CreateFn)a1));
-        c.u32(xb::mirror_to_guest(a2, "CGlobalVarsBase"));
+        c.u32(xb::mirror_to_guest((const void *)a2, XB_TYPE("CGlobalVarsBase")));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
         return (int)((int32_t)(r.u32));
@@ -113,8 +478,10 @@ struct HP_IBaseClientDLL final : public ::IBaseClientDLL, public xb::HostProxy {
         c.run(X86B_RET_NONE);
     }
     auto GetAllClasses() -> ClientClass * override {
-        xb::h2g_unsupported("IBaseClientDLL", "GetAllClasses", "return ClientClass *: pointer to ClientClass with different layout", __builtin_return_address(0));
-        return xb::Zero<ClientClass *>::get();
+        xb::Call c(this, 0, 8, "IBaseClientDLL::GetAllClasses", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (ClientClass *)xb::mirror_to_host(r.u32, XB_TYPE("ClientClass"));
     }
     auto HudVidInit() -> int override {
         xb::Call c(this, 0, 9, "IBaseClientDLL::HudVidInit", false);
@@ -194,7 +561,7 @@ struct HP_IBaseClientDLL final : public ::IBaseClientDLL, public xb::HostProxy {
     }
     auto WriteUsercmdDeltaToBuffer(bf_write * a0, int a1, int a2, bool a3) -> bool override {
         xb::Call c(this, 0, 23, "IBaseClientDLL::WriteUsercmdDeltaToBuffer", false);
-        c.u32(xb::mirror_to_guest(a0, "bf_write"));
+        c.u32(xbsdk::bfwrite_to_guest(c, const_cast<bf_write *>(a0)));
         c.u32((uint32_t)a1);
         c.u32((uint32_t)a2);
         c.u32(a3 ? 1u : 0u);
@@ -204,13 +571,13 @@ struct HP_IBaseClientDLL final : public ::IBaseClientDLL, public xb::HostProxy {
     }
     auto EncodeUserCmdToBuffer(bf_write & a0, int a1) -> void override {
         xb::Call c(this, 0, 24, "IBaseClientDLL::EncodeUserCmdToBuffer", false);
-        c.u32(xb::mirror_to_guest(&a0, "bf_write"));
+        c.u32(xbsdk::bfwrite_to_guest(c, const_cast<bf_write *>(&a0)));
         c.u32((uint32_t)a1);
         c.run(X86B_RET_NONE);
     }
     auto DecodeUserCmdFromBuffer(bf_read & a0, int a1) -> void override {
         xb::Call c(this, 0, 25, "IBaseClientDLL::DecodeUserCmdFromBuffer", false);
-        c.u32(xb::mirror_to_guest(&a0, "bf_read"));
+        c.u32(xbsdk::bfread_to_guest(c, const_cast<bf_read *>(&a0)));
         c.u32((uint32_t)a1);
         c.run(X86B_RET_NONE);
     }
@@ -227,7 +594,7 @@ struct HP_IBaseClientDLL final : public ::IBaseClientDLL, public xb::HostProxy {
     }
     auto View_Fade(ScreenFade_t * a0) -> void override {
         xb::Call c(this, 0, 28, "IBaseClientDLL::View_Fade", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
+        c.u32(xb::opaque_to_guest((const void *)a0, XB_TYPE("ScreenFade_t")));
         c.run(X86B_RET_NONE);
     }
     auto SetCrosshairAngle(const QAngle & a0) -> void override {
@@ -237,13 +604,13 @@ struct HP_IBaseClientDLL final : public ::IBaseClientDLL, public xb::HostProxy {
     }
     auto InitSprite(CEngineSprite * a0, const char * a1) -> void override {
         xb::Call c(this, 0, 30, "IBaseClientDLL::InitSprite", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
+        c.u32(xb::opaque_to_guest((const void *)a0, XB_TYPE("CEngineSprite")));
         c.ptr(c.str(a1));
         c.run(X86B_RET_NONE);
     }
     auto ShutdownSprite(CEngineSprite * a0) -> void override {
         xb::Call c(this, 0, 31, "IBaseClientDLL::ShutdownSprite", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
+        c.u32(xb::opaque_to_guest((const void *)a0, XB_TYPE("CEngineSprite")));
         c.run(X86B_RET_NONE);
     }
     auto GetSpriteSize() const -> int override {
@@ -271,50 +638,73 @@ struct HP_IBaseClientDLL final : public ::IBaseClientDLL, public xb::HostProxy {
     auto DispatchUserMessage(int a0, bf_read & a1) -> bool override {
         xb::Call c(this, 0, 36, "IBaseClientDLL::DispatchUserMessage", false);
         c.u32((uint32_t)a0);
-        c.u32(xb::mirror_to_guest(&a1, "bf_read"));
+        c.u32(xbsdk::bfread_to_guest(c, const_cast<bf_read *>(&a1)));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
         return (bool)(((r.u32) & 0xff) != 0);
     }
     auto SaveInit(int a0) -> CSaveRestoreData * override {
-        xb::h2g_unsupported("IBaseClientDLL", "SaveInit", "return CSaveRestoreData *: pointer to CSaveRestoreData with different layout", __builtin_return_address(0));
-        return xb::Zero<CSaveRestoreData *>::get();
+        xb::Call c(this, 0, 37, "IBaseClientDLL::SaveInit", false);
+        c.u32((uint32_t)a0);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (CSaveRestoreData *)xb::mirror_to_host(r.u32, XB_TYPE("CSaveRestoreData"));
     }
     auto SaveWriteFields(CSaveRestoreData * a0, const char * a1, void * a2, datamap_t * a3, typedescription_t * a4, int a5) -> void override {
-        xb::h2g_unsupported("IBaseClientDLL", "SaveWriteFields", "param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
+        xb::Call c(this, 0, 38, "IBaseClientDLL::SaveWriteFields", false);
+        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("CSaveRestoreData")));
+        c.ptr(c.str(a1));
+        c.u32(xb::opaque_to_guest((const void *)a2, nullptr));
+        c.u32(xb::mirror_to_guest((const void *)a3, XB_TYPE("datamap_t")));
+        c.u32(xb::mirror_to_guest((const void *)a4, XB_TYPE("typedescription_t")));
+        c.u32((uint32_t)a5);
+        c.run(X86B_RET_NONE);
     }
     auto SaveReadFields(CSaveRestoreData * a0, const char * a1, void * a2, datamap_t * a3, typedescription_t * a4, int a5) -> void override {
-        xb::h2g_unsupported("IBaseClientDLL", "SaveReadFields", "param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
+        xb::Call c(this, 0, 39, "IBaseClientDLL::SaveReadFields", false);
+        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("CSaveRestoreData")));
+        c.ptr(c.str(a1));
+        c.u32(xb::opaque_to_guest((const void *)a2, nullptr));
+        c.u32(xb::mirror_to_guest((const void *)a3, XB_TYPE("datamap_t")));
+        c.u32(xb::mirror_to_guest((const void *)a4, XB_TYPE("typedescription_t")));
+        c.u32((uint32_t)a5);
+        c.run(X86B_RET_NONE);
     }
     auto PreSave(CSaveRestoreData * a0) -> void override {
-        xb::h2g_unsupported("IBaseClientDLL", "PreSave", "param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
+        xb::Call c(this, 0, 40, "IBaseClientDLL::PreSave", false);
+        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("CSaveRestoreData")));
+        c.run(X86B_RET_NONE);
     }
     auto Save(CSaveRestoreData * a0) -> void override {
-        xb::h2g_unsupported("IBaseClientDLL", "Save", "param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
+        xb::Call c(this, 0, 41, "IBaseClientDLL::Save", false);
+        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("CSaveRestoreData")));
+        c.run(X86B_RET_NONE);
     }
     auto WriteSaveHeaders(CSaveRestoreData * a0) -> void override {
-        xb::h2g_unsupported("IBaseClientDLL", "WriteSaveHeaders", "param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
+        xb::Call c(this, 0, 42, "IBaseClientDLL::WriteSaveHeaders", false);
+        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("CSaveRestoreData")));
+        c.run(X86B_RET_NONE);
     }
     auto ReadRestoreHeaders(CSaveRestoreData * a0) -> void override {
-        xb::h2g_unsupported("IBaseClientDLL", "ReadRestoreHeaders", "param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
+        xb::Call c(this, 0, 43, "IBaseClientDLL::ReadRestoreHeaders", false);
+        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("CSaveRestoreData")));
+        c.run(X86B_RET_NONE);
     }
     auto Restore(CSaveRestoreData * a0, bool a1) -> void override {
-        xb::h2g_unsupported("IBaseClientDLL", "Restore", "param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
+        xb::Call c(this, 0, 44, "IBaseClientDLL::Restore", false);
+        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("CSaveRestoreData")));
+        c.u32(a1 ? 1u : 0u);
+        c.run(X86B_RET_NONE);
     }
     auto DispatchOnRestore() -> void override {
         xb::Call c(this, 0, 45, "IBaseClientDLL::DispatchOnRestore", false);
         c.run(X86B_RET_NONE);
     }
     auto GetStandardRecvProxies() -> CStandardRecvProxies * override {
-        xb::h2g_unsupported("IBaseClientDLL", "GetStandardRecvProxies", "return CStandardRecvProxies *: pointer to CStandardRecvProxies with different layout", __builtin_return_address(0));
-        return xb::Zero<CStandardRecvProxies *>::get();
+        xb::Call c(this, 0, 46, "IBaseClientDLL::GetStandardRecvProxies", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (CStandardRecvProxies *)xb::mirror_to_host(r.u32, XB_TYPE("CStandardRecvProxies"));
     }
     auto WriteSaveGameScreenshot(const char * a0) -> void override {
         xb::Call c(this, 0, 47, "IBaseClientDLL::WriteSaveGameScreenshot", false);
@@ -429,12 +819,12 @@ struct HP_IBaseClientDLL final : public ::IBaseClientDLL, public xb::HostProxy {
     }
     auto ReloadFilesInList(IFileList * a0) -> void override {
         xb::Call c(this, 0, 67, "IBaseClientDLL::ReloadFilesInList", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
+        c.u32(xb::opaque_to_guest((const void *)a0, XB_TYPE("IFileList")));
         c.run(X86B_RET_NONE);
     }
     auto StartStatsReporting(HANDLE a0, bool a1) -> void override {
         xb::Call c(this, 0, 64, "IBaseClientDLL::StartStatsReporting", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
+        c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
         c.u32(a1 ? 1u : 0u);
         c.run(X86B_RET_NONE);
     }
@@ -454,13 +844,13 @@ struct HP_IBaseClientDLL final : public ::IBaseClientDLL, public xb::HostProxy {
         xb::Call c(this, 0, 70, "IBaseClientDLL::GetRenamedRecvTableInfos", false);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
-        return (CRenamedRecvTableInfo *)xb::opaque_to_host(r.u32);
+        return (CRenamedRecvTableInfo *)xb::opaque_to_host(r.u32, XB_TYPE("CRenamedRecvTableInfo"));
     }
     auto GetClientUIMouthInfo() -> CMouthInfo * override {
         xb::Call c(this, 0, 71, "IBaseClientDLL::GetClientUIMouthInfo", false);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
-        return (CMouthInfo *)xb::opaque_to_host(r.u32);
+        return (CMouthInfo *)xb::opaque_to_host(r.u32, XB_TYPE("CMouthInfo"));
     }
     auto FileReceived(const char * a0, unsigned int a1) -> void override {
         xb::Call c(this, 0, 72, "IBaseClientDLL::FileReceived", false);
@@ -478,7 +868,7 @@ struct HP_IBaseClientDLL final : public ::IBaseClientDLL, public xb::HostProxy {
     }
     auto ClientAdjustStartSoundParams(struct StartSoundParams_t & a0) -> void override {
         xb::Call c(this, 0, 74, "IBaseClientDLL::ClientAdjustStartSoundParams", false);
-        c.u32(xb::opaque_to_guest((const void *)&a0));
+        c.u32(xb::opaque_to_guest((const void *)&a0, XB_TYPE("StartSoundParams_t")));
         c.run(X86B_RET_NONE);
     }
     auto DisconnectAttempt() -> bool override {
@@ -489,7 +879,7 @@ struct HP_IBaseClientDLL final : public ::IBaseClientDLL, public xb::HostProxy {
     }
     auto IsConnectedUserInfoChangeAllowed(IConVar * a0) -> bool override {
         xb::Call c(this, 0, 76, "IBaseClientDLL::IsConnectedUserInfoChangeAllowed", false);
-        c.u32(xb::mirror_to_guest(a0, "IConVar"));
+        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("IConVar")));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
         return (bool)(((r.u32) & 0xff) != 0);
@@ -523,6 +913,7 @@ struct HP_IBotController final : public ::IBotController, public xb::HostProxy {
         xb::Call c(this, 0, 3, "IBotController::GetLocalOrigin", false);
         x86b_gptr sret = c.sret(sizeof(const Vector));
         x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
         return xb::load<const Vector>(x86b_host(sret));
     }
     auto SetLocalAngles(const QAngle & a0) -> void override {
@@ -534,6 +925,7 @@ struct HP_IBotController final : public ::IBotController, public xb::HostProxy {
         xb::Call c(this, 0, 5, "IBotController::GetLocalAngles", false);
         x86b_gptr sret = c.sret(sizeof(const QAngle));
         x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
         return xb::load<const QAngle>(x86b_host(sret));
     }
     auto RemoveAllItems(bool a0) -> void override {
@@ -569,7 +961,7 @@ struct HP_IBotManager final : public ::IBotManager, public xb::HostProxy {
     ~HP_IBotManager() { host_proxy_destroyed(this, 0, -1); }
     auto GetBotController(edict_t * a0) -> IBotController * override {
         xb::Call c(this, 0, 0, "IBotManager::GetBotController", false);
-        c.u32(xb::mirror_to_guest(a0, "edict_t"));
+        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
         return xb::to_host<::IBotController>(r.u32, IF_IBotController);
@@ -579,7 +971,7 @@ struct HP_IBotManager final : public ::IBotManager, public xb::HostProxy {
         c.ptr(c.str(a0));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
-        return (edict_t *)xb::mirror_to_host(r.u32);
+        return (edict_t *)xb::mirror_to_host(r.u32, XB_TYPE("edict_t"));
     }
 };
 static void *make_host_IBotManager(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IBotManager(g); *base = p; return static_cast<::IBotManager *>(p); }
@@ -785,7 +1177,7 @@ static uint32_t g2h_IClientEngineTools_0_7(x86b_thread *t, void *) {
     auto *self = xb::self<::IClientEngineTools>(t, 0, "IClientEngineTools::PostToolMessage", false);
     if (!self) return xb::bad_this(t, "IClientEngineTools::PostToolMessage", 8, xb::RET_NONE);
     auto p0 = (uint32_t)(xb::arg(t, 0));
-    auto *p1 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 1));
+    auto *p1 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 1), XB_TYPE("KeyValues"));
     XB_TRY
         static_cast<::IClientEngineTools *>(self)->PostToolMessage((HTOOLHANDLE)p0, p1);
     XB_CATCH(t, "IClientEngineTools::PostToolMessage")
@@ -877,1245 +1269,5 @@ static const xb::GuestSlot kSlots_IClientEngineTools_0[] = {
 static const xb::GuestVTable kVT_IClientEngineTools[] = {{0, 15, kSlots_IClientEngineTools_0}};
 static xb::IfaceState kState_IClientEngineTools;
 const xb::IfaceInfo IF_IClientEngineTools = {"IClientEngineTools", 4, 1, kVT_IClientEngineTools, nullptr, nullptr, 0, nullptr, &kState_IClientEngineTools};
-
-// ==== IClientEntity (g2h+h2g) ========================================
-static std::atomic<uint32_t> n_u_IClientEntity_0_0{0};
-static const xb::UnsupportedInfo u_IClientEntity_0_0 = {"IClientEntity", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IClientEntity_0_0};
-static std::atomic<uint32_t> n_u_IClientEntity_0_1{0};
-static const xb::UnsupportedInfo u_IClientEntity_0_1 = {"IClientEntity", "SetRefEHandle", "param 0 handle (const CBaseHandle &): pointer to CBaseHandle with different layout", 1, 4, xb::RET_NONE, false, &n_u_IClientEntity_0_1};
-static std::atomic<uint32_t> n_u_IClientEntity_0_2{0};
-static const xb::UnsupportedInfo u_IClientEntity_0_2 = {"IClientEntity", "GetRefEHandle", "return const CBaseHandle &: pointer to CBaseHandle with different layout", 2, 0, xb::RET_U32, false, &n_u_IClientEntity_0_2};
-static uint32_t g2h_IClientEntity_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 0, "IClientEntity::GetCollideable", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetCollideable", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::ICollideable *>(static_cast<const ::ICollideable *>((static_cast<::IClientUnknown *>(self)->GetCollideable()))), IF_ICollideable));
-    XB_CATCH(t, "IClientEntity::GetCollideable")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 0, "IClientEntity::GetClientNetworkable", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetClientNetworkable", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::IClientNetworkable *>(static_cast<const ::IClientNetworkable *>((static_cast<::IClientUnknown *>(self)->GetClientNetworkable()))), IF_IClientNetworkable));
-    XB_CATCH(t, "IClientEntity::GetClientNetworkable")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 0, "IClientEntity::GetClientRenderable", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetClientRenderable", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::IClientRenderable *>(static_cast<const ::IClientRenderable *>((static_cast<::IClientUnknown *>(self)->GetClientRenderable()))), IF_IClientRenderable));
-    XB_CATCH(t, "IClientEntity::GetClientRenderable")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 0, "IClientEntity::GetIClientEntity", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetIClientEntity", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::IClientEntity *>(static_cast<const ::IClientEntity *>((static_cast<::IClientUnknown *>(self)->GetIClientEntity()))), IF_IClientEntity));
-    XB_CATCH(t, "IClientEntity::GetIClientEntity")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 0, "IClientEntity::GetBaseEntity", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetBaseEntity", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IClientUnknown *>(self)->GetBaseEntity())));
-    XB_CATCH(t, "IClientEntity::GetBaseEntity")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 0, "IClientEntity::GetClientThinkable", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetClientThinkable", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::IClientThinkable *>(static_cast<const ::IClientThinkable *>((static_cast<::IClientUnknown *>(self)->GetClientThinkable()))), IF_IClientThinkable));
-    XB_CATCH(t, "IClientEntity::GetClientThinkable")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 0, "IClientEntity::GetAbsOrigin", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetAbsOrigin", 0, xb::RET_U32);
-    XB_TRY
-        { const Vector &r_ = static_cast<::IClientEntity *>(self)->GetAbsOrigin(); x86b_gptr g_ = x86b_guest(&r_); xb::ret_u32(t, g_ ? g_ : xb::ret_slot(&r_, sizeof(r_))); }
-    XB_CATCH(t, "IClientEntity::GetAbsOrigin")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_0_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 0, "IClientEntity::GetAbsAngles", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetAbsAngles", 0, xb::RET_U32);
-    XB_TRY
-        { const QAngle &r_ = static_cast<::IClientEntity *>(self)->GetAbsAngles(); x86b_gptr g_ = x86b_guest(&r_); xb::ret_u32(t, g_ ? g_ : xb::ret_slot(&r_, sizeof(r_))); }
-    XB_CATCH(t, "IClientEntity::GetAbsAngles")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_0_11(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 0, "IClientEntity::GetMouth", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetMouth", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IClientEntity *>(self)->GetMouth())));
-    XB_CATCH(t, "IClientEntity::GetMouth")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_0_12(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 0, "IClientEntity::GetSoundSpatialization", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetSoundSpatialization", 4, xb::RET_U32);
-    auto *p0 = (SpatializationInfo_t *)xb::opaque_to_host(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IClientEntity *>(self)->GetSoundSpatialization(*p0)) ? 1u : 0u);
-    XB_CATCH(t, "IClientEntity::GetSoundSpatialization")
-    return 4;
-}
-static uint32_t g2h_IClientEntity_4_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::GetIClientUnknown", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetIClientUnknown", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::IClientUnknown *>(static_cast<const ::IClientUnknown *>((static_cast<::IClientRenderable *>(self)->GetIClientUnknown()))), IF_IClientUnknown));
-    XB_CATCH(t, "IClientEntity::GetIClientUnknown")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::GetRenderOrigin", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetRenderOrigin", 0, xb::RET_U32);
-    XB_TRY
-        { const Vector &r_ = static_cast<::IClientRenderable *>(self)->GetRenderOrigin(); x86b_gptr g_ = x86b_guest(&r_); xb::ret_u32(t, g_ ? g_ : xb::ret_slot(&r_, sizeof(r_))); }
-    XB_CATCH(t, "IClientEntity::GetRenderOrigin")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::GetRenderAngles", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetRenderAngles", 0, xb::RET_U32);
-    XB_TRY
-        { const QAngle &r_ = static_cast<::IClientRenderable *>(self)->GetRenderAngles(); x86b_gptr g_ = x86b_guest(&r_); xb::ret_u32(t, g_ ? g_ : xb::ret_slot(&r_, sizeof(r_))); }
-    XB_CATCH(t, "IClientEntity::GetRenderAngles")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::ShouldDraw", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::ShouldDraw", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IClientRenderable *>(self)->ShouldDraw()) ? 1u : 0u);
-    XB_CATCH(t, "IClientEntity::ShouldDraw")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::IsTransparent", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::IsTransparent", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IClientRenderable *>(self)->IsTransparent()) ? 1u : 0u);
-    XB_CATCH(t, "IClientEntity::IsTransparent")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::UsesPowerOfTwoFrameBufferTexture", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::UsesPowerOfTwoFrameBufferTexture", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IClientRenderable *>(self)->UsesPowerOfTwoFrameBufferTexture()) ? 1u : 0u);
-    XB_CATCH(t, "IClientEntity::UsesPowerOfTwoFrameBufferTexture")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::UsesFullFrameBufferTexture", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::UsesFullFrameBufferTexture", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IClientRenderable *>(self)->UsesFullFrameBufferTexture()) ? 1u : 0u);
-    XB_CATCH(t, "IClientEntity::UsesFullFrameBufferTexture")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::GetShadowHandle", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetShadowHandle", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IClientRenderable *>(self)->GetShadowHandle()));
-    XB_CATCH(t, "IClientEntity::GetShadowHandle")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::RenderHandle", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::RenderHandle", 0, xb::RET_U32);
-    XB_TRY
-        { ClientRenderHandle_t &r_ = static_cast<::IClientRenderable *>(self)->RenderHandle(); x86b_gptr g_ = x86b_guest(&r_); xb::ret_u32(t, g_ ? g_ : xb::ret_slot(&r_, sizeof(r_))); }
-    XB_CATCH(t, "IClientEntity::RenderHandle")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::GetModel", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetModel", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IClientRenderable *>(self)->GetModel())));
-    XB_CATCH(t, "IClientEntity::GetModel")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::DrawModel", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::DrawModel", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IClientRenderable *>(self)->DrawModel((int)p0)));
-    XB_CATCH(t, "IClientEntity::DrawModel")
-    return 4;
-}
-static uint32_t g2h_IClientEntity_4_11(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::GetBody", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetBody", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IClientRenderable *>(self)->GetBody()));
-    XB_CATCH(t, "IClientEntity::GetBody")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_12(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::ComputeFxBlend", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::ComputeFxBlend", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IClientRenderable *>(self)->ComputeFxBlend();
-    XB_CATCH(t, "IClientEntity::ComputeFxBlend")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_13(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::GetFxBlend", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetFxBlend", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IClientRenderable *>(self)->GetFxBlend()));
-    XB_CATCH(t, "IClientEntity::GetFxBlend")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_14(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::GetColorModulation", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetColorModulation", 4, xb::RET_NONE);
-    auto *p0 = xb::gptr<float>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IClientRenderable *>(self)->GetColorModulation(p0);
-    XB_CATCH(t, "IClientEntity::GetColorModulation")
-    return 4;
-}
-static uint32_t g2h_IClientEntity_4_15(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::LODTest", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::LODTest", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IClientRenderable *>(self)->LODTest()) ? 1u : 0u);
-    XB_CATCH(t, "IClientEntity::LODTest")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_16(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::SetupBones", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::SetupBones", 16, xb::RET_U32);
-    auto *p0 = xb::gptr<matrix3x4_t>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    float p3; { uint32_t w = xb::arg(t, 3); memcpy(&p3, &w, 4); }
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IClientRenderable *>(self)->SetupBones(p0, (int)p1, (int)p2, (float)p3)) ? 1u : 0u);
-    XB_CATCH(t, "IClientEntity::SetupBones")
-    return 16;
-}
-static uint32_t g2h_IClientEntity_4_17(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::SetupWeights", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::SetupWeights", 16, xb::RET_NONE);
-    auto *p0 = xb::gptr<const matrix3x4_t>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto *p2 = xb::gptr<float>(xb::arg(t, 2));
-    auto *p3 = xb::gptr<float>(xb::arg(t, 3));
-    XB_TRY
-        static_cast<::IClientRenderable *>(self)->SetupWeights(p0, (int)p1, p2, p3);
-    XB_CATCH(t, "IClientEntity::SetupWeights")
-    return 16;
-}
-static uint32_t g2h_IClientEntity_4_18(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::DoAnimationEvents", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::DoAnimationEvents", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IClientRenderable *>(self)->DoAnimationEvents();
-    XB_CATCH(t, "IClientEntity::DoAnimationEvents")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_19(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::GetPVSNotifyInterface", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetPVSNotifyInterface", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::IPVSNotify *>(static_cast<const ::IPVSNotify *>((static_cast<::IClientRenderable *>(self)->GetPVSNotifyInterface()))), IF_IPVSNotify));
-    XB_CATCH(t, "IClientEntity::GetPVSNotifyInterface")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_20(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::GetRenderBounds", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetRenderBounds", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<Vector>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IClientRenderable *>(self)->GetRenderBounds(*p0, *p1);
-    XB_CATCH(t, "IClientEntity::GetRenderBounds")
-    return 8;
-}
-static uint32_t g2h_IClientEntity_4_21(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::GetRenderBoundsWorldspace", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetRenderBoundsWorldspace", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<Vector>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IClientRenderable *>(self)->GetRenderBoundsWorldspace(*p0, *p1);
-    XB_CATCH(t, "IClientEntity::GetRenderBoundsWorldspace")
-    return 8;
-}
-static uint32_t g2h_IClientEntity_4_22(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::GetShadowRenderBounds", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetShadowRenderBounds", 12, xb::RET_NONE);
-    auto *p0 = xb::gptr<Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<Vector>(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::IClientRenderable *>(self)->GetShadowRenderBounds(*p0, *p1, (ShadowType_t)p2);
-    XB_CATCH(t, "IClientEntity::GetShadowRenderBounds")
-    return 12;
-}
-static uint32_t g2h_IClientEntity_4_23(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::ShouldReceiveProjectedTextures", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::ShouldReceiveProjectedTextures", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IClientRenderable *>(self)->ShouldReceiveProjectedTextures((int)p0)) ? 1u : 0u);
-    XB_CATCH(t, "IClientEntity::ShouldReceiveProjectedTextures")
-    return 4;
-}
-static uint32_t g2h_IClientEntity_4_24(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::GetShadowCastDistance", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetShadowCastDistance", 8, xb::RET_U32);
-    auto *p0 = xb::gptr<float>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IClientRenderable *>(self)->GetShadowCastDistance(p0, (ShadowType_t)p1)) ? 1u : 0u);
-    XB_CATCH(t, "IClientEntity::GetShadowCastDistance")
-    return 8;
-}
-static uint32_t g2h_IClientEntity_4_25(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::GetShadowCastDirection", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetShadowCastDirection", 8, xb::RET_U32);
-    auto *p0 = xb::gptr<Vector>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IClientRenderable *>(self)->GetShadowCastDirection(p0, (ShadowType_t)p1)) ? 1u : 0u);
-    XB_CATCH(t, "IClientEntity::GetShadowCastDirection")
-    return 8;
-}
-static uint32_t g2h_IClientEntity_4_26(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::IsShadowDirty", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::IsShadowDirty", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IClientRenderable *>(self)->IsShadowDirty()) ? 1u : 0u);
-    XB_CATCH(t, "IClientEntity::IsShadowDirty")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_27(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::MarkShadowDirty", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::MarkShadowDirty", 4, xb::RET_NONE);
-    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
-    XB_TRY
-        static_cast<::IClientRenderable *>(self)->MarkShadowDirty((bool)p0);
-    XB_CATCH(t, "IClientEntity::MarkShadowDirty")
-    return 4;
-}
-static uint32_t g2h_IClientEntity_4_28(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::GetShadowParent", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetShadowParent", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::IClientRenderable *>(static_cast<const ::IClientRenderable *>((static_cast<::IClientRenderable *>(self)->GetShadowParent()))), IF_IClientRenderable));
-    XB_CATCH(t, "IClientEntity::GetShadowParent")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_29(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::FirstShadowChild", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::FirstShadowChild", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::IClientRenderable *>(static_cast<const ::IClientRenderable *>((static_cast<::IClientRenderable *>(self)->FirstShadowChild()))), IF_IClientRenderable));
-    XB_CATCH(t, "IClientEntity::FirstShadowChild")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_30(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::NextShadowPeer", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::NextShadowPeer", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::IClientRenderable *>(static_cast<const ::IClientRenderable *>((static_cast<::IClientRenderable *>(self)->NextShadowPeer()))), IF_IClientRenderable));
-    XB_CATCH(t, "IClientEntity::NextShadowPeer")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_31(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::ShadowCastType", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::ShadowCastType", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IClientRenderable *>(self)->ShadowCastType()));
-    XB_CATCH(t, "IClientEntity::ShadowCastType")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_32(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::CreateModelInstance", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::CreateModelInstance", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IClientRenderable *>(self)->CreateModelInstance();
-    XB_CATCH(t, "IClientEntity::CreateModelInstance")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_33(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::GetModelInstance", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetModelInstance", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IClientRenderable *>(self)->GetModelInstance()));
-    XB_CATCH(t, "IClientEntity::GetModelInstance")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_34(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::RenderableToWorldTransform", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::RenderableToWorldTransform", 0, xb::RET_U32);
-    XB_TRY
-        { const matrix3x4_t &r_ = static_cast<::IClientRenderable *>(self)->RenderableToWorldTransform(); x86b_gptr g_ = x86b_guest(&r_); xb::ret_u32(t, g_ ? g_ : xb::ret_slot(&r_, sizeof(r_))); }
-    XB_CATCH(t, "IClientEntity::RenderableToWorldTransform")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_35(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::LookupAttachment", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::LookupAttachment", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IClientRenderable *>(self)->LookupAttachment((const char *)p0)));
-    XB_CATCH(t, "IClientEntity::LookupAttachment")
-    return 4;
-}
-static uint32_t g2h_IClientEntity_4_36(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::GetAttachment", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetAttachment", 8, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = xb::gptr<matrix3x4_t>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IClientRenderable *>(self)->GetAttachment((int)p0, *p1)) ? 1u : 0u);
-    XB_CATCH(t, "IClientEntity::GetAttachment")
-    return 8;
-}
-static uint32_t g2h_IClientEntity_4_37(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::GetAttachment", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetAttachment", 12, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = xb::gptr<Vector>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<QAngle>(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IClientRenderable *>(self)->GetAttachment((int)p0, *p1, *p2)) ? 1u : 0u);
-    XB_CATCH(t, "IClientEntity::GetAttachment")
-    return 12;
-}
-static uint32_t g2h_IClientEntity_4_38(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::GetRenderClipPlane", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetRenderClipPlane", 0, xb::RET_U32);
-    XB_TRY
-        { float *r_ = static_cast<::IClientRenderable *>(self)->GetRenderClipPlane(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ || !r_ ? g_ : xb::ret_slot(r_, sizeof(*r_))); }
-    XB_CATCH(t, "IClientEntity::GetRenderClipPlane")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_39(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::GetSkin", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetSkin", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IClientRenderable *>(self)->GetSkin()));
-    XB_CATCH(t, "IClientEntity::GetSkin")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_40(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::IsTwoPass", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::IsTwoPass", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IClientRenderable *>(self)->IsTwoPass()) ? 1u : 0u);
-    XB_CATCH(t, "IClientEntity::IsTwoPass")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_41(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::OnThreadedDrawSetup", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::OnThreadedDrawSetup", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IClientRenderable *>(self)->OnThreadedDrawSetup();
-    XB_CATCH(t, "IClientEntity::OnThreadedDrawSetup")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_42(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::UsesFlexDelayedWeights", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::UsesFlexDelayedWeights", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IClientRenderable *>(self)->UsesFlexDelayedWeights()) ? 1u : 0u);
-    XB_CATCH(t, "IClientEntity::UsesFlexDelayedWeights")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_43(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::RecordToolMessage", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::RecordToolMessage", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IClientRenderable *>(self)->RecordToolMessage();
-    XB_CATCH(t, "IClientEntity::RecordToolMessage")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_4_44(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::IgnoresZBuffer", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::IgnoresZBuffer", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IClientRenderable *>(self)->IgnoresZBuffer()) ? 1u : 0u);
-    XB_CATCH(t, "IClientEntity::IgnoresZBuffer")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_8_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 8, "IClientEntity::GetIClientUnknown", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetIClientUnknown", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::IClientUnknown *>(static_cast<const ::IClientUnknown *>((static_cast<::IClientRenderable *>(self)->GetIClientUnknown()))), IF_IClientUnknown));
-    XB_CATCH(t, "IClientEntity::GetIClientUnknown")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_8_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 8, "IClientEntity::Release", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::Release", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IClientEntity *>(self)->Release();
-    XB_CATCH(t, "IClientEntity::Release")
-    return 0;
-}
-static std::atomic<uint32_t> n_u_IClientEntity_8_2{0};
-static const xb::UnsupportedInfo u_IClientEntity_8_2 = {"IClientEntity", "GetClientClass", "return ClientClass *: pointer to ClientClass with different layout", 2, 0, xb::RET_U32, false, &n_u_IClientEntity_8_2};
-static uint32_t g2h_IClientEntity_8_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 8, "IClientEntity::NotifyShouldTransmit", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::NotifyShouldTransmit", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IClientNetworkable *>(self)->NotifyShouldTransmit((ShouldTransmitState_t)p0);
-    XB_CATCH(t, "IClientEntity::NotifyShouldTransmit")
-    return 4;
-}
-static uint32_t g2h_IClientEntity_8_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 8, "IClientEntity::OnPreDataChanged", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::OnPreDataChanged", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IClientNetworkable *>(self)->OnPreDataChanged((DataUpdateType_t)p0);
-    XB_CATCH(t, "IClientEntity::OnPreDataChanged")
-    return 4;
-}
-static uint32_t g2h_IClientEntity_8_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 8, "IClientEntity::OnDataChanged", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::OnDataChanged", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IClientNetworkable *>(self)->OnDataChanged((DataUpdateType_t)p0);
-    XB_CATCH(t, "IClientEntity::OnDataChanged")
-    return 4;
-}
-static uint32_t g2h_IClientEntity_8_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 8, "IClientEntity::PreDataUpdate", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::PreDataUpdate", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IClientNetworkable *>(self)->PreDataUpdate((DataUpdateType_t)p0);
-    XB_CATCH(t, "IClientEntity::PreDataUpdate")
-    return 4;
-}
-static uint32_t g2h_IClientEntity_8_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 8, "IClientEntity::PostDataUpdate", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::PostDataUpdate", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IClientNetworkable *>(self)->PostDataUpdate((DataUpdateType_t)p0);
-    XB_CATCH(t, "IClientEntity::PostDataUpdate")
-    return 4;
-}
-static uint32_t g2h_IClientEntity_8_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 8, "IClientEntity::IsDormant", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::IsDormant", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IClientNetworkable *>(self)->IsDormant()) ? 1u : 0u);
-    XB_CATCH(t, "IClientEntity::IsDormant")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_8_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 8, "IClientEntity::entindex", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::entindex", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IClientNetworkable *>(self)->entindex()));
-    XB_CATCH(t, "IClientEntity::entindex")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_8_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 8, "IClientEntity::ReceiveMessage", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::ReceiveMessage", 8, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = (bf_read *)xb::mirror_to_host(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IClientNetworkable *>(self)->ReceiveMessage((int)p0, *p1);
-    XB_CATCH(t, "IClientEntity::ReceiveMessage")
-    return 8;
-}
-static uint32_t g2h_IClientEntity_8_11(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 8, "IClientEntity::GetDataTableBasePtr", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetDataTableBasePtr", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IClientNetworkable *>(self)->GetDataTableBasePtr())));
-    XB_CATCH(t, "IClientEntity::GetDataTableBasePtr")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_8_12(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 8, "IClientEntity::SetDestroyedOnRecreateEntities", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::SetDestroyedOnRecreateEntities", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IClientNetworkable *>(self)->SetDestroyedOnRecreateEntities();
-    XB_CATCH(t, "IClientEntity::SetDestroyedOnRecreateEntities")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_12_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 12, "IClientEntity::GetIClientUnknown", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetIClientUnknown", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::IClientUnknown *>(static_cast<const ::IClientUnknown *>((static_cast<::IClientRenderable *>(self)->GetIClientUnknown()))), IF_IClientUnknown));
-    XB_CATCH(t, "IClientEntity::GetIClientUnknown")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_12_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 12, "IClientEntity::ClientThink", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::ClientThink", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IClientThinkable *>(self)->ClientThink();
-    XB_CATCH(t, "IClientEntity::ClientThink")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_12_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 12, "IClientEntity::GetThinkHandle", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetThinkHandle", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IClientThinkable *>(self)->GetThinkHandle())));
-    XB_CATCH(t, "IClientEntity::GetThinkHandle")
-    return 0;
-}
-static uint32_t g2h_IClientEntity_12_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 12, "IClientEntity::SetThinkHandle", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::SetThinkHandle", 4, xb::RET_NONE);
-    auto p0 = (ClientThinkHandle_t)xb::opaque_to_host(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IClientThinkable *>(self)->SetThinkHandle(p0);
-    XB_CATCH(t, "IClientEntity::SetThinkHandle")
-    return 4;
-}
-static uint32_t g2h_IClientEntity_12_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEntity>(t, 12, "IClientEntity::Release", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::Release", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IClientEntity *>(self)->Release();
-    XB_CATCH(t, "IClientEntity::Release")
-    return 0;
-}
-static const xb::GuestSlot kSlots_IClientEntity_0[] = {
-    {xb::g2h_unsupported, &u_IClientEntity_0_0, "IClientEntity::~"},
-    {xb::g2h_unsupported, &u_IClientEntity_0_1, "IClientEntity::SetRefEHandle"},
-    {xb::g2h_unsupported, &u_IClientEntity_0_2, "IClientEntity::GetRefEHandle"},
-    {g2h_IClientEntity_0_3, nullptr, "IClientEntity::GetCollideable"},
-    {g2h_IClientEntity_0_4, nullptr, "IClientEntity::GetClientNetworkable"},
-    {g2h_IClientEntity_0_5, nullptr, "IClientEntity::GetClientRenderable"},
-    {g2h_IClientEntity_0_6, nullptr, "IClientEntity::GetIClientEntity"},
-    {g2h_IClientEntity_0_7, nullptr, "IClientEntity::GetBaseEntity"},
-    {g2h_IClientEntity_0_8, nullptr, "IClientEntity::GetClientThinkable"},
-    {g2h_IClientEntity_0_9, nullptr, "IClientEntity::GetAbsOrigin"},
-    {g2h_IClientEntity_0_10, nullptr, "IClientEntity::GetAbsAngles"},
-    {g2h_IClientEntity_0_11, nullptr, "IClientEntity::GetMouth"},
-    {g2h_IClientEntity_0_12, nullptr, "IClientEntity::GetSoundSpatialization"},
-};
-static const xb::GuestSlot kSlots_IClientEntity_1[] = {
-    {g2h_IClientEntity_4_0, nullptr, "IClientEntity::GetIClientUnknown"},
-    {g2h_IClientEntity_4_1, nullptr, "IClientEntity::GetRenderOrigin"},
-    {g2h_IClientEntity_4_2, nullptr, "IClientEntity::GetRenderAngles"},
-    {g2h_IClientEntity_4_3, nullptr, "IClientEntity::ShouldDraw"},
-    {g2h_IClientEntity_4_4, nullptr, "IClientEntity::IsTransparent"},
-    {g2h_IClientEntity_4_5, nullptr, "IClientEntity::UsesPowerOfTwoFrameBufferTexture"},
-    {g2h_IClientEntity_4_6, nullptr, "IClientEntity::UsesFullFrameBufferTexture"},
-    {g2h_IClientEntity_4_7, nullptr, "IClientEntity::GetShadowHandle"},
-    {g2h_IClientEntity_4_8, nullptr, "IClientEntity::RenderHandle"},
-    {g2h_IClientEntity_4_9, nullptr, "IClientEntity::GetModel"},
-    {g2h_IClientEntity_4_10, nullptr, "IClientEntity::DrawModel"},
-    {g2h_IClientEntity_4_11, nullptr, "IClientEntity::GetBody"},
-    {g2h_IClientEntity_4_12, nullptr, "IClientEntity::ComputeFxBlend"},
-    {g2h_IClientEntity_4_13, nullptr, "IClientEntity::GetFxBlend"},
-    {g2h_IClientEntity_4_14, nullptr, "IClientEntity::GetColorModulation"},
-    {g2h_IClientEntity_4_15, nullptr, "IClientEntity::LODTest"},
-    {g2h_IClientEntity_4_16, nullptr, "IClientEntity::SetupBones"},
-    {g2h_IClientEntity_4_17, nullptr, "IClientEntity::SetupWeights"},
-    {g2h_IClientEntity_4_18, nullptr, "IClientEntity::DoAnimationEvents"},
-    {g2h_IClientEntity_4_19, nullptr, "IClientEntity::GetPVSNotifyInterface"},
-    {g2h_IClientEntity_4_20, nullptr, "IClientEntity::GetRenderBounds"},
-    {g2h_IClientEntity_4_21, nullptr, "IClientEntity::GetRenderBoundsWorldspace"},
-    {g2h_IClientEntity_4_22, nullptr, "IClientEntity::GetShadowRenderBounds"},
-    {g2h_IClientEntity_4_23, nullptr, "IClientEntity::ShouldReceiveProjectedTextures"},
-    {g2h_IClientEntity_4_24, nullptr, "IClientEntity::GetShadowCastDistance"},
-    {g2h_IClientEntity_4_25, nullptr, "IClientEntity::GetShadowCastDirection"},
-    {g2h_IClientEntity_4_26, nullptr, "IClientEntity::IsShadowDirty"},
-    {g2h_IClientEntity_4_27, nullptr, "IClientEntity::MarkShadowDirty"},
-    {g2h_IClientEntity_4_28, nullptr, "IClientEntity::GetShadowParent"},
-    {g2h_IClientEntity_4_29, nullptr, "IClientEntity::FirstShadowChild"},
-    {g2h_IClientEntity_4_30, nullptr, "IClientEntity::NextShadowPeer"},
-    {g2h_IClientEntity_4_31, nullptr, "IClientEntity::ShadowCastType"},
-    {g2h_IClientEntity_4_32, nullptr, "IClientEntity::CreateModelInstance"},
-    {g2h_IClientEntity_4_33, nullptr, "IClientEntity::GetModelInstance"},
-    {g2h_IClientEntity_4_34, nullptr, "IClientEntity::RenderableToWorldTransform"},
-    {g2h_IClientEntity_4_35, nullptr, "IClientEntity::LookupAttachment"},
-    {g2h_IClientEntity_4_36, nullptr, "IClientEntity::GetAttachment"},
-    {g2h_IClientEntity_4_37, nullptr, "IClientEntity::GetAttachment"},
-    {g2h_IClientEntity_4_38, nullptr, "IClientEntity::GetRenderClipPlane"},
-    {g2h_IClientEntity_4_39, nullptr, "IClientEntity::GetSkin"},
-    {g2h_IClientEntity_4_40, nullptr, "IClientEntity::IsTwoPass"},
-    {g2h_IClientEntity_4_41, nullptr, "IClientEntity::OnThreadedDrawSetup"},
-    {g2h_IClientEntity_4_42, nullptr, "IClientEntity::UsesFlexDelayedWeights"},
-    {g2h_IClientEntity_4_43, nullptr, "IClientEntity::RecordToolMessage"},
-    {g2h_IClientEntity_4_44, nullptr, "IClientEntity::IgnoresZBuffer"},
-};
-static const xb::GuestSlot kSlots_IClientEntity_2[] = {
-    {g2h_IClientEntity_8_0, nullptr, "IClientEntity::GetIClientUnknown"},
-    {g2h_IClientEntity_8_1, nullptr, "IClientEntity::Release"},
-    {xb::g2h_unsupported, &u_IClientEntity_8_2, "IClientEntity::GetClientClass"},
-    {g2h_IClientEntity_8_3, nullptr, "IClientEntity::NotifyShouldTransmit"},
-    {g2h_IClientEntity_8_4, nullptr, "IClientEntity::OnPreDataChanged"},
-    {g2h_IClientEntity_8_5, nullptr, "IClientEntity::OnDataChanged"},
-    {g2h_IClientEntity_8_6, nullptr, "IClientEntity::PreDataUpdate"},
-    {g2h_IClientEntity_8_7, nullptr, "IClientEntity::PostDataUpdate"},
-    {g2h_IClientEntity_8_8, nullptr, "IClientEntity::IsDormant"},
-    {g2h_IClientEntity_8_9, nullptr, "IClientEntity::entindex"},
-    {g2h_IClientEntity_8_10, nullptr, "IClientEntity::ReceiveMessage"},
-    {g2h_IClientEntity_8_11, nullptr, "IClientEntity::GetDataTableBasePtr"},
-    {g2h_IClientEntity_8_12, nullptr, "IClientEntity::SetDestroyedOnRecreateEntities"},
-};
-static const xb::GuestSlot kSlots_IClientEntity_3[] = {
-    {g2h_IClientEntity_12_0, nullptr, "IClientEntity::GetIClientUnknown"},
-    {g2h_IClientEntity_12_1, nullptr, "IClientEntity::ClientThink"},
-    {g2h_IClientEntity_12_2, nullptr, "IClientEntity::GetThinkHandle"},
-    {g2h_IClientEntity_12_3, nullptr, "IClientEntity::SetThinkHandle"},
-    {g2h_IClientEntity_12_4, nullptr, "IClientEntity::Release"},
-};
-static const xb::GuestVTable kVT_IClientEntity[] = {{0, 13, kSlots_IClientEntity_0}, {4, 45, kSlots_IClientEntity_1}, {8, 13, kSlots_IClientEntity_2}, {12, 5, kSlots_IClientEntity_3}};
-struct HP_IClientEntity final : public ::IClientEntity, public xb::HostProxy {
-    explicit HP_IClientEntity(x86b_gptr g) : xb::HostProxy(g, &IF_IClientEntity) {}
-    ~HP_IClientEntity() override { host_proxy_destroyed(this, -1121352332659250, -9080271967920850305); }
-    auto Release() -> void override {
-        xb::Call c(this, 8, 1, "IClientEntity::Release", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetAbsOrigin() const -> const Vector & override {
-        xb::Call c(this, 0, 9, "IClientEntity::GetAbsOrigin", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return *xb::gptr<const Vector>(r.u32);
-    }
-    auto GetAbsAngles() const -> const QAngle & override {
-        xb::Call c(this, 0, 10, "IClientEntity::GetAbsAngles", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return *xb::gptr<const QAngle>(r.u32);
-    }
-    auto GetMouth() -> CMouthInfo * override {
-        xb::Call c(this, 0, 11, "IClientEntity::GetMouth", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (CMouthInfo *)xb::opaque_to_host(r.u32);
-    }
-    auto GetSoundSpatialization(SpatializationInfo_t & a0) -> bool override {
-        xb::Call c(this, 0, 12, "IClientEntity::GetSoundSpatialization", false);
-        c.u32(xb::opaque_to_guest((const void *)&a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetCollideable() -> ICollideable * override {
-        xb::Call c(this, 0, 3, "IClientEntity::GetCollideable", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::ICollideable>(r.u32, IF_ICollideable);
-    }
-    auto GetClientNetworkable() -> IClientNetworkable * override {
-        xb::Call c(this, 0, 4, "IClientEntity::GetClientNetworkable", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IClientNetworkable>(r.u32, IF_IClientNetworkable);
-    }
-    auto GetClientRenderable() -> IClientRenderable * override {
-        xb::Call c(this, 0, 5, "IClientEntity::GetClientRenderable", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IClientRenderable>(r.u32, IF_IClientRenderable);
-    }
-    auto GetIClientEntity() -> IClientEntity * override {
-        xb::Call c(this, 0, 6, "IClientEntity::GetIClientEntity", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IClientEntity>(r.u32, IF_IClientEntity);
-    }
-    auto GetBaseEntity() -> C_BaseEntity * override {
-        xb::Call c(this, 0, 7, "IClientEntity::GetBaseEntity", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (C_BaseEntity *)xb::opaque_to_host(r.u32);
-    }
-    auto GetClientThinkable() -> IClientThinkable * override {
-        xb::Call c(this, 0, 8, "IClientEntity::GetClientThinkable", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IClientThinkable>(r.u32, IF_IClientThinkable);
-    }
-    auto SetRefEHandle(const CBaseHandle & a0) -> void override {
-        xb::h2g_unsupported("IClientEntity", "SetRefEHandle", "param 0 handle (const CBaseHandle &): pointer to CBaseHandle with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto GetRefEHandle() const -> const CBaseHandle & override {
-        xb::h2g_unsupported("IClientEntity", "GetRefEHandle", "return const CBaseHandle &: pointer to CBaseHandle with different layout", __builtin_return_address(0));
-        return xb::Zero<const CBaseHandle &>::get();
-    }
-    auto GetIClientUnknown() -> IClientUnknown * override {
-        xb::Call c(this, 4, 0, "IClientEntity::GetIClientUnknown", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IClientUnknown>(r.u32, IF_IClientUnknown);
-    }
-    auto GetRenderOrigin() -> const Vector & override {
-        xb::Call c(this, 4, 1, "IClientEntity::GetRenderOrigin", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return *xb::gptr<const Vector>(r.u32);
-    }
-    auto GetRenderAngles() -> const QAngle & override {
-        xb::Call c(this, 4, 2, "IClientEntity::GetRenderAngles", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return *xb::gptr<const QAngle>(r.u32);
-    }
-    auto ShouldDraw() -> bool override {
-        xb::Call c(this, 4, 3, "IClientEntity::ShouldDraw", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsTransparent() -> bool override {
-        xb::Call c(this, 4, 4, "IClientEntity::IsTransparent", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto UsesPowerOfTwoFrameBufferTexture() -> bool override {
-        xb::Call c(this, 4, 5, "IClientEntity::UsesPowerOfTwoFrameBufferTexture", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto UsesFullFrameBufferTexture() -> bool override {
-        xb::Call c(this, 4, 6, "IClientEntity::UsesFullFrameBufferTexture", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetShadowHandle() const -> ClientShadowHandle_t override {
-        xb::Call c(this, 4, 7, "IClientEntity::GetShadowHandle", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (ClientShadowHandle_t)((uint16_t)(r.u32));
-    }
-    auto RenderHandle() -> ClientRenderHandle_t & override {
-        xb::Call c(this, 4, 8, "IClientEntity::RenderHandle", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return *xb::gptr<ClientRenderHandle_t>(r.u32);
-    }
-    auto GetModel() const -> const model_t * override {
-        xb::Call c(this, 4, 9, "IClientEntity::GetModel", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const model_t *)xb::opaque_to_host(r.u32);
-    }
-    auto DrawModel(int a0) -> int override {
-        xb::Call c(this, 4, 10, "IClientEntity::DrawModel", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetBody() -> int override {
-        xb::Call c(this, 4, 11, "IClientEntity::GetBody", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto ComputeFxBlend() -> void override {
-        xb::Call c(this, 4, 12, "IClientEntity::ComputeFxBlend", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetFxBlend() -> int override {
-        xb::Call c(this, 4, 13, "IClientEntity::GetFxBlend", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetColorModulation(float * a0) -> void override {
-        xb::Call c(this, 4, 14, "IClientEntity::GetColorModulation", false);
-        c.ptr(c.inout((void *)a0, sizeof(float) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto LODTest() -> bool override {
-        xb::Call c(this, 4, 15, "IClientEntity::LODTest", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SetupBones(matrix3x4_t * a0, int a1, int a2, float a3) -> bool override {
-        xb::Call c(this, 4, 16, "IClientEntity::SetupBones", false);
-        c.ptr(c.inout((void *)a0, sizeof(matrix3x4_t) * (size_t)(1)));
-        c.u32((uint32_t)a1);
-        c.u32((uint32_t)a2);
-        c.f32((float)a3);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SetupWeights(const matrix3x4_t * a0, int a1, float * a2, float * a3) -> void override {
-        xb::Call c(this, 4, 17, "IClientEntity::SetupWeights", false);
-        c.ptr(c.in((const void *)a0, sizeof(const matrix3x4_t) * (size_t)(1)));
-        c.u32((uint32_t)a1);
-        c.ptr(c.inout((void *)a2, sizeof(float) * (size_t)(1)));
-        c.ptr(c.inout((void *)a3, sizeof(float) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto DoAnimationEvents() -> void override {
-        xb::Call c(this, 4, 18, "IClientEntity::DoAnimationEvents", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetPVSNotifyInterface() -> IPVSNotify * override {
-        xb::Call c(this, 4, 19, "IClientEntity::GetPVSNotifyInterface", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IPVSNotify>(r.u32, IF_IPVSNotify);
-    }
-    auto GetRenderBounds(Vector & a0, Vector & a1) -> void override {
-        xb::Call c(this, 4, 20, "IClientEntity::GetRenderBounds", false);
-        c.ptr(c.inout((void *)&a0, sizeof(Vector) * (size_t)(1)));
-        c.ptr(c.inout((void *)&a1, sizeof(Vector) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetRenderBoundsWorldspace(Vector & a0, Vector & a1) -> void override {
-        xb::Call c(this, 4, 21, "IClientEntity::GetRenderBoundsWorldspace", false);
-        c.ptr(c.inout((void *)&a0, sizeof(Vector) * (size_t)(1)));
-        c.ptr(c.inout((void *)&a1, sizeof(Vector) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetShadowRenderBounds(Vector & a0, Vector & a1, ShadowType_t a2) -> void override {
-        xb::Call c(this, 4, 22, "IClientEntity::GetShadowRenderBounds", false);
-        c.ptr(c.inout((void *)&a0, sizeof(Vector) * (size_t)(1)));
-        c.ptr(c.inout((void *)&a1, sizeof(Vector) * (size_t)(1)));
-        c.u32((uint32_t)a2);
-        c.run(X86B_RET_NONE);
-    }
-    auto ShouldReceiveProjectedTextures(int a0) -> bool override {
-        xb::Call c(this, 4, 23, "IClientEntity::ShouldReceiveProjectedTextures", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetShadowCastDistance(float * a0, ShadowType_t a1) const -> bool override {
-        xb::Call c(this, 4, 24, "IClientEntity::GetShadowCastDistance", false);
-        c.ptr(c.inout((void *)a0, sizeof(float) * (size_t)(1)));
-        c.u32((uint32_t)a1);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetShadowCastDirection(Vector * a0, ShadowType_t a1) const -> bool override {
-        xb::Call c(this, 4, 25, "IClientEntity::GetShadowCastDirection", false);
-        c.ptr(c.inout((void *)a0, sizeof(Vector) * (size_t)(1)));
-        c.u32((uint32_t)a1);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsShadowDirty() -> bool override {
-        xb::Call c(this, 4, 26, "IClientEntity::IsShadowDirty", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto MarkShadowDirty(bool a0) -> void override {
-        xb::Call c(this, 4, 27, "IClientEntity::MarkShadowDirty", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetShadowParent() -> IClientRenderable * override {
-        xb::Call c(this, 4, 28, "IClientEntity::GetShadowParent", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IClientRenderable>(r.u32, IF_IClientRenderable);
-    }
-    auto FirstShadowChild() -> IClientRenderable * override {
-        xb::Call c(this, 4, 29, "IClientEntity::FirstShadowChild", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IClientRenderable>(r.u32, IF_IClientRenderable);
-    }
-    auto NextShadowPeer() -> IClientRenderable * override {
-        xb::Call c(this, 4, 30, "IClientEntity::NextShadowPeer", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IClientRenderable>(r.u32, IF_IClientRenderable);
-    }
-    auto ShadowCastType() -> ShadowType_t override {
-        xb::Call c(this, 4, 31, "IClientEntity::ShadowCastType", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (ShadowType_t)((int32_t)(r.u32));
-    }
-    auto CreateModelInstance() -> void override {
-        xb::Call c(this, 4, 32, "IClientEntity::CreateModelInstance", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetModelInstance() -> ModelInstanceHandle_t override {
-        xb::Call c(this, 4, 33, "IClientEntity::GetModelInstance", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (ModelInstanceHandle_t)((uint16_t)(r.u32));
-    }
-    auto RenderableToWorldTransform() -> const matrix3x4_t & override {
-        xb::Call c(this, 4, 34, "IClientEntity::RenderableToWorldTransform", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return *xb::gptr<const matrix3x4_t>(r.u32);
-    }
-    auto LookupAttachment(const char * a0) -> int override {
-        xb::Call c(this, 4, 35, "IClientEntity::LookupAttachment", false);
-        c.ptr(c.str(a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetAttachment(int a0, Vector & a1, QAngle & a2) -> bool override {
-        xb::Call c(this, 4, 37, "IClientEntity::GetAttachment", false);
-        c.u32((uint32_t)a0);
-        c.ptr(c.inout((void *)&a1, sizeof(Vector) * (size_t)(1)));
-        c.ptr(c.inout((void *)&a2, sizeof(QAngle) * (size_t)(1)));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetAttachment(int a0, matrix3x4_t & a1) -> bool override {
-        xb::Call c(this, 4, 36, "IClientEntity::GetAttachment", false);
-        c.u32((uint32_t)a0);
-        c.ptr(c.inout((void *)&a1, sizeof(matrix3x4_t) * (size_t)(1)));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetRenderClipPlane() -> float * override {
-        xb::Call c(this, 4, 38, "IClientEntity::GetRenderClipPlane", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::gptr<float>(r.u32);
-    }
-    auto GetSkin() -> int override {
-        xb::Call c(this, 4, 39, "IClientEntity::GetSkin", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto IsTwoPass() -> bool override {
-        xb::Call c(this, 4, 40, "IClientEntity::IsTwoPass", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto OnThreadedDrawSetup() -> void override {
-        xb::Call c(this, 4, 41, "IClientEntity::OnThreadedDrawSetup", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto UsesFlexDelayedWeights() -> bool override {
-        xb::Call c(this, 4, 42, "IClientEntity::UsesFlexDelayedWeights", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto RecordToolMessage() -> void override {
-        xb::Call c(this, 4, 43, "IClientEntity::RecordToolMessage", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto IgnoresZBuffer() const -> bool override {
-        xb::Call c(this, 4, 44, "IClientEntity::IgnoresZBuffer", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetClientClass() -> ClientClass * override {
-        xb::h2g_unsupported("IClientEntity", "GetClientClass", "return ClientClass *: pointer to ClientClass with different layout", __builtin_return_address(0));
-        return xb::Zero<ClientClass *>::get();
-    }
-    auto NotifyShouldTransmit(ShouldTransmitState_t a0) -> void override {
-        xb::Call c(this, 8, 3, "IClientEntity::NotifyShouldTransmit", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto OnPreDataChanged(DataUpdateType_t a0) -> void override {
-        xb::Call c(this, 8, 4, "IClientEntity::OnPreDataChanged", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto OnDataChanged(DataUpdateType_t a0) -> void override {
-        xb::Call c(this, 8, 5, "IClientEntity::OnDataChanged", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto PreDataUpdate(DataUpdateType_t a0) -> void override {
-        xb::Call c(this, 8, 6, "IClientEntity::PreDataUpdate", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto PostDataUpdate(DataUpdateType_t a0) -> void override {
-        xb::Call c(this, 8, 7, "IClientEntity::PostDataUpdate", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto IsDormant() -> bool override {
-        xb::Call c(this, 8, 8, "IClientEntity::IsDormant", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto entindex() const -> int override {
-        xb::Call c(this, 8, 9, "IClientEntity::entindex", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto ReceiveMessage(int a0, bf_read & a1) -> void override {
-        xb::Call c(this, 8, 10, "IClientEntity::ReceiveMessage", false);
-        c.u32((uint32_t)a0);
-        c.u32(xb::mirror_to_guest(&a1, "bf_read"));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetDataTableBasePtr() -> void * override {
-        xb::Call c(this, 8, 11, "IClientEntity::GetDataTableBasePtr", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (void *)xb::opaque_to_host(r.u32);
-    }
-    auto SetDestroyedOnRecreateEntities() -> void override {
-        xb::Call c(this, 8, 12, "IClientEntity::SetDestroyedOnRecreateEntities", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto ClientThink() -> void override {
-        xb::Call c(this, 12, 1, "IClientEntity::ClientThink", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetThinkHandle() -> ClientThinkHandle_t override {
-        xb::Call c(this, 12, 2, "IClientEntity::GetThinkHandle", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (ClientThinkHandle_t)xb::opaque_to_host(r.u32);
-    }
-    auto SetThinkHandle(ClientThinkHandle_t a0) -> void override {
-        xb::Call c(this, 12, 3, "IClientEntity::SetThinkHandle", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IClientEntity(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IClientEntity(g); *base = p; return static_cast<::IClientEntity *>(p); }
-static void destroy_host_IClientEntity(xb::HostProxy *base) { delete static_cast<HP_IClientEntity *>(base); }
-static const xb::BaseInfo kBases_IClientEntity[] = {
-    {&IF_IClientUnknown, 0, [](void *p) -> void * { return static_cast<::IClientUnknown *>(static_cast<::IClientEntity *>(p)); }},
-    {&IF_IHandleEntity, 0, [](void *p) -> void * { return static_cast<::IHandleEntity *>(static_cast<::IClientEntity *>(p)); }},
-    {&IF_IClientRenderable, 4, [](void *p) -> void * { return static_cast<::IClientRenderable *>(static_cast<::IClientEntity *>(p)); }},
-    {&IF_IClientNetworkable, 8, [](void *p) -> void * { return static_cast<::IClientNetworkable *>(static_cast<::IClientEntity *>(p)); }},
-    {&IF_IClientThinkable, 12, [](void *p) -> void * { return static_cast<::IClientThinkable *>(static_cast<::IClientEntity *>(p)); }},
-};
-static xb::IfaceState kState_IClientEntity;
-const xb::IfaceInfo IF_IClientEntity = {"IClientEntity", 16, 4, kVT_IClientEntity, make_host_IClientEntity, destroy_host_IClientEntity, 5, kBases_IClientEntity, &kState_IClientEntity};
-
-// ==== IClientEntityList (h2g) ========================================
-struct HP_IClientEntityList final : public ::IClientEntityList, public xb::HostProxy {
-    explicit HP_IClientEntityList(x86b_gptr g) : xb::HostProxy(g, &IF_IClientEntityList) {}
-    ~HP_IClientEntityList() { host_proxy_destroyed(this, 0, -1); }
-    auto GetClientNetworkable(int a0) -> IClientNetworkable * override {
-        xb::Call c(this, 0, 0, "IClientEntityList::GetClientNetworkable", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IClientNetworkable>(r.u32, IF_IClientNetworkable);
-    }
-    auto GetClientNetworkableFromHandle(CBaseHandle a0) -> IClientNetworkable * override {
-        xb::h2g_unsupported("IClientEntityList", "GetClientNetworkableFromHandle", "param 0 hEnt (CBaseHandle): record CBaseHandle by value with different layout", __builtin_return_address(0));
-        return xb::Zero<IClientNetworkable *>::get();
-    }
-    auto GetClientUnknownFromHandle(CBaseHandle a0) -> IClientUnknown * override {
-        xb::h2g_unsupported("IClientEntityList", "GetClientUnknownFromHandle", "param 0 hEnt (CBaseHandle): record CBaseHandle by value with different layout", __builtin_return_address(0));
-        return xb::Zero<IClientUnknown *>::get();
-    }
-    auto GetClientEntity(int a0) -> IClientEntity * override {
-        xb::Call c(this, 0, 3, "IClientEntityList::GetClientEntity", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IClientEntity>(r.u32, IF_IClientEntity);
-    }
-    auto GetClientEntityFromHandle(CBaseHandle a0) -> IClientEntity * override {
-        xb::h2g_unsupported("IClientEntityList", "GetClientEntityFromHandle", "param 0 hEnt (CBaseHandle): record CBaseHandle by value with different layout", __builtin_return_address(0));
-        return xb::Zero<IClientEntity *>::get();
-    }
-    auto NumberOfEntities(bool a0) -> int override {
-        xb::Call c(this, 0, 5, "IClientEntityList::NumberOfEntities", false);
-        c.u32(a0 ? 1u : 0u);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetHighestEntityIndex() -> int override {
-        xb::Call c(this, 0, 6, "IClientEntityList::GetHighestEntityIndex", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto SetMaxEntities(int a0) -> void override {
-        xb::Call c(this, 0, 7, "IClientEntityList::SetMaxEntities", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetMaxEntities() -> int override {
-        xb::Call c(this, 0, 8, "IClientEntityList::GetMaxEntities", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-};
-static void *make_host_IClientEntityList(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IClientEntityList(g); *base = p; return static_cast<::IClientEntityList *>(p); }
-static void destroy_host_IClientEntityList(xb::HostProxy *base) { delete static_cast<HP_IClientEntityList *>(base); }
-static xb::IfaceState kState_IClientEntityList;
-const xb::IfaceInfo IF_IClientEntityList = {"IClientEntityList", 4, 0, nullptr, make_host_IClientEntityList, destroy_host_IClientEntityList, 0, nullptr, &kState_IClientEntityList};
-
-// ==== IClientLeafSystemEngine (h2g) ========================================
-struct HP_IClientLeafSystemEngine final : public ::IClientLeafSystemEngine, public xb::HostProxy {
-    explicit HP_IClientLeafSystemEngine(x86b_gptr g) : xb::HostProxy(g, &IF_IClientLeafSystemEngine) {}
-    ~HP_IClientLeafSystemEngine() { host_proxy_destroyed(this, 0, -1); }
-    auto CreateRenderableHandle(IClientRenderable * a0, bool a1) -> void override {
-        xb::Call c(this, 0, 0, "IClientLeafSystemEngine::CreateRenderableHandle", false);
-        c.u32(xb::to_guest(const_cast<::IClientRenderable *>(static_cast<const ::IClientRenderable *>(a0)), IF_IClientRenderable));
-        c.u32(a1 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto RemoveRenderable(ClientRenderHandle_t a0) -> void override {
-        xb::Call c(this, 0, 1, "IClientLeafSystemEngine::RemoveRenderable", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto AddRenderableToLeaves(ClientRenderHandle_t a0, int a1, unsigned short * a2) -> void override {
-        xb::Call c(this, 0, 2, "IClientLeafSystemEngine::AddRenderableToLeaves", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.ptr(c.inout((void *)a2, sizeof(unsigned short) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto ChangeRenderableRenderGroup(ClientRenderHandle_t a0, RenderGroup_t a1) -> void override {
-        xb::Call c(this, 0, 3, "IClientLeafSystemEngine::ChangeRenderableRenderGroup", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IClientLeafSystemEngine(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IClientLeafSystemEngine(g); *base = p; return static_cast<::IClientLeafSystemEngine *>(p); }
-static void destroy_host_IClientLeafSystemEngine(xb::HostProxy *base) { delete static_cast<HP_IClientLeafSystemEngine *>(base); }
-static xb::IfaceState kState_IClientLeafSystemEngine;
-const xb::IfaceInfo IF_IClientLeafSystemEngine = {"IClientLeafSystemEngine", 4, 0, nullptr, make_host_IClientLeafSystemEngine, destroy_host_IClientLeafSystemEngine, 0, nullptr, &kState_IClientLeafSystemEngine};
 
 } // namespace xbgen

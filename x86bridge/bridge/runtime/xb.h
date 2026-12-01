@@ -199,14 +199,58 @@ private:
 size_t wlen16(const uint16_t *s);
 const wchar_t *wstr_from_guest_ring(uint32_t guest); // h2g return of const wchar_t*
 
+// Per-type conversion hooks the engine integration can install (by type name). Mirror
+// types default to window address translation; opaque types default to tokens.
+// Examples: "ConVar" maps a native ConVar to its window body and back; "model_t" maps a
+// native model_t to the engine's window token.
+struct TypeHooks {
+    const char *name;
+    std::atomic<x86b_gptr (*)(const void *host)> to_guest{nullptr};
+    std::atomic<void *(*)(x86b_gptr guest)> to_host{nullptr};
+};
+TypeHooks *type_hooks(const char *name); // interned, never freed
+#define XB_TYPE(n) ([] { static ::xb::TypeHooks *const h_ = ::xb::type_hooks(n); return h_; }())
+
 // Opaque pointers (void* cookies, incomplete types, FileHandle_t): window addresses pass
 // through, other host pointers get a stable 32-bit token that faults if the guest
 // dereferences it.
-x86b_gptr opaque_to_guest(const void *host);
-void *opaque_to_host(x86b_gptr guest);
-// Mirror types (kept in guest layout by the engine): same object, address translation only.
-x86b_gptr mirror_to_guest(const void *host, const char *type);
-inline void *mirror_to_host(x86b_gptr g) { return x86b_host(g); }
+x86b_gptr opaque_to_guest(const void *host, TypeHooks *hooks = nullptr);
+void *opaque_to_host(x86b_gptr guest, TypeHooks *hooks = nullptr);
+// Mirror types (kept in guest layout by the engine): the same object on both sides.
+x86b_gptr mirror_to_guest(const void *host, TypeHooks *hooks);
+void *mirror_to_host(x86b_gptr g, TypeHooks *hooks);
+// `this` for guest vftables of engine objects kept in guest layout (ConVar bodies): the
+// type's to_host hook maps the guest object to the native one.
+void *mirror_self(x86b_thread *t, uint32_t vfptr_offset, TypeHooks *hooks, const char *method, bool variadic);
+// Guest vftable `index` of a generated interface (built on first use). The engine stores it
+// in objects it keeps in guest layout (ConCommandBase::SetGuestVTables).
+x86b_gptr guest_vtable(const IfaceInfo *iface, unsigned index);
+
+// Classes that wrap one 32-bit integer which is wider on the host (CBaseHandle).
+template <class T> inline T intlike_from(uint32_t v) { return T((unsigned long)v); }
+
+// Small temporary array for pointer-array parameters.
+template <class T> class Temp {
+    using U = std::remove_const_t<T>;
+public:
+    explicit Temp(size_t n) : p_(n <= 8 ? small_ : new U[n]()) {}
+    ~Temp() {
+        if (p_ != small_) delete[] p_;
+    }
+    Temp(const Temp &) = delete;
+    Temp &operator=(const Temp &) = delete;
+    U &operator[](size_t i) { return p_[i]; }
+    U *data() { return p_; }
+private:
+    U small_[8] = {};
+    U *p_;
+};
+
+// Function pointers: a pool of host trampolines per function type (generated) bound to
+// guest functions, and guest stubs bound to host functions.
+void *fnptr_to_host(x86b_gptr guest_fn, std::atomic<x86b_gptr> *slots, void *const *table, const char *what);
+x86b_gptr fnptr_to_guest(void *host_fn, std::atomic<x86b_gptr> *slots, void *const *table, x86b_host_fn stub,
+                         const char *what);
 // Integer handles wider on the host than in the guest (VPANEL, ...).
 uint32_t handle_to_guest(uint64_t host, const char *domain);
 uint64_t handle_to_host(uint32_t guest, const char *domain);
@@ -241,6 +285,10 @@ class Call {
 public:
     // thiscall (variadic=false) or cdecl with `this` first (variadic=true).
     Call(const HostProxy *p, uint32_t this_offset, uint32_t slot, const char *method, bool variadic = false);
+    // A plain guest function (cdecl or stdcall).
+    Call(x86b_gptr fn, bool stdcall, const char *what);
+    // Run fn(host, guest) after the guest returns (copy-back of hand-converted records).
+    void after(void (*fn)(void *host, x86b_gptr guest), void *host, x86b_gptr guest);
     void u32(uint32_t v) { push(v); }
     void u64(uint64_t v) { push(uint32_t(v)); push(uint32_t(v >> 32)); }
     void f32(float v) { uint32_t u; memcpy(&u, &v, 4); push(u); }
@@ -263,13 +311,14 @@ private:
         void *host;
         x86b_gptr guest;
         uint32_t n;
-        uint8_t kind; // 0 bytes, 1 wide
+        uint8_t kind; // 0 bytes, 1 wide, 2 callback
+        void (*fn)(void *, x86b_gptr);
     };
     Scratch scratch_;
     x86b_gptr this_;
     x86b_gptr target_;
     const char *method_;
-    bool variadic_;
+    x86b_conv conv_;
     uint32_t nargs_ = 0;
     uint32_t nposts_ = 0;
     uint32_t args_[96];
@@ -289,6 +338,15 @@ template <class T> struct Zero {
 
 // Formats a host variadic call for a guest variadic method: the guest receives ("%s", text).
 const char *vformat_tmp(const char *fmt, __builtin_va_list ap);
+
+} // namespace xb
+
+// For the host library's factory hook (x86bh_set_factory_adapter): wrap a guest object
+// returned by a mod factory in the native proxy for `interface_name`.
+extern "C" void *xb_factory_adapter(const char *module, const char *interface_name, x86b_gptr guest_object,
+                                    void *user);
+
+namespace xb {
 
 } // namespace xb
 

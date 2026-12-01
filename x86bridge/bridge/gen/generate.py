@@ -160,6 +160,24 @@ class Conv:
     def __init__(self, g, h):
         self.g, self.h = g, h
 
+    def g2h_post(self, ctx, var):
+        return []
+
+    def h2g_post(self, ctx, var):
+        return []
+
+    def g2h_ret(self, ctx, call):
+        raise Unsupported(f'{type(self).__name__} cannot be a return value')
+
+    def h2g_ret(self, ctx):
+        raise Unsupported(f'{type(self).__name__} cannot be a return value')
+
+    def g2h_param(self, ctx, i, var):
+        raise Unsupported(f'{type(self).__name__} cannot be a parameter')
+
+    def h2g_param(self, ctx, var):
+        raise Unsupported(f'{type(self).__name__} cannot be a parameter')
+
     @property
     def dwords(self):
         size = self.g.get('size') or 4
@@ -330,7 +348,8 @@ class StringConv(PtrConv):
         return [f'c.ptr(c.str({var}));']
 
     def g2h_ret(self, ctx, call):
-        return [f'xb::ret_u32(t, xb::intern({call}));'], 'RET_U32'
+        # A pointer into guest memory (often a buffer the guest passed in) goes back as is.
+        return [f'{{ const char *r_ = {call}; x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }}'], 'RET_U32'
 
     def h2g_ret(self, ctx):
         return [], 'X86B_RET_U32', f'({spell(self.h)})xb::gptr<const char>(r.u32)'
@@ -387,43 +406,216 @@ class WBufConv(PtrConv):
         return [f'c.ptr(c.wbuf({var}, {self.units(ctx)}, true));']
 
 
+def hooks_expr(t):
+    """Per-type hook object for a pointer's pointee (named records only)."""
+    p = t.get('pointee', {})
+    if p.get('kind') == 'record':
+        return f'XB_TYPE({cstr(p["record"])})'
+    return 'nullptr'
+
+
 class OpaqueConv(PtrConv):
+    def hooks(self):
+        return hooks_expr(self.h)
+
     def g2h_param(self, ctx, i, var):
         if self.is_ref:
-            return [f'auto *{var} = ({self.pointee_spelling()} *)xb::opaque_to_host(xb::arg(t, {i}));'], f'*{var}', 1
-        return [f'auto {var} = ({spell(self.h)})xb::opaque_to_host(xb::arg(t, {i}));'], var, 1
+            return [f'auto *{var} = ({self.pointee_spelling()} *)xb::opaque_to_host(xb::arg(t, {i}), {self.hooks()});'], f'*{var}', 1
+        return [f'auto {var} = ({spell(self.h)})xb::opaque_to_host(xb::arg(t, {i}), {self.hooks()});'], var, 1
 
     def h2g_param(self, ctx, var):
-        return [f'c.u32(xb::opaque_to_guest((const void *){self.host_ptr(var)}));']
+        return [f'c.u32(xb::opaque_to_guest((const void *){self.host_ptr(var)}, {self.hooks()}));']
 
     def g2h_ret(self, ctx, call):
         ref = '&' if self.is_ref else ''
-        return [f'xb::ret_u32(t, xb::opaque_to_guest((const void *){ref}({call})));'], 'RET_U32'
+        return [f'xb::ret_u32(t, xb::opaque_to_guest((const void *){ref}({call}), {self.hooks()}));'], 'RET_U32'
 
     def h2g_ret(self, ctx):
         if self.is_ref:
-            return [], 'X86B_RET_U32', f'*({self.pointee_spelling()} *)xb::opaque_to_host(r.u32)'
-        return [], 'X86B_RET_U32', f'({spell(self.h)})xb::opaque_to_host(r.u32)'
+            return [], 'X86B_RET_U32', f'*({self.pointee_spelling()} *)xb::opaque_to_host(r.u32, {self.hooks()})'
+        return [], 'X86B_RET_U32', f'({spell(self.h)})xb::opaque_to_host(r.u32, {self.hooks()})'
 
 
 class MirrorConv(PtrConv):
+    """Object the engine keeps in the mod's layout in the window: same object both ways."""
+
+    def hooks(self):
+        return hooks_expr(self.h)
+
     def g2h_param(self, ctx, i, var):
         ps = self.pointee_spelling()
-        return [f'auto *{var} = ({ps} *)xb::mirror_to_host(xb::arg(t, {i}));'], self.host_from(var), 1
+        return [f'auto *{var} = ({ps} *)xb::mirror_to_host(xb::arg(t, {i}), {self.hooks()});'], self.host_from(var), 1
 
     def h2g_param(self, ctx, var):
-        name = self.h['pointee'].get('record', '?')
-        return [f'c.u32(xb::mirror_to_guest({self.host_ptr(var)}, {cstr(name)}));']
+        return [f'c.u32(xb::mirror_to_guest((const void *){self.host_ptr(var)}, {self.hooks()}));']
 
     def g2h_ret(self, ctx, call):
-        name = self.h['pointee'].get('record', '?')
-        if self.is_ref:
-            return [f'xb::ret_u32(t, xb::mirror_to_guest(&({call}), {cstr(name)}));'], 'RET_U32'
-        return [f'xb::ret_u32(t, xb::mirror_to_guest({call}, {cstr(name)}));'], 'RET_U32'
+        ref = '&' if self.is_ref else ''
+        return [f'xb::ret_u32(t, xb::mirror_to_guest((const void *){ref}({call}), {self.hooks()}));'], 'RET_U32'
 
     def h2g_ret(self, ctx):
         ps = self.pointee_spelling()
-        return [], 'X86B_RET_U32', self.host_from(f'({ps} *)xb::mirror_to_host(r.u32)')
+        return [], 'X86B_RET_U32', self.host_from(f'({ps} *)xb::mirror_to_host(r.u32, {self.hooks()})')
+
+
+class CustomConv(PtrConv):
+    """Hand-written converter in bridge/runtime/sdk_conv.h: h2g copies the record into the
+    window (xbsdk::<name>_to_guest), g2h treats it as a mirror (the guest's object is in the
+    i386 layout the engine reads)."""
+
+    def __init__(self, g, h, name):
+        super().__init__(g, h)
+        self.name = name
+
+    def g2h_param(self, ctx, i, var):
+        ps = self.pointee_spelling()
+        return [f'auto *{var} = ({ps} *)xb::mirror_to_host(xb::arg(t, {i}), {hooks_expr(self.h)});'], self.host_from(var), 1
+
+    def h2g_param(self, ctx, var):
+        ps = self.pointee_spelling().replace('const ', '')
+        return [f'c.u32(xbsdk::{self.name}_to_guest(c, const_cast<{ps} *>({self.host_ptr(var)})));']
+
+
+class IntLikeConv(Conv):
+    """Class wrapping one 32-bit integer whose host width differs (CBaseHandle)."""
+    dwords = 1
+    retkind = 'RET_SRET'
+    sret = True
+
+    def __init__(self, g, h, get):
+        super().__init__(g, h)
+        self.get = get
+        self.ref = h['kind'] in ('ref', 'ptr')
+        self.const = g.get('pointee', {}).get('const', False) if self.ref else True
+        self.is_ptr = h['kind'] == 'ptr'
+        base = h['pointee'] if self.ref else h
+        self.base = spell(base).replace('const ', '')
+
+    def g2h_param(self, ctx, i, var):
+        if not self.ref:
+            return [f'{self.base} {var} = xb::intlike_from<{self.base}>(xb::arg(t, {i}));'], var, 1
+        lines = [f'uint32_t *{var}_g = xb::gptr<uint32_t>(xb::arg(t, {i}));',
+                 f'{self.base} {var} = xb::intlike_from<{self.base}>({var}_g ? *{var}_g : 0);']
+        return lines, (f'({var}_g ? &{var} : nullptr)' if self.is_ptr else var), 1
+
+    def g2h_post(self, ctx, var):
+        if self.ref and not self.const:
+            return [f'if ({var}_g) *{var}_g = (uint32_t){var}.{self.get};']
+        return []
+
+    def h2g_param(self, ctx, var):
+        if not self.ref:
+            return [f'c.u32((uint32_t){var}.{self.get});']
+        p = var if self.is_ptr else f'(&{var})'
+        lines = [f'x86b_gptr {var}_g = {p} ? xb::Scratch::alloc(4, 4) : 0;',
+                 f'if ({var}_g) *xb::gptr<uint32_t>({var}_g) = (uint32_t)({p})->{self.get};',
+                 f'c.u32({var}_g);']
+        return lines
+
+    def h2g_post(self, ctx, var):
+        if self.ref and not self.const:
+            p = var if self.is_ptr else f'(&{var})'
+            return [f'if ({var}_g) *{p} = xb::intlike_from<{self.base}>(*xb::gptr<uint32_t>({var}_g));']
+        return []
+
+    def g2h_ret(self, ctx, call):
+        if self.ref:
+            raise Unsupported('reference return of an int-like class')
+        return [f'{{ uint32_t v_ = (uint32_t)({call}).{self.get}; memcpy(x86b_host(sret), &v_, 4); xb::ret_u32(t, sret); }}'], 'RET_SRET'
+
+    def h2g_ret(self, ctx):
+        if self.ref:
+            raise Unsupported('reference return of an int-like class')
+        return [f'x86b_gptr sret = c.sret(4);'], 'X86B_RET_U32', f'xb::intlike_from<{self.base}>(*xb::gptr<uint32_t>(sret))'
+
+
+class PtrPtrConv(PtrConv):
+    """T ** / T *& with T an interface, opaque type or string: an array of guest pointers."""
+
+    def __init__(self, g, h, elem, count, inout):
+        super().__init__(g, h)
+        self.elem = elem      # ('iface', name) | ('opaque', hooks) | ('string', None)
+        self.count = count
+        self.inout = inout
+        inner = h['pointee']
+        self.inner = spell(inner)  # host element type, e.g. "IMaterial *"
+
+    def to_host(self, g):
+        k, v = self.elem
+        if k == 'iface':
+            return f'xb::to_host<::{v}>({g}, IF_{mangle(v)})'
+        if k == 'string':
+            return f'xb::gptr<const char>({g})'
+        return f'xb::opaque_to_host({g}, {v})'
+
+    def to_guest(self, hv):
+        k, v = self.elem
+        if k == 'iface':
+            return f'xb::to_guest(const_cast<::{v} *>({hv}), IF_{mangle(v)})'
+        if k == 'string':
+            return f'xb::intern({hv})'
+        return f'xb::opaque_to_guest((const void *)({hv}), {v})'
+
+    def n(self, ctx):
+        return f'(size_t)({ctx.count_expr(self.count)})' if self.count else '(size_t)1'
+
+    def elem_type(self):
+        return self.inner.replace('const *', '*') if self.inner.endswith('const *') else self.inner
+
+    def g2h_param(self, ctx, i, var):
+        if self.elem[0] == 'iface':
+            ctx.needs.add(self.elem[1])
+        et = self.elem_type()
+        lines = [f'uint32_t *{var}_g = xb::gptr<uint32_t>(xb::arg(t, {i}));',
+                 f'size_t {var}_n = {var}_g ? {self.n(ctx)} : 0;',
+                 f'xb::Temp<xb_id<{et}>> {var}({var}_n);',
+                 f'for (size_t i_ = 0; i_ < {var}_n; ++i_) {var}[i_] = (xb_id<{et}>){self.to_host(f"{var}_g[i_]")};']
+        expr = f'({var}_g ? {var}.data() : nullptr)' if not self.is_ref else f'{var}[0]'
+        return lines, expr, 1
+
+    def g2h_post(self, ctx, var):
+        if not self.inout:
+            return []
+        return [f'for (size_t i_ = 0; i_ < {var}_n; ++i_) {var}_g[i_] = {self.to_guest(f"{var}[i_]")};']
+
+    def h2g_param(self, ctx, var):
+        if self.elem[0] == 'iface':
+            ctx.needs.add(self.elem[1])
+        p = var if not self.is_ref else f'(&{var})'
+        return [f'size_t {var}_n = {p} ? {self.n(ctx)} : 0;',
+                f'x86b_gptr {var}_g = {var}_n ? xb::Scratch::alloc(4 * {var}_n, 4) : 0;',
+                f'for (size_t i_ = 0; i_ < {var}_n; ++i_) xb::gptr<uint32_t>({var}_g)[i_] = {self.to_guest(f"({p})[i_]")};',
+                f'c.u32({var}_g);']
+
+    def h2g_post(self, ctx, var):
+        if not self.inout:
+            return []
+        p = var if not self.is_ref else f'(&{var})'
+        et = self.elem_type()
+        return [f'for (size_t i_ = 0; i_ < {var}_n; ++i_) ({p})[i_] = (xb_id<{et}>){self.to_host(f"xb::gptr<uint32_t>({var}_g)[i_]")};']
+
+
+class FnPtrConv(Conv):
+    """Function pointer: guest functions become host trampolines and host functions guest
+    stubs (generated per function type in fnptrs.cpp)."""
+    dwords = 1
+    retkind = 'RET_U32'
+
+    def __init__(self, g, h, fid):
+        super().__init__(g, h)
+        self.fid = fid
+
+    def g2h_param(self, ctx, i, var):
+        return [f'auto {var} = ({spell(self.h)})fp_{self.fid}_to_host(xb::arg(t, {i}));'], var, 1
+
+    def h2g_param(self, ctx, var):
+        return [f'c.u32(fp_{self.fid}_to_guest((void *){var}));']
+
+    def g2h_ret(self, ctx, call):
+        return [f'xb::ret_u32(t, fp_{self.fid}_to_guest((void *)({call})));'], 'RET_U32'
+
+    def h2g_ret(self, ctx):
+        return [], 'X86B_RET_U32', f'({spell(self.h)})fp_{self.fid}_to_host(r.u32)'
 
 
 class IfaceConv(PtrConv):
@@ -535,7 +727,8 @@ SIZE_NAME = re.compile(r'(max|len|size|count|bytes|buflen|nchars|cch|cb)', re.I)
 
 
 class Classifier:
-    def __init__(self, ann, layouts, bridged, guest, host):
+    def __init__(self, ann, layouts, bridged, guest, host, fnptrs=None):
+        self.fnptrs = fnptrs
         self.ann = ann
         self.layouts = layouts
         self.bridged = bridged      # set of interface names with adapters
@@ -588,7 +781,7 @@ class Classifier:
                 return PodValueConv(g, h)
             raise Unsupported(f'record {g["record"]} by value with different layout')
         if gk == 'fnptr':
-            raise Unsupported(f'function pointer {h["spelling"]} needs an annotation')
+            return self.classify_fnptr(g, h, ctx, ret)
         if gk in ('ptr', 'ref', 'rref'):
             return self.classify_pointer(g, h, ctx, ret)
         raise Unsupported(f'{gk} type {h["spelling"]}')
@@ -611,7 +804,9 @@ class Classifier:
             if const:
                 return StringConv(g, h)
             if ret:
-                raise Unsupported('returns a mutable char *')
+                conv = StringConv(g, h)
+                conv.heuristic = True
+                return conv
             n = ctx.next_size_param()
             if n:
                 conv = BufConv(g, h, n)
@@ -656,10 +851,52 @@ class Classifier:
             if not gp.get('complete') or not hp.get('complete'):
                 raise Unsupported(f'{rec} complete on one side only')
             raise Unsupported(f'pointer to {rec} with different layout')
-        if pk in ('ptr', 'fnptr'):
-            raise Unsupported(f'pointer to pointer {h["spelling"]} needs an annotation')
+        if pk == 'ptr':
+            return self.classify_ptrptr(g, h, ctx, ret, None)
+        if pk == 'fnptr':
+            raise Unsupported(f'pointer to function pointer {h["spelling"]}')
         raise Unsupported(f'pointer to {pk}')
 
+    def classify_ptrptr(self, g, h, ctx, ret, count):
+        """T ** and T *& where T is an interface, an opaque/incomplete type, void or const char."""
+        if ret:
+            raise Unsupported(f'returns a pointer to pointer {h["spelling"]}')
+        inner_g, inner_h = g['pointee'], h['pointee']
+        target_g, target_h = inner_g.get('pointee', {}), inner_h.get('pointee', {})
+        k = target_g.get('kind')
+        inout = not inner_g.get('const', False)
+        elem = None
+        if k == 'record':
+            rec = target_g['record']
+            if rec in self.bridged:
+                elem = ('iface', rec)
+            elif rec in self.ann.mirror:
+                raise Unsupported(f'array of mirrored {rec} pointers')
+            elif not target_g.get('complete') and not target_h.get('complete') and '<' not in rec:
+                elem = ('opaque', hooks_expr(inner_h))
+        elif k == 'void':
+            elem = ('opaque', 'nullptr')
+        elif k == 'int' and target_g.get('canon') == 'const char':
+            elem = ('string', None)
+            inout = inout and ctx.direction == 'h2g'
+        if elem is None:
+            raise Unsupported(f'pointer to pointer {h["spelling"]} needs an annotation')
+        heuristic = False
+        if count is None and h['kind'] == 'ptr':
+            count = ctx.next_size_param()
+            heuristic = True
+        conv = PtrPtrConv(g, h, elem, count, inout)
+        conv.heuristic = heuristic
+        return conv
+
+    def classify_fnptr(self, g, h, ctx, ret):
+        fid, info = self.fnptrs(g, h)
+        # A function crossing g2h as a parameter (or h2g as a return) is called by the host:
+        # it needs a trampoline (the 'h2g' calling direction). The other way needs a stub.
+        need = 'h2g' if (ctx.direction == 'g2h') != ret else 'g2h'
+        if isinstance(info[need], str):
+            raise Unsupported(f'function pointer {h["spelling"]}: {info[need]}')
+        return FnPtrConv(g, h, fid)
     def from_policy(self, g, h, ctx, policy, args):
         count = ctx.param_ref(args['count']) if 'count' in args else None
         if policy == 'opaque':
@@ -682,6 +919,12 @@ class Classifier:
             return PodPtrConv(g, h, count, g.get('pointee', {}).get('const', False))
         if policy == 'mirror':
             return MirrorConv(g, h)
+        if policy == 'custom':
+            return CustomConv(g, h, args['name'])
+        if policy == 'intlike':
+            return IntLikeConv(g, h, args.get('get', 'ToInt()'))
+        if policy == 'ptrarray':
+            return self.classify_ptrptr(g, h, ctx, False, count)
         if policy == 'factory':
             return FactoryConv(g, h)
         if policy == 'iface':
@@ -802,6 +1045,7 @@ class Generator:
         self.roots = self.read_roots(args.interfaces)
         self.coverage = []
         self.notes = []
+        self.accessors = {}
 
     def read_roots(self, path):
         roots = collections.OrderedDict()
@@ -813,6 +1057,8 @@ class Generator:
             name, d = parts[0], parts[1]
             versions = [] if len(parts) < 3 or parts[2] == '-' else parts[2].split(',')
             dirs = {'g2h', 'h2g'} if d == 'both' else {d}
+            if d not in ('g2h', 'h2g', 'both', 'mirror'):
+                sys.exit(f'{path}: bad direction {d} for {name}')
             roots[name] = (dirs, versions)
         return roots
 
@@ -842,6 +1088,8 @@ class Generator:
             changed = False
             for n in common:
                 for d in list(dirs[n]):
+                    if d == 'mirror':
+                        continue
                     for m in gi[n]['methods']:
                         r = refs(m['ret'])
                         targets = []
@@ -852,7 +1100,9 @@ class Generator:
                             if r in dirs:
                                 targets.append((r, 'h2g' if d == 'g2h' else 'g2h'))
                         for r, rd in targets:
-                            if r in self.ann.iface_dir:
+                            # Factory roots keep the direction the inventory gives them.
+                            if (r in self.ann.iface_dir or r in self.ann.mirror
+                                    or (r in self.roots and (self.roots[r][1] or 'mirror' in self.roots[r][0]))):
                                 continue
                             if rd not in dirs[r]:
                                 dirs[r].add(rd)
@@ -887,8 +1137,8 @@ class Generator:
             raise Unsupported('no matching host method')
         if len(gm['params']) != len(hm['params']):
             raise Unsupported('parameter count differs')
-        if direction == 'g2h' and hm['access'] != 'public':
-            raise Unsupported(f'host method is {hm["access"]}')
+        if direction == 'g2h' and hm['access'] == 'private':
+            raise Unsupported('host method is private')
         prefix = 'p' if direction == 'g2h' else 'a'
         convs = []
         annotated = bool(method_ann)
@@ -949,7 +1199,8 @@ class Generator:
     # -- emit --
     def run(self):
         self.compute_dirs()
-        cls = Classifier(self.ann, self.layouts, self.bridged, self.guest, self.host)
+        self.fn_registry = collections.OrderedDict()
+        cls = Classifier(self.ann, self.layouts, self.bridged, self.guest, self.host, self.fnptr_info)
         self.cls = cls
         os.makedirs(self.args.out, exist_ok=True)
         names = sorted(self.bridged)
@@ -963,6 +1214,7 @@ class Generator:
             for n in members:
                 body.append(self.emit_iface(n))
             outputs[f'ifaces_{gi:02d}.cpp'] = self.file_header() + '\n'.join(body) + f'\n}} // namespace {self.ns}\n'
+        outputs['fnptrs.cpp'] = self.emit_fnptrs()
         outputs['xbgen.h'] = self.emit_header(names)
         outputs['versions.cpp'] = self.emit_versions(names)
         outputs['coverage.tsv'] = self.emit_coverage()
@@ -982,7 +1234,9 @@ class Generator:
     def file_header(self):
         inc = self.args.include
         return (f'// Generated by bridge/gen/generate.py. Do not edit.\n'
-                f'#include "{inc}"\n#include "xb.h"\n#include "xbgen.h"\n#include <stdarg.h>\n\n'
+                f'#include "{inc}"\n#include "xb.h"\n#include "xbgen.h"\n'
+                + ''.join(f'#include "{x}"\n' for x in self.args.extra_include) +
+                f'#include <stdarg.h>\n\n'
                 f'#pragma clang diagnostic ignored "-Wunused-parameter"\n'
                 f'#pragma clang diagnostic ignored "-Wunused-variable"\n'
                 f'#pragma clang diagnostic ignored "-Woverloaded-virtual"\n'
@@ -994,6 +1248,9 @@ class Generator:
                  f'namespace {self.ns} {{']
         for n in names:
             lines.append(f'extern const xb::IfaceInfo IF_{mangle(n)}; // {n}: {"+".join(sorted(self.dirs[n]))}')
+        for key, (fid, info) in self.fn_registry.items():
+            lines.append(f'void *fp_{fid}_to_host(x86b_gptr guest_fn);   // {key}')
+            lines.append(f'x86b_gptr fp_{fid}_to_guest(void *host_fn);')
         lines.append('// Registers every factory name below with xb::register_versions.')
         lines.append('void register_versions();')
         lines.append(f'}} // namespace {self.ns}')
@@ -1023,8 +1280,11 @@ class Generator:
         gmethods = {gm['key']: gm for gm in gi['methods']}
         vt_code = 'nullptr'
         nvt = 0
-        if 'g2h' in dirs:
-            out.append(self.emit_g2h(name, gi, hi, matches, gmethods))
+        if 'g2h' in dirs or 'mirror' in dirs:
+            code = self.emit_g2h(name, gi, hi, matches, gmethods)
+            for decl, entries in self.accessors.get(name, {}).items():
+                out.append(f'struct Acc_{m}__{mangle(decl)} : ::{decl} {{\n' + '\n'.join(entries) + '\n};')
+            out.append(code)
             vt_code = f'kVT_{m}'
             nvt = len(gi.get('vftables', []))
         make_host = 'nullptr'
@@ -1095,7 +1355,7 @@ class Generator:
                     stubs[(off, key)] = ('xb::g2h_unsupported', f'&{ident}', f'{name}::{gm["name"]}')
                     done_keys.setdefault(key, ('unsupported', reason))
         for key, (status, reason) in done_keys.items():
-            self.coverage.append((name, 'g2h', key, status, reason))
+            self.coverage.append((name, 'mirror' if self.dirs[name] == {'mirror'} else 'g2h', key, status, reason))
         tables = []
         for vi, vt in enumerate(gi.get('vftables', [])):
             off = vt['offset']
@@ -1143,7 +1403,10 @@ class Generator:
         retkind = getattr(ret, 'retkind', 'RET_U32')
         if isinstance(ret, VoidConv):
             retkind = 'RET_NONE'
-        lines.insert(1, f'    auto *self = xb::self<{cxx}>(t, {off}, {cstr(what)}, {str(variadic).lower()});')
+        if self.dirs.get(iface) == {'mirror'}:
+            lines.insert(1, f'    auto *self = static_cast<{cxx} *>(xb::mirror_self(t, {off}, XB_TYPE({cstr(iface)}), {cstr(what)}, {str(variadic).lower()}));')
+        else:
+            lines.insert(1, f'    auto *self = xb::self<{cxx}>(t, {off}, {cstr(what)}, {str(variadic).lower()});')
         lines.insert(2, f'    if (!self) return xb::bad_this(t, {cstr(what)}, {pop}, xb::{retkind});')
         if variadic:
             fmt_var = f'p{len(convs) - 1}'
@@ -1152,10 +1415,16 @@ class Generator:
             args[-1] = '"%s"'
             args.append('fmtbuf_')
         decl = hm['class']
-        call = f'static_cast<::{decl} *>(self)->{hm["name"]}({", ".join(args)})'
+        if hm['access'] == 'protected':
+            acc = self.accessor(iface, hm)
+            call = f'(static_cast<::{decl} *>(self)->*{acc}())({", ".join(args)})'
+        else:
+            call = f'static_cast<::{decl} *>(self)->{hm["name"]}({", ".join(args)})'
         body, _ = ret.g2h_ret(ctx, call)
         lines.append('    XB_TRY')
         lines += ['        ' + l for l in body]
+        for i, conv in enumerate(convs):
+            lines += ['        ' + l for l in conv.g2h_post(ctx, f'p{i}')]
         lines.append(f'    XB_CATCH(t, {cstr(what)})')
         retire = mann.get('retire')
         if retire is not None:
@@ -1164,6 +1433,150 @@ class Generator:
         lines.append(f'    return {pop};')
         lines.append('}')
         return '\n'.join(lines)
+
+    def accessor(self, iface, hm):
+        """Member pointer to a protected host method, formed inside a derived helper struct."""
+        # Derive from the declaring class: a derived interface may hide the name.
+        decl = hm['class']
+        acc = f'Acc_{mangle(iface)}__{mangle(decl)}'
+        entries = self.accessors.setdefault(iface, collections.OrderedDict()).setdefault(decl, [])
+        idx = len(entries)
+        params = ', '.join(p['type']['spelling'] for p in hm['params'])
+        if hm['variadic']:
+            params += ', ...' if params else '...'
+        const = ' const' if hm['const'] else ''
+        ptype = f'xb_id<{hm["ret"]["spelling"]}> (::{decl}::*)({params}){const}'
+        entries.append(f'    static auto pm_{idx}() {{ return static_cast<{ptype}>(&{acc}::{hm["name"]}); }}')
+        return f'{acc}::pm_{idx}'
+
+    def fnptr_info(self, g, h):
+        key = h['canon']
+        if key in self.fn_registry:
+            return self.fn_registry[key]
+        fid = len(self.fn_registry)
+        info = {'g': g.get('fn'), 'h': h.get('fn'), 'spell': h['spelling'], 'h2g': 'pending', 'g2h': 'pending'}
+        self.fn_registry[key] = (fid, info)
+        gfn, hfn = info['g'], info['h']
+        what = f'fnptr {h["spelling"]}'
+        if not gfn or not hfn or len(gfn['params']) != len(hfn['params']):
+            info['h2g'] = info['g2h'] = 'signature differs'
+            return fid, info
+        if gfn.get('cc') not in ('cdecl', 'stdcall'):
+            info['h2g'] = info['g2h'] = f'calling convention {gfn.get("cc")}'
+            return fid, info
+        params = [{'name': f'a{i}', 'type': t} for i, t in enumerate(hfn['params'])]
+        for d in ('h2g', 'g2h'):
+            try:
+                convs = []
+                for i, (gt, ht) in enumerate(zip(gfn['params'], hfn['params'])):
+                    convs.append(self.cls.classify(gt, ht, MethodCtx(what, d, params, i, 'a' if d == 'h2g' else 'p')))
+                ret = self.cls.classify(gfn['ret'], hfn['ret'], MethodCtx(what, d, params, None, 'a'), ret=True)
+                if getattr(ret, 'sret', False):
+                    raise Unsupported('free function returning a record')
+                # Dry runs: every conversion must be expressible in this direction.
+                dctx = MethodCtx(what, d, params, None, 'a')
+                dctx.dword_index = {i: i for i in range(len(params))}
+                if d == 'h2g':
+                    ret.h2g_ret(dctx)
+                    for i, conv in enumerate(convs):
+                        conv.h2g_param(dctx, f'a{i}')
+                else:
+                    ret.g2h_ret(dctx, 'f()')
+                    for i, conv in enumerate(convs):
+                        conv.g2h_param(dctx, i, f'p{i}')
+                if gfn.get('variadic') and (not convs or not isinstance(convs[-1], StringConv)):
+                    raise Unsupported('variadic without a trailing format string')
+                info[d] = (convs, ret)
+            except Unsupported as e:
+                info[d] = str(e)
+        return fid, info
+
+    def emit_fnptrs(self):
+        out = [f'// Generated by bridge/gen/generate.py. Do not edit.',
+               f'// Function pointer types crossing the boundary: host trampolines for guest functions',
+               f'// and guest stubs for host functions.']
+        out.append(self.file_header().split('namespace')[0] + f'namespace {self.ns} {{\n')
+        for key, (fid, info) in self.fn_registry.items():
+            what = f'fnptr {info["spell"]}'
+            gfn, hfn = info['g'], info['h']
+            stdcall = gfn and gfn.get('cc') == 'stdcall'
+            variadic = bool(hfn and hfn.get('variadic'))
+            out.append(f'// ---- {key}: h2g {"ok" if not isinstance(info["h2g"], str) else info["h2g"]}, '
+                       f'g2h {"ok" if not isinstance(info["g2h"], str) else info["g2h"]}')
+            out.append(f'namespace fp_{fid} {{')
+            out.append(f'using F = xb_id<{info["spell"]}>;')
+            out.append('static std::atomic<x86b_gptr> slots[32];')
+            has_table = not isinstance(info['h2g'], str)
+            if has_table:
+                convs, ret = info['h2g']
+                ctx = MethodCtx(what, 'h2g', [{'name': f'a{i}', 'type': t} for i, t in enumerate(hfn['params'])], None, 'a')
+                params = []
+                for i, t in enumerate(hfn['params']):
+                    sp = t['spelling']
+                    params.append(f'xb_id<{sp}> a{i}' if ('(' in sp or '[' in sp) else f'{sp} a{i}')
+                if variadic:
+                    params.append('...')
+                out.append(f'template <int N> static xb_id<{hfn["ret"]["spelling"]}> tramp({", ".join(params)}) {{')
+                body = []
+                if variadic:
+                    last = f'a{len(convs) - 1}'
+                    body.append(f'va_list ap_; va_start(ap_, {last}); const char *text_ = xb::vformat_tmp({last}, ap_); va_end(ap_);')
+                body.append(f'xb::Call c(slots[N].load(), {str(bool(stdcall)).lower()}, {cstr(what)});')
+                pre, runkind, result = ret.h2g_ret(ctx)
+                body += pre
+                for i, conv in enumerate(convs):
+                    if variadic and i == len(convs) - 1:
+                        body += ['c.ptr(c.str("%s"));', 'c.ptr(c.str(text_));']
+                        continue
+                    body += conv.h2g_param(ctx, f'a{i}')
+                body.append(f'x86b_value r = c.run({runkind}); (void)r;')
+                for i, conv in enumerate(convs):
+                    body += conv.h2g_post(ctx, f'a{i}')
+                if result is not None:
+                    body.append(f'return {result};')
+                out += ['    ' + l for l in body]
+                out.append('}')
+                out.append('static void *const table[32] = {' + ', '.join(f'(void *)&tramp<{i}>' for i in range(32)) + '};')
+            out.append('} // namespace')
+            if not isinstance(info['g2h'], str):
+                convs, ret = info['g2h']
+                params = [{'name': f'a{i}', 'type': t} for i, t in enumerate(hfn['params'])]
+                ctx = MethodCtx(what, 'g2h', params, None, 'p')
+                ctx.dword_index = {}
+                k = 0
+                for i, conv in enumerate(convs):
+                    ctx.dword_index[i] = k
+                    k += conv.dwords
+                lines = [f'static uint32_t fp_{fid}_stub(x86b_thread *t, void *ctx_) {{',
+                         f'    auto f_ = (fp_{fid}::F)ctx_;']
+                args = []
+                index = 0
+                for i, conv in enumerate(convs):
+                    pre, expr, n = conv.g2h_param(ctx, index, f'p{i}')
+                    lines += ['    ' + l for l in pre]
+                    args.append(expr)
+                    index += n
+                if variadic:
+                    lines.append('    char fmtbuf_[4096];')
+                    lines.append(f'    xb::format_guest(fmtbuf_, sizeof(fmtbuf_), p{len(convs) - 1}, t, {index});')
+                    args[-1] = '"%s"'
+                    args.append('fmtbuf_')
+                body, _ = ret.g2h_ret(ctx, f'f_({", ".join(args)})')
+                lines.append('    XB_TRY')
+                lines += ['        ' + l for l in body]
+                for i, conv in enumerate(convs):
+                    lines += ['        ' + l for l in conv.g2h_post(ctx, f'p{i}')]
+                lines.append(f'    XB_CATCH(t, {cstr(what)})')
+                lines.append(f'    return {4 * index if stdcall and not variadic else 0};')
+                lines.append('}')
+                out += lines
+            table = f'fp_{fid}::table' if has_table else 'nullptr'
+            stub = f'fp_{fid}_stub' if not isinstance(info['g2h'], str) else 'nullptr'
+            out.append(f'void *fp_{fid}_to_host(x86b_gptr g) {{ return xb::fnptr_to_host(g, fp_{fid}::slots, {table}, {cstr(what)}); }}')
+            out.append(f'x86b_gptr fp_{fid}_to_guest(void *f) {{ return xb::fnptr_to_guest(f, fp_{fid}::slots, {table}, {stub}, {cstr(what)}); }}')
+            out.append('')
+        out.append(f'}} // namespace {self.ns}')
+        return '\n'.join(out) + '\n'
 
     def g2h_retire(self, mann, hm, convs):
         args = mann['retire']
@@ -1281,8 +1694,9 @@ class Generator:
             lines.append(f'c.run({runkind});')
         else:
             lines.append(f'x86b_value r = c.run({runkind});')
-            if runkind == 'X86B_RET_U32' and not getattr(ret, 'sret', False):
-                lines.append('(void)r;')
+            lines.append('(void)r;')
+        for i, conv in enumerate(convs):
+            lines += conv.h2g_post(ctx, f'a{i}')
         retire = mann.get('retire')
         if retire is not None and retire.get('param') == 'this':
             lines.append(f'auto keep_ = {"r" if result else "0"}; (void)keep_;')
@@ -1334,6 +1748,7 @@ def main():
     ap.add_argument('--include', default='bridge_sdk.h')
     ap.add_argument('--namespace', default='xbgen')
     ap.add_argument('--per-file', type=int, default=12)
+    ap.add_argument('--extra-include', action='append', default=[])
     Generator(ap.parse_args()).run()
 
 

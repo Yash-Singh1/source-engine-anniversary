@@ -591,8 +591,62 @@ struct HandleDomain {
 std::unordered_map<std::string, HandleDomain> g_handles;
 } // namespace
 
-x86b_gptr opaque_to_guest(const void *host) {
+// ---- type hooks ---------------------------------------------------------------------------
+TypeHooks *type_hooks(const char *name) {
+    static std::mutex m;
+    static std::unordered_map<std::string, TypeHooks *> all;
+    std::lock_guard lock(m);
+    auto &slot = all[name];
+    if (!slot) {
+        slot = new TypeHooks;
+        slot->name = strdup(name);
+    }
+    return slot;
+}
+
+x86b_gptr mirror_to_guest(const void *host, TypeHooks *hooks) {
     if (!host) return 0;
+    if (hooks)
+        if (auto fn = hooks->to_guest.load(std::memory_order_acquire)) return fn(host);
+    x86b_gptr g = x86b_guest(host);
+    if (!g) {
+        static std::atomic<int> reported{0};
+        if (reported.fetch_add(1) < 32)
+            log("%s %p is not in the guest window; the engine must keep it in guest layout",
+                hooks ? hooks->name : "mirror", host);
+    }
+    return g;
+}
+
+void *mirror_to_host(x86b_gptr g, TypeHooks *hooks) {
+    if (!g) return nullptr;
+    if (hooks)
+        if (auto fn = hooks->to_host.load(std::memory_order_acquire)) return fn(g);
+    return x86b_host(g);
+}
+
+void *mirror_self(x86b_thread *t, uint32_t vfptr_offset, TypeHooks *hooks, const char *method, bool variadic) {
+    x86b_gptr g = (variadic ? x86b_arg(t, 0) : x86b_get_reg(t, X86B_ECX)) - vfptr_offset;
+    auto fn = hooks ? hooks->to_host.load(std::memory_order_acquire) : nullptr;
+    void *native = fn ? fn(g) : nullptr;
+    if (!native) {
+        char where[128];
+        describe_guest(guest_return_address(t), where, sizeof(where));
+        log("%s: no native object for guest %s 0x%08x (called from %s)", method, hooks ? hooks->name : "?", g, where);
+    }
+    return native;
+}
+
+x86b_gptr guest_vtable(const IfaceInfo *iface, unsigned index) {
+    if (!iface || index >= iface->nvtables || index >= 16) return 0;
+    build_vtables(iface);
+    return iface->state->vtables[index];
+}
+
+x86b_gptr opaque_to_guest(const void *host, TypeHooks *hooks) {
+    if (!host) return 0;
+    if (hooks)
+        if (auto fn = hooks->to_guest.load(std::memory_order_acquire)) return fn(host);
     if (x86b_gptr g = x86b_guest(host)) return g;
     std::lock_guard lock(g_opaque_mutex);
     auto it = g_opaque_tokens.find(host);
@@ -615,8 +669,10 @@ x86b_gptr opaque_to_guest(const void *host) {
     return token;
 }
 
-void *opaque_to_host(x86b_gptr guest) {
+void *opaque_to_host(x86b_gptr guest, TypeHooks *hooks) {
     if (!guest) return nullptr;
+    if (hooks)
+        if (auto fn = hooks->to_host.load(std::memory_order_acquire)) return fn(guest);
     if (g_opaque_base && guest >= g_opaque_base && guest - g_opaque_base < OpaqueRegion) {
         std::lock_guard lock(g_opaque_mutex);
         size_t index = (guest - g_opaque_base) / 16;
@@ -627,12 +683,6 @@ void *opaque_to_host(x86b_gptr guest) {
     return x86b_host(guest);
 }
 
-x86b_gptr mirror_to_guest(const void *host, const char *type) {
-    if (!host) return 0;
-    x86b_gptr g = x86b_guest(host);
-    if (!g) log("%s %p is not in the guest window; the engine must keep it in guest layout", type, host);
-    return g;
-}
 
 uint32_t handle_to_guest(uint64_t host, const char *domain) {
     if (host == 0) return 0;
@@ -771,9 +821,67 @@ CreateFn factory_to_host(x86b_gptr guest_fn) {
     return Trampolines::fns[g_guest_factory_count++];
 }
 
+// ---- function pointers ----------------------------------------------------------------------
+namespace {
+std::mutex g_fn_mutex;
+std::unordered_map<void *, x86b_gptr> g_fn_stubs;     // host fn -> guest stub
+std::unordered_map<x86b_gptr, void *> g_fn_stub_host; // guest stub -> host fn
+} // namespace
+
+void *fnptr_to_host(x86b_gptr g, std::atomic<x86b_gptr> *slots, void *const *table, const char *what) {
+    if (!g) return nullptr;
+    {
+        std::lock_guard lock(g_fn_mutex);
+        auto it = g_fn_stub_host.find(g);
+        if (it != g_fn_stub_host.end()) return it->second;
+    }
+    if (!table) {
+        log("%s: guest function 0x%08x cannot be called from the host (unsupported signature)", what, g);
+        return nullptr;
+    }
+    for (int i = 0; i < 32; ++i)
+        if (slots[i].load(std::memory_order_acquire) == g) return table[i];
+    for (int i = 0; i < 32; ++i) {
+        x86b_gptr expected = 0;
+        if (slots[i].compare_exchange_strong(expected, g)) return table[i];
+        if (expected == g) return table[i];
+    }
+    log("%s: all 32 trampolines in use", what);
+    return nullptr;
+}
+
+x86b_gptr fnptr_to_guest(void *f, std::atomic<x86b_gptr> *slots, void *const *table, x86b_host_fn stub,
+                         const char *what) {
+    if (!f) return 0;
+    if (table)
+        for (int i = 0; i < 32; ++i)
+            if (table[i] == f) return slots[i].load(std::memory_order_acquire);
+    if (!stub) {
+        log("%s: host function %p cannot be called from the guest (unsupported signature)", what, f);
+        return 0;
+    }
+    std::lock_guard lock(g_fn_mutex);
+    auto it = g_fn_stubs.find(f);
+    if (it != g_fn_stubs.end()) return it->second;
+    x86b_gptr g = x86b_make_host_stub(stub, f, what);
+    g_fn_stubs.emplace(f, g);
+    g_fn_stub_host.emplace(g, f);
+    return g;
+}
+
 // ---- host -> guest calls --------------------------------------------------------------------
+Call::Call(x86b_gptr fn, bool stdcall, const char *what)
+    : this_(0), target_(fn), method_(what), conv_(stdcall ? X86B_STDCALL : X86B_CDECL) {
+    if (!fn) log("%s: null guest function", what);
+}
+
+void Call::after(void (*fn)(void *, x86b_gptr), void *host, x86b_gptr guest) {
+    if (nposts_ < 16) posts_[nposts_++] = {host, guest, 0, 2, fn};
+    else log("%s: too many out arguments", method_);
+}
+
 Call::Call(const HostProxy *p, uint32_t this_offset, uint32_t slot, const char *method, bool variadic)
-    : this_(p->guest_ + this_offset), target_(0), method_(method), variadic_(variadic) {
+    : this_(p->guest_ + this_offset), target_(0), method_(method), conv_(variadic ? X86B_CDECL : X86B_THISCALL) {
     p->iface_->state->h2g_calls.fetch_add(1, std::memory_order_relaxed);
     x86b_gptr vptr = *static_cast<uint32_t *>(x86b_host(this_));
     if (vptr) target_ = *static_cast<uint32_t *>(x86b_host(vptr + 4 * slot));
@@ -811,7 +919,7 @@ x86b_gptr Call::inout(void *p, size_t n) {
     if (x86b_gptr g = x86b_guest(p)) return g;
     x86b_gptr g = Scratch::alloc(n ? n : 1, 8);
     memcpy(x86b_host(g), p, n);
-    if (nposts_ < 16) posts_[nposts_++] = {p, g, uint32_t(n), 0};
+    if (nposts_ < 16) posts_[nposts_++] = {p, g, uint32_t(n), 0, nullptr};
     else log("%s: too many out arguments", method_);
     return g;
 }
@@ -844,7 +952,7 @@ x86b_gptr Call::wbuf(wchar_t *p, size_t units, bool in) {
         memcpy(dst, u.data(), n * 2);
         dst[n] = 0;
     }
-    if (nposts_ < 16) posts_[nposts_++] = {p, g, uint32_t(units), 1};
+    if (nposts_ < 16) posts_[nposts_++] = {p, g, uint32_t(units), 1, nullptr};
     return g;
 }
 
@@ -857,11 +965,12 @@ x86b_gptr Call::sret(size_t n) {
 x86b_value Call::run(x86b_ret ret) {
     x86b_value v{};
     if (!target_) return v;
-    x86b_call_desc d{variadic_ ? X86B_CDECL : X86B_THISCALL, ret, variadic_ ? 0 : this_, 0, 0, args_, nargs_};
+    x86b_call_desc d{conv_, ret, conv_ == X86B_THISCALL ? this_ : 0, 0, 0, args_, nargs_};
     v = x86b_call(target_, &d);
     for (uint32_t i = 0; i < nposts_; ++i) {
         auto &p = posts_[i];
-        if (p.kind == 0) memcpy(p.host, x86b_host(p.guest), p.n);
+        if (p.kind == 2) p.fn(p.host, p.guest);
+        else if (p.kind == 0) memcpy(p.host, x86b_host(p.guest), p.n);
         else from_utf16(static_cast<const uint16_t *>(x86b_host(p.guest)), p.n, static_cast<wchar_t *>(p.host), p.n ? p.n : 1);
     }
     return v;
@@ -1007,3 +1116,9 @@ int format_guest(char *out, size_t size, const char *fmt, x86b_thread *t, uint32
 }
 
 } // namespace xb
+
+extern "C" void *xb_factory_adapter(const char *module, const char *name, x86b_gptr guest, void *) {
+    void *host = xb::wrap_guest_by_name(name, guest);
+    if (!host) xb::log("%s: no native adapter for %s", module ? module : "?", name ? name : "(null)");
+    return host;
+}

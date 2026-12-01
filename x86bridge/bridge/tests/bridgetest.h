@@ -50,7 +50,9 @@ public:
     virtual IBtHostService *Self() = 0;
     virtual IBtGuestCallback *Echo(IBtGuestCallback *cb) = 0;
     virtual void *Query(const char *pName) = 0;
-    virtual int TakesCallback(void (*fn)(int)) = 0;
+    virtual int TakesCallback(void (*fn)(int)) = 0;            // guest function -> host trampoline
+    virtual int Unmarshallable(int **pp) = 0;                  // no policy: logged, returns 0
+    virtual IBtMulti *FindMulti(IBtMulti **out, int count) = 0; // pointer-array out parameter
     virtual float SumVectors(const BtVector *v, int count) = 0;
     virtual IBtMulti *GetMulti() = 0;
     virtual int TakeB(IBtBaseB *b) = 0;

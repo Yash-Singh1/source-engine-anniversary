@@ -43,6 +43,8 @@ static void str_copy(char *d, const char *s, int max) {
 }
 
 static IBtHostService *g_svc;
+static int g_callback_value;
+static void on_callback(int v) { g_callback_value = v; }
 static char g_log[256];
 static int g_destroyed;
 static volatile long g_thread_counter;
@@ -153,8 +155,11 @@ static int run_all() {
     // QueryInterface-style void* returns wrapped by factory name.
     CHECK(24, (IBtHostService *)s->Query("BtHostService001") == s);
     CHECK(25, s->Query("NoSuchInterface") == 0);
+    // Guest function pointer called by the host through a trampoline.
+    CHECK(26, s->TakesCallback(&on_callback) == 1 && g_callback_value == 42);
+    CHECK(33, s->TakesCallback(0) == 0);
     // Unsupported method: logged by the bridge, returns zero.
-    CHECK(26, s->TakesCallback(0) == 0);
+    CHECK(34, s->Unmarshallable(0) == 0);
     BtVector vs[3] = {{1, 1, 1}, {2, 2, 2}, {3, 3, 3}};
     CHECK(27, s->SumVectors(vs, 3) == 18.0f);
     // Multiple inheritance on a host object: calls through the second base adjust `this`.
@@ -166,6 +171,8 @@ static int run_all() {
     // The base subobject goes back to the host as the native base pointer.
     CHECK(31, s->TakeB(mb) == 1);
     CHECK(32, s->GetMulti() == m);
+    IBtMulti *found[2] = {0, (IBtMulti *)1};
+    CHECK(35, s->FindMulti(found, 2) == m && found[0] == m && found[1] == 0);
     return 0;
 }
 

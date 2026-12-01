@@ -15,7 +15,7 @@ set(x86b_sdk_includes public common public/tier0 public/tier1 game/shared game/c
 list(TRANSFORM x86b_sdk_includes PREPEND "${X86B_SDK_ROOT}/")
 
 file(GLOB x86b_generated CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/generated/*.cpp")
-add_library(x86bridge_abi STATIC ${x86b_generated} runtime/sdk_weak.cpp)
+add_library(x86bridge_abi STATIC ${x86b_generated} runtime/sdk_weak.cpp runtime/sdk_conv.cpp)
 target_compile_features(x86bridge_abi PUBLIC cxx_std_17)
 target_compile_definitions(x86bridge_abi PRIVATE ${x86b_sdk_defines})
 target_include_directories(x86bridge_abi PUBLIC generated PRIVATE gen ${x86b_sdk_includes})
@@ -53,7 +53,11 @@ if(X86B_BUILD_TESTS)
   set_tests_properties(x86bridge-bridge PROPERTIES TIMEOUT 60)
 
   # Link check for the SDK adapters: every generated interface descriptor resolves.
-  add_executable(x86b_bridge_link_check tests/link_check.cpp)
+  add_executable(x86b_bridge_link_check tests/link_check.cpp tests/sdk_link_stubs.cpp)
+  target_compile_definitions(x86b_bridge_link_check PRIVATE ${x86b_sdk_defines})
+  target_include_directories(x86b_bridge_link_check PRIVATE gen ${x86b_sdk_includes})
+  target_include_directories(x86b_bridge_link_check SYSTEM PRIVATE /opt/homebrew/include /opt/homebrew/include/SDL2)
+  target_compile_options(x86b_bridge_link_check PRIVATE -fsigned-char -fms-extensions -Wno-everything)
   target_link_libraries(x86b_bridge_link_check PRIVATE x86bridge_abi)
   add_test(NAME x86bridge-bridge-link COMMAND x86b_bridge_link_check)
 endif()

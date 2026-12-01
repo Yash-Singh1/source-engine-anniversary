@@ -7,9 +7,25 @@
 #        policy: opaque string wstring buf podptr wbuf mirror factory iface iface_by_name handle int skip
 #                unsupported; method-level: retire param=<name>|this
 #
-# ---- types the layouts lane keeps in guest layout (docs/native-abi-layouts.md) ----
-mirror ConVar ConCommand ConCommandBase IConVar CCommand KeyValues bf_write bf_read
-mirror CGlobalVars CGlobalVarsBase edict_t CBaseEdict
+# ---- records the engine keeps in the mod's i386 layout (docs/native-abi-layouts.md) ----
+# Engine-owned (E) records live in the window; mod-owned (M) records are guest memory the
+# engine reads through i386 views. Either way a pointer crosses unchanged. ConVar and
+# friends cross as their window body: install TypeHooks "ConVar" etc. (see the adapters doc).
+mirror CGlobalVars CGlobalVarsBase edict_t CBaseEdict CSharedEdictChangeInfo IChangeInfoAccessor
+mirror ConVar ConCommand ConCommandBase IConVar KeyValues
+mirror CCheckTransmitInfo PVSInfo_t client_textmessage_t
+mirror studiohdr_t studiohdr2_t virtualmodel_t vcollide_t surfacedata_t dlight_t
+mirror CSaveRestoreData datamap_t typedescription_t
+mirror SendTable SendProp ServerClass RecvTable RecvProp ClientClass
+mirror CStandardSendProxies CStandardRecvProxies
+#
+# ---- per-call records with hand-written converters (runtime/sdk_conv.h) ----
+type CCommand* custom name=ccommand
+type bf_read* custom name=bfread
+type bf_write* custom name=bfwrite
+# CBaseHandle wraps one 32-bit index (unsigned long, 8 bytes on arm64).
+type CBaseHandle intlike get=ToInt()
+type CBaseHandle* intlike get=ToInt()
 #
 # ---- typedef policies ----
 type CreateInterfaceFn factory

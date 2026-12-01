@@ -114,7 +114,16 @@ struct HostService : IBtHostService {
     IBtHostService *Self() override { return this; }
     IBtGuestCallback *Echo(IBtGuestCallback *cb) override { return cb; }
     void *Query(const char *name) override { return strcmp(name, "BtHostService001") == 0 ? this : nullptr; }
-    int TakesCallback(void (*)(int)) override { return 99; }
+    int TakesCallback(void (*fn)(int)) override {
+        if (!fn) return 0;
+        fn(42);
+        return 1;
+    }
+    int Unmarshallable(int **) override { return 99; }
+    IBtMulti *FindMulti(IBtMulti **out, int count) override {
+        for (int i = 0; i < count; ++i) out[i] = i == 0 ? &multi : nullptr;
+        return &multi;
+    }
     float SumVectors(const BtVector *v, int count) override {
         float s = 0;
         for (int i = 0; i < count; ++i) s += v[i].x + v[i].y + v[i].z;
@@ -171,7 +180,7 @@ int main(int argc, char **argv) {
     CHECK(first_failure == 0);
     CHECK(service.printed == "-42|str|2.25|8589934592|beef|wé|   ab|Z");
     if (service.printed != "-42|str|2.25|8589934592|beef|wé|   ab|Z") fprintf(stderr, "printed: %s\n", service.printed.c_str());
-    CHECK(logged("unsupported IBtHostService::TakesCallback"));
+    CHECK(logged("unsupported IBtHostService::Unmarshallable"));
     CHECK(logged("bt_guest.dll+0x"));
 
     // Host -> guest.

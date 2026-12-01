@@ -1,7 +1,46 @@
 interface	direction	method	status	reason
-IAsyncFileFetch	g2h	Start(const FileAsyncRequest_t &, IAsyncFileFetch::Handle *, IThreadPool *)	unsupported	param 0 request (const FileAsyncRequest_t &): pointer to FileAsyncRequest_t with different layout
-IAsyncFileFetch	g2h	FinishSynchronous(IAsyncFileFetch::Handle)	heuristic	
-IAsyncFileFetch	g2h	Abort(IAsyncFileFetch::Handle)	heuristic	
+ConCommand	mirror	~	dtor	guest destructor call is ignored
+ConCommand	mirror	IsCommand() const	auto	
+ConCommand	mirror	IsFlagSet(int) const	auto	
+ConCommand	mirror	AddFlags(int)	auto	
+ConCommand	mirror	GetName() const	auto	
+ConCommand	mirror	GetHelpText() const	auto	
+ConCommand	mirror	IsRegistered() const	auto	
+ConCommand	mirror	GetDLLIdentifier() const	auto	
+ConCommand	mirror	Create(const char *, const char *, int)	auto	
+ConCommand	mirror	Init()	auto	
+ConCommand	mirror	AutoCompleteSuggest(const char *, CUtlVector<CUtlString> &)	unsupported	param 1 commands (CUtlVector<CUtlString> &): pointer to CUtlVector<CUtlString> with different layout
+ConCommand	mirror	CanAutoComplete()	auto	
+ConCommand	mirror	Dispatch(const CCommand &)	annotated	
+ConCommandBase	mirror	~	dtor	guest destructor call is ignored
+ConCommandBase	mirror	IsCommand() const	auto	
+ConCommandBase	mirror	IsFlagSet(int) const	auto	
+ConCommandBase	mirror	AddFlags(int)	auto	
+ConCommandBase	mirror	GetName() const	auto	
+ConCommandBase	mirror	GetHelpText() const	auto	
+ConCommandBase	mirror	IsRegistered() const	auto	
+ConCommandBase	mirror	GetDLLIdentifier() const	auto	
+ConCommandBase	mirror	Create(const char *, const char *, int)	auto	
+ConCommandBase	mirror	Init()	auto	
+ConVar	mirror	~	dtor	guest destructor call is ignored
+ConVar	mirror	IsCommand() const	auto	
+ConVar	mirror	IsFlagSet(int) const	auto	
+ConVar	mirror	AddFlags(int)	auto	
+ConVar	mirror	GetName() const	auto	
+ConVar	mirror	GetHelpText() const	auto	
+ConVar	mirror	IsRegistered() const	auto	
+ConVar	mirror	GetDLLIdentifier() const	auto	
+ConVar	mirror	Create(const char *, const char *, int)	auto	
+ConVar	mirror	Init()	unsupported	host method is private
+ConVar	mirror	InternalSetValue(const char *)	unsupported	host method is private
+ConVar	mirror	InternalSetFloatValue(float)	unsupported	host method is private
+ConVar	mirror	InternalSetIntValue(int)	unsupported	host method is private
+ConVar	mirror	ClampValue(float &)	unsupported	host method is private
+ConVar	mirror	ChangeStringValue(const char *, float)	unsupported	host method is private
+ConVar	mirror	Create(const char *, const char *, int, const char *, bool, float, bool, float, FnChangeCallback_t)	unsupported	host method is private
+ConVar	mirror	SetValue(int)	auto	
+ConVar	mirror	SetValue(float)	auto	
+ConVar	mirror	SetValue(const char *)	auto	
 IAsyncFileFetch	h2g	Start(const FileAsyncRequest_t &, IAsyncFileFetch::Handle *, IThreadPool *)	unsupported	param 0 request (const FileAsyncRequest_t &): pointer to FileAsyncRequest_t with different layout
 IAsyncFileFetch	h2g	FinishSynchronous(IAsyncFileFetch::Handle)	heuristic	
 IAsyncFileFetch	h2g	Abort(IAsyncFileFetch::Handle)	heuristic	
@@ -13,7 +52,7 @@ IBaseClientDLL	h2g	ReplayPostInit()	auto
 IBaseClientDLL	h2g	LevelInitPreEntity(const char *)	auto	
 IBaseClientDLL	h2g	LevelInitPostEntity()	auto	
 IBaseClientDLL	h2g	LevelShutdown()	auto	
-IBaseClientDLL	h2g	GetAllClasses()	unsupported	return ClientClass *: pointer to ClientClass with different layout
+IBaseClientDLL	h2g	GetAllClasses()	auto	
 IBaseClientDLL	h2g	HudVidInit()	auto	
 IBaseClientDLL	h2g	HudProcessInput(bool)	auto	
 IBaseClientDLL	h2g	HudUpdate(bool)	auto	
@@ -28,9 +67,9 @@ IBaseClientDLL	h2g	IN_OnMouseWheeled(int)	auto
 IBaseClientDLL	h2g	IN_KeyEvent(int, ButtonCode_t, const char *)	auto	
 IBaseClientDLL	h2g	CreateMove(int, float, bool)	auto	
 IBaseClientDLL	h2g	ExtraMouseSample(float, bool)	auto	
-IBaseClientDLL	h2g	WriteUsercmdDeltaToBuffer(bf_write *, int, int, bool)	auto	
-IBaseClientDLL	h2g	EncodeUserCmdToBuffer(bf_write &, int)	auto	
-IBaseClientDLL	h2g	DecodeUserCmdFromBuffer(bf_read &, int)	auto	
+IBaseClientDLL	h2g	WriteUsercmdDeltaToBuffer(bf_write *, int, int, bool)	annotated	
+IBaseClientDLL	h2g	EncodeUserCmdToBuffer(bf_write &, int)	annotated	
+IBaseClientDLL	h2g	DecodeUserCmdFromBuffer(bf_read &, int)	annotated	
 IBaseClientDLL	h2g	View_Render(vrect_t *)	unsupported	param 0 rect (vrect_t *): pointer to vrect_t with different layout
 IBaseClientDLL	h2g	RenderView(const CViewSetup &, int, int)	auto	
 IBaseClientDLL	h2g	View_Fade(ScreenFade_t *)	auto	
@@ -41,17 +80,17 @@ IBaseClientDLL	h2g	GetSpriteSize() const	auto
 IBaseClientDLL	h2g	VoiceStatus(int, qboolean)	auto	
 IBaseClientDLL	h2g	InstallStringTableCallback(const char *)	auto	
 IBaseClientDLL	h2g	FrameStageNotify(ClientFrameStage_t)	auto	
-IBaseClientDLL	h2g	DispatchUserMessage(int, bf_read &)	auto	
-IBaseClientDLL	h2g	SaveInit(int)	unsupported	return CSaveRestoreData *: pointer to CSaveRestoreData with different layout
-IBaseClientDLL	h2g	SaveWriteFields(CSaveRestoreData *, const char *, void *, datamap_t *, typedescription_t *, int)	unsupported	param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout
-IBaseClientDLL	h2g	SaveReadFields(CSaveRestoreData *, const char *, void *, datamap_t *, typedescription_t *, int)	unsupported	param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout
-IBaseClientDLL	h2g	PreSave(CSaveRestoreData *)	unsupported	param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout
-IBaseClientDLL	h2g	Save(CSaveRestoreData *)	unsupported	param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout
-IBaseClientDLL	h2g	WriteSaveHeaders(CSaveRestoreData *)	unsupported	param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout
-IBaseClientDLL	h2g	ReadRestoreHeaders(CSaveRestoreData *)	unsupported	param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout
-IBaseClientDLL	h2g	Restore(CSaveRestoreData *, bool)	unsupported	param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout
+IBaseClientDLL	h2g	DispatchUserMessage(int, bf_read &)	annotated	
+IBaseClientDLL	h2g	SaveInit(int)	auto	
+IBaseClientDLL	h2g	SaveWriteFields(CSaveRestoreData *, const char *, void *, datamap_t *, typedescription_t *, int)	heuristic	
+IBaseClientDLL	h2g	SaveReadFields(CSaveRestoreData *, const char *, void *, datamap_t *, typedescription_t *, int)	heuristic	
+IBaseClientDLL	h2g	PreSave(CSaveRestoreData *)	auto	
+IBaseClientDLL	h2g	Save(CSaveRestoreData *)	auto	
+IBaseClientDLL	h2g	WriteSaveHeaders(CSaveRestoreData *)	auto	
+IBaseClientDLL	h2g	ReadRestoreHeaders(CSaveRestoreData *)	auto	
+IBaseClientDLL	h2g	Restore(CSaveRestoreData *, bool)	auto	
 IBaseClientDLL	h2g	DispatchOnRestore()	auto	
-IBaseClientDLL	h2g	GetStandardRecvProxies()	unsupported	return CStandardRecvProxies *: pointer to CStandardRecvProxies with different layout
+IBaseClientDLL	h2g	GetStandardRecvProxies()	auto	
 IBaseClientDLL	h2g	WriteSaveGameScreenshot(const char *)	auto	
 IBaseClientDLL	h2g	EmitSentenceCloseCaption(const char *)	auto	
 IBaseClientDLL	h2g	EmitCloseCaption(const char *, float)	auto	
@@ -125,8 +164,8 @@ IClientEngineTools	g2h	VGui_PostRenderAllTools(int)	auto
 IClientEngineTools	g2h	IsThirdPersonCamera()	auto	
 IClientEngineTools	g2h	InToolMode()	auto	
 IClientEntity	g2h	~	dtor	guest destructor call is ignored
-IClientEntity	g2h	SetRefEHandle(const CBaseHandle &)	unsupported	param 0 handle (const CBaseHandle &): pointer to CBaseHandle with different layout
-IClientEntity	g2h	GetRefEHandle() const	unsupported	return const CBaseHandle &: pointer to CBaseHandle with different layout
+IClientEntity	g2h	SetRefEHandle(const CBaseHandle &)	annotated	
+IClientEntity	g2h	GetRefEHandle() const	unsupported	reference return of an int-like class
 IClientEntity	g2h	GetCollideable()	auto	
 IClientEntity	g2h	GetClientNetworkable()	auto	
 IClientEntity	g2h	GetClientRenderable()	auto	
@@ -183,7 +222,7 @@ IClientEntity	g2h	UsesFlexDelayedWeights()	auto
 IClientEntity	g2h	RecordToolMessage()	auto	
 IClientEntity	g2h	IgnoresZBuffer() const	auto	
 IClientEntity	g2h	Release()	auto	
-IClientEntity	g2h	GetClientClass()	unsupported	return ClientClass *: pointer to ClientClass with different layout
+IClientEntity	g2h	GetClientClass()	auto	
 IClientEntity	g2h	NotifyShouldTransmit(ShouldTransmitState_t)	auto	
 IClientEntity	g2h	OnPreDataChanged(DataUpdateType_t)	auto	
 IClientEntity	g2h	OnDataChanged(DataUpdateType_t)	auto	
@@ -191,7 +230,7 @@ IClientEntity	g2h	PreDataUpdate(DataUpdateType_t)	auto
 IClientEntity	g2h	PostDataUpdate(DataUpdateType_t)	auto	
 IClientEntity	g2h	IsDormant()	auto	
 IClientEntity	g2h	entindex() const	auto	
-IClientEntity	g2h	ReceiveMessage(int, bf_read &)	auto	
+IClientEntity	g2h	ReceiveMessage(int, bf_read &)	annotated	
 IClientEntity	g2h	GetDataTableBasePtr()	heuristic	
 IClientEntity	g2h	SetDestroyedOnRecreateEntities()	auto	
 IClientEntity	g2h	ClientThink()	auto	
@@ -208,8 +247,8 @@ IClientEntity	h2g	GetClientRenderable()	auto
 IClientEntity	h2g	GetIClientEntity()	auto	
 IClientEntity	h2g	GetBaseEntity()	auto	
 IClientEntity	h2g	GetClientThinkable()	auto	
-IClientEntity	h2g	SetRefEHandle(const CBaseHandle &)	unsupported	param 0 handle (const CBaseHandle &): pointer to CBaseHandle with different layout
-IClientEntity	h2g	GetRefEHandle() const	unsupported	return const CBaseHandle &: pointer to CBaseHandle with different layout
+IClientEntity	h2g	SetRefEHandle(const CBaseHandle &)	annotated	
+IClientEntity	h2g	GetRefEHandle() const	unsupported	reference return of an int-like class
 IClientEntity	h2g	GetIClientUnknown()	auto	
 IClientEntity	h2g	GetRenderOrigin()	auto	
 IClientEntity	h2g	GetRenderAngles()	auto	
@@ -255,7 +294,7 @@ IClientEntity	h2g	OnThreadedDrawSetup()	auto
 IClientEntity	h2g	UsesFlexDelayedWeights()	auto	
 IClientEntity	h2g	RecordToolMessage()	auto	
 IClientEntity	h2g	IgnoresZBuffer() const	auto	
-IClientEntity	h2g	GetClientClass()	unsupported	return ClientClass *: pointer to ClientClass with different layout
+IClientEntity	h2g	GetClientClass()	auto	
 IClientEntity	h2g	NotifyShouldTransmit(ShouldTransmitState_t)	auto	
 IClientEntity	h2g	OnPreDataChanged(DataUpdateType_t)	auto	
 IClientEntity	h2g	OnDataChanged(DataUpdateType_t)	auto	
@@ -263,17 +302,17 @@ IClientEntity	h2g	PreDataUpdate(DataUpdateType_t)	auto
 IClientEntity	h2g	PostDataUpdate(DataUpdateType_t)	auto	
 IClientEntity	h2g	IsDormant()	auto	
 IClientEntity	h2g	entindex() const	auto	
-IClientEntity	h2g	ReceiveMessage(int, bf_read &)	auto	
+IClientEntity	h2g	ReceiveMessage(int, bf_read &)	annotated	
 IClientEntity	h2g	GetDataTableBasePtr()	heuristic	
 IClientEntity	h2g	SetDestroyedOnRecreateEntities()	auto	
 IClientEntity	h2g	ClientThink()	auto	
 IClientEntity	h2g	GetThinkHandle()	auto	
 IClientEntity	h2g	SetThinkHandle(ClientThinkHandle_t)	auto	
 IClientEntityList	h2g	GetClientNetworkable(int)	auto	
-IClientEntityList	h2g	GetClientNetworkableFromHandle(CBaseHandle)	unsupported	param 0 hEnt (CBaseHandle): record CBaseHandle by value with different layout
-IClientEntityList	h2g	GetClientUnknownFromHandle(CBaseHandle)	unsupported	param 0 hEnt (CBaseHandle): record CBaseHandle by value with different layout
+IClientEntityList	h2g	GetClientNetworkableFromHandle(CBaseHandle)	annotated	
+IClientEntityList	h2g	GetClientUnknownFromHandle(CBaseHandle)	annotated	
 IClientEntityList	h2g	GetClientEntity(int)	auto	
-IClientEntityList	h2g	GetClientEntityFromHandle(CBaseHandle)	unsupported	param 0 hEnt (CBaseHandle): record CBaseHandle by value with different layout
+IClientEntityList	h2g	GetClientEntityFromHandle(CBaseHandle)	annotated	
 IClientEntityList	h2g	NumberOfEntities(bool)	auto	
 IClientEntityList	h2g	GetHighestEntityIndex()	auto	
 IClientEntityList	h2g	SetMaxEntities(int)	auto	
@@ -284,7 +323,7 @@ IClientLeafSystemEngine	h2g	AddRenderableToLeaves(ClientRenderHandle_t, int, uns
 IClientLeafSystemEngine	h2g	ChangeRenderableRenderGroup(ClientRenderHandle_t, RenderGroup_t)	auto	
 IClientNetworkable	g2h	GetIClientUnknown()	auto	
 IClientNetworkable	g2h	Release()	auto	
-IClientNetworkable	g2h	GetClientClass()	unsupported	return ClientClass *: pointer to ClientClass with different layout
+IClientNetworkable	g2h	GetClientClass()	auto	
 IClientNetworkable	g2h	NotifyShouldTransmit(ShouldTransmitState_t)	auto	
 IClientNetworkable	g2h	OnPreDataChanged(DataUpdateType_t)	auto	
 IClientNetworkable	g2h	OnDataChanged(DataUpdateType_t)	auto	
@@ -292,12 +331,12 @@ IClientNetworkable	g2h	PreDataUpdate(DataUpdateType_t)	auto
 IClientNetworkable	g2h	PostDataUpdate(DataUpdateType_t)	auto	
 IClientNetworkable	g2h	IsDormant()	auto	
 IClientNetworkable	g2h	entindex() const	auto	
-IClientNetworkable	g2h	ReceiveMessage(int, bf_read &)	auto	
+IClientNetworkable	g2h	ReceiveMessage(int, bf_read &)	annotated	
 IClientNetworkable	g2h	GetDataTableBasePtr()	heuristic	
 IClientNetworkable	g2h	SetDestroyedOnRecreateEntities()	auto	
 IClientNetworkable	h2g	GetIClientUnknown()	auto	
 IClientNetworkable	h2g	Release()	auto	
-IClientNetworkable	h2g	GetClientClass()	unsupported	return ClientClass *: pointer to ClientClass with different layout
+IClientNetworkable	h2g	GetClientClass()	auto	
 IClientNetworkable	h2g	NotifyShouldTransmit(ShouldTransmitState_t)	auto	
 IClientNetworkable	h2g	OnPreDataChanged(DataUpdateType_t)	auto	
 IClientNetworkable	h2g	OnDataChanged(DataUpdateType_t)	auto	
@@ -305,7 +344,7 @@ IClientNetworkable	h2g	PreDataUpdate(DataUpdateType_t)	auto
 IClientNetworkable	h2g	PostDataUpdate(DataUpdateType_t)	auto	
 IClientNetworkable	h2g	IsDormant()	auto	
 IClientNetworkable	h2g	entindex() const	auto	
-IClientNetworkable	h2g	ReceiveMessage(int, bf_read &)	auto	
+IClientNetworkable	h2g	ReceiveMessage(int, bf_read &)	annotated	
 IClientNetworkable	h2g	GetDataTableBasePtr()	heuristic	
 IClientNetworkable	h2g	SetDestroyedOnRecreateEntities()	auto	
 IClientRenderable	g2h	GetIClientUnknown()	auto	
@@ -429,7 +468,7 @@ IClientTools	h2g	UpdateProjectedTexture(ClientShadowHandle_t, bool)	auto
 IClientTools	h2g	DrawSprite(IClientRenderable *, float, float, int, int, const Color &, float, int *)	auto	
 IClientTools	h2g	GetLocalPlayer()	heuristic	
 IClientTools	h2g	GetLocalPlayerEyePosition(Vector &, QAngle &, float &)	auto	
-IClientTools	h2g	CreateShadow(CBaseHandle, int)	unsupported	param 0 handle (CBaseHandle): record CBaseHandle by value with different layout
+IClientTools	h2g	CreateShadow(CBaseHandle, int)	annotated	
 IClientTools	h2g	DestroyShadow(ClientShadowHandle_t)	auto	
 IClientTools	h2g	CreateFlashlight(const FlashlightState_t &)	unsupported	param 0 lightState (const FlashlightState_t &): pointer to FlashlightState_t with different layout
 IClientTools	h2g	DestroyFlashlight(ClientShadowHandle_t)	auto	
@@ -454,8 +493,8 @@ IClientTools	h2g	PostToolMessage(KeyValues *)	auto
 IClientTools	h2g	EnableParticleSystems(bool)	auto	
 IClientTools	h2g	IsRenderingThirdPerson() const	auto	
 IClientUnknown	g2h	~	dtor	guest destructor call is ignored
-IClientUnknown	g2h	SetRefEHandle(const CBaseHandle &)	unsupported	param 0 handle (const CBaseHandle &): pointer to CBaseHandle with different layout
-IClientUnknown	g2h	GetRefEHandle() const	unsupported	return const CBaseHandle &: pointer to CBaseHandle with different layout
+IClientUnknown	g2h	SetRefEHandle(const CBaseHandle &)	annotated	
+IClientUnknown	g2h	GetRefEHandle() const	unsupported	reference return of an int-like class
 IClientUnknown	g2h	GetCollideable()	auto	
 IClientUnknown	g2h	GetClientNetworkable()	auto	
 IClientUnknown	g2h	GetClientRenderable()	auto	
@@ -468,8 +507,8 @@ IClientUnknown	h2g	GetClientRenderable()	auto
 IClientUnknown	h2g	GetIClientEntity()	auto	
 IClientUnknown	h2g	GetBaseEntity()	auto	
 IClientUnknown	h2g	GetClientThinkable()	auto	
-IClientUnknown	h2g	SetRefEHandle(const CBaseHandle &)	unsupported	param 0 handle (const CBaseHandle &): pointer to CBaseHandle with different layout
-IClientUnknown	h2g	GetRefEHandle() const	unsupported	return const CBaseHandle &: pointer to CBaseHandle with different layout
+IClientUnknown	h2g	SetRefEHandle(const CBaseHandle &)	annotated	
+IClientUnknown	h2g	GetRefEHandle() const	unsupported	reference return of an int-like class
 IClientVirtualReality	h2g	Connect(CreateInterfaceFn)	annotated	
 IClientVirtualReality	h2g	Disconnect()	auto	
 IClientVirtualReality	h2g	QueryInterface(const char *)	annotated	
@@ -535,7 +574,6 @@ IConCommandBaseAccessor	h2g	RegisterConCommandBase(ConCommandBase *)	auto
 IConsoleDisplayFunc	h2g	ColorPrint(const Color &, const char *)	auto	
 IConsoleDisplayFunc	h2g	Print(const char *)	auto	
 IConsoleDisplayFunc	h2g	DPrint(const char *)	auto	
-IConvexInfo	g2h	GetContents(int)	auto	
 IConvexInfo	h2g	GetContents(int)	auto	
 ICvar	g2h	Connect(CreateInterfaceFn)	annotated	
 ICvar	g2h	Disconnect()	auto	
@@ -555,8 +593,8 @@ ICvar	g2h	FindCommand(const char *) const	auto
 ICvar	g2h	FindCommand(const char *)	auto	
 ICvar	g2h	GetCommands() const	auto	
 ICvar	g2h	GetCommands()	auto	
-ICvar	g2h	InstallGlobalChangeCallback(FnChangeCallback_t)	unsupported	param 0 callback (FnChangeCallback_t): function pointer FnChangeCallback_t needs an annotation
-ICvar	g2h	RemoveGlobalChangeCallback(FnChangeCallback_t)	unsupported	param 0 callback (FnChangeCallback_t): function pointer FnChangeCallback_t needs an annotation
+ICvar	g2h	InstallGlobalChangeCallback(FnChangeCallback_t)	auto	
+ICvar	g2h	RemoveGlobalChangeCallback(FnChangeCallback_t)	auto	
 ICvar	g2h	CallGlobalChangeCallbacks(ConVar *, const char *, float)	auto	
 ICvar	g2h	InstallConsoleDisplayFunc(IConsoleDisplayFunc *)	auto	
 ICvar	g2h	RemoveConsoleDisplayFunc(IConsoleDisplayFunc *)	auto	
@@ -571,7 +609,7 @@ ICvar	g2h	QueueMaterialThreadSetValue(ConVar *, int)	auto
 ICvar	g2h	QueueMaterialThreadSetValue(ConVar *, const char *)	auto	
 ICvar	g2h	HasQueuedMaterialThreadConVarSets() const	auto	
 ICvar	g2h	ProcessQueuedMaterialThreadConVarSets()	auto	
-ICvar	g2h	FactoryInternalIterator()	unsupported	host method is protected
+ICvar	g2h	FactoryInternalIterator()	unsupported	return ICvar::ICVarIteratorInternal *: polymorphic ICvar::ICVarIteratorInternal is not bridged
 ICvarQuery	h2g	AreConVarsLinkable(const ConVar *, const ConVar *)	auto	
 ICvarQuery	h2g	Connect(CreateInterfaceFn)	annotated	
 ICvarQuery	h2g	Disconnect()	auto	
@@ -601,9 +639,9 @@ IDataCacheSection	g2h	SetLimits(const DataCacheLimits_t &)	auto
 IDataCacheSection	g2h	SetOptions(unsigned int)	auto	
 IDataCacheSection	g2h	GetStatus(DataCacheStatus_t *, DataCacheLimits_t *)	auto	
 IDataCacheSection	g2h	EnsureCapacity(unsigned int, unsigned int)	auto	
-IDataCacheSection	g2h	Add(DataCacheClientID_t, const void *, unsigned int, DataCacheHandle_t *)	unsupported	param 3 pHandle (DataCacheHandle_t *): pointer to pointer DataCacheHandle_t * needs an annotation
+IDataCacheSection	g2h	Add(DataCacheClientID_t, const void *, unsigned int, DataCacheHandle_t *)	annotated	
 IDataCacheSection	g2h	Find(DataCacheClientID_t)	annotated	
-IDataCacheSection	g2h	Remove(DataCacheHandle_t, const void **, unsigned int *, bool)	unsupported	param 1 ppItemData (const void **): pointer to pointer const void ** needs an annotation
+IDataCacheSection	g2h	Remove(DataCacheHandle_t, const void **, unsigned int *, bool)	heuristic	
 IDataCacheSection	g2h	IsPresent(DataCacheHandle_t)	auto	
 IDataCacheSection	g2h	Lock(DataCacheHandle_t)	heuristic	
 IDataCacheSection	g2h	Unlock(DataCacheHandle_t)	auto	
@@ -624,7 +662,7 @@ IDataCacheSection	g2h	OutputReport(DataCacheReportType_t)	auto
 IDataCacheSection	g2h	UpdateSize(DataCacheHandle_t, unsigned int)	auto	
 IDataCacheSection	g2h	LockMutex()	auto	
 IDataCacheSection	g2h	UnlockMutex()	auto	
-IDataCacheSection	g2h	AddEx(DataCacheClientID_t, const void *, unsigned int, unsigned int, DataCacheHandle_t *)	unsupported	param 4 pHandle (DataCacheHandle_t *): pointer to pointer DataCacheHandle_t * needs an annotation
+IDataCacheSection	g2h	AddEx(DataCacheClientID_t, const void *, unsigned int, unsigned int, DataCacheHandle_t *)	annotated	
 IDebugTextureInfo	g2h	EnableDebugTextureList(bool)	auto	
 IDebugTextureInfo	g2h	EnableGetAllTextures(bool)	auto	
 IDebugTextureInfo	g2h	GetDebugTextureList()	auto	
@@ -652,7 +690,7 @@ IEngineSound	g2h	GetActiveSounds(CUtlVector<SndInfo_t> &)	unsupported	param 0 sn
 IEngineSound	g2h	PrecacheSentenceGroup(const char *)	auto	
 IEngineSound	g2h	NotifyBeginMoviePlayback()	auto	
 IEngineSound	g2h	NotifyEndMoviePlayback()	auto	
-IEngineTrace	g2h	GetPointContents(const Vector &, IHandleEntity **)	unsupported	param 1 ppEntity (IHandleEntity **): pointer to pointer IHandleEntity ** needs an annotation
+IEngineTrace	g2h	GetPointContents(const Vector &, IHandleEntity **)	heuristic	
 IEngineTrace	g2h	GetPointContents_Collideable(ICollideable *, const Vector &)	auto	
 IEngineTrace	g2h	ClipRayToEntity(const Ray_t &, unsigned int, IHandleEntity *, trace_t *)	unsupported	param 3 pTrace (trace_t *): pointer to CGameTrace with different layout
 IEngineTrace	g2h	ClipRayToCollideable(const Ray_t &, unsigned int, ICollideable *, trace_t *)	unsupported	param 3 pTrace (trace_t *): pointer to CGameTrace with different layout
@@ -673,8 +711,6 @@ IEngineTrace	g2h	GetLeafContainingPoint(const Vector &)	auto
 IEngineVGui	g2h	~	dtor	guest destructor call is ignored
 IEngineVGui	g2h	GetPanel(VGuiPanel_t)	annotated	
 IEngineVGui	g2h	IsGameUIVisible()	auto	
-IEngineVGui	h2g	GetPanel(VGuiPanel_t)	annotated	
-IEngineVGui	h2g	IsGameUIVisible()	auto	
 IEntityEnumerator	h2g	EnumEntity(IHandleEntity *)	auto	
 IFileSystem	g2h	Connect(CreateInterfaceFn)	annotated	
 IFileSystem	g2h	Disconnect()	auto	
@@ -699,7 +735,7 @@ IFileSystem	g2h	FileTimeToString(char *, int, long)	heuristic
 IFileSystem	g2h	SetBufferSize(FileHandle_t, unsigned int)	annotated	
 IFileSystem	g2h	IsOk(FileHandle_t)	annotated	
 IFileSystem	g2h	EndOfFile(FileHandle_t)	annotated	
-IFileSystem	g2h	ReadLine(char *, int, FileHandle_t)	unsupported	return char *: returns a mutable char *
+IFileSystem	g2h	ReadLine(char *, int, FileHandle_t)	annotated	
 IFileSystem	g2h	FPrintf(FileHandle_t, const char *, ...)	annotated	
 IFileSystem	g2h	LoadModule(const char *, const char *, bool)	auto	
 IFileSystem	g2h	UnloadModule(CSysModule *)	auto	
@@ -712,7 +748,7 @@ IFileSystem	g2h	GetLocalPath(const char *, char *, int)	heuristic
 IFileSystem	g2h	FullPathToRelativePath(const char *, char *, int)	heuristic	
 IFileSystem	g2h	GetCurrentDirectory(char *, int)	heuristic	
 IFileSystem	g2h	FindOrAddFileName(const char *)	heuristic	
-IFileSystem	g2h	String(const FileNameHandle_t &, char *, int)	unsupported	param 0 handle (const FileNameHandle_t &): pointer to pointer const FileNameHandle_t & needs an annotation
+IFileSystem	g2h	String(const FileNameHandle_t &, char *, int)	heuristic	
 IFileSystem	g2h	AsyncReadMultiple(const FileAsyncRequest_t *, int, FSAsyncControl_t *)	unsupported	param 0 pRequests (const FileAsyncRequest_t *): pointer to FileAsyncRequest_t with different layout
 IFileSystem	g2h	AsyncAppend(const char *, const void *, int, bool, FSAsyncControl_t *)	unsupported	param 4 pControl (FSAsyncControl_t *): pointer to pointer FSAsyncControl_t * needs an annotation
 IFileSystem	g2h	AsyncAppendFile(const char *, const char *, FSAsyncControl_t *)	unsupported	param 2 pControl (FSAsyncControl_t *): pointer to pointer FSAsyncControl_t * needs an annotation
@@ -726,7 +762,7 @@ IFileSystem	g2h	AsyncRemoveFetcher(IAsyncFileFetch *)	auto
 IFileSystem	g2h	AsyncBeginRead(const char *, FSAsyncFile_t *)	unsupported	param 1 phFile (FSAsyncFile_t *): pointer to pointer FSAsyncFile_t * needs an annotation
 IFileSystem	g2h	AsyncEndRead(FSAsyncFile_t)	auto	
 IFileSystem	g2h	AsyncFinish(FSAsyncControl_t, bool)	auto	
-IFileSystem	g2h	AsyncGetResult(FSAsyncControl_t, void **, int *)	unsupported	param 1 ppData (void **): pointer to pointer void ** needs an annotation
+IFileSystem	g2h	AsyncGetResult(FSAsyncControl_t, void **, int *)	heuristic	
 IFileSystem	g2h	AsyncAbort(FSAsyncControl_t)	auto	
 IFileSystem	g2h	AsyncStatus(FSAsyncControl_t)	auto	
 IFileSystem	g2h	AsyncSetPriority(FSAsyncControl_t, int)	auto	
@@ -740,14 +776,14 @@ IFileSystem	g2h	IsFileImmediatelyAvailable(const char *)	auto
 IFileSystem	g2h	GetLocalCopy(const char *)	auto	
 IFileSystem	g2h	PrintOpenedFiles()	auto	
 IFileSystem	g2h	PrintSearchPaths()	auto	
-IFileSystem	g2h	SetWarningFunc(void (*)(const char *, ...))	unsupported	param 0 pfnWarning (void (*)(const char *, ...)): function pointer void (*)(const char *, ...) needs an annotation
+IFileSystem	g2h	SetWarningFunc(void (*)(const char *, ...))	auto	
 IFileSystem	g2h	SetWarningLevel(FileWarningLevel_t)	auto	
-IFileSystem	g2h	AddLoggingFunc(void (*)(const char *, const char *))	unsupported	param 0 pfnLogFunc (void (*)(const char *, const char *)): function pointer void (*)(const char *, const char *) needs an annotation
-IFileSystem	g2h	RemoveLoggingFunc(FileSystemLoggingFunc_t)	unsupported	param 0 logFunc (FileSystemLoggingFunc_t): function pointer FileSystemLoggingFunc_t needs an annotation
+IFileSystem	g2h	AddLoggingFunc(void (*)(const char *, const char *))	auto	
+IFileSystem	g2h	RemoveLoggingFunc(FileSystemLoggingFunc_t)	auto	
 IFileSystem	g2h	GetFilesystemStatistics()	unsupported	return const FileSystemStatistics *: pointer to FileSystemStatistics with different layout
 IFileSystem	g2h	OpenEx(const char *, const char *, unsigned int, const char *, char **)	unsupported	param 4 ppszResolvedFilename (char **): pointer to pointer char ** needs an annotation
 IFileSystem	g2h	ReadEx(void *, int, int, FileHandle_t)	annotated	
-IFileSystem	g2h	ReadFileEx(const char *, const char *, void **, bool, bool, int, int, FSAllocFunc_t)	unsupported	param 2 ppBuf (void **): pointer to pointer void ** needs an annotation
+IFileSystem	g2h	ReadFileEx(const char *, const char *, void **, bool, bool, int, int, FSAllocFunc_t)	heuristic	
 IFileSystem	g2h	FindFileName(const char *)	heuristic	
 IFileSystem	g2h	SetupPreloadData()	auto	
 IFileSystem	g2h	DiscardPreloadData()	auto	
@@ -766,20 +802,20 @@ IFileSystem	g2h	FreeOptimalReadBuffer(void *)	heuristic
 IFileSystem	g2h	BeginMapAccess()	auto	
 IFileSystem	g2h	EndMapAccess()	auto	
 IFileSystem	g2h	FullPathToRelativePathEx(const char *, const char *, char *, int)	heuristic	
-IFileSystem	g2h	GetPathIndex(const FileNameHandle_t &)	unsupported	param 0 handle (const FileNameHandle_t &): pointer to pointer const FileNameHandle_t & needs an annotation
+IFileSystem	g2h	GetPathIndex(const FileNameHandle_t &)	auto	
 IFileSystem	g2h	GetPathTime(const char *, const char *)	heuristic	
 IFileSystem	g2h	GetDVDMode()	auto	
 IFileSystem	g2h	EnableWhitelistFileTracking(bool, bool, bool)	auto	
-IFileSystem	g2h	RegisterFileWhitelist(IPureServerWhitelist *, IFileList **)	unsupported	param 1 pFilesToReload (IFileList **): pointer to pointer IFileList ** needs an annotation
+IFileSystem	g2h	RegisterFileWhitelist(IPureServerWhitelist *, IFileList **)	heuristic	
 IFileSystem	g2h	MarkAllCRCsUnverified()	auto	
 IFileSystem	g2h	CacheFileCRCs(const char *, ECacheCRCType, IFileList *)	auto	
 IFileSystem	g2h	CheckCachedFileHash(const char *, const char *, int, FileHash_t *)	auto	
 IFileSystem	g2h	GetUnverifiedFileHashes(CUnverifiedFileHash *, int)	auto	
 IFileSystem	g2h	GetWhitelistSpewFlags()	auto	
 IFileSystem	g2h	SetWhitelistSpewFlags(int)	auto	
-IFileSystem	g2h	InstallDirtyDiskReportFunc(FSDirtyDiskReportFunc_t)	unsupported	param 0 func (FSDirtyDiskReportFunc_t): function pointer FSDirtyDiskReportFunc_t needs an annotation
+IFileSystem	g2h	InstallDirtyDiskReportFunc(FSDirtyDiskReportFunc_t)	auto	
 IFileSystem	g2h	CreateFileCache()	heuristic	
-IFileSystem	g2h	AddFilesToFileCache(FileCacheHandle_t, const char **, int, const char *)	unsupported	param 1 ppFileNames (const char **): pointer to pointer const char ** needs an annotation
+IFileSystem	g2h	AddFilesToFileCache(FileCacheHandle_t, const char **, int, const char *)	heuristic	
 IFileSystem	g2h	IsFileCacheFileLoaded(FileCacheHandle_t, const char *)	heuristic	
 IFileSystem	g2h	IsFileCacheLoaded(FileCacheHandle_t)	heuristic	
 IFileSystem	g2h	DestroyFileCache(FileCacheHandle_t)	heuristic	
@@ -805,146 +841,6 @@ IFileSystem	g2h	GetFileTime(const char *, const char *)	heuristic
 IFileSystem	g2h	ReadFile(const char *, const char *, CUtlBuffer &, int, int, FSAllocFunc_t)	unsupported	param 2 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout
 IFileSystem	g2h	WriteFile(const char *, const char *, CUtlBuffer &)	unsupported	param 2 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout
 IFileSystem	g2h	UnzipFile(const char *, const char *, const char *)	auto	
-IFileSystem	h2g	IsSteam() const	auto	
-IFileSystem	h2g	MountSteamContent(int)	auto	
-IFileSystem	h2g	AddSearchPath(const char *, const char *, SearchPathAdd_t)	auto	
-IFileSystem	h2g	RemoveSearchPath(const char *, const char *)	auto	
-IFileSystem	h2g	RemoveAllSearchPaths()	auto	
-IFileSystem	h2g	RemoveSearchPaths(const char *)	auto	
-IFileSystem	h2g	MarkPathIDByRequestOnly(const char *, bool)	auto	
-IFileSystem	h2g	RelativePathToFullPath(const char *, const char *, char *, int, PathTypeFilter_t, PathTypeQuery_t *)	heuristic	
-IFileSystem	h2g	GetSearchPath(const char *, bool, char *, int)	heuristic	
-IFileSystem	h2g	AddPackFile(const char *, const char *)	auto	
-IFileSystem	h2g	RemoveFile(const char *, const char *)	auto	
-IFileSystem	h2g	RenameFile(const char *, const char *, const char *)	auto	
-IFileSystem	h2g	CreateDirHierarchy(const char *, const char *)	auto	
-IFileSystem	h2g	IsDirectory(const char *, const char *)	auto	
-IFileSystem	h2g	FileTimeToString(char *, int, long)	heuristic	
-IFileSystem	h2g	SetBufferSize(FileHandle_t, unsigned int)	annotated	
-IFileSystem	h2g	IsOk(FileHandle_t)	annotated	
-IFileSystem	h2g	EndOfFile(FileHandle_t)	annotated	
-IFileSystem	h2g	ReadLine(char *, int, FileHandle_t)	unsupported	return char *: returns a mutable char *
-IFileSystem	h2g	FPrintf(FileHandle_t, const char *, ...)	annotated	
-IFileSystem	h2g	LoadModule(const char *, const char *, bool)	auto	
-IFileSystem	h2g	UnloadModule(CSysModule *)	auto	
-IFileSystem	h2g	FindFirst(const char *, FileFindHandle_t *)	auto	
-IFileSystem	h2g	FindNext(FileFindHandle_t)	annotated	
-IFileSystem	h2g	FindIsDirectory(FileFindHandle_t)	annotated	
-IFileSystem	h2g	FindClose(FileFindHandle_t)	annotated	
-IFileSystem	h2g	FindFirstEx(const char *, const char *, FileFindHandle_t *)	auto	
-IFileSystem	h2g	GetLocalPath(const char *, char *, int)	heuristic	
-IFileSystem	h2g	FullPathToRelativePath(const char *, char *, int)	heuristic	
-IFileSystem	h2g	GetCurrentDirectory(char *, int)	heuristic	
-IFileSystem	h2g	FindOrAddFileName(const char *)	heuristic	
-IFileSystem	h2g	String(const FileNameHandle_t &, char *, int)	unsupported	param 0 handle (const FileNameHandle_t &): pointer to pointer const FileNameHandle_t & needs an annotation
-IFileSystem	h2g	AsyncReadMultiple(const FileAsyncRequest_t *, int, FSAsyncControl_t *)	unsupported	param 0 pRequests (const FileAsyncRequest_t *): pointer to FileAsyncRequest_t with different layout
-IFileSystem	h2g	AsyncAppend(const char *, const void *, int, bool, FSAsyncControl_t *)	unsupported	param 4 pControl (FSAsyncControl_t *): pointer to pointer FSAsyncControl_t * needs an annotation
-IFileSystem	h2g	AsyncAppendFile(const char *, const char *, FSAsyncControl_t *)	unsupported	param 2 pControl (FSAsyncControl_t *): pointer to pointer FSAsyncControl_t * needs an annotation
-IFileSystem	h2g	AsyncFinishAll(int)	auto	
-IFileSystem	h2g	AsyncFinishAllWrites()	auto	
-IFileSystem	h2g	AsyncFlush()	auto	
-IFileSystem	h2g	AsyncSuspend()	auto	
-IFileSystem	h2g	AsyncResume()	auto	
-IFileSystem	h2g	AsyncAddFetcher(IAsyncFileFetch *)	auto	
-IFileSystem	h2g	AsyncRemoveFetcher(IAsyncFileFetch *)	auto	
-IFileSystem	h2g	AsyncBeginRead(const char *, FSAsyncFile_t *)	unsupported	param 1 phFile (FSAsyncFile_t *): pointer to pointer FSAsyncFile_t * needs an annotation
-IFileSystem	h2g	AsyncEndRead(FSAsyncFile_t)	auto	
-IFileSystem	h2g	AsyncFinish(FSAsyncControl_t, bool)	auto	
-IFileSystem	h2g	AsyncGetResult(FSAsyncControl_t, void **, int *)	unsupported	param 1 ppData (void **): pointer to pointer void ** needs an annotation
-IFileSystem	h2g	AsyncAbort(FSAsyncControl_t)	auto	
-IFileSystem	h2g	AsyncStatus(FSAsyncControl_t)	auto	
-IFileSystem	h2g	AsyncSetPriority(FSAsyncControl_t, int)	auto	
-IFileSystem	h2g	AsyncAddRef(FSAsyncControl_t)	auto	
-IFileSystem	h2g	AsyncRelease(FSAsyncControl_t)	auto	
-IFileSystem	h2g	WaitForResources(const char *)	auto	
-IFileSystem	h2g	GetWaitForResourcesProgress(WaitForResourcesHandle_t, float *, bool *)	auto	
-IFileSystem	h2g	CancelWaitForResources(WaitForResourcesHandle_t)	auto	
-IFileSystem	h2g	HintResourceNeed(const char *, int)	auto	
-IFileSystem	h2g	IsFileImmediatelyAvailable(const char *)	auto	
-IFileSystem	h2g	GetLocalCopy(const char *)	auto	
-IFileSystem	h2g	PrintOpenedFiles()	auto	
-IFileSystem	h2g	PrintSearchPaths()	auto	
-IFileSystem	h2g	SetWarningFunc(void (*)(const char *, ...))	unsupported	param 0 pfnWarning (void (*)(const char *, ...)): function pointer void (*)(const char *, ...) needs an annotation
-IFileSystem	h2g	SetWarningLevel(FileWarningLevel_t)	auto	
-IFileSystem	h2g	AddLoggingFunc(void (*)(const char *, const char *))	unsupported	param 0 pfnLogFunc (void (*)(const char *, const char *)): function pointer void (*)(const char *, const char *) needs an annotation
-IFileSystem	h2g	RemoveLoggingFunc(FileSystemLoggingFunc_t)	unsupported	param 0 logFunc (FileSystemLoggingFunc_t): function pointer FileSystemLoggingFunc_t needs an annotation
-IFileSystem	h2g	GetFilesystemStatistics()	unsupported	return const FileSystemStatistics *: pointer to FileSystemStatistics with different layout
-IFileSystem	h2g	OpenEx(const char *, const char *, unsigned int, const char *, char **)	unsupported	param 4 ppszResolvedFilename (char **): pointer to pointer char ** needs an annotation
-IFileSystem	h2g	ReadEx(void *, int, int, FileHandle_t)	annotated	
-IFileSystem	h2g	ReadFileEx(const char *, const char *, void **, bool, bool, int, int, FSAllocFunc_t)	unsupported	param 2 ppBuf (void **): pointer to pointer void ** needs an annotation
-IFileSystem	h2g	FindFileName(const char *)	heuristic	
-IFileSystem	h2g	SetupPreloadData()	auto	
-IFileSystem	h2g	DiscardPreloadData()	auto	
-IFileSystem	h2g	LoadCompiledKeyValues(IFileSystem::KeyValuesPreloadType_t, const char *)	auto	
-IFileSystem	h2g	LoadKeyValues(IFileSystem::KeyValuesPreloadType_t, const char *, const char *)	auto	
-IFileSystem	h2g	LoadKeyValues(KeyValues &, IFileSystem::KeyValuesPreloadType_t, const char *, const char *)	auto	
-IFileSystem	h2g	ExtractRootKeyName(IFileSystem::KeyValuesPreloadType_t, char *, size_t, const char *, const char *)	annotated	
-IFileSystem	h2g	AsyncWrite(const char *, const void *, int, bool, bool, FSAsyncControl_t *)	unsupported	param 5 pControl (FSAsyncControl_t *): pointer to pointer FSAsyncControl_t * needs an annotation
-IFileSystem	h2g	AsyncWriteFile(const char *, const CUtlBuffer *, int, bool, bool, FSAsyncControl_t *)	unsupported	param 1 pSrc (const CUtlBuffer *): pointer to CUtlBuffer with different layout
-IFileSystem	h2g	AsyncReadMultipleCreditAlloc(const FileAsyncRequest_t *, int, const char *, int, FSAsyncControl_t *)	unsupported	param 0 pRequests (const FileAsyncRequest_t *): pointer to FileAsyncRequest_t with different layout
-IFileSystem	h2g	GetFileTypeForFullPath(const char *, wchar_t *, size_t)	annotated	
-IFileSystem	h2g	ReadToBuffer(FileHandle_t, CUtlBuffer &, int, FSAllocFunc_t)	unsupported	param 1 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout
-IFileSystem	h2g	GetOptimalIOConstraints(FileHandle_t, unsigned int *, unsigned int *, unsigned int *)	annotated	
-IFileSystem	h2g	AllocOptimalReadBuffer(FileHandle_t, unsigned int, unsigned int)	annotated	
-IFileSystem	h2g	FreeOptimalReadBuffer(void *)	heuristic	
-IFileSystem	h2g	BeginMapAccess()	auto	
-IFileSystem	h2g	EndMapAccess()	auto	
-IFileSystem	h2g	FullPathToRelativePathEx(const char *, const char *, char *, int)	heuristic	
-IFileSystem	h2g	GetPathIndex(const FileNameHandle_t &)	unsupported	param 0 handle (const FileNameHandle_t &): pointer to pointer const FileNameHandle_t & needs an annotation
-IFileSystem	h2g	GetPathTime(const char *, const char *)	heuristic	
-IFileSystem	h2g	GetDVDMode()	auto	
-IFileSystem	h2g	EnableWhitelistFileTracking(bool, bool, bool)	auto	
-IFileSystem	h2g	RegisterFileWhitelist(IPureServerWhitelist *, IFileList **)	unsupported	param 1 pFilesToReload (IFileList **): pointer to pointer IFileList ** needs an annotation
-IFileSystem	h2g	MarkAllCRCsUnverified()	auto	
-IFileSystem	h2g	CacheFileCRCs(const char *, ECacheCRCType, IFileList *)	auto	
-IFileSystem	h2g	CheckCachedFileHash(const char *, const char *, int, FileHash_t *)	auto	
-IFileSystem	h2g	GetUnverifiedFileHashes(CUnverifiedFileHash *, int)	auto	
-IFileSystem	h2g	GetWhitelistSpewFlags()	auto	
-IFileSystem	h2g	SetWhitelistSpewFlags(int)	auto	
-IFileSystem	h2g	InstallDirtyDiskReportFunc(FSDirtyDiskReportFunc_t)	unsupported	param 0 func (FSDirtyDiskReportFunc_t): function pointer FSDirtyDiskReportFunc_t needs an annotation
-IFileSystem	h2g	CreateFileCache()	heuristic	
-IFileSystem	h2g	AddFilesToFileCache(FileCacheHandle_t, const char **, int, const char *)	unsupported	param 1 ppFileNames (const char **): pointer to pointer const char ** needs an annotation
-IFileSystem	h2g	IsFileCacheFileLoaded(FileCacheHandle_t, const char *)	heuristic	
-IFileSystem	h2g	IsFileCacheLoaded(FileCacheHandle_t)	heuristic	
-IFileSystem	h2g	DestroyFileCache(FileCacheHandle_t)	heuristic	
-IFileSystem	h2g	RegisterMemoryFile(CMemoryFileBacking *, CMemoryFileBacking **)	unsupported	param 0 pFile (CMemoryFileBacking *): polymorphic CMemoryFileBacking is not bridged
-IFileSystem	h2g	UnregisterMemoryFile(CMemoryFileBacking *)	unsupported	param 0 pFile (CMemoryFileBacking *): polymorphic CMemoryFileBacking is not bridged
-IFileSystem	h2g	CacheAllVPKFileHashes(bool, bool)	auto	
-IFileSystem	h2g	CheckVPKFileHash(int, int, int, MD5Value_t &)	auto	
-IFileSystem	h2g	NotifyFileUnloaded(const char *, const char *)	auto	
-IFileSystem	h2g	SetCurrentGameExpansionId(const char *)	host-only	not in the guest version of this interface
-IFileSystem	h2g	GetCurrentGameExpansionId(char *, int)	host-only	not in the guest version of this interface
-IFileSystem	h2g	UpdateSearchPathsForCurrentGameExpansion()	host-only	not in the guest version of this interface
-IFileSystem	h2g	AddGameAndModSearchPathsFromGameInfo(const char *, const char *, KeyValues *)	host-only	not in the guest version of this interface
-IFileSystem	h2g	SetUseLowViolancePaths(bool)	host-only	not in the guest version of this interface
-IFileSystem	h2g	SetUseHDMount(bool)	host-only	not in the guest version of this interface
-IFileSystem	h2g	SetAudioLanguageOverride(const char *)	host-only	not in the guest version of this interface
-IFileSystem	h2g	GetSearchPaths2(const char *, bool, CUtlVector<CUtlString> &)	host-only	not in the guest version of this interface
-IFileSystem	h2g	GetFontTempFile(const char *, char *, int)	host-only	not in the guest version of this interface
-IFileSystem	h2g	PushNoFinishAllOnSearchPaths()	host-only	not in the guest version of this interface
-IFileSystem	h2g	PopNoFinishAllOnSearchPaths()	host-only	not in the guest version of this interface
-IFileSystem	h2g	Connect(CreateInterfaceFn)	annotated	
-IFileSystem	h2g	Disconnect()	auto	
-IFileSystem	h2g	QueryInterface(const char *)	annotated	
-IFileSystem	h2g	Init()	auto	
-IFileSystem	h2g	Shutdown()	auto	
-IFileSystem	h2g	Read(void *, int, FileHandle_t)	annotated	
-IFileSystem	h2g	Write(const void *, int, FileHandle_t)	annotated	
-IFileSystem	h2g	Open(const char *, const char *, const char *)	annotated	
-IFileSystem	h2g	Close(FileHandle_t)	annotated	
-IFileSystem	h2g	Seek(FileHandle_t, int, FileSystemSeek_t)	annotated	
-IFileSystem	h2g	Tell(FileHandle_t)	annotated	
-IFileSystem	h2g	Size(FileHandle_t)	annotated	
-IFileSystem	h2g	Size(const char *, const char *)	auto	
-IFileSystem	h2g	Flush(FileHandle_t)	annotated	
-IFileSystem	h2g	Precache(const char *, const char *)	auto	
-IFileSystem	h2g	FileExists(const char *, const char *)	auto	
-IFileSystem	h2g	IsFileWritable(const char *, const char *)	auto	
-IFileSystem	h2g	SetFileWritable(const char *, bool, const char *)	auto	
-IFileSystem	h2g	GetFileTime(const char *, const char *)	heuristic	
-IFileSystem	h2g	ReadFile(const char *, const char *, CUtlBuffer &, int, int, FSAllocFunc_t)	unsupported	param 2 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout
-IFileSystem	h2g	WriteFile(const char *, const char *, CUtlBuffer &)	unsupported	param 2 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout
-IFileSystem	h2g	UnzipFile(const char *, const char *, const char *)	auto	
 IG15	g2h	GetLCDSize(int &, int &)	auto	
 IG15	g2h	Init(const char *)	auto	
 IG15	g2h	Shutdown()	auto	
@@ -1004,8 +900,8 @@ IGameEventManager2	g2h	FireEvent(IGameEvent *, bool)	auto
 IGameEventManager2	g2h	FireEventClientSide(IGameEvent *)	auto	
 IGameEventManager2	g2h	DuplicateEvent(IGameEvent *)	auto	
 IGameEventManager2	g2h	FreeEvent(IGameEvent *)	auto	
-IGameEventManager2	g2h	SerializeEvent(IGameEvent *, bf_write *)	auto	
-IGameEventManager2	g2h	UnserializeEvent(bf_read *)	auto	
+IGameEventManager2	g2h	SerializeEvent(IGameEvent *, bf_write *)	annotated	
+IGameEventManager2	g2h	UnserializeEvent(bf_read *)	annotated	
 IGameUI	g2h	Initialize(CreateInterfaceFn)	annotated	
 IGameUI	g2h	PostInit()	auto	
 IGameUI	g2h	Connect(CreateInterfaceFn)	annotated	
@@ -1058,13 +954,13 @@ IHLTVDirector	h2g	GetDirectorTick()	auto
 IHLTVDirector	h2g	GetPVSEntity()	auto	
 IHLTVDirector	h2g	GetPVSOrigin()	auto	
 IHLTVDirector	h2g	GetDelay()	auto	
-IHLTVDirector	h2g	GetModEvents()	unsupported	return const char **: pointer to pointer const char ** needs an annotation
+IHLTVDirector	h2g	GetModEvents()	unsupported	return const char **: returns a pointer to pointer const char **
 IHandleEntity	g2h	~	dtor	guest destructor call is ignored
-IHandleEntity	g2h	SetRefEHandle(const CBaseHandle &)	unsupported	param 0 handle (const CBaseHandle &): pointer to CBaseHandle with different layout
-IHandleEntity	g2h	GetRefEHandle() const	unsupported	return const CBaseHandle &: pointer to CBaseHandle with different layout
-IHandleEntity	h2g	SetRefEHandle(const CBaseHandle &)	unsupported	param 0 handle (const CBaseHandle &): pointer to CBaseHandle with different layout
-IHandleEntity	h2g	GetRefEHandle() const	unsupported	return const CBaseHandle &: pointer to CBaseHandle with different layout
-IHaptics	g2h	Initialize(IVEngineClient *, IViewRender *, vgui::IInputInternal *, CGlobalVarsBase *, CreateInterfaceFn, void *, IFileSystem *, IEngineVGui *, ActivityList_IndexForName_t, ActivityList_NameForIndex_t)	unsupported	param 8 actIndexForName (ActivityList_IndexForName_t): function pointer ActivityList_IndexForName_t needs an annotation
+IHandleEntity	g2h	SetRefEHandle(const CBaseHandle &)	annotated	
+IHandleEntity	g2h	GetRefEHandle() const	unsupported	reference return of an int-like class
+IHandleEntity	h2g	SetRefEHandle(const CBaseHandle &)	annotated	
+IHandleEntity	h2g	GetRefEHandle() const	unsupported	reference return of an int-like class
+IHaptics	g2h	Initialize(IVEngineClient *, IViewRender *, vgui::IInputInternal *, CGlobalVarsBase *, CreateInterfaceFn, void *, IFileSystem *, IEngineVGui *, ActivityList_IndexForName_t, ActivityList_NameForIndex_t)	annotated	
 IHaptics	g2h	HasDevice()	auto	
 IHaptics	g2h	ShutdownHaptics()	auto	
 IHaptics	g2h	CalculateMove(float &, float &, float)	auto	
@@ -1169,11 +1065,11 @@ IMDLCache	g2h	FindMDL(const char *)	auto
 IMDLCache	g2h	AddRef(MDLHandle_t)	auto	
 IMDLCache	g2h	Release(MDLHandle_t)	auto	
 IMDLCache	g2h	GetRef(MDLHandle_t)	auto	
-IMDLCache	g2h	GetStudioHdr(MDLHandle_t)	unsupported	return studiohdr_t *: pointer to studiohdr_t with different layout
+IMDLCache	g2h	GetStudioHdr(MDLHandle_t)	auto	
 IMDLCache	g2h	GetHardwareData(MDLHandle_t)	unsupported	return studiohwdata_t *: pointer to studiohwdata_t with different layout
-IMDLCache	g2h	GetVCollide(MDLHandle_t)	unsupported	return vcollide_t *: pointer to vcollide_t with different layout
+IMDLCache	g2h	GetVCollide(MDLHandle_t)	auto	
 IMDLCache	g2h	GetAnimBlock(MDLHandle_t, int)	auto	
-IMDLCache	g2h	GetVirtualModel(MDLHandle_t)	unsupported	return virtualmodel_t *: pointer to virtualmodel_t with different layout
+IMDLCache	g2h	GetVirtualModel(MDLHandle_t)	auto	
 IMDLCache	g2h	GetAutoplayList(MDLHandle_t, unsigned short **)	unsupported	param 1 pOut (unsigned short **): pointer to pointer unsigned short ** needs an annotation
 IMDLCache	g2h	GetVertexData(MDLHandle_t)	auto	
 IMDLCache	g2h	TouchAllData(MDLHandle_t)	auto	
@@ -1183,12 +1079,12 @@ IMDLCache	g2h	IsErrorModel(MDLHandle_t)	auto
 IMDLCache	g2h	Flush(MDLHandle_t, int)	auto	
 IMDLCache	g2h	Flush(MDLCacheFlush_t)	auto	
 IMDLCache	g2h	GetModelName(MDLHandle_t)	auto	
-IMDLCache	g2h	GetVirtualModelFast(const studiohdr_t *, MDLHandle_t)	unsupported	param 0 pStudioHdr (const studiohdr_t *): pointer to studiohdr_t with different layout
+IMDLCache	g2h	GetVirtualModelFast(const studiohdr_t *, MDLHandle_t)	auto	
 IMDLCache	g2h	BeginLock()	auto	
 IMDLCache	g2h	EndLock()	auto	
 IMDLCache	g2h	GetFrameUnlockCounterPtrOLD()	auto	
 IMDLCache	g2h	FinishPendingLoads()	auto	
-IMDLCache	g2h	GetVCollideEx(MDLHandle_t, bool)	unsupported	return vcollide_t *: pointer to vcollide_t with different layout
+IMDLCache	g2h	GetVCollideEx(MDLHandle_t, bool)	auto	
 IMDLCache	g2h	GetVCollideSize(MDLHandle_t, int *)	auto	
 IMDLCache	g2h	GetAsyncLoad(MDLCacheDataType_t)	auto	
 IMDLCache	g2h	SetAsyncLoad(MDLCacheDataType_t, bool)	auto	
@@ -1199,7 +1095,7 @@ IMDLCache	g2h	InitPreloadData(bool)	auto
 IMDLCache	g2h	ShutdownPreloadData()	auto	
 IMDLCache	g2h	IsDataLoaded(MDLHandle_t, MDLCacheDataType_t)	auto	
 IMDLCache	g2h	GetFrameUnlockCounterPtr(MDLCacheDataType_t)	auto	
-IMDLCache	g2h	LockStudioHdr(MDLHandle_t)	unsupported	return studiohdr_t *: pointer to studiohdr_t with different layout
+IMDLCache	g2h	LockStudioHdr(MDLHandle_t)	auto	
 IMDLCache	g2h	UnlockStudioHdr(MDLHandle_t)	auto	
 IMDLCache	g2h	PreloadModel(MDLHandle_t)	auto	
 IMDLCache	g2h	ResetErrorModelStatus(MDLHandle_t)	auto	
@@ -1759,8 +1655,8 @@ IMatSystemSurface	g2h	End3DPaint()	auto
 IMatSystemSurface	g2h	DisableClipping(bool)	auto	
 IMatSystemSurface	g2h	GetClippingRect(int &, int &, int &, int &, bool &)	auto	
 IMatSystemSurface	g2h	SetClippingRect(int, int, int, int)	auto	
-IMatSystemSurface	g2h	SetMouseCallbacks(GetMouseCallback_t, SetMouseCallback_t)	unsupported	param 0 getFunc (GetMouseCallback_t): function pointer GetMouseCallback_t needs an annotation
-IMatSystemSurface	g2h	InstallPlaySoundFunc(PlaySoundFunc_t)	unsupported	param 0 soundFunc (PlaySoundFunc_t): function pointer PlaySoundFunc_t needs an annotation
+IMatSystemSurface	g2h	SetMouseCallbacks(GetMouseCallback_t, SetMouseCallback_t)	auto	
+IMatSystemSurface	g2h	InstallPlaySoundFunc(PlaySoundFunc_t)	auto	
 IMatSystemSurface	g2h	DrawColoredCircle(int, int, float, int, int, int, int)	auto	
 IMatSystemSurface	g2h	DrawColoredText(vgui::HFont, int, int, int, int, int, int, const char *, ...)	annotated	
 IMatSystemSurface	g2h	DrawColoredTextRect(vgui::HFont, int, int, int, int, int, int, int, int, const char *, ...)	annotated	
@@ -1772,7 +1668,7 @@ IMatSystemSurface	g2h	HandleInputEvent(const InputEvent_t &)	auto
 IMatSystemSurface	g2h	Set3DPaintTempRenderTarget(const char *)	auto	
 IMatSystemSurface	g2h	Reset3DPaintTempRenderTarget()	auto	
 IMatSystemSurface	g2h	DrawGetTextureMaterial(int)	auto	
-IMatSystemSurface	g2h	GetFullscreenViewportAndRenderTarget(int &, int &, int &, int &, ITexture **)	unsupported	param 4 ppRenderTarget (ITexture **): pointer to pointer ITexture ** needs an annotation
+IMatSystemSurface	g2h	GetFullscreenViewportAndRenderTarget(int &, int &, int &, int &, ITexture **)	heuristic	
 IMatSystemSurface	g2h	SetFullscreenViewportAndRenderTarget(int, int, int, int, ITexture *)	auto	
 IMaterial	g2h	GetName() const	auto	
 IMaterial	g2h	GetTextureGroupName() const	auto	
@@ -1815,7 +1711,7 @@ IMaterial	g2h	Refresh()	auto
 IMaterial	g2h	NeedsLightmapBlendAlpha()	auto	
 IMaterial	g2h	NeedsSoftwareLighting()	auto	
 IMaterial	g2h	ShaderParamCount() const	auto	
-IMaterial	g2h	GetShaderParams()	unsupported	return IMaterialVar **: pointer to pointer IMaterialVar ** needs an annotation
+IMaterial	g2h	GetShaderParams()	unsupported	return IMaterialVar **: returns a pointer to pointer IMaterialVar **
 IMaterial	g2h	IsErrorMaterial() const	auto	
 IMaterial	g2h	SetUseFixedFunctionBakedLighting(bool)	auto	
 IMaterial	g2h	GetAlphaModulation()	auto	
@@ -1872,7 +1768,7 @@ IMaterial	h2g	Refresh()	auto
 IMaterial	h2g	NeedsLightmapBlendAlpha()	auto	
 IMaterial	h2g	NeedsSoftwareLighting()	auto	
 IMaterial	h2g	ShaderParamCount() const	auto	
-IMaterial	h2g	GetShaderParams()	unsupported	return IMaterialVar **: pointer to pointer IMaterialVar ** needs an annotation
+IMaterial	h2g	GetShaderParams()	unsupported	return IMaterialVar **: returns a pointer to pointer IMaterialVar **
 IMaterial	h2g	IsErrorMaterial() const	auto	
 IMaterial	h2g	SetUseFixedFunctionBakedLighting(bool)	auto	
 IMaterial	h2g	GetAlphaModulation()	auto	
@@ -1888,11 +1784,6 @@ IMaterial	h2g	CheckProxyReplacement(void *)	heuristic
 IMaterial	h2g	RefreshPreservingMaterialVars()	auto	
 IMaterial	h2g	WasReloadedFromWhitelist()	auto	
 IMaterial	h2g	IsPrecached() const	auto	
-IMaterialProxy	g2h	Init(IMaterial *, KeyValues *)	auto	
-IMaterialProxy	g2h	OnBind(void *)	heuristic	
-IMaterialProxy	g2h	Release()	auto	
-IMaterialProxy	g2h	GetMaterial()	auto	
-IMaterialProxy	g2h	~	dtor	guest destructor call is ignored
 IMaterialProxy	h2g	Init(IMaterial *, KeyValues *)	auto	
 IMaterialProxy	h2g	OnBind(void *)	heuristic	
 IMaterialProxy	h2g	Release()	auto	
@@ -1925,7 +1816,7 @@ IMaterialSystem	g2h	GetCurrentAdapter() const	auto
 IMaterialSystem	g2h	GetDisplayAdapterInfo(int, MaterialAdapterInfo_t &) const	auto	
 IMaterialSystem	g2h	GetModeCount(int) const	auto	
 IMaterialSystem	g2h	GetModeInfo(int, int, MaterialVideoMode_t &) const	auto	
-IMaterialSystem	g2h	AddModeChangeCallBack(ModeChangeCallbackFunc_t)	unsupported	param 0 func (ModeChangeCallbackFunc_t): function pointer ModeChangeCallbackFunc_t needs an annotation
+IMaterialSystem	g2h	AddModeChangeCallBack(ModeChangeCallbackFunc_t)	auto	
 IMaterialSystem	g2h	GetDisplayMode(MaterialVideoMode_t &) const	auto	
 IMaterialSystem	g2h	SetMode(void *, const MaterialSystem_Config_t &)	heuristic	
 IMaterialSystem	g2h	SupportsMSAAMode(int)	auto	
@@ -1945,14 +1836,14 @@ IMaterialSystem	g2h	SwapBuffers()	auto
 IMaterialSystem	g2h	EvictManagedResources()	auto	
 IMaterialSystem	g2h	ReleaseResources()	auto	
 IMaterialSystem	g2h	ReacquireResources()	auto	
-IMaterialSystem	g2h	AddReleaseFunc(MaterialBufferReleaseFunc_t)	unsupported	param 0 func (MaterialBufferReleaseFunc_t): function pointer MaterialBufferReleaseFunc_t needs an annotation
-IMaterialSystem	g2h	RemoveReleaseFunc(MaterialBufferReleaseFunc_t)	unsupported	param 0 func (MaterialBufferReleaseFunc_t): function pointer MaterialBufferReleaseFunc_t needs an annotation
-IMaterialSystem	g2h	AddRestoreFunc(MaterialBufferRestoreFunc_t)	unsupported	param 0 func (MaterialBufferRestoreFunc_t): function pointer MaterialBufferRestoreFunc_t needs an annotation
-IMaterialSystem	g2h	RemoveRestoreFunc(MaterialBufferRestoreFunc_t)	unsupported	param 0 func (MaterialBufferRestoreFunc_t): function pointer MaterialBufferRestoreFunc_t needs an annotation
+IMaterialSystem	g2h	AddReleaseFunc(MaterialBufferReleaseFunc_t)	auto	
+IMaterialSystem	g2h	RemoveReleaseFunc(MaterialBufferReleaseFunc_t)	auto	
+IMaterialSystem	g2h	AddRestoreFunc(MaterialBufferRestoreFunc_t)	auto	
+IMaterialSystem	g2h	RemoveRestoreFunc(MaterialBufferRestoreFunc_t)	auto	
 IMaterialSystem	g2h	ResetTempHWMemory(bool)	auto	
 IMaterialSystem	g2h	HandleDeviceLost()	auto	
 IMaterialSystem	g2h	ShaderCount() const	auto	
-IMaterialSystem	g2h	GetShaders(int, int, IShader **) const	unsupported	param 2 ppShaderList (IShader **): pointer to pointer IShader ** needs an annotation
+IMaterialSystem	g2h	GetShaders(int, int, IShader **) const	heuristic	
 IMaterialSystem	g2h	ShaderFlagCount() const	auto	
 IMaterialSystem	g2h	ShaderFlagName(int) const	auto	
 IMaterialSystem	g2h	GetShaderFallback(const char *, char *, int)	heuristic	
@@ -2010,7 +1901,7 @@ IMaterialSystem	g2h	SupportsFetch4()	auto
 IMaterialSystem	g2h	CreateRenderContext(MaterialContextType_t)	auto	
 IMaterialSystem	g2h	SetRenderContext(IMatRenderContext *)	auto	
 IMaterialSystem	g2h	SupportsCSAAMode(int, int)	auto	
-IMaterialSystem	g2h	RemoveModeChangeCallBack(ModeChangeCallbackFunc_t)	unsupported	param 0 func (ModeChangeCallbackFunc_t): function pointer ModeChangeCallbackFunc_t needs an annotation
+IMaterialSystem	g2h	RemoveModeChangeCallBack(ModeChangeCallbackFunc_t)	auto	
 IMaterialSystem	g2h	FindProceduralMaterial(const char *, const char *, KeyValues *)	auto	
 IMaterialSystem	g2h	GetNullTextureFormat()	auto	
 IMaterialSystem	g2h	AddTextureAlias(const char *, const char *)	auto	
@@ -2025,134 +1916,7 @@ IMaterialSystem	g2h	AllowThreading(bool, int)	auto
 IMaterialSystem	g2h	FindMaterialEx(const char *, const char *, int, bool, const char *)	auto	
 IMaterialSystem	g2h	SetRenderTargetFrameBufferSizeOverrides(int, int)	auto	
 IMaterialSystem	g2h	GetRenderTargetFrameBufferDimensions(int &, int &)	auto	
-IMaterialSystem	g2h	GetDisplayDeviceName() const	unsupported	return char *: returns a mutable char *
-IMaterialSystem	h2g	Connect(CreateInterfaceFn)	annotated	
-IMaterialSystem	h2g	Disconnect()	auto	
-IMaterialSystem	h2g	QueryInterface(const char *)	annotated	
-IMaterialSystem	h2g	Init()	auto	
-IMaterialSystem	h2g	Shutdown()	auto	
-IMaterialSystem	h2g	Init(const char *, IMaterialProxyFactory *, CreateInterfaceFn, CreateInterfaceFn)	annotated	
-IMaterialSystem	h2g	SetShaderAPI(const char *)	auto	
-IMaterialSystem	h2g	SetAdapter(int, int)	auto	
-IMaterialSystem	h2g	ModInit()	auto	
-IMaterialSystem	h2g	ModShutdown()	auto	
-IMaterialSystem	h2g	SetThreadMode(MaterialThreadMode_t, int)	auto	
-IMaterialSystem	h2g	GetThreadMode()	auto	
-IMaterialSystem	h2g	IsRenderThreadSafe()	auto	
-IMaterialSystem	h2g	ExecuteQueued()	auto	
-IMaterialSystem	h2g	GetHardwareConfig(const char *, int *)	auto	
-IMaterialSystem	h2g	UpdateConfig(bool)	auto	
-IMaterialSystem	h2g	OverrideConfig(const MaterialSystem_Config_t &, bool)	auto	
-IMaterialSystem	h2g	GetCurrentConfigForVideoCard() const	auto	
-IMaterialSystem	h2g	GetRecommendedConfigurationInfo(int, KeyValues *)	auto	
-IMaterialSystem	h2g	GetDisplayAdapterCount() const	auto	
-IMaterialSystem	h2g	GetCurrentAdapter() const	auto	
-IMaterialSystem	h2g	GetDisplayAdapterInfo(int, MaterialAdapterInfo_t &) const	auto	
-IMaterialSystem	h2g	GetModeCount(int) const	auto	
-IMaterialSystem	h2g	GetModeInfo(int, int, MaterialVideoMode_t &) const	auto	
-IMaterialSystem	h2g	AddModeChangeCallBack(ModeChangeCallbackFunc_t)	unsupported	param 0 func (ModeChangeCallbackFunc_t): function pointer ModeChangeCallbackFunc_t needs an annotation
-IMaterialSystem	h2g	GetDisplayMode(MaterialVideoMode_t &) const	auto	
-IMaterialSystem	h2g	SetMode(void *, const MaterialSystem_Config_t &)	heuristic	
-IMaterialSystem	h2g	SupportsMSAAMode(int)	auto	
-IMaterialSystem	h2g	GetVideoCardIdentifier() const	auto	
-IMaterialSystem	h2g	SpewDriverInfo() const	auto	
-IMaterialSystem	h2g	GetDXLevelDefaults(uint &, uint &)	auto	
-IMaterialSystem	h2g	GetBackBufferDimensions(int &, int &) const	auto	
-IMaterialSystem	h2g	GetBackBufferFormat() const	auto	
-IMaterialSystem	h2g	SupportsHDRMode(HDRType_t)	auto	
-IMaterialSystem	h2g	AddView(void *)	heuristic	
-IMaterialSystem	h2g	RemoveView(void *)	heuristic	
-IMaterialSystem	h2g	SetView(void *)	heuristic	
-IMaterialSystem	h2g	BeginFrame(float)	auto	
-IMaterialSystem	h2g	EndFrame()	auto	
-IMaterialSystem	h2g	Flush(bool)	auto	
-IMaterialSystem	h2g	SwapBuffers()	auto	
-IMaterialSystem	h2g	EvictManagedResources()	auto	
-IMaterialSystem	h2g	ReleaseResources()	auto	
-IMaterialSystem	h2g	ReacquireResources()	auto	
-IMaterialSystem	h2g	AddReleaseFunc(MaterialBufferReleaseFunc_t)	unsupported	param 0 func (MaterialBufferReleaseFunc_t): function pointer MaterialBufferReleaseFunc_t needs an annotation
-IMaterialSystem	h2g	RemoveReleaseFunc(MaterialBufferReleaseFunc_t)	unsupported	param 0 func (MaterialBufferReleaseFunc_t): function pointer MaterialBufferReleaseFunc_t needs an annotation
-IMaterialSystem	h2g	AddRestoreFunc(MaterialBufferRestoreFunc_t)	unsupported	param 0 func (MaterialBufferRestoreFunc_t): function pointer MaterialBufferRestoreFunc_t needs an annotation
-IMaterialSystem	h2g	RemoveRestoreFunc(MaterialBufferRestoreFunc_t)	unsupported	param 0 func (MaterialBufferRestoreFunc_t): function pointer MaterialBufferRestoreFunc_t needs an annotation
-IMaterialSystem	h2g	ResetTempHWMemory(bool)	auto	
-IMaterialSystem	h2g	HandleDeviceLost()	auto	
-IMaterialSystem	h2g	ShaderCount() const	auto	
-IMaterialSystem	h2g	GetShaders(int, int, IShader **) const	unsupported	param 2 ppShaderList (IShader **): pointer to pointer IShader ** needs an annotation
-IMaterialSystem	h2g	ShaderFlagCount() const	auto	
-IMaterialSystem	h2g	ShaderFlagName(int) const	auto	
-IMaterialSystem	h2g	GetShaderFallback(const char *, char *, int)	heuristic	
-IMaterialSystem	h2g	GetMaterialProxyFactory()	auto	
-IMaterialSystem	h2g	SetMaterialProxyFactory(IMaterialProxyFactory *)	auto	
-IMaterialSystem	h2g	EnableEditorMaterials()	auto	
-IMaterialSystem	h2g	SetInStubMode(bool)	auto	
-IMaterialSystem	h2g	DebugPrintUsedMaterials(const char *, bool)	auto	
-IMaterialSystem	h2g	DebugPrintUsedTextures()	auto	
-IMaterialSystem	h2g	ToggleSuppressMaterial(const char *)	auto	
-IMaterialSystem	h2g	ToggleDebugMaterial(const char *)	auto	
-IMaterialSystem	h2g	UsingFastClipping()	auto	
-IMaterialSystem	h2g	StencilBufferBits()	auto	
-IMaterialSystem	h2g	UncacheAllMaterials()	auto	
-IMaterialSystem	h2g	UncacheUnusedMaterials(bool)	auto	
-IMaterialSystem	h2g	CacheUsedMaterials()	auto	
-IMaterialSystem	h2g	ReloadTextures()	auto	
-IMaterialSystem	h2g	ReloadMaterials(const char *)	auto	
-IMaterialSystem	h2g	CreateMaterial(const char *, KeyValues *)	auto	
-IMaterialSystem	h2g	FindMaterial(const char *, const char *, bool, const char *)	auto	
-IMaterialSystem	h2g	IsMaterialLoaded(const char *)	auto	
-IMaterialSystem	h2g	FirstMaterial() const	auto	
-IMaterialSystem	h2g	NextMaterial(MaterialHandle_t) const	auto	
-IMaterialSystem	h2g	InvalidMaterial() const	auto	
-IMaterialSystem	h2g	GetMaterial(MaterialHandle_t) const	auto	
-IMaterialSystem	h2g	GetNumMaterials() const	auto	
-IMaterialSystem	h2g	SetAsyncTextureLoadCache(void *)	heuristic	
-IMaterialSystem	h2g	FindTexture(const char *, const char *, bool, int)	auto	
-IMaterialSystem	h2g	IsTextureLoaded(const char *) const	auto	
-IMaterialSystem	h2g	CreateProceduralTexture(const char *, const char *, int, int, ImageFormat, int)	auto	
-IMaterialSystem	h2g	BeginRenderTargetAllocation()	auto	
-IMaterialSystem	h2g	EndRenderTargetAllocation()	auto	
-IMaterialSystem	h2g	CreateRenderTargetTexture(int, int, RenderTargetSizeMode_t, ImageFormat, MaterialRenderTargetDepth_t)	auto	
-IMaterialSystem	h2g	CreateNamedRenderTargetTextureEx(const char *, int, int, RenderTargetSizeMode_t, ImageFormat, MaterialRenderTargetDepth_t, unsigned int, unsigned int)	auto	
-IMaterialSystem	h2g	CreateNamedRenderTargetTexture(const char *, int, int, RenderTargetSizeMode_t, ImageFormat, MaterialRenderTargetDepth_t, bool, bool)	auto	
-IMaterialSystem	h2g	CreateNamedRenderTargetTextureEx2(const char *, int, int, RenderTargetSizeMode_t, ImageFormat, MaterialRenderTargetDepth_t, unsigned int, unsigned int)	auto	
-IMaterialSystem	h2g	BeginLightmapAllocation()	auto	
-IMaterialSystem	h2g	EndLightmapAllocation()	auto	
-IMaterialSystem	h2g	AllocateLightmap(int, int, int *, IMaterial *)	auto	
-IMaterialSystem	h2g	AllocateWhiteLightmap(IMaterial *)	auto	
-IMaterialSystem	h2g	UpdateLightmap(int, int *, int *, float *, float *, float *, float *)	auto	
-IMaterialSystem	h2g	GetNumSortIDs()	auto	
-IMaterialSystem	h2g	GetSortInfo(MaterialSystem_SortInfo_t *)	unsupported	param 0 sortInfoArray (MaterialSystem_SortInfo_t *): pointer to MaterialSystem_SortInfo_t with different layout
-IMaterialSystem	h2g	GetLightmapPageSize(int, int *, int *) const	auto	
-IMaterialSystem	h2g	ResetMaterialLightmapPageInfo()	auto	
-IMaterialSystem	h2g	ClearBuffers(bool, bool, bool)	auto	
-IMaterialSystem	h2g	GetRenderContext()	auto	
-IMaterialSystem	h2g	SupportsShadowDepthTextures()	auto	
-IMaterialSystem	h2g	BeginUpdateLightmaps()	auto	
-IMaterialSystem	h2g	EndUpdateLightmaps()	auto	
-IMaterialSystem	h2g	Lock()	auto	
-IMaterialSystem	h2g	Unlock(MaterialLock_t)	auto	
-IMaterialSystem	h2g	GetShadowDepthTextureFormat()	auto	
-IMaterialSystem	h2g	SupportsFetch4()	auto	
-IMaterialSystem	h2g	CreateRenderContext(MaterialContextType_t)	auto	
-IMaterialSystem	h2g	SetRenderContext(IMatRenderContext *)	auto	
-IMaterialSystem	h2g	SupportsCSAAMode(int, int)	auto	
-IMaterialSystem	h2g	RemoveModeChangeCallBack(ModeChangeCallbackFunc_t)	unsupported	param 0 func (ModeChangeCallbackFunc_t): function pointer ModeChangeCallbackFunc_t needs an annotation
-IMaterialSystem	h2g	FindProceduralMaterial(const char *, const char *, KeyValues *)	auto	
-IMaterialSystem	h2g	GetNullTextureFormat()	auto	
-IMaterialSystem	h2g	AddTextureAlias(const char *, const char *)	auto	
-IMaterialSystem	h2g	RemoveTextureAlias(const char *)	auto	
-IMaterialSystem	h2g	AllocateDynamicLightmap(int *, int *, int)	auto	
-IMaterialSystem	h2g	SetExcludedTextures(const char *)	auto	
-IMaterialSystem	h2g	UpdateExcludedTextures()	auto	
-IMaterialSystem	h2g	IsInFrame() const	auto	
-IMaterialSystem	h2g	CompactMemory()	auto	
-IMaterialSystem	h2g	ReloadFilesInList(IFileList *)	auto	
-IMaterialSystem	h2g	AllowThreading(bool, int)	auto	
-IMaterialSystem	h2g	FindMaterialEx(const char *, const char *, int, bool, const char *)	auto	
-IMaterialSystem	h2g	DoStartupShaderPreloading()	host-only	not in the guest version of this interface
-IMaterialSystem	h2g	SetRenderTargetFrameBufferSizeOverrides(int, int)	auto	
-IMaterialSystem	h2g	GetRenderTargetFrameBufferDimensions(int &, int &)	auto	
-IMaterialSystem	h2g	GetDisplayDeviceName() const	unsupported	return char *: returns a mutable char *
-IMaterialSystem	h2g	GetRenderBackend() const	host-only	not in the guest version of this interface
+IMaterialSystem	g2h	GetDisplayDeviceName() const	heuristic	
 IMaterialSystemHardwareConfig	g2h	HasDestAlphaBuffer() const	auto	
 IMaterialSystemHardwareConfig	g2h	HasStencilBuffer() const	auto	
 IMaterialSystemHardwareConfig	g2h	GetFrameBufferColorDepth() const	auto	
@@ -2226,79 +1990,6 @@ IMaterialSystemHardwareConfig	g2h	GetHDREnabled() const	auto
 IMaterialSystemHardwareConfig	g2h	SetHDREnabled(bool)	auto	
 IMaterialSystemHardwareConfig	g2h	SupportsBorderColor() const	auto	
 IMaterialSystemHardwareConfig	g2h	SupportsFetch4() const	auto	
-IMaterialSystemHardwareConfig	h2g	HasDestAlphaBuffer() const	auto	
-IMaterialSystemHardwareConfig	h2g	HasStencilBuffer() const	auto	
-IMaterialSystemHardwareConfig	h2g	GetFrameBufferColorDepth() const	auto	
-IMaterialSystemHardwareConfig	h2g	GetSamplerCount() const	auto	
-IMaterialSystemHardwareConfig	h2g	HasSetDeviceGammaRamp() const	auto	
-IMaterialSystemHardwareConfig	h2g	SupportsCompressedTextures() const	auto	
-IMaterialSystemHardwareConfig	h2g	SupportsCompressedVertices() const	auto	
-IMaterialSystemHardwareConfig	h2g	SupportsNormalMapCompression() const	auto	
-IMaterialSystemHardwareConfig	h2g	SupportsVertexAndPixelShaders() const	auto	
-IMaterialSystemHardwareConfig	h2g	SupportsPixelShaders_1_4() const	auto	
-IMaterialSystemHardwareConfig	h2g	SupportsStaticControlFlow() const	auto	
-IMaterialSystemHardwareConfig	h2g	SupportsPixelShaders_2_0() const	auto	
-IMaterialSystemHardwareConfig	h2g	SupportsVertexShaders_2_0() const	auto	
-IMaterialSystemHardwareConfig	h2g	MaximumAnisotropicLevel() const	auto	
-IMaterialSystemHardwareConfig	h2g	MaxTextureWidth() const	auto	
-IMaterialSystemHardwareConfig	h2g	MaxTextureHeight() const	auto	
-IMaterialSystemHardwareConfig	h2g	TextureMemorySize() const	auto	
-IMaterialSystemHardwareConfig	h2g	SupportsOverbright() const	auto	
-IMaterialSystemHardwareConfig	h2g	SupportsCubeMaps() const	auto	
-IMaterialSystemHardwareConfig	h2g	SupportsMipmappedCubemaps() const	auto	
-IMaterialSystemHardwareConfig	h2g	SupportsNonPow2Textures() const	auto	
-IMaterialSystemHardwareConfig	h2g	GetTextureStageCount() const	auto	
-IMaterialSystemHardwareConfig	h2g	NumVertexShaderConstants() const	auto	
-IMaterialSystemHardwareConfig	h2g	NumPixelShaderConstants() const	auto	
-IMaterialSystemHardwareConfig	h2g	MaxNumLights() const	auto	
-IMaterialSystemHardwareConfig	h2g	SupportsHardwareLighting() const	auto	
-IMaterialSystemHardwareConfig	h2g	MaxBlendMatrices() const	auto	
-IMaterialSystemHardwareConfig	h2g	MaxBlendMatrixIndices() const	auto	
-IMaterialSystemHardwareConfig	h2g	MaxTextureAspectRatio() const	auto	
-IMaterialSystemHardwareConfig	h2g	MaxVertexShaderBlendMatrices() const	auto	
-IMaterialSystemHardwareConfig	h2g	MaxUserClipPlanes() const	auto	
-IMaterialSystemHardwareConfig	h2g	UseFastClipping() const	auto	
-IMaterialSystemHardwareConfig	h2g	GetDXSupportLevel() const	auto	
-IMaterialSystemHardwareConfig	h2g	GetShaderDLLName() const	auto	
-IMaterialSystemHardwareConfig	h2g	ReadPixelsFromFrontBuffer() const	auto	
-IMaterialSystemHardwareConfig	h2g	PreferDynamicTextures() const	auto	
-IMaterialSystemHardwareConfig	h2g	SupportsHDR() const	auto	
-IMaterialSystemHardwareConfig	h2g	HasProjectedBumpEnv() const	auto	
-IMaterialSystemHardwareConfig	h2g	SupportsSpheremapping() const	auto	
-IMaterialSystemHardwareConfig	h2g	NeedsAAClamp() const	auto	
-IMaterialSystemHardwareConfig	h2g	NeedsATICentroidHack() const	auto	
-IMaterialSystemHardwareConfig	h2g	SupportsColorOnSecondStream() const	auto	
-IMaterialSystemHardwareConfig	h2g	SupportsStaticPlusDynamicLighting() const	auto	
-IMaterialSystemHardwareConfig	h2g	PreferReducedFillrate() const	auto	
-IMaterialSystemHardwareConfig	h2g	GetMaxDXSupportLevel() const	auto	
-IMaterialSystemHardwareConfig	h2g	SpecifiesFogColorInLinearSpace() const	auto	
-IMaterialSystemHardwareConfig	h2g	SupportsSRGB() const	auto	
-IMaterialSystemHardwareConfig	h2g	FakeSRGBWrite() const	auto	
-IMaterialSystemHardwareConfig	h2g	CanDoSRGBReadFromRTs() const	auto	
-IMaterialSystemHardwareConfig	h2g	SupportsGLMixedSizeTargets() const	auto	
-IMaterialSystemHardwareConfig	h2g	IsAAEnabled() const	auto	
-IMaterialSystemHardwareConfig	h2g	GetVertexTextureCount() const	auto	
-IMaterialSystemHardwareConfig	h2g	GetMaxVertexTextureDimension() const	auto	
-IMaterialSystemHardwareConfig	h2g	MaxTextureDepth() const	auto	
-IMaterialSystemHardwareConfig	h2g	GetHDRType() const	auto	
-IMaterialSystemHardwareConfig	h2g	GetHardwareHDRType() const	auto	
-IMaterialSystemHardwareConfig	h2g	SupportsPixelShaders_2_b() const	auto	
-IMaterialSystemHardwareConfig	h2g	SupportsStreamOffset() const	auto	
-IMaterialSystemHardwareConfig	h2g	StencilBufferBits() const	auto	
-IMaterialSystemHardwareConfig	h2g	MaxViewports() const	auto	
-IMaterialSystemHardwareConfig	h2g	OverrideStreamOffsetSupport(bool, bool)	auto	
-IMaterialSystemHardwareConfig	h2g	GetShadowFilterMode() const	auto	
-IMaterialSystemHardwareConfig	h2g	NeedsShaderSRGBConversion() const	auto	
-IMaterialSystemHardwareConfig	h2g	UsesSRGBCorrectBlending() const	auto	
-IMaterialSystemHardwareConfig	h2g	SupportsShaderModel_3_0() const	auto	
-IMaterialSystemHardwareConfig	h2g	HasFastVertexTextures() const	auto	
-IMaterialSystemHardwareConfig	h2g	MaxHWMorphBatchCount() const	auto	
-IMaterialSystemHardwareConfig	h2g	ActuallySupportsPixelShaders_2_b() const	auto	
-IMaterialSystemHardwareConfig	h2g	SupportsHDRMode(HDRType_t) const	auto	
-IMaterialSystemHardwareConfig	h2g	GetHDREnabled() const	auto	
-IMaterialSystemHardwareConfig	h2g	SetHDREnabled(bool)	auto	
-IMaterialSystemHardwareConfig	h2g	SupportsBorderColor() const	auto	
-IMaterialSystemHardwareConfig	h2g	SupportsFetch4() const	auto	
 IMaterialSystemStub	g2h	Connect(CreateInterfaceFn)	annotated	
 IMaterialSystemStub	g2h	Disconnect()	auto	
 IMaterialSystemStub	g2h	QueryInterface(const char *)	annotated	
@@ -2323,7 +2014,7 @@ IMaterialSystemStub	g2h	GetCurrentAdapter() const	auto
 IMaterialSystemStub	g2h	GetDisplayAdapterInfo(int, MaterialAdapterInfo_t &) const	auto	
 IMaterialSystemStub	g2h	GetModeCount(int) const	auto	
 IMaterialSystemStub	g2h	GetModeInfo(int, int, MaterialVideoMode_t &) const	auto	
-IMaterialSystemStub	g2h	AddModeChangeCallBack(ModeChangeCallbackFunc_t)	unsupported	param 0 func (ModeChangeCallbackFunc_t): function pointer ModeChangeCallbackFunc_t needs an annotation
+IMaterialSystemStub	g2h	AddModeChangeCallBack(ModeChangeCallbackFunc_t)	auto	
 IMaterialSystemStub	g2h	GetDisplayMode(MaterialVideoMode_t &) const	auto	
 IMaterialSystemStub	g2h	SetMode(void *, const MaterialSystem_Config_t &)	heuristic	
 IMaterialSystemStub	g2h	SupportsMSAAMode(int)	auto	
@@ -2343,14 +2034,14 @@ IMaterialSystemStub	g2h	SwapBuffers()	auto
 IMaterialSystemStub	g2h	EvictManagedResources()	auto	
 IMaterialSystemStub	g2h	ReleaseResources()	auto	
 IMaterialSystemStub	g2h	ReacquireResources()	auto	
-IMaterialSystemStub	g2h	AddReleaseFunc(MaterialBufferReleaseFunc_t)	unsupported	param 0 func (MaterialBufferReleaseFunc_t): function pointer MaterialBufferReleaseFunc_t needs an annotation
-IMaterialSystemStub	g2h	RemoveReleaseFunc(MaterialBufferReleaseFunc_t)	unsupported	param 0 func (MaterialBufferReleaseFunc_t): function pointer MaterialBufferReleaseFunc_t needs an annotation
-IMaterialSystemStub	g2h	AddRestoreFunc(MaterialBufferRestoreFunc_t)	unsupported	param 0 func (MaterialBufferRestoreFunc_t): function pointer MaterialBufferRestoreFunc_t needs an annotation
-IMaterialSystemStub	g2h	RemoveRestoreFunc(MaterialBufferRestoreFunc_t)	unsupported	param 0 func (MaterialBufferRestoreFunc_t): function pointer MaterialBufferRestoreFunc_t needs an annotation
+IMaterialSystemStub	g2h	AddReleaseFunc(MaterialBufferReleaseFunc_t)	auto	
+IMaterialSystemStub	g2h	RemoveReleaseFunc(MaterialBufferReleaseFunc_t)	auto	
+IMaterialSystemStub	g2h	AddRestoreFunc(MaterialBufferRestoreFunc_t)	auto	
+IMaterialSystemStub	g2h	RemoveRestoreFunc(MaterialBufferRestoreFunc_t)	auto	
 IMaterialSystemStub	g2h	ResetTempHWMemory(bool)	auto	
 IMaterialSystemStub	g2h	HandleDeviceLost()	auto	
 IMaterialSystemStub	g2h	ShaderCount() const	auto	
-IMaterialSystemStub	g2h	GetShaders(int, int, IShader **) const	unsupported	param 2 ppShaderList (IShader **): pointer to pointer IShader ** needs an annotation
+IMaterialSystemStub	g2h	GetShaders(int, int, IShader **) const	heuristic	
 IMaterialSystemStub	g2h	ShaderFlagCount() const	auto	
 IMaterialSystemStub	g2h	ShaderFlagName(int) const	auto	
 IMaterialSystemStub	g2h	GetShaderFallback(const char *, char *, int)	heuristic	
@@ -2408,7 +2099,7 @@ IMaterialSystemStub	g2h	SupportsFetch4()	auto
 IMaterialSystemStub	g2h	CreateRenderContext(MaterialContextType_t)	auto	
 IMaterialSystemStub	g2h	SetRenderContext(IMatRenderContext *)	auto	
 IMaterialSystemStub	g2h	SupportsCSAAMode(int, int)	auto	
-IMaterialSystemStub	g2h	RemoveModeChangeCallBack(ModeChangeCallbackFunc_t)	unsupported	param 0 func (ModeChangeCallbackFunc_t): function pointer ModeChangeCallbackFunc_t needs an annotation
+IMaterialSystemStub	g2h	RemoveModeChangeCallBack(ModeChangeCallbackFunc_t)	auto	
 IMaterialSystemStub	g2h	FindProceduralMaterial(const char *, const char *, KeyValues *)	auto	
 IMaterialSystemStub	g2h	GetNullTextureFormat()	auto	
 IMaterialSystemStub	g2h	AddTextureAlias(const char *, const char *)	auto	
@@ -2423,7 +2114,7 @@ IMaterialSystemStub	g2h	AllowThreading(bool, int)	auto
 IMaterialSystemStub	g2h	FindMaterialEx(const char *, const char *, int, bool, const char *)	auto	
 IMaterialSystemStub	g2h	SetRenderTargetFrameBufferSizeOverrides(int, int)	auto	
 IMaterialSystemStub	g2h	GetRenderTargetFrameBufferDimensions(int &, int &)	auto	
-IMaterialSystemStub	g2h	GetDisplayDeviceName() const	unsupported	return char *: returns a mutable char *
+IMaterialSystemStub	g2h	GetDisplayDeviceName() const	heuristic	
 IMaterialSystemStub	g2h	SetRealMaterialSystem(IMaterialSystem *)	auto	
 IMaterialVar	g2h	GetTextureValue()	auto	
 IMaterialVar	g2h	GetName() const	auto	
@@ -2451,11 +2142,11 @@ IMaterialVar	g2h	CopyFrom(IMaterialVar *)	auto
 IMaterialVar	g2h	SetValueAutodetectType(const char *)	auto	
 IMaterialVar	g2h	GetOwningMaterial()	auto	
 IMaterialVar	g2h	SetVecComponentValue(float, int)	auto	
-IMaterialVar	g2h	GetIntValueInternal() const	unsupported	host method is protected
-IMaterialVar	g2h	GetFloatValueInternal() const	unsupported	host method is protected
-IMaterialVar	g2h	GetVecValueInternal(float *, int) const	unsupported	host method is protected
-IMaterialVar	g2h	GetVecValueInternal() const	unsupported	host method is protected
-IMaterialVar	g2h	VectorSizeInternal() const	unsupported	host method is protected
+IMaterialVar	g2h	GetIntValueInternal() const	auto	
+IMaterialVar	g2h	GetFloatValueInternal() const	auto	
+IMaterialVar	g2h	GetVecValueInternal(float *, int) const	auto	
+IMaterialVar	g2h	GetVecValueInternal() const	auto	
+IMaterialVar	g2h	VectorSizeInternal() const	auto	
 IMaterialVar	h2g	GetTextureValue()	auto	
 IMaterialVar	h2g	GetName() const	auto	
 IMaterialVar	h2g	GetNameAsSymbol() const	auto	
@@ -2574,7 +2265,7 @@ INetworkStringTable	g2h	GetString(int)	auto
 INetworkStringTable	g2h	SetStringUserData(int, int, const void *)	heuristic	
 INetworkStringTable	g2h	GetStringUserData(int, int *)	heuristic	
 INetworkStringTable	g2h	FindStringIndex(const char *)	auto	
-INetworkStringTable	g2h	SetStringChangedCallback(void *, pfnStringChanged)	unsupported	param 1 changeFunc (pfnStringChanged): function pointer pfnStringChanged needs an annotation
+INetworkStringTable	g2h	SetStringChangedCallback(void *, pfnStringChanged)	heuristic	
 INetworkStringTable	h2g	GetTableName() const	auto	
 INetworkStringTable	h2g	GetTableId() const	auto	
 INetworkStringTable	h2g	GetNumStrings() const	auto	
@@ -2587,7 +2278,7 @@ INetworkStringTable	h2g	GetString(int)	auto
 INetworkStringTable	h2g	SetStringUserData(int, int, const void *)	heuristic	
 INetworkStringTable	h2g	GetStringUserData(int, int *)	heuristic	
 INetworkStringTable	h2g	FindStringIndex(const char *)	auto	
-INetworkStringTable	h2g	SetStringChangedCallback(void *, pfnStringChanged)	unsupported	param 1 changeFunc (pfnStringChanged): function pointer pfnStringChanged needs an annotation
+INetworkStringTable	h2g	SetStringChangedCallback(void *, pfnStringChanged)	heuristic	
 INetworkStringTableContainer	g2h	~	dtor	guest destructor call is ignored
 INetworkStringTableContainer	g2h	CreateStringTable(const char *, int, int, int)	auto	
 INetworkStringTableContainer	g2h	RemoveAllTables()	auto	
@@ -2619,11 +2310,11 @@ IP4	g2h	OpenFileForEdit(const char *)	auto
 IP4	g2h	OpenFileForDelete(const char *)	auto	
 IP4	g2h	SubmitFile(const char *, const char *)	auto	
 IP4	g2h	RevertFile(const char *)	auto	
-IP4	g2h	OpenFilesForAdd(int, const char **)	unsupported	param 1 ppFullPathList (const char **): pointer to pointer const char ** needs an annotation
-IP4	g2h	OpenFilesForEdit(int, const char **)	unsupported	param 1 ppFullPathList (const char **): pointer to pointer const char ** needs an annotation
-IP4	g2h	OpenFilesForDelete(int, const char **)	unsupported	param 1 ppFullPathList (const char **): pointer to pointer const char ** needs an annotation
-IP4	g2h	SubmitFiles(int, const char **, const char *)	unsupported	param 1 ppFullPathList (const char **): pointer to pointer const char ** needs an annotation
-IP4	g2h	RevertFiles(int, const char **)	unsupported	param 1 ppFullPathList (const char **): pointer to pointer const char ** needs an annotation
+IP4	g2h	OpenFilesForAdd(int, const char **)	heuristic	
+IP4	g2h	OpenFilesForEdit(int, const char **)	heuristic	
+IP4	g2h	OpenFilesForDelete(int, const char **)	heuristic	
+IP4	g2h	SubmitFiles(int, const char **, const char *)	heuristic	
+IP4	g2h	RevertFiles(int, const char **)	heuristic	
 IP4	g2h	IsFileInPerforce(const char *)	auto	
 IP4	g2h	GetFileState(const char *)	auto	
 IP4	g2h	GetDepotRoot()	auto	
@@ -2642,11 +2333,7 @@ IP4	g2h	GetLastError()	auto
 IP4	g2h	SetOpenFileChangeList(const char *)	auto	
 IPVSNotify	g2h	OnPVSStatusChanged(bool)	auto	
 IPVSNotify	h2g	OnPVSStatusChanged(bool)	auto	
-IPartitionEnumerator	g2h	EnumElement(IHandleEntity *)	auto	
 IPartitionEnumerator	h2g	EnumElement(IHandleEntity *)	auto	
-IPartitionQueryCallback	g2h	OnPreQuery_V1()	auto	
-IPartitionQueryCallback	g2h	OnPreQuery(SpatialPartitionListMask_t)	auto	
-IPartitionQueryCallback	g2h	OnPostQuery(SpatialPartitionListMask_t)	auto	
 IPartitionQueryCallback	h2g	OnPreQuery_V1()	auto	
 IPartitionQueryCallback	h2g	OnPreQuery(SpatialPartitionListMask_t)	auto	
 IPartitionQueryCallback	h2g	OnPostQuery(SpatialPartitionListMask_t)	auto	
@@ -2672,13 +2359,13 @@ IPhysicsCollision	g2h	SetConvexGameData(CPhysConvex *, unsigned int)	auto
 IPhysicsCollision	g2h	ConvexFree(CPhysConvex *)	auto	
 IPhysicsCollision	g2h	BBoxToConvex(const Vector &, const Vector &)	auto	
 IPhysicsCollision	g2h	ConvexFromConvexPolyhedron(const CPolyhedron &)	auto	
-IPhysicsCollision	g2h	ConvexesFromConvexPolygon(const Vector &, const Vector *, int, CPhysConvex **)	unsupported	param 3 pOutput (CPhysConvex **): pointer to pointer CPhysConvex ** needs an annotation
+IPhysicsCollision	g2h	ConvexesFromConvexPolygon(const Vector &, const Vector *, int, CPhysConvex **)	heuristic	
 IPhysicsCollision	g2h	PolysoupCreate()	auto	
 IPhysicsCollision	g2h	PolysoupDestroy(CPhysPolysoup *)	auto	
 IPhysicsCollision	g2h	PolysoupAddTriangle(CPhysPolysoup *, const Vector &, const Vector &, const Vector &, int)	auto	
 IPhysicsCollision	g2h	ConvertPolysoupToCollide(CPhysPolysoup *, bool)	auto	
-IPhysicsCollision	g2h	ConvertConvexToCollide(CPhysConvex **, int)	unsupported	param 0 pConvex (CPhysConvex **): pointer to pointer CPhysConvex ** needs an annotation
-IPhysicsCollision	g2h	ConvertConvexToCollideParams(CPhysConvex **, int, const convertconvexparams_t &)	unsupported	param 0 pConvex (CPhysConvex **): pointer to pointer CPhysConvex ** needs an annotation
+IPhysicsCollision	g2h	ConvertConvexToCollide(CPhysConvex **, int)	heuristic	
+IPhysicsCollision	g2h	ConvertConvexToCollideParams(CPhysConvex **, int, const convertconvexparams_t &)	unsupported	param 2 convertParams (const convertconvexparams_t &): pointer to convertconvexparams_t with different layout
 IPhysicsCollision	g2h	DestroyCollide(CPhysCollide *)	auto	
 IPhysicsCollision	g2h	CollideSize(CPhysCollide *)	auto	
 IPhysicsCollision	g2h	CollideWrite(char *, CPhysCollide *, bool)	heuristic	
@@ -2693,14 +2380,14 @@ IPhysicsCollision	g2h	CollideGetOrthographicAreas(const CPhysCollide *)	auto
 IPhysicsCollision	g2h	CollideSetOrthographicAreas(CPhysCollide *, const Vector &)	auto	
 IPhysicsCollision	g2h	CollideIndex(const CPhysCollide *)	auto	
 IPhysicsCollision	g2h	BBoxToCollide(const Vector &, const Vector &)	auto	
-IPhysicsCollision	g2h	GetConvexesUsedInCollideable(const CPhysCollide *, CPhysConvex **, int)	unsupported	param 1 pOutputArray (CPhysConvex **): pointer to pointer CPhysConvex ** needs an annotation
+IPhysicsCollision	g2h	GetConvexesUsedInCollideable(const CPhysCollide *, CPhysConvex **, int)	heuristic	
 IPhysicsCollision	g2h	TraceBox(const Ray_t &, unsigned int, IConvexInfo *, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)	unsupported	param 6 ptr (trace_t *): pointer to CGameTrace with different layout
 IPhysicsCollision	g2h	TraceBox(const Ray_t &, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)	unsupported	param 4 ptr (trace_t *): pointer to CGameTrace with different layout
 IPhysicsCollision	g2h	TraceBox(const Vector &, const Vector &, const Vector &, const Vector &, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)	unsupported	param 7 ptr (trace_t *): pointer to CGameTrace with different layout
 IPhysicsCollision	g2h	TraceCollide(const Vector &, const Vector &, const CPhysCollide *, const QAngle &, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)	unsupported	param 7 ptr (trace_t *): pointer to CGameTrace with different layout
 IPhysicsCollision	g2h	IsBoxIntersectingCone(const Vector &, const Vector &, const truncatedcone_t &)	auto	
-IPhysicsCollision	g2h	VCollideLoad(vcollide_t *, int, const char *, int, bool)	unsupported	param 0 pOutput (vcollide_t *): pointer to vcollide_t with different layout
-IPhysicsCollision	g2h	VCollideUnload(vcollide_t *)	unsupported	param 0 pVCollide (vcollide_t *): pointer to vcollide_t with different layout
+IPhysicsCollision	g2h	VCollideLoad(vcollide_t *, int, const char *, int, bool)	auto	
+IPhysicsCollision	g2h	VCollideUnload(vcollide_t *)	auto	
 IPhysicsCollision	g2h	VPhysicsKeyParserCreate(const char *)	auto	
 IPhysicsCollision	g2h	VPhysicsKeyParserDestroy(IVPhysicsKeyParser *)	auto	
 IPhysicsCollision	g2h	CreateDebugMesh(const CPhysCollide *, Vector **)	unsupported	param 1 outVerts (Vector **): pointer to pointer Vector ** needs an annotation
@@ -2715,57 +2402,6 @@ IPhysicsCollision	g2h	GetBBoxCacheSize(int *, int *)	auto
 IPhysicsCollision	g2h	PolyhedronFromConvex(CPhysConvex *const, bool)	auto	
 IPhysicsCollision	g2h	OutputDebugInfo(const CPhysCollide *)	auto	
 IPhysicsCollision	g2h	ReadStat(int)	auto	
-IPhysicsCollision	h2g	ConvexFromVerts(Vector **, int)	unsupported	param 0 pVerts (Vector **): pointer to pointer Vector ** needs an annotation
-IPhysicsCollision	h2g	ConvexFromPlanes(float *, int, float)	auto	
-IPhysicsCollision	h2g	ConvexVolume(CPhysConvex *)	auto	
-IPhysicsCollision	h2g	ConvexSurfaceArea(CPhysConvex *)	auto	
-IPhysicsCollision	h2g	SetConvexGameData(CPhysConvex *, unsigned int)	auto	
-IPhysicsCollision	h2g	ConvexFree(CPhysConvex *)	auto	
-IPhysicsCollision	h2g	BBoxToConvex(const Vector &, const Vector &)	auto	
-IPhysicsCollision	h2g	ConvexFromConvexPolyhedron(const CPolyhedron &)	auto	
-IPhysicsCollision	h2g	ConvexesFromConvexPolygon(const Vector &, const Vector *, int, CPhysConvex **)	unsupported	param 3 pOutput (CPhysConvex **): pointer to pointer CPhysConvex ** needs an annotation
-IPhysicsCollision	h2g	PolysoupCreate()	auto	
-IPhysicsCollision	h2g	PolysoupDestroy(CPhysPolysoup *)	auto	
-IPhysicsCollision	h2g	PolysoupAddTriangle(CPhysPolysoup *, const Vector &, const Vector &, const Vector &, int)	auto	
-IPhysicsCollision	h2g	ConvertPolysoupToCollide(CPhysPolysoup *, bool)	auto	
-IPhysicsCollision	h2g	ConvertConvexToCollide(CPhysConvex **, int)	unsupported	param 0 pConvex (CPhysConvex **): pointer to pointer CPhysConvex ** needs an annotation
-IPhysicsCollision	h2g	ConvertConvexToCollideParams(CPhysConvex **, int, const convertconvexparams_t &)	unsupported	param 0 pConvex (CPhysConvex **): pointer to pointer CPhysConvex ** needs an annotation
-IPhysicsCollision	h2g	DestroyCollide(CPhysCollide *)	auto	
-IPhysicsCollision	h2g	CollideSize(CPhysCollide *)	auto	
-IPhysicsCollision	h2g	CollideWrite(char *, CPhysCollide *, bool)	unsupported	param 0 pDest (char *): char * without a size parameter needs an annotation
-IPhysicsCollision	h2g	UnserializeCollide(char *, int, int)	heuristic	
-IPhysicsCollision	h2g	CollideVolume(CPhysCollide *)	auto	
-IPhysicsCollision	h2g	CollideSurfaceArea(CPhysCollide *)	auto	
-IPhysicsCollision	h2g	CollideGetExtent(const CPhysCollide *, const Vector &, const QAngle &, const Vector &)	auto	
-IPhysicsCollision	h2g	CollideGetAABB(Vector *, Vector *, const CPhysCollide *, const Vector &, const QAngle &)	auto	
-IPhysicsCollision	h2g	CollideGetMassCenter(CPhysCollide *, Vector *)	auto	
-IPhysicsCollision	h2g	CollideSetMassCenter(CPhysCollide *, const Vector &)	auto	
-IPhysicsCollision	h2g	CollideGetOrthographicAreas(const CPhysCollide *)	auto	
-IPhysicsCollision	h2g	CollideSetOrthographicAreas(CPhysCollide *, const Vector &)	auto	
-IPhysicsCollision	h2g	CollideIndex(const CPhysCollide *)	auto	
-IPhysicsCollision	h2g	BBoxToCollide(const Vector &, const Vector &)	auto	
-IPhysicsCollision	h2g	GetConvexesUsedInCollideable(const CPhysCollide *, CPhysConvex **, int)	unsupported	param 1 pOutputArray (CPhysConvex **): pointer to pointer CPhysConvex ** needs an annotation
-IPhysicsCollision	h2g	TraceBox(const Vector &, const Vector &, const Vector &, const Vector &, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)	unsupported	param 7 ptr (trace_t *): pointer to CGameTrace with different layout
-IPhysicsCollision	h2g	TraceBox(const Ray_t &, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)	unsupported	param 4 ptr (trace_t *): pointer to CGameTrace with different layout
-IPhysicsCollision	h2g	TraceBox(const Ray_t &, unsigned int, IConvexInfo *, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)	unsupported	param 6 ptr (trace_t *): pointer to CGameTrace with different layout
-IPhysicsCollision	h2g	TraceCollide(const Vector &, const Vector &, const CPhysCollide *, const QAngle &, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)	unsupported	param 7 ptr (trace_t *): pointer to CGameTrace with different layout
-IPhysicsCollision	h2g	IsBoxIntersectingCone(const Vector &, const Vector &, const truncatedcone_t &)	auto	
-IPhysicsCollision	h2g	VCollideLoad(vcollide_t *, int, const char *, int, bool)	unsupported	param 0 pOutput (vcollide_t *): pointer to vcollide_t with different layout
-IPhysicsCollision	h2g	VCollideUnload(vcollide_t *)	unsupported	param 0 pVCollide (vcollide_t *): pointer to vcollide_t with different layout
-IPhysicsCollision	h2g	VPhysicsKeyParserCreate(const char *)	auto	
-IPhysicsCollision	h2g	VPhysicsKeyParserDestroy(IVPhysicsKeyParser *)	auto	
-IPhysicsCollision	h2g	CreateDebugMesh(const CPhysCollide *, Vector **)	unsupported	param 1 outVerts (Vector **): pointer to pointer Vector ** needs an annotation
-IPhysicsCollision	h2g	DestroyDebugMesh(int, Vector *)	auto	
-IPhysicsCollision	h2g	CreateQueryModel(CPhysCollide *)	auto	
-IPhysicsCollision	h2g	DestroyQueryModel(ICollisionQuery *)	auto	
-IPhysicsCollision	h2g	ThreadContextCreate()	auto	
-IPhysicsCollision	h2g	ThreadContextDestroy(IPhysicsCollision *)	auto	
-IPhysicsCollision	h2g	CreateVirtualMesh(const virtualmeshparams_t &)	auto	
-IPhysicsCollision	h2g	SupportsVirtualMesh()	auto	
-IPhysicsCollision	h2g	GetBBoxCacheSize(int *, int *)	auto	
-IPhysicsCollision	h2g	PolyhedronFromConvex(CPhysConvex *const, bool)	auto	
-IPhysicsCollision	h2g	OutputDebugInfo(const CPhysCollide *)	auto	
-IPhysicsCollision	h2g	ReadStat(int)	auto	
 IPhysicsCollisionData	g2h	GetSurfaceNormal(Vector &)	auto	
 IPhysicsCollisionData	g2h	GetContactPoint(Vector &)	auto	
 IPhysicsCollisionData	g2h	GetContactSpeed(Vector &)	auto	
@@ -2796,12 +2432,12 @@ IPhysicsCollisionSolver	g2h	ShouldCollide(IPhysicsObject *, IPhysicsObject *, vo
 IPhysicsCollisionSolver	g2h	ShouldSolvePenetration(IPhysicsObject *, IPhysicsObject *, void *, void *, float)	heuristic	
 IPhysicsCollisionSolver	g2h	ShouldFreezeObject(IPhysicsObject *)	auto	
 IPhysicsCollisionSolver	g2h	AdditionalCollisionChecksThisTick(int)	auto	
-IPhysicsCollisionSolver	g2h	ShouldFreezeContacts(IPhysicsObject **, int)	unsupported	param 0 pObjectList (IPhysicsObject **): pointer to pointer IPhysicsObject ** needs an annotation
+IPhysicsCollisionSolver	g2h	ShouldFreezeContacts(IPhysicsObject **, int)	heuristic	
 IPhysicsCollisionSolver	h2g	ShouldCollide(IPhysicsObject *, IPhysicsObject *, void *, void *)	heuristic	
 IPhysicsCollisionSolver	h2g	ShouldSolvePenetration(IPhysicsObject *, IPhysicsObject *, void *, void *, float)	heuristic	
 IPhysicsCollisionSolver	h2g	ShouldFreezeObject(IPhysicsObject *)	auto	
 IPhysicsCollisionSolver	h2g	AdditionalCollisionChecksThisTick(int)	auto	
-IPhysicsCollisionSolver	h2g	ShouldFreezeContacts(IPhysicsObject **, int)	unsupported	param 0 pObjectList (IPhysicsObject **): pointer to pointer IPhysicsObject ** needs an annotation
+IPhysicsCollisionSolver	h2g	ShouldFreezeContacts(IPhysicsObject **, int)	heuristic	
 IPhysicsConstraint	g2h	~	dtor	guest destructor call is ignored
 IPhysicsConstraint	g2h	Activate()	auto	
 IPhysicsConstraint	g2h	Deactivate()	auto	
@@ -2888,8 +2524,8 @@ IPhysicsEnvironment	g2h	SetObjectEventHandler(IPhysicsObjectEvent *)	auto
 IPhysicsEnvironment	g2h	SetConstraintEventHandler(IPhysicsConstraintEvent *)	auto	
 IPhysicsEnvironment	g2h	SetQuickDelete(bool)	auto	
 IPhysicsEnvironment	g2h	GetActiveObjectCount() const	auto	
-IPhysicsEnvironment	g2h	GetActiveObjects(IPhysicsObject **) const	unsupported	param 0 pOutputObjectList (IPhysicsObject **): pointer to pointer IPhysicsObject ** needs an annotation
-IPhysicsEnvironment	g2h	GetObjectList(int *) const	unsupported	return const IPhysicsObject **: pointer to pointer const IPhysicsObject ** needs an annotation
+IPhysicsEnvironment	g2h	GetActiveObjects(IPhysicsObject **) const	heuristic	
+IPhysicsEnvironment	g2h	GetObjectList(int *) const	unsupported	return const IPhysicsObject **: returns a pointer to pointer const IPhysicsObject **
 IPhysicsEnvironment	g2h	TransferObject(IPhysicsObject *, IPhysicsEnvironment *)	auto	
 IPhysicsEnvironment	g2h	CleanupDeleteList()	auto	
 IPhysicsEnvironment	g2h	EnableDeleteQueue(bool)	auto	
@@ -2954,8 +2590,8 @@ IPhysicsEnvironment	h2g	SetObjectEventHandler(IPhysicsObjectEvent *)	auto
 IPhysicsEnvironment	h2g	SetConstraintEventHandler(IPhysicsConstraintEvent *)	auto	
 IPhysicsEnvironment	h2g	SetQuickDelete(bool)	auto	
 IPhysicsEnvironment	h2g	GetActiveObjectCount() const	auto	
-IPhysicsEnvironment	h2g	GetActiveObjects(IPhysicsObject **) const	unsupported	param 0 pOutputObjectList (IPhysicsObject **): pointer to pointer IPhysicsObject ** needs an annotation
-IPhysicsEnvironment	h2g	GetObjectList(int *) const	unsupported	return const IPhysicsObject **: pointer to pointer const IPhysicsObject ** needs an annotation
+IPhysicsEnvironment	h2g	GetActiveObjects(IPhysicsObject **) const	heuristic	
+IPhysicsEnvironment	h2g	GetObjectList(int *) const	unsupported	return const IPhysicsObject **: returns a pointer to pointer const IPhysicsObject **
 IPhysicsEnvironment	h2g	TransferObject(IPhysicsObject *, IPhysicsEnvironment *)	auto	
 IPhysicsEnvironment	h2g	CleanupDeleteList()	auto	
 IPhysicsEnvironment	h2g	EnableDeleteQueue(bool)	auto	
@@ -3026,7 +2662,7 @@ IPhysicsMotionController	g2h	SetEventHandler(IMotionEvent *)	auto
 IPhysicsMotionController	g2h	AttachObject(IPhysicsObject *, bool)	auto	
 IPhysicsMotionController	g2h	DetachObject(IPhysicsObject *)	auto	
 IPhysicsMotionController	g2h	CountObjects()	auto	
-IPhysicsMotionController	g2h	GetObjects(IPhysicsObject **)	unsupported	param 0 pObjectList (IPhysicsObject **): pointer to pointer IPhysicsObject ** needs an annotation
+IPhysicsMotionController	g2h	GetObjects(IPhysicsObject **)	heuristic	
 IPhysicsMotionController	g2h	ClearObjects()	auto	
 IPhysicsMotionController	g2h	WakeObjects()	auto	
 IPhysicsMotionController	g2h	SetPriority(IPhysicsMotionController::priority_t)	auto	
@@ -3034,7 +2670,7 @@ IPhysicsMotionController	h2g	SetEventHandler(IMotionEvent *)	auto
 IPhysicsMotionController	h2g	AttachObject(IPhysicsObject *, bool)	auto	
 IPhysicsMotionController	h2g	DetachObject(IPhysicsObject *)	auto	
 IPhysicsMotionController	h2g	CountObjects()	auto	
-IPhysicsMotionController	h2g	GetObjects(IPhysicsObject **)	unsupported	param 0 pObjectList (IPhysicsObject **): pointer to pointer IPhysicsObject ** needs an annotation
+IPhysicsMotionController	h2g	GetObjects(IPhysicsObject **)	heuristic	
 IPhysicsMotionController	h2g	ClearObjects()	auto	
 IPhysicsMotionController	h2g	WakeObjects()	auto	
 IPhysicsMotionController	h2g	SetPriority(IPhysicsMotionController::priority_t)	auto	
@@ -3104,7 +2740,7 @@ IPhysicsObject	g2h	CalculateForceOffset(const Vector &, const Vector &, Vector *
 IPhysicsObject	g2h	CalculateVelocityOffset(const Vector &, const Vector &, Vector *, AngularImpulse *) const	auto	
 IPhysicsObject	g2h	CalculateLinearDrag(const Vector &) const	auto	
 IPhysicsObject	g2h	CalculateAngularDrag(const Vector &) const	auto	
-IPhysicsObject	g2h	GetContactPoint(Vector *, IPhysicsObject **) const	unsupported	param 1 contactObject (IPhysicsObject **): pointer to pointer IPhysicsObject ** needs an annotation
+IPhysicsObject	g2h	GetContactPoint(Vector *, IPhysicsObject **) const	heuristic	
 IPhysicsObject	g2h	SetShadow(float, float, bool, bool)	auto	
 IPhysicsObject	g2h	UpdateShadow(const Vector &, const QAngle &, bool, float)	auto	
 IPhysicsObject	g2h	GetShadowPosition(Vector *, QAngle *) const	auto	
@@ -3185,7 +2821,7 @@ IPhysicsObject	h2g	CalculateForceOffset(const Vector &, const Vector &, Vector *
 IPhysicsObject	h2g	CalculateVelocityOffset(const Vector &, const Vector &, Vector *, AngularImpulse *) const	auto	
 IPhysicsObject	h2g	CalculateLinearDrag(const Vector &) const	auto	
 IPhysicsObject	h2g	CalculateAngularDrag(const Vector &) const	auto	
-IPhysicsObject	h2g	GetContactPoint(Vector *, IPhysicsObject **) const	unsupported	param 1 contactObject (IPhysicsObject **): pointer to pointer IPhysicsObject ** needs an annotation
+IPhysicsObject	h2g	GetContactPoint(Vector *, IPhysicsObject **) const	heuristic	
 IPhysicsObject	h2g	SetShadow(float, float, bool, bool)	auto	
 IPhysicsObject	h2g	UpdateShadow(const Vector &, const QAngle &, bool, float)	auto	
 IPhysicsObject	h2g	GetShadowPosition(Vector *, QAngle *) const	auto	
@@ -3212,14 +2848,14 @@ IPhysicsObjectPairHash	g2h	IsObjectPairInHash(void *, void *)	heuristic
 IPhysicsObjectPairHash	g2h	RemoveAllPairsForObject(void *)	heuristic	
 IPhysicsObjectPairHash	g2h	IsObjectInHash(void *)	heuristic	
 IPhysicsObjectPairHash	g2h	GetPairCountForObject(void *)	heuristic	
-IPhysicsObjectPairHash	g2h	GetPairListForObject(void *, int, void **)	unsupported	param 2 ppObjectList (void **): pointer to pointer void ** needs an annotation
+IPhysicsObjectPairHash	g2h	GetPairListForObject(void *, int, void **)	heuristic	
 IPhysicsObjectPairHash	h2g	AddObjectPair(void *, void *)	heuristic	
 IPhysicsObjectPairHash	h2g	RemoveObjectPair(void *, void *)	heuristic	
 IPhysicsObjectPairHash	h2g	IsObjectPairInHash(void *, void *)	heuristic	
 IPhysicsObjectPairHash	h2g	RemoveAllPairsForObject(void *)	heuristic	
 IPhysicsObjectPairHash	h2g	IsObjectInHash(void *)	heuristic	
 IPhysicsObjectPairHash	h2g	GetPairCountForObject(void *)	heuristic	
-IPhysicsObjectPairHash	h2g	GetPairListForObject(void *, int, void **)	unsupported	param 2 ppObjectList (void **): pointer to pointer void ** needs an annotation
+IPhysicsObjectPairHash	h2g	GetPairListForObject(void *, int, void **)	heuristic	
 IPhysicsPlayerController	g2h	~	dtor	guest destructor call is ignored
 IPhysicsPlayerController	g2h	Update(const Vector &, const Vector &, float, bool, IPhysicsObject *)	auto	
 IPhysicsPlayerController	g2h	SetEventHandler(IPhysicsPlayerControllerEvent *)	unsupported	param 0 handler (IPhysicsPlayerControllerEvent *): polymorphic IPhysicsPlayerControllerEvent is not bridged
@@ -3388,7 +3024,7 @@ IProcessUtils	g2h	Disconnect()	auto
 IProcessUtils	g2h	QueryInterface(const char *)	annotated	
 IProcessUtils	g2h	Init()	auto	
 IProcessUtils	g2h	Shutdown()	auto	
-IProcessUtils	g2h	StartProcess(int, const char **, bool)	unsupported	param 1 argv (const char **): pointer to pointer const char ** needs an annotation
+IProcessUtils	g2h	StartProcess(int, const char **, bool)	heuristic	
 IProcessUtils	g2h	StartProcess(const char *, bool)	auto	
 IProcessUtils	g2h	CloseProcess(ProcessHandle_t)	auto	
 IProcessUtils	g2h	AbortProcess(ProcessHandle_t)	auto	
@@ -3398,11 +3034,6 @@ IProcessUtils	g2h	SendProcessInput(ProcessHandle_t, char *, int)	heuristic
 IProcessUtils	g2h	GetProcessOutputSize(ProcessHandle_t)	auto	
 IProcessUtils	g2h	GetProcessOutput(ProcessHandle_t, char *, int)	heuristic	
 IProcessUtils	g2h	GetProcessExitCode(ProcessHandle_t)	auto	
-IPureServerWhitelist	g2h	AddRef()	auto	
-IPureServerWhitelist	g2h	Release()	auto	
-IPureServerWhitelist	g2h	GetFileClass(const char *)	auto	
-IPureServerWhitelist	g2h	GetTrustedKeyCount() const	auto	
-IPureServerWhitelist	g2h	GetTrustedKey(int, int *) const	auto	
 IPureServerWhitelist	h2g	AddRef()	auto	
 IPureServerWhitelist	h2g	Release()	auto	
 IPureServerWhitelist	h2g	GetFileClass(const char *)	auto	
@@ -3419,11 +3050,11 @@ IQueuedLoader	g2h	BeginMapLoading(const char *, bool, bool)	auto
 IQueuedLoader	g2h	EndMapLoading(bool)	auto	
 IQueuedLoader	g2h	AddJob(const LoaderJob_t *)	unsupported	param 0 pLoaderJob (const LoaderJob_t *): pointer to LoaderJob_t with different layout
 IQueuedLoader	g2h	AddMapResource(const char *)	auto	
-IQueuedLoader	g2h	DynamicLoadMapResource(const char *, DynamicResourceCallback_t, void *, void *)	unsupported	param 1 pCallback (DynamicResourceCallback_t): function pointer DynamicResourceCallback_t needs an annotation
+IQueuedLoader	g2h	DynamicLoadMapResource(const char *, DynamicResourceCallback_t, void *, void *)	heuristic	
 IQueuedLoader	g2h	QueueDynamicLoadFunctor(CFunctor *)	unsupported	param 0 pFunctor (CFunctor *): polymorphic CFunctor is not bridged
 IQueuedLoader	g2h	CompleteDynamicLoad()	auto	
-IQueuedLoader	g2h	ClaimAnonymousJob(const char *, void **, int *, LoaderError_t *)	unsupported	param 1 pData (void **): pointer to pointer void ** needs an annotation
-IQueuedLoader	g2h	ClaimAnonymousJob(const char *, QueuedLoaderCallback_t, void *, void *)	unsupported	param 1 pCallback (QueuedLoaderCallback_t): function pointer QueuedLoaderCallback_t needs an annotation
+IQueuedLoader	g2h	ClaimAnonymousJob(const char *, void **, int *, LoaderError_t *)	heuristic	
+IQueuedLoader	g2h	ClaimAnonymousJob(const char *, QueuedLoaderCallback_t, void *, void *)	heuristic	
 IQueuedLoader	g2h	IsMapLoading() const	auto	
 IQueuedLoader	g2h	IsSameMapLoading() const	auto	
 IQueuedLoader	g2h	IsFinished() const	auto	
@@ -3474,8 +3105,8 @@ IServerEntity	h2g	SetModelIndex(int)	auto
 IServerEntity	h2g	GetCollideable()	auto	
 IServerEntity	h2g	GetNetworkable()	auto	
 IServerEntity	h2g	GetBaseEntity()	auto	
-IServerEntity	h2g	SetRefEHandle(const CBaseHandle &)	unsupported	param 0 handle (const CBaseHandle &): pointer to CBaseHandle with different layout
-IServerEntity	h2g	GetRefEHandle() const	unsupported	return const CBaseHandle &: pointer to CBaseHandle with different layout
+IServerEntity	h2g	SetRefEHandle(const CBaseHandle &)	annotated	
+IServerEntity	h2g	GetRefEHandle() const	unsupported	reference return of an int-like class
 IServerGCLobby	h2g	HasLobby() const	auto	
 IServerGCLobby	h2g	SteamIDAllowedToConnect(const CSteamID &) const	unsupported	param 0 steamId (const CSteamID &): CSteamID complete on one side only
 IServerGCLobby	h2g	UpdateServerDetails()	auto	
@@ -3485,11 +3116,11 @@ IServerGameClients	h2g	ClientConnect(edict_t *, const char *, const char *, char
 IServerGameClients	h2g	ClientActive(edict_t *, bool)	auto	
 IServerGameClients	h2g	ClientDisconnect(edict_t *)	auto	
 IServerGameClients	h2g	ClientPutInServer(edict_t *, const char *)	auto	
-IServerGameClients	h2g	ClientCommand(edict_t *, const CCommand &)	auto	
+IServerGameClients	h2g	ClientCommand(edict_t *, const CCommand &)	annotated	
 IServerGameClients	h2g	SetCommandClient(int)	auto	
 IServerGameClients	h2g	ClientSettingsChanged(edict_t *)	auto	
 IServerGameClients	h2g	ClientSetupVisibility(edict_t *, edict_t *, unsigned char *, int)	auto	
-IServerGameClients	h2g	ProcessUsercmds(edict_t *, bf_read *, int, int, int, bool, bool)	auto	
+IServerGameClients	h2g	ProcessUsercmds(edict_t *, bf_read *, int, int, int, bool, bool)	annotated	
 IServerGameClients	h2g	PostClientMessagesSent_DEPRECIATED()	auto	
 IServerGameClients	h2g	GetPlayerState(edict_t *)	auto	
 IServerGameClients	h2g	ClientEarPosition(edict_t *, Vector *)	auto	
@@ -3509,25 +3140,25 @@ IServerGameDLL	h2g	LevelShutdown()	auto
 IServerGameDLL	h2g	GameShutdown()	auto	
 IServerGameDLL	h2g	DLLShutdown()	auto	
 IServerGameDLL	h2g	GetTickInterval() const	auto	
-IServerGameDLL	h2g	GetAllServerClasses()	unsupported	return ServerClass *: pointer to ServerClass with different layout
+IServerGameDLL	h2g	GetAllServerClasses()	auto	
 IServerGameDLL	h2g	GetGameDescription()	auto	
 IServerGameDLL	h2g	CreateNetworkStringTables()	auto	
-IServerGameDLL	h2g	SaveInit(int)	unsupported	return CSaveRestoreData *: pointer to CSaveRestoreData with different layout
-IServerGameDLL	h2g	SaveWriteFields(CSaveRestoreData *, const char *, void *, datamap_t *, typedescription_t *, int)	unsupported	param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout
-IServerGameDLL	h2g	SaveReadFields(CSaveRestoreData *, const char *, void *, datamap_t *, typedescription_t *, int)	unsupported	param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout
-IServerGameDLL	h2g	SaveGlobalState(CSaveRestoreData *)	unsupported	param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout
-IServerGameDLL	h2g	RestoreGlobalState(CSaveRestoreData *)	unsupported	param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout
-IServerGameDLL	h2g	PreSave(CSaveRestoreData *)	unsupported	param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout
-IServerGameDLL	h2g	Save(CSaveRestoreData *)	unsupported	param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout
+IServerGameDLL	h2g	SaveInit(int)	auto	
+IServerGameDLL	h2g	SaveWriteFields(CSaveRestoreData *, const char *, void *, datamap_t *, typedescription_t *, int)	heuristic	
+IServerGameDLL	h2g	SaveReadFields(CSaveRestoreData *, const char *, void *, datamap_t *, typedescription_t *, int)	heuristic	
+IServerGameDLL	h2g	SaveGlobalState(CSaveRestoreData *)	auto	
+IServerGameDLL	h2g	RestoreGlobalState(CSaveRestoreData *)	auto	
+IServerGameDLL	h2g	PreSave(CSaveRestoreData *)	auto	
+IServerGameDLL	h2g	Save(CSaveRestoreData *)	auto	
 IServerGameDLL	h2g	GetSaveComment(char *, int, float, float, bool)	heuristic	
-IServerGameDLL	h2g	WriteSaveHeaders(CSaveRestoreData *)	unsupported	param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout
-IServerGameDLL	h2g	ReadRestoreHeaders(CSaveRestoreData *)	unsupported	param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout
-IServerGameDLL	h2g	Restore(CSaveRestoreData *, bool)	unsupported	param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout
+IServerGameDLL	h2g	WriteSaveHeaders(CSaveRestoreData *)	auto	
+IServerGameDLL	h2g	ReadRestoreHeaders(CSaveRestoreData *)	auto	
+IServerGameDLL	h2g	Restore(CSaveRestoreData *, bool)	auto	
 IServerGameDLL	h2g	IsRestoring()	auto	
-IServerGameDLL	h2g	CreateEntityTransitionList(CSaveRestoreData *, int)	unsupported	param 0 p0 (CSaveRestoreData *): pointer to CSaveRestoreData with different layout
+IServerGameDLL	h2g	CreateEntityTransitionList(CSaveRestoreData *, int)	auto	
 IServerGameDLL	h2g	BuildAdjacentMapList()	auto	
 IServerGameDLL	h2g	GetUserMessageInfo(int, char *, int, int &)	heuristic	
-IServerGameDLL	h2g	GetStandardSendProxies()	unsupported	return CStandardSendProxies *: pointer to CStandardSendProxies with different layout
+IServerGameDLL	h2g	GetStandardSendProxies()	auto	
 IServerGameDLL	h2g	PostInit()	auto	
 IServerGameDLL	h2g	Think(bool)	auto	
 IServerGameDLL	h2g	PreSaveGameLoaded(const char *, bool)	auto	
@@ -3545,17 +3176,17 @@ IServerGameEnts	h2g	MarkEntitiesAsTouching(edict_t *, edict_t *)	auto
 IServerGameEnts	h2g	FreeContainingEntity(edict_t *)	auto	
 IServerGameEnts	h2g	BaseEntityToEdict(CBaseEntity *)	auto	
 IServerGameEnts	h2g	EdictToBaseEntity(edict_t *)	auto	
-IServerGameEnts	h2g	CheckTransmit(CCheckTransmitInfo *, const unsigned short *, int)	unsupported	param 0 pInfo (CCheckTransmitInfo *): pointer to CCheckTransmitInfo with different layout
+IServerGameEnts	h2g	CheckTransmit(CCheckTransmitInfo *, const unsigned short *, int)	auto	
 IServerGameTags	h2g	GetTaggedConVarList(KeyValues *)	auto	
 IServerNetworkable	h2g	GetEntityHandle()	auto	
-IServerNetworkable	h2g	GetServerClass()	unsupported	return ServerClass *: pointer to ServerClass with different layout
+IServerNetworkable	h2g	GetServerClass()	auto	
 IServerNetworkable	h2g	GetEdict() const	auto	
 IServerNetworkable	h2g	GetClassName() const	auto	
 IServerNetworkable	h2g	Release()	auto	
 IServerNetworkable	h2g	AreaNum() const	auto	
 IServerNetworkable	h2g	GetBaseNetworkable()	auto	
 IServerNetworkable	h2g	GetBaseEntity()	auto	
-IServerNetworkable	h2g	GetPVSInfo()	unsupported	return PVSInfo_t *: pointer to PVSInfo_t with different layout
+IServerNetworkable	h2g	GetPVSInfo()	auto	
 IServerPluginCallbacks	h2g	Load(CreateInterfaceFn, CreateInterfaceFn)	annotated	
 IServerPluginCallbacks	h2g	Unload()	auto	
 IServerPluginCallbacks	h2g	Pause()	auto	
@@ -3571,7 +3202,7 @@ IServerPluginCallbacks	h2g	ClientPutInServer(edict_t *, const char *)	auto
 IServerPluginCallbacks	h2g	SetCommandClient(int)	auto	
 IServerPluginCallbacks	h2g	ClientSettingsChanged(edict_t *)	auto	
 IServerPluginCallbacks	h2g	ClientConnect(bool *, edict_t *, const char *, const char *, char *, int)	heuristic	
-IServerPluginCallbacks	h2g	ClientCommand(edict_t *, const CCommand &)	auto	
+IServerPluginCallbacks	h2g	ClientCommand(edict_t *, const CCommand &)	annotated	
 IServerPluginCallbacks	h2g	NetworkIDValidated(const char *, const char *)	auto	
 IServerPluginCallbacks	h2g	OnQueryCvarValueFinished(QueryCvarCookie_t, edict_t *, EQueryCvarValueStatus, const char *, const char *)	auto	
 IServerPluginCallbacks	h2g	OnEdictAllocated(edict_t *)	auto	
@@ -3614,38 +3245,38 @@ IServerTools	h2g	GetTempEntsSystem()	auto
 IServerUnknown	h2g	GetCollideable()	auto	
 IServerUnknown	h2g	GetNetworkable()	auto	
 IServerUnknown	h2g	GetBaseEntity()	auto	
-IServerUnknown	h2g	SetRefEHandle(const CBaseHandle &)	unsupported	param 0 handle (const CBaseHandle &): pointer to CBaseHandle with different layout
-IServerUnknown	h2g	GetRefEHandle() const	unsupported	return const CBaseHandle &: pointer to CBaseHandle with different layout
+IServerUnknown	h2g	SetRefEHandle(const CBaseHandle &)	annotated	
+IServerUnknown	h2g	GetRefEHandle() const	unsupported	reference return of an int-like class
 IShader	g2h	GetName() const	auto	
-IShader	g2h	GetFallbackShader(IMaterialVar **) const	unsupported	param 0 params (IMaterialVar **): pointer to pointer IMaterialVar ** needs an annotation
+IShader	g2h	GetFallbackShader(IMaterialVar **) const	heuristic	
 IShader	g2h	GetNumParams() const	auto	
-IShader	g2h	InitShaderParams(IMaterialVar **, const char *)	unsupported	param 0 ppParams (IMaterialVar **): pointer to pointer IMaterialVar ** needs an annotation
-IShader	g2h	InitShaderInstance(IMaterialVar **, IShaderInit *, const char *, const char *)	unsupported	param 0 ppParams (IMaterialVar **): pointer to pointer IMaterialVar ** needs an annotation
-IShader	g2h	DrawElements(IMaterialVar **, int, IShaderShadow *, IShaderDynamicAPI *, VertexCompressionType_t, CBasePerMaterialContextData **)	unsupported	param 0 params (IMaterialVar **): pointer to pointer IMaterialVar ** needs an annotation
+IShader	g2h	InitShaderParams(IMaterialVar **, const char *)	heuristic	
+IShader	g2h	InitShaderInstance(IMaterialVar **, IShaderInit *, const char *, const char *)	heuristic	
+IShader	g2h	DrawElements(IMaterialVar **, int, IShaderShadow *, IShaderDynamicAPI *, VertexCompressionType_t, CBasePerMaterialContextData **)	heuristic	
 IShader	g2h	GetParamName(int) const	auto	
 IShader	g2h	GetParamHelp(int) const	auto	
 IShader	g2h	GetParamType(int) const	auto	
 IShader	g2h	GetParamDefault(int) const	auto	
-IShader	g2h	ComputeModulationFlags(IMaterialVar **, IShaderDynamicAPI *)	unsupported	param 0 params (IMaterialVar **): pointer to pointer IMaterialVar ** needs an annotation
-IShader	g2h	NeedsPowerOfTwoFrameBufferTexture(IMaterialVar **, bool) const	unsupported	param 0 params (IMaterialVar **): pointer to pointer IMaterialVar ** needs an annotation
-IShader	g2h	NeedsFullFrameBufferTexture(IMaterialVar **, bool) const	unsupported	param 0 params (IMaterialVar **): pointer to pointer IMaterialVar ** needs an annotation
-IShader	g2h	IsTranslucent(IMaterialVar **) const	unsupported	param 0 params (IMaterialVar **): pointer to pointer IMaterialVar ** needs an annotation
+IShader	g2h	ComputeModulationFlags(IMaterialVar **, IShaderDynamicAPI *)	heuristic	
+IShader	g2h	NeedsPowerOfTwoFrameBufferTexture(IMaterialVar **, bool) const	heuristic	
+IShader	g2h	NeedsFullFrameBufferTexture(IMaterialVar **, bool) const	heuristic	
+IShader	g2h	IsTranslucent(IMaterialVar **) const	heuristic	
 IShader	g2h	GetParamFlags(int) const	auto	
 IShader	g2h	GetFlags() const	auto	
 IShader	h2g	GetName() const	auto	
-IShader	h2g	GetFallbackShader(IMaterialVar **) const	unsupported	param 0 params (IMaterialVar **): pointer to pointer IMaterialVar ** needs an annotation
+IShader	h2g	GetFallbackShader(IMaterialVar **) const	heuristic	
 IShader	h2g	GetNumParams() const	auto	
-IShader	h2g	InitShaderParams(IMaterialVar **, const char *)	unsupported	param 0 ppParams (IMaterialVar **): pointer to pointer IMaterialVar ** needs an annotation
-IShader	h2g	InitShaderInstance(IMaterialVar **, IShaderInit *, const char *, const char *)	unsupported	param 0 ppParams (IMaterialVar **): pointer to pointer IMaterialVar ** needs an annotation
-IShader	h2g	DrawElements(IMaterialVar **, int, IShaderShadow *, IShaderDynamicAPI *, VertexCompressionType_t, CBasePerMaterialContextData **)	unsupported	param 0 params (IMaterialVar **): pointer to pointer IMaterialVar ** needs an annotation
+IShader	h2g	InitShaderParams(IMaterialVar **, const char *)	heuristic	
+IShader	h2g	InitShaderInstance(IMaterialVar **, IShaderInit *, const char *, const char *)	heuristic	
+IShader	h2g	DrawElements(IMaterialVar **, int, IShaderShadow *, IShaderDynamicAPI *, VertexCompressionType_t, CBasePerMaterialContextData **)	heuristic	
 IShader	h2g	GetParamName(int) const	auto	
 IShader	h2g	GetParamHelp(int) const	auto	
 IShader	h2g	GetParamType(int) const	auto	
 IShader	h2g	GetParamDefault(int) const	auto	
-IShader	h2g	ComputeModulationFlags(IMaterialVar **, IShaderDynamicAPI *)	unsupported	param 0 params (IMaterialVar **): pointer to pointer IMaterialVar ** needs an annotation
-IShader	h2g	NeedsPowerOfTwoFrameBufferTexture(IMaterialVar **, bool) const	unsupported	param 0 params (IMaterialVar **): pointer to pointer IMaterialVar ** needs an annotation
-IShader	h2g	NeedsFullFrameBufferTexture(IMaterialVar **, bool) const	unsupported	param 0 params (IMaterialVar **): pointer to pointer IMaterialVar ** needs an annotation
-IShader	h2g	IsTranslucent(IMaterialVar **) const	unsupported	param 0 params (IMaterialVar **): pointer to pointer IMaterialVar ** needs an annotation
+IShader	h2g	ComputeModulationFlags(IMaterialVar **, IShaderDynamicAPI *)	heuristic	
+IShader	h2g	NeedsPowerOfTwoFrameBufferTexture(IMaterialVar **, bool) const	heuristic	
+IShader	h2g	NeedsFullFrameBufferTexture(IMaterialVar **, bool) const	heuristic	
+IShader	h2g	IsTranslucent(IMaterialVar **) const	heuristic	
 IShader	h2g	GetParamFlags(int) const	auto	
 IShader	h2g	GetFlags() const	auto	
 IShaderDLL	h2g	InsertShader(IShader *)	auto	
@@ -3726,7 +3357,7 @@ IShaderDynamicAPI	g2h	SetStencilTestMask(uint32)	auto
 IShaderDynamicAPI	g2h	SetStencilWriteMask(uint32)	auto	
 IShaderDynamicAPI	g2h	ClearStencilBufferRectangle(int, int, int, int, int)	auto	
 IShaderDynamicAPI	g2h	GetDXLevelDefaults(uint &, uint &)	auto	
-IShaderDynamicAPI	g2h	GetFlashlightStateEx(VMatrix &, ITexture **) const	unsupported	param 1 pFlashlightDepthTexture (ITexture **): pointer to pointer ITexture ** needs an annotation
+IShaderDynamicAPI	g2h	GetFlashlightStateEx(VMatrix &, ITexture **) const	unsupported	return const FlashlightState_t &: pointer to FlashlightState_t with different layout
 IShaderDynamicAPI	g2h	GetAmbientLightCubeLuminance()	auto	
 IShaderDynamicAPI	g2h	GetDX9LightState(LightState_t *) const	auto	
 IShaderDynamicAPI	g2h	GetPixelFogCombo()	auto	
@@ -3825,7 +3456,7 @@ IShaderDynamicAPI	h2g	SetStencilTestMask(uint32)	auto
 IShaderDynamicAPI	h2g	SetStencilWriteMask(uint32)	auto	
 IShaderDynamicAPI	h2g	ClearStencilBufferRectangle(int, int, int, int, int)	auto	
 IShaderDynamicAPI	h2g	GetDXLevelDefaults(uint &, uint &)	auto	
-IShaderDynamicAPI	h2g	GetFlashlightStateEx(VMatrix &, ITexture **) const	unsupported	param 1 pFlashlightDepthTexture (ITexture **): pointer to pointer ITexture ** needs an annotation
+IShaderDynamicAPI	h2g	GetFlashlightStateEx(VMatrix &, ITexture **) const	unsupported	return const FlashlightState_t &: pointer to FlashlightState_t with different layout
 IShaderDynamicAPI	h2g	GetAmbientLightCubeLuminance()	auto	
 IShaderDynamicAPI	h2g	GetDX9LightState(LightState_t *) const	auto	
 IShaderDynamicAPI	h2g	GetPixelFogCombo()	auto	
@@ -3850,10 +3481,10 @@ IShaderDynamicAPI	h2g	SetDepthFeatheringPixelShaderConstant(int, float)	auto
 IShaderDynamicAPI	h2g	GetPixelFogCombo1(bool)	host-only	not in the guest version of this interface
 IShaderInit	g2h	LoadTexture(IMaterialVar *, const char *, int)	auto	
 IShaderInit	g2h	LoadBumpMap(IMaterialVar *, const char *)	auto	
-IShaderInit	g2h	LoadCubeMap(IMaterialVar **, IMaterialVar *, int)	unsupported	param 0 ppParams (IMaterialVar **): pointer to pointer IMaterialVar ** needs an annotation
+IShaderInit	g2h	LoadCubeMap(IMaterialVar **, IMaterialVar *, int)	heuristic	
 IShaderInit	h2g	LoadTexture(IMaterialVar *, const char *, int)	auto	
 IShaderInit	h2g	LoadBumpMap(IMaterialVar *, const char *)	auto	
-IShaderInit	h2g	LoadCubeMap(IMaterialVar **, IMaterialVar *, int)	unsupported	param 0 ppParams (IMaterialVar **): pointer to pointer IMaterialVar ** needs an annotation
+IShaderInit	h2g	LoadCubeMap(IMaterialVar **, IMaterialVar *, int)	heuristic	
 IShaderShadow	g2h	SetDefaultState()	auto	
 IShaderShadow	g2h	DepthFunc(ShaderDepthFunc_t)	auto	
 IShaderShadow	g2h	EnableDepthWrites(bool)	auto	
@@ -4085,42 +3716,9 @@ ISpatialPartition	g2h	RenderObjectsInSphere(const Vector &, float, float)	auto
 ISpatialPartition	g2h	RenderObjectsAlongRay(const Ray_t &, float)	auto	
 ISpatialPartition	g2h	ReportStats(const char *)	auto	
 ISpatialPartition	g2h	InstallQueryCallback(IPartitionQueryCallback *)	auto	
-ISpatialPartition	h2g	CreateHandle(IHandleEntity *)	auto	
-ISpatialPartition	h2g	CreateHandle(IHandleEntity *, SpatialPartitionListMask_t, const Vector &, const Vector &)	auto	
-ISpatialPartition	h2g	DestroyHandle(SpatialPartitionHandle_t)	auto	
-ISpatialPartition	h2g	Insert(SpatialPartitionListMask_t, SpatialPartitionHandle_t)	auto	
-ISpatialPartition	h2g	Remove(SpatialPartitionListMask_t, SpatialPartitionHandle_t)	auto	
-ISpatialPartition	h2g	RemoveAndInsert(SpatialPartitionListMask_t, SpatialPartitionListMask_t, SpatialPartitionHandle_t)	auto	
-ISpatialPartition	h2g	Remove(SpatialPartitionHandle_t)	auto	
-ISpatialPartition	h2g	ElementMoved(SpatialPartitionHandle_t, const Vector &, const Vector &)	auto	
-ISpatialPartition	h2g	HideElement(SpatialPartitionHandle_t)	auto	
-ISpatialPartition	h2g	UnhideElement(SpatialPartitionHandle_t, SpatialTempHandle_t)	auto	
-ISpatialPartition	h2g	InstallQueryCallback_V1(IPartitionQueryCallback *)	auto	
-ISpatialPartition	h2g	RemoveQueryCallback(IPartitionQueryCallback *)	auto	
-ISpatialPartition	h2g	EnumerateElementsInBox(SpatialPartitionListMask_t, const Vector &, const Vector &, bool, IPartitionEnumerator *)	auto	
-ISpatialPartition	h2g	EnumerateElementsInSphere(SpatialPartitionListMask_t, const Vector &, float, bool, IPartitionEnumerator *)	auto	
-ISpatialPartition	h2g	EnumerateElementsAlongRay(SpatialPartitionListMask_t, const Ray_t &, bool, IPartitionEnumerator *)	auto	
-ISpatialPartition	h2g	EnumerateElementsAtPoint(SpatialPartitionListMask_t, const Vector &, bool, IPartitionEnumerator *)	auto	
-ISpatialPartition	h2g	SuppressLists(SpatialPartitionListMask_t, bool)	auto	
-ISpatialPartition	h2g	GetSuppressedLists()	auto	
-ISpatialPartition	h2g	RenderAllObjectsInTree(float)	auto	
-ISpatialPartition	h2g	RenderObjectsInPlayerLeafs(const Vector &, const Vector &, float)	auto	
-ISpatialPartition	h2g	RenderLeafsForRayTraceStart(float)	auto	
-ISpatialPartition	h2g	RenderLeafsForRayTraceEnd()	auto	
-ISpatialPartition	h2g	RenderLeafsForHullTraceStart(float)	auto	
-ISpatialPartition	h2g	RenderLeafsForHullTraceEnd()	auto	
-ISpatialPartition	h2g	RenderLeafsForBoxStart(float)	auto	
-ISpatialPartition	h2g	RenderLeafsForBoxEnd()	auto	
-ISpatialPartition	h2g	RenderLeafsForSphereStart(float)	auto	
-ISpatialPartition	h2g	RenderLeafsForSphereEnd()	auto	
-ISpatialPartition	h2g	RenderObjectsInBox(const Vector &, const Vector &, float)	auto	
-ISpatialPartition	h2g	RenderObjectsInSphere(const Vector &, float, float)	auto	
-ISpatialPartition	h2g	RenderObjectsAlongRay(const Ray_t &, float)	auto	
-ISpatialPartition	h2g	ReportStats(const char *)	auto	
-ISpatialPartition	h2g	InstallQueryCallback(IPartitionQueryCallback *)	auto	
 IStaticPropMgrClient	g2h	CreateVPhysicsRepresentations(IPhysicsEnvironment *, IVPhysicsKeyHandler *, void *)	heuristic	
 IStaticPropMgrClient	g2h	TraceRayAgainstStaticProp(const Ray_t &, int, trace_t &)	unsupported	param 2 tr (trace_t &): pointer to CGameTrace with different layout
-IStaticPropMgrClient	g2h	IsStaticProp(CBaseHandle) const	unsupported	param 0 handle (CBaseHandle): record CBaseHandle by value with different layout
+IStaticPropMgrClient	g2h	IsStaticProp(CBaseHandle) const	annotated	
 IStaticPropMgrClient	g2h	IsStaticProp(IHandleEntity *) const	auto	
 IStaticPropMgrClient	g2h	GetStaticPropByIndex(int)	auto	
 IStaticPropMgrClient	g2h	ComputePropOpacity(const Vector &, float)	auto	
@@ -4131,11 +3729,11 @@ IStaticPropMgrClient	g2h	GetStaticPropMaterialColorAndLighting(trace_t *, int, V
 IStaticPropMgrClient	g2h	GetAllStaticProps(CUtlVector<ICollideable *> *)	unsupported	param 0 pOutput (CUtlVector<ICollideable *> *): uninstantiated template CUtlVector<ICollideable *>
 IStaticPropMgrClient	g2h	GetAllStaticPropsInAABB(const Vector &, const Vector &, CUtlVector<ICollideable *> *)	unsupported	param 2 pOutput (CUtlVector<ICollideable *> *): uninstantiated template CUtlVector<ICollideable *>
 IStaticPropMgrClient	g2h	GetAllStaticPropsInOBB(const Vector &, const Vector &, const Vector &, const Vector &, CUtlVector<ICollideable *> *)	unsupported	param 4 pOutput (CUtlVector<ICollideable *> *): uninstantiated template CUtlVector<ICollideable *>
-IStaticPropMgrClient	g2h	DrawStaticProps(IClientRenderable **, int, bool, bool)	unsupported	param 0 pProps (IClientRenderable **): pointer to pointer IClientRenderable ** needs an annotation
+IStaticPropMgrClient	g2h	DrawStaticProps(IClientRenderable **, int, bool, bool)	heuristic	
 IStaticPropMgrClient	g2h	AddColorDecalToStaticProp(const Vector &, const Vector &, int, int, bool, trace_t &, bool, Color)	unsupported	param 5 tr (trace_t &): pointer to CGameTrace with different layout
 IStaticPropMgrServer	g2h	CreateVPhysicsRepresentations(IPhysicsEnvironment *, IVPhysicsKeyHandler *, void *)	heuristic	
 IStaticPropMgrServer	g2h	TraceRayAgainstStaticProp(const Ray_t &, int, trace_t &)	unsupported	param 2 tr (trace_t &): pointer to CGameTrace with different layout
-IStaticPropMgrServer	g2h	IsStaticProp(CBaseHandle) const	unsupported	param 0 handle (CBaseHandle): record CBaseHandle by value with different layout
+IStaticPropMgrServer	g2h	IsStaticProp(CBaseHandle) const	annotated	
 IStaticPropMgrServer	g2h	IsStaticProp(IHandleEntity *) const	auto	
 IStaticPropMgrServer	g2h	GetStaticPropByIndex(int)	auto	
 IStaticPropMgrServer	g2h	GetAllStaticProps(CUtlVector<ICollideable *> *)	unsupported	param 0 pOutput (CUtlVector<ICollideable *> *): uninstantiated template CUtlVector<ICollideable *>
@@ -4151,10 +3749,10 @@ IStudioRender	g2h	EndFrame()	auto
 IStudioRender	g2h	Mat_Stub(IMaterialSystem *)	auto	
 IStudioRender	g2h	UpdateConfig(const StudioRenderConfig_t &)	auto	
 IStudioRender	g2h	GetCurrentConfig(StudioRenderConfig_t &)	auto	
-IStudioRender	g2h	LoadModel(studiohdr_t *, void *, studiohwdata_t *)	unsupported	param 0 pStudioHdr (studiohdr_t *): pointer to studiohdr_t with different layout
+IStudioRender	g2h	LoadModel(studiohdr_t *, void *, studiohwdata_t *)	unsupported	param 2 pHardwareData (studiohwdata_t *): pointer to studiohwdata_t with different layout
 IStudioRender	g2h	UnloadModel(studiohwdata_t *)	unsupported	param 0 pHardwareData (studiohwdata_t *): pointer to studiohwdata_t with different layout
-IStudioRender	g2h	RefreshStudioHdr(studiohdr_t *, studiohwdata_t *)	unsupported	param 0 pStudioHdr (studiohdr_t *): pointer to studiohdr_t with different layout
-IStudioRender	g2h	SetEyeViewTarget(const studiohdr_t *, int, const Vector &)	unsupported	param 0 pStudioHdr (const studiohdr_t *): pointer to studiohdr_t with different layout
+IStudioRender	g2h	RefreshStudioHdr(studiohdr_t *, studiohwdata_t *)	unsupported	param 1 pHardwareData (studiohwdata_t *): pointer to studiohwdata_t with different layout
+IStudioRender	g2h	SetEyeViewTarget(const studiohdr_t *, int, const Vector &)	auto	
 IStudioRender	g2h	GetNumAmbientLightSamples()	auto	
 IStudioRender	g2h	GetAmbientLightDirections()	auto	
 IStudioRender	g2h	SetAmbientLightColors(const Vector *)	auto	
@@ -4177,7 +3775,7 @@ IStudioRender	g2h	DrawStaticPropShadows(const DrawModelInfo_t &, const matrix3x4
 IStudioRender	g2h	ForcedMaterialOverride(IMaterial *, OverrideType_t)	auto	
 IStudioRender	g2h	CreateDecalList(studiohwdata_t *)	unsupported	param 0 pHardwareData (studiohwdata_t *): pointer to studiohwdata_t with different layout
 IStudioRender	g2h	DestroyDecalList(StudioDecalHandle_t)	auto	
-IStudioRender	g2h	AddDecal(StudioDecalHandle_t, studiohdr_t *, matrix3x4_t *, const Ray_t &, const Vector &, IMaterial *, float, int, bool, int)	unsupported	param 1 pStudioHdr (studiohdr_t *): pointer to studiohdr_t with different layout
+IStudioRender	g2h	AddDecal(StudioDecalHandle_t, studiohdr_t *, matrix3x4_t *, const Ray_t &, const Vector &, IMaterial *, float, int, bool, int)	auto	
 IStudioRender	g2h	ComputeLighting(const Vector *, int, LightDesc_t *, const Vector &, const Vector &, Vector &)	auto	
 IStudioRender	g2h	ComputeLightingConstDirectional(const Vector *, int, LightDesc_t *, const Vector &, const Vector &, Vector &, float)	auto	
 IStudioRender	g2h	AddShadow(IMaterial *, void *, FlashlightState_t *, VMatrix *, ITexture *)	unsupported	param 2 m_pFlashlightState (FlashlightState_t *): pointer to FlashlightState_t with different layout
@@ -4185,8 +3783,8 @@ IStudioRender	g2h	ClearAllShadows()	auto
 IStudioRender	g2h	ComputeModelLod(studiohwdata_t *, float, float *)	unsupported	param 0 pHardwareData (studiohwdata_t *): pointer to studiohwdata_t with different layout
 IStudioRender	g2h	GetPerfStats(DrawModelResults_t *, const DrawModelInfo_t &, CUtlBuffer *) const	unsupported	param 0 pResults (DrawModelResults_t *): pointer to DrawModelResults_t with different layout
 IStudioRender	g2h	GetTriangles(const DrawModelInfo_t &, matrix3x4_t *, GetTriangles_Output_t &)	unsupported	param 0 info (const DrawModelInfo_t &): pointer to DrawModelInfo_t with different layout
-IStudioRender	g2h	GetMaterialList(studiohdr_t *, int, IMaterial **)	unsupported	param 0 pStudioHdr (studiohdr_t *): pointer to studiohdr_t with different layout
-IStudioRender	g2h	GetMaterialListFromBodyAndSkin(MDLHandle_t, int, int, int, IMaterial **)	unsupported	param 4 ppOutputMaterials (IMaterial **): pointer to pointer IMaterial ** needs an annotation
+IStudioRender	g2h	GetMaterialList(studiohdr_t *, int, IMaterial **)	heuristic	
+IStudioRender	g2h	GetMaterialListFromBodyAndSkin(MDLHandle_t, int, int, int, IMaterial **)	heuristic	
 IStudioRender	g2h	DrawModelArray(const DrawModelInfo_t &, int, model_array_instance_t *, int, int)	unsupported	param 0 drawInfo (const DrawModelInfo_t &): pointer to DrawModelInfo_t with different layout
 ITexture	g2h	GetName() const	auto	
 ITexture	g2h	GetMappingWidth() const	auto	
@@ -4293,7 +3891,7 @@ IVEfx	g2h	DecalColorShoot(int, int, const model_t *, const Vector &, const QAngl
 IVEfx	g2h	PlayerDecalShoot(IMaterial *, void *, int, const model_t *, const Vector &, const QAngle &, const Vector &, const Vector *, int, const color32 &)	heuristic	
 IVEfx	g2h	CL_AllocDlight(int)	auto	
 IVEfx	g2h	CL_AllocElight(int)	auto	
-IVEfx	g2h	CL_GetActiveDLights(dlight_t **)	unsupported	param 0 pList (dlight_t **): pointer to pointer dlight_t ** needs an annotation
+IVEfx	g2h	CL_GetActiveDLights(dlight_t **)	unsupported	param 0 pList (dlight_t **): array of mirrored dlight_t pointers
 IVEfx	g2h	Draw_DecalNameFromIndex(int)	auto	
 IVEfx	g2h	GetElightByKey(int)	auto	
 IVEngineClient	g2h	GetIntersectingSurfaces(const model_t *, const Vector &, const float, const bool, SurfInfo *, const int)	unsupported	param 4 pInfos (SurfInfo *): pointer to SurfInfo with different layout
@@ -4306,7 +3904,7 @@ IVEngineClient	g2h	ServerCmd(const char *, bool)	auto
 IVEngineClient	g2h	ClientCmd(const char *)	auto	
 IVEngineClient	g2h	GetPlayerInfo(int, player_info_t *)	auto	
 IVEngineClient	g2h	GetPlayerForUserID(int)	auto	
-IVEngineClient	g2h	TextMessageGet(const char *)	unsupported	return client_textmessage_t *: pointer to client_textmessage_t with different layout
+IVEngineClient	g2h	TextMessageGet(const char *)	auto	
 IVEngineClient	g2h	Con_IsVisible()	auto	
 IVEngineClient	g2h	GetLocalPlayer()	auto	
 IVEngineClient	g2h	LoadModel(const char *, bool)	auto	
@@ -4435,151 +4033,6 @@ IVEngineClient	g2h	GetClientVersion() const	auto
 IVEngineClient	g2h	IsActiveApp()	auto	
 IVEngineClient	g2h	DisconnectInternal()	auto	
 IVEngineClient	g2h	GetInstancesRunningCount()	auto	
-IVEngineClient	h2g	GetProtocolVersion()	auto	
-IVEngineClient	h2g	IsWindowedMode()	auto	
-IVEngineClient	h2g	FlashWindow()	auto	
-IVEngineClient	h2g	GetClientVersion() const	auto	
-IVEngineClient	h2g	IsActiveApp()	auto	
-IVEngineClient	h2g	DisconnectInternal()	auto	
-IVEngineClient	h2g	GetInstancesRunningCount()	auto	
-IVEngineClient	h2g	OnHL2ExpansionLoaded()	host-only	not in the guest version of this interface
-IVEngineClient	h2g	GetEventsSubscription()	host-only	not in the guest version of this interface
-IVEngineClient	h2g	GetMapName()	host-only	not in the guest version of this interface
-IVEngineClient	h2g	GetPatchVersion()	host-only	not in the guest version of this interface
-IVEngineClient	h2g	IsInCommentaryMode()	host-only	not in the guest version of this interface
-IVEngineClient	h2g	GetIntersectingSurfaces(const model_t *, const Vector &, const float, const bool, SurfInfo *, const int)	unsupported	param 4 pInfos (SurfInfo *): pointer to SurfInfo with different layout
-IVEngineClient	h2g	GetLightForPoint(const Vector &, bool)	auto	
-IVEngineClient	h2g	TraceLineMaterialAndLighting(const Vector &, const Vector &, Vector &, Vector &)	auto	
-IVEngineClient	h2g	ParseFile(const char *, char *, int)	heuristic	
-IVEngineClient	h2g	CopyLocalFile(const char *, const char *)	auto	
-IVEngineClient	h2g	GetScreenSize(int &, int &)	auto	
-IVEngineClient	h2g	ServerCmd(const char *, bool)	auto	
-IVEngineClient	h2g	ClientCmd(const char *)	auto	
-IVEngineClient	h2g	GetPlayerInfo(int, player_info_t *)	auto	
-IVEngineClient	h2g	GetPlayerForUserID(int)	auto	
-IVEngineClient	h2g	TextMessageGet(const char *)	unsupported	return client_textmessage_t *: pointer to client_textmessage_t with different layout
-IVEngineClient	h2g	Con_IsVisible()	auto	
-IVEngineClient	h2g	GetLocalPlayer()	auto	
-IVEngineClient	h2g	LoadModel(const char *, bool)	auto	
-IVEngineClient	h2g	Time()	auto	
-IVEngineClient	h2g	GetLastTimeStamp()	auto	
-IVEngineClient	h2g	GetSentence(CAudioSource *)	auto	
-IVEngineClient	h2g	GetSentenceLength(CAudioSource *)	auto	
-IVEngineClient	h2g	IsStreaming(CAudioSource *) const	auto	
-IVEngineClient	h2g	GetViewAngles(QAngle &)	auto	
-IVEngineClient	h2g	SetViewAngles(QAngle &)	auto	
-IVEngineClient	h2g	GetMaxClients()	auto	
-IVEngineClient	h2g	Key_LookupBinding(const char *)	auto	
-IVEngineClient	h2g	Key_BindingForKey(ButtonCode_t)	auto	
-IVEngineClient	h2g	StartKeyTrapMode()	auto	
-IVEngineClient	h2g	CheckDoneKeyTrapping(ButtonCode_t &)	auto	
-IVEngineClient	h2g	IsInGame()	auto	
-IVEngineClient	h2g	IsConnected()	auto	
-IVEngineClient	h2g	IsDrawingLoadingImage()	auto	
-IVEngineClient	h2g	Con_NPrintf(int, const char *, ...)	auto	
-IVEngineClient	h2g	Con_NXPrintf(const struct con_nprint_s *, const char *, ...)	auto	
-IVEngineClient	h2g	IsBoxVisible(const Vector &, const Vector &)	auto	
-IVEngineClient	h2g	IsBoxInViewCluster(const Vector &, const Vector &)	auto	
-IVEngineClient	h2g	CullBox(const Vector &, const Vector &)	auto	
-IVEngineClient	h2g	Sound_ExtraUpdate()	auto	
-IVEngineClient	h2g	GetGameDirectory()	auto	
-IVEngineClient	h2g	WorldToScreenMatrix()	auto	
-IVEngineClient	h2g	WorldToViewMatrix()	auto	
-IVEngineClient	h2g	GameLumpVersion(int) const	auto	
-IVEngineClient	h2g	GameLumpSize(int) const	auto	
-IVEngineClient	h2g	LoadGameLump(int, void *, int)	heuristic	
-IVEngineClient	h2g	LevelLeafCount() const	auto	
-IVEngineClient	h2g	GetBSPTreeQuery()	auto	
-IVEngineClient	h2g	LinearToGamma(float *, float *)	auto	
-IVEngineClient	h2g	LightStyleValue(int)	auto	
-IVEngineClient	h2g	ComputeDynamicLighting(const Vector &, const Vector *, Vector &)	auto	
-IVEngineClient	h2g	GetAmbientLightColor(Vector &)	auto	
-IVEngineClient	h2g	GetDXSupportLevel()	auto	
-IVEngineClient	h2g	SupportsHDR()	auto	
-IVEngineClient	h2g	Mat_Stub(IMaterialSystem *)	auto	
-IVEngineClient	h2g	GetChapterName(char *, int)	heuristic	
-IVEngineClient	h2g	GetLevelName()	auto	
-IVEngineClient	h2g	GetLevelVersion()	auto	
-IVEngineClient	h2g	GetVoiceTweakAPI()	auto	
-IVEngineClient	h2g	EngineStats_BeginFrame()	auto	
-IVEngineClient	h2g	EngineStats_EndFrame()	auto	
-IVEngineClient	h2g	FireEvents()	auto	
-IVEngineClient	h2g	GetLeavesArea(int *, int)	auto	
-IVEngineClient	h2g	DoesBoxTouchAreaFrustum(const Vector &, const Vector &, int)	auto	
-IVEngineClient	h2g	SetAudioState(const AudioState_t &)	auto	
-IVEngineClient	h2g	SentenceGroupPick(int, char *, int)	heuristic	
-IVEngineClient	h2g	SentenceGroupPickSequential(int, char *, int, int, int)	heuristic	
-IVEngineClient	h2g	SentenceIndexFromName(const char *)	auto	
-IVEngineClient	h2g	SentenceNameFromIndex(int)	auto	
-IVEngineClient	h2g	SentenceGroupIndexFromName(const char *)	auto	
-IVEngineClient	h2g	SentenceGroupNameFromIndex(int)	auto	
-IVEngineClient	h2g	SentenceLength(int)	auto	
-IVEngineClient	h2g	ComputeLighting(const Vector &, const Vector *, bool, Vector &, Vector *)	auto	
-IVEngineClient	h2g	ActivateOccluder(int, bool)	auto	
-IVEngineClient	h2g	IsOccluded(const Vector &, const Vector &)	auto	
-IVEngineClient	h2g	SaveAllocMemory(size_t, size_t)	annotated	
-IVEngineClient	h2g	SaveFreeMemory(void *)	heuristic	
-IVEngineClient	h2g	GetNetChannelInfo()	auto	
-IVEngineClient	h2g	DebugDrawPhysCollide(const CPhysCollide *, IMaterial *, matrix3x4_t &, const color32 &)	auto	
-IVEngineClient	h2g	CheckPoint(const char *)	auto	
-IVEngineClient	h2g	DrawPortals()	auto	
-IVEngineClient	h2g	IsPlayingDemo()	auto	
-IVEngineClient	h2g	IsRecordingDemo()	auto	
-IVEngineClient	h2g	IsPlayingTimeDemo()	auto	
-IVEngineClient	h2g	GetDemoRecordingTick()	auto	
-IVEngineClient	h2g	GetDemoPlaybackTick()	auto	
-IVEngineClient	h2g	GetDemoPlaybackStartTick()	auto	
-IVEngineClient	h2g	GetDemoPlaybackTimeScale()	auto	
-IVEngineClient	h2g	GetDemoPlaybackTotalTicks()	auto	
-IVEngineClient	h2g	IsPaused()	auto	
-IVEngineClient	h2g	IsTakingScreenshot()	auto	
-IVEngineClient	h2g	IsHLTV()	auto	
-IVEngineClient	h2g	IsLevelMainMenuBackground()	auto	
-IVEngineClient	h2g	GetMainMenuBackgroundName(char *, int)	heuristic	
-IVEngineClient	h2g	GetVideoModes(int &, vmode_s *&)	unsupported	param 1 pModes (vmode_s *&): pointer to pointer vmode_s *& needs an annotation
-IVEngineClient	h2g	SetOcclusionParameters(const OcclusionParams_t &)	auto	
-IVEngineClient	h2g	GetUILanguage(char *, int)	heuristic	
-IVEngineClient	h2g	IsSkyboxVisibleFromPoint(const Vector &)	auto	
-IVEngineClient	h2g	GetMapEntitiesString()	auto	
-IVEngineClient	h2g	IsInEditMode()	auto	
-IVEngineClient	h2g	GetScreenAspectRatio()	auto	
-IVEngineClient	h2g	REMOVED_SteamRefreshLogin(const char *, bool)	auto	
-IVEngineClient	h2g	REMOVED_SteamProcessCall(bool &)	auto	
-IVEngineClient	h2g	GetEngineBuildNumber()	auto	
-IVEngineClient	h2g	GetProductVersionString()	auto	
-IVEngineClient	h2g	GrabPreColorCorrectedFrame(int, int, int, int)	auto	
-IVEngineClient	h2g	IsHammerRunning() const	auto	
-IVEngineClient	h2g	ExecuteClientCmd(const char *)	auto	
-IVEngineClient	h2g	MapHasHDRLighting()	auto	
-IVEngineClient	h2g	GetAppID()	auto	
-IVEngineClient	h2g	GetLightForPointFast(const Vector &, bool)	auto	
-IVEngineClient	h2g	ClientCmd_Unrestricted(const char *)	auto	
-IVEngineClient	h2g	SetRestrictServerCommands(bool)	auto	
-IVEngineClient	h2g	SetRestrictClientCommands(bool)	auto	
-IVEngineClient	h2g	SetOverlayBindProxy(int, void *)	heuristic	
-IVEngineClient	h2g	CopyFrameBufferToMaterial(const char *)	auto	
-IVEngineClient	h2g	ChangeTeam(const char *)	auto	
-IVEngineClient	h2g	ReadConfiguration(const bool)	auto	
-IVEngineClient	h2g	SetAchievementMgr(IAchievementMgr *)	auto	
-IVEngineClient	h2g	GetAchievementMgr()	auto	
-IVEngineClient	h2g	MapLoadFailed()	auto	
-IVEngineClient	h2g	SetMapLoadFailed(bool)	auto	
-IVEngineClient	h2g	IsLowViolence()	auto	
-IVEngineClient	h2g	GetMostRecentSaveGame()	auto	
-IVEngineClient	h2g	SetMostRecentSaveGame(const char *)	auto	
-IVEngineClient	h2g	StartXboxExitingProcess()	auto	
-IVEngineClient	h2g	IsSaveInProgress()	auto	
-IVEngineClient	h2g	OnStorageDeviceAttached()	auto	
-IVEngineClient	h2g	OnStorageDeviceDetached()	auto	
-IVEngineClient	h2g	ResetDemoInterpolation()	auto	
-IVEngineClient	h2g	SetGamestatsData(CGamestatsData *)	auto	
-IVEngineClient	h2g	GetGamestatsData()	auto	
-IVEngineClient	h2g	GetMouseDelta(int &, int &, bool)	host-only	not in the guest version of this interface
-IVEngineClient	h2g	ServerCmdKeyValues(KeyValues *)	auto	
-IVEngineClient	h2g	IsSkippingPlayback()	auto	
-IVEngineClient	h2g	IsLoadingDemo()	auto	
-IVEngineClient	h2g	IsPlayingDemoALocallyRecordedDemo()	auto	
-IVEngineClient	h2g	Key_LookupBindingExact(const char *)	auto	
 IVEngineServer	g2h	ChangeLevel(const char *, const char *)	auto	
 IVEngineServer	g2h	IsMapValid(const char *)	auto	
 IVEngineServer	g2h	IsDedicatedServer()	auto	
@@ -4622,8 +4075,8 @@ IVEngineServer	g2h	ClientCommand(edict_t *, const char *, ...)	auto
 IVEngineServer	g2h	LightStyle(int, const char *)	auto	
 IVEngineServer	g2h	StaticDecal(const Vector &, int, int, int, bool)	auto	
 IVEngineServer	g2h	Message_DetermineMulticastRecipients(bool, const Vector &, CBitVec<255> &)	unsupported	param 2 playerbits (CBitVec<255> &): pointer to CBitVec<255> with different layout
-IVEngineServer	g2h	EntityMessageBegin(int, ServerClass *, bool)	unsupported	param 1 ent_class (ServerClass *): pointer to ServerClass with different layout
-IVEngineServer	g2h	UserMessageBegin(IRecipientFilter *, int)	auto	
+IVEngineServer	g2h	EntityMessageBegin(int, ServerClass *, bool)	unsupported	CustomConv cannot be a return value
+IVEngineServer	g2h	UserMessageBegin(IRecipientFilter *, int)	unsupported	CustomConv cannot be a return value
 IVEngineServer	g2h	MessageEnd()	auto	
 IVEngineServer	g2h	ClientPrintf(edict_t *, const char *)	auto	
 IVEngineServer	g2h	Con_NPrintf(int, const char *, ...)	auto	
@@ -4641,7 +4094,7 @@ IVEngineServer	g2h	CopyFile(const char *, const char *)	auto
 IVEngineServer	g2h	ResetPVS(byte *, int)	auto	
 IVEngineServer	g2h	AddOriginToPVS(const Vector &)	auto	
 IVEngineServer	g2h	SetAreaPortalState(int, int)	auto	
-IVEngineServer	g2h	PlaybackTempEntity(IRecipientFilter &, float, const void *, const SendTable *, int)	unsupported	param 3 pST (const SendTable *): pointer to SendTable with different layout
+IVEngineServer	g2h	PlaybackTempEntity(IRecipientFilter &, float, const void *, const SendTable *, int)	heuristic	
 IVEngineServer	g2h	CheckHeadnodeVisible(int, const byte *, int)	auto	
 IVEngineServer	g2h	CheckAreasConnected(int, int)	auto	
 IVEngineServer	g2h	GetArea(const Vector &)	auto	
@@ -4651,9 +4104,9 @@ IVEngineServer	g2h	LoadGameState(const char *, bool)	auto
 IVEngineServer	g2h	LoadAdjacentEnts(const char *, const char *)	auto	
 IVEngineServer	g2h	ClearSaveDir()	auto	
 IVEngineServer	g2h	GetMapEntitiesString()	auto	
-IVEngineServer	g2h	TextMessageGet(const char *)	unsupported	return client_textmessage_t *: pointer to client_textmessage_t with different layout
+IVEngineServer	g2h	TextMessageGet(const char *)	auto	
 IVEngineServer	g2h	LogPrint(const char *)	auto	
-IVEngineServer	g2h	BuildEntityClusterList(edict_t *, PVSInfo_t *)	unsupported	param 1 pPVSInfo (PVSInfo_t *): pointer to PVSInfo_t with different layout
+IVEngineServer	g2h	BuildEntityClusterList(edict_t *, PVSInfo_t *)	auto	
 IVEngineServer	g2h	SolidMoved(edict_t *, ICollideable *, const Vector *, bool)	auto	
 IVEngineServer	g2h	TriggerMoved(edict_t *, bool)	auto	
 IVEngineServer	g2h	CreateSpatialPartition(const Vector &, const Vector &)	auto	
@@ -4669,7 +4122,7 @@ IVEngineServer	g2h	ForceSimpleMaterial(const char *)	auto
 IVEngineServer	g2h	IsInCommentaryMode()	auto	
 IVEngineServer	g2h	SetAreaPortalStates(const int *, const int *, int)	auto	
 IVEngineServer	g2h	NotifyEdictFlagsChange(int)	auto	
-IVEngineServer	g2h	GetPrevCheckTransmitInfo(edict_t *)	unsupported	return const CCheckTransmitInfo *: pointer to CCheckTransmitInfo with different layout
+IVEngineServer	g2h	GetPrevCheckTransmitInfo(edict_t *)	auto	
 IVEngineServer	g2h	GetSharedEdictChangeInfo()	auto	
 IVEngineServer	g2h	AllowImmediateEdictReuse()	auto	
 IVEngineServer	g2h	IsInternalBuild()	auto	
@@ -4678,7 +4131,7 @@ IVEngineServer	g2h	GetMostRecentlyLoadedFileName()	auto
 IVEngineServer	g2h	GetSaveFileName()	auto	
 IVEngineServer	g2h	MultiplayerEndGame()	auto	
 IVEngineServer	g2h	ChangeTeam(const char *)	auto	
-IVEngineServer	g2h	CleanUpEntityClusterList(PVSInfo_t *)	unsupported	param 0 pPVSInfo (PVSInfo_t *): pointer to PVSInfo_t with different layout
+IVEngineServer	g2h	CleanUpEntityClusterList(PVSInfo_t *)	auto	
 IVEngineServer	g2h	SetAchievementMgr(IAchievementMgr *)	auto	
 IVEngineServer	g2h	GetAchievementMgr()	auto	
 IVEngineServer	g2h	GetAppID()	auto	
@@ -4703,8 +4156,8 @@ IVModelInfo	g2h	~	dtor	guest destructor call is ignored
 IVModelInfo	g2h	GetModel(int)	auto	
 IVModelInfo	g2h	GetModelIndex(const char *) const	auto	
 IVModelInfo	g2h	GetModelName(const model_t *) const	auto	
-IVModelInfo	g2h	GetVCollide(int)	unsupported	return vcollide_t *: pointer to vcollide_t with different layout
-IVModelInfo	g2h	GetVCollide(const model_t *)	unsupported	return vcollide_t *: pointer to vcollide_t with different layout
+IVModelInfo	g2h	GetVCollide(int)	auto	
+IVModelInfo	g2h	GetVCollide(const model_t *)	auto	
 IVModelInfo	g2h	GetModelBounds(const model_t *, Vector &, Vector &) const	auto	
 IVModelInfo	g2h	GetModelRenderBounds(const model_t *, Vector &, Vector &) const	auto	
 IVModelInfo	g2h	GetModelFrameCount(const model_t *) const	auto	
@@ -4715,19 +4168,19 @@ IVModelInfo	g2h	IsTranslucent(const model_t *) const	auto
 IVModelInfo	g2h	IsTranslucentTwoPass(const model_t *) const	auto	
 IVModelInfo	g2h	RecomputeTranslucency(const model_t *, int, int, void *, float)	heuristic	
 IVModelInfo	g2h	GetModelMaterialCount(const model_t *) const	auto	
-IVModelInfo	g2h	GetModelMaterials(const model_t *, int, IMaterial **)	unsupported	param 2 ppMaterial (IMaterial **): pointer to pointer IMaterial ** needs an annotation
+IVModelInfo	g2h	GetModelMaterials(const model_t *, int, IMaterial **)	heuristic	
 IVModelInfo	g2h	IsModelVertexLit(const model_t *) const	auto	
 IVModelInfo	g2h	GetModelKeyValueText(const model_t *)	auto	
 IVModelInfo	g2h	GetModelKeyValue(const model_t *, CUtlBuffer &)	unsupported	param 1 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout
 IVModelInfo	g2h	GetModelRadius(const model_t *)	auto	
-IVModelInfo	g2h	FindModel(void *) const	unsupported	return const studiohdr_t *: pointer to studiohdr_t with different layout
-IVModelInfo	g2h	FindModel(const studiohdr_t *, void **, const char *) const	unsupported	param 0 pStudioHdr (const studiohdr_t *): pointer to studiohdr_t with different layout
-IVModelInfo	g2h	GetVirtualModel(const studiohdr_t *) const	unsupported	param 0 pStudioHdr (const studiohdr_t *): pointer to studiohdr_t with different layout
-IVModelInfo	g2h	GetAnimBlock(const studiohdr_t *, int) const	unsupported	param 0 pStudioHdr (const studiohdr_t *): pointer to studiohdr_t with different layout
+IVModelInfo	g2h	FindModel(void *) const	heuristic	
+IVModelInfo	g2h	FindModel(const studiohdr_t *, void **, const char *) const	heuristic	
+IVModelInfo	g2h	GetVirtualModel(const studiohdr_t *) const	auto	
+IVModelInfo	g2h	GetAnimBlock(const studiohdr_t *, int) const	auto	
 IVModelInfo	g2h	GetModelMaterialColorAndLighting(const model_t *, const Vector &, const QAngle &, trace_t *, Vector &, Vector &)	unsupported	param 3 pTrace (trace_t *): pointer to CGameTrace with different layout
 IVModelInfo	g2h	GetIlluminationPoint(const model_t *, IClientRenderable *, const Vector &, const QAngle &, Vector *)	auto	
 IVModelInfo	g2h	GetModelContents(int)	auto	
-IVModelInfo	g2h	GetStudiomodel(const model_t *)	unsupported	return studiohdr_t *: pointer to studiohdr_t with different layout
+IVModelInfo	g2h	GetStudiomodel(const model_t *)	auto	
 IVModelInfo	g2h	GetModelSpriteWidth(const model_t *) const	auto	
 IVModelInfo	g2h	GetModelSpriteHeight(const model_t *) const	auto	
 IVModelInfo	g2h	SetLevelScreenFadeRange(float, float)	auto	
@@ -4735,7 +4188,7 @@ IVModelInfo	g2h	GetLevelScreenFadeRange(float *, float *) const	auto
 IVModelInfo	g2h	SetViewScreenFadeRange(float, float)	auto	
 IVModelInfo	g2h	ComputeLevelScreenFade(const Vector &, float, float) const	auto	
 IVModelInfo	g2h	ComputeViewScreenFade(const Vector &, float, float) const	auto	
-IVModelInfo	g2h	GetAutoplayList(const studiohdr_t *, unsigned short **) const	unsupported	param 0 pStudioHdr (const studiohdr_t *): pointer to studiohdr_t with different layout
+IVModelInfo	g2h	GetAutoplayList(const studiohdr_t *, unsigned short **) const	unsupported	param 1 pAutoplayList (unsigned short **): pointer to pointer unsigned short ** needs an annotation
 IVModelInfo	g2h	GetCollideForVirtualTerrain(int)	auto	
 IVModelInfo	g2h	IsUsingFBTexture(const model_t *, int, int, void *) const	heuristic	
 IVModelInfo	g2h	FindOrLoadModel(const char *)	auto	
@@ -4761,8 +4214,8 @@ IVModelInfoClient	g2h	~	dtor	guest destructor call is ignored
 IVModelInfoClient	g2h	GetModel(int)	auto	
 IVModelInfoClient	g2h	GetModelIndex(const char *) const	auto	
 IVModelInfoClient	g2h	GetModelName(const model_t *) const	auto	
-IVModelInfoClient	g2h	GetVCollide(int)	unsupported	return vcollide_t *: pointer to vcollide_t with different layout
-IVModelInfoClient	g2h	GetVCollide(const model_t *)	unsupported	return vcollide_t *: pointer to vcollide_t with different layout
+IVModelInfoClient	g2h	GetVCollide(int)	auto	
+IVModelInfoClient	g2h	GetVCollide(const model_t *)	auto	
 IVModelInfoClient	g2h	GetModelBounds(const model_t *, Vector &, Vector &) const	auto	
 IVModelInfoClient	g2h	GetModelRenderBounds(const model_t *, Vector &, Vector &) const	auto	
 IVModelInfoClient	g2h	GetModelFrameCount(const model_t *) const	auto	
@@ -4773,19 +4226,19 @@ IVModelInfoClient	g2h	IsTranslucent(const model_t *) const	auto
 IVModelInfoClient	g2h	IsTranslucentTwoPass(const model_t *) const	auto	
 IVModelInfoClient	g2h	RecomputeTranslucency(const model_t *, int, int, void *, float)	heuristic	
 IVModelInfoClient	g2h	GetModelMaterialCount(const model_t *) const	auto	
-IVModelInfoClient	g2h	GetModelMaterials(const model_t *, int, IMaterial **)	unsupported	param 2 ppMaterial (IMaterial **): pointer to pointer IMaterial ** needs an annotation
+IVModelInfoClient	g2h	GetModelMaterials(const model_t *, int, IMaterial **)	heuristic	
 IVModelInfoClient	g2h	IsModelVertexLit(const model_t *) const	auto	
 IVModelInfoClient	g2h	GetModelKeyValueText(const model_t *)	auto	
 IVModelInfoClient	g2h	GetModelKeyValue(const model_t *, CUtlBuffer &)	unsupported	param 1 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout
 IVModelInfoClient	g2h	GetModelRadius(const model_t *)	auto	
-IVModelInfoClient	g2h	FindModel(void *) const	unsupported	return const studiohdr_t *: pointer to studiohdr_t with different layout
-IVModelInfoClient	g2h	FindModel(const studiohdr_t *, void **, const char *) const	unsupported	param 0 pStudioHdr (const studiohdr_t *): pointer to studiohdr_t with different layout
-IVModelInfoClient	g2h	GetVirtualModel(const studiohdr_t *) const	unsupported	param 0 pStudioHdr (const studiohdr_t *): pointer to studiohdr_t with different layout
-IVModelInfoClient	g2h	GetAnimBlock(const studiohdr_t *, int) const	unsupported	param 0 pStudioHdr (const studiohdr_t *): pointer to studiohdr_t with different layout
+IVModelInfoClient	g2h	FindModel(void *) const	heuristic	
+IVModelInfoClient	g2h	FindModel(const studiohdr_t *, void **, const char *) const	heuristic	
+IVModelInfoClient	g2h	GetVirtualModel(const studiohdr_t *) const	auto	
+IVModelInfoClient	g2h	GetAnimBlock(const studiohdr_t *, int) const	auto	
 IVModelInfoClient	g2h	GetModelMaterialColorAndLighting(const model_t *, const Vector &, const QAngle &, trace_t *, Vector &, Vector &)	unsupported	param 3 pTrace (trace_t *): pointer to CGameTrace with different layout
 IVModelInfoClient	g2h	GetIlluminationPoint(const model_t *, IClientRenderable *, const Vector &, const QAngle &, Vector *)	auto	
 IVModelInfoClient	g2h	GetModelContents(int)	auto	
-IVModelInfoClient	g2h	GetStudiomodel(const model_t *)	unsupported	return studiohdr_t *: pointer to studiohdr_t with different layout
+IVModelInfoClient	g2h	GetStudiomodel(const model_t *)	auto	
 IVModelInfoClient	g2h	GetModelSpriteWidth(const model_t *) const	auto	
 IVModelInfoClient	g2h	GetModelSpriteHeight(const model_t *) const	auto	
 IVModelInfoClient	g2h	SetLevelScreenFadeRange(float, float)	auto	
@@ -4793,7 +4246,7 @@ IVModelInfoClient	g2h	GetLevelScreenFadeRange(float *, float *) const	auto
 IVModelInfoClient	g2h	SetViewScreenFadeRange(float, float)	auto	
 IVModelInfoClient	g2h	ComputeLevelScreenFade(const Vector &, float, float) const	auto	
 IVModelInfoClient	g2h	ComputeViewScreenFade(const Vector &, float, float) const	auto	
-IVModelInfoClient	g2h	GetAutoplayList(const studiohdr_t *, unsigned short **) const	unsupported	param 0 pStudioHdr (const studiohdr_t *): pointer to studiohdr_t with different layout
+IVModelInfoClient	g2h	GetAutoplayList(const studiohdr_t *, unsigned short **) const	unsupported	param 1 pAutoplayList (unsigned short **): pointer to pointer unsigned short ** needs an annotation
 IVModelInfoClient	g2h	GetCollideForVirtualTerrain(int)	auto	
 IVModelInfoClient	g2h	IsUsingFBTexture(const model_t *, int, int, void *) const	heuristic	
 IVModelInfoClient	g2h	FindOrLoadModel(const char *)	auto	
@@ -4911,7 +4364,7 @@ IVRenderView	g2h	OLD_SetProjectionMatrix(float, float, float)	auto
 IVRenderView	g2h	GetLightAtPoint(Vector &)	auto	
 IVRenderView	g2h	GetViewEntity()	auto	
 IVRenderView	g2h	GetFieldOfView()	auto	
-IVRenderView	g2h	GetAreaBits()	unsupported	return unsigned char **: pointer to pointer unsigned char ** needs an annotation
+IVRenderView	g2h	GetAreaBits()	unsupported	return unsigned char **: returns a pointer to pointer unsigned char **
 IVRenderView	g2h	SetFogVolumeState(int, bool)	auto	
 IVRenderView	g2h	InstallBrushSurfaceRenderer(IBrushRenderer *)	auto	
 IVRenderView	g2h	DrawBrushModelShadow(IClientRenderable *)	auto	
@@ -5273,7 +4726,7 @@ vgui::IHTML	g2h	ViewSource()	auto
 vgui::IHTML	g2h	Copy()	auto	
 vgui::IHTML	g2h	Paste()	auto	
 vgui::IHTML	g2h	IsIERender()	auto	
-vgui::IHTML	g2h	GetIDispatchPtr(void **)	unsupported	param 0 pIDispatch (void **): pointer to pointer void ** needs an annotation
+vgui::IHTML	g2h	GetIDispatchPtr(void **)	heuristic	
 vgui::IHTML	g2h	GetHTMLScroll(int &, int &)	auto	
 vgui::IHTML	h2g	OpenURL(const char *)	auto	
 vgui::IHTML	h2g	StopLoading()	auto	
@@ -5320,7 +4773,7 @@ vgui::IHTML	h2g	ViewSource()	auto
 vgui::IHTML	h2g	Copy()	auto	
 vgui::IHTML	h2g	Paste()	auto	
 vgui::IHTML	h2g	IsIERender()	auto	
-vgui::IHTML	h2g	GetIDispatchPtr(void **)	unsupported	param 0 pIDispatch (void **): pointer to pointer void ** needs an annotation
+vgui::IHTML	h2g	GetIDispatchPtr(void **)	heuristic	
 vgui::IHTML	h2g	GetHTMLScroll(int &, int &)	auto	
 vgui::IHTMLEvents	h2g	Obsolete_OnStartURL(const char *, const char *, bool)	auto	
 vgui::IHTMLEvents	h2g	Obsolete_OnFinishURL(const char *)	auto	
@@ -5343,7 +4796,7 @@ vgui::IHTMLEvents	h2g	OnFileLoadDialog(const char *, const char *)	auto
 vgui::IHTMLEvents	h2g	OnShowToolTip(const char *)	auto	
 vgui::IHTMLEvents	h2g	OnUpdateToolTip(const char *)	auto	
 vgui::IHTMLEvents	h2g	OnHideToolTip()	auto	
-vgui::IHTMLEvents	h2g	BOnCreateNewWindow(void **)	unsupported	param 0 ppDispatch (void **): pointer to pointer void ** needs an annotation
+vgui::IHTMLEvents	h2g	BOnCreateNewWindow(void **)	heuristic	
 vgui::IHTMLEvents	h2g	OnLink()	auto	
 vgui::IHTMLEvents	h2g	OffLink()	auto	
 vgui::IHTMLEvents	h2g	OnCloseWindow()	auto	
@@ -5521,90 +4974,6 @@ vgui::IInputInternal	g2h	HandleExplicitSetCursor()	auto
 vgui::IInputInternal	g2h	SetKeyCodeState(vgui::KeyCode, bool)	auto	
 vgui::IInputInternal	g2h	SetMouseCodeState(vgui::MouseCode, vgui::MouseCodeState_t)	auto	
 vgui::IInputInternal	g2h	UpdateButtonState(const InputEvent_t &)	auto	
-vgui::IInputInternal	h2g	RunFrame()	auto	
-vgui::IInputInternal	h2g	UpdateMouseFocus(int, int)	auto	
-vgui::IInputInternal	h2g	PanelDeleted(vgui::VPANEL)	annotated	
-vgui::IInputInternal	h2g	InternalCursorMoved(int, int)	auto	
-vgui::IInputInternal	h2g	InternalMousePressed(vgui::MouseCode)	auto	
-vgui::IInputInternal	h2g	InternalMouseDoublePressed(vgui::MouseCode)	auto	
-vgui::IInputInternal	h2g	InternalMouseReleased(vgui::MouseCode)	auto	
-vgui::IInputInternal	h2g	InternalMouseWheeled(int)	auto	
-vgui::IInputInternal	h2g	InternalKeyCodePressed(vgui::KeyCode)	auto	
-vgui::IInputInternal	h2g	InternalKeyCodeTyped(vgui::KeyCode)	auto	
-vgui::IInputInternal	h2g	InternalKeyTyped(wchar_t)	auto	
-vgui::IInputInternal	h2g	InternalKeyCodeReleased(vgui::KeyCode)	auto	
-vgui::IInputInternal	h2g	CreateInputContext()	auto	
-vgui::IInputInternal	h2g	DestroyInputContext(vgui::HInputContext)	auto	
-vgui::IInputInternal	h2g	AssociatePanelWithInputContext(vgui::HInputContext, vgui::VPANEL)	annotated	
-vgui::IInputInternal	h2g	ActivateInputContext(vgui::HInputContext)	auto	
-vgui::IInputInternal	h2g	PostCursorMessage()	auto	
-vgui::IInputInternal	h2g	UpdateCursorPosInternal(int, int)	auto	
-vgui::IInputInternal	h2g	HandleExplicitSetCursor()	auto	
-vgui::IInputInternal	h2g	SetKeyCodeState(vgui::KeyCode, bool)	auto	
-vgui::IInputInternal	h2g	SetMouseCodeState(vgui::MouseCode, vgui::MouseCodeState_t)	auto	
-vgui::IInputInternal	h2g	UpdateButtonState(const InputEvent_t &)	auto	
-vgui::IInputInternal	h2g	SetMouseFocus(vgui::VPANEL)	annotated	
-vgui::IInputInternal	h2g	SetMouseCapture(vgui::VPANEL)	annotated	
-vgui::IInputInternal	h2g	GetKeyCodeText(vgui::KeyCode, char *, int)	heuristic	
-vgui::IInputInternal	h2g	GetFocus()	annotated	
-vgui::IInputInternal	h2g	GetCalculatedFocus()	annotated	
-vgui::IInputInternal	h2g	GetMouseOver()	annotated	
-vgui::IInputInternal	h2g	SetCursorPos(int, int)	auto	
-vgui::IInputInternal	h2g	GetCursorPos(int &, int &)	auto	
-vgui::IInputInternal	h2g	WasMousePressed(vgui::MouseCode)	auto	
-vgui::IInputInternal	h2g	WasMouseDoublePressed(vgui::MouseCode)	auto	
-vgui::IInputInternal	h2g	IsMouseDown(vgui::MouseCode)	auto	
-vgui::IInputInternal	h2g	SetCursorOveride(vgui::HCursor)	annotated	
-vgui::IInputInternal	h2g	GetCursorOveride()	annotated	
-vgui::IInputInternal	h2g	WasMouseReleased(vgui::MouseCode)	auto	
-vgui::IInputInternal	h2g	WasKeyPressed(vgui::KeyCode)	auto	
-vgui::IInputInternal	h2g	IsKeyDown(vgui::KeyCode)	auto	
-vgui::IInputInternal	h2g	WasKeyTyped(vgui::KeyCode)	auto	
-vgui::IInputInternal	h2g	WasKeyReleased(vgui::KeyCode)	auto	
-vgui::IInputInternal	h2g	GetAppModalSurface()	annotated	
-vgui::IInputInternal	h2g	SetAppModalSurface(vgui::VPANEL)	annotated	
-vgui::IInputInternal	h2g	ReleaseAppModalSurface()	auto	
-vgui::IInputInternal	h2g	GetCursorPosition(int &, int &)	auto	
-vgui::IInputInternal	h2g	SetIMEWindow(void *)	heuristic	
-vgui::IInputInternal	h2g	GetIMEWindow()	heuristic	
-vgui::IInputInternal	h2g	OnChangeIME(bool)	auto	
-vgui::IInputInternal	h2g	GetCurrentIMEHandle()	auto	
-vgui::IInputInternal	h2g	GetEnglishIMEHandle()	auto	
-vgui::IInputInternal	h2g	GetIMELanguageName(wchar_t *, int)	heuristic	
-vgui::IInputInternal	h2g	GetIMELanguageShortCode(wchar_t *, int)	heuristic	
-vgui::IInputInternal	h2g	GetIMELanguageList(vgui::IInput::LanguageItem *, int)	unsupported	param 0 dest (vgui::IInput::LanguageItem *): pointer to vgui::IInput::LanguageItem with different layout
-vgui::IInputInternal	h2g	GetIMEConversionModes(vgui::IInput::ConversionModeItem *, int)	unsupported	param 0 dest (vgui::IInput::ConversionModeItem *): pointer to vgui::IInput::ConversionModeItem with different layout
-vgui::IInputInternal	h2g	GetIMESentenceModes(vgui::IInput::SentenceModeItem *, int)	unsupported	param 0 dest (vgui::IInput::SentenceModeItem *): pointer to vgui::IInput::SentenceModeItem with different layout
-vgui::IInputInternal	h2g	OnChangeIMEByHandle(int)	auto	
-vgui::IInputInternal	h2g	OnChangeIMEConversionModeByHandle(int)	auto	
-vgui::IInputInternal	h2g	OnChangeIMESentenceModeByHandle(int)	auto	
-vgui::IInputInternal	h2g	OnInputLanguageChanged()	auto	
-vgui::IInputInternal	h2g	OnIMEStartComposition()	auto	
-vgui::IInputInternal	h2g	OnIMEComposition(int)	auto	
-vgui::IInputInternal	h2g	OnIMEEndComposition()	auto	
-vgui::IInputInternal	h2g	OnIMEShowCandidates()	auto	
-vgui::IInputInternal	h2g	OnIMEChangeCandidates()	auto	
-vgui::IInputInternal	h2g	OnIMECloseCandidates()	auto	
-vgui::IInputInternal	h2g	OnIMERecomputeModes()	auto	
-vgui::IInputInternal	h2g	GetCandidateListCount()	auto	
-vgui::IInputInternal	h2g	GetCandidate(int, wchar_t *, int)	heuristic	
-vgui::IInputInternal	h2g	GetCandidateListSelectedItem()	auto	
-vgui::IInputInternal	h2g	GetCandidateListPageSize()	auto	
-vgui::IInputInternal	h2g	GetCandidateListPageStart()	auto	
-vgui::IInputInternal	h2g	SetCandidateWindowPos(int, int)	auto	
-vgui::IInputInternal	h2g	GetShouldInvertCompositionString()	auto	
-vgui::IInputInternal	h2g	CandidateListStartsAtOne()	auto	
-vgui::IInputInternal	h2g	SetCandidateListPageStart(int)	auto	
-vgui::IInputInternal	h2g	SetMouseCaptureEx(vgui::VPANEL, vgui::MouseCode)	annotated	
-vgui::IInputInternal	h2g	RegisterKeyCodeUnhandledListener(vgui::VPANEL)	annotated	
-vgui::IInputInternal	h2g	UnregisterKeyCodeUnhandledListener(vgui::VPANEL)	annotated	
-vgui::IInputInternal	h2g	OnKeyCodeUnhandled(int)	auto	
-vgui::IInputInternal	h2g	SetModalSubTree(vgui::VPANEL, vgui::VPANEL, bool)	annotated	
-vgui::IInputInternal	h2g	ReleaseModalSubTree()	auto	
-vgui::IInputInternal	h2g	GetModalSubTree()	annotated	
-vgui::IInputInternal	h2g	SetModalSubTreeReceiveMessages(bool)	auto	
-vgui::IInputInternal	h2g	ShouldModalSubTreeReceiveMessages() const	auto	
-vgui::IInputInternal	h2g	GetMouseCapture()	annotated	
 vgui::ILocalize	g2h	AddFile(const char *, const char *, bool)	auto	
 vgui::ILocalize	g2h	RemoveAll()	auto	
 vgui::ILocalize	g2h	Find(const char *)	unsupported	return wchar_t *: returns a mutable wchar_t *

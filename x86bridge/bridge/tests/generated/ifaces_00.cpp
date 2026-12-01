@@ -103,160 +103,7 @@ static void destroy_host_IBtBaseB(xb::HostProxy *base) { delete static_cast<HP_I
 static xb::IfaceState kState_IBtBaseB;
 const xb::IfaceInfo IF_IBtBaseB = {"IBtBaseB", 4, 1, kVT_IBtBaseB, make_host_IBtBaseB, destroy_host_IBtBaseB, 0, nullptr, &kState_IBtBaseB};
 
-// ==== IBtGuestCallback (g2h+h2g) ========================================
-static std::atomic<uint32_t> n_u_IBtGuestCallback_0_0{0};
-static const xb::UnsupportedInfo u_IBtGuestCallback_0_0 = {"IBtGuestCallback", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IBtGuestCallback_0_0};
-static uint32_t g2h_IBtGuestCallback_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IBtGuestCallback>(t, 0, "IBtGuestCallback::Step", false);
-    if (!self) return xb::bad_this(t, "IBtGuestCallback::Step", 8, xb::RET_U32);
-    auto *p0 = xb::to_host<::IBtHostService>(xb::arg(t, 0), IF_IBtHostService);
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IBtGuestCallback *>(self)->Step(p0, (int)p1)));
-    XB_CATCH(t, "IBtGuestCallback::Step")
-    return 8;
-}
-static uint32_t g2h_IBtGuestCallback_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IBtGuestCallback>(t, 0, "IBtGuestCallback::Weight", false);
-    if (!self) return xb::bad_this(t, "IBtGuestCallback::Weight", 12, xb::RET_FLOAT);
-    auto p0 = xb::load<BtVector>(xb::arg_addr(t, 0));
-    XB_TRY
-        xb::ret_fp(t, (double)(static_cast<::IBtGuestCallback *>(self)->Weight(p0)));
-    XB_CATCH(t, "IBtGuestCallback::Weight")
-    return 12;
-}
-static uint32_t g2h_IBtGuestCallback_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IBtGuestCallback>(t, 0, "IBtGuestCallback::Ratio", false);
-    if (!self) return xb::bad_this(t, "IBtGuestCallback::Ratio", 8, xb::RET_DOUBLE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_fp(t, (double)(static_cast<::IBtGuestCallback *>(self)->Ratio((int)p0, (int)p1)));
-    XB_CATCH(t, "IBtGuestCallback::Ratio")
-    return 8;
-}
-static uint32_t g2h_IBtGuestCallback_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IBtGuestCallback>(t, 0, "IBtGuestCallback::Big", false);
-    if (!self) return xb::bad_this(t, "IBtGuestCallback::Big", 8, xb::RET_U64);
-    uint64_t p0 = xb::arg(t, 0) | (uint64_t(xb::arg(t, 1)) << 32);
-    XB_TRY
-        xb::ret_u64(t, (uint64_t)(static_cast<::IBtGuestCallback *>(self)->Big((long long)p0)));
-    XB_CATCH(t, "IBtGuestCallback::Big")
-    return 8;
-}
-static uint32_t g2h_IBtGuestCallback_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IBtGuestCallback>(t, 0, "IBtGuestCallback::Offset", false);
-    if (!self) return xb::bad_this(t, "IBtGuestCallback::Offset", 12, xb::RET_SRET);
-    x86b_gptr sret = xb::arg(t, 0);
-    auto *p0 = xb::gptr<const BtVector>(xb::arg(t, 1));
-    float p1; { uint32_t w = xb::arg(t, 2); memcpy(&p1, &w, 4); }
-    XB_TRY
-        { BtVector r_ = static_cast<::IBtGuestCallback *>(self)->Offset(*p0, (float)p1); memcpy(x86b_host(sret), &r_, sizeof(r_)); xb::ret_u32(t, sret); }
-    XB_CATCH(t, "IBtGuestCallback::Offset")
-    return 12;
-}
-static uint32_t g2h_IBtGuestCallback_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IBtGuestCallback>(t, 0, "IBtGuestCallback::Shade", false);
-    if (!self) return xb::bad_this(t, "IBtGuestCallback::Shade", 8, xb::RET_SRET);
-    x86b_gptr sret = xb::arg(t, 0);
-    auto p0 = xb::load<BtColor>(xb::arg_addr(t, 1));
-    XB_TRY
-        { BtColor r_ = static_cast<::IBtGuestCallback *>(self)->Shade(p0); memcpy(x86b_host(sret), &r_, sizeof(r_)); xb::ret_u32(t, sret); }
-    XB_CATCH(t, "IBtGuestCallback::Shade")
-    return 8;
-}
-static uint32_t g2h_IBtGuestCallback_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::IBtGuestCallback>(t, 0, "IBtGuestCallback::Over", false);
-    if (!self) return xb::bad_this(t, "IBtGuestCallback::Over", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IBtGuestCallback *>(self)->Over((const char *)p0)));
-    XB_CATCH(t, "IBtGuestCallback::Over")
-    return 4;
-}
-static uint32_t g2h_IBtGuestCallback_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::IBtGuestCallback>(t, 0, "IBtGuestCallback::Over", false);
-    if (!self) return xb::bad_this(t, "IBtGuestCallback::Over", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IBtGuestCallback *>(self)->Over((int)p0)));
-    XB_CATCH(t, "IBtGuestCallback::Over")
-    return 4;
-}
-static uint32_t g2h_IBtGuestCallback_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::IBtGuestCallback>(t, 0, "IBtGuestCallback::Fill", false);
-    if (!self) return xb::bad_this(t, "IBtGuestCallback::Fill", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IBtGuestCallback *>(self)->Fill(p0, (int)p1);
-    XB_CATCH(t, "IBtGuestCallback::Fill")
-    return 8;
-}
-static uint32_t g2h_IBtGuestCallback_0_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::IBtGuestCallback>(t, 0, "IBtGuestCallback::Format", false);
-    if (!self) return xb::bad_this(t, "IBtGuestCallback::Format", 8, xb::RET_U32);
-    auto *p0 = xb::gptr<char>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IBtGuestCallback *>(self)->Format(p0, (int)p1)));
-    XB_CATCH(t, "IBtGuestCallback::Format")
-    return 8;
-}
-static uint32_t g2h_IBtGuestCallback_0_11(x86b_thread *t, void *) {
-    auto *self = xb::self<::IBtGuestCallback>(t, 0, "IBtGuestCallback::Log", true);
-    if (!self) return xb::bad_this(t, "IBtGuestCallback::Log", 0, xb::RET_NONE);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 1));
-    char fmtbuf_[4096];
-    xb::format_guest(fmtbuf_, sizeof(fmtbuf_), p0, t, 2);
-    XB_TRY
-        static_cast<::IBtGuestCallback *>(self)->Log("%s", fmtbuf_);
-    XB_CATCH(t, "IBtGuestCallback::Log")
-    return 0;
-}
-static uint32_t g2h_IBtGuestCallback_0_12(x86b_thread *t, void *) {
-    auto *self = xb::self<::IBtGuestCallback>(t, 0, "IBtGuestCallback::Counter", false);
-    if (!self) return xb::bad_this(t, "IBtGuestCallback::Counter", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IBtGuestCallback *>(self)->Counter()));
-    XB_CATCH(t, "IBtGuestCallback::Counter")
-    return 0;
-}
-static uint32_t g2h_IBtGuestCallback_0_13(x86b_thread *t, void *) {
-    auto *self = xb::self<::IBtGuestCallback>(t, 0, "IBtGuestCallback::Even", false);
-    if (!self) return xb::bad_this(t, "IBtGuestCallback::Even", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IBtGuestCallback *>(self)->Even((int)p0)) ? 1u : 0u);
-    XB_CATCH(t, "IBtGuestCallback::Even")
-    return 4;
-}
-static uint32_t g2h_IBtGuestCallback_0_14(x86b_thread *t, void *) {
-    auto *self = xb::self<::IBtGuestCallback>(t, 0, "IBtGuestCallback::Release", false);
-    if (!self) return xb::bad_this(t, "IBtGuestCallback::Release", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IBtGuestCallback *>(self)->Release();
-    XB_CATCH(t, "IBtGuestCallback::Release")
-    return 0;
-}
-static const xb::GuestSlot kSlots_IBtGuestCallback_0[] = {
-    {xb::g2h_unsupported, &u_IBtGuestCallback_0_0, "IBtGuestCallback::~"},
-    {g2h_IBtGuestCallback_0_1, nullptr, "IBtGuestCallback::Step"},
-    {g2h_IBtGuestCallback_0_2, nullptr, "IBtGuestCallback::Weight"},
-    {g2h_IBtGuestCallback_0_3, nullptr, "IBtGuestCallback::Ratio"},
-    {g2h_IBtGuestCallback_0_4, nullptr, "IBtGuestCallback::Big"},
-    {g2h_IBtGuestCallback_0_5, nullptr, "IBtGuestCallback::Offset"},
-    {g2h_IBtGuestCallback_0_6, nullptr, "IBtGuestCallback::Shade"},
-    {g2h_IBtGuestCallback_0_7, nullptr, "IBtGuestCallback::Over"},
-    {g2h_IBtGuestCallback_0_8, nullptr, "IBtGuestCallback::Over"},
-    {g2h_IBtGuestCallback_0_9, nullptr, "IBtGuestCallback::Fill"},
-    {g2h_IBtGuestCallback_0_10, nullptr, "IBtGuestCallback::Format"},
-    {g2h_IBtGuestCallback_0_11, nullptr, "IBtGuestCallback::Log"},
-    {g2h_IBtGuestCallback_0_12, nullptr, "IBtGuestCallback::Counter"},
-    {g2h_IBtGuestCallback_0_13, nullptr, "IBtGuestCallback::Even"},
-    {g2h_IBtGuestCallback_0_14, nullptr, "IBtGuestCallback::Release"},
-};
-static const xb::GuestVTable kVT_IBtGuestCallback[] = {{0, 15, kSlots_IBtGuestCallback_0}};
+// ==== IBtGuestCallback (h2g) ========================================
 struct HP_IBtGuestCallback final : public ::IBtGuestCallback, public xb::HostProxy {
     explicit HP_IBtGuestCallback(x86b_gptr g) : xb::HostProxy(g, &IF_IBtGuestCallback) {}
     ~HP_IBtGuestCallback() override { host_proxy_destroyed(this, 0, 0); }
@@ -272,6 +119,7 @@ struct HP_IBtGuestCallback final : public ::IBtGuestCallback, public xb::HostPro
         xb::Call c(this, 0, 2, "IBtGuestCallback::Weight", false);
         c.bytes(&a0, sizeof(a0));
         x86b_value r = c.run(X86B_RET_FLOAT);
+        (void)r;
         return (float)r.f;
     }
     auto Ratio(int a0, int a1) -> double override {
@@ -279,12 +127,14 @@ struct HP_IBtGuestCallback final : public ::IBtGuestCallback, public xb::HostPro
         c.u32((uint32_t)a0);
         c.u32((uint32_t)a1);
         x86b_value r = c.run(X86B_RET_DOUBLE);
+        (void)r;
         return (double)r.d;
     }
     auto Big(long long a0) -> long long override {
         xb::Call c(this, 0, 4, "IBtGuestCallback::Big", false);
         c.u64((uint64_t)a0);
         x86b_value r = c.run(X86B_RET_U64);
+        (void)r;
         return (long long)r.u64;
     }
     auto Offset(const BtVector & a0, float a1) -> BtVector override {
@@ -293,6 +143,7 @@ struct HP_IBtGuestCallback final : public ::IBtGuestCallback, public xb::HostPro
         c.ptr(c.in((const void *)&a0, sizeof(const BtVector) * (size_t)(1)));
         c.f32((float)a1);
         x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
         return xb::load<BtVector>(x86b_host(sret));
     }
     auto Shade(BtColor a0) -> BtColor override {
@@ -300,6 +151,7 @@ struct HP_IBtGuestCallback final : public ::IBtGuestCallback, public xb::HostPro
         x86b_gptr sret = c.sret(sizeof(BtColor));
         c.bytes(&a0, sizeof(a0));
         x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
         return xb::load<BtColor>(x86b_host(sret));
     }
     auto Over(int a0) -> int override {
@@ -360,7 +212,7 @@ struct HP_IBtGuestCallback final : public ::IBtGuestCallback, public xb::HostPro
 static void *make_host_IBtGuestCallback(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IBtGuestCallback(g); *base = p; return static_cast<::IBtGuestCallback *>(p); }
 static void destroy_host_IBtGuestCallback(xb::HostProxy *base) { delete static_cast<HP_IBtGuestCallback *>(base); }
 static xb::IfaceState kState_IBtGuestCallback;
-const xb::IfaceInfo IF_IBtGuestCallback = {"IBtGuestCallback", 4, 1, kVT_IBtGuestCallback, make_host_IBtGuestCallback, destroy_host_IBtGuestCallback, 0, nullptr, &kState_IBtGuestCallback};
+const xb::IfaceInfo IF_IBtGuestCallback = {"IBtGuestCallback", 4, 0, nullptr, make_host_IBtGuestCallback, destroy_host_IBtGuestCallback, 0, nullptr, &kState_IBtGuestCallback};
 
 // ==== IBtGuestRoot (h2g) ========================================
 struct HP_IBtGuestRoot final : public ::IBtGuestRoot, public xb::HostProxy {
@@ -433,7 +285,7 @@ static void destroy_host_IBtGuestRoot(xb::HostProxy *base) { delete static_cast<
 static xb::IfaceState kState_IBtGuestRoot;
 const xb::IfaceInfo IF_IBtGuestRoot = {"IBtGuestRoot", 4, 0, nullptr, make_host_IBtGuestRoot, destroy_host_IBtGuestRoot, 0, nullptr, &kState_IBtGuestRoot};
 
-// ==== IBtHostService (g2h+h2g) ========================================
+// ==== IBtHostService (g2h) ========================================
 static uint32_t g2h_IBtHostService_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IBtHostService>(t, 0, "IBtHostService::Version", false);
     if (!self) return xb::bad_this(t, "IBtHostService::Version", 0, xb::RET_U32);
@@ -580,7 +432,7 @@ static uint32_t g2h_IBtHostService_0_15(x86b_thread *t, void *) {
     auto *self = xb::self<::IBtHostService>(t, 0, "IBtHostService::Name", false);
     if (!self) return xb::bad_this(t, "IBtHostService::Name", 0, xb::RET_U32);
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::IBtHostService *>(self)->Name()));
+        { const char *r_ = static_cast<::IBtHostService *>(self)->Name(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "IBtHostService::Name")
     return 0;
 }
@@ -660,9 +512,32 @@ static uint32_t g2h_IBtHostService_0_23(x86b_thread *t, void *) {
     XB_CATCH(t, "IBtHostService::Query")
     return 4;
 }
-static std::atomic<uint32_t> n_u_IBtHostService_0_24{0};
-static const xb::UnsupportedInfo u_IBtHostService_0_24 = {"IBtHostService", "TakesCallback", "param 0 fn (void (*)(int)): function pointer void (*)(int) needs an annotation", 24, 4, xb::RET_U32, false, &n_u_IBtHostService_0_24};
-static uint32_t g2h_IBtHostService_0_25(x86b_thread *t, void *) {
+static uint32_t g2h_IBtHostService_0_24(x86b_thread *t, void *) {
+    auto *self = xb::self<::IBtHostService>(t, 0, "IBtHostService::TakesCallback", false);
+    if (!self) return xb::bad_this(t, "IBtHostService::TakesCallback", 4, xb::RET_U32);
+    auto p0 = (void (*)(int))fp_0_to_host(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IBtHostService *>(self)->TakesCallback(p0)));
+    XB_CATCH(t, "IBtHostService::TakesCallback")
+    return 4;
+}
+static std::atomic<uint32_t> n_u_IBtHostService_0_25{0};
+static const xb::UnsupportedInfo u_IBtHostService_0_25 = {"IBtHostService", "Unmarshallable", "param 0 pp (int **): pointer to pointer int ** needs an annotation", 25, 4, xb::RET_U32, false, &n_u_IBtHostService_0_25};
+static uint32_t g2h_IBtHostService_0_26(x86b_thread *t, void *) {
+    auto *self = xb::self<::IBtHostService>(t, 0, "IBtHostService::FindMulti", false);
+    if (!self) return xb::bad_this(t, "IBtHostService::FindMulti", 8, xb::RET_U32);
+    uint32_t *p0_g = xb::gptr<uint32_t>(xb::arg(t, 0));
+    size_t p0_n = p0_g ? (size_t)((int32_t)xb::arg(t, 1)) : 0;
+    xb::Temp<xb_id<IBtMulti *>> p0(p0_n);
+    for (size_t i_ = 0; i_ < p0_n; ++i_) p0[i_] = (xb_id<IBtMulti *>)xb::to_host<::IBtMulti>(p0_g[i_], IF_IBtMulti);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IBtMulti *>(static_cast<const ::IBtMulti *>((static_cast<::IBtHostService *>(self)->FindMulti((p0_g ? p0.data() : nullptr), (int)p1)))), IF_IBtMulti));
+        for (size_t i_ = 0; i_ < p0_n; ++i_) p0_g[i_] = xb::to_guest(const_cast<::IBtMulti *>(p0[i_]), IF_IBtMulti);
+    XB_CATCH(t, "IBtHostService::FindMulti")
+    return 8;
+}
+static uint32_t g2h_IBtHostService_0_27(x86b_thread *t, void *) {
     auto *self = xb::self<::IBtHostService>(t, 0, "IBtHostService::SumVectors", false);
     if (!self) return xb::bad_this(t, "IBtHostService::SumVectors", 8, xb::RET_FLOAT);
     auto *p0 = xb::gptr<const BtVector>(xb::arg(t, 0));
@@ -672,7 +547,7 @@ static uint32_t g2h_IBtHostService_0_25(x86b_thread *t, void *) {
     XB_CATCH(t, "IBtHostService::SumVectors")
     return 8;
 }
-static uint32_t g2h_IBtHostService_0_26(x86b_thread *t, void *) {
+static uint32_t g2h_IBtHostService_0_28(x86b_thread *t, void *) {
     auto *self = xb::self<::IBtHostService>(t, 0, "IBtHostService::GetMulti", false);
     if (!self) return xb::bad_this(t, "IBtHostService::GetMulti", 0, xb::RET_U32);
     XB_TRY
@@ -680,7 +555,7 @@ static uint32_t g2h_IBtHostService_0_26(x86b_thread *t, void *) {
     XB_CATCH(t, "IBtHostService::GetMulti")
     return 0;
 }
-static uint32_t g2h_IBtHostService_0_27(x86b_thread *t, void *) {
+static uint32_t g2h_IBtHostService_0_29(x86b_thread *t, void *) {
     auto *self = xb::self<::IBtHostService>(t, 0, "IBtHostService::TakeB", false);
     if (!self) return xb::bad_this(t, "IBtHostService::TakeB", 4, xb::RET_U32);
     auto *p0 = xb::to_host<::IBtBaseB>(xb::arg(t, 0), IF_IBtBaseB);
@@ -689,7 +564,7 @@ static uint32_t g2h_IBtHostService_0_27(x86b_thread *t, void *) {
     XB_CATCH(t, "IBtHostService::TakeB")
     return 4;
 }
-static uint32_t g2h_IBtHostService_0_28(x86b_thread *t, void *) {
+static uint32_t g2h_IBtHostService_0_30(x86b_thread *t, void *) {
     auto *self = xb::self<::IBtHostService>(t, 0, "IBtHostService::ThreadCalls", false);
     if (!self) return xb::bad_this(t, "IBtHostService::ThreadCalls", 0, xb::RET_U32);
     XB_TRY
@@ -722,216 +597,17 @@ static const xb::GuestSlot kSlots_IBtHostService_0[] = {
     {g2h_IBtHostService_0_21, nullptr, "IBtHostService::Self"},
     {g2h_IBtHostService_0_22, nullptr, "IBtHostService::Echo"},
     {g2h_IBtHostService_0_23, nullptr, "IBtHostService::Query"},
-    {xb::g2h_unsupported, &u_IBtHostService_0_24, "IBtHostService::TakesCallback"},
-    {g2h_IBtHostService_0_25, nullptr, "IBtHostService::SumVectors"},
-    {g2h_IBtHostService_0_26, nullptr, "IBtHostService::GetMulti"},
-    {g2h_IBtHostService_0_27, nullptr, "IBtHostService::TakeB"},
-    {g2h_IBtHostService_0_28, nullptr, "IBtHostService::ThreadCalls"},
+    {g2h_IBtHostService_0_24, nullptr, "IBtHostService::TakesCallback"},
+    {xb::g2h_unsupported, &u_IBtHostService_0_25, "IBtHostService::Unmarshallable"},
+    {g2h_IBtHostService_0_26, nullptr, "IBtHostService::FindMulti"},
+    {g2h_IBtHostService_0_27, nullptr, "IBtHostService::SumVectors"},
+    {g2h_IBtHostService_0_28, nullptr, "IBtHostService::GetMulti"},
+    {g2h_IBtHostService_0_29, nullptr, "IBtHostService::TakeB"},
+    {g2h_IBtHostService_0_30, nullptr, "IBtHostService::ThreadCalls"},
 };
-static const xb::GuestVTable kVT_IBtHostService[] = {{0, 29, kSlots_IBtHostService_0}};
-struct HP_IBtHostService final : public ::IBtHostService, public xb::HostProxy {
-    explicit HP_IBtHostService(x86b_gptr g) : xb::HostProxy(g, &IF_IBtHostService) {}
-    ~HP_IBtHostService() { host_proxy_destroyed(this, 0, -1); }
-    auto Version() -> int override {
-        xb::Call c(this, 0, 0, "IBtHostService::Version", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto Over(int a0) -> int override {
-        xb::Call c(this, 0, 3, "IBtHostService::Over", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto Scale(float a0, double a1) -> float override {
-        xb::Call c(this, 0, 4, "IBtHostService::Scale", false);
-        c.f32((float)a0);
-        c.f64((double)a1);
-        x86b_value r = c.run(X86B_RET_FLOAT);
-        return (float)r.f;
-    }
-    auto Over(float a0) -> int override {
-        xb::Call c(this, 0, 2, "IBtHostService::Over", false);
-        c.f32((float)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto Half(double a0) -> double override {
-        xb::Call c(this, 0, 5, "IBtHostService::Half", false);
-        c.f64((double)a0);
-        x86b_value r = c.run(X86B_RET_DOUBLE);
-        return (double)r.d;
-    }
-    auto Over(const char * a0) -> int override {
-        xb::Call c(this, 0, 1, "IBtHostService::Over", false);
-        c.ptr(c.str(a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto Add64(long long a0, unsigned int a1) -> long long override {
-        xb::Call c(this, 0, 6, "IBtHostService::Add64", false);
-        c.u64((uint64_t)a0);
-        c.u32((uint32_t)a1);
-        x86b_value r = c.run(X86B_RET_U64);
-        return (long long)r.u64;
-    }
-    auto Mix64(unsigned long long a0) -> unsigned long long override {
-        xb::Call c(this, 0, 7, "IBtHostService::Mix64", false);
-        c.u64((uint64_t)a0);
-        x86b_value r = c.run(X86B_RET_U64);
-        return (unsigned long long)r.u64;
-    }
-    auto Cross(BtVector a0, const BtVector & a1) -> BtVector override {
-        xb::Call c(this, 0, 8, "IBtHostService::Cross", false);
-        x86b_gptr sret = c.sret(sizeof(BtVector));
-        c.bytes(&a0, sizeof(a0));
-        c.ptr(c.in((const void *)&a1, sizeof(const BtVector) * (size_t)(1)));
-        x86b_value r = c.run(X86B_RET_U32);
-        return xb::load<BtVector>(x86b_host(sret));
-    }
-    auto Tint(BtColor a0, int a1) -> BtColor override {
-        xb::Call c(this, 0, 9, "IBtHostService::Tint", false);
-        x86b_gptr sret = c.sret(sizeof(BtColor));
-        c.bytes(&a0, sizeof(a0));
-        c.u32((uint32_t)a1);
-        x86b_value r = c.run(X86B_RET_U32);
-        return xb::load<BtColor>(x86b_host(sret));
-    }
-    auto MakeBig(int a0) -> BtBig override {
-        xb::Call c(this, 0, 10, "IBtHostService::MakeBig", false);
-        x86b_gptr sret = c.sret(sizeof(BtBig));
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        return xb::load<BtBig>(x86b_host(sret));
-    }
-    auto GetSize(int & a0, int & a1) -> void override {
-        xb::Call c(this, 0, 11, "IBtHostService::GetSize", false);
-        c.ptr(c.inout((void *)&a0, sizeof(int) * (size_t)(1)));
-        c.ptr(c.inout((void *)&a1, sizeof(int) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto IsPositive(int a0) -> bool override {
-        xb::Call c(this, 0, 12, "IBtHostService::IsPositive", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto Neg16(short a0) -> short override {
-        xb::Call c(this, 0, 13, "IBtHostService::Neg16", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (short)((int16_t)(r.u32));
-    }
-    auto Low8(unsigned int a0) -> unsigned char override {
-        xb::Call c(this, 0, 14, "IBtHostService::Low8", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (unsigned char)((uint8_t)(r.u32));
-    }
-    auto Name() -> const char * override {
-        xb::Call c(this, 0, 15, "IBtHostService::Name", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto Describe(char * a0, int a1) -> int override {
-        xb::Call c(this, 0, 16, "IBtHostService::Describe", false);
-        c.ptr(c.inout((void *)a0, (a0 && (a1) > 0) ? (size_t)(a1) : 0));
-        c.u32((uint32_t)a1);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto WideLen(const wchar_t * a0) -> int override {
-        xb::Call c(this, 0, 17, "IBtHostService::WideLen", false);
-        c.ptr(c.wstr(a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto WideName(wchar_t * a0, int a1) -> void override {
-        xb::Call c(this, 0, 18, "IBtHostService::WideName", false);
-        c.ptr(c.wbuf(a0, (size_t)(a1), true));
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto Printf(const char * a0, ...) -> void override {
-        va_list ap_; va_start(ap_, a0); const char *text_ = xb::vformat_tmp(a0, ap_); va_end(ap_);
-        xb::Call c(this, 0, 19, "IBtHostService::Printf", true);
-        c.ptr(c.str("%s"));
-        c.ptr(c.str(text_));
-        c.run(X86B_RET_NONE);
-    }
-    auto Nested(IBtGuestCallback * a0, int a1) -> int override {
-        xb::Call c(this, 0, 20, "IBtHostService::Nested", false);
-        c.u32(xb::to_guest(const_cast<::IBtGuestCallback *>(static_cast<const ::IBtGuestCallback *>(a0)), IF_IBtGuestCallback));
-        c.u32((uint32_t)a1);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto Self() -> IBtHostService * override {
-        xb::Call c(this, 0, 21, "IBtHostService::Self", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IBtHostService>(r.u32, IF_IBtHostService);
-    }
-    auto Echo(IBtGuestCallback * a0) -> IBtGuestCallback * override {
-        xb::Call c(this, 0, 22, "IBtHostService::Echo", false);
-        c.u32(xb::to_guest(const_cast<::IBtGuestCallback *>(static_cast<const ::IBtGuestCallback *>(a0)), IF_IBtGuestCallback));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IBtGuestCallback>(r.u32, IF_IBtGuestCallback);
-    }
-    auto Query(const char * a0) -> void * override {
-        xb::Call c(this, 0, 23, "IBtHostService::Query", false);
-        c.ptr(c.str(a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (void *)xb::wrap_guest_by_name(a0, r.u32);
-    }
-    auto TakesCallback(xb_id<void (*)(int)> a0) -> int override {
-        xb::h2g_unsupported("IBtHostService", "TakesCallback", "param 0 fn (void (*)(int)): function pointer void (*)(int) needs an annotation", __builtin_return_address(0));
-        return xb::Zero<int>::get();
-    }
-    auto SumVectors(const BtVector * a0, int a1) -> float override {
-        xb::Call c(this, 0, 25, "IBtHostService::SumVectors", false);
-        c.ptr(c.in((const void *)a0, sizeof(const BtVector) * (size_t)(1)));
-        c.u32((uint32_t)a1);
-        x86b_value r = c.run(X86B_RET_FLOAT);
-        return (float)r.f;
-    }
-    auto GetMulti() -> IBtMulti * override {
-        xb::Call c(this, 0, 26, "IBtHostService::GetMulti", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IBtMulti>(r.u32, IF_IBtMulti);
-    }
-    auto TakeB(IBtBaseB * a0) -> int override {
-        xb::Call c(this, 0, 27, "IBtHostService::TakeB", false);
-        c.u32(xb::to_guest(const_cast<::IBtBaseB *>(static_cast<const ::IBtBaseB *>(a0)), IF_IBtBaseB));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto ThreadCalls() -> unsigned int override {
-        xb::Call c(this, 0, 28, "IBtHostService::ThreadCalls", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (unsigned int)((uint32_t)(r.u32));
-    }
-};
-static void *make_host_IBtHostService(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IBtHostService(g); *base = p; return static_cast<::IBtHostService *>(p); }
-static void destroy_host_IBtHostService(xb::HostProxy *base) { delete static_cast<HP_IBtHostService *>(base); }
+static const xb::GuestVTable kVT_IBtHostService[] = {{0, 31, kSlots_IBtHostService_0}};
 static xb::IfaceState kState_IBtHostService;
-const xb::IfaceInfo IF_IBtHostService = {"IBtHostService", 4, 1, kVT_IBtHostService, make_host_IBtHostService, destroy_host_IBtHostService, 0, nullptr, &kState_IBtHostService};
+const xb::IfaceInfo IF_IBtHostService = {"IBtHostService", 4, 1, kVT_IBtHostService, nullptr, nullptr, 0, nullptr, &kState_IBtHostService};
 
 // ==== IBtMulti (g2h+h2g) ========================================
 static uint32_t g2h_IBtMulti_0_0(x86b_thread *t, void *) {

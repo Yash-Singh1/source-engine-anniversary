@@ -3,6 +3,7 @@
 #
 # class                         dir   versions (factory names)                         side  notes
 # dir: g2h = host object the guest calls (guest proxy of a native object)
+#      mirror = engine object kept in guest layout; guest vftables only
 #      h2g = guest object the host calls (native C++ proxy of a guest object)
 #      both = both proxies (objects that travel either way)
 #
@@ -89,6 +90,12 @@ IPluginHelpersCheck             h2g   PluginHelpersCheck001                     
 IServerTools                    h2g   VSERVERTOOLS002                                   S
 IServerChoreoTools              h2g   VSERVERCHOREOTOOLS001                             S
 IShaderDLL                      h2g   ShaderDLL004                                      shader
+#
+# ---- engine objects kept in guest layout whose virtuals the mod calls (mirror: guest
+#      vftables only, `this` resolved through TypeHooks; ConCommandBase::SetGuestVTables) ----
+ConCommandBase                  mirror -                                                C,S
+ConVar                          mirror -                                                C,S
+ConCommand                      mirror -                                                C,S
 #
 # ---- objects handed over after the factory lookup ----
 IClientEntity                   h2g   -                                                 C

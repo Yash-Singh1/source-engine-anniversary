@@ -2,6 +2,7 @@
 #include "sdk_headers.h"
 #include "xb.h"
 #include "xbgen.h"
+#include "sdk_conv.h"
 #include <stdarg.h>
 
 #pragma clang diagnostic ignored "-Wunused-parameter"
@@ -10,6 +11,878 @@
 #pragma clang diagnostic ignored "-Wcast-qual"
 
 namespace xbgen {
+
+// ==== IInputSystem (g2h) ========================================
+static uint32_t g2h_IInputSystem_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::Connect", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::Connect", 4, xb::RET_U32);
+    auto p0 = (CreateInterfaceFn)xb::factory_to_host(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IAppSystem *>(self)->Connect(p0)) ? 1u : 0u);
+    XB_CATCH(t, "IInputSystem::Connect")
+    return 4;
+}
+static uint32_t g2h_IInputSystem_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::Disconnect", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::Disconnect", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IAppSystem *>(self)->Disconnect();
+    XB_CATCH(t, "IInputSystem::Disconnect")
+    return 0;
+}
+static uint32_t g2h_IInputSystem_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::QueryInterface", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::QueryInterface", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::wrap_native_by_name(p0, (void *)(static_cast<::IAppSystem *>(self)->QueryInterface((const char *)p0))));
+    XB_CATCH(t, "IInputSystem::QueryInterface")
+    return 4;
+}
+static uint32_t g2h_IInputSystem_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::Init", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::Init", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IAppSystem *>(self)->Init()));
+    XB_CATCH(t, "IInputSystem::Init")
+    return 0;
+}
+static uint32_t g2h_IInputSystem_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::Shutdown", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::Shutdown", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IAppSystem *>(self)->Shutdown();
+    XB_CATCH(t, "IInputSystem::Shutdown")
+    return 0;
+}
+static uint32_t g2h_IInputSystem_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::AttachToWindow", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::AttachToWindow", 4, xb::RET_NONE);
+    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
+    XB_TRY
+        static_cast<::IInputSystem *>(self)->AttachToWindow(p0);
+    XB_CATCH(t, "IInputSystem::AttachToWindow")
+    return 4;
+}
+static uint32_t g2h_IInputSystem_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::DetachFromWindow", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::DetachFromWindow", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IInputSystem *>(self)->DetachFromWindow();
+    XB_CATCH(t, "IInputSystem::DetachFromWindow")
+    return 0;
+}
+static uint32_t g2h_IInputSystem_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::EnableInput", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::EnableInput", 4, xb::RET_NONE);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IInputSystem *>(self)->EnableInput((bool)p0);
+    XB_CATCH(t, "IInputSystem::EnableInput")
+    return 4;
+}
+static uint32_t g2h_IInputSystem_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::EnableMessagePump", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::EnableMessagePump", 4, xb::RET_NONE);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IInputSystem *>(self)->EnableMessagePump((bool)p0);
+    XB_CATCH(t, "IInputSystem::EnableMessagePump")
+    return 4;
+}
+static uint32_t g2h_IInputSystem_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::PollInputState", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::PollInputState", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IInputSystem *>(self)->PollInputState();
+    XB_CATCH(t, "IInputSystem::PollInputState")
+    return 0;
+}
+static uint32_t g2h_IInputSystem_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::GetPollTick", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::GetPollTick", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IInputSystem *>(self)->GetPollTick()));
+    XB_CATCH(t, "IInputSystem::GetPollTick")
+    return 0;
+}
+static uint32_t g2h_IInputSystem_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::IsButtonDown", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::IsButtonDown", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IInputSystem *>(self)->IsButtonDown((ButtonCode_t)p0)) ? 1u : 0u);
+    XB_CATCH(t, "IInputSystem::IsButtonDown")
+    return 4;
+}
+static uint32_t g2h_IInputSystem_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::GetButtonPressedTick", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::GetButtonPressedTick", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IInputSystem *>(self)->GetButtonPressedTick((ButtonCode_t)p0)));
+    XB_CATCH(t, "IInputSystem::GetButtonPressedTick")
+    return 4;
+}
+static uint32_t g2h_IInputSystem_0_13(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::GetButtonReleasedTick", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::GetButtonReleasedTick", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IInputSystem *>(self)->GetButtonReleasedTick((ButtonCode_t)p0)));
+    XB_CATCH(t, "IInputSystem::GetButtonReleasedTick")
+    return 4;
+}
+static uint32_t g2h_IInputSystem_0_14(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::GetAnalogValue", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::GetAnalogValue", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IInputSystem *>(self)->GetAnalogValue((AnalogCode_t)p0)));
+    XB_CATCH(t, "IInputSystem::GetAnalogValue")
+    return 4;
+}
+static uint32_t g2h_IInputSystem_0_15(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::GetAnalogDelta", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::GetAnalogDelta", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IInputSystem *>(self)->GetAnalogDelta((AnalogCode_t)p0)));
+    XB_CATCH(t, "IInputSystem::GetAnalogDelta")
+    return 4;
+}
+static uint32_t g2h_IInputSystem_0_16(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::GetEventCount", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::GetEventCount", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IInputSystem *>(self)->GetEventCount()));
+    XB_CATCH(t, "IInputSystem::GetEventCount")
+    return 0;
+}
+static uint32_t g2h_IInputSystem_0_17(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::GetEventData", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::GetEventData", 0, xb::RET_U32);
+    XB_TRY
+        { const InputEvent_t *r_ = static_cast<::IInputSystem *>(self)->GetEventData(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ || !r_ ? g_ : xb::ret_slot(r_, sizeof(*r_))); }
+    XB_CATCH(t, "IInputSystem::GetEventData")
+    return 0;
+}
+static uint32_t g2h_IInputSystem_0_18(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::PostUserEvent", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::PostUserEvent", 4, xb::RET_NONE);
+    auto *p0 = xb::gptr<const InputEvent_t>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IInputSystem *>(self)->PostUserEvent(*p0);
+    XB_CATCH(t, "IInputSystem::PostUserEvent")
+    return 4;
+}
+static uint32_t g2h_IInputSystem_0_19(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::GetJoystickCount", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::GetJoystickCount", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IInputSystem *>(self)->GetJoystickCount()));
+    XB_CATCH(t, "IInputSystem::GetJoystickCount")
+    return 0;
+}
+static uint32_t g2h_IInputSystem_0_20(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::EnableJoystickInput", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::EnableJoystickInput", 8, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IInputSystem *>(self)->EnableJoystickInput((int)p0, (bool)p1);
+    XB_CATCH(t, "IInputSystem::EnableJoystickInput")
+    return 8;
+}
+static uint32_t g2h_IInputSystem_0_21(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::EnableJoystickDiagonalPOV", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::EnableJoystickDiagonalPOV", 8, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IInputSystem *>(self)->EnableJoystickDiagonalPOV((int)p0, (bool)p1);
+    XB_CATCH(t, "IInputSystem::EnableJoystickDiagonalPOV")
+    return 8;
+}
+static uint32_t g2h_IInputSystem_0_22(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::SampleDevices", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::SampleDevices", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IInputSystem *>(self)->SampleDevices();
+    XB_CATCH(t, "IInputSystem::SampleDevices")
+    return 0;
+}
+static uint32_t g2h_IInputSystem_0_23(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::SetRumble", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::SetRumble", 12, xb::RET_NONE);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::IInputSystem *>(self)->SetRumble((float)p0, (float)p1, (int)p2);
+    XB_CATCH(t, "IInputSystem::SetRumble")
+    return 12;
+}
+static uint32_t g2h_IInputSystem_0_24(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::StopRumble", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::StopRumble", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IInputSystem *>(self)->StopRumble();
+    XB_CATCH(t, "IInputSystem::StopRumble")
+    return 0;
+}
+static uint32_t g2h_IInputSystem_0_25(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::ResetInputState", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::ResetInputState", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IInputSystem *>(self)->ResetInputState();
+    XB_CATCH(t, "IInputSystem::ResetInputState")
+    return 0;
+}
+static uint32_t g2h_IInputSystem_0_26(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::SetPrimaryUserId", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::SetPrimaryUserId", 4, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IInputSystem *>(self)->SetPrimaryUserId((int)p0);
+    XB_CATCH(t, "IInputSystem::SetPrimaryUserId")
+    return 4;
+}
+static uint32_t g2h_IInputSystem_0_27(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::ButtonCodeToString", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::ButtonCodeToString", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        { const char *r_ = static_cast<::IInputSystem *>(self)->ButtonCodeToString((ButtonCode_t)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "IInputSystem::ButtonCodeToString")
+    return 4;
+}
+static uint32_t g2h_IInputSystem_0_28(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::AnalogCodeToString", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::AnalogCodeToString", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        { const char *r_ = static_cast<::IInputSystem *>(self)->AnalogCodeToString((AnalogCode_t)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "IInputSystem::AnalogCodeToString")
+    return 4;
+}
+static uint32_t g2h_IInputSystem_0_29(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::StringToButtonCode", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::StringToButtonCode", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IInputSystem *>(self)->StringToButtonCode((const char *)p0)));
+    XB_CATCH(t, "IInputSystem::StringToButtonCode")
+    return 4;
+}
+static uint32_t g2h_IInputSystem_0_30(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::StringToAnalogCode", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::StringToAnalogCode", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IInputSystem *>(self)->StringToAnalogCode((const char *)p0)));
+    XB_CATCH(t, "IInputSystem::StringToAnalogCode")
+    return 4;
+}
+static uint32_t g2h_IInputSystem_0_31(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::SleepUntilInput", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::SleepUntilInput", 4, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IInputSystem *>(self)->SleepUntilInput((int)p0);
+    XB_CATCH(t, "IInputSystem::SleepUntilInput")
+    return 4;
+}
+static uint32_t g2h_IInputSystem_0_32(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::VirtualKeyToButtonCode", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::VirtualKeyToButtonCode", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IInputSystem *>(self)->VirtualKeyToButtonCode((int)p0)));
+    XB_CATCH(t, "IInputSystem::VirtualKeyToButtonCode")
+    return 4;
+}
+static uint32_t g2h_IInputSystem_0_33(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::ButtonCodeToVirtualKey", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::ButtonCodeToVirtualKey", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IInputSystem *>(self)->ButtonCodeToVirtualKey((ButtonCode_t)p0)));
+    XB_CATCH(t, "IInputSystem::ButtonCodeToVirtualKey")
+    return 4;
+}
+static uint32_t g2h_IInputSystem_0_34(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::ScanCodeToButtonCode", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::ScanCodeToButtonCode", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IInputSystem *>(self)->ScanCodeToButtonCode((int)p0)));
+    XB_CATCH(t, "IInputSystem::ScanCodeToButtonCode")
+    return 4;
+}
+static uint32_t g2h_IInputSystem_0_35(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::GetPollCount", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::GetPollCount", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IInputSystem *>(self)->GetPollCount()));
+    XB_CATCH(t, "IInputSystem::GetPollCount")
+    return 0;
+}
+static uint32_t g2h_IInputSystem_0_36(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::SetCursorPosition", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::SetCursorPosition", 8, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IInputSystem *>(self)->SetCursorPosition((int)p0, (int)p1);
+    XB_CATCH(t, "IInputSystem::SetCursorPosition")
+    return 8;
+}
+static uint32_t g2h_IInputSystem_0_37(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::GetHapticsInterfaceAddress", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::GetHapticsInterfaceAddress", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IInputSystem *>(self)->GetHapticsInterfaceAddress()), nullptr));
+    XB_CATCH(t, "IInputSystem::GetHapticsInterfaceAddress")
+    return 0;
+}
+static uint32_t g2h_IInputSystem_0_38(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::SetNovintPure", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::SetNovintPure", 4, xb::RET_NONE);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IInputSystem *>(self)->SetNovintPure((bool)p0);
+    XB_CATCH(t, "IInputSystem::SetNovintPure")
+    return 4;
+}
+static uint32_t g2h_IInputSystem_0_39(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::GetRawMouseAccumulators", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::GetRawMouseAccumulators", 8, xb::RET_U32);
+    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IInputSystem *>(self)->GetRawMouseAccumulators(*p0, *p1)) ? 1u : 0u);
+    XB_CATCH(t, "IInputSystem::GetRawMouseAccumulators")
+    return 8;
+}
+static uint32_t g2h_IInputSystem_0_40(x86b_thread *t, void *) {
+    auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::SetConsoleTextMode", false);
+    if (!self) return xb::bad_this(t, "IInputSystem::SetConsoleTextMode", 4, xb::RET_NONE);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IInputSystem *>(self)->SetConsoleTextMode((bool)p0);
+    XB_CATCH(t, "IInputSystem::SetConsoleTextMode")
+    return 4;
+}
+static const xb::GuestSlot kSlots_IInputSystem_0[] = {
+    {g2h_IInputSystem_0_0, nullptr, "IInputSystem::Connect"},
+    {g2h_IInputSystem_0_1, nullptr, "IInputSystem::Disconnect"},
+    {g2h_IInputSystem_0_2, nullptr, "IInputSystem::QueryInterface"},
+    {g2h_IInputSystem_0_3, nullptr, "IInputSystem::Init"},
+    {g2h_IInputSystem_0_4, nullptr, "IInputSystem::Shutdown"},
+    {g2h_IInputSystem_0_5, nullptr, "IInputSystem::AttachToWindow"},
+    {g2h_IInputSystem_0_6, nullptr, "IInputSystem::DetachFromWindow"},
+    {g2h_IInputSystem_0_7, nullptr, "IInputSystem::EnableInput"},
+    {g2h_IInputSystem_0_8, nullptr, "IInputSystem::EnableMessagePump"},
+    {g2h_IInputSystem_0_9, nullptr, "IInputSystem::PollInputState"},
+    {g2h_IInputSystem_0_10, nullptr, "IInputSystem::GetPollTick"},
+    {g2h_IInputSystem_0_11, nullptr, "IInputSystem::IsButtonDown"},
+    {g2h_IInputSystem_0_12, nullptr, "IInputSystem::GetButtonPressedTick"},
+    {g2h_IInputSystem_0_13, nullptr, "IInputSystem::GetButtonReleasedTick"},
+    {g2h_IInputSystem_0_14, nullptr, "IInputSystem::GetAnalogValue"},
+    {g2h_IInputSystem_0_15, nullptr, "IInputSystem::GetAnalogDelta"},
+    {g2h_IInputSystem_0_16, nullptr, "IInputSystem::GetEventCount"},
+    {g2h_IInputSystem_0_17, nullptr, "IInputSystem::GetEventData"},
+    {g2h_IInputSystem_0_18, nullptr, "IInputSystem::PostUserEvent"},
+    {g2h_IInputSystem_0_19, nullptr, "IInputSystem::GetJoystickCount"},
+    {g2h_IInputSystem_0_20, nullptr, "IInputSystem::EnableJoystickInput"},
+    {g2h_IInputSystem_0_21, nullptr, "IInputSystem::EnableJoystickDiagonalPOV"},
+    {g2h_IInputSystem_0_22, nullptr, "IInputSystem::SampleDevices"},
+    {g2h_IInputSystem_0_23, nullptr, "IInputSystem::SetRumble"},
+    {g2h_IInputSystem_0_24, nullptr, "IInputSystem::StopRumble"},
+    {g2h_IInputSystem_0_25, nullptr, "IInputSystem::ResetInputState"},
+    {g2h_IInputSystem_0_26, nullptr, "IInputSystem::SetPrimaryUserId"},
+    {g2h_IInputSystem_0_27, nullptr, "IInputSystem::ButtonCodeToString"},
+    {g2h_IInputSystem_0_28, nullptr, "IInputSystem::AnalogCodeToString"},
+    {g2h_IInputSystem_0_29, nullptr, "IInputSystem::StringToButtonCode"},
+    {g2h_IInputSystem_0_30, nullptr, "IInputSystem::StringToAnalogCode"},
+    {g2h_IInputSystem_0_31, nullptr, "IInputSystem::SleepUntilInput"},
+    {g2h_IInputSystem_0_32, nullptr, "IInputSystem::VirtualKeyToButtonCode"},
+    {g2h_IInputSystem_0_33, nullptr, "IInputSystem::ButtonCodeToVirtualKey"},
+    {g2h_IInputSystem_0_34, nullptr, "IInputSystem::ScanCodeToButtonCode"},
+    {g2h_IInputSystem_0_35, nullptr, "IInputSystem::GetPollCount"},
+    {g2h_IInputSystem_0_36, nullptr, "IInputSystem::SetCursorPosition"},
+    {g2h_IInputSystem_0_37, nullptr, "IInputSystem::GetHapticsInterfaceAddress"},
+    {g2h_IInputSystem_0_38, nullptr, "IInputSystem::SetNovintPure"},
+    {g2h_IInputSystem_0_39, nullptr, "IInputSystem::GetRawMouseAccumulators"},
+    {g2h_IInputSystem_0_40, nullptr, "IInputSystem::SetConsoleTextMode"},
+};
+static const xb::GuestVTable kVT_IInputSystem[] = {{0, 41, kSlots_IInputSystem_0}};
+static xb::IfaceState kState_IInputSystem;
+const xb::IfaceInfo IF_IInputSystem = {"IInputSystem", 4, 1, kVT_IInputSystem, nullptr, nullptr, 0, nullptr, &kState_IInputSystem};
+
+// ==== ILoaderProgress (h2g) ========================================
+struct HP_ILoaderProgress final : public ::ILoaderProgress, public xb::HostProxy {
+    explicit HP_ILoaderProgress(x86b_gptr g) : xb::HostProxy(g, &IF_ILoaderProgress) {}
+    ~HP_ILoaderProgress() { host_proxy_destroyed(this, 0, -1); }
+    auto BeginProgress() -> void override {
+        xb::Call c(this, 0, 0, "ILoaderProgress::BeginProgress", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto EndProgress() -> void override {
+        xb::Call c(this, 0, 1, "ILoaderProgress::EndProgress", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto UpdateProgress(float a0) -> void override {
+        xb::Call c(this, 0, 2, "ILoaderProgress::UpdateProgress", false);
+        c.f32((float)a0);
+        c.run(X86B_RET_NONE);
+    }
+};
+static void *make_host_ILoaderProgress(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_ILoaderProgress(g); *base = p; return static_cast<::ILoaderProgress *>(p); }
+static void destroy_host_ILoaderProgress(xb::HostProxy *base) { delete static_cast<HP_ILoaderProgress *>(base); }
+static xb::IfaceState kState_ILoaderProgress;
+const xb::IfaceInfo IF_ILoaderProgress = {"ILoaderProgress", 4, 0, nullptr, make_host_ILoaderProgress, destroy_host_ILoaderProgress, 0, nullptr, &kState_ILoaderProgress};
+
+// ==== IMDLCache (g2h) ========================================
+static uint32_t g2h_IMDLCache_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::Connect", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::Connect", 4, xb::RET_U32);
+    auto p0 = (CreateInterfaceFn)xb::factory_to_host(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IAppSystem *>(self)->Connect(p0)) ? 1u : 0u);
+    XB_CATCH(t, "IMDLCache::Connect")
+    return 4;
+}
+static uint32_t g2h_IMDLCache_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::Disconnect", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::Disconnect", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IAppSystem *>(self)->Disconnect();
+    XB_CATCH(t, "IMDLCache::Disconnect")
+    return 0;
+}
+static uint32_t g2h_IMDLCache_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::QueryInterface", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::QueryInterface", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::wrap_native_by_name(p0, (void *)(static_cast<::IAppSystem *>(self)->QueryInterface((const char *)p0))));
+    XB_CATCH(t, "IMDLCache::QueryInterface")
+    return 4;
+}
+static uint32_t g2h_IMDLCache_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::Init", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::Init", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IAppSystem *>(self)->Init()));
+    XB_CATCH(t, "IMDLCache::Init")
+    return 0;
+}
+static uint32_t g2h_IMDLCache_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::Shutdown", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::Shutdown", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IAppSystem *>(self)->Shutdown();
+    XB_CATCH(t, "IMDLCache::Shutdown")
+    return 0;
+}
+static uint32_t g2h_IMDLCache_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::SetCacheNotify", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::SetCacheNotify", 4, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IMDLCacheNotify>(xb::arg(t, 0), IF_IMDLCacheNotify);
+    XB_TRY
+        static_cast<::IMDLCache *>(self)->SetCacheNotify(p0);
+    XB_CATCH(t, "IMDLCache::SetCacheNotify")
+    return 4;
+}
+static uint32_t g2h_IMDLCache_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::FindMDL", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::FindMDL", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMDLCache *>(self)->FindMDL((const char *)p0)));
+    XB_CATCH(t, "IMDLCache::FindMDL")
+    return 4;
+}
+static uint32_t g2h_IMDLCache_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::AddRef", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::AddRef", 4, xb::RET_U32);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMDLCache *>(self)->AddRef((MDLHandle_t)p0)));
+    XB_CATCH(t, "IMDLCache::AddRef")
+    return 4;
+}
+static uint32_t g2h_IMDLCache_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::Release", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::Release", 4, xb::RET_U32);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMDLCache *>(self)->Release((MDLHandle_t)p0)));
+    XB_CATCH(t, "IMDLCache::Release")
+    return 4;
+}
+static uint32_t g2h_IMDLCache_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::GetRef", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::GetRef", 4, xb::RET_U32);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMDLCache *>(self)->GetRef((MDLHandle_t)p0)));
+    XB_CATCH(t, "IMDLCache::GetRef")
+    return 4;
+}
+static uint32_t g2h_IMDLCache_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::GetStudioHdr", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::GetStudioHdr", 4, xb::RET_U32);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IMDLCache *>(self)->GetStudioHdr((MDLHandle_t)p0)), XB_TYPE("studiohdr_t")));
+    XB_CATCH(t, "IMDLCache::GetStudioHdr")
+    return 4;
+}
+static std::atomic<uint32_t> n_u_IMDLCache_0_11{0};
+static const xb::UnsupportedInfo u_IMDLCache_0_11 = {"IMDLCache", "GetHardwareData", "return studiohwdata_t *: pointer to studiohwdata_t with different layout", 11, 4, xb::RET_U32, false, &n_u_IMDLCache_0_11};
+static uint32_t g2h_IMDLCache_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::GetVCollide", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::GetVCollide", 4, xb::RET_U32);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IMDLCache *>(self)->GetVCollide((MDLHandle_t)p0)), XB_TYPE("vcollide_t")));
+    XB_CATCH(t, "IMDLCache::GetVCollide")
+    return 4;
+}
+static uint32_t g2h_IMDLCache_0_13(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::GetAnimBlock", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::GetAnimBlock", 8, xb::RET_U32);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        { unsigned char *r_ = static_cast<::IMDLCache *>(self)->GetAnimBlock((MDLHandle_t)p0, (int)p1); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ || !r_ ? g_ : xb::ret_slot(r_, sizeof(*r_))); }
+    XB_CATCH(t, "IMDLCache::GetAnimBlock")
+    return 8;
+}
+static uint32_t g2h_IMDLCache_0_14(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::GetVirtualModel", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::GetVirtualModel", 4, xb::RET_U32);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IMDLCache *>(self)->GetVirtualModel((MDLHandle_t)p0)), XB_TYPE("virtualmodel_t")));
+    XB_CATCH(t, "IMDLCache::GetVirtualModel")
+    return 4;
+}
+static std::atomic<uint32_t> n_u_IMDLCache_0_15{0};
+static const xb::UnsupportedInfo u_IMDLCache_0_15 = {"IMDLCache", "GetAutoplayList", "param 1 pOut (unsigned short **): pointer to pointer unsigned short ** needs an annotation", 15, 8, xb::RET_U32, false, &n_u_IMDLCache_0_15};
+static uint32_t g2h_IMDLCache_0_16(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::GetVertexData", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::GetVertexData", 4, xb::RET_U32);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    XB_TRY
+        { vertexFileHeader_t *r_ = static_cast<::IMDLCache *>(self)->GetVertexData((MDLHandle_t)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ || !r_ ? g_ : xb::ret_slot(r_, sizeof(*r_))); }
+    XB_CATCH(t, "IMDLCache::GetVertexData")
+    return 4;
+}
+static uint32_t g2h_IMDLCache_0_17(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::TouchAllData", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::TouchAllData", 4, xb::RET_NONE);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMDLCache *>(self)->TouchAllData((MDLHandle_t)p0);
+    XB_CATCH(t, "IMDLCache::TouchAllData")
+    return 4;
+}
+static uint32_t g2h_IMDLCache_0_18(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::SetUserData", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::SetUserData", 8, xb::RET_NONE);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    auto p1 = (void *)xb::opaque_to_host(xb::arg(t, 1), nullptr);
+    XB_TRY
+        static_cast<::IMDLCache *>(self)->SetUserData((MDLHandle_t)p0, p1);
+    XB_CATCH(t, "IMDLCache::SetUserData")
+    return 8;
+}
+static uint32_t g2h_IMDLCache_0_19(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::GetUserData", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::GetUserData", 4, xb::RET_U32);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IMDLCache *>(self)->GetUserData((MDLHandle_t)p0)), nullptr));
+    XB_CATCH(t, "IMDLCache::GetUserData")
+    return 4;
+}
+static uint32_t g2h_IMDLCache_0_20(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::IsErrorModel", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::IsErrorModel", 4, xb::RET_U32);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMDLCache *>(self)->IsErrorModel((MDLHandle_t)p0)) ? 1u : 0u);
+    XB_CATCH(t, "IMDLCache::IsErrorModel")
+    return 4;
+}
+static uint32_t g2h_IMDLCache_0_21(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::Flush", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::Flush", 8, xb::RET_NONE);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IMDLCache *>(self)->Flush((MDLHandle_t)p0, (int)p1);
+    XB_CATCH(t, "IMDLCache::Flush")
+    return 8;
+}
+static uint32_t g2h_IMDLCache_0_22(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::Flush", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::Flush", 4, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMDLCache *>(self)->Flush((MDLCacheFlush_t)p0);
+    XB_CATCH(t, "IMDLCache::Flush")
+    return 4;
+}
+static uint32_t g2h_IMDLCache_0_23(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::GetModelName", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::GetModelName", 4, xb::RET_U32);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    XB_TRY
+        { const char *r_ = static_cast<::IMDLCache *>(self)->GetModelName((MDLHandle_t)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "IMDLCache::GetModelName")
+    return 4;
+}
+static uint32_t g2h_IMDLCache_0_24(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::GetVirtualModelFast", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::GetVirtualModelFast", 8, xb::RET_U32);
+    auto *p0 = (const studiohdr_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("studiohdr_t"));
+    auto p1 = (uint16_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IMDLCache *>(self)->GetVirtualModelFast(p0, (MDLHandle_t)p1)), XB_TYPE("virtualmodel_t")));
+    XB_CATCH(t, "IMDLCache::GetVirtualModelFast")
+    return 8;
+}
+static uint32_t g2h_IMDLCache_0_25(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::BeginLock", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::BeginLock", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMDLCache *>(self)->BeginLock();
+    XB_CATCH(t, "IMDLCache::BeginLock")
+    return 0;
+}
+static uint32_t g2h_IMDLCache_0_26(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::EndLock", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::EndLock", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMDLCache *>(self)->EndLock();
+    XB_CATCH(t, "IMDLCache::EndLock")
+    return 0;
+}
+static uint32_t g2h_IMDLCache_0_27(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::GetFrameUnlockCounterPtrOLD", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::GetFrameUnlockCounterPtrOLD", 0, xb::RET_U32);
+    XB_TRY
+        { int *r_ = static_cast<::IMDLCache *>(self)->GetFrameUnlockCounterPtrOLD(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ || !r_ ? g_ : xb::ret_slot(r_, sizeof(*r_))); }
+    XB_CATCH(t, "IMDLCache::GetFrameUnlockCounterPtrOLD")
+    return 0;
+}
+static uint32_t g2h_IMDLCache_0_28(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::FinishPendingLoads", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::FinishPendingLoads", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMDLCache *>(self)->FinishPendingLoads();
+    XB_CATCH(t, "IMDLCache::FinishPendingLoads")
+    return 0;
+}
+static uint32_t g2h_IMDLCache_0_29(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::GetVCollideEx", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::GetVCollideEx", 8, xb::RET_U32);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
+    XB_TRY
+        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IMDLCache *>(self)->GetVCollideEx((MDLHandle_t)p0, (bool)p1)), XB_TYPE("vcollide_t")));
+    XB_CATCH(t, "IMDLCache::GetVCollideEx")
+    return 8;
+}
+static uint32_t g2h_IMDLCache_0_30(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::GetVCollideSize", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::GetVCollideSize", 8, xb::RET_U32);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMDLCache *>(self)->GetVCollideSize((MDLHandle_t)p0, p1)) ? 1u : 0u);
+    XB_CATCH(t, "IMDLCache::GetVCollideSize")
+    return 8;
+}
+static uint32_t g2h_IMDLCache_0_31(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::GetAsyncLoad", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::GetAsyncLoad", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMDLCache *>(self)->GetAsyncLoad((MDLCacheDataType_t)p0)) ? 1u : 0u);
+    XB_CATCH(t, "IMDLCache::GetAsyncLoad")
+    return 4;
+}
+static uint32_t g2h_IMDLCache_0_32(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::SetAsyncLoad", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::SetAsyncLoad", 8, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMDLCache *>(self)->SetAsyncLoad((MDLCacheDataType_t)p0, (bool)p1)) ? 1u : 0u);
+    XB_CATCH(t, "IMDLCache::SetAsyncLoad")
+    return 8;
+}
+static uint32_t g2h_IMDLCache_0_33(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::BeginMapLoad", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::BeginMapLoad", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMDLCache *>(self)->BeginMapLoad();
+    XB_CATCH(t, "IMDLCache::BeginMapLoad")
+    return 0;
+}
+static uint32_t g2h_IMDLCache_0_34(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::EndMapLoad", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::EndMapLoad", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMDLCache *>(self)->EndMapLoad();
+    XB_CATCH(t, "IMDLCache::EndMapLoad")
+    return 0;
+}
+static uint32_t g2h_IMDLCache_0_35(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::MarkAsLoaded", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::MarkAsLoaded", 4, xb::RET_NONE);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMDLCache *>(self)->MarkAsLoaded((MDLHandle_t)p0);
+    XB_CATCH(t, "IMDLCache::MarkAsLoaded")
+    return 4;
+}
+static uint32_t g2h_IMDLCache_0_36(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::InitPreloadData", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::InitPreloadData", 4, xb::RET_NONE);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IMDLCache *>(self)->InitPreloadData((bool)p0);
+    XB_CATCH(t, "IMDLCache::InitPreloadData")
+    return 4;
+}
+static uint32_t g2h_IMDLCache_0_37(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::ShutdownPreloadData", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::ShutdownPreloadData", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMDLCache *>(self)->ShutdownPreloadData();
+    XB_CATCH(t, "IMDLCache::ShutdownPreloadData")
+    return 0;
+}
+static uint32_t g2h_IMDLCache_0_38(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::IsDataLoaded", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::IsDataLoaded", 8, xb::RET_U32);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMDLCache *>(self)->IsDataLoaded((MDLHandle_t)p0, (MDLCacheDataType_t)p1)) ? 1u : 0u);
+    XB_CATCH(t, "IMDLCache::IsDataLoaded")
+    return 8;
+}
+static uint32_t g2h_IMDLCache_0_39(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::GetFrameUnlockCounterPtr", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::GetFrameUnlockCounterPtr", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        { int *r_ = static_cast<::IMDLCache *>(self)->GetFrameUnlockCounterPtr((MDLCacheDataType_t)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ || !r_ ? g_ : xb::ret_slot(r_, sizeof(*r_))); }
+    XB_CATCH(t, "IMDLCache::GetFrameUnlockCounterPtr")
+    return 4;
+}
+static uint32_t g2h_IMDLCache_0_40(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::LockStudioHdr", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::LockStudioHdr", 4, xb::RET_U32);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IMDLCache *>(self)->LockStudioHdr((MDLHandle_t)p0)), XB_TYPE("studiohdr_t")));
+    XB_CATCH(t, "IMDLCache::LockStudioHdr")
+    return 4;
+}
+static uint32_t g2h_IMDLCache_0_41(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::UnlockStudioHdr", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::UnlockStudioHdr", 4, xb::RET_NONE);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMDLCache *>(self)->UnlockStudioHdr((MDLHandle_t)p0);
+    XB_CATCH(t, "IMDLCache::UnlockStudioHdr")
+    return 4;
+}
+static uint32_t g2h_IMDLCache_0_42(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::PreloadModel", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::PreloadModel", 4, xb::RET_U32);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMDLCache *>(self)->PreloadModel((MDLHandle_t)p0)) ? 1u : 0u);
+    XB_CATCH(t, "IMDLCache::PreloadModel")
+    return 4;
+}
+static uint32_t g2h_IMDLCache_0_43(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::ResetErrorModelStatus", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::ResetErrorModelStatus", 4, xb::RET_NONE);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMDLCache *>(self)->ResetErrorModelStatus((MDLHandle_t)p0);
+    XB_CATCH(t, "IMDLCache::ResetErrorModelStatus")
+    return 4;
+}
+static uint32_t g2h_IMDLCache_0_44(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::MarkFrame", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::MarkFrame", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMDLCache *>(self)->MarkFrame();
+    XB_CATCH(t, "IMDLCache::MarkFrame")
+    return 0;
+}
+static const xb::GuestSlot kSlots_IMDLCache_0[] = {
+    {g2h_IMDLCache_0_0, nullptr, "IMDLCache::Connect"},
+    {g2h_IMDLCache_0_1, nullptr, "IMDLCache::Disconnect"},
+    {g2h_IMDLCache_0_2, nullptr, "IMDLCache::QueryInterface"},
+    {g2h_IMDLCache_0_3, nullptr, "IMDLCache::Init"},
+    {g2h_IMDLCache_0_4, nullptr, "IMDLCache::Shutdown"},
+    {g2h_IMDLCache_0_5, nullptr, "IMDLCache::SetCacheNotify"},
+    {g2h_IMDLCache_0_6, nullptr, "IMDLCache::FindMDL"},
+    {g2h_IMDLCache_0_7, nullptr, "IMDLCache::AddRef"},
+    {g2h_IMDLCache_0_8, nullptr, "IMDLCache::Release"},
+    {g2h_IMDLCache_0_9, nullptr, "IMDLCache::GetRef"},
+    {g2h_IMDLCache_0_10, nullptr, "IMDLCache::GetStudioHdr"},
+    {xb::g2h_unsupported, &u_IMDLCache_0_11, "IMDLCache::GetHardwareData"},
+    {g2h_IMDLCache_0_12, nullptr, "IMDLCache::GetVCollide"},
+    {g2h_IMDLCache_0_13, nullptr, "IMDLCache::GetAnimBlock"},
+    {g2h_IMDLCache_0_14, nullptr, "IMDLCache::GetVirtualModel"},
+    {xb::g2h_unsupported, &u_IMDLCache_0_15, "IMDLCache::GetAutoplayList"},
+    {g2h_IMDLCache_0_16, nullptr, "IMDLCache::GetVertexData"},
+    {g2h_IMDLCache_0_17, nullptr, "IMDLCache::TouchAllData"},
+    {g2h_IMDLCache_0_18, nullptr, "IMDLCache::SetUserData"},
+    {g2h_IMDLCache_0_19, nullptr, "IMDLCache::GetUserData"},
+    {g2h_IMDLCache_0_20, nullptr, "IMDLCache::IsErrorModel"},
+    {g2h_IMDLCache_0_21, nullptr, "IMDLCache::Flush"},
+    {g2h_IMDLCache_0_22, nullptr, "IMDLCache::Flush"},
+    {g2h_IMDLCache_0_23, nullptr, "IMDLCache::GetModelName"},
+    {g2h_IMDLCache_0_24, nullptr, "IMDLCache::GetVirtualModelFast"},
+    {g2h_IMDLCache_0_25, nullptr, "IMDLCache::BeginLock"},
+    {g2h_IMDLCache_0_26, nullptr, "IMDLCache::EndLock"},
+    {g2h_IMDLCache_0_27, nullptr, "IMDLCache::GetFrameUnlockCounterPtrOLD"},
+    {g2h_IMDLCache_0_28, nullptr, "IMDLCache::FinishPendingLoads"},
+    {g2h_IMDLCache_0_29, nullptr, "IMDLCache::GetVCollideEx"},
+    {g2h_IMDLCache_0_30, nullptr, "IMDLCache::GetVCollideSize"},
+    {g2h_IMDLCache_0_31, nullptr, "IMDLCache::GetAsyncLoad"},
+    {g2h_IMDLCache_0_32, nullptr, "IMDLCache::SetAsyncLoad"},
+    {g2h_IMDLCache_0_33, nullptr, "IMDLCache::BeginMapLoad"},
+    {g2h_IMDLCache_0_34, nullptr, "IMDLCache::EndMapLoad"},
+    {g2h_IMDLCache_0_35, nullptr, "IMDLCache::MarkAsLoaded"},
+    {g2h_IMDLCache_0_36, nullptr, "IMDLCache::InitPreloadData"},
+    {g2h_IMDLCache_0_37, nullptr, "IMDLCache::ShutdownPreloadData"},
+    {g2h_IMDLCache_0_38, nullptr, "IMDLCache::IsDataLoaded"},
+    {g2h_IMDLCache_0_39, nullptr, "IMDLCache::GetFrameUnlockCounterPtr"},
+    {g2h_IMDLCache_0_40, nullptr, "IMDLCache::LockStudioHdr"},
+    {g2h_IMDLCache_0_41, nullptr, "IMDLCache::UnlockStudioHdr"},
+    {g2h_IMDLCache_0_42, nullptr, "IMDLCache::PreloadModel"},
+    {g2h_IMDLCache_0_43, nullptr, "IMDLCache::ResetErrorModelStatus"},
+    {g2h_IMDLCache_0_44, nullptr, "IMDLCache::MarkFrame"},
+};
+static const xb::GuestVTable kVT_IMDLCache[] = {{0, 45, kSlots_IMDLCache_0}};
+static xb::IfaceState kState_IMDLCache;
+const xb::IfaceInfo IF_IMDLCache = {"IMDLCache", 4, 1, kVT_IMDLCache, nullptr, nullptr, 0, nullptr, &kState_IMDLCache};
 
 // ==== IMDLCacheNotify (h2g) ========================================
 struct HP_IMDLCacheNotify final : public ::IMDLCacheNotify, public xb::HostProxy {
@@ -115,7 +988,7 @@ static uint32_t g2h_IMatRenderContext_0_9(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatRenderContext>(t, 0, "IMatRenderContext::Bind", false);
     if (!self) return xb::bad_this(t, "IMatRenderContext::Bind", 8, xb::RET_NONE);
     auto *p0 = xb::to_host<::IMaterial>(xb::arg(t, 0), IF_IMaterial);
-    auto p1 = (void *)xb::opaque_to_host(xb::arg(t, 1));
+    auto p1 = (void *)xb::opaque_to_host(xb::arg(t, 1), nullptr);
     XB_TRY
         static_cast<::IMatRenderContext *>(self)->Bind(p0, p1);
     XB_CATCH(t, "IMatRenderContext::Bind")
@@ -920,14 +1793,14 @@ static uint32_t g2h_IMatRenderContext_0_92(x86b_thread *t, void *) {
     auto p0 = (uint32_t)(xb::arg(t, 0));
     const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IMatRenderContext *>(self)->CreateMorph((MorphFormat_t)p0, (const char *)p1))));
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IMatRenderContext *>(self)->CreateMorph((MorphFormat_t)p0, (const char *)p1)), XB_TYPE("IMorph")));
     XB_CATCH(t, "IMatRenderContext::CreateMorph")
     return 8;
 }
 static uint32_t g2h_IMatRenderContext_0_93(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatRenderContext>(t, 0, "IMatRenderContext::DestroyMorph", false);
     if (!self) return xb::bad_this(t, "IMatRenderContext::DestroyMorph", 4, xb::RET_NONE);
-    auto p0 = (IMorph *)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (IMorph *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("IMorph"));
     XB_TRY
         static_cast<::IMatRenderContext *>(self)->DestroyMorph(p0);
     XB_CATCH(t, "IMatRenderContext::DestroyMorph")
@@ -936,7 +1809,7 @@ static uint32_t g2h_IMatRenderContext_0_93(x86b_thread *t, void *) {
 static uint32_t g2h_IMatRenderContext_0_94(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatRenderContext>(t, 0, "IMatRenderContext::BindMorph", false);
     if (!self) return xb::bad_this(t, "IMatRenderContext::BindMorph", 4, xb::RET_NONE);
-    auto p0 = (IMorph *)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (IMorph *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("IMorph"));
     XB_TRY
         static_cast<::IMatRenderContext *>(self)->BindMorph(p0);
     XB_CATCH(t, "IMatRenderContext::BindMorph")
@@ -947,7 +1820,7 @@ static uint32_t g2h_IMatRenderContext_0_95(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "IMatRenderContext::SetFlexWeights", 12, xb::RET_NONE);
     auto p0 = (int32_t)(xb::arg(t, 0));
     auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (const MorphWeight_t *)xb::opaque_to_host(xb::arg(t, 2));
+    auto p2 = (const MorphWeight_t *)xb::opaque_to_host(xb::arg(t, 2), XB_TYPE("MorphWeight_t"));
     XB_TRY
         static_cast<::IMatRenderContext *>(self)->SetFlexWeights((int)p0, (int)p1, p2);
     XB_CATCH(t, "IMatRenderContext::SetFlexWeights")
@@ -1030,7 +1903,7 @@ static uint32_t g2h_IMatRenderContext_0_103(x86b_thread *t, void *) {
     float p8; { uint32_t w = xb::arg(t, 8); memcpy(&p8, &w, 4); }
     auto p9 = (int32_t)(xb::arg(t, 9));
     auto p10 = (int32_t)(xb::arg(t, 10));
-    auto p11 = (void *)xb::opaque_to_host(xb::arg(t, 11));
+    auto p11 = (void *)xb::opaque_to_host(xb::arg(t, 11), nullptr);
     auto p12 = (int32_t)(xb::arg(t, 12));
     auto p13 = (int32_t)(xb::arg(t, 13));
     XB_TRY
@@ -1457,7 +2330,7 @@ static uint32_t g2h_IMatRenderContext_0_147(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatRenderContext>(t, 0, "IMatRenderContext::GetCallQueue", false);
     if (!self) return xb::bad_this(t, "IMatRenderContext::GetCallQueue", 0, xb::RET_U32);
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IMatRenderContext *>(self)->GetCallQueue())));
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IMatRenderContext *>(self)->GetCallQueue()), XB_TYPE("ICallQueue")));
     XB_CATCH(t, "IMatRenderContext::GetCallQueue")
     return 0;
 }
@@ -1584,9 +2457,9 @@ static uint32_t g2h_IMatRenderContext_0_160(x86b_thread *t, void *) {
 static uint32_t g2h_IMatRenderContext_0_161(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatRenderContext>(t, 0, "IMatRenderContext::AccumulateMorph", false);
     if (!self) return xb::bad_this(t, "IMatRenderContext::AccumulateMorph", 12, xb::RET_NONE);
-    auto p0 = (IMorph *)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (IMorph *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("IMorph"));
     auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (const MorphWeight_t *)xb::opaque_to_host(xb::arg(t, 2));
+    auto p2 = (const MorphWeight_t *)xb::opaque_to_host(xb::arg(t, 2), XB_TYPE("MorphWeight_t"));
     XB_TRY
         static_cast<::IMatRenderContext *>(self)->AccumulateMorph(p0, (int)p1, p2);
     XB_CATCH(t, "IMatRenderContext::AccumulateMorph")
@@ -1621,7 +2494,7 @@ static uint32_t g2h_IMatRenderContext_0_165(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatRenderContext>(t, 0, "IMatRenderContext::GetMorphAccumulatorTexCoord", false);
     if (!self) return xb::bad_this(t, "IMatRenderContext::GetMorphAccumulatorTexCoord", 12, xb::RET_U32);
     auto *p0 = xb::gptr<Vector2D>(xb::arg(t, 0));
-    auto p1 = (IMorph *)xb::opaque_to_host(xb::arg(t, 1));
+    auto p1 = (IMorph *)xb::opaque_to_host(xb::arg(t, 1), XB_TYPE("IMorph"));
     auto p2 = (int32_t)(xb::arg(t, 2));
     XB_TRY
         xb::ret_u32(t, (static_cast<::IMatRenderContext *>(self)->GetMorphAccumulatorTexCoord(p0, p1, (int)p2)) ? 1u : 0u);
@@ -1670,7 +2543,7 @@ static uint32_t g2h_IMatRenderContext_0_170(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatRenderContext>(t, 0, "IMatRenderContext::GetCurrentProxy", false);
     if (!self) return xb::bad_this(t, "IMatRenderContext::GetCurrentProxy", 0, xb::RET_U32);
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IMatRenderContext *>(self)->GetCurrentProxy())));
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IMatRenderContext *>(self)->GetCurrentProxy()), nullptr));
     XB_CATCH(t, "IMatRenderContext::GetCurrentProxy")
     return 0;
 }
@@ -1810,14 +2683,14 @@ static uint32_t g2h_IMatRenderContext_0_185(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "IMatRenderContext::LockRenderData", 4, xb::RET_U32);
     auto p0 = (int32_t)(xb::arg(t, 0));
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IMatRenderContext *>(self)->LockRenderData((int)p0))));
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IMatRenderContext *>(self)->LockRenderData((int)p0)), nullptr));
     XB_CATCH(t, "IMatRenderContext::LockRenderData")
     return 4;
 }
 static uint32_t g2h_IMatRenderContext_0_186(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatRenderContext>(t, 0, "IMatRenderContext::UnlockRenderData", false);
     if (!self) return xb::bad_this(t, "IMatRenderContext::UnlockRenderData", 4, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
     XB_TRY
         static_cast<::IMatRenderContext *>(self)->UnlockRenderData(p0);
     XB_CATCH(t, "IMatRenderContext::UnlockRenderData")
@@ -1842,7 +2715,7 @@ static uint32_t g2h_IMatRenderContext_0_188(x86b_thread *t, void *) {
 static uint32_t g2h_IMatRenderContext_0_189(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatRenderContext>(t, 0, "IMatRenderContext::IsRenderData", false);
     if (!self) return xb::bad_this(t, "IMatRenderContext::IsRenderData", 4, xb::RET_U32);
-    auto p0 = (const void *)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (const void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
     XB_TRY
         xb::ret_u32(t, (static_cast<::IMatRenderContext *>(self)->IsRenderData(p0)) ? 1u : 0u);
     XB_CATCH(t, "IMatRenderContext::IsRenderData")
@@ -2150,7 +3023,7 @@ struct HP_IMatRenderContext final : public ::IMatRenderContext, public xb::HostP
     auto Bind(IMaterial * a0, void * a1) -> void override {
         xb::Call c(this, 0, 9, "IMatRenderContext::Bind", false);
         c.u32(xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>(a0)), IF_IMaterial));
-        c.u32(xb::opaque_to_guest((const void *)a1));
+        c.u32(xb::opaque_to_guest((const void *)a1, nullptr));
         c.run(X86B_RET_NONE);
     }
     auto BindLightmapPage(int a0) -> void override {
@@ -2575,6 +3448,7 @@ struct HP_IMatRenderContext final : public ::IMatRenderContext, public xb::HostP
         c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
         c.f32((float)a1);
         x86b_value r = c.run(X86B_RET_FLOAT);
+        (void)r;
         return (float)r.f;
     }
     auto CreateOcclusionQueryObject() -> OcclusionQueryObjectHandle_t override {
@@ -2625,6 +3499,7 @@ struct HP_IMatRenderContext final : public ::IMatRenderContext, public xb::HostP
         c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
         c.f32((float)a1);
         x86b_value r = c.run(X86B_RET_FLOAT);
+        (void)r;
         return (float)r.f;
     }
     auto EnableUserClipTransformOverride(bool a0) -> void override {
@@ -2658,23 +3533,23 @@ struct HP_IMatRenderContext final : public ::IMatRenderContext, public xb::HostP
         c.ptr(c.str(a1));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
-        return (IMorph *)xb::opaque_to_host(r.u32);
+        return (IMorph *)xb::opaque_to_host(r.u32, XB_TYPE("IMorph"));
     }
     auto DestroyMorph(IMorph * a0) -> void override {
         xb::Call c(this, 0, 93, "IMatRenderContext::DestroyMorph", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
+        c.u32(xb::opaque_to_guest((const void *)a0, XB_TYPE("IMorph")));
         c.run(X86B_RET_NONE);
     }
     auto BindMorph(IMorph * a0) -> void override {
         xb::Call c(this, 0, 94, "IMatRenderContext::BindMorph", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
+        c.u32(xb::opaque_to_guest((const void *)a0, XB_TYPE("IMorph")));
         c.run(X86B_RET_NONE);
     }
     auto SetFlexWeights(int a0, int a1, const MorphWeight_t * a2) -> void override {
         xb::Call c(this, 0, 95, "IMatRenderContext::SetFlexWeights", false);
         c.u32((uint32_t)a0);
         c.u32((uint32_t)a1);
-        c.u32(xb::opaque_to_guest((const void *)a2));
+        c.u32(xb::opaque_to_guest((const void *)a2, XB_TYPE("MorphWeight_t")));
         c.run(X86B_RET_NONE);
     }
     auto Unused4() -> void override {
@@ -2725,7 +3600,7 @@ struct HP_IMatRenderContext final : public ::IMatRenderContext, public xb::HostP
         c.f32((float)a8);
         c.u32((uint32_t)a9);
         c.u32((uint32_t)a10);
-        c.u32(xb::opaque_to_guest((const void *)a11));
+        c.u32(xb::opaque_to_guest((const void *)a11, nullptr));
         c.u32((uint32_t)a12);
         c.u32((uint32_t)a13);
         c.run(X86B_RET_NONE);
@@ -2995,7 +3870,7 @@ struct HP_IMatRenderContext final : public ::IMatRenderContext, public xb::HostP
         xb::Call c(this, 0, 147, "IMatRenderContext::GetCallQueue", false);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
-        return (ICallQueue *)xb::opaque_to_host(r.u32);
+        return (ICallQueue *)xb::opaque_to_host(r.u32, XB_TYPE("ICallQueue"));
     }
     auto GetWorldSpaceCameraPosition(Vector * a0) -> void override {
         xb::Call c(this, 0, 148, "IMatRenderContext::GetWorldSpaceCameraPosition", false);
@@ -3032,6 +3907,7 @@ struct HP_IMatRenderContext final : public ::IMatRenderContext, public xb::HostP
         xb::Call c(this, 0, 154, "IMatRenderContext::GetToneMappingScaleLinear", false);
         x86b_gptr sret = c.sret(sizeof(Vector));
         x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
         return xb::load<Vector>(x86b_host(sret));
     }
     auto SetShadowDepthBiasFactors(float a0, float a1) -> void override {
@@ -3068,9 +3944,9 @@ struct HP_IMatRenderContext final : public ::IMatRenderContext, public xb::HostP
     }
     auto AccumulateMorph(IMorph * a0, int a1, const MorphWeight_t * a2) -> void override {
         xb::Call c(this, 0, 161, "IMatRenderContext::AccumulateMorph", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
+        c.u32(xb::opaque_to_guest((const void *)a0, XB_TYPE("IMorph")));
         c.u32((uint32_t)a1);
-        c.u32(xb::opaque_to_guest((const void *)a2));
+        c.u32(xb::opaque_to_guest((const void *)a2, XB_TYPE("MorphWeight_t")));
         c.run(X86B_RET_NONE);
     }
     auto PushDeformation(const DeformationBase_t * a0) -> void override {
@@ -3091,7 +3967,7 @@ struct HP_IMatRenderContext final : public ::IMatRenderContext, public xb::HostP
     auto GetMorphAccumulatorTexCoord(Vector2D * a0, IMorph * a1, int a2) -> bool override {
         xb::Call c(this, 0, 165, "IMatRenderContext::GetMorphAccumulatorTexCoord", false);
         c.ptr(c.inout((void *)a0, sizeof(Vector2D) * (size_t)(1)));
-        c.u32(xb::opaque_to_guest((const void *)a1));
+        c.u32(xb::opaque_to_guest((const void *)a1, XB_TYPE("IMorph")));
         c.u32((uint32_t)a2);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
@@ -3129,7 +4005,7 @@ struct HP_IMatRenderContext final : public ::IMatRenderContext, public xb::HostP
         xb::Call c(this, 0, 170, "IMatRenderContext::GetCurrentProxy", false);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
-        return (void *)xb::opaque_to_host(r.u32);
+        return (void *)xb::opaque_to_host(r.u32, nullptr);
     }
     auto EnableColorCorrection(bool a0) -> void override {
         xb::Call c(this, 0, 171, "IMatRenderContext::EnableColorCorrection", false);
@@ -3215,11 +4091,11 @@ struct HP_IMatRenderContext final : public ::IMatRenderContext, public xb::HostP
         c.u32((uint32_t)a0);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
-        return (void *)xb::opaque_to_host(r.u32);
+        return (void *)xb::opaque_to_host(r.u32, nullptr);
     }
     auto UnlockRenderData(void * a0) -> void override {
         xb::Call c(this, 0, 186, "IMatRenderContext::UnlockRenderData", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
+        c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
         c.run(X86B_RET_NONE);
     }
     auto AddRefRenderData() -> void override {
@@ -3232,7 +4108,7 @@ struct HP_IMatRenderContext final : public ::IMatRenderContext, public xb::HostP
     }
     auto IsRenderData(const void * a0) const -> bool override {
         xb::Call c(this, 0, 189, "IMatRenderContext::IsRenderData", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
+        c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
         return (bool)(((r.u32) & 0xff) != 0);
@@ -4512,7 +5388,7 @@ static uint32_t g2h_IMatSystemSurface_0_124(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "IMatSystemSurface::GetBitmapFontName", 4, xb::RET_U32);
     const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::vgui::ISurface *>(self)->GetBitmapFontName((const char *)p0)));
+        { const char *r_ = static_cast<::vgui::ISurface *>(self)->GetBitmapFontName((const char *)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "IMatSystemSurface::GetBitmapFontName")
     return 4;
 }
@@ -4557,7 +5433,7 @@ static uint32_t g2h_IMatSystemSurface_0_129(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::GetResolutionKey", false);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::GetResolutionKey", 0, xb::RET_U32);
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::vgui::ISurface *>(self)->GetResolutionKey()));
+        { const char *r_ = static_cast<::vgui::ISurface *>(self)->GetResolutionKey(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "IMatSystemSurface::GetResolutionKey")
     return 0;
 }
@@ -4566,7 +5442,7 @@ static uint32_t g2h_IMatSystemSurface_0_130(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "IMatSystemSurface::GetFontName", 4, xb::RET_U32);
     auto p0 = (uint32_t)(xb::arg(t, 0));
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::vgui::ISurface *>(self)->GetFontName((vgui::HFont)p0)));
+        { const char *r_ = static_cast<::vgui::ISurface *>(self)->GetFontName((vgui::HFont)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "IMatSystemSurface::GetFontName")
     return 4;
 }
@@ -4575,7 +5451,7 @@ static uint32_t g2h_IMatSystemSurface_0_131(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "IMatSystemSurface::GetFontFamilyName", 4, xb::RET_U32);
     auto p0 = (uint32_t)(xb::arg(t, 0));
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::vgui::ISurface *>(self)->GetFontFamilyName((vgui::HFont)p0)));
+        { const char *r_ = static_cast<::vgui::ISurface *>(self)->GetFontFamilyName((vgui::HFont)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "IMatSystemSurface::GetFontFamilyName")
     return 4;
 }
@@ -4706,7 +5582,7 @@ static uint32_t g2h_IMatSystemSurface_0_144(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::GetWebkitHTMLUserAgentString", false);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::GetWebkitHTMLUserAgentString", 0, xb::RET_U32);
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::vgui::ISurface *>(self)->GetWebkitHTMLUserAgentString()));
+        { const char *r_ = static_cast<::vgui::ISurface *>(self)->GetWebkitHTMLUserAgentString(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "IMatSystemSurface::GetWebkitHTMLUserAgentString")
     return 0;
 }
@@ -4772,7 +5648,7 @@ static uint32_t g2h_IMatSystemSurface_0_151(x86b_thread *t, void *) {
 static uint32_t g2h_IMatSystemSurface_0_152(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::AttachToWindow", false);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::AttachToWindow", 8, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
     auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
     XB_TRY
         static_cast<::IMatSystemSurface *>(self)->AttachToWindow(p0, (bool)p1);
@@ -4843,10 +5719,25 @@ static uint32_t g2h_IMatSystemSurface_0_158(x86b_thread *t, void *) {
     XB_CATCH(t, "IMatSystemSurface::SetClippingRect")
     return 16;
 }
-static std::atomic<uint32_t> n_u_IMatSystemSurface_0_159{0};
-static const xb::UnsupportedInfo u_IMatSystemSurface_0_159 = {"IMatSystemSurface", "SetMouseCallbacks", "param 0 getFunc (GetMouseCallback_t): function pointer GetMouseCallback_t needs an annotation", 159, 8, xb::RET_NONE, false, &n_u_IMatSystemSurface_0_159};
-static std::atomic<uint32_t> n_u_IMatSystemSurface_0_160{0};
-static const xb::UnsupportedInfo u_IMatSystemSurface_0_160 = {"IMatSystemSurface", "InstallPlaySoundFunc", "param 0 soundFunc (PlaySoundFunc_t): function pointer PlaySoundFunc_t needs an annotation", 160, 4, xb::RET_NONE, false, &n_u_IMatSystemSurface_0_160};
+static uint32_t g2h_IMatSystemSurface_0_159(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::SetMouseCallbacks", false);
+    if (!self) return xb::bad_this(t, "IMatSystemSurface::SetMouseCallbacks", 8, xb::RET_NONE);
+    auto p0 = (GetMouseCallback_t)fp_7_to_host(xb::arg(t, 0));
+    auto p1 = (SetMouseCallback_t)fp_8_to_host(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IMatSystemSurface *>(self)->SetMouseCallbacks(p0, p1);
+    XB_CATCH(t, "IMatSystemSurface::SetMouseCallbacks")
+    return 8;
+}
+static uint32_t g2h_IMatSystemSurface_0_160(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::InstallPlaySoundFunc", false);
+    if (!self) return xb::bad_this(t, "IMatSystemSurface::InstallPlaySoundFunc", 4, xb::RET_NONE);
+    auto p0 = (PlaySoundFunc_t)fp_9_to_host(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMatSystemSurface *>(self)->InstallPlaySoundFunc(p0);
+    XB_CATCH(t, "IMatSystemSurface::InstallPlaySoundFunc")
+    return 4;
+}
 static uint32_t g2h_IMatSystemSurface_0_161(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::DrawColoredCircle", false);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::DrawColoredCircle", 28, xb::RET_NONE);
@@ -4985,8 +5876,23 @@ static uint32_t g2h_IMatSystemSurface_0_171(x86b_thread *t, void *) {
     XB_CATCH(t, "IMatSystemSurface::DrawGetTextureMaterial")
     return 4;
 }
-static std::atomic<uint32_t> n_u_IMatSystemSurface_0_172{0};
-static const xb::UnsupportedInfo u_IMatSystemSurface_0_172 = {"IMatSystemSurface", "GetFullscreenViewportAndRenderTarget", "param 4 ppRenderTarget (ITexture **): pointer to pointer ITexture ** needs an annotation", 172, 20, xb::RET_NONE, false, &n_u_IMatSystemSurface_0_172};
+static uint32_t g2h_IMatSystemSurface_0_172(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::GetFullscreenViewportAndRenderTarget", false);
+    if (!self) return xb::bad_this(t, "IMatSystemSurface::GetFullscreenViewportAndRenderTarget", 20, xb::RET_NONE);
+    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
+    auto *p2 = xb::gptr<int>(xb::arg(t, 2));
+    auto *p3 = xb::gptr<int>(xb::arg(t, 3));
+    uint32_t *p4_g = xb::gptr<uint32_t>(xb::arg(t, 4));
+    size_t p4_n = p4_g ? (size_t)1 : 0;
+    xb::Temp<xb_id<ITexture *>> p4(p4_n);
+    for (size_t i_ = 0; i_ < p4_n; ++i_) p4[i_] = (xb_id<ITexture *>)xb::to_host<::ITexture>(p4_g[i_], IF_ITexture);
+    XB_TRY
+        static_cast<::IMatSystemSurface *>(self)->GetFullscreenViewportAndRenderTarget(*p0, *p1, *p2, *p3, (p4_g ? p4.data() : nullptr));
+        for (size_t i_ = 0; i_ < p4_n; ++i_) p4_g[i_] = xb::to_guest(const_cast<::ITexture *>(p4[i_]), IF_ITexture);
+    XB_CATCH(t, "IMatSystemSurface::GetFullscreenViewportAndRenderTarget")
+    return 20;
+}
 static uint32_t g2h_IMatSystemSurface_0_173(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::SetFullscreenViewportAndRenderTarget", false);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::SetFullscreenViewportAndRenderTarget", 20, xb::RET_NONE);
@@ -5160,8 +6066,8 @@ static const xb::GuestSlot kSlots_IMatSystemSurface_0[] = {
     {g2h_IMatSystemSurface_0_156, nullptr, "IMatSystemSurface::DisableClipping"},
     {g2h_IMatSystemSurface_0_157, nullptr, "IMatSystemSurface::GetClippingRect"},
     {g2h_IMatSystemSurface_0_158, nullptr, "IMatSystemSurface::SetClippingRect"},
-    {xb::g2h_unsupported, &u_IMatSystemSurface_0_159, "IMatSystemSurface::SetMouseCallbacks"},
-    {xb::g2h_unsupported, &u_IMatSystemSurface_0_160, "IMatSystemSurface::InstallPlaySoundFunc"},
+    {g2h_IMatSystemSurface_0_159, nullptr, "IMatSystemSurface::SetMouseCallbacks"},
+    {g2h_IMatSystemSurface_0_160, nullptr, "IMatSystemSurface::InstallPlaySoundFunc"},
     {g2h_IMatSystemSurface_0_161, nullptr, "IMatSystemSurface::DrawColoredCircle"},
     {g2h_IMatSystemSurface_0_162, nullptr, "IMatSystemSurface::DrawColoredText"},
     {g2h_IMatSystemSurface_0_163, nullptr, "IMatSystemSurface::DrawColoredTextRect"},
@@ -5173,7 +6079,7 @@ static const xb::GuestSlot kSlots_IMatSystemSurface_0[] = {
     {g2h_IMatSystemSurface_0_169, nullptr, "IMatSystemSurface::Set3DPaintTempRenderTarget"},
     {g2h_IMatSystemSurface_0_170, nullptr, "IMatSystemSurface::Reset3DPaintTempRenderTarget"},
     {g2h_IMatSystemSurface_0_171, nullptr, "IMatSystemSurface::DrawGetTextureMaterial"},
-    {xb::g2h_unsupported, &u_IMatSystemSurface_0_172, "IMatSystemSurface::GetFullscreenViewportAndRenderTarget"},
+    {g2h_IMatSystemSurface_0_172, nullptr, "IMatSystemSurface::GetFullscreenViewportAndRenderTarget"},
     {g2h_IMatSystemSurface_0_173, nullptr, "IMatSystemSurface::SetFullscreenViewportAndRenderTarget"},
 };
 static const xb::GuestVTable kVT_IMatSystemSurface[] = {{0, 174, kSlots_IMatSystemSurface_0}};
@@ -5188,7 +6094,7 @@ static uint32_t g2h_IMaterial_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::GetName", false);
     if (!self) return xb::bad_this(t, "IMaterial::GetName", 0, xb::RET_U32);
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::IMaterial *>(self)->GetName()));
+        { const char *r_ = static_cast<::IMaterial *>(self)->GetName(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "IMaterial::GetName")
     return 0;
 }
@@ -5196,7 +6102,7 @@ static uint32_t g2h_IMaterial_0_1(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::GetTextureGroupName", false);
     if (!self) return xb::bad_this(t, "IMaterial::GetTextureGroupName", 0, xb::RET_U32);
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::IMaterial *>(self)->GetTextureGroupName()));
+        { const char *r_ = static_cast<::IMaterial *>(self)->GetTextureGroupName(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "IMaterial::GetTextureGroupName")
     return 0;
 }
@@ -5541,7 +6447,7 @@ static uint32_t g2h_IMaterial_0_40(x86b_thread *t, void *) {
     return 0;
 }
 static std::atomic<uint32_t> n_u_IMaterial_0_41{0};
-static const xb::UnsupportedInfo u_IMaterial_0_41 = {"IMaterial", "GetShaderParams", "return IMaterialVar **: pointer to pointer IMaterialVar ** needs an annotation", 41, 0, xb::RET_U32, false, &n_u_IMaterial_0_41};
+static const xb::UnsupportedInfo u_IMaterial_0_41 = {"IMaterial", "GetShaderParams", "return IMaterialVar **: returns a pointer to pointer IMaterialVar **", 41, 0, xb::RET_U32, false, &n_u_IMaterial_0_41};
 static uint32_t g2h_IMaterial_0_42(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::IsErrorMaterial", false);
     if (!self) return xb::bad_this(t, "IMaterial::IsErrorMaterial", 0, xb::RET_U32);
@@ -5599,7 +6505,7 @@ static uint32_t g2h_IMaterial_0_47(x86b_thread *t, void *) {
 static uint32_t g2h_IMaterial_0_48(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::SetShaderAndParams", false);
     if (!self) return xb::bad_this(t, "IMaterial::SetShaderAndParams", 4, xb::RET_NONE);
-    auto *p0 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 0));
+    auto *p0 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("KeyValues"));
     XB_TRY
         static_cast<::IMaterial *>(self)->SetShaderAndParams(p0);
     XB_CATCH(t, "IMaterial::SetShaderAndParams")
@@ -5609,7 +6515,7 @@ static uint32_t g2h_IMaterial_0_49(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::GetShaderName", false);
     if (!self) return xb::bad_this(t, "IMaterial::GetShaderName", 0, xb::RET_U32);
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::IMaterial *>(self)->GetShaderName()));
+        { const char *r_ = static_cast<::IMaterial *>(self)->GetShaderName(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "IMaterial::GetShaderName")
     return 0;
 }
@@ -5632,7 +6538,7 @@ static uint32_t g2h_IMaterial_0_51(x86b_thread *t, void *) {
 static uint32_t g2h_IMaterial_0_52(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::CallBindProxy", false);
     if (!self) return xb::bad_this(t, "IMaterial::CallBindProxy", 4, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
     XB_TRY
         static_cast<::IMaterial *>(self)->CallBindProxy(p0);
     XB_CATCH(t, "IMaterial::CallBindProxy")
@@ -5641,7 +6547,7 @@ static uint32_t g2h_IMaterial_0_52(x86b_thread *t, void *) {
 static uint32_t g2h_IMaterial_0_53(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::CheckProxyReplacement", false);
     if (!self) return xb::bad_this(t, "IMaterial::CheckProxyReplacement", 4, xb::RET_U32);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
     XB_TRY
         xb::ret_u32(t, xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>((static_cast<::IMaterial *>(self)->CheckProxyReplacement(p0)))), IF_IMaterial));
     XB_CATCH(t, "IMaterial::CheckProxyReplacement")
@@ -5861,6 +6767,7 @@ struct HP_IMaterial final : public ::IMaterial, public xb::HostProxy {
     auto GetVertexFormat() const -> VertexFormat_t override {
         xb::Call c(this, 0, 20, "IMaterial::GetVertexFormat", false);
         x86b_value r = c.run(X86B_RET_U64);
+        (void)r;
         return (VertexFormat_t)r.u64;
     }
     auto HasProxy() const -> bool override {
@@ -5984,7 +6891,7 @@ struct HP_IMaterial final : public ::IMaterial, public xb::HostProxy {
         return (int)((int32_t)(r.u32));
     }
     auto GetShaderParams() -> IMaterialVar ** override {
-        xb::h2g_unsupported("IMaterial", "GetShaderParams", "return IMaterialVar **: pointer to pointer IMaterialVar ** needs an annotation", __builtin_return_address(0));
+        xb::h2g_unsupported("IMaterial", "GetShaderParams", "return IMaterialVar **: returns a pointer to pointer IMaterialVar **", __builtin_return_address(0));
         return xb::Zero<IMaterialVar **>::get();
     }
     auto IsErrorMaterial() const -> bool override {
@@ -6001,6 +6908,7 @@ struct HP_IMaterial final : public ::IMaterial, public xb::HostProxy {
     auto GetAlphaModulation() -> float override {
         xb::Call c(this, 0, 44, "IMaterial::GetAlphaModulation", false);
         x86b_value r = c.run(X86B_RET_FLOAT);
+        (void)r;
         return (float)r.f;
     }
     auto GetColorModulation(float * a0, float * a1, float * a2) -> void override {
@@ -6026,7 +6934,7 @@ struct HP_IMaterial final : public ::IMaterial, public xb::HostProxy {
     }
     auto SetShaderAndParams(KeyValues * a0) -> void override {
         xb::Call c(this, 0, 48, "IMaterial::SetShaderAndParams", false);
-        c.u32(xb::mirror_to_guest(a0, "KeyValues"));
+        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("KeyValues")));
         c.run(X86B_RET_NONE);
     }
     auto GetShaderName() const -> const char * override {
@@ -6047,12 +6955,12 @@ struct HP_IMaterial final : public ::IMaterial, public xb::HostProxy {
     }
     auto CallBindProxy(void * a0) -> void override {
         xb::Call c(this, 0, 52, "IMaterial::CallBindProxy", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
+        c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
         c.run(X86B_RET_NONE);
     }
     auto CheckProxyReplacement(void * a0) -> IMaterial * override {
         xb::Call c(this, 0, 53, "IMaterial::CheckProxyReplacement", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
+        c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
         return xb::to_host<::IMaterial>(r.u32, IF_IMaterial);
@@ -6079,66 +6987,21 @@ static void destroy_host_IMaterial(xb::HostProxy *base) { delete static_cast<HP_
 static xb::IfaceState kState_IMaterial;
 const xb::IfaceInfo IF_IMaterial = {"IMaterial", 4, 1, kVT_IMaterial, make_host_IMaterial, destroy_host_IMaterial, 0, nullptr, &kState_IMaterial};
 
-// ==== IMaterialProxy (g2h+h2g) ========================================
-static uint32_t g2h_IMaterialProxy_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialProxy>(t, 0, "IMaterialProxy::Init", false);
-    if (!self) return xb::bad_this(t, "IMaterialProxy::Init", 8, xb::RET_U32);
-    auto *p0 = xb::to_host<::IMaterial>(xb::arg(t, 0), IF_IMaterial);
-    auto *p1 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IMaterialProxy *>(self)->Init(p0, p1)) ? 1u : 0u);
-    XB_CATCH(t, "IMaterialProxy::Init")
-    return 8;
-}
-static uint32_t g2h_IMaterialProxy_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialProxy>(t, 0, "IMaterialProxy::OnBind", false);
-    if (!self) return xb::bad_this(t, "IMaterialProxy::OnBind", 4, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IMaterialProxy *>(self)->OnBind(p0);
-    XB_CATCH(t, "IMaterialProxy::OnBind")
-    return 4;
-}
-static uint32_t g2h_IMaterialProxy_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialProxy>(t, 0, "IMaterialProxy::Release", false);
-    if (!self) return xb::bad_this(t, "IMaterialProxy::Release", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IMaterialProxy *>(self)->Release();
-    XB_CATCH(t, "IMaterialProxy::Release")
-    return 0;
-}
-static uint32_t g2h_IMaterialProxy_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialProxy>(t, 0, "IMaterialProxy::GetMaterial", false);
-    if (!self) return xb::bad_this(t, "IMaterialProxy::GetMaterial", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>((static_cast<::IMaterialProxy *>(self)->GetMaterial()))), IF_IMaterial));
-    XB_CATCH(t, "IMaterialProxy::GetMaterial")
-    return 0;
-}
-static std::atomic<uint32_t> n_u_IMaterialProxy_0_4{0};
-static const xb::UnsupportedInfo u_IMaterialProxy_0_4 = {"IMaterialProxy", "~", "guest deleting a native object; ignored", 4, 4, xb::RET_U32, false, &n_u_IMaterialProxy_0_4};
-static const xb::GuestSlot kSlots_IMaterialProxy_0[] = {
-    {g2h_IMaterialProxy_0_0, nullptr, "IMaterialProxy::Init"},
-    {g2h_IMaterialProxy_0_1, nullptr, "IMaterialProxy::OnBind"},
-    {g2h_IMaterialProxy_0_2, nullptr, "IMaterialProxy::Release"},
-    {g2h_IMaterialProxy_0_3, nullptr, "IMaterialProxy::GetMaterial"},
-    {xb::g2h_unsupported, &u_IMaterialProxy_0_4, "IMaterialProxy::~"},
-};
-static const xb::GuestVTable kVT_IMaterialProxy[] = {{0, 5, kSlots_IMaterialProxy_0}};
+// ==== IMaterialProxy (h2g) ========================================
 struct HP_IMaterialProxy final : public ::IMaterialProxy, public xb::HostProxy {
     explicit HP_IMaterialProxy(x86b_gptr g) : xb::HostProxy(g, &IF_IMaterialProxy) {}
-    ~HP_IMaterialProxy() override { host_proxy_destroyed(this, -1121352341580348, -9080271967920850849); }
+    ~HP_IMaterialProxy() override { host_proxy_destroyed(this, 4469536479179046935, -448788774729679960); }
     auto Init(IMaterial * a0, KeyValues * a1) -> bool override {
         xb::Call c(this, 0, 0, "IMaterialProxy::Init", false);
         c.u32(xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>(a0)), IF_IMaterial));
-        c.u32(xb::mirror_to_guest(a1, "KeyValues"));
+        c.u32(xb::mirror_to_guest((const void *)a1, XB_TYPE("KeyValues")));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
         return (bool)(((r.u32) & 0xff) != 0);
     }
     auto OnBind(void * a0) -> void override {
         xb::Call c(this, 0, 1, "IMaterialProxy::OnBind", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
+        c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
         c.run(X86B_RET_NONE);
     }
     auto Release() -> void override {
@@ -6155,7 +7018,7 @@ struct HP_IMaterialProxy final : public ::IMaterialProxy, public xb::HostProxy {
 static void *make_host_IMaterialProxy(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IMaterialProxy(g); *base = p; return static_cast<::IMaterialProxy *>(p); }
 static void destroy_host_IMaterialProxy(xb::HostProxy *base) { delete static_cast<HP_IMaterialProxy *>(base); }
 static xb::IfaceState kState_IMaterialProxy;
-const xb::IfaceInfo IF_IMaterialProxy = {"IMaterialProxy", 4, 1, kVT_IMaterialProxy, make_host_IMaterialProxy, destroy_host_IMaterialProxy, 0, nullptr, &kState_IMaterialProxy};
+const xb::IfaceInfo IF_IMaterialProxy = {"IMaterialProxy", 4, 0, nullptr, make_host_IMaterialProxy, destroy_host_IMaterialProxy, 0, nullptr, &kState_IMaterialProxy};
 
 // ==== IMaterialProxyFactory (g2h+h2g) ========================================
 static uint32_t g2h_IMaterialProxyFactory_0_0(x86b_thread *t, void *) {
@@ -6202,7 +7065,7 @@ static void destroy_host_IMaterialProxyFactory(xb::HostProxy *base) { delete sta
 static xb::IfaceState kState_IMaterialProxyFactory;
 const xb::IfaceInfo IF_IMaterialProxyFactory = {"IMaterialProxyFactory", 4, 1, kVT_IMaterialProxyFactory, make_host_IMaterialProxyFactory, destroy_host_IMaterialProxyFactory, 0, nullptr, &kState_IMaterialProxyFactory};
 
-// ==== IMaterialSystem (g2h+h2g) ========================================
+// ==== IMaterialSystem (g2h) ========================================
 static uint32_t g2h_IMaterialSystem_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::Connect", false);
     if (!self) return xb::bad_this(t, "IMaterialSystem::Connect", 4, xb::RET_U32);
@@ -6348,7 +7211,7 @@ static uint32_t g2h_IMaterialSystem_0_15(x86b_thread *t, void *) {
 static uint32_t g2h_IMaterialSystem_0_16(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::OverrideConfig", false);
     if (!self) return xb::bad_this(t, "IMaterialSystem::OverrideConfig", 8, xb::RET_U32);
-    auto *p0 = (const MaterialSystem_Config_t *)xb::opaque_to_host(xb::arg(t, 0));
+    auto *p0 = (const MaterialSystem_Config_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("MaterialSystem_Config_t"));
     auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
     XB_TRY
         xb::ret_u32(t, (static_cast<::IMaterialSystem *>(self)->OverrideConfig(*p0, (bool)p1)) ? 1u : 0u);
@@ -6359,7 +7222,7 @@ static uint32_t g2h_IMaterialSystem_0_17(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::GetCurrentConfigForVideoCard", false);
     if (!self) return xb::bad_this(t, "IMaterialSystem::GetCurrentConfigForVideoCard", 0, xb::RET_U32);
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)&(static_cast<::IMaterialSystem *>(self)->GetCurrentConfigForVideoCard())));
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)&(static_cast<::IMaterialSystem *>(self)->GetCurrentConfigForVideoCard()), XB_TYPE("MaterialSystem_Config_t")));
     XB_CATCH(t, "IMaterialSystem::GetCurrentConfigForVideoCard")
     return 0;
 }
@@ -6367,7 +7230,7 @@ static uint32_t g2h_IMaterialSystem_0_18(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::GetRecommendedConfigurationInfo", false);
     if (!self) return xb::bad_this(t, "IMaterialSystem::GetRecommendedConfigurationInfo", 8, xb::RET_U32);
     auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 1));
+    auto *p1 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 1), XB_TYPE("KeyValues"));
     XB_TRY
         xb::ret_u32(t, (static_cast<::IMaterialSystem *>(self)->GetRecommendedConfigurationInfo((int)p0, p1)) ? 1u : 0u);
     XB_CATCH(t, "IMaterialSystem::GetRecommendedConfigurationInfo")
@@ -6419,8 +7282,15 @@ static uint32_t g2h_IMaterialSystem_0_23(x86b_thread *t, void *) {
     XB_CATCH(t, "IMaterialSystem::GetModeInfo")
     return 12;
 }
-static std::atomic<uint32_t> n_u_IMaterialSystem_0_24{0};
-static const xb::UnsupportedInfo u_IMaterialSystem_0_24 = {"IMaterialSystem", "AddModeChangeCallBack", "param 0 func (ModeChangeCallbackFunc_t): function pointer ModeChangeCallbackFunc_t needs an annotation", 24, 4, xb::RET_NONE, false, &n_u_IMaterialSystem_0_24};
+static uint32_t g2h_IMaterialSystem_0_24(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::AddModeChangeCallBack", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystem::AddModeChangeCallBack", 4, xb::RET_NONE);
+    auto p0 = (ModeChangeCallbackFunc_t)fp_4_to_host(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->AddModeChangeCallBack(p0);
+    XB_CATCH(t, "IMaterialSystem::AddModeChangeCallBack")
+    return 4;
+}
 static uint32_t g2h_IMaterialSystem_0_25(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::GetDisplayMode", false);
     if (!self) return xb::bad_this(t, "IMaterialSystem::GetDisplayMode", 4, xb::RET_NONE);
@@ -6433,8 +7303,8 @@ static uint32_t g2h_IMaterialSystem_0_25(x86b_thread *t, void *) {
 static uint32_t g2h_IMaterialSystem_0_26(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::SetMode", false);
     if (!self) return xb::bad_this(t, "IMaterialSystem::SetMode", 8, xb::RET_U32);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0));
-    auto *p1 = (const MaterialSystem_Config_t *)xb::opaque_to_host(xb::arg(t, 1));
+    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
+    auto *p1 = (const MaterialSystem_Config_t *)xb::opaque_to_host(xb::arg(t, 1), XB_TYPE("MaterialSystem_Config_t"));
     XB_TRY
         xb::ret_u32(t, (static_cast<::IMaterialSystem *>(self)->SetMode(p0, *p1)) ? 1u : 0u);
     XB_CATCH(t, "IMaterialSystem::SetMode")
@@ -6453,7 +7323,7 @@ static uint32_t g2h_IMaterialSystem_0_28(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::GetVideoCardIdentifier", false);
     if (!self) return xb::bad_this(t, "IMaterialSystem::GetVideoCardIdentifier", 0, xb::RET_U32);
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)&(static_cast<::IMaterialSystem *>(self)->GetVideoCardIdentifier())));
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)&(static_cast<::IMaterialSystem *>(self)->GetVideoCardIdentifier()), XB_TYPE("MaterialSystemHardwareIdentifier_t")));
     XB_CATCH(t, "IMaterialSystem::GetVideoCardIdentifier")
     return 0;
 }
@@ -6505,7 +7375,7 @@ static uint32_t g2h_IMaterialSystem_0_33(x86b_thread *t, void *) {
 static uint32_t g2h_IMaterialSystem_0_34(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::AddView", false);
     if (!self) return xb::bad_this(t, "IMaterialSystem::AddView", 4, xb::RET_U32);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
     XB_TRY
         xb::ret_u32(t, (static_cast<::IMaterialSystem *>(self)->AddView(p0)) ? 1u : 0u);
     XB_CATCH(t, "IMaterialSystem::AddView")
@@ -6514,7 +7384,7 @@ static uint32_t g2h_IMaterialSystem_0_34(x86b_thread *t, void *) {
 static uint32_t g2h_IMaterialSystem_0_35(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::RemoveView", false);
     if (!self) return xb::bad_this(t, "IMaterialSystem::RemoveView", 4, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
     XB_TRY
         static_cast<::IMaterialSystem *>(self)->RemoveView(p0);
     XB_CATCH(t, "IMaterialSystem::RemoveView")
@@ -6523,7 +7393,7 @@ static uint32_t g2h_IMaterialSystem_0_35(x86b_thread *t, void *) {
 static uint32_t g2h_IMaterialSystem_0_36(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::SetView", false);
     if (!self) return xb::bad_this(t, "IMaterialSystem::SetView", 4, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
     XB_TRY
         static_cast<::IMaterialSystem *>(self)->SetView(p0);
     XB_CATCH(t, "IMaterialSystem::SetView")
@@ -6587,14 +7457,42 @@ static uint32_t g2h_IMaterialSystem_0_43(x86b_thread *t, void *) {
     XB_CATCH(t, "IMaterialSystem::ReacquireResources")
     return 0;
 }
-static std::atomic<uint32_t> n_u_IMaterialSystem_0_44{0};
-static const xb::UnsupportedInfo u_IMaterialSystem_0_44 = {"IMaterialSystem", "AddReleaseFunc", "param 0 func (MaterialBufferReleaseFunc_t): function pointer MaterialBufferReleaseFunc_t needs an annotation", 44, 4, xb::RET_NONE, false, &n_u_IMaterialSystem_0_44};
-static std::atomic<uint32_t> n_u_IMaterialSystem_0_45{0};
-static const xb::UnsupportedInfo u_IMaterialSystem_0_45 = {"IMaterialSystem", "RemoveReleaseFunc", "param 0 func (MaterialBufferReleaseFunc_t): function pointer MaterialBufferReleaseFunc_t needs an annotation", 45, 4, xb::RET_NONE, false, &n_u_IMaterialSystem_0_45};
-static std::atomic<uint32_t> n_u_IMaterialSystem_0_46{0};
-static const xb::UnsupportedInfo u_IMaterialSystem_0_46 = {"IMaterialSystem", "AddRestoreFunc", "param 0 func (MaterialBufferRestoreFunc_t): function pointer MaterialBufferRestoreFunc_t needs an annotation", 46, 4, xb::RET_NONE, false, &n_u_IMaterialSystem_0_46};
-static std::atomic<uint32_t> n_u_IMaterialSystem_0_47{0};
-static const xb::UnsupportedInfo u_IMaterialSystem_0_47 = {"IMaterialSystem", "RemoveRestoreFunc", "param 0 func (MaterialBufferRestoreFunc_t): function pointer MaterialBufferRestoreFunc_t needs an annotation", 47, 4, xb::RET_NONE, false, &n_u_IMaterialSystem_0_47};
+static uint32_t g2h_IMaterialSystem_0_44(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::AddReleaseFunc", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystem::AddReleaseFunc", 4, xb::RET_NONE);
+    auto p0 = (MaterialBufferReleaseFunc_t)fp_4_to_host(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->AddReleaseFunc(p0);
+    XB_CATCH(t, "IMaterialSystem::AddReleaseFunc")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystem_0_45(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::RemoveReleaseFunc", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystem::RemoveReleaseFunc", 4, xb::RET_NONE);
+    auto p0 = (MaterialBufferReleaseFunc_t)fp_4_to_host(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->RemoveReleaseFunc(p0);
+    XB_CATCH(t, "IMaterialSystem::RemoveReleaseFunc")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystem_0_46(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::AddRestoreFunc", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystem::AddRestoreFunc", 4, xb::RET_NONE);
+    auto p0 = (MaterialBufferRestoreFunc_t)fp_10_to_host(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->AddRestoreFunc(p0);
+    XB_CATCH(t, "IMaterialSystem::AddRestoreFunc")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystem_0_47(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::RemoveRestoreFunc", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystem::RemoveRestoreFunc", 4, xb::RET_NONE);
+    auto p0 = (MaterialBufferRestoreFunc_t)fp_10_to_host(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->RemoveRestoreFunc(p0);
+    XB_CATCH(t, "IMaterialSystem::RemoveRestoreFunc")
+    return 4;
+}
 static uint32_t g2h_IMaterialSystem_0_48(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::ResetTempHWMemory", false);
     if (!self) return xb::bad_this(t, "IMaterialSystem::ResetTempHWMemory", 4, xb::RET_NONE);
@@ -6620,8 +7518,21 @@ static uint32_t g2h_IMaterialSystem_0_50(x86b_thread *t, void *) {
     XB_CATCH(t, "IMaterialSystem::ShaderCount")
     return 0;
 }
-static std::atomic<uint32_t> n_u_IMaterialSystem_0_51{0};
-static const xb::UnsupportedInfo u_IMaterialSystem_0_51 = {"IMaterialSystem", "GetShaders", "param 2 ppShaderList (IShader **): pointer to pointer IShader ** needs an annotation", 51, 12, xb::RET_U32, false, &n_u_IMaterialSystem_0_51};
+static uint32_t g2h_IMaterialSystem_0_51(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::GetShaders", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystem::GetShaders", 12, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    uint32_t *p2_g = xb::gptr<uint32_t>(xb::arg(t, 2));
+    size_t p2_n = p2_g ? (size_t)1 : 0;
+    xb::Temp<xb_id<IShader *>> p2(p2_n);
+    for (size_t i_ = 0; i_ < p2_n; ++i_) p2[i_] = (xb_id<IShader *>)xb::to_host<::IShader>(p2_g[i_], IF_IShader);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystem *>(self)->GetShaders((int)p0, (int)p1, (p2_g ? p2.data() : nullptr))));
+        for (size_t i_ = 0; i_ < p2_n; ++i_) p2_g[i_] = xb::to_guest(const_cast<::IShader *>(p2[i_]), IF_IShader);
+    XB_CATCH(t, "IMaterialSystem::GetShaders")
+    return 12;
+}
 static uint32_t g2h_IMaterialSystem_0_52(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::ShaderFlagCount", false);
     if (!self) return xb::bad_this(t, "IMaterialSystem::ShaderFlagCount", 0, xb::RET_U32);
@@ -6635,7 +7546,7 @@ static uint32_t g2h_IMaterialSystem_0_53(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "IMaterialSystem::ShaderFlagName", 4, xb::RET_U32);
     auto p0 = (int32_t)(xb::arg(t, 0));
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::IMaterialSystem *>(self)->ShaderFlagName((int)p0)));
+        { const char *r_ = static_cast<::IMaterialSystem *>(self)->ShaderFlagName((int)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "IMaterialSystem::ShaderFlagName")
     return 4;
 }
@@ -6782,7 +7693,7 @@ static uint32_t g2h_IMaterialSystem_0_70(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::CreateMaterial", false);
     if (!self) return xb::bad_this(t, "IMaterialSystem::CreateMaterial", 8, xb::RET_U32);
     const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto *p1 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 1));
+    auto *p1 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 1), XB_TYPE("KeyValues"));
     XB_TRY
         xb::ret_u32(t, xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>((static_cast<::IMaterialSystem *>(self)->CreateMaterial((const char *)p0, p1)))), IF_IMaterial));
     XB_CATCH(t, "IMaterialSystem::CreateMaterial")
@@ -6854,7 +7765,7 @@ static uint32_t g2h_IMaterialSystem_0_77(x86b_thread *t, void *) {
 static uint32_t g2h_IMaterialSystem_0_78(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::SetAsyncTextureLoadCache", false);
     if (!self) return xb::bad_this(t, "IMaterialSystem::SetAsyncTextureLoadCache", 4, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
     XB_TRY
         static_cast<::IMaterialSystem *>(self)->SetAsyncTextureLoadCache(p0);
     XB_CATCH(t, "IMaterialSystem::SetAsyncTextureLoadCache")
@@ -7157,14 +8068,21 @@ static uint32_t g2h_IMaterialSystem_0_108(x86b_thread *t, void *) {
     XB_CATCH(t, "IMaterialSystem::SupportsCSAAMode")
     return 8;
 }
-static std::atomic<uint32_t> n_u_IMaterialSystem_0_109{0};
-static const xb::UnsupportedInfo u_IMaterialSystem_0_109 = {"IMaterialSystem", "RemoveModeChangeCallBack", "param 0 func (ModeChangeCallbackFunc_t): function pointer ModeChangeCallbackFunc_t needs an annotation", 109, 4, xb::RET_NONE, false, &n_u_IMaterialSystem_0_109};
+static uint32_t g2h_IMaterialSystem_0_109(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::RemoveModeChangeCallBack", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystem::RemoveModeChangeCallBack", 4, xb::RET_NONE);
+    auto p0 = (ModeChangeCallbackFunc_t)fp_4_to_host(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->RemoveModeChangeCallBack(p0);
+    XB_CATCH(t, "IMaterialSystem::RemoveModeChangeCallBack")
+    return 4;
+}
 static uint32_t g2h_IMaterialSystem_0_110(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::FindProceduralMaterial", false);
     if (!self) return xb::bad_this(t, "IMaterialSystem::FindProceduralMaterial", 12, xb::RET_U32);
     const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
     const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    auto *p2 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 2));
+    auto *p2 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 2), XB_TYPE("KeyValues"));
     XB_TRY
         xb::ret_u32(t, xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>((static_cast<::IMaterialSystem *>(self)->FindProceduralMaterial((const char *)p0, (const char *)p1, p2)))), IF_IMaterial));
     XB_CATCH(t, "IMaterialSystem::FindProceduralMaterial")
@@ -7244,7 +8162,7 @@ static uint32_t g2h_IMaterialSystem_0_118(x86b_thread *t, void *) {
 static uint32_t g2h_IMaterialSystem_0_119(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::ReloadFilesInList", false);
     if (!self) return xb::bad_this(t, "IMaterialSystem::ReloadFilesInList", 4, xb::RET_NONE);
-    auto p0 = (IFileList *)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (IFileList *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("IFileList"));
     XB_TRY
         static_cast<::IMaterialSystem *>(self)->ReloadFilesInList(p0);
     XB_CATCH(t, "IMaterialSystem::ReloadFilesInList")
@@ -7293,8 +8211,14 @@ static uint32_t g2h_IMaterialSystem_0_123(x86b_thread *t, void *) {
     XB_CATCH(t, "IMaterialSystem::GetRenderTargetFrameBufferDimensions")
     return 8;
 }
-static std::atomic<uint32_t> n_u_IMaterialSystem_0_124{0};
-static const xb::UnsupportedInfo u_IMaterialSystem_0_124 = {"IMaterialSystem", "GetDisplayDeviceName", "return char *: returns a mutable char *", 124, 0, xb::RET_U32, false, &n_u_IMaterialSystem_0_124};
+static uint32_t g2h_IMaterialSystem_0_124(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::GetDisplayDeviceName", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystem::GetDisplayDeviceName", 0, xb::RET_U32);
+    XB_TRY
+        { const char *r_ = static_cast<::IMaterialSystem *>(self)->GetDisplayDeviceName(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "IMaterialSystem::GetDisplayDeviceName")
+    return 0;
+}
 static const xb::GuestSlot kSlots_IMaterialSystem_0[] = {
     {g2h_IMaterialSystem_0_0, nullptr, "IMaterialSystem::Connect"},
     {g2h_IMaterialSystem_0_1, nullptr, "IMaterialSystem::Disconnect"},
@@ -7320,7 +8244,7 @@ static const xb::GuestSlot kSlots_IMaterialSystem_0[] = {
     {g2h_IMaterialSystem_0_21, nullptr, "IMaterialSystem::GetDisplayAdapterInfo"},
     {g2h_IMaterialSystem_0_22, nullptr, "IMaterialSystem::GetModeCount"},
     {g2h_IMaterialSystem_0_23, nullptr, "IMaterialSystem::GetModeInfo"},
-    {xb::g2h_unsupported, &u_IMaterialSystem_0_24, "IMaterialSystem::AddModeChangeCallBack"},
+    {g2h_IMaterialSystem_0_24, nullptr, "IMaterialSystem::AddModeChangeCallBack"},
     {g2h_IMaterialSystem_0_25, nullptr, "IMaterialSystem::GetDisplayMode"},
     {g2h_IMaterialSystem_0_26, nullptr, "IMaterialSystem::SetMode"},
     {g2h_IMaterialSystem_0_27, nullptr, "IMaterialSystem::SupportsMSAAMode"},
@@ -7340,14 +8264,14 @@ static const xb::GuestSlot kSlots_IMaterialSystem_0[] = {
     {g2h_IMaterialSystem_0_41, nullptr, "IMaterialSystem::EvictManagedResources"},
     {g2h_IMaterialSystem_0_42, nullptr, "IMaterialSystem::ReleaseResources"},
     {g2h_IMaterialSystem_0_43, nullptr, "IMaterialSystem::ReacquireResources"},
-    {xb::g2h_unsupported, &u_IMaterialSystem_0_44, "IMaterialSystem::AddReleaseFunc"},
-    {xb::g2h_unsupported, &u_IMaterialSystem_0_45, "IMaterialSystem::RemoveReleaseFunc"},
-    {xb::g2h_unsupported, &u_IMaterialSystem_0_46, "IMaterialSystem::AddRestoreFunc"},
-    {xb::g2h_unsupported, &u_IMaterialSystem_0_47, "IMaterialSystem::RemoveRestoreFunc"},
+    {g2h_IMaterialSystem_0_44, nullptr, "IMaterialSystem::AddReleaseFunc"},
+    {g2h_IMaterialSystem_0_45, nullptr, "IMaterialSystem::RemoveReleaseFunc"},
+    {g2h_IMaterialSystem_0_46, nullptr, "IMaterialSystem::AddRestoreFunc"},
+    {g2h_IMaterialSystem_0_47, nullptr, "IMaterialSystem::RemoveRestoreFunc"},
     {g2h_IMaterialSystem_0_48, nullptr, "IMaterialSystem::ResetTempHWMemory"},
     {g2h_IMaterialSystem_0_49, nullptr, "IMaterialSystem::HandleDeviceLost"},
     {g2h_IMaterialSystem_0_50, nullptr, "IMaterialSystem::ShaderCount"},
-    {xb::g2h_unsupported, &u_IMaterialSystem_0_51, "IMaterialSystem::GetShaders"},
+    {g2h_IMaterialSystem_0_51, nullptr, "IMaterialSystem::GetShaders"},
     {g2h_IMaterialSystem_0_52, nullptr, "IMaterialSystem::ShaderFlagCount"},
     {g2h_IMaterialSystem_0_53, nullptr, "IMaterialSystem::ShaderFlagName"},
     {g2h_IMaterialSystem_0_54, nullptr, "IMaterialSystem::GetShaderFallback"},
@@ -7405,7 +8329,7 @@ static const xb::GuestSlot kSlots_IMaterialSystem_0[] = {
     {g2h_IMaterialSystem_0_106, nullptr, "IMaterialSystem::CreateRenderContext"},
     {g2h_IMaterialSystem_0_107, nullptr, "IMaterialSystem::SetRenderContext"},
     {g2h_IMaterialSystem_0_108, nullptr, "IMaterialSystem::SupportsCSAAMode"},
-    {xb::g2h_unsupported, &u_IMaterialSystem_0_109, "IMaterialSystem::RemoveModeChangeCallBack"},
+    {g2h_IMaterialSystem_0_109, nullptr, "IMaterialSystem::RemoveModeChangeCallBack"},
     {g2h_IMaterialSystem_0_110, nullptr, "IMaterialSystem::FindProceduralMaterial"},
     {g2h_IMaterialSystem_0_111, nullptr, "IMaterialSystem::GetNullTextureFormat"},
     {g2h_IMaterialSystem_0_112, nullptr, "IMaterialSystem::AddTextureAlias"},
@@ -7420,789 +8344,13 @@ static const xb::GuestSlot kSlots_IMaterialSystem_0[] = {
     {g2h_IMaterialSystem_0_121, nullptr, "IMaterialSystem::FindMaterialEx"},
     {g2h_IMaterialSystem_0_122, nullptr, "IMaterialSystem::SetRenderTargetFrameBufferSizeOverrides"},
     {g2h_IMaterialSystem_0_123, nullptr, "IMaterialSystem::GetRenderTargetFrameBufferDimensions"},
-    {xb::g2h_unsupported, &u_IMaterialSystem_0_124, "IMaterialSystem::GetDisplayDeviceName"},
+    {g2h_IMaterialSystem_0_124, nullptr, "IMaterialSystem::GetDisplayDeviceName"},
 };
 static const xb::GuestVTable kVT_IMaterialSystem[] = {{0, 125, kSlots_IMaterialSystem_0}};
-struct HP_IMaterialSystem final : public ::IMaterialSystem, public xb::HostProxy {
-    explicit HP_IMaterialSystem(x86b_gptr g) : xb::HostProxy(g, &IF_IMaterialSystem) {}
-    ~HP_IMaterialSystem() { host_proxy_destroyed(this, 0, -1); }
-    auto Connect(CreateInterfaceFn a0) -> bool override {
-        xb::Call c(this, 0, 0, "IMaterialSystem::Connect", false);
-        c.u32(xb::factory_to_guest((xb::CreateFn)a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto Disconnect() -> void override {
-        xb::Call c(this, 0, 1, "IMaterialSystem::Disconnect", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto QueryInterface(const char * a0) -> void * override {
-        xb::Call c(this, 0, 2, "IMaterialSystem::QueryInterface", false);
-        c.ptr(c.str(a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (void *)xb::wrap_guest_by_name(a0, r.u32);
-    }
-    auto Init() -> InitReturnVal_t override {
-        xb::Call c(this, 0, 3, "IMaterialSystem::Init", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (InitReturnVal_t)((int32_t)(r.u32));
-    }
-    auto Shutdown() -> void override {
-        xb::Call c(this, 0, 4, "IMaterialSystem::Shutdown", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto Init(const char * a0, IMaterialProxyFactory * a1, CreateInterfaceFn a2, CreateInterfaceFn a3) -> CreateInterfaceFn override {
-        xb::Call c(this, 0, 5, "IMaterialSystem::Init", false);
-        c.ptr(c.str(a0));
-        c.u32(xb::to_guest(const_cast<::IMaterialProxyFactory *>(static_cast<const ::IMaterialProxyFactory *>(a1)), IF_IMaterialProxyFactory));
-        c.u32(xb::factory_to_guest((xb::CreateFn)a2));
-        c.u32(xb::factory_to_guest((xb::CreateFn)a3));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (CreateInterfaceFn)xb::factory_to_host(r.u32);
-    }
-    auto SetShaderAPI(const char * a0) -> void override {
-        xb::Call c(this, 0, 6, "IMaterialSystem::SetShaderAPI", false);
-        c.ptr(c.str(a0));
-        c.run(X86B_RET_NONE);
-    }
-    auto SetAdapter(int a0, int a1) -> void override {
-        xb::Call c(this, 0, 7, "IMaterialSystem::SetAdapter", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto ModInit() -> void override {
-        xb::Call c(this, 0, 8, "IMaterialSystem::ModInit", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto ModShutdown() -> void override {
-        xb::Call c(this, 0, 9, "IMaterialSystem::ModShutdown", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetThreadMode(MaterialThreadMode_t a0, int a1) -> void override {
-        xb::Call c(this, 0, 10, "IMaterialSystem::SetThreadMode", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetThreadMode() -> MaterialThreadMode_t override {
-        xb::Call c(this, 0, 11, "IMaterialSystem::GetThreadMode", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (MaterialThreadMode_t)((int32_t)(r.u32));
-    }
-    auto IsRenderThreadSafe() -> bool override {
-        xb::Call c(this, 0, 12, "IMaterialSystem::IsRenderThreadSafe", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto ExecuteQueued() -> void override {
-        xb::Call c(this, 0, 13, "IMaterialSystem::ExecuteQueued", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetHardwareConfig(const char * a0, int * a1) -> IMaterialSystemHardwareConfig * override {
-        xb::Call c(this, 0, 14, "IMaterialSystem::GetHardwareConfig", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.inout((void *)a1, sizeof(int) * (size_t)(1)));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IMaterialSystemHardwareConfig>(r.u32, IF_IMaterialSystemHardwareConfig);
-    }
-    auto UpdateConfig(bool a0) -> bool override {
-        xb::Call c(this, 0, 15, "IMaterialSystem::UpdateConfig", false);
-        c.u32(a0 ? 1u : 0u);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto OverrideConfig(const MaterialSystem_Config_t & a0, bool a1) -> bool override {
-        xb::Call c(this, 0, 16, "IMaterialSystem::OverrideConfig", false);
-        c.u32(xb::opaque_to_guest((const void *)&a0));
-        c.u32(a1 ? 1u : 0u);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetCurrentConfigForVideoCard() const -> const MaterialSystem_Config_t & override {
-        xb::Call c(this, 0, 17, "IMaterialSystem::GetCurrentConfigForVideoCard", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return *(const MaterialSystem_Config_t *)xb::opaque_to_host(r.u32);
-    }
-    auto GetRecommendedConfigurationInfo(int a0, KeyValues * a1) -> bool override {
-        xb::Call c(this, 0, 18, "IMaterialSystem::GetRecommendedConfigurationInfo", false);
-        c.u32((uint32_t)a0);
-        c.u32(xb::mirror_to_guest(a1, "KeyValues"));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetDisplayAdapterCount() const -> int override {
-        xb::Call c(this, 0, 19, "IMaterialSystem::GetDisplayAdapterCount", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetCurrentAdapter() const -> int override {
-        xb::Call c(this, 0, 20, "IMaterialSystem::GetCurrentAdapter", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetDisplayAdapterInfo(int a0, MaterialAdapterInfo_t & a1) const -> void override {
-        xb::Call c(this, 0, 21, "IMaterialSystem::GetDisplayAdapterInfo", false);
-        c.u32((uint32_t)a0);
-        c.ptr(c.inout((void *)&a1, sizeof(MaterialAdapterInfo_t) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetModeCount(int a0) const -> int override {
-        xb::Call c(this, 0, 22, "IMaterialSystem::GetModeCount", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetModeInfo(int a0, int a1, MaterialVideoMode_t & a2) const -> void override {
-        xb::Call c(this, 0, 23, "IMaterialSystem::GetModeInfo", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.ptr(c.inout((void *)&a2, sizeof(MaterialVideoMode_t) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto AddModeChangeCallBack(ModeChangeCallbackFunc_t a0) -> void override {
-        xb::h2g_unsupported("IMaterialSystem", "AddModeChangeCallBack", "param 0 func (ModeChangeCallbackFunc_t): function pointer ModeChangeCallbackFunc_t needs an annotation", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto GetDisplayMode(MaterialVideoMode_t & a0) const -> void override {
-        xb::Call c(this, 0, 25, "IMaterialSystem::GetDisplayMode", false);
-        c.ptr(c.inout((void *)&a0, sizeof(MaterialVideoMode_t) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto SetMode(void * a0, const MaterialSystem_Config_t & a1) -> bool override {
-        xb::Call c(this, 0, 26, "IMaterialSystem::SetMode", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
-        c.u32(xb::opaque_to_guest((const void *)&a1));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SupportsMSAAMode(int a0) -> bool override {
-        xb::Call c(this, 0, 27, "IMaterialSystem::SupportsMSAAMode", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetVideoCardIdentifier() const -> const MaterialSystemHardwareIdentifier_t & override {
-        xb::Call c(this, 0, 28, "IMaterialSystem::GetVideoCardIdentifier", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return *(const MaterialSystemHardwareIdentifier_t *)xb::opaque_to_host(r.u32);
-    }
-    auto SpewDriverInfo() const -> void override {
-        xb::Call c(this, 0, 29, "IMaterialSystem::SpewDriverInfo", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetDXLevelDefaults(uint & a0, uint & a1) -> void override {
-        xb::Call c(this, 0, 30, "IMaterialSystem::GetDXLevelDefaults", false);
-        c.ptr(c.inout((void *)&a0, sizeof(uint) * (size_t)(1)));
-        c.ptr(c.inout((void *)&a1, sizeof(uint) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetBackBufferDimensions(int & a0, int & a1) const -> void override {
-        xb::Call c(this, 0, 31, "IMaterialSystem::GetBackBufferDimensions", false);
-        c.ptr(c.inout((void *)&a0, sizeof(int) * (size_t)(1)));
-        c.ptr(c.inout((void *)&a1, sizeof(int) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetBackBufferFormat() const -> ImageFormat override {
-        xb::Call c(this, 0, 32, "IMaterialSystem::GetBackBufferFormat", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (ImageFormat)((int32_t)(r.u32));
-    }
-    auto SupportsHDRMode(HDRType_t a0) -> bool override {
-        xb::Call c(this, 0, 33, "IMaterialSystem::SupportsHDRMode", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto AddView(void * a0) -> bool override {
-        xb::Call c(this, 0, 34, "IMaterialSystem::AddView", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto RemoveView(void * a0) -> void override {
-        xb::Call c(this, 0, 35, "IMaterialSystem::RemoveView", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
-        c.run(X86B_RET_NONE);
-    }
-    auto SetView(void * a0) -> void override {
-        xb::Call c(this, 0, 36, "IMaterialSystem::SetView", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
-        c.run(X86B_RET_NONE);
-    }
-    auto BeginFrame(float a0) -> void override {
-        xb::Call c(this, 0, 37, "IMaterialSystem::BeginFrame", false);
-        c.f32((float)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto EndFrame() -> void override {
-        xb::Call c(this, 0, 38, "IMaterialSystem::EndFrame", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto Flush(bool a0) -> void override {
-        xb::Call c(this, 0, 39, "IMaterialSystem::Flush", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto SwapBuffers() -> void override {
-        xb::Call c(this, 0, 40, "IMaterialSystem::SwapBuffers", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto EvictManagedResources() -> void override {
-        xb::Call c(this, 0, 41, "IMaterialSystem::EvictManagedResources", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto ReleaseResources() -> void override {
-        xb::Call c(this, 0, 42, "IMaterialSystem::ReleaseResources", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto ReacquireResources() -> void override {
-        xb::Call c(this, 0, 43, "IMaterialSystem::ReacquireResources", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto AddReleaseFunc(MaterialBufferReleaseFunc_t a0) -> void override {
-        xb::h2g_unsupported("IMaterialSystem", "AddReleaseFunc", "param 0 func (MaterialBufferReleaseFunc_t): function pointer MaterialBufferReleaseFunc_t needs an annotation", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto RemoveReleaseFunc(MaterialBufferReleaseFunc_t a0) -> void override {
-        xb::h2g_unsupported("IMaterialSystem", "RemoveReleaseFunc", "param 0 func (MaterialBufferReleaseFunc_t): function pointer MaterialBufferReleaseFunc_t needs an annotation", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto AddRestoreFunc(MaterialBufferRestoreFunc_t a0) -> void override {
-        xb::h2g_unsupported("IMaterialSystem", "AddRestoreFunc", "param 0 func (MaterialBufferRestoreFunc_t): function pointer MaterialBufferRestoreFunc_t needs an annotation", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto RemoveRestoreFunc(MaterialBufferRestoreFunc_t a0) -> void override {
-        xb::h2g_unsupported("IMaterialSystem", "RemoveRestoreFunc", "param 0 func (MaterialBufferRestoreFunc_t): function pointer MaterialBufferRestoreFunc_t needs an annotation", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto ResetTempHWMemory(bool a0) -> void override {
-        xb::Call c(this, 0, 48, "IMaterialSystem::ResetTempHWMemory", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto HandleDeviceLost() -> void override {
-        xb::Call c(this, 0, 49, "IMaterialSystem::HandleDeviceLost", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto ShaderCount() const -> int override {
-        xb::Call c(this, 0, 50, "IMaterialSystem::ShaderCount", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetShaders(int a0, int a1, IShader ** a2) const -> int override {
-        xb::h2g_unsupported("IMaterialSystem", "GetShaders", "param 2 ppShaderList (IShader **): pointer to pointer IShader ** needs an annotation", __builtin_return_address(0));
-        return xb::Zero<int>::get();
-    }
-    auto ShaderFlagCount() const -> int override {
-        xb::Call c(this, 0, 52, "IMaterialSystem::ShaderFlagCount", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto ShaderFlagName(int a0) const -> const char * override {
-        xb::Call c(this, 0, 53, "IMaterialSystem::ShaderFlagName", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto GetShaderFallback(const char * a0, char * a1, int a2) -> void override {
-        xb::Call c(this, 0, 54, "IMaterialSystem::GetShaderFallback", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.inout((void *)a1, (a1 && (a2) > 0) ? (size_t)(a2) : 0));
-        c.u32((uint32_t)a2);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetMaterialProxyFactory() -> IMaterialProxyFactory * override {
-        xb::Call c(this, 0, 55, "IMaterialSystem::GetMaterialProxyFactory", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IMaterialProxyFactory>(r.u32, IF_IMaterialProxyFactory);
-    }
-    auto SetMaterialProxyFactory(IMaterialProxyFactory * a0) -> void override {
-        xb::Call c(this, 0, 56, "IMaterialSystem::SetMaterialProxyFactory", false);
-        c.u32(xb::to_guest(const_cast<::IMaterialProxyFactory *>(static_cast<const ::IMaterialProxyFactory *>(a0)), IF_IMaterialProxyFactory));
-        c.run(X86B_RET_NONE);
-    }
-    auto EnableEditorMaterials() -> void override {
-        xb::Call c(this, 0, 57, "IMaterialSystem::EnableEditorMaterials", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetInStubMode(bool a0) -> void override {
-        xb::Call c(this, 0, 58, "IMaterialSystem::SetInStubMode", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto DebugPrintUsedMaterials(const char * a0, bool a1) -> void override {
-        xb::Call c(this, 0, 59, "IMaterialSystem::DebugPrintUsedMaterials", false);
-        c.ptr(c.str(a0));
-        c.u32(a1 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto DebugPrintUsedTextures() -> void override {
-        xb::Call c(this, 0, 60, "IMaterialSystem::DebugPrintUsedTextures", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto ToggleSuppressMaterial(const char * a0) -> void override {
-        xb::Call c(this, 0, 61, "IMaterialSystem::ToggleSuppressMaterial", false);
-        c.ptr(c.str(a0));
-        c.run(X86B_RET_NONE);
-    }
-    auto ToggleDebugMaterial(const char * a0) -> void override {
-        xb::Call c(this, 0, 62, "IMaterialSystem::ToggleDebugMaterial", false);
-        c.ptr(c.str(a0));
-        c.run(X86B_RET_NONE);
-    }
-    auto UsingFastClipping() -> bool override {
-        xb::Call c(this, 0, 63, "IMaterialSystem::UsingFastClipping", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto StencilBufferBits() -> int override {
-        xb::Call c(this, 0, 64, "IMaterialSystem::StencilBufferBits", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto UncacheAllMaterials() -> void override {
-        xb::Call c(this, 0, 65, "IMaterialSystem::UncacheAllMaterials", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto UncacheUnusedMaterials(bool a0) -> void override {
-        xb::Call c(this, 0, 66, "IMaterialSystem::UncacheUnusedMaterials", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto CacheUsedMaterials() -> void override {
-        xb::Call c(this, 0, 67, "IMaterialSystem::CacheUsedMaterials", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto ReloadTextures() -> void override {
-        xb::Call c(this, 0, 68, "IMaterialSystem::ReloadTextures", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto ReloadMaterials(const char * a0) -> void override {
-        xb::Call c(this, 0, 69, "IMaterialSystem::ReloadMaterials", false);
-        c.ptr(c.str(a0));
-        c.run(X86B_RET_NONE);
-    }
-    auto CreateMaterial(const char * a0, KeyValues * a1) -> IMaterial * override {
-        xb::Call c(this, 0, 70, "IMaterialSystem::CreateMaterial", false);
-        c.ptr(c.str(a0));
-        c.u32(xb::mirror_to_guest(a1, "KeyValues"));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IMaterial>(r.u32, IF_IMaterial);
-    }
-    auto FindMaterial(const char * a0, const char * a1, bool a2, const char * a3) -> IMaterial * override {
-        xb::Call c(this, 0, 71, "IMaterialSystem::FindMaterial", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        c.u32(a2 ? 1u : 0u);
-        c.ptr(c.str(a3));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IMaterial>(r.u32, IF_IMaterial);
-    }
-    auto IsMaterialLoaded(const char * a0) -> bool override {
-        xb::Call c(this, 0, 72, "IMaterialSystem::IsMaterialLoaded", false);
-        c.ptr(c.str(a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto FirstMaterial() const -> MaterialHandle_t override {
-        xb::Call c(this, 0, 73, "IMaterialSystem::FirstMaterial", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (MaterialHandle_t)((uint16_t)(r.u32));
-    }
-    auto NextMaterial(MaterialHandle_t a0) const -> MaterialHandle_t override {
-        xb::Call c(this, 0, 74, "IMaterialSystem::NextMaterial", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (MaterialHandle_t)((uint16_t)(r.u32));
-    }
-    auto InvalidMaterial() const -> MaterialHandle_t override {
-        xb::Call c(this, 0, 75, "IMaterialSystem::InvalidMaterial", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (MaterialHandle_t)((uint16_t)(r.u32));
-    }
-    auto GetMaterial(MaterialHandle_t a0) const -> IMaterial * override {
-        xb::Call c(this, 0, 76, "IMaterialSystem::GetMaterial", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IMaterial>(r.u32, IF_IMaterial);
-    }
-    auto GetNumMaterials() const -> int override {
-        xb::Call c(this, 0, 77, "IMaterialSystem::GetNumMaterials", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto SetAsyncTextureLoadCache(void * a0) -> void override {
-        xb::Call c(this, 0, 78, "IMaterialSystem::SetAsyncTextureLoadCache", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
-        c.run(X86B_RET_NONE);
-    }
-    auto FindTexture(const char * a0, const char * a1, bool a2, int a3) -> ITexture * override {
-        xb::Call c(this, 0, 79, "IMaterialSystem::FindTexture", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        c.u32(a2 ? 1u : 0u);
-        c.u32((uint32_t)a3);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::ITexture>(r.u32, IF_ITexture);
-    }
-    auto IsTextureLoaded(const char * a0) const -> bool override {
-        xb::Call c(this, 0, 80, "IMaterialSystem::IsTextureLoaded", false);
-        c.ptr(c.str(a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto CreateProceduralTexture(const char * a0, const char * a1, int a2, int a3, ImageFormat a4, int a5) -> ITexture * override {
-        xb::Call c(this, 0, 81, "IMaterialSystem::CreateProceduralTexture", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        c.u32((uint32_t)a2);
-        c.u32((uint32_t)a3);
-        c.u32((uint32_t)a4);
-        c.u32((uint32_t)a5);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::ITexture>(r.u32, IF_ITexture);
-    }
-    auto BeginRenderTargetAllocation() -> void override {
-        xb::Call c(this, 0, 82, "IMaterialSystem::BeginRenderTargetAllocation", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto EndRenderTargetAllocation() -> void override {
-        xb::Call c(this, 0, 83, "IMaterialSystem::EndRenderTargetAllocation", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto CreateRenderTargetTexture(int a0, int a1, RenderTargetSizeMode_t a2, ImageFormat a3, MaterialRenderTargetDepth_t a4) -> ITexture * override {
-        xb::Call c(this, 0, 84, "IMaterialSystem::CreateRenderTargetTexture", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.u32((uint32_t)a2);
-        c.u32((uint32_t)a3);
-        c.u32((uint32_t)a4);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::ITexture>(r.u32, IF_ITexture);
-    }
-    auto CreateNamedRenderTargetTextureEx(const char * a0, int a1, int a2, RenderTargetSizeMode_t a3, ImageFormat a4, MaterialRenderTargetDepth_t a5, unsigned int a6, unsigned int a7) -> ITexture * override {
-        xb::Call c(this, 0, 85, "IMaterialSystem::CreateNamedRenderTargetTextureEx", false);
-        c.ptr(c.str(a0));
-        c.u32((uint32_t)a1);
-        c.u32((uint32_t)a2);
-        c.u32((uint32_t)a3);
-        c.u32((uint32_t)a4);
-        c.u32((uint32_t)a5);
-        c.u32((uint32_t)a6);
-        c.u32((uint32_t)a7);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::ITexture>(r.u32, IF_ITexture);
-    }
-    auto CreateNamedRenderTargetTexture(const char * a0, int a1, int a2, RenderTargetSizeMode_t a3, ImageFormat a4, MaterialRenderTargetDepth_t a5, bool a6, bool a7) -> ITexture * override {
-        xb::Call c(this, 0, 86, "IMaterialSystem::CreateNamedRenderTargetTexture", false);
-        c.ptr(c.str(a0));
-        c.u32((uint32_t)a1);
-        c.u32((uint32_t)a2);
-        c.u32((uint32_t)a3);
-        c.u32((uint32_t)a4);
-        c.u32((uint32_t)a5);
-        c.u32(a6 ? 1u : 0u);
-        c.u32(a7 ? 1u : 0u);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::ITexture>(r.u32, IF_ITexture);
-    }
-    auto CreateNamedRenderTargetTextureEx2(const char * a0, int a1, int a2, RenderTargetSizeMode_t a3, ImageFormat a4, MaterialRenderTargetDepth_t a5, unsigned int a6, unsigned int a7) -> ITexture * override {
-        xb::Call c(this, 0, 87, "IMaterialSystem::CreateNamedRenderTargetTextureEx2", false);
-        c.ptr(c.str(a0));
-        c.u32((uint32_t)a1);
-        c.u32((uint32_t)a2);
-        c.u32((uint32_t)a3);
-        c.u32((uint32_t)a4);
-        c.u32((uint32_t)a5);
-        c.u32((uint32_t)a6);
-        c.u32((uint32_t)a7);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::ITexture>(r.u32, IF_ITexture);
-    }
-    auto BeginLightmapAllocation() -> void override {
-        xb::Call c(this, 0, 88, "IMaterialSystem::BeginLightmapAllocation", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto EndLightmapAllocation() -> void override {
-        xb::Call c(this, 0, 89, "IMaterialSystem::EndLightmapAllocation", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto AllocateLightmap(int a0, int a1, int * a2, IMaterial * a3) -> int override {
-        xb::Call c(this, 0, 90, "IMaterialSystem::AllocateLightmap", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.ptr(c.inout((void *)a2, sizeof(int) * (size_t)(1)));
-        c.u32(xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>(a3)), IF_IMaterial));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto AllocateWhiteLightmap(IMaterial * a0) -> int override {
-        xb::Call c(this, 0, 91, "IMaterialSystem::AllocateWhiteLightmap", false);
-        c.u32(xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>(a0)), IF_IMaterial));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto UpdateLightmap(int a0, int * a1, int * a2, float * a3, float * a4, float * a5, float * a6) -> void override {
-        xb::Call c(this, 0, 92, "IMaterialSystem::UpdateLightmap", false);
-        c.u32((uint32_t)a0);
-        c.ptr(c.inout((void *)a1, sizeof(int) * (size_t)(1)));
-        c.ptr(c.inout((void *)a2, sizeof(int) * (size_t)(1)));
-        c.ptr(c.inout((void *)a3, sizeof(float) * (size_t)(1)));
-        c.ptr(c.inout((void *)a4, sizeof(float) * (size_t)(1)));
-        c.ptr(c.inout((void *)a5, sizeof(float) * (size_t)(1)));
-        c.ptr(c.inout((void *)a6, sizeof(float) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetNumSortIDs() -> int override {
-        xb::Call c(this, 0, 93, "IMaterialSystem::GetNumSortIDs", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetSortInfo(MaterialSystem_SortInfo_t * a0) -> void override {
-        xb::h2g_unsupported("IMaterialSystem", "GetSortInfo", "param 0 sortInfoArray (MaterialSystem_SortInfo_t *): pointer to MaterialSystem_SortInfo_t with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto GetLightmapPageSize(int a0, int * a1, int * a2) const -> void override {
-        xb::Call c(this, 0, 95, "IMaterialSystem::GetLightmapPageSize", false);
-        c.u32((uint32_t)a0);
-        c.ptr(c.inout((void *)a1, sizeof(int) * (size_t)(1)));
-        c.ptr(c.inout((void *)a2, sizeof(int) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto ResetMaterialLightmapPageInfo() -> void override {
-        xb::Call c(this, 0, 96, "IMaterialSystem::ResetMaterialLightmapPageInfo", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto ClearBuffers(bool a0, bool a1, bool a2) -> void override {
-        xb::Call c(this, 0, 97, "IMaterialSystem::ClearBuffers", false);
-        c.u32(a0 ? 1u : 0u);
-        c.u32(a1 ? 1u : 0u);
-        c.u32(a2 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetRenderContext() -> IMatRenderContext * override {
-        xb::Call c(this, 0, 98, "IMaterialSystem::GetRenderContext", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IMatRenderContext>(r.u32, IF_IMatRenderContext);
-    }
-    auto SupportsShadowDepthTextures() -> bool override {
-        xb::Call c(this, 0, 99, "IMaterialSystem::SupportsShadowDepthTextures", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto BeginUpdateLightmaps() -> void override {
-        xb::Call c(this, 0, 100, "IMaterialSystem::BeginUpdateLightmaps", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto EndUpdateLightmaps() -> void override {
-        xb::Call c(this, 0, 101, "IMaterialSystem::EndUpdateLightmaps", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto Lock() -> MaterialLock_t override {
-        xb::Call c(this, 0, 102, "IMaterialSystem::Lock", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::gptr<struct MaterialLock_t__>(r.u32);
-    }
-    auto Unlock(MaterialLock_t a0) -> void override {
-        xb::Call c(this, 0, 103, "IMaterialSystem::Unlock", false);
-        c.ptr(c.inout((void *)a0, sizeof(struct MaterialLock_t__) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetShadowDepthTextureFormat() -> ImageFormat override {
-        xb::Call c(this, 0, 104, "IMaterialSystem::GetShadowDepthTextureFormat", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (ImageFormat)((int32_t)(r.u32));
-    }
-    auto SupportsFetch4() -> bool override {
-        xb::Call c(this, 0, 105, "IMaterialSystem::SupportsFetch4", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto CreateRenderContext(MaterialContextType_t a0) -> IMatRenderContext * override {
-        xb::Call c(this, 0, 106, "IMaterialSystem::CreateRenderContext", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IMatRenderContext>(r.u32, IF_IMatRenderContext);
-    }
-    auto SetRenderContext(IMatRenderContext * a0) -> IMatRenderContext * override {
-        xb::Call c(this, 0, 107, "IMaterialSystem::SetRenderContext", false);
-        c.u32(xb::to_guest(const_cast<::IMatRenderContext *>(static_cast<const ::IMatRenderContext *>(a0)), IF_IMatRenderContext));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IMatRenderContext>(r.u32, IF_IMatRenderContext);
-    }
-    auto SupportsCSAAMode(int a0, int a1) -> bool override {
-        xb::Call c(this, 0, 108, "IMaterialSystem::SupportsCSAAMode", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto RemoveModeChangeCallBack(ModeChangeCallbackFunc_t a0) -> void override {
-        xb::h2g_unsupported("IMaterialSystem", "RemoveModeChangeCallBack", "param 0 func (ModeChangeCallbackFunc_t): function pointer ModeChangeCallbackFunc_t needs an annotation", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto FindProceduralMaterial(const char * a0, const char * a1, KeyValues * a2) -> IMaterial * override {
-        xb::Call c(this, 0, 110, "IMaterialSystem::FindProceduralMaterial", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        c.u32(xb::mirror_to_guest(a2, "KeyValues"));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IMaterial>(r.u32, IF_IMaterial);
-    }
-    auto GetNullTextureFormat() -> ImageFormat override {
-        xb::Call c(this, 0, 111, "IMaterialSystem::GetNullTextureFormat", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (ImageFormat)((int32_t)(r.u32));
-    }
-    auto AddTextureAlias(const char * a0, const char * a1) -> void override {
-        xb::Call c(this, 0, 112, "IMaterialSystem::AddTextureAlias", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        c.run(X86B_RET_NONE);
-    }
-    auto RemoveTextureAlias(const char * a0) -> void override {
-        xb::Call c(this, 0, 113, "IMaterialSystem::RemoveTextureAlias", false);
-        c.ptr(c.str(a0));
-        c.run(X86B_RET_NONE);
-    }
-    auto AllocateDynamicLightmap(int * a0, int * a1, int a2) -> int override {
-        xb::Call c(this, 0, 114, "IMaterialSystem::AllocateDynamicLightmap", false);
-        c.ptr(c.inout((void *)a0, sizeof(int) * (size_t)(1)));
-        c.ptr(c.inout((void *)a1, sizeof(int) * (size_t)(1)));
-        c.u32((uint32_t)a2);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto SetExcludedTextures(const char * a0) -> void override {
-        xb::Call c(this, 0, 115, "IMaterialSystem::SetExcludedTextures", false);
-        c.ptr(c.str(a0));
-        c.run(X86B_RET_NONE);
-    }
-    auto UpdateExcludedTextures() -> void override {
-        xb::Call c(this, 0, 116, "IMaterialSystem::UpdateExcludedTextures", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto IsInFrame() const -> bool override {
-        xb::Call c(this, 0, 117, "IMaterialSystem::IsInFrame", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto CompactMemory() -> void override {
-        xb::Call c(this, 0, 118, "IMaterialSystem::CompactMemory", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto ReloadFilesInList(IFileList * a0) -> void override {
-        xb::Call c(this, 0, 119, "IMaterialSystem::ReloadFilesInList", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
-        c.run(X86B_RET_NONE);
-    }
-    auto AllowThreading(bool a0, int a1) -> bool override {
-        xb::Call c(this, 0, 120, "IMaterialSystem::AllowThreading", false);
-        c.u32(a0 ? 1u : 0u);
-        c.u32((uint32_t)a1);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto FindMaterialEx(const char * a0, const char * a1, int a2, bool a3, const char * a4) -> IMaterial * override {
-        xb::Call c(this, 0, 121, "IMaterialSystem::FindMaterialEx", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        c.u32((uint32_t)a2);
-        c.u32(a3 ? 1u : 0u);
-        c.ptr(c.str(a4));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IMaterial>(r.u32, IF_IMaterial);
-    }
-    auto DoStartupShaderPreloading() -> void override {
-        xb::h2g_unsupported("IMaterialSystem", "DoStartupShaderPreloading", "not in the guest version of this interface", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto SetRenderTargetFrameBufferSizeOverrides(int a0, int a1) -> void override {
-        xb::Call c(this, 0, 122, "IMaterialSystem::SetRenderTargetFrameBufferSizeOverrides", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetRenderTargetFrameBufferDimensions(int & a0, int & a1) -> void override {
-        xb::Call c(this, 0, 123, "IMaterialSystem::GetRenderTargetFrameBufferDimensions", false);
-        c.ptr(c.inout((void *)&a0, sizeof(int) * (size_t)(1)));
-        c.ptr(c.inout((void *)&a1, sizeof(int) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetDisplayDeviceName() const -> char * override {
-        xb::h2g_unsupported("IMaterialSystem", "GetDisplayDeviceName", "return char *: returns a mutable char *", __builtin_return_address(0));
-        return xb::Zero<char *>::get();
-    }
-    auto GetRenderBackend() const -> RenderBackend_t override {
-        xb::h2g_unsupported("IMaterialSystem", "GetRenderBackend", "not in the guest version of this interface", __builtin_return_address(0));
-        return xb::Zero<RenderBackend_t>::get();
-    }
-};
-static void *make_host_IMaterialSystem(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IMaterialSystem(g); *base = p; return static_cast<::IMaterialSystem *>(p); }
-static void destroy_host_IMaterialSystem(xb::HostProxy *base) { delete static_cast<HP_IMaterialSystem *>(base); }
 static xb::IfaceState kState_IMaterialSystem;
-const xb::IfaceInfo IF_IMaterialSystem = {"IMaterialSystem", 4, 1, kVT_IMaterialSystem, make_host_IMaterialSystem, destroy_host_IMaterialSystem, 0, nullptr, &kState_IMaterialSystem};
+const xb::IfaceInfo IF_IMaterialSystem = {"IMaterialSystem", 4, 1, kVT_IMaterialSystem, nullptr, nullptr, 0, nullptr, &kState_IMaterialSystem};
 
-// ==== IMaterialSystemHardwareConfig (g2h+h2g) ========================================
+// ==== IMaterialSystemHardwareConfig (g2h) ========================================
 static uint32_t g2h_IMaterialSystemHardwareConfig_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::HasDestAlphaBuffer", false);
     if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::HasDestAlphaBuffer", 0, xb::RET_U32);
@@ -8471,7 +8619,7 @@ static uint32_t g2h_IMaterialSystemHardwareConfig_0_33(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::GetShaderDLLName", false);
     if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::GetShaderDLLName", 0, xb::RET_U32);
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::IMaterialSystemHardwareConfig *>(self)->GetShaderDLLName()));
+        { const char *r_ = static_cast<::IMaterialSystemHardwareConfig *>(self)->GetShaderDLLName(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "IMaterialSystemHardwareConfig::GetShaderDLLName")
     return 0;
 }
@@ -8867,452 +9015,8 @@ static const xb::GuestSlot kSlots_IMaterialSystemHardwareConfig_0[] = {
     {g2h_IMaterialSystemHardwareConfig_0_72, nullptr, "IMaterialSystemHardwareConfig::SupportsFetch4"},
 };
 static const xb::GuestVTable kVT_IMaterialSystemHardwareConfig[] = {{0, 73, kSlots_IMaterialSystemHardwareConfig_0}};
-struct HP_IMaterialSystemHardwareConfig final : public ::IMaterialSystemHardwareConfig, public xb::HostProxy {
-    explicit HP_IMaterialSystemHardwareConfig(x86b_gptr g) : xb::HostProxy(g, &IF_IMaterialSystemHardwareConfig) {}
-    ~HP_IMaterialSystemHardwareConfig() { host_proxy_destroyed(this, 0, -1); }
-    auto HasDestAlphaBuffer() const -> bool override {
-        xb::Call c(this, 0, 0, "IMaterialSystemHardwareConfig::HasDestAlphaBuffer", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto HasStencilBuffer() const -> bool override {
-        xb::Call c(this, 0, 1, "IMaterialSystemHardwareConfig::HasStencilBuffer", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetFrameBufferColorDepth() const -> int override {
-        xb::Call c(this, 0, 2, "IMaterialSystemHardwareConfig::GetFrameBufferColorDepth", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetSamplerCount() const -> int override {
-        xb::Call c(this, 0, 3, "IMaterialSystemHardwareConfig::GetSamplerCount", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto HasSetDeviceGammaRamp() const -> bool override {
-        xb::Call c(this, 0, 4, "IMaterialSystemHardwareConfig::HasSetDeviceGammaRamp", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SupportsCompressedTextures() const -> bool override {
-        xb::Call c(this, 0, 5, "IMaterialSystemHardwareConfig::SupportsCompressedTextures", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SupportsCompressedVertices() const -> VertexCompressionType_t override {
-        xb::Call c(this, 0, 6, "IMaterialSystemHardwareConfig::SupportsCompressedVertices", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (VertexCompressionType_t)((int32_t)(r.u32));
-    }
-    auto SupportsNormalMapCompression() const -> bool override {
-        xb::Call c(this, 0, 7, "IMaterialSystemHardwareConfig::SupportsNormalMapCompression", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SupportsVertexAndPixelShaders() const -> bool override {
-        xb::Call c(this, 0, 8, "IMaterialSystemHardwareConfig::SupportsVertexAndPixelShaders", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SupportsPixelShaders_1_4() const -> bool override {
-        xb::Call c(this, 0, 9, "IMaterialSystemHardwareConfig::SupportsPixelShaders_1_4", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SupportsStaticControlFlow() const -> bool override {
-        xb::Call c(this, 0, 10, "IMaterialSystemHardwareConfig::SupportsStaticControlFlow", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SupportsPixelShaders_2_0() const -> bool override {
-        xb::Call c(this, 0, 11, "IMaterialSystemHardwareConfig::SupportsPixelShaders_2_0", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SupportsVertexShaders_2_0() const -> bool override {
-        xb::Call c(this, 0, 12, "IMaterialSystemHardwareConfig::SupportsVertexShaders_2_0", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto MaximumAnisotropicLevel() const -> int override {
-        xb::Call c(this, 0, 13, "IMaterialSystemHardwareConfig::MaximumAnisotropicLevel", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto MaxTextureWidth() const -> int override {
-        xb::Call c(this, 0, 14, "IMaterialSystemHardwareConfig::MaxTextureWidth", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto MaxTextureHeight() const -> int override {
-        xb::Call c(this, 0, 15, "IMaterialSystemHardwareConfig::MaxTextureHeight", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto TextureMemorySize() const -> int override {
-        xb::Call c(this, 0, 16, "IMaterialSystemHardwareConfig::TextureMemorySize", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto SupportsOverbright() const -> bool override {
-        xb::Call c(this, 0, 17, "IMaterialSystemHardwareConfig::SupportsOverbright", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SupportsCubeMaps() const -> bool override {
-        xb::Call c(this, 0, 18, "IMaterialSystemHardwareConfig::SupportsCubeMaps", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SupportsMipmappedCubemaps() const -> bool override {
-        xb::Call c(this, 0, 19, "IMaterialSystemHardwareConfig::SupportsMipmappedCubemaps", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SupportsNonPow2Textures() const -> bool override {
-        xb::Call c(this, 0, 20, "IMaterialSystemHardwareConfig::SupportsNonPow2Textures", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetTextureStageCount() const -> int override {
-        xb::Call c(this, 0, 21, "IMaterialSystemHardwareConfig::GetTextureStageCount", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto NumVertexShaderConstants() const -> int override {
-        xb::Call c(this, 0, 22, "IMaterialSystemHardwareConfig::NumVertexShaderConstants", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto NumPixelShaderConstants() const -> int override {
-        xb::Call c(this, 0, 23, "IMaterialSystemHardwareConfig::NumPixelShaderConstants", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto MaxNumLights() const -> int override {
-        xb::Call c(this, 0, 24, "IMaterialSystemHardwareConfig::MaxNumLights", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto SupportsHardwareLighting() const -> bool override {
-        xb::Call c(this, 0, 25, "IMaterialSystemHardwareConfig::SupportsHardwareLighting", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto MaxBlendMatrices() const -> int override {
-        xb::Call c(this, 0, 26, "IMaterialSystemHardwareConfig::MaxBlendMatrices", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto MaxBlendMatrixIndices() const -> int override {
-        xb::Call c(this, 0, 27, "IMaterialSystemHardwareConfig::MaxBlendMatrixIndices", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto MaxTextureAspectRatio() const -> int override {
-        xb::Call c(this, 0, 28, "IMaterialSystemHardwareConfig::MaxTextureAspectRatio", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto MaxVertexShaderBlendMatrices() const -> int override {
-        xb::Call c(this, 0, 29, "IMaterialSystemHardwareConfig::MaxVertexShaderBlendMatrices", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto MaxUserClipPlanes() const -> int override {
-        xb::Call c(this, 0, 30, "IMaterialSystemHardwareConfig::MaxUserClipPlanes", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto UseFastClipping() const -> bool override {
-        xb::Call c(this, 0, 31, "IMaterialSystemHardwareConfig::UseFastClipping", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetDXSupportLevel() const -> int override {
-        xb::Call c(this, 0, 32, "IMaterialSystemHardwareConfig::GetDXSupportLevel", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetShaderDLLName() const -> const char * override {
-        xb::Call c(this, 0, 33, "IMaterialSystemHardwareConfig::GetShaderDLLName", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto ReadPixelsFromFrontBuffer() const -> bool override {
-        xb::Call c(this, 0, 34, "IMaterialSystemHardwareConfig::ReadPixelsFromFrontBuffer", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto PreferDynamicTextures() const -> bool override {
-        xb::Call c(this, 0, 35, "IMaterialSystemHardwareConfig::PreferDynamicTextures", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SupportsHDR() const -> bool override {
-        xb::Call c(this, 0, 36, "IMaterialSystemHardwareConfig::SupportsHDR", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto HasProjectedBumpEnv() const -> bool override {
-        xb::Call c(this, 0, 37, "IMaterialSystemHardwareConfig::HasProjectedBumpEnv", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SupportsSpheremapping() const -> bool override {
-        xb::Call c(this, 0, 38, "IMaterialSystemHardwareConfig::SupportsSpheremapping", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto NeedsAAClamp() const -> bool override {
-        xb::Call c(this, 0, 39, "IMaterialSystemHardwareConfig::NeedsAAClamp", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto NeedsATICentroidHack() const -> bool override {
-        xb::Call c(this, 0, 40, "IMaterialSystemHardwareConfig::NeedsATICentroidHack", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SupportsColorOnSecondStream() const -> bool override {
-        xb::Call c(this, 0, 41, "IMaterialSystemHardwareConfig::SupportsColorOnSecondStream", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SupportsStaticPlusDynamicLighting() const -> bool override {
-        xb::Call c(this, 0, 42, "IMaterialSystemHardwareConfig::SupportsStaticPlusDynamicLighting", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto PreferReducedFillrate() const -> bool override {
-        xb::Call c(this, 0, 43, "IMaterialSystemHardwareConfig::PreferReducedFillrate", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetMaxDXSupportLevel() const -> int override {
-        xb::Call c(this, 0, 44, "IMaterialSystemHardwareConfig::GetMaxDXSupportLevel", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto SpecifiesFogColorInLinearSpace() const -> bool override {
-        xb::Call c(this, 0, 45, "IMaterialSystemHardwareConfig::SpecifiesFogColorInLinearSpace", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SupportsSRGB() const -> bool override {
-        xb::Call c(this, 0, 46, "IMaterialSystemHardwareConfig::SupportsSRGB", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto FakeSRGBWrite() const -> bool override {
-        xb::Call c(this, 0, 47, "IMaterialSystemHardwareConfig::FakeSRGBWrite", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto CanDoSRGBReadFromRTs() const -> bool override {
-        xb::Call c(this, 0, 48, "IMaterialSystemHardwareConfig::CanDoSRGBReadFromRTs", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SupportsGLMixedSizeTargets() const -> bool override {
-        xb::Call c(this, 0, 49, "IMaterialSystemHardwareConfig::SupportsGLMixedSizeTargets", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsAAEnabled() const -> bool override {
-        xb::Call c(this, 0, 50, "IMaterialSystemHardwareConfig::IsAAEnabled", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetVertexTextureCount() const -> int override {
-        xb::Call c(this, 0, 51, "IMaterialSystemHardwareConfig::GetVertexTextureCount", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetMaxVertexTextureDimension() const -> int override {
-        xb::Call c(this, 0, 52, "IMaterialSystemHardwareConfig::GetMaxVertexTextureDimension", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto MaxTextureDepth() const -> int override {
-        xb::Call c(this, 0, 53, "IMaterialSystemHardwareConfig::MaxTextureDepth", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetHDRType() const -> HDRType_t override {
-        xb::Call c(this, 0, 54, "IMaterialSystemHardwareConfig::GetHDRType", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (HDRType_t)((int32_t)(r.u32));
-    }
-    auto GetHardwareHDRType() const -> HDRType_t override {
-        xb::Call c(this, 0, 55, "IMaterialSystemHardwareConfig::GetHardwareHDRType", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (HDRType_t)((int32_t)(r.u32));
-    }
-    auto SupportsPixelShaders_2_b() const -> bool override {
-        xb::Call c(this, 0, 56, "IMaterialSystemHardwareConfig::SupportsPixelShaders_2_b", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SupportsStreamOffset() const -> bool override {
-        xb::Call c(this, 0, 57, "IMaterialSystemHardwareConfig::SupportsStreamOffset", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto StencilBufferBits() const -> int override {
-        xb::Call c(this, 0, 58, "IMaterialSystemHardwareConfig::StencilBufferBits", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto MaxViewports() const -> int override {
-        xb::Call c(this, 0, 59, "IMaterialSystemHardwareConfig::MaxViewports", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto OverrideStreamOffsetSupport(bool a0, bool a1) -> void override {
-        xb::Call c(this, 0, 60, "IMaterialSystemHardwareConfig::OverrideStreamOffsetSupport", false);
-        c.u32(a0 ? 1u : 0u);
-        c.u32(a1 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetShadowFilterMode() const -> int override {
-        xb::Call c(this, 0, 61, "IMaterialSystemHardwareConfig::GetShadowFilterMode", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto NeedsShaderSRGBConversion() const -> int override {
-        xb::Call c(this, 0, 62, "IMaterialSystemHardwareConfig::NeedsShaderSRGBConversion", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto UsesSRGBCorrectBlending() const -> bool override {
-        xb::Call c(this, 0, 63, "IMaterialSystemHardwareConfig::UsesSRGBCorrectBlending", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SupportsShaderModel_3_0() const -> bool override {
-        xb::Call c(this, 0, 64, "IMaterialSystemHardwareConfig::SupportsShaderModel_3_0", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto HasFastVertexTextures() const -> bool override {
-        xb::Call c(this, 0, 65, "IMaterialSystemHardwareConfig::HasFastVertexTextures", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto MaxHWMorphBatchCount() const -> int override {
-        xb::Call c(this, 0, 66, "IMaterialSystemHardwareConfig::MaxHWMorphBatchCount", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto ActuallySupportsPixelShaders_2_b() const -> bool override {
-        xb::Call c(this, 0, 67, "IMaterialSystemHardwareConfig::ActuallySupportsPixelShaders_2_b", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SupportsHDRMode(HDRType_t a0) const -> bool override {
-        xb::Call c(this, 0, 68, "IMaterialSystemHardwareConfig::SupportsHDRMode", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetHDREnabled() const -> bool override {
-        xb::Call c(this, 0, 69, "IMaterialSystemHardwareConfig::GetHDREnabled", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SetHDREnabled(bool a0) -> void override {
-        xb::Call c(this, 0, 70, "IMaterialSystemHardwareConfig::SetHDREnabled", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto SupportsBorderColor() const -> bool override {
-        xb::Call c(this, 0, 71, "IMaterialSystemHardwareConfig::SupportsBorderColor", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SupportsFetch4() const -> bool override {
-        xb::Call c(this, 0, 72, "IMaterialSystemHardwareConfig::SupportsFetch4", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-};
-static void *make_host_IMaterialSystemHardwareConfig(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IMaterialSystemHardwareConfig(g); *base = p; return static_cast<::IMaterialSystemHardwareConfig *>(p); }
-static void destroy_host_IMaterialSystemHardwareConfig(xb::HostProxy *base) { delete static_cast<HP_IMaterialSystemHardwareConfig *>(base); }
 static xb::IfaceState kState_IMaterialSystemHardwareConfig;
-const xb::IfaceInfo IF_IMaterialSystemHardwareConfig = {"IMaterialSystemHardwareConfig", 4, 1, kVT_IMaterialSystemHardwareConfig, make_host_IMaterialSystemHardwareConfig, destroy_host_IMaterialSystemHardwareConfig, 0, nullptr, &kState_IMaterialSystemHardwareConfig};
+const xb::IfaceInfo IF_IMaterialSystemHardwareConfig = {"IMaterialSystemHardwareConfig", 4, 1, kVT_IMaterialSystemHardwareConfig, nullptr, nullptr, 0, nullptr, &kState_IMaterialSystemHardwareConfig};
 
 // ==== IMaterialSystemStub (g2h) ========================================
 static uint32_t g2h_IMaterialSystemStub_0_0(x86b_thread *t, void *) {
@@ -9460,7 +9164,7 @@ static uint32_t g2h_IMaterialSystemStub_0_15(x86b_thread *t, void *) {
 static uint32_t g2h_IMaterialSystemStub_0_16(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::OverrideConfig", false);
     if (!self) return xb::bad_this(t, "IMaterialSystemStub::OverrideConfig", 8, xb::RET_U32);
-    auto *p0 = (const MaterialSystem_Config_t *)xb::opaque_to_host(xb::arg(t, 0));
+    auto *p0 = (const MaterialSystem_Config_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("MaterialSystem_Config_t"));
     auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
     XB_TRY
         xb::ret_u32(t, (static_cast<::IMaterialSystem *>(self)->OverrideConfig(*p0, (bool)p1)) ? 1u : 0u);
@@ -9471,7 +9175,7 @@ static uint32_t g2h_IMaterialSystemStub_0_17(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetCurrentConfigForVideoCard", false);
     if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetCurrentConfigForVideoCard", 0, xb::RET_U32);
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)&(static_cast<::IMaterialSystem *>(self)->GetCurrentConfigForVideoCard())));
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)&(static_cast<::IMaterialSystem *>(self)->GetCurrentConfigForVideoCard()), XB_TYPE("MaterialSystem_Config_t")));
     XB_CATCH(t, "IMaterialSystemStub::GetCurrentConfigForVideoCard")
     return 0;
 }
@@ -9479,7 +9183,7 @@ static uint32_t g2h_IMaterialSystemStub_0_18(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetRecommendedConfigurationInfo", false);
     if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetRecommendedConfigurationInfo", 8, xb::RET_U32);
     auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 1));
+    auto *p1 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 1), XB_TYPE("KeyValues"));
     XB_TRY
         xb::ret_u32(t, (static_cast<::IMaterialSystem *>(self)->GetRecommendedConfigurationInfo((int)p0, p1)) ? 1u : 0u);
     XB_CATCH(t, "IMaterialSystemStub::GetRecommendedConfigurationInfo")
@@ -9531,8 +9235,15 @@ static uint32_t g2h_IMaterialSystemStub_0_23(x86b_thread *t, void *) {
     XB_CATCH(t, "IMaterialSystemStub::GetModeInfo")
     return 12;
 }
-static std::atomic<uint32_t> n_u_IMaterialSystemStub_0_24{0};
-static const xb::UnsupportedInfo u_IMaterialSystemStub_0_24 = {"IMaterialSystemStub", "AddModeChangeCallBack", "param 0 func (ModeChangeCallbackFunc_t): function pointer ModeChangeCallbackFunc_t needs an annotation", 24, 4, xb::RET_NONE, false, &n_u_IMaterialSystemStub_0_24};
+static uint32_t g2h_IMaterialSystemStub_0_24(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::AddModeChangeCallBack", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::AddModeChangeCallBack", 4, xb::RET_NONE);
+    auto p0 = (ModeChangeCallbackFunc_t)fp_4_to_host(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->AddModeChangeCallBack(p0);
+    XB_CATCH(t, "IMaterialSystemStub::AddModeChangeCallBack")
+    return 4;
+}
 static uint32_t g2h_IMaterialSystemStub_0_25(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetDisplayMode", false);
     if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetDisplayMode", 4, xb::RET_NONE);
@@ -9545,8 +9256,8 @@ static uint32_t g2h_IMaterialSystemStub_0_25(x86b_thread *t, void *) {
 static uint32_t g2h_IMaterialSystemStub_0_26(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::SetMode", false);
     if (!self) return xb::bad_this(t, "IMaterialSystemStub::SetMode", 8, xb::RET_U32);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0));
-    auto *p1 = (const MaterialSystem_Config_t *)xb::opaque_to_host(xb::arg(t, 1));
+    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
+    auto *p1 = (const MaterialSystem_Config_t *)xb::opaque_to_host(xb::arg(t, 1), XB_TYPE("MaterialSystem_Config_t"));
     XB_TRY
         xb::ret_u32(t, (static_cast<::IMaterialSystem *>(self)->SetMode(p0, *p1)) ? 1u : 0u);
     XB_CATCH(t, "IMaterialSystemStub::SetMode")
@@ -9565,7 +9276,7 @@ static uint32_t g2h_IMaterialSystemStub_0_28(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetVideoCardIdentifier", false);
     if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetVideoCardIdentifier", 0, xb::RET_U32);
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)&(static_cast<::IMaterialSystem *>(self)->GetVideoCardIdentifier())));
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)&(static_cast<::IMaterialSystem *>(self)->GetVideoCardIdentifier()), XB_TYPE("MaterialSystemHardwareIdentifier_t")));
     XB_CATCH(t, "IMaterialSystemStub::GetVideoCardIdentifier")
     return 0;
 }
@@ -9617,7 +9328,7 @@ static uint32_t g2h_IMaterialSystemStub_0_33(x86b_thread *t, void *) {
 static uint32_t g2h_IMaterialSystemStub_0_34(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::AddView", false);
     if (!self) return xb::bad_this(t, "IMaterialSystemStub::AddView", 4, xb::RET_U32);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
     XB_TRY
         xb::ret_u32(t, (static_cast<::IMaterialSystem *>(self)->AddView(p0)) ? 1u : 0u);
     XB_CATCH(t, "IMaterialSystemStub::AddView")
@@ -9626,7 +9337,7 @@ static uint32_t g2h_IMaterialSystemStub_0_34(x86b_thread *t, void *) {
 static uint32_t g2h_IMaterialSystemStub_0_35(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::RemoveView", false);
     if (!self) return xb::bad_this(t, "IMaterialSystemStub::RemoveView", 4, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
     XB_TRY
         static_cast<::IMaterialSystem *>(self)->RemoveView(p0);
     XB_CATCH(t, "IMaterialSystemStub::RemoveView")
@@ -9635,7 +9346,7 @@ static uint32_t g2h_IMaterialSystemStub_0_35(x86b_thread *t, void *) {
 static uint32_t g2h_IMaterialSystemStub_0_36(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::SetView", false);
     if (!self) return xb::bad_this(t, "IMaterialSystemStub::SetView", 4, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
     XB_TRY
         static_cast<::IMaterialSystem *>(self)->SetView(p0);
     XB_CATCH(t, "IMaterialSystemStub::SetView")
@@ -9699,14 +9410,42 @@ static uint32_t g2h_IMaterialSystemStub_0_43(x86b_thread *t, void *) {
     XB_CATCH(t, "IMaterialSystemStub::ReacquireResources")
     return 0;
 }
-static std::atomic<uint32_t> n_u_IMaterialSystemStub_0_44{0};
-static const xb::UnsupportedInfo u_IMaterialSystemStub_0_44 = {"IMaterialSystemStub", "AddReleaseFunc", "param 0 func (MaterialBufferReleaseFunc_t): function pointer MaterialBufferReleaseFunc_t needs an annotation", 44, 4, xb::RET_NONE, false, &n_u_IMaterialSystemStub_0_44};
-static std::atomic<uint32_t> n_u_IMaterialSystemStub_0_45{0};
-static const xb::UnsupportedInfo u_IMaterialSystemStub_0_45 = {"IMaterialSystemStub", "RemoveReleaseFunc", "param 0 func (MaterialBufferReleaseFunc_t): function pointer MaterialBufferReleaseFunc_t needs an annotation", 45, 4, xb::RET_NONE, false, &n_u_IMaterialSystemStub_0_45};
-static std::atomic<uint32_t> n_u_IMaterialSystemStub_0_46{0};
-static const xb::UnsupportedInfo u_IMaterialSystemStub_0_46 = {"IMaterialSystemStub", "AddRestoreFunc", "param 0 func (MaterialBufferRestoreFunc_t): function pointer MaterialBufferRestoreFunc_t needs an annotation", 46, 4, xb::RET_NONE, false, &n_u_IMaterialSystemStub_0_46};
-static std::atomic<uint32_t> n_u_IMaterialSystemStub_0_47{0};
-static const xb::UnsupportedInfo u_IMaterialSystemStub_0_47 = {"IMaterialSystemStub", "RemoveRestoreFunc", "param 0 func (MaterialBufferRestoreFunc_t): function pointer MaterialBufferRestoreFunc_t needs an annotation", 47, 4, xb::RET_NONE, false, &n_u_IMaterialSystemStub_0_47};
+static uint32_t g2h_IMaterialSystemStub_0_44(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::AddReleaseFunc", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::AddReleaseFunc", 4, xb::RET_NONE);
+    auto p0 = (MaterialBufferReleaseFunc_t)fp_4_to_host(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->AddReleaseFunc(p0);
+    XB_CATCH(t, "IMaterialSystemStub::AddReleaseFunc")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_45(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::RemoveReleaseFunc", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::RemoveReleaseFunc", 4, xb::RET_NONE);
+    auto p0 = (MaterialBufferReleaseFunc_t)fp_4_to_host(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->RemoveReleaseFunc(p0);
+    XB_CATCH(t, "IMaterialSystemStub::RemoveReleaseFunc")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_46(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::AddRestoreFunc", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::AddRestoreFunc", 4, xb::RET_NONE);
+    auto p0 = (MaterialBufferRestoreFunc_t)fp_10_to_host(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->AddRestoreFunc(p0);
+    XB_CATCH(t, "IMaterialSystemStub::AddRestoreFunc")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_47(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::RemoveRestoreFunc", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::RemoveRestoreFunc", 4, xb::RET_NONE);
+    auto p0 = (MaterialBufferRestoreFunc_t)fp_10_to_host(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->RemoveRestoreFunc(p0);
+    XB_CATCH(t, "IMaterialSystemStub::RemoveRestoreFunc")
+    return 4;
+}
 static uint32_t g2h_IMaterialSystemStub_0_48(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::ResetTempHWMemory", false);
     if (!self) return xb::bad_this(t, "IMaterialSystemStub::ResetTempHWMemory", 4, xb::RET_NONE);
@@ -9732,8 +9471,21 @@ static uint32_t g2h_IMaterialSystemStub_0_50(x86b_thread *t, void *) {
     XB_CATCH(t, "IMaterialSystemStub::ShaderCount")
     return 0;
 }
-static std::atomic<uint32_t> n_u_IMaterialSystemStub_0_51{0};
-static const xb::UnsupportedInfo u_IMaterialSystemStub_0_51 = {"IMaterialSystemStub", "GetShaders", "param 2 ppShaderList (IShader **): pointer to pointer IShader ** needs an annotation", 51, 12, xb::RET_U32, false, &n_u_IMaterialSystemStub_0_51};
+static uint32_t g2h_IMaterialSystemStub_0_51(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetShaders", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetShaders", 12, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    uint32_t *p2_g = xb::gptr<uint32_t>(xb::arg(t, 2));
+    size_t p2_n = p2_g ? (size_t)1 : 0;
+    xb::Temp<xb_id<IShader *>> p2(p2_n);
+    for (size_t i_ = 0; i_ < p2_n; ++i_) p2[i_] = (xb_id<IShader *>)xb::to_host<::IShader>(p2_g[i_], IF_IShader);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystem *>(self)->GetShaders((int)p0, (int)p1, (p2_g ? p2.data() : nullptr))));
+        for (size_t i_ = 0; i_ < p2_n; ++i_) p2_g[i_] = xb::to_guest(const_cast<::IShader *>(p2[i_]), IF_IShader);
+    XB_CATCH(t, "IMaterialSystemStub::GetShaders")
+    return 12;
+}
 static uint32_t g2h_IMaterialSystemStub_0_52(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::ShaderFlagCount", false);
     if (!self) return xb::bad_this(t, "IMaterialSystemStub::ShaderFlagCount", 0, xb::RET_U32);
@@ -9747,7 +9499,7 @@ static uint32_t g2h_IMaterialSystemStub_0_53(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "IMaterialSystemStub::ShaderFlagName", 4, xb::RET_U32);
     auto p0 = (int32_t)(xb::arg(t, 0));
     XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::IMaterialSystem *>(self)->ShaderFlagName((int)p0)));
+        { const char *r_ = static_cast<::IMaterialSystem *>(self)->ShaderFlagName((int)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "IMaterialSystemStub::ShaderFlagName")
     return 4;
 }
@@ -9894,7 +9646,7 @@ static uint32_t g2h_IMaterialSystemStub_0_70(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::CreateMaterial", false);
     if (!self) return xb::bad_this(t, "IMaterialSystemStub::CreateMaterial", 8, xb::RET_U32);
     const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto *p1 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 1));
+    auto *p1 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 1), XB_TYPE("KeyValues"));
     XB_TRY
         xb::ret_u32(t, xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>((static_cast<::IMaterialSystem *>(self)->CreateMaterial((const char *)p0, p1)))), IF_IMaterial));
     XB_CATCH(t, "IMaterialSystemStub::CreateMaterial")
@@ -9966,7 +9718,7 @@ static uint32_t g2h_IMaterialSystemStub_0_77(x86b_thread *t, void *) {
 static uint32_t g2h_IMaterialSystemStub_0_78(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::SetAsyncTextureLoadCache", false);
     if (!self) return xb::bad_this(t, "IMaterialSystemStub::SetAsyncTextureLoadCache", 4, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
     XB_TRY
         static_cast<::IMaterialSystem *>(self)->SetAsyncTextureLoadCache(p0);
     XB_CATCH(t, "IMaterialSystemStub::SetAsyncTextureLoadCache")
@@ -10269,14 +10021,21 @@ static uint32_t g2h_IMaterialSystemStub_0_108(x86b_thread *t, void *) {
     XB_CATCH(t, "IMaterialSystemStub::SupportsCSAAMode")
     return 8;
 }
-static std::atomic<uint32_t> n_u_IMaterialSystemStub_0_109{0};
-static const xb::UnsupportedInfo u_IMaterialSystemStub_0_109 = {"IMaterialSystemStub", "RemoveModeChangeCallBack", "param 0 func (ModeChangeCallbackFunc_t): function pointer ModeChangeCallbackFunc_t needs an annotation", 109, 4, xb::RET_NONE, false, &n_u_IMaterialSystemStub_0_109};
+static uint32_t g2h_IMaterialSystemStub_0_109(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::RemoveModeChangeCallBack", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::RemoveModeChangeCallBack", 4, xb::RET_NONE);
+    auto p0 = (ModeChangeCallbackFunc_t)fp_4_to_host(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->RemoveModeChangeCallBack(p0);
+    XB_CATCH(t, "IMaterialSystemStub::RemoveModeChangeCallBack")
+    return 4;
+}
 static uint32_t g2h_IMaterialSystemStub_0_110(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::FindProceduralMaterial", false);
     if (!self) return xb::bad_this(t, "IMaterialSystemStub::FindProceduralMaterial", 12, xb::RET_U32);
     const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
     const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    auto *p2 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 2));
+    auto *p2 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 2), XB_TYPE("KeyValues"));
     XB_TRY
         xb::ret_u32(t, xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>((static_cast<::IMaterialSystem *>(self)->FindProceduralMaterial((const char *)p0, (const char *)p1, p2)))), IF_IMaterial));
     XB_CATCH(t, "IMaterialSystemStub::FindProceduralMaterial")
@@ -10356,7 +10115,7 @@ static uint32_t g2h_IMaterialSystemStub_0_118(x86b_thread *t, void *) {
 static uint32_t g2h_IMaterialSystemStub_0_119(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::ReloadFilesInList", false);
     if (!self) return xb::bad_this(t, "IMaterialSystemStub::ReloadFilesInList", 4, xb::RET_NONE);
-    auto p0 = (IFileList *)xb::opaque_to_host(xb::arg(t, 0));
+    auto p0 = (IFileList *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("IFileList"));
     XB_TRY
         static_cast<::IMaterialSystem *>(self)->ReloadFilesInList(p0);
     XB_CATCH(t, "IMaterialSystemStub::ReloadFilesInList")
@@ -10405,8 +10164,14 @@ static uint32_t g2h_IMaterialSystemStub_0_123(x86b_thread *t, void *) {
     XB_CATCH(t, "IMaterialSystemStub::GetRenderTargetFrameBufferDimensions")
     return 8;
 }
-static std::atomic<uint32_t> n_u_IMaterialSystemStub_0_124{0};
-static const xb::UnsupportedInfo u_IMaterialSystemStub_0_124 = {"IMaterialSystemStub", "GetDisplayDeviceName", "return char *: returns a mutable char *", 124, 0, xb::RET_U32, false, &n_u_IMaterialSystemStub_0_124};
+static uint32_t g2h_IMaterialSystemStub_0_124(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetDisplayDeviceName", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetDisplayDeviceName", 0, xb::RET_U32);
+    XB_TRY
+        { const char *r_ = static_cast<::IMaterialSystem *>(self)->GetDisplayDeviceName(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "IMaterialSystemStub::GetDisplayDeviceName")
+    return 0;
+}
 static uint32_t g2h_IMaterialSystemStub_0_125(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::SetRealMaterialSystem", false);
     if (!self) return xb::bad_this(t, "IMaterialSystemStub::SetRealMaterialSystem", 4, xb::RET_NONE);
@@ -10441,7 +10206,7 @@ static const xb::GuestSlot kSlots_IMaterialSystemStub_0[] = {
     {g2h_IMaterialSystemStub_0_21, nullptr, "IMaterialSystemStub::GetDisplayAdapterInfo"},
     {g2h_IMaterialSystemStub_0_22, nullptr, "IMaterialSystemStub::GetModeCount"},
     {g2h_IMaterialSystemStub_0_23, nullptr, "IMaterialSystemStub::GetModeInfo"},
-    {xb::g2h_unsupported, &u_IMaterialSystemStub_0_24, "IMaterialSystemStub::AddModeChangeCallBack"},
+    {g2h_IMaterialSystemStub_0_24, nullptr, "IMaterialSystemStub::AddModeChangeCallBack"},
     {g2h_IMaterialSystemStub_0_25, nullptr, "IMaterialSystemStub::GetDisplayMode"},
     {g2h_IMaterialSystemStub_0_26, nullptr, "IMaterialSystemStub::SetMode"},
     {g2h_IMaterialSystemStub_0_27, nullptr, "IMaterialSystemStub::SupportsMSAAMode"},
@@ -10461,14 +10226,14 @@ static const xb::GuestSlot kSlots_IMaterialSystemStub_0[] = {
     {g2h_IMaterialSystemStub_0_41, nullptr, "IMaterialSystemStub::EvictManagedResources"},
     {g2h_IMaterialSystemStub_0_42, nullptr, "IMaterialSystemStub::ReleaseResources"},
     {g2h_IMaterialSystemStub_0_43, nullptr, "IMaterialSystemStub::ReacquireResources"},
-    {xb::g2h_unsupported, &u_IMaterialSystemStub_0_44, "IMaterialSystemStub::AddReleaseFunc"},
-    {xb::g2h_unsupported, &u_IMaterialSystemStub_0_45, "IMaterialSystemStub::RemoveReleaseFunc"},
-    {xb::g2h_unsupported, &u_IMaterialSystemStub_0_46, "IMaterialSystemStub::AddRestoreFunc"},
-    {xb::g2h_unsupported, &u_IMaterialSystemStub_0_47, "IMaterialSystemStub::RemoveRestoreFunc"},
+    {g2h_IMaterialSystemStub_0_44, nullptr, "IMaterialSystemStub::AddReleaseFunc"},
+    {g2h_IMaterialSystemStub_0_45, nullptr, "IMaterialSystemStub::RemoveReleaseFunc"},
+    {g2h_IMaterialSystemStub_0_46, nullptr, "IMaterialSystemStub::AddRestoreFunc"},
+    {g2h_IMaterialSystemStub_0_47, nullptr, "IMaterialSystemStub::RemoveRestoreFunc"},
     {g2h_IMaterialSystemStub_0_48, nullptr, "IMaterialSystemStub::ResetTempHWMemory"},
     {g2h_IMaterialSystemStub_0_49, nullptr, "IMaterialSystemStub::HandleDeviceLost"},
     {g2h_IMaterialSystemStub_0_50, nullptr, "IMaterialSystemStub::ShaderCount"},
-    {xb::g2h_unsupported, &u_IMaterialSystemStub_0_51, "IMaterialSystemStub::GetShaders"},
+    {g2h_IMaterialSystemStub_0_51, nullptr, "IMaterialSystemStub::GetShaders"},
     {g2h_IMaterialSystemStub_0_52, nullptr, "IMaterialSystemStub::ShaderFlagCount"},
     {g2h_IMaterialSystemStub_0_53, nullptr, "IMaterialSystemStub::ShaderFlagName"},
     {g2h_IMaterialSystemStub_0_54, nullptr, "IMaterialSystemStub::GetShaderFallback"},
@@ -10526,7 +10291,7 @@ static const xb::GuestSlot kSlots_IMaterialSystemStub_0[] = {
     {g2h_IMaterialSystemStub_0_106, nullptr, "IMaterialSystemStub::CreateRenderContext"},
     {g2h_IMaterialSystemStub_0_107, nullptr, "IMaterialSystemStub::SetRenderContext"},
     {g2h_IMaterialSystemStub_0_108, nullptr, "IMaterialSystemStub::SupportsCSAAMode"},
-    {xb::g2h_unsupported, &u_IMaterialSystemStub_0_109, "IMaterialSystemStub::RemoveModeChangeCallBack"},
+    {g2h_IMaterialSystemStub_0_109, nullptr, "IMaterialSystemStub::RemoveModeChangeCallBack"},
     {g2h_IMaterialSystemStub_0_110, nullptr, "IMaterialSystemStub::FindProceduralMaterial"},
     {g2h_IMaterialSystemStub_0_111, nullptr, "IMaterialSystemStub::GetNullTextureFormat"},
     {g2h_IMaterialSystemStub_0_112, nullptr, "IMaterialSystemStub::AddTextureAlias"},
@@ -10541,7 +10306,7 @@ static const xb::GuestSlot kSlots_IMaterialSystemStub_0[] = {
     {g2h_IMaterialSystemStub_0_121, nullptr, "IMaterialSystemStub::FindMaterialEx"},
     {g2h_IMaterialSystemStub_0_122, nullptr, "IMaterialSystemStub::SetRenderTargetFrameBufferSizeOverrides"},
     {g2h_IMaterialSystemStub_0_123, nullptr, "IMaterialSystemStub::GetRenderTargetFrameBufferDimensions"},
-    {xb::g2h_unsupported, &u_IMaterialSystemStub_0_124, "IMaterialSystemStub::GetDisplayDeviceName"},
+    {g2h_IMaterialSystemStub_0_124, nullptr, "IMaterialSystemStub::GetDisplayDeviceName"},
     {g2h_IMaterialSystemStub_0_125, nullptr, "IMaterialSystemStub::SetRealMaterialSystem"},
 };
 static const xb::GuestVTable kVT_IMaterialSystemStub[] = {{0, 126, kSlots_IMaterialSystemStub_0}};
@@ -10550,911 +10315,5 @@ static const xb::BaseInfo kBases_IMaterialSystemStub[] = {
 };
 static xb::IfaceState kState_IMaterialSystemStub;
 const xb::IfaceInfo IF_IMaterialSystemStub = {"IMaterialSystemStub", 4, 1, kVT_IMaterialSystemStub, nullptr, nullptr, 1, kBases_IMaterialSystemStub, &kState_IMaterialSystemStub};
-
-// ==== IMaterialVar (g2h+h2g) ========================================
-static uint32_t g2h_IMaterialVar_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialVar>(t, 0, "IMaterialVar::GetTextureValue", false);
-    if (!self) return xb::bad_this(t, "IMaterialVar::GetTextureValue", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::ITexture *>(static_cast<const ::ITexture *>((static_cast<::IMaterialVar *>(self)->GetTextureValue()))), IF_ITexture));
-    XB_CATCH(t, "IMaterialVar::GetTextureValue")
-    return 0;
-}
-static uint32_t g2h_IMaterialVar_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialVar>(t, 0, "IMaterialVar::GetName", false);
-    if (!self) return xb::bad_this(t, "IMaterialVar::GetName", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::IMaterialVar *>(self)->GetName()));
-    XB_CATCH(t, "IMaterialVar::GetName")
-    return 0;
-}
-static uint32_t g2h_IMaterialVar_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialVar>(t, 0, "IMaterialVar::GetNameAsSymbol", false);
-    if (!self) return xb::bad_this(t, "IMaterialVar::GetNameAsSymbol", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialVar *>(self)->GetNameAsSymbol()));
-    XB_CATCH(t, "IMaterialVar::GetNameAsSymbol")
-    return 0;
-}
-static uint32_t g2h_IMaterialVar_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialVar>(t, 0, "IMaterialVar::SetFloatValue", false);
-    if (!self) return xb::bad_this(t, "IMaterialVar::SetFloatValue", 4, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    XB_TRY
-        static_cast<::IMaterialVar *>(self)->SetFloatValue((float)p0);
-    XB_CATCH(t, "IMaterialVar::SetFloatValue")
-    return 4;
-}
-static uint32_t g2h_IMaterialVar_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialVar>(t, 0, "IMaterialVar::SetIntValue", false);
-    if (!self) return xb::bad_this(t, "IMaterialVar::SetIntValue", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IMaterialVar *>(self)->SetIntValue((int)p0);
-    XB_CATCH(t, "IMaterialVar::SetIntValue")
-    return 4;
-}
-static uint32_t g2h_IMaterialVar_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialVar>(t, 0, "IMaterialVar::SetStringValue", false);
-    if (!self) return xb::bad_this(t, "IMaterialVar::SetStringValue", 4, xb::RET_NONE);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IMaterialVar *>(self)->SetStringValue((const char *)p0);
-    XB_CATCH(t, "IMaterialVar::SetStringValue")
-    return 4;
-}
-static uint32_t g2h_IMaterialVar_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialVar>(t, 0, "IMaterialVar::GetStringValue", false);
-    if (!self) return xb::bad_this(t, "IMaterialVar::GetStringValue", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::intern(static_cast<::IMaterialVar *>(self)->GetStringValue()));
-    XB_CATCH(t, "IMaterialVar::GetStringValue")
-    return 0;
-}
-static uint32_t g2h_IMaterialVar_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialVar>(t, 0, "IMaterialVar::SetFourCCValue", false);
-    if (!self) return xb::bad_this(t, "IMaterialVar::SetFourCCValue", 8, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
-    auto p1 = (void *)xb::opaque_to_host(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IMaterialVar *>(self)->SetFourCCValue((IMaterialVar::FourCC)p0, p1);
-    XB_CATCH(t, "IMaterialVar::SetFourCCValue")
-    return 8;
-}
-static std::atomic<uint32_t> n_u_IMaterialVar_0_8{0};
-static const xb::UnsupportedInfo u_IMaterialVar_0_8 = {"IMaterialVar", "GetFourCCValue", "param 0 type (IMaterialVar::FourCC *): pointer to IMaterialVar::FourCC with different width", 8, 8, xb::RET_NONE, false, &n_u_IMaterialVar_0_8};
-static uint32_t g2h_IMaterialVar_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialVar>(t, 0, "IMaterialVar::SetVecValue", false);
-    if (!self) return xb::bad_this(t, "IMaterialVar::SetVecValue", 16, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
-    float p3; { uint32_t w = xb::arg(t, 3); memcpy(&p3, &w, 4); }
-    XB_TRY
-        static_cast<::IMaterialVar *>(self)->SetVecValue((float)p0, (float)p1, (float)p2, (float)p3);
-    XB_CATCH(t, "IMaterialVar::SetVecValue")
-    return 16;
-}
-static uint32_t g2h_IMaterialVar_0_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialVar>(t, 0, "IMaterialVar::SetVecValue", false);
-    if (!self) return xb::bad_this(t, "IMaterialVar::SetVecValue", 12, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
-    XB_TRY
-        static_cast<::IMaterialVar *>(self)->SetVecValue((float)p0, (float)p1, (float)p2);
-    XB_CATCH(t, "IMaterialVar::SetVecValue")
-    return 12;
-}
-static uint32_t g2h_IMaterialVar_0_11(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialVar>(t, 0, "IMaterialVar::SetVecValue", false);
-    if (!self) return xb::bad_this(t, "IMaterialVar::SetVecValue", 8, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    XB_TRY
-        static_cast<::IMaterialVar *>(self)->SetVecValue((float)p0, (float)p1);
-    XB_CATCH(t, "IMaterialVar::SetVecValue")
-    return 8;
-}
-static uint32_t g2h_IMaterialVar_0_12(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialVar>(t, 0, "IMaterialVar::SetVecValue", false);
-    if (!self) return xb::bad_this(t, "IMaterialVar::SetVecValue", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<const float>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IMaterialVar *>(self)->SetVecValue(p0, (int)p1);
-    XB_CATCH(t, "IMaterialVar::SetVecValue")
-    return 8;
-}
-static uint32_t g2h_IMaterialVar_0_13(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialVar>(t, 0, "IMaterialVar::GetLinearVecValue", false);
-    if (!self) return xb::bad_this(t, "IMaterialVar::GetLinearVecValue", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<float>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IMaterialVar *>(self)->GetLinearVecValue(p0, (int)p1);
-    XB_CATCH(t, "IMaterialVar::GetLinearVecValue")
-    return 8;
-}
-static uint32_t g2h_IMaterialVar_0_14(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialVar>(t, 0, "IMaterialVar::SetTextureValue", false);
-    if (!self) return xb::bad_this(t, "IMaterialVar::SetTextureValue", 4, xb::RET_NONE);
-    auto *p0 = xb::to_host<::ITexture>(xb::arg(t, 0), IF_ITexture);
-    XB_TRY
-        static_cast<::IMaterialVar *>(self)->SetTextureValue(p0);
-    XB_CATCH(t, "IMaterialVar::SetTextureValue")
-    return 4;
-}
-static uint32_t g2h_IMaterialVar_0_15(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialVar>(t, 0, "IMaterialVar::GetMaterialValue", false);
-    if (!self) return xb::bad_this(t, "IMaterialVar::GetMaterialValue", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>((static_cast<::IMaterialVar *>(self)->GetMaterialValue()))), IF_IMaterial));
-    XB_CATCH(t, "IMaterialVar::GetMaterialValue")
-    return 0;
-}
-static uint32_t g2h_IMaterialVar_0_16(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialVar>(t, 0, "IMaterialVar::SetMaterialValue", false);
-    if (!self) return xb::bad_this(t, "IMaterialVar::SetMaterialValue", 4, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IMaterial>(xb::arg(t, 0), IF_IMaterial);
-    XB_TRY
-        static_cast<::IMaterialVar *>(self)->SetMaterialValue(p0);
-    XB_CATCH(t, "IMaterialVar::SetMaterialValue")
-    return 4;
-}
-static uint32_t g2h_IMaterialVar_0_17(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialVar>(t, 0, "IMaterialVar::IsDefined", false);
-    if (!self) return xb::bad_this(t, "IMaterialVar::IsDefined", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IMaterialVar *>(self)->IsDefined()) ? 1u : 0u);
-    XB_CATCH(t, "IMaterialVar::IsDefined")
-    return 0;
-}
-static uint32_t g2h_IMaterialVar_0_18(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialVar>(t, 0, "IMaterialVar::SetUndefined", false);
-    if (!self) return xb::bad_this(t, "IMaterialVar::SetUndefined", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IMaterialVar *>(self)->SetUndefined();
-    XB_CATCH(t, "IMaterialVar::SetUndefined")
-    return 0;
-}
-static uint32_t g2h_IMaterialVar_0_19(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialVar>(t, 0, "IMaterialVar::SetMatrixValue", false);
-    if (!self) return xb::bad_this(t, "IMaterialVar::SetMatrixValue", 4, xb::RET_NONE);
-    auto *p0 = xb::gptr<const VMatrix>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IMaterialVar *>(self)->SetMatrixValue(*p0);
-    XB_CATCH(t, "IMaterialVar::SetMatrixValue")
-    return 4;
-}
-static uint32_t g2h_IMaterialVar_0_20(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialVar>(t, 0, "IMaterialVar::GetMatrixValue", false);
-    if (!self) return xb::bad_this(t, "IMaterialVar::GetMatrixValue", 0, xb::RET_U32);
-    XB_TRY
-        { const VMatrix &r_ = static_cast<::IMaterialVar *>(self)->GetMatrixValue(); x86b_gptr g_ = x86b_guest(&r_); xb::ret_u32(t, g_ ? g_ : xb::ret_slot(&r_, sizeof(r_))); }
-    XB_CATCH(t, "IMaterialVar::GetMatrixValue")
-    return 0;
-}
-static uint32_t g2h_IMaterialVar_0_21(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialVar>(t, 0, "IMaterialVar::MatrixIsIdentity", false);
-    if (!self) return xb::bad_this(t, "IMaterialVar::MatrixIsIdentity", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IMaterialVar *>(self)->MatrixIsIdentity()) ? 1u : 0u);
-    XB_CATCH(t, "IMaterialVar::MatrixIsIdentity")
-    return 0;
-}
-static uint32_t g2h_IMaterialVar_0_22(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialVar>(t, 0, "IMaterialVar::CopyFrom", false);
-    if (!self) return xb::bad_this(t, "IMaterialVar::CopyFrom", 4, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IMaterialVar>(xb::arg(t, 0), IF_IMaterialVar);
-    XB_TRY
-        static_cast<::IMaterialVar *>(self)->CopyFrom(p0);
-    XB_CATCH(t, "IMaterialVar::CopyFrom")
-    return 4;
-}
-static uint32_t g2h_IMaterialVar_0_23(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialVar>(t, 0, "IMaterialVar::SetValueAutodetectType", false);
-    if (!self) return xb::bad_this(t, "IMaterialVar::SetValueAutodetectType", 4, xb::RET_NONE);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IMaterialVar *>(self)->SetValueAutodetectType((const char *)p0);
-    XB_CATCH(t, "IMaterialVar::SetValueAutodetectType")
-    return 4;
-}
-static uint32_t g2h_IMaterialVar_0_24(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialVar>(t, 0, "IMaterialVar::GetOwningMaterial", false);
-    if (!self) return xb::bad_this(t, "IMaterialVar::GetOwningMaterial", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>((static_cast<::IMaterialVar *>(self)->GetOwningMaterial()))), IF_IMaterial));
-    XB_CATCH(t, "IMaterialVar::GetOwningMaterial")
-    return 0;
-}
-static uint32_t g2h_IMaterialVar_0_25(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialVar>(t, 0, "IMaterialVar::SetVecComponentValue", false);
-    if (!self) return xb::bad_this(t, "IMaterialVar::SetVecComponentValue", 8, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IMaterialVar *>(self)->SetVecComponentValue((float)p0, (int)p1);
-    XB_CATCH(t, "IMaterialVar::SetVecComponentValue")
-    return 8;
-}
-static std::atomic<uint32_t> n_u_IMaterialVar_0_26{0};
-static const xb::UnsupportedInfo u_IMaterialVar_0_26 = {"IMaterialVar", "GetIntValueInternal", "host method is protected", 26, 0, xb::RET_U32, false, &n_u_IMaterialVar_0_26};
-static std::atomic<uint32_t> n_u_IMaterialVar_0_27{0};
-static const xb::UnsupportedInfo u_IMaterialVar_0_27 = {"IMaterialVar", "GetFloatValueInternal", "host method is protected", 27, 0, xb::RET_FLOAT, false, &n_u_IMaterialVar_0_27};
-static std::atomic<uint32_t> n_u_IMaterialVar_0_28{0};
-static const xb::UnsupportedInfo u_IMaterialVar_0_28 = {"IMaterialVar", "GetVecValueInternal", "host method is protected", 28, 8, xb::RET_NONE, false, &n_u_IMaterialVar_0_28};
-static std::atomic<uint32_t> n_u_IMaterialVar_0_29{0};
-static const xb::UnsupportedInfo u_IMaterialVar_0_29 = {"IMaterialVar", "GetVecValueInternal", "host method is protected", 29, 0, xb::RET_U32, false, &n_u_IMaterialVar_0_29};
-static std::atomic<uint32_t> n_u_IMaterialVar_0_30{0};
-static const xb::UnsupportedInfo u_IMaterialVar_0_30 = {"IMaterialVar", "VectorSizeInternal", "host method is protected", 30, 0, xb::RET_U32, false, &n_u_IMaterialVar_0_30};
-static const xb::GuestSlot kSlots_IMaterialVar_0[] = {
-    {g2h_IMaterialVar_0_0, nullptr, "IMaterialVar::GetTextureValue"},
-    {g2h_IMaterialVar_0_1, nullptr, "IMaterialVar::GetName"},
-    {g2h_IMaterialVar_0_2, nullptr, "IMaterialVar::GetNameAsSymbol"},
-    {g2h_IMaterialVar_0_3, nullptr, "IMaterialVar::SetFloatValue"},
-    {g2h_IMaterialVar_0_4, nullptr, "IMaterialVar::SetIntValue"},
-    {g2h_IMaterialVar_0_5, nullptr, "IMaterialVar::SetStringValue"},
-    {g2h_IMaterialVar_0_6, nullptr, "IMaterialVar::GetStringValue"},
-    {g2h_IMaterialVar_0_7, nullptr, "IMaterialVar::SetFourCCValue"},
-    {xb::g2h_unsupported, &u_IMaterialVar_0_8, "IMaterialVar::GetFourCCValue"},
-    {g2h_IMaterialVar_0_9, nullptr, "IMaterialVar::SetVecValue"},
-    {g2h_IMaterialVar_0_10, nullptr, "IMaterialVar::SetVecValue"},
-    {g2h_IMaterialVar_0_11, nullptr, "IMaterialVar::SetVecValue"},
-    {g2h_IMaterialVar_0_12, nullptr, "IMaterialVar::SetVecValue"},
-    {g2h_IMaterialVar_0_13, nullptr, "IMaterialVar::GetLinearVecValue"},
-    {g2h_IMaterialVar_0_14, nullptr, "IMaterialVar::SetTextureValue"},
-    {g2h_IMaterialVar_0_15, nullptr, "IMaterialVar::GetMaterialValue"},
-    {g2h_IMaterialVar_0_16, nullptr, "IMaterialVar::SetMaterialValue"},
-    {g2h_IMaterialVar_0_17, nullptr, "IMaterialVar::IsDefined"},
-    {g2h_IMaterialVar_0_18, nullptr, "IMaterialVar::SetUndefined"},
-    {g2h_IMaterialVar_0_19, nullptr, "IMaterialVar::SetMatrixValue"},
-    {g2h_IMaterialVar_0_20, nullptr, "IMaterialVar::GetMatrixValue"},
-    {g2h_IMaterialVar_0_21, nullptr, "IMaterialVar::MatrixIsIdentity"},
-    {g2h_IMaterialVar_0_22, nullptr, "IMaterialVar::CopyFrom"},
-    {g2h_IMaterialVar_0_23, nullptr, "IMaterialVar::SetValueAutodetectType"},
-    {g2h_IMaterialVar_0_24, nullptr, "IMaterialVar::GetOwningMaterial"},
-    {g2h_IMaterialVar_0_25, nullptr, "IMaterialVar::SetVecComponentValue"},
-    {xb::g2h_unsupported, &u_IMaterialVar_0_26, "IMaterialVar::GetIntValueInternal"},
-    {xb::g2h_unsupported, &u_IMaterialVar_0_27, "IMaterialVar::GetFloatValueInternal"},
-    {xb::g2h_unsupported, &u_IMaterialVar_0_28, "IMaterialVar::GetVecValueInternal"},
-    {xb::g2h_unsupported, &u_IMaterialVar_0_29, "IMaterialVar::GetVecValueInternal"},
-    {xb::g2h_unsupported, &u_IMaterialVar_0_30, "IMaterialVar::VectorSizeInternal"},
-};
-static const xb::GuestVTable kVT_IMaterialVar[] = {{0, 31, kSlots_IMaterialVar_0}};
-struct HP_IMaterialVar final : public ::IMaterialVar, public xb::HostProxy {
-    explicit HP_IMaterialVar(x86b_gptr g) : xb::HostProxy(g, &IF_IMaterialVar) {}
-    ~HP_IMaterialVar() { host_proxy_destroyed(this, 0, -1); }
-    auto GetTextureValue() -> ITexture * override {
-        xb::Call c(this, 0, 0, "IMaterialVar::GetTextureValue", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::ITexture>(r.u32, IF_ITexture);
-    }
-    auto GetName() const -> const char * override {
-        xb::Call c(this, 0, 1, "IMaterialVar::GetName", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto GetNameAsSymbol() const -> MaterialVarSym_t override {
-        xb::Call c(this, 0, 2, "IMaterialVar::GetNameAsSymbol", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (MaterialVarSym_t)((uint16_t)(r.u32));
-    }
-    auto SetFloatValue(float a0) -> void override {
-        xb::Call c(this, 0, 3, "IMaterialVar::SetFloatValue", false);
-        c.f32((float)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetIntValue(int a0) -> void override {
-        xb::Call c(this, 0, 4, "IMaterialVar::SetIntValue", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetStringValue(const char * a0) -> void override {
-        xb::Call c(this, 0, 5, "IMaterialVar::SetStringValue", false);
-        c.ptr(c.str(a0));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetStringValue() const -> const char * override {
-        xb::Call c(this, 0, 6, "IMaterialVar::GetStringValue", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto SetFourCCValue(IMaterialVar::FourCC a0, void * a1) -> void override {
-        xb::Call c(this, 0, 7, "IMaterialVar::SetFourCCValue", false);
-        c.u32(xb::narrow((uint64_t)a0, false, "IMaterialVar::SetFourCCValue"));
-        c.u32(xb::opaque_to_guest((const void *)a1));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetFourCCValue(IMaterialVar::FourCC * a0, void ** a1) -> void override {
-        xb::h2g_unsupported("IMaterialVar", "GetFourCCValue", "param 0 type (IMaterialVar::FourCC *): pointer to IMaterialVar::FourCC with different width", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto SetVecValue(const float * a0, int a1) -> void override {
-        xb::Call c(this, 0, 12, "IMaterialVar::SetVecValue", false);
-        c.ptr(c.in((const void *)a0, sizeof(const float) * (size_t)(1)));
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetVecValue(float a0, float a1) -> void override {
-        xb::Call c(this, 0, 11, "IMaterialVar::SetVecValue", false);
-        c.f32((float)a0);
-        c.f32((float)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetVecValue(float a0, float a1, float a2) -> void override {
-        xb::Call c(this, 0, 10, "IMaterialVar::SetVecValue", false);
-        c.f32((float)a0);
-        c.f32((float)a1);
-        c.f32((float)a2);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetVecValue(float a0, float a1, float a2, float a3) -> void override {
-        xb::Call c(this, 0, 9, "IMaterialVar::SetVecValue", false);
-        c.f32((float)a0);
-        c.f32((float)a1);
-        c.f32((float)a2);
-        c.f32((float)a3);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetLinearVecValue(float * a0, int a1) const -> void override {
-        xb::Call c(this, 0, 13, "IMaterialVar::GetLinearVecValue", false);
-        c.ptr(c.inout((void *)a0, sizeof(float) * (size_t)(1)));
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetTextureValue(ITexture * a0) -> void override {
-        xb::Call c(this, 0, 14, "IMaterialVar::SetTextureValue", false);
-        c.u32(xb::to_guest(const_cast<::ITexture *>(static_cast<const ::ITexture *>(a0)), IF_ITexture));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetMaterialValue() -> IMaterial * override {
-        xb::Call c(this, 0, 15, "IMaterialVar::GetMaterialValue", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IMaterial>(r.u32, IF_IMaterial);
-    }
-    auto SetMaterialValue(IMaterial * a0) -> void override {
-        xb::Call c(this, 0, 16, "IMaterialVar::SetMaterialValue", false);
-        c.u32(xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>(a0)), IF_IMaterial));
-        c.run(X86B_RET_NONE);
-    }
-    auto IsDefined() const -> bool override {
-        xb::Call c(this, 0, 17, "IMaterialVar::IsDefined", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SetUndefined() -> void override {
-        xb::Call c(this, 0, 18, "IMaterialVar::SetUndefined", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetMatrixValue(const VMatrix & a0) -> void override {
-        xb::Call c(this, 0, 19, "IMaterialVar::SetMatrixValue", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const VMatrix) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetMatrixValue() -> const VMatrix & override {
-        xb::Call c(this, 0, 20, "IMaterialVar::GetMatrixValue", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return *xb::gptr<const VMatrix>(r.u32);
-    }
-    auto MatrixIsIdentity() const -> bool override {
-        xb::Call c(this, 0, 21, "IMaterialVar::MatrixIsIdentity", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto CopyFrom(IMaterialVar * a0) -> void override {
-        xb::Call c(this, 0, 22, "IMaterialVar::CopyFrom", false);
-        c.u32(xb::to_guest(const_cast<::IMaterialVar *>(static_cast<const ::IMaterialVar *>(a0)), IF_IMaterialVar));
-        c.run(X86B_RET_NONE);
-    }
-    auto SetValueAutodetectType(const char * a0) -> void override {
-        xb::Call c(this, 0, 23, "IMaterialVar::SetValueAutodetectType", false);
-        c.ptr(c.str(a0));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetOwningMaterial() -> IMaterial * override {
-        xb::Call c(this, 0, 24, "IMaterialVar::GetOwningMaterial", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IMaterial>(r.u32, IF_IMaterial);
-    }
-    auto SetVecComponentValue(float a0, int a1) -> void override {
-        xb::Call c(this, 0, 25, "IMaterialVar::SetVecComponentValue", false);
-        c.f32((float)a0);
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetIntValueInternal() const -> int override {
-        xb::Call c(this, 0, 26, "IMaterialVar::GetIntValueInternal", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetFloatValueInternal() const -> float override {
-        xb::Call c(this, 0, 27, "IMaterialVar::GetFloatValueInternal", false);
-        x86b_value r = c.run(X86B_RET_FLOAT);
-        return (float)r.f;
-    }
-    auto GetVecValueInternal() const -> const float * override {
-        xb::Call c(this, 0, 29, "IMaterialVar::GetVecValueInternal", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::gptr<const float>(r.u32);
-    }
-    auto GetVecValueInternal(float * a0, int a1) const -> void override {
-        xb::Call c(this, 0, 28, "IMaterialVar::GetVecValueInternal", false);
-        c.ptr(c.inout((void *)a0, sizeof(float) * (size_t)(1)));
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto VectorSizeInternal() const -> int override {
-        xb::Call c(this, 0, 30, "IMaterialVar::VectorSizeInternal", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-};
-static void *make_host_IMaterialVar(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IMaterialVar(g); *base = p; return static_cast<::IMaterialVar *>(p); }
-static void destroy_host_IMaterialVar(xb::HostProxy *base) { delete static_cast<HP_IMaterialVar *>(base); }
-static xb::IfaceState kState_IMaterialVar;
-const xb::IfaceInfo IF_IMaterialVar = {"IMaterialVar", 32, 1, kVT_IMaterialVar, make_host_IMaterialVar, destroy_host_IMaterialVar, 0, nullptr, &kState_IMaterialVar};
-
-// ==== IMesh (g2h+h2g) ========================================
-static std::atomic<uint32_t> n_u_IMesh_0_0{0};
-static const xb::UnsupportedInfo u_IMesh_0_0 = {"IMesh", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IMesh_0_0};
-static uint32_t g2h_IMesh_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMesh>(t, 0, "IMesh::VertexCount", false);
-    if (!self) return xb::bad_this(t, "IMesh::VertexCount", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVertexBuffer *>(self)->VertexCount()));
-    XB_CATCH(t, "IMesh::VertexCount")
-    return 0;
-}
-static uint32_t g2h_IMesh_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMesh>(t, 0, "IMesh::GetVertexFormat", false);
-    if (!self) return xb::bad_this(t, "IMesh::GetVertexFormat", 0, xb::RET_U64);
-    XB_TRY
-        xb::ret_u64(t, (uint64_t)(static_cast<::IVertexBuffer *>(self)->GetVertexFormat()));
-    XB_CATCH(t, "IMesh::GetVertexFormat")
-    return 0;
-}
-static uint32_t g2h_IMesh_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMesh>(t, 0, "IMesh::IsDynamic", false);
-    if (!self) return xb::bad_this(t, "IMesh::IsDynamic", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVertexBuffer *>(self)->IsDynamic()) ? 1u : 0u);
-    XB_CATCH(t, "IMesh::IsDynamic")
-    return 0;
-}
-static uint32_t g2h_IMesh_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMesh>(t, 0, "IMesh::BeginCastBuffer", false);
-    if (!self) return xb::bad_this(t, "IMesh::BeginCastBuffer", 8, xb::RET_NONE);
-    uint64_t p0 = xb::arg(t, 0) | (uint64_t(xb::arg(t, 1)) << 32);
-    XB_TRY
-        static_cast<::IVertexBuffer *>(self)->BeginCastBuffer((VertexFormat_t)p0);
-    XB_CATCH(t, "IMesh::BeginCastBuffer")
-    return 8;
-}
-static uint32_t g2h_IMesh_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMesh>(t, 0, "IMesh::EndCastBuffer", false);
-    if (!self) return xb::bad_this(t, "IMesh::EndCastBuffer", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IVertexBuffer *>(self)->EndCastBuffer();
-    XB_CATCH(t, "IMesh::EndCastBuffer")
-    return 0;
-}
-static uint32_t g2h_IMesh_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMesh>(t, 0, "IMesh::GetRoomRemaining", false);
-    if (!self) return xb::bad_this(t, "IMesh::GetRoomRemaining", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVertexBuffer *>(self)->GetRoomRemaining()));
-    XB_CATCH(t, "IMesh::GetRoomRemaining")
-    return 0;
-}
-static std::atomic<uint32_t> n_u_IMesh_0_7{0};
-static const xb::UnsupportedInfo u_IMesh_0_7 = {"IMesh", "Lock", "param 2 desc (VertexDesc_t &): pointer to VertexDesc_t with different layout", 7, 12, xb::RET_U32, false, &n_u_IMesh_0_7};
-static std::atomic<uint32_t> n_u_IMesh_0_8{0};
-static const xb::UnsupportedInfo u_IMesh_0_8 = {"IMesh", "Unlock", "param 1 desc (VertexDesc_t &): pointer to VertexDesc_t with different layout", 8, 8, xb::RET_NONE, false, &n_u_IMesh_0_8};
-static std::atomic<uint32_t> n_u_IMesh_0_9{0};
-static const xb::UnsupportedInfo u_IMesh_0_9 = {"IMesh", "Spew", "param 1 desc (const VertexDesc_t &): pointer to VertexDesc_t with different layout", 9, 8, xb::RET_NONE, false, &n_u_IMesh_0_9};
-static std::atomic<uint32_t> n_u_IMesh_0_10{0};
-static const xb::UnsupportedInfo u_IMesh_0_10 = {"IMesh", "ValidateData", "param 1 desc (const VertexDesc_t &): pointer to VertexDesc_t with different layout", 10, 8, xb::RET_NONE, false, &n_u_IMesh_0_10};
-static uint32_t g2h_IMesh_0_11(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMesh>(t, 0, "IMesh::SetPrimitiveType", false);
-    if (!self) return xb::bad_this(t, "IMesh::SetPrimitiveType", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IMesh *>(self)->SetPrimitiveType((MaterialPrimitiveType_t)p0);
-    XB_CATCH(t, "IMesh::SetPrimitiveType")
-    return 4;
-}
-static uint32_t g2h_IMesh_0_12(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMesh>(t, 0, "IMesh::Draw", false);
-    if (!self) return xb::bad_this(t, "IMesh::Draw", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<CPrimList>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IMesh *>(self)->Draw(p0, (int)p1);
-    XB_CATCH(t, "IMesh::Draw")
-    return 8;
-}
-static uint32_t g2h_IMesh_0_13(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMesh>(t, 0, "IMesh::Draw", false);
-    if (!self) return xb::bad_this(t, "IMesh::Draw", 8, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IMesh *>(self)->Draw((int)p0, (int)p1);
-    XB_CATCH(t, "IMesh::Draw")
-    return 8;
-}
-static uint32_t g2h_IMesh_0_14(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMesh>(t, 0, "IMesh::SetColorMesh", false);
-    if (!self) return xb::bad_this(t, "IMesh::SetColorMesh", 8, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IMesh>(xb::arg(t, 0), IF_IMesh);
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IMesh *>(self)->SetColorMesh(p0, (int)p1);
-    XB_CATCH(t, "IMesh::SetColorMesh")
-    return 8;
-}
-static std::atomic<uint32_t> n_u_IMesh_0_15{0};
-static const xb::UnsupportedInfo u_IMesh_0_15 = {"IMesh", "CopyToMeshBuilder", "param 5 builder (CMeshBuilder &): pointer to CMeshBuilder with different layout", 15, 24, xb::RET_NONE, false, &n_u_IMesh_0_15};
-static std::atomic<uint32_t> n_u_IMesh_0_16{0};
-static const xb::UnsupportedInfo u_IMesh_0_16 = {"IMesh", "Spew", "param 2 desc (const MeshDesc_t &): pointer to MeshDesc_t with different layout", 16, 12, xb::RET_NONE, false, &n_u_IMesh_0_16};
-static std::atomic<uint32_t> n_u_IMesh_0_17{0};
-static const xb::UnsupportedInfo u_IMesh_0_17 = {"IMesh", "ValidateData", "param 2 desc (const MeshDesc_t &): pointer to MeshDesc_t with different layout", 17, 12, xb::RET_NONE, false, &n_u_IMesh_0_17};
-static std::atomic<uint32_t> n_u_IMesh_0_18{0};
-static const xb::UnsupportedInfo u_IMesh_0_18 = {"IMesh", "LockMesh", "param 2 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout", 18, 12, xb::RET_NONE, false, &n_u_IMesh_0_18};
-static std::atomic<uint32_t> n_u_IMesh_0_19{0};
-static const xb::UnsupportedInfo u_IMesh_0_19 = {"IMesh", "ModifyBegin", "param 4 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout", 19, 20, xb::RET_NONE, false, &n_u_IMesh_0_19};
-static std::atomic<uint32_t> n_u_IMesh_0_20{0};
-static const xb::UnsupportedInfo u_IMesh_0_20 = {"IMesh", "ModifyEnd", "param 0 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout", 20, 4, xb::RET_NONE, false, &n_u_IMesh_0_20};
-static std::atomic<uint32_t> n_u_IMesh_0_21{0};
-static const xb::UnsupportedInfo u_IMesh_0_21 = {"IMesh", "UnlockMesh", "param 2 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout", 21, 12, xb::RET_NONE, false, &n_u_IMesh_0_21};
-static std::atomic<uint32_t> n_u_IMesh_0_22{0};
-static const xb::UnsupportedInfo u_IMesh_0_22 = {"IMesh", "ModifyBeginEx", "param 5 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout", 22, 24, xb::RET_NONE, false, &n_u_IMesh_0_22};
-static uint32_t g2h_IMesh_0_23(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMesh>(t, 0, "IMesh::SetFlexMesh", false);
-    if (!self) return xb::bad_this(t, "IMesh::SetFlexMesh", 8, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IMesh>(xb::arg(t, 0), IF_IMesh);
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IMesh *>(self)->SetFlexMesh(p0, (int)p1);
-    XB_CATCH(t, "IMesh::SetFlexMesh")
-    return 8;
-}
-static uint32_t g2h_IMesh_0_24(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMesh>(t, 0, "IMesh::DisableFlexMesh", false);
-    if (!self) return xb::bad_this(t, "IMesh::DisableFlexMesh", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IMesh *>(self)->DisableFlexMesh();
-    XB_CATCH(t, "IMesh::DisableFlexMesh")
-    return 0;
-}
-static uint32_t g2h_IMesh_0_25(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMesh>(t, 0, "IMesh::MarkAsDrawn", false);
-    if (!self) return xb::bad_this(t, "IMesh::MarkAsDrawn", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IMesh *>(self)->MarkAsDrawn();
-    XB_CATCH(t, "IMesh::MarkAsDrawn")
-    return 0;
-}
-static uint32_t g2h_IMesh_0_26(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMesh>(t, 0, "IMesh::ComputeMemoryUsed", false);
-    if (!self) return xb::bad_this(t, "IMesh::ComputeMemoryUsed", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IMesh *>(self)->ComputeMemoryUsed()));
-    XB_CATCH(t, "IMesh::ComputeMemoryUsed")
-    return 0;
-}
-static std::atomic<uint32_t> n_u_IMesh_4_0{0};
-static const xb::UnsupportedInfo u_IMesh_4_0 = {"IMesh", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IMesh_4_0};
-static uint32_t g2h_IMesh_4_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMesh>(t, 4, "IMesh::IndexCount", false);
-    if (!self) return xb::bad_this(t, "IMesh::IndexCount", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IIndexBuffer *>(self)->IndexCount()));
-    XB_CATCH(t, "IMesh::IndexCount")
-    return 0;
-}
-static uint32_t g2h_IMesh_4_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMesh>(t, 4, "IMesh::IndexFormat", false);
-    if (!self) return xb::bad_this(t, "IMesh::IndexFormat", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IIndexBuffer *>(self)->IndexFormat()));
-    XB_CATCH(t, "IMesh::IndexFormat")
-    return 0;
-}
-static uint32_t g2h_IMesh_4_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMesh>(t, 4, "IMesh::IsDynamic", false);
-    if (!self) return xb::bad_this(t, "IMesh::IsDynamic", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVertexBuffer *>(self)->IsDynamic()) ? 1u : 0u);
-    XB_CATCH(t, "IMesh::IsDynamic")
-    return 0;
-}
-static uint32_t g2h_IMesh_4_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMesh>(t, 4, "IMesh::BeginCastBuffer", false);
-    if (!self) return xb::bad_this(t, "IMesh::BeginCastBuffer", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IIndexBuffer *>(self)->BeginCastBuffer((MaterialIndexFormat_t)p0);
-    XB_CATCH(t, "IMesh::BeginCastBuffer")
-    return 4;
-}
-static uint32_t g2h_IMesh_4_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMesh>(t, 4, "IMesh::EndCastBuffer", false);
-    if (!self) return xb::bad_this(t, "IMesh::EndCastBuffer", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IVertexBuffer *>(self)->EndCastBuffer();
-    XB_CATCH(t, "IMesh::EndCastBuffer")
-    return 0;
-}
-static uint32_t g2h_IMesh_4_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMesh>(t, 4, "IMesh::GetRoomRemaining", false);
-    if (!self) return xb::bad_this(t, "IMesh::GetRoomRemaining", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVertexBuffer *>(self)->GetRoomRemaining()));
-    XB_CATCH(t, "IMesh::GetRoomRemaining")
-    return 0;
-}
-static std::atomic<uint32_t> n_u_IMesh_4_7{0};
-static const xb::UnsupportedInfo u_IMesh_4_7 = {"IMesh", "Lock", "param 2 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout", 7, 12, xb::RET_U32, false, &n_u_IMesh_4_7};
-static std::atomic<uint32_t> n_u_IMesh_4_8{0};
-static const xb::UnsupportedInfo u_IMesh_4_8 = {"IMesh", "Unlock", "param 1 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout", 8, 8, xb::RET_NONE, false, &n_u_IMesh_4_8};
-static std::atomic<uint32_t> n_u_IMesh_4_9{0};
-static const xb::UnsupportedInfo u_IMesh_4_9 = {"IMesh", "ModifyBegin", "param 3 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout", 9, 16, xb::RET_NONE, false, &n_u_IMesh_4_9};
-static std::atomic<uint32_t> n_u_IMesh_4_10{0};
-static const xb::UnsupportedInfo u_IMesh_4_10 = {"IMesh", "ModifyEnd", "param 0 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout", 10, 4, xb::RET_NONE, false, &n_u_IMesh_4_10};
-static std::atomic<uint32_t> n_u_IMesh_4_11{0};
-static const xb::UnsupportedInfo u_IMesh_4_11 = {"IMesh", "Spew", "param 1 desc (const IndexDesc_t &): pointer to IndexDesc_t with different layout", 11, 8, xb::RET_NONE, false, &n_u_IMesh_4_11};
-static std::atomic<uint32_t> n_u_IMesh_4_12{0};
-static const xb::UnsupportedInfo u_IMesh_4_12 = {"IMesh", "ValidateData", "param 1 desc (const IndexDesc_t &): pointer to IndexDesc_t with different layout", 12, 8, xb::RET_NONE, false, &n_u_IMesh_4_12};
-static const xb::GuestSlot kSlots_IMesh_0[] = {
-    {xb::g2h_unsupported, &u_IMesh_0_0, "IMesh::~"},
-    {g2h_IMesh_0_1, nullptr, "IMesh::VertexCount"},
-    {g2h_IMesh_0_2, nullptr, "IMesh::GetVertexFormat"},
-    {g2h_IMesh_0_3, nullptr, "IMesh::IsDynamic"},
-    {g2h_IMesh_0_4, nullptr, "IMesh::BeginCastBuffer"},
-    {g2h_IMesh_0_5, nullptr, "IMesh::EndCastBuffer"},
-    {g2h_IMesh_0_6, nullptr, "IMesh::GetRoomRemaining"},
-    {xb::g2h_unsupported, &u_IMesh_0_7, "IMesh::Lock"},
-    {xb::g2h_unsupported, &u_IMesh_0_8, "IMesh::Unlock"},
-    {xb::g2h_unsupported, &u_IMesh_0_9, "IMesh::Spew"},
-    {xb::g2h_unsupported, &u_IMesh_0_10, "IMesh::ValidateData"},
-    {g2h_IMesh_0_11, nullptr, "IMesh::SetPrimitiveType"},
-    {g2h_IMesh_0_12, nullptr, "IMesh::Draw"},
-    {g2h_IMesh_0_13, nullptr, "IMesh::Draw"},
-    {g2h_IMesh_0_14, nullptr, "IMesh::SetColorMesh"},
-    {xb::g2h_unsupported, &u_IMesh_0_15, "IMesh::CopyToMeshBuilder"},
-    {xb::g2h_unsupported, &u_IMesh_0_16, "IMesh::Spew"},
-    {xb::g2h_unsupported, &u_IMesh_0_17, "IMesh::ValidateData"},
-    {xb::g2h_unsupported, &u_IMesh_0_18, "IMesh::LockMesh"},
-    {xb::g2h_unsupported, &u_IMesh_0_19, "IMesh::ModifyBegin"},
-    {xb::g2h_unsupported, &u_IMesh_0_20, "IMesh::ModifyEnd"},
-    {xb::g2h_unsupported, &u_IMesh_0_21, "IMesh::UnlockMesh"},
-    {xb::g2h_unsupported, &u_IMesh_0_22, "IMesh::ModifyBeginEx"},
-    {g2h_IMesh_0_23, nullptr, "IMesh::SetFlexMesh"},
-    {g2h_IMesh_0_24, nullptr, "IMesh::DisableFlexMesh"},
-    {g2h_IMesh_0_25, nullptr, "IMesh::MarkAsDrawn"},
-    {g2h_IMesh_0_26, nullptr, "IMesh::ComputeMemoryUsed"},
-};
-static const xb::GuestSlot kSlots_IMesh_1[] = {
-    {xb::g2h_unsupported, &u_IMesh_4_0, "IMesh::~"},
-    {g2h_IMesh_4_1, nullptr, "IMesh::IndexCount"},
-    {g2h_IMesh_4_2, nullptr, "IMesh::IndexFormat"},
-    {g2h_IMesh_4_3, nullptr, "IMesh::IsDynamic"},
-    {g2h_IMesh_4_4, nullptr, "IMesh::BeginCastBuffer"},
-    {g2h_IMesh_4_5, nullptr, "IMesh::EndCastBuffer"},
-    {g2h_IMesh_4_6, nullptr, "IMesh::GetRoomRemaining"},
-    {xb::g2h_unsupported, &u_IMesh_4_7, "IMesh::Lock"},
-    {xb::g2h_unsupported, &u_IMesh_4_8, "IMesh::Unlock"},
-    {xb::g2h_unsupported, &u_IMesh_4_9, "IMesh::ModifyBegin"},
-    {xb::g2h_unsupported, &u_IMesh_4_10, "IMesh::ModifyEnd"},
-    {xb::g2h_unsupported, &u_IMesh_4_11, "IMesh::Spew"},
-    {xb::g2h_unsupported, &u_IMesh_4_12, "IMesh::ValidateData"},
-};
-static const xb::GuestVTable kVT_IMesh[] = {{0, 27, kSlots_IMesh_0}, {4, 13, kSlots_IMesh_1}};
-struct HP_IMesh final : public ::IMesh, public xb::HostProxy {
-    explicit HP_IMesh(x86b_gptr g) : xb::HostProxy(g, &IF_IMesh) {}
-    ~HP_IMesh() override { host_proxy_destroyed(this, -1015702856461070, -9210792756348060833); }
-    auto SetPrimitiveType(MaterialPrimitiveType_t a0) -> void override {
-        xb::Call c(this, 0, 11, "IMesh::SetPrimitiveType", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto Draw(int a0, int a1) -> void override {
-        xb::Call c(this, 0, 13, "IMesh::Draw", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetColorMesh(IMesh * a0, int a1) -> void override {
-        xb::Call c(this, 0, 14, "IMesh::SetColorMesh", false);
-        c.u32(xb::to_guest(const_cast<::IMesh *>(static_cast<const ::IMesh *>(a0)), IF_IMesh));
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto Draw(CPrimList * a0, int a1) -> void override {
-        xb::Call c(this, 0, 12, "IMesh::Draw", false);
-        c.ptr(c.inout((void *)a0, sizeof(CPrimList) * (size_t)(1)));
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto CopyToMeshBuilder(int a0, int a1, int a2, int a3, int a4, CMeshBuilder & a5) -> void override {
-        xb::h2g_unsupported("IMesh", "CopyToMeshBuilder", "param 5 builder (CMeshBuilder &): pointer to CMeshBuilder with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto Spew(int a0, int a1, const MeshDesc_t & a2) -> void override {
-        xb::h2g_unsupported("IMesh", "Spew", "param 2 desc (const MeshDesc_t &): pointer to MeshDesc_t with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto ValidateData(int a0, int a1, const MeshDesc_t & a2) -> void override {
-        xb::h2g_unsupported("IMesh", "ValidateData", "param 2 desc (const MeshDesc_t &): pointer to MeshDesc_t with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto LockMesh(int a0, int a1, MeshDesc_t & a2) -> void override {
-        xb::h2g_unsupported("IMesh", "LockMesh", "param 2 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto ModifyBegin(int a0, int a1, int a2, int a3, MeshDesc_t & a4) -> void override {
-        xb::h2g_unsupported("IMesh", "ModifyBegin", "param 4 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto ModifyEnd(MeshDesc_t & a0) -> void override {
-        xb::h2g_unsupported("IMesh", "ModifyEnd", "param 0 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto UnlockMesh(int a0, int a1, MeshDesc_t & a2) -> void override {
-        xb::h2g_unsupported("IMesh", "UnlockMesh", "param 2 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto ModifyBeginEx(bool a0, int a1, int a2, int a3, int a4, MeshDesc_t & a5) -> void override {
-        xb::h2g_unsupported("IMesh", "ModifyBeginEx", "param 5 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto SetFlexMesh(IMesh * a0, int a1) -> void override {
-        xb::Call c(this, 0, 23, "IMesh::SetFlexMesh", false);
-        c.u32(xb::to_guest(const_cast<::IMesh *>(static_cast<const ::IMesh *>(a0)), IF_IMesh));
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto DisableFlexMesh() -> void override {
-        xb::Call c(this, 0, 24, "IMesh::DisableFlexMesh", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto MarkAsDrawn() -> void override {
-        xb::Call c(this, 0, 25, "IMesh::MarkAsDrawn", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto ComputeMemoryUsed() -> unsigned int override {
-        xb::Call c(this, 0, 26, "IMesh::ComputeMemoryUsed", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (unsigned int)((uint32_t)(r.u32));
-    }
-    auto VertexCount() const -> int override {
-        xb::Call c(this, 0, 1, "IMesh::VertexCount", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetVertexFormat() const -> VertexFormat_t override {
-        xb::Call c(this, 0, 2, "IMesh::GetVertexFormat", false);
-        x86b_value r = c.run(X86B_RET_U64);
-        return (VertexFormat_t)r.u64;
-    }
-    auto IsDynamic() const -> bool override {
-        xb::Call c(this, 0, 3, "IMesh::IsDynamic", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto BeginCastBuffer(VertexFormat_t a0) -> void override {
-        xb::Call c(this, 0, 4, "IMesh::BeginCastBuffer", false);
-        c.u64((uint64_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto EndCastBuffer() -> void override {
-        xb::Call c(this, 0, 5, "IMesh::EndCastBuffer", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetRoomRemaining() const -> int override {
-        xb::Call c(this, 0, 6, "IMesh::GetRoomRemaining", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto Lock(int a0, bool a1, VertexDesc_t & a2) -> bool override {
-        xb::h2g_unsupported("IMesh", "Lock", "param 2 desc (VertexDesc_t &): pointer to VertexDesc_t with different layout", __builtin_return_address(0));
-        return xb::Zero<bool>::get();
-    }
-    auto Unlock(int a0, VertexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IMesh", "Unlock", "param 1 desc (VertexDesc_t &): pointer to VertexDesc_t with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto Spew(int a0, const VertexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IMesh", "Spew", "param 1 desc (const VertexDesc_t &): pointer to VertexDesc_t with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto ValidateData(int a0, const VertexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IMesh", "ValidateData", "param 1 desc (const VertexDesc_t &): pointer to VertexDesc_t with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto IndexCount() const -> int override {
-        xb::Call c(this, 4, 1, "IMesh::IndexCount", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto IndexFormat() const -> MaterialIndexFormat_t override {
-        xb::Call c(this, 4, 2, "IMesh::IndexFormat", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (MaterialIndexFormat_t)((int32_t)(r.u32));
-    }
-    auto BeginCastBuffer(MaterialIndexFormat_t a0) -> void override {
-        xb::Call c(this, 4, 4, "IMesh::BeginCastBuffer", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto Lock(int a0, bool a1, IndexDesc_t & a2) -> bool override {
-        xb::h2g_unsupported("IMesh", "Lock", "param 2 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout", __builtin_return_address(0));
-        return xb::Zero<bool>::get();
-    }
-    auto Unlock(int a0, IndexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IMesh", "Unlock", "param 1 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto ModifyBegin(bool a0, int a1, int a2, IndexDesc_t & a3) -> void override {
-        xb::h2g_unsupported("IMesh", "ModifyBegin", "param 3 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto ModifyEnd(IndexDesc_t & a0) -> void override {
-        xb::h2g_unsupported("IMesh", "ModifyEnd", "param 0 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto Spew(int a0, const IndexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IMesh", "Spew", "param 1 desc (const IndexDesc_t &): pointer to IndexDesc_t with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto ValidateData(int a0, const IndexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IMesh", "ValidateData", "param 1 desc (const IndexDesc_t &): pointer to IndexDesc_t with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-};
-static void *make_host_IMesh(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IMesh(g); *base = p; return static_cast<::IMesh *>(p); }
-static void destroy_host_IMesh(xb::HostProxy *base) { delete static_cast<HP_IMesh *>(base); }
-static const xb::BaseInfo kBases_IMesh[] = {
-    {&IF_IVertexBuffer, 0, [](void *p) -> void * { return static_cast<::IVertexBuffer *>(static_cast<::IMesh *>(p)); }},
-    {&IF_IIndexBuffer, 4, [](void *p) -> void * { return static_cast<::IIndexBuffer *>(static_cast<::IMesh *>(p)); }},
-};
-static xb::IfaceState kState_IMesh;
-const xb::IfaceInfo IF_IMesh = {"IMesh", 8, 2, kVT_IMesh, make_host_IMesh, destroy_host_IMesh, 2, kBases_IMesh, &kState_IMesh};
-
-// ==== IModelLoadCallback (h2g) ========================================
-struct HP_IModelLoadCallback final : public ::IModelLoadCallback, public xb::HostProxy {
-    explicit HP_IModelLoadCallback(x86b_gptr g) : xb::HostProxy(g, &IF_IModelLoadCallback) {}
-    ~HP_IModelLoadCallback() { host_proxy_destroyed(this, 0, -1); }
-    auto OnModelLoadComplete(const model_t * a0) -> void override {
-        xb::Call c(this, 0, 0, "IModelLoadCallback::OnModelLoadComplete", false);
-        c.u32(xb::opaque_to_guest((const void *)a0));
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IModelLoadCallback(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IModelLoadCallback(g); *base = p; return static_cast<::IModelLoadCallback *>(p); }
-static void destroy_host_IModelLoadCallback(xb::HostProxy *base) { delete static_cast<HP_IModelLoadCallback *>(base); }
-static xb::IfaceState kState_IModelLoadCallback;
-const xb::IfaceInfo IF_IModelLoadCallback = {"IModelLoadCallback", 4, 0, nullptr, make_host_IModelLoadCallback, destroy_host_IModelLoadCallback, 0, nullptr, &kState_IModelLoadCallback};
 
 } // namespace xbgen
