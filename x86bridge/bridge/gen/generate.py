@@ -1087,7 +1087,7 @@ class Classifier:
             raise Unsupported(f'{rec} by value is not trivially copyable')
         return conv
 
-    def classify_ptrptr(self, g, h, ctx, ret, count):
+    def classify_ptrptr(self, g, h, ctx, ret, count, annotated=False):
         """T ** and T *& where T is an interface, an opaque/incomplete type, void or const char."""
         if ret:
             raise Unsupported(f'returns a pointer to pointer {h["spelling"]}')
@@ -1107,9 +1107,10 @@ class Classifier:
             elif rec.endswith('__'):
                 # DECLARE_POINTER_HANDLE( X ): struct X__ { int unused; } *X, a handle value.
                 elem = ('opaque', hooks_expr(inner_h))
-            elif (target_g.get('complete') and target_h.get('complete')
+            elif (annotated and target_g.get('complete') and target_h.get('complete')
                   and self.layouts.identical(rec, target_h.get('record'))):
-                # Pointers to plain records (Vector *): window addresses either way.
+                # Pointers to plain records (Vector *): window addresses either way. Only on
+                # request: an out array the engine allocates (CreateDebugMesh) is not in the window.
                 elem = ('pod', None)
         elif k == 'void':
             elem = ('opaque', 'nullptr')
@@ -1177,7 +1178,7 @@ class Classifier:
         if policy == 'intlike':
             return IntLikeConv(g, h, args.get('get', ''))
         if policy == 'ptrarray':
-            return self.classify_ptrptr(g, h, ctx, False, count)
+            return self.classify_ptrptr(g, h, ctx, False, count, annotated=True)
         if policy == 'factory':
             return FactoryConv(g, h)
         if policy == 'iface':

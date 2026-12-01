@@ -1104,3 +1104,47 @@ void install_overlay_hooks() {
     h->to_host.store(overlayToHost);
 }
 } // namespace xbsdk
+
+// ---- IPhysicsCollision::CreateDebugMesh / DestroyDebugMesh -----------------------------------
+namespace xbsdk {
+namespace {
+std::mutex g_debugMeshLock;
+std::unordered_map<x86b_gptr, Vector *> g_debugMeshes; // window copy -> vphysics's array
+} // namespace
+
+// int CreateDebugMesh(const CPhysCollide *, Vector **outVerts): vphysics allocates the
+// vertices; the mod gets a window copy, freed with the original by DestroyDebugMesh.
+void physics_create_debug_mesh(x86b_thread *t, IPhysicsCollision *collision) {
+    auto *collide = static_cast<const CPhysCollide *>(xb::opaque_to_host(x86b_arg(t, 0), XB_TYPE("CPhysCollide")));
+    auto *out = static_cast<uint32_t *>(x86b_host(x86b_arg(t, 1)));
+    Vector *verts = nullptr;
+    const int count = collide ? collision->CreateDebugMesh(collide, &verts) : 0;
+    x86b_gptr copy = 0;
+    if (verts && count > 0) {
+        void *block = GuestWindow_Alloc(sizeof(Vector) * size_t(count));
+        memcpy(block, verts, sizeof(Vector) * size_t(count));
+        copy = x86b_guest(block);
+        std::lock_guard guard(g_debugMeshLock);
+        g_debugMeshes[copy] = verts;
+    } else if (verts) {
+        collision->DestroyDebugMesh(count, verts);
+    }
+    if (out) *out = copy;
+    x86b_set_reg(t, X86B_EAX, uint32_t(copy ? count : 0));
+}
+
+void physics_destroy_debug_mesh(x86b_thread *t, IPhysicsCollision *collision) {
+    const int count = int(x86b_arg(t, 0));
+    const x86b_gptr copy = x86b_arg(t, 1);
+    Vector *verts = nullptr;
+    {
+        std::lock_guard guard(g_debugMeshLock);
+        auto it = g_debugMeshes.find(copy);
+        if (it == g_debugMeshes.end()) return;
+        verts = it->second;
+        g_debugMeshes.erase(it);
+    }
+    collision->DestroyDebugMesh(count, verts);
+    GuestWindow_Free(x86b_host(copy));
+}
+} // namespace xbsdk

@@ -2476,8 +2476,8 @@ IPhysicsCollision	g2h	VCollideLoad(vcollide_t *, int, const char *, int, bool)	a
 IPhysicsCollision	g2h	VCollideUnload(vcollide_t *)	annotated	
 IPhysicsCollision	g2h	VPhysicsKeyParserCreate(const char *)	auto	
 IPhysicsCollision	g2h	VPhysicsKeyParserDestroy(IVPhysicsKeyParser *)	annotated	
-IPhysicsCollision	g2h	CreateDebugMesh(const CPhysCollide *, Vector **)	heuristic	
-IPhysicsCollision	g2h	DestroyDebugMesh(int, Vector *)	heuristic	
+IPhysicsCollision	g2h	CreateDebugMesh(const CPhysCollide *, Vector **)	annotated	
+IPhysicsCollision	g2h	DestroyDebugMesh(int, Vector *)	annotated	
 IPhysicsCollision	g2h	CreateQueryModel(CPhysCollide *)	auto	
 IPhysicsCollision	g2h	DestroyQueryModel(ICollisionQuery *)	annotated	
 IPhysicsCollision	g2h	ThreadContextCreate()	auto	

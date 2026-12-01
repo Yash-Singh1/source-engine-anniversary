@@ -670,24 +670,16 @@ static uint32_t g2h_IPhysicsCollision_0_39(x86b_thread *t, void *) {
 static uint32_t g2h_IPhysicsCollision_0_40(x86b_thread *t, void *) {
     auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::CreateDebugMesh", false);
     if (!self) return xb::bad_this(t, "IPhysicsCollision::CreateDebugMesh", 8, xb::RET_U32);
-    auto p0 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysCollide"));
-    uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
-    size_t p1_n = p1_g ? (size_t)1 : 0;
-    xb::Temp<xb_id<Vector *>> p1(p1_n);
-    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = (xb_id<Vector *>)x86b_host(p1_g[i_]);
     XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsCollision *>(self)->CreateDebugMesh(p0, (p1_g ? p1.data() : nullptr))));
-        for (size_t i_ = 0; i_ < p1_n; ++i_) p1_g[i_] = x86b_guest(p1[i_]);
+        xbsdk::physics_create_debug_mesh(t, static_cast<::IPhysicsCollision *>(self));
     XB_CATCH(t, "IPhysicsCollision::CreateDebugMesh")
     return 8;
 }
 static uint32_t g2h_IPhysicsCollision_0_41(x86b_thread *t, void *) {
     auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::DestroyDebugMesh", false);
     if (!self) return xb::bad_this(t, "IPhysicsCollision::DestroyDebugMesh", 8, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = xb::gptr<Vector>(xb::arg(t, 1));
     XB_TRY
-        static_cast<::IPhysicsCollision *>(self)->DestroyDebugMesh((int)p0, p1);
+        xbsdk::physics_destroy_debug_mesh(t, static_cast<::IPhysicsCollision *>(self));
     XB_CATCH(t, "IPhysicsCollision::DestroyDebugMesh")
     return 8;
 }

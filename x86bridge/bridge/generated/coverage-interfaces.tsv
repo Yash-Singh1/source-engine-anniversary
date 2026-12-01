@@ -96,7 +96,7 @@ IPVSNotify	h2g	-	reached	1	1	0	0	0	0	0
 IPartitionEnumerator	h2g	-	root	1	1	0	0	0	0	0
 IPartitionQueryCallback	h2g	-	reached	3	3	0	0	0	0	0
 IPhysics	g2h	VPhysics031	root	13	9	0	4	0	0	0
-IPhysicsCollision	g2h	VPhysicsCollision007	root	52	33	13	5	0	0	1
+IPhysicsCollision	g2h	VPhysicsCollision007	root	52	33	11	7	0	0	1
 IPhysicsCollisionData	g2h	-	reached	3	3	0	0	0	0	0
 IPhysicsCollisionData	h2g	-	reached	3	3	0	0	0	0	0
 IPhysicsCollisionEvent	g2h	-	root	10	8	2	0	0	0	0

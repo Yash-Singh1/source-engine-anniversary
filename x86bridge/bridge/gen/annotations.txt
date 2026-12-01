@@ -121,6 +121,8 @@ IVModelInfo::IsUsingFBTexture #3 iface type=IClientRenderable
 # Out arrays sized by the object's own count.
 IPhysicsEnvironment::GetActiveObjects #0 ptrarray count=self.GetActiveObjectCount()
 IPhysicsCollision::ConvexFromVerts pVerts ptrarray count=vertCount
+IPhysicsCollision::CreateDebugMesh method custom name=physics_create_debug_mesh
+IPhysicsCollision::DestroyDebugMesh method custom name=physics_destroy_debug_mesh
 # The engine would append the sound's origins to the mod's CUtlVector<Vector>; the sound plays
 # without reporting them back.
 IEngineSound::EmitSound pUtlVecOrigins skip
