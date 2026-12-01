@@ -57,34 +57,37 @@ numbers in this file, and compiled in both the arm64 and i386 builds.
 | `CGlobalVarsBase`, `CGlobalVars` | 60, 88 | E | **converted** |
 | `string_t` (fields of shared records) | 4 | E/M | **`gstring_t`** in shared records; game `string_t` unchanged |
 | `ConCommandBase`, `ConVar`, `ConCommand` | 24, 72, 36 | E and M | **converted** (window body) |
-| `CCommand` | 1288 | C (engine-built, mod-read) | planned |
+| `CCommand` | 1288 | C (engine-built, mod-read) | **custom** (`runtime/sdk_conv.cpp`) |
 | `CBaseEdict`, `edict_t`, edict array | 16, 20 | E | **converted** (`hostslot` pointers) |
 | `CSharedEdictChangeInfo`, `IChangeInfoAccessor` | 4004, 4 | E | **moved to the window** (layout already identical) |
-| `PVSInfo_t` | 32 | M | planned |
-| `CCheckTransmitInfo` | 8504 | E | planned |
-| `bf_write`, `bf_read` | 24, 24 | E and C | planned |
-| `KeyValues` | 32 | E and M | planned |
+| `PVSInfo_t` | 32 | M | **i386 view** (`PVSInfo_i386`) |
+| `CCheckTransmitInfo` | 8504 | E | **custom** (window copy, copied back) |
+| `bf_write`, `bf_read` | 24, 24 | E and C | **custom** |
+| `KeyValues` | 32 | E and M | **tree copy** (`kv` policy) |
 | `CUtlMemory`, `CUtlVector`, `CUtlString`, `CUtlBuffer` | 12, 20, 16, 48 | M (engine fills mod containers) | **views done** (`tier1/utl_i386.h`; `CUtlString` planned) |
-| `CSaveRestoreData`, `CSaveRestoreSegment`, `CGameSaveRestoreInfo` | 1440, 24, 1412 | M | planned |
-| `datamap_t`, `typedescription_t` | 24, 52 | M and E | planned |
-| `SendProp`, `SendTable`, `ServerClass` | 80, 20, 20 | M | planned (i386 views) |
-| `RecvProp`, `RecvTable`, `ClientClass` | 60, 20, 24 | M | planned (i386 views) |
+| `CSaveRestoreData`, `CSaveRestoreSegment`, `CGameSaveRestoreInfo` | 1440, 24, 1412 | M | **i386 twin**, synced per crossing (`bridge/engine/saverestore.cpp`) |
+| `datamap_t`, `typedescription_t` | 24, 52 | M and E | **i386 copies** (engine tables: `ForeignGame_GuestFields`; native maps: `runtime/datamap_conv.cpp`) |
+| `SendProp`, `SendTable`, `ServerClass` | 80, 20, 20 | M | **imported** into native tables (`bridge/engine/datatables.cpp`) |
+| `RecvProp`, `RecvTable`, `ClientClass` | 60, 20, 24 | M | **imported** into native tables |
 | `DVariant`, `CRecvProxyData`, `CSendProxyRecipients` | 16, 28, 32 | C | adapter |
-| `CStandardSendProxies`, `CStandardRecvProxies` | 44, 20 | M | planned |
+| `CStandardSendProxies`, `CStandardRecvProxies` | 44, 20 | M | **mapped** to the native proxies |
 | `CUserCmd` | 84 (HL2 flags) | game-local | none |
 | `Ray_t` | 80 | C | identical layout, share bytes |
 | `trace_t`/`CGameTrace`, `csurface_t` | 84, 8 | C | adapter |
-| `model_t` | opaque | H | planned (token) |
-| `studiohdr_t`, `studiohdr2_t`, `mstudio*` | 408, 256, … | E | planned (window model cache) |
-| `virtualmodel_t`, `virtualgroup_t` | 168, 144 | E | planned |
-| `vcollide_t` | 12 | E | planned |
+| `model_t` | opaque | H | **token** |
+| `studiohdr_t`, `studiohdr2_t`, `mstudio*` | 408, 256, … | E | **window model cache** |
+| `virtualmodel_t`, `virtualgroup_t` | 168, 144 | E | **i386 copy** (`bridge/engine/models.cpp`) |
+| `vcollide_t` | 12 | E | **hooks** (window record) |
 | `surfacedata_t` | 96 | E | **moved to the window** |
 | `dlight_t` | 64 | E | **moved to the window** |
-| `client_textmessage_t` | 64 | E | planned |
+| `client_textmessage_t` | 64 | E | **i386 copies** (type hook) |
 | `FlashlightState_t` (Mapbase) | 132 | C | adapter, Mapbase variant |
 | `CBaseHandle` | 4 | E/M/C | **converted** (`uint32 m_Index`) |
 | MDL cache frame-unlock counters | 4 each | E | **moved to the window** |
-| Engine-returned C strings, string-table user data | n/a | E | planned (window string pool) |
+| Engine-returned C strings, string-table user data | n/a | E | **interned window copies**; string tables store user data in the window |
+| `CPlayerState` | 52 | M | **i386 view** (`CPlayerState_i386`, `CPlayerStateRef`) |
+| `OverlayText_t` | 572 | E | **window copies** of the list (type hook) |
+| `DrawModelState_t`, bone matrices | 28, 48·n | C | adapter; `DrawModelSetup` returns bones in a window ring |
 | `CViewSetup`, `player_info_t`, `InputEvent_t`, `vgui::Vertex_t`, `Vector`, `QAngle`, `matrix3x4_t`, `VMatrix`, `cplane_t`, `mstudiobone_t` … | identical | C | share bytes |
 
 ## Engine-owned records the mod touches inline (E)
@@ -414,11 +417,26 @@ decal and music lists in `host_saverestore.cpp`) to the mod's
 | | | | 44 | `override_count` |
 | | | | 48 | `fieldTolerance` |
 
-Plan: `datamap_i386`/`typedescription_i386` view structs. The engine's own
-tables that it passes to the mod are generated once at startup into the window
-in this layout (no input functions, no save ops). Engine code that walks a mod
-datamap uses the view. Native game datamaps keep the native type
-(`inputfunc_t` is a 16-byte Itanium member pointer and cannot shrink).
+Done in two places:
+
+- **The engine's own tables** (`GAME_HEADER`, `SAVE_HEADER`, `levellist_t`,
+  `SAVELIGHTSTYLE`, `decallist_t`, `musicsave_t`) go to the mod's
+  `SaveWriteFields`/`SaveReadFields` as i386 tables built once in the window
+  (`ForeignGame_GuestFields`, `engine/foreign_game.cpp`), with a window copy of the
+  record around the call (`EngineFields` in `host_saverestore.cpp`). `levellist_t`
+  holds an edict pointer, so it travels as `levellist_i386` with i386 offsets and
+  four-byte pointer field sizes.
+- **Native datamaps the mod walks** (vphysics's save templates through
+  `ISave::WriteAll`/`IRestore::ReadAll`, `WriteFields`/`ReadFields`) are converted
+  once per map in `bridge/runtime/datamap_conv.cpp`: embedded maps and base maps
+  recursively, save/restore ops as guest proxies of the native `ISaveRestoreOps`
+  objects. Field offsets stay native, because the mod reads a window copy of the
+  native record made around the call (its extent is the furthest field end). The
+  `typedescription_t` hook maps each converted entry back to the native one
+  (`SaveRestoreFieldInfo_t::pTypeDesc`).
+
+Field and block names reach the mod's symbol table, which keeps the pointers, so
+they cross as interned window strings (`string kept=1`), never per-call scratch.
 
 ### CSaveRestoreData: 1440 bytes
 
@@ -428,10 +446,30 @@ The mod allocates it in `SaveInit`; the engine stores it in
 landmark, time). Sub-records: `CSaveRestoreSegment` at 0 (24: `pBaseData`,
 `pCurrentData`, `size`, `tokenCount`, `tokenSize`, `pTokens`), and
 `CGameSaveRestoreInfo` at 24 (1412: `levelInfo`, `m_pEntityTable`,
-`m_nEntityTableSize`, landmark and time fields), `bAsync` at 1436. Plan: i386
-views for all three; the engine's save code is changed to go through accessors
-that select the view for a bridged game. Native `SaveInit` allocates the native
-object in the window so `pSaveData` is always a window reference.
+`m_nEntityTableSize`, landmark and time fields), `bAsync` at 1436.
+
+Done as a pair (`bridge/engine/saverestore.cpp`): the engine keeps its native
+object and the mod an i386 twin in the window. A crossing that passes the object
+copies the caller's side into the other one; h2g calls copy the mod's side back
+afterwards (`TypeHooks::back`, `xb::Call::mirror`). Buffers are save memory in the
+window and are shared; the symbol table (4-byte string references against 8-byte
+pointers) and the entity table (`string_t` fields) are converted element by
+element. The mod's `CUtlHash` entity index is never touched; a twin the bridge
+allocates leaves it zeroed, which the mod reads as empty (it only builds the hash
+for saves it starts itself). Where the mod reaches the object without a crossing
+(`gpGlobals->pSaveData`, `BuildAdjacentMapList`), the engine syncs explicitly
+(`ForeignGame_GuestSaveData`, `ForeignGame_SyncSaveData`), and twins are dropped
+when save memory is reset (`ForeignGame_SaveMemoryFreed`). `X86B_DEBUG_SAVE=1`
+logs every sync and the section sizes of each save and load.
+
+### CPlayerState: 52 bytes
+
+`IServerGameClients::GetPlayerState` returns the mod's object, which the engine
+reads and writes inline (`fixangle`, `v_angle`, `anglechange`, `deadflag`,
+`frags`, `hltv`, `replay`). `CPlayerState_i386` (`public/PlayerState.h`) is its
+layout: vtable 0, `deadflag` 4, `v_angle` 8, `netname` 20, `fixangle` 24,
+`anglechange` 28, `hltv` 40, `replay` 41, `frags` 44, `deaths` 48. Engine code goes
+through `CPlayerStateRef`, which picks the layout from the object's address.
 
 ### SendTable, SendProp, ServerClass: 20, 80, 20 bytes
 

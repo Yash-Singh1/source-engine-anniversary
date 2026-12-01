@@ -183,7 +183,28 @@ starting with `*` match as suffixes (`*_IMaterialProxy003`).
 **Type hooks.** `xb::type_hooks("Name")` returns a per-type pair of conversion
 functions the engine can install. Mirror and opaque conversions of that type use
 them instead of the defaults (window address translation, tokens). `XB_TYPE` in
-generated code caches the lookup.
+generated code caches the lookup. A third hook, `back`, copies the guest's side
+into the host object after an h2g call that passed it as a mirror
+(`xb::Call::mirror`); `CSaveRestoreData` uses it. Hooks installed by the abi module:
+`virtualmodel_t`, the datatable records, `CSaveRestoreData`, `datamap_t`,
+`typedescription_t`, `client_textmessage_t`, `OverlayText_t` (i386 copies of
+engine records the mod reads inline) and `vcollide_t`.
+
+**Opaque pointers.** A host pointer that is a host proxy of a guest object crosses
+as that guest object, whatever the parameter's type (the engine's own traces keep
+`IHandleEntity` proxies in `trace_t::m_pEnt` and pass them on as `CBaseEntity *`).
+Other host pointers get tokens that fault when the guest dereferences them;
+`X86B_DEBUG_OPAQUE=1` logs each new token with its type and the crossing, and an
+unknown token is logged with both.
+
+**Debugging switches.** `X86B_TRACE=<substring>` logs matching crossings with
+their arguments; `X86B_CALL_STATS=<seconds>` (with `X86B_CALL_STATS_ROWS`) counts
+crossings per method; `X86B_FRAME_STATS=<seconds>` prints frame times and the
+bridge's crossings per frame from the native engine (`appframework/sdlmgr.cpp`),
+in the format `x86bridge-run` uses; `X86B_DEBUG_SAVE`, `X86B_DEBUG_MESH`,
+`X86B_DEBUG_PROXIES` and `X86B_DEBUG_OPAQUE` log their subsystems.
+`host/run_native.py --lldb` runs the game under lldb, passing the faults FEX
+handles itself, and prints every thread's stack when it stops.
 
 **Engine objects in guest layout.** `ConCommandBase`, `ConVar` and `ConCommand`
 are generated as *mirror classes*: guest vftables only, whose `this` resolves
@@ -210,9 +231,21 @@ iface <Name> dir=g2h|h2g|both|none        override the direction closure
     policies opaque  string  wstring  buf count=<param|N>  wbuf count=<param|N> [unit=bytes]
              podptr [count=]  ptrarray [count=]  mirror  custom name=<converter>  intlike [get=<expr>]
              factory  iface [type=X]  iface_by_name name=<param>  handle domain=<d>  int  skip
-             unsupported reason="..."
-    method-level: unsupported reason=..., retire param=<name|#index|this>
+             unsupported reason="..."   string kept=1 (h2g: an interned window copy the guest may keep)
+             kv mode=in|inout|own  typed [out=1]
+    method-level: unsupported reason=..., retire param=<name|#index|this>,
+                  custom name=<fn> [dir=h2g]
 ```
+
+A method-level `custom` replaces the generated body with a hand-written function in
+`xbsdk::` (`runtime/sdk_conv.h`); parameters it cannot classify only size the
+stack. The default direction is g2h: `fn(x86b_thread *, Iface *self)` reads the
+guest arguments and sets EAX itself. With `dir=h2g` the host proxy's method calls
+`fn(const xb::HostProxy *, this_offset, slot, method, host args...)`, which makes
+the guest call with `xb::Call` (`ISave::WriteAll`, `IRestore::ReadFields`, …).
+
+Pointer arrays (`ptrarray`) of plain records with identical layouts (`Vector **`)
+cross as window addresses.
 
 A method selector applies to the interface and to every interface deriving from
 it (`IAppSystem::QueryInterface ret iface_by_name name=pInterfaceName` covers

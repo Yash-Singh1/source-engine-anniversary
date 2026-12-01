@@ -100,9 +100,50 @@ stage's. `run_native.py` holds `rtbr-scratch/game.lock`, injects
 engine under a sandbox profile that denies writes to the mod and Steam
 folders. Screenshots come from the engine's `jpeg` command.
 
+## Running RTBR in process
+
+`run_native.py --game rtbr -- -x86bridge_inprocess +map rtbr_d1_trainstation01`
+attaches `libx86bridge_abi.dylib` (the generated adapters) and runs the mod's
+`client.dll`/`server.dll` in the engine. The cfgs in `cfg/` drive unattended runs:
+`x86b_native_quick` (one shot after the intro fade, which keeps the screen black for
+about 5000 ticks), `x86b_native_play` (weapons, movement, firing, save, load, then
+the `changelevel_trigger` input to `rtbr_d1_terminal`, as `runner/maptest` does) and
+`x86b_perf` (a fixed view for frame statistics, shared with `x86bridge-run`;
+`--size 1920x1080`). Evidence of each milestone is in
+`/Volumes/Storage/sco/scratch-native-abi/evidence`.
+
+The stage's `rtbr/cfg/config.cfg` is the engine's own and keeps archived cvars:
+`mat_queue_mode` must stay `-1` (the queued material system, as `x86bridge-run`
+uses) for frame rates to be comparable.
+
+### Mod shaders
+
+RTBR's materials use Mapbase's shaders, built as `SDK_<name>` in its
+`game_shader_dx9.dll` (on the first map and the menu: `SDK_UnlitGeneric`,
+`SDK_Sprite`, `SDK_VertexLitGeneric`, `SDK_LightmappedGeneric`,
+`SDK_DecalModulate`, `SDK_Cable`, `SDK_Refract`, `SDK_Eyes`, `SDK_Water`,
+`SDK_WorldVertexTransition`, `SDK_Teeth`, `SDK_Engine_Post`, `DepthOfField`), plus
+Shader Editor effects (`shaders/fxc`: ssao, sunrays, pbr, …). The shader library
+loads but has no adapter (`ShaderDLL004` would mean bridging `IShaderDynamicAPI`
+and `IShaderShadow` per draw), so `materialsystem/shadersystem.cpp` lets the stock
+shader of the same name stand in for each `SDK_` shader. Mapbase also ships
+unprefixed `.vcs` files that override stock ones (`engine_post_ps20b.vcs` with 8192
+combos where the stock `Engine_Post` has 320, `blurgaussian_3x3`,
+`depth_of_field`); with them the stock shaders drew garbage (an ellipse vignette and
+posterised colour). When a mod shader library is a 32-bit module without an
+adapter, the material system exposes every GAME path outside the mod as
+`NATIVE_SHADERS`, which the shader API searches first.
+
+The way to full visual parity is porting Mapbase's open-source stdshaders (the
+`SDK_` set) to the native build, not bridging the shader DLL: shaders run per draw
+call, so a bridge would add thousands of crossings per frame, and the Shader
+Editor's own DLL would need the same. The stock fallbacks already render the
+first map correctly; what they lack are Mapbase's additions (parallax corrected
+cubemaps, `$phong` on brushes, the post-process controller's vignette and local
+contrast, ...).
+
 ## Next
 
-- Attach the adapter lane's factory adapter and drop the probe.
-- Engine bodies of converted records need the adapter lane's guest vftables
-  (`ConCommandBase::SetGuestVTables`).
-- Retire `-x86bridge_inprocess` and the hand-off once RTBR reaches the menu.
+- The campaign beyond the first transition.
+- Frame rate: the hot crossings (see the adapters doc) under a quiet machine.
+- `x86bridge-run` remains the path for whole-campaign play until then.
