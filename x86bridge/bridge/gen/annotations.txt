@@ -74,6 +74,20 @@ IMesh::ModifyBeginEx method custom name=mesh_modify_begin_ex
 vgui::IPanel::GetChildren method custom name=panel_get_children
 IStudioRender::LockFlexWeights method custom name=studio_lock_flex_weights
 IStudioRender::UnlockFlexWeights method custom name=studio_unlock_flex_weights
+# Material proxy data: the renderable being drawn (CEntityMaterialProxy::BindArgToEntity).
+# Other objects passed as proxy data round-trip to themselves.
+IMaterialProxy::OnBind #0 iface type=IClientRenderable
+IMaterial::CallBindProxy #0 iface type=IClientRenderable
+IMaterial::CheckProxyReplacement #0 iface type=IClientRenderable
+IMatRenderContext::Bind #1 iface type=IClientRenderable
+IMatRenderContext::DrawScreenSpaceRectangle #11 iface type=IClientRenderable
+IShadowMgr::CreateShadow #2 iface type=IClientRenderable
+IShadowMgr::CreateShadowEx #2 iface type=IClientRenderable
+IShadowMgr::SetShadowMaterial #3 iface type=IClientRenderable
+IStudioRender::AddShadow #1 iface type=IClientRenderable
+IVEngineClient::SetOverlayBindProxy #1 iface type=IClientRenderable
+IVModelInfo::RecomputeTranslucency #3 iface type=IClientRenderable
+IVModelInfo::IsUsingFBTexture #3 iface type=IClientRenderable
 # Out arrays sized by the object's own count.
 IPhysicsEnvironment::GetActiveObjects #0 ptrarray count=self.GetActiveObjectCount()
 # KeyValues trees are copied (the mod has its own symbol table); see KeyValuesConv.

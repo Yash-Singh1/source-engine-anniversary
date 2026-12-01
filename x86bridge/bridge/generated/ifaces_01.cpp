@@ -3292,21 +3292,303 @@ static void destroy_host_ICollisionQuery(xb::HostProxy *base) { delete static_ca
 static xb::IfaceState kState_ICollisionQuery;
 const xb::IfaceInfo IF_ICollisionQuery = {"ICollisionQuery", 4, 1, kVT_ICollisionQuery, make_host_ICollisionQuery, destroy_host_ICollisionQuery, 0, nullptr, &kState_ICollisionQuery};
 
-// ==== IConCommandBaseAccessor (h2g) ========================================
-struct HP_IConCommandBaseAccessor final : public ::IConCommandBaseAccessor, public xb::HostProxy {
-    explicit HP_IConCommandBaseAccessor(x86b_gptr g) : xb::HostProxy(g, &IF_IConCommandBaseAccessor) {}
-    ~HP_IConCommandBaseAccessor() { host_proxy_destroyed(this, 0, -1); }
-    auto RegisterConCommandBase(ConCommandBase * a0) -> bool override {
-        xb::Call c(this, 0, 0, "IConCommandBaseAccessor::RegisterConCommandBase", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("ConCommandBase")));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
+// ==== IColorCorrectionSystem (g2h) ========================================
+static uint32_t g2h_IColorCorrectionSystem_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::Init", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::Init", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->Init();
+    XB_CATCH(t, "IColorCorrectionSystem::Init")
+    return 0;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::Shutdown", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::Shutdown", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->Shutdown();
+    XB_CATCH(t, "IColorCorrectionSystem::Shutdown")
+    return 0;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::AddLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::AddLookup", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::narrow((uint64_t)(static_cast<::IColorCorrectionSystem *>(self)->AddLookup((const char *)p0)), false, "IColorCorrectionSystem::AddLookup"));
+    XB_CATCH(t, "IColorCorrectionSystem::AddLookup")
+    return 4;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::RemoveLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::RemoveLookup", 4, xb::RET_U32);
+    auto p0 = (uint32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IColorCorrectionSystem *>(self)->RemoveLookup((ColorCorrectionHandle_t)p0)) ? 1u : 0u);
+    XB_CATCH(t, "IColorCorrectionSystem::RemoveLookup")
+    return 4;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::SetLookupWeight", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::SetLookupWeight", 8, xb::RET_NONE);
+    auto p0 = (uint32_t)(xb::arg(t, 0));
+    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->SetLookupWeight((ColorCorrectionHandle_t)p0, (float)p1);
+    XB_CATCH(t, "IColorCorrectionSystem::SetLookupWeight")
+    return 8;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::GetLookupWeight", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::GetLookupWeight", 4, xb::RET_FLOAT);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::IColorCorrectionSystem *>(self)->GetLookupWeight((int)p0)));
+    XB_CATCH(t, "IColorCorrectionSystem::GetLookupWeight")
+    return 4;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::GetLookupWeight", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::GetLookupWeight", 4, xb::RET_FLOAT);
+    auto p0 = (uint32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::IColorCorrectionSystem *>(self)->GetLookupWeight((ColorCorrectionHandle_t)p0)));
+    XB_CATCH(t, "IColorCorrectionSystem::GetLookupWeight")
+    return 4;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::LockLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::LockLookup", 4, xb::RET_NONE);
+    auto p0 = (uint32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->LockLookup((ColorCorrectionHandle_t)p0);
+    XB_CATCH(t, "IColorCorrectionSystem::LockLookup")
+    return 4;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::LockLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::LockLookup", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->LockLookup();
+    XB_CATCH(t, "IColorCorrectionSystem::LockLookup")
+    return 0;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::UnlockLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::UnlockLookup", 4, xb::RET_NONE);
+    auto p0 = (uint32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->UnlockLookup((ColorCorrectionHandle_t)p0);
+    XB_CATCH(t, "IColorCorrectionSystem::UnlockLookup")
+    return 4;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::UnlockLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::UnlockLookup", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->UnlockLookup();
+    XB_CATCH(t, "IColorCorrectionSystem::UnlockLookup")
+    return 0;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::SetLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::SetLookup", 12, xb::RET_NONE);
+    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p1 = xb::load<RGBX5551_t>(xb::arg_addr(t, 1));
+    auto p2 = xb::load<color24>(xb::arg_addr(t, 2));
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->SetLookup((ColorCorrectionHandle_t)p0, p1, p2);
+    XB_CATCH(t, "IColorCorrectionSystem::SetLookup")
+    return 12;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::SetLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::SetLookup", 8, xb::RET_NONE);
+    auto p0 = xb::load<RGBX5551_t>(xb::arg_addr(t, 0));
+    auto p1 = xb::load<color24>(xb::arg_addr(t, 1));
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->SetLookup(p0, p1);
+    XB_CATCH(t, "IColorCorrectionSystem::SetLookup")
+    return 8;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_13(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::GetLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::GetLookup", 12, xb::RET_SRET);
+    x86b_gptr sret = xb::arg(t, 0);
+    auto p0 = (uint32_t)(xb::arg(t, 1));
+    auto p1 = xb::load<RGBX5551_t>(xb::arg_addr(t, 2));
+    XB_TRY
+        { color24 r_ = static_cast<::IColorCorrectionSystem *>(self)->GetLookup((ColorCorrectionHandle_t)p0, p1); memcpy(x86b_host(sret), &r_, sizeof(r_)); xb::ret_u32(t, sret); }
+    XB_CATCH(t, "IColorCorrectionSystem::GetLookup")
+    return 12;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_14(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::GetLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::GetLookup", 8, xb::RET_SRET);
+    x86b_gptr sret = xb::arg(t, 0);
+    auto p0 = xb::load<RGBX5551_t>(xb::arg_addr(t, 1));
+    XB_TRY
+        { color24 r_ = static_cast<::IColorCorrectionSystem *>(self)->GetLookup(p0); memcpy(x86b_host(sret), &r_, sizeof(r_)); xb::ret_u32(t, sret); }
+    XB_CATCH(t, "IColorCorrectionSystem::GetLookup")
+    return 8;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_15(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::LoadLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::LoadLookup", 8, xb::RET_NONE);
+    auto p0 = (uint32_t)(xb::arg(t, 0));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->LoadLookup((ColorCorrectionHandle_t)p0, (const char *)p1);
+    XB_CATCH(t, "IColorCorrectionSystem::LoadLookup")
+    return 8;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_16(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::LoadLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::LoadLookup", 4, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->LoadLookup((const char *)p0);
+    XB_CATCH(t, "IColorCorrectionSystem::LoadLookup")
+    return 4;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_17(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::CopyLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::CopyLookup", 8, xb::RET_NONE);
+    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const color24>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->CopyLookup((ColorCorrectionHandle_t)p0, p1);
+    XB_CATCH(t, "IColorCorrectionSystem::CopyLookup")
+    return 8;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_18(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::CopyLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::CopyLookup", 4, xb::RET_NONE);
+    auto *p0 = xb::gptr<const color24>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->CopyLookup(p0);
+    XB_CATCH(t, "IColorCorrectionSystem::CopyLookup")
+    return 4;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_19(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::ResetLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::ResetLookup", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->ResetLookup();
+    XB_CATCH(t, "IColorCorrectionSystem::ResetLookup")
+    return 0;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_20(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::ResetLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::ResetLookup", 4, xb::RET_NONE);
+    auto p0 = (uint32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->ResetLookup((ColorCorrectionHandle_t)p0);
+    XB_CATCH(t, "IColorCorrectionSystem::ResetLookup")
+    return 4;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_21(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::ReleaseTextures", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::ReleaseTextures", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->ReleaseTextures();
+    XB_CATCH(t, "IColorCorrectionSystem::ReleaseTextures")
+    return 0;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_22(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::RestoreTextures", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::RestoreTextures", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->RestoreTextures();
+    XB_CATCH(t, "IColorCorrectionSystem::RestoreTextures")
+    return 0;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_23(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::ResetLookupWeights", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::ResetLookupWeights", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->ResetLookupWeights();
+    XB_CATCH(t, "IColorCorrectionSystem::ResetLookupWeights")
+    return 0;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_24(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::GetNumLookups", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::GetNumLookups", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IColorCorrectionSystem *>(self)->GetNumLookups()));
+    XB_CATCH(t, "IColorCorrectionSystem::GetNumLookups")
+    return 0;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_25(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::ConvertToColor24", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::ConvertToColor24", 8, xb::RET_SRET);
+    x86b_gptr sret = xb::arg(t, 0);
+    auto p0 = xb::load<RGBX5551_t>(xb::arg_addr(t, 1));
+    XB_TRY
+        { color24 r_ = static_cast<::IColorCorrectionSystem *>(self)->ConvertToColor24(p0); memcpy(x86b_host(sret), &r_, sizeof(r_)); xb::ret_u32(t, sret); }
+    XB_CATCH(t, "IColorCorrectionSystem::ConvertToColor24")
+    return 8;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_26(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::SetResetable", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::SetResetable", 8, xb::RET_NONE);
+    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->SetResetable((ColorCorrectionHandle_t)p0, (bool)p1);
+    XB_CATCH(t, "IColorCorrectionSystem::SetResetable")
+    return 8;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_27(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::EnableColorCorrection", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::EnableColorCorrection", 4, xb::RET_NONE);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->EnableColorCorrection((bool)p0);
+    XB_CATCH(t, "IColorCorrectionSystem::EnableColorCorrection")
+    return 4;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_28(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::GetCurrentColorCorrection", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::GetCurrentColorCorrection", 4, xb::RET_NONE);
+    auto *p0 = xb::gptr<ShaderColorCorrectionInfo_t>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->GetCurrentColorCorrection(p0);
+    XB_CATCH(t, "IColorCorrectionSystem::GetCurrentColorCorrection")
+    return 4;
+}
+static const xb::GuestSlot kSlots_IColorCorrectionSystem_0[] = {
+    {g2h_IColorCorrectionSystem_0_0, nullptr, "IColorCorrectionSystem::Init"},
+    {g2h_IColorCorrectionSystem_0_1, nullptr, "IColorCorrectionSystem::Shutdown"},
+    {g2h_IColorCorrectionSystem_0_2, nullptr, "IColorCorrectionSystem::AddLookup"},
+    {g2h_IColorCorrectionSystem_0_3, nullptr, "IColorCorrectionSystem::RemoveLookup"},
+    {g2h_IColorCorrectionSystem_0_4, nullptr, "IColorCorrectionSystem::SetLookupWeight"},
+    {g2h_IColorCorrectionSystem_0_5, nullptr, "IColorCorrectionSystem::GetLookupWeight"},
+    {g2h_IColorCorrectionSystem_0_6, nullptr, "IColorCorrectionSystem::GetLookupWeight"},
+    {g2h_IColorCorrectionSystem_0_7, nullptr, "IColorCorrectionSystem::LockLookup"},
+    {g2h_IColorCorrectionSystem_0_8, nullptr, "IColorCorrectionSystem::LockLookup"},
+    {g2h_IColorCorrectionSystem_0_9, nullptr, "IColorCorrectionSystem::UnlockLookup"},
+    {g2h_IColorCorrectionSystem_0_10, nullptr, "IColorCorrectionSystem::UnlockLookup"},
+    {g2h_IColorCorrectionSystem_0_11, nullptr, "IColorCorrectionSystem::SetLookup"},
+    {g2h_IColorCorrectionSystem_0_12, nullptr, "IColorCorrectionSystem::SetLookup"},
+    {g2h_IColorCorrectionSystem_0_13, nullptr, "IColorCorrectionSystem::GetLookup"},
+    {g2h_IColorCorrectionSystem_0_14, nullptr, "IColorCorrectionSystem::GetLookup"},
+    {g2h_IColorCorrectionSystem_0_15, nullptr, "IColorCorrectionSystem::LoadLookup"},
+    {g2h_IColorCorrectionSystem_0_16, nullptr, "IColorCorrectionSystem::LoadLookup"},
+    {g2h_IColorCorrectionSystem_0_17, nullptr, "IColorCorrectionSystem::CopyLookup"},
+    {g2h_IColorCorrectionSystem_0_18, nullptr, "IColorCorrectionSystem::CopyLookup"},
+    {g2h_IColorCorrectionSystem_0_19, nullptr, "IColorCorrectionSystem::ResetLookup"},
+    {g2h_IColorCorrectionSystem_0_20, nullptr, "IColorCorrectionSystem::ResetLookup"},
+    {g2h_IColorCorrectionSystem_0_21, nullptr, "IColorCorrectionSystem::ReleaseTextures"},
+    {g2h_IColorCorrectionSystem_0_22, nullptr, "IColorCorrectionSystem::RestoreTextures"},
+    {g2h_IColorCorrectionSystem_0_23, nullptr, "IColorCorrectionSystem::ResetLookupWeights"},
+    {g2h_IColorCorrectionSystem_0_24, nullptr, "IColorCorrectionSystem::GetNumLookups"},
+    {g2h_IColorCorrectionSystem_0_25, nullptr, "IColorCorrectionSystem::ConvertToColor24"},
+    {g2h_IColorCorrectionSystem_0_26, nullptr, "IColorCorrectionSystem::SetResetable"},
+    {g2h_IColorCorrectionSystem_0_27, nullptr, "IColorCorrectionSystem::EnableColorCorrection"},
+    {g2h_IColorCorrectionSystem_0_28, nullptr, "IColorCorrectionSystem::GetCurrentColorCorrection"},
 };
-static void *make_host_IConCommandBaseAccessor(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IConCommandBaseAccessor(g); *base = p; return static_cast<::IConCommandBaseAccessor *>(p); }
-static void destroy_host_IConCommandBaseAccessor(xb::HostProxy *base) { delete static_cast<HP_IConCommandBaseAccessor *>(base); }
-static xb::IfaceState kState_IConCommandBaseAccessor;
-const xb::IfaceInfo IF_IConCommandBaseAccessor = {"IConCommandBaseAccessor", 4, 0, nullptr, make_host_IConCommandBaseAccessor, destroy_host_IConCommandBaseAccessor, 0, nullptr, &kState_IConCommandBaseAccessor};
+static const xb::GuestVTable kVT_IColorCorrectionSystem[] = {{0, 29, kSlots_IColorCorrectionSystem_0}};
+static xb::IfaceState kState_IColorCorrectionSystem;
+const xb::IfaceInfo IF_IColorCorrectionSystem = {"IColorCorrectionSystem", 4, 1, kVT_IColorCorrectionSystem, nullptr, nullptr, 0, nullptr, &kState_IColorCorrectionSystem};
 
 } // namespace xbgen

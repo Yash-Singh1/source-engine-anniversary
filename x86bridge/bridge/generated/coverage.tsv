@@ -570,6 +570,35 @@ ICollisionQuery	h2g	GetTriangleVerts(int, int, Vector *)	auto
 ICollisionQuery	h2g	SetTriangleVerts(int, int, const Vector *)	auto	
 ICollisionQuery	h2g	GetTriangleMaterialIndex(int, int)	auto	
 ICollisionQuery	h2g	SetTriangleMaterialIndex(int, int, int)	auto	
+IColorCorrectionSystem	g2h	Init()	auto	
+IColorCorrectionSystem	g2h	Shutdown()	auto	
+IColorCorrectionSystem	g2h	AddLookup(const char *)	annotated	
+IColorCorrectionSystem	g2h	RemoveLookup(ColorCorrectionHandle_t)	annotated	
+IColorCorrectionSystem	g2h	SetLookupWeight(ColorCorrectionHandle_t, float)	annotated	
+IColorCorrectionSystem	g2h	GetLookupWeight(int)	auto	
+IColorCorrectionSystem	g2h	GetLookupWeight(ColorCorrectionHandle_t)	annotated	
+IColorCorrectionSystem	g2h	LockLookup(ColorCorrectionHandle_t)	annotated	
+IColorCorrectionSystem	g2h	LockLookup()	auto	
+IColorCorrectionSystem	g2h	UnlockLookup(ColorCorrectionHandle_t)	annotated	
+IColorCorrectionSystem	g2h	UnlockLookup()	auto	
+IColorCorrectionSystem	g2h	SetLookup(ColorCorrectionHandle_t, RGBX5551_t, color24)	annotated	
+IColorCorrectionSystem	g2h	SetLookup(RGBX5551_t, color24)	auto	
+IColorCorrectionSystem	g2h	GetLookup(ColorCorrectionHandle_t, RGBX5551_t)	annotated	
+IColorCorrectionSystem	g2h	GetLookup(RGBX5551_t)	auto	
+IColorCorrectionSystem	g2h	LoadLookup(ColorCorrectionHandle_t, const char *)	annotated	
+IColorCorrectionSystem	g2h	LoadLookup(const char *)	auto	
+IColorCorrectionSystem	g2h	CopyLookup(ColorCorrectionHandle_t, const color24 *)	annotated	
+IColorCorrectionSystem	g2h	CopyLookup(const color24 *)	auto	
+IColorCorrectionSystem	g2h	ResetLookup()	auto	
+IColorCorrectionSystem	g2h	ResetLookup(ColorCorrectionHandle_t)	annotated	
+IColorCorrectionSystem	g2h	ReleaseTextures()	auto	
+IColorCorrectionSystem	g2h	RestoreTextures()	auto	
+IColorCorrectionSystem	g2h	ResetLookupWeights()	auto	
+IColorCorrectionSystem	g2h	GetNumLookups()	auto	
+IColorCorrectionSystem	g2h	ConvertToColor24(RGBX5551_t)	auto	
+IColorCorrectionSystem	g2h	SetResetable(ColorCorrectionHandle_t, bool)	annotated	
+IColorCorrectionSystem	g2h	EnableColorCorrection(bool)	auto	
+IColorCorrectionSystem	g2h	GetCurrentColorCorrection(ShaderColorCorrectionInfo_t *)	auto	
 IConCommandBaseAccessor	h2g	RegisterConCommandBase(ConCommandBase *)	auto	
 IConsoleDisplayFunc	h2g	ColorPrint(const Color &, const char *)	auto	
 IConsoleDisplayFunc	h2g	Print(const char *)	auto	
@@ -1136,7 +1165,7 @@ IMatRenderContext	g2h	BindLocalCubemap(ITexture *)	auto
 IMatRenderContext	g2h	SetRenderTarget(ITexture *)	auto	
 IMatRenderContext	g2h	GetRenderTarget()	auto	
 IMatRenderContext	g2h	GetRenderTargetDimensions(int &, int &) const	auto	
-IMatRenderContext	g2h	Bind(IMaterial *, void *)	heuristic	
+IMatRenderContext	g2h	Bind(IMaterial *, void *)	annotated	
 IMatRenderContext	g2h	BindLightmapPage(int)	auto	
 IMatRenderContext	g2h	DepthRange(float, float)	auto	
 IMatRenderContext	g2h	ClearBuffers(bool, bool, bool)	auto	
@@ -1230,7 +1259,7 @@ IMatRenderContext	g2h	Unused7()	auto
 IMatRenderContext	g2h	Unused8()	auto	
 IMatRenderContext	g2h	ReadPixelsAndStretch(Rect_t *, Rect_t *, unsigned char *, ImageFormat, int)	auto	
 IMatRenderContext	g2h	GetWindowSize(int &, int &) const	auto	
-IMatRenderContext	g2h	DrawScreenSpaceRectangle(IMaterial *, int, int, int, int, float, float, float, float, int, int, void *, int, int)	heuristic	
+IMatRenderContext	g2h	DrawScreenSpaceRectangle(IMaterial *, int, int, int, int, float, float, float, float, int, int, void *, int, int)	annotated	
 IMatRenderContext	g2h	LoadBoneMatrix(int, const matrix3x4_t &)	auto	
 IMatRenderContext	g2h	PushRenderTargetAndViewport(ITexture *, ITexture *, int, int, int, int)	auto	
 IMatRenderContext	g2h	PushRenderTargetAndViewport(ITexture *, int, int, int, int)	auto	
@@ -1330,7 +1359,7 @@ IMatRenderContext	h2g	BindLocalCubemap(ITexture *)	auto
 IMatRenderContext	h2g	SetRenderTarget(ITexture *)	auto	
 IMatRenderContext	h2g	GetRenderTarget()	auto	
 IMatRenderContext	h2g	GetRenderTargetDimensions(int &, int &) const	auto	
-IMatRenderContext	h2g	Bind(IMaterial *, void *)	heuristic	
+IMatRenderContext	h2g	Bind(IMaterial *, void *)	annotated	
 IMatRenderContext	h2g	BindLightmapPage(int)	auto	
 IMatRenderContext	h2g	DepthRange(float, float)	auto	
 IMatRenderContext	h2g	ClearBuffers(bool, bool, bool)	auto	
@@ -1424,7 +1453,7 @@ IMatRenderContext	h2g	Unused7()	auto
 IMatRenderContext	h2g	Unused8()	auto	
 IMatRenderContext	h2g	ReadPixelsAndStretch(Rect_t *, Rect_t *, unsigned char *, ImageFormat, int)	auto	
 IMatRenderContext	h2g	GetWindowSize(int &, int &) const	auto	
-IMatRenderContext	h2g	DrawScreenSpaceRectangle(IMaterial *, int, int, int, int, float, float, float, float, int, int, void *, int, int)	heuristic	
+IMatRenderContext	h2g	DrawScreenSpaceRectangle(IMaterial *, int, int, int, int, float, float, float, float, int, int, void *, int, int)	annotated	
 IMatRenderContext	h2g	LoadBoneMatrix(int, const matrix3x4_t &)	auto	
 IMatRenderContext	h2g	PushRenderTargetAndViewport()	auto	
 IMatRenderContext	h2g	PushRenderTargetAndViewport(ITexture *)	auto	
@@ -1747,8 +1776,8 @@ IMaterial	g2h	SetShaderAndParams(KeyValues *)	annotated
 IMaterial	g2h	GetShaderName() const	auto	
 IMaterial	g2h	DeleteIfUnreferenced()	auto	
 IMaterial	g2h	IsSpriteCard()	auto	
-IMaterial	g2h	CallBindProxy(void *)	heuristic	
-IMaterial	g2h	CheckProxyReplacement(void *)	heuristic	
+IMaterial	g2h	CallBindProxy(void *)	annotated	
+IMaterial	g2h	CheckProxyReplacement(void *)	annotated	
 IMaterial	g2h	RefreshPreservingMaterialVars()	auto	
 IMaterial	g2h	WasReloadedFromWhitelist()	auto	
 IMaterial	g2h	IsPrecached() const	auto	
@@ -1804,13 +1833,13 @@ IMaterial	h2g	SetShaderAndParams(KeyValues *)	annotated
 IMaterial	h2g	GetShaderName() const	auto	
 IMaterial	h2g	DeleteIfUnreferenced()	auto	
 IMaterial	h2g	IsSpriteCard()	auto	
-IMaterial	h2g	CallBindProxy(void *)	heuristic	
-IMaterial	h2g	CheckProxyReplacement(void *)	heuristic	
+IMaterial	h2g	CallBindProxy(void *)	annotated	
+IMaterial	h2g	CheckProxyReplacement(void *)	annotated	
 IMaterial	h2g	RefreshPreservingMaterialVars()	auto	
 IMaterial	h2g	WasReloadedFromWhitelist()	auto	
 IMaterial	h2g	IsPrecached() const	auto	
 IMaterialProxy	h2g	Init(IMaterial *, KeyValues *)	annotated	
-IMaterialProxy	h2g	OnBind(void *)	heuristic	
+IMaterialProxy	h2g	OnBind(void *)	annotated	
 IMaterialProxy	h2g	Release()	annotated	
 IMaterialProxy	h2g	GetMaterial()	auto	
 IMaterialProxyFactory	g2h	CreateProxy(const char *)	auto	
@@ -1845,7 +1874,7 @@ IMaterialSystem	g2h	AddModeChangeCallBack(ModeChangeCallbackFunc_t)	auto
 IMaterialSystem	g2h	GetDisplayMode(MaterialVideoMode_t &) const	auto	
 IMaterialSystem	g2h	SetMode(void *, const MaterialSystem_Config_t &)	heuristic	
 IMaterialSystem	g2h	SupportsMSAAMode(int)	auto	
-IMaterialSystem	g2h	GetVideoCardIdentifier() const	auto	
+IMaterialSystem	g2h	GetVideoCardIdentifier() const	unsupported	return const MaterialSystemHardwareIdentifier_t &: returns a pointer to MaterialSystemHardwareIdentifier_t (different layout)
 IMaterialSystem	g2h	SpewDriverInfo() const	auto	
 IMaterialSystem	g2h	GetDXLevelDefaults(uint &, uint &)	auto	
 IMaterialSystem	g2h	GetBackBufferDimensions(int &, int &) const	auto	
@@ -2043,7 +2072,7 @@ IMaterialSystemStub	g2h	AddModeChangeCallBack(ModeChangeCallbackFunc_t)	auto
 IMaterialSystemStub	g2h	GetDisplayMode(MaterialVideoMode_t &) const	auto	
 IMaterialSystemStub	g2h	SetMode(void *, const MaterialSystem_Config_t &)	heuristic	
 IMaterialSystemStub	g2h	SupportsMSAAMode(int)	auto	
-IMaterialSystemStub	g2h	GetVideoCardIdentifier() const	auto	
+IMaterialSystemStub	g2h	GetVideoCardIdentifier() const	unsupported	return const MaterialSystemHardwareIdentifier_t &: returns a pointer to MaterialSystemHardwareIdentifier_t (different layout)
 IMaterialSystemStub	g2h	SpewDriverInfo() const	auto	
 IMaterialSystemStub	g2h	GetDXLevelDefaults(uint &, uint &)	auto	
 IMaterialSystemStub	g2h	GetBackBufferDimensions(int &, int &) const	auto	
@@ -3479,9 +3508,9 @@ IShaderShadow	g2h	EnableAlphaToCoverage(bool)	auto
 IShaderShadow	g2h	SetShadowDepthFiltering(Sampler_t)	auto	
 IShaderShadow	g2h	BlendOp(ShaderBlendOp_t)	auto	
 IShaderShadow	g2h	BlendOpSeparateAlpha(ShaderBlendOp_t)	auto	
-IShadowMgr	g2h	CreateShadow(IMaterial *, IMaterial *, void *, int)	heuristic	
+IShadowMgr	g2h	CreateShadow(IMaterial *, IMaterial *, void *, int)	annotated	
 IShadowMgr	g2h	DestroyShadow(ShadowHandle_t)	auto	
-IShadowMgr	g2h	SetShadowMaterial(ShadowHandle_t, IMaterial *, IMaterial *, void *)	heuristic	
+IShadowMgr	g2h	SetShadowMaterial(ShadowHandle_t, IMaterial *, IMaterial *, void *)	annotated	
 IShadowMgr	g2h	ProjectShadow(ShadowHandle_t, const Vector &, const Vector &, const VMatrix &, const Vector2D &, int, const int *, float, float, float, const Vector &)	heuristic	
 IShadowMgr	g2h	ProjectFlashlight(ShadowHandle_t, const VMatrix &, int, const int *)	heuristic	
 IShadowMgr	g2h	GetInfo(ShadowHandle_t)	auto	
@@ -3498,7 +3527,7 @@ IShadowMgr	g2h	SetFalloffBias(ShadowHandle_t, unsigned char)	auto
 IShadowMgr	g2h	UpdateFlashlightState(ShadowHandle_t, const FlashlightState_t &)	heuristic	
 IShadowMgr	g2h	DrawFlashlightDepthTexture()	auto	
 IShadowMgr	g2h	AddFlashlightRenderable(ShadowHandle_t, IClientRenderable *)	auto	
-IShadowMgr	g2h	CreateShadowEx(IMaterial *, IMaterial *, void *, int)	heuristic	
+IShadowMgr	g2h	CreateShadowEx(IMaterial *, IMaterial *, void *, int)	annotated	
 IShadowMgr	g2h	SetFlashlightDepthTexture(ShadowHandle_t, ITexture *, unsigned char)	auto	
 IShadowMgr	g2h	GetFlashlightState(ShadowHandle_t)	annotated	
 IShadowMgr	g2h	SetFlashlightRenderState(ShadowHandle_t)	auto	
@@ -3674,7 +3703,7 @@ IStudioRender	g2h	DestroyDecalList(StudioDecalHandle_t)	auto
 IStudioRender	g2h	AddDecal(StudioDecalHandle_t, studiohdr_t *, matrix3x4_t *, const Ray_t &, const Vector &, IMaterial *, float, int, bool, int)	auto	
 IStudioRender	g2h	ComputeLighting(const Vector *, int, LightDesc_t *, const Vector &, const Vector &, Vector &)	heuristic	
 IStudioRender	g2h	ComputeLightingConstDirectional(const Vector *, int, LightDesc_t *, const Vector &, const Vector &, Vector &, float)	heuristic	
-IStudioRender	g2h	AddShadow(IMaterial *, void *, FlashlightState_t *, VMatrix *, ITexture *)	heuristic	
+IStudioRender	g2h	AddShadow(IMaterial *, void *, FlashlightState_t *, VMatrix *, ITexture *)	annotated	
 IStudioRender	g2h	ClearAllShadows()	auto	
 IStudioRender	g2h	ComputeModelLod(studiohwdata_t *, float, float *)	heuristic	
 IStudioRender	g2h	GetPerfStats(DrawModelResults_t *, const DrawModelInfo_t &, CUtlBuffer *) const	unsupported	param 0 pResults (DrawModelResults_t *): DrawModelResults_t with different layout: template CUtlVectorFixed<IMaterial *, 8>
@@ -3899,7 +3928,7 @@ IVEngineClient	g2h	GetLightForPointFast(const Vector &, bool)	auto
 IVEngineClient	g2h	ClientCmd_Unrestricted(const char *)	auto	
 IVEngineClient	g2h	SetRestrictServerCommands(bool)	auto	
 IVEngineClient	g2h	SetRestrictClientCommands(bool)	auto	
-IVEngineClient	g2h	SetOverlayBindProxy(int, void *)	heuristic	
+IVEngineClient	g2h	SetOverlayBindProxy(int, void *)	annotated	
 IVEngineClient	g2h	CopyFrameBufferToMaterial(const char *)	auto	
 IVEngineClient	g2h	ChangeTeam(const char *)	auto	
 IVEngineClient	g2h	ReadConfiguration(const bool)	auto	
@@ -4062,7 +4091,7 @@ IVModelInfo	g2h	GetModelExtraData(const model_t *)	heuristic
 IVModelInfo	g2h	ModelHasMaterialProxy(const model_t *) const	auto	
 IVModelInfo	g2h	IsTranslucent(const model_t *) const	auto	
 IVModelInfo	g2h	IsTranslucentTwoPass(const model_t *) const	auto	
-IVModelInfo	g2h	RecomputeTranslucency(const model_t *, int, int, void *, float)	heuristic	
+IVModelInfo	g2h	RecomputeTranslucency(const model_t *, int, int, void *, float)	annotated	
 IVModelInfo	g2h	GetModelMaterialCount(const model_t *) const	auto	
 IVModelInfo	g2h	GetModelMaterials(const model_t *, int, IMaterial **)	heuristic	
 IVModelInfo	g2h	IsModelVertexLit(const model_t *) const	auto	
@@ -4086,7 +4115,7 @@ IVModelInfo	g2h	ComputeLevelScreenFade(const Vector &, float, float) const	auto
 IVModelInfo	g2h	ComputeViewScreenFade(const Vector &, float, float) const	auto	
 IVModelInfo	g2h	GetAutoplayList(const studiohdr_t *, unsigned short **) const	annotated	
 IVModelInfo	g2h	GetCollideForVirtualTerrain(int)	auto	
-IVModelInfo	g2h	IsUsingFBTexture(const model_t *, int, int, void *) const	heuristic	
+IVModelInfo	g2h	IsUsingFBTexture(const model_t *, int, int, void *) const	annotated	
 IVModelInfo	g2h	FindOrLoadModel(const char *)	auto	
 IVModelInfo	g2h	InitDynamicModels()	auto	
 IVModelInfo	g2h	ShutdownDynamicModels()	auto	
@@ -4120,7 +4149,7 @@ IVModelInfoClient	g2h	GetModelExtraData(const model_t *)	heuristic
 IVModelInfoClient	g2h	ModelHasMaterialProxy(const model_t *) const	auto	
 IVModelInfoClient	g2h	IsTranslucent(const model_t *) const	auto	
 IVModelInfoClient	g2h	IsTranslucentTwoPass(const model_t *) const	auto	
-IVModelInfoClient	g2h	RecomputeTranslucency(const model_t *, int, int, void *, float)	heuristic	
+IVModelInfoClient	g2h	RecomputeTranslucency(const model_t *, int, int, void *, float)	annotated	
 IVModelInfoClient	g2h	GetModelMaterialCount(const model_t *) const	auto	
 IVModelInfoClient	g2h	GetModelMaterials(const model_t *, int, IMaterial **)	heuristic	
 IVModelInfoClient	g2h	IsModelVertexLit(const model_t *) const	auto	
@@ -4144,7 +4173,7 @@ IVModelInfoClient	g2h	ComputeLevelScreenFade(const Vector &, float, float) const
 IVModelInfoClient	g2h	ComputeViewScreenFade(const Vector &, float, float) const	auto	
 IVModelInfoClient	g2h	GetAutoplayList(const studiohdr_t *, unsigned short **) const	annotated	
 IVModelInfoClient	g2h	GetCollideForVirtualTerrain(int)	auto	
-IVModelInfoClient	g2h	IsUsingFBTexture(const model_t *, int, int, void *) const	heuristic	
+IVModelInfoClient	g2h	IsUsingFBTexture(const model_t *, int, int, void *) const	annotated	
 IVModelInfoClient	g2h	FindOrLoadModel(const char *)	auto	
 IVModelInfoClient	g2h	InitDynamicModels()	auto	
 IVModelInfoClient	g2h	ShutdownDynamicModels()	auto	

@@ -12,6 +12,123 @@
 
 namespace xbgen {
 
+// ==== ISceneFileCache (g2h) ========================================
+static uint32_t g2h_ISceneFileCache_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISceneFileCache>(t, 0, "ISceneFileCache::Connect", false);
+    if (!self) return xb::bad_this(t, "ISceneFileCache::Connect", 4, xb::RET_U32);
+    auto p0 = (CreateInterfaceFn)xb::factory_to_host(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IAppSystem *>(self)->Connect(p0)) ? 1u : 0u);
+    XB_CATCH(t, "ISceneFileCache::Connect")
+    return 4;
+}
+static uint32_t g2h_ISceneFileCache_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISceneFileCache>(t, 0, "ISceneFileCache::Disconnect", false);
+    if (!self) return xb::bad_this(t, "ISceneFileCache::Disconnect", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IAppSystem *>(self)->Disconnect();
+    XB_CATCH(t, "ISceneFileCache::Disconnect")
+    return 0;
+}
+static uint32_t g2h_ISceneFileCache_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISceneFileCache>(t, 0, "ISceneFileCache::QueryInterface", false);
+    if (!self) return xb::bad_this(t, "ISceneFileCache::QueryInterface", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::wrap_native_by_name(p0, (void *)(static_cast<::IAppSystem *>(self)->QueryInterface((const char *)p0))));
+    XB_CATCH(t, "ISceneFileCache::QueryInterface")
+    return 4;
+}
+static uint32_t g2h_ISceneFileCache_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISceneFileCache>(t, 0, "ISceneFileCache::Init", false);
+    if (!self) return xb::bad_this(t, "ISceneFileCache::Init", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IAppSystem *>(self)->Init()));
+    XB_CATCH(t, "ISceneFileCache::Init")
+    return 0;
+}
+static uint32_t g2h_ISceneFileCache_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISceneFileCache>(t, 0, "ISceneFileCache::Shutdown", false);
+    if (!self) return xb::bad_this(t, "ISceneFileCache::Shutdown", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IAppSystem *>(self)->Shutdown();
+    XB_CATCH(t, "ISceneFileCache::Shutdown")
+    return 0;
+}
+static uint32_t g2h_ISceneFileCache_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISceneFileCache>(t, 0, "ISceneFileCache::GetSceneBufferSize", false);
+    if (!self) return xb::bad_this(t, "ISceneFileCache::GetSceneBufferSize", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::narrow((uint64_t)(static_cast<::ISceneFileCache *>(self)->GetSceneBufferSize((const char *)p0)), false, "ISceneFileCache::GetSceneBufferSize"));
+    XB_CATCH(t, "ISceneFileCache::GetSceneBufferSize")
+    return 4;
+}
+static uint32_t g2h_ISceneFileCache_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISceneFileCache>(t, 0, "ISceneFileCache::GetSceneData", false);
+    if (!self) return xb::bad_this(t, "ISceneFileCache::GetSceneData", 12, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<byte>(xb::arg(t, 1));
+    auto p2 = (uint32_t)(xb::arg(t, 2));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ISceneFileCache *>(self)->GetSceneData((const char *)p0, p1, (size_t)p2)) ? 1u : 0u);
+    XB_CATCH(t, "ISceneFileCache::GetSceneData")
+    return 12;
+}
+static uint32_t g2h_ISceneFileCache_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISceneFileCache>(t, 0, "ISceneFileCache::GetSceneCachedData", false);
+    if (!self) return xb::bad_this(t, "ISceneFileCache::GetSceneCachedData", 8, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<SceneCachedData_t>(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ISceneFileCache *>(self)->GetSceneCachedData((const char *)p0, p1)) ? 1u : 0u);
+    XB_CATCH(t, "ISceneFileCache::GetSceneCachedData")
+    return 8;
+}
+static uint32_t g2h_ISceneFileCache_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISceneFileCache>(t, 0, "ISceneFileCache::GetSceneCachedSound", false);
+    if (!self) return xb::bad_this(t, "ISceneFileCache::GetSceneCachedSound", 8, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ISceneFileCache *>(self)->GetSceneCachedSound((int)p0, (int)p1)));
+    XB_CATCH(t, "ISceneFileCache::GetSceneCachedSound")
+    return 8;
+}
+static uint32_t g2h_ISceneFileCache_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISceneFileCache>(t, 0, "ISceneFileCache::GetSceneString", false);
+    if (!self) return xb::bad_this(t, "ISceneFileCache::GetSceneString", 4, xb::RET_U32);
+    auto p0 = (int16_t)(xb::arg(t, 0));
+    XB_TRY
+        { const char *r_ = static_cast<::ISceneFileCache *>(self)->GetSceneString((short)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "ISceneFileCache::GetSceneString")
+    return 4;
+}
+static uint32_t g2h_ISceneFileCache_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISceneFileCache>(t, 0, "ISceneFileCache::Reload", false);
+    if (!self) return xb::bad_this(t, "ISceneFileCache::Reload", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::ISceneFileCache *>(self)->Reload();
+    XB_CATCH(t, "ISceneFileCache::Reload")
+    return 0;
+}
+static const xb::GuestSlot kSlots_ISceneFileCache_0[] = {
+    {g2h_ISceneFileCache_0_0, nullptr, "ISceneFileCache::Connect"},
+    {g2h_ISceneFileCache_0_1, nullptr, "ISceneFileCache::Disconnect"},
+    {g2h_ISceneFileCache_0_2, nullptr, "ISceneFileCache::QueryInterface"},
+    {g2h_ISceneFileCache_0_3, nullptr, "ISceneFileCache::Init"},
+    {g2h_ISceneFileCache_0_4, nullptr, "ISceneFileCache::Shutdown"},
+    {g2h_ISceneFileCache_0_5, nullptr, "ISceneFileCache::GetSceneBufferSize"},
+    {g2h_ISceneFileCache_0_6, nullptr, "ISceneFileCache::GetSceneData"},
+    {g2h_ISceneFileCache_0_7, nullptr, "ISceneFileCache::GetSceneCachedData"},
+    {g2h_ISceneFileCache_0_8, nullptr, "ISceneFileCache::GetSceneCachedSound"},
+    {g2h_ISceneFileCache_0_9, nullptr, "ISceneFileCache::GetSceneString"},
+    {g2h_ISceneFileCache_0_10, nullptr, "ISceneFileCache::Reload"},
+};
+static const xb::GuestVTable kVT_ISceneFileCache[] = {{0, 11, kSlots_ISceneFileCache_0}};
+static xb::IfaceState kState_ISceneFileCache;
+const xb::IfaceInfo IF_ISceneFileCache = {"ISceneFileCache", 4, 1, kVT_ISceneFileCache, nullptr, nullptr, 0, nullptr, &kState_ISceneFileCache};
+
 // ==== IServerChoreoTools (h2g) ========================================
 struct HP_IServerChoreoTools final : public ::IServerChoreoTools, public xb::HostProxy {
     explicit HP_IServerChoreoTools(x86b_gptr g) : xb::HostProxy(g, &IF_IServerChoreoTools) {}
@@ -929,49 +1046,5 @@ static void *make_host_IServerPluginCallbacks(x86b_gptr g, xb::HostProxy **base)
 static void destroy_host_IServerPluginCallbacks(xb::HostProxy *base) { delete static_cast<HP_IServerPluginCallbacks *>(base); }
 static xb::IfaceState kState_IServerPluginCallbacks;
 const xb::IfaceInfo IF_IServerPluginCallbacks = {"IServerPluginCallbacks", 4, 0, nullptr, make_host_IServerPluginCallbacks, destroy_host_IServerPluginCallbacks, 0, nullptr, &kState_IServerPluginCallbacks};
-
-// ==== IServerPluginHelpers (g2h) ========================================
-static uint32_t g2h_IServerPluginHelpers_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IServerPluginHelpers>(t, 0, "IServerPluginHelpers::CreateMessage", false);
-    if (!self) return xb::bad_this(t, "IServerPluginHelpers::CreateMessage", 16, xb::RET_NONE);
-    auto *p0 = (edict_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("edict_t"));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    x86b_gptr p2_g = xb::arg(t, 2);
-    ::KeyValues *p2 = xbsdk::kv_to_host(p2_g);
-    auto *p3 = xb::to_host<::IServerPluginCallbacks>(xb::arg(t, 3), IF_IServerPluginCallbacks);
-    XB_TRY
-        static_cast<::IServerPluginHelpers *>(self)->CreateMessage(p0, (DIALOG_TYPE)p1, p2, p3);
-        xbsdk::kv_free_host(p2);
-    XB_CATCH(t, "IServerPluginHelpers::CreateMessage")
-    return 16;
-}
-static uint32_t g2h_IServerPluginHelpers_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IServerPluginHelpers>(t, 0, "IServerPluginHelpers::ClientCommand", false);
-    if (!self) return xb::bad_this(t, "IServerPluginHelpers::ClientCommand", 8, xb::RET_NONE);
-    auto *p0 = (edict_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("edict_t"));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IServerPluginHelpers *>(self)->ClientCommand(p0, (const char *)p1);
-    XB_CATCH(t, "IServerPluginHelpers::ClientCommand")
-    return 8;
-}
-static uint32_t g2h_IServerPluginHelpers_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IServerPluginHelpers>(t, 0, "IServerPluginHelpers::StartQueryCvarValue", false);
-    if (!self) return xb::bad_this(t, "IServerPluginHelpers::StartQueryCvarValue", 8, xb::RET_U32);
-    auto *p0 = (edict_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("edict_t"));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IServerPluginHelpers *>(self)->StartQueryCvarValue(p0, (const char *)p1)));
-    XB_CATCH(t, "IServerPluginHelpers::StartQueryCvarValue")
-    return 8;
-}
-static const xb::GuestSlot kSlots_IServerPluginHelpers_0[] = {
-    {g2h_IServerPluginHelpers_0_0, nullptr, "IServerPluginHelpers::CreateMessage"},
-    {g2h_IServerPluginHelpers_0_1, nullptr, "IServerPluginHelpers::ClientCommand"},
-    {g2h_IServerPluginHelpers_0_2, nullptr, "IServerPluginHelpers::StartQueryCvarValue"},
-};
-static const xb::GuestVTable kVT_IServerPluginHelpers[] = {{0, 3, kSlots_IServerPluginHelpers_0}};
-static xb::IfaceState kState_IServerPluginHelpers;
-const xb::IfaceInfo IF_IServerPluginHelpers = {"IServerPluginHelpers", 4, 1, kVT_IServerPluginHelpers, nullptr, nullptr, 0, nullptr, &kState_IServerPluginHelpers};
 
 } // namespace xbgen

@@ -193,3 +193,5 @@ class CBasePlayer;
 #include "ifilelist.h"
 #include "materialsystem/imorph.h"
 #include "ihltv.h"
+#include "materialsystem/materialsystem_config.h"
+#include "materialsystem/IColorCorrection.h"

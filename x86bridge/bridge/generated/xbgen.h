@@ -26,6 +26,7 @@ extern const xb::IfaceInfo IF_IClientUnknown; // IClientUnknown: g2h+h2g
 extern const xb::IfaceInfo IF_IClientVirtualReality; // IClientVirtualReality: h2g
 extern const xb::IfaceInfo IF_ICollideable; // ICollideable: g2h+h2g
 extern const xb::IfaceInfo IF_ICollisionQuery; // ICollisionQuery: g2h+h2g
+extern const xb::IfaceInfo IF_IColorCorrectionSystem; // IColorCorrectionSystem: g2h
 extern const xb::IfaceInfo IF_IConCommandBaseAccessor; // IConCommandBaseAccessor: h2g
 extern const xb::IfaceInfo IF_IConsoleDisplayFunc; // IConsoleDisplayFunc: h2g
 extern const xb::IfaceInfo IF_IConvexInfo; // IConvexInfo: h2g

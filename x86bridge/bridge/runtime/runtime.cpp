@@ -1,7 +1,9 @@
 // Bridge runtime: proxy registry, guest arenas, marshalling helpers, factories, logging.
 #include "xb.h"
 
+#include <algorithm>
 #include <dlfcn.h>
+#include <time.h>
 #include <mach/mach.h>
 #include <mach/mach_vm.h>
 #include <mutex>
@@ -285,6 +287,9 @@ void *find_host(x86b_gptr guest, const IfaceInfo *iface) {
 x86b_gptr guest_of(void *host, const IfaceInfo *iface, const char *version) {
     if (!host) return 0;
     if (x86b_gptr g = find_guest(host, iface)) return g;
+    // A guest object's own address that crossed as an untyped pointer (void * proxy data):
+    // native objects with vtables never live in the window, so it goes back unchanged.
+    if (x86b_gptr g = x86b_guest(host)) return g;
     if (!iface->vtables || !iface->nvtables) {
         log("no guest adapter for native %s %p (version %s)", iface->name, host, version ? version : "-");
         return 0;
@@ -491,14 +496,93 @@ static const char *trace_filter() {
     static const char *filter = getenv("X86B_TRACE");
     return filter && *filter ? filter : nullptr;
 }
-static void trace(const char *dir, const char *method, x86b_gptr caller) {
+static void trace(const char *dir, const char *method, x86b_gptr caller, x86b_thread *t = nullptr) {
     char where[128];
     describe_guest(caller, where, sizeof(where));
-    log("trace %s %s from %s", dir, method, where);
+    if (t) {
+        // Arguments, with the text of those that point at printable strings.
+        char args[512];
+        int n = 0;
+        for (uint32_t i = 0; i < 4 && n < int(sizeof(args)) - 40; ++i) {
+            const uint32_t a = x86b_arg(t, i);
+            n += snprintf(args + n, sizeof(args) - size_t(n), " %08x", a);
+            char text[24] = {};
+            if (a >= 0x10000 && guest_read(a, text, sizeof(text) - 1)) {
+                size_t len = 0;
+                while (len < sizeof(text) - 1 && text[len] >= 32 && text[len] < 127) ++len;
+                if (len >= 1 && (len == sizeof(text) - 1 || text[len] == 0)) {
+                    text[len] = 0;
+                    n += snprintf(args + n, sizeof(args) - size_t(n), "(\"%s\")", text);
+                } else {
+                    float f[3];
+                    memcpy(f, text, sizeof(f));
+                    n += snprintf(args + n, sizeof(args) - size_t(n), "(%g %g %g)", f[0], f[1], f[2]);
+                }
+            }
+        }
+        log("trace %s %s from %s args%s", dir, method, where, args);
+    } else {
+        log("trace %s %s from %s", dir, method, where);
+    }
 }
 
+// X86B_CALL_STATS=<seconds>: count crossings per method (by its name's address) and log the
+// busiest ones, per second, every <seconds>.
+namespace {
+constexpr size_t StatSlots = 8192;
+struct StatSlot {
+    std::atomic<const char *> method{nullptr};
+    std::atomic<uint64_t> count{0};
+    const char *dir;
+};
+StatSlot g_stats[StatSlots];
+std::atomic<uint64_t> g_statsTotal{0};
+int stats_period() {
+    static const int period = [] { const char *v = getenv("X86B_CALL_STATS"); return v ? atoi(v) : 0; }();
+    return period;
+}
+void stats_dump(double seconds) {
+    struct Row { const char *method, *dir; uint64_t count; };
+    std::vector<Row> rows;
+    for (auto &slot : g_stats) {
+        const char *m = slot.method.load(std::memory_order_relaxed);
+        uint64_t c = slot.count.exchange(0, std::memory_order_relaxed);
+        if (m && c) rows.push_back({m, slot.dir, c});
+    }
+    std::sort(rows.begin(), rows.end(), [](const Row &a, const Row &b) { return a.count > b.count; });
+    uint64_t total = 0;
+    for (auto &r : rows) total += r.count;
+    log("call stats: %.0f crossings/s over %.1f s", total / seconds, seconds);
+    static const size_t limit = [] { const char *v = getenv("X86B_CALL_STATS_ROWS"); return v ? size_t(atoi(v)) : 40; }();
+    for (size_t i = 0; i < rows.size() && i < limit; ++i)
+        log("call stats: %10.0f/s %s %s", rows[i].count / seconds, rows[i].dir, rows[i].method);
+}
+void stats_count(const char *method, const char *dir) {
+    size_t h = (uintptr_t(method) >> 3) * 0x9E3779B97F4A7C15ull >> 51;
+    for (size_t probe = 0; probe < 64; ++probe) {
+        StatSlot &slot = g_stats[(h + probe) & (StatSlots - 1)];
+        const char *cur = slot.method.load(std::memory_order_relaxed);
+        if (!cur) {
+            if (slot.method.compare_exchange_strong(cur, method)) slot.dir = dir;
+            cur = slot.method.load(std::memory_order_relaxed);
+        }
+        if (cur == method) {
+            slot.count.fetch_add(1, std::memory_order_relaxed);
+            break;
+        }
+    }
+    static std::atomic<int64_t> last{0};
+    const int64_t now = int64_t(clock_gettime_nsec_np(CLOCK_UPTIME_RAW));
+    int64_t prev = last.load(std::memory_order_relaxed);
+    if (!prev) { last.compare_exchange_strong(prev, now); return; }
+    if (now - prev > int64_t(stats_period()) * 1000000000 && last.compare_exchange_strong(prev, now))
+        stats_dump(double(now - prev) / 1e9);
+}
+} // namespace
+
 void *self_slow(x86b_thread *t, x86b_gptr g, uint32_t vfptr_offset, const char *method) {
-    if (const char *f = trace_filter(); f && strstr(method, f)) trace("g2h", method, guest_return_address(t));
+    if (const char *f = trace_filter(); f && strstr(method, f)) trace("g2h", method, guest_return_address(t), t);
+    if (stats_period()) stats_count(method, "g2h");
     ProxyRecord *rec = record_of(g - vfptr_offset);
     if (!rec || rec->dead || !rec->native) {
         char where[128];
@@ -1032,11 +1116,13 @@ x86b_gptr fnptr_to_guest(void *f, std::atomic<x86b_gptr> *slots, void *const *ta
 // ---- host -> guest calls --------------------------------------------------------------------
 Call::Call(x86b_gptr fn, bool stdcall, const char *what)
     : this_(0), target_(fn), method_(what), conv_(stdcall ? X86B_STDCALL : X86B_CDECL) {
+    if (stats_period()) stats_count(what, "h2g");
     if (!fn) log("%s: null guest function", what);
 }
 
 Call::Call(x86b_gptr this_ptr, uint32_t slot, const char *method)
     : this_(this_ptr), target_(0), method_(method), conv_(X86B_THISCALL) {
+    if (stats_period()) stats_count(method, "h2g");
     x86b_gptr vptr = this_ptr ? *static_cast<uint32_t *>(x86b_host(this_ptr)) : 0;
     if (vptr) target_ = *static_cast<uint32_t *>(x86b_host(vptr + 4 * slot));
     if (!target_) log("%s: guest object 0x%08x has no vftable entry %u", method, this_ptr, slot);
@@ -1050,6 +1136,7 @@ void Call::after(void (*fn)(void *, x86b_gptr), void *host, x86b_gptr guest) {
 Call::Call(const HostProxy *p, uint32_t this_offset, uint32_t slot, const char *method, bool variadic)
     : this_(p->guest_ + this_offset), target_(0), method_(method), conv_(variadic ? X86B_CDECL : X86B_THISCALL) {
     if (const char *f = trace_filter(); f && strstr(method, f)) trace("h2g", method, 0);
+    if (stats_period()) stats_count(method, "h2g");
     p->iface_->state->h2g_calls.fetch_add(1, std::memory_order_relaxed);
     x86b_gptr vptr = *static_cast<uint32_t *>(x86b_host(this_));
     if (vptr) target_ = *static_cast<uint32_t *>(x86b_host(vptr + 4 * slot));

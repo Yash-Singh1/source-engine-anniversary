@@ -1,6 +1,6 @@
-interfaces bridged: 176 (g2h 123, h2g 105)
-g2h: 3623 methods: auto 2766, heuristic 303, annotated 427, unsupported 79, dtor 48
-h2g: 1561 methods: auto 1305, heuristic 112, annotated 95, unsupported 46, host-only 3
+interfaces bridged: 177 (g2h 124, h2g 105)
+g2h: 3652 methods: auto 2781, heuristic 290, annotated 452, unsupported 81, dtor 48
+h2g: 1561 methods: auto 1305, heuristic 107, annotated 100, unsupported 46, host-only 3
 top unsupported reasons:
      37  mesh lock buffers need window storage
       7  host method is private
@@ -19,6 +19,7 @@ top unsupported reasons:
       2  char * without a size parameter needs an annotation
       2  polymorphic IHTMLChromeController is not bridged
       2  returns a pointer to pointer IMaterialVar **
+      2  returns a pointer to MaterialSystemHardwareIdentifier_t (different layout)
       2  pointer to IMaterialVar::FourCC with different width
       2  pointer to pointer Vector ** needs an annotation
       2  returns a pointer to pointer const IPhysicsObject **
@@ -26,5 +27,4 @@ top unsupported reasons:
       2  physrestoreparams_t with different layout: physrestoreparams_t::pRestore: polymorphic IRes
       2  returns a pointer to FlashlightState_t (different layout)
       2  DrawModelResults_t with different layout: template CUtlVectorFixed<IMaterial *, 8>
-      1  CUtlVector<CUtlString> with different layout: template CUtlVector<CUtlString>
 present on one side only: IHTMLChromeController, IReplaySystem

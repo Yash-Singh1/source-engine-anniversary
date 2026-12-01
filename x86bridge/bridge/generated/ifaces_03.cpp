@@ -12,6 +12,23 @@
 
 namespace xbgen {
 
+// ==== IEntityEnumerator (h2g) ========================================
+struct HP_IEntityEnumerator final : public ::IEntityEnumerator, public xb::HostProxy {
+    explicit HP_IEntityEnumerator(x86b_gptr g) : xb::HostProxy(g, &IF_IEntityEnumerator) {}
+    ~HP_IEntityEnumerator() { host_proxy_destroyed(this, 0, -1); }
+    auto EnumEntity(IHandleEntity * a0) -> bool override {
+        xb::Call c(this, 0, 0, "IEntityEnumerator::EnumEntity", false);
+        c.u32(xb::to_guest(const_cast<::IHandleEntity *>(static_cast<const ::IHandleEntity *>(a0)), IF_IHandleEntity));
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+};
+static void *make_host_IEntityEnumerator(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IEntityEnumerator(g); *base = p; return static_cast<::IEntityEnumerator *>(p); }
+static void destroy_host_IEntityEnumerator(xb::HostProxy *base) { delete static_cast<HP_IEntityEnumerator *>(base); }
+static xb::IfaceState kState_IEntityEnumerator;
+const xb::IfaceInfo IF_IEntityEnumerator = {"IEntityEnumerator", 4, 0, nullptr, make_host_IEntityEnumerator, destroy_host_IEntityEnumerator, 0, nullptr, &kState_IEntityEnumerator};
+
 // ==== IFileList (g2h+h2g) ========================================
 static uint32_t g2h_IFileList_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IFileList>(t, 0, "IFileList::IsFileInList", false);
@@ -2705,54 +2722,5 @@ static void *make_host_IHLTVServer(x86b_gptr g, xb::HostProxy **base) { auto *p 
 static void destroy_host_IHLTVServer(xb::HostProxy *base) { delete static_cast<HP_IHLTVServer *>(base); }
 static xb::IfaceState kState_IHLTVServer;
 const xb::IfaceInfo IF_IHLTVServer = {"IHLTVServer", 4, 1, kVT_IHLTVServer, make_host_IHLTVServer, destroy_host_IHLTVServer, 0, nullptr, &kState_IHLTVServer};
-
-// ==== IHandleEntity (g2h+h2g) ========================================
-static std::atomic<uint32_t> n_u_IHandleEntity_0_0{0};
-static const xb::UnsupportedInfo u_IHandleEntity_0_0 = {"IHandleEntity", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IHandleEntity_0_0};
-static uint32_t g2h_IHandleEntity_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHandleEntity>(t, 0, "IHandleEntity::SetRefEHandle", false);
-    if (!self) return xb::bad_this(t, "IHandleEntity::SetRefEHandle", 4, xb::RET_NONE);
-    uint32_t *p0_g = xb::gptr<uint32_t>(xb::arg(t, 0));
-    CBaseHandle p0 = xb::intlike_from<CBaseHandle>(p0_g ? *p0_g : 0);
-    XB_TRY
-        static_cast<::IHandleEntity *>(self)->SetRefEHandle(p0);
-    XB_CATCH(t, "IHandleEntity::SetRefEHandle")
-    return 4;
-}
-static uint32_t g2h_IHandleEntity_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHandleEntity>(t, 0, "IHandleEntity::GetRefEHandle", false);
-    if (!self) return xb::bad_this(t, "IHandleEntity::GetRefEHandle", 0, xb::RET_U32);
-    XB_TRY
-        { uint32_t v_ = (uint32_t)((static_cast<::IHandleEntity *>(self)->GetRefEHandle())).ToInt(); xb::ret_u32(t, xb::ret_slot(&v_, 4)); }
-    XB_CATCH(t, "IHandleEntity::GetRefEHandle")
-    return 0;
-}
-static const xb::GuestSlot kSlots_IHandleEntity_0[] = {
-    {xb::g2h_unsupported, &u_IHandleEntity_0_0, "IHandleEntity::~"},
-    {g2h_IHandleEntity_0_1, nullptr, "IHandleEntity::SetRefEHandle"},
-    {g2h_IHandleEntity_0_2, nullptr, "IHandleEntity::GetRefEHandle"},
-};
-static const xb::GuestVTable kVT_IHandleEntity[] = {{0, 3, kSlots_IHandleEntity_0}};
-struct HP_IHandleEntity final : public ::IHandleEntity, public xb::HostProxy {
-    explicit HP_IHandleEntity(x86b_gptr g) : xb::HostProxy(g, &IF_IHandleEntity) {}
-    ~HP_IHandleEntity() override { host_proxy_destroyed(this, 0, 0); }
-    auto SetRefEHandle(const CBaseHandle & a0) -> void override {
-        xb::Call c(this, 0, 1, "IHandleEntity::SetRefEHandle", false);
-        x86b_gptr a0_g = (&a0) ? xb::Scratch::alloc(4, 4) : 0;
-        if (a0_g) *xb::gptr<uint32_t>(a0_g) = (uint32_t)(*(&a0)).ToInt();
-        c.u32(a0_g);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetRefEHandle() const -> const CBaseHandle & override {
-        xb::Call c(this, 0, 2, "IHandleEntity::GetRefEHandle", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::ret_ring<CBaseHandle>(xb::intlike_from<CBaseHandle>(r.u32 ? *xb::gptr<uint32_t>(r.u32) : 0));
-    }
-};
-static void *make_host_IHandleEntity(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IHandleEntity(g); *base = p; return static_cast<::IHandleEntity *>(p); }
-static void destroy_host_IHandleEntity(xb::HostProxy *base) { delete static_cast<HP_IHandleEntity *>(base); }
-static xb::IfaceState kState_IHandleEntity;
-const xb::IfaceInfo IF_IHandleEntity = {"IHandleEntity", 4, 1, kVT_IHandleEntity, make_host_IHandleEntity, destroy_host_IHandleEntity, 0, nullptr, &kState_IHandleEntity};
 
 } // namespace xbgen

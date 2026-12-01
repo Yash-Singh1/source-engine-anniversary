@@ -12,6 +12,50 @@
 
 namespace xbgen {
 
+// ==== IServerPluginHelpers (g2h) ========================================
+static uint32_t g2h_IServerPluginHelpers_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IServerPluginHelpers>(t, 0, "IServerPluginHelpers::CreateMessage", false);
+    if (!self) return xb::bad_this(t, "IServerPluginHelpers::CreateMessage", 16, xb::RET_NONE);
+    auto *p0 = (edict_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("edict_t"));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    x86b_gptr p2_g = xb::arg(t, 2);
+    ::KeyValues *p2 = xbsdk::kv_to_host(p2_g);
+    auto *p3 = xb::to_host<::IServerPluginCallbacks>(xb::arg(t, 3), IF_IServerPluginCallbacks);
+    XB_TRY
+        static_cast<::IServerPluginHelpers *>(self)->CreateMessage(p0, (DIALOG_TYPE)p1, p2, p3);
+        xbsdk::kv_free_host(p2);
+    XB_CATCH(t, "IServerPluginHelpers::CreateMessage")
+    return 16;
+}
+static uint32_t g2h_IServerPluginHelpers_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IServerPluginHelpers>(t, 0, "IServerPluginHelpers::ClientCommand", false);
+    if (!self) return xb::bad_this(t, "IServerPluginHelpers::ClientCommand", 8, xb::RET_NONE);
+    auto *p0 = (edict_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("edict_t"));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IServerPluginHelpers *>(self)->ClientCommand(p0, (const char *)p1);
+    XB_CATCH(t, "IServerPluginHelpers::ClientCommand")
+    return 8;
+}
+static uint32_t g2h_IServerPluginHelpers_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IServerPluginHelpers>(t, 0, "IServerPluginHelpers::StartQueryCvarValue", false);
+    if (!self) return xb::bad_this(t, "IServerPluginHelpers::StartQueryCvarValue", 8, xb::RET_U32);
+    auto *p0 = (edict_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("edict_t"));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IServerPluginHelpers *>(self)->StartQueryCvarValue(p0, (const char *)p1)));
+    XB_CATCH(t, "IServerPluginHelpers::StartQueryCvarValue")
+    return 8;
+}
+static const xb::GuestSlot kSlots_IServerPluginHelpers_0[] = {
+    {g2h_IServerPluginHelpers_0_0, nullptr, "IServerPluginHelpers::CreateMessage"},
+    {g2h_IServerPluginHelpers_0_1, nullptr, "IServerPluginHelpers::ClientCommand"},
+    {g2h_IServerPluginHelpers_0_2, nullptr, "IServerPluginHelpers::StartQueryCvarValue"},
+};
+static const xb::GuestVTable kVT_IServerPluginHelpers[] = {{0, 3, kSlots_IServerPluginHelpers_0}};
+static xb::IfaceState kState_IServerPluginHelpers;
+const xb::IfaceInfo IF_IServerPluginHelpers = {"IServerPluginHelpers", 4, 1, kVT_IServerPluginHelpers, nullptr, nullptr, 0, nullptr, &kState_IServerPluginHelpers};
+
 // ==== IServerTools (h2g) ========================================
 struct HP_IServerTools final : public ::IServerTools, public xb::HostProxy {
     explicit HP_IServerTools(x86b_gptr g) : xb::HostProxy(g, &IF_IServerTools) {}
@@ -2082,7 +2126,7 @@ static uint32_t g2h_IShadowMgr_0_0(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "IShadowMgr::CreateShadow", 16, xb::RET_U32);
     auto *p0 = xb::to_host<::IMaterial>(xb::arg(t, 0), IF_IMaterial);
     auto *p1 = xb::to_host<::IMaterial>(xb::arg(t, 1), IF_IMaterial);
-    auto p2 = (void *)xb::opaque_to_host(xb::arg(t, 2), nullptr);
+    auto *p2 = xb::to_host<::IClientRenderable>(xb::arg(t, 2), IF_IClientRenderable);
     auto p3 = (int32_t)(xb::arg(t, 3));
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::IShadowMgr *>(self)->CreateShadow(p0, p1, p2, (int)p3)));
@@ -2104,7 +2148,7 @@ static uint32_t g2h_IShadowMgr_0_2(x86b_thread *t, void *) {
     auto p0 = (uint16_t)(xb::arg(t, 0));
     auto *p1 = xb::to_host<::IMaterial>(xb::arg(t, 1), IF_IMaterial);
     auto *p2 = xb::to_host<::IMaterial>(xb::arg(t, 2), IF_IMaterial);
-    auto p3 = (void *)xb::opaque_to_host(xb::arg(t, 3), nullptr);
+    auto *p3 = xb::to_host<::IClientRenderable>(xb::arg(t, 3), IF_IClientRenderable);
     XB_TRY
         static_cast<::IShadowMgr *>(self)->SetShadowMaterial((ShadowHandle_t)p0, p1, p2, p3);
     XB_CATCH(t, "IShadowMgr::SetShadowMaterial")
@@ -2288,7 +2332,7 @@ static uint32_t g2h_IShadowMgr_0_19(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "IShadowMgr::CreateShadowEx", 16, xb::RET_U32);
     auto *p0 = xb::to_host<::IMaterial>(xb::arg(t, 0), IF_IMaterial);
     auto *p1 = xb::to_host<::IMaterial>(xb::arg(t, 1), IF_IMaterial);
-    auto p2 = (void *)xb::opaque_to_host(xb::arg(t, 2), nullptr);
+    auto *p2 = xb::to_host<::IClientRenderable>(xb::arg(t, 2), IF_IClientRenderable);
     auto p3 = (int32_t)(xb::arg(t, 3));
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::IShadowMgr *>(self)->CreateShadowEx(p0, p1, p2, (int)p3)));
@@ -3434,71 +3478,5 @@ static const xb::GuestSlot kSlots_ISpatialPartition_0[] = {
 static const xb::GuestVTable kVT_ISpatialPartition[] = {{0, 34, kSlots_ISpatialPartition_0}};
 static xb::IfaceState kState_ISpatialPartition;
 const xb::IfaceInfo IF_ISpatialPartition = {"ISpatialPartition", 4, 1, kVT_ISpatialPartition, nullptr, nullptr, 0, nullptr, &kState_ISpatialPartition};
-
-// ==== ISpatialQuery (g2h) ========================================
-static uint32_t g2h_ISpatialQuery_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialQuery>(t, 0, "ISpatialQuery::LeafCount", false);
-    if (!self) return xb::bad_this(t, "ISpatialQuery::LeafCount", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::ISpatialQuery *>(self)->LeafCount()));
-    XB_CATCH(t, "ISpatialQuery::LeafCount")
-    return 0;
-}
-static uint32_t g2h_ISpatialQuery_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialQuery>(t, 0, "ISpatialQuery::EnumerateLeavesAtPoint", false);
-    if (!self) return xb::bad_this(t, "ISpatialQuery::EnumerateLeavesAtPoint", 12, xb::RET_U32);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::to_host<::ISpatialLeafEnumerator>(xb::arg(t, 1), IF_ISpatialLeafEnumerator);
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::ISpatialQuery *>(self)->EnumerateLeavesAtPoint(*p0, p1, (intp)p2)) ? 1u : 0u);
-    XB_CATCH(t, "ISpatialQuery::EnumerateLeavesAtPoint")
-    return 12;
-}
-static uint32_t g2h_ISpatialQuery_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialQuery>(t, 0, "ISpatialQuery::EnumerateLeavesInBox", false);
-    if (!self) return xb::bad_this(t, "ISpatialQuery::EnumerateLeavesInBox", 16, xb::RET_U32);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto *p2 = xb::to_host<::ISpatialLeafEnumerator>(xb::arg(t, 2), IF_ISpatialLeafEnumerator);
-    auto p3 = (int32_t)(xb::arg(t, 3));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::ISpatialQuery *>(self)->EnumerateLeavesInBox(*p0, *p1, p2, (intp)p3)) ? 1u : 0u);
-    XB_CATCH(t, "ISpatialQuery::EnumerateLeavesInBox")
-    return 16;
-}
-static uint32_t g2h_ISpatialQuery_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialQuery>(t, 0, "ISpatialQuery::EnumerateLeavesInSphere", false);
-    if (!self) return xb::bad_this(t, "ISpatialQuery::EnumerateLeavesInSphere", 16, xb::RET_U32);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    auto *p2 = xb::to_host<::ISpatialLeafEnumerator>(xb::arg(t, 2), IF_ISpatialLeafEnumerator);
-    auto p3 = (int32_t)(xb::arg(t, 3));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::ISpatialQuery *>(self)->EnumerateLeavesInSphere(*p0, (float)p1, p2, (intp)p3)) ? 1u : 0u);
-    XB_CATCH(t, "ISpatialQuery::EnumerateLeavesInSphere")
-    return 16;
-}
-static uint32_t g2h_ISpatialQuery_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialQuery>(t, 0, "ISpatialQuery::EnumerateLeavesAlongRay", false);
-    if (!self) return xb::bad_this(t, "ISpatialQuery::EnumerateLeavesAlongRay", 12, xb::RET_U32);
-    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
-    auto *p1 = xb::to_host<::ISpatialLeafEnumerator>(xb::arg(t, 1), IF_ISpatialLeafEnumerator);
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::ISpatialQuery *>(self)->EnumerateLeavesAlongRay(*p0, p1, (intp)p2)) ? 1u : 0u);
-    XB_CATCH(t, "ISpatialQuery::EnumerateLeavesAlongRay")
-    return 12;
-}
-static const xb::GuestSlot kSlots_ISpatialQuery_0[] = {
-    {g2h_ISpatialQuery_0_0, nullptr, "ISpatialQuery::LeafCount"},
-    {g2h_ISpatialQuery_0_1, nullptr, "ISpatialQuery::EnumerateLeavesAtPoint"},
-    {g2h_ISpatialQuery_0_2, nullptr, "ISpatialQuery::EnumerateLeavesInBox"},
-    {g2h_ISpatialQuery_0_3, nullptr, "ISpatialQuery::EnumerateLeavesInSphere"},
-    {g2h_ISpatialQuery_0_4, nullptr, "ISpatialQuery::EnumerateLeavesAlongRay"},
-};
-static const xb::GuestVTable kVT_ISpatialQuery[] = {{0, 5, kSlots_ISpatialQuery_0}};
-static xb::IfaceState kState_ISpatialQuery;
-const xb::IfaceInfo IF_ISpatialQuery = {"ISpatialQuery", 4, 1, kVT_ISpatialQuery, nullptr, nullptr, 0, nullptr, &kState_ISpatialQuery};
 
 } // namespace xbgen

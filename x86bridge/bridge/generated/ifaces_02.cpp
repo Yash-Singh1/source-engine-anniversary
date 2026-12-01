@@ -12,6 +12,23 @@
 
 namespace xbgen {
 
+// ==== IConCommandBaseAccessor (h2g) ========================================
+struct HP_IConCommandBaseAccessor final : public ::IConCommandBaseAccessor, public xb::HostProxy {
+    explicit HP_IConCommandBaseAccessor(x86b_gptr g) : xb::HostProxy(g, &IF_IConCommandBaseAccessor) {}
+    ~HP_IConCommandBaseAccessor() { host_proxy_destroyed(this, 0, -1); }
+    auto RegisterConCommandBase(ConCommandBase * a0) -> bool override {
+        xb::Call c(this, 0, 0, "IConCommandBaseAccessor::RegisterConCommandBase", false);
+        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("ConCommandBase")));
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+};
+static void *make_host_IConCommandBaseAccessor(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IConCommandBaseAccessor(g); *base = p; return static_cast<::IConCommandBaseAccessor *>(p); }
+static void destroy_host_IConCommandBaseAccessor(xb::HostProxy *base) { delete static_cast<HP_IConCommandBaseAccessor *>(base); }
+static xb::IfaceState kState_IConCommandBaseAccessor;
+const xb::IfaceInfo IF_IConCommandBaseAccessor = {"IConCommandBaseAccessor", 4, 0, nullptr, make_host_IConCommandBaseAccessor, destroy_host_IConCommandBaseAccessor, 0, nullptr, &kState_IConCommandBaseAccessor};
+
 // ==== IConsoleDisplayFunc (h2g) ========================================
 struct HP_IConsoleDisplayFunc final : public ::IConsoleDisplayFunc, public xb::HostProxy {
     explicit HP_IConsoleDisplayFunc(x86b_gptr g) : xb::HostProxy(g, &IF_IConsoleDisplayFunc) {}
@@ -1460,22 +1477,5 @@ static const xb::GuestSlot kSlots_IEngineVGui_0[] = {
 static const xb::GuestVTable kVT_IEngineVGui[] = {{0, 3, kSlots_IEngineVGui_0}};
 static xb::IfaceState kState_IEngineVGui;
 const xb::IfaceInfo IF_IEngineVGui = {"IEngineVGui", 4, 1, kVT_IEngineVGui, nullptr, nullptr, 0, nullptr, &kState_IEngineVGui};
-
-// ==== IEntityEnumerator (h2g) ========================================
-struct HP_IEntityEnumerator final : public ::IEntityEnumerator, public xb::HostProxy {
-    explicit HP_IEntityEnumerator(x86b_gptr g) : xb::HostProxy(g, &IF_IEntityEnumerator) {}
-    ~HP_IEntityEnumerator() { host_proxy_destroyed(this, 0, -1); }
-    auto EnumEntity(IHandleEntity * a0) -> bool override {
-        xb::Call c(this, 0, 0, "IEntityEnumerator::EnumEntity", false);
-        c.u32(xb::to_guest(const_cast<::IHandleEntity *>(static_cast<const ::IHandleEntity *>(a0)), IF_IHandleEntity));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-};
-static void *make_host_IEntityEnumerator(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IEntityEnumerator(g); *base = p; return static_cast<::IEntityEnumerator *>(p); }
-static void destroy_host_IEntityEnumerator(xb::HostProxy *base) { delete static_cast<HP_IEntityEnumerator *>(base); }
-static xb::IfaceState kState_IEntityEnumerator;
-const xb::IfaceInfo IF_IEntityEnumerator = {"IEntityEnumerator", 4, 0, nullptr, make_host_IEntityEnumerator, destroy_host_IEntityEnumerator, 0, nullptr, &kState_IEntityEnumerator};
 
 } // namespace xbgen

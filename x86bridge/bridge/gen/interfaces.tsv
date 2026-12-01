@@ -48,6 +48,7 @@ IG15                            g2h   G15_INTERFACE_VERSION001                  
 ICvar                           g2h   VEngineCvar004                                    C,S
 IProcessUtils                   g2h   VProcessUtils001                                  C,S
 IMaterialSystem                 g2h   VMaterialSystem080                                C,S
+IColorCorrectionSystem          g2h   COLORCORRECTION_VERSION_1                         C
 IMaterialSystemHardwareConfig   g2h   MaterialSystemHardwareConfig012                   C,S
 IDebugTextureInfo               g2h   DebugTextureInfo001                               C,S
 IVBAllocTracker                 g2h   VBAllocTracker001                                 C,S

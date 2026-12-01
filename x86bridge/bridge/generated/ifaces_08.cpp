@@ -12,6 +12,112 @@
 
 namespace xbgen {
 
+// ==== IPhysicsSurfaceProps (g2h) ========================================
+static std::atomic<uint32_t> n_u_IPhysicsSurfaceProps_0_0{0};
+static const xb::UnsupportedInfo u_IPhysicsSurfaceProps_0_0 = {"IPhysicsSurfaceProps", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IPhysicsSurfaceProps_0_0};
+static uint32_t g2h_IPhysicsSurfaceProps_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsSurfaceProps>(t, 0, "IPhysicsSurfaceProps::ParseSurfaceData", false);
+    if (!self) return xb::bad_this(t, "IPhysicsSurfaceProps::ParseSurfaceData", 8, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsSurfaceProps *>(self)->ParseSurfaceData((const char *)p0, (const char *)p1)));
+    XB_CATCH(t, "IPhysicsSurfaceProps::ParseSurfaceData")
+    return 8;
+}
+static uint32_t g2h_IPhysicsSurfaceProps_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsSurfaceProps>(t, 0, "IPhysicsSurfaceProps::SurfacePropCount", false);
+    if (!self) return xb::bad_this(t, "IPhysicsSurfaceProps::SurfacePropCount", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsSurfaceProps *>(self)->SurfacePropCount()));
+    XB_CATCH(t, "IPhysicsSurfaceProps::SurfacePropCount")
+    return 0;
+}
+static uint32_t g2h_IPhysicsSurfaceProps_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsSurfaceProps>(t, 0, "IPhysicsSurfaceProps::GetSurfaceIndex", false);
+    if (!self) return xb::bad_this(t, "IPhysicsSurfaceProps::GetSurfaceIndex", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsSurfaceProps *>(self)->GetSurfaceIndex((const char *)p0)));
+    XB_CATCH(t, "IPhysicsSurfaceProps::GetSurfaceIndex")
+    return 4;
+}
+static uint32_t g2h_IPhysicsSurfaceProps_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsSurfaceProps>(t, 0, "IPhysicsSurfaceProps::GetPhysicsProperties", false);
+    if (!self) return xb::bad_this(t, "IPhysicsSurfaceProps::GetPhysicsProperties", 20, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto *p1 = xb::gptr<float>(xb::arg(t, 1));
+    auto *p2 = xb::gptr<float>(xb::arg(t, 2));
+    auto *p3 = xb::gptr<float>(xb::arg(t, 3));
+    auto *p4 = xb::gptr<float>(xb::arg(t, 4));
+    XB_TRY
+        static_cast<::IPhysicsSurfaceProps *>(self)->GetPhysicsProperties((int)p0, p1, p2, p3, p4);
+    XB_CATCH(t, "IPhysicsSurfaceProps::GetPhysicsProperties")
+    return 20;
+}
+static uint32_t g2h_IPhysicsSurfaceProps_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsSurfaceProps>(t, 0, "IPhysicsSurfaceProps::GetSurfaceData", false);
+    if (!self) return xb::bad_this(t, "IPhysicsSurfaceProps::GetSurfaceData", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IPhysicsSurfaceProps *>(self)->GetSurfaceData((int)p0)), XB_TYPE("surfacedata_t")));
+    XB_CATCH(t, "IPhysicsSurfaceProps::GetSurfaceData")
+    return 4;
+}
+static uint32_t g2h_IPhysicsSurfaceProps_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsSurfaceProps>(t, 0, "IPhysicsSurfaceProps::GetString", false);
+    if (!self) return xb::bad_this(t, "IPhysicsSurfaceProps::GetString", 4, xb::RET_U32);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    XB_TRY
+        { const char *r_ = static_cast<::IPhysicsSurfaceProps *>(self)->GetString((unsigned short)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "IPhysicsSurfaceProps::GetString")
+    return 4;
+}
+static uint32_t g2h_IPhysicsSurfaceProps_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsSurfaceProps>(t, 0, "IPhysicsSurfaceProps::GetPropName", false);
+    if (!self) return xb::bad_this(t, "IPhysicsSurfaceProps::GetPropName", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        { const char *r_ = static_cast<::IPhysicsSurfaceProps *>(self)->GetPropName((int)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "IPhysicsSurfaceProps::GetPropName")
+    return 4;
+}
+static uint32_t g2h_IPhysicsSurfaceProps_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsSurfaceProps>(t, 0, "IPhysicsSurfaceProps::SetWorldMaterialIndexTable", false);
+    if (!self) return xb::bad_this(t, "IPhysicsSurfaceProps::SetWorldMaterialIndexTable", 8, xb::RET_NONE);
+    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IPhysicsSurfaceProps *>(self)->SetWorldMaterialIndexTable(p0, (int)p1);
+    XB_CATCH(t, "IPhysicsSurfaceProps::SetWorldMaterialIndexTable")
+    return 8;
+}
+static uint32_t g2h_IPhysicsSurfaceProps_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsSurfaceProps>(t, 0, "IPhysicsSurfaceProps::GetPhysicsParameters", false);
+    if (!self) return xb::bad_this(t, "IPhysicsSurfaceProps::GetPhysicsParameters", 8, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto *p1 = xb::gptr<surfacephysicsparams_t>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IPhysicsSurfaceProps *>(self)->GetPhysicsParameters((int)p0, p1);
+    XB_CATCH(t, "IPhysicsSurfaceProps::GetPhysicsParameters")
+    return 8;
+}
+static const xb::GuestSlot kSlots_IPhysicsSurfaceProps_0[] = {
+    {xb::g2h_unsupported, &u_IPhysicsSurfaceProps_0_0, "IPhysicsSurfaceProps::~"},
+    {g2h_IPhysicsSurfaceProps_0_1, nullptr, "IPhysicsSurfaceProps::ParseSurfaceData"},
+    {g2h_IPhysicsSurfaceProps_0_2, nullptr, "IPhysicsSurfaceProps::SurfacePropCount"},
+    {g2h_IPhysicsSurfaceProps_0_3, nullptr, "IPhysicsSurfaceProps::GetSurfaceIndex"},
+    {g2h_IPhysicsSurfaceProps_0_4, nullptr, "IPhysicsSurfaceProps::GetPhysicsProperties"},
+    {g2h_IPhysicsSurfaceProps_0_5, nullptr, "IPhysicsSurfaceProps::GetSurfaceData"},
+    {g2h_IPhysicsSurfaceProps_0_6, nullptr, "IPhysicsSurfaceProps::GetString"},
+    {g2h_IPhysicsSurfaceProps_0_7, nullptr, "IPhysicsSurfaceProps::GetPropName"},
+    {g2h_IPhysicsSurfaceProps_0_8, nullptr, "IPhysicsSurfaceProps::SetWorldMaterialIndexTable"},
+    {g2h_IPhysicsSurfaceProps_0_9, nullptr, "IPhysicsSurfaceProps::GetPhysicsParameters"},
+};
+static const xb::GuestVTable kVT_IPhysicsSurfaceProps[] = {{0, 10, kSlots_IPhysicsSurfaceProps_0}};
+static xb::IfaceState kState_IPhysicsSurfaceProps;
+const xb::IfaceInfo IF_IPhysicsSurfaceProps = {"IPhysicsSurfaceProps", 4, 1, kVT_IPhysicsSurfaceProps, nullptr, nullptr, 0, nullptr, &kState_IPhysicsSurfaceProps};
+
 // ==== IPhysicsTraceFilter (g2h+h2g) ========================================
 static uint32_t g2h_IPhysicsTraceFilter_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IPhysicsTraceFilter>(t, 0, "IPhysicsTraceFilter::ShouldHitObject", false);
@@ -1111,122 +1217,5 @@ static void *make_host_IResourcePreload(x86b_gptr g, xb::HostProxy **base) { aut
 static void destroy_host_IResourcePreload(xb::HostProxy *base) { delete static_cast<HP_IResourcePreload *>(base); }
 static xb::IfaceState kState_IResourcePreload;
 const xb::IfaceInfo IF_IResourcePreload = {"IResourcePreload", 4, 0, nullptr, make_host_IResourcePreload, destroy_host_IResourcePreload, 0, nullptr, &kState_IResourcePreload};
-
-// ==== ISceneFileCache (g2h) ========================================
-static uint32_t g2h_ISceneFileCache_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISceneFileCache>(t, 0, "ISceneFileCache::Connect", false);
-    if (!self) return xb::bad_this(t, "ISceneFileCache::Connect", 4, xb::RET_U32);
-    auto p0 = (CreateInterfaceFn)xb::factory_to_host(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IAppSystem *>(self)->Connect(p0)) ? 1u : 0u);
-    XB_CATCH(t, "ISceneFileCache::Connect")
-    return 4;
-}
-static uint32_t g2h_ISceneFileCache_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISceneFileCache>(t, 0, "ISceneFileCache::Disconnect", false);
-    if (!self) return xb::bad_this(t, "ISceneFileCache::Disconnect", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IAppSystem *>(self)->Disconnect();
-    XB_CATCH(t, "ISceneFileCache::Disconnect")
-    return 0;
-}
-static uint32_t g2h_ISceneFileCache_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISceneFileCache>(t, 0, "ISceneFileCache::QueryInterface", false);
-    if (!self) return xb::bad_this(t, "ISceneFileCache::QueryInterface", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::wrap_native_by_name(p0, (void *)(static_cast<::IAppSystem *>(self)->QueryInterface((const char *)p0))));
-    XB_CATCH(t, "ISceneFileCache::QueryInterface")
-    return 4;
-}
-static uint32_t g2h_ISceneFileCache_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISceneFileCache>(t, 0, "ISceneFileCache::Init", false);
-    if (!self) return xb::bad_this(t, "ISceneFileCache::Init", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IAppSystem *>(self)->Init()));
-    XB_CATCH(t, "ISceneFileCache::Init")
-    return 0;
-}
-static uint32_t g2h_ISceneFileCache_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISceneFileCache>(t, 0, "ISceneFileCache::Shutdown", false);
-    if (!self) return xb::bad_this(t, "ISceneFileCache::Shutdown", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IAppSystem *>(self)->Shutdown();
-    XB_CATCH(t, "ISceneFileCache::Shutdown")
-    return 0;
-}
-static uint32_t g2h_ISceneFileCache_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISceneFileCache>(t, 0, "ISceneFileCache::GetSceneBufferSize", false);
-    if (!self) return xb::bad_this(t, "ISceneFileCache::GetSceneBufferSize", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::narrow((uint64_t)(static_cast<::ISceneFileCache *>(self)->GetSceneBufferSize((const char *)p0)), false, "ISceneFileCache::GetSceneBufferSize"));
-    XB_CATCH(t, "ISceneFileCache::GetSceneBufferSize")
-    return 4;
-}
-static uint32_t g2h_ISceneFileCache_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISceneFileCache>(t, 0, "ISceneFileCache::GetSceneData", false);
-    if (!self) return xb::bad_this(t, "ISceneFileCache::GetSceneData", 12, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<byte>(xb::arg(t, 1));
-    auto p2 = (uint32_t)(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::ISceneFileCache *>(self)->GetSceneData((const char *)p0, p1, (size_t)p2)) ? 1u : 0u);
-    XB_CATCH(t, "ISceneFileCache::GetSceneData")
-    return 12;
-}
-static uint32_t g2h_ISceneFileCache_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISceneFileCache>(t, 0, "ISceneFileCache::GetSceneCachedData", false);
-    if (!self) return xb::bad_this(t, "ISceneFileCache::GetSceneCachedData", 8, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<SceneCachedData_t>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::ISceneFileCache *>(self)->GetSceneCachedData((const char *)p0, p1)) ? 1u : 0u);
-    XB_CATCH(t, "ISceneFileCache::GetSceneCachedData")
-    return 8;
-}
-static uint32_t g2h_ISceneFileCache_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISceneFileCache>(t, 0, "ISceneFileCache::GetSceneCachedSound", false);
-    if (!self) return xb::bad_this(t, "ISceneFileCache::GetSceneCachedSound", 8, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::ISceneFileCache *>(self)->GetSceneCachedSound((int)p0, (int)p1)));
-    XB_CATCH(t, "ISceneFileCache::GetSceneCachedSound")
-    return 8;
-}
-static uint32_t g2h_ISceneFileCache_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISceneFileCache>(t, 0, "ISceneFileCache::GetSceneString", false);
-    if (!self) return xb::bad_this(t, "ISceneFileCache::GetSceneString", 4, xb::RET_U32);
-    auto p0 = (int16_t)(xb::arg(t, 0));
-    XB_TRY
-        { const char *r_ = static_cast<::ISceneFileCache *>(self)->GetSceneString((short)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
-    XB_CATCH(t, "ISceneFileCache::GetSceneString")
-    return 4;
-}
-static uint32_t g2h_ISceneFileCache_0_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISceneFileCache>(t, 0, "ISceneFileCache::Reload", false);
-    if (!self) return xb::bad_this(t, "ISceneFileCache::Reload", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::ISceneFileCache *>(self)->Reload();
-    XB_CATCH(t, "ISceneFileCache::Reload")
-    return 0;
-}
-static const xb::GuestSlot kSlots_ISceneFileCache_0[] = {
-    {g2h_ISceneFileCache_0_0, nullptr, "ISceneFileCache::Connect"},
-    {g2h_ISceneFileCache_0_1, nullptr, "ISceneFileCache::Disconnect"},
-    {g2h_ISceneFileCache_0_2, nullptr, "ISceneFileCache::QueryInterface"},
-    {g2h_ISceneFileCache_0_3, nullptr, "ISceneFileCache::Init"},
-    {g2h_ISceneFileCache_0_4, nullptr, "ISceneFileCache::Shutdown"},
-    {g2h_ISceneFileCache_0_5, nullptr, "ISceneFileCache::GetSceneBufferSize"},
-    {g2h_ISceneFileCache_0_6, nullptr, "ISceneFileCache::GetSceneData"},
-    {g2h_ISceneFileCache_0_7, nullptr, "ISceneFileCache::GetSceneCachedData"},
-    {g2h_ISceneFileCache_0_8, nullptr, "ISceneFileCache::GetSceneCachedSound"},
-    {g2h_ISceneFileCache_0_9, nullptr, "ISceneFileCache::GetSceneString"},
-    {g2h_ISceneFileCache_0_10, nullptr, "ISceneFileCache::Reload"},
-};
-static const xb::GuestVTable kVT_ISceneFileCache[] = {{0, 11, kSlots_ISceneFileCache_0}};
-static xb::IfaceState kState_ISceneFileCache;
-const xb::IfaceInfo IF_ISceneFileCache = {"ISceneFileCache", 4, 1, kVT_ISceneFileCache, nullptr, nullptr, 0, nullptr, &kState_ISceneFileCache};
 
 } // namespace xbgen
