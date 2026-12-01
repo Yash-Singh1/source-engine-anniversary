@@ -243,8 +243,8 @@ ProxyRecord *record_of(x86b_gptr complete) {
     if (!rec) return nullptr;
     {
         // Per-thread cache of known records (records are never freed).
-        thread_local const ProxyRecord *known[64];
-        auto &slot = known[(uintptr_t(rec) >> 4) & 63];
+        thread_local const ProxyRecord *known[1024];
+        auto &slot = known[(uintptr_t(rec) >> 4) & 1023];
         if (slot != rec) {
             std::lock_guard lock(g_records_mutex);
             if (!g_all_records.count(rec)) return nullptr;
@@ -271,10 +271,15 @@ static void add_pair_locked(Owner &owner, uint64_t host, x86b_gptr guest, const 
 // interface: an engine pointer that crosses untyped (opaque) goes back as the guest object.
 static std::unordered_map<uint64_t, x86b_gptr> g_proxy_addresses;
 
+// Each host key of a guest proxy -> the proxy's record, so retiring a native object does
+// not scan every proxy.
+static std::unordered_map<Key, ProxyRecord *, KeyHash> g_host_key_owner;
+
 static void drop_owner_locked(Owner &owner) {
     for (auto &k : owner.host_keys) {
         g_host_to_guest.erase(k);
         g_proxy_addresses.erase(k.addr);
+        g_host_key_owner.erase(k);
     }
     for (auto &k : owner.guest_keys) g_guest_to_host.erase(k);
 }
@@ -325,6 +330,7 @@ x86b_gptr guest_of(void *host, const IfaceInfo *iface, const char *version) {
         auto &base = iface->bases[b];
         add_pair_locked(owner, uint64_t(uintptr_t(base.host_cast(host))), g + base.guest_offset, base.iface, false);
     }
+    for (auto &k : owner.host_keys) g_host_key_owner[k] = rec;
     return g;
 }
 
@@ -427,28 +433,19 @@ void *host_of(x86b_gptr guest, const IfaceInfo *iface) {
 void retire_native(void *host, const IfaceInfo *iface) {
     if (!host) return;
     std::unique_lock lock(g_registry);
-    auto it = g_host_to_guest.find({uint64_t(uintptr_t(host)), iface});
-    if (it == g_host_to_guest.end()) return;
-    x86b_gptr g = it->second;
-    // Find the proxy that owns this entry.
-    for (auto pit = g_guest_proxies.begin(); pit != g_guest_proxies.end(); ++pit) {
-        auto &owner = pit->second;
-        bool match = false;
-        for (auto &k : owner.host_keys)
-            if (k.addr == uint64_t(uintptr_t(host)) && k.iface == iface) { match = true; break; }
-        if (!match) continue;
-        drop_owner_locked(owner);
-        ProxyRecord *rec = pit->first;
-        rec->dead = true;
-        rec->native = nullptr;
-        g_guest_proxies.erase(pit);
-        // The record stays allocated so a stale guest call reports instead of crashing.
-        static std::vector<ProxyRecord *> graveyard;
-        graveyard.push_back(rec);
-        ++g_retired;
-        return;
-    }
-    (void)g;
+    auto kit = g_host_key_owner.find({uint64_t(uintptr_t(host)), iface});
+    if (kit == g_host_key_owner.end()) return;
+    auto pit = g_guest_proxies.find(kit->second);
+    if (pit == g_guest_proxies.end()) return;
+    drop_owner_locked(pit->second);
+    ProxyRecord *rec = pit->first;
+    rec->dead = true;
+    rec->native = nullptr;
+    g_guest_proxies.erase(pit);
+    // The record stays allocated so a stale guest call reports instead of crashing.
+    static std::vector<ProxyRecord *> graveyard;
+    graveyard.push_back(rec);
+    ++g_retired;
 }
 
 void retire_guest(x86b_gptr guest, const IfaceInfo *iface) {

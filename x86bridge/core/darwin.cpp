@@ -153,17 +153,16 @@ void DarwinSignals::detach(x86b_thread &thread) {
 }
 
 void DarwinSignals::run(x86b_thread &thread, FEXCore::Context::Context &fex) {
+    // Only FPCR (rounding, flush-to-zero) differs between guest and host code. FPSR holds
+    // cumulative exception flags nobody reads, and reading it waits for every FP operation
+    // in flight: swapping it on each guest entry cost most of this function's time.
     const uint64_t fpcr = read_fpcr();
-    const uint64_t fpsr = read_fpsr();
     if (thread.guest_fpcr != fpcr) write_fpcr(thread.guest_fpcr);
-    if (thread.guest_fpsr != fpsr) write_fpsr(thread.guest_fpsr);
     running = &thread;
     fex.ExecuteThread(thread.state);
     running = nullptr;
     thread.guest_fpcr = read_fpcr();
-    thread.guest_fpsr = read_fpsr();
     if (thread.guest_fpcr != fpcr) write_fpcr(fpcr);
-    if (thread.guest_fpsr != fpsr) write_fpsr(fpsr);
 }
 
 void profile_sample(void *context, ProfileSample &sample) {
