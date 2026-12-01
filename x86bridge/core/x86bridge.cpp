@@ -742,7 +742,12 @@ x86b_value x86b_call(x86b_gptr function, const x86b_call_desc *desc) {
 
     const uint64_t expected_sp = esp + 4 + (desc->conv == X86B_CDECL ? 0 : arg_bytes);
     if (cpu.gregs[REG_RSP] != expected_sp) {
-        fatal(thread, "guest function returned with unexpected ESP");
+        char reason[160];
+        std::snprintf(reason, sizeof(reason),
+                      "guest function 0x%08x returned with unexpected ESP (%+lld bytes; %u argument bytes, %s)",
+                      function, (long long)(int64_t(cpu.gregs[REG_RSP]) - int64_t(expected_sp)), unsigned(arg_bytes),
+                      desc->conv == X86B_CDECL ? "cdecl" : desc->conv == X86B_THISCALL ? "thiscall" : "stdcall");
+        fatal(thread, reason);
     }
 
     x86b_value result{};

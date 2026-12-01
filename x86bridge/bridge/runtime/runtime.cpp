@@ -593,10 +593,15 @@ void stats_count(const char *method, const char *dir) {
 thread_local const char *t_crossing = "";
 // Every crossing in both directions (engine frame statistics, appframework/sdlmgr.cpp).
 std::atomic<unsigned long long> g_crossings{0};
+static inline void count_crossing() {
+    // Only when the engine reports frame statistics: a shared counter costs every thread.
+    static const bool on = getenv("X86B_FRAME_STATS") != nullptr;
+    if (on) g_crossings.fetch_add(1, std::memory_order_relaxed);
+}
 
 void *self_slow(x86b_thread *t, x86b_gptr g, uint32_t vfptr_offset, const char *method) {
     t_crossing = method;
-    g_crossings.fetch_add(1, std::memory_order_relaxed);
+    count_crossing();
     if (const char *f = trace_filter(); f && strstr(method, f)) trace("g2h", method, guest_return_address(t), t);
     if (stats_period()) stats_count(method, "g2h");
     ProxyRecord *rec = record_of(g - vfptr_offset);
@@ -1141,14 +1146,14 @@ x86b_gptr fnptr_to_guest(void *f, std::atomic<x86b_gptr> *slots, void *const *ta
 // ---- host -> guest calls --------------------------------------------------------------------
 Call::Call(x86b_gptr fn, bool stdcall, const char *what)
     : this_(0), target_(fn), method_(what), conv_(stdcall ? X86B_STDCALL : X86B_CDECL) {
-    g_crossings.fetch_add(1, std::memory_order_relaxed);
+    count_crossing();
     if (stats_period()) stats_count(what, "h2g");
     if (!fn) log("%s: null guest function", what);
 }
 
 Call::Call(x86b_gptr this_ptr, uint32_t slot, const char *method)
     : this_(this_ptr), target_(0), method_(method), conv_(X86B_THISCALL) {
-    g_crossings.fetch_add(1, std::memory_order_relaxed);
+    count_crossing();
     if (stats_period()) stats_count(method, "h2g");
     x86b_gptr vptr = this_ptr ? *static_cast<uint32_t *>(x86b_host(this_ptr)) : 0;
     if (vptr) target_ = *static_cast<uint32_t *>(x86b_host(vptr + 4 * slot));
@@ -1170,7 +1175,7 @@ void Call::after(void (*fn)(void *, x86b_gptr), void *host, x86b_gptr guest) {
 Call::Call(const HostProxy *p, uint32_t this_offset, uint32_t slot, const char *method, bool variadic)
     : this_(p->guest_ + this_offset), target_(0), method_(method), conv_(variadic ? X86B_CDECL : X86B_THISCALL) {
     t_crossing = method;
-    g_crossings.fetch_add(1, std::memory_order_relaxed);
+    count_crossing();
     if (const char *f = trace_filter(); f && strstr(method, f)) trace("h2g", method, 0);
     if (stats_period()) stats_count(method, "h2g");
     p->iface_->state->h2g_calls.fetch_add(1, std::memory_order_relaxed);
