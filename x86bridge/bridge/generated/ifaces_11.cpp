@@ -747,7 +747,7 @@ static uint32_t g2h_IStaticPropMgrClient_0_1(x86b_thread *t, void *) {
     alignas(16) unsigned char p2_raw[sizeof(trace_t)] = {};
     auto *p2_h = reinterpret_cast<trace_t *>(p2_raw);
     x86b_gptr p2_g = xb::arg(t, 2);
-    if (p2_g) fc_CGameTrace_to_host(p2_g, p2_h);
+    if (p2_g) fc_CGameTrace_out_in_to_host(p2_g, p2_h);
     XB_TRY
         static_cast<::IStaticPropMgr *>(self)->TraceRayAgainstStaticProp(*p0, (int)p1, *p2_h);
         if (p2_g) fc_CGameTrace_to_guest(p2_h, p2_g);
@@ -927,7 +927,7 @@ static uint32_t g2h_IStaticPropMgrServer_0_1(x86b_thread *t, void *) {
     alignas(16) unsigned char p2_raw[sizeof(trace_t)] = {};
     auto *p2_h = reinterpret_cast<trace_t *>(p2_raw);
     x86b_gptr p2_g = xb::arg(t, 2);
-    if (p2_g) fc_CGameTrace_to_host(p2_g, p2_h);
+    if (p2_g) fc_CGameTrace_out_in_to_host(p2_g, p2_h);
     XB_TRY
         static_cast<::IStaticPropMgr *>(self)->TraceRayAgainstStaticProp(*p0, (int)p1, *p2_h);
         if (p2_g) fc_CGameTrace_to_guest(p2_h, p2_g);
@@ -1439,9 +1439,9 @@ static uint32_t g2h_IStudioRender_0_44(x86b_thread *t, void *) {
     auto *p0 = (studiohdr_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("studiohdr_t"));
     auto p1 = (int32_t)(xb::arg(t, 1));
     uint32_t *p2_g = xb::gptr<uint32_t>(xb::arg(t, 2));
-    size_t p2_n = p2_g ? (size_t)1 : 0;
+    size_t p2_n = p2_g ? (size_t)((int32_t)xb::arg(t, 1)) : 0;
     xb::Temp<xb_id<IMaterial *>> p2(p2_n);
-    for (size_t i_ = 0; i_ < p2_n; ++i_) p2[i_] = (xb_id<IMaterial *>)xb::to_host<::IMaterial>(p2_g[i_], IF_IMaterial);
+    for (size_t i_ = 0; i_ < p2_n; ++i_) p2[i_] = nullptr;
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::IStudioRender *>(self)->GetMaterialList(p0, (int)p1, (p2_g ? p2.data() : nullptr))));
         for (size_t i_ = 0; i_ < p2_n; ++i_) p2_g[i_] = xb::to_guest(const_cast<::IMaterial *>(p2[i_]), IF_IMaterial);
@@ -1456,9 +1456,9 @@ static uint32_t g2h_IStudioRender_0_45(x86b_thread *t, void *) {
     auto p2 = (int32_t)(xb::arg(t, 2));
     auto p3 = (int32_t)(xb::arg(t, 3));
     uint32_t *p4_g = xb::gptr<uint32_t>(xb::arg(t, 4));
-    size_t p4_n = p4_g ? (size_t)1 : 0;
+    size_t p4_n = p4_g ? (size_t)((int32_t)xb::arg(t, 3)) : 0;
     xb::Temp<xb_id<IMaterial *>> p4(p4_n);
-    for (size_t i_ = 0; i_ < p4_n; ++i_) p4[i_] = (xb_id<IMaterial *>)xb::to_host<::IMaterial>(p4_g[i_], IF_IMaterial);
+    for (size_t i_ = 0; i_ < p4_n; ++i_) p4[i_] = nullptr;
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::IStudioRender *>(self)->GetMaterialListFromBodyAndSkin((MDLHandle_t)p0, (int)p1, (int)p2, (int)p3, (p4_g ? p4.data() : nullptr))));
         for (size_t i_ = 0; i_ < p4_n; ++i_) p4_g[i_] = xb::to_guest(const_cast<::IMaterial *>(p4[i_]), IF_IMaterial);

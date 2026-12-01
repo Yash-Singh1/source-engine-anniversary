@@ -749,7 +749,7 @@ static uint32_t g2h_IDataCacheSection_0_8(x86b_thread *t, void *) {
     uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
     size_t p1_n = p1_g ? (size_t)1 : 0;
     xb::Temp<xb_id<const void *>> p1(p1_n);
-    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = (xb_id<const void *>)xb::opaque_to_host(p1_g[i_], nullptr);
+    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = nullptr;
     auto *p2 = xb::gptr<unsigned int>(xb::arg(t, 2));
     auto p3 = ((xb::arg(t, 3)) & 0xff) != 0;
     XB_TRY
@@ -1322,7 +1322,7 @@ static uint32_t g2h_IEngineTrace_0_0(x86b_thread *t, void *) {
     uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
     size_t p1_n = p1_g ? (size_t)1 : 0;
     xb::Temp<xb_id<IHandleEntity *>> p1(p1_n);
-    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = (xb_id<IHandleEntity *>)xb::to_host<::IHandleEntity>(p1_g[i_], IF_IHandleEntity);
+    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = nullptr;
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::IEngineTrace *>(self)->GetPointContents(*p0, (p1_g ? p1.data() : nullptr))));
         for (size_t i_ = 0; i_ < p1_n; ++i_) p1_g[i_] = xb::to_guest(const_cast<::IHandleEntity *>(p1[i_]), IF_IHandleEntity);
@@ -1348,7 +1348,7 @@ static uint32_t g2h_IEngineTrace_0_2(x86b_thread *t, void *) {
     alignas(16) unsigned char p3_raw[sizeof(trace_t)] = {};
     auto *p3_h = reinterpret_cast<trace_t *>(p3_raw);
     x86b_gptr p3_g = xb::arg(t, 3);
-    if (p3_g) fc_CGameTrace_to_host(p3_g, p3_h);
+    if (p3_g) fc_CGameTrace_out_in_to_host(p3_g, p3_h);
     XB_TRY
         static_cast<::IEngineTrace *>(self)->ClipRayToEntity(*p0, (unsigned int)p1, p2, (p3_g ? p3_h : nullptr));
         if (p3_g) fc_CGameTrace_to_guest(p3_h, p3_g);
@@ -1364,7 +1364,7 @@ static uint32_t g2h_IEngineTrace_0_3(x86b_thread *t, void *) {
     alignas(16) unsigned char p3_raw[sizeof(trace_t)] = {};
     auto *p3_h = reinterpret_cast<trace_t *>(p3_raw);
     x86b_gptr p3_g = xb::arg(t, 3);
-    if (p3_g) fc_CGameTrace_to_host(p3_g, p3_h);
+    if (p3_g) fc_CGameTrace_out_in_to_host(p3_g, p3_h);
     XB_TRY
         static_cast<::IEngineTrace *>(self)->ClipRayToCollideable(*p0, (unsigned int)p1, p2, (p3_g ? p3_h : nullptr));
         if (p3_g) fc_CGameTrace_to_guest(p3_h, p3_g);
@@ -1380,7 +1380,7 @@ static uint32_t g2h_IEngineTrace_0_4(x86b_thread *t, void *) {
     alignas(16) unsigned char p3_raw[sizeof(trace_t)] = {};
     auto *p3_h = reinterpret_cast<trace_t *>(p3_raw);
     x86b_gptr p3_g = xb::arg(t, 3);
-    if (p3_g) fc_CGameTrace_to_host(p3_g, p3_h);
+    if (p3_g) fc_CGameTrace_out_in_to_host(p3_g, p3_h);
     XB_TRY
         static_cast<::IEngineTrace *>(self)->TraceRay(*p0, (unsigned int)p1, p2, (p3_g ? p3_h : nullptr));
         if (p3_g) fc_CGameTrace_to_guest(p3_h, p3_g);
@@ -1405,7 +1405,7 @@ static uint32_t g2h_IEngineTrace_0_8(x86b_thread *t, void *) {
     alignas(16) unsigned char p6_raw[sizeof(trace_t)] = {};
     auto *p6_h = reinterpret_cast<trace_t *>(p6_raw);
     x86b_gptr p6_g = xb::arg(t, 6);
-    if (p6_g) fc_CGameTrace_to_host(p6_g, p6_h);
+    if (p6_g) fc_CGameTrace_out_in_to_host(p6_g, p6_h);
     XB_TRY
         static_cast<::IEngineTrace *>(self)->SweepCollideable(p0, *p1, *p2, *p3, (unsigned int)p4, p5, (p6_g ? p6_h : nullptr));
         if (p6_g) fc_CGameTrace_to_guest(p6_h, p6_g);

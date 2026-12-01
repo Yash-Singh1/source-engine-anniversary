@@ -470,7 +470,7 @@ static uint32_t g2h_IMaterialSystem_0_51(x86b_thread *t, void *) {
     uint32_t *p2_g = xb::gptr<uint32_t>(xb::arg(t, 2));
     size_t p2_n = p2_g ? (size_t)1 : 0;
     xb::Temp<xb_id<IShader *>> p2(p2_n);
-    for (size_t i_ = 0; i_ < p2_n; ++i_) p2[i_] = (xb_id<IShader *>)xb::to_host<::IShader>(p2_g[i_], IF_IShader);
+    for (size_t i_ = 0; i_ < p2_n; ++i_) p2[i_] = nullptr;
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystem *>(self)->GetShaders((int)p0, (int)p1, (p2_g ? p2.data() : nullptr))));
         for (size_t i_ = 0; i_ < p2_n; ++i_) p2_g[i_] = xb::to_guest(const_cast<::IShader *>(p2[i_]), IF_IShader);
@@ -2435,7 +2435,7 @@ static uint32_t g2h_IMaterialSystemStub_0_51(x86b_thread *t, void *) {
     uint32_t *p2_g = xb::gptr<uint32_t>(xb::arg(t, 2));
     size_t p2_n = p2_g ? (size_t)1 : 0;
     xb::Temp<xb_id<IShader *>> p2(p2_n);
-    for (size_t i_ = 0; i_ < p2_n; ++i_) p2[i_] = (xb_id<IShader *>)xb::to_host<::IShader>(p2_g[i_], IF_IShader);
+    for (size_t i_ = 0; i_ < p2_n; ++i_) p2[i_] = nullptr;
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystem *>(self)->GetShaders((int)p0, (int)p1, (p2_g ? p2.data() : nullptr))));
         for (size_t i_ = 0; i_ < p2_n; ++i_) p2_g[i_] = xb::to_guest(const_cast<::IShader *>(p2[i_]), IF_IShader);

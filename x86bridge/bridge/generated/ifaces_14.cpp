@@ -432,7 +432,7 @@ static uint32_t g2h_vgui__IHTML_0_45(x86b_thread *t, void *) {
     uint32_t *p0_g = xb::gptr<uint32_t>(xb::arg(t, 0));
     size_t p0_n = p0_g ? (size_t)1 : 0;
     xb::Temp<xb_id<void *>> p0(p0_n);
-    for (size_t i_ = 0; i_ < p0_n; ++i_) p0[i_] = (xb_id<void *>)xb::opaque_to_host(p0_g[i_], nullptr);
+    for (size_t i_ = 0; i_ < p0_n; ++i_) p0[i_] = nullptr;
     XB_TRY
         static_cast<::vgui::IHTML *>(self)->GetIDispatchPtr((p0_g ? p0.data() : nullptr));
         for (size_t i_ = 0; i_ < p0_n; ++i_) p0_g[i_] = xb::opaque_to_guest((const void *)(p0[i_]), nullptr);
@@ -763,7 +763,7 @@ struct HP_vgui__IHTML final : public ::vgui::IHTML, public xb::HostProxy {
         xb::Call c(this, 0, 45, "vgui::IHTML::GetIDispatchPtr", false);
         size_t a0_n = a0 ? (size_t)1 : 0;
         x86b_gptr a0_g = a0_n ? xb::Scratch::alloc(4 * a0_n, 4) : 0;
-        for (size_t i_ = 0; i_ < a0_n; ++i_) xb::gptr<uint32_t>(a0_g)[i_] = xb::opaque_to_guest((const void *)((a0)[i_]), nullptr);
+        for (size_t i_ = 0; i_ < a0_n; ++i_) xb::gptr<uint32_t>(a0_g)[i_] = 0;
         c.u32(a0_g);
         c.run(X86B_RET_NONE);
         for (size_t i_ = 0; i_ < a0_n; ++i_) (a0)[i_] = (xb_id<void *>)xb::opaque_to_host(xb::gptr<uint32_t>(a0_g)[i_], nullptr);

@@ -35,6 +35,33 @@ void fc_vrect_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 12, H + 12, 4);
     { const void *p; memcpy(&p, H + 16, sizeof(p)); uint32_t v = xb::opaque_to_guest(p, XB_TYPE("vrect_t")); memcpy(G + 16, &v, 4); }
 }
+void fc_vrect_t_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 4);
+    memcpy(H + 4, G + 4, 4);
+    memcpy(H + 8, G + 8, 4);
+    memcpy(H + 12, G + 12, 4);
+    { uint32_t v; memcpy(&v, G + 16, 4); if (v) { void *p = xb::opaque_to_host(v, XB_TYPE("vrect_t")); memcpy(H + 16, &p, sizeof(p)); } }
+}
+void fc_vrect_t_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 4);
+    memcpy(H + 4, G + 4, 4);
+    memcpy(H + 8, G + 8, 4);
+    memcpy(H + 12, G + 12, 4);
+    memset(H + 16, 0, sizeof(void *));
+}
+void fc_vrect_t_out_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    memcpy(G + 0, H + 0, 4);
+    memcpy(G + 4, H + 4, 4);
+    memcpy(G + 8, H + 8, 4);
+    memcpy(G + 12, H + 12, 4);
+    memset(G + 16, 0, 4);
+}
 // FlashlightState_t: guest 132 bytes, host 136 bytes
 //   note: FlashlightState_t::m_bAlwaysDraw exists on one side only
 void fc_FlashlightState_t_to_host(x86b_gptr g, void *h) {
@@ -97,6 +124,96 @@ void fc_FlashlightState_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 124, H + 128, 4);
     memcpy(G + 128, H + 132, 4);
 }
+void fc_FlashlightState_t_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 12);
+    memcpy(H + 12, G + 12, 16);
+    memcpy(H + 28, G + 28, 4);
+    memcpy(H + 32, G + 32, 4);
+    memcpy(H + 36, G + 36, 4);
+    memcpy(H + 40, G + 40, 4);
+    memcpy(H + 44, G + 44, 4);
+    memcpy(H + 48, G + 48, 4);
+    memcpy(H + 52, G + 52, 4);
+    memcpy(H + 56, G + 56, 16);
+    { uint32_t v; memcpy(&v, G + 72, 4); if (v) { void *p = (void *)xb::to_host<::ITexture>(v, IF_ITexture); memcpy(H + 72, &p, sizeof(p)); } }
+    memcpy(H + 80, G + 76, 4);
+    memcpy(H + 84, G + 80, 1);
+    memcpy(H + 85, G + 81, 1);
+    memcpy(H + 88, G + 84, 4);
+    memcpy(H + 92, G + 88, 4);
+    memcpy(H + 96, G + 92, 4);
+    memcpy(H + 100, G + 96, 4);
+    memcpy(H + 104, G + 100, 4);
+    memcpy(H + 108, G + 104, 4);
+    memcpy(H + 112, G + 108, 4);
+    memcpy(H + 116, G + 113, 1);
+    memcpy(H + 120, G + 116, 4);
+    memcpy(H + 124, G + 120, 4);
+    memcpy(H + 128, G + 124, 4);
+    memcpy(H + 132, G + 128, 4);
+}
+void fc_FlashlightState_t_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 12);
+    memcpy(H + 12, G + 12, 16);
+    memcpy(H + 28, G + 28, 4);
+    memcpy(H + 32, G + 32, 4);
+    memcpy(H + 36, G + 36, 4);
+    memcpy(H + 40, G + 40, 4);
+    memcpy(H + 44, G + 44, 4);
+    memcpy(H + 48, G + 48, 4);
+    memcpy(H + 52, G + 52, 4);
+    memcpy(H + 56, G + 56, 16);
+    memset(H + 72, 0, sizeof(void *));
+    memcpy(H + 80, G + 76, 4);
+    memcpy(H + 84, G + 80, 1);
+    memcpy(H + 85, G + 81, 1);
+    memcpy(H + 88, G + 84, 4);
+    memcpy(H + 92, G + 88, 4);
+    memcpy(H + 96, G + 92, 4);
+    memcpy(H + 100, G + 96, 4);
+    memcpy(H + 104, G + 100, 4);
+    memcpy(H + 108, G + 104, 4);
+    memcpy(H + 112, G + 108, 4);
+    memcpy(H + 116, G + 113, 1);
+    memcpy(H + 120, G + 116, 4);
+    memcpy(H + 124, G + 120, 4);
+    memcpy(H + 128, G + 124, 4);
+    memcpy(H + 132, G + 128, 4);
+}
+void fc_FlashlightState_t_out_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    memcpy(G + 0, H + 0, 12);
+    memcpy(G + 12, H + 12, 16);
+    memcpy(G + 28, H + 28, 4);
+    memcpy(G + 32, H + 32, 4);
+    memcpy(G + 36, H + 36, 4);
+    memcpy(G + 40, H + 40, 4);
+    memcpy(G + 44, H + 44, 4);
+    memcpy(G + 48, H + 48, 4);
+    memcpy(G + 52, H + 52, 4);
+    memcpy(G + 56, H + 56, 16);
+    memset(G + 72, 0, 4);
+    memcpy(G + 76, H + 80, 4);
+    memcpy(G + 80, H + 84, 1);
+    memcpy(G + 81, H + 85, 1);
+    memcpy(G + 84, H + 88, 4);
+    memcpy(G + 88, H + 92, 4);
+    memcpy(G + 92, H + 96, 4);
+    memcpy(G + 96, H + 100, 4);
+    memcpy(G + 100, H + 104, 4);
+    memcpy(G + 104, H + 108, 4);
+    memcpy(G + 108, H + 112, 4);
+    memcpy(G + 113, H + 116, 1);
+    memcpy(G + 116, H + 120, 4);
+    memcpy(G + 120, H + 124, 4);
+    memcpy(G + 124, H + 128, 4);
+    memcpy(G + 128, H + 132, 4);
+}
 // CGameTrace: guest 84 bytes, host 104 bytes
 void fc_CGameTrace_to_host(x86b_gptr g, void *h) {
     auto *G = static_cast<const char *>(x86b_host(g));
@@ -124,6 +241,45 @@ void fc_CGameTrace_to_guest(const void *h, x86b_gptr g) {
     { const void *p; memcpy(&p, H + 88, sizeof(p)); uint32_t v = xb::to_guest((::IHandleEntity *)p, IF_IHandleEntity); memcpy(G + 76, &v, 4); }
     memcpy(G + 80, H + 96, 4);
 }
+void fc_CGameTrace_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 56);
+    memcpy(H + 56, G + 56, 4);
+    { uint32_t v; memcpy(&v, G + 60, 4); if (v) { void *p = x86b_host(v); memcpy(H + 64, &p, sizeof(p)); } }
+    memcpy(H + 72, G + 64, 2);
+    memcpy(H + 74, G + 66, 2);
+    memcpy(H + 80, G + 68, 4);
+    memcpy(H + 84, G + 72, 2);
+    { uint32_t v; memcpy(&v, G + 76, 4); if (v) { void *p = (void *)xb::to_host<::IHandleEntity>(v, IF_IHandleEntity); memcpy(H + 88, &p, sizeof(p)); } }
+    memcpy(H + 96, G + 80, 4);
+}
+void fc_CGameTrace_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 56);
+    memcpy(H + 56, G + 56, 4);
+    memset(H + 64, 0, sizeof(void *));
+    memcpy(H + 72, G + 64, 2);
+    memcpy(H + 74, G + 66, 2);
+    memcpy(H + 80, G + 68, 4);
+    memcpy(H + 84, G + 72, 2);
+    memset(H + 88, 0, sizeof(void *));
+    memcpy(H + 96, G + 80, 4);
+}
+void fc_CGameTrace_out_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    memcpy(G + 0, H + 0, 56);
+    memcpy(G + 56, H + 56, 4);
+    memset(G + 60, 0, 4);
+    memcpy(G + 64, H + 72, 2);
+    memcpy(G + 66, H + 74, 2);
+    memcpy(G + 68, H + 80, 4);
+    memcpy(G + 72, H + 84, 2);
+    memset(G + 76, 0, 4);
+    memcpy(G + 80, H + 96, 4);
+}
 // DataCacheNotification_t: guest 20 bytes, host 40 bytes
 void fc_DataCacheNotification_t_to_host(x86b_gptr g, void *h) {
     auto *G = static_cast<const char *>(x86b_host(g));
@@ -141,6 +297,33 @@ void fc_DataCacheNotification_t_to_guest(const void *h, x86b_gptr g) {
     { const void *p; memcpy(&p, H + 8, sizeof(p)); uint32_t v = (p ? (x86b_guest(p) ? x86b_guest(p) : xb::intern((const char *)p)) : 0); memcpy(G + 4, &v, 4); }
     { uint64_t w; memcpy(&w, H + 16, 8); uint32_t v = (uint32_t)w; memcpy(G + 8, &v, 4); }
     { const void *p; memcpy(&p, H + 24, sizeof(p)); uint32_t v = xb::opaque_to_guest(p, nullptr); memcpy(G + 12, &v, 4); }
+    memcpy(G + 16, H + 32, 4);
+}
+void fc_DataCacheNotification_t_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 4);
+    { uint32_t v; memcpy(&v, G + 4, 4); if (v) { void *p = x86b_host(v); memcpy(H + 8, &p, sizeof(p)); } }
+    { uint32_t v; memcpy(&v, G + 8, 4); uint64_t w = (uint64_t)v; memcpy(H + 16, &w, 8); }
+    { uint32_t v; memcpy(&v, G + 12, 4); if (v) { void *p = xb::opaque_to_host(v, nullptr); memcpy(H + 24, &p, sizeof(p)); } }
+    memcpy(H + 32, G + 16, 4);
+}
+void fc_DataCacheNotification_t_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 4);
+    memset(H + 8, 0, sizeof(void *));
+    { uint32_t v; memcpy(&v, G + 8, 4); uint64_t w = (uint64_t)v; memcpy(H + 16, &w, 8); }
+    memset(H + 24, 0, sizeof(void *));
+    memcpy(H + 32, G + 16, 4);
+}
+void fc_DataCacheNotification_t_out_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    memcpy(G + 0, H + 0, 4);
+    memset(G + 4, 0, 4);
+    { uint64_t w; memcpy(&w, H + 16, 8); uint32_t v = (uint32_t)w; memcpy(G + 8, &v, 4); }
+    memset(G + 12, 0, 4);
     memcpy(G + 16, H + 32, 4);
 }
 // CUtlVector<int>: template CUtlVector<int>
@@ -172,6 +355,45 @@ void fc__XSESSION_SEARCHRESULT_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 48, H + 48, 4);
     { const void *p; memcpy(&p, H + 56, sizeof(p)); uint32_t v = xb::opaque_to_guest(p, XB_TYPE("_XUSER_PROPERTY")); memcpy(G + 52, &v, 4); }
     { const void *p; memcpy(&p, H + 64, sizeof(p)); uint32_t v = (p ? (x86b_guest(p) ? x86b_guest(p) : xb::ret_slot(p, 8)) : 0); memcpy(G + 56, &v, 4); }
+}
+void fc__XSESSION_SEARCHRESULT_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 28);
+    memcpy(H + 28, G + 28, 4);
+    memcpy(H + 32, G + 32, 4);
+    memcpy(H + 36, G + 36, 4);
+    memcpy(H + 40, G + 40, 4);
+    memcpy(H + 44, G + 44, 4);
+    memcpy(H + 48, G + 48, 4);
+    { uint32_t v; memcpy(&v, G + 52, 4); if (v) { void *p = xb::opaque_to_host(v, XB_TYPE("_XUSER_PROPERTY")); memcpy(H + 56, &p, sizeof(p)); } }
+    { uint32_t v; memcpy(&v, G + 56, 4); if (v) { void *p = x86b_host(v); memcpy(H + 64, &p, sizeof(p)); } }
+}
+void fc__XSESSION_SEARCHRESULT_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 28);
+    memcpy(H + 28, G + 28, 4);
+    memcpy(H + 32, G + 32, 4);
+    memcpy(H + 36, G + 36, 4);
+    memcpy(H + 40, G + 40, 4);
+    memcpy(H + 44, G + 44, 4);
+    memcpy(H + 48, G + 48, 4);
+    memset(H + 56, 0, sizeof(void *));
+    memset(H + 64, 0, sizeof(void *));
+}
+void fc__XSESSION_SEARCHRESULT_out_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    memcpy(G + 0, H + 0, 28);
+    memcpy(G + 28, H + 28, 4);
+    memcpy(G + 32, H + 32, 4);
+    memcpy(G + 36, H + 36, 4);
+    memcpy(G + 40, H + 40, 4);
+    memcpy(G + 44, H + 44, 4);
+    memcpy(G + 48, H + 48, 4);
+    memset(G + 52, 0, 4);
+    memset(G + 56, 0, 4);
 }
 // vgui::CharRenderInfo: guest 44 bytes, host 64 bytes
 void fc_vgui__CharRenderInfo_to_host(x86b_gptr g, void *h) {
@@ -208,6 +430,57 @@ void fc_vgui__CharRenderInfo_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 42, H + 56, 1);
     memcpy(G + 43, H + 57, 1);
 }
+void fc_vgui__CharRenderInfo_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 4);
+    memcpy(H + 4, G + 4, 4);
+    { uint32_t v; memcpy(&v, G + 8, 4); if (v) { void *p = x86b_host(v); memcpy(H + 8, &p, sizeof(p)); } }
+    memcpy(H + 16, G + 12, 4);
+    memcpy(H + 20, G + 16, 4);
+    memcpy(H + 24, G + 20, 4);
+    memcpy(H + 28, G + 24, 4);
+    memcpy(H + 32, G + 28, 4);
+    { uint32_t v; memcpy(&v, G + 32, 4); uint64_t w = (uint64_t)v; memcpy(H + 40, &w, 8); }
+    memcpy(H + 48, G + 36, 4);
+    { uint16_t v; memcpy(&v, G + 40, 2); uint32_t w = (uint32_t)v; memcpy(H + 52, &w, 4); }
+    memcpy(H + 56, G + 42, 1);
+    memcpy(H + 57, G + 43, 1);
+}
+void fc_vgui__CharRenderInfo_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 4);
+    memcpy(H + 4, G + 4, 4);
+    memset(H + 8, 0, sizeof(void *));
+    memcpy(H + 16, G + 12, 4);
+    memcpy(H + 20, G + 16, 4);
+    memcpy(H + 24, G + 20, 4);
+    memcpy(H + 28, G + 24, 4);
+    memcpy(H + 32, G + 28, 4);
+    { uint32_t v; memcpy(&v, G + 32, 4); uint64_t w = (uint64_t)v; memcpy(H + 40, &w, 8); }
+    memcpy(H + 48, G + 36, 4);
+    { uint16_t v; memcpy(&v, G + 40, 2); uint32_t w = (uint32_t)v; memcpy(H + 52, &w, 4); }
+    memcpy(H + 56, G + 42, 1);
+    memcpy(H + 57, G + 43, 1);
+}
+void fc_vgui__CharRenderInfo_out_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    memcpy(G + 0, H + 0, 4);
+    memcpy(G + 4, H + 4, 4);
+    memset(G + 8, 0, 4);
+    memcpy(G + 12, H + 16, 4);
+    memcpy(G + 16, H + 20, 4);
+    memcpy(G + 20, H + 24, 4);
+    memcpy(G + 24, H + 28, 4);
+    memcpy(G + 28, H + 32, 4);
+    { uint64_t w; memcpy(&w, H + 40, 8); uint32_t v = (uint32_t)w; memcpy(G + 32, &v, 4); }
+    memcpy(G + 36, H + 48, 4);
+    { uint32_t w; memcpy(&w, H + 52, 4); uint16_t v = (uint16_t)w; memcpy(G + 40, &v, 2); }
+    memcpy(G + 42, H + 56, 1);
+    memcpy(G + 43, H + 57, 1);
+}
 // MaterialSystem_SortInfo_t: guest 8 bytes, host 16 bytes
 void fc_MaterialSystem_SortInfo_t_to_host(x86b_gptr g, void *h) {
     auto *G = static_cast<const char *>(x86b_host(g));
@@ -219,6 +492,24 @@ void fc_MaterialSystem_SortInfo_t_to_guest(const void *h, x86b_gptr g) {
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     { const void *p; memcpy(&p, H + 0, sizeof(p)); uint32_t v = xb::to_guest((::IMaterial *)p, IF_IMaterial); memcpy(G + 0, &v, 4); }
+    memcpy(G + 4, H + 8, 4);
+}
+void fc_MaterialSystem_SortInfo_t_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    { uint32_t v; memcpy(&v, G + 0, 4); if (v) { void *p = (void *)xb::to_host<::IMaterial>(v, IF_IMaterial); memcpy(H + 0, &p, sizeof(p)); } }
+    memcpy(H + 8, G + 4, 4);
+}
+void fc_MaterialSystem_SortInfo_t_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memset(H + 0, 0, sizeof(void *));
+    memcpy(H + 8, G + 4, 4);
+}
+void fc_MaterialSystem_SortInfo_t_out_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    memset(G + 0, 0, 4);
     memcpy(G + 4, H + 8, 4);
 }
 // convertconvexparams_t: guest 12 bytes, host 16 bytes
@@ -239,6 +530,33 @@ void fc_convertconvexparams_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 2, H + 2, 1);
     memcpy(G + 4, H + 4, 4);
     { const void *p; memcpy(&p, H + 8, sizeof(p)); uint32_t v = xb::opaque_to_guest(p, XB_TYPE("CPhysConvex")); memcpy(G + 8, &v, 4); }
+}
+void fc_convertconvexparams_t_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 1);
+    memcpy(H + 1, G + 1, 1);
+    memcpy(H + 2, G + 2, 1);
+    memcpy(H + 4, G + 4, 4);
+    { uint32_t v; memcpy(&v, G + 8, 4); if (v) { void *p = xb::opaque_to_host(v, XB_TYPE("CPhysConvex")); memcpy(H + 8, &p, sizeof(p)); } }
+}
+void fc_convertconvexparams_t_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 1);
+    memcpy(H + 1, G + 1, 1);
+    memcpy(H + 2, G + 2, 1);
+    memcpy(H + 4, G + 4, 4);
+    memset(H + 8, 0, sizeof(void *));
+}
+void fc_convertconvexparams_t_out_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    memcpy(G + 0, H + 0, 1);
+    memcpy(G + 1, H + 1, 1);
+    memcpy(G + 2, H + 2, 1);
+    memcpy(G + 4, H + 4, 4);
+    memset(G + 8, 0, 4);
 }
 // vcollisionevent_t: guest 32 bytes, host 48 bytes
 void fc_vcollisionevent_t_to_host(x86b_gptr g, void *h) {
@@ -264,6 +582,42 @@ void fc_vcollisionevent_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 20, H + 28, 4);
     memcpy(G + 24, H + 32, 4);
     { const void *p; memcpy(&p, H + 40, sizeof(p)); uint32_t v = xb::to_guest((::IPhysicsCollisionData *)p, IF_IPhysicsCollisionData); memcpy(G + 28, &v, 4); }
+}
+void fc_vcollisionevent_t_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    { uint32_t v; memcpy(&v, G + 0, 4); if (v) { void *p = (void *)xb::to_host<::IPhysicsObject>(v, IF_IPhysicsObject); memcpy(H + 0, &p, sizeof(p)); } }
+    { uint32_t v; memcpy(&v, G + 4, 4); if (v) { void *p = (void *)xb::to_host<::IPhysicsObject>(v, IF_IPhysicsObject); memcpy(H + 8, &p, sizeof(p)); } }
+    memcpy(H + 16, G + 8, 8);
+    memcpy(H + 24, G + 16, 1);
+    memcpy(H + 25, G + 17, 1);
+    memcpy(H + 28, G + 20, 4);
+    memcpy(H + 32, G + 24, 4);
+    { uint32_t v; memcpy(&v, G + 28, 4); if (v) { void *p = (void *)xb::to_host<::IPhysicsCollisionData>(v, IF_IPhysicsCollisionData); memcpy(H + 40, &p, sizeof(p)); } }
+}
+void fc_vcollisionevent_t_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memset(H + 0, 0, sizeof(void *));
+    memset(H + 8, 0, sizeof(void *));
+    memcpy(H + 16, G + 8, 8);
+    memcpy(H + 24, G + 16, 1);
+    memcpy(H + 25, G + 17, 1);
+    memcpy(H + 28, G + 20, 4);
+    memcpy(H + 32, G + 24, 4);
+    memset(H + 40, 0, sizeof(void *));
+}
+void fc_vcollisionevent_t_out_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    memset(G + 0, 0, 4);
+    memset(G + 4, 0, 4);
+    memcpy(G + 8, H + 16, 8);
+    memcpy(G + 16, H + 24, 1);
+    memcpy(G + 17, H + 25, 1);
+    memcpy(G + 20, H + 28, 4);
+    memcpy(G + 24, H + 32, 4);
+    memset(G + 28, 0, 4);
 }
 // objectparams_t: guest 44 bytes, host 64 bytes
 void fc_objectparams_t_to_host(x86b_gptr g, void *h) {
@@ -296,6 +650,51 @@ void fc_objectparams_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 36, H + 52, 4);
     memcpy(G + 40, H + 56, 1);
 }
+void fc_objectparams_t_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    { uint32_t v; memcpy(&v, G + 0, 4); if (v) { void *p = x86b_host(v); memcpy(H + 0, &p, sizeof(p)); } }
+    memcpy(H + 8, G + 4, 4);
+    memcpy(H + 12, G + 8, 4);
+    memcpy(H + 16, G + 12, 4);
+    memcpy(H + 20, G + 16, 4);
+    memcpy(H + 24, G + 20, 4);
+    { uint32_t v; memcpy(&v, G + 24, 4); if (v) { void *p = x86b_host(v); memcpy(H + 32, &p, sizeof(p)); } }
+    { uint32_t v; memcpy(&v, G + 28, 4); if (v) { void *p = xb::opaque_to_host(v, nullptr); memcpy(H + 40, &p, sizeof(p)); } }
+    memcpy(H + 48, G + 32, 4);
+    memcpy(H + 52, G + 36, 4);
+    memcpy(H + 56, G + 40, 1);
+}
+void fc_objectparams_t_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memset(H + 0, 0, sizeof(void *));
+    memcpy(H + 8, G + 4, 4);
+    memcpy(H + 12, G + 8, 4);
+    memcpy(H + 16, G + 12, 4);
+    memcpy(H + 20, G + 16, 4);
+    memcpy(H + 24, G + 20, 4);
+    memset(H + 32, 0, sizeof(void *));
+    memset(H + 40, 0, sizeof(void *));
+    memcpy(H + 48, G + 32, 4);
+    memcpy(H + 52, G + 36, 4);
+    memcpy(H + 56, G + 40, 1);
+}
+void fc_objectparams_t_out_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    memset(G + 0, 0, 4);
+    memcpy(G + 4, H + 8, 4);
+    memcpy(G + 8, H + 12, 4);
+    memcpy(G + 12, H + 16, 4);
+    memcpy(G + 16, H + 20, 4);
+    memcpy(G + 20, H + 24, 4);
+    memset(G + 24, 0, 4);
+    memset(G + 28, 0, 4);
+    memcpy(G + 32, H + 48, 4);
+    memcpy(G + 36, H + 52, 4);
+    memcpy(G + 40, H + 56, 1);
+}
 // fluidparams_t: guest 52 bytes, host 56 bytes
 void fc_fluidparams_t_to_host(x86b_gptr g, void *h) {
     auto *G = static_cast<const char *>(x86b_host(g));
@@ -321,6 +720,42 @@ void fc_fluidparams_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 44, H + 48, 1);
     memcpy(G + 48, H + 52, 4);
 }
+void fc_fluidparams_t_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 16);
+    memcpy(H + 16, G + 16, 12);
+    memcpy(H + 28, G + 28, 4);
+    memcpy(H + 32, G + 32, 4);
+    memcpy(H + 36, G + 36, 4);
+    { uint32_t v; memcpy(&v, G + 40, 4); if (v) { void *p = xb::opaque_to_host(v, nullptr); memcpy(H + 40, &p, sizeof(p)); } }
+    memcpy(H + 48, G + 44, 1);
+    memcpy(H + 52, G + 48, 4);
+}
+void fc_fluidparams_t_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 16);
+    memcpy(H + 16, G + 16, 12);
+    memcpy(H + 28, G + 28, 4);
+    memcpy(H + 32, G + 32, 4);
+    memcpy(H + 36, G + 36, 4);
+    memset(H + 40, 0, sizeof(void *));
+    memcpy(H + 48, G + 44, 1);
+    memcpy(H + 52, G + 48, 4);
+}
+void fc_fluidparams_t_out_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    memcpy(G + 0, H + 0, 16);
+    memcpy(G + 16, H + 16, 12);
+    memcpy(G + 28, H + 28, 4);
+    memcpy(G + 32, H + 32, 4);
+    memcpy(G + 36, H + 36, 4);
+    memset(G + 40, 0, 4);
+    memcpy(G + 44, H + 48, 1);
+    memcpy(G + 48, H + 52, 4);
+}
 // physsaveparams_t: guest 12 bytes, host 24 bytes
 void fc_physsaveparams_t_to_host(x86b_gptr g, void *h) {
     auto *G = static_cast<const char *>(x86b_host(g));
@@ -334,6 +769,27 @@ void fc_physsaveparams_t_to_guest(const void *h, x86b_gptr g) {
     auto *H = static_cast<const char *>(h);
     { const void *p; memcpy(&p, H + 0, sizeof(p)); uint32_t v = xb::to_guest((::ISave *)p, IF_ISave); memcpy(G + 0, &v, 4); }
     { const void *p; memcpy(&p, H + 8, sizeof(p)); uint32_t v = xb::opaque_to_guest(p, nullptr); memcpy(G + 4, &v, 4); }
+    memcpy(G + 8, H + 16, 4);
+}
+void fc_physsaveparams_t_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    { uint32_t v; memcpy(&v, G + 0, 4); if (v) { void *p = (void *)xb::to_host<::ISave>(v, IF_ISave); memcpy(H + 0, &p, sizeof(p)); } }
+    { uint32_t v; memcpy(&v, G + 4, 4); if (v) { void *p = xb::opaque_to_host(v, nullptr); memcpy(H + 8, &p, sizeof(p)); } }
+    memcpy(H + 16, G + 8, 4);
+}
+void fc_physsaveparams_t_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memset(H + 0, 0, sizeof(void *));
+    memset(H + 8, 0, sizeof(void *));
+    memcpy(H + 16, G + 8, 4);
+}
+void fc_physsaveparams_t_out_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    memset(G + 0, 0, 4);
+    memset(G + 4, 0, 4);
     memcpy(G + 8, H + 16, 4);
 }
 // physprerestoreparams_t: guest 12 bytes, host 24 bytes
@@ -350,6 +806,27 @@ void fc_physprerestoreparams_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 0, H + 0, 4);
     { const void *p; memcpy(&p, H + 8, sizeof(p)); uint32_t v = xb::opaque_to_guest(p, nullptr); memcpy(G + 4, &v, 4); }
     { const void *p; memcpy(&p, H + 16, sizeof(p)); uint32_t v = xb::opaque_to_guest(p, nullptr); memcpy(G + 8, &v, 4); }
+}
+void fc_physprerestoreparams_t_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 4);
+    { uint32_t v; memcpy(&v, G + 4, 4); if (v) { void *p = xb::opaque_to_host(v, nullptr); memcpy(H + 8, &p, sizeof(p)); } }
+    { uint32_t v; memcpy(&v, G + 8, 4); if (v) { void *p = xb::opaque_to_host(v, nullptr); memcpy(H + 16, &p, sizeof(p)); } }
+}
+void fc_physprerestoreparams_t_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 4);
+    memset(H + 8, 0, sizeof(void *));
+    memset(H + 16, 0, sizeof(void *));
+}
+void fc_physprerestoreparams_t_out_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    memcpy(G + 0, H + 0, 4);
+    memset(G + 4, 0, 4);
+    memset(G + 8, 0, 4);
 }
 // physrestoreparams_t: physrestoreparams_t::ppObject (void **) cannot be converted
 // CBotCmd: CBotCmd has virtual functions
@@ -382,6 +859,48 @@ void fc_LoaderJob_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 32, H + 56, 4);
     memcpy(G + 36, H + 60, 1);
 }
+void fc_LoaderJob_t_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    { uint32_t v; memcpy(&v, G + 0, 4); if (v) { void *p = x86b_host(v); memcpy(H + 0, &p, sizeof(p)); } }
+    { uint32_t v; memcpy(&v, G + 4, 4); if (v) { void *p = x86b_host(v); memcpy(H + 8, &p, sizeof(p)); } }
+    { uint32_t v; memcpy(&v, G + 8, 4); if (v) { void *p = fp_12_to_host(v); memcpy(H + 16, &p, sizeof(p)); } }
+    { uint32_t v; memcpy(&v, G + 12, 4); if (v) { void *p = xb::opaque_to_host(v, nullptr); memcpy(H + 24, &p, sizeof(p)); } }
+    { uint32_t v; memcpy(&v, G + 16, 4); if (v) { void *p = xb::opaque_to_host(v, nullptr); memcpy(H + 32, &p, sizeof(p)); } }
+    { uint32_t v; memcpy(&v, G + 20, 4); if (v) { void *p = xb::opaque_to_host(v, nullptr); memcpy(H + 40, &p, sizeof(p)); } }
+    memcpy(H + 48, G + 24, 4);
+    memcpy(H + 52, G + 28, 4);
+    memcpy(H + 56, G + 32, 4);
+    memcpy(H + 60, G + 36, 1);
+}
+void fc_LoaderJob_t_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memset(H + 0, 0, sizeof(void *));
+    memset(H + 8, 0, sizeof(void *));
+    memset(H + 16, 0, sizeof(void *));
+    memset(H + 24, 0, sizeof(void *));
+    memset(H + 32, 0, sizeof(void *));
+    memset(H + 40, 0, sizeof(void *));
+    memcpy(H + 48, G + 24, 4);
+    memcpy(H + 52, G + 28, 4);
+    memcpy(H + 56, G + 32, 4);
+    memcpy(H + 60, G + 36, 1);
+}
+void fc_LoaderJob_t_out_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    memset(G + 0, 0, 4);
+    memset(G + 4, 0, 4);
+    memset(G + 8, 0, 4);
+    memset(G + 12, 0, 4);
+    memset(G + 16, 0, 4);
+    memset(G + 20, 0, 4);
+    memcpy(G + 24, H + 48, 4);
+    memcpy(G + 28, H + 52, 4);
+    memcpy(G + 32, H + 56, 4);
+    memcpy(G + 36, H + 60, 1);
+}
 // string_t: guest 4 bytes, host 8 bytes
 void fc_string_t_to_host(x86b_gptr g, void *h) {
     auto *G = static_cast<const char *>(x86b_host(g));
@@ -392,6 +911,21 @@ void fc_string_t_to_guest(const void *h, x86b_gptr g) {
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     { const void *p; memcpy(&p, H + 0, sizeof(p)); uint32_t v = (p ? (x86b_guest(p) ? x86b_guest(p) : xb::intern((const char *)p)) : 0); memcpy(G + 0, &v, 4); }
+}
+void fc_string_t_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    { uint32_t v; memcpy(&v, G + 0, 4); if (v) { void *p = x86b_host(v); memcpy(H + 0, &p, sizeof(p)); } }
+}
+void fc_string_t_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memset(H + 0, 0, sizeof(void *));
+}
+void fc_string_t_out_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    memset(G + 0, 0, 4);
 }
 // SaveRestoreFieldInfo_t: guest 12 bytes, host 24 bytes
 void fc_SaveRestoreFieldInfo_t_to_host(x86b_gptr g, void *h) {
@@ -407,6 +941,27 @@ void fc_SaveRestoreFieldInfo_t_to_guest(const void *h, x86b_gptr g) {
     { const void *p; memcpy(&p, H + 0, sizeof(p)); uint32_t v = xb::opaque_to_guest(p, nullptr); memcpy(G + 0, &v, 4); }
     { const void *p; memcpy(&p, H + 8, sizeof(p)); uint32_t v = xb::opaque_to_guest(p, nullptr); memcpy(G + 4, &v, 4); }
     { const void *p; memcpy(&p, H + 16, sizeof(p)); uint32_t v = xb::mirror_to_guest(p, XB_TYPE("typedescription_t")); memcpy(G + 8, &v, 4); }
+}
+void fc_SaveRestoreFieldInfo_t_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    { uint32_t v; memcpy(&v, G + 0, 4); if (v) { void *p = xb::opaque_to_host(v, nullptr); memcpy(H + 0, &p, sizeof(p)); } }
+    { uint32_t v; memcpy(&v, G + 4, 4); if (v) { void *p = xb::opaque_to_host(v, nullptr); memcpy(H + 8, &p, sizeof(p)); } }
+    { uint32_t v; memcpy(&v, G + 8, 4); if (v) { void *p = xb::mirror_to_host(v, XB_TYPE("typedescription_t")); memcpy(H + 16, &p, sizeof(p)); } }
+}
+void fc_SaveRestoreFieldInfo_t_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memset(H + 0, 0, sizeof(void *));
+    memset(H + 8, 0, sizeof(void *));
+    memset(H + 16, 0, sizeof(void *));
+}
+void fc_SaveRestoreFieldInfo_t_out_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    memset(G + 0, 0, 4);
+    memset(G + 4, 0, 4);
+    memset(G + 8, 0, 4);
 }
 // CSoundParametersInternal: template sound_interval_t<float16_with_assign>
 // studiohwdata_t: guest 16 bytes, host 24 bytes
@@ -424,6 +979,30 @@ void fc_studiohwdata_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 0, H + 0, 4);
     memcpy(G + 4, H + 4, 4);
     { const void *p; memcpy(&p, H + 8, sizeof(p)); uint32_t v = xb::opaque_to_guest(p, XB_TYPE("studioloddata_t")); memcpy(G + 8, &v, 4); }
+    memcpy(G + 12, H + 16, 4);
+}
+void fc_studiohwdata_t_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 4);
+    memcpy(H + 4, G + 4, 4);
+    { uint32_t v; memcpy(&v, G + 8, 4); if (v) { void *p = xb::opaque_to_host(v, XB_TYPE("studioloddata_t")); memcpy(H + 8, &p, sizeof(p)); } }
+    memcpy(H + 16, G + 12, 4);
+}
+void fc_studiohwdata_t_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 4);
+    memcpy(H + 4, G + 4, 4);
+    memset(H + 8, 0, sizeof(void *));
+    memcpy(H + 16, G + 12, 4);
+}
+void fc_studiohwdata_t_out_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    memcpy(G + 0, H + 0, 4);
+    memcpy(G + 4, H + 4, 4);
+    memset(G + 8, 0, 4);
     memcpy(G + 12, H + 16, 4);
 }
 // DrawModelResults_t: template CUtlVectorFixed<IMaterial *, 8>
@@ -462,6 +1041,57 @@ void fc_DrawModelInfo_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 112, H + 140, 4);
     memcpy(G + 116, H + 144, 352);
 }
+void fc_DrawModelInfo_t_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    { uint32_t v; memcpy(&v, G + 0, 4); if (v) { void *p = xb::mirror_to_host(v, XB_TYPE("studiohdr_t")); memcpy(H + 0, &p, sizeof(p)); } }
+    { uint32_t v; memcpy(&v, G + 4, 4); if (v) { void *p = xb::opaque_to_host(v, XB_TYPE("studiohwdata_t")); memcpy(H + 8, &p, sizeof(p)); } }
+    { uint32_t v; memcpy(&v, G + 8, 4); if (v) { void *p = xb::opaque_to_host(v, XB_TYPE("StudioDecalHandle_t__")); memcpy(H + 16, &p, sizeof(p)); } }
+    memcpy(H + 24, G + 12, 4);
+    memcpy(H + 28, G + 16, 4);
+    memcpy(H + 32, G + 20, 4);
+    { uint32_t v; memcpy(&v, G + 24, 4); if (v) { void *p = xb::opaque_to_host(v, nullptr); memcpy(H + 40, &p, sizeof(p)); } }
+    memcpy(H + 48, G + 28, 4);
+    { uint32_t v; memcpy(&v, G + 32, 4); if (v) { void *p = xb::opaque_to_host(v, XB_TYPE("ColorMeshInfo_t")); memcpy(H + 56, &p, sizeof(p)); } }
+    memcpy(H + 64, G + 36, 1);
+    memcpy(H + 68, G + 40, 72);
+    memcpy(H + 140, G + 112, 4);
+    memcpy(H + 144, G + 116, 352);
+}
+void fc_DrawModelInfo_t_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memset(H + 0, 0, sizeof(void *));
+    memset(H + 8, 0, sizeof(void *));
+    memset(H + 16, 0, sizeof(void *));
+    memcpy(H + 24, G + 12, 4);
+    memcpy(H + 28, G + 16, 4);
+    memcpy(H + 32, G + 20, 4);
+    memset(H + 40, 0, sizeof(void *));
+    memcpy(H + 48, G + 28, 4);
+    memset(H + 56, 0, sizeof(void *));
+    memcpy(H + 64, G + 36, 1);
+    memcpy(H + 68, G + 40, 72);
+    memcpy(H + 140, G + 112, 4);
+    memcpy(H + 144, G + 116, 352);
+}
+void fc_DrawModelInfo_t_out_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    memset(G + 0, 0, 4);
+    memset(G + 4, 0, 4);
+    memset(G + 8, 0, 4);
+    memcpy(G + 12, H + 24, 4);
+    memcpy(G + 16, H + 28, 4);
+    memcpy(G + 20, H + 32, 4);
+    memset(G + 24, 0, 4);
+    memcpy(G + 28, H + 48, 4);
+    memset(G + 32, 0, 4);
+    memcpy(G + 36, H + 64, 1);
+    memcpy(G + 40, H + 68, 72);
+    memcpy(G + 112, H + 140, 4);
+    memcpy(G + 116, H + 144, 352);
+}
 // GetTriangles_Output_t: template CUtlVector<GetTriangles_MaterialBatch_t>
 // SurfInfo: guest 216 bytes, host 224 bytes
 void fc_SurfInfo_to_host(x86b_gptr g, void *h) {
@@ -479,6 +1109,30 @@ void fc_SurfInfo_to_guest(const void *h, x86b_gptr g) {
     { uint64_t w; memcpy(&w, H + 192, 8); uint32_t v = (uint32_t)w; memcpy(G + 192, &v, 4); }
     memcpy(G + 196, H + 200, 16);
     { const void *p; memcpy(&p, H + 216, sizeof(p)); uint32_t v = xb::opaque_to_guest(p, nullptr); memcpy(G + 212, &v, 4); }
+}
+void fc_SurfInfo_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 192);
+    { uint32_t v; memcpy(&v, G + 192, 4); uint64_t w = (uint64_t)v; memcpy(H + 192, &w, 8); }
+    memcpy(H + 200, G + 196, 16);
+    { uint32_t v; memcpy(&v, G + 212, 4); if (v) { void *p = xb::opaque_to_host(v, nullptr); memcpy(H + 216, &p, sizeof(p)); } }
+}
+void fc_SurfInfo_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 192);
+    { uint32_t v; memcpy(&v, G + 192, 4); uint64_t w = (uint64_t)v; memcpy(H + 192, &w, 8); }
+    memcpy(H + 200, G + 196, 16);
+    memset(H + 216, 0, sizeof(void *));
+}
+void fc_SurfInfo_out_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    memcpy(G + 0, H + 0, 192);
+    { uint64_t w; memcpy(&w, H + 192, 8); uint32_t v = (uint32_t)w; memcpy(G + 192, &v, 4); }
+    memcpy(G + 196, H + 200, 16);
+    memset(G + 212, 0, 4);
 }
 // CBitVec<255>: template CBitVec<255>
 // CStudioHdr: template CUtlVector<const studiohdr_t *>
@@ -517,6 +1171,57 @@ void fc_ModelRenderInfo_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 60, H + 80, 4);
     memcpy(G + 64, H + 84, 2);
 }
+void fc_ModelRenderInfo_t_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 12);
+    memcpy(H + 12, G + 12, 12);
+    { uint32_t v; memcpy(&v, G + 24, 4); if (v) { void *p = (void *)xb::to_host<::IClientRenderable>(v, IF_IClientRenderable); memcpy(H + 24, &p, sizeof(p)); } }
+    { uint32_t v; memcpy(&v, G + 28, 4); if (v) { void *p = xb::opaque_to_host(v, XB_TYPE("model_t")); memcpy(H + 32, &p, sizeof(p)); } }
+    { uint32_t v; memcpy(&v, G + 32, 4); if (v) { void *p = x86b_host(v); memcpy(H + 40, &p, sizeof(p)); } }
+    { uint32_t v; memcpy(&v, G + 36, 4); if (v) { void *p = x86b_host(v); memcpy(H + 48, &p, sizeof(p)); } }
+    { uint32_t v; memcpy(&v, G + 40, 4); if (v) { void *p = x86b_host(v); memcpy(H + 56, &p, sizeof(p)); } }
+    memcpy(H + 64, G + 44, 4);
+    memcpy(H + 68, G + 48, 4);
+    memcpy(H + 72, G + 52, 4);
+    memcpy(H + 76, G + 56, 4);
+    memcpy(H + 80, G + 60, 4);
+    memcpy(H + 84, G + 64, 2);
+}
+void fc_ModelRenderInfo_t_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 12);
+    memcpy(H + 12, G + 12, 12);
+    memset(H + 24, 0, sizeof(void *));
+    memset(H + 32, 0, sizeof(void *));
+    memset(H + 40, 0, sizeof(void *));
+    memset(H + 48, 0, sizeof(void *));
+    memset(H + 56, 0, sizeof(void *));
+    memcpy(H + 64, G + 44, 4);
+    memcpy(H + 68, G + 48, 4);
+    memcpy(H + 72, G + 52, 4);
+    memcpy(H + 76, G + 56, 4);
+    memcpy(H + 80, G + 60, 4);
+    memcpy(H + 84, G + 64, 2);
+}
+void fc_ModelRenderInfo_t_out_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    memcpy(G + 0, H + 0, 12);
+    memcpy(G + 12, H + 12, 12);
+    memset(G + 24, 0, 4);
+    memset(G + 28, 0, 4);
+    memset(G + 32, 0, 4);
+    memset(G + 36, 0, 4);
+    memset(G + 40, 0, 4);
+    memcpy(G + 44, H + 64, 4);
+    memcpy(G + 48, H + 68, 4);
+    memcpy(G + 52, H + 72, 4);
+    memcpy(G + 56, H + 76, 4);
+    memcpy(G + 60, H + 80, 4);
+    memcpy(G + 64, H + 84, 2);
+}
 // DrawModelState_t: guest 28 bytes, host 48 bytes
 void fc_DrawModelState_t_to_host(x86b_gptr g, void *h) {
     auto *G = static_cast<const char *>(x86b_host(g));
@@ -540,6 +1245,39 @@ void fc_DrawModelState_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 20, H + 40, 4);
     memcpy(G + 24, H + 44, 4);
 }
+void fc_DrawModelState_t_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    { uint32_t v; memcpy(&v, G + 0, 4); if (v) { void *p = xb::mirror_to_host(v, XB_TYPE("studiohdr_t")); memcpy(H + 0, &p, sizeof(p)); } }
+    { uint32_t v; memcpy(&v, G + 4, 4); if (v) { void *p = xb::opaque_to_host(v, XB_TYPE("studiohwdata_t")); memcpy(H + 8, &p, sizeof(p)); } }
+    { uint32_t v; memcpy(&v, G + 8, 4); if (v) { void *p = (void *)xb::to_host<::IClientRenderable>(v, IF_IClientRenderable); memcpy(H + 16, &p, sizeof(p)); } }
+    { uint32_t v; memcpy(&v, G + 12, 4); if (v) { void *p = x86b_host(v); memcpy(H + 24, &p, sizeof(p)); } }
+    { uint32_t v; memcpy(&v, G + 16, 4); if (v) { void *p = xb::opaque_to_host(v, XB_TYPE("StudioDecalHandle_t__")); memcpy(H + 32, &p, sizeof(p)); } }
+    memcpy(H + 40, G + 20, 4);
+    memcpy(H + 44, G + 24, 4);
+}
+void fc_DrawModelState_t_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memset(H + 0, 0, sizeof(void *));
+    memset(H + 8, 0, sizeof(void *));
+    memset(H + 16, 0, sizeof(void *));
+    memset(H + 24, 0, sizeof(void *));
+    memset(H + 32, 0, sizeof(void *));
+    memcpy(H + 40, G + 20, 4);
+    memcpy(H + 44, G + 24, 4);
+}
+void fc_DrawModelState_t_out_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    memset(G + 0, 0, 4);
+    memset(G + 4, 0, 4);
+    memset(G + 8, 0, 4);
+    memset(G + 12, 0, 4);
+    memset(G + 16, 0, 4);
+    memcpy(G + 20, H + 40, 4);
+    memcpy(G + 24, H + 44, 4);
+}
 // StaticPropRenderInfo_t: guest 20 bytes, host 40 bytes
 void fc_StaticPropRenderInfo_t_to_host(x86b_gptr g, void *h) {
     auto *G = static_cast<const char *>(x86b_host(g));
@@ -558,6 +1296,36 @@ void fc_StaticPropRenderInfo_t_to_guest(const void *h, x86b_gptr g) {
     { const void *p; memcpy(&p, H + 8, sizeof(p)); uint32_t v = xb::opaque_to_guest(p, XB_TYPE("model_t")); memcpy(G + 4, &v, 4); }
     { const void *p; memcpy(&p, H + 16, sizeof(p)); uint32_t v = xb::to_guest((::IClientRenderable *)p, IF_IClientRenderable); memcpy(G + 8, &v, 4); }
     { const void *p; memcpy(&p, H + 24, sizeof(p)); uint32_t v = (p ? (x86b_guest(p) ? x86b_guest(p) : xb::ret_slot(p, 12)) : 0); memcpy(G + 12, &v, 4); }
+    memcpy(G + 16, H + 32, 2);
+    memcpy(G + 18, H + 34, 2);
+}
+void fc_StaticPropRenderInfo_t_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    { uint32_t v; memcpy(&v, G + 0, 4); if (v) { void *p = x86b_host(v); memcpy(H + 0, &p, sizeof(p)); } }
+    { uint32_t v; memcpy(&v, G + 4, 4); if (v) { void *p = xb::opaque_to_host(v, XB_TYPE("model_t")); memcpy(H + 8, &p, sizeof(p)); } }
+    { uint32_t v; memcpy(&v, G + 8, 4); if (v) { void *p = (void *)xb::to_host<::IClientRenderable>(v, IF_IClientRenderable); memcpy(H + 16, &p, sizeof(p)); } }
+    { uint32_t v; memcpy(&v, G + 12, 4); if (v) { void *p = x86b_host(v); memcpy(H + 24, &p, sizeof(p)); } }
+    memcpy(H + 32, G + 16, 2);
+    memcpy(H + 34, G + 18, 2);
+}
+void fc_StaticPropRenderInfo_t_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memset(H + 0, 0, sizeof(void *));
+    memset(H + 8, 0, sizeof(void *));
+    memset(H + 16, 0, sizeof(void *));
+    memset(H + 24, 0, sizeof(void *));
+    memcpy(H + 32, G + 16, 2);
+    memcpy(H + 34, G + 18, 2);
+}
+void fc_StaticPropRenderInfo_t_out_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    memset(G + 0, 0, 4);
+    memset(G + 4, 0, 4);
+    memset(G + 8, 0, 4);
+    memset(G + 12, 0, 4);
     memcpy(G + 16, H + 32, 2);
     memcpy(G + 18, H + 34, 2);
 }
@@ -602,6 +1370,66 @@ void fc_solid_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 1588, H + 1604, 4);
     memcpy(G + 1592, H + 1608, 1);
 }
+void fc_solid_t_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 4);
+    memcpy(H + 4, G + 4, 512);
+    memcpy(H + 516, G + 516, 512);
+    memcpy(H + 1028, G + 1028, 512);
+    memcpy(H + 1540, G + 1540, 12);
+    { uint32_t v; memcpy(&v, G + 1552, 4); if (v) { void *p = x86b_host(v); memcpy(H + 1552, &p, sizeof(p)); } }
+    memcpy(H + 1560, G + 1556, 4);
+    memcpy(H + 1564, G + 1560, 4);
+    memcpy(H + 1568, G + 1564, 4);
+    memcpy(H + 1572, G + 1568, 4);
+    memcpy(H + 1576, G + 1572, 4);
+    { uint32_t v; memcpy(&v, G + 1576, 4); if (v) { void *p = x86b_host(v); memcpy(H + 1584, &p, sizeof(p)); } }
+    { uint32_t v; memcpy(&v, G + 1580, 4); if (v) { void *p = xb::opaque_to_host(v, nullptr); memcpy(H + 1592, &p, sizeof(p)); } }
+    memcpy(H + 1600, G + 1584, 4);
+    memcpy(H + 1604, G + 1588, 4);
+    memcpy(H + 1608, G + 1592, 1);
+}
+void fc_solid_t_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 4);
+    memcpy(H + 4, G + 4, 512);
+    memcpy(H + 516, G + 516, 512);
+    memcpy(H + 1028, G + 1028, 512);
+    memcpy(H + 1540, G + 1540, 12);
+    memset(H + 1552, 0, sizeof(void *));
+    memcpy(H + 1560, G + 1556, 4);
+    memcpy(H + 1564, G + 1560, 4);
+    memcpy(H + 1568, G + 1564, 4);
+    memcpy(H + 1572, G + 1568, 4);
+    memcpy(H + 1576, G + 1572, 4);
+    memset(H + 1584, 0, sizeof(void *));
+    memset(H + 1592, 0, sizeof(void *));
+    memcpy(H + 1600, G + 1584, 4);
+    memcpy(H + 1604, G + 1588, 4);
+    memcpy(H + 1608, G + 1592, 1);
+}
+void fc_solid_t_out_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    memcpy(G + 0, H + 0, 4);
+    memcpy(G + 4, H + 4, 512);
+    memcpy(G + 516, H + 516, 512);
+    memcpy(G + 1028, H + 1028, 512);
+    memcpy(G + 1540, H + 1540, 12);
+    memset(G + 1552, 0, 4);
+    memcpy(G + 1556, H + 1560, 4);
+    memcpy(G + 1560, H + 1564, 4);
+    memcpy(G + 1564, H + 1568, 4);
+    memcpy(G + 1568, H + 1572, 4);
+    memcpy(G + 1572, H + 1576, 4);
+    memset(G + 1576, 0, 4);
+    memset(G + 1580, 0, 4);
+    memcpy(G + 1584, H + 1600, 4);
+    memcpy(G + 1588, H + 1604, 4);
+    memcpy(G + 1592, H + 1608, 1);
+}
 // fluid_t: guest 568 bytes, host 576 bytes
 void fc_fluid_t_to_host(x86b_gptr g, void *h) {
     auto *G = static_cast<const char *>(x86b_host(g));
@@ -631,6 +1459,48 @@ void fc_fluid_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 560, H + 568, 1);
     memcpy(G + 564, H + 572, 4);
 }
+void fc_fluid_t_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 4);
+    memcpy(H + 4, G + 4, 512);
+    memcpy(H + 520, G + 516, 16);
+    memcpy(H + 536, G + 532, 12);
+    memcpy(H + 548, G + 544, 4);
+    memcpy(H + 552, G + 548, 4);
+    memcpy(H + 556, G + 552, 4);
+    { uint32_t v; memcpy(&v, G + 556, 4); if (v) { void *p = xb::opaque_to_host(v, nullptr); memcpy(H + 560, &p, sizeof(p)); } }
+    memcpy(H + 568, G + 560, 1);
+    memcpy(H + 572, G + 564, 4);
+}
+void fc_fluid_t_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 4);
+    memcpy(H + 4, G + 4, 512);
+    memcpy(H + 520, G + 516, 16);
+    memcpy(H + 536, G + 532, 12);
+    memcpy(H + 548, G + 544, 4);
+    memcpy(H + 552, G + 548, 4);
+    memcpy(H + 556, G + 552, 4);
+    memset(H + 560, 0, sizeof(void *));
+    memcpy(H + 568, G + 560, 1);
+    memcpy(H + 572, G + 564, 4);
+}
+void fc_fluid_t_out_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    memcpy(G + 0, H + 0, 4);
+    memcpy(G + 4, H + 4, 512);
+    memcpy(G + 516, H + 520, 16);
+    memcpy(G + 532, H + 536, 12);
+    memcpy(G + 544, H + 548, 4);
+    memcpy(G + 548, H + 552, 4);
+    memcpy(G + 552, H + 556, 4);
+    memset(G + 556, 0, 4);
+    memcpy(G + 560, H + 568, 1);
+    memcpy(G + 564, H + 572, 4);
+}
 // VisibleFogVolumeInfo_t: guest 24 bytes, host 32 bytes
 void fc_VisibleFogVolumeInfo_t_to_host(x86b_gptr g, void *h) {
     auto *G = static_cast<const char *>(x86b_host(g));
@@ -652,6 +1522,36 @@ void fc_VisibleFogVolumeInfo_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 16, H + 16, 4);
     { const void *p; memcpy(&p, H + 24, sizeof(p)); uint32_t v = xb::to_guest((::IMaterial *)p, IF_IMaterial); memcpy(G + 20, &v, 4); }
 }
+void fc_VisibleFogVolumeInfo_t_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 4);
+    memcpy(H + 4, G + 4, 4);
+    memcpy(H + 8, G + 8, 1);
+    memcpy(H + 12, G + 12, 4);
+    memcpy(H + 16, G + 16, 4);
+    { uint32_t v; memcpy(&v, G + 20, 4); if (v) { void *p = (void *)xb::to_host<::IMaterial>(v, IF_IMaterial); memcpy(H + 24, &p, sizeof(p)); } }
+}
+void fc_VisibleFogVolumeInfo_t_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 4);
+    memcpy(H + 4, G + 4, 4);
+    memcpy(H + 8, G + 8, 1);
+    memcpy(H + 12, G + 12, 4);
+    memcpy(H + 16, G + 16, 4);
+    memset(H + 24, 0, sizeof(void *));
+}
+void fc_VisibleFogVolumeInfo_t_out_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    memcpy(G + 0, H + 0, 4);
+    memcpy(G + 4, H + 4, 4);
+    memcpy(G + 8, H + 8, 1);
+    memcpy(G + 12, H + 12, 4);
+    memcpy(G + 16, H + 16, 4);
+    memset(G + 20, 0, 4);
+}
 // WorldListInfo_t: guest 16 bytes, host 24 bytes
 void fc_WorldListInfo_t_to_host(x86b_gptr g, void *h) {
     auto *G = static_cast<const char *>(x86b_host(g));
@@ -668,6 +1568,30 @@ void fc_WorldListInfo_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 4, H + 4, 4);
     { const void *p; memcpy(&p, H + 8, sizeof(p)); uint32_t v = (p ? (x86b_guest(p) ? x86b_guest(p) : xb::ret_slot(p, 2)) : 0); memcpy(G + 8, &v, 4); }
     { const void *p; memcpy(&p, H + 16, sizeof(p)); uint32_t v = (p ? (x86b_guest(p) ? x86b_guest(p) : xb::ret_slot(p, 2)) : 0); memcpy(G + 12, &v, 4); }
+}
+void fc_WorldListInfo_t_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 4);
+    memcpy(H + 4, G + 4, 4);
+    { uint32_t v; memcpy(&v, G + 8, 4); if (v) { void *p = x86b_host(v); memcpy(H + 8, &p, sizeof(p)); } }
+    { uint32_t v; memcpy(&v, G + 12, 4); if (v) { void *p = x86b_host(v); memcpy(H + 16, &p, sizeof(p)); } }
+}
+void fc_WorldListInfo_t_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memcpy(H + 0, G + 0, 4);
+    memcpy(H + 4, G + 4, 4);
+    memset(H + 8, 0, sizeof(void *));
+    memset(H + 16, 0, sizeof(void *));
+}
+void fc_WorldListInfo_t_out_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    memcpy(G + 0, H + 0, 4);
+    memcpy(G + 4, H + 4, 4);
+    memset(G + 8, 0, 4);
+    memset(G + 12, 0, 4);
 }
 // vgui::IInput::LanguageItem: guest 272 bytes, host 536 bytes
 void fc_vgui__IInput__LanguageItem_to_host(x86b_gptr g, void *h) {
@@ -809,6 +1733,420 @@ void fc_vgui__IInput__LanguageItem_to_host(x86b_gptr g, void *h) {
     memcpy(H + 532, G + 268, 1);
 }
 void fc_vgui__IInput__LanguageItem_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    { uint32_t w; memcpy(&w, H + 0, 4); uint16_t v = (uint16_t)w; memcpy(G + 0, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 4, 4); uint16_t v = (uint16_t)w; memcpy(G + 2, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 8, 4); uint16_t v = (uint16_t)w; memcpy(G + 4, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 12, 4); uint16_t v = (uint16_t)w; memcpy(G + 6, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 16, 4); uint16_t v = (uint16_t)w; memcpy(G + 8, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 20, 4); uint16_t v = (uint16_t)w; memcpy(G + 10, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 24, 4); uint16_t v = (uint16_t)w; memcpy(G + 12, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 28, 4); uint16_t v = (uint16_t)w; memcpy(G + 14, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 32, 4); uint16_t v = (uint16_t)w; memcpy(G + 16, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 36, 4); uint16_t v = (uint16_t)w; memcpy(G + 18, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 40, 4); uint16_t v = (uint16_t)w; memcpy(G + 20, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 44, 4); uint16_t v = (uint16_t)w; memcpy(G + 22, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 48, 4); uint16_t v = (uint16_t)w; memcpy(G + 24, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 52, 4); uint16_t v = (uint16_t)w; memcpy(G + 26, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 56, 4); uint16_t v = (uint16_t)w; memcpy(G + 28, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 60, 4); uint16_t v = (uint16_t)w; memcpy(G + 30, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 64, 4); uint16_t v = (uint16_t)w; memcpy(G + 32, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 68, 4); uint16_t v = (uint16_t)w; memcpy(G + 34, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 72, 4); uint16_t v = (uint16_t)w; memcpy(G + 36, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 76, 4); uint16_t v = (uint16_t)w; memcpy(G + 38, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 80, 4); uint16_t v = (uint16_t)w; memcpy(G + 40, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 84, 4); uint16_t v = (uint16_t)w; memcpy(G + 42, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 88, 4); uint16_t v = (uint16_t)w; memcpy(G + 44, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 92, 4); uint16_t v = (uint16_t)w; memcpy(G + 46, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 96, 4); uint16_t v = (uint16_t)w; memcpy(G + 48, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 100, 4); uint16_t v = (uint16_t)w; memcpy(G + 50, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 104, 4); uint16_t v = (uint16_t)w; memcpy(G + 52, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 108, 4); uint16_t v = (uint16_t)w; memcpy(G + 54, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 112, 4); uint16_t v = (uint16_t)w; memcpy(G + 56, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 116, 4); uint16_t v = (uint16_t)w; memcpy(G + 58, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 120, 4); uint16_t v = (uint16_t)w; memcpy(G + 60, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 124, 4); uint16_t v = (uint16_t)w; memcpy(G + 62, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 128, 4); uint16_t v = (uint16_t)w; memcpy(G + 64, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 132, 4); uint16_t v = (uint16_t)w; memcpy(G + 66, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 136, 4); uint16_t v = (uint16_t)w; memcpy(G + 68, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 140, 4); uint16_t v = (uint16_t)w; memcpy(G + 70, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 144, 4); uint16_t v = (uint16_t)w; memcpy(G + 72, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 148, 4); uint16_t v = (uint16_t)w; memcpy(G + 74, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 152, 4); uint16_t v = (uint16_t)w; memcpy(G + 76, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 156, 4); uint16_t v = (uint16_t)w; memcpy(G + 78, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 160, 4); uint16_t v = (uint16_t)w; memcpy(G + 80, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 164, 4); uint16_t v = (uint16_t)w; memcpy(G + 82, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 168, 4); uint16_t v = (uint16_t)w; memcpy(G + 84, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 172, 4); uint16_t v = (uint16_t)w; memcpy(G + 86, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 176, 4); uint16_t v = (uint16_t)w; memcpy(G + 88, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 180, 4); uint16_t v = (uint16_t)w; memcpy(G + 90, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 184, 4); uint16_t v = (uint16_t)w; memcpy(G + 92, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 188, 4); uint16_t v = (uint16_t)w; memcpy(G + 94, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 192, 4); uint16_t v = (uint16_t)w; memcpy(G + 96, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 196, 4); uint16_t v = (uint16_t)w; memcpy(G + 98, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 200, 4); uint16_t v = (uint16_t)w; memcpy(G + 100, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 204, 4); uint16_t v = (uint16_t)w; memcpy(G + 102, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 208, 4); uint16_t v = (uint16_t)w; memcpy(G + 104, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 212, 4); uint16_t v = (uint16_t)w; memcpy(G + 106, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 216, 4); uint16_t v = (uint16_t)w; memcpy(G + 108, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 220, 4); uint16_t v = (uint16_t)w; memcpy(G + 110, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 224, 4); uint16_t v = (uint16_t)w; memcpy(G + 112, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 228, 4); uint16_t v = (uint16_t)w; memcpy(G + 114, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 232, 4); uint16_t v = (uint16_t)w; memcpy(G + 116, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 236, 4); uint16_t v = (uint16_t)w; memcpy(G + 118, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 240, 4); uint16_t v = (uint16_t)w; memcpy(G + 120, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 244, 4); uint16_t v = (uint16_t)w; memcpy(G + 122, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 248, 4); uint16_t v = (uint16_t)w; memcpy(G + 124, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 252, 4); uint16_t v = (uint16_t)w; memcpy(G + 126, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 256, 4); uint16_t v = (uint16_t)w; memcpy(G + 128, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 260, 4); uint16_t v = (uint16_t)w; memcpy(G + 130, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 264, 4); uint16_t v = (uint16_t)w; memcpy(G + 132, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 268, 4); uint16_t v = (uint16_t)w; memcpy(G + 134, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 272, 4); uint16_t v = (uint16_t)w; memcpy(G + 136, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 276, 4); uint16_t v = (uint16_t)w; memcpy(G + 138, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 280, 4); uint16_t v = (uint16_t)w; memcpy(G + 140, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 284, 4); uint16_t v = (uint16_t)w; memcpy(G + 142, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 288, 4); uint16_t v = (uint16_t)w; memcpy(G + 144, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 292, 4); uint16_t v = (uint16_t)w; memcpy(G + 146, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 296, 4); uint16_t v = (uint16_t)w; memcpy(G + 148, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 300, 4); uint16_t v = (uint16_t)w; memcpy(G + 150, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 304, 4); uint16_t v = (uint16_t)w; memcpy(G + 152, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 308, 4); uint16_t v = (uint16_t)w; memcpy(G + 154, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 312, 4); uint16_t v = (uint16_t)w; memcpy(G + 156, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 316, 4); uint16_t v = (uint16_t)w; memcpy(G + 158, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 320, 4); uint16_t v = (uint16_t)w; memcpy(G + 160, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 324, 4); uint16_t v = (uint16_t)w; memcpy(G + 162, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 328, 4); uint16_t v = (uint16_t)w; memcpy(G + 164, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 332, 4); uint16_t v = (uint16_t)w; memcpy(G + 166, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 336, 4); uint16_t v = (uint16_t)w; memcpy(G + 168, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 340, 4); uint16_t v = (uint16_t)w; memcpy(G + 170, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 344, 4); uint16_t v = (uint16_t)w; memcpy(G + 172, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 348, 4); uint16_t v = (uint16_t)w; memcpy(G + 174, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 352, 4); uint16_t v = (uint16_t)w; memcpy(G + 176, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 356, 4); uint16_t v = (uint16_t)w; memcpy(G + 178, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 360, 4); uint16_t v = (uint16_t)w; memcpy(G + 180, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 364, 4); uint16_t v = (uint16_t)w; memcpy(G + 182, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 368, 4); uint16_t v = (uint16_t)w; memcpy(G + 184, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 372, 4); uint16_t v = (uint16_t)w; memcpy(G + 186, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 376, 4); uint16_t v = (uint16_t)w; memcpy(G + 188, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 380, 4); uint16_t v = (uint16_t)w; memcpy(G + 190, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 384, 4); uint16_t v = (uint16_t)w; memcpy(G + 192, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 388, 4); uint16_t v = (uint16_t)w; memcpy(G + 194, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 392, 4); uint16_t v = (uint16_t)w; memcpy(G + 196, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 396, 4); uint16_t v = (uint16_t)w; memcpy(G + 198, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 400, 4); uint16_t v = (uint16_t)w; memcpy(G + 200, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 404, 4); uint16_t v = (uint16_t)w; memcpy(G + 202, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 408, 4); uint16_t v = (uint16_t)w; memcpy(G + 204, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 412, 4); uint16_t v = (uint16_t)w; memcpy(G + 206, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 416, 4); uint16_t v = (uint16_t)w; memcpy(G + 208, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 420, 4); uint16_t v = (uint16_t)w; memcpy(G + 210, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 424, 4); uint16_t v = (uint16_t)w; memcpy(G + 212, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 428, 4); uint16_t v = (uint16_t)w; memcpy(G + 214, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 432, 4); uint16_t v = (uint16_t)w; memcpy(G + 216, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 436, 4); uint16_t v = (uint16_t)w; memcpy(G + 218, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 440, 4); uint16_t v = (uint16_t)w; memcpy(G + 220, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 444, 4); uint16_t v = (uint16_t)w; memcpy(G + 222, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 448, 4); uint16_t v = (uint16_t)w; memcpy(G + 224, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 452, 4); uint16_t v = (uint16_t)w; memcpy(G + 226, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 456, 4); uint16_t v = (uint16_t)w; memcpy(G + 228, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 460, 4); uint16_t v = (uint16_t)w; memcpy(G + 230, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 464, 4); uint16_t v = (uint16_t)w; memcpy(G + 232, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 468, 4); uint16_t v = (uint16_t)w; memcpy(G + 234, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 472, 4); uint16_t v = (uint16_t)w; memcpy(G + 236, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 476, 4); uint16_t v = (uint16_t)w; memcpy(G + 238, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 480, 4); uint16_t v = (uint16_t)w; memcpy(G + 240, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 484, 4); uint16_t v = (uint16_t)w; memcpy(G + 242, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 488, 4); uint16_t v = (uint16_t)w; memcpy(G + 244, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 492, 4); uint16_t v = (uint16_t)w; memcpy(G + 246, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 496, 4); uint16_t v = (uint16_t)w; memcpy(G + 248, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 500, 4); uint16_t v = (uint16_t)w; memcpy(G + 250, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 504, 4); uint16_t v = (uint16_t)w; memcpy(G + 252, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 508, 4); uint16_t v = (uint16_t)w; memcpy(G + 254, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 512, 4); uint16_t v = (uint16_t)w; memcpy(G + 256, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 516, 4); uint16_t v = (uint16_t)w; memcpy(G + 258, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 520, 4); uint16_t v = (uint16_t)w; memcpy(G + 260, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 524, 4); uint16_t v = (uint16_t)w; memcpy(G + 262, &v, 2); }
+    memcpy(G + 264, H + 528, 4);
+    memcpy(G + 268, H + 532, 1);
+}
+void fc_vgui__IInput__LanguageItem_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    { uint16_t v; memcpy(&v, G + 0, 2); uint32_t w = (uint32_t)v; memcpy(H + 0, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 2, 2); uint32_t w = (uint32_t)v; memcpy(H + 4, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 4, 2); uint32_t w = (uint32_t)v; memcpy(H + 8, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 6, 2); uint32_t w = (uint32_t)v; memcpy(H + 12, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 8, 2); uint32_t w = (uint32_t)v; memcpy(H + 16, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 10, 2); uint32_t w = (uint32_t)v; memcpy(H + 20, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 12, 2); uint32_t w = (uint32_t)v; memcpy(H + 24, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 14, 2); uint32_t w = (uint32_t)v; memcpy(H + 28, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 16, 2); uint32_t w = (uint32_t)v; memcpy(H + 32, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 18, 2); uint32_t w = (uint32_t)v; memcpy(H + 36, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 20, 2); uint32_t w = (uint32_t)v; memcpy(H + 40, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 22, 2); uint32_t w = (uint32_t)v; memcpy(H + 44, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 24, 2); uint32_t w = (uint32_t)v; memcpy(H + 48, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 26, 2); uint32_t w = (uint32_t)v; memcpy(H + 52, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 28, 2); uint32_t w = (uint32_t)v; memcpy(H + 56, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 30, 2); uint32_t w = (uint32_t)v; memcpy(H + 60, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 32, 2); uint32_t w = (uint32_t)v; memcpy(H + 64, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 34, 2); uint32_t w = (uint32_t)v; memcpy(H + 68, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 36, 2); uint32_t w = (uint32_t)v; memcpy(H + 72, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 38, 2); uint32_t w = (uint32_t)v; memcpy(H + 76, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 40, 2); uint32_t w = (uint32_t)v; memcpy(H + 80, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 42, 2); uint32_t w = (uint32_t)v; memcpy(H + 84, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 44, 2); uint32_t w = (uint32_t)v; memcpy(H + 88, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 46, 2); uint32_t w = (uint32_t)v; memcpy(H + 92, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 48, 2); uint32_t w = (uint32_t)v; memcpy(H + 96, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 50, 2); uint32_t w = (uint32_t)v; memcpy(H + 100, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 52, 2); uint32_t w = (uint32_t)v; memcpy(H + 104, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 54, 2); uint32_t w = (uint32_t)v; memcpy(H + 108, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 56, 2); uint32_t w = (uint32_t)v; memcpy(H + 112, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 58, 2); uint32_t w = (uint32_t)v; memcpy(H + 116, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 60, 2); uint32_t w = (uint32_t)v; memcpy(H + 120, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 62, 2); uint32_t w = (uint32_t)v; memcpy(H + 124, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 64, 2); uint32_t w = (uint32_t)v; memcpy(H + 128, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 66, 2); uint32_t w = (uint32_t)v; memcpy(H + 132, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 68, 2); uint32_t w = (uint32_t)v; memcpy(H + 136, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 70, 2); uint32_t w = (uint32_t)v; memcpy(H + 140, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 72, 2); uint32_t w = (uint32_t)v; memcpy(H + 144, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 74, 2); uint32_t w = (uint32_t)v; memcpy(H + 148, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 76, 2); uint32_t w = (uint32_t)v; memcpy(H + 152, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 78, 2); uint32_t w = (uint32_t)v; memcpy(H + 156, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 80, 2); uint32_t w = (uint32_t)v; memcpy(H + 160, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 82, 2); uint32_t w = (uint32_t)v; memcpy(H + 164, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 84, 2); uint32_t w = (uint32_t)v; memcpy(H + 168, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 86, 2); uint32_t w = (uint32_t)v; memcpy(H + 172, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 88, 2); uint32_t w = (uint32_t)v; memcpy(H + 176, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 90, 2); uint32_t w = (uint32_t)v; memcpy(H + 180, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 92, 2); uint32_t w = (uint32_t)v; memcpy(H + 184, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 94, 2); uint32_t w = (uint32_t)v; memcpy(H + 188, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 96, 2); uint32_t w = (uint32_t)v; memcpy(H + 192, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 98, 2); uint32_t w = (uint32_t)v; memcpy(H + 196, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 100, 2); uint32_t w = (uint32_t)v; memcpy(H + 200, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 102, 2); uint32_t w = (uint32_t)v; memcpy(H + 204, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 104, 2); uint32_t w = (uint32_t)v; memcpy(H + 208, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 106, 2); uint32_t w = (uint32_t)v; memcpy(H + 212, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 108, 2); uint32_t w = (uint32_t)v; memcpy(H + 216, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 110, 2); uint32_t w = (uint32_t)v; memcpy(H + 220, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 112, 2); uint32_t w = (uint32_t)v; memcpy(H + 224, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 114, 2); uint32_t w = (uint32_t)v; memcpy(H + 228, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 116, 2); uint32_t w = (uint32_t)v; memcpy(H + 232, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 118, 2); uint32_t w = (uint32_t)v; memcpy(H + 236, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 120, 2); uint32_t w = (uint32_t)v; memcpy(H + 240, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 122, 2); uint32_t w = (uint32_t)v; memcpy(H + 244, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 124, 2); uint32_t w = (uint32_t)v; memcpy(H + 248, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 126, 2); uint32_t w = (uint32_t)v; memcpy(H + 252, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 128, 2); uint32_t w = (uint32_t)v; memcpy(H + 256, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 130, 2); uint32_t w = (uint32_t)v; memcpy(H + 260, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 132, 2); uint32_t w = (uint32_t)v; memcpy(H + 264, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 134, 2); uint32_t w = (uint32_t)v; memcpy(H + 268, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 136, 2); uint32_t w = (uint32_t)v; memcpy(H + 272, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 138, 2); uint32_t w = (uint32_t)v; memcpy(H + 276, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 140, 2); uint32_t w = (uint32_t)v; memcpy(H + 280, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 142, 2); uint32_t w = (uint32_t)v; memcpy(H + 284, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 144, 2); uint32_t w = (uint32_t)v; memcpy(H + 288, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 146, 2); uint32_t w = (uint32_t)v; memcpy(H + 292, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 148, 2); uint32_t w = (uint32_t)v; memcpy(H + 296, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 150, 2); uint32_t w = (uint32_t)v; memcpy(H + 300, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 152, 2); uint32_t w = (uint32_t)v; memcpy(H + 304, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 154, 2); uint32_t w = (uint32_t)v; memcpy(H + 308, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 156, 2); uint32_t w = (uint32_t)v; memcpy(H + 312, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 158, 2); uint32_t w = (uint32_t)v; memcpy(H + 316, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 160, 2); uint32_t w = (uint32_t)v; memcpy(H + 320, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 162, 2); uint32_t w = (uint32_t)v; memcpy(H + 324, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 164, 2); uint32_t w = (uint32_t)v; memcpy(H + 328, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 166, 2); uint32_t w = (uint32_t)v; memcpy(H + 332, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 168, 2); uint32_t w = (uint32_t)v; memcpy(H + 336, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 170, 2); uint32_t w = (uint32_t)v; memcpy(H + 340, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 172, 2); uint32_t w = (uint32_t)v; memcpy(H + 344, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 174, 2); uint32_t w = (uint32_t)v; memcpy(H + 348, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 176, 2); uint32_t w = (uint32_t)v; memcpy(H + 352, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 178, 2); uint32_t w = (uint32_t)v; memcpy(H + 356, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 180, 2); uint32_t w = (uint32_t)v; memcpy(H + 360, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 182, 2); uint32_t w = (uint32_t)v; memcpy(H + 364, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 184, 2); uint32_t w = (uint32_t)v; memcpy(H + 368, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 186, 2); uint32_t w = (uint32_t)v; memcpy(H + 372, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 188, 2); uint32_t w = (uint32_t)v; memcpy(H + 376, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 190, 2); uint32_t w = (uint32_t)v; memcpy(H + 380, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 192, 2); uint32_t w = (uint32_t)v; memcpy(H + 384, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 194, 2); uint32_t w = (uint32_t)v; memcpy(H + 388, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 196, 2); uint32_t w = (uint32_t)v; memcpy(H + 392, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 198, 2); uint32_t w = (uint32_t)v; memcpy(H + 396, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 200, 2); uint32_t w = (uint32_t)v; memcpy(H + 400, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 202, 2); uint32_t w = (uint32_t)v; memcpy(H + 404, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 204, 2); uint32_t w = (uint32_t)v; memcpy(H + 408, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 206, 2); uint32_t w = (uint32_t)v; memcpy(H + 412, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 208, 2); uint32_t w = (uint32_t)v; memcpy(H + 416, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 210, 2); uint32_t w = (uint32_t)v; memcpy(H + 420, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 212, 2); uint32_t w = (uint32_t)v; memcpy(H + 424, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 214, 2); uint32_t w = (uint32_t)v; memcpy(H + 428, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 216, 2); uint32_t w = (uint32_t)v; memcpy(H + 432, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 218, 2); uint32_t w = (uint32_t)v; memcpy(H + 436, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 220, 2); uint32_t w = (uint32_t)v; memcpy(H + 440, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 222, 2); uint32_t w = (uint32_t)v; memcpy(H + 444, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 224, 2); uint32_t w = (uint32_t)v; memcpy(H + 448, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 226, 2); uint32_t w = (uint32_t)v; memcpy(H + 452, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 228, 2); uint32_t w = (uint32_t)v; memcpy(H + 456, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 230, 2); uint32_t w = (uint32_t)v; memcpy(H + 460, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 232, 2); uint32_t w = (uint32_t)v; memcpy(H + 464, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 234, 2); uint32_t w = (uint32_t)v; memcpy(H + 468, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 236, 2); uint32_t w = (uint32_t)v; memcpy(H + 472, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 238, 2); uint32_t w = (uint32_t)v; memcpy(H + 476, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 240, 2); uint32_t w = (uint32_t)v; memcpy(H + 480, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 242, 2); uint32_t w = (uint32_t)v; memcpy(H + 484, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 244, 2); uint32_t w = (uint32_t)v; memcpy(H + 488, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 246, 2); uint32_t w = (uint32_t)v; memcpy(H + 492, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 248, 2); uint32_t w = (uint32_t)v; memcpy(H + 496, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 250, 2); uint32_t w = (uint32_t)v; memcpy(H + 500, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 252, 2); uint32_t w = (uint32_t)v; memcpy(H + 504, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 254, 2); uint32_t w = (uint32_t)v; memcpy(H + 508, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 256, 2); uint32_t w = (uint32_t)v; memcpy(H + 512, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 258, 2); uint32_t w = (uint32_t)v; memcpy(H + 516, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 260, 2); uint32_t w = (uint32_t)v; memcpy(H + 520, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 262, 2); uint32_t w = (uint32_t)v; memcpy(H + 524, &w, 4); }
+    memcpy(H + 528, G + 264, 4);
+    memcpy(H + 532, G + 268, 1);
+}
+void fc_vgui__IInput__LanguageItem_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    { uint16_t v; memcpy(&v, G + 0, 2); uint32_t w = (uint32_t)v; memcpy(H + 0, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 2, 2); uint32_t w = (uint32_t)v; memcpy(H + 4, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 4, 2); uint32_t w = (uint32_t)v; memcpy(H + 8, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 6, 2); uint32_t w = (uint32_t)v; memcpy(H + 12, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 8, 2); uint32_t w = (uint32_t)v; memcpy(H + 16, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 10, 2); uint32_t w = (uint32_t)v; memcpy(H + 20, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 12, 2); uint32_t w = (uint32_t)v; memcpy(H + 24, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 14, 2); uint32_t w = (uint32_t)v; memcpy(H + 28, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 16, 2); uint32_t w = (uint32_t)v; memcpy(H + 32, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 18, 2); uint32_t w = (uint32_t)v; memcpy(H + 36, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 20, 2); uint32_t w = (uint32_t)v; memcpy(H + 40, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 22, 2); uint32_t w = (uint32_t)v; memcpy(H + 44, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 24, 2); uint32_t w = (uint32_t)v; memcpy(H + 48, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 26, 2); uint32_t w = (uint32_t)v; memcpy(H + 52, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 28, 2); uint32_t w = (uint32_t)v; memcpy(H + 56, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 30, 2); uint32_t w = (uint32_t)v; memcpy(H + 60, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 32, 2); uint32_t w = (uint32_t)v; memcpy(H + 64, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 34, 2); uint32_t w = (uint32_t)v; memcpy(H + 68, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 36, 2); uint32_t w = (uint32_t)v; memcpy(H + 72, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 38, 2); uint32_t w = (uint32_t)v; memcpy(H + 76, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 40, 2); uint32_t w = (uint32_t)v; memcpy(H + 80, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 42, 2); uint32_t w = (uint32_t)v; memcpy(H + 84, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 44, 2); uint32_t w = (uint32_t)v; memcpy(H + 88, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 46, 2); uint32_t w = (uint32_t)v; memcpy(H + 92, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 48, 2); uint32_t w = (uint32_t)v; memcpy(H + 96, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 50, 2); uint32_t w = (uint32_t)v; memcpy(H + 100, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 52, 2); uint32_t w = (uint32_t)v; memcpy(H + 104, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 54, 2); uint32_t w = (uint32_t)v; memcpy(H + 108, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 56, 2); uint32_t w = (uint32_t)v; memcpy(H + 112, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 58, 2); uint32_t w = (uint32_t)v; memcpy(H + 116, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 60, 2); uint32_t w = (uint32_t)v; memcpy(H + 120, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 62, 2); uint32_t w = (uint32_t)v; memcpy(H + 124, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 64, 2); uint32_t w = (uint32_t)v; memcpy(H + 128, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 66, 2); uint32_t w = (uint32_t)v; memcpy(H + 132, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 68, 2); uint32_t w = (uint32_t)v; memcpy(H + 136, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 70, 2); uint32_t w = (uint32_t)v; memcpy(H + 140, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 72, 2); uint32_t w = (uint32_t)v; memcpy(H + 144, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 74, 2); uint32_t w = (uint32_t)v; memcpy(H + 148, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 76, 2); uint32_t w = (uint32_t)v; memcpy(H + 152, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 78, 2); uint32_t w = (uint32_t)v; memcpy(H + 156, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 80, 2); uint32_t w = (uint32_t)v; memcpy(H + 160, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 82, 2); uint32_t w = (uint32_t)v; memcpy(H + 164, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 84, 2); uint32_t w = (uint32_t)v; memcpy(H + 168, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 86, 2); uint32_t w = (uint32_t)v; memcpy(H + 172, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 88, 2); uint32_t w = (uint32_t)v; memcpy(H + 176, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 90, 2); uint32_t w = (uint32_t)v; memcpy(H + 180, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 92, 2); uint32_t w = (uint32_t)v; memcpy(H + 184, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 94, 2); uint32_t w = (uint32_t)v; memcpy(H + 188, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 96, 2); uint32_t w = (uint32_t)v; memcpy(H + 192, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 98, 2); uint32_t w = (uint32_t)v; memcpy(H + 196, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 100, 2); uint32_t w = (uint32_t)v; memcpy(H + 200, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 102, 2); uint32_t w = (uint32_t)v; memcpy(H + 204, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 104, 2); uint32_t w = (uint32_t)v; memcpy(H + 208, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 106, 2); uint32_t w = (uint32_t)v; memcpy(H + 212, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 108, 2); uint32_t w = (uint32_t)v; memcpy(H + 216, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 110, 2); uint32_t w = (uint32_t)v; memcpy(H + 220, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 112, 2); uint32_t w = (uint32_t)v; memcpy(H + 224, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 114, 2); uint32_t w = (uint32_t)v; memcpy(H + 228, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 116, 2); uint32_t w = (uint32_t)v; memcpy(H + 232, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 118, 2); uint32_t w = (uint32_t)v; memcpy(H + 236, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 120, 2); uint32_t w = (uint32_t)v; memcpy(H + 240, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 122, 2); uint32_t w = (uint32_t)v; memcpy(H + 244, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 124, 2); uint32_t w = (uint32_t)v; memcpy(H + 248, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 126, 2); uint32_t w = (uint32_t)v; memcpy(H + 252, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 128, 2); uint32_t w = (uint32_t)v; memcpy(H + 256, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 130, 2); uint32_t w = (uint32_t)v; memcpy(H + 260, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 132, 2); uint32_t w = (uint32_t)v; memcpy(H + 264, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 134, 2); uint32_t w = (uint32_t)v; memcpy(H + 268, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 136, 2); uint32_t w = (uint32_t)v; memcpy(H + 272, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 138, 2); uint32_t w = (uint32_t)v; memcpy(H + 276, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 140, 2); uint32_t w = (uint32_t)v; memcpy(H + 280, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 142, 2); uint32_t w = (uint32_t)v; memcpy(H + 284, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 144, 2); uint32_t w = (uint32_t)v; memcpy(H + 288, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 146, 2); uint32_t w = (uint32_t)v; memcpy(H + 292, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 148, 2); uint32_t w = (uint32_t)v; memcpy(H + 296, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 150, 2); uint32_t w = (uint32_t)v; memcpy(H + 300, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 152, 2); uint32_t w = (uint32_t)v; memcpy(H + 304, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 154, 2); uint32_t w = (uint32_t)v; memcpy(H + 308, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 156, 2); uint32_t w = (uint32_t)v; memcpy(H + 312, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 158, 2); uint32_t w = (uint32_t)v; memcpy(H + 316, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 160, 2); uint32_t w = (uint32_t)v; memcpy(H + 320, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 162, 2); uint32_t w = (uint32_t)v; memcpy(H + 324, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 164, 2); uint32_t w = (uint32_t)v; memcpy(H + 328, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 166, 2); uint32_t w = (uint32_t)v; memcpy(H + 332, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 168, 2); uint32_t w = (uint32_t)v; memcpy(H + 336, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 170, 2); uint32_t w = (uint32_t)v; memcpy(H + 340, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 172, 2); uint32_t w = (uint32_t)v; memcpy(H + 344, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 174, 2); uint32_t w = (uint32_t)v; memcpy(H + 348, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 176, 2); uint32_t w = (uint32_t)v; memcpy(H + 352, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 178, 2); uint32_t w = (uint32_t)v; memcpy(H + 356, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 180, 2); uint32_t w = (uint32_t)v; memcpy(H + 360, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 182, 2); uint32_t w = (uint32_t)v; memcpy(H + 364, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 184, 2); uint32_t w = (uint32_t)v; memcpy(H + 368, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 186, 2); uint32_t w = (uint32_t)v; memcpy(H + 372, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 188, 2); uint32_t w = (uint32_t)v; memcpy(H + 376, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 190, 2); uint32_t w = (uint32_t)v; memcpy(H + 380, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 192, 2); uint32_t w = (uint32_t)v; memcpy(H + 384, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 194, 2); uint32_t w = (uint32_t)v; memcpy(H + 388, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 196, 2); uint32_t w = (uint32_t)v; memcpy(H + 392, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 198, 2); uint32_t w = (uint32_t)v; memcpy(H + 396, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 200, 2); uint32_t w = (uint32_t)v; memcpy(H + 400, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 202, 2); uint32_t w = (uint32_t)v; memcpy(H + 404, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 204, 2); uint32_t w = (uint32_t)v; memcpy(H + 408, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 206, 2); uint32_t w = (uint32_t)v; memcpy(H + 412, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 208, 2); uint32_t w = (uint32_t)v; memcpy(H + 416, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 210, 2); uint32_t w = (uint32_t)v; memcpy(H + 420, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 212, 2); uint32_t w = (uint32_t)v; memcpy(H + 424, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 214, 2); uint32_t w = (uint32_t)v; memcpy(H + 428, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 216, 2); uint32_t w = (uint32_t)v; memcpy(H + 432, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 218, 2); uint32_t w = (uint32_t)v; memcpy(H + 436, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 220, 2); uint32_t w = (uint32_t)v; memcpy(H + 440, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 222, 2); uint32_t w = (uint32_t)v; memcpy(H + 444, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 224, 2); uint32_t w = (uint32_t)v; memcpy(H + 448, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 226, 2); uint32_t w = (uint32_t)v; memcpy(H + 452, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 228, 2); uint32_t w = (uint32_t)v; memcpy(H + 456, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 230, 2); uint32_t w = (uint32_t)v; memcpy(H + 460, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 232, 2); uint32_t w = (uint32_t)v; memcpy(H + 464, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 234, 2); uint32_t w = (uint32_t)v; memcpy(H + 468, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 236, 2); uint32_t w = (uint32_t)v; memcpy(H + 472, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 238, 2); uint32_t w = (uint32_t)v; memcpy(H + 476, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 240, 2); uint32_t w = (uint32_t)v; memcpy(H + 480, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 242, 2); uint32_t w = (uint32_t)v; memcpy(H + 484, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 244, 2); uint32_t w = (uint32_t)v; memcpy(H + 488, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 246, 2); uint32_t w = (uint32_t)v; memcpy(H + 492, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 248, 2); uint32_t w = (uint32_t)v; memcpy(H + 496, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 250, 2); uint32_t w = (uint32_t)v; memcpy(H + 500, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 252, 2); uint32_t w = (uint32_t)v; memcpy(H + 504, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 254, 2); uint32_t w = (uint32_t)v; memcpy(H + 508, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 256, 2); uint32_t w = (uint32_t)v; memcpy(H + 512, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 258, 2); uint32_t w = (uint32_t)v; memcpy(H + 516, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 260, 2); uint32_t w = (uint32_t)v; memcpy(H + 520, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 262, 2); uint32_t w = (uint32_t)v; memcpy(H + 524, &w, 4); }
+    memcpy(H + 528, G + 264, 4);
+    memcpy(H + 532, G + 268, 1);
+}
+void fc_vgui__IInput__LanguageItem_out_to_guest(const void *h, x86b_gptr g) {
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     { uint32_t w; memcpy(&w, H + 0, 4); uint16_t v = (uint16_t)w; memcpy(G + 0, &v, 2); }
@@ -1215,6 +2553,408 @@ void fc_vgui__IInput__ConversionModeItem_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 256, H + 512, 4);
     memcpy(G + 260, H + 516, 1);
 }
+void fc_vgui__IInput__ConversionModeItem_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    { uint16_t v; memcpy(&v, G + 0, 2); uint32_t w = (uint32_t)v; memcpy(H + 0, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 2, 2); uint32_t w = (uint32_t)v; memcpy(H + 4, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 4, 2); uint32_t w = (uint32_t)v; memcpy(H + 8, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 6, 2); uint32_t w = (uint32_t)v; memcpy(H + 12, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 8, 2); uint32_t w = (uint32_t)v; memcpy(H + 16, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 10, 2); uint32_t w = (uint32_t)v; memcpy(H + 20, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 12, 2); uint32_t w = (uint32_t)v; memcpy(H + 24, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 14, 2); uint32_t w = (uint32_t)v; memcpy(H + 28, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 16, 2); uint32_t w = (uint32_t)v; memcpy(H + 32, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 18, 2); uint32_t w = (uint32_t)v; memcpy(H + 36, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 20, 2); uint32_t w = (uint32_t)v; memcpy(H + 40, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 22, 2); uint32_t w = (uint32_t)v; memcpy(H + 44, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 24, 2); uint32_t w = (uint32_t)v; memcpy(H + 48, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 26, 2); uint32_t w = (uint32_t)v; memcpy(H + 52, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 28, 2); uint32_t w = (uint32_t)v; memcpy(H + 56, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 30, 2); uint32_t w = (uint32_t)v; memcpy(H + 60, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 32, 2); uint32_t w = (uint32_t)v; memcpy(H + 64, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 34, 2); uint32_t w = (uint32_t)v; memcpy(H + 68, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 36, 2); uint32_t w = (uint32_t)v; memcpy(H + 72, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 38, 2); uint32_t w = (uint32_t)v; memcpy(H + 76, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 40, 2); uint32_t w = (uint32_t)v; memcpy(H + 80, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 42, 2); uint32_t w = (uint32_t)v; memcpy(H + 84, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 44, 2); uint32_t w = (uint32_t)v; memcpy(H + 88, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 46, 2); uint32_t w = (uint32_t)v; memcpy(H + 92, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 48, 2); uint32_t w = (uint32_t)v; memcpy(H + 96, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 50, 2); uint32_t w = (uint32_t)v; memcpy(H + 100, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 52, 2); uint32_t w = (uint32_t)v; memcpy(H + 104, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 54, 2); uint32_t w = (uint32_t)v; memcpy(H + 108, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 56, 2); uint32_t w = (uint32_t)v; memcpy(H + 112, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 58, 2); uint32_t w = (uint32_t)v; memcpy(H + 116, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 60, 2); uint32_t w = (uint32_t)v; memcpy(H + 120, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 62, 2); uint32_t w = (uint32_t)v; memcpy(H + 124, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 64, 2); uint32_t w = (uint32_t)v; memcpy(H + 128, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 66, 2); uint32_t w = (uint32_t)v; memcpy(H + 132, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 68, 2); uint32_t w = (uint32_t)v; memcpy(H + 136, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 70, 2); uint32_t w = (uint32_t)v; memcpy(H + 140, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 72, 2); uint32_t w = (uint32_t)v; memcpy(H + 144, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 74, 2); uint32_t w = (uint32_t)v; memcpy(H + 148, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 76, 2); uint32_t w = (uint32_t)v; memcpy(H + 152, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 78, 2); uint32_t w = (uint32_t)v; memcpy(H + 156, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 80, 2); uint32_t w = (uint32_t)v; memcpy(H + 160, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 82, 2); uint32_t w = (uint32_t)v; memcpy(H + 164, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 84, 2); uint32_t w = (uint32_t)v; memcpy(H + 168, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 86, 2); uint32_t w = (uint32_t)v; memcpy(H + 172, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 88, 2); uint32_t w = (uint32_t)v; memcpy(H + 176, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 90, 2); uint32_t w = (uint32_t)v; memcpy(H + 180, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 92, 2); uint32_t w = (uint32_t)v; memcpy(H + 184, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 94, 2); uint32_t w = (uint32_t)v; memcpy(H + 188, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 96, 2); uint32_t w = (uint32_t)v; memcpy(H + 192, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 98, 2); uint32_t w = (uint32_t)v; memcpy(H + 196, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 100, 2); uint32_t w = (uint32_t)v; memcpy(H + 200, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 102, 2); uint32_t w = (uint32_t)v; memcpy(H + 204, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 104, 2); uint32_t w = (uint32_t)v; memcpy(H + 208, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 106, 2); uint32_t w = (uint32_t)v; memcpy(H + 212, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 108, 2); uint32_t w = (uint32_t)v; memcpy(H + 216, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 110, 2); uint32_t w = (uint32_t)v; memcpy(H + 220, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 112, 2); uint32_t w = (uint32_t)v; memcpy(H + 224, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 114, 2); uint32_t w = (uint32_t)v; memcpy(H + 228, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 116, 2); uint32_t w = (uint32_t)v; memcpy(H + 232, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 118, 2); uint32_t w = (uint32_t)v; memcpy(H + 236, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 120, 2); uint32_t w = (uint32_t)v; memcpy(H + 240, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 122, 2); uint32_t w = (uint32_t)v; memcpy(H + 244, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 124, 2); uint32_t w = (uint32_t)v; memcpy(H + 248, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 126, 2); uint32_t w = (uint32_t)v; memcpy(H + 252, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 128, 2); uint32_t w = (uint32_t)v; memcpy(H + 256, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 130, 2); uint32_t w = (uint32_t)v; memcpy(H + 260, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 132, 2); uint32_t w = (uint32_t)v; memcpy(H + 264, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 134, 2); uint32_t w = (uint32_t)v; memcpy(H + 268, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 136, 2); uint32_t w = (uint32_t)v; memcpy(H + 272, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 138, 2); uint32_t w = (uint32_t)v; memcpy(H + 276, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 140, 2); uint32_t w = (uint32_t)v; memcpy(H + 280, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 142, 2); uint32_t w = (uint32_t)v; memcpy(H + 284, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 144, 2); uint32_t w = (uint32_t)v; memcpy(H + 288, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 146, 2); uint32_t w = (uint32_t)v; memcpy(H + 292, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 148, 2); uint32_t w = (uint32_t)v; memcpy(H + 296, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 150, 2); uint32_t w = (uint32_t)v; memcpy(H + 300, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 152, 2); uint32_t w = (uint32_t)v; memcpy(H + 304, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 154, 2); uint32_t w = (uint32_t)v; memcpy(H + 308, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 156, 2); uint32_t w = (uint32_t)v; memcpy(H + 312, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 158, 2); uint32_t w = (uint32_t)v; memcpy(H + 316, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 160, 2); uint32_t w = (uint32_t)v; memcpy(H + 320, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 162, 2); uint32_t w = (uint32_t)v; memcpy(H + 324, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 164, 2); uint32_t w = (uint32_t)v; memcpy(H + 328, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 166, 2); uint32_t w = (uint32_t)v; memcpy(H + 332, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 168, 2); uint32_t w = (uint32_t)v; memcpy(H + 336, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 170, 2); uint32_t w = (uint32_t)v; memcpy(H + 340, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 172, 2); uint32_t w = (uint32_t)v; memcpy(H + 344, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 174, 2); uint32_t w = (uint32_t)v; memcpy(H + 348, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 176, 2); uint32_t w = (uint32_t)v; memcpy(H + 352, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 178, 2); uint32_t w = (uint32_t)v; memcpy(H + 356, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 180, 2); uint32_t w = (uint32_t)v; memcpy(H + 360, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 182, 2); uint32_t w = (uint32_t)v; memcpy(H + 364, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 184, 2); uint32_t w = (uint32_t)v; memcpy(H + 368, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 186, 2); uint32_t w = (uint32_t)v; memcpy(H + 372, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 188, 2); uint32_t w = (uint32_t)v; memcpy(H + 376, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 190, 2); uint32_t w = (uint32_t)v; memcpy(H + 380, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 192, 2); uint32_t w = (uint32_t)v; memcpy(H + 384, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 194, 2); uint32_t w = (uint32_t)v; memcpy(H + 388, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 196, 2); uint32_t w = (uint32_t)v; memcpy(H + 392, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 198, 2); uint32_t w = (uint32_t)v; memcpy(H + 396, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 200, 2); uint32_t w = (uint32_t)v; memcpy(H + 400, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 202, 2); uint32_t w = (uint32_t)v; memcpy(H + 404, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 204, 2); uint32_t w = (uint32_t)v; memcpy(H + 408, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 206, 2); uint32_t w = (uint32_t)v; memcpy(H + 412, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 208, 2); uint32_t w = (uint32_t)v; memcpy(H + 416, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 210, 2); uint32_t w = (uint32_t)v; memcpy(H + 420, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 212, 2); uint32_t w = (uint32_t)v; memcpy(H + 424, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 214, 2); uint32_t w = (uint32_t)v; memcpy(H + 428, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 216, 2); uint32_t w = (uint32_t)v; memcpy(H + 432, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 218, 2); uint32_t w = (uint32_t)v; memcpy(H + 436, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 220, 2); uint32_t w = (uint32_t)v; memcpy(H + 440, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 222, 2); uint32_t w = (uint32_t)v; memcpy(H + 444, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 224, 2); uint32_t w = (uint32_t)v; memcpy(H + 448, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 226, 2); uint32_t w = (uint32_t)v; memcpy(H + 452, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 228, 2); uint32_t w = (uint32_t)v; memcpy(H + 456, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 230, 2); uint32_t w = (uint32_t)v; memcpy(H + 460, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 232, 2); uint32_t w = (uint32_t)v; memcpy(H + 464, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 234, 2); uint32_t w = (uint32_t)v; memcpy(H + 468, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 236, 2); uint32_t w = (uint32_t)v; memcpy(H + 472, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 238, 2); uint32_t w = (uint32_t)v; memcpy(H + 476, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 240, 2); uint32_t w = (uint32_t)v; memcpy(H + 480, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 242, 2); uint32_t w = (uint32_t)v; memcpy(H + 484, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 244, 2); uint32_t w = (uint32_t)v; memcpy(H + 488, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 246, 2); uint32_t w = (uint32_t)v; memcpy(H + 492, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 248, 2); uint32_t w = (uint32_t)v; memcpy(H + 496, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 250, 2); uint32_t w = (uint32_t)v; memcpy(H + 500, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 252, 2); uint32_t w = (uint32_t)v; memcpy(H + 504, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 254, 2); uint32_t w = (uint32_t)v; memcpy(H + 508, &w, 4); }
+    memcpy(H + 512, G + 256, 4);
+    memcpy(H + 516, G + 260, 1);
+}
+void fc_vgui__IInput__ConversionModeItem_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    { uint16_t v; memcpy(&v, G + 0, 2); uint32_t w = (uint32_t)v; memcpy(H + 0, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 2, 2); uint32_t w = (uint32_t)v; memcpy(H + 4, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 4, 2); uint32_t w = (uint32_t)v; memcpy(H + 8, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 6, 2); uint32_t w = (uint32_t)v; memcpy(H + 12, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 8, 2); uint32_t w = (uint32_t)v; memcpy(H + 16, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 10, 2); uint32_t w = (uint32_t)v; memcpy(H + 20, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 12, 2); uint32_t w = (uint32_t)v; memcpy(H + 24, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 14, 2); uint32_t w = (uint32_t)v; memcpy(H + 28, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 16, 2); uint32_t w = (uint32_t)v; memcpy(H + 32, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 18, 2); uint32_t w = (uint32_t)v; memcpy(H + 36, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 20, 2); uint32_t w = (uint32_t)v; memcpy(H + 40, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 22, 2); uint32_t w = (uint32_t)v; memcpy(H + 44, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 24, 2); uint32_t w = (uint32_t)v; memcpy(H + 48, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 26, 2); uint32_t w = (uint32_t)v; memcpy(H + 52, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 28, 2); uint32_t w = (uint32_t)v; memcpy(H + 56, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 30, 2); uint32_t w = (uint32_t)v; memcpy(H + 60, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 32, 2); uint32_t w = (uint32_t)v; memcpy(H + 64, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 34, 2); uint32_t w = (uint32_t)v; memcpy(H + 68, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 36, 2); uint32_t w = (uint32_t)v; memcpy(H + 72, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 38, 2); uint32_t w = (uint32_t)v; memcpy(H + 76, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 40, 2); uint32_t w = (uint32_t)v; memcpy(H + 80, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 42, 2); uint32_t w = (uint32_t)v; memcpy(H + 84, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 44, 2); uint32_t w = (uint32_t)v; memcpy(H + 88, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 46, 2); uint32_t w = (uint32_t)v; memcpy(H + 92, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 48, 2); uint32_t w = (uint32_t)v; memcpy(H + 96, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 50, 2); uint32_t w = (uint32_t)v; memcpy(H + 100, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 52, 2); uint32_t w = (uint32_t)v; memcpy(H + 104, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 54, 2); uint32_t w = (uint32_t)v; memcpy(H + 108, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 56, 2); uint32_t w = (uint32_t)v; memcpy(H + 112, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 58, 2); uint32_t w = (uint32_t)v; memcpy(H + 116, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 60, 2); uint32_t w = (uint32_t)v; memcpy(H + 120, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 62, 2); uint32_t w = (uint32_t)v; memcpy(H + 124, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 64, 2); uint32_t w = (uint32_t)v; memcpy(H + 128, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 66, 2); uint32_t w = (uint32_t)v; memcpy(H + 132, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 68, 2); uint32_t w = (uint32_t)v; memcpy(H + 136, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 70, 2); uint32_t w = (uint32_t)v; memcpy(H + 140, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 72, 2); uint32_t w = (uint32_t)v; memcpy(H + 144, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 74, 2); uint32_t w = (uint32_t)v; memcpy(H + 148, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 76, 2); uint32_t w = (uint32_t)v; memcpy(H + 152, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 78, 2); uint32_t w = (uint32_t)v; memcpy(H + 156, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 80, 2); uint32_t w = (uint32_t)v; memcpy(H + 160, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 82, 2); uint32_t w = (uint32_t)v; memcpy(H + 164, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 84, 2); uint32_t w = (uint32_t)v; memcpy(H + 168, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 86, 2); uint32_t w = (uint32_t)v; memcpy(H + 172, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 88, 2); uint32_t w = (uint32_t)v; memcpy(H + 176, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 90, 2); uint32_t w = (uint32_t)v; memcpy(H + 180, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 92, 2); uint32_t w = (uint32_t)v; memcpy(H + 184, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 94, 2); uint32_t w = (uint32_t)v; memcpy(H + 188, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 96, 2); uint32_t w = (uint32_t)v; memcpy(H + 192, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 98, 2); uint32_t w = (uint32_t)v; memcpy(H + 196, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 100, 2); uint32_t w = (uint32_t)v; memcpy(H + 200, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 102, 2); uint32_t w = (uint32_t)v; memcpy(H + 204, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 104, 2); uint32_t w = (uint32_t)v; memcpy(H + 208, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 106, 2); uint32_t w = (uint32_t)v; memcpy(H + 212, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 108, 2); uint32_t w = (uint32_t)v; memcpy(H + 216, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 110, 2); uint32_t w = (uint32_t)v; memcpy(H + 220, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 112, 2); uint32_t w = (uint32_t)v; memcpy(H + 224, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 114, 2); uint32_t w = (uint32_t)v; memcpy(H + 228, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 116, 2); uint32_t w = (uint32_t)v; memcpy(H + 232, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 118, 2); uint32_t w = (uint32_t)v; memcpy(H + 236, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 120, 2); uint32_t w = (uint32_t)v; memcpy(H + 240, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 122, 2); uint32_t w = (uint32_t)v; memcpy(H + 244, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 124, 2); uint32_t w = (uint32_t)v; memcpy(H + 248, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 126, 2); uint32_t w = (uint32_t)v; memcpy(H + 252, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 128, 2); uint32_t w = (uint32_t)v; memcpy(H + 256, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 130, 2); uint32_t w = (uint32_t)v; memcpy(H + 260, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 132, 2); uint32_t w = (uint32_t)v; memcpy(H + 264, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 134, 2); uint32_t w = (uint32_t)v; memcpy(H + 268, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 136, 2); uint32_t w = (uint32_t)v; memcpy(H + 272, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 138, 2); uint32_t w = (uint32_t)v; memcpy(H + 276, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 140, 2); uint32_t w = (uint32_t)v; memcpy(H + 280, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 142, 2); uint32_t w = (uint32_t)v; memcpy(H + 284, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 144, 2); uint32_t w = (uint32_t)v; memcpy(H + 288, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 146, 2); uint32_t w = (uint32_t)v; memcpy(H + 292, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 148, 2); uint32_t w = (uint32_t)v; memcpy(H + 296, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 150, 2); uint32_t w = (uint32_t)v; memcpy(H + 300, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 152, 2); uint32_t w = (uint32_t)v; memcpy(H + 304, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 154, 2); uint32_t w = (uint32_t)v; memcpy(H + 308, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 156, 2); uint32_t w = (uint32_t)v; memcpy(H + 312, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 158, 2); uint32_t w = (uint32_t)v; memcpy(H + 316, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 160, 2); uint32_t w = (uint32_t)v; memcpy(H + 320, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 162, 2); uint32_t w = (uint32_t)v; memcpy(H + 324, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 164, 2); uint32_t w = (uint32_t)v; memcpy(H + 328, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 166, 2); uint32_t w = (uint32_t)v; memcpy(H + 332, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 168, 2); uint32_t w = (uint32_t)v; memcpy(H + 336, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 170, 2); uint32_t w = (uint32_t)v; memcpy(H + 340, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 172, 2); uint32_t w = (uint32_t)v; memcpy(H + 344, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 174, 2); uint32_t w = (uint32_t)v; memcpy(H + 348, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 176, 2); uint32_t w = (uint32_t)v; memcpy(H + 352, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 178, 2); uint32_t w = (uint32_t)v; memcpy(H + 356, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 180, 2); uint32_t w = (uint32_t)v; memcpy(H + 360, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 182, 2); uint32_t w = (uint32_t)v; memcpy(H + 364, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 184, 2); uint32_t w = (uint32_t)v; memcpy(H + 368, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 186, 2); uint32_t w = (uint32_t)v; memcpy(H + 372, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 188, 2); uint32_t w = (uint32_t)v; memcpy(H + 376, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 190, 2); uint32_t w = (uint32_t)v; memcpy(H + 380, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 192, 2); uint32_t w = (uint32_t)v; memcpy(H + 384, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 194, 2); uint32_t w = (uint32_t)v; memcpy(H + 388, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 196, 2); uint32_t w = (uint32_t)v; memcpy(H + 392, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 198, 2); uint32_t w = (uint32_t)v; memcpy(H + 396, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 200, 2); uint32_t w = (uint32_t)v; memcpy(H + 400, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 202, 2); uint32_t w = (uint32_t)v; memcpy(H + 404, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 204, 2); uint32_t w = (uint32_t)v; memcpy(H + 408, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 206, 2); uint32_t w = (uint32_t)v; memcpy(H + 412, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 208, 2); uint32_t w = (uint32_t)v; memcpy(H + 416, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 210, 2); uint32_t w = (uint32_t)v; memcpy(H + 420, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 212, 2); uint32_t w = (uint32_t)v; memcpy(H + 424, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 214, 2); uint32_t w = (uint32_t)v; memcpy(H + 428, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 216, 2); uint32_t w = (uint32_t)v; memcpy(H + 432, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 218, 2); uint32_t w = (uint32_t)v; memcpy(H + 436, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 220, 2); uint32_t w = (uint32_t)v; memcpy(H + 440, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 222, 2); uint32_t w = (uint32_t)v; memcpy(H + 444, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 224, 2); uint32_t w = (uint32_t)v; memcpy(H + 448, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 226, 2); uint32_t w = (uint32_t)v; memcpy(H + 452, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 228, 2); uint32_t w = (uint32_t)v; memcpy(H + 456, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 230, 2); uint32_t w = (uint32_t)v; memcpy(H + 460, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 232, 2); uint32_t w = (uint32_t)v; memcpy(H + 464, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 234, 2); uint32_t w = (uint32_t)v; memcpy(H + 468, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 236, 2); uint32_t w = (uint32_t)v; memcpy(H + 472, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 238, 2); uint32_t w = (uint32_t)v; memcpy(H + 476, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 240, 2); uint32_t w = (uint32_t)v; memcpy(H + 480, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 242, 2); uint32_t w = (uint32_t)v; memcpy(H + 484, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 244, 2); uint32_t w = (uint32_t)v; memcpy(H + 488, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 246, 2); uint32_t w = (uint32_t)v; memcpy(H + 492, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 248, 2); uint32_t w = (uint32_t)v; memcpy(H + 496, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 250, 2); uint32_t w = (uint32_t)v; memcpy(H + 500, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 252, 2); uint32_t w = (uint32_t)v; memcpy(H + 504, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 254, 2); uint32_t w = (uint32_t)v; memcpy(H + 508, &w, 4); }
+    memcpy(H + 512, G + 256, 4);
+    memcpy(H + 516, G + 260, 1);
+}
+void fc_vgui__IInput__ConversionModeItem_out_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    { uint32_t w; memcpy(&w, H + 0, 4); uint16_t v = (uint16_t)w; memcpy(G + 0, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 4, 4); uint16_t v = (uint16_t)w; memcpy(G + 2, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 8, 4); uint16_t v = (uint16_t)w; memcpy(G + 4, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 12, 4); uint16_t v = (uint16_t)w; memcpy(G + 6, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 16, 4); uint16_t v = (uint16_t)w; memcpy(G + 8, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 20, 4); uint16_t v = (uint16_t)w; memcpy(G + 10, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 24, 4); uint16_t v = (uint16_t)w; memcpy(G + 12, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 28, 4); uint16_t v = (uint16_t)w; memcpy(G + 14, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 32, 4); uint16_t v = (uint16_t)w; memcpy(G + 16, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 36, 4); uint16_t v = (uint16_t)w; memcpy(G + 18, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 40, 4); uint16_t v = (uint16_t)w; memcpy(G + 20, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 44, 4); uint16_t v = (uint16_t)w; memcpy(G + 22, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 48, 4); uint16_t v = (uint16_t)w; memcpy(G + 24, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 52, 4); uint16_t v = (uint16_t)w; memcpy(G + 26, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 56, 4); uint16_t v = (uint16_t)w; memcpy(G + 28, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 60, 4); uint16_t v = (uint16_t)w; memcpy(G + 30, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 64, 4); uint16_t v = (uint16_t)w; memcpy(G + 32, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 68, 4); uint16_t v = (uint16_t)w; memcpy(G + 34, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 72, 4); uint16_t v = (uint16_t)w; memcpy(G + 36, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 76, 4); uint16_t v = (uint16_t)w; memcpy(G + 38, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 80, 4); uint16_t v = (uint16_t)w; memcpy(G + 40, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 84, 4); uint16_t v = (uint16_t)w; memcpy(G + 42, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 88, 4); uint16_t v = (uint16_t)w; memcpy(G + 44, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 92, 4); uint16_t v = (uint16_t)w; memcpy(G + 46, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 96, 4); uint16_t v = (uint16_t)w; memcpy(G + 48, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 100, 4); uint16_t v = (uint16_t)w; memcpy(G + 50, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 104, 4); uint16_t v = (uint16_t)w; memcpy(G + 52, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 108, 4); uint16_t v = (uint16_t)w; memcpy(G + 54, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 112, 4); uint16_t v = (uint16_t)w; memcpy(G + 56, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 116, 4); uint16_t v = (uint16_t)w; memcpy(G + 58, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 120, 4); uint16_t v = (uint16_t)w; memcpy(G + 60, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 124, 4); uint16_t v = (uint16_t)w; memcpy(G + 62, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 128, 4); uint16_t v = (uint16_t)w; memcpy(G + 64, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 132, 4); uint16_t v = (uint16_t)w; memcpy(G + 66, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 136, 4); uint16_t v = (uint16_t)w; memcpy(G + 68, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 140, 4); uint16_t v = (uint16_t)w; memcpy(G + 70, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 144, 4); uint16_t v = (uint16_t)w; memcpy(G + 72, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 148, 4); uint16_t v = (uint16_t)w; memcpy(G + 74, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 152, 4); uint16_t v = (uint16_t)w; memcpy(G + 76, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 156, 4); uint16_t v = (uint16_t)w; memcpy(G + 78, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 160, 4); uint16_t v = (uint16_t)w; memcpy(G + 80, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 164, 4); uint16_t v = (uint16_t)w; memcpy(G + 82, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 168, 4); uint16_t v = (uint16_t)w; memcpy(G + 84, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 172, 4); uint16_t v = (uint16_t)w; memcpy(G + 86, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 176, 4); uint16_t v = (uint16_t)w; memcpy(G + 88, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 180, 4); uint16_t v = (uint16_t)w; memcpy(G + 90, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 184, 4); uint16_t v = (uint16_t)w; memcpy(G + 92, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 188, 4); uint16_t v = (uint16_t)w; memcpy(G + 94, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 192, 4); uint16_t v = (uint16_t)w; memcpy(G + 96, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 196, 4); uint16_t v = (uint16_t)w; memcpy(G + 98, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 200, 4); uint16_t v = (uint16_t)w; memcpy(G + 100, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 204, 4); uint16_t v = (uint16_t)w; memcpy(G + 102, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 208, 4); uint16_t v = (uint16_t)w; memcpy(G + 104, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 212, 4); uint16_t v = (uint16_t)w; memcpy(G + 106, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 216, 4); uint16_t v = (uint16_t)w; memcpy(G + 108, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 220, 4); uint16_t v = (uint16_t)w; memcpy(G + 110, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 224, 4); uint16_t v = (uint16_t)w; memcpy(G + 112, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 228, 4); uint16_t v = (uint16_t)w; memcpy(G + 114, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 232, 4); uint16_t v = (uint16_t)w; memcpy(G + 116, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 236, 4); uint16_t v = (uint16_t)w; memcpy(G + 118, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 240, 4); uint16_t v = (uint16_t)w; memcpy(G + 120, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 244, 4); uint16_t v = (uint16_t)w; memcpy(G + 122, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 248, 4); uint16_t v = (uint16_t)w; memcpy(G + 124, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 252, 4); uint16_t v = (uint16_t)w; memcpy(G + 126, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 256, 4); uint16_t v = (uint16_t)w; memcpy(G + 128, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 260, 4); uint16_t v = (uint16_t)w; memcpy(G + 130, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 264, 4); uint16_t v = (uint16_t)w; memcpy(G + 132, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 268, 4); uint16_t v = (uint16_t)w; memcpy(G + 134, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 272, 4); uint16_t v = (uint16_t)w; memcpy(G + 136, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 276, 4); uint16_t v = (uint16_t)w; memcpy(G + 138, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 280, 4); uint16_t v = (uint16_t)w; memcpy(G + 140, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 284, 4); uint16_t v = (uint16_t)w; memcpy(G + 142, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 288, 4); uint16_t v = (uint16_t)w; memcpy(G + 144, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 292, 4); uint16_t v = (uint16_t)w; memcpy(G + 146, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 296, 4); uint16_t v = (uint16_t)w; memcpy(G + 148, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 300, 4); uint16_t v = (uint16_t)w; memcpy(G + 150, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 304, 4); uint16_t v = (uint16_t)w; memcpy(G + 152, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 308, 4); uint16_t v = (uint16_t)w; memcpy(G + 154, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 312, 4); uint16_t v = (uint16_t)w; memcpy(G + 156, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 316, 4); uint16_t v = (uint16_t)w; memcpy(G + 158, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 320, 4); uint16_t v = (uint16_t)w; memcpy(G + 160, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 324, 4); uint16_t v = (uint16_t)w; memcpy(G + 162, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 328, 4); uint16_t v = (uint16_t)w; memcpy(G + 164, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 332, 4); uint16_t v = (uint16_t)w; memcpy(G + 166, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 336, 4); uint16_t v = (uint16_t)w; memcpy(G + 168, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 340, 4); uint16_t v = (uint16_t)w; memcpy(G + 170, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 344, 4); uint16_t v = (uint16_t)w; memcpy(G + 172, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 348, 4); uint16_t v = (uint16_t)w; memcpy(G + 174, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 352, 4); uint16_t v = (uint16_t)w; memcpy(G + 176, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 356, 4); uint16_t v = (uint16_t)w; memcpy(G + 178, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 360, 4); uint16_t v = (uint16_t)w; memcpy(G + 180, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 364, 4); uint16_t v = (uint16_t)w; memcpy(G + 182, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 368, 4); uint16_t v = (uint16_t)w; memcpy(G + 184, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 372, 4); uint16_t v = (uint16_t)w; memcpy(G + 186, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 376, 4); uint16_t v = (uint16_t)w; memcpy(G + 188, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 380, 4); uint16_t v = (uint16_t)w; memcpy(G + 190, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 384, 4); uint16_t v = (uint16_t)w; memcpy(G + 192, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 388, 4); uint16_t v = (uint16_t)w; memcpy(G + 194, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 392, 4); uint16_t v = (uint16_t)w; memcpy(G + 196, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 396, 4); uint16_t v = (uint16_t)w; memcpy(G + 198, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 400, 4); uint16_t v = (uint16_t)w; memcpy(G + 200, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 404, 4); uint16_t v = (uint16_t)w; memcpy(G + 202, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 408, 4); uint16_t v = (uint16_t)w; memcpy(G + 204, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 412, 4); uint16_t v = (uint16_t)w; memcpy(G + 206, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 416, 4); uint16_t v = (uint16_t)w; memcpy(G + 208, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 420, 4); uint16_t v = (uint16_t)w; memcpy(G + 210, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 424, 4); uint16_t v = (uint16_t)w; memcpy(G + 212, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 428, 4); uint16_t v = (uint16_t)w; memcpy(G + 214, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 432, 4); uint16_t v = (uint16_t)w; memcpy(G + 216, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 436, 4); uint16_t v = (uint16_t)w; memcpy(G + 218, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 440, 4); uint16_t v = (uint16_t)w; memcpy(G + 220, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 444, 4); uint16_t v = (uint16_t)w; memcpy(G + 222, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 448, 4); uint16_t v = (uint16_t)w; memcpy(G + 224, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 452, 4); uint16_t v = (uint16_t)w; memcpy(G + 226, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 456, 4); uint16_t v = (uint16_t)w; memcpy(G + 228, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 460, 4); uint16_t v = (uint16_t)w; memcpy(G + 230, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 464, 4); uint16_t v = (uint16_t)w; memcpy(G + 232, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 468, 4); uint16_t v = (uint16_t)w; memcpy(G + 234, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 472, 4); uint16_t v = (uint16_t)w; memcpy(G + 236, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 476, 4); uint16_t v = (uint16_t)w; memcpy(G + 238, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 480, 4); uint16_t v = (uint16_t)w; memcpy(G + 240, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 484, 4); uint16_t v = (uint16_t)w; memcpy(G + 242, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 488, 4); uint16_t v = (uint16_t)w; memcpy(G + 244, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 492, 4); uint16_t v = (uint16_t)w; memcpy(G + 246, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 496, 4); uint16_t v = (uint16_t)w; memcpy(G + 248, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 500, 4); uint16_t v = (uint16_t)w; memcpy(G + 250, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 504, 4); uint16_t v = (uint16_t)w; memcpy(G + 252, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 508, 4); uint16_t v = (uint16_t)w; memcpy(G + 254, &v, 2); }
+    memcpy(G + 256, H + 512, 4);
+    memcpy(G + 260, H + 516, 1);
+}
 // vgui::IInput::SentenceModeItem: guest 264 bytes, host 520 bytes
 void fc_vgui__IInput__SentenceModeItem_to_host(x86b_gptr g, void *h) {
     auto *G = static_cast<const char *>(x86b_host(g));
@@ -1351,6 +3091,408 @@ void fc_vgui__IInput__SentenceModeItem_to_host(x86b_gptr g, void *h) {
     memcpy(H + 516, G + 260, 1);
 }
 void fc_vgui__IInput__SentenceModeItem_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    { uint32_t w; memcpy(&w, H + 0, 4); uint16_t v = (uint16_t)w; memcpy(G + 0, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 4, 4); uint16_t v = (uint16_t)w; memcpy(G + 2, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 8, 4); uint16_t v = (uint16_t)w; memcpy(G + 4, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 12, 4); uint16_t v = (uint16_t)w; memcpy(G + 6, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 16, 4); uint16_t v = (uint16_t)w; memcpy(G + 8, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 20, 4); uint16_t v = (uint16_t)w; memcpy(G + 10, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 24, 4); uint16_t v = (uint16_t)w; memcpy(G + 12, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 28, 4); uint16_t v = (uint16_t)w; memcpy(G + 14, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 32, 4); uint16_t v = (uint16_t)w; memcpy(G + 16, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 36, 4); uint16_t v = (uint16_t)w; memcpy(G + 18, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 40, 4); uint16_t v = (uint16_t)w; memcpy(G + 20, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 44, 4); uint16_t v = (uint16_t)w; memcpy(G + 22, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 48, 4); uint16_t v = (uint16_t)w; memcpy(G + 24, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 52, 4); uint16_t v = (uint16_t)w; memcpy(G + 26, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 56, 4); uint16_t v = (uint16_t)w; memcpy(G + 28, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 60, 4); uint16_t v = (uint16_t)w; memcpy(G + 30, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 64, 4); uint16_t v = (uint16_t)w; memcpy(G + 32, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 68, 4); uint16_t v = (uint16_t)w; memcpy(G + 34, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 72, 4); uint16_t v = (uint16_t)w; memcpy(G + 36, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 76, 4); uint16_t v = (uint16_t)w; memcpy(G + 38, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 80, 4); uint16_t v = (uint16_t)w; memcpy(G + 40, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 84, 4); uint16_t v = (uint16_t)w; memcpy(G + 42, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 88, 4); uint16_t v = (uint16_t)w; memcpy(G + 44, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 92, 4); uint16_t v = (uint16_t)w; memcpy(G + 46, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 96, 4); uint16_t v = (uint16_t)w; memcpy(G + 48, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 100, 4); uint16_t v = (uint16_t)w; memcpy(G + 50, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 104, 4); uint16_t v = (uint16_t)w; memcpy(G + 52, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 108, 4); uint16_t v = (uint16_t)w; memcpy(G + 54, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 112, 4); uint16_t v = (uint16_t)w; memcpy(G + 56, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 116, 4); uint16_t v = (uint16_t)w; memcpy(G + 58, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 120, 4); uint16_t v = (uint16_t)w; memcpy(G + 60, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 124, 4); uint16_t v = (uint16_t)w; memcpy(G + 62, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 128, 4); uint16_t v = (uint16_t)w; memcpy(G + 64, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 132, 4); uint16_t v = (uint16_t)w; memcpy(G + 66, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 136, 4); uint16_t v = (uint16_t)w; memcpy(G + 68, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 140, 4); uint16_t v = (uint16_t)w; memcpy(G + 70, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 144, 4); uint16_t v = (uint16_t)w; memcpy(G + 72, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 148, 4); uint16_t v = (uint16_t)w; memcpy(G + 74, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 152, 4); uint16_t v = (uint16_t)w; memcpy(G + 76, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 156, 4); uint16_t v = (uint16_t)w; memcpy(G + 78, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 160, 4); uint16_t v = (uint16_t)w; memcpy(G + 80, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 164, 4); uint16_t v = (uint16_t)w; memcpy(G + 82, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 168, 4); uint16_t v = (uint16_t)w; memcpy(G + 84, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 172, 4); uint16_t v = (uint16_t)w; memcpy(G + 86, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 176, 4); uint16_t v = (uint16_t)w; memcpy(G + 88, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 180, 4); uint16_t v = (uint16_t)w; memcpy(G + 90, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 184, 4); uint16_t v = (uint16_t)w; memcpy(G + 92, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 188, 4); uint16_t v = (uint16_t)w; memcpy(G + 94, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 192, 4); uint16_t v = (uint16_t)w; memcpy(G + 96, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 196, 4); uint16_t v = (uint16_t)w; memcpy(G + 98, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 200, 4); uint16_t v = (uint16_t)w; memcpy(G + 100, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 204, 4); uint16_t v = (uint16_t)w; memcpy(G + 102, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 208, 4); uint16_t v = (uint16_t)w; memcpy(G + 104, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 212, 4); uint16_t v = (uint16_t)w; memcpy(G + 106, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 216, 4); uint16_t v = (uint16_t)w; memcpy(G + 108, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 220, 4); uint16_t v = (uint16_t)w; memcpy(G + 110, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 224, 4); uint16_t v = (uint16_t)w; memcpy(G + 112, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 228, 4); uint16_t v = (uint16_t)w; memcpy(G + 114, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 232, 4); uint16_t v = (uint16_t)w; memcpy(G + 116, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 236, 4); uint16_t v = (uint16_t)w; memcpy(G + 118, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 240, 4); uint16_t v = (uint16_t)w; memcpy(G + 120, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 244, 4); uint16_t v = (uint16_t)w; memcpy(G + 122, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 248, 4); uint16_t v = (uint16_t)w; memcpy(G + 124, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 252, 4); uint16_t v = (uint16_t)w; memcpy(G + 126, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 256, 4); uint16_t v = (uint16_t)w; memcpy(G + 128, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 260, 4); uint16_t v = (uint16_t)w; memcpy(G + 130, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 264, 4); uint16_t v = (uint16_t)w; memcpy(G + 132, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 268, 4); uint16_t v = (uint16_t)w; memcpy(G + 134, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 272, 4); uint16_t v = (uint16_t)w; memcpy(G + 136, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 276, 4); uint16_t v = (uint16_t)w; memcpy(G + 138, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 280, 4); uint16_t v = (uint16_t)w; memcpy(G + 140, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 284, 4); uint16_t v = (uint16_t)w; memcpy(G + 142, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 288, 4); uint16_t v = (uint16_t)w; memcpy(G + 144, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 292, 4); uint16_t v = (uint16_t)w; memcpy(G + 146, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 296, 4); uint16_t v = (uint16_t)w; memcpy(G + 148, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 300, 4); uint16_t v = (uint16_t)w; memcpy(G + 150, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 304, 4); uint16_t v = (uint16_t)w; memcpy(G + 152, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 308, 4); uint16_t v = (uint16_t)w; memcpy(G + 154, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 312, 4); uint16_t v = (uint16_t)w; memcpy(G + 156, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 316, 4); uint16_t v = (uint16_t)w; memcpy(G + 158, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 320, 4); uint16_t v = (uint16_t)w; memcpy(G + 160, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 324, 4); uint16_t v = (uint16_t)w; memcpy(G + 162, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 328, 4); uint16_t v = (uint16_t)w; memcpy(G + 164, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 332, 4); uint16_t v = (uint16_t)w; memcpy(G + 166, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 336, 4); uint16_t v = (uint16_t)w; memcpy(G + 168, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 340, 4); uint16_t v = (uint16_t)w; memcpy(G + 170, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 344, 4); uint16_t v = (uint16_t)w; memcpy(G + 172, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 348, 4); uint16_t v = (uint16_t)w; memcpy(G + 174, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 352, 4); uint16_t v = (uint16_t)w; memcpy(G + 176, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 356, 4); uint16_t v = (uint16_t)w; memcpy(G + 178, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 360, 4); uint16_t v = (uint16_t)w; memcpy(G + 180, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 364, 4); uint16_t v = (uint16_t)w; memcpy(G + 182, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 368, 4); uint16_t v = (uint16_t)w; memcpy(G + 184, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 372, 4); uint16_t v = (uint16_t)w; memcpy(G + 186, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 376, 4); uint16_t v = (uint16_t)w; memcpy(G + 188, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 380, 4); uint16_t v = (uint16_t)w; memcpy(G + 190, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 384, 4); uint16_t v = (uint16_t)w; memcpy(G + 192, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 388, 4); uint16_t v = (uint16_t)w; memcpy(G + 194, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 392, 4); uint16_t v = (uint16_t)w; memcpy(G + 196, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 396, 4); uint16_t v = (uint16_t)w; memcpy(G + 198, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 400, 4); uint16_t v = (uint16_t)w; memcpy(G + 200, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 404, 4); uint16_t v = (uint16_t)w; memcpy(G + 202, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 408, 4); uint16_t v = (uint16_t)w; memcpy(G + 204, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 412, 4); uint16_t v = (uint16_t)w; memcpy(G + 206, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 416, 4); uint16_t v = (uint16_t)w; memcpy(G + 208, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 420, 4); uint16_t v = (uint16_t)w; memcpy(G + 210, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 424, 4); uint16_t v = (uint16_t)w; memcpy(G + 212, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 428, 4); uint16_t v = (uint16_t)w; memcpy(G + 214, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 432, 4); uint16_t v = (uint16_t)w; memcpy(G + 216, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 436, 4); uint16_t v = (uint16_t)w; memcpy(G + 218, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 440, 4); uint16_t v = (uint16_t)w; memcpy(G + 220, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 444, 4); uint16_t v = (uint16_t)w; memcpy(G + 222, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 448, 4); uint16_t v = (uint16_t)w; memcpy(G + 224, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 452, 4); uint16_t v = (uint16_t)w; memcpy(G + 226, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 456, 4); uint16_t v = (uint16_t)w; memcpy(G + 228, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 460, 4); uint16_t v = (uint16_t)w; memcpy(G + 230, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 464, 4); uint16_t v = (uint16_t)w; memcpy(G + 232, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 468, 4); uint16_t v = (uint16_t)w; memcpy(G + 234, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 472, 4); uint16_t v = (uint16_t)w; memcpy(G + 236, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 476, 4); uint16_t v = (uint16_t)w; memcpy(G + 238, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 480, 4); uint16_t v = (uint16_t)w; memcpy(G + 240, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 484, 4); uint16_t v = (uint16_t)w; memcpy(G + 242, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 488, 4); uint16_t v = (uint16_t)w; memcpy(G + 244, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 492, 4); uint16_t v = (uint16_t)w; memcpy(G + 246, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 496, 4); uint16_t v = (uint16_t)w; memcpy(G + 248, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 500, 4); uint16_t v = (uint16_t)w; memcpy(G + 250, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 504, 4); uint16_t v = (uint16_t)w; memcpy(G + 252, &v, 2); }
+    { uint32_t w; memcpy(&w, H + 508, 4); uint16_t v = (uint16_t)w; memcpy(G + 254, &v, 2); }
+    memcpy(G + 256, H + 512, 4);
+    memcpy(G + 260, H + 516, 1);
+}
+void fc_vgui__IInput__SentenceModeItem_out_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    { uint16_t v; memcpy(&v, G + 0, 2); uint32_t w = (uint32_t)v; memcpy(H + 0, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 2, 2); uint32_t w = (uint32_t)v; memcpy(H + 4, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 4, 2); uint32_t w = (uint32_t)v; memcpy(H + 8, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 6, 2); uint32_t w = (uint32_t)v; memcpy(H + 12, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 8, 2); uint32_t w = (uint32_t)v; memcpy(H + 16, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 10, 2); uint32_t w = (uint32_t)v; memcpy(H + 20, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 12, 2); uint32_t w = (uint32_t)v; memcpy(H + 24, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 14, 2); uint32_t w = (uint32_t)v; memcpy(H + 28, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 16, 2); uint32_t w = (uint32_t)v; memcpy(H + 32, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 18, 2); uint32_t w = (uint32_t)v; memcpy(H + 36, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 20, 2); uint32_t w = (uint32_t)v; memcpy(H + 40, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 22, 2); uint32_t w = (uint32_t)v; memcpy(H + 44, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 24, 2); uint32_t w = (uint32_t)v; memcpy(H + 48, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 26, 2); uint32_t w = (uint32_t)v; memcpy(H + 52, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 28, 2); uint32_t w = (uint32_t)v; memcpy(H + 56, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 30, 2); uint32_t w = (uint32_t)v; memcpy(H + 60, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 32, 2); uint32_t w = (uint32_t)v; memcpy(H + 64, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 34, 2); uint32_t w = (uint32_t)v; memcpy(H + 68, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 36, 2); uint32_t w = (uint32_t)v; memcpy(H + 72, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 38, 2); uint32_t w = (uint32_t)v; memcpy(H + 76, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 40, 2); uint32_t w = (uint32_t)v; memcpy(H + 80, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 42, 2); uint32_t w = (uint32_t)v; memcpy(H + 84, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 44, 2); uint32_t w = (uint32_t)v; memcpy(H + 88, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 46, 2); uint32_t w = (uint32_t)v; memcpy(H + 92, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 48, 2); uint32_t w = (uint32_t)v; memcpy(H + 96, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 50, 2); uint32_t w = (uint32_t)v; memcpy(H + 100, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 52, 2); uint32_t w = (uint32_t)v; memcpy(H + 104, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 54, 2); uint32_t w = (uint32_t)v; memcpy(H + 108, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 56, 2); uint32_t w = (uint32_t)v; memcpy(H + 112, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 58, 2); uint32_t w = (uint32_t)v; memcpy(H + 116, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 60, 2); uint32_t w = (uint32_t)v; memcpy(H + 120, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 62, 2); uint32_t w = (uint32_t)v; memcpy(H + 124, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 64, 2); uint32_t w = (uint32_t)v; memcpy(H + 128, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 66, 2); uint32_t w = (uint32_t)v; memcpy(H + 132, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 68, 2); uint32_t w = (uint32_t)v; memcpy(H + 136, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 70, 2); uint32_t w = (uint32_t)v; memcpy(H + 140, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 72, 2); uint32_t w = (uint32_t)v; memcpy(H + 144, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 74, 2); uint32_t w = (uint32_t)v; memcpy(H + 148, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 76, 2); uint32_t w = (uint32_t)v; memcpy(H + 152, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 78, 2); uint32_t w = (uint32_t)v; memcpy(H + 156, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 80, 2); uint32_t w = (uint32_t)v; memcpy(H + 160, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 82, 2); uint32_t w = (uint32_t)v; memcpy(H + 164, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 84, 2); uint32_t w = (uint32_t)v; memcpy(H + 168, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 86, 2); uint32_t w = (uint32_t)v; memcpy(H + 172, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 88, 2); uint32_t w = (uint32_t)v; memcpy(H + 176, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 90, 2); uint32_t w = (uint32_t)v; memcpy(H + 180, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 92, 2); uint32_t w = (uint32_t)v; memcpy(H + 184, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 94, 2); uint32_t w = (uint32_t)v; memcpy(H + 188, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 96, 2); uint32_t w = (uint32_t)v; memcpy(H + 192, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 98, 2); uint32_t w = (uint32_t)v; memcpy(H + 196, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 100, 2); uint32_t w = (uint32_t)v; memcpy(H + 200, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 102, 2); uint32_t w = (uint32_t)v; memcpy(H + 204, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 104, 2); uint32_t w = (uint32_t)v; memcpy(H + 208, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 106, 2); uint32_t w = (uint32_t)v; memcpy(H + 212, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 108, 2); uint32_t w = (uint32_t)v; memcpy(H + 216, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 110, 2); uint32_t w = (uint32_t)v; memcpy(H + 220, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 112, 2); uint32_t w = (uint32_t)v; memcpy(H + 224, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 114, 2); uint32_t w = (uint32_t)v; memcpy(H + 228, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 116, 2); uint32_t w = (uint32_t)v; memcpy(H + 232, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 118, 2); uint32_t w = (uint32_t)v; memcpy(H + 236, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 120, 2); uint32_t w = (uint32_t)v; memcpy(H + 240, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 122, 2); uint32_t w = (uint32_t)v; memcpy(H + 244, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 124, 2); uint32_t w = (uint32_t)v; memcpy(H + 248, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 126, 2); uint32_t w = (uint32_t)v; memcpy(H + 252, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 128, 2); uint32_t w = (uint32_t)v; memcpy(H + 256, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 130, 2); uint32_t w = (uint32_t)v; memcpy(H + 260, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 132, 2); uint32_t w = (uint32_t)v; memcpy(H + 264, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 134, 2); uint32_t w = (uint32_t)v; memcpy(H + 268, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 136, 2); uint32_t w = (uint32_t)v; memcpy(H + 272, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 138, 2); uint32_t w = (uint32_t)v; memcpy(H + 276, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 140, 2); uint32_t w = (uint32_t)v; memcpy(H + 280, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 142, 2); uint32_t w = (uint32_t)v; memcpy(H + 284, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 144, 2); uint32_t w = (uint32_t)v; memcpy(H + 288, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 146, 2); uint32_t w = (uint32_t)v; memcpy(H + 292, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 148, 2); uint32_t w = (uint32_t)v; memcpy(H + 296, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 150, 2); uint32_t w = (uint32_t)v; memcpy(H + 300, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 152, 2); uint32_t w = (uint32_t)v; memcpy(H + 304, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 154, 2); uint32_t w = (uint32_t)v; memcpy(H + 308, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 156, 2); uint32_t w = (uint32_t)v; memcpy(H + 312, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 158, 2); uint32_t w = (uint32_t)v; memcpy(H + 316, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 160, 2); uint32_t w = (uint32_t)v; memcpy(H + 320, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 162, 2); uint32_t w = (uint32_t)v; memcpy(H + 324, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 164, 2); uint32_t w = (uint32_t)v; memcpy(H + 328, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 166, 2); uint32_t w = (uint32_t)v; memcpy(H + 332, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 168, 2); uint32_t w = (uint32_t)v; memcpy(H + 336, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 170, 2); uint32_t w = (uint32_t)v; memcpy(H + 340, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 172, 2); uint32_t w = (uint32_t)v; memcpy(H + 344, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 174, 2); uint32_t w = (uint32_t)v; memcpy(H + 348, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 176, 2); uint32_t w = (uint32_t)v; memcpy(H + 352, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 178, 2); uint32_t w = (uint32_t)v; memcpy(H + 356, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 180, 2); uint32_t w = (uint32_t)v; memcpy(H + 360, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 182, 2); uint32_t w = (uint32_t)v; memcpy(H + 364, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 184, 2); uint32_t w = (uint32_t)v; memcpy(H + 368, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 186, 2); uint32_t w = (uint32_t)v; memcpy(H + 372, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 188, 2); uint32_t w = (uint32_t)v; memcpy(H + 376, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 190, 2); uint32_t w = (uint32_t)v; memcpy(H + 380, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 192, 2); uint32_t w = (uint32_t)v; memcpy(H + 384, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 194, 2); uint32_t w = (uint32_t)v; memcpy(H + 388, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 196, 2); uint32_t w = (uint32_t)v; memcpy(H + 392, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 198, 2); uint32_t w = (uint32_t)v; memcpy(H + 396, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 200, 2); uint32_t w = (uint32_t)v; memcpy(H + 400, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 202, 2); uint32_t w = (uint32_t)v; memcpy(H + 404, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 204, 2); uint32_t w = (uint32_t)v; memcpy(H + 408, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 206, 2); uint32_t w = (uint32_t)v; memcpy(H + 412, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 208, 2); uint32_t w = (uint32_t)v; memcpy(H + 416, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 210, 2); uint32_t w = (uint32_t)v; memcpy(H + 420, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 212, 2); uint32_t w = (uint32_t)v; memcpy(H + 424, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 214, 2); uint32_t w = (uint32_t)v; memcpy(H + 428, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 216, 2); uint32_t w = (uint32_t)v; memcpy(H + 432, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 218, 2); uint32_t w = (uint32_t)v; memcpy(H + 436, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 220, 2); uint32_t w = (uint32_t)v; memcpy(H + 440, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 222, 2); uint32_t w = (uint32_t)v; memcpy(H + 444, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 224, 2); uint32_t w = (uint32_t)v; memcpy(H + 448, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 226, 2); uint32_t w = (uint32_t)v; memcpy(H + 452, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 228, 2); uint32_t w = (uint32_t)v; memcpy(H + 456, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 230, 2); uint32_t w = (uint32_t)v; memcpy(H + 460, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 232, 2); uint32_t w = (uint32_t)v; memcpy(H + 464, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 234, 2); uint32_t w = (uint32_t)v; memcpy(H + 468, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 236, 2); uint32_t w = (uint32_t)v; memcpy(H + 472, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 238, 2); uint32_t w = (uint32_t)v; memcpy(H + 476, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 240, 2); uint32_t w = (uint32_t)v; memcpy(H + 480, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 242, 2); uint32_t w = (uint32_t)v; memcpy(H + 484, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 244, 2); uint32_t w = (uint32_t)v; memcpy(H + 488, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 246, 2); uint32_t w = (uint32_t)v; memcpy(H + 492, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 248, 2); uint32_t w = (uint32_t)v; memcpy(H + 496, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 250, 2); uint32_t w = (uint32_t)v; memcpy(H + 500, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 252, 2); uint32_t w = (uint32_t)v; memcpy(H + 504, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 254, 2); uint32_t w = (uint32_t)v; memcpy(H + 508, &w, 4); }
+    memcpy(H + 512, G + 256, 4);
+    memcpy(H + 516, G + 260, 1);
+}
+void fc_vgui__IInput__SentenceModeItem_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    { uint16_t v; memcpy(&v, G + 0, 2); uint32_t w = (uint32_t)v; memcpy(H + 0, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 2, 2); uint32_t w = (uint32_t)v; memcpy(H + 4, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 4, 2); uint32_t w = (uint32_t)v; memcpy(H + 8, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 6, 2); uint32_t w = (uint32_t)v; memcpy(H + 12, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 8, 2); uint32_t w = (uint32_t)v; memcpy(H + 16, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 10, 2); uint32_t w = (uint32_t)v; memcpy(H + 20, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 12, 2); uint32_t w = (uint32_t)v; memcpy(H + 24, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 14, 2); uint32_t w = (uint32_t)v; memcpy(H + 28, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 16, 2); uint32_t w = (uint32_t)v; memcpy(H + 32, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 18, 2); uint32_t w = (uint32_t)v; memcpy(H + 36, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 20, 2); uint32_t w = (uint32_t)v; memcpy(H + 40, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 22, 2); uint32_t w = (uint32_t)v; memcpy(H + 44, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 24, 2); uint32_t w = (uint32_t)v; memcpy(H + 48, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 26, 2); uint32_t w = (uint32_t)v; memcpy(H + 52, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 28, 2); uint32_t w = (uint32_t)v; memcpy(H + 56, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 30, 2); uint32_t w = (uint32_t)v; memcpy(H + 60, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 32, 2); uint32_t w = (uint32_t)v; memcpy(H + 64, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 34, 2); uint32_t w = (uint32_t)v; memcpy(H + 68, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 36, 2); uint32_t w = (uint32_t)v; memcpy(H + 72, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 38, 2); uint32_t w = (uint32_t)v; memcpy(H + 76, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 40, 2); uint32_t w = (uint32_t)v; memcpy(H + 80, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 42, 2); uint32_t w = (uint32_t)v; memcpy(H + 84, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 44, 2); uint32_t w = (uint32_t)v; memcpy(H + 88, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 46, 2); uint32_t w = (uint32_t)v; memcpy(H + 92, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 48, 2); uint32_t w = (uint32_t)v; memcpy(H + 96, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 50, 2); uint32_t w = (uint32_t)v; memcpy(H + 100, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 52, 2); uint32_t w = (uint32_t)v; memcpy(H + 104, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 54, 2); uint32_t w = (uint32_t)v; memcpy(H + 108, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 56, 2); uint32_t w = (uint32_t)v; memcpy(H + 112, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 58, 2); uint32_t w = (uint32_t)v; memcpy(H + 116, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 60, 2); uint32_t w = (uint32_t)v; memcpy(H + 120, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 62, 2); uint32_t w = (uint32_t)v; memcpy(H + 124, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 64, 2); uint32_t w = (uint32_t)v; memcpy(H + 128, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 66, 2); uint32_t w = (uint32_t)v; memcpy(H + 132, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 68, 2); uint32_t w = (uint32_t)v; memcpy(H + 136, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 70, 2); uint32_t w = (uint32_t)v; memcpy(H + 140, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 72, 2); uint32_t w = (uint32_t)v; memcpy(H + 144, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 74, 2); uint32_t w = (uint32_t)v; memcpy(H + 148, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 76, 2); uint32_t w = (uint32_t)v; memcpy(H + 152, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 78, 2); uint32_t w = (uint32_t)v; memcpy(H + 156, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 80, 2); uint32_t w = (uint32_t)v; memcpy(H + 160, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 82, 2); uint32_t w = (uint32_t)v; memcpy(H + 164, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 84, 2); uint32_t w = (uint32_t)v; memcpy(H + 168, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 86, 2); uint32_t w = (uint32_t)v; memcpy(H + 172, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 88, 2); uint32_t w = (uint32_t)v; memcpy(H + 176, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 90, 2); uint32_t w = (uint32_t)v; memcpy(H + 180, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 92, 2); uint32_t w = (uint32_t)v; memcpy(H + 184, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 94, 2); uint32_t w = (uint32_t)v; memcpy(H + 188, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 96, 2); uint32_t w = (uint32_t)v; memcpy(H + 192, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 98, 2); uint32_t w = (uint32_t)v; memcpy(H + 196, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 100, 2); uint32_t w = (uint32_t)v; memcpy(H + 200, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 102, 2); uint32_t w = (uint32_t)v; memcpy(H + 204, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 104, 2); uint32_t w = (uint32_t)v; memcpy(H + 208, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 106, 2); uint32_t w = (uint32_t)v; memcpy(H + 212, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 108, 2); uint32_t w = (uint32_t)v; memcpy(H + 216, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 110, 2); uint32_t w = (uint32_t)v; memcpy(H + 220, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 112, 2); uint32_t w = (uint32_t)v; memcpy(H + 224, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 114, 2); uint32_t w = (uint32_t)v; memcpy(H + 228, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 116, 2); uint32_t w = (uint32_t)v; memcpy(H + 232, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 118, 2); uint32_t w = (uint32_t)v; memcpy(H + 236, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 120, 2); uint32_t w = (uint32_t)v; memcpy(H + 240, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 122, 2); uint32_t w = (uint32_t)v; memcpy(H + 244, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 124, 2); uint32_t w = (uint32_t)v; memcpy(H + 248, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 126, 2); uint32_t w = (uint32_t)v; memcpy(H + 252, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 128, 2); uint32_t w = (uint32_t)v; memcpy(H + 256, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 130, 2); uint32_t w = (uint32_t)v; memcpy(H + 260, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 132, 2); uint32_t w = (uint32_t)v; memcpy(H + 264, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 134, 2); uint32_t w = (uint32_t)v; memcpy(H + 268, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 136, 2); uint32_t w = (uint32_t)v; memcpy(H + 272, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 138, 2); uint32_t w = (uint32_t)v; memcpy(H + 276, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 140, 2); uint32_t w = (uint32_t)v; memcpy(H + 280, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 142, 2); uint32_t w = (uint32_t)v; memcpy(H + 284, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 144, 2); uint32_t w = (uint32_t)v; memcpy(H + 288, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 146, 2); uint32_t w = (uint32_t)v; memcpy(H + 292, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 148, 2); uint32_t w = (uint32_t)v; memcpy(H + 296, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 150, 2); uint32_t w = (uint32_t)v; memcpy(H + 300, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 152, 2); uint32_t w = (uint32_t)v; memcpy(H + 304, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 154, 2); uint32_t w = (uint32_t)v; memcpy(H + 308, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 156, 2); uint32_t w = (uint32_t)v; memcpy(H + 312, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 158, 2); uint32_t w = (uint32_t)v; memcpy(H + 316, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 160, 2); uint32_t w = (uint32_t)v; memcpy(H + 320, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 162, 2); uint32_t w = (uint32_t)v; memcpy(H + 324, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 164, 2); uint32_t w = (uint32_t)v; memcpy(H + 328, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 166, 2); uint32_t w = (uint32_t)v; memcpy(H + 332, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 168, 2); uint32_t w = (uint32_t)v; memcpy(H + 336, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 170, 2); uint32_t w = (uint32_t)v; memcpy(H + 340, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 172, 2); uint32_t w = (uint32_t)v; memcpy(H + 344, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 174, 2); uint32_t w = (uint32_t)v; memcpy(H + 348, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 176, 2); uint32_t w = (uint32_t)v; memcpy(H + 352, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 178, 2); uint32_t w = (uint32_t)v; memcpy(H + 356, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 180, 2); uint32_t w = (uint32_t)v; memcpy(H + 360, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 182, 2); uint32_t w = (uint32_t)v; memcpy(H + 364, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 184, 2); uint32_t w = (uint32_t)v; memcpy(H + 368, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 186, 2); uint32_t w = (uint32_t)v; memcpy(H + 372, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 188, 2); uint32_t w = (uint32_t)v; memcpy(H + 376, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 190, 2); uint32_t w = (uint32_t)v; memcpy(H + 380, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 192, 2); uint32_t w = (uint32_t)v; memcpy(H + 384, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 194, 2); uint32_t w = (uint32_t)v; memcpy(H + 388, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 196, 2); uint32_t w = (uint32_t)v; memcpy(H + 392, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 198, 2); uint32_t w = (uint32_t)v; memcpy(H + 396, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 200, 2); uint32_t w = (uint32_t)v; memcpy(H + 400, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 202, 2); uint32_t w = (uint32_t)v; memcpy(H + 404, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 204, 2); uint32_t w = (uint32_t)v; memcpy(H + 408, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 206, 2); uint32_t w = (uint32_t)v; memcpy(H + 412, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 208, 2); uint32_t w = (uint32_t)v; memcpy(H + 416, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 210, 2); uint32_t w = (uint32_t)v; memcpy(H + 420, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 212, 2); uint32_t w = (uint32_t)v; memcpy(H + 424, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 214, 2); uint32_t w = (uint32_t)v; memcpy(H + 428, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 216, 2); uint32_t w = (uint32_t)v; memcpy(H + 432, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 218, 2); uint32_t w = (uint32_t)v; memcpy(H + 436, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 220, 2); uint32_t w = (uint32_t)v; memcpy(H + 440, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 222, 2); uint32_t w = (uint32_t)v; memcpy(H + 444, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 224, 2); uint32_t w = (uint32_t)v; memcpy(H + 448, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 226, 2); uint32_t w = (uint32_t)v; memcpy(H + 452, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 228, 2); uint32_t w = (uint32_t)v; memcpy(H + 456, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 230, 2); uint32_t w = (uint32_t)v; memcpy(H + 460, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 232, 2); uint32_t w = (uint32_t)v; memcpy(H + 464, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 234, 2); uint32_t w = (uint32_t)v; memcpy(H + 468, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 236, 2); uint32_t w = (uint32_t)v; memcpy(H + 472, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 238, 2); uint32_t w = (uint32_t)v; memcpy(H + 476, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 240, 2); uint32_t w = (uint32_t)v; memcpy(H + 480, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 242, 2); uint32_t w = (uint32_t)v; memcpy(H + 484, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 244, 2); uint32_t w = (uint32_t)v; memcpy(H + 488, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 246, 2); uint32_t w = (uint32_t)v; memcpy(H + 492, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 248, 2); uint32_t w = (uint32_t)v; memcpy(H + 496, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 250, 2); uint32_t w = (uint32_t)v; memcpy(H + 500, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 252, 2); uint32_t w = (uint32_t)v; memcpy(H + 504, &w, 4); }
+    { uint16_t v; memcpy(&v, G + 254, 2); uint32_t w = (uint32_t)v; memcpy(H + 508, &w, 4); }
+    memcpy(H + 512, G + 256, 4);
+    memcpy(H + 516, G + 260, 1);
+}
+void fc_vgui__IInput__SentenceModeItem_out_to_guest(const void *h, x86b_gptr g) {
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     { uint32_t w; memcpy(&w, H + 0, 4); uint16_t v = (uint16_t)w; memcpy(G + 0, &v, 2); }

@@ -225,7 +225,7 @@ struct HP_IRestore final : public ::IRestore, public xb::HostProxy {
         xb::Call c(this, 0, 30, "IRestore::ReadEntityPtr", false);
         size_t a0_n = a0 ? (size_t)(a1) : 0;
         x86b_gptr a0_g = a0_n ? xb::Scratch::alloc(4 * a0_n, 4) : 0;
-        for (size_t i_ = 0; i_ < a0_n; ++i_) xb::gptr<uint32_t>(a0_g)[i_] = xb::opaque_to_guest((const void *)((a0)[i_]), XB_TYPE("CBaseEntity"));
+        for (size_t i_ = 0; i_ < a0_n; ++i_) xb::gptr<uint32_t>(a0_g)[i_] = 0;
         c.u32(a0_g);
         c.u32((uint32_t)a1);
         c.u32((uint32_t)a2);

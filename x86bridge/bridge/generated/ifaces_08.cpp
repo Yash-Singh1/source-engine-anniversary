@@ -1047,7 +1047,7 @@ static uint32_t g2h_IQueuedLoader_0_14(x86b_thread *t, void *) {
     uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
     size_t p1_n = p1_g ? (size_t)1 : 0;
     xb::Temp<xb_id<void *>> p1(p1_n);
-    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = (xb_id<void *>)xb::opaque_to_host(p1_g[i_], nullptr);
+    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = nullptr;
     auto *p2 = xb::gptr<int>(xb::arg(t, 2));
     auto *p3 = xb::gptr<LoaderError_t>(xb::arg(t, 3));
     XB_TRY

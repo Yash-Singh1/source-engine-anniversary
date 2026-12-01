@@ -6423,7 +6423,7 @@ static uint32_t g2h_IMatSystemSurface_0_172(x86b_thread *t, void *) {
     uint32_t *p4_g = xb::gptr<uint32_t>(xb::arg(t, 4));
     size_t p4_n = p4_g ? (size_t)1 : 0;
     xb::Temp<xb_id<ITexture *>> p4(p4_n);
-    for (size_t i_ = 0; i_ < p4_n; ++i_) p4[i_] = (xb_id<ITexture *>)xb::to_host<::ITexture>(p4_g[i_], IF_ITexture);
+    for (size_t i_ = 0; i_ < p4_n; ++i_) p4[i_] = nullptr;
     XB_TRY
         static_cast<::IMatSystemSurface *>(self)->GetFullscreenViewportAndRenderTarget(*p0, *p1, *p2, *p3, (p4_g ? p4.data() : nullptr));
         for (size_t i_ = 0; i_ < p4_n; ++i_) p4_g[i_] = xb::to_guest(const_cast<::ITexture *>(p4[i_]), IF_ITexture);

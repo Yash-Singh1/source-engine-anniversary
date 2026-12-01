@@ -308,7 +308,7 @@ static uint32_t g2h_IPhysicsCollision_0_9(x86b_thread *t, void *) {
     uint32_t *p3_g = xb::gptr<uint32_t>(xb::arg(t, 3));
     size_t p3_n = p3_g ? (size_t)1 : 0;
     xb::Temp<xb_id<CPhysConvex *>> p3(p3_n);
-    for (size_t i_ = 0; i_ < p3_n; ++i_) p3[i_] = (xb_id<CPhysConvex *>)xb::opaque_to_host(p3_g[i_], XB_TYPE("CPhysConvex"));
+    for (size_t i_ = 0; i_ < p3_n; ++i_) p3[i_] = nullptr;
     XB_TRY
         static_cast<::IPhysicsCollision *>(self)->ConvexesFromConvexPolygon(*p0, p1, (int)p2, (p3_g ? p3.data() : nullptr));
         for (size_t i_ = 0; i_ < p3_n; ++i_) p3_g[i_] = xb::opaque_to_guest((const void *)(p3[i_]), XB_TYPE("CPhysConvex"));
@@ -537,7 +537,7 @@ static uint32_t g2h_IPhysicsCollision_0_30(x86b_thread *t, void *) {
     uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
     size_t p1_n = p1_g ? (size_t)1 : 0;
     xb::Temp<xb_id<CPhysConvex *>> p1(p1_n);
-    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = (xb_id<CPhysConvex *>)xb::opaque_to_host(p1_g[i_], XB_TYPE("CPhysConvex"));
+    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = nullptr;
     auto p2 = (int32_t)(xb::arg(t, 2));
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsCollision *>(self)->GetConvexesUsedInCollideable(p0, (p1_g ? p1.data() : nullptr), (int)p2)));
@@ -557,7 +557,7 @@ static uint32_t g2h_IPhysicsCollision_0_31(x86b_thread *t, void *) {
     alignas(16) unsigned char p6_raw[sizeof(trace_t)] = {};
     auto *p6_h = reinterpret_cast<trace_t *>(p6_raw);
     x86b_gptr p6_g = xb::arg(t, 6);
-    if (p6_g) fc_CGameTrace_to_host(p6_g, p6_h);
+    if (p6_g) fc_CGameTrace_out_in_to_host(p6_g, p6_h);
     XB_TRY
         static_cast<::IPhysicsCollision *>(self)->TraceBox(*p0, (unsigned int)p1, p2, p3, *p4, *p5, (p6_g ? p6_h : nullptr));
         if (p6_g) fc_CGameTrace_to_guest(p6_h, p6_g);
@@ -574,7 +574,7 @@ static uint32_t g2h_IPhysicsCollision_0_32(x86b_thread *t, void *) {
     alignas(16) unsigned char p4_raw[sizeof(trace_t)] = {};
     auto *p4_h = reinterpret_cast<trace_t *>(p4_raw);
     x86b_gptr p4_g = xb::arg(t, 4);
-    if (p4_g) fc_CGameTrace_to_host(p4_g, p4_h);
+    if (p4_g) fc_CGameTrace_out_in_to_host(p4_g, p4_h);
     XB_TRY
         static_cast<::IPhysicsCollision *>(self)->TraceBox(*p0, p1, *p2, *p3, (p4_g ? p4_h : nullptr));
         if (p4_g) fc_CGameTrace_to_guest(p4_h, p4_g);
@@ -594,7 +594,7 @@ static uint32_t g2h_IPhysicsCollision_0_33(x86b_thread *t, void *) {
     alignas(16) unsigned char p7_raw[sizeof(trace_t)] = {};
     auto *p7_h = reinterpret_cast<trace_t *>(p7_raw);
     x86b_gptr p7_g = xb::arg(t, 7);
-    if (p7_g) fc_CGameTrace_to_host(p7_g, p7_h);
+    if (p7_g) fc_CGameTrace_out_in_to_host(p7_g, p7_h);
     XB_TRY
         static_cast<::IPhysicsCollision *>(self)->TraceBox(*p0, *p1, *p2, *p3, p4, *p5, *p6, (p7_g ? p7_h : nullptr));
         if (p7_g) fc_CGameTrace_to_guest(p7_h, p7_g);
@@ -614,7 +614,7 @@ static uint32_t g2h_IPhysicsCollision_0_34(x86b_thread *t, void *) {
     alignas(16) unsigned char p7_raw[sizeof(trace_t)] = {};
     auto *p7_h = reinterpret_cast<trace_t *>(p7_raw);
     x86b_gptr p7_g = xb::arg(t, 7);
-    if (p7_g) fc_CGameTrace_to_host(p7_g, p7_h);
+    if (p7_g) fc_CGameTrace_out_in_to_host(p7_g, p7_h);
     XB_TRY
         static_cast<::IPhysicsCollision *>(self)->TraceCollide(*p0, *p1, p2, *p3, p4, *p5, *p6, (p7_g ? p7_h : nullptr));
         if (p7_g) fc_CGameTrace_to_guest(p7_h, p7_g);

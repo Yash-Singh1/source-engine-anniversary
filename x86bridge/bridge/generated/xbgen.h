@@ -185,62 +185,149 @@ extern const xb::IfaceInfo IF_vgui__ISystem; // vgui::ISystem: g2h
 extern const xb::IfaceInfo IF_vgui__IVGui; // vgui::IVGui: g2h
 void fc_vrect_t_to_host(x86b_gptr guest, void *host);   // vrect_t
 void fc_vrect_t_to_guest(const void *host, x86b_gptr guest);
+void fc_vrect_t_out_to_host(x86b_gptr guest, void *host);
+void fc_vrect_t_out_in_to_host(x86b_gptr guest, void *host);
+void fc_vrect_t_out_to_guest(const void *host, x86b_gptr guest);
 void fc_FlashlightState_t_to_host(x86b_gptr guest, void *host);   // FlashlightState_t
 void fc_FlashlightState_t_to_guest(const void *host, x86b_gptr guest);
+void fc_FlashlightState_t_out_to_host(x86b_gptr guest, void *host);
+void fc_FlashlightState_t_out_in_to_host(x86b_gptr guest, void *host);
+void fc_FlashlightState_t_out_to_guest(const void *host, x86b_gptr guest);
 void fc_CGameTrace_to_host(x86b_gptr guest, void *host);   // CGameTrace
 void fc_CGameTrace_to_guest(const void *host, x86b_gptr guest);
+void fc_CGameTrace_out_to_host(x86b_gptr guest, void *host);
+void fc_CGameTrace_out_in_to_host(x86b_gptr guest, void *host);
+void fc_CGameTrace_out_to_guest(const void *host, x86b_gptr guest);
 void fc_DataCacheNotification_t_to_host(x86b_gptr guest, void *host);   // DataCacheNotification_t
 void fc_DataCacheNotification_t_to_guest(const void *host, x86b_gptr guest);
+void fc_DataCacheNotification_t_out_to_host(x86b_gptr guest, void *host);
+void fc_DataCacheNotification_t_out_in_to_host(x86b_gptr guest, void *host);
+void fc_DataCacheNotification_t_out_to_guest(const void *host, x86b_gptr guest);
 void fc__XSESSION_SEARCHRESULT_to_host(x86b_gptr guest, void *host);   // _XSESSION_SEARCHRESULT
 void fc__XSESSION_SEARCHRESULT_to_guest(const void *host, x86b_gptr guest);
+void fc__XSESSION_SEARCHRESULT_out_to_host(x86b_gptr guest, void *host);
+void fc__XSESSION_SEARCHRESULT_out_in_to_host(x86b_gptr guest, void *host);
+void fc__XSESSION_SEARCHRESULT_out_to_guest(const void *host, x86b_gptr guest);
 void fc_vgui__CharRenderInfo_to_host(x86b_gptr guest, void *host);   // vgui::CharRenderInfo
 void fc_vgui__CharRenderInfo_to_guest(const void *host, x86b_gptr guest);
+void fc_vgui__CharRenderInfo_out_to_host(x86b_gptr guest, void *host);
+void fc_vgui__CharRenderInfo_out_in_to_host(x86b_gptr guest, void *host);
+void fc_vgui__CharRenderInfo_out_to_guest(const void *host, x86b_gptr guest);
 void fc_MaterialSystem_SortInfo_t_to_host(x86b_gptr guest, void *host);   // MaterialSystem_SortInfo_t
 void fc_MaterialSystem_SortInfo_t_to_guest(const void *host, x86b_gptr guest);
+void fc_MaterialSystem_SortInfo_t_out_to_host(x86b_gptr guest, void *host);
+void fc_MaterialSystem_SortInfo_t_out_in_to_host(x86b_gptr guest, void *host);
+void fc_MaterialSystem_SortInfo_t_out_to_guest(const void *host, x86b_gptr guest);
 void fc_convertconvexparams_t_to_host(x86b_gptr guest, void *host);   // convertconvexparams_t
 void fc_convertconvexparams_t_to_guest(const void *host, x86b_gptr guest);
+void fc_convertconvexparams_t_out_to_host(x86b_gptr guest, void *host);
+void fc_convertconvexparams_t_out_in_to_host(x86b_gptr guest, void *host);
+void fc_convertconvexparams_t_out_to_guest(const void *host, x86b_gptr guest);
 void fc_vcollisionevent_t_to_host(x86b_gptr guest, void *host);   // vcollisionevent_t
 void fc_vcollisionevent_t_to_guest(const void *host, x86b_gptr guest);
+void fc_vcollisionevent_t_out_to_host(x86b_gptr guest, void *host);
+void fc_vcollisionevent_t_out_in_to_host(x86b_gptr guest, void *host);
+void fc_vcollisionevent_t_out_to_guest(const void *host, x86b_gptr guest);
 void fc_objectparams_t_to_host(x86b_gptr guest, void *host);   // objectparams_t
 void fc_objectparams_t_to_guest(const void *host, x86b_gptr guest);
+void fc_objectparams_t_out_to_host(x86b_gptr guest, void *host);
+void fc_objectparams_t_out_in_to_host(x86b_gptr guest, void *host);
+void fc_objectparams_t_out_to_guest(const void *host, x86b_gptr guest);
 void fc_fluidparams_t_to_host(x86b_gptr guest, void *host);   // fluidparams_t
 void fc_fluidparams_t_to_guest(const void *host, x86b_gptr guest);
+void fc_fluidparams_t_out_to_host(x86b_gptr guest, void *host);
+void fc_fluidparams_t_out_in_to_host(x86b_gptr guest, void *host);
+void fc_fluidparams_t_out_to_guest(const void *host, x86b_gptr guest);
 void fc_physsaveparams_t_to_host(x86b_gptr guest, void *host);   // physsaveparams_t
 void fc_physsaveparams_t_to_guest(const void *host, x86b_gptr guest);
+void fc_physsaveparams_t_out_to_host(x86b_gptr guest, void *host);
+void fc_physsaveparams_t_out_in_to_host(x86b_gptr guest, void *host);
+void fc_physsaveparams_t_out_to_guest(const void *host, x86b_gptr guest);
 void fc_physprerestoreparams_t_to_host(x86b_gptr guest, void *host);   // physprerestoreparams_t
 void fc_physprerestoreparams_t_to_guest(const void *host, x86b_gptr guest);
+void fc_physprerestoreparams_t_out_to_host(x86b_gptr guest, void *host);
+void fc_physprerestoreparams_t_out_in_to_host(x86b_gptr guest, void *host);
+void fc_physprerestoreparams_t_out_to_guest(const void *host, x86b_gptr guest);
 void fc_LoaderJob_t_to_host(x86b_gptr guest, void *host);   // LoaderJob_t
 void fc_LoaderJob_t_to_guest(const void *host, x86b_gptr guest);
+void fc_LoaderJob_t_out_to_host(x86b_gptr guest, void *host);
+void fc_LoaderJob_t_out_in_to_host(x86b_gptr guest, void *host);
+void fc_LoaderJob_t_out_to_guest(const void *host, x86b_gptr guest);
 void fc_string_t_to_host(x86b_gptr guest, void *host);   // string_t
 void fc_string_t_to_guest(const void *host, x86b_gptr guest);
+void fc_string_t_out_to_host(x86b_gptr guest, void *host);
+void fc_string_t_out_in_to_host(x86b_gptr guest, void *host);
+void fc_string_t_out_to_guest(const void *host, x86b_gptr guest);
 void fc_SaveRestoreFieldInfo_t_to_host(x86b_gptr guest, void *host);   // SaveRestoreFieldInfo_t
 void fc_SaveRestoreFieldInfo_t_to_guest(const void *host, x86b_gptr guest);
+void fc_SaveRestoreFieldInfo_t_out_to_host(x86b_gptr guest, void *host);
+void fc_SaveRestoreFieldInfo_t_out_in_to_host(x86b_gptr guest, void *host);
+void fc_SaveRestoreFieldInfo_t_out_to_guest(const void *host, x86b_gptr guest);
 void fc_studiohwdata_t_to_host(x86b_gptr guest, void *host);   // studiohwdata_t
 void fc_studiohwdata_t_to_guest(const void *host, x86b_gptr guest);
+void fc_studiohwdata_t_out_to_host(x86b_gptr guest, void *host);
+void fc_studiohwdata_t_out_in_to_host(x86b_gptr guest, void *host);
+void fc_studiohwdata_t_out_to_guest(const void *host, x86b_gptr guest);
 void fc_DrawModelInfo_t_to_host(x86b_gptr guest, void *host);   // DrawModelInfo_t
 void fc_DrawModelInfo_t_to_guest(const void *host, x86b_gptr guest);
+void fc_DrawModelInfo_t_out_to_host(x86b_gptr guest, void *host);
+void fc_DrawModelInfo_t_out_in_to_host(x86b_gptr guest, void *host);
+void fc_DrawModelInfo_t_out_to_guest(const void *host, x86b_gptr guest);
 void fc_SurfInfo_to_host(x86b_gptr guest, void *host);   // SurfInfo
 void fc_SurfInfo_to_guest(const void *host, x86b_gptr guest);
+void fc_SurfInfo_out_to_host(x86b_gptr guest, void *host);
+void fc_SurfInfo_out_in_to_host(x86b_gptr guest, void *host);
+void fc_SurfInfo_out_to_guest(const void *host, x86b_gptr guest);
 void fc_ModelRenderInfo_t_to_host(x86b_gptr guest, void *host);   // ModelRenderInfo_t
 void fc_ModelRenderInfo_t_to_guest(const void *host, x86b_gptr guest);
+void fc_ModelRenderInfo_t_out_to_host(x86b_gptr guest, void *host);
+void fc_ModelRenderInfo_t_out_in_to_host(x86b_gptr guest, void *host);
+void fc_ModelRenderInfo_t_out_to_guest(const void *host, x86b_gptr guest);
 void fc_DrawModelState_t_to_host(x86b_gptr guest, void *host);   // DrawModelState_t
 void fc_DrawModelState_t_to_guest(const void *host, x86b_gptr guest);
+void fc_DrawModelState_t_out_to_host(x86b_gptr guest, void *host);
+void fc_DrawModelState_t_out_in_to_host(x86b_gptr guest, void *host);
+void fc_DrawModelState_t_out_to_guest(const void *host, x86b_gptr guest);
 void fc_StaticPropRenderInfo_t_to_host(x86b_gptr guest, void *host);   // StaticPropRenderInfo_t
 void fc_StaticPropRenderInfo_t_to_guest(const void *host, x86b_gptr guest);
+void fc_StaticPropRenderInfo_t_out_to_host(x86b_gptr guest, void *host);
+void fc_StaticPropRenderInfo_t_out_in_to_host(x86b_gptr guest, void *host);
+void fc_StaticPropRenderInfo_t_out_to_guest(const void *host, x86b_gptr guest);
 void fc_solid_t_to_host(x86b_gptr guest, void *host);   // solid_t
 void fc_solid_t_to_guest(const void *host, x86b_gptr guest);
+void fc_solid_t_out_to_host(x86b_gptr guest, void *host);
+void fc_solid_t_out_in_to_host(x86b_gptr guest, void *host);
+void fc_solid_t_out_to_guest(const void *host, x86b_gptr guest);
 void fc_fluid_t_to_host(x86b_gptr guest, void *host);   // fluid_t
 void fc_fluid_t_to_guest(const void *host, x86b_gptr guest);
+void fc_fluid_t_out_to_host(x86b_gptr guest, void *host);
+void fc_fluid_t_out_in_to_host(x86b_gptr guest, void *host);
+void fc_fluid_t_out_to_guest(const void *host, x86b_gptr guest);
 void fc_VisibleFogVolumeInfo_t_to_host(x86b_gptr guest, void *host);   // VisibleFogVolumeInfo_t
 void fc_VisibleFogVolumeInfo_t_to_guest(const void *host, x86b_gptr guest);
+void fc_VisibleFogVolumeInfo_t_out_to_host(x86b_gptr guest, void *host);
+void fc_VisibleFogVolumeInfo_t_out_in_to_host(x86b_gptr guest, void *host);
+void fc_VisibleFogVolumeInfo_t_out_to_guest(const void *host, x86b_gptr guest);
 void fc_WorldListInfo_t_to_host(x86b_gptr guest, void *host);   // WorldListInfo_t
 void fc_WorldListInfo_t_to_guest(const void *host, x86b_gptr guest);
+void fc_WorldListInfo_t_out_to_host(x86b_gptr guest, void *host);
+void fc_WorldListInfo_t_out_in_to_host(x86b_gptr guest, void *host);
+void fc_WorldListInfo_t_out_to_guest(const void *host, x86b_gptr guest);
 void fc_vgui__IInput__LanguageItem_to_host(x86b_gptr guest, void *host);   // vgui::IInput::LanguageItem
 void fc_vgui__IInput__LanguageItem_to_guest(const void *host, x86b_gptr guest);
+void fc_vgui__IInput__LanguageItem_out_to_host(x86b_gptr guest, void *host);
+void fc_vgui__IInput__LanguageItem_out_in_to_host(x86b_gptr guest, void *host);
+void fc_vgui__IInput__LanguageItem_out_to_guest(const void *host, x86b_gptr guest);
 void fc_vgui__IInput__ConversionModeItem_to_host(x86b_gptr guest, void *host);   // vgui::IInput::ConversionModeItem
 void fc_vgui__IInput__ConversionModeItem_to_guest(const void *host, x86b_gptr guest);
+void fc_vgui__IInput__ConversionModeItem_out_to_host(x86b_gptr guest, void *host);
+void fc_vgui__IInput__ConversionModeItem_out_in_to_host(x86b_gptr guest, void *host);
+void fc_vgui__IInput__ConversionModeItem_out_to_guest(const void *host, x86b_gptr guest);
 void fc_vgui__IInput__SentenceModeItem_to_host(x86b_gptr guest, void *host);   // vgui::IInput::SentenceModeItem
 void fc_vgui__IInput__SentenceModeItem_to_guest(const void *host, x86b_gptr guest);
+void fc_vgui__IInput__SentenceModeItem_out_to_host(x86b_gptr guest, void *host);
+void fc_vgui__IInput__SentenceModeItem_out_in_to_host(x86b_gptr guest, void *host);
+void fc_vgui__IInput__SentenceModeItem_out_to_guest(const void *host, x86b_gptr guest);
 void *fp_0_to_host(x86b_gptr guest_fn);   // void (*)(IConVar *, const char *, float)
 x86b_gptr fp_0_to_guest(void *host_fn);
 void *fp_1_to_host(x86b_gptr guest_fn);   // void (*)(const char *, ...)

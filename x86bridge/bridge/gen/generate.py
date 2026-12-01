@@ -661,6 +661,10 @@ class FieldCopyConv(Conv):
             self.const = g['pointee'].get('const', False)
             self.hs = spell(h['pointee']).replace('const ', '')
         self.gsize = (g if byval else g['pointee'])['size']
+        # Annotated 'out': the callee fills the record and the caller may not have set its
+        # pointer fields (garbage in an uninitialized trace_t). Plain fields cross as usual;
+        # pointer fields go in as null and come back only when the callee set them.
+        self.out_only = False
 
     @property
     def dwords(self):
@@ -673,8 +677,13 @@ class FieldCopyConv(Conv):
             lines.append(f'fc_{self.fid}_to_host(x86b_get_reg(t, X86B_ESP) + {4 * (i + 1)}, {var}_h);')
             return lines, f'*{var}_h', self.dwords
         lines.append(f'x86b_gptr {var}_g = xb::arg(t, {i});')
-        lines.append(f'if ({var}_g) fc_{self.fid}_to_host({var}_g, {var}_h);')
+        # out: the guest's pointer fields are garbage here; they stay null on the host side.
+        lines.append(f'if ({var}_g) fc_{self.fid}{"_out_in" if self.out_only else ""}_to_host({var}_g, {var}_h);')
         return lines, (f'({var}_g ? {var}_h : nullptr)' if self.is_ptr else f'*{var}_h'), 1
+
+    @property
+    def out_infix(self):
+        return '_out' if self.out_only else ''
 
     def g2h_post(self, ctx, var):
         if self.byval or self.const:
@@ -687,14 +696,14 @@ class FieldCopyConv(Conv):
                     f'c.bytes(x86b_host(tmp_), {self.gsize}); }}']
         p = var if self.is_ptr else f'(&{var})'
         return [f'x86b_gptr {var}_g = {p} ? xb::Scratch::alloc({self.gsize}, 8) : 0;',
-                f'if ({var}_g) fc_{self.fid}_to_guest({p}, {var}_g);',
+                f'if ({var}_g) fc_{self.fid}{self.out_infix}_to_guest({p}, {var}_g);',
                 f'c.u32({var}_g);']
 
     def h2g_post(self, ctx, var):
         if self.byval or self.const:
             return []
         p = var if self.is_ptr else f'(&{var})'
-        return [f'if ({var}_g) fc_{self.fid}_to_host({var}_g, const_cast<{self.hs} *>({p}));']
+        return [f'if ({var}_g) fc_{self.fid}{self.out_infix}_to_host({var}_g, const_cast<{self.hs} *>({p}));']
 
     # By-value returns go through the MSVC hidden return pointer.
     @property
@@ -726,6 +735,7 @@ class PtrPtrConv(PtrConv):
         self.elem = elem      # ('iface', name) | ('opaque', hooks) | ('string', None)
         self.count = count
         self.inout = inout
+        self.out = False  # ptrarray out=1: the callee fills the array; what the caller passes is garbage
         inner = h['pointee']
         self.inner = spell(inner)  # host element type, e.g. "IMaterial *"
 
@@ -761,8 +771,11 @@ class PtrPtrConv(PtrConv):
         et = self.elem_type()
         lines = [f'uint32_t *{var}_g = xb::gptr<uint32_t>(xb::arg(t, {i}));',
                  f'size_t {var}_n = {var}_g ? {self.n(ctx)} : 0;',
-                 f'xb::Temp<xb_id<{et}>> {var}({var}_n);',
-                 f'for (size_t i_ = 0; i_ < {var}_n; ++i_) {var}[i_] = (xb_id<{et}>){self.to_host(f"{var}_g[i_]")};']
+                 f'xb::Temp<xb_id<{et}>> {var}({var}_n);']
+        if self.out:
+            lines.append(f'for (size_t i_ = 0; i_ < {var}_n; ++i_) {var}[i_] = nullptr;')
+        else:
+            lines.append(f'for (size_t i_ = 0; i_ < {var}_n; ++i_) {var}[i_] = (xb_id<{et}>){self.to_host(f"{var}_g[i_]")};')
         expr = f'({var}_g ? {var}.data() : nullptr)' if not self.is_ref else f'{var}[0]'
         return lines, expr, 1
 
@@ -777,7 +790,8 @@ class PtrPtrConv(PtrConv):
         p = var if not self.is_ref else f'(&{var})'
         return [f'size_t {var}_n = {p} ? {self.n(ctx)} : 0;',
                 f'x86b_gptr {var}_g = {var}_n ? xb::Scratch::alloc(4 * {var}_n, 4) : 0;',
-                f'for (size_t i_ = 0; i_ < {var}_n; ++i_) xb::gptr<uint32_t>({var}_g)[i_] = {self.to_guest(f"({p})[i_]")};',
+                f'for (size_t i_ = 0; i_ < {var}_n; ++i_) xb::gptr<uint32_t>({var}_g)[i_] = '
+                + ('0;' if self.out else f'{self.to_guest(f"({p})[i_]")};'),
                 f'c.u32({var}_g);']
 
     def h2g_post(self, ctx, var):
@@ -1178,7 +1192,14 @@ class Classifier:
         if policy == 'intlike':
             return IntLikeConv(g, h, args.get('get', ''))
         if policy == 'ptrarray':
-            return self.classify_ptrptr(g, h, ctx, False, count, annotated=True)
+            if 'pointee' not in g or 'pointee' not in h:
+                raise Unsupported(f"ptrarray on {h['spelling']}, not a pointer to pointers")
+            conv = self.classify_ptrptr(g, h, ctx, False, count, annotated=True)
+            if args.get('out') == '1':
+                if not conv.inout:
+                    raise Unsupported(f"ptrarray out=1 on {h['spelling']}: the array is const")
+                conv.out = True
+            return conv
         if policy == 'factory':
             return FactoryConv(g, h)
         if policy == 'iface':
@@ -1194,6 +1215,12 @@ class Classifier:
             return ScalarConv(g, h)
         if policy == 'skip':
             return SkipConv(g, h)
+        if policy == 'out':
+            conv = self.classify(g, h, ctx)
+            if not isinstance(conv, FieldCopyConv) or conv.byval or conv.const:
+                raise Unsupported(f"'out' on {h['spelling']}: not a record copied back to the caller")
+            conv.out_only = True
+            return conv
         if policy == 'unsupported':
             raise Unsupported(args.get('reason', 'annotated unsupported'))
         raise Unsupported(f'unknown policy {policy}')
@@ -1539,6 +1566,9 @@ class Generator:
             if not isinstance(info, str):
                 lines.append(f'void fc_{rid}_to_host(x86b_gptr guest, void *host);   // {rec}')
                 lines.append(f'void fc_{rid}_to_guest(const void *host, x86b_gptr guest);')
+                lines.append(f'void fc_{rid}_out_to_host(x86b_gptr guest, void *host);')
+                lines.append(f'void fc_{rid}_out_in_to_host(x86b_gptr guest, void *host);')
+                lines.append(f'void fc_{rid}_out_to_guest(const void *host, x86b_gptr guest);')
         for key, (fid, info) in self.fn_registry.items():
             lines.append(f'void *fp_{fid}_to_host(x86b_gptr guest_fn);   // {key}')
             lines.append(f'x86b_gptr fp_{fid}_to_guest(void *host_fn);')
@@ -1974,22 +2004,32 @@ class Generator:
                 out.append(f'// {rec}: {info}')
                 continue
             th, tg = [], []
+            oh, og, oi = [], [], []  # 'out' variants: pointer fields in as null, back only when set
             for item in info['items']:
                 kind = item[0]
                 if kind == 'bytes':
                     _, go, ho, n = item
                     th.append(f'    memcpy(H + {ho}, G + {go}, {n});')
                     tg.append(f'    memcpy(G + {go}, H + {ho}, {n});')
+                    oh.append(th[-1])
+                    og.append(tg[-1])
+                    oi.append(th[-1])
                 elif kind == 'int':
                     _, go, ho, gs, hs, signed = item
                     gt = f'{"int" if signed else "uint"}{gs * 8}_t'
                     ht = f'{"int" if signed else "uint"}{hs * 8}_t'
                     th.append(f'    {{ {gt} v; memcpy(&v, G + {go}, {gs}); {ht} w = ({ht})v; memcpy(H + {ho}, &w, {hs}); }}')
                     tg.append(f'    {{ {ht} w; memcpy(&w, H + {ho}, {hs}); {gt} v = ({gt})w; memcpy(G + {go}, &v, {gs}); }}')
+                    oh.append(th[-1])
+                    og.append(tg[-1])
+                    oi.append(th[-1])
                 else:
                     _, go, ho, (pk, detail) = item
                     th.append(f'    {{ uint32_t v; memcpy(&v, G + {go}, 4); void *p = {ptr_to_host(pk, detail, "v")}; memcpy(H + {ho}, &p, sizeof(p)); }}')
                     tg.append(f'    {{ const void *p; memcpy(&p, H + {ho}, sizeof(p)); uint32_t v = {ptr_to_guest(pk, detail, "p")}; memcpy(G + {go}, &v, 4); }}')
+                    oh.append(f'    {{ uint32_t v; memcpy(&v, G + {go}, 4); if (v) {{ void *p = {ptr_to_host(pk, detail, "v")}; memcpy(H + {ho}, &p, sizeof(p)); }} }}')
+                    og.append(f'    memset(G + {go}, 0, 4);')
+                    oi.append(f'    memset(H + {ho}, 0, sizeof(void *));')
             out.append(f'// {rec}: guest {info["gsize"]} bytes, host {info["hsize"]} bytes')
             for note in sorted(self.record_notes.get(rec, ())):
                 out.append(f'//   note: {note}')
@@ -2002,6 +2042,21 @@ class Generator:
             out.append('    auto *G = static_cast<char *>(x86b_host(g));')
             out.append('    auto *H = static_cast<const char *>(h);')
             out += tg
+            out.append('}')
+            out.append(f'void fc_{rid}_out_to_host(x86b_gptr g, void *h) {{')
+            out.append('    auto *G = static_cast<const char *>(x86b_host(g));')
+            out.append('    auto *H = static_cast<char *>(h);')
+            out += oh
+            out.append('}')
+            out.append(f'void fc_{rid}_out_in_to_host(x86b_gptr g, void *h) {{')
+            out.append('    auto *G = static_cast<const char *>(x86b_host(g));')
+            out.append('    auto *H = static_cast<char *>(h);')
+            out += oi
+            out.append('}')
+            out.append(f'void fc_{rid}_out_to_guest(const void *h, x86b_gptr g) {{')
+            out.append('    auto *G = static_cast<char *>(x86b_host(g));')
+            out.append('    auto *H = static_cast<const char *>(h);')
+            out += og
             out.append('}')
         out.append(f'}} // namespace {self.ns}')
         return '\n'.join(out) + '\n'

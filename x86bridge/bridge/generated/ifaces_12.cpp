@@ -3223,9 +3223,9 @@ static uint32_t g2h_IVModelInfo_0_16(x86b_thread *t, void *) {
     auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
     auto p1 = (int32_t)(xb::arg(t, 1));
     uint32_t *p2_g = xb::gptr<uint32_t>(xb::arg(t, 2));
-    size_t p2_n = p2_g ? (size_t)1 : 0;
+    size_t p2_n = p2_g ? (size_t)((int32_t)xb::arg(t, 1)) : 0;
     xb::Temp<xb_id<IMaterial *>> p2(p2_n);
-    for (size_t i_ = 0; i_ < p2_n; ++i_) p2[i_] = (xb_id<IMaterial *>)xb::to_host<::IMaterial>(p2_g[i_], IF_IMaterial);
+    for (size_t i_ = 0; i_ < p2_n; ++i_) p2[i_] = nullptr;
     XB_TRY
         static_cast<::IVModelInfo *>(self)->GetModelMaterials(p0, (int)p1, (p2_g ? p2.data() : nullptr));
         for (size_t i_ = 0; i_ < p2_n; ++i_) p2_g[i_] = xb::to_guest(const_cast<::IMaterial *>(p2[i_]), IF_IMaterial);
@@ -3850,9 +3850,9 @@ static uint32_t g2h_IVModelInfoClient_0_16(x86b_thread *t, void *) {
     auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
     auto p1 = (int32_t)(xb::arg(t, 1));
     uint32_t *p2_g = xb::gptr<uint32_t>(xb::arg(t, 2));
-    size_t p2_n = p2_g ? (size_t)1 : 0;
+    size_t p2_n = p2_g ? (size_t)((int32_t)xb::arg(t, 1)) : 0;
     xb::Temp<xb_id<IMaterial *>> p2(p2_n);
-    for (size_t i_ = 0; i_ < p2_n; ++i_) p2[i_] = (xb_id<IMaterial *>)xb::to_host<::IMaterial>(p2_g[i_], IF_IMaterial);
+    for (size_t i_ = 0; i_ < p2_n; ++i_) p2[i_] = nullptr;
     XB_TRY
         static_cast<::IVModelInfo *>(self)->GetModelMaterials(p0, (int)p1, (p2_g ? p2.data() : nullptr));
         for (size_t i_ = 0; i_ < p2_n; ++i_) p2_g[i_] = xb::to_guest(const_cast<::IMaterial *>(p2[i_]), IF_IMaterial);

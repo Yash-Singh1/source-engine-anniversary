@@ -566,7 +566,7 @@ static uint32_t g2h_IFileSystem_0_50(x86b_thread *t, void *) {
     uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
     size_t p1_n = p1_g ? (size_t)1 : 0;
     xb::Temp<xb_id<void *>> p1(p1_n);
-    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = (xb_id<void *>)xb::opaque_to_host(p1_g[i_], nullptr);
+    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = nullptr;
     auto *p2 = xb::gptr<int>(xb::arg(t, 2));
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->AsyncGetResult(p0, (p1_g ? p1.data() : nullptr), p2)));
@@ -961,7 +961,7 @@ static uint32_t g2h_IFileSystem_0_94(x86b_thread *t, void *) {
     uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
     size_t p1_n = p1_g ? (size_t)1 : 0;
     xb::Temp<xb_id<IFileList *>> p1(p1_n);
-    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = (xb_id<IFileList *>)xb::to_host<::IFileList>(p1_g[i_], IF_IFileList);
+    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = nullptr;
     XB_TRY
         static_cast<::IFileSystem *>(self)->RegisterFileWhitelist(p0, (p1_g ? p1.data() : nullptr));
         for (size_t i_ = 0; i_ < p1_n; ++i_) p1_g[i_] = xb::to_guest(const_cast<::IFileList *>(p1[i_]), IF_IFileList);

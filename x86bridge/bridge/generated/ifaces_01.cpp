@@ -2865,7 +2865,7 @@ static uint32_t g2h_ICollideable_0_6(x86b_thread *t, void *) {
     alignas(16) unsigned char p2_raw[sizeof(trace_t)] = {};
     auto *p2_h = reinterpret_cast<trace_t *>(p2_raw);
     x86b_gptr p2_g = xb::arg(t, 2);
-    if (p2_g) fc_CGameTrace_to_host(p2_g, p2_h);
+    if (p2_g) fc_CGameTrace_out_in_to_host(p2_g, p2_h);
     XB_TRY
         xb::ret_u32(t, (static_cast<::ICollideable *>(self)->TestCollision(*p0, (unsigned int)p1, *p2_h)) ? 1u : 0u);
         if (p2_g) fc_CGameTrace_to_guest(p2_h, p2_g);
@@ -2880,7 +2880,7 @@ static uint32_t g2h_ICollideable_0_7(x86b_thread *t, void *) {
     alignas(16) unsigned char p2_raw[sizeof(trace_t)] = {};
     auto *p2_h = reinterpret_cast<trace_t *>(p2_raw);
     x86b_gptr p2_g = xb::arg(t, 2);
-    if (p2_g) fc_CGameTrace_to_host(p2_g, p2_h);
+    if (p2_g) fc_CGameTrace_out_in_to_host(p2_g, p2_h);
     XB_TRY
         xb::ret_u32(t, (static_cast<::ICollideable *>(self)->TestHitboxes(*p0, (unsigned int)p1, *p2_h)) ? 1u : 0u);
         if (p2_g) fc_CGameTrace_to_guest(p2_h, p2_g);
@@ -3053,11 +3053,11 @@ struct HP_ICollideable final : public ::ICollideable, public xb::HostProxy {
         c.ptr(c.in((const void *)&a0, sizeof(const Ray_t) * (size_t)(1)));
         c.u32((uint32_t)a1);
         x86b_gptr a2_g = (&a2) ? xb::Scratch::alloc(84, 8) : 0;
-        if (a2_g) fc_CGameTrace_to_guest((&a2), a2_g);
+        if (a2_g) fc_CGameTrace_out_to_guest((&a2), a2_g);
         c.u32(a2_g);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
-        if (a2_g) fc_CGameTrace_to_host(a2_g, const_cast<trace_t *>((&a2)));
+        if (a2_g) fc_CGameTrace_out_to_host(a2_g, const_cast<trace_t *>((&a2)));
         return (bool)(((r.u32) & 0xff) != 0);
     }
     auto TestHitboxes(const Ray_t & a0, unsigned int a1, trace_t & a2) -> bool override {
@@ -3065,11 +3065,11 @@ struct HP_ICollideable final : public ::ICollideable, public xb::HostProxy {
         c.ptr(c.in((const void *)&a0, sizeof(const Ray_t) * (size_t)(1)));
         c.u32((uint32_t)a1);
         x86b_gptr a2_g = (&a2) ? xb::Scratch::alloc(84, 8) : 0;
-        if (a2_g) fc_CGameTrace_to_guest((&a2), a2_g);
+        if (a2_g) fc_CGameTrace_out_to_guest((&a2), a2_g);
         c.u32(a2_g);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
-        if (a2_g) fc_CGameTrace_to_host(a2_g, const_cast<trace_t *>((&a2)));
+        if (a2_g) fc_CGameTrace_out_to_host(a2_g, const_cast<trace_t *>((&a2)));
         return (bool)(((r.u32) & 0xff) != 0);
     }
     auto GetCollisionModelIndex() -> int override {

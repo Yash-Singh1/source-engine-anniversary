@@ -229,10 +229,12 @@ iface <Name> dir=g2h|h2g|both|none        override the direction closure
 <Iface>::<method>[(<signature>)] <target> <policy> [k=v]
     target   ret | <parameter name> | #<index> | method
     policies opaque  string  wstring  buf count=<param|N>  wbuf count=<param|N> [unit=bytes]
-             podptr [count=]  ptrarray [count=]  mirror  custom name=<converter>  intlike [get=<expr>]
+             podptr [count=]  ptrarray [count=] [out=1]  mirror  custom name=<converter>  intlike [get=<expr>]
              factory  iface [type=X]  iface_by_name name=<param>  handle domain=<d>  int  skip
              unsupported reason="..."   string kept=1 (h2g: an interned window copy the guest may keep)
              kv mode=in|inout|own  typed [out=1]
+             out (a field-copied record the callee fills: plain fields cross both ways,
+                  pointer fields go in as null and come back only when the callee set them)
     method-level: unsupported reason=..., retire param=<name|#index|this>,
                   custom name=<fn> [dir=h2g]
 ```

@@ -485,7 +485,7 @@ static uint32_t g2h_IPhysicsEnvironment_0_46(x86b_thread *t, void *) {
     uint32_t *p0_g = xb::gptr<uint32_t>(xb::arg(t, 0));
     size_t p0_n = p0_g ? (size_t)((int)(self->GetActiveObjectCount())) : 0;
     xb::Temp<xb_id<IPhysicsObject *>> p0(p0_n);
-    for (size_t i_ = 0; i_ < p0_n; ++i_) p0[i_] = (xb_id<IPhysicsObject *>)xb::to_host<::IPhysicsObject>(p0_g[i_], IF_IPhysicsObject);
+    for (size_t i_ = 0; i_ < p0_n; ++i_) p0[i_] = nullptr;
     XB_TRY
         static_cast<::IPhysicsEnvironment *>(self)->GetActiveObjects((p0_g ? p0.data() : nullptr));
         for (size_t i_ = 0; i_ < p0_n; ++i_) p0_g[i_] = xb::to_guest(const_cast<::IPhysicsObject *>(p0[i_]), IF_IPhysicsObject);
@@ -571,7 +571,7 @@ static uint32_t g2h_IPhysicsEnvironment_0_56(x86b_thread *t, void *) {
     alignas(16) unsigned char p3_raw[sizeof(trace_t)] = {};
     auto *p3_h = reinterpret_cast<trace_t *>(p3_raw);
     x86b_gptr p3_g = xb::arg(t, 3);
-    if (p3_g) fc_CGameTrace_to_host(p3_g, p3_h);
+    if (p3_g) fc_CGameTrace_out_in_to_host(p3_g, p3_h);
     XB_TRY
         static_cast<::IPhysicsEnvironment *>(self)->TraceRay(*p0, (unsigned int)p1, p2, (p3_g ? p3_h : nullptr));
         if (p3_g) fc_CGameTrace_to_guest(p3_h, p3_g);
@@ -590,7 +590,7 @@ static uint32_t g2h_IPhysicsEnvironment_0_57(x86b_thread *t, void *) {
     alignas(16) unsigned char p6_raw[sizeof(trace_t)] = {};
     auto *p6_h = reinterpret_cast<trace_t *>(p6_raw);
     x86b_gptr p6_g = xb::arg(t, 6);
-    if (p6_g) fc_CGameTrace_to_host(p6_g, p6_h);
+    if (p6_g) fc_CGameTrace_out_in_to_host(p6_g, p6_h);
     XB_TRY
         static_cast<::IPhysicsEnvironment *>(self)->SweepCollideable(p0, *p1, *p2, *p3, (unsigned int)p4, p5, (p6_g ? p6_h : nullptr));
         if (p6_g) fc_CGameTrace_to_guest(p6_h, p6_g);
@@ -1077,7 +1077,7 @@ struct HP_IPhysicsEnvironment final : public ::IPhysicsEnvironment, public xb::H
         xb::Call c(this, 0, 46, "IPhysicsEnvironment::GetActiveObjects", false);
         size_t a0_n = a0 ? (size_t)((int)(this->GetActiveObjectCount())) : 0;
         x86b_gptr a0_g = a0_n ? xb::Scratch::alloc(4 * a0_n, 4) : 0;
-        for (size_t i_ = 0; i_ < a0_n; ++i_) xb::gptr<uint32_t>(a0_g)[i_] = xb::to_guest(const_cast<::IPhysicsObject *>((a0)[i_]), IF_IPhysicsObject);
+        for (size_t i_ = 0; i_ < a0_n; ++i_) xb::gptr<uint32_t>(a0_g)[i_] = 0;
         c.u32(a0_g);
         c.run(X86B_RET_NONE);
         for (size_t i_ = 0; i_ < a0_n; ++i_) (a0)[i_] = (xb_id<IPhysicsObject *>)xb::to_host<::IPhysicsObject>(xb::gptr<uint32_t>(a0_g)[i_], IF_IPhysicsObject);
@@ -1140,10 +1140,10 @@ struct HP_IPhysicsEnvironment final : public ::IPhysicsEnvironment, public xb::H
         c.u32((uint32_t)a1);
         c.u32(xb::to_guest(const_cast<::IPhysicsTraceFilter *>(static_cast<const ::IPhysicsTraceFilter *>(a2)), IF_IPhysicsTraceFilter));
         x86b_gptr a3_g = a3 ? xb::Scratch::alloc(84, 8) : 0;
-        if (a3_g) fc_CGameTrace_to_guest(a3, a3_g);
+        if (a3_g) fc_CGameTrace_out_to_guest(a3, a3_g);
         c.u32(a3_g);
         c.run(X86B_RET_NONE);
-        if (a3_g) fc_CGameTrace_to_host(a3_g, const_cast<trace_t *>(a3));
+        if (a3_g) fc_CGameTrace_out_to_host(a3_g, const_cast<trace_t *>(a3));
     }
     auto SweepCollideable(const CPhysCollide * a0, const Vector & a1, const Vector & a2, const QAngle & a3, unsigned int a4, IPhysicsTraceFilter * a5, trace_t * a6) -> void override {
         xb::Call c(this, 0, 57, "IPhysicsEnvironment::SweepCollideable", false);
@@ -1154,10 +1154,10 @@ struct HP_IPhysicsEnvironment final : public ::IPhysicsEnvironment, public xb::H
         c.u32((uint32_t)a4);
         c.u32(xb::to_guest(const_cast<::IPhysicsTraceFilter *>(static_cast<const ::IPhysicsTraceFilter *>(a5)), IF_IPhysicsTraceFilter));
         x86b_gptr a6_g = a6 ? xb::Scratch::alloc(84, 8) : 0;
-        if (a6_g) fc_CGameTrace_to_guest(a6, a6_g);
+        if (a6_g) fc_CGameTrace_out_to_guest(a6, a6_g);
         c.u32(a6_g);
         c.run(X86B_RET_NONE);
-        if (a6_g) fc_CGameTrace_to_host(a6_g, const_cast<trace_t *>(a6));
+        if (a6_g) fc_CGameTrace_out_to_host(a6_g, const_cast<trace_t *>(a6));
     }
     auto GetPerformanceSettings(physics_performanceparams_t * a0) const -> void override {
         xb::Call c(this, 0, 58, "IPhysicsEnvironment::GetPerformanceSettings", false);
@@ -1539,7 +1539,7 @@ static uint32_t g2h_IPhysicsGameTrace_0_0(x86b_thread *t, void *) {
     alignas(16) unsigned char p2_raw[sizeof(trace_t)] = {};
     auto *p2_h = reinterpret_cast<trace_t *>(p2_raw);
     x86b_gptr p2_g = xb::arg(t, 2);
-    if (p2_g) fc_CGameTrace_to_host(p2_g, p2_h);
+    if (p2_g) fc_CGameTrace_out_in_to_host(p2_g, p2_h);
     XB_TRY
         static_cast<::IPhysicsGameTrace *>(self)->VehicleTraceRay(*p0, p1, (p2_g ? p2_h : nullptr));
         if (p2_g) fc_CGameTrace_to_guest(p2_h, p2_g);
@@ -1554,7 +1554,7 @@ static uint32_t g2h_IPhysicsGameTrace_0_1(x86b_thread *t, void *) {
     alignas(16) unsigned char p2_raw[sizeof(trace_t)] = {};
     auto *p2_h = reinterpret_cast<trace_t *>(p2_raw);
     x86b_gptr p2_g = xb::arg(t, 2);
-    if (p2_g) fc_CGameTrace_to_host(p2_g, p2_h);
+    if (p2_g) fc_CGameTrace_out_in_to_host(p2_g, p2_h);
     XB_TRY
         static_cast<::IPhysicsGameTrace *>(self)->VehicleTraceRayWithWater(*p0, p1, (p2_g ? p2_h : nullptr));
         if (p2_g) fc_CGameTrace_to_guest(p2_h, p2_g);
@@ -1584,20 +1584,20 @@ struct HP_IPhysicsGameTrace final : public ::IPhysicsGameTrace, public xb::HostP
         c.ptr(c.in((const void *)&a0, sizeof(const Ray_t) * (size_t)(1)));
         c.u32(xb::opaque_to_guest((const void *)a1, nullptr));
         x86b_gptr a2_g = a2 ? xb::Scratch::alloc(84, 8) : 0;
-        if (a2_g) fc_CGameTrace_to_guest(a2, a2_g);
+        if (a2_g) fc_CGameTrace_out_to_guest(a2, a2_g);
         c.u32(a2_g);
         c.run(X86B_RET_NONE);
-        if (a2_g) fc_CGameTrace_to_host(a2_g, const_cast<trace_t *>(a2));
+        if (a2_g) fc_CGameTrace_out_to_host(a2_g, const_cast<trace_t *>(a2));
     }
     auto VehicleTraceRayWithWater(const Ray_t & a0, void * a1, trace_t * a2) -> void override {
         xb::Call c(this, 0, 1, "IPhysicsGameTrace::VehicleTraceRayWithWater", false);
         c.ptr(c.in((const void *)&a0, sizeof(const Ray_t) * (size_t)(1)));
         c.u32(xb::opaque_to_guest((const void *)a1, nullptr));
         x86b_gptr a2_g = a2 ? xb::Scratch::alloc(84, 8) : 0;
-        if (a2_g) fc_CGameTrace_to_guest(a2, a2_g);
+        if (a2_g) fc_CGameTrace_out_to_guest(a2, a2_g);
         c.u32(a2_g);
         c.run(X86B_RET_NONE);
-        if (a2_g) fc_CGameTrace_to_host(a2_g, const_cast<trace_t *>(a2));
+        if (a2_g) fc_CGameTrace_out_to_host(a2_g, const_cast<trace_t *>(a2));
     }
     auto VehiclePointInWater(const Vector & a0) -> bool override {
         xb::Call c(this, 0, 2, "IPhysicsGameTrace::VehiclePointInWater", false);
@@ -1655,9 +1655,9 @@ static uint32_t g2h_IPhysicsMotionController_0_5(x86b_thread *t, void *) {
     auto *self = xb::self<::IPhysicsMotionController>(t, 0, "IPhysicsMotionController::GetObjects", false);
     if (!self) return xb::bad_this(t, "IPhysicsMotionController::GetObjects", 4, xb::RET_NONE);
     uint32_t *p0_g = xb::gptr<uint32_t>(xb::arg(t, 0));
-    size_t p0_n = p0_g ? (size_t)1 : 0;
+    size_t p0_n = p0_g ? (size_t)((int)(self->CountObjects())) : 0;
     xb::Temp<xb_id<IPhysicsObject *>> p0(p0_n);
-    for (size_t i_ = 0; i_ < p0_n; ++i_) p0[i_] = (xb_id<IPhysicsObject *>)xb::to_host<::IPhysicsObject>(p0_g[i_], IF_IPhysicsObject);
+    for (size_t i_ = 0; i_ < p0_n; ++i_) p0[i_] = nullptr;
     XB_TRY
         static_cast<::IPhysicsMotionController *>(self)->GetObjects((p0_g ? p0.data() : nullptr));
         for (size_t i_ = 0; i_ < p0_n; ++i_) p0_g[i_] = xb::to_guest(const_cast<::IPhysicsObject *>(p0[i_]), IF_IPhysicsObject);
@@ -1728,9 +1728,9 @@ struct HP_IPhysicsMotionController final : public ::IPhysicsMotionController, pu
     }
     auto GetObjects(IPhysicsObject ** a0) -> void override {
         xb::Call c(this, 0, 5, "IPhysicsMotionController::GetObjects", false);
-        size_t a0_n = a0 ? (size_t)1 : 0;
+        size_t a0_n = a0 ? (size_t)((int)(this->CountObjects())) : 0;
         x86b_gptr a0_g = a0_n ? xb::Scratch::alloc(4 * a0_n, 4) : 0;
-        for (size_t i_ = 0; i_ < a0_n; ++i_) xb::gptr<uint32_t>(a0_g)[i_] = xb::to_guest(const_cast<::IPhysicsObject *>((a0)[i_]), IF_IPhysicsObject);
+        for (size_t i_ = 0; i_ < a0_n; ++i_) xb::gptr<uint32_t>(a0_g)[i_] = 0;
         c.u32(a0_g);
         c.run(X86B_RET_NONE);
         for (size_t i_ = 0; i_ < a0_n; ++i_) (a0)[i_] = (xb_id<IPhysicsObject *>)xb::to_host<::IPhysicsObject>(xb::gptr<uint32_t>(a0_g)[i_], IF_IPhysicsObject);
@@ -2349,7 +2349,7 @@ static uint32_t g2h_IPhysicsObject_0_66(x86b_thread *t, void *) {
     uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
     size_t p1_n = p1_g ? (size_t)1 : 0;
     xb::Temp<xb_id<IPhysicsObject *>> p1(p1_n);
-    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = (xb_id<IPhysicsObject *>)xb::to_host<::IPhysicsObject>(p1_g[i_], IF_IPhysicsObject);
+    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = nullptr;
     XB_TRY
         xb::ret_u32(t, (static_cast<::IPhysicsObject *>(self)->GetContactPoint(p0, (p1_g ? p1.data() : nullptr))) ? 1u : 0u);
         for (size_t i_ = 0; i_ < p1_n; ++i_) p1_g[i_] = xb::to_guest(const_cast<::IPhysicsObject *>(p1[i_]), IF_IPhysicsObject);
@@ -2962,7 +2962,7 @@ struct HP_IPhysicsObject final : public ::IPhysicsObject, public xb::HostProxy {
         c.ptr(c.inout((void *)a0, sizeof(Vector) * (size_t)(1)));
         size_t a1_n = a1 ? (size_t)1 : 0;
         x86b_gptr a1_g = a1_n ? xb::Scratch::alloc(4 * a1_n, 4) : 0;
-        for (size_t i_ = 0; i_ < a1_n; ++i_) xb::gptr<uint32_t>(a1_g)[i_] = xb::to_guest(const_cast<::IPhysicsObject *>((a1)[i_]), IF_IPhysicsObject);
+        for (size_t i_ = 0; i_ < a1_n; ++i_) xb::gptr<uint32_t>(a1_g)[i_] = 0;
         c.u32(a1_g);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
@@ -3171,9 +3171,9 @@ static uint32_t g2h_IPhysicsObjectPairHash_0_7(x86b_thread *t, void *) {
     auto *p0 = xb::gptr<void>(xb::arg(t, 0));
     auto p1 = (int32_t)(xb::arg(t, 1));
     uint32_t *p2_g = xb::gptr<uint32_t>(xb::arg(t, 2));
-    size_t p2_n = p2_g ? (size_t)1 : 0;
+    size_t p2_n = p2_g ? (size_t)((int32_t)xb::arg(t, 1)) : 0;
     xb::Temp<xb_id<void *>> p2(p2_n);
-    for (size_t i_ = 0; i_ < p2_n; ++i_) p2[i_] = (xb_id<void *>)xb::opaque_to_host(p2_g[i_], nullptr);
+    for (size_t i_ = 0; i_ < p2_n; ++i_) p2[i_] = nullptr;
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsObjectPairHash *>(self)->GetPairListForObject(p0, (int)p1, (p2_g ? p2.data() : nullptr))));
         for (size_t i_ = 0; i_ < p2_n; ++i_) p2_g[i_] = xb::opaque_to_guest((const void *)(p2[i_]), nullptr);
@@ -3237,9 +3237,9 @@ struct HP_IPhysicsObjectPairHash final : public ::IPhysicsObjectPairHash, public
         xb::Call c(this, 0, 7, "IPhysicsObjectPairHash::GetPairListForObject", false);
         c.ptr(c.inout((void *)a0, (a0 && (a1) > 0) ? (size_t)(a1) : 0));
         c.u32((uint32_t)a1);
-        size_t a2_n = a2 ? (size_t)1 : 0;
+        size_t a2_n = a2 ? (size_t)(a1) : 0;
         x86b_gptr a2_g = a2_n ? xb::Scratch::alloc(4 * a2_n, 4) : 0;
-        for (size_t i_ = 0; i_ < a2_n; ++i_) xb::gptr<uint32_t>(a2_g)[i_] = xb::opaque_to_guest((const void *)((a2)[i_]), nullptr);
+        for (size_t i_ = 0; i_ < a2_n; ++i_) xb::gptr<uint32_t>(a2_g)[i_] = 0;
         c.u32(a2_g);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;

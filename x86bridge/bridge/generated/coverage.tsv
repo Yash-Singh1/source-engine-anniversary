@@ -521,8 +521,8 @@ ICollideable	g2h	OBBMaxsPreScaled() const	auto
 ICollideable	g2h	OBBMins() const	auto	
 ICollideable	g2h	OBBMaxs() const	auto	
 ICollideable	g2h	WorldSpaceTriggerBounds(Vector *, Vector *) const	auto	
-ICollideable	g2h	TestCollision(const Ray_t &, unsigned int, trace_t &)	heuristic	
-ICollideable	g2h	TestHitboxes(const Ray_t &, unsigned int, trace_t &)	heuristic	
+ICollideable	g2h	TestCollision(const Ray_t &, unsigned int, trace_t &)	annotated	
+ICollideable	g2h	TestHitboxes(const Ray_t &, unsigned int, trace_t &)	annotated	
 ICollideable	g2h	GetCollisionModelIndex()	auto	
 ICollideable	g2h	GetCollisionModel()	auto	
 ICollideable	g2h	GetCollisionOrigin() const	auto	
@@ -541,8 +541,8 @@ ICollideable	h2g	OBBMaxsPreScaled() const	auto
 ICollideable	h2g	OBBMins() const	auto	
 ICollideable	h2g	OBBMaxs() const	auto	
 ICollideable	h2g	WorldSpaceTriggerBounds(Vector *, Vector *) const	auto	
-ICollideable	h2g	TestCollision(const Ray_t &, unsigned int, trace_t &)	heuristic	
-ICollideable	h2g	TestHitboxes(const Ray_t &, unsigned int, trace_t &)	heuristic	
+ICollideable	h2g	TestCollision(const Ray_t &, unsigned int, trace_t &)	annotated	
+ICollideable	h2g	TestHitboxes(const Ray_t &, unsigned int, trace_t &)	annotated	
 ICollideable	h2g	GetCollisionModelIndex()	auto	
 ICollideable	h2g	GetCollisionModel()	auto	
 ICollideable	h2g	GetCollisionOrigin() const	auto	
@@ -670,7 +670,7 @@ IDataCacheSection	g2h	GetStatus(DataCacheStatus_t *, DataCacheLimits_t *)	auto
 IDataCacheSection	g2h	EnsureCapacity(unsigned int, unsigned int)	auto	
 IDataCacheSection	g2h	Add(DataCacheClientID_t, const void *, unsigned int, DataCacheHandle_t *)	annotated	
 IDataCacheSection	g2h	Find(DataCacheClientID_t)	annotated	
-IDataCacheSection	g2h	Remove(DataCacheHandle_t, const void **, unsigned int *, bool)	heuristic	
+IDataCacheSection	g2h	Remove(DataCacheHandle_t, const void **, unsigned int *, bool)	annotated	
 IDataCacheSection	g2h	IsPresent(DataCacheHandle_t)	auto	
 IDataCacheSection	g2h	Lock(DataCacheHandle_t)	heuristic	
 IDataCacheSection	g2h	Unlock(DataCacheHandle_t)	auto	
@@ -719,15 +719,15 @@ IEngineSound	g2h	GetActiveSounds(CUtlVector<SndInfo_t> &)	unsupported	param 0 sn
 IEngineSound	g2h	PrecacheSentenceGroup(const char *)	auto	
 IEngineSound	g2h	NotifyBeginMoviePlayback()	auto	
 IEngineSound	g2h	NotifyEndMoviePlayback()	auto	
-IEngineTrace	g2h	GetPointContents(const Vector &, IHandleEntity **)	heuristic	
+IEngineTrace	g2h	GetPointContents(const Vector &, IHandleEntity **)	annotated	
 IEngineTrace	g2h	GetPointContents_Collideable(ICollideable *, const Vector &)	auto	
-IEngineTrace	g2h	ClipRayToEntity(const Ray_t &, unsigned int, IHandleEntity *, trace_t *)	heuristic	
-IEngineTrace	g2h	ClipRayToCollideable(const Ray_t &, unsigned int, ICollideable *, trace_t *)	heuristic	
-IEngineTrace	g2h	TraceRay(const Ray_t &, unsigned int, ITraceFilter *, trace_t *)	heuristic	
+IEngineTrace	g2h	ClipRayToEntity(const Ray_t &, unsigned int, IHandleEntity *, trace_t *)	annotated	
+IEngineTrace	g2h	ClipRayToCollideable(const Ray_t &, unsigned int, ICollideable *, trace_t *)	annotated	
+IEngineTrace	g2h	TraceRay(const Ray_t &, unsigned int, ITraceFilter *, trace_t *)	annotated	
 IEngineTrace	g2h	SetupLeafAndEntityListRay(const Ray_t &, CTraceListData &)	unsupported	param 1 traceData (CTraceListData &): polymorphic CTraceListData is not bridged
 IEngineTrace	g2h	SetupLeafAndEntityListBox(const Vector &, const Vector &, CTraceListData &)	unsupported	param 2 traceData (CTraceListData &): polymorphic CTraceListData is not bridged
 IEngineTrace	g2h	TraceRayAgainstLeafAndEntityList(const Ray_t &, CTraceListData &, unsigned int, ITraceFilter *, trace_t *)	unsupported	param 1 traceData (CTraceListData &): polymorphic CTraceListData is not bridged
-IEngineTrace	g2h	SweepCollideable(ICollideable *, const Vector &, const Vector &, const QAngle &, unsigned int, ITraceFilter *, trace_t *)	heuristic	
+IEngineTrace	g2h	SweepCollideable(ICollideable *, const Vector &, const Vector &, const QAngle &, unsigned int, ITraceFilter *, trace_t *)	annotated	
 IEngineTrace	g2h	EnumerateEntities(const Vector &, const Vector &, IEntityEnumerator *)	auto	
 IEngineTrace	g2h	EnumerateEntities(const Ray_t &, bool, IEntityEnumerator *)	auto	
 IEngineTrace	g2h	GetCollideable(IHandleEntity *)	auto	
@@ -795,7 +795,7 @@ IFileSystem	g2h	AsyncRemoveFetcher(IAsyncFileFetch *)	auto
 IFileSystem	g2h	AsyncBeginRead(const char *, FSAsyncFile_t *)	heuristic	
 IFileSystem	g2h	AsyncEndRead(FSAsyncFile_t)	auto	
 IFileSystem	g2h	AsyncFinish(FSAsyncControl_t, bool)	auto	
-IFileSystem	g2h	AsyncGetResult(FSAsyncControl_t, void **, int *)	heuristic	
+IFileSystem	g2h	AsyncGetResult(FSAsyncControl_t, void **, int *)	annotated	
 IFileSystem	g2h	AsyncAbort(FSAsyncControl_t)	auto	
 IFileSystem	g2h	AsyncStatus(FSAsyncControl_t)	auto	
 IFileSystem	g2h	AsyncSetPriority(FSAsyncControl_t, int)	auto	
@@ -839,7 +839,7 @@ IFileSystem	g2h	GetPathIndex(const FileNameHandle_t &)	auto
 IFileSystem	g2h	GetPathTime(const char *, const char *)	heuristic	
 IFileSystem	g2h	GetDVDMode()	auto	
 IFileSystem	g2h	EnableWhitelistFileTracking(bool, bool, bool)	auto	
-IFileSystem	g2h	RegisterFileWhitelist(IPureServerWhitelist *, IFileList **)	heuristic	
+IFileSystem	g2h	RegisterFileWhitelist(IPureServerWhitelist *, IFileList **)	annotated	
 IFileSystem	g2h	MarkAllCRCsUnverified()	auto	
 IFileSystem	g2h	CacheFileCRCs(const char *, ECacheCRCType, IFileList *)	auto	
 IFileSystem	g2h	CheckCachedFileHash(const char *, const char *, int, FileHash_t *)	heuristic	
@@ -1722,7 +1722,7 @@ IMatSystemSurface	g2h	HandleInputEvent(const InputEvent_t &)	auto
 IMatSystemSurface	g2h	Set3DPaintTempRenderTarget(const char *)	auto	
 IMatSystemSurface	g2h	Reset3DPaintTempRenderTarget()	auto	
 IMatSystemSurface	g2h	DrawGetTextureMaterial(int)	auto	
-IMatSystemSurface	g2h	GetFullscreenViewportAndRenderTarget(int &, int &, int &, int &, ITexture **)	heuristic	
+IMatSystemSurface	g2h	GetFullscreenViewportAndRenderTarget(int &, int &, int &, int &, ITexture **)	annotated	
 IMatSystemSurface	g2h	SetFullscreenViewportAndRenderTarget(int, int, int, int, ITexture *)	auto	
 IMaterial	g2h	GetName() const	auto	
 IMaterial	g2h	GetTextureGroupName() const	auto	
@@ -1897,7 +1897,7 @@ IMaterialSystem	g2h	RemoveRestoreFunc(MaterialBufferRestoreFunc_t)	auto
 IMaterialSystem	g2h	ResetTempHWMemory(bool)	auto	
 IMaterialSystem	g2h	HandleDeviceLost()	auto	
 IMaterialSystem	g2h	ShaderCount() const	auto	
-IMaterialSystem	g2h	GetShaders(int, int, IShader **) const	heuristic	
+IMaterialSystem	g2h	GetShaders(int, int, IShader **) const	annotated	
 IMaterialSystem	g2h	ShaderFlagCount() const	auto	
 IMaterialSystem	g2h	ShaderFlagName(int) const	auto	
 IMaterialSystem	g2h	GetShaderFallback(const char *, char *, int)	heuristic	
@@ -2095,7 +2095,7 @@ IMaterialSystemStub	g2h	RemoveRestoreFunc(MaterialBufferRestoreFunc_t)	auto
 IMaterialSystemStub	g2h	ResetTempHWMemory(bool)	auto	
 IMaterialSystemStub	g2h	HandleDeviceLost()	auto	
 IMaterialSystemStub	g2h	ShaderCount() const	auto	
-IMaterialSystemStub	g2h	GetShaders(int, int, IShader **) const	heuristic	
+IMaterialSystemStub	g2h	GetShaders(int, int, IShader **) const	annotated	
 IMaterialSystemStub	g2h	ShaderFlagCount() const	auto	
 IMaterialSystemStub	g2h	ShaderFlagName(int) const	auto	
 IMaterialSystemStub	g2h	GetShaderFallback(const char *, char *, int)	heuristic	
@@ -2445,7 +2445,7 @@ IPhysicsCollision	g2h	SetConvexGameData(CPhysConvex *, unsigned int)	auto
 IPhysicsCollision	g2h	ConvexFree(CPhysConvex *)	auto	
 IPhysicsCollision	g2h	BBoxToConvex(const Vector &, const Vector &)	auto	
 IPhysicsCollision	g2h	ConvexFromConvexPolyhedron(const CPolyhedron &)	auto	
-IPhysicsCollision	g2h	ConvexesFromConvexPolygon(const Vector &, const Vector *, int, CPhysConvex **)	heuristic	
+IPhysicsCollision	g2h	ConvexesFromConvexPolygon(const Vector &, const Vector *, int, CPhysConvex **)	annotated	
 IPhysicsCollision	g2h	PolysoupCreate()	auto	
 IPhysicsCollision	g2h	PolysoupDestroy(CPhysPolysoup *)	auto	
 IPhysicsCollision	g2h	PolysoupAddTriangle(CPhysPolysoup *, const Vector &, const Vector &, const Vector &, int)	auto	
@@ -2466,11 +2466,11 @@ IPhysicsCollision	g2h	CollideGetOrthographicAreas(const CPhysCollide *)	auto
 IPhysicsCollision	g2h	CollideSetOrthographicAreas(CPhysCollide *, const Vector &)	auto	
 IPhysicsCollision	g2h	CollideIndex(const CPhysCollide *)	auto	
 IPhysicsCollision	g2h	BBoxToCollide(const Vector &, const Vector &)	auto	
-IPhysicsCollision	g2h	GetConvexesUsedInCollideable(const CPhysCollide *, CPhysConvex **, int)	heuristic	
-IPhysicsCollision	g2h	TraceBox(const Ray_t &, unsigned int, IConvexInfo *, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)	heuristic	
-IPhysicsCollision	g2h	TraceBox(const Ray_t &, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)	heuristic	
-IPhysicsCollision	g2h	TraceBox(const Vector &, const Vector &, const Vector &, const Vector &, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)	heuristic	
-IPhysicsCollision	g2h	TraceCollide(const Vector &, const Vector &, const CPhysCollide *, const QAngle &, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)	heuristic	
+IPhysicsCollision	g2h	GetConvexesUsedInCollideable(const CPhysCollide *, CPhysConvex **, int)	annotated	
+IPhysicsCollision	g2h	TraceBox(const Ray_t &, unsigned int, IConvexInfo *, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)	annotated	
+IPhysicsCollision	g2h	TraceBox(const Ray_t &, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)	annotated	
+IPhysicsCollision	g2h	TraceBox(const Vector &, const Vector &, const Vector &, const Vector &, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)	annotated	
+IPhysicsCollision	g2h	TraceCollide(const Vector &, const Vector &, const CPhysCollide *, const QAngle &, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)	annotated	
 IPhysicsCollision	g2h	IsBoxIntersectingCone(const Vector &, const Vector &, const truncatedcone_t &)	auto	
 IPhysicsCollision	g2h	VCollideLoad(vcollide_t *, int, const char *, int, bool)	annotated	
 IPhysicsCollision	g2h	VCollideUnload(vcollide_t *)	annotated	
@@ -2623,8 +2623,8 @@ IPhysicsEnvironment	g2h	PreRestore(const physprerestoreparams_t &)	annotated
 IPhysicsEnvironment	g2h	Restore(const physrestoreparams_t &)	annotated	
 IPhysicsEnvironment	g2h	PostRestore()	auto	
 IPhysicsEnvironment	g2h	IsCollisionModelUsed(CPhysCollide *) const	auto	
-IPhysicsEnvironment	g2h	TraceRay(const Ray_t &, unsigned int, IPhysicsTraceFilter *, trace_t *)	heuristic	
-IPhysicsEnvironment	g2h	SweepCollideable(const CPhysCollide *, const Vector &, const Vector &, const QAngle &, unsigned int, IPhysicsTraceFilter *, trace_t *)	heuristic	
+IPhysicsEnvironment	g2h	TraceRay(const Ray_t &, unsigned int, IPhysicsTraceFilter *, trace_t *)	annotated	
+IPhysicsEnvironment	g2h	SweepCollideable(const CPhysCollide *, const Vector &, const Vector &, const QAngle &, unsigned int, IPhysicsTraceFilter *, trace_t *)	annotated	
 IPhysicsEnvironment	g2h	GetPerformanceSettings(physics_performanceparams_t *) const	auto	
 IPhysicsEnvironment	g2h	SetPerformanceSettings(const physics_performanceparams_t *)	auto	
 IPhysicsEnvironment	g2h	ReadStats(physics_stats_t *)	auto	
@@ -2689,8 +2689,8 @@ IPhysicsEnvironment	h2g	PreRestore(const physprerestoreparams_t &)	heuristic
 IPhysicsEnvironment	h2g	Restore(const physrestoreparams_t &)	unsupported	param 0 params (const physrestoreparams_t &): physrestoreparams_t with different layout: physrestoreparams_t::ppObject (void **) cannot be converted
 IPhysicsEnvironment	h2g	PostRestore()	auto	
 IPhysicsEnvironment	h2g	IsCollisionModelUsed(CPhysCollide *) const	auto	
-IPhysicsEnvironment	h2g	TraceRay(const Ray_t &, unsigned int, IPhysicsTraceFilter *, trace_t *)	heuristic	
-IPhysicsEnvironment	h2g	SweepCollideable(const CPhysCollide *, const Vector &, const Vector &, const QAngle &, unsigned int, IPhysicsTraceFilter *, trace_t *)	heuristic	
+IPhysicsEnvironment	h2g	TraceRay(const Ray_t &, unsigned int, IPhysicsTraceFilter *, trace_t *)	annotated	
+IPhysicsEnvironment	h2g	SweepCollideable(const CPhysCollide *, const Vector &, const Vector &, const QAngle &, unsigned int, IPhysicsTraceFilter *, trace_t *)	annotated	
 IPhysicsEnvironment	h2g	GetPerformanceSettings(physics_performanceparams_t *) const	auto	
 IPhysicsEnvironment	h2g	SetPerformanceSettings(const physics_performanceparams_t *)	auto	
 IPhysicsEnvironment	h2g	ReadStats(physics_stats_t *)	auto	
@@ -2740,18 +2740,18 @@ IPhysicsFrictionSnapshot	h2g	MarkContactForDelete()	auto
 IPhysicsFrictionSnapshot	h2g	DeleteAllMarkedContacts(bool)	auto	
 IPhysicsFrictionSnapshot	h2g	NextFrictionData()	auto	
 IPhysicsFrictionSnapshot	h2g	GetFrictionCoefficient()	auto	
-IPhysicsGameTrace	g2h	VehicleTraceRay(const Ray_t &, void *, trace_t *)	heuristic	
-IPhysicsGameTrace	g2h	VehicleTraceRayWithWater(const Ray_t &, void *, trace_t *)	heuristic	
+IPhysicsGameTrace	g2h	VehicleTraceRay(const Ray_t &, void *, trace_t *)	annotated	
+IPhysicsGameTrace	g2h	VehicleTraceRayWithWater(const Ray_t &, void *, trace_t *)	annotated	
 IPhysicsGameTrace	g2h	VehiclePointInWater(const Vector &)	auto	
-IPhysicsGameTrace	h2g	VehicleTraceRay(const Ray_t &, void *, trace_t *)	heuristic	
-IPhysicsGameTrace	h2g	VehicleTraceRayWithWater(const Ray_t &, void *, trace_t *)	heuristic	
+IPhysicsGameTrace	h2g	VehicleTraceRay(const Ray_t &, void *, trace_t *)	annotated	
+IPhysicsGameTrace	h2g	VehicleTraceRayWithWater(const Ray_t &, void *, trace_t *)	annotated	
 IPhysicsGameTrace	h2g	VehiclePointInWater(const Vector &)	auto	
 IPhysicsMotionController	g2h	~	dtor	guest destructor call is ignored
 IPhysicsMotionController	g2h	SetEventHandler(IMotionEvent *)	auto	
 IPhysicsMotionController	g2h	AttachObject(IPhysicsObject *, bool)	auto	
 IPhysicsMotionController	g2h	DetachObject(IPhysicsObject *)	auto	
 IPhysicsMotionController	g2h	CountObjects()	auto	
-IPhysicsMotionController	g2h	GetObjects(IPhysicsObject **)	heuristic	
+IPhysicsMotionController	g2h	GetObjects(IPhysicsObject **)	annotated	
 IPhysicsMotionController	g2h	ClearObjects()	auto	
 IPhysicsMotionController	g2h	WakeObjects()	auto	
 IPhysicsMotionController	g2h	SetPriority(IPhysicsMotionController::priority_t)	auto	
@@ -2759,7 +2759,7 @@ IPhysicsMotionController	h2g	SetEventHandler(IMotionEvent *)	auto
 IPhysicsMotionController	h2g	AttachObject(IPhysicsObject *, bool)	auto	
 IPhysicsMotionController	h2g	DetachObject(IPhysicsObject *)	auto	
 IPhysicsMotionController	h2g	CountObjects()	auto	
-IPhysicsMotionController	h2g	GetObjects(IPhysicsObject **)	heuristic	
+IPhysicsMotionController	h2g	GetObjects(IPhysicsObject **)	annotated	
 IPhysicsMotionController	h2g	ClearObjects()	auto	
 IPhysicsMotionController	h2g	WakeObjects()	auto	
 IPhysicsMotionController	h2g	SetPriority(IPhysicsMotionController::priority_t)	auto	
@@ -2829,7 +2829,7 @@ IPhysicsObject	g2h	CalculateForceOffset(const Vector &, const Vector &, Vector *
 IPhysicsObject	g2h	CalculateVelocityOffset(const Vector &, const Vector &, Vector *, AngularImpulse *) const	auto	
 IPhysicsObject	g2h	CalculateLinearDrag(const Vector &) const	auto	
 IPhysicsObject	g2h	CalculateAngularDrag(const Vector &) const	auto	
-IPhysicsObject	g2h	GetContactPoint(Vector *, IPhysicsObject **) const	heuristic	
+IPhysicsObject	g2h	GetContactPoint(Vector *, IPhysicsObject **) const	annotated	
 IPhysicsObject	g2h	SetShadow(float, float, bool, bool)	auto	
 IPhysicsObject	g2h	UpdateShadow(const Vector &, const QAngle &, bool, float)	auto	
 IPhysicsObject	g2h	GetShadowPosition(Vector *, QAngle *) const	auto	
@@ -2910,7 +2910,7 @@ IPhysicsObject	h2g	CalculateForceOffset(const Vector &, const Vector &, Vector *
 IPhysicsObject	h2g	CalculateVelocityOffset(const Vector &, const Vector &, Vector *, AngularImpulse *) const	auto	
 IPhysicsObject	h2g	CalculateLinearDrag(const Vector &) const	auto	
 IPhysicsObject	h2g	CalculateAngularDrag(const Vector &) const	auto	
-IPhysicsObject	h2g	GetContactPoint(Vector *, IPhysicsObject **) const	heuristic	
+IPhysicsObject	h2g	GetContactPoint(Vector *, IPhysicsObject **) const	annotated	
 IPhysicsObject	h2g	SetShadow(float, float, bool, bool)	auto	
 IPhysicsObject	h2g	UpdateShadow(const Vector &, const QAngle &, bool, float)	auto	
 IPhysicsObject	h2g	GetShadowPosition(Vector *, QAngle *) const	auto	
@@ -2937,14 +2937,14 @@ IPhysicsObjectPairHash	g2h	IsObjectPairInHash(void *, void *)	heuristic
 IPhysicsObjectPairHash	g2h	RemoveAllPairsForObject(void *)	heuristic	
 IPhysicsObjectPairHash	g2h	IsObjectInHash(void *)	heuristic	
 IPhysicsObjectPairHash	g2h	GetPairCountForObject(void *)	heuristic	
-IPhysicsObjectPairHash	g2h	GetPairListForObject(void *, int, void **)	heuristic	
+IPhysicsObjectPairHash	g2h	GetPairListForObject(void *, int, void **)	annotated	
 IPhysicsObjectPairHash	h2g	AddObjectPair(void *, void *)	heuristic	
 IPhysicsObjectPairHash	h2g	RemoveObjectPair(void *, void *)	heuristic	
 IPhysicsObjectPairHash	h2g	IsObjectPairInHash(void *, void *)	heuristic	
 IPhysicsObjectPairHash	h2g	RemoveAllPairsForObject(void *)	heuristic	
 IPhysicsObjectPairHash	h2g	IsObjectInHash(void *)	heuristic	
 IPhysicsObjectPairHash	h2g	GetPairCountForObject(void *)	heuristic	
-IPhysicsObjectPairHash	h2g	GetPairListForObject(void *, int, void **)	heuristic	
+IPhysicsObjectPairHash	h2g	GetPairListForObject(void *, int, void **)	annotated	
 IPhysicsPlayerController	g2h	~	dtor	guest destructor call is ignored
 IPhysicsPlayerController	g2h	Update(const Vector &, const Vector &, float, bool, IPhysicsObject *)	auto	
 IPhysicsPlayerController	g2h	SetEventHandler(IPhysicsPlayerControllerEvent *)	auto	
@@ -3144,7 +3144,7 @@ IQueuedLoader	g2h	AddMapResource(const char *)	auto
 IQueuedLoader	g2h	DynamicLoadMapResource(const char *, DynamicResourceCallback_t, void *, void *)	heuristic	
 IQueuedLoader	g2h	QueueDynamicLoadFunctor(CFunctor *)	unsupported	param 0 pFunctor (CFunctor *): polymorphic CFunctor is not bridged
 IQueuedLoader	g2h	CompleteDynamicLoad()	auto	
-IQueuedLoader	g2h	ClaimAnonymousJob(const char *, void **, int *, LoaderError_t *)	heuristic	
+IQueuedLoader	g2h	ClaimAnonymousJob(const char *, void **, int *, LoaderError_t *)	annotated	
 IQueuedLoader	g2h	ClaimAnonymousJob(const char *, QueuedLoaderCallback_t, void *, void *)	heuristic	
 IQueuedLoader	g2h	IsMapLoading() const	auto	
 IQueuedLoader	g2h	IsSameMapLoading() const	auto	
@@ -3191,7 +3191,7 @@ IRestore	h2g	ReadTick(int *, int, int)	heuristic
 IRestore	h2g	ReadPositionVector(Vector *)	auto	
 IRestore	h2g	ReadPositionVector(Vector *, int, int)	heuristic	
 IRestore	h2g	ReadFunction(datamap_t *, inputfunc_t **, int, int)	unsupported	param 1 pValue (inputfunc_t **): pointer to pointer inputfunc_t ** needs an annotation
-IRestore	h2g	ReadEntityPtr(CBaseEntity **, int, int)	heuristic	
+IRestore	h2g	ReadEntityPtr(CBaseEntity **, int, int)	annotated	
 IRestore	h2g	ReadEdictPtr(edict_t **, int, int)	unsupported	param 0 ppEdict (edict_t **): array of mirrored edict_t pointers
 IRestore	h2g	ReadEHandle(EHANDLE *, int, int)	unsupported	param 0 pEHandle (EHANDLE *): uninstantiated template CHandle<CBaseEntity>
 IRestore	h2g	ReadVMatrix(VMatrix *, int, int)	heuristic	
@@ -3733,7 +3733,7 @@ ISpatialQuery	g2h	EnumerateLeavesInBox(const Vector &, const Vector &, ISpatialL
 ISpatialQuery	g2h	EnumerateLeavesInSphere(const Vector &, float, ISpatialLeafEnumerator *, int)	annotated+loose	
 ISpatialQuery	g2h	EnumerateLeavesAlongRay(const Ray_t &, ISpatialLeafEnumerator *, int)	annotated+loose	
 IStaticPropMgrClient	g2h	CreateVPhysicsRepresentations(IPhysicsEnvironment *, IVPhysicsKeyHandler *, void *)	heuristic	
-IStaticPropMgrClient	g2h	TraceRayAgainstStaticProp(const Ray_t &, int, trace_t &)	heuristic	
+IStaticPropMgrClient	g2h	TraceRayAgainstStaticProp(const Ray_t &, int, trace_t &)	annotated	
 IStaticPropMgrClient	g2h	IsStaticProp(CBaseHandle) const	annotated	
 IStaticPropMgrClient	g2h	IsStaticProp(IHandleEntity *) const	auto	
 IStaticPropMgrClient	g2h	GetStaticPropByIndex(int)	auto	
@@ -3748,7 +3748,7 @@ IStaticPropMgrClient	g2h	GetAllStaticPropsInOBB(const Vector &, const Vector &, 
 IStaticPropMgrClient	g2h	DrawStaticProps(IClientRenderable **, int, bool, bool)	heuristic	
 IStaticPropMgrClient	g2h	AddColorDecalToStaticProp(const Vector &, const Vector &, int, int, bool, trace_t &, bool, Color)	heuristic	
 IStaticPropMgrServer	g2h	CreateVPhysicsRepresentations(IPhysicsEnvironment *, IVPhysicsKeyHandler *, void *)	heuristic	
-IStaticPropMgrServer	g2h	TraceRayAgainstStaticProp(const Ray_t &, int, trace_t &)	heuristic	
+IStaticPropMgrServer	g2h	TraceRayAgainstStaticProp(const Ray_t &, int, trace_t &)	annotated	
 IStaticPropMgrServer	g2h	IsStaticProp(CBaseHandle) const	annotated	
 IStaticPropMgrServer	g2h	IsStaticProp(IHandleEntity *) const	auto	
 IStaticPropMgrServer	g2h	GetStaticPropByIndex(int)	auto	
@@ -3799,8 +3799,8 @@ IStudioRender	g2h	ClearAllShadows()	auto
 IStudioRender	g2h	ComputeModelLod(studiohwdata_t *, float, float *)	heuristic	
 IStudioRender	g2h	GetPerfStats(DrawModelResults_t *, const DrawModelInfo_t &, CUtlBuffer *) const	unsupported	param 0 pResults (DrawModelResults_t *): DrawModelResults_t with different layout: template CUtlVectorFixed<IMaterial *, 8>
 IStudioRender	g2h	GetTriangles(const DrawModelInfo_t &, matrix3x4_t *, GetTriangles_Output_t &)	unsupported	param 2 out (GetTriangles_Output_t &): GetTriangles_Output_t with different layout: template CUtlVector<GetTriangles_MaterialBatch_t>
-IStudioRender	g2h	GetMaterialList(studiohdr_t *, int, IMaterial **)	heuristic	
-IStudioRender	g2h	GetMaterialListFromBodyAndSkin(MDLHandle_t, int, int, int, IMaterial **)	heuristic	
+IStudioRender	g2h	GetMaterialList(studiohdr_t *, int, IMaterial **)	annotated	
+IStudioRender	g2h	GetMaterialListFromBodyAndSkin(MDLHandle_t, int, int, int, IMaterial **)	annotated	
 IStudioRender	g2h	DrawModelArray(const DrawModelInfo_t &, int, model_array_instance_t *, int, int)	heuristic	
 ITexture	g2h	GetName() const	auto	
 ITexture	g2h	GetMappingWidth() const	auto	
@@ -4184,7 +4184,7 @@ IVModelInfo	g2h	IsTranslucent(const model_t *) const	auto
 IVModelInfo	g2h	IsTranslucentTwoPass(const model_t *) const	auto	
 IVModelInfo	g2h	RecomputeTranslucency(const model_t *, int, int, void *, float)	annotated	
 IVModelInfo	g2h	GetModelMaterialCount(const model_t *) const	auto	
-IVModelInfo	g2h	GetModelMaterials(const model_t *, int, IMaterial **)	heuristic	
+IVModelInfo	g2h	GetModelMaterials(const model_t *, int, IMaterial **)	annotated	
 IVModelInfo	g2h	IsModelVertexLit(const model_t *) const	auto	
 IVModelInfo	g2h	GetModelKeyValueText(const model_t *)	auto	
 IVModelInfo	g2h	GetModelKeyValue(const model_t *, CUtlBuffer &)	annotated	
@@ -4242,7 +4242,7 @@ IVModelInfoClient	g2h	IsTranslucent(const model_t *) const	auto
 IVModelInfoClient	g2h	IsTranslucentTwoPass(const model_t *) const	auto	
 IVModelInfoClient	g2h	RecomputeTranslucency(const model_t *, int, int, void *, float)	annotated	
 IVModelInfoClient	g2h	GetModelMaterialCount(const model_t *) const	auto	
-IVModelInfoClient	g2h	GetModelMaterials(const model_t *, int, IMaterial **)	heuristic	
+IVModelInfoClient	g2h	GetModelMaterials(const model_t *, int, IMaterial **)	annotated	
 IVModelInfoClient	g2h	IsModelVertexLit(const model_t *) const	auto	
 IVModelInfoClient	g2h	GetModelKeyValueText(const model_t *)	auto	
 IVModelInfoClient	g2h	GetModelKeyValue(const model_t *, CUtlBuffer &)	annotated	
@@ -4763,7 +4763,7 @@ vgui::IHTML	g2h	ViewSource()	auto
 vgui::IHTML	g2h	Copy()	auto	
 vgui::IHTML	g2h	Paste()	auto	
 vgui::IHTML	g2h	IsIERender()	auto	
-vgui::IHTML	g2h	GetIDispatchPtr(void **)	heuristic	
+vgui::IHTML	g2h	GetIDispatchPtr(void **)	annotated	
 vgui::IHTML	g2h	GetHTMLScroll(int &, int &)	auto	
 vgui::IHTML	h2g	OpenURL(const char *)	auto	
 vgui::IHTML	h2g	StopLoading()	auto	
@@ -4810,7 +4810,7 @@ vgui::IHTML	h2g	ViewSource()	auto
 vgui::IHTML	h2g	Copy()	auto	
 vgui::IHTML	h2g	Paste()	auto	
 vgui::IHTML	h2g	IsIERender()	auto	
-vgui::IHTML	h2g	GetIDispatchPtr(void **)	heuristic	
+vgui::IHTML	h2g	GetIDispatchPtr(void **)	annotated	
 vgui::IHTML	h2g	GetHTMLScroll(int &, int &)	auto	
 vgui::IHTMLEvents	h2g	Obsolete_OnStartURL(const char *, const char *, bool)	auto	
 vgui::IHTMLEvents	h2g	Obsolete_OnFinishURL(const char *)	auto	
