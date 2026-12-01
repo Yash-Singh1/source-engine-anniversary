@@ -1,0 +1,32 @@
+# Annotations for bridge/gen/generate.py. Format (see docs/native-abi-adapters.md):
+#   mirror <Type>...                      object kept in the mod's 32-bit layout in the guest window
+#   type <typedef|record|record*> <policy> [k=v]   policy for every use of a type
+#   iface <Name> dir=g2h|h2g|both|none    override the direction closure
+#   <Iface>::<method>[(<signature>)] <target> <policy> [k=v]
+#        target: ret | <param name> | #<index> | method
+#        policy: opaque string wstring buf podptr wbuf mirror factory iface iface_by_name handle int skip
+#                unsupported; method-level: retire param=<name>|this
+#
+# ---- types the layouts lane keeps in guest layout (docs/native-abi-layouts.md) ----
+mirror ConVar ConCommand ConCommandBase IConVar CCommand KeyValues bf_write bf_read
+mirror CGlobalVars CGlobalVarsBase edict_t CBaseEdict
+#
+# ---- typedef policies ----
+type CreateInterfaceFn factory
+type FileHandle_t opaque
+type FileFindHandle_t int
+type HANDLE opaque
+type vgui::VPANEL handle domain=vpanel
+type VPANEL handle domain=vpanel
+type vgui::HFont int
+type vgui::HCursor int
+type vgui::HTexture int
+type vgui::HScheme int
+type vgui::HPanel int
+type vgui::HContext int
+type uintp int
+type intp int
+type size_t int
+#
+# ---- methods ----
+IAppSystem::QueryInterface ret iface_by_name name=pInterfaceName

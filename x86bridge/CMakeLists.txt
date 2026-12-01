@@ -89,3 +89,6 @@ if(X86B_BUILD_TESTS)
              "${CMAKE_CURRENT_SOURCE_DIR}/runner/test_stage.py" "$<TARGET_FILE:x86bridge-run>")
   endif()
 endif()
+
+# Source interface adapters (generated) and their runtime; after tests/ for the guest toolchain.
+add_subdirectory(bridge)

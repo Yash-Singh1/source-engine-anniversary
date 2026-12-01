@@ -1,0 +1,9 @@
+#pragma once
+namespace std {
+template<class T> struct remove_reference { using type = T; };
+template<class T> struct remove_reference<T&> { using type = T; };
+template<class T> struct remove_reference<T&&> { using type = T; };
+template<class T> constexpr T&& forward(typename remove_reference<T>::type &x) noexcept { return static_cast<T&&>(x); }
+template<class T> constexpr T&& forward(typename remove_reference<T>::type &&x) noexcept { return static_cast<T&&>(x); }
+template<class T> constexpr typename remove_reference<T>::type&& move(T&& x) noexcept { return static_cast<typename remove_reference<T>::type&&>(x); }
+}

@@ -1,0 +1,5 @@
+interfaces bridged: 6 (g2h 5, h2g 6)
+g2h: 53 methods: auto 45, heuristic 3, annotated 3, unsupported 1, dtor 1
+h2g: 61 methods: auto 52, heuristic 4, annotated 4, unsupported 1
+top unsupported reasons:
+      2  function pointer void (*)(int) needs an annotation

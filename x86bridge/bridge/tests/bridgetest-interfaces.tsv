@@ -1,0 +1,7 @@
+# Test interfaces (see bridgetest.h). Same format as gen/interfaces.tsv.
+IBtHostService    g2h   BtHostService001     T
+IBtMulti          both  BtMulti001           T
+IBtBaseA          both  -                    T
+IBtBaseB          both  -                    T
+IBtGuestCallback  h2g   BtGuestCallback001   T
+IBtGuestRoot      h2g   BtGuestRoot001       T

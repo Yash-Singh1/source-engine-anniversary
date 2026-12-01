@@ -1,0 +1,1009 @@
+// Bridge runtime: proxy registry, guest arenas, marshalling helpers, factories, logging.
+#include "xb.h"
+
+#include <dlfcn.h>
+#include <mutex>
+#include <shared_mutex>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string>
+#include <unordered_map>
+#include <unordered_set>
+#include <vector>
+
+namespace x86b {
+bool symbolize(x86b_gptr address, char *out, size_t length); // core/x86bridge.cpp
+}
+
+namespace xb {
+
+alignas(16) unsigned char zero_block[4096];
+
+// ---- logging --------------------------------------------------------------------------------
+static std::atomic<void (*)(const char *)> g_log{nullptr};
+void set_log(void (*fn)(const char *)) { g_log.store(fn); }
+
+void log(const char *fmt, ...) {
+    char line[2048];
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(line, sizeof(line), fmt, ap);
+    va_end(ap);
+    if (auto fn = g_log.load()) fn(line);
+    else fprintf(stderr, "x86bridge: %s\n", line);
+}
+
+void describe_guest(x86b_gptr address, char *out, size_t length) {
+    if (!x86b::symbolize(address, out, length)) snprintf(out, length, "guest:0x%08x", address);
+}
+
+void describe_host(const void *address, char *out, size_t length) {
+    Dl_info info{};
+    if (address && dladdr(address, &info) && info.dli_fname) {
+        const char *base = strrchr(info.dli_fname, '/');
+        snprintf(out, length, "%s+0x%llx", base ? base + 1 : info.dli_fname,
+                 (unsigned long long)((const char *)address - (const char *)info.dli_fbase));
+    } else {
+        snprintf(out, length, "%p", address);
+    }
+}
+
+static x86b_gptr guest_return_address(x86b_thread *t) {
+    return *static_cast<uint32_t *>(x86b_host(x86b_get_reg(t, X86B_ESP)));
+}
+
+// ---- guest arena (proxies, vtables, interned strings) ---------------------------------------
+namespace {
+constexpr size_t ArenaChunk = 1 << 20;
+std::mutex g_arena_mutex;
+struct Chunk {
+    x86b_gptr base;
+    size_t size;
+};
+std::vector<Chunk> g_chunks;
+size_t g_arena_top = 0;
+std::atomic<uint64_t> g_proxy_low{~0ull}, g_proxy_high{0};
+
+x86b_gptr arena_alloc_locked(size_t n, size_t align) {
+    if (g_chunks.empty() || ((g_arena_top + align - 1) & ~(align - 1)) + n > g_chunks.back().size) {
+        size_t size = n > ArenaChunk ? (n + 0xffff) & ~size_t(0xffff) : ArenaChunk;
+        x86b_gptr base = x86b_map(0, size, X86B_PROT_R | X86B_PROT_W);
+        if (!base) {
+            log("guest arena: out of guest memory (%zu bytes)", size);
+            abort();
+        }
+        g_chunks.push_back({base, size});
+        g_arena_top = 0;
+        uint64_t lo = g_proxy_low.load(), hi = g_proxy_high.load();
+        if (base < lo) g_proxy_low.store(base);
+        if (base + size > hi) g_proxy_high.store(uint64_t(base) + size);
+    }
+    g_arena_top = (g_arena_top + align - 1) & ~(align - 1);
+    x86b_gptr g = g_chunks.back().base + x86b_gptr(g_arena_top);
+    g_arena_top += n;
+    return g;
+}
+} // namespace
+
+static x86b_gptr arena_alloc(size_t n, size_t align = 8) {
+    std::lock_guard lock(g_arena_mutex);
+    return arena_alloc_locked(n, align);
+}
+
+static bool in_arena(x86b_gptr g) {
+    if (g < g_proxy_low.load(std::memory_order_relaxed) || g >= g_proxy_high.load(std::memory_order_relaxed))
+        return false;
+    std::lock_guard lock(g_arena_mutex);
+    for (auto &c : g_chunks)
+        if (g >= c.base && g - c.base < c.size) return true;
+    return false;
+}
+
+// ---- versions ---------------------------------------------------------------------------------
+static std::mutex g_versions_mutex;
+static std::vector<VersionEntry> g_versions;
+
+void register_versions(const VersionEntry *entries, size_t count) {
+    std::lock_guard lock(g_versions_mutex);
+    g_versions.insert(g_versions.end(), entries, entries + count);
+}
+
+const IfaceInfo *iface_for_version(const char *version) {
+    if (!version) return nullptr;
+    std::lock_guard lock(g_versions_mutex);
+    size_t len = strlen(version);
+    for (auto &e : g_versions)
+        if (e.version[0] != '*' && strcmp(e.version, version) == 0) return e.iface;
+    for (auto &e : g_versions) {
+        if (e.version[0] != '*') continue;
+        size_t suffix = strlen(e.version + 1);
+        if (len > suffix && strcmp(version + len - suffix, e.version + 1) == 0) return e.iface;
+    }
+    return nullptr;
+}
+
+// ---- registry -------------------------------------------------------------------------------
+namespace {
+struct Key {
+    uint64_t addr;
+    const IfaceInfo *iface;
+    bool operator==(const Key &o) const { return addr == o.addr && iface == o.iface; }
+};
+struct KeyHash {
+    size_t operator()(const Key &k) const {
+        return std::hash<uint64_t>()(k.addr * 0x9E3779B97F4A7C15ull ^ uint64_t(uintptr_t(k.iface)));
+    }
+};
+struct Owner {
+    std::vector<Key> host_keys;  // keys in g_host_to_guest
+    std::vector<Key> guest_keys; // keys in g_guest_to_host
+};
+std::shared_mutex g_registry;
+std::unordered_map<Key, x86b_gptr, KeyHash> g_host_to_guest;
+std::unordered_map<Key, uint64_t, KeyHash> g_guest_to_host;
+std::unordered_map<ProxyRecord *, Owner> g_guest_proxies;
+std::unordered_map<HostProxy *, Owner> g_host_proxies;
+size_t g_retired = 0;
+std::mutex g_build_mutex;
+} // namespace
+
+static void build_vtables(const IfaceInfo *iface) {
+    if (iface->state->built.load(std::memory_order_acquire)) return;
+    std::lock_guard lock(g_build_mutex);
+    if (iface->state->built.load(std::memory_order_relaxed)) return;
+    for (uint32_t v = 0; v < iface->nvtables && v < 16; ++v) {
+        auto &vt = iface->vtables[v];
+        // One dword before the table stands for the complete object locator (none).
+        x86b_gptr table = arena_alloc(4 * (vt.count + 1), 8);
+        auto *words = static_cast<uint32_t *>(x86b_host(table));
+        words[0] = 0;
+        for (uint32_t i = 0; i < vt.count; ++i) {
+            auto &slot = vt.slots[i];
+            words[i + 1] = x86b_make_host_stub(slot.fn, const_cast<void *>(slot.ctx), slot.name);
+            if (!words[i + 1]) {
+                log("cannot create host stub for %s", slot.name);
+                abort();
+            }
+        }
+        iface->state->vtables[v] = table + 4;
+    }
+    iface->state->built.store(1, std::memory_order_release);
+}
+
+ProxyRecord *record_of(x86b_gptr complete) {
+    if (complete < 8 || !in_arena(complete - 8)) return nullptr;
+    ProxyRecord *rec;
+    memcpy(&rec, x86b_host(complete - 8), sizeof(rec));
+    std::shared_lock lock(g_registry);
+    auto it = g_guest_proxies.find(rec);
+    if (it == g_guest_proxies.end() || rec->guest != complete) return nullptr;
+    return rec;
+}
+
+static void add_pair_locked(Owner &owner, uint64_t host, x86b_gptr guest, const IfaceInfo *iface, bool force) {
+    Key hk{host, iface}, gk{guest, iface};
+    if (force || !g_host_to_guest.count(hk)) {
+        g_host_to_guest[hk] = guest;
+        owner.host_keys.push_back(hk);
+    }
+    if (force || !g_guest_to_host.count(gk)) {
+        g_guest_to_host[gk] = host;
+        owner.guest_keys.push_back(gk);
+    }
+}
+
+static void drop_owner_locked(Owner &owner) {
+    for (auto &k : owner.host_keys) g_host_to_guest.erase(k);
+    for (auto &k : owner.guest_keys) g_guest_to_host.erase(k);
+}
+
+x86b_gptr find_guest(void *host, const IfaceInfo *iface) {
+    std::shared_lock lock(g_registry);
+    auto it = g_host_to_guest.find({uint64_t(uintptr_t(host)), iface});
+    return it == g_host_to_guest.end() ? 0 : it->second;
+}
+
+void *find_host(x86b_gptr guest, const IfaceInfo *iface) {
+    std::shared_lock lock(g_registry);
+    auto it = g_guest_to_host.find({guest, iface});
+    return it == g_guest_to_host.end() ? nullptr : reinterpret_cast<void *>(uintptr_t(it->second));
+}
+
+x86b_gptr guest_of(void *host, const IfaceInfo *iface, const char *version) {
+    if (!host) return 0;
+    if (x86b_gptr g = find_guest(host, iface)) return g;
+    if (!iface->vtables || !iface->nvtables) {
+        log("no guest adapter for native %s %p (version %s)", iface->name, host, version ? version : "-");
+        return 0;
+    }
+    build_vtables(iface);
+    std::unique_lock lock(g_registry);
+    auto it = g_host_to_guest.find({uint64_t(uintptr_t(host)), iface});
+    if (it != g_host_to_guest.end()) return it->second;
+    x86b_gptr block;
+    {
+        std::lock_guard alock(g_arena_mutex);
+        block = arena_alloc_locked(8 + (iface->guest_size ? iface->guest_size : 4), 8);
+    }
+    x86b_gptr g = block + 8;
+    auto *rec = new ProxyRecord{host, iface, version, g, false};
+    memcpy(x86b_host(block), &rec, sizeof(rec));
+    for (uint32_t v = 0; v < iface->nvtables && v < 16; ++v)
+        *static_cast<uint32_t *>(x86b_host(g + iface->vtables[v].offset)) = iface->state->vtables[v];
+    auto &owner = g_guest_proxies[rec];
+    add_pair_locked(owner, uint64_t(uintptr_t(host)), g, iface, true);
+    for (uint32_t b = 0; b < iface->nbases; ++b) {
+        auto &base = iface->bases[b];
+        add_pair_locked(owner, uint64_t(uintptr_t(base.host_cast(host))), g + base.guest_offset, base.iface, false);
+    }
+    return g;
+}
+
+void *host_of(x86b_gptr guest, const IfaceInfo *iface) {
+    if (!guest) return nullptr;
+    if (void *h = find_host(guest, iface)) return h;
+    if (!iface->make_host) {
+        // A guest proxy passed back as a base type it was not registered under.
+        log("no host adapter for guest %s 0x%08x", iface->name, guest);
+        return nullptr;
+    }
+    std::unique_lock lock(g_registry);
+    auto it = g_guest_to_host.find({guest, iface});
+    if (it != g_guest_to_host.end()) return reinterpret_cast<void *>(uintptr_t(it->second));
+    HostProxy *base = nullptr;
+    void *h = iface->make_host(guest, &base);
+    auto &owner = g_host_proxies[base];
+    add_pair_locked(owner, uint64_t(uintptr_t(h)), guest, iface, true);
+    for (uint32_t b = 0; b < iface->nbases; ++b) {
+        auto &bi = iface->bases[b];
+        add_pair_locked(owner, uint64_t(uintptr_t(bi.host_cast(h))), guest + bi.guest_offset, bi.iface, false);
+    }
+    return h;
+}
+
+void retire_native(void *host, const IfaceInfo *iface) {
+    if (!host) return;
+    std::unique_lock lock(g_registry);
+    auto it = g_host_to_guest.find({uint64_t(uintptr_t(host)), iface});
+    if (it == g_host_to_guest.end()) return;
+    x86b_gptr g = it->second;
+    // Find the proxy that owns this entry.
+    for (auto pit = g_guest_proxies.begin(); pit != g_guest_proxies.end(); ++pit) {
+        auto &owner = pit->second;
+        bool match = false;
+        for (auto &k : owner.host_keys)
+            if (k.addr == uint64_t(uintptr_t(host)) && k.iface == iface) { match = true; break; }
+        if (!match) continue;
+        drop_owner_locked(owner);
+        ProxyRecord *rec = pit->first;
+        rec->dead = true;
+        rec->native = nullptr;
+        g_guest_proxies.erase(pit);
+        // The record stays allocated so a stale guest call reports instead of crashing.
+        static std::vector<ProxyRecord *> graveyard;
+        graveyard.push_back(rec);
+        ++g_retired;
+        return;
+    }
+    (void)g;
+}
+
+void retire_guest(x86b_gptr guest, const IfaceInfo *iface) {
+    if (!guest) return;
+    HostProxy *victim = nullptr;
+    {
+        std::unique_lock lock(g_registry);
+        auto it = g_guest_to_host.find({guest, iface});
+        if (it == g_guest_to_host.end()) return;
+        for (auto pit = g_host_proxies.begin(); pit != g_host_proxies.end(); ++pit) {
+            bool match = false;
+            for (auto &k : pit->second.guest_keys)
+                if (k.addr == guest && k.iface == iface) { match = true; break; }
+            if (!match) continue;
+            drop_owner_locked(pit->second);
+            victim = pit->first;
+            g_host_proxies.erase(pit);
+            ++g_retired;
+            break;
+        }
+    }
+    if (victim) {
+        victim->retired_ = true;
+        victim->iface_->destroy_host(victim);
+    }
+}
+
+void HostProxy::host_proxy_destroyed(void *, int dtor_this_offset, int dtor_slot) {
+    if (retired_) return;
+    {
+        std::unique_lock lock(g_registry);
+        auto it = g_host_proxies.find(this);
+        if (it != g_host_proxies.end()) {
+            drop_owner_locked(it->second);
+            g_host_proxies.erase(it);
+            ++g_retired;
+        }
+    }
+    if (dtor_slot >= 0) {
+        Call c(this, uint32_t(dtor_this_offset), uint32_t(dtor_slot), "~");
+        c.u32(1); // MSVC deleting destructor: flags = delete
+        c.run(X86B_RET_U32);
+    }
+}
+
+RegistryStats registry_stats() {
+    std::shared_lock lock(g_registry);
+    return {g_guest_proxies.size(), g_host_proxies.size(), g_host_to_guest.size() + g_guest_to_host.size(), g_retired};
+}
+
+// ---- g2h stub support -----------------------------------------------------------------------
+void *self_slow(x86b_thread *t, x86b_gptr g, uint32_t vfptr_offset, const char *method) {
+    ProxyRecord *rec = record_of(g - vfptr_offset);
+    if (!rec || rec->dead || !rec->native) {
+        char where[128];
+        describe_guest(guest_return_address(t), where, sizeof(where));
+        log("%s: called on %s proxy 0x%08x from %s", method, rec ? "a retired" : "an unknown", g, where);
+        return nullptr;
+    }
+    rec->iface->state->g2h_calls.fetch_add(1, std::memory_order_relaxed);
+    return rec->native;
+}
+
+static void zero_return(x86b_thread *t, RetKind ret, uint32_t sret) {
+    switch (ret) {
+    case RET_NONE: break;
+    case RET_U32: x86b_set_reg(t, X86B_EAX, 0); break;
+    case RET_U64: x86b_set_reg(t, X86B_EAX, 0); x86b_set_reg(t, X86B_EDX, 0); break;
+    case RET_FLOAT:
+    case RET_DOUBLE: x86b_set_st0(t, 0.0); break;
+    case RET_SRET: x86b_set_reg(t, X86B_EAX, sret); break;
+    }
+}
+
+uint32_t bad_this(x86b_thread *t, const char *, uint32_t pop, RetKind ret) {
+    zero_return(t, ret, ret == RET_SRET ? x86b_arg(t, 0) : 0);
+    return pop;
+}
+
+void exception_in_host(x86b_thread *t, const char *method) {
+    char where[128];
+    describe_guest(guest_return_address(t), where, sizeof(where));
+    log("%s: native C++ exception stopped at the bridge (called from %s)", method, where);
+}
+
+uint32_t g2h_unsupported(x86b_thread *t, void *ctx) {
+    auto *info = static_cast<const UnsupportedInfo *>(ctx);
+    uint32_t n = info->count ? info->count->fetch_add(1) : 0;
+    if (n < 4 || (n & (n - 1)) == 0) {
+        char where[128];
+        describe_guest(guest_return_address(t), where, sizeof(where));
+        x86b_gptr self = info->variadic ? x86b_arg(t, 0) : x86b_get_reg(t, X86B_ECX);
+        const char *version = nullptr;
+        for (uint32_t off = 0; off <= 64 && !version; off += 4)
+            if (auto *rec = record_of(self - off)) version = rec->version;
+        log("unsupported %s::%s (version %s, slot %u): %s; called from %s [%u calls]", info->iface, info->method,
+            version ? version : "?", info->slot, info->reason, where, n + 1);
+    }
+    uint32_t sret = info->ret == RET_SRET ? x86b_arg(t, info->variadic ? 1 : 0) : 0;
+    zero_return(t, info->ret, sret);
+    return info->variadic ? 0 : info->pop;
+}
+
+void h2g_unsupported(const char *iface, const char *method, const char *reason, const void *caller) {
+    static std::mutex m;
+    static std::unordered_map<std::string, uint32_t> counts;
+    uint32_t n;
+    {
+        std::lock_guard lock(m);
+        n = counts[std::string(iface) + "::" + method]++;
+    }
+    if (n < 4 || (n & (n - 1)) == 0) {
+        char where[128];
+        describe_host(caller, where, sizeof(where));
+        log("unsupported host call %s::%s: %s; called from %s [%u calls]", iface, method, reason, where, n + 1);
+    }
+}
+
+// ---- per-thread guest scratch ---------------------------------------------------------------
+namespace {
+struct ScratchArena {
+    x86b_gptr base = 0;
+    size_t size = 0, top = 0;
+    std::vector<std::pair<x86b_gptr, size_t>> big; // oversized allocations, freed at release
+    std::vector<size_t> big_marks;
+    ~ScratchArena() {
+        if (base) x86b_unmap(base, size);
+        for (auto &b : big) x86b_unmap(b.first, b.second);
+    }
+};
+thread_local ScratchArena t_scratch;
+constexpr size_t ScratchSize = 1 << 20;
+} // namespace
+
+Scratch::Scratch() : mark_(t_scratch.top) { t_scratch.big_marks.push_back(t_scratch.big.size()); }
+Scratch::~Scratch() {
+    t_scratch.top = mark_;
+    size_t keep = t_scratch.big_marks.back();
+    t_scratch.big_marks.pop_back();
+    while (t_scratch.big.size() > keep) {
+        x86b_unmap(t_scratch.big.back().first, t_scratch.big.back().second);
+        t_scratch.big.pop_back();
+    }
+}
+
+x86b_gptr Scratch::alloc(size_t n, size_t align) {
+    auto &s = t_scratch;
+    if (!s.base) {
+        s.base = x86b_map(0, ScratchSize, X86B_PROT_R | X86B_PROT_W);
+        s.size = ScratchSize;
+        if (!s.base) {
+            log("cannot map guest scratch");
+            abort();
+        }
+    }
+    size_t top = (s.top + align - 1) & ~(align - 1);
+    if (top + n > s.size || n > s.size / 4) {
+        size_t size = (n + 0xffff) & ~size_t(0xffff);
+        x86b_gptr g = x86b_map(0, size, X86B_PROT_R | X86B_PROT_W);
+        if (!g) {
+            log("cannot map %zu bytes of guest scratch", n);
+            abort();
+        }
+        s.big.push_back({g, size});
+        return g;
+    }
+    s.top = top + n;
+    return s.base + x86b_gptr(top);
+}
+
+// ---- strings ----------------------------------------------------------------------------------
+static std::mutex g_intern_mutex;
+static std::unordered_map<std::string, x86b_gptr> g_interned;
+static std::unordered_map<std::u16string, x86b_gptr> g_interned_w;
+
+x86b_gptr intern(const char *s) {
+    if (!s) return 0;
+    if (x86b_gptr g = x86b_guest(s)) return g;
+    std::lock_guard lock(g_intern_mutex);
+    auto it = g_interned.find(s);
+    if (it != g_interned.end()) return it->second;
+    size_t n = strlen(s) + 1;
+    x86b_gptr g = arena_alloc(n, 4);
+    memcpy(x86b_host(g), s, n);
+    g_interned.emplace(s, g);
+    if (g_interned.size() % 10000 == 0) log("interned %zu host strings for the guest", g_interned.size());
+    return g;
+}
+
+static std::u16string to_utf16(const wchar_t *s) {
+    std::u16string out;
+    for (; *s; ++s) {
+        uint32_t c = uint32_t(*s);
+        if (c >= 0x10000) {
+            c -= 0x10000;
+            out.push_back(char16_t(0xD800 + (c >> 10)));
+            out.push_back(char16_t(0xDC00 + (c & 0x3FF)));
+        } else {
+            out.push_back(char16_t(c));
+        }
+    }
+    return out;
+}
+
+// Decode up to `units` UTF-16 units (stop at NUL) into out (capacity cap wchar_t incl. NUL).
+static size_t from_utf16(const uint16_t *s, size_t units, wchar_t *out, size_t cap) {
+    size_t o = 0;
+    for (size_t i = 0; i < units && s[i] && o + 1 < cap; ++i) {
+        uint32_t c = s[i];
+        if (c >= 0xD800 && c < 0xDC00 && i + 1 < units && s[i + 1] >= 0xDC00 && s[i + 1] < 0xE000) {
+            c = 0x10000 + ((c - 0xD800) << 10) + (s[i + 1] - 0xDC00);
+            ++i;
+        }
+        out[o++] = wchar_t(c);
+    }
+    if (cap) out[o] = 0;
+    return o;
+}
+
+size_t wlen16(const uint16_t *s) {
+    size_t n = 0;
+    while (s[n]) ++n;
+    return n;
+}
+
+x86b_gptr intern_w(const wchar_t *s) {
+    if (!s) return 0;
+    auto u = to_utf16(s);
+    std::lock_guard lock(g_intern_mutex);
+    auto it = g_interned_w.find(u);
+    if (it != g_interned_w.end()) return it->second;
+    size_t bytes = (u.size() + 1) * 2;
+    x86b_gptr g = arena_alloc(bytes, 4);
+    memcpy(x86b_host(g), u.c_str(), bytes);
+    g_interned_w.emplace(u, g);
+    return g;
+}
+
+WStr::WStr(uint32_t guest) {
+    if (!guest) return;
+    auto *s = static_cast<const uint16_t *>(x86b_host(guest));
+    size_t n = wlen16(s);
+    ptr_ = n < 128 ? small_ : static_cast<wchar_t *>(malloc((n + 1) * sizeof(wchar_t)));
+    from_utf16(s, n, ptr_, n + 1);
+}
+WStr::~WStr() {
+    if (ptr_ && ptr_ != small_) free(ptr_);
+}
+
+WBuf::WBuf(uint32_t guest, size_t units) : guest_(guest), units_(units) {
+    if (!guest) return;
+    ptr_ = static_cast<wchar_t *>(calloc(units + 1, sizeof(wchar_t)));
+    from_utf16(static_cast<const uint16_t *>(x86b_host(guest)), units, ptr_, units + 1);
+}
+WBuf::~WBuf() {
+    if (!ptr_) return;
+    auto u = to_utf16(ptr_);
+    size_t n = u.size() < units_ ? u.size() : (units_ ? units_ - 1 : 0);
+    if (units_) {
+        memcpy(x86b_host(guest_), u.data(), n * 2);
+        static_cast<uint16_t *>(x86b_host(guest_))[n] = 0;
+    }
+    free(ptr_);
+}
+
+const wchar_t *wstr_from_guest_ring(uint32_t guest) {
+    if (!guest) return nullptr;
+    thread_local std::wstring ring[16];
+    thread_local unsigned next = 0;
+    auto &slot = ring[next++ & 15];
+    auto *s = static_cast<const uint16_t *>(x86b_host(guest));
+    size_t n = wlen16(s);
+    slot.assign(n + 1, L'\0');
+    from_utf16(s, n, slot.data(), n + 1);
+    return slot.c_str();
+}
+
+x86b_gptr ret_slot(const void *value, size_t size) {
+    thread_local x86b_gptr ring = 0;
+    thread_local size_t top = 0;
+    constexpr size_t RingSize = 64 * 1024;
+    if (!ring) ring = arena_alloc(RingSize, 16);
+    size = (size + 15) & ~size_t(15);
+    if (top + size > RingSize) top = 0;
+    x86b_gptr g = ring + x86b_gptr(top);
+    top += size;
+    memcpy(x86b_host(g), value, size);
+    return g;
+}
+
+// ---- opaque pointers and handles ------------------------------------------------------------
+namespace {
+std::mutex g_opaque_mutex;
+x86b_gptr g_opaque_base = 0;
+constexpr size_t OpaqueRegion = 16 << 20;
+std::unordered_map<const void *, x86b_gptr> g_opaque_tokens;
+std::vector<const void *> g_opaque_values;
+struct HandleDomain {
+    std::unordered_map<uint64_t, uint32_t> tokens;
+    std::vector<uint64_t> values;
+};
+std::unordered_map<std::string, HandleDomain> g_handles;
+} // namespace
+
+x86b_gptr opaque_to_guest(const void *host) {
+    if (!host) return 0;
+    if (x86b_gptr g = x86b_guest(host)) return g;
+    std::lock_guard lock(g_opaque_mutex);
+    auto it = g_opaque_tokens.find(host);
+    if (it != g_opaque_tokens.end()) return it->second;
+    if (!g_opaque_base) {
+        g_opaque_base = x86b_map(0, OpaqueRegion, 0);
+        if (!g_opaque_base) {
+            log("cannot reserve the opaque token region");
+            abort();
+        }
+    }
+    size_t index = g_opaque_values.size();
+    if ((index + 1) * 16 >= OpaqueRegion) {
+        log("opaque token region full");
+        abort();
+    }
+    x86b_gptr token = g_opaque_base + x86b_gptr(16 * (index + 1));
+    g_opaque_values.push_back(host);
+    g_opaque_tokens.emplace(host, token);
+    return token;
+}
+
+void *opaque_to_host(x86b_gptr guest) {
+    if (!guest) return nullptr;
+    if (g_opaque_base && guest >= g_opaque_base && guest - g_opaque_base < OpaqueRegion) {
+        std::lock_guard lock(g_opaque_mutex);
+        size_t index = (guest - g_opaque_base) / 16;
+        if (index >= 1 && index <= g_opaque_values.size()) return const_cast<void *>(g_opaque_values[index - 1]);
+        log("unknown opaque token 0x%08x", guest);
+        return nullptr;
+    }
+    return x86b_host(guest);
+}
+
+x86b_gptr mirror_to_guest(const void *host, const char *type) {
+    if (!host) return 0;
+    x86b_gptr g = x86b_guest(host);
+    if (!g) log("%s %p is not in the guest window; the engine must keep it in guest layout", type, host);
+    return g;
+}
+
+uint32_t handle_to_guest(uint64_t host, const char *domain) {
+    if (host == 0) return 0;
+    if (host == ~0ull || host == 0xFFFFFFFFull) return 0xFFFFFFFFu;
+    if (host < 0x80000000ull) return uint32_t(host);
+    std::lock_guard lock(g_opaque_mutex);
+    auto &d = g_handles[domain];
+    auto it = d.tokens.find(host);
+    if (it != d.tokens.end()) return it->second;
+    uint32_t token = 0x80000000u | uint32_t(d.values.size());
+    d.values.push_back(host);
+    d.tokens.emplace(host, token);
+    return token;
+}
+
+uint64_t handle_to_host(uint32_t guest, const char *domain) {
+    if (guest == 0xFFFFFFFFu) return ~0ull;
+    if (guest < 0x80000000u) return guest;
+    std::lock_guard lock(g_opaque_mutex);
+    auto &d = g_handles[domain];
+    uint32_t index = guest & 0x7FFFFFFFu;
+    if (index < d.values.size()) return d.values[index];
+    return guest;
+}
+
+uint32_t narrow(uint64_t v, bool is_signed, const char *what) {
+    bool fits = is_signed ? (int64_t(v) >= INT32_MIN && int64_t(v) <= INT32_MAX) : v <= 0xFFFFFFFFull;
+    if (!fits) {
+        static std::atomic<int> reported{0};
+        if (reported.fetch_add(1) < 16) log("%s: value 0x%llx does not fit the guest's 32-bit type", what, (unsigned long long)v);
+    }
+    return uint32_t(v);
+}
+
+// ---- factories ------------------------------------------------------------------------------
+x86b_gptr wrap_native_by_name(const char *name, void *native) {
+    if (!native) return 0;
+    const IfaceInfo *iface = iface_for_version(name);
+    if (!iface) {
+        log("factory: no adapter for interface %s; returning NULL to the mod", name ? name : "(null)");
+        return 0;
+    }
+    return guest_of(native, iface, name);
+}
+
+void *wrap_guest_by_name(const char *name, x86b_gptr guest) {
+    if (!guest) return nullptr;
+    const IfaceInfo *iface = iface_for_version(name);
+    if (!iface) {
+        log("factory: no adapter for mod interface %s; returning NULL to the engine", name ? name : "(null)");
+        return nullptr;
+    }
+    return host_of(guest, iface);
+}
+
+namespace {
+std::mutex g_factory_mutex;
+std::unordered_map<CreateFn, x86b_gptr> g_host_factories;   // host fn -> guest stub
+std::unordered_map<x86b_gptr, CreateFn> g_factory_stubs;    // guest stub -> host fn
+constexpr int FactorySlots = 64;
+x86b_gptr g_guest_factories[FactorySlots];
+int g_guest_factory_count = 0;
+
+uint32_t factory_stub(x86b_thread *t, void *ctx) {
+    auto fn = reinterpret_cast<CreateFn>(ctx);
+    const char *name = static_cast<const char *>(x86b_host(x86b_arg(t, 0)));
+    x86b_gptr rc_g = x86b_arg(t, 1);
+    int rc = 0;
+    void *native = nullptr;
+    try {
+        native = fn(name, &rc);
+    } catch (...) {
+        log("factory %s: native C++ exception", name ? name : "(null)");
+    }
+    x86b_gptr g = native ? wrap_native_by_name(name, native) : 0;
+    if (rc_g) *static_cast<int32_t *>(x86b_host(rc_g)) = g ? 0 : 1;
+    x86b_set_reg(t, X86B_EAX, g);
+    return 0; // cdecl
+}
+
+void *call_guest_factory(int index, const char *name, int *rc) {
+    x86b_gptr fn = g_guest_factories[index];
+    Scratch scratch;
+    x86b_gptr gname = 0;
+    if (name) {
+        size_t n = strlen(name) + 1;
+        gname = Scratch::alloc(n, 1);
+        memcpy(x86b_host(gname), name, n);
+    }
+    x86b_gptr grc = Scratch::alloc(4, 4);
+    *static_cast<int32_t *>(x86b_host(grc)) = 0;
+    uint32_t args[2] = {gname, grc};
+    x86b_call_desc d{X86B_CDECL, X86B_RET_U32, 0, 0, 0, args, 2};
+    x86b_gptr g = x86b_call(fn, &d).u32;
+    void *host = g ? wrap_guest_by_name(name, g) : nullptr;
+    if (rc) *rc = host ? 0 : 1;
+    return host;
+}
+
+template <int N> void *factory_trampoline(const char *name, int *rc) { return call_guest_factory(N, name, rc); }
+template <int... I> struct TrampolineTable {
+    static constexpr CreateFn fns[] = {&factory_trampoline<I>...};
+};
+template <int N, int... I> struct MakeTable : MakeTable<N - 1, N - 1, I...> {};
+template <int... I> struct MakeTable<0, I...> {
+    using type = TrampolineTable<I...>;
+};
+using Trampolines = MakeTable<FactorySlots>::type;
+} // namespace
+
+x86b_gptr factory_to_guest(CreateFn host_fn) {
+    if (!host_fn) return 0;
+    std::lock_guard lock(g_factory_mutex);
+    for (int i = 0; i < g_guest_factory_count; ++i)
+        if (Trampolines::fns[i] == host_fn) return g_guest_factories[i];
+    auto it = g_host_factories.find(host_fn);
+    if (it != g_host_factories.end()) return it->second;
+    x86b_gptr stub = x86b_make_host_stub(factory_stub, reinterpret_cast<void *>(host_fn), "CreateInterfaceFn");
+    g_host_factories.emplace(host_fn, stub);
+    g_factory_stubs.emplace(stub, host_fn);
+    return stub;
+}
+
+CreateFn factory_to_host(x86b_gptr guest_fn) {
+    if (!guest_fn) return nullptr;
+    std::lock_guard lock(g_factory_mutex);
+    auto it = g_factory_stubs.find(guest_fn);
+    if (it != g_factory_stubs.end()) return it->second;
+    for (int i = 0; i < g_guest_factory_count; ++i)
+        if (g_guest_factories[i] == guest_fn) return Trampolines::fns[i];
+    if (g_guest_factory_count == FactorySlots) {
+        log("too many guest factories");
+        return nullptr;
+    }
+    g_guest_factories[g_guest_factory_count] = guest_fn;
+    return Trampolines::fns[g_guest_factory_count++];
+}
+
+// ---- host -> guest calls --------------------------------------------------------------------
+Call::Call(const HostProxy *p, uint32_t this_offset, uint32_t slot, const char *method, bool variadic)
+    : this_(p->guest_ + this_offset), target_(0), method_(method), variadic_(variadic) {
+    p->iface_->state->h2g_calls.fetch_add(1, std::memory_order_relaxed);
+    x86b_gptr vptr = *static_cast<uint32_t *>(x86b_host(this_));
+    if (vptr) target_ = *static_cast<uint32_t *>(x86b_host(vptr + 4 * slot));
+    if (!target_) log("%s: guest object 0x%08x has no vftable entry %u", method, this_, slot);
+    if (variadic) push(this_);
+}
+
+void Call::push(uint32_t v) {
+    if (nargs_ == sizeof(args_) / sizeof(args_[0])) {
+        log("%s: too many argument dwords", method_);
+        abort();
+    }
+    args_[nargs_++] = v;
+}
+
+void Call::bytes(const void *p, size_t n) {
+    const auto *b = static_cast<const unsigned char *>(p);
+    for (size_t i = 0; i < n; i += 4) {
+        uint32_t w = 0;
+        memcpy(&w, b + i, n - i < 4 ? n - i : 4);
+        push(w);
+    }
+}
+
+x86b_gptr Call::in(const void *p, size_t n) {
+    if (!p) return 0;
+    if (x86b_gptr g = x86b_guest(p)) return g;
+    x86b_gptr g = Scratch::alloc(n ? n : 1, 8);
+    memcpy(x86b_host(g), p, n);
+    return g;
+}
+
+x86b_gptr Call::inout(void *p, size_t n) {
+    if (!p) return 0;
+    if (x86b_gptr g = x86b_guest(p)) return g;
+    x86b_gptr g = Scratch::alloc(n ? n : 1, 8);
+    memcpy(x86b_host(g), p, n);
+    if (nposts_ < 16) posts_[nposts_++] = {p, g, uint32_t(n), 0};
+    else log("%s: too many out arguments", method_);
+    return g;
+}
+
+x86b_gptr Call::str(const char *s) {
+    if (!s) return 0;
+    if (x86b_gptr g = x86b_guest(s)) return g;
+    size_t n = strlen(s) + 1;
+    x86b_gptr g = Scratch::alloc(n, 1);
+    memcpy(x86b_host(g), s, n);
+    return g;
+}
+
+x86b_gptr Call::wstr(const wchar_t *s) {
+    if (!s) return 0;
+    auto u = to_utf16(s);
+    x86b_gptr g = Scratch::alloc((u.size() + 1) * 2, 2);
+    memcpy(x86b_host(g), u.c_str(), (u.size() + 1) * 2);
+    return g;
+}
+
+x86b_gptr Call::wbuf(wchar_t *p, size_t units, bool in) {
+    if (!p) return 0;
+    x86b_gptr g = Scratch::alloc((units + 1) * 2, 2);
+    auto *dst = static_cast<uint16_t *>(x86b_host(g));
+    dst[0] = 0;
+    if (in) {
+        auto u = to_utf16(p);
+        size_t n = u.size() < units ? u.size() : (units ? units - 1 : 0);
+        memcpy(dst, u.data(), n * 2);
+        dst[n] = 0;
+    }
+    if (nposts_ < 16) posts_[nposts_++] = {p, g, uint32_t(units), 1};
+    return g;
+}
+
+x86b_gptr Call::sret(size_t n) {
+    x86b_gptr g = Scratch::alloc(n ? n : 4, 8);
+    push(g);
+    return g;
+}
+
+x86b_value Call::run(x86b_ret ret) {
+    x86b_value v{};
+    if (!target_) return v;
+    x86b_call_desc d{variadic_ ? X86B_CDECL : X86B_THISCALL, ret, variadic_ ? 0 : this_, 0, 0, args_, nargs_};
+    v = x86b_call(target_, &d);
+    for (uint32_t i = 0; i < nposts_; ++i) {
+        auto &p = posts_[i];
+        if (p.kind == 0) memcpy(p.host, x86b_host(p.guest), p.n);
+        else from_utf16(static_cast<const uint16_t *>(x86b_host(p.guest)), p.n, static_cast<wchar_t *>(p.host), p.n ? p.n : 1);
+    }
+    return v;
+}
+
+const char *vformat_tmp(const char *fmt, __builtin_va_list ap) {
+    thread_local std::string buf;
+    va_list copy;
+    va_copy(copy, ap);
+    int n = vsnprintf(nullptr, 0, fmt, copy);
+    va_end(copy);
+    buf.assign(n > 0 ? size_t(n) + 1 : 1, '\0');
+    vsnprintf(buf.data(), buf.size(), fmt, ap);
+    return buf.c_str();
+}
+
+// ---- guest printf ---------------------------------------------------------------------------
+// Formats an MSVC i386 variable argument list. Each conversion is re-issued through the host
+// snprintf with a host length modifier matching the guest argument's width.
+int format_guest(char *out, size_t size, const char *fmt, x86b_thread *t, uint32_t first) {
+    std::string result;
+    uint32_t next = first;
+    auto take32 = [&] { return x86b_arg(t, next++); };
+    auto take64 = [&] {
+        uint64_t lo = x86b_arg(t, next++);
+        uint64_t hi = x86b_arg(t, next++);
+        return lo | (hi << 32);
+    };
+    if (!fmt) fmt = "(null)";
+    for (const char *p = fmt; *p;) {
+        if (*p != '%') {
+            result.push_back(*p++);
+            continue;
+        }
+        if (p[1] == '%') {
+            result.push_back('%');
+            p += 2;
+            continue;
+        }
+        std::string spec = "%";
+        ++p;
+        while (*p && strchr("-+ #0", *p)) spec.push_back(*p++);
+        if (*p == '*') {
+            spec += std::to_string(int32_t(take32()));
+            ++p;
+        } else {
+            while (*p >= '0' && *p <= '9') spec.push_back(*p++);
+        }
+        if (*p == '.') {
+            spec.push_back(*p++);
+            if (*p == '*') {
+                spec += std::to_string(int32_t(take32()));
+                ++p;
+            } else {
+                while (*p >= '0' && *p <= '9') spec.push_back(*p++);
+            }
+        }
+        int width = 32; // argument width in bits
+        bool wide = false;
+        if (p[0] == 'I' && p[1] == '6' && p[2] == '4') { width = 64; p += 3; }
+        else if (p[0] == 'I' && p[1] == '3' && p[2] == '2') { p += 3; }
+        else if (p[0] == 'l' && p[1] == 'l') { width = 64; p += 2; }
+        else if (*p == 'l' || *p == 'w') { wide = true; ++p; }
+        else if (p[0] == 'h' && p[1] == 'h') { p += 2; }
+        else if (*p == 'h' || *p == 'z' || *p == 't' || *p == 'j' || *p == 'I') {
+            if (*p == 'j') width = 64;
+            ++p;
+        } else if (*p == 'L') { ++p; }
+        char conv = *p ? *p++ : 0;
+        char piece[512];
+        switch (conv) {
+        case 'd': case 'i': case 'u': case 'x': case 'X': case 'o': case 'c': {
+            if (conv == 'c') {
+                spec.push_back('c');
+                snprintf(piece, sizeof(piece), spec.c_str(), int(take32()));
+            } else if (width == 64) {
+                spec += "ll";
+                spec.push_back(conv);
+                snprintf(piece, sizeof(piece), spec.c_str(), (long long)take64());
+            } else {
+                spec.push_back(conv);
+                uint32_t v = take32();
+                if (conv == 'd' || conv == 'i') snprintf(piece, sizeof(piece), spec.c_str(), int32_t(v));
+                else snprintf(piece, sizeof(piece), spec.c_str(), v);
+            }
+            result += piece;
+            break;
+        }
+        case 'e': case 'E': case 'f': case 'F': case 'g': case 'G': case 'a': case 'A': {
+            spec.push_back(conv);
+            uint64_t bits = take64();
+            double d;
+            memcpy(&d, &bits, 8);
+            snprintf(piece, sizeof(piece), spec.c_str(), d);
+            result += piece;
+            break;
+        }
+        case 'p': {
+            snprintf(piece, sizeof(piece), "%08X", take32());
+            result += piece;
+            break;
+        }
+        case 's': case 'S': {
+            x86b_gptr g = take32();
+            std::string text;
+            if (!g) text = "(null)";
+            else if (wide || conv == 'S') {
+                WStr w(g);
+                char buf[4];
+                for (const wchar_t *c = w.get(); *c; ++c) {
+                    uint32_t cp = uint32_t(*c);
+                    if (cp < 0x80) text.push_back(char(cp));
+                    else if (cp < 0x800) { buf[0] = char(0xC0 | (cp >> 6)); buf[1] = char(0x80 | (cp & 63)); text.append(buf, 2); }
+                    else if (cp < 0x10000) { buf[0] = char(0xE0 | (cp >> 12)); buf[1] = char(0x80 | ((cp >> 6) & 63)); buf[2] = char(0x80 | (cp & 63)); text.append(buf, 3); }
+                    else { buf[0] = char(0xF0 | (cp >> 18)); buf[1] = char(0x80 | ((cp >> 12) & 63)); buf[2] = char(0x80 | ((cp >> 6) & 63)); buf[3] = char(0x80 | (cp & 63)); text.append(buf, 4); }
+                }
+            } else {
+                text = static_cast<const char *>(x86b_host(g));
+            }
+            spec.push_back('s');
+            int n = snprintf(nullptr, 0, spec.c_str(), text.c_str());
+            std::string tmp(size_t(n > 0 ? n : 0) + 1, '\0');
+            snprintf(tmp.data(), tmp.size(), spec.c_str(), text.c_str());
+            tmp.pop_back();
+            result += tmp;
+            break;
+        }
+        case 'n':
+            take32();
+            break;
+        default:
+            result += spec;
+            if (conv) result.push_back(conv);
+            break;
+        }
+    }
+    if (size) {
+        size_t n = result.size() < size - 1 ? result.size() : size - 1;
+        memcpy(out, result.data(), n);
+        out[n] = 0;
+    }
+    return int(result.size());
+}
+
+} // namespace xb

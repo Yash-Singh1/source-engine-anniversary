@@ -1,0 +1,115 @@
+interface	direction	method	status	reason
+IBtBaseA	g2h	A1()	auto	
+IBtBaseA	g2h	A2(int)	auto	
+IBtBaseA	h2g	A1()	auto	
+IBtBaseA	h2g	A2(int)	auto	
+IBtBaseB	g2h	B1()	auto	
+IBtBaseB	g2h	B2(int, int)	auto	
+IBtBaseB	h2g	B1()	auto	
+IBtBaseB	h2g	B2(int, int)	auto	
+IBtGuestCallback	g2h	~	dtor	guest destructor call is ignored
+IBtGuestCallback	g2h	Step(IBtHostService *, int)	auto	
+IBtGuestCallback	g2h	Weight(BtVector)	auto	
+IBtGuestCallback	g2h	Ratio(int, int)	auto	
+IBtGuestCallback	g2h	Big(long long)	auto	
+IBtGuestCallback	g2h	Offset(const BtVector &, float)	auto	
+IBtGuestCallback	g2h	Shade(BtColor)	auto	
+IBtGuestCallback	g2h	Over(const char *)	auto	
+IBtGuestCallback	g2h	Over(int)	auto	
+IBtGuestCallback	g2h	Fill(int *, int)	annotated	
+IBtGuestCallback	g2h	Format(char *, int)	heuristic	
+IBtGuestCallback	g2h	Log(const char *, ...)	auto	
+IBtGuestCallback	g2h	Counter()	auto	
+IBtGuestCallback	g2h	Even(int)	auto	
+IBtGuestCallback	g2h	Release()	annotated	
+IBtGuestCallback	h2g	Step(IBtHostService *, int)	auto	
+IBtGuestCallback	h2g	Weight(BtVector)	auto	
+IBtGuestCallback	h2g	Ratio(int, int)	auto	
+IBtGuestCallback	h2g	Big(long long)	auto	
+IBtGuestCallback	h2g	Offset(const BtVector &, float)	auto	
+IBtGuestCallback	h2g	Shade(BtColor)	auto	
+IBtGuestCallback	h2g	Over(int)	auto	
+IBtGuestCallback	h2g	Over(const char *)	auto	
+IBtGuestCallback	h2g	Fill(int *, int)	annotated	
+IBtGuestCallback	h2g	Format(char *, int)	heuristic	
+IBtGuestCallback	h2g	Log(const char *, ...)	auto	
+IBtGuestCallback	h2g	Counter()	auto	
+IBtGuestCallback	h2g	Even(int)	auto	
+IBtGuestCallback	h2g	Release()	annotated	
+IBtGuestRoot	h2g	Init(CreateInterfaceFn)	annotated	
+IBtGuestRoot	h2g	RunAll()	auto	
+IBtGuestRoot	h2g	GetCallback()	auto	
+IBtGuestRoot	h2g	NewCallback()	auto	
+IBtGuestRoot	h2g	GetMulti()	auto	
+IBtGuestRoot	h2g	CheckIdentity(IBtHostService *, IBtHostService *, IBtGuestCallback *)	auto	
+IBtGuestRoot	h2g	Destroyed()	auto	
+IBtGuestRoot	h2g	LastLog(char *, int)	heuristic	
+IBtGuestRoot	h2g	ThreadWork(int)	auto	
+IBtHostService	g2h	Version()	auto	
+IBtHostService	g2h	Over(const char *)	auto	
+IBtHostService	g2h	Over(float)	auto	
+IBtHostService	g2h	Over(int)	auto	
+IBtHostService	g2h	Scale(float, double)	auto	
+IBtHostService	g2h	Half(double)	auto	
+IBtHostService	g2h	Add64(long long, unsigned int)	auto	
+IBtHostService	g2h	Mix64(unsigned long long)	auto	
+IBtHostService	g2h	Cross(BtVector, const BtVector &)	auto	
+IBtHostService	g2h	Tint(BtColor, int)	auto	
+IBtHostService	g2h	MakeBig(int)	auto	
+IBtHostService	g2h	GetSize(int &, int &)	auto	
+IBtHostService	g2h	IsPositive(int)	auto	
+IBtHostService	g2h	Neg16(short)	auto	
+IBtHostService	g2h	Low8(unsigned int)	auto	
+IBtHostService	g2h	Name()	auto	
+IBtHostService	g2h	Describe(char *, int)	heuristic	
+IBtHostService	g2h	WideLen(const wchar_t *)	auto	
+IBtHostService	g2h	WideName(wchar_t *, int)	heuristic	
+IBtHostService	g2h	Printf(const char *, ...)	auto	
+IBtHostService	g2h	Nested(IBtGuestCallback *, int)	auto	
+IBtHostService	g2h	Self()	auto	
+IBtHostService	g2h	Echo(IBtGuestCallback *)	auto	
+IBtHostService	g2h	Query(const char *)	annotated	
+IBtHostService	g2h	TakesCallback(void (*)(int))	unsupported	param 0 fn (void (*)(int)): function pointer void (*)(int) needs an annotation
+IBtHostService	g2h	SumVectors(const BtVector *, int)	auto	
+IBtHostService	g2h	GetMulti()	auto	
+IBtHostService	g2h	TakeB(IBtBaseB *)	auto	
+IBtHostService	g2h	ThreadCalls()	auto	
+IBtHostService	h2g	Version()	auto	
+IBtHostService	h2g	Over(int)	auto	
+IBtHostService	h2g	Scale(float, double)	auto	
+IBtHostService	h2g	Over(float)	auto	
+IBtHostService	h2g	Half(double)	auto	
+IBtHostService	h2g	Over(const char *)	auto	
+IBtHostService	h2g	Add64(long long, unsigned int)	auto	
+IBtHostService	h2g	Mix64(unsigned long long)	auto	
+IBtHostService	h2g	Cross(BtVector, const BtVector &)	auto	
+IBtHostService	h2g	Tint(BtColor, int)	auto	
+IBtHostService	h2g	MakeBig(int)	auto	
+IBtHostService	h2g	GetSize(int &, int &)	auto	
+IBtHostService	h2g	IsPositive(int)	auto	
+IBtHostService	h2g	Neg16(short)	auto	
+IBtHostService	h2g	Low8(unsigned int)	auto	
+IBtHostService	h2g	Name()	auto	
+IBtHostService	h2g	Describe(char *, int)	heuristic	
+IBtHostService	h2g	WideLen(const wchar_t *)	auto	
+IBtHostService	h2g	WideName(wchar_t *, int)	heuristic	
+IBtHostService	h2g	Printf(const char *, ...)	auto	
+IBtHostService	h2g	Nested(IBtGuestCallback *, int)	auto	
+IBtHostService	h2g	Self()	auto	
+IBtHostService	h2g	Echo(IBtGuestCallback *)	auto	
+IBtHostService	h2g	Query(const char *)	annotated	
+IBtHostService	h2g	TakesCallback(void (*)(int))	unsupported	param 0 fn (void (*)(int)): function pointer void (*)(int) needs an annotation
+IBtHostService	h2g	SumVectors(const BtVector *, int)	auto	
+IBtHostService	h2g	GetMulti()	auto	
+IBtHostService	h2g	TakeB(IBtBaseB *)	auto	
+IBtHostService	h2g	ThreadCalls()	auto	
+IBtMulti	g2h	A1()	auto	
+IBtMulti	g2h	A2(int)	auto	
+IBtMulti	g2h	M1()	auto	
+IBtMulti	g2h	B1()	auto	
+IBtMulti	g2h	B2(int, int)	auto	
+IBtMulti	h2g	M1()	auto	
+IBtMulti	h2g	A1()	auto	
+IBtMulti	h2g	A2(int)	auto	
+IBtMulti	h2g	B1()	auto	
+IBtMulti	h2g	B2(int, int)	auto	

@@ -1,0 +1,122 @@
+# Bridged interface roots. The generator follows method signatures from these classes to
+# every reachable polymorphic class (see stop.txt for classes it never wraps).
+#
+# class                         dir   versions (factory names)                         side  notes
+# dir: g2h = host object the guest calls (guest proxy of a native object)
+#      h2g = guest object the host calls (native C++ proxy of a guest object)
+#      both = both proxies (objects that travel either way)
+#
+# ---- game -> host: factory interfaces RTBR's client.dll / server.dll ask the engine for ----
+IVEngineClient                  g2h   VEngineClient014                                  C
+IVEngineServer                  g2h   VEngineServer021                                  C,S
+IVModelRender                   g2h   VEngineModel016                                   C
+IVEfx                           g2h   VEngineEffects001                                 C
+IEngineTrace                    g2h   EngineTraceClient003,EngineTraceServer003         C,S
+IVRenderView                    g2h   VEngineRenderView014                              C
+IVDebugOverlay                  g2h   VDebugOverlay003                                  C,S
+IDataCache                      g2h   VDataCache003                                     C,S
+IVModelInfoClient               g2h   VModelInfoClient006                               C
+IVModelInfo                     g2h   VModelInfoServer004                               S
+IEngineVGui                     g2h   VEngineVGui001                                    C
+INetworkStringTableContainer    g2h   VEngineClientStringTable001,VEngineServerStringTable001  C,S
+ISpatialPartition               g2h   SpatialPartition001                               C,S
+IShadowMgr                      g2h   VEngineShadowMgr002                               C
+IStaticPropMgrClient            g2h   StaticPropMgrClient004                            C
+IStaticPropMgrServer            g2h   StaticPropMgrServer002                            S
+IEngineSound                    g2h   IEngineSoundClient003,IEngineSoundServer003       C,S
+IFileSystem                     g2h   VFileSystem022                                    C,S
+IUniformRandomStream            g2h   VEngineRandom001                                  C,S
+IGameUIFuncs                    g2h   VENGINE_GAMEUIFUNCS_VERSION005                    C
+IGameEventManager2              g2h   GAMEEVENTSMANAGER002                              C,S
+ISoundEmitterSystemBase         g2h   VSoundEmitter002                                  C,S
+IInputSystem                    g2h   InputSystemVersion001                             C,S
+ISceneFileCache                 g2h   SceneFileCache002                                 C,S
+IUploadGameStats                g2h   ServerUploadGameStats001                          C,S
+ISourceVirtualReality           g2h   SourceVirtualReality001                           C
+IMaterialSystemStub             g2h   VMaterialSystemStub001                            C
+IVoiceServer                    g2h   VoiceServer002                                    S
+IServerPluginHelpers            g2h   ISERVERPLUGINHELPERS001                           S
+IServerEngineTools              g2h   VSERVERENGINETOOLS001                             S
+IClientEngineTools              g2h   VCLIENTENGINETOOLS001                             C
+IPhysics                        g2h   VPhysics031                                       C,S
+IPhysicsCollision               g2h   VPhysicsCollision007                              C,S
+IPhysicsSurfaceProps            g2h   VPhysicsSurfaceProps001                           C,S
+vgui::IInputInternal            g2h   VGUI_InputInternal001                             C
+IGameUI                         g2h   GameUI011                                         S
+IG15                            g2h   G15_INTERFACE_VERSION001                          C
+ICvar                           g2h   VEngineCvar004                                    C,S
+IProcessUtils                   g2h   VProcessUtils001                                  C,S
+IMaterialSystem                 g2h   VMaterialSystem080                                C,S
+IMaterialSystemHardwareConfig   g2h   MaterialSystemHardwareConfig012                   C,S
+IDebugTextureInfo               g2h   DebugTextureInfo001                               C,S
+IVBAllocTracker                 g2h   VBAllocTracker001                                 C,S
+IQueuedLoader                   g2h   QueuedLoaderVersion004                            C,S
+IMDLCache                       g2h   MDLCache004                                       C,S
+IMatSystemSurface               g2h   MatSystemSurface008                               C,S
+vgui::IInput                    g2h   VGUI_Input005                                     C,S
+vgui::ILocalize                 g2h   VGUI_Localize005                                  C,S
+vgui::IPanel                    g2h   VGUI_Panel009                                     C,S
+vgui::ISchemeManager            g2h   VGUI_Scheme010                                    C,S
+vgui::ISurface                  g2h   VGUI_Surface030                                   C,S
+vgui::ISystem                   g2h   VGUI_System010                                    C,S
+vgui::IVGui                     g2h   VGUI_ivgui008                                     C,S
+IStudioRender                   g2h   VStudioRender025                                  C,S
+IVideoServices                  g2h   IVideoServices002                                 C,S
+IVTex                           g2h   VTEX_003                                          C,S
+IHaptics                        g2h   HapticsInterface001                               C
+IP4                             g2h   VP4001                                            C,S
+#
+# ---- host -> game: interfaces the engine gets from the mod ----
+IBaseClientDLL                  h2g   VClient017                                        C
+IPrediction                     h2g   VClientPrediction001                              C
+IClientEntityList               h2g   VClientEntityList003                              C
+ICenterPrint                    h2g   VCENTERPRINT002                                   C
+IClientLeafSystemEngine         h2g   ClientLeafSystem002                               C
+IClientVirtualReality           h2g   ClientVirtualReality001                           C
+IClientDLLSharedAppSystems      h2g   VClientDllSharedAppSystems001                     C
+IGameClientExports              h2g   GameClientExports001                              C
+IClientTools                    h2g   VCLIENTTOOLS001                                   C
+IMaterialProxy                  h2g   *_IMaterialProxy003                               C
+IServerGameDLL                  h2g   ServerGameDLL009                                  S
+IServerGameEnts                 h2g   ServerGameEnts001                                 S
+IServerGameClients              h2g   ServerGameClients004                              S
+IHLTVDirector                   h2g   HLTVDirector001                                   S
+IServerGameTags                 h2g   ServerGameTags001                                 S
+IServerDLLSharedAppSystems      h2g   VServerDllSharedAppSystems001                     S
+IPlayerInfoManager              h2g   PlayerInfoManager002                              S
+IBotManager                     h2g   BotManager001                                     S
+IPluginHelpersCheck             h2g   PluginHelpersCheck001                             S
+IServerTools                    h2g   VSERVERTOOLS002                                   S
+IServerChoreoTools              h2g   VSERVERCHOREOTOOLS001                             S
+IShaderDLL                      h2g   ShaderDLL004                                      shader
+#
+# ---- objects handed over after the factory lookup ----
+IClientEntity                   h2g   -                                                 C
+IClientUnknown                  h2g   -                                                 C
+IClientRenderable               h2g   -                                                 C
+IClientNetworkable              h2g   -                                                 C
+IClientThinkable                h2g   -                                                 C
+IHandleEntity                   h2g   -                                                 C,S
+IServerEntity                   h2g   -                                                 S
+IServerUnknown                  h2g   -                                                 S
+IServerNetworkable              h2g   -                                                 S
+ICollideable                    h2g   -                                                 C,S
+ITraceFilter                    h2g   -                                                 C,S
+IEntityEnumerator               h2g   -                                                 C,S
+IPartitionEnumerator            h2g   -                                                 C,S
+IGameEventListener2             h2g   -                                                 C,S
+IRecipientFilter                h2g   -                                                 C,S
+IConCommandBaseAccessor         h2g   -                                                 C,S
+vgui::IClientPanel                  h2g   -                                                 C
+IMaterialProxyFactory           h2g   -                                                 C
+ITextureRegenerator             h2g   -                                                 C
+IMDLCacheNotify                 h2g   -                                                 C,S
+IModelLoadCallback              h2g   -                                                 C
+IPhysicsCollisionEvent          h2g   -                                                 C,S
+IPhysicsObjectEvent             h2g   -                                                 C,S
+IPhysicsConstraintEvent         h2g   -                                                 C,S
+IPhysicsCollisionSolver         h2g   -                                                 C,S
+IMotionEvent                    h2g   -                                                 C,S
+IPhysicsGameTrace               h2g   -                                                 C,S
+IVPhysicsKeyHandler             h2g   -                                                 C,S
+IConsoleDisplayFunc             h2g   -                                                 C

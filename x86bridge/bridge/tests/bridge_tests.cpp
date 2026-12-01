@@ -1,0 +1,273 @@
+// Standalone test of the generated bridge adapters: loads bt_guest.dll (i686, built from
+// bt_guest.cpp) through the PE loader and exercises both directions. No game files needed.
+//
+//   bridge_tests <directory containing bt_guest.dll>
+#include "../../runner/quiet_crashes.h"
+#include "bridgetest.h"
+#include "x86bridge_pe.h"
+#include "xb.h"
+#include "xbgen.h"
+
+#include <atomic>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <cwchar>
+#include <mutex>
+#include <string>
+#include <thread>
+#include <vector>
+
+namespace {
+
+int failures = 0;
+int checks = 0;
+#define CHECK(cond)                                                                                                    \
+    do {                                                                                                               \
+        ++checks;                                                                                                      \
+        if (!(cond)) {                                                                                                 \
+            ++failures;                                                                                                \
+            fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond);                                            \
+        }                                                                                                              \
+    } while (0)
+
+std::mutex log_mutex;
+std::vector<std::string> log_lines;
+void capture_log(const char *line) {
+    std::lock_guard lock(log_mutex);
+    log_lines.push_back(line);
+    fprintf(stderr, "[bridge] %s\n", line);
+}
+bool logged(const char *needle) {
+    std::lock_guard lock(log_mutex);
+    for (auto &l : log_lines)
+        if (l.find(needle) != std::string::npos) return true;
+    return false;
+}
+
+struct HostMulti : IBtMulti {
+    int A1() override { return 111; }
+    int A2(int v) override { return 112 + v; }
+    int B1() override { return 121; }
+    int B2(int x, int y) override { return 122 + x * y; }
+    int M1() override { return 131; }
+};
+
+struct HostService : IBtHostService {
+    HostMulti multi;
+    std::string printed;
+    std::atomic<unsigned> thread_calls{0};
+    int Version() override { return 7; }
+    int Over(int v) override {
+        ++thread_calls;
+        return 100 + v;
+    }
+    float Scale(float f, double d) override { return float(f * d); }
+    int Over(float v) override { return 200 + int(v * 2); }
+    double Half(double v) override { return v / 2; }
+    int Over(const char *s) override { return 300 + int(strlen(s)); }
+    long long Add64(long long a, unsigned int b) override { return a + b; }
+    unsigned long long Mix64(unsigned long long a) override { return (a << 32) | (a >> 32); }
+    BtVector Cross(BtVector a, const BtVector &b) override {
+        return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
+    }
+    BtColor Tint(BtColor c, int n) override {
+        return {(unsigned char)(c.r + n), (unsigned char)(c.g + n), (unsigned char)(c.b + n), c.a};
+    }
+    BtBig MakeBig(int seed) override {
+        BtBig b{};
+        for (int i = 0; i < 6; ++i) b.v[i] = seed + i;
+        b.d = 1.5;
+        return b;
+    }
+    void GetSize(int &w, int &h) override {
+        w = 640;
+        h = 480;
+    }
+    bool IsPositive(int v) override { return v > 0; }
+    short Neg16(short v) override { return short(-v); }
+    unsigned char Low8(unsigned int v) override { return (unsigned char)v; }
+    const char *Name() override {
+        static std::string name;
+        name = "host-service"; // host storage the guest must not see directly
+        return name.c_str();
+    }
+    int Describe(char *buf, int maxlen) override {
+        snprintf(buf, size_t(maxlen), "described");
+        return int(strlen(buf));
+    }
+    int WideLen(const wchar_t *s) override { return int(wcslen(s)); }
+    void WideName(wchar_t *buf, int maxchars) override {
+        const wchar_t text[] = {L'w', 0xe9, 0x4e2d, 0};
+        for (int i = 0; i < 4 && i < maxchars; ++i) buf[i] = text[i];
+    }
+    void Printf(const char *fmt, ...) override {
+        char buf[512];
+        va_list ap;
+        va_start(ap, fmt);
+        vsnprintf(buf, sizeof(buf), fmt, ap);
+        va_end(ap);
+        printed = buf;
+    }
+    int Nested(IBtGuestCallback *cb, int depth) override { return cb->Step(this, depth); }
+    IBtHostService *Self() override { return this; }
+    IBtGuestCallback *Echo(IBtGuestCallback *cb) override { return cb; }
+    void *Query(const char *name) override { return strcmp(name, "BtHostService001") == 0 ? this : nullptr; }
+    int TakesCallback(void (*)(int)) override { return 99; }
+    float SumVectors(const BtVector *v, int count) override {
+        float s = 0;
+        for (int i = 0; i < count; ++i) s += v[i].x + v[i].y + v[i].z;
+        return s;
+    }
+    IBtMulti *GetMulti() override { return &multi; }
+    int TakeB(IBtBaseB *b) override { return b == static_cast<IBtBaseB *>(&multi) ? 1 : 0; }
+    unsigned int ThreadCalls() override { return thread_calls; }
+};
+
+HostService service;
+
+void *host_factory(const char *name, int *rc) {
+    void *result = nullptr;
+    if (strcmp(name, "BtHostService001") == 0) result = static_cast<IBtHostService *>(&service);
+    else if (strcmp(name, "BtMulti001") == 0) result = static_cast<IBtMulti *>(&service.multi);
+    if (rc) *rc = result ? 0 : 1;
+    return result;
+}
+
+} // namespace
+
+int main(int argc, char **argv) {
+    if (argc != 2) {
+        fprintf(stderr, "usage: %s <directory with bt_guest.dll>\n", argv[0]);
+        return 2;
+    }
+    x86bridge::quietCrashes();
+    xb::set_log(capture_log);
+    if (x86b_init() != 0) return 3;
+    const x86bp_config config{.bin_directory = argv[1]};
+    if (x86bp_init(&config) != 0) return 3;
+    xbtest::register_versions();
+    x86b_gptr module = x86bp_load("bt_guest.dll");
+    if (!module) {
+        fprintf(stderr, "cannot load bt_guest.dll: %s\n", x86bp_error());
+        return 3;
+    }
+    auto guest_factory = xb::factory_to_host(x86bp_proc(module, "CreateInterface", 0));
+    CHECK(guest_factory != nullptr);
+    int rc = -1;
+    auto *root = static_cast<IBtGuestRoot *>(guest_factory("BtGuestRoot001", &rc));
+    CHECK(root && rc == 0);
+    rc = -1;
+    CHECK(guest_factory("NotThere001", &rc) == nullptr && rc == 1);
+    if (!root) return 1;
+
+    // Factory plumbing both ways: the guest asks our factory for the host service.
+    CHECK(root->Init(host_factory));
+
+    // Guest -> host: every ABI case, checked inside the guest.
+    int first_failure = root->RunAll();
+    if (first_failure) fprintf(stderr, "guest check %d failed\n", first_failure);
+    CHECK(first_failure == 0);
+    CHECK(service.printed == "-42|str|2.25|8589934592|beef|wé|   ab|Z");
+    if (service.printed != "-42|str|2.25|8589934592|beef|wé|   ab|Z") fprintf(stderr, "printed: %s\n", service.printed.c_str());
+    CHECK(logged("unsupported IBtHostService::TakesCallback"));
+    CHECK(logged("bt_guest.dll+0x"));
+
+    // Host -> guest.
+    IBtGuestCallback *cb = root->GetCallback();
+    CHECK(cb != nullptr);
+    CHECK(root->GetCallback() == cb);                                       // same proxy
+    CHECK(guest_factory("BtGuestCallback001", nullptr) == cb);              // factory result too
+    CHECK(cb->Weight({1, 2, 3}) == 17.0f);                                  // by-value vector, float return
+    CHECK(cb->Ratio(1, 4) == 0.25);                                         // double return
+    CHECK(cb->Big(1LL << 40) == (1LL << 41) + 1);                           // 64-bit arg + EDX:EAX
+    BtVector off = cb->Offset({1, 2, 3}, 2.0f);                             // const ref in, sret out
+    CHECK(off.x == 3 && off.y == 0 && off.z == 6);
+    BtColor shade = cb->Shade({100, 50, 20, 7});                            // 4-byte struct sret
+    CHECK(shade.r == 50 && shade.g == 25 && shade.b == 10 && shade.a == 7);
+    CHECK(cb->Over(5) == 1005);                                             // overloads, reordered slots
+    CHECK(cb->Over("abc") == 2003);
+    CHECK(cb->Even(4) && !cb->Even(3));                                     // bool in AL
+    int fill[4] = {};
+    cb->Fill(fill, 4);                                                      // annotated out array
+    CHECK(fill[0] == 1 && fill[1] == 2 && fill[2] == 5 && fill[3] == 10);
+    char text[8];
+    CHECK(cb->Format(text, sizeof(text)) == 7 && strcmp(text, "guest-f") == 0); // out buffer
+    cb->Log("x=%d %s %.1f %llu", 5, "hi", 2.5, 1ULL << 33);                 // host varargs
+    char last[64];
+    CHECK(root->LastLog(last, sizeof(last)) > 0 && strcmp(last, "x=5 hi 2.5 8589934592") == 0);
+    // Nested host -> guest -> host -> guest.
+    CHECK(cb->Step(&service, 4) == 11234);
+    // Identity: our object reaches the guest as one pointer; its own object comes back as itself.
+    CHECK(root->CheckIdentity(&service, &service, cb) == 0);
+    x86b_gptr gsvc = xb::find_guest(static_cast<IBtHostService *>(&service), &xbtest::IF_IBtHostService);
+    CHECK(gsvc != 0 && xb::to_guest(static_cast<IBtHostService *>(&service), xbtest::IF_IBtHostService) == gsvc);
+    CHECK(xb::to_host<IBtHostService>(gsvc, xbtest::IF_IBtHostService) == &service);
+
+    // Multiple inheritance on a guest object: second-base calls adjust the guest `this`.
+    IBtMulti *gm = root->GetMulti();
+    CHECK(gm != nullptr);
+    CHECK(gm->A1() == 11 && gm->A2(1) == 13 && gm->M1() == 31);
+    IBtBaseB *gb = gm;
+    CHECK(gb->B1() == 21 && gb->B2(2, 3) == 28);
+    CHECK(guest_factory("BtMulti001", nullptr) == gm);
+    x86b_gptr gm_guest = xb::find_guest(gm, &xbtest::IF_IBtMulti);
+    CHECK(gm_guest != 0 && xb::find_guest(gb, &xbtest::IF_IBtBaseB) == gm_guest + 4);
+    CHECK(xb::to_host<IBtBaseB>(gm_guest + 4, xbtest::IF_IBtBaseB) == gb);
+
+    // Calls from other host threads (each gets its own guest stack and scratch).
+    {
+        std::atomic<int> bad{0};
+        std::vector<std::thread> threads;
+        for (int t = 0; t < 3; ++t) {
+            threads.emplace_back([&, t] {
+                for (int i = 0; i < 300; ++i) {
+                    if (cb->Ratio(i, 4) != i / 4.0) ++bad;
+                    if (cb->Over(i) != 1000 + i) ++bad;
+                    if (root->ThreadWork(5) != 10) ++bad; // guest -> host from this thread
+                    if (cb->Step(&service, 2) != 112) ++bad;
+                    BtVector v = cb->Offset({float(i), 0, 1}, 1.0f);
+                    if (v.x != i + 1.0f) ++bad;
+                }
+                (void)t;
+            });
+        }
+        for (int i = 0; i < 300; ++i)
+            if (cb->Over("main") != 2004) ++bad;
+        for (auto &th : threads) th.join();
+        CHECK(bad == 0);
+        CHECK(service.thread_calls >= 3 * 300 * 5);
+    }
+
+    // Lifetime: host delete runs the guest's deleting destructor and drops the proxy.
+    auto before = xb::registry_stats();
+    IBtGuestCallback *extra = root->NewCallback();
+    CHECK(extra && extra != cb);
+    x86b_gptr extra_guest = xb::find_guest(extra, &xbtest::IF_IBtGuestCallback);
+    CHECK(extra_guest != 0);
+    int destroyed = root->Destroyed();
+    delete extra;
+    CHECK(root->Destroyed() == destroyed + 1);
+    CHECK(xb::find_host(extra_guest, &xbtest::IF_IBtGuestCallback) == nullptr);
+    // Release() is annotated to retire the proxy after the guest releases itself.
+    IBtGuestCallback *extra2 = root->NewCallback();
+    x86b_gptr extra2_guest = xb::find_guest(extra2, &xbtest::IF_IBtGuestCallback);
+    extra2->Release();
+    CHECK(root->Destroyed() == destroyed + 2);
+    CHECK(xb::find_host(extra2_guest, &xbtest::IF_IBtGuestCallback) == nullptr);
+    auto after = xb::registry_stats();
+    CHECK(after.host_proxies == before.host_proxies);
+    CHECK(after.retired == before.retired + 2);
+    // A retired native object: stale guest calls report instead of crashing.
+    xb::retire_native(static_cast<IBtMulti *>(&service.multi), &xbtest::IF_IBtMulti);
+    CHECK(xb::find_guest(static_cast<IBtMulti *>(&service.multi), &xbtest::IF_IBtMulti) == 0);
+
+    auto stats = xb::registry_stats();
+    printf("bridge tests: %d checks, %d failures; proxies: %zu guest, %zu host, %zu entries, %zu retired\n", checks,
+           failures, stats.guest_proxies, stats.host_proxies, stats.entries, stats.retired);
+    x86bp_free(module);
+    x86bp_shutdown();
+    x86b_shutdown();
+    return failures ? 1 : 0;
+}
