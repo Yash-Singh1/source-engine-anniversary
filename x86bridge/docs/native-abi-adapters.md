@@ -157,6 +157,19 @@ these after methods annotated `retire` (`IGameEventManager2::FreeEvent`, the
 runs the guest's MSVC deleting destructor (flag 1) and unregisters. Engine code
 that learns of a death another way calls the two functions directly.
 
+**Reused addresses.** The client and the server share one guest heap, and the mod frees
+objects without telling the engine, so a guest address can come back as an object of
+another class. Each host proxy records the guest vfptr and the interface it was made as;
+a lookup whose object's vfptr changed and whose RTTI no longer includes that interface
+drops the old proxy's entries and makes a new one. A proxy made where there was no RTTI
+(an uninitialized pointer that crossed) is not kept for a typed object there. Each owner
+remembers what its keys mapped to and drops only keys still mapped so (a newer proxy may
+have taken one); a new proxy first checks the dead proxies holding its base keys, and a
+derived proxy that lacks a base key is given it rather than a proxy of the base alone
+(which engine code would downcast, IHandleEntity -> IServerUnknown). The replaced host
+proxies are buried and deleted 10 s later without the guest destructor
+(`X86B_KEEP_BURIED=1` keeps them).
+
 **Threads.** Any host thread may call either way: each gets its own guest stack
 (core), scratch arena and return ring. Registry reads take a shared lock; the
 per-call `this` check in g2h stubs is lock-free (arena range table plus a
@@ -188,7 +201,18 @@ into the host object after an h2g call that passed it as a mirror
 (`xb::Call::mirror`); `CSaveRestoreData` uses it. Hooks installed by the abi module:
 `virtualmodel_t`, the datatable records, `CSaveRestoreData`, `datamap_t`,
 `typedescription_t`, `client_textmessage_t`, `OverlayText_t` (i386 copies of
-engine records the mod reads inline) and `vcollide_t`.
+engine records the mod reads inline) and `vcollide_t`. Copies of engine records are
+checked against what they copied, not only the record's address and counts: the engine
+frees a `virtualmodel_t` at a level change and can build the next one at the same address
+with other MDL handles, and the MDL cache reloads a model's collision into the same
+`vcollide_t`.
+
+**Saved games.** The mod's save code writes native records (vphysics' save templates)
+through `ISave::WriteAll` from a window copy sized by the record's datamap; a field
+without a size (`DEFINE_CUSTOM_FIELD`, `DEFINE_VPHYSPTR`) reaches the next field in memory,
+or is `fieldSize` pointers when last. vphysics names each object and pointer it saves by
+the mod's proxy address (`VPhysics_SetSaveKeyFunc`), so the world object the mod recreates
+on load (named the same way in `physprerestoreparams_t`) matches in any process.
 
 **Opaque pointers.** A host pointer that is a host proxy of a guest object crosses
 as that guest object, whatever the parameter's type (the engine's own traces keep
@@ -202,7 +226,10 @@ their arguments; `X86B_CALL_STATS=<seconds>` (with `X86B_CALL_STATS_ROWS`) count
 crossings per method; `X86B_FRAME_STATS=<seconds>` prints frame times and the
 bridge's crossings per frame from the native engine (`appframework/sdlmgr.cpp`),
 in the format `x86bridge-run` uses; `X86B_DEBUG_SAVE`, `X86B_DEBUG_MESH`,
-`X86B_DEBUG_PROXIES` and `X86B_DEBUG_OPAQUE` log their subsystems.
+`X86B_DEBUG_PROXIES`, `X86B_DEBUG_OPAQUE` and `X86B_DEBUG_VCOLLIDE` log their
+subsystems (`X86B_DEBUG_SAVE` also logs physics saves, save keys and restores). A host
+fault prints the registers and the symbol each one's first word names (a C++ object's
+vtable).
 `host/run_native.py --lldb` runs the game under lldb, passing the faults FEX
 handles itself, and prints every thread's stack when it stops.
 

@@ -81,7 +81,7 @@ numbers in this file, and compiled in both the arm64 and i386 builds.
 | `surfacedata_t` | 96 | E | **moved to the window** |
 | `dlight_t` | 64 | E | **moved to the window** |
 | `client_textmessage_t` | 64 | E | **i386 copies** (type hook) |
-| `FlashlightState_t` (Mapbase) | 132 | C | adapter, Mapbase variant |
+| `FlashlightState_t` (Mapbase) | 160 | C | adapter, Mapbase variant (`ASW_PROJECTED_TEXTURES`) |
 | `CBaseHandle` | 4 | E/M/C | **converted** (`uint32 m_Index`) |
 | MDL cache frame-unlock counters | 4 each | E | **moved to the window** |
 | Engine-returned C strings, string-table user data | n/a | E | **interned window copies**; string tables store user data in the window |
@@ -587,11 +587,16 @@ missed.
 - `Ray_t` (80, align 16): identical; pass the guest's bytes.
 - `trace_t`/`CGameTrace` (84) with `csurface_t` (8): `surface.name` (60) becomes
   a window string, `m_pEnt` (76) maps native entity → guest entity pointer.
-- `FlashlightState_t`: Mapbase i386 layout, 132 bytes. `m_pSpotlightTexture` at
-  72 is a guest `ITexture` proxy; Mapbase inserts `m_bAlwaysDraw` at 112 and
-  moves `m_bScissor` to 113. The engine gets a native `FlashlightState_t` with
-  the texture mapped back; `m_bAlwaysDraw` is carried in the adapter until the
-  native shadow manager learns it.
+- `FlashlightState_t`: Mapbase i386 layout as its game DLLs are built (with
+  `ASW_PROJECTED_TEXTURES`), 160 bytes. `m_pSpotlightTexture` at 72 is a guest
+  `ITexture` proxy; after `m_nShadowQuality` (108) come `m_bOrtho` and the four ortho
+  bounds (112–131), `m_FarZAtten`, `m_fBrightnessScale`, `m_bGlobalLight` (140),
+  `m_bAlwaysDraw` (141), then `m_bScissor` (142) and the scissor rectangle (144–159).
+  The engine gets a native `FlashlightState_t` (136 bytes) with the texture mapped
+  back and the fields both layouts share; the ortho, far-attenuation, brightness,
+  global-light and always-draw fields have no native counterpart and are dropped.
+  (Until 2026-12-01 the guest view lacked `ASW_PROJECTED_TEXTURES`, so the scissor
+  fields were read from the ortho bounds.)
 - `DVariant` (16), `CRecvProxyData` (28), `CSendProxyRecipients` (32, identical).
 - `CViewSetup` (200), `player_info_t` (132), `InputEvent_t` (20),
   `vgui::Vertex_t` (16), `Vector`, `QAngle`, `matrix3x4_t`, `VMatrix`,

@@ -53,11 +53,13 @@ public:
 
 extern CVPhysPtrSaveRestoreOps g_VPhysPtrSaveRestoreOps;
 
+// The field's size is filled in (DEFINE_CUSTOM_FIELD leaves it 0) for code that copies a
+// record by its datamap: x86bridge hands the record to a 32-bit game's save code that way.
 #define DEFINE_VPHYSPTR(name) \
-	{ FIELD_CUSTOM, #name, { offsetof(classNameTypedef,name), 0 }, 1, FTYPEDESC_SAVE, NULL, &g_VPhysPtrSaveRestoreOps, NULL }
+	{ FIELD_CUSTOM, #name, { offsetof(classNameTypedef,name), 0 }, 1, FTYPEDESC_SAVE, NULL, &g_VPhysPtrSaveRestoreOps, NULL, NULL, sizeof( ((classNameTypedef *)0)->name ) }
 
 #define DEFINE_VPHYSPTR_ARRAY(name,count) \
-	{ FIELD_CUSTOM, #name, { offsetof(classNameTypedef,name), 0 }, count, FTYPEDESC_SAVE, NULL, &g_VPhysPtrSaveRestoreOps, NULL }
+	{ FIELD_CUSTOM, #name, { offsetof(classNameTypedef,name), 0 }, count, FTYPEDESC_SAVE, NULL, &g_VPhysPtrSaveRestoreOps, NULL, NULL, sizeof( ((classNameTypedef *)0)->name ) }
 
 
 //-----------------------------------------------------------------------------
@@ -75,7 +77,7 @@ private:
 extern CVPhysPtrUtlVectorSaveRestoreOps g_VPhysPtrUtlVectorSaveRestoreOps;
 
 #define DEFINE_VPHYSPTR_UTLVECTOR(name) \
-	{ FIELD_CUSTOM, #name, { offsetof(classNameTypedef,name), 0 }, 1, FTYPEDESC_SAVE, NULL, &g_VPhysPtrUtlVectorSaveRestoreOps, NULL }
+	{ FIELD_CUSTOM, #name, { offsetof(classNameTypedef,name), 0 }, 1, FTYPEDESC_SAVE, NULL, &g_VPhysPtrUtlVectorSaveRestoreOps, NULL, NULL, sizeof( ((classNameTypedef *)0)->name ) }
 
 
 //-----------------------------------------------------------------------------
