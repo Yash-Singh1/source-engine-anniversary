@@ -24,6 +24,7 @@
 #include "tier1/KeyValues.h"
 #include "shader_dll_verify.h"
 #include "tier0/vprof.h"
+#include "tier0/guestwindow.h"
 
 // NOTE: This must be the last file included!
 #include "tier0/memdbgon.h"
@@ -489,6 +490,47 @@ void CShaderSystem::VerifyBaseShaderDLL( CSysModule *pModule )
 //-----------------------------------------------------------------------------
 // Methods related to reading in shader DLLs
 //-----------------------------------------------------------------------------
+// A mod shader library that is a 32-bit Windows module without a native adapter
+// (x86bridge) leaves the stock shaders standing in for its SDK_ shaders. The compiled
+// shaders the mod ships beside it (shaders/fxc/*.vcs) were built for its own shader code:
+// Mapbase, for one, overrides engine_post_ps20b.vcs with 8192 combos where the stock
+// Engine_Post has 320. Every GAME path outside the mod's own directory is exposed as
+// NATIVE_SHADERS, which the shader API searches before GAME.
+//-----------------------------------------------------------------------------
+static void UseBaseGameShaderFiles()
+{
+	static bool s_bDone;
+	if ( s_bDone )
+		return;
+	s_bDone = true;
+
+	char szMod[MAX_PATH];
+	g_pFullFileSystem->GetSearchPath( "MOD", false, szMod, sizeof( szMod ) );
+	if ( char *pSemi = strchr( szMod, ';' ) )
+		*pSemi = 0;
+	const int nModLen = V_strlen( szMod );
+	if ( !nModLen )
+		return;
+
+	const int nLen = g_pFullFileSystem->GetSearchPath( "GAME", true, NULL, 0 );
+	CUtlVector< char > paths;
+	paths.SetCount( nLen + 1 );
+	g_pFullFileSystem->GetSearchPath( "GAME", true, paths.Base(), nLen + 1 );
+	for ( char *pPath = paths.Base(); pPath && *pPath; )
+	{
+		char *pNext = strchr( pPath, ';' );
+		if ( pNext )
+			*pNext++ = 0;
+		if ( V_strnicmp( pPath, szMod, nModLen ) )
+		{
+			g_pFullFileSystem->AddSearchPath( pPath, "NATIVE_SHADERS", PATH_ADD_TO_TAIL );
+			Msg( "Stock shader files from %s\n", pPath );
+		}
+		pPath = pNext;
+	}
+}
+
+//-----------------------------------------------------------------------------
 bool CShaderSystem::LoadShaderDLL( const char *pFullPath, const char *pPathID, bool bModShaderDLL )
 {
 	if ( !pFullPath && !pFullPath[0] )
@@ -514,6 +556,8 @@ bool CShaderSystem::LoadShaderDLL( const char *pFullPath, const char *pPathID, b
 	IShaderDLLInternal *pShaderDLL = (IShaderDLLInternal*)factory( SHADER_DLL_INTERFACE_VERSION, NULL );
 	if ( !pShaderDLL )
 	{
+		if ( bModShaderDLL && Plat_IsForeignModule( hInstance ) )
+			UseBaseGameShaderFiles();
 		g_pFullFileSystem->UnloadModule( hInstance );
 		return false;
 	}

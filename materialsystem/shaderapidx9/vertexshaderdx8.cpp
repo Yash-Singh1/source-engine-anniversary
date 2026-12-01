@@ -2062,7 +2062,11 @@ bool CShaderManager::LoadAndCreateShaders_Dynamic( ShaderLookup_t &lookup, bool 
 //-----------------------------------------------------------------------------
 FileHandle_t CShaderManager::OpenFileAndLoadHeader( const char *pFileName, ShaderHeader_t *pHeader )
 {
-	FileHandle_t fp = g_pFullFileSystem->Open( pFileName, "rb", "GAME" );
+	// NATIVE_SHADERS (materialsystem/shadersystem.cpp) leaves out the compiled shaders of a
+	// mod whose shader library cannot run natively; it exists only in that case.
+	FileHandle_t fp = g_pFullFileSystem->Open( pFileName, "rb", "NATIVE_SHADERS" );
+	if ( fp == FILESYSTEM_INVALID_HANDLE )
+		fp = g_pFullFileSystem->Open( pFileName, "rb", "GAME" );
 	if ( fp == FILESYSTEM_INVALID_HANDLE )
 	{
 		return FILESYSTEM_INVALID_HANDLE;

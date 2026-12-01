@@ -1,5 +1,5 @@
 interfaces bridged: 177 (g2h 124, h2g 105)
-g2h: 3652 methods: auto 2781, heuristic 290, annotated 452, unsupported 81, dtor 48
+g2h: 3652 methods: auto 2781, heuristic 290, annotated 453, unsupported 80, dtor 48
 h2g: 1561 methods: auto 1305, heuristic 107, annotated 100, unsupported 46, host-only 3
 top unsupported reasons:
      37  mesh lock buffers need window storage

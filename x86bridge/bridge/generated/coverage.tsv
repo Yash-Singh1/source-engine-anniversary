@@ -4212,7 +4212,7 @@ IVModelRender	g2h	ReleaseAllStaticPropColorData()	auto
 IVModelRender	g2h	RestoreAllStaticPropColorData()	auto	
 IVModelRender	g2h	DrawModelEx(ModelRenderInfo_t &)	heuristic	
 IVModelRender	g2h	DrawModelExStaticProp(ModelRenderInfo_t &)	heuristic	
-IVModelRender	g2h	DrawModelSetup(ModelRenderInfo_t &, DrawModelState_t *, matrix3x4_t *, matrix3x4_t **)	unsupported	param 3 ppBoneToWorldOut (matrix3x4_t **): pointer to pointer matrix3x4_t ** needs an annotation
+IVModelRender	g2h	DrawModelSetup(ModelRenderInfo_t &, DrawModelState_t *, matrix3x4_t *, matrix3x4_t **)	annotated	
 IVModelRender	g2h	DrawModelExecute(const DrawModelState_t &, const ModelRenderInfo_t &, matrix3x4_t *)	heuristic	
 IVModelRender	g2h	SetupLighting(const Vector &)	auto	
 IVModelRender	g2h	DrawStaticPropArrayFast(StaticPropRenderInfo_t *, int, bool)	heuristic	

@@ -190,7 +190,7 @@ IVEngineClient	g2h	VEngineClient014	root	139	125	10	3	1	0	0
 IVEngineServer	g2h	VEngineServer021	root	119	93	13	8	5	0	0
 IVModelInfo	g2h	VModelInfoServer004	root	58	48	4	5	0	0	1
 IVModelInfoClient	g2h	VModelInfoClient006	root	59	48	5	5	0	0	1
-IVModelRender	g2h	VEngineModel016	root	25	15	6	2	2	0	0
+IVModelRender	g2h	VEngineModel016	root	25	15	6	3	1	0	0
 IVPhysicsDebugOverlay	g2h	-	reached	9	9	0	0	0	0	0
 IVPhysicsDebugOverlay	h2g	-	reached	9	9	0	0	0	0	0
 IVPhysicsKeyHandler	g2h	-	root	2	0	0	2	0	0	0

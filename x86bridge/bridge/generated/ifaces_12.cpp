@@ -4104,8 +4104,14 @@ static uint32_t g2h_IVModelRender_0_17(x86b_thread *t, void *) {
     XB_CATCH(t, "IVModelRender::DrawModelExStaticProp")
     return 4;
 }
-static std::atomic<uint32_t> n_u_IVModelRender_0_18{0};
-static const xb::UnsupportedInfo u_IVModelRender_0_18 = {"IVModelRender", "DrawModelSetup", "param 3 ppBoneToWorldOut (matrix3x4_t **): pointer to pointer matrix3x4_t ** needs an annotation", 18, 16, xb::RET_U32, false, &n_u_IVModelRender_0_18};
+static uint32_t g2h_IVModelRender_0_18(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVModelRender>(t, 0, "IVModelRender::DrawModelSetup", false);
+    if (!self) return xb::bad_this(t, "IVModelRender::DrawModelSetup", 16, xb::RET_U32);
+    XB_TRY
+        xbsdk::modelrender_draw_model_setup(t, static_cast<::IVModelRender *>(self));
+    XB_CATCH(t, "IVModelRender::DrawModelSetup")
+    return 16;
+}
 static uint32_t g2h_IVModelRender_0_19(x86b_thread *t, void *) {
     auto *self = xb::self<::IVModelRender>(t, 0, "IVModelRender::DrawModelExecute", false);
     if (!self) return xb::bad_this(t, "IVModelRender::DrawModelExecute", 12, xb::RET_NONE);
@@ -4200,7 +4206,7 @@ static const xb::GuestSlot kSlots_IVModelRender_0[] = {
     {g2h_IVModelRender_0_15, nullptr, "IVModelRender::RestoreAllStaticPropColorData"},
     {g2h_IVModelRender_0_16, nullptr, "IVModelRender::DrawModelEx"},
     {g2h_IVModelRender_0_17, nullptr, "IVModelRender::DrawModelExStaticProp"},
-    {xb::g2h_unsupported, &u_IVModelRender_0_18, "IVModelRender::DrawModelSetup"},
+    {g2h_IVModelRender_0_18, nullptr, "IVModelRender::DrawModelSetup"},
     {g2h_IVModelRender_0_19, nullptr, "IVModelRender::DrawModelExecute"},
     {g2h_IVModelRender_0_20, nullptr, "IVModelRender::SetupLighting"},
     {g2h_IVModelRender_0_21, nullptr, "IVModelRender::DrawStaticPropArrayFast"},

@@ -405,7 +405,7 @@ void fc_DrawModelInfo_t_to_host(x86b_gptr g, void *h) {
     auto *H = static_cast<char *>(h);
     { uint32_t v; memcpy(&v, G + 0, 4); void *p = xb::mirror_to_host(v, XB_TYPE("studiohdr_t")); memcpy(H + 0, &p, sizeof(p)); }
     { uint32_t v; memcpy(&v, G + 4, 4); void *p = xb::opaque_to_host(v, XB_TYPE("studiohwdata_t")); memcpy(H + 8, &p, sizeof(p)); }
-    { uint32_t v; memcpy(&v, G + 8, 4); void *p = x86b_host(v); memcpy(H + 16, &p, sizeof(p)); }
+    { uint32_t v; memcpy(&v, G + 8, 4); void *p = xb::opaque_to_host(v, XB_TYPE("StudioDecalHandle_t__")); memcpy(H + 16, &p, sizeof(p)); }
     memcpy(H + 24, G + 12, 4);
     memcpy(H + 28, G + 16, 4);
     memcpy(H + 32, G + 20, 4);
@@ -422,7 +422,7 @@ void fc_DrawModelInfo_t_to_guest(const void *h, x86b_gptr g) {
     auto *H = static_cast<const char *>(h);
     { const void *p; memcpy(&p, H + 0, sizeof(p)); uint32_t v = xb::mirror_to_guest(p, XB_TYPE("studiohdr_t")); memcpy(G + 0, &v, 4); }
     { const void *p; memcpy(&p, H + 8, sizeof(p)); uint32_t v = xb::opaque_to_guest(p, XB_TYPE("studiohwdata_t")); memcpy(G + 4, &v, 4); }
-    { const void *p; memcpy(&p, H + 16, sizeof(p)); uint32_t v = (p ? (x86b_guest(p) ? x86b_guest(p) : xb::ret_slot(p, 4)) : 0); memcpy(G + 8, &v, 4); }
+    { const void *p; memcpy(&p, H + 16, sizeof(p)); uint32_t v = xb::opaque_to_guest(p, XB_TYPE("StudioDecalHandle_t__")); memcpy(G + 8, &v, 4); }
     memcpy(G + 12, H + 24, 4);
     memcpy(G + 16, H + 28, 4);
     memcpy(G + 20, H + 32, 4);
@@ -497,7 +497,7 @@ void fc_DrawModelState_t_to_host(x86b_gptr g, void *h) {
     { uint32_t v; memcpy(&v, G + 4, 4); void *p = xb::opaque_to_host(v, XB_TYPE("studiohwdata_t")); memcpy(H + 8, &p, sizeof(p)); }
     { uint32_t v; memcpy(&v, G + 8, 4); void *p = (void *)xb::to_host<::IClientRenderable>(v, IF_IClientRenderable); memcpy(H + 16, &p, sizeof(p)); }
     { uint32_t v; memcpy(&v, G + 12, 4); void *p = x86b_host(v); memcpy(H + 24, &p, sizeof(p)); }
-    { uint32_t v; memcpy(&v, G + 16, 4); void *p = x86b_host(v); memcpy(H + 32, &p, sizeof(p)); }
+    { uint32_t v; memcpy(&v, G + 16, 4); void *p = xb::opaque_to_host(v, XB_TYPE("StudioDecalHandle_t__")); memcpy(H + 32, &p, sizeof(p)); }
     memcpy(H + 40, G + 20, 4);
     memcpy(H + 44, G + 24, 4);
 }
@@ -508,7 +508,7 @@ void fc_DrawModelState_t_to_guest(const void *h, x86b_gptr g) {
     { const void *p; memcpy(&p, H + 8, sizeof(p)); uint32_t v = xb::opaque_to_guest(p, XB_TYPE("studiohwdata_t")); memcpy(G + 4, &v, 4); }
     { const void *p; memcpy(&p, H + 16, sizeof(p)); uint32_t v = xb::to_guest((::IClientRenderable *)p, IF_IClientRenderable); memcpy(G + 8, &v, 4); }
     { const void *p; memcpy(&p, H + 24, sizeof(p)); uint32_t v = (p ? (x86b_guest(p) ? x86b_guest(p) : xb::ret_slot(p, 48)) : 0); memcpy(G + 12, &v, 4); }
-    { const void *p; memcpy(&p, H + 32, sizeof(p)); uint32_t v = (p ? (x86b_guest(p) ? x86b_guest(p) : xb::ret_slot(p, 4)) : 0); memcpy(G + 16, &v, 4); }
+    { const void *p; memcpy(&p, H + 32, sizeof(p)); uint32_t v = xb::opaque_to_guest(p, XB_TYPE("StudioDecalHandle_t__")); memcpy(G + 16, &v, 4); }
     memcpy(G + 20, H + 40, 4);
     memcpy(G + 24, H + 44, 4);
 }

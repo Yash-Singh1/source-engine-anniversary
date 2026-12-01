@@ -26,6 +26,7 @@ class IStudioRender;
 class IMesh;
 class IVertexBuffer;
 class IIndexBuffer;
+class IVModelRender;
 
 namespace xbsdk {
 x86b_gptr ccommand_to_guest(xb::Call &c, CCommand *cmd);
@@ -92,6 +93,10 @@ void studio_lock_flex_weights(x86b_thread *t, IStudioRender *studio);
 void studio_unlock_flex_weights(x86b_thread *t, IStudioRender *studio);
 // CUtlVector<VPANEL> &GetChildren(VPANEL): an i386 vector of guest panel handles per panel.
 void panel_get_children(x86b_thread *t, ::vgui::IPanel *panels);
+// bool DrawModelSetup(ModelRenderInfo_t &, DrawModelState_t *, matrix3x4_t *, matrix3x4_t **):
+// the bone-to-world matrices the engine sets up come back as a window copy (a per-frame ring),
+// which the mod may scale and then hands to DrawModelExecute as its custom bones.
+void modelrender_draw_model_setup(x86b_thread *t, IVModelRender *render);
 // Mesh and buffer locks (mesh_conv.cpp): the mod writes through window mirrors of the
 // locked ranges, copied into the native buffers on unlock and modify-end.
 void mesh_lock(x86b_thread *t, IMesh *mesh);

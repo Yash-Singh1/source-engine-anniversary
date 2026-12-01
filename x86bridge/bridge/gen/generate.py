@@ -1911,6 +1911,9 @@ class Generator:
                 raise Unsupported(f'{rec}::{field}: polymorphic {r} is not bridged')
             if not gp.get('complete') and not hp.get('complete'):
                 return ('opaque', hooks_expr(ht))
+            if r.endswith('__'):
+                # DECLARE_POINTER_HANDLE( X ) field: a handle value, never dereferenced.
+                return ('opaque', hooks_expr(ht))
             if gp.get('complete') and hp.get('complete') and self.layouts.identical(r, hp.get('record')):
                 return ('pod', gp['size'])
             return ('opaque', hooks_expr(ht))

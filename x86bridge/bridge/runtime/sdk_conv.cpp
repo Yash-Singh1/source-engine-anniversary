@@ -881,3 +881,49 @@ void panel_get_children(x86b_thread *t, ::vgui::IPanel *panels) {
     x86b_set_reg(t, X86B_EAX, x86b_guest(c.vec));
 }
 } // namespace xbsdk
+
+#include <atomic>
+#include "engine/ivmodelrender.h"
+#include "studio.h"
+namespace xbsdk {
+namespace {
+// Bone matrices live as long as studiorender's LockBoneMatrices memory: until the frame's
+// models are drawn. A ring in the window keeps each copy alive for many frames' worth of draws.
+constexpr size_t BoneRingBytes = 16u << 20;
+std::atomic<size_t> g_boneHead{0};
+char *g_boneRing = nullptr;
+std::once_flag g_boneOnce;
+
+matrix3x4_t *boneCopy(const matrix3x4_t *bones, int count) {
+    std::call_once(g_boneOnce, [] { g_boneRing = static_cast<char *>(GuestWindow_Alloc(BoneRingBytes)); });
+    const size_t bytes = (sizeof(matrix3x4_t) * size_t(count) + 15) & ~size_t(15);
+    if (!g_boneRing || bytes > BoneRingBytes) return nullptr;
+    size_t at = g_boneHead.fetch_add(bytes) % BoneRingBytes;
+    if (at + bytes > BoneRingBytes) at = 0; // wrapped: the start was used long ago
+    auto *out = reinterpret_cast<matrix3x4_t *>(g_boneRing + at);
+    memcpy(out, bones, sizeof(matrix3x4_t) * size_t(count));
+    return out;
+}
+} // namespace
+
+void modelrender_draw_model_setup(x86b_thread *t, IVModelRender *render) {
+    const x86b_gptr infoG = x86b_arg(t, 0), stateG = x86b_arg(t, 1), outG = x86b_arg(t, 3);
+    auto *custom = static_cast<matrix3x4_t *>(x86b_host(x86b_arg(t, 2)));
+    alignas(16) unsigned char infoRaw[sizeof(ModelRenderInfo_t)] = {};
+    auto *info = reinterpret_cast<ModelRenderInfo_t *>(infoRaw);
+    xbgen::fc_ModelRenderInfo_t_to_host(infoG, info);
+    DrawModelState_t state = {};
+    if (stateG) xbgen::fc_DrawModelState_t_to_host(stateG, &state);
+    matrix3x4_t *bones = nullptr;
+    const bool ok = render->DrawModelSetup(*info, &state, custom, &bones);
+    uint32_t bonesG = 0;
+    if (bones) {
+        if (x86b_gptr g = x86b_guest(bones)) bonesG = g;
+        else if (state.m_pStudioHdr)
+            bonesG = x86b_guest(boneCopy(bones, state.m_pStudioHdr->numbones));
+    }
+    if (stateG) xbgen::fc_DrawModelState_t_to_guest(&state, stateG);
+    if (auto *out = static_cast<uint32_t *>(x86b_host(outG))) *out = bonesG;
+    x86b_set_reg(t, X86B_EAX, ok ? 1u : 0u);
+}
+} // namespace xbsdk
