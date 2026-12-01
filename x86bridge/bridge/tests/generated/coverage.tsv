@@ -57,7 +57,7 @@ IBtHostService	g2h	Query(const char *)	annotated
 IBtHostService	g2h	TakesCallback(void (*)(int))	auto	
 IBtHostService	g2h	Unmarshallable(int **)	unsupported	param 0 pp (int **): pointer to pointer int ** needs an annotation
 IBtHostService	g2h	FindMulti(IBtMulti **, int)	heuristic	
-IBtHostService	g2h	SumVectors(const BtVector *, int)	auto	
+IBtHostService	g2h	SumVectors(const BtVector *, int)	heuristic	
 IBtHostService	g2h	GetMulti()	auto	
 IBtHostService	g2h	TakeB(IBtBaseB *)	auto	
 IBtHostService	g2h	ThreadCalls()	auto	

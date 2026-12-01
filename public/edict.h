@@ -188,6 +188,9 @@ public:
 
 	IServerNetworkable*		GetNetworkable();
 	IServerUnknown*			GetUnknown();
+	// The entity's memory as its send tables see it: GetUnknown(), or for a 32-bit
+	// mod's entity (x86bridge) its own object in the guest window, not the native proxy.
+	void*					GetDataTableBase();
 
 	// Set when initting an entity. If it's only a networkable, this is false.
 	void				SetEdict( IServerUnknown *pUnk, bool bFullEdict );
@@ -384,6 +387,16 @@ inline const IServerEntity* CBaseEdict::GetIServerEntity() const
 inline IServerUnknown* CBaseEdict::GetUnknown()
 {
 	return m_pUnk;
+}
+
+inline void* CBaseEdict::GetDataTableBase()
+{
+#ifdef GUESTWINDOW_REFS
+	uint32 nGuest = m_pUnk.Guest();
+	if ( nGuest && nGuest != hostslot<IServerUnknown>::kNative )
+		return GuestWindow_ToHost( nGuest );
+#endif
+	return GetUnknown();
 }
 
 inline IServerNetworkable* CBaseEdict::GetNetworkable()

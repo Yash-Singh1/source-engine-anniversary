@@ -27,5 +27,8 @@ static const xb::VersionEntry kVersions[] = {
     {"BtGuestCallback001", &IF_IBtGuestCallback},
     {"BtGuestRoot001", &IF_IBtGuestRoot},
     {nullptr, nullptr}};
-void register_versions() { xb::register_versions(kVersions, sizeof(kVersions) / sizeof(kVersions[0]) - 1); }
+void register_versions() {
+    xb::register_versions(kVersions, sizeof(kVersions) / sizeof(kVersions[0]) - 1);
+    xb::register_ifaces(kByName, sizeof(kByName) / sizeof(kByName[0]));
+}
 } // namespace xbtest

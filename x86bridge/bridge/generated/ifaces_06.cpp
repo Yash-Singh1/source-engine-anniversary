@@ -12,6 +12,782 @@
 
 namespace xbgen {
 
+// ==== IPartitionEnumerator (h2g) ========================================
+struct HP_IPartitionEnumerator final : public ::IPartitionEnumerator, public xb::HostProxy {
+    explicit HP_IPartitionEnumerator(x86b_gptr g) : xb::HostProxy(g, &IF_IPartitionEnumerator) {}
+    ~HP_IPartitionEnumerator() { host_proxy_destroyed(this, 0, -1); }
+    auto EnumElement(IHandleEntity * a0) -> IterationRetval_t override {
+        xb::Call c(this, 0, 0, "IPartitionEnumerator::EnumElement", false);
+        c.u32(xb::to_guest(const_cast<::IHandleEntity *>(static_cast<const ::IHandleEntity *>(a0)), IF_IHandleEntity));
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (IterationRetval_t)((int32_t)(r.u32));
+    }
+};
+static void *make_host_IPartitionEnumerator(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IPartitionEnumerator(g); *base = p; return static_cast<::IPartitionEnumerator *>(p); }
+static void destroy_host_IPartitionEnumerator(xb::HostProxy *base) { delete static_cast<HP_IPartitionEnumerator *>(base); }
+static xb::IfaceState kState_IPartitionEnumerator;
+const xb::IfaceInfo IF_IPartitionEnumerator = {"IPartitionEnumerator", 4, 0, nullptr, make_host_IPartitionEnumerator, destroy_host_IPartitionEnumerator, 0, nullptr, &kState_IPartitionEnumerator};
+
+// ==== IPartitionQueryCallback (h2g) ========================================
+struct HP_IPartitionQueryCallback final : public ::IPartitionQueryCallback, public xb::HostProxy {
+    explicit HP_IPartitionQueryCallback(x86b_gptr g) : xb::HostProxy(g, &IF_IPartitionQueryCallback) {}
+    ~HP_IPartitionQueryCallback() { host_proxy_destroyed(this, 0, -1); }
+    auto OnPreQuery_V1() -> void override {
+        xb::Call c(this, 0, 0, "IPartitionQueryCallback::OnPreQuery_V1", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto OnPreQuery(SpatialPartitionListMask_t a0) -> void override {
+        xb::Call c(this, 0, 1, "IPartitionQueryCallback::OnPreQuery", false);
+        c.u32((uint32_t)a0);
+        c.run(X86B_RET_NONE);
+    }
+    auto OnPostQuery(SpatialPartitionListMask_t a0) -> void override {
+        xb::Call c(this, 0, 2, "IPartitionQueryCallback::OnPostQuery", false);
+        c.u32((uint32_t)a0);
+        c.run(X86B_RET_NONE);
+    }
+};
+static void *make_host_IPartitionQueryCallback(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IPartitionQueryCallback(g); *base = p; return static_cast<::IPartitionQueryCallback *>(p); }
+static void destroy_host_IPartitionQueryCallback(xb::HostProxy *base) { delete static_cast<HP_IPartitionQueryCallback *>(base); }
+static xb::IfaceState kState_IPartitionQueryCallback;
+const xb::IfaceInfo IF_IPartitionQueryCallback = {"IPartitionQueryCallback", 4, 0, nullptr, make_host_IPartitionQueryCallback, destroy_host_IPartitionQueryCallback, 0, nullptr, &kState_IPartitionQueryCallback};
+
+// ==== IPhysics (g2h) ========================================
+static uint32_t g2h_IPhysics_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysics>(t, 0, "IPhysics::Connect", false);
+    if (!self) return xb::bad_this(t, "IPhysics::Connect", 4, xb::RET_U32);
+    auto p0 = (CreateInterfaceFn)xb::factory_to_host(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IAppSystem *>(self)->Connect(p0)) ? 1u : 0u);
+    XB_CATCH(t, "IPhysics::Connect")
+    return 4;
+}
+static uint32_t g2h_IPhysics_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysics>(t, 0, "IPhysics::Disconnect", false);
+    if (!self) return xb::bad_this(t, "IPhysics::Disconnect", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IAppSystem *>(self)->Disconnect();
+    XB_CATCH(t, "IPhysics::Disconnect")
+    return 0;
+}
+static uint32_t g2h_IPhysics_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysics>(t, 0, "IPhysics::QueryInterface", false);
+    if (!self) return xb::bad_this(t, "IPhysics::QueryInterface", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::wrap_native_by_name(p0, (void *)(static_cast<::IAppSystem *>(self)->QueryInterface((const char *)p0))));
+    XB_CATCH(t, "IPhysics::QueryInterface")
+    return 4;
+}
+static uint32_t g2h_IPhysics_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysics>(t, 0, "IPhysics::Init", false);
+    if (!self) return xb::bad_this(t, "IPhysics::Init", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IAppSystem *>(self)->Init()));
+    XB_CATCH(t, "IPhysics::Init")
+    return 0;
+}
+static uint32_t g2h_IPhysics_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysics>(t, 0, "IPhysics::Shutdown", false);
+    if (!self) return xb::bad_this(t, "IPhysics::Shutdown", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IAppSystem *>(self)->Shutdown();
+    XB_CATCH(t, "IPhysics::Shutdown")
+    return 0;
+}
+static uint32_t g2h_IPhysics_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysics>(t, 0, "IPhysics::CreateEnvironment", false);
+    if (!self) return xb::bad_this(t, "IPhysics::CreateEnvironment", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IPhysicsEnvironment *>(static_cast<const ::IPhysicsEnvironment *>((static_cast<::IPhysics *>(self)->CreateEnvironment()))), IF_IPhysicsEnvironment));
+    XB_CATCH(t, "IPhysics::CreateEnvironment")
+    return 0;
+}
+static uint32_t g2h_IPhysics_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysics>(t, 0, "IPhysics::DestroyEnvironment", false);
+    if (!self) return xb::bad_this(t, "IPhysics::DestroyEnvironment", 4, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IPhysicsEnvironment>(xb::arg(t, 0), IF_IPhysicsEnvironment);
+    XB_TRY
+        static_cast<::IPhysics *>(self)->DestroyEnvironment(p0);
+    XB_CATCH(t, "IPhysics::DestroyEnvironment")
+    xb::retire_native((void *)static_cast<::IPhysicsEnvironment *>(p0), &IF_IPhysicsEnvironment);
+    return 4;
+}
+static uint32_t g2h_IPhysics_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysics>(t, 0, "IPhysics::GetActiveEnvironmentByIndex", false);
+    if (!self) return xb::bad_this(t, "IPhysics::GetActiveEnvironmentByIndex", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IPhysicsEnvironment *>(static_cast<const ::IPhysicsEnvironment *>((static_cast<::IPhysics *>(self)->GetActiveEnvironmentByIndex((int)p0)))), IF_IPhysicsEnvironment));
+    XB_CATCH(t, "IPhysics::GetActiveEnvironmentByIndex")
+    return 4;
+}
+static uint32_t g2h_IPhysics_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysics>(t, 0, "IPhysics::CreateObjectPairHash", false);
+    if (!self) return xb::bad_this(t, "IPhysics::CreateObjectPairHash", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IPhysicsObjectPairHash *>(static_cast<const ::IPhysicsObjectPairHash *>((static_cast<::IPhysics *>(self)->CreateObjectPairHash()))), IF_IPhysicsObjectPairHash));
+    XB_CATCH(t, "IPhysics::CreateObjectPairHash")
+    return 0;
+}
+static uint32_t g2h_IPhysics_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysics>(t, 0, "IPhysics::DestroyObjectPairHash", false);
+    if (!self) return xb::bad_this(t, "IPhysics::DestroyObjectPairHash", 4, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IPhysicsObjectPairHash>(xb::arg(t, 0), IF_IPhysicsObjectPairHash);
+    XB_TRY
+        static_cast<::IPhysics *>(self)->DestroyObjectPairHash(p0);
+    XB_CATCH(t, "IPhysics::DestroyObjectPairHash")
+    xb::retire_native((void *)static_cast<::IPhysicsObjectPairHash *>(p0), &IF_IPhysicsObjectPairHash);
+    return 4;
+}
+static uint32_t g2h_IPhysics_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysics>(t, 0, "IPhysics::FindOrCreateCollisionSet", false);
+    if (!self) return xb::bad_this(t, "IPhysics::FindOrCreateCollisionSet", 8, xb::RET_U32);
+    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IPhysicsCollisionSet *>(static_cast<const ::IPhysicsCollisionSet *>((static_cast<::IPhysics *>(self)->FindOrCreateCollisionSet((unsigned int)p0, (int)p1)))), IF_IPhysicsCollisionSet));
+    XB_CATCH(t, "IPhysics::FindOrCreateCollisionSet")
+    return 8;
+}
+static uint32_t g2h_IPhysics_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysics>(t, 0, "IPhysics::FindCollisionSet", false);
+    if (!self) return xb::bad_this(t, "IPhysics::FindCollisionSet", 4, xb::RET_U32);
+    auto p0 = (uint32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IPhysicsCollisionSet *>(static_cast<const ::IPhysicsCollisionSet *>((static_cast<::IPhysics *>(self)->FindCollisionSet((unsigned int)p0)))), IF_IPhysicsCollisionSet));
+    XB_CATCH(t, "IPhysics::FindCollisionSet")
+    return 4;
+}
+static uint32_t g2h_IPhysics_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysics>(t, 0, "IPhysics::DestroyAllCollisionSets", false);
+    if (!self) return xb::bad_this(t, "IPhysics::DestroyAllCollisionSets", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IPhysics *>(self)->DestroyAllCollisionSets();
+    XB_CATCH(t, "IPhysics::DestroyAllCollisionSets")
+    return 0;
+}
+static const xb::GuestSlot kSlots_IPhysics_0[] = {
+    {g2h_IPhysics_0_0, nullptr, "IPhysics::Connect"},
+    {g2h_IPhysics_0_1, nullptr, "IPhysics::Disconnect"},
+    {g2h_IPhysics_0_2, nullptr, "IPhysics::QueryInterface"},
+    {g2h_IPhysics_0_3, nullptr, "IPhysics::Init"},
+    {g2h_IPhysics_0_4, nullptr, "IPhysics::Shutdown"},
+    {g2h_IPhysics_0_5, nullptr, "IPhysics::CreateEnvironment"},
+    {g2h_IPhysics_0_6, nullptr, "IPhysics::DestroyEnvironment"},
+    {g2h_IPhysics_0_7, nullptr, "IPhysics::GetActiveEnvironmentByIndex"},
+    {g2h_IPhysics_0_8, nullptr, "IPhysics::CreateObjectPairHash"},
+    {g2h_IPhysics_0_9, nullptr, "IPhysics::DestroyObjectPairHash"},
+    {g2h_IPhysics_0_10, nullptr, "IPhysics::FindOrCreateCollisionSet"},
+    {g2h_IPhysics_0_11, nullptr, "IPhysics::FindCollisionSet"},
+    {g2h_IPhysics_0_12, nullptr, "IPhysics::DestroyAllCollisionSets"},
+};
+static const xb::GuestVTable kVT_IPhysics[] = {{0, 13, kSlots_IPhysics_0}};
+static xb::IfaceState kState_IPhysics;
+const xb::IfaceInfo IF_IPhysics = {"IPhysics", 4, 1, kVT_IPhysics, nullptr, nullptr, 0, nullptr, &kState_IPhysics};
+
+// ==== IPhysicsCollision (g2h) ========================================
+static std::atomic<uint32_t> n_u_IPhysicsCollision_0_0{0};
+static const xb::UnsupportedInfo u_IPhysicsCollision_0_0 = {"IPhysicsCollision", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IPhysicsCollision_0_0};
+static std::atomic<uint32_t> n_u_IPhysicsCollision_0_1{0};
+static const xb::UnsupportedInfo u_IPhysicsCollision_0_1 = {"IPhysicsCollision", "ConvexFromVerts", "param 0 pVerts (Vector **): pointer to pointer Vector ** needs an annotation", 1, 8, xb::RET_U32, false, &n_u_IPhysicsCollision_0_1};
+static uint32_t g2h_IPhysicsCollision_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::ConvexFromPlanes", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::ConvexFromPlanes", 12, xb::RET_U32);
+    auto *p0 = xb::gptr<float>(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
+    XB_TRY
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsCollision *>(self)->ConvexFromPlanes(p0, (int)p1, (float)p2)), XB_TYPE("CPhysConvex")));
+    XB_CATCH(t, "IPhysicsCollision::ConvexFromPlanes")
+    return 12;
+}
+static uint32_t g2h_IPhysicsCollision_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::ConvexVolume", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::ConvexVolume", 4, xb::RET_FLOAT);
+    auto p0 = (CPhysConvex *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysConvex"));
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::IPhysicsCollision *>(self)->ConvexVolume(p0)));
+    XB_CATCH(t, "IPhysicsCollision::ConvexVolume")
+    return 4;
+}
+static uint32_t g2h_IPhysicsCollision_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::ConvexSurfaceArea", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::ConvexSurfaceArea", 4, xb::RET_FLOAT);
+    auto p0 = (CPhysConvex *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysConvex"));
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::IPhysicsCollision *>(self)->ConvexSurfaceArea(p0)));
+    XB_CATCH(t, "IPhysicsCollision::ConvexSurfaceArea")
+    return 4;
+}
+static uint32_t g2h_IPhysicsCollision_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::SetConvexGameData", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::SetConvexGameData", 8, xb::RET_NONE);
+    auto p0 = (CPhysConvex *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysConvex"));
+    auto p1 = (uint32_t)(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IPhysicsCollision *>(self)->SetConvexGameData(p0, (unsigned int)p1);
+    XB_CATCH(t, "IPhysicsCollision::SetConvexGameData")
+    return 8;
+}
+static uint32_t g2h_IPhysicsCollision_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::ConvexFree", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::ConvexFree", 4, xb::RET_NONE);
+    auto p0 = (CPhysConvex *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysConvex"));
+    XB_TRY
+        static_cast<::IPhysicsCollision *>(self)->ConvexFree(p0);
+    XB_CATCH(t, "IPhysicsCollision::ConvexFree")
+    return 4;
+}
+static uint32_t g2h_IPhysicsCollision_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::BBoxToConvex", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::BBoxToConvex", 8, xb::RET_U32);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsCollision *>(self)->BBoxToConvex(*p0, *p1)), XB_TYPE("CPhysConvex")));
+    XB_CATCH(t, "IPhysicsCollision::BBoxToConvex")
+    return 8;
+}
+static uint32_t g2h_IPhysicsCollision_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::ConvexFromConvexPolyhedron", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::ConvexFromConvexPolyhedron", 4, xb::RET_U32);
+    auto *p0 = (const CPolyhedron *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPolyhedron"));
+    XB_TRY
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsCollision *>(self)->ConvexFromConvexPolyhedron(*p0)), XB_TYPE("CPhysConvex")));
+    XB_CATCH(t, "IPhysicsCollision::ConvexFromConvexPolyhedron")
+    return 4;
+}
+static uint32_t g2h_IPhysicsCollision_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::ConvexesFromConvexPolygon", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::ConvexesFromConvexPolygon", 16, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    uint32_t *p3_g = xb::gptr<uint32_t>(xb::arg(t, 3));
+    size_t p3_n = p3_g ? (size_t)1 : 0;
+    xb::Temp<xb_id<CPhysConvex *>> p3(p3_n);
+    for (size_t i_ = 0; i_ < p3_n; ++i_) p3[i_] = (xb_id<CPhysConvex *>)xb::opaque_to_host(p3_g[i_], XB_TYPE("CPhysConvex"));
+    XB_TRY
+        static_cast<::IPhysicsCollision *>(self)->ConvexesFromConvexPolygon(*p0, p1, (int)p2, (p3_g ? p3.data() : nullptr));
+        for (size_t i_ = 0; i_ < p3_n; ++i_) p3_g[i_] = xb::opaque_to_guest((const void *)(p3[i_]), XB_TYPE("CPhysConvex"));
+    XB_CATCH(t, "IPhysicsCollision::ConvexesFromConvexPolygon")
+    return 16;
+}
+static uint32_t g2h_IPhysicsCollision_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::PolysoupCreate", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::PolysoupCreate", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsCollision *>(self)->PolysoupCreate()), XB_TYPE("CPhysPolysoup")));
+    XB_CATCH(t, "IPhysicsCollision::PolysoupCreate")
+    return 0;
+}
+static uint32_t g2h_IPhysicsCollision_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::PolysoupDestroy", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::PolysoupDestroy", 4, xb::RET_NONE);
+    auto p0 = (CPhysPolysoup *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysPolysoup"));
+    XB_TRY
+        static_cast<::IPhysicsCollision *>(self)->PolysoupDestroy(p0);
+    XB_CATCH(t, "IPhysicsCollision::PolysoupDestroy")
+    return 4;
+}
+static uint32_t g2h_IPhysicsCollision_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::PolysoupAddTriangle", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::PolysoupAddTriangle", 20, xb::RET_NONE);
+    auto p0 = (CPhysPolysoup *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysPolysoup"));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
+    auto *p3 = xb::gptr<const Vector>(xb::arg(t, 3));
+    auto p4 = (int32_t)(xb::arg(t, 4));
+    XB_TRY
+        static_cast<::IPhysicsCollision *>(self)->PolysoupAddTriangle(p0, *p1, *p2, *p3, (int)p4);
+    XB_CATCH(t, "IPhysicsCollision::PolysoupAddTriangle")
+    return 20;
+}
+static uint32_t g2h_IPhysicsCollision_0_13(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::ConvertPolysoupToCollide", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::ConvertPolysoupToCollide", 8, xb::RET_U32);
+    auto p0 = (CPhysPolysoup *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysPolysoup"));
+    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
+    XB_TRY
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsCollision *>(self)->ConvertPolysoupToCollide(p0, (bool)p1)), XB_TYPE("CPhysCollide")));
+    XB_CATCH(t, "IPhysicsCollision::ConvertPolysoupToCollide")
+    return 8;
+}
+static uint32_t g2h_IPhysicsCollision_0_14(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::ConvertConvexToCollide", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::ConvertConvexToCollide", 8, xb::RET_U32);
+    uint32_t *p0_g = xb::gptr<uint32_t>(xb::arg(t, 0));
+    size_t p0_n = p0_g ? (size_t)((int32_t)xb::arg(t, 1)) : 0;
+    xb::Temp<xb_id<CPhysConvex *>> p0(p0_n);
+    for (size_t i_ = 0; i_ < p0_n; ++i_) p0[i_] = (xb_id<CPhysConvex *>)xb::opaque_to_host(p0_g[i_], XB_TYPE("CPhysConvex"));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsCollision *>(self)->ConvertConvexToCollide((p0_g ? p0.data() : nullptr), (int)p1)), XB_TYPE("CPhysCollide")));
+        for (size_t i_ = 0; i_ < p0_n; ++i_) p0_g[i_] = xb::opaque_to_guest((const void *)(p0[i_]), XB_TYPE("CPhysConvex"));
+    XB_CATCH(t, "IPhysicsCollision::ConvertConvexToCollide")
+    return 8;
+}
+static uint32_t g2h_IPhysicsCollision_0_15(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::ConvertConvexToCollideParams", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::ConvertConvexToCollideParams", 12, xb::RET_U32);
+    uint32_t *p0_g = xb::gptr<uint32_t>(xb::arg(t, 0));
+    size_t p0_n = p0_g ? (size_t)((int32_t)xb::arg(t, 1)) : 0;
+    xb::Temp<xb_id<CPhysConvex *>> p0(p0_n);
+    for (size_t i_ = 0; i_ < p0_n; ++i_) p0[i_] = (xb_id<CPhysConvex *>)xb::opaque_to_host(p0_g[i_], XB_TYPE("CPhysConvex"));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    alignas(16) unsigned char p2_raw[sizeof(convertconvexparams_t)] = {};
+    auto *p2_h = reinterpret_cast<convertconvexparams_t *>(p2_raw);
+    x86b_gptr p2_g = xb::arg(t, 2);
+    if (p2_g) fc_convertconvexparams_t_to_host(p2_g, p2_h);
+    XB_TRY
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsCollision *>(self)->ConvertConvexToCollideParams((p0_g ? p0.data() : nullptr), (int)p1, *p2_h)), XB_TYPE("CPhysCollide")));
+        for (size_t i_ = 0; i_ < p0_n; ++i_) p0_g[i_] = xb::opaque_to_guest((const void *)(p0[i_]), XB_TYPE("CPhysConvex"));
+    XB_CATCH(t, "IPhysicsCollision::ConvertConvexToCollideParams")
+    return 12;
+}
+static uint32_t g2h_IPhysicsCollision_0_16(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::DestroyCollide", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::DestroyCollide", 4, xb::RET_NONE);
+    auto p0 = (CPhysCollide *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysCollide"));
+    XB_TRY
+        static_cast<::IPhysicsCollision *>(self)->DestroyCollide(p0);
+    XB_CATCH(t, "IPhysicsCollision::DestroyCollide")
+    return 4;
+}
+static uint32_t g2h_IPhysicsCollision_0_17(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::CollideSize", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::CollideSize", 4, xb::RET_U32);
+    auto p0 = (CPhysCollide *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysCollide"));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsCollision *>(self)->CollideSize(p0)));
+    XB_CATCH(t, "IPhysicsCollision::CollideSize")
+    return 4;
+}
+static uint32_t g2h_IPhysicsCollision_0_18(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::CollideWrite", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::CollideWrite", 12, xb::RET_U32);
+    auto *p0 = xb::gptr<char>(xb::arg(t, 0));
+    auto p1 = (CPhysCollide *)xb::opaque_to_host(xb::arg(t, 1), XB_TYPE("CPhysCollide"));
+    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsCollision *>(self)->CollideWrite(p0, p1, (bool)p2)));
+    XB_CATCH(t, "IPhysicsCollision::CollideWrite")
+    return 12;
+}
+static uint32_t g2h_IPhysicsCollision_0_19(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::UnserializeCollide", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::UnserializeCollide", 12, xb::RET_U32);
+    auto *p0 = xb::gptr<char>(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsCollision *>(self)->UnserializeCollide(p0, (int)p1, (int)p2)), XB_TYPE("CPhysCollide")));
+    XB_CATCH(t, "IPhysicsCollision::UnserializeCollide")
+    return 12;
+}
+static uint32_t g2h_IPhysicsCollision_0_20(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::CollideVolume", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::CollideVolume", 4, xb::RET_FLOAT);
+    auto p0 = (CPhysCollide *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysCollide"));
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::IPhysicsCollision *>(self)->CollideVolume(p0)));
+    XB_CATCH(t, "IPhysicsCollision::CollideVolume")
+    return 4;
+}
+static uint32_t g2h_IPhysicsCollision_0_21(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::CollideSurfaceArea", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::CollideSurfaceArea", 4, xb::RET_FLOAT);
+    auto p0 = (CPhysCollide *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysCollide"));
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::IPhysicsCollision *>(self)->CollideSurfaceArea(p0)));
+    XB_CATCH(t, "IPhysicsCollision::CollideSurfaceArea")
+    return 4;
+}
+static uint32_t g2h_IPhysicsCollision_0_22(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::CollideGetExtent", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::CollideGetExtent", 20, xb::RET_SRET);
+    x86b_gptr sret = xb::arg(t, 0);
+    auto p0 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 1), XB_TYPE("CPhysCollide"));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 2));
+    auto *p2 = xb::gptr<const QAngle>(xb::arg(t, 3));
+    auto *p3 = xb::gptr<const Vector>(xb::arg(t, 4));
+    XB_TRY
+        { Vector r_ = static_cast<::IPhysicsCollision *>(self)->CollideGetExtent(p0, *p1, *p2, *p3); memcpy(x86b_host(sret), &r_, sizeof(r_)); xb::ret_u32(t, sret); }
+    XB_CATCH(t, "IPhysicsCollision::CollideGetExtent")
+    return 20;
+}
+static uint32_t g2h_IPhysicsCollision_0_23(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::CollideGetAABB", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::CollideGetAABB", 20, xb::RET_NONE);
+    auto *p0 = xb::gptr<Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<Vector>(xb::arg(t, 1));
+    auto p2 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 2), XB_TYPE("CPhysCollide"));
+    auto *p3 = xb::gptr<const Vector>(xb::arg(t, 3));
+    auto *p4 = xb::gptr<const QAngle>(xb::arg(t, 4));
+    XB_TRY
+        static_cast<::IPhysicsCollision *>(self)->CollideGetAABB(p0, p1, p2, *p3, *p4);
+    XB_CATCH(t, "IPhysicsCollision::CollideGetAABB")
+    return 20;
+}
+static uint32_t g2h_IPhysicsCollision_0_24(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::CollideGetMassCenter", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::CollideGetMassCenter", 8, xb::RET_NONE);
+    auto p0 = (CPhysCollide *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysCollide"));
+    auto *p1 = xb::gptr<Vector>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IPhysicsCollision *>(self)->CollideGetMassCenter(p0, p1);
+    XB_CATCH(t, "IPhysicsCollision::CollideGetMassCenter")
+    return 8;
+}
+static uint32_t g2h_IPhysicsCollision_0_25(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::CollideSetMassCenter", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::CollideSetMassCenter", 8, xb::RET_NONE);
+    auto p0 = (CPhysCollide *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysCollide"));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IPhysicsCollision *>(self)->CollideSetMassCenter(p0, *p1);
+    XB_CATCH(t, "IPhysicsCollision::CollideSetMassCenter")
+    return 8;
+}
+static uint32_t g2h_IPhysicsCollision_0_26(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::CollideGetOrthographicAreas", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::CollideGetOrthographicAreas", 8, xb::RET_SRET);
+    x86b_gptr sret = xb::arg(t, 0);
+    auto p0 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 1), XB_TYPE("CPhysCollide"));
+    XB_TRY
+        { Vector r_ = static_cast<::IPhysicsCollision *>(self)->CollideGetOrthographicAreas(p0); memcpy(x86b_host(sret), &r_, sizeof(r_)); xb::ret_u32(t, sret); }
+    XB_CATCH(t, "IPhysicsCollision::CollideGetOrthographicAreas")
+    return 8;
+}
+static uint32_t g2h_IPhysicsCollision_0_27(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::CollideSetOrthographicAreas", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::CollideSetOrthographicAreas", 8, xb::RET_NONE);
+    auto p0 = (CPhysCollide *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysCollide"));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IPhysicsCollision *>(self)->CollideSetOrthographicAreas(p0, *p1);
+    XB_CATCH(t, "IPhysicsCollision::CollideSetOrthographicAreas")
+    return 8;
+}
+static uint32_t g2h_IPhysicsCollision_0_28(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::CollideIndex", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::CollideIndex", 4, xb::RET_U32);
+    auto p0 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysCollide"));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsCollision *>(self)->CollideIndex(p0)));
+    XB_CATCH(t, "IPhysicsCollision::CollideIndex")
+    return 4;
+}
+static uint32_t g2h_IPhysicsCollision_0_29(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::BBoxToCollide", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::BBoxToCollide", 8, xb::RET_U32);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsCollision *>(self)->BBoxToCollide(*p0, *p1)), XB_TYPE("CPhysCollide")));
+    XB_CATCH(t, "IPhysicsCollision::BBoxToCollide")
+    return 8;
+}
+static uint32_t g2h_IPhysicsCollision_0_30(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::GetConvexesUsedInCollideable", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::GetConvexesUsedInCollideable", 12, xb::RET_U32);
+    auto p0 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysCollide"));
+    uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
+    size_t p1_n = p1_g ? (size_t)1 : 0;
+    xb::Temp<xb_id<CPhysConvex *>> p1(p1_n);
+    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = (xb_id<CPhysConvex *>)xb::opaque_to_host(p1_g[i_], XB_TYPE("CPhysConvex"));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsCollision *>(self)->GetConvexesUsedInCollideable(p0, (p1_g ? p1.data() : nullptr), (int)p2)));
+        for (size_t i_ = 0; i_ < p1_n; ++i_) p1_g[i_] = xb::opaque_to_guest((const void *)(p1[i_]), XB_TYPE("CPhysConvex"));
+    XB_CATCH(t, "IPhysicsCollision::GetConvexesUsedInCollideable")
+    return 12;
+}
+static uint32_t g2h_IPhysicsCollision_0_31(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::TraceBox", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::TraceBox", 28, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
+    auto p1 = (uint32_t)(xb::arg(t, 1));
+    auto *p2 = xb::to_host<::IConvexInfo>(xb::arg(t, 2), IF_IConvexInfo);
+    auto p3 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 3), XB_TYPE("CPhysCollide"));
+    auto *p4 = xb::gptr<const Vector>(xb::arg(t, 4));
+    auto *p5 = xb::gptr<const QAngle>(xb::arg(t, 5));
+    alignas(16) unsigned char p6_raw[sizeof(trace_t)] = {};
+    auto *p6_h = reinterpret_cast<trace_t *>(p6_raw);
+    x86b_gptr p6_g = xb::arg(t, 6);
+    if (p6_g) fc_CGameTrace_to_host(p6_g, p6_h);
+    XB_TRY
+        static_cast<::IPhysicsCollision *>(self)->TraceBox(*p0, (unsigned int)p1, p2, p3, *p4, *p5, (p6_g ? p6_h : nullptr));
+        if (p6_g) fc_CGameTrace_to_guest(p6_h, p6_g);
+    XB_CATCH(t, "IPhysicsCollision::TraceBox")
+    return 28;
+}
+static uint32_t g2h_IPhysicsCollision_0_32(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::TraceBox", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::TraceBox", 20, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
+    auto p1 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 1), XB_TYPE("CPhysCollide"));
+    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
+    auto *p3 = xb::gptr<const QAngle>(xb::arg(t, 3));
+    alignas(16) unsigned char p4_raw[sizeof(trace_t)] = {};
+    auto *p4_h = reinterpret_cast<trace_t *>(p4_raw);
+    x86b_gptr p4_g = xb::arg(t, 4);
+    if (p4_g) fc_CGameTrace_to_host(p4_g, p4_h);
+    XB_TRY
+        static_cast<::IPhysicsCollision *>(self)->TraceBox(*p0, p1, *p2, *p3, (p4_g ? p4_h : nullptr));
+        if (p4_g) fc_CGameTrace_to_guest(p4_h, p4_g);
+    XB_CATCH(t, "IPhysicsCollision::TraceBox")
+    return 20;
+}
+static uint32_t g2h_IPhysicsCollision_0_33(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::TraceBox", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::TraceBox", 32, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
+    auto *p3 = xb::gptr<const Vector>(xb::arg(t, 3));
+    auto p4 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 4), XB_TYPE("CPhysCollide"));
+    auto *p5 = xb::gptr<const Vector>(xb::arg(t, 5));
+    auto *p6 = xb::gptr<const QAngle>(xb::arg(t, 6));
+    alignas(16) unsigned char p7_raw[sizeof(trace_t)] = {};
+    auto *p7_h = reinterpret_cast<trace_t *>(p7_raw);
+    x86b_gptr p7_g = xb::arg(t, 7);
+    if (p7_g) fc_CGameTrace_to_host(p7_g, p7_h);
+    XB_TRY
+        static_cast<::IPhysicsCollision *>(self)->TraceBox(*p0, *p1, *p2, *p3, p4, *p5, *p6, (p7_g ? p7_h : nullptr));
+        if (p7_g) fc_CGameTrace_to_guest(p7_h, p7_g);
+    XB_CATCH(t, "IPhysicsCollision::TraceBox")
+    return 32;
+}
+static uint32_t g2h_IPhysicsCollision_0_34(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::TraceCollide", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::TraceCollide", 32, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    auto p2 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 2), XB_TYPE("CPhysCollide"));
+    auto *p3 = xb::gptr<const QAngle>(xb::arg(t, 3));
+    auto p4 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 4), XB_TYPE("CPhysCollide"));
+    auto *p5 = xb::gptr<const Vector>(xb::arg(t, 5));
+    auto *p6 = xb::gptr<const QAngle>(xb::arg(t, 6));
+    alignas(16) unsigned char p7_raw[sizeof(trace_t)] = {};
+    auto *p7_h = reinterpret_cast<trace_t *>(p7_raw);
+    x86b_gptr p7_g = xb::arg(t, 7);
+    if (p7_g) fc_CGameTrace_to_host(p7_g, p7_h);
+    XB_TRY
+        static_cast<::IPhysicsCollision *>(self)->TraceCollide(*p0, *p1, p2, *p3, p4, *p5, *p6, (p7_g ? p7_h : nullptr));
+        if (p7_g) fc_CGameTrace_to_guest(p7_h, p7_g);
+    XB_CATCH(t, "IPhysicsCollision::TraceCollide")
+    return 32;
+}
+static uint32_t g2h_IPhysicsCollision_0_35(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::IsBoxIntersectingCone", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::IsBoxIntersectingCone", 12, xb::RET_U32);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    auto *p2 = xb::gptr<const truncatedcone_t>(xb::arg(t, 2));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IPhysicsCollision *>(self)->IsBoxIntersectingCone(*p0, *p1, *p2)) ? 1u : 0u);
+    XB_CATCH(t, "IPhysicsCollision::IsBoxIntersectingCone")
+    return 12;
+}
+static uint32_t g2h_IPhysicsCollision_0_36(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::VCollideLoad", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::VCollideLoad", 20, xb::RET_NONE);
+    XB_TRY
+        xbsdk::physics_vcollide_load(t, static_cast<::IPhysicsCollision *>(self));
+    XB_CATCH(t, "IPhysicsCollision::VCollideLoad")
+    return 20;
+}
+static uint32_t g2h_IPhysicsCollision_0_37(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::VCollideUnload", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::VCollideUnload", 4, xb::RET_NONE);
+    XB_TRY
+        xbsdk::physics_vcollide_unload(t, static_cast<::IPhysicsCollision *>(self));
+    XB_CATCH(t, "IPhysicsCollision::VCollideUnload")
+    return 4;
+}
+static uint32_t g2h_IPhysicsCollision_0_38(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::VPhysicsKeyParserCreate", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::VPhysicsKeyParserCreate", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IVPhysicsKeyParser *>(static_cast<const ::IVPhysicsKeyParser *>((static_cast<::IPhysicsCollision *>(self)->VPhysicsKeyParserCreate((const char *)p0)))), IF_IVPhysicsKeyParser));
+    XB_CATCH(t, "IPhysicsCollision::VPhysicsKeyParserCreate")
+    return 4;
+}
+static uint32_t g2h_IPhysicsCollision_0_39(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::VPhysicsKeyParserDestroy", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::VPhysicsKeyParserDestroy", 4, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IVPhysicsKeyParser>(xb::arg(t, 0), IF_IVPhysicsKeyParser);
+    XB_TRY
+        static_cast<::IPhysicsCollision *>(self)->VPhysicsKeyParserDestroy(p0);
+    XB_CATCH(t, "IPhysicsCollision::VPhysicsKeyParserDestroy")
+    xb::retire_native((void *)static_cast<::IVPhysicsKeyParser *>(p0), &IF_IVPhysicsKeyParser);
+    return 4;
+}
+static std::atomic<uint32_t> n_u_IPhysicsCollision_0_40{0};
+static const xb::UnsupportedInfo u_IPhysicsCollision_0_40 = {"IPhysicsCollision", "CreateDebugMesh", "param 1 outVerts (Vector **): pointer to pointer Vector ** needs an annotation", 40, 8, xb::RET_U32, false, &n_u_IPhysicsCollision_0_40};
+static uint32_t g2h_IPhysicsCollision_0_41(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::DestroyDebugMesh", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::DestroyDebugMesh", 8, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto *p1 = xb::gptr<Vector>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IPhysicsCollision *>(self)->DestroyDebugMesh((int)p0, p1);
+    XB_CATCH(t, "IPhysicsCollision::DestroyDebugMesh")
+    return 8;
+}
+static uint32_t g2h_IPhysicsCollision_0_42(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::CreateQueryModel", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::CreateQueryModel", 4, xb::RET_U32);
+    auto p0 = (CPhysCollide *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysCollide"));
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::ICollisionQuery *>(static_cast<const ::ICollisionQuery *>((static_cast<::IPhysicsCollision *>(self)->CreateQueryModel(p0)))), IF_ICollisionQuery));
+    XB_CATCH(t, "IPhysicsCollision::CreateQueryModel")
+    return 4;
+}
+static uint32_t g2h_IPhysicsCollision_0_43(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::DestroyQueryModel", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::DestroyQueryModel", 4, xb::RET_NONE);
+    auto *p0 = xb::to_host<::ICollisionQuery>(xb::arg(t, 0), IF_ICollisionQuery);
+    XB_TRY
+        static_cast<::IPhysicsCollision *>(self)->DestroyQueryModel(p0);
+    XB_CATCH(t, "IPhysicsCollision::DestroyQueryModel")
+    xb::retire_native((void *)static_cast<::ICollisionQuery *>(p0), &IF_ICollisionQuery);
+    return 4;
+}
+static uint32_t g2h_IPhysicsCollision_0_44(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::ThreadContextCreate", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::ThreadContextCreate", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IPhysicsCollision *>(static_cast<const ::IPhysicsCollision *>((static_cast<::IPhysicsCollision *>(self)->ThreadContextCreate()))), IF_IPhysicsCollision));
+    XB_CATCH(t, "IPhysicsCollision::ThreadContextCreate")
+    return 0;
+}
+static uint32_t g2h_IPhysicsCollision_0_45(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::ThreadContextDestroy", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::ThreadContextDestroy", 4, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IPhysicsCollision>(xb::arg(t, 0), IF_IPhysicsCollision);
+    XB_TRY
+        static_cast<::IPhysicsCollision *>(self)->ThreadContextDestroy(p0);
+    XB_CATCH(t, "IPhysicsCollision::ThreadContextDestroy")
+    return 4;
+}
+static uint32_t g2h_IPhysicsCollision_0_46(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::CreateVirtualMesh", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::CreateVirtualMesh", 4, xb::RET_U32);
+    auto *p0 = (const virtualmeshparams_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("virtualmeshparams_t"));
+    XB_TRY
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsCollision *>(self)->CreateVirtualMesh(*p0)), XB_TYPE("CPhysCollide")));
+    XB_CATCH(t, "IPhysicsCollision::CreateVirtualMesh")
+    return 4;
+}
+static uint32_t g2h_IPhysicsCollision_0_47(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::SupportsVirtualMesh", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::SupportsVirtualMesh", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IPhysicsCollision *>(self)->SupportsVirtualMesh()) ? 1u : 0u);
+    XB_CATCH(t, "IPhysicsCollision::SupportsVirtualMesh")
+    return 0;
+}
+static uint32_t g2h_IPhysicsCollision_0_48(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::GetBBoxCacheSize", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::GetBBoxCacheSize", 8, xb::RET_U32);
+    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IPhysicsCollision *>(self)->GetBBoxCacheSize(p0, p1)) ? 1u : 0u);
+    XB_CATCH(t, "IPhysicsCollision::GetBBoxCacheSize")
+    return 8;
+}
+static uint32_t g2h_IPhysicsCollision_0_49(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::PolyhedronFromConvex", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::PolyhedronFromConvex", 8, xb::RET_U32);
+    auto p0 = (CPhysConvex *const)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysConvex"));
+    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
+    XB_TRY
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsCollision *>(self)->PolyhedronFromConvex(p0, (bool)p1)), XB_TYPE("CPolyhedron")));
+    XB_CATCH(t, "IPhysicsCollision::PolyhedronFromConvex")
+    return 8;
+}
+static uint32_t g2h_IPhysicsCollision_0_50(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::OutputDebugInfo", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::OutputDebugInfo", 4, xb::RET_NONE);
+    auto p0 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysCollide"));
+    XB_TRY
+        static_cast<::IPhysicsCollision *>(self)->OutputDebugInfo(p0);
+    XB_CATCH(t, "IPhysicsCollision::OutputDebugInfo")
+    return 4;
+}
+static uint32_t g2h_IPhysicsCollision_0_51(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::ReadStat", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::ReadStat", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsCollision *>(self)->ReadStat((int)p0)));
+    XB_CATCH(t, "IPhysicsCollision::ReadStat")
+    return 4;
+}
+static const xb::GuestSlot kSlots_IPhysicsCollision_0[] = {
+    {xb::g2h_unsupported, &u_IPhysicsCollision_0_0, "IPhysicsCollision::~"},
+    {xb::g2h_unsupported, &u_IPhysicsCollision_0_1, "IPhysicsCollision::ConvexFromVerts"},
+    {g2h_IPhysicsCollision_0_2, nullptr, "IPhysicsCollision::ConvexFromPlanes"},
+    {g2h_IPhysicsCollision_0_3, nullptr, "IPhysicsCollision::ConvexVolume"},
+    {g2h_IPhysicsCollision_0_4, nullptr, "IPhysicsCollision::ConvexSurfaceArea"},
+    {g2h_IPhysicsCollision_0_5, nullptr, "IPhysicsCollision::SetConvexGameData"},
+    {g2h_IPhysicsCollision_0_6, nullptr, "IPhysicsCollision::ConvexFree"},
+    {g2h_IPhysicsCollision_0_7, nullptr, "IPhysicsCollision::BBoxToConvex"},
+    {g2h_IPhysicsCollision_0_8, nullptr, "IPhysicsCollision::ConvexFromConvexPolyhedron"},
+    {g2h_IPhysicsCollision_0_9, nullptr, "IPhysicsCollision::ConvexesFromConvexPolygon"},
+    {g2h_IPhysicsCollision_0_10, nullptr, "IPhysicsCollision::PolysoupCreate"},
+    {g2h_IPhysicsCollision_0_11, nullptr, "IPhysicsCollision::PolysoupDestroy"},
+    {g2h_IPhysicsCollision_0_12, nullptr, "IPhysicsCollision::PolysoupAddTriangle"},
+    {g2h_IPhysicsCollision_0_13, nullptr, "IPhysicsCollision::ConvertPolysoupToCollide"},
+    {g2h_IPhysicsCollision_0_14, nullptr, "IPhysicsCollision::ConvertConvexToCollide"},
+    {g2h_IPhysicsCollision_0_15, nullptr, "IPhysicsCollision::ConvertConvexToCollideParams"},
+    {g2h_IPhysicsCollision_0_16, nullptr, "IPhysicsCollision::DestroyCollide"},
+    {g2h_IPhysicsCollision_0_17, nullptr, "IPhysicsCollision::CollideSize"},
+    {g2h_IPhysicsCollision_0_18, nullptr, "IPhysicsCollision::CollideWrite"},
+    {g2h_IPhysicsCollision_0_19, nullptr, "IPhysicsCollision::UnserializeCollide"},
+    {g2h_IPhysicsCollision_0_20, nullptr, "IPhysicsCollision::CollideVolume"},
+    {g2h_IPhysicsCollision_0_21, nullptr, "IPhysicsCollision::CollideSurfaceArea"},
+    {g2h_IPhysicsCollision_0_22, nullptr, "IPhysicsCollision::CollideGetExtent"},
+    {g2h_IPhysicsCollision_0_23, nullptr, "IPhysicsCollision::CollideGetAABB"},
+    {g2h_IPhysicsCollision_0_24, nullptr, "IPhysicsCollision::CollideGetMassCenter"},
+    {g2h_IPhysicsCollision_0_25, nullptr, "IPhysicsCollision::CollideSetMassCenter"},
+    {g2h_IPhysicsCollision_0_26, nullptr, "IPhysicsCollision::CollideGetOrthographicAreas"},
+    {g2h_IPhysicsCollision_0_27, nullptr, "IPhysicsCollision::CollideSetOrthographicAreas"},
+    {g2h_IPhysicsCollision_0_28, nullptr, "IPhysicsCollision::CollideIndex"},
+    {g2h_IPhysicsCollision_0_29, nullptr, "IPhysicsCollision::BBoxToCollide"},
+    {g2h_IPhysicsCollision_0_30, nullptr, "IPhysicsCollision::GetConvexesUsedInCollideable"},
+    {g2h_IPhysicsCollision_0_31, nullptr, "IPhysicsCollision::TraceBox"},
+    {g2h_IPhysicsCollision_0_32, nullptr, "IPhysicsCollision::TraceBox"},
+    {g2h_IPhysicsCollision_0_33, nullptr, "IPhysicsCollision::TraceBox"},
+    {g2h_IPhysicsCollision_0_34, nullptr, "IPhysicsCollision::TraceCollide"},
+    {g2h_IPhysicsCollision_0_35, nullptr, "IPhysicsCollision::IsBoxIntersectingCone"},
+    {g2h_IPhysicsCollision_0_36, nullptr, "IPhysicsCollision::VCollideLoad"},
+    {g2h_IPhysicsCollision_0_37, nullptr, "IPhysicsCollision::VCollideUnload"},
+    {g2h_IPhysicsCollision_0_38, nullptr, "IPhysicsCollision::VPhysicsKeyParserCreate"},
+    {g2h_IPhysicsCollision_0_39, nullptr, "IPhysicsCollision::VPhysicsKeyParserDestroy"},
+    {xb::g2h_unsupported, &u_IPhysicsCollision_0_40, "IPhysicsCollision::CreateDebugMesh"},
+    {g2h_IPhysicsCollision_0_41, nullptr, "IPhysicsCollision::DestroyDebugMesh"},
+    {g2h_IPhysicsCollision_0_42, nullptr, "IPhysicsCollision::CreateQueryModel"},
+    {g2h_IPhysicsCollision_0_43, nullptr, "IPhysicsCollision::DestroyQueryModel"},
+    {g2h_IPhysicsCollision_0_44, nullptr, "IPhysicsCollision::ThreadContextCreate"},
+    {g2h_IPhysicsCollision_0_45, nullptr, "IPhysicsCollision::ThreadContextDestroy"},
+    {g2h_IPhysicsCollision_0_46, nullptr, "IPhysicsCollision::CreateVirtualMesh"},
+    {g2h_IPhysicsCollision_0_47, nullptr, "IPhysicsCollision::SupportsVirtualMesh"},
+    {g2h_IPhysicsCollision_0_48, nullptr, "IPhysicsCollision::GetBBoxCacheSize"},
+    {g2h_IPhysicsCollision_0_49, nullptr, "IPhysicsCollision::PolyhedronFromConvex"},
+    {g2h_IPhysicsCollision_0_50, nullptr, "IPhysicsCollision::OutputDebugInfo"},
+    {g2h_IPhysicsCollision_0_51, nullptr, "IPhysicsCollision::ReadStat"},
+};
+static const xb::GuestVTable kVT_IPhysicsCollision[] = {{0, 52, kSlots_IPhysicsCollision_0}};
+static xb::IfaceState kState_IPhysicsCollision;
+const xb::IfaceInfo IF_IPhysicsCollision = {"IPhysicsCollision", 4, 1, kVT_IPhysicsCollision, nullptr, nullptr, 0, nullptr, &kState_IPhysicsCollision};
+
 // ==== IPhysicsCollisionData (g2h+h2g) ========================================
 static uint32_t g2h_IPhysicsCollisionData_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IPhysicsCollisionData>(t, 0, "IPhysicsCollisionData::GetSurfaceNormal", false);
@@ -268,6 +1044,46 @@ static void *make_host_IPhysicsCollisionEvent(x86b_gptr g, xb::HostProxy **base)
 static void destroy_host_IPhysicsCollisionEvent(xb::HostProxy *base) { delete static_cast<HP_IPhysicsCollisionEvent *>(base); }
 static xb::IfaceState kState_IPhysicsCollisionEvent;
 const xb::IfaceInfo IF_IPhysicsCollisionEvent = {"IPhysicsCollisionEvent", 4, 1, kVT_IPhysicsCollisionEvent, make_host_IPhysicsCollisionEvent, destroy_host_IPhysicsCollisionEvent, 0, nullptr, &kState_IPhysicsCollisionEvent};
+
+// ==== IPhysicsCollisionSet (g2h) ========================================
+static uint32_t g2h_IPhysicsCollisionSet_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollisionSet>(t, 0, "IPhysicsCollisionSet::EnableCollisions", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollisionSet::EnableCollisions", 8, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IPhysicsCollisionSet *>(self)->EnableCollisions((int)p0, (int)p1);
+    XB_CATCH(t, "IPhysicsCollisionSet::EnableCollisions")
+    return 8;
+}
+static uint32_t g2h_IPhysicsCollisionSet_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollisionSet>(t, 0, "IPhysicsCollisionSet::DisableCollisions", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollisionSet::DisableCollisions", 8, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IPhysicsCollisionSet *>(self)->DisableCollisions((int)p0, (int)p1);
+    XB_CATCH(t, "IPhysicsCollisionSet::DisableCollisions")
+    return 8;
+}
+static uint32_t g2h_IPhysicsCollisionSet_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollisionSet>(t, 0, "IPhysicsCollisionSet::ShouldCollide", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollisionSet::ShouldCollide", 8, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IPhysicsCollisionSet *>(self)->ShouldCollide((int)p0, (int)p1)) ? 1u : 0u);
+    XB_CATCH(t, "IPhysicsCollisionSet::ShouldCollide")
+    return 8;
+}
+static const xb::GuestSlot kSlots_IPhysicsCollisionSet_0[] = {
+    {g2h_IPhysicsCollisionSet_0_0, nullptr, "IPhysicsCollisionSet::EnableCollisions"},
+    {g2h_IPhysicsCollisionSet_0_1, nullptr, "IPhysicsCollisionSet::DisableCollisions"},
+    {g2h_IPhysicsCollisionSet_0_2, nullptr, "IPhysicsCollisionSet::ShouldCollide"},
+};
+static const xb::GuestVTable kVT_IPhysicsCollisionSet[] = {{0, 3, kSlots_IPhysicsCollisionSet_0}};
+static xb::IfaceState kState_IPhysicsCollisionSet;
+const xb::IfaceInfo IF_IPhysicsCollisionSet = {"IPhysicsCollisionSet", 4, 1, kVT_IPhysicsCollisionSet, nullptr, nullptr, 0, nullptr, &kState_IPhysicsCollisionSet};
 
 // ==== IPhysicsCollisionSolver (g2h+h2g) ========================================
 static uint32_t g2h_IPhysicsCollisionSolver_0_0(x86b_thread *t, void *) {
@@ -1196,7 +2012,7 @@ static uint32_t g2h_IPhysicsEnvironment_0_46(x86b_thread *t, void *) {
     auto *self = xb::self<::IPhysicsEnvironment>(t, 0, "IPhysicsEnvironment::GetActiveObjects", false);
     if (!self) return xb::bad_this(t, "IPhysicsEnvironment::GetActiveObjects", 4, xb::RET_NONE);
     uint32_t *p0_g = xb::gptr<uint32_t>(xb::arg(t, 0));
-    size_t p0_n = p0_g ? (size_t)1 : 0;
+    size_t p0_n = p0_g ? (size_t)((int)(self->GetActiveObjectCount())) : 0;
     xb::Temp<xb_id<IPhysicsObject *>> p0(p0_n);
     for (size_t i_ = 0; i_ < p0_n; ++i_) p0[i_] = (xb_id<IPhysicsObject *>)xb::to_host<::IPhysicsObject>(p0_g[i_], IF_IPhysicsObject);
     XB_TRY
@@ -1780,7 +2596,7 @@ struct HP_IPhysicsEnvironment final : public ::IPhysicsEnvironment, public xb::H
     }
     auto GetActiveObjects(IPhysicsObject ** a0) const -> void override {
         xb::Call c(this, 0, 46, "IPhysicsEnvironment::GetActiveObjects", false);
-        size_t a0_n = a0 ? (size_t)1 : 0;
+        size_t a0_n = a0 ? (size_t)((int)(this->GetActiveObjectCount())) : 0;
         x86b_gptr a0_g = a0_n ? xb::Scratch::alloc(4 * a0_n, 4) : 0;
         for (size_t i_ = 0; i_ < a0_n; ++i_) xb::gptr<uint32_t>(a0_g)[i_] = xb::to_guest(const_cast<::IPhysicsObject *>((a0)[i_]), IF_IPhysicsObject);
         c.u32(a0_g);
@@ -1888,14 +2704,14 @@ struct HP_IPhysicsEnvironment final : public ::IPhysicsEnvironment, public xb::H
     auto SerializeObjectToBuffer(IPhysicsObject * a0, unsigned char * a1, unsigned int a2) -> void override {
         xb::Call c(this, 0, 63, "IPhysicsEnvironment::SerializeObjectToBuffer", false);
         c.u32(xb::to_guest(const_cast<::IPhysicsObject *>(static_cast<const ::IPhysicsObject *>(a0)), IF_IPhysicsObject));
-        c.ptr(c.inout((void *)a1, sizeof(unsigned char) * (size_t)(1)));
+        c.ptr(c.inout((void *)a1, sizeof(unsigned char) * (size_t)(a2)));
         c.u32((uint32_t)a2);
         c.run(X86B_RET_NONE);
     }
     auto UnserializeObjectFromBuffer(void * a0, unsigned char * a1, unsigned int a2, bool a3) -> IPhysicsObject * override {
         xb::Call c(this, 0, 64, "IPhysicsEnvironment::UnserializeObjectFromBuffer", false);
         c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
-        c.ptr(c.inout((void *)a1, sizeof(unsigned char) * (size_t)(1)));
+        c.ptr(c.inout((void *)a1, sizeof(unsigned char) * (size_t)(a2)));
         c.u32((uint32_t)a2);
         c.u32(a3 ? 1u : 0u);
         x86b_value r = c.run(X86B_RET_U32);
@@ -1916,1850 +2732,5 @@ static void *make_host_IPhysicsEnvironment(x86b_gptr g, xb::HostProxy **base) { 
 static void destroy_host_IPhysicsEnvironment(xb::HostProxy *base) { delete static_cast<HP_IPhysicsEnvironment *>(base); }
 static xb::IfaceState kState_IPhysicsEnvironment;
 const xb::IfaceInfo IF_IPhysicsEnvironment = {"IPhysicsEnvironment", 4, 1, kVT_IPhysicsEnvironment, make_host_IPhysicsEnvironment, destroy_host_IPhysicsEnvironment, 0, nullptr, &kState_IPhysicsEnvironment};
-
-// ==== IPhysicsFluidController (g2h+h2g) ========================================
-static std::atomic<uint32_t> n_u_IPhysicsFluidController_0_0{0};
-static const xb::UnsupportedInfo u_IPhysicsFluidController_0_0 = {"IPhysicsFluidController", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IPhysicsFluidController_0_0};
-static uint32_t g2h_IPhysicsFluidController_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsFluidController>(t, 0, "IPhysicsFluidController::SetGameData", false);
-    if (!self) return xb::bad_this(t, "IPhysicsFluidController::SetGameData", 4, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
-    XB_TRY
-        static_cast<::IPhysicsFluidController *>(self)->SetGameData(p0);
-    XB_CATCH(t, "IPhysicsFluidController::SetGameData")
-    return 4;
-}
-static uint32_t g2h_IPhysicsFluidController_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsFluidController>(t, 0, "IPhysicsFluidController::GetGameData", false);
-    if (!self) return xb::bad_this(t, "IPhysicsFluidController::GetGameData", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsFluidController *>(self)->GetGameData()), nullptr));
-    XB_CATCH(t, "IPhysicsFluidController::GetGameData")
-    return 0;
-}
-static uint32_t g2h_IPhysicsFluidController_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsFluidController>(t, 0, "IPhysicsFluidController::GetSurfacePlane", false);
-    if (!self) return xb::bad_this(t, "IPhysicsFluidController::GetSurfacePlane", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<float>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IPhysicsFluidController *>(self)->GetSurfacePlane(p0, p1);
-    XB_CATCH(t, "IPhysicsFluidController::GetSurfacePlane")
-    return 8;
-}
-static uint32_t g2h_IPhysicsFluidController_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsFluidController>(t, 0, "IPhysicsFluidController::GetDensity", false);
-    if (!self) return xb::bad_this(t, "IPhysicsFluidController::GetDensity", 0, xb::RET_FLOAT);
-    XB_TRY
-        xb::ret_fp(t, (double)(static_cast<::IPhysicsFluidController *>(self)->GetDensity()));
-    XB_CATCH(t, "IPhysicsFluidController::GetDensity")
-    return 0;
-}
-static uint32_t g2h_IPhysicsFluidController_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsFluidController>(t, 0, "IPhysicsFluidController::WakeAllSleepingObjects", false);
-    if (!self) return xb::bad_this(t, "IPhysicsFluidController::WakeAllSleepingObjects", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IPhysicsFluidController *>(self)->WakeAllSleepingObjects();
-    XB_CATCH(t, "IPhysicsFluidController::WakeAllSleepingObjects")
-    return 0;
-}
-static uint32_t g2h_IPhysicsFluidController_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsFluidController>(t, 0, "IPhysicsFluidController::GetContents", false);
-    if (!self) return xb::bad_this(t, "IPhysicsFluidController::GetContents", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsFluidController *>(self)->GetContents()));
-    XB_CATCH(t, "IPhysicsFluidController::GetContents")
-    return 0;
-}
-static const xb::GuestSlot kSlots_IPhysicsFluidController_0[] = {
-    {xb::g2h_unsupported, &u_IPhysicsFluidController_0_0, "IPhysicsFluidController::~"},
-    {g2h_IPhysicsFluidController_0_1, nullptr, "IPhysicsFluidController::SetGameData"},
-    {g2h_IPhysicsFluidController_0_2, nullptr, "IPhysicsFluidController::GetGameData"},
-    {g2h_IPhysicsFluidController_0_3, nullptr, "IPhysicsFluidController::GetSurfacePlane"},
-    {g2h_IPhysicsFluidController_0_4, nullptr, "IPhysicsFluidController::GetDensity"},
-    {g2h_IPhysicsFluidController_0_5, nullptr, "IPhysicsFluidController::WakeAllSleepingObjects"},
-    {g2h_IPhysicsFluidController_0_6, nullptr, "IPhysicsFluidController::GetContents"},
-};
-static const xb::GuestVTable kVT_IPhysicsFluidController[] = {{0, 7, kSlots_IPhysicsFluidController_0}};
-struct HP_IPhysicsFluidController final : public ::IPhysicsFluidController, public xb::HostProxy {
-    explicit HP_IPhysicsFluidController(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsFluidController) {}
-    ~HP_IPhysicsFluidController() override { host_proxy_destroyed(this, 0, 0); }
-    auto SetGameData(void * a0) -> void override {
-        xb::Call c(this, 0, 1, "IPhysicsFluidController::SetGameData", false);
-        c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetGameData() const -> void * override {
-        xb::Call c(this, 0, 2, "IPhysicsFluidController::GetGameData", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (void *)xb::opaque_to_host(r.u32, nullptr);
-    }
-    auto GetSurfacePlane(Vector * a0, float * a1) const -> void override {
-        xb::Call c(this, 0, 3, "IPhysicsFluidController::GetSurfacePlane", false);
-        c.ptr(c.inout((void *)a0, sizeof(Vector) * (size_t)(1)));
-        c.ptr(c.inout((void *)a1, sizeof(float) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetDensity() const -> float override {
-        xb::Call c(this, 0, 4, "IPhysicsFluidController::GetDensity", false);
-        x86b_value r = c.run(X86B_RET_FLOAT);
-        (void)r;
-        return (float)r.f;
-    }
-    auto WakeAllSleepingObjects() -> void override {
-        xb::Call c(this, 0, 5, "IPhysicsFluidController::WakeAllSleepingObjects", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetContents() const -> int override {
-        xb::Call c(this, 0, 6, "IPhysicsFluidController::GetContents", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-};
-static void *make_host_IPhysicsFluidController(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IPhysicsFluidController(g); *base = p; return static_cast<::IPhysicsFluidController *>(p); }
-static void destroy_host_IPhysicsFluidController(xb::HostProxy *base) { delete static_cast<HP_IPhysicsFluidController *>(base); }
-static xb::IfaceState kState_IPhysicsFluidController;
-const xb::IfaceInfo IF_IPhysicsFluidController = {"IPhysicsFluidController", 4, 1, kVT_IPhysicsFluidController, make_host_IPhysicsFluidController, destroy_host_IPhysicsFluidController, 0, nullptr, &kState_IPhysicsFluidController};
-
-// ==== IPhysicsFrictionSnapshot (g2h+h2g) ========================================
-static std::atomic<uint32_t> n_u_IPhysicsFrictionSnapshot_0_0{0};
-static const xb::UnsupportedInfo u_IPhysicsFrictionSnapshot_0_0 = {"IPhysicsFrictionSnapshot", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IPhysicsFrictionSnapshot_0_0};
-static uint32_t g2h_IPhysicsFrictionSnapshot_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsFrictionSnapshot>(t, 0, "IPhysicsFrictionSnapshot::IsValid", false);
-    if (!self) return xb::bad_this(t, "IPhysicsFrictionSnapshot::IsValid", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IPhysicsFrictionSnapshot *>(self)->IsValid()) ? 1u : 0u);
-    XB_CATCH(t, "IPhysicsFrictionSnapshot::IsValid")
-    return 0;
-}
-static uint32_t g2h_IPhysicsFrictionSnapshot_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsFrictionSnapshot>(t, 0, "IPhysicsFrictionSnapshot::GetObject", false);
-    if (!self) return xb::bad_this(t, "IPhysicsFrictionSnapshot::GetObject", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::IPhysicsObject *>(static_cast<const ::IPhysicsObject *>((static_cast<::IPhysicsFrictionSnapshot *>(self)->GetObject((int)p0)))), IF_IPhysicsObject));
-    XB_CATCH(t, "IPhysicsFrictionSnapshot::GetObject")
-    return 4;
-}
-static uint32_t g2h_IPhysicsFrictionSnapshot_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsFrictionSnapshot>(t, 0, "IPhysicsFrictionSnapshot::GetMaterial", false);
-    if (!self) return xb::bad_this(t, "IPhysicsFrictionSnapshot::GetMaterial", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsFrictionSnapshot *>(self)->GetMaterial((int)p0)));
-    XB_CATCH(t, "IPhysicsFrictionSnapshot::GetMaterial")
-    return 4;
-}
-static uint32_t g2h_IPhysicsFrictionSnapshot_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsFrictionSnapshot>(t, 0, "IPhysicsFrictionSnapshot::GetContactPoint", false);
-    if (!self) return xb::bad_this(t, "IPhysicsFrictionSnapshot::GetContactPoint", 4, xb::RET_NONE);
-    auto *p0 = xb::gptr<Vector>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IPhysicsFrictionSnapshot *>(self)->GetContactPoint(*p0);
-    XB_CATCH(t, "IPhysicsFrictionSnapshot::GetContactPoint")
-    return 4;
-}
-static uint32_t g2h_IPhysicsFrictionSnapshot_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsFrictionSnapshot>(t, 0, "IPhysicsFrictionSnapshot::GetSurfaceNormal", false);
-    if (!self) return xb::bad_this(t, "IPhysicsFrictionSnapshot::GetSurfaceNormal", 4, xb::RET_NONE);
-    auto *p0 = xb::gptr<Vector>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IPhysicsFrictionSnapshot *>(self)->GetSurfaceNormal(*p0);
-    XB_CATCH(t, "IPhysicsFrictionSnapshot::GetSurfaceNormal")
-    return 4;
-}
-static uint32_t g2h_IPhysicsFrictionSnapshot_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsFrictionSnapshot>(t, 0, "IPhysicsFrictionSnapshot::GetNormalForce", false);
-    if (!self) return xb::bad_this(t, "IPhysicsFrictionSnapshot::GetNormalForce", 0, xb::RET_FLOAT);
-    XB_TRY
-        xb::ret_fp(t, (double)(static_cast<::IPhysicsFrictionSnapshot *>(self)->GetNormalForce()));
-    XB_CATCH(t, "IPhysicsFrictionSnapshot::GetNormalForce")
-    return 0;
-}
-static uint32_t g2h_IPhysicsFrictionSnapshot_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsFrictionSnapshot>(t, 0, "IPhysicsFrictionSnapshot::GetEnergyAbsorbed", false);
-    if (!self) return xb::bad_this(t, "IPhysicsFrictionSnapshot::GetEnergyAbsorbed", 0, xb::RET_FLOAT);
-    XB_TRY
-        xb::ret_fp(t, (double)(static_cast<::IPhysicsFrictionSnapshot *>(self)->GetEnergyAbsorbed()));
-    XB_CATCH(t, "IPhysicsFrictionSnapshot::GetEnergyAbsorbed")
-    return 0;
-}
-static uint32_t g2h_IPhysicsFrictionSnapshot_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsFrictionSnapshot>(t, 0, "IPhysicsFrictionSnapshot::RecomputeFriction", false);
-    if (!self) return xb::bad_this(t, "IPhysicsFrictionSnapshot::RecomputeFriction", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IPhysicsFrictionSnapshot *>(self)->RecomputeFriction();
-    XB_CATCH(t, "IPhysicsFrictionSnapshot::RecomputeFriction")
-    return 0;
-}
-static uint32_t g2h_IPhysicsFrictionSnapshot_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsFrictionSnapshot>(t, 0, "IPhysicsFrictionSnapshot::ClearFrictionForce", false);
-    if (!self) return xb::bad_this(t, "IPhysicsFrictionSnapshot::ClearFrictionForce", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IPhysicsFrictionSnapshot *>(self)->ClearFrictionForce();
-    XB_CATCH(t, "IPhysicsFrictionSnapshot::ClearFrictionForce")
-    return 0;
-}
-static uint32_t g2h_IPhysicsFrictionSnapshot_0_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsFrictionSnapshot>(t, 0, "IPhysicsFrictionSnapshot::MarkContactForDelete", false);
-    if (!self) return xb::bad_this(t, "IPhysicsFrictionSnapshot::MarkContactForDelete", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IPhysicsFrictionSnapshot *>(self)->MarkContactForDelete();
-    XB_CATCH(t, "IPhysicsFrictionSnapshot::MarkContactForDelete")
-    return 0;
-}
-static uint32_t g2h_IPhysicsFrictionSnapshot_0_11(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsFrictionSnapshot>(t, 0, "IPhysicsFrictionSnapshot::DeleteAllMarkedContacts", false);
-    if (!self) return xb::bad_this(t, "IPhysicsFrictionSnapshot::DeleteAllMarkedContacts", 4, xb::RET_NONE);
-    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
-    XB_TRY
-        static_cast<::IPhysicsFrictionSnapshot *>(self)->DeleteAllMarkedContacts((bool)p0);
-    XB_CATCH(t, "IPhysicsFrictionSnapshot::DeleteAllMarkedContacts")
-    return 4;
-}
-static uint32_t g2h_IPhysicsFrictionSnapshot_0_12(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsFrictionSnapshot>(t, 0, "IPhysicsFrictionSnapshot::NextFrictionData", false);
-    if (!self) return xb::bad_this(t, "IPhysicsFrictionSnapshot::NextFrictionData", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IPhysicsFrictionSnapshot *>(self)->NextFrictionData();
-    XB_CATCH(t, "IPhysicsFrictionSnapshot::NextFrictionData")
-    return 0;
-}
-static uint32_t g2h_IPhysicsFrictionSnapshot_0_13(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsFrictionSnapshot>(t, 0, "IPhysicsFrictionSnapshot::GetFrictionCoefficient", false);
-    if (!self) return xb::bad_this(t, "IPhysicsFrictionSnapshot::GetFrictionCoefficient", 0, xb::RET_FLOAT);
-    XB_TRY
-        xb::ret_fp(t, (double)(static_cast<::IPhysicsFrictionSnapshot *>(self)->GetFrictionCoefficient()));
-    XB_CATCH(t, "IPhysicsFrictionSnapshot::GetFrictionCoefficient")
-    return 0;
-}
-static const xb::GuestSlot kSlots_IPhysicsFrictionSnapshot_0[] = {
-    {xb::g2h_unsupported, &u_IPhysicsFrictionSnapshot_0_0, "IPhysicsFrictionSnapshot::~"},
-    {g2h_IPhysicsFrictionSnapshot_0_1, nullptr, "IPhysicsFrictionSnapshot::IsValid"},
-    {g2h_IPhysicsFrictionSnapshot_0_2, nullptr, "IPhysicsFrictionSnapshot::GetObject"},
-    {g2h_IPhysicsFrictionSnapshot_0_3, nullptr, "IPhysicsFrictionSnapshot::GetMaterial"},
-    {g2h_IPhysicsFrictionSnapshot_0_4, nullptr, "IPhysicsFrictionSnapshot::GetContactPoint"},
-    {g2h_IPhysicsFrictionSnapshot_0_5, nullptr, "IPhysicsFrictionSnapshot::GetSurfaceNormal"},
-    {g2h_IPhysicsFrictionSnapshot_0_6, nullptr, "IPhysicsFrictionSnapshot::GetNormalForce"},
-    {g2h_IPhysicsFrictionSnapshot_0_7, nullptr, "IPhysicsFrictionSnapshot::GetEnergyAbsorbed"},
-    {g2h_IPhysicsFrictionSnapshot_0_8, nullptr, "IPhysicsFrictionSnapshot::RecomputeFriction"},
-    {g2h_IPhysicsFrictionSnapshot_0_9, nullptr, "IPhysicsFrictionSnapshot::ClearFrictionForce"},
-    {g2h_IPhysicsFrictionSnapshot_0_10, nullptr, "IPhysicsFrictionSnapshot::MarkContactForDelete"},
-    {g2h_IPhysicsFrictionSnapshot_0_11, nullptr, "IPhysicsFrictionSnapshot::DeleteAllMarkedContacts"},
-    {g2h_IPhysicsFrictionSnapshot_0_12, nullptr, "IPhysicsFrictionSnapshot::NextFrictionData"},
-    {g2h_IPhysicsFrictionSnapshot_0_13, nullptr, "IPhysicsFrictionSnapshot::GetFrictionCoefficient"},
-};
-static const xb::GuestVTable kVT_IPhysicsFrictionSnapshot[] = {{0, 14, kSlots_IPhysicsFrictionSnapshot_0}};
-struct HP_IPhysicsFrictionSnapshot final : public ::IPhysicsFrictionSnapshot, public xb::HostProxy {
-    explicit HP_IPhysicsFrictionSnapshot(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsFrictionSnapshot) {}
-    ~HP_IPhysicsFrictionSnapshot() override { host_proxy_destroyed(this, 0, 0); }
-    auto IsValid() -> bool override {
-        xb::Call c(this, 0, 1, "IPhysicsFrictionSnapshot::IsValid", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetObject(int a0) -> IPhysicsObject * override {
-        xb::Call c(this, 0, 2, "IPhysicsFrictionSnapshot::GetObject", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IPhysicsObject>(r.u32, IF_IPhysicsObject);
-    }
-    auto GetMaterial(int a0) -> int override {
-        xb::Call c(this, 0, 3, "IPhysicsFrictionSnapshot::GetMaterial", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetContactPoint(Vector & a0) -> void override {
-        xb::Call c(this, 0, 4, "IPhysicsFrictionSnapshot::GetContactPoint", false);
-        c.ptr(c.inout((void *)&a0, sizeof(Vector) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetSurfaceNormal(Vector & a0) -> void override {
-        xb::Call c(this, 0, 5, "IPhysicsFrictionSnapshot::GetSurfaceNormal", false);
-        c.ptr(c.inout((void *)&a0, sizeof(Vector) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetNormalForce() -> float override {
-        xb::Call c(this, 0, 6, "IPhysicsFrictionSnapshot::GetNormalForce", false);
-        x86b_value r = c.run(X86B_RET_FLOAT);
-        (void)r;
-        return (float)r.f;
-    }
-    auto GetEnergyAbsorbed() -> float override {
-        xb::Call c(this, 0, 7, "IPhysicsFrictionSnapshot::GetEnergyAbsorbed", false);
-        x86b_value r = c.run(X86B_RET_FLOAT);
-        (void)r;
-        return (float)r.f;
-    }
-    auto RecomputeFriction() -> void override {
-        xb::Call c(this, 0, 8, "IPhysicsFrictionSnapshot::RecomputeFriction", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto ClearFrictionForce() -> void override {
-        xb::Call c(this, 0, 9, "IPhysicsFrictionSnapshot::ClearFrictionForce", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto MarkContactForDelete() -> void override {
-        xb::Call c(this, 0, 10, "IPhysicsFrictionSnapshot::MarkContactForDelete", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto DeleteAllMarkedContacts(bool a0) -> void override {
-        xb::Call c(this, 0, 11, "IPhysicsFrictionSnapshot::DeleteAllMarkedContacts", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto NextFrictionData() -> void override {
-        xb::Call c(this, 0, 12, "IPhysicsFrictionSnapshot::NextFrictionData", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetFrictionCoefficient() -> float override {
-        xb::Call c(this, 0, 13, "IPhysicsFrictionSnapshot::GetFrictionCoefficient", false);
-        x86b_value r = c.run(X86B_RET_FLOAT);
-        (void)r;
-        return (float)r.f;
-    }
-};
-static void *make_host_IPhysicsFrictionSnapshot(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IPhysicsFrictionSnapshot(g); *base = p; return static_cast<::IPhysicsFrictionSnapshot *>(p); }
-static void destroy_host_IPhysicsFrictionSnapshot(xb::HostProxy *base) { delete static_cast<HP_IPhysicsFrictionSnapshot *>(base); }
-static xb::IfaceState kState_IPhysicsFrictionSnapshot;
-const xb::IfaceInfo IF_IPhysicsFrictionSnapshot = {"IPhysicsFrictionSnapshot", 4, 1, kVT_IPhysicsFrictionSnapshot, make_host_IPhysicsFrictionSnapshot, destroy_host_IPhysicsFrictionSnapshot, 0, nullptr, &kState_IPhysicsFrictionSnapshot};
-
-// ==== IPhysicsGameTrace (g2h+h2g) ========================================
-static uint32_t g2h_IPhysicsGameTrace_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsGameTrace>(t, 0, "IPhysicsGameTrace::VehicleTraceRay", false);
-    if (!self) return xb::bad_this(t, "IPhysicsGameTrace::VehicleTraceRay", 12, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
-    auto p1 = (void *)xb::opaque_to_host(xb::arg(t, 1), nullptr);
-    alignas(16) unsigned char p2_raw[sizeof(trace_t)] = {};
-    auto *p2_h = reinterpret_cast<trace_t *>(p2_raw);
-    x86b_gptr p2_g = xb::arg(t, 2);
-    if (p2_g) fc_CGameTrace_to_host(p2_g, p2_h);
-    XB_TRY
-        static_cast<::IPhysicsGameTrace *>(self)->VehicleTraceRay(*p0, p1, (p2_g ? p2_h : nullptr));
-        if (p2_g) fc_CGameTrace_to_guest(p2_h, p2_g);
-    XB_CATCH(t, "IPhysicsGameTrace::VehicleTraceRay")
-    return 12;
-}
-static uint32_t g2h_IPhysicsGameTrace_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsGameTrace>(t, 0, "IPhysicsGameTrace::VehicleTraceRayWithWater", false);
-    if (!self) return xb::bad_this(t, "IPhysicsGameTrace::VehicleTraceRayWithWater", 12, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
-    auto p1 = (void *)xb::opaque_to_host(xb::arg(t, 1), nullptr);
-    alignas(16) unsigned char p2_raw[sizeof(trace_t)] = {};
-    auto *p2_h = reinterpret_cast<trace_t *>(p2_raw);
-    x86b_gptr p2_g = xb::arg(t, 2);
-    if (p2_g) fc_CGameTrace_to_host(p2_g, p2_h);
-    XB_TRY
-        static_cast<::IPhysicsGameTrace *>(self)->VehicleTraceRayWithWater(*p0, p1, (p2_g ? p2_h : nullptr));
-        if (p2_g) fc_CGameTrace_to_guest(p2_h, p2_g);
-    XB_CATCH(t, "IPhysicsGameTrace::VehicleTraceRayWithWater")
-    return 12;
-}
-static uint32_t g2h_IPhysicsGameTrace_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsGameTrace>(t, 0, "IPhysicsGameTrace::VehiclePointInWater", false);
-    if (!self) return xb::bad_this(t, "IPhysicsGameTrace::VehiclePointInWater", 4, xb::RET_U32);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IPhysicsGameTrace *>(self)->VehiclePointInWater(*p0)) ? 1u : 0u);
-    XB_CATCH(t, "IPhysicsGameTrace::VehiclePointInWater")
-    return 4;
-}
-static const xb::GuestSlot kSlots_IPhysicsGameTrace_0[] = {
-    {g2h_IPhysicsGameTrace_0_0, nullptr, "IPhysicsGameTrace::VehicleTraceRay"},
-    {g2h_IPhysicsGameTrace_0_1, nullptr, "IPhysicsGameTrace::VehicleTraceRayWithWater"},
-    {g2h_IPhysicsGameTrace_0_2, nullptr, "IPhysicsGameTrace::VehiclePointInWater"},
-};
-static const xb::GuestVTable kVT_IPhysicsGameTrace[] = {{0, 3, kSlots_IPhysicsGameTrace_0}};
-struct HP_IPhysicsGameTrace final : public ::IPhysicsGameTrace, public xb::HostProxy {
-    explicit HP_IPhysicsGameTrace(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsGameTrace) {}
-    ~HP_IPhysicsGameTrace() { host_proxy_destroyed(this, 0, -1); }
-    auto VehicleTraceRay(const Ray_t & a0, void * a1, trace_t * a2) -> void override {
-        xb::Call c(this, 0, 0, "IPhysicsGameTrace::VehicleTraceRay", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const Ray_t) * (size_t)(1)));
-        c.u32(xb::opaque_to_guest((const void *)a1, nullptr));
-        x86b_gptr a2_g = a2 ? xb::Scratch::alloc(84, 8) : 0;
-        if (a2_g) fc_CGameTrace_to_guest(a2, a2_g);
-        c.u32(a2_g);
-        c.run(X86B_RET_NONE);
-        if (a2_g) fc_CGameTrace_to_host(a2_g, const_cast<trace_t *>(a2));
-    }
-    auto VehicleTraceRayWithWater(const Ray_t & a0, void * a1, trace_t * a2) -> void override {
-        xb::Call c(this, 0, 1, "IPhysicsGameTrace::VehicleTraceRayWithWater", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const Ray_t) * (size_t)(1)));
-        c.u32(xb::opaque_to_guest((const void *)a1, nullptr));
-        x86b_gptr a2_g = a2 ? xb::Scratch::alloc(84, 8) : 0;
-        if (a2_g) fc_CGameTrace_to_guest(a2, a2_g);
-        c.u32(a2_g);
-        c.run(X86B_RET_NONE);
-        if (a2_g) fc_CGameTrace_to_host(a2_g, const_cast<trace_t *>(a2));
-    }
-    auto VehiclePointInWater(const Vector & a0) -> bool override {
-        xb::Call c(this, 0, 2, "IPhysicsGameTrace::VehiclePointInWater", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-};
-static void *make_host_IPhysicsGameTrace(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IPhysicsGameTrace(g); *base = p; return static_cast<::IPhysicsGameTrace *>(p); }
-static void destroy_host_IPhysicsGameTrace(xb::HostProxy *base) { delete static_cast<HP_IPhysicsGameTrace *>(base); }
-static xb::IfaceState kState_IPhysicsGameTrace;
-const xb::IfaceInfo IF_IPhysicsGameTrace = {"IPhysicsGameTrace", 4, 1, kVT_IPhysicsGameTrace, make_host_IPhysicsGameTrace, destroy_host_IPhysicsGameTrace, 0, nullptr, &kState_IPhysicsGameTrace};
-
-// ==== IPhysicsMotionController (g2h+h2g) ========================================
-static std::atomic<uint32_t> n_u_IPhysicsMotionController_0_0{0};
-static const xb::UnsupportedInfo u_IPhysicsMotionController_0_0 = {"IPhysicsMotionController", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IPhysicsMotionController_0_0};
-static uint32_t g2h_IPhysicsMotionController_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsMotionController>(t, 0, "IPhysicsMotionController::SetEventHandler", false);
-    if (!self) return xb::bad_this(t, "IPhysicsMotionController::SetEventHandler", 4, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IMotionEvent>(xb::arg(t, 0), IF_IMotionEvent);
-    XB_TRY
-        static_cast<::IPhysicsMotionController *>(self)->SetEventHandler(p0);
-    XB_CATCH(t, "IPhysicsMotionController::SetEventHandler")
-    return 4;
-}
-static uint32_t g2h_IPhysicsMotionController_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsMotionController>(t, 0, "IPhysicsMotionController::AttachObject", false);
-    if (!self) return xb::bad_this(t, "IPhysicsMotionController::AttachObject", 8, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IPhysicsObject>(xb::arg(t, 0), IF_IPhysicsObject);
-    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
-    XB_TRY
-        static_cast<::IPhysicsMotionController *>(self)->AttachObject(p0, (bool)p1);
-    XB_CATCH(t, "IPhysicsMotionController::AttachObject")
-    return 8;
-}
-static uint32_t g2h_IPhysicsMotionController_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsMotionController>(t, 0, "IPhysicsMotionController::DetachObject", false);
-    if (!self) return xb::bad_this(t, "IPhysicsMotionController::DetachObject", 4, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IPhysicsObject>(xb::arg(t, 0), IF_IPhysicsObject);
-    XB_TRY
-        static_cast<::IPhysicsMotionController *>(self)->DetachObject(p0);
-    XB_CATCH(t, "IPhysicsMotionController::DetachObject")
-    return 4;
-}
-static uint32_t g2h_IPhysicsMotionController_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsMotionController>(t, 0, "IPhysicsMotionController::CountObjects", false);
-    if (!self) return xb::bad_this(t, "IPhysicsMotionController::CountObjects", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsMotionController *>(self)->CountObjects()));
-    XB_CATCH(t, "IPhysicsMotionController::CountObjects")
-    return 0;
-}
-static uint32_t g2h_IPhysicsMotionController_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsMotionController>(t, 0, "IPhysicsMotionController::GetObjects", false);
-    if (!self) return xb::bad_this(t, "IPhysicsMotionController::GetObjects", 4, xb::RET_NONE);
-    uint32_t *p0_g = xb::gptr<uint32_t>(xb::arg(t, 0));
-    size_t p0_n = p0_g ? (size_t)1 : 0;
-    xb::Temp<xb_id<IPhysicsObject *>> p0(p0_n);
-    for (size_t i_ = 0; i_ < p0_n; ++i_) p0[i_] = (xb_id<IPhysicsObject *>)xb::to_host<::IPhysicsObject>(p0_g[i_], IF_IPhysicsObject);
-    XB_TRY
-        static_cast<::IPhysicsMotionController *>(self)->GetObjects((p0_g ? p0.data() : nullptr));
-        for (size_t i_ = 0; i_ < p0_n; ++i_) p0_g[i_] = xb::to_guest(const_cast<::IPhysicsObject *>(p0[i_]), IF_IPhysicsObject);
-    XB_CATCH(t, "IPhysicsMotionController::GetObjects")
-    return 4;
-}
-static uint32_t g2h_IPhysicsMotionController_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsMotionController>(t, 0, "IPhysicsMotionController::ClearObjects", false);
-    if (!self) return xb::bad_this(t, "IPhysicsMotionController::ClearObjects", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IPhysicsMotionController *>(self)->ClearObjects();
-    XB_CATCH(t, "IPhysicsMotionController::ClearObjects")
-    return 0;
-}
-static uint32_t g2h_IPhysicsMotionController_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsMotionController>(t, 0, "IPhysicsMotionController::WakeObjects", false);
-    if (!self) return xb::bad_this(t, "IPhysicsMotionController::WakeObjects", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IPhysicsMotionController *>(self)->WakeObjects();
-    XB_CATCH(t, "IPhysicsMotionController::WakeObjects")
-    return 0;
-}
-static uint32_t g2h_IPhysicsMotionController_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsMotionController>(t, 0, "IPhysicsMotionController::SetPriority", false);
-    if (!self) return xb::bad_this(t, "IPhysicsMotionController::SetPriority", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IPhysicsMotionController *>(self)->SetPriority((IPhysicsMotionController::priority_t)p0);
-    XB_CATCH(t, "IPhysicsMotionController::SetPriority")
-    return 4;
-}
-static const xb::GuestSlot kSlots_IPhysicsMotionController_0[] = {
-    {xb::g2h_unsupported, &u_IPhysicsMotionController_0_0, "IPhysicsMotionController::~"},
-    {g2h_IPhysicsMotionController_0_1, nullptr, "IPhysicsMotionController::SetEventHandler"},
-    {g2h_IPhysicsMotionController_0_2, nullptr, "IPhysicsMotionController::AttachObject"},
-    {g2h_IPhysicsMotionController_0_3, nullptr, "IPhysicsMotionController::DetachObject"},
-    {g2h_IPhysicsMotionController_0_4, nullptr, "IPhysicsMotionController::CountObjects"},
-    {g2h_IPhysicsMotionController_0_5, nullptr, "IPhysicsMotionController::GetObjects"},
-    {g2h_IPhysicsMotionController_0_6, nullptr, "IPhysicsMotionController::ClearObjects"},
-    {g2h_IPhysicsMotionController_0_7, nullptr, "IPhysicsMotionController::WakeObjects"},
-    {g2h_IPhysicsMotionController_0_8, nullptr, "IPhysicsMotionController::SetPriority"},
-};
-static const xb::GuestVTable kVT_IPhysicsMotionController[] = {{0, 9, kSlots_IPhysicsMotionController_0}};
-struct HP_IPhysicsMotionController final : public ::IPhysicsMotionController, public xb::HostProxy {
-    explicit HP_IPhysicsMotionController(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsMotionController) {}
-    ~HP_IPhysicsMotionController() override { host_proxy_destroyed(this, 0, 0); }
-    auto SetEventHandler(IMotionEvent * a0) -> void override {
-        xb::Call c(this, 0, 1, "IPhysicsMotionController::SetEventHandler", false);
-        c.u32(xb::to_guest(const_cast<::IMotionEvent *>(static_cast<const ::IMotionEvent *>(a0)), IF_IMotionEvent));
-        c.run(X86B_RET_NONE);
-    }
-    auto AttachObject(IPhysicsObject * a0, bool a1) -> void override {
-        xb::Call c(this, 0, 2, "IPhysicsMotionController::AttachObject", false);
-        c.u32(xb::to_guest(const_cast<::IPhysicsObject *>(static_cast<const ::IPhysicsObject *>(a0)), IF_IPhysicsObject));
-        c.u32(a1 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto DetachObject(IPhysicsObject * a0) -> void override {
-        xb::Call c(this, 0, 3, "IPhysicsMotionController::DetachObject", false);
-        c.u32(xb::to_guest(const_cast<::IPhysicsObject *>(static_cast<const ::IPhysicsObject *>(a0)), IF_IPhysicsObject));
-        c.run(X86B_RET_NONE);
-    }
-    auto CountObjects() -> int override {
-        xb::Call c(this, 0, 4, "IPhysicsMotionController::CountObjects", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetObjects(IPhysicsObject ** a0) -> void override {
-        xb::Call c(this, 0, 5, "IPhysicsMotionController::GetObjects", false);
-        size_t a0_n = a0 ? (size_t)1 : 0;
-        x86b_gptr a0_g = a0_n ? xb::Scratch::alloc(4 * a0_n, 4) : 0;
-        for (size_t i_ = 0; i_ < a0_n; ++i_) xb::gptr<uint32_t>(a0_g)[i_] = xb::to_guest(const_cast<::IPhysicsObject *>((a0)[i_]), IF_IPhysicsObject);
-        c.u32(a0_g);
-        c.run(X86B_RET_NONE);
-        for (size_t i_ = 0; i_ < a0_n; ++i_) (a0)[i_] = (xb_id<IPhysicsObject *>)xb::to_host<::IPhysicsObject>(xb::gptr<uint32_t>(a0_g)[i_], IF_IPhysicsObject);
-    }
-    auto ClearObjects() -> void override {
-        xb::Call c(this, 0, 6, "IPhysicsMotionController::ClearObjects", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto WakeObjects() -> void override {
-        xb::Call c(this, 0, 7, "IPhysicsMotionController::WakeObjects", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetPriority(IPhysicsMotionController::priority_t a0) -> void override {
-        xb::Call c(this, 0, 8, "IPhysicsMotionController::SetPriority", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IPhysicsMotionController(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IPhysicsMotionController(g); *base = p; return static_cast<::IPhysicsMotionController *>(p); }
-static void destroy_host_IPhysicsMotionController(xb::HostProxy *base) { delete static_cast<HP_IPhysicsMotionController *>(base); }
-static xb::IfaceState kState_IPhysicsMotionController;
-const xb::IfaceInfo IF_IPhysicsMotionController = {"IPhysicsMotionController", 4, 1, kVT_IPhysicsMotionController, make_host_IPhysicsMotionController, destroy_host_IPhysicsMotionController, 0, nullptr, &kState_IPhysicsMotionController};
-
-// ==== IPhysicsObject (g2h+h2g) ========================================
-static std::atomic<uint32_t> n_u_IPhysicsObject_0_0{0};
-static const xb::UnsupportedInfo u_IPhysicsObject_0_0 = {"IPhysicsObject", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IPhysicsObject_0_0};
-static uint32_t g2h_IPhysicsObject_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::IsStatic", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::IsStatic", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IPhysicsObject *>(self)->IsStatic()) ? 1u : 0u);
-    XB_CATCH(t, "IPhysicsObject::IsStatic")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::IsAsleep", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::IsAsleep", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IPhysicsObject *>(self)->IsAsleep()) ? 1u : 0u);
-    XB_CATCH(t, "IPhysicsObject::IsAsleep")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::IsTrigger", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::IsTrigger", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IPhysicsObject *>(self)->IsTrigger()) ? 1u : 0u);
-    XB_CATCH(t, "IPhysicsObject::IsTrigger")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::IsFluid", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::IsFluid", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IPhysicsObject *>(self)->IsFluid()) ? 1u : 0u);
-    XB_CATCH(t, "IPhysicsObject::IsFluid")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::IsHinged", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::IsHinged", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IPhysicsObject *>(self)->IsHinged()) ? 1u : 0u);
-    XB_CATCH(t, "IPhysicsObject::IsHinged")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::IsCollisionEnabled", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::IsCollisionEnabled", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IPhysicsObject *>(self)->IsCollisionEnabled()) ? 1u : 0u);
-    XB_CATCH(t, "IPhysicsObject::IsCollisionEnabled")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::IsGravityEnabled", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::IsGravityEnabled", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IPhysicsObject *>(self)->IsGravityEnabled()) ? 1u : 0u);
-    XB_CATCH(t, "IPhysicsObject::IsGravityEnabled")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::IsDragEnabled", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::IsDragEnabled", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IPhysicsObject *>(self)->IsDragEnabled()) ? 1u : 0u);
-    XB_CATCH(t, "IPhysicsObject::IsDragEnabled")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::IsMotionEnabled", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::IsMotionEnabled", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IPhysicsObject *>(self)->IsMotionEnabled()) ? 1u : 0u);
-    XB_CATCH(t, "IPhysicsObject::IsMotionEnabled")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::IsMoveable", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::IsMoveable", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IPhysicsObject *>(self)->IsMoveable()) ? 1u : 0u);
-    XB_CATCH(t, "IPhysicsObject::IsMoveable")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_11(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::IsAttachedToConstraint", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::IsAttachedToConstraint", 4, xb::RET_U32);
-    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IPhysicsObject *>(self)->IsAttachedToConstraint((bool)p0)) ? 1u : 0u);
-    XB_CATCH(t, "IPhysicsObject::IsAttachedToConstraint")
-    return 4;
-}
-static uint32_t g2h_IPhysicsObject_0_12(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::EnableCollisions", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::EnableCollisions", 4, xb::RET_NONE);
-    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->EnableCollisions((bool)p0);
-    XB_CATCH(t, "IPhysicsObject::EnableCollisions")
-    return 4;
-}
-static uint32_t g2h_IPhysicsObject_0_13(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::EnableGravity", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::EnableGravity", 4, xb::RET_NONE);
-    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->EnableGravity((bool)p0);
-    XB_CATCH(t, "IPhysicsObject::EnableGravity")
-    return 4;
-}
-static uint32_t g2h_IPhysicsObject_0_14(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::EnableDrag", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::EnableDrag", 4, xb::RET_NONE);
-    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->EnableDrag((bool)p0);
-    XB_CATCH(t, "IPhysicsObject::EnableDrag")
-    return 4;
-}
-static uint32_t g2h_IPhysicsObject_0_15(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::EnableMotion", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::EnableMotion", 4, xb::RET_NONE);
-    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->EnableMotion((bool)p0);
-    XB_CATCH(t, "IPhysicsObject::EnableMotion")
-    return 4;
-}
-static uint32_t g2h_IPhysicsObject_0_16(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::SetGameData", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::SetGameData", 4, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->SetGameData(p0);
-    XB_CATCH(t, "IPhysicsObject::SetGameData")
-    return 4;
-}
-static uint32_t g2h_IPhysicsObject_0_17(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::GetGameData", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::GetGameData", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsObject *>(self)->GetGameData()), nullptr));
-    XB_CATCH(t, "IPhysicsObject::GetGameData")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_18(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::SetGameFlags", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::SetGameFlags", 4, xb::RET_NONE);
-    auto p0 = (uint16_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->SetGameFlags((unsigned short)p0);
-    XB_CATCH(t, "IPhysicsObject::SetGameFlags")
-    return 4;
-}
-static uint32_t g2h_IPhysicsObject_0_19(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::GetGameFlags", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::GetGameFlags", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsObject *>(self)->GetGameFlags()));
-    XB_CATCH(t, "IPhysicsObject::GetGameFlags")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_20(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::SetGameIndex", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::SetGameIndex", 4, xb::RET_NONE);
-    auto p0 = (uint16_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->SetGameIndex((unsigned short)p0);
-    XB_CATCH(t, "IPhysicsObject::SetGameIndex")
-    return 4;
-}
-static uint32_t g2h_IPhysicsObject_0_21(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::GetGameIndex", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::GetGameIndex", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsObject *>(self)->GetGameIndex()));
-    XB_CATCH(t, "IPhysicsObject::GetGameIndex")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_22(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::SetCallbackFlags", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::SetCallbackFlags", 4, xb::RET_NONE);
-    auto p0 = (uint16_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->SetCallbackFlags((unsigned short)p0);
-    XB_CATCH(t, "IPhysicsObject::SetCallbackFlags")
-    return 4;
-}
-static uint32_t g2h_IPhysicsObject_0_23(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::GetCallbackFlags", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::GetCallbackFlags", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsObject *>(self)->GetCallbackFlags()));
-    XB_CATCH(t, "IPhysicsObject::GetCallbackFlags")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_24(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::Wake", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::Wake", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->Wake();
-    XB_CATCH(t, "IPhysicsObject::Wake")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_25(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::Sleep", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::Sleep", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->Sleep();
-    XB_CATCH(t, "IPhysicsObject::Sleep")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_26(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::RecheckCollisionFilter", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::RecheckCollisionFilter", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->RecheckCollisionFilter();
-    XB_CATCH(t, "IPhysicsObject::RecheckCollisionFilter")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_27(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::RecheckContactPoints", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::RecheckContactPoints", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->RecheckContactPoints();
-    XB_CATCH(t, "IPhysicsObject::RecheckContactPoints")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_28(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::SetMass", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::SetMass", 4, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->SetMass((float)p0);
-    XB_CATCH(t, "IPhysicsObject::SetMass")
-    return 4;
-}
-static uint32_t g2h_IPhysicsObject_0_29(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::GetMass", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::GetMass", 0, xb::RET_FLOAT);
-    XB_TRY
-        xb::ret_fp(t, (double)(static_cast<::IPhysicsObject *>(self)->GetMass()));
-    XB_CATCH(t, "IPhysicsObject::GetMass")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_30(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::GetInvMass", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::GetInvMass", 0, xb::RET_FLOAT);
-    XB_TRY
-        xb::ret_fp(t, (double)(static_cast<::IPhysicsObject *>(self)->GetInvMass()));
-    XB_CATCH(t, "IPhysicsObject::GetInvMass")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_31(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::GetInertia", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::GetInertia", 4, xb::RET_SRET);
-    x86b_gptr sret = xb::arg(t, 0);
-    XB_TRY
-        { Vector r_ = static_cast<::IPhysicsObject *>(self)->GetInertia(); memcpy(x86b_host(sret), &r_, sizeof(r_)); xb::ret_u32(t, sret); }
-    XB_CATCH(t, "IPhysicsObject::GetInertia")
-    return 4;
-}
-static uint32_t g2h_IPhysicsObject_0_32(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::GetInvInertia", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::GetInvInertia", 4, xb::RET_SRET);
-    x86b_gptr sret = xb::arg(t, 0);
-    XB_TRY
-        { Vector r_ = static_cast<::IPhysicsObject *>(self)->GetInvInertia(); memcpy(x86b_host(sret), &r_, sizeof(r_)); xb::ret_u32(t, sret); }
-    XB_CATCH(t, "IPhysicsObject::GetInvInertia")
-    return 4;
-}
-static uint32_t g2h_IPhysicsObject_0_33(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::SetInertia", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::SetInertia", 4, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->SetInertia(*p0);
-    XB_CATCH(t, "IPhysicsObject::SetInertia")
-    return 4;
-}
-static uint32_t g2h_IPhysicsObject_0_34(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::SetDamping", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::SetDamping", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<const float>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const float>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->SetDamping(p0, p1);
-    XB_CATCH(t, "IPhysicsObject::SetDamping")
-    return 8;
-}
-static uint32_t g2h_IPhysicsObject_0_35(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::GetDamping", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::GetDamping", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<float>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<float>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->GetDamping(p0, p1);
-    XB_CATCH(t, "IPhysicsObject::GetDamping")
-    return 8;
-}
-static uint32_t g2h_IPhysicsObject_0_36(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::SetDragCoefficient", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::SetDragCoefficient", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<float>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<float>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->SetDragCoefficient(p0, p1);
-    XB_CATCH(t, "IPhysicsObject::SetDragCoefficient")
-    return 8;
-}
-static uint32_t g2h_IPhysicsObject_0_37(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::SetBuoyancyRatio", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::SetBuoyancyRatio", 4, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->SetBuoyancyRatio((float)p0);
-    XB_CATCH(t, "IPhysicsObject::SetBuoyancyRatio")
-    return 4;
-}
-static uint32_t g2h_IPhysicsObject_0_38(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::GetMaterialIndex", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::GetMaterialIndex", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsObject *>(self)->GetMaterialIndex()));
-    XB_CATCH(t, "IPhysicsObject::GetMaterialIndex")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_39(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::SetMaterialIndex", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::SetMaterialIndex", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->SetMaterialIndex((int)p0);
-    XB_CATCH(t, "IPhysicsObject::SetMaterialIndex")
-    return 4;
-}
-static uint32_t g2h_IPhysicsObject_0_40(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::GetContents", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::GetContents", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsObject *>(self)->GetContents()));
-    XB_CATCH(t, "IPhysicsObject::GetContents")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_41(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::SetContents", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::SetContents", 4, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->SetContents((unsigned int)p0);
-    XB_CATCH(t, "IPhysicsObject::SetContents")
-    return 4;
-}
-static uint32_t g2h_IPhysicsObject_0_42(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::GetSphereRadius", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::GetSphereRadius", 0, xb::RET_FLOAT);
-    XB_TRY
-        xb::ret_fp(t, (double)(static_cast<::IPhysicsObject *>(self)->GetSphereRadius()));
-    XB_CATCH(t, "IPhysicsObject::GetSphereRadius")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_43(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::GetEnergy", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::GetEnergy", 0, xb::RET_FLOAT);
-    XB_TRY
-        xb::ret_fp(t, (double)(static_cast<::IPhysicsObject *>(self)->GetEnergy()));
-    XB_CATCH(t, "IPhysicsObject::GetEnergy")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_44(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::GetMassCenterLocalSpace", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::GetMassCenterLocalSpace", 4, xb::RET_SRET);
-    x86b_gptr sret = xb::arg(t, 0);
-    XB_TRY
-        { Vector r_ = static_cast<::IPhysicsObject *>(self)->GetMassCenterLocalSpace(); memcpy(x86b_host(sret), &r_, sizeof(r_)); xb::ret_u32(t, sret); }
-    XB_CATCH(t, "IPhysicsObject::GetMassCenterLocalSpace")
-    return 4;
-}
-static uint32_t g2h_IPhysicsObject_0_45(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::SetPosition", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::SetPosition", 12, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const QAngle>(xb::arg(t, 1));
-    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->SetPosition(*p0, *p1, (bool)p2);
-    XB_CATCH(t, "IPhysicsObject::SetPosition")
-    return 12;
-}
-static uint32_t g2h_IPhysicsObject_0_46(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::SetPositionMatrix", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::SetPositionMatrix", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<const matrix3x4_t>(xb::arg(t, 0));
-    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->SetPositionMatrix(*p0, (bool)p1);
-    XB_CATCH(t, "IPhysicsObject::SetPositionMatrix")
-    return 8;
-}
-static uint32_t g2h_IPhysicsObject_0_47(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::GetPosition", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::GetPosition", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<QAngle>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->GetPosition(p0, p1);
-    XB_CATCH(t, "IPhysicsObject::GetPosition")
-    return 8;
-}
-static uint32_t g2h_IPhysicsObject_0_48(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::GetPositionMatrix", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::GetPositionMatrix", 4, xb::RET_NONE);
-    auto *p0 = xb::gptr<matrix3x4_t>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->GetPositionMatrix(p0);
-    XB_CATCH(t, "IPhysicsObject::GetPositionMatrix")
-    return 4;
-}
-static uint32_t g2h_IPhysicsObject_0_49(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::SetVelocity", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::SetVelocity", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const AngularImpulse>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->SetVelocity(p0, p1);
-    XB_CATCH(t, "IPhysicsObject::SetVelocity")
-    return 8;
-}
-static uint32_t g2h_IPhysicsObject_0_50(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::SetVelocityInstantaneous", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::SetVelocityInstantaneous", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const AngularImpulse>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->SetVelocityInstantaneous(p0, p1);
-    XB_CATCH(t, "IPhysicsObject::SetVelocityInstantaneous")
-    return 8;
-}
-static uint32_t g2h_IPhysicsObject_0_51(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::GetVelocity", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::GetVelocity", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<AngularImpulse>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->GetVelocity(p0, p1);
-    XB_CATCH(t, "IPhysicsObject::GetVelocity")
-    return 8;
-}
-static uint32_t g2h_IPhysicsObject_0_52(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::AddVelocity", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::AddVelocity", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const AngularImpulse>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->AddVelocity(p0, p1);
-    XB_CATCH(t, "IPhysicsObject::AddVelocity")
-    return 8;
-}
-static uint32_t g2h_IPhysicsObject_0_53(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::GetVelocityAtPoint", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::GetVelocityAtPoint", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<Vector>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->GetVelocityAtPoint(*p0, p1);
-    XB_CATCH(t, "IPhysicsObject::GetVelocityAtPoint")
-    return 8;
-}
-static uint32_t g2h_IPhysicsObject_0_54(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::GetImplicitVelocity", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::GetImplicitVelocity", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<AngularImpulse>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->GetImplicitVelocity(p0, p1);
-    XB_CATCH(t, "IPhysicsObject::GetImplicitVelocity")
-    return 8;
-}
-static uint32_t g2h_IPhysicsObject_0_55(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::LocalToWorld", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::LocalToWorld", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->LocalToWorld(p0, *p1);
-    XB_CATCH(t, "IPhysicsObject::LocalToWorld")
-    return 8;
-}
-static uint32_t g2h_IPhysicsObject_0_56(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::WorldToLocal", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::WorldToLocal", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->WorldToLocal(p0, *p1);
-    XB_CATCH(t, "IPhysicsObject::WorldToLocal")
-    return 8;
-}
-static uint32_t g2h_IPhysicsObject_0_57(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::LocalToWorldVector", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::LocalToWorldVector", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->LocalToWorldVector(p0, *p1);
-    XB_CATCH(t, "IPhysicsObject::LocalToWorldVector")
-    return 8;
-}
-static uint32_t g2h_IPhysicsObject_0_58(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::WorldToLocalVector", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::WorldToLocalVector", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->WorldToLocalVector(p0, *p1);
-    XB_CATCH(t, "IPhysicsObject::WorldToLocalVector")
-    return 8;
-}
-static uint32_t g2h_IPhysicsObject_0_59(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::ApplyForceCenter", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::ApplyForceCenter", 4, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->ApplyForceCenter(*p0);
-    XB_CATCH(t, "IPhysicsObject::ApplyForceCenter")
-    return 4;
-}
-static uint32_t g2h_IPhysicsObject_0_60(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::ApplyForceOffset", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::ApplyForceOffset", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->ApplyForceOffset(*p0, *p1);
-    XB_CATCH(t, "IPhysicsObject::ApplyForceOffset")
-    return 8;
-}
-static uint32_t g2h_IPhysicsObject_0_61(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::ApplyTorqueCenter", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::ApplyTorqueCenter", 4, xb::RET_NONE);
-    auto *p0 = xb::gptr<const AngularImpulse>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->ApplyTorqueCenter(*p0);
-    XB_CATCH(t, "IPhysicsObject::ApplyTorqueCenter")
-    return 4;
-}
-static uint32_t g2h_IPhysicsObject_0_62(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::CalculateForceOffset", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::CalculateForceOffset", 16, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<Vector>(xb::arg(t, 2));
-    auto *p3 = xb::gptr<AngularImpulse>(xb::arg(t, 3));
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->CalculateForceOffset(*p0, *p1, p2, p3);
-    XB_CATCH(t, "IPhysicsObject::CalculateForceOffset")
-    return 16;
-}
-static uint32_t g2h_IPhysicsObject_0_63(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::CalculateVelocityOffset", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::CalculateVelocityOffset", 16, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<Vector>(xb::arg(t, 2));
-    auto *p3 = xb::gptr<AngularImpulse>(xb::arg(t, 3));
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->CalculateVelocityOffset(*p0, *p1, p2, p3);
-    XB_CATCH(t, "IPhysicsObject::CalculateVelocityOffset")
-    return 16;
-}
-static uint32_t g2h_IPhysicsObject_0_64(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::CalculateLinearDrag", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::CalculateLinearDrag", 4, xb::RET_FLOAT);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_fp(t, (double)(static_cast<::IPhysicsObject *>(self)->CalculateLinearDrag(*p0)));
-    XB_CATCH(t, "IPhysicsObject::CalculateLinearDrag")
-    return 4;
-}
-static uint32_t g2h_IPhysicsObject_0_65(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::CalculateAngularDrag", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::CalculateAngularDrag", 4, xb::RET_FLOAT);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_fp(t, (double)(static_cast<::IPhysicsObject *>(self)->CalculateAngularDrag(*p0)));
-    XB_CATCH(t, "IPhysicsObject::CalculateAngularDrag")
-    return 4;
-}
-static uint32_t g2h_IPhysicsObject_0_66(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::GetContactPoint", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::GetContactPoint", 8, xb::RET_U32);
-    auto *p0 = xb::gptr<Vector>(xb::arg(t, 0));
-    uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
-    size_t p1_n = p1_g ? (size_t)1 : 0;
-    xb::Temp<xb_id<IPhysicsObject *>> p1(p1_n);
-    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = (xb_id<IPhysicsObject *>)xb::to_host<::IPhysicsObject>(p1_g[i_], IF_IPhysicsObject);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IPhysicsObject *>(self)->GetContactPoint(p0, (p1_g ? p1.data() : nullptr))) ? 1u : 0u);
-        for (size_t i_ = 0; i_ < p1_n; ++i_) p1_g[i_] = xb::to_guest(const_cast<::IPhysicsObject *>(p1[i_]), IF_IPhysicsObject);
-    XB_CATCH(t, "IPhysicsObject::GetContactPoint")
-    return 8;
-}
-static uint32_t g2h_IPhysicsObject_0_67(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::SetShadow", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::SetShadow", 16, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
-    auto p3 = ((xb::arg(t, 3)) & 0xff) != 0;
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->SetShadow((float)p0, (float)p1, (bool)p2, (bool)p3);
-    XB_CATCH(t, "IPhysicsObject::SetShadow")
-    return 16;
-}
-static uint32_t g2h_IPhysicsObject_0_68(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::UpdateShadow", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::UpdateShadow", 16, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const QAngle>(xb::arg(t, 1));
-    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
-    float p3; { uint32_t w = xb::arg(t, 3); memcpy(&p3, &w, 4); }
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->UpdateShadow(*p0, *p1, (bool)p2, (float)p3);
-    XB_CATCH(t, "IPhysicsObject::UpdateShadow")
-    return 16;
-}
-static uint32_t g2h_IPhysicsObject_0_69(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::GetShadowPosition", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::GetShadowPosition", 8, xb::RET_U32);
-    auto *p0 = xb::gptr<Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<QAngle>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsObject *>(self)->GetShadowPosition(p0, p1)));
-    XB_CATCH(t, "IPhysicsObject::GetShadowPosition")
-    return 8;
-}
-static uint32_t g2h_IPhysicsObject_0_70(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::GetShadowController", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::GetShadowController", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::IPhysicsShadowController *>(static_cast<const ::IPhysicsShadowController *>((static_cast<::IPhysicsObject *>(self)->GetShadowController()))), IF_IPhysicsShadowController));
-    XB_CATCH(t, "IPhysicsObject::GetShadowController")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_71(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::RemoveShadowController", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::RemoveShadowController", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->RemoveShadowController();
-    XB_CATCH(t, "IPhysicsObject::RemoveShadowController")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_72(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::ComputeShadowControl", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::ComputeShadowControl", 12, xb::RET_FLOAT);
-    auto *p0 = xb::gptr<const hlshadowcontrol_params_t>(xb::arg(t, 0));
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
-    XB_TRY
-        xb::ret_fp(t, (double)(static_cast<::IPhysicsObject *>(self)->ComputeShadowControl(*p0, (float)p1, (float)p2)));
-    XB_CATCH(t, "IPhysicsObject::ComputeShadowControl")
-    return 12;
-}
-static uint32_t g2h_IPhysicsObject_0_73(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::GetCollide", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::GetCollide", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsObject *>(self)->GetCollide()), XB_TYPE("CPhysCollide")));
-    XB_CATCH(t, "IPhysicsObject::GetCollide")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_74(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::GetName", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::GetName", 0, xb::RET_U32);
-    XB_TRY
-        { const char *r_ = static_cast<::IPhysicsObject *>(self)->GetName(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
-    XB_CATCH(t, "IPhysicsObject::GetName")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_75(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::BecomeTrigger", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::BecomeTrigger", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->BecomeTrigger();
-    XB_CATCH(t, "IPhysicsObject::BecomeTrigger")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_76(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::RemoveTrigger", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::RemoveTrigger", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->RemoveTrigger();
-    XB_CATCH(t, "IPhysicsObject::RemoveTrigger")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_77(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::BecomeHinged", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::BecomeHinged", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->BecomeHinged((int)p0);
-    XB_CATCH(t, "IPhysicsObject::BecomeHinged")
-    return 4;
-}
-static uint32_t g2h_IPhysicsObject_0_78(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::RemoveHinged", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::RemoveHinged", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->RemoveHinged();
-    XB_CATCH(t, "IPhysicsObject::RemoveHinged")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_79(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::CreateFrictionSnapshot", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::CreateFrictionSnapshot", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::IPhysicsFrictionSnapshot *>(static_cast<const ::IPhysicsFrictionSnapshot *>((static_cast<::IPhysicsObject *>(self)->CreateFrictionSnapshot()))), IF_IPhysicsFrictionSnapshot));
-    XB_CATCH(t, "IPhysicsObject::CreateFrictionSnapshot")
-    return 0;
-}
-static uint32_t g2h_IPhysicsObject_0_80(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::DestroyFrictionSnapshot", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::DestroyFrictionSnapshot", 4, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IPhysicsFrictionSnapshot>(xb::arg(t, 0), IF_IPhysicsFrictionSnapshot);
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->DestroyFrictionSnapshot(p0);
-    XB_CATCH(t, "IPhysicsObject::DestroyFrictionSnapshot")
-    xb::retire_native((void *)static_cast<::IPhysicsFrictionSnapshot *>(p0), &IF_IPhysicsFrictionSnapshot);
-    return 4;
-}
-static uint32_t g2h_IPhysicsObject_0_81(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsObject>(t, 0, "IPhysicsObject::OutputDebugInfo", false);
-    if (!self) return xb::bad_this(t, "IPhysicsObject::OutputDebugInfo", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IPhysicsObject *>(self)->OutputDebugInfo();
-    XB_CATCH(t, "IPhysicsObject::OutputDebugInfo")
-    return 0;
-}
-static const xb::GuestSlot kSlots_IPhysicsObject_0[] = {
-    {xb::g2h_unsupported, &u_IPhysicsObject_0_0, "IPhysicsObject::~"},
-    {g2h_IPhysicsObject_0_1, nullptr, "IPhysicsObject::IsStatic"},
-    {g2h_IPhysicsObject_0_2, nullptr, "IPhysicsObject::IsAsleep"},
-    {g2h_IPhysicsObject_0_3, nullptr, "IPhysicsObject::IsTrigger"},
-    {g2h_IPhysicsObject_0_4, nullptr, "IPhysicsObject::IsFluid"},
-    {g2h_IPhysicsObject_0_5, nullptr, "IPhysicsObject::IsHinged"},
-    {g2h_IPhysicsObject_0_6, nullptr, "IPhysicsObject::IsCollisionEnabled"},
-    {g2h_IPhysicsObject_0_7, nullptr, "IPhysicsObject::IsGravityEnabled"},
-    {g2h_IPhysicsObject_0_8, nullptr, "IPhysicsObject::IsDragEnabled"},
-    {g2h_IPhysicsObject_0_9, nullptr, "IPhysicsObject::IsMotionEnabled"},
-    {g2h_IPhysicsObject_0_10, nullptr, "IPhysicsObject::IsMoveable"},
-    {g2h_IPhysicsObject_0_11, nullptr, "IPhysicsObject::IsAttachedToConstraint"},
-    {g2h_IPhysicsObject_0_12, nullptr, "IPhysicsObject::EnableCollisions"},
-    {g2h_IPhysicsObject_0_13, nullptr, "IPhysicsObject::EnableGravity"},
-    {g2h_IPhysicsObject_0_14, nullptr, "IPhysicsObject::EnableDrag"},
-    {g2h_IPhysicsObject_0_15, nullptr, "IPhysicsObject::EnableMotion"},
-    {g2h_IPhysicsObject_0_16, nullptr, "IPhysicsObject::SetGameData"},
-    {g2h_IPhysicsObject_0_17, nullptr, "IPhysicsObject::GetGameData"},
-    {g2h_IPhysicsObject_0_18, nullptr, "IPhysicsObject::SetGameFlags"},
-    {g2h_IPhysicsObject_0_19, nullptr, "IPhysicsObject::GetGameFlags"},
-    {g2h_IPhysicsObject_0_20, nullptr, "IPhysicsObject::SetGameIndex"},
-    {g2h_IPhysicsObject_0_21, nullptr, "IPhysicsObject::GetGameIndex"},
-    {g2h_IPhysicsObject_0_22, nullptr, "IPhysicsObject::SetCallbackFlags"},
-    {g2h_IPhysicsObject_0_23, nullptr, "IPhysicsObject::GetCallbackFlags"},
-    {g2h_IPhysicsObject_0_24, nullptr, "IPhysicsObject::Wake"},
-    {g2h_IPhysicsObject_0_25, nullptr, "IPhysicsObject::Sleep"},
-    {g2h_IPhysicsObject_0_26, nullptr, "IPhysicsObject::RecheckCollisionFilter"},
-    {g2h_IPhysicsObject_0_27, nullptr, "IPhysicsObject::RecheckContactPoints"},
-    {g2h_IPhysicsObject_0_28, nullptr, "IPhysicsObject::SetMass"},
-    {g2h_IPhysicsObject_0_29, nullptr, "IPhysicsObject::GetMass"},
-    {g2h_IPhysicsObject_0_30, nullptr, "IPhysicsObject::GetInvMass"},
-    {g2h_IPhysicsObject_0_31, nullptr, "IPhysicsObject::GetInertia"},
-    {g2h_IPhysicsObject_0_32, nullptr, "IPhysicsObject::GetInvInertia"},
-    {g2h_IPhysicsObject_0_33, nullptr, "IPhysicsObject::SetInertia"},
-    {g2h_IPhysicsObject_0_34, nullptr, "IPhysicsObject::SetDamping"},
-    {g2h_IPhysicsObject_0_35, nullptr, "IPhysicsObject::GetDamping"},
-    {g2h_IPhysicsObject_0_36, nullptr, "IPhysicsObject::SetDragCoefficient"},
-    {g2h_IPhysicsObject_0_37, nullptr, "IPhysicsObject::SetBuoyancyRatio"},
-    {g2h_IPhysicsObject_0_38, nullptr, "IPhysicsObject::GetMaterialIndex"},
-    {g2h_IPhysicsObject_0_39, nullptr, "IPhysicsObject::SetMaterialIndex"},
-    {g2h_IPhysicsObject_0_40, nullptr, "IPhysicsObject::GetContents"},
-    {g2h_IPhysicsObject_0_41, nullptr, "IPhysicsObject::SetContents"},
-    {g2h_IPhysicsObject_0_42, nullptr, "IPhysicsObject::GetSphereRadius"},
-    {g2h_IPhysicsObject_0_43, nullptr, "IPhysicsObject::GetEnergy"},
-    {g2h_IPhysicsObject_0_44, nullptr, "IPhysicsObject::GetMassCenterLocalSpace"},
-    {g2h_IPhysicsObject_0_45, nullptr, "IPhysicsObject::SetPosition"},
-    {g2h_IPhysicsObject_0_46, nullptr, "IPhysicsObject::SetPositionMatrix"},
-    {g2h_IPhysicsObject_0_47, nullptr, "IPhysicsObject::GetPosition"},
-    {g2h_IPhysicsObject_0_48, nullptr, "IPhysicsObject::GetPositionMatrix"},
-    {g2h_IPhysicsObject_0_49, nullptr, "IPhysicsObject::SetVelocity"},
-    {g2h_IPhysicsObject_0_50, nullptr, "IPhysicsObject::SetVelocityInstantaneous"},
-    {g2h_IPhysicsObject_0_51, nullptr, "IPhysicsObject::GetVelocity"},
-    {g2h_IPhysicsObject_0_52, nullptr, "IPhysicsObject::AddVelocity"},
-    {g2h_IPhysicsObject_0_53, nullptr, "IPhysicsObject::GetVelocityAtPoint"},
-    {g2h_IPhysicsObject_0_54, nullptr, "IPhysicsObject::GetImplicitVelocity"},
-    {g2h_IPhysicsObject_0_55, nullptr, "IPhysicsObject::LocalToWorld"},
-    {g2h_IPhysicsObject_0_56, nullptr, "IPhysicsObject::WorldToLocal"},
-    {g2h_IPhysicsObject_0_57, nullptr, "IPhysicsObject::LocalToWorldVector"},
-    {g2h_IPhysicsObject_0_58, nullptr, "IPhysicsObject::WorldToLocalVector"},
-    {g2h_IPhysicsObject_0_59, nullptr, "IPhysicsObject::ApplyForceCenter"},
-    {g2h_IPhysicsObject_0_60, nullptr, "IPhysicsObject::ApplyForceOffset"},
-    {g2h_IPhysicsObject_0_61, nullptr, "IPhysicsObject::ApplyTorqueCenter"},
-    {g2h_IPhysicsObject_0_62, nullptr, "IPhysicsObject::CalculateForceOffset"},
-    {g2h_IPhysicsObject_0_63, nullptr, "IPhysicsObject::CalculateVelocityOffset"},
-    {g2h_IPhysicsObject_0_64, nullptr, "IPhysicsObject::CalculateLinearDrag"},
-    {g2h_IPhysicsObject_0_65, nullptr, "IPhysicsObject::CalculateAngularDrag"},
-    {g2h_IPhysicsObject_0_66, nullptr, "IPhysicsObject::GetContactPoint"},
-    {g2h_IPhysicsObject_0_67, nullptr, "IPhysicsObject::SetShadow"},
-    {g2h_IPhysicsObject_0_68, nullptr, "IPhysicsObject::UpdateShadow"},
-    {g2h_IPhysicsObject_0_69, nullptr, "IPhysicsObject::GetShadowPosition"},
-    {g2h_IPhysicsObject_0_70, nullptr, "IPhysicsObject::GetShadowController"},
-    {g2h_IPhysicsObject_0_71, nullptr, "IPhysicsObject::RemoveShadowController"},
-    {g2h_IPhysicsObject_0_72, nullptr, "IPhysicsObject::ComputeShadowControl"},
-    {g2h_IPhysicsObject_0_73, nullptr, "IPhysicsObject::GetCollide"},
-    {g2h_IPhysicsObject_0_74, nullptr, "IPhysicsObject::GetName"},
-    {g2h_IPhysicsObject_0_75, nullptr, "IPhysicsObject::BecomeTrigger"},
-    {g2h_IPhysicsObject_0_76, nullptr, "IPhysicsObject::RemoveTrigger"},
-    {g2h_IPhysicsObject_0_77, nullptr, "IPhysicsObject::BecomeHinged"},
-    {g2h_IPhysicsObject_0_78, nullptr, "IPhysicsObject::RemoveHinged"},
-    {g2h_IPhysicsObject_0_79, nullptr, "IPhysicsObject::CreateFrictionSnapshot"},
-    {g2h_IPhysicsObject_0_80, nullptr, "IPhysicsObject::DestroyFrictionSnapshot"},
-    {g2h_IPhysicsObject_0_81, nullptr, "IPhysicsObject::OutputDebugInfo"},
-};
-static const xb::GuestVTable kVT_IPhysicsObject[] = {{0, 82, kSlots_IPhysicsObject_0}};
-struct HP_IPhysicsObject final : public ::IPhysicsObject, public xb::HostProxy {
-    explicit HP_IPhysicsObject(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsObject) {}
-    ~HP_IPhysicsObject() override { host_proxy_destroyed(this, 0, 0); }
-    auto IsStatic() const -> bool override {
-        xb::Call c(this, 0, 1, "IPhysicsObject::IsStatic", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsAsleep() const -> bool override {
-        xb::Call c(this, 0, 2, "IPhysicsObject::IsAsleep", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsTrigger() const -> bool override {
-        xb::Call c(this, 0, 3, "IPhysicsObject::IsTrigger", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsFluid() const -> bool override {
-        xb::Call c(this, 0, 4, "IPhysicsObject::IsFluid", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsHinged() const -> bool override {
-        xb::Call c(this, 0, 5, "IPhysicsObject::IsHinged", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsCollisionEnabled() const -> bool override {
-        xb::Call c(this, 0, 6, "IPhysicsObject::IsCollisionEnabled", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsGravityEnabled() const -> bool override {
-        xb::Call c(this, 0, 7, "IPhysicsObject::IsGravityEnabled", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsDragEnabled() const -> bool override {
-        xb::Call c(this, 0, 8, "IPhysicsObject::IsDragEnabled", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsMotionEnabled() const -> bool override {
-        xb::Call c(this, 0, 9, "IPhysicsObject::IsMotionEnabled", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsMoveable() const -> bool override {
-        xb::Call c(this, 0, 10, "IPhysicsObject::IsMoveable", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsAttachedToConstraint(bool a0) const -> bool override {
-        xb::Call c(this, 0, 11, "IPhysicsObject::IsAttachedToConstraint", false);
-        c.u32(a0 ? 1u : 0u);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto EnableCollisions(bool a0) -> void override {
-        xb::Call c(this, 0, 12, "IPhysicsObject::EnableCollisions", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto EnableGravity(bool a0) -> void override {
-        xb::Call c(this, 0, 13, "IPhysicsObject::EnableGravity", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto EnableDrag(bool a0) -> void override {
-        xb::Call c(this, 0, 14, "IPhysicsObject::EnableDrag", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto EnableMotion(bool a0) -> void override {
-        xb::Call c(this, 0, 15, "IPhysicsObject::EnableMotion", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetGameData(void * a0) -> void override {
-        xb::Call c(this, 0, 16, "IPhysicsObject::SetGameData", false);
-        c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetGameData() const -> void * override {
-        xb::Call c(this, 0, 17, "IPhysicsObject::GetGameData", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (void *)xb::opaque_to_host(r.u32, nullptr);
-    }
-    auto SetGameFlags(unsigned short a0) -> void override {
-        xb::Call c(this, 0, 18, "IPhysicsObject::SetGameFlags", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetGameFlags() const -> unsigned short override {
-        xb::Call c(this, 0, 19, "IPhysicsObject::GetGameFlags", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (unsigned short)((uint16_t)(r.u32));
-    }
-    auto SetGameIndex(unsigned short a0) -> void override {
-        xb::Call c(this, 0, 20, "IPhysicsObject::SetGameIndex", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetGameIndex() const -> unsigned short override {
-        xb::Call c(this, 0, 21, "IPhysicsObject::GetGameIndex", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (unsigned short)((uint16_t)(r.u32));
-    }
-    auto SetCallbackFlags(unsigned short a0) -> void override {
-        xb::Call c(this, 0, 22, "IPhysicsObject::SetCallbackFlags", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetCallbackFlags() const -> unsigned short override {
-        xb::Call c(this, 0, 23, "IPhysicsObject::GetCallbackFlags", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (unsigned short)((uint16_t)(r.u32));
-    }
-    auto Wake() -> void override {
-        xb::Call c(this, 0, 24, "IPhysicsObject::Wake", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto Sleep() -> void override {
-        xb::Call c(this, 0, 25, "IPhysicsObject::Sleep", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto RecheckCollisionFilter() -> void override {
-        xb::Call c(this, 0, 26, "IPhysicsObject::RecheckCollisionFilter", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto RecheckContactPoints() -> void override {
-        xb::Call c(this, 0, 27, "IPhysicsObject::RecheckContactPoints", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetMass(float a0) -> void override {
-        xb::Call c(this, 0, 28, "IPhysicsObject::SetMass", false);
-        c.f32((float)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetMass() const -> float override {
-        xb::Call c(this, 0, 29, "IPhysicsObject::GetMass", false);
-        x86b_value r = c.run(X86B_RET_FLOAT);
-        (void)r;
-        return (float)r.f;
-    }
-    auto GetInvMass() const -> float override {
-        xb::Call c(this, 0, 30, "IPhysicsObject::GetInvMass", false);
-        x86b_value r = c.run(X86B_RET_FLOAT);
-        (void)r;
-        return (float)r.f;
-    }
-    auto GetInertia() const -> Vector override {
-        xb::Call c(this, 0, 31, "IPhysicsObject::GetInertia", false);
-        x86b_gptr sret = c.sret(sizeof(Vector));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::load<Vector>(x86b_host(sret));
-    }
-    auto GetInvInertia() const -> Vector override {
-        xb::Call c(this, 0, 32, "IPhysicsObject::GetInvInertia", false);
-        x86b_gptr sret = c.sret(sizeof(Vector));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::load<Vector>(x86b_host(sret));
-    }
-    auto SetInertia(const Vector & a0) -> void override {
-        xb::Call c(this, 0, 33, "IPhysicsObject::SetInertia", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto SetDamping(const float * a0, const float * a1) -> void override {
-        xb::Call c(this, 0, 34, "IPhysicsObject::SetDamping", false);
-        c.ptr(c.in((const void *)a0, sizeof(const float) * (size_t)(1)));
-        c.ptr(c.in((const void *)a1, sizeof(const float) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetDamping(float * a0, float * a1) const -> void override {
-        xb::Call c(this, 0, 35, "IPhysicsObject::GetDamping", false);
-        c.ptr(c.inout((void *)a0, sizeof(float) * (size_t)(1)));
-        c.ptr(c.inout((void *)a1, sizeof(float) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto SetDragCoefficient(float * a0, float * a1) -> void override {
-        xb::Call c(this, 0, 36, "IPhysicsObject::SetDragCoefficient", false);
-        c.ptr(c.inout((void *)a0, sizeof(float) * (size_t)(1)));
-        c.ptr(c.inout((void *)a1, sizeof(float) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto SetBuoyancyRatio(float a0) -> void override {
-        xb::Call c(this, 0, 37, "IPhysicsObject::SetBuoyancyRatio", false);
-        c.f32((float)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetMaterialIndex() const -> int override {
-        xb::Call c(this, 0, 38, "IPhysicsObject::GetMaterialIndex", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto SetMaterialIndex(int a0) -> void override {
-        xb::Call c(this, 0, 39, "IPhysicsObject::SetMaterialIndex", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetContents() const -> unsigned int override {
-        xb::Call c(this, 0, 40, "IPhysicsObject::GetContents", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (unsigned int)((uint32_t)(r.u32));
-    }
-    auto SetContents(unsigned int a0) -> void override {
-        xb::Call c(this, 0, 41, "IPhysicsObject::SetContents", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetSphereRadius() const -> float override {
-        xb::Call c(this, 0, 42, "IPhysicsObject::GetSphereRadius", false);
-        x86b_value r = c.run(X86B_RET_FLOAT);
-        (void)r;
-        return (float)r.f;
-    }
-    auto GetEnergy() const -> float override {
-        xb::Call c(this, 0, 43, "IPhysicsObject::GetEnergy", false);
-        x86b_value r = c.run(X86B_RET_FLOAT);
-        (void)r;
-        return (float)r.f;
-    }
-    auto GetMassCenterLocalSpace() const -> Vector override {
-        xb::Call c(this, 0, 44, "IPhysicsObject::GetMassCenterLocalSpace", false);
-        x86b_gptr sret = c.sret(sizeof(Vector));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::load<Vector>(x86b_host(sret));
-    }
-    auto SetPosition(const Vector & a0, const QAngle & a1, bool a2) -> void override {
-        xb::Call c(this, 0, 45, "IPhysicsObject::SetPosition", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a1, sizeof(const QAngle) * (size_t)(1)));
-        c.u32(a2 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetPositionMatrix(const matrix3x4_t & a0, bool a1) -> void override {
-        xb::Call c(this, 0, 46, "IPhysicsObject::SetPositionMatrix", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const matrix3x4_t) * (size_t)(1)));
-        c.u32(a1 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetPosition(Vector * a0, QAngle * a1) const -> void override {
-        xb::Call c(this, 0, 47, "IPhysicsObject::GetPosition", false);
-        c.ptr(c.inout((void *)a0, sizeof(Vector) * (size_t)(1)));
-        c.ptr(c.inout((void *)a1, sizeof(QAngle) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetPositionMatrix(matrix3x4_t * a0) const -> void override {
-        xb::Call c(this, 0, 48, "IPhysicsObject::GetPositionMatrix", false);
-        c.ptr(c.inout((void *)a0, sizeof(matrix3x4_t) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto SetVelocity(const Vector * a0, const AngularImpulse * a1) -> void override {
-        xb::Call c(this, 0, 49, "IPhysicsObject::SetVelocity", false);
-        c.ptr(c.in((const void *)a0, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)a1, sizeof(const AngularImpulse) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto SetVelocityInstantaneous(const Vector * a0, const AngularImpulse * a1) -> void override {
-        xb::Call c(this, 0, 50, "IPhysicsObject::SetVelocityInstantaneous", false);
-        c.ptr(c.in((const void *)a0, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)a1, sizeof(const AngularImpulse) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetVelocity(Vector * a0, AngularImpulse * a1) const -> void override {
-        xb::Call c(this, 0, 51, "IPhysicsObject::GetVelocity", false);
-        c.ptr(c.inout((void *)a0, sizeof(Vector) * (size_t)(1)));
-        c.ptr(c.inout((void *)a1, sizeof(AngularImpulse) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto AddVelocity(const Vector * a0, const AngularImpulse * a1) -> void override {
-        xb::Call c(this, 0, 52, "IPhysicsObject::AddVelocity", false);
-        c.ptr(c.in((const void *)a0, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)a1, sizeof(const AngularImpulse) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetVelocityAtPoint(const Vector & a0, Vector * a1) const -> void override {
-        xb::Call c(this, 0, 53, "IPhysicsObject::GetVelocityAtPoint", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.inout((void *)a1, sizeof(Vector) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetImplicitVelocity(Vector * a0, AngularImpulse * a1) const -> void override {
-        xb::Call c(this, 0, 54, "IPhysicsObject::GetImplicitVelocity", false);
-        c.ptr(c.inout((void *)a0, sizeof(Vector) * (size_t)(1)));
-        c.ptr(c.inout((void *)a1, sizeof(AngularImpulse) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto LocalToWorld(Vector * a0, const Vector & a1) const -> void override {
-        xb::Call c(this, 0, 55, "IPhysicsObject::LocalToWorld", false);
-        c.ptr(c.inout((void *)a0, sizeof(Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a1, sizeof(const Vector) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto WorldToLocal(Vector * a0, const Vector & a1) const -> void override {
-        xb::Call c(this, 0, 56, "IPhysicsObject::WorldToLocal", false);
-        c.ptr(c.inout((void *)a0, sizeof(Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a1, sizeof(const Vector) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto LocalToWorldVector(Vector * a0, const Vector & a1) const -> void override {
-        xb::Call c(this, 0, 57, "IPhysicsObject::LocalToWorldVector", false);
-        c.ptr(c.inout((void *)a0, sizeof(Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a1, sizeof(const Vector) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto WorldToLocalVector(Vector * a0, const Vector & a1) const -> void override {
-        xb::Call c(this, 0, 58, "IPhysicsObject::WorldToLocalVector", false);
-        c.ptr(c.inout((void *)a0, sizeof(Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a1, sizeof(const Vector) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto ApplyForceCenter(const Vector & a0) -> void override {
-        xb::Call c(this, 0, 59, "IPhysicsObject::ApplyForceCenter", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto ApplyForceOffset(const Vector & a0, const Vector & a1) -> void override {
-        xb::Call c(this, 0, 60, "IPhysicsObject::ApplyForceOffset", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a1, sizeof(const Vector) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto ApplyTorqueCenter(const AngularImpulse & a0) -> void override {
-        xb::Call c(this, 0, 61, "IPhysicsObject::ApplyTorqueCenter", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const AngularImpulse) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto CalculateForceOffset(const Vector & a0, const Vector & a1, Vector * a2, AngularImpulse * a3) const -> void override {
-        xb::Call c(this, 0, 62, "IPhysicsObject::CalculateForceOffset", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a1, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.inout((void *)a2, sizeof(Vector) * (size_t)(1)));
-        c.ptr(c.inout((void *)a3, sizeof(AngularImpulse) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto CalculateVelocityOffset(const Vector & a0, const Vector & a1, Vector * a2, AngularImpulse * a3) const -> void override {
-        xb::Call c(this, 0, 63, "IPhysicsObject::CalculateVelocityOffset", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a1, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.inout((void *)a2, sizeof(Vector) * (size_t)(1)));
-        c.ptr(c.inout((void *)a3, sizeof(AngularImpulse) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto CalculateLinearDrag(const Vector & a0) const -> float override {
-        xb::Call c(this, 0, 64, "IPhysicsObject::CalculateLinearDrag", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
-        x86b_value r = c.run(X86B_RET_FLOAT);
-        (void)r;
-        return (float)r.f;
-    }
-    auto CalculateAngularDrag(const Vector & a0) const -> float override {
-        xb::Call c(this, 0, 65, "IPhysicsObject::CalculateAngularDrag", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
-        x86b_value r = c.run(X86B_RET_FLOAT);
-        (void)r;
-        return (float)r.f;
-    }
-    auto GetContactPoint(Vector * a0, IPhysicsObject ** a1) const -> bool override {
-        xb::Call c(this, 0, 66, "IPhysicsObject::GetContactPoint", false);
-        c.ptr(c.inout((void *)a0, sizeof(Vector) * (size_t)(1)));
-        size_t a1_n = a1 ? (size_t)1 : 0;
-        x86b_gptr a1_g = a1_n ? xb::Scratch::alloc(4 * a1_n, 4) : 0;
-        for (size_t i_ = 0; i_ < a1_n; ++i_) xb::gptr<uint32_t>(a1_g)[i_] = xb::to_guest(const_cast<::IPhysicsObject *>((a1)[i_]), IF_IPhysicsObject);
-        c.u32(a1_g);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        for (size_t i_ = 0; i_ < a1_n; ++i_) (a1)[i_] = (xb_id<IPhysicsObject *>)xb::to_host<::IPhysicsObject>(xb::gptr<uint32_t>(a1_g)[i_], IF_IPhysicsObject);
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SetShadow(float a0, float a1, bool a2, bool a3) -> void override {
-        xb::Call c(this, 0, 67, "IPhysicsObject::SetShadow", false);
-        c.f32((float)a0);
-        c.f32((float)a1);
-        c.u32(a2 ? 1u : 0u);
-        c.u32(a3 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto UpdateShadow(const Vector & a0, const QAngle & a1, bool a2, float a3) -> void override {
-        xb::Call c(this, 0, 68, "IPhysicsObject::UpdateShadow", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a1, sizeof(const QAngle) * (size_t)(1)));
-        c.u32(a2 ? 1u : 0u);
-        c.f32((float)a3);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetShadowPosition(Vector * a0, QAngle * a1) const -> int override {
-        xb::Call c(this, 0, 69, "IPhysicsObject::GetShadowPosition", false);
-        c.ptr(c.inout((void *)a0, sizeof(Vector) * (size_t)(1)));
-        c.ptr(c.inout((void *)a1, sizeof(QAngle) * (size_t)(1)));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetShadowController() const -> IPhysicsShadowController * override {
-        xb::Call c(this, 0, 70, "IPhysicsObject::GetShadowController", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IPhysicsShadowController>(r.u32, IF_IPhysicsShadowController);
-    }
-    auto RemoveShadowController() -> void override {
-        xb::Call c(this, 0, 71, "IPhysicsObject::RemoveShadowController", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto ComputeShadowControl(const hlshadowcontrol_params_t & a0, float a1, float a2) -> float override {
-        xb::Call c(this, 0, 72, "IPhysicsObject::ComputeShadowControl", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const hlshadowcontrol_params_t) * (size_t)(1)));
-        c.f32((float)a1);
-        c.f32((float)a2);
-        x86b_value r = c.run(X86B_RET_FLOAT);
-        (void)r;
-        return (float)r.f;
-    }
-    auto GetCollide() const -> const CPhysCollide * override {
-        xb::Call c(this, 0, 73, "IPhysicsObject::GetCollide", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const CPhysCollide *)xb::opaque_to_host(r.u32, XB_TYPE("CPhysCollide"));
-    }
-    auto GetName() const -> const char * override {
-        xb::Call c(this, 0, 74, "IPhysicsObject::GetName", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto BecomeTrigger() -> void override {
-        xb::Call c(this, 0, 75, "IPhysicsObject::BecomeTrigger", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto RemoveTrigger() -> void override {
-        xb::Call c(this, 0, 76, "IPhysicsObject::RemoveTrigger", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto BecomeHinged(int a0) -> void override {
-        xb::Call c(this, 0, 77, "IPhysicsObject::BecomeHinged", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto RemoveHinged() -> void override {
-        xb::Call c(this, 0, 78, "IPhysicsObject::RemoveHinged", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto CreateFrictionSnapshot() -> IPhysicsFrictionSnapshot * override {
-        xb::Call c(this, 0, 79, "IPhysicsObject::CreateFrictionSnapshot", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IPhysicsFrictionSnapshot>(r.u32, IF_IPhysicsFrictionSnapshot);
-    }
-    auto DestroyFrictionSnapshot(IPhysicsFrictionSnapshot * a0) -> void override {
-        xb::Call c(this, 0, 80, "IPhysicsObject::DestroyFrictionSnapshot", false);
-        c.u32(xb::to_guest(const_cast<::IPhysicsFrictionSnapshot *>(static_cast<const ::IPhysicsFrictionSnapshot *>(a0)), IF_IPhysicsFrictionSnapshot));
-        c.run(X86B_RET_NONE);
-    }
-    auto OutputDebugInfo() const -> void override {
-        xb::Call c(this, 0, 81, "IPhysicsObject::OutputDebugInfo", false);
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IPhysicsObject(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IPhysicsObject(g); *base = p; return static_cast<::IPhysicsObject *>(p); }
-static void destroy_host_IPhysicsObject(xb::HostProxy *base) { delete static_cast<HP_IPhysicsObject *>(base); }
-static xb::IfaceState kState_IPhysicsObject;
-const xb::IfaceInfo IF_IPhysicsObject = {"IPhysicsObject", 4, 1, kVT_IPhysicsObject, make_host_IPhysicsObject, destroy_host_IPhysicsObject, 0, nullptr, &kState_IPhysicsObject};
 
 } // namespace xbgen

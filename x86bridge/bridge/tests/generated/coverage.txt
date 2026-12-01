@@ -1,5 +1,5 @@
 interfaces bridged: 6 (g2h 4, h2g 5)
-g2h: 40 methods: auto 35, heuristic 3, annotated 1, unsupported 1
+g2h: 40 methods: auto 34, heuristic 4, annotated 1, unsupported 1
 h2g: 32 methods: auto 27, heuristic 2, annotated 3
 top unsupported reasons:
       1  pointer to pointer int ** needs an annotation

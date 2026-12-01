@@ -14,6 +14,7 @@
 #include "vphysics/vehicles.h"
 #include "filesystem_helpers.h"
 #include "bspfile.h"
+#include "tier0/guestwindow.h"
 #include "utlbuffer.h"
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -123,6 +124,8 @@ bool CVPhysicsParse::Finished( void )
 
 void CVPhysicsParse::ParseSolid( solid_t *pSolid, IVPhysicsKeyHandler *unknownKeyHandler )
 {
+	// The key handler may be a 32-bit mod's (x86bridge): name the record it gets as void *.
+	CGuestWindowRecordNote recordNote( pSolid, "solid_t" );
 	char key[MAX_KEYVALUE], value[MAX_KEYVALUE];
 	key[0] = 0;
 
@@ -208,6 +211,8 @@ void CVPhysicsParse::ParseSolid( solid_t *pSolid, IVPhysicsKeyHandler *unknownKe
 
 void CVPhysicsParse::ParseRagdollConstraint( constraint_ragdollparams_t *pConstraint, IVPhysicsKeyHandler *unknownKeyHandler )
 {
+	// The key handler may be a 32-bit mod's (x86bridge): name the record it gets as void *.
+	CGuestWindowRecordNote recordNote( pConstraint, "constraint_ragdollparams_t" );
 	char key[MAX_KEYVALUE], value[MAX_KEYVALUE];
 
 	key[0] = 0;
@@ -295,6 +300,8 @@ void CVPhysicsParse::ParseRagdollConstraint( constraint_ragdollparams_t *pConstr
 
 void CVPhysicsParse::ParseFluid( fluid_t *pFluid, IVPhysicsKeyHandler *unknownKeyHandler )
 {
+	// The key handler may be a 32-bit mod's (x86bridge): name the record it gets as void *.
+	CGuestWindowRecordNote recordNote( pFluid, "fluid_t" );
 	char key[MAX_KEYVALUE], value[MAX_KEYVALUE];
 
 	key[0] = 0;
@@ -790,6 +797,8 @@ void CVPhysicsParse::ParseVehicleSteering( vehicle_steeringparams_t &steering )
 
 void CVPhysicsParse::ParseVehicle( vehicleparams_t *pVehicle, IVPhysicsKeyHandler *unknownKeyHandler )
 {
+	// The key handler may be a 32-bit mod's (x86bridge): name the record it gets as void *.
+	CGuestWindowRecordNote recordNote( pVehicle, "vehicleparams_t" );
 	char key[MAX_KEYVALUE], value[MAX_KEYVALUE];
 
 	key[0] = 0;

@@ -1,3 +1,6 @@
+#include <execinfo.h>
+#include <mach/mach.h>
+#include <mach/mach_vm.h>
 #include "internal.h"
 #include "memory.h"
 
@@ -95,6 +98,65 @@ void log(const char *message) {
         x86b_get_reg(thread, X86B_ESP), x86b_get_reg(thread, X86B_EBP),
         x86b_get_reg(thread, X86B_ESI), x86b_get_reg(thread, X86B_EDI), x86b_get_fs_base(thread));
     log(report);
+    // The objects ECX and ESI point at, often `this` and a loop pointer.
+    for (const auto reg : {X86B_ECX, X86B_ESI}) {
+        const x86b_gptr at = x86b_get_reg(thread, reg) & ~3u;
+        uint32_t words[16];
+        mach_vm_size_t got = 0;
+        if (!at || mach_vm_read_overwrite(mach_task_self(), mach_vm_address_t(FEXCore::GuestBase + at), sizeof(words),
+                                          mach_vm_address_t(uintptr_t(words)), &got) != KERN_SUCCESS)
+            continue;
+        char line[256];
+        int n = std::snprintf(line, sizeof(line), "  [%s %08x]", reg == X86B_ECX ? "ECX" : "ESI", at);
+        for (uint32_t w : words) n += std::snprintf(line + n, sizeof(line) - size_t(n), " %08x", w);
+        log(line);
+    }
+    // Likely return addresses on the guest stack: values in a module whose preceding bytes
+    // are a call instruction (frame pointers are often omitted).
+    if (auto hook = symbolizer.load()) {
+        x86b_gptr low = 0, high = 0;
+        if (x86b_stack_bounds(thread, &low, &high) == 0) {
+            const auto *base = reinterpret_cast<const uint8_t *>(FEXCore::GuestBase);
+            // Frame-pointer chain first.
+            x86b_gptr frame = x86b_get_reg(thread, X86B_EBP);
+            for (int depth = 0; depth < 32 && frame >= low && frame + 8 <= high; ++depth) {
+                uint32_t next, ret;
+                std::memcpy(&next, base + frame, 4);
+                std::memcpy(&ret, base + frame + 4, 4);
+                char where[192];
+                if (!hook(ret, where, sizeof(where))) std::snprintf(where, sizeof(where), "0x%08x", ret);
+                where[sizeof(where) - 1] = 0;
+                char line[256];
+                std::snprintf(line, sizeof(line), "  frame %08x: %s", frame, where);
+                log(line);
+                if (next <= frame) break;
+                frame = next;
+            }
+            {
+                void *frames[48];
+                log("  host stack:");
+                backtrace_symbols_fd(frames, backtrace(frames, 48), 2);
+            }
+            int found = 0;
+            for (x86b_gptr at = x86b_get_reg(thread, X86B_ESP) & ~3u; at + 4 <= high && found < 24; at += 4) {
+                uint32_t value;
+                std::memcpy(&value, base + at, 4);
+                char where[192];
+                if (value < 0x10000 || !hook(value, where, sizeof(where)) || !std::strchr(where, '+')) continue;
+                const uint8_t *code = base + value;
+                const bool call = code[-5] == 0xe8 || (code[-6] == 0xff && (code[-5] & 0x38) == 0x10) ||
+                                  (code[-2] == 0xff && (code[-1] & 0x38) == 0x10) ||
+                                  (code[-3] == 0xff && (code[-2] & 0x38) == 0x10) ||
+                                  (code[-7] == 0xff && (code[-6] & 0x38) == 0x10);
+                if (!call) continue;
+                where[sizeof(where) - 1] = 0;
+                char line[256];
+                std::snprintf(line, sizeof(line), "  stack %08x: %s", at, where);
+                log(line);
+                ++found;
+            }
+        }
+    }
     std::abort();
 }
 

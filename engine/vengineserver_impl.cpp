@@ -1815,7 +1815,34 @@ inline bool SortClusterLessFunc( const int &left, const int &right )
 	return left < right;
 }
 
-void CVEngineServer::BuildEntityClusterList( edict_t *pEdict, PVSInfo_t *pPVSInfo )
+// Cluster lists longer than MAX_FAST_ENT_CLUSTERS: the engine's pool for its own records,
+// the guest window for records inside a 32-bit mod's entity (x86bridge, PVSInfo_i386).
+struct NativeClusters
+{
+	static unsigned short *Alloc() { return (unsigned short *)s_PVSInfoAllocator.Alloc(); }
+	static void Free( unsigned short *p ) { s_PVSInfoAllocator.Free( p ); }
+};
+#ifdef GUESTWINDOW_REFS
+struct WindowClusters
+{
+	static unsigned short *Alloc() { return (unsigned short *)GuestWindow_Alloc( MAX_ENT_CLUSTERS * sizeof( unsigned short ) ); }
+	static void Free( unsigned short *p ) { GuestWindow_Free( p ); }
+};
+#endif
+
+template < class PVSInfo, class Clusters >
+static void CleanUpEntityClusterListT( PVSInfo *pPVSInfo )
+{
+	if ( pPVSInfo->m_nClusterCount > MAX_FAST_ENT_CLUSTERS )
+	{
+		Clusters::Free( pPVSInfo->m_pClusters );
+		pPVSInfo->m_pClusters = 0;
+		pPVSInfo->m_nClusterCount = 0;
+	}
+}
+
+template < class PVSInfo, class Clusters >
+static void BuildEntityClusterListT( edict_t *pEdict, PVSInfo *pPVSInfo )
 {
 	int		i, j;
 	int		topnode;
@@ -1823,7 +1850,7 @@ void CVEngineServer::BuildEntityClusterList( edict_t *pEdict, PVSInfo_t *pPVSInf
 	int		leafs[MAX_TOTAL_ENT_LEAFS], clusters[MAX_TOTAL_ENT_LEAFS];
 	int		area;
 
-	CleanUpEntityClusterList( pPVSInfo );
+	CleanUpEntityClusterListT< PVSInfo, Clusters >( pPVSInfo );
 	pPVSInfo->m_pClusters = 0;
 	pPVSInfo->m_nClusterCount = 0;
 	pPVSInfo->m_nAreaNum = 0;
@@ -1899,14 +1926,14 @@ void CVEngineServer::BuildEntityClusterList( edict_t *pEdict, PVSInfo_t *pPVSInf
 
 			if ( pPVSInfo->m_nClusterCount == MAX_FAST_ENT_CLUSTERS )
 			{
-				unsigned short *pClusters = (unsigned short *)s_PVSInfoAllocator.Alloc();
+				unsigned short *pClusters = Clusters::Alloc();
 				memcpy( pClusters, pPVSInfo->m_pClusters, MAX_FAST_ENT_CLUSTERS * sizeof(unsigned short) );
 				pPVSInfo->m_pClusters = pClusters;
 			}
 			else if ( pPVSInfo->m_nClusterCount == MAX_ENT_CLUSTERS )
 			{
 				// assume we missed some leafs, and mark by headnode
-				s_PVSInfoAllocator.Free( pPVSInfo->m_pClusters );
+				Clusters::Free( pPVSInfo->m_pClusters );
 				pPVSInfo->m_pClusters = 0;
 				pPVSInfo->m_nClusterCount = -1;
 				break;
@@ -1933,14 +1960,14 @@ void CVEngineServer::BuildEntityClusterList( edict_t *pEdict, PVSInfo_t *pPVSInf
 
 		if ( pPVSInfo->m_nClusterCount == MAX_FAST_ENT_CLUSTERS )
 		{
-			unsigned short *pClusters = (unsigned short*)s_PVSInfoAllocator.Alloc();
+			unsigned short *pClusters = Clusters::Alloc();
 			memcpy( pClusters, pPVSInfo->m_pClusters, MAX_FAST_ENT_CLUSTERS * sizeof(unsigned short) );
 			pPVSInfo->m_pClusters = pClusters;
 		}
 		else if ( pPVSInfo->m_nClusterCount == MAX_ENT_CLUSTERS )
 		{
 			// assume we missed some leafs, and mark by headnode
-			s_PVSInfoAllocator.Free( pPVSInfo->m_pClusters );
+			Clusters::Free( pPVSInfo->m_pClusters );
 			pPVSInfo->m_pClusters = 0;
 			pPVSInfo->m_nClusterCount = -1;
 			break;
@@ -1954,14 +1981,29 @@ void CVEngineServer::BuildEntityClusterList( edict_t *pEdict, PVSInfo_t *pPVSInf
 //-----------------------------------------------------------------------------
 // Cleans up the cluster list
 //-----------------------------------------------------------------------------
+
+void CVEngineServer::BuildEntityClusterList( edict_t *pEdict, PVSInfo_t *pPVSInfo )
+{
+#ifdef GUESTWINDOW_REFS
+	if ( GuestWindow_Contains( pPVSInfo ) )
+	{
+		BuildEntityClusterListT< PVSInfo_i386, WindowClusters >( pEdict, (PVSInfo_i386 *)pPVSInfo );
+		return;
+	}
+#endif
+	BuildEntityClusterListT< PVSInfo_t, NativeClusters >( pEdict, pPVSInfo );
+}
+
 void CVEngineServer::CleanUpEntityClusterList( PVSInfo_t *pPVSInfo )
 {
-	if ( pPVSInfo->m_nClusterCount > MAX_FAST_ENT_CLUSTERS )
+#ifdef GUESTWINDOW_REFS
+	if ( GuestWindow_Contains( pPVSInfo ) )
 	{
-		s_PVSInfoAllocator.Free( pPVSInfo->m_pClusters );
-		pPVSInfo->m_pClusters = 0;
-		pPVSInfo->m_nClusterCount = 0;
+		CleanUpEntityClusterListT< PVSInfo_i386, WindowClusters >( (PVSInfo_i386 *)pPVSInfo );
+		return;
 	}
+#endif
+	CleanUpEntityClusterListT< PVSInfo_t, NativeClusters >( pPVSInfo );
 }
 
 

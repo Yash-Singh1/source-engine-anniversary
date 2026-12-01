@@ -48,6 +48,7 @@
 #include "ipooledvballocator.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
+#include "tier0/guestwindow.h"
 #include "tier0/memdbgon.h"
 
 //-----------------------------------------------------------------------------
@@ -259,6 +260,7 @@ public:
 	void SetRenderHandle( ClientRenderHandle_t handle );
 	void CleanUpRenderHandle( );
 	ClientRenderHandle_t GetRenderHandle() const;
+	void SetRenderHandleCell( ClientRenderHandle_t *pCell );
 	void SetAlpha( unsigned char alpha );
 
 	// Create VPhysics representation
@@ -306,7 +308,10 @@ private:
 	unsigned short			m_FirstLeaf;
 	unsigned short			m_LeafCount;
 	CBaseHandle				m_EntHandle;	// FIXME: Do I need client + server handles?
-	ClientRenderHandle_t	m_RenderHandle;
+	// The client's leaf system writes the handle through RenderHandle(); a 32-bit mod's does
+	// so from guest code (x86bridge), so the handle lives in a guest window cell the manager
+	// owns (SetRenderHandleCell), not in this object.
+	ClientRenderHandle_t	*m_pRenderHandle;
 	unsigned short			m_FadeIndex;	// Index into the m_StaticPropFade dictionary
 	float					m_flForcedFadeScale;
 
@@ -431,6 +436,7 @@ private:
 	// The list of all static props
 	CUtlVector <StaticPropDict_t>	m_StaticPropDict;
 	CUtlVector <CStaticProp>		m_StaticProps;
+	ClientRenderHandle_t			*m_pRenderHandles;	// one window cell per prop (see CStaticProp)
 	CUtlVector <StaticPropLeafLump_t> m_StaticPropLeaves;
 
 	// Static props that fade...
@@ -456,12 +462,15 @@ EXPOSE_SINGLE_INTERFACE_GLOBALVAR(CStaticPropMgr, IStaticPropMgrServer, INTERFAC
 // Static prop
 //
 //-----------------------------------------------------------------------------
+// Until a prop is given its cell.
+static ClientRenderHandle_t s_UnsetRenderHandle = INVALID_CLIENT_RENDER_HANDLE;
+
 CStaticProp::CStaticProp() : m_pModel(0), m_Alpha(255)
 {
 	m_ModelInstance = MODEL_INSTANCE_INVALID;
 	m_Partition = PARTITION_INVALID_HANDLE;
 	m_EntHandle = INVALID_EHANDLE_INDEX;
-	m_RenderHandle = INVALID_CLIENT_RENDER_HANDLE;
+	m_pRenderHandle = &s_UnsetRenderHandle;
 }
 
 CStaticProp::~CStaticProp()
@@ -731,22 +740,28 @@ inline void CStaticProp::SetModelInstance( ModelInstanceHandle_t handle )
 
 inline void CStaticProp::SetRenderHandle( ClientRenderHandle_t handle )
 {
-	m_RenderHandle = handle;
+	*m_pRenderHandle = handle;
 }
 
 inline ClientRenderHandle_t CStaticProp::GetRenderHandle() const
 {
-	return m_RenderHandle;
+	return *m_pRenderHandle;
+}
+
+void CStaticProp::SetRenderHandleCell( ClientRenderHandle_t *pCell )
+{
+	m_pRenderHandle = pCell;
+	*m_pRenderHandle = INVALID_CLIENT_RENDER_HANDLE;
 }
 
 void CStaticProp::CleanUpRenderHandle( )
 {
-	if ( m_RenderHandle != INVALID_CLIENT_RENDER_HANDLE )
+	if ( *m_pRenderHandle != INVALID_CLIENT_RENDER_HANDLE )
 	{
 #ifndef SWDS
-		clientleafsystem->RemoveRenderable( m_RenderHandle );
+		clientleafsystem->RemoveRenderable( *m_pRenderHandle );
 #endif
-		m_RenderHandle = INVALID_CLIENT_RENDER_HANDLE;
+		*m_pRenderHandle = INVALID_CLIENT_RENDER_HANDLE;
 	}
 }
 
@@ -864,7 +879,7 @@ bool CStaticProp::UsesFullFrameBufferTexture( void )
 
 ClientRenderHandle_t& CStaticProp::RenderHandle()
 {
-	return m_RenderHandle;
+	return *m_pRenderHandle;
 }
 
 IPVSNotify* CStaticProp::GetPVSNotifyInterface()
@@ -1234,6 +1249,7 @@ CStaticPropMgr::CStaticPropMgr()
 {
 	m_bLevelInitialized = false;
 	m_bClientInitialized = false;
+	m_pRenderHandles = NULL;
 }
 
 CStaticPropMgr::~CStaticPropMgr()
@@ -1310,6 +1326,12 @@ void CStaticPropMgr::UnserializeModels( CUtlBuffer& buf )
 	// Gotta preallocate the static props here so no rellocations take place
 	// the leaf list stores pointers to these tricky little guys.
 	m_StaticProps.AddMultipleToTail(count);
+	GuestWindow_Free( m_pRenderHandles );
+	m_pRenderHandles = count ? (ClientRenderHandle_t *)GuestWindow_Alloc( count * sizeof( ClientRenderHandle_t ) ) : NULL;
+	for ( int i = 0; i < count; ++i )
+	{
+		m_StaticProps[i].SetRenderHandleCell( &m_pRenderHandles[i] );
+	}
 	for ( int i = 0; i < count; ++i )
 	{
 		StaticPropLump_t lump;
@@ -1472,6 +1494,8 @@ void CStaticPropMgr::LevelShutdown()
 	}
 
 	m_StaticProps.Purge();
+	GuestWindow_Free( m_pRenderHandles );
+	m_pRenderHandles = NULL;
 	m_StaticPropDict.Purge();
 	m_StaticPropFade.Purge();
 }

@@ -10,6 +10,7 @@
 #include "cdll_int.h"
 #include "eiface.h"
 #include "tier0/guestwindow.h"
+#include "tier0/guestheap.h"
 #include "tier1/convar.h"
 #include "icvar.h"
 #include "sv_main.h"
@@ -33,6 +34,24 @@ void ForeignGame_SyncBitWriter( bf_write *pWriter )
 	static void ( *s_pSync )( bf_write * ) = (void ( * )( bf_write * ))dlsym( RTLD_DEFAULT, "x86babi_sync_bf_write" );
 	if ( s_pSync )
 		s_pSync( pWriter );
+}
+
+void *ForeignGame_AllocGameObject( size_t nSize )
+{
+	if ( uint32 nGuest = GuestHeap_Alloc( nSize ) )
+	{
+		memset( GuestWindow_ToHost( nGuest ), 0, nSize );
+		return GuestWindow_ToHost( nGuest );
+	}
+	return new byte[ nSize ];
+}
+
+void ForeignGame_FreeGameObject( void *pObject )
+{
+	if ( pObject && GuestWindow_Contains( pObject ) )
+		GuestHeap_Free( GuestWindow_ToGuest( pObject ) );
+	else
+		delete[] (byte *)pObject;
 }
 
 void ForeignGame_SyncClassIDs()

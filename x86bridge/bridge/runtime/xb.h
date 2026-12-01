@@ -73,6 +73,8 @@ struct VersionEntry {
     const IfaceInfo *iface;
 };
 void register_versions(const VersionEntry *entries, size_t count);
+// Every generated interface (for choosing the most derived proxy of a guest object).
+void register_ifaces(const IfaceInfo *const *list, size_t count);
 const IfaceInfo *iface_for_version(const char *version);
 
 // Describes a slot the generator could not marshal. Calls log and return zero.
@@ -91,6 +93,10 @@ uint32_t g2h_unsupported(x86b_thread *t, void *ctx);
 // Host-side counterpart: a host proxy method the guest version lacks or that cannot be
 // marshalled. Logs once per method with the host caller.
 void h2g_unsupported(const char *iface, const char *method, const char *reason, const void *caller);
+
+// True when the guest object (pointer to its first vfptr) has MSVC RTTI naming `mangled`
+// (".?AVConVar_ServerBounded@@") as its class or one of its bases.
+bool guest_rtti_derives(x86b_gptr object, const char *mangled);
 
 // ---- registry -------------------------------------------------------------------------------
 // Pointer the guest should see for a native object of static type `iface` (exact subobject

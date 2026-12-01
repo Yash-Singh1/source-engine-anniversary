@@ -58,6 +58,7 @@
 #include "tier1/callqueue.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
+#include "foreign_game.h"
 #include "tier0/memdbgon.h"
 
 ConVar mat_loadtextures( "mat_loadtextures", "1", FCVAR_CHEAT );
@@ -4671,7 +4672,7 @@ void CModelLoader::Sprite_LoadModel( model_t *mod )
 		int nSize = g_ClientDLL->GetSpriteSize();
 		if ( nSize )
 		{
-			pSprite = ( byte * )new byte[ nSize ];
+			pSprite = ( byte * )ForeignGame_AllocGameObject( nSize );
 		}
 	}
 #endif
@@ -4724,7 +4725,7 @@ void CModelLoader::Sprite_UnloadModel( model_t *mod )
 	}
 #endif
 
-	delete[] (byte *)mod->sprite.sprite;
+	ForeignGame_FreeGameObject( mod->sprite.sprite );
 	mod->sprite.sprite = 0;
 	mod->sprite.numframes = 0;
 }

@@ -39,6 +39,7 @@ extern const xb::IfaceInfo IF_IEngineSound; // IEngineSound: g2h
 extern const xb::IfaceInfo IF_IEngineTrace; // IEngineTrace: g2h
 extern const xb::IfaceInfo IF_IEngineVGui; // IEngineVGui: g2h
 extern const xb::IfaceInfo IF_IEntityEnumerator; // IEntityEnumerator: h2g
+extern const xb::IfaceInfo IF_IFileList; // IFileList: g2h+h2g
 extern const xb::IfaceInfo IF_IFileSystem; // IFileSystem: g2h
 extern const xb::IfaceInfo IF_IG15; // IG15: g2h
 extern const xb::IfaceInfo IF_IGameClientExports; // IGameClientExports: h2g
@@ -48,6 +49,7 @@ extern const xb::IfaceInfo IF_IGameEventManager2; // IGameEventManager2: g2h
 extern const xb::IfaceInfo IF_IGameUI; // IGameUI: g2h
 extern const xb::IfaceInfo IF_IGameUIFuncs; // IGameUIFuncs: g2h
 extern const xb::IfaceInfo IF_IHLTVDirector; // IHLTVDirector: h2g
+extern const xb::IfaceInfo IF_IHLTVServer; // IHLTVServer: g2h+h2g
 extern const xb::IfaceInfo IF_IHandleEntity; // IHandleEntity: g2h+h2g
 extern const xb::IfaceInfo IF_IHaptics; // IHaptics: g2h
 extern const xb::IfaceInfo IF_IIndexBuffer; // IIndexBuffer: g2h+h2g
@@ -66,7 +68,9 @@ extern const xb::IfaceInfo IF_IMaterialSystemStub; // IMaterialSystemStub: g2h
 extern const xb::IfaceInfo IF_IMaterialVar; // IMaterialVar: g2h+h2g
 extern const xb::IfaceInfo IF_IMesh; // IMesh: g2h+h2g
 extern const xb::IfaceInfo IF_IModelLoadCallback; // IModelLoadCallback: h2g
+extern const xb::IfaceInfo IF_IMorph; // IMorph: g2h+h2g
 extern const xb::IfaceInfo IF_IMotionEvent; // IMotionEvent: g2h+h2g
+extern const xb::IfaceInfo IF_INetChannelInfo; // INetChannelInfo: g2h
 extern const xb::IfaceInfo IF_INetworkStringTable; // INetworkStringTable: g2h+h2g
 extern const xb::IfaceInfo IF_INetworkStringTableContainer; // INetworkStringTableContainer: g2h
 extern const xb::IfaceInfo IF_IP4; // IP4: g2h
@@ -77,6 +81,7 @@ extern const xb::IfaceInfo IF_IPhysics; // IPhysics: g2h
 extern const xb::IfaceInfo IF_IPhysicsCollision; // IPhysicsCollision: g2h
 extern const xb::IfaceInfo IF_IPhysicsCollisionData; // IPhysicsCollisionData: g2h+h2g
 extern const xb::IfaceInfo IF_IPhysicsCollisionEvent; // IPhysicsCollisionEvent: g2h+h2g
+extern const xb::IfaceInfo IF_IPhysicsCollisionSet; // IPhysicsCollisionSet: g2h
 extern const xb::IfaceInfo IF_IPhysicsCollisionSolver; // IPhysicsCollisionSolver: g2h+h2g
 extern const xb::IfaceInfo IF_IPhysicsConstraint; // IPhysicsConstraint: g2h+h2g
 extern const xb::IfaceInfo IF_IPhysicsConstraintEvent; // IPhysicsConstraintEvent: g2h+h2g
@@ -127,7 +132,9 @@ extern const xb::IfaceInfo IF_IShaderShadow; // IShaderShadow: g2h
 extern const xb::IfaceInfo IF_IShadowMgr; // IShadowMgr: g2h
 extern const xb::IfaceInfo IF_ISoundEmitterSystemBase; // ISoundEmitterSystemBase: g2h
 extern const xb::IfaceInfo IF_ISourceVirtualReality; // ISourceVirtualReality: g2h
+extern const xb::IfaceInfo IF_ISpatialLeafEnumerator; // ISpatialLeafEnumerator: h2g
 extern const xb::IfaceInfo IF_ISpatialPartition; // ISpatialPartition: g2h
+extern const xb::IfaceInfo IF_ISpatialQuery; // ISpatialQuery: g2h
 extern const xb::IfaceInfo IF_IStaticPropMgrClient; // IStaticPropMgrClient: g2h
 extern const xb::IfaceInfo IF_IStaticPropMgrServer; // IStaticPropMgrServer: g2h
 extern const xb::IfaceInfo IF_IStudioRender; // IStudioRender: g2h

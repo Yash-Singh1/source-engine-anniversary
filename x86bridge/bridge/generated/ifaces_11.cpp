@@ -12,6 +12,1396 @@
 
 namespace xbgen {
 
+// ==== IStaticPropMgrClient (g2h) ========================================
+static uint32_t g2h_IStaticPropMgrClient_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStaticPropMgrClient>(t, 0, "IStaticPropMgrClient::CreateVPhysicsRepresentations", false);
+    if (!self) return xb::bad_this(t, "IStaticPropMgrClient::CreateVPhysicsRepresentations", 12, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IPhysicsEnvironment>(xb::arg(t, 0), IF_IPhysicsEnvironment);
+    auto *p1 = xb::to_host<::IVPhysicsKeyHandler>(xb::arg(t, 1), IF_IVPhysicsKeyHandler);
+    auto p2 = (void *)xb::opaque_to_host(xb::arg(t, 2), nullptr);
+    XB_TRY
+        static_cast<::IStaticPropMgr *>(self)->CreateVPhysicsRepresentations(p0, p1, p2);
+    XB_CATCH(t, "IStaticPropMgrClient::CreateVPhysicsRepresentations")
+    return 12;
+}
+static uint32_t g2h_IStaticPropMgrClient_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStaticPropMgrClient>(t, 0, "IStaticPropMgrClient::TraceRayAgainstStaticProp", false);
+    if (!self) return xb::bad_this(t, "IStaticPropMgrClient::TraceRayAgainstStaticProp", 12, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    alignas(16) unsigned char p2_raw[sizeof(trace_t)] = {};
+    auto *p2_h = reinterpret_cast<trace_t *>(p2_raw);
+    x86b_gptr p2_g = xb::arg(t, 2);
+    if (p2_g) fc_CGameTrace_to_host(p2_g, p2_h);
+    XB_TRY
+        static_cast<::IStaticPropMgr *>(self)->TraceRayAgainstStaticProp(*p0, (int)p1, *p2_h);
+        if (p2_g) fc_CGameTrace_to_guest(p2_h, p2_g);
+    XB_CATCH(t, "IStaticPropMgrClient::TraceRayAgainstStaticProp")
+    return 12;
+}
+static uint32_t g2h_IStaticPropMgrClient_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStaticPropMgrClient>(t, 0, "IStaticPropMgrClient::IsStaticProp", false);
+    if (!self) return xb::bad_this(t, "IStaticPropMgrClient::IsStaticProp", 4, xb::RET_U32);
+    CBaseHandle p0 = xb::intlike_from<CBaseHandle>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IStaticPropMgr *>(self)->IsStaticProp(p0)) ? 1u : 0u);
+    XB_CATCH(t, "IStaticPropMgrClient::IsStaticProp")
+    return 4;
+}
+static uint32_t g2h_IStaticPropMgrClient_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStaticPropMgrClient>(t, 0, "IStaticPropMgrClient::IsStaticProp", false);
+    if (!self) return xb::bad_this(t, "IStaticPropMgrClient::IsStaticProp", 4, xb::RET_U32);
+    auto *p0 = xb::to_host<::IHandleEntity>(xb::arg(t, 0), IF_IHandleEntity);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IStaticPropMgr *>(self)->IsStaticProp(p0)) ? 1u : 0u);
+    XB_CATCH(t, "IStaticPropMgrClient::IsStaticProp")
+    return 4;
+}
+static uint32_t g2h_IStaticPropMgrClient_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStaticPropMgrClient>(t, 0, "IStaticPropMgrClient::GetStaticPropByIndex", false);
+    if (!self) return xb::bad_this(t, "IStaticPropMgrClient::GetStaticPropByIndex", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::ICollideable *>(static_cast<const ::ICollideable *>((static_cast<::IStaticPropMgr *>(self)->GetStaticPropByIndex((int)p0)))), IF_ICollideable));
+    XB_CATCH(t, "IStaticPropMgrClient::GetStaticPropByIndex")
+    return 4;
+}
+static uint32_t g2h_IStaticPropMgrClient_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStaticPropMgrClient>(t, 0, "IStaticPropMgrClient::ComputePropOpacity", false);
+    if (!self) return xb::bad_this(t, "IStaticPropMgrClient::ComputePropOpacity", 8, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
+    XB_TRY
+        static_cast<::IStaticPropMgrClient *>(self)->ComputePropOpacity(*p0, (float)p1);
+    XB_CATCH(t, "IStaticPropMgrClient::ComputePropOpacity")
+    return 8;
+}
+static uint32_t g2h_IStaticPropMgrClient_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStaticPropMgrClient>(t, 0, "IStaticPropMgrClient::AddDecalToStaticProp", false);
+    if (!self) return xb::bad_this(t, "IStaticPropMgrClient::AddDecalToStaticProp", 24, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    auto p3 = (int32_t)(xb::arg(t, 3));
+    auto p4 = ((xb::arg(t, 4)) & 0xff) != 0;
+    alignas(16) unsigned char p5_raw[sizeof(trace_t)] = {};
+    auto *p5_h = reinterpret_cast<trace_t *>(p5_raw);
+    x86b_gptr p5_g = xb::arg(t, 5);
+    if (p5_g) fc_CGameTrace_to_host(p5_g, p5_h);
+    XB_TRY
+        static_cast<::IStaticPropMgrClient *>(self)->AddDecalToStaticProp(*p0, *p1, (int)p2, (int)p3, (bool)p4, *p5_h);
+        if (p5_g) fc_CGameTrace_to_guest(p5_h, p5_g);
+    XB_CATCH(t, "IStaticPropMgrClient::AddDecalToStaticProp")
+    return 24;
+}
+static uint32_t g2h_IStaticPropMgrClient_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStaticPropMgrClient>(t, 0, "IStaticPropMgrClient::AddShadowToStaticProp", false);
+    if (!self) return xb::bad_this(t, "IStaticPropMgrClient::AddShadowToStaticProp", 8, xb::RET_NONE);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    auto *p1 = xb::to_host<::IClientRenderable>(xb::arg(t, 1), IF_IClientRenderable);
+    XB_TRY
+        static_cast<::IStaticPropMgrClient *>(self)->AddShadowToStaticProp((unsigned short)p0, p1);
+    XB_CATCH(t, "IStaticPropMgrClient::AddShadowToStaticProp")
+    return 8;
+}
+static uint32_t g2h_IStaticPropMgrClient_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStaticPropMgrClient>(t, 0, "IStaticPropMgrClient::RemoveAllShadowsFromStaticProp", false);
+    if (!self) return xb::bad_this(t, "IStaticPropMgrClient::RemoveAllShadowsFromStaticProp", 4, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IClientRenderable>(xb::arg(t, 0), IF_IClientRenderable);
+    XB_TRY
+        static_cast<::IStaticPropMgrClient *>(self)->RemoveAllShadowsFromStaticProp(p0);
+    XB_CATCH(t, "IStaticPropMgrClient::RemoveAllShadowsFromStaticProp")
+    return 4;
+}
+static uint32_t g2h_IStaticPropMgrClient_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStaticPropMgrClient>(t, 0, "IStaticPropMgrClient::GetStaticPropMaterialColorAndLighting", false);
+    if (!self) return xb::bad_this(t, "IStaticPropMgrClient::GetStaticPropMaterialColorAndLighting", 16, xb::RET_NONE);
+    alignas(16) unsigned char p0_raw[sizeof(trace_t)] = {};
+    auto *p0_h = reinterpret_cast<trace_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_CGameTrace_to_host(p0_g, p0_h);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto *p2 = xb::gptr<Vector>(xb::arg(t, 2));
+    auto *p3 = xb::gptr<Vector>(xb::arg(t, 3));
+    XB_TRY
+        static_cast<::IStaticPropMgrClient *>(self)->GetStaticPropMaterialColorAndLighting((p0_g ? p0_h : nullptr), (int)p1, *p2, *p3);
+        if (p0_g) fc_CGameTrace_to_guest(p0_h, p0_g);
+    XB_CATCH(t, "IStaticPropMgrClient::GetStaticPropMaterialColorAndLighting")
+    return 16;
+}
+static std::atomic<uint32_t> n_u_IStaticPropMgrClient_0_10{0};
+static const xb::UnsupportedInfo u_IStaticPropMgrClient_0_10 = {"IStaticPropMgrClient", "GetAllStaticProps", "param 0 pOutput (CUtlVector<ICollideable *> *): uninstantiated template CUtlVector<ICollideable *>", 10, 4, xb::RET_NONE, false, &n_u_IStaticPropMgrClient_0_10};
+static std::atomic<uint32_t> n_u_IStaticPropMgrClient_0_11{0};
+static const xb::UnsupportedInfo u_IStaticPropMgrClient_0_11 = {"IStaticPropMgrClient", "GetAllStaticPropsInAABB", "param 2 pOutput (CUtlVector<ICollideable *> *): uninstantiated template CUtlVector<ICollideable *>", 11, 12, xb::RET_NONE, false, &n_u_IStaticPropMgrClient_0_11};
+static std::atomic<uint32_t> n_u_IStaticPropMgrClient_0_12{0};
+static const xb::UnsupportedInfo u_IStaticPropMgrClient_0_12 = {"IStaticPropMgrClient", "GetAllStaticPropsInOBB", "param 4 pOutput (CUtlVector<ICollideable *> *): uninstantiated template CUtlVector<ICollideable *>", 12, 20, xb::RET_NONE, false, &n_u_IStaticPropMgrClient_0_12};
+static uint32_t g2h_IStaticPropMgrClient_0_13(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStaticPropMgrClient>(t, 0, "IStaticPropMgrClient::DrawStaticProps", false);
+    if (!self) return xb::bad_this(t, "IStaticPropMgrClient::DrawStaticProps", 16, xb::RET_NONE);
+    uint32_t *p0_g = xb::gptr<uint32_t>(xb::arg(t, 0));
+    size_t p0_n = p0_g ? (size_t)((int32_t)xb::arg(t, 1)) : 0;
+    xb::Temp<xb_id<IClientRenderable *>> p0(p0_n);
+    for (size_t i_ = 0; i_ < p0_n; ++i_) p0[i_] = (xb_id<IClientRenderable *>)xb::to_host<::IClientRenderable>(p0_g[i_], IF_IClientRenderable);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
+    auto p3 = ((xb::arg(t, 3)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IStaticPropMgrClient *>(self)->DrawStaticProps((p0_g ? p0.data() : nullptr), (int)p1, (bool)p2, (bool)p3);
+        for (size_t i_ = 0; i_ < p0_n; ++i_) p0_g[i_] = xb::to_guest(const_cast<::IClientRenderable *>(p0[i_]), IF_IClientRenderable);
+    XB_CATCH(t, "IStaticPropMgrClient::DrawStaticProps")
+    return 16;
+}
+static uint32_t g2h_IStaticPropMgrClient_0_14(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStaticPropMgrClient>(t, 0, "IStaticPropMgrClient::AddColorDecalToStaticProp", false);
+    if (!self) return xb::bad_this(t, "IStaticPropMgrClient::AddColorDecalToStaticProp", 32, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    auto p3 = (int32_t)(xb::arg(t, 3));
+    auto p4 = ((xb::arg(t, 4)) & 0xff) != 0;
+    alignas(16) unsigned char p5_raw[sizeof(trace_t)] = {};
+    auto *p5_h = reinterpret_cast<trace_t *>(p5_raw);
+    x86b_gptr p5_g = xb::arg(t, 5);
+    if (p5_g) fc_CGameTrace_to_host(p5_g, p5_h);
+    auto p6 = ((xb::arg(t, 6)) & 0xff) != 0;
+    auto p7 = xb::load<Color>(xb::arg_addr(t, 7));
+    XB_TRY
+        static_cast<::IStaticPropMgrClient *>(self)->AddColorDecalToStaticProp(*p0, *p1, (int)p2, (int)p3, (bool)p4, *p5_h, (bool)p6, p7);
+        if (p5_g) fc_CGameTrace_to_guest(p5_h, p5_g);
+    XB_CATCH(t, "IStaticPropMgrClient::AddColorDecalToStaticProp")
+    return 32;
+}
+static const xb::GuestSlot kSlots_IStaticPropMgrClient_0[] = {
+    {g2h_IStaticPropMgrClient_0_0, nullptr, "IStaticPropMgrClient::CreateVPhysicsRepresentations"},
+    {g2h_IStaticPropMgrClient_0_1, nullptr, "IStaticPropMgrClient::TraceRayAgainstStaticProp"},
+    {g2h_IStaticPropMgrClient_0_2, nullptr, "IStaticPropMgrClient::IsStaticProp"},
+    {g2h_IStaticPropMgrClient_0_3, nullptr, "IStaticPropMgrClient::IsStaticProp"},
+    {g2h_IStaticPropMgrClient_0_4, nullptr, "IStaticPropMgrClient::GetStaticPropByIndex"},
+    {g2h_IStaticPropMgrClient_0_5, nullptr, "IStaticPropMgrClient::ComputePropOpacity"},
+    {g2h_IStaticPropMgrClient_0_6, nullptr, "IStaticPropMgrClient::AddDecalToStaticProp"},
+    {g2h_IStaticPropMgrClient_0_7, nullptr, "IStaticPropMgrClient::AddShadowToStaticProp"},
+    {g2h_IStaticPropMgrClient_0_8, nullptr, "IStaticPropMgrClient::RemoveAllShadowsFromStaticProp"},
+    {g2h_IStaticPropMgrClient_0_9, nullptr, "IStaticPropMgrClient::GetStaticPropMaterialColorAndLighting"},
+    {xb::g2h_unsupported, &u_IStaticPropMgrClient_0_10, "IStaticPropMgrClient::GetAllStaticProps"},
+    {xb::g2h_unsupported, &u_IStaticPropMgrClient_0_11, "IStaticPropMgrClient::GetAllStaticPropsInAABB"},
+    {xb::g2h_unsupported, &u_IStaticPropMgrClient_0_12, "IStaticPropMgrClient::GetAllStaticPropsInOBB"},
+    {g2h_IStaticPropMgrClient_0_13, nullptr, "IStaticPropMgrClient::DrawStaticProps"},
+    {g2h_IStaticPropMgrClient_0_14, nullptr, "IStaticPropMgrClient::AddColorDecalToStaticProp"},
+};
+static const xb::GuestVTable kVT_IStaticPropMgrClient[] = {{0, 15, kSlots_IStaticPropMgrClient_0}};
+static xb::IfaceState kState_IStaticPropMgrClient;
+const xb::IfaceInfo IF_IStaticPropMgrClient = {"IStaticPropMgrClient", 4, 1, kVT_IStaticPropMgrClient, nullptr, nullptr, 0, nullptr, &kState_IStaticPropMgrClient};
+
+// ==== IStaticPropMgrServer (g2h) ========================================
+static uint32_t g2h_IStaticPropMgrServer_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStaticPropMgrServer>(t, 0, "IStaticPropMgrServer::CreateVPhysicsRepresentations", false);
+    if (!self) return xb::bad_this(t, "IStaticPropMgrServer::CreateVPhysicsRepresentations", 12, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IPhysicsEnvironment>(xb::arg(t, 0), IF_IPhysicsEnvironment);
+    auto *p1 = xb::to_host<::IVPhysicsKeyHandler>(xb::arg(t, 1), IF_IVPhysicsKeyHandler);
+    auto p2 = (void *)xb::opaque_to_host(xb::arg(t, 2), nullptr);
+    XB_TRY
+        static_cast<::IStaticPropMgr *>(self)->CreateVPhysicsRepresentations(p0, p1, p2);
+    XB_CATCH(t, "IStaticPropMgrServer::CreateVPhysicsRepresentations")
+    return 12;
+}
+static uint32_t g2h_IStaticPropMgrServer_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStaticPropMgrServer>(t, 0, "IStaticPropMgrServer::TraceRayAgainstStaticProp", false);
+    if (!self) return xb::bad_this(t, "IStaticPropMgrServer::TraceRayAgainstStaticProp", 12, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    alignas(16) unsigned char p2_raw[sizeof(trace_t)] = {};
+    auto *p2_h = reinterpret_cast<trace_t *>(p2_raw);
+    x86b_gptr p2_g = xb::arg(t, 2);
+    if (p2_g) fc_CGameTrace_to_host(p2_g, p2_h);
+    XB_TRY
+        static_cast<::IStaticPropMgr *>(self)->TraceRayAgainstStaticProp(*p0, (int)p1, *p2_h);
+        if (p2_g) fc_CGameTrace_to_guest(p2_h, p2_g);
+    XB_CATCH(t, "IStaticPropMgrServer::TraceRayAgainstStaticProp")
+    return 12;
+}
+static uint32_t g2h_IStaticPropMgrServer_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStaticPropMgrServer>(t, 0, "IStaticPropMgrServer::IsStaticProp", false);
+    if (!self) return xb::bad_this(t, "IStaticPropMgrServer::IsStaticProp", 4, xb::RET_U32);
+    CBaseHandle p0 = xb::intlike_from<CBaseHandle>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IStaticPropMgr *>(self)->IsStaticProp(p0)) ? 1u : 0u);
+    XB_CATCH(t, "IStaticPropMgrServer::IsStaticProp")
+    return 4;
+}
+static uint32_t g2h_IStaticPropMgrServer_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStaticPropMgrServer>(t, 0, "IStaticPropMgrServer::IsStaticProp", false);
+    if (!self) return xb::bad_this(t, "IStaticPropMgrServer::IsStaticProp", 4, xb::RET_U32);
+    auto *p0 = xb::to_host<::IHandleEntity>(xb::arg(t, 0), IF_IHandleEntity);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IStaticPropMgr *>(self)->IsStaticProp(p0)) ? 1u : 0u);
+    XB_CATCH(t, "IStaticPropMgrServer::IsStaticProp")
+    return 4;
+}
+static uint32_t g2h_IStaticPropMgrServer_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStaticPropMgrServer>(t, 0, "IStaticPropMgrServer::GetStaticPropByIndex", false);
+    if (!self) return xb::bad_this(t, "IStaticPropMgrServer::GetStaticPropByIndex", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::ICollideable *>(static_cast<const ::ICollideable *>((static_cast<::IStaticPropMgr *>(self)->GetStaticPropByIndex((int)p0)))), IF_ICollideable));
+    XB_CATCH(t, "IStaticPropMgrServer::GetStaticPropByIndex")
+    return 4;
+}
+static std::atomic<uint32_t> n_u_IStaticPropMgrServer_0_5{0};
+static const xb::UnsupportedInfo u_IStaticPropMgrServer_0_5 = {"IStaticPropMgrServer", "GetAllStaticProps", "param 0 pOutput (CUtlVector<ICollideable *> *): uninstantiated template CUtlVector<ICollideable *>", 5, 4, xb::RET_NONE, false, &n_u_IStaticPropMgrServer_0_5};
+static std::atomic<uint32_t> n_u_IStaticPropMgrServer_0_6{0};
+static const xb::UnsupportedInfo u_IStaticPropMgrServer_0_6 = {"IStaticPropMgrServer", "GetAllStaticPropsInAABB", "param 2 pOutput (CUtlVector<ICollideable *> *): uninstantiated template CUtlVector<ICollideable *>", 6, 12, xb::RET_NONE, false, &n_u_IStaticPropMgrServer_0_6};
+static std::atomic<uint32_t> n_u_IStaticPropMgrServer_0_7{0};
+static const xb::UnsupportedInfo u_IStaticPropMgrServer_0_7 = {"IStaticPropMgrServer", "GetAllStaticPropsInOBB", "param 4 pOutput (CUtlVector<ICollideable *> *): uninstantiated template CUtlVector<ICollideable *>", 7, 20, xb::RET_NONE, false, &n_u_IStaticPropMgrServer_0_7};
+static const xb::GuestSlot kSlots_IStaticPropMgrServer_0[] = {
+    {g2h_IStaticPropMgrServer_0_0, nullptr, "IStaticPropMgrServer::CreateVPhysicsRepresentations"},
+    {g2h_IStaticPropMgrServer_0_1, nullptr, "IStaticPropMgrServer::TraceRayAgainstStaticProp"},
+    {g2h_IStaticPropMgrServer_0_2, nullptr, "IStaticPropMgrServer::IsStaticProp"},
+    {g2h_IStaticPropMgrServer_0_3, nullptr, "IStaticPropMgrServer::IsStaticProp"},
+    {g2h_IStaticPropMgrServer_0_4, nullptr, "IStaticPropMgrServer::GetStaticPropByIndex"},
+    {xb::g2h_unsupported, &u_IStaticPropMgrServer_0_5, "IStaticPropMgrServer::GetAllStaticProps"},
+    {xb::g2h_unsupported, &u_IStaticPropMgrServer_0_6, "IStaticPropMgrServer::GetAllStaticPropsInAABB"},
+    {xb::g2h_unsupported, &u_IStaticPropMgrServer_0_7, "IStaticPropMgrServer::GetAllStaticPropsInOBB"},
+};
+static const xb::GuestVTable kVT_IStaticPropMgrServer[] = {{0, 8, kSlots_IStaticPropMgrServer_0}};
+static xb::IfaceState kState_IStaticPropMgrServer;
+const xb::IfaceInfo IF_IStaticPropMgrServer = {"IStaticPropMgrServer", 4, 1, kVT_IStaticPropMgrServer, nullptr, nullptr, 0, nullptr, &kState_IStaticPropMgrServer};
+
+// ==== IStudioRender (g2h) ========================================
+static uint32_t g2h_IStudioRender_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::Connect", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::Connect", 4, xb::RET_U32);
+    auto p0 = (CreateInterfaceFn)xb::factory_to_host(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IAppSystem *>(self)->Connect(p0)) ? 1u : 0u);
+    XB_CATCH(t, "IStudioRender::Connect")
+    return 4;
+}
+static uint32_t g2h_IStudioRender_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::Disconnect", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::Disconnect", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IAppSystem *>(self)->Disconnect();
+    XB_CATCH(t, "IStudioRender::Disconnect")
+    return 0;
+}
+static uint32_t g2h_IStudioRender_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::QueryInterface", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::QueryInterface", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::wrap_native_by_name(p0, (void *)(static_cast<::IAppSystem *>(self)->QueryInterface((const char *)p0))));
+    XB_CATCH(t, "IStudioRender::QueryInterface")
+    return 4;
+}
+static uint32_t g2h_IStudioRender_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::Init", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::Init", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IAppSystem *>(self)->Init()));
+    XB_CATCH(t, "IStudioRender::Init")
+    return 0;
+}
+static uint32_t g2h_IStudioRender_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::Shutdown", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::Shutdown", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IAppSystem *>(self)->Shutdown();
+    XB_CATCH(t, "IStudioRender::Shutdown")
+    return 0;
+}
+static uint32_t g2h_IStudioRender_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::BeginFrame", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::BeginFrame", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->BeginFrame();
+    XB_CATCH(t, "IStudioRender::BeginFrame")
+    return 0;
+}
+static uint32_t g2h_IStudioRender_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::EndFrame", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::EndFrame", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->EndFrame();
+    XB_CATCH(t, "IStudioRender::EndFrame")
+    return 0;
+}
+static uint32_t g2h_IStudioRender_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::Mat_Stub", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::Mat_Stub", 4, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IMaterialSystem>(xb::arg(t, 0), IF_IMaterialSystem);
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->Mat_Stub(p0);
+    XB_CATCH(t, "IStudioRender::Mat_Stub")
+    return 4;
+}
+static uint32_t g2h_IStudioRender_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::UpdateConfig", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::UpdateConfig", 4, xb::RET_NONE);
+    auto *p0 = xb::gptr<const StudioRenderConfig_t>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->UpdateConfig(*p0);
+    XB_CATCH(t, "IStudioRender::UpdateConfig")
+    return 4;
+}
+static uint32_t g2h_IStudioRender_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::GetCurrentConfig", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::GetCurrentConfig", 4, xb::RET_NONE);
+    auto *p0 = xb::gptr<StudioRenderConfig_t>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->GetCurrentConfig(*p0);
+    XB_CATCH(t, "IStudioRender::GetCurrentConfig")
+    return 4;
+}
+static uint32_t g2h_IStudioRender_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::LoadModel", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::LoadModel", 12, xb::RET_U32);
+    auto *p0 = (studiohdr_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("studiohdr_t"));
+    auto p1 = (void *)xb::opaque_to_host(xb::arg(t, 1), nullptr);
+    alignas(16) unsigned char p2_raw[sizeof(studiohwdata_t)] = {};
+    auto *p2_h = reinterpret_cast<studiohwdata_t *>(p2_raw);
+    x86b_gptr p2_g = xb::arg(t, 2);
+    if (p2_g) fc_studiohwdata_t_to_host(p2_g, p2_h);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IStudioRender *>(self)->LoadModel(p0, p1, (p2_g ? p2_h : nullptr))) ? 1u : 0u);
+        if (p2_g) fc_studiohwdata_t_to_guest(p2_h, p2_g);
+    XB_CATCH(t, "IStudioRender::LoadModel")
+    return 12;
+}
+static uint32_t g2h_IStudioRender_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::UnloadModel", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::UnloadModel", 4, xb::RET_NONE);
+    alignas(16) unsigned char p0_raw[sizeof(studiohwdata_t)] = {};
+    auto *p0_h = reinterpret_cast<studiohwdata_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_studiohwdata_t_to_host(p0_g, p0_h);
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->UnloadModel((p0_g ? p0_h : nullptr));
+        if (p0_g) fc_studiohwdata_t_to_guest(p0_h, p0_g);
+    XB_CATCH(t, "IStudioRender::UnloadModel")
+    return 4;
+}
+static uint32_t g2h_IStudioRender_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::RefreshStudioHdr", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::RefreshStudioHdr", 8, xb::RET_NONE);
+    auto *p0 = (studiohdr_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("studiohdr_t"));
+    alignas(16) unsigned char p1_raw[sizeof(studiohwdata_t)] = {};
+    auto *p1_h = reinterpret_cast<studiohwdata_t *>(p1_raw);
+    x86b_gptr p1_g = xb::arg(t, 1);
+    if (p1_g) fc_studiohwdata_t_to_host(p1_g, p1_h);
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->RefreshStudioHdr(p0, (p1_g ? p1_h : nullptr));
+        if (p1_g) fc_studiohwdata_t_to_guest(p1_h, p1_g);
+    XB_CATCH(t, "IStudioRender::RefreshStudioHdr")
+    return 8;
+}
+static uint32_t g2h_IStudioRender_0_13(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::SetEyeViewTarget", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::SetEyeViewTarget", 12, xb::RET_NONE);
+    auto *p0 = (const studiohdr_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("studiohdr_t"));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->SetEyeViewTarget(p0, (int)p1, *p2);
+    XB_CATCH(t, "IStudioRender::SetEyeViewTarget")
+    return 12;
+}
+static uint32_t g2h_IStudioRender_0_14(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::GetNumAmbientLightSamples", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::GetNumAmbientLightSamples", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IStudioRender *>(self)->GetNumAmbientLightSamples()));
+    XB_CATCH(t, "IStudioRender::GetNumAmbientLightSamples")
+    return 0;
+}
+static uint32_t g2h_IStudioRender_0_15(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::GetAmbientLightDirections", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::GetAmbientLightDirections", 0, xb::RET_U32);
+    XB_TRY
+        { const Vector *r_ = static_cast<::IStudioRender *>(self)->GetAmbientLightDirections(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ || !r_ ? g_ : xb::ret_slot(r_, sizeof(*r_))); }
+    XB_CATCH(t, "IStudioRender::GetAmbientLightDirections")
+    return 0;
+}
+static uint32_t g2h_IStudioRender_0_16(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::SetAmbientLightColors", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::SetAmbientLightColors", 4, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->SetAmbientLightColors(p0);
+    XB_CATCH(t, "IStudioRender::SetAmbientLightColors")
+    return 4;
+}
+static uint32_t g2h_IStudioRender_0_17(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::SetAmbientLightColors", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::SetAmbientLightColors", 4, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Vector4D>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->SetAmbientLightColors(p0);
+    XB_CATCH(t, "IStudioRender::SetAmbientLightColors")
+    return 4;
+}
+static uint32_t g2h_IStudioRender_0_18(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::SetLocalLights", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::SetLocalLights", 8, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const LightDesc_t>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->SetLocalLights((int)p0, p1);
+    XB_CATCH(t, "IStudioRender::SetLocalLights")
+    return 8;
+}
+static uint32_t g2h_IStudioRender_0_19(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::SetViewState", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::SetViewState", 16, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
+    auto *p3 = xb::gptr<const Vector>(xb::arg(t, 3));
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->SetViewState(*p0, *p1, *p2, *p3);
+    XB_CATCH(t, "IStudioRender::SetViewState")
+    return 16;
+}
+static uint32_t g2h_IStudioRender_0_20(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::LockFlexWeights", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::LockFlexWeights", 12, xb::RET_NONE);
+    XB_TRY
+        xbsdk::studio_lock_flex_weights(t, static_cast<::IStudioRender *>(self));
+    XB_CATCH(t, "IStudioRender::LockFlexWeights")
+    return 12;
+}
+static uint32_t g2h_IStudioRender_0_21(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::UnlockFlexWeights", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::UnlockFlexWeights", 0, xb::RET_NONE);
+    XB_TRY
+        xbsdk::studio_unlock_flex_weights(t, static_cast<::IStudioRender *>(self));
+    XB_CATCH(t, "IStudioRender::UnlockFlexWeights")
+    return 0;
+}
+static uint32_t g2h_IStudioRender_0_22(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::LockBoneMatrices", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::LockBoneMatrices", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        { matrix3x4_t *r_ = static_cast<::IStudioRender *>(self)->LockBoneMatrices((int)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ || !r_ ? g_ : xb::ret_slot(r_, sizeof(*r_))); }
+    XB_CATCH(t, "IStudioRender::LockBoneMatrices")
+    return 4;
+}
+static uint32_t g2h_IStudioRender_0_23(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::UnlockBoneMatrices", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::UnlockBoneMatrices", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->UnlockBoneMatrices();
+    XB_CATCH(t, "IStudioRender::UnlockBoneMatrices")
+    return 0;
+}
+static uint32_t g2h_IStudioRender_0_24(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::GetNumLODs", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::GetNumLODs", 4, xb::RET_U32);
+    alignas(16) unsigned char p0_raw[sizeof(studiohwdata_t)] = {};
+    auto *p0_h = reinterpret_cast<studiohwdata_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_studiohwdata_t_to_host(p0_g, p0_h);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IStudioRender *>(self)->GetNumLODs(*p0_h)));
+    XB_CATCH(t, "IStudioRender::GetNumLODs")
+    return 4;
+}
+static uint32_t g2h_IStudioRender_0_25(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::GetLODSwitchValue", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::GetLODSwitchValue", 8, xb::RET_FLOAT);
+    alignas(16) unsigned char p0_raw[sizeof(studiohwdata_t)] = {};
+    auto *p0_h = reinterpret_cast<studiohwdata_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_studiohwdata_t_to_host(p0_g, p0_h);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::IStudioRender *>(self)->GetLODSwitchValue(*p0_h, (int)p1)));
+    XB_CATCH(t, "IStudioRender::GetLODSwitchValue")
+    return 8;
+}
+static uint32_t g2h_IStudioRender_0_26(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::SetLODSwitchValue", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::SetLODSwitchValue", 12, xb::RET_NONE);
+    alignas(16) unsigned char p0_raw[sizeof(studiohwdata_t)] = {};
+    auto *p0_h = reinterpret_cast<studiohwdata_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_studiohwdata_t_to_host(p0_g, p0_h);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->SetLODSwitchValue(*p0_h, (int)p1, (float)p2);
+        if (p0_g) fc_studiohwdata_t_to_guest(p0_h, p0_g);
+    XB_CATCH(t, "IStudioRender::SetLODSwitchValue")
+    return 12;
+}
+static uint32_t g2h_IStudioRender_0_27(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::SetColorModulation", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::SetColorModulation", 4, xb::RET_NONE);
+    auto *p0 = xb::gptr<const float>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->SetColorModulation(p0);
+    XB_CATCH(t, "IStudioRender::SetColorModulation")
+    return 4;
+}
+static uint32_t g2h_IStudioRender_0_28(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::SetAlphaModulation", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::SetAlphaModulation", 4, xb::RET_NONE);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->SetAlphaModulation((float)p0);
+    XB_CATCH(t, "IStudioRender::SetAlphaModulation")
+    return 4;
+}
+static std::atomic<uint32_t> n_u_IStudioRender_0_29{0};
+static const xb::UnsupportedInfo u_IStudioRender_0_29 = {"IStudioRender", "DrawModel", "param 0 pResults (DrawModelResults_t *): DrawModelResults_t with different layout: template CUtlVectorFixed<IMaterial *, 8>", 29, 28, xb::RET_NONE, false, &n_u_IStudioRender_0_29};
+static uint32_t g2h_IStudioRender_0_30(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::DrawModelStaticProp", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::DrawModelStaticProp", 12, xb::RET_NONE);
+    alignas(16) unsigned char p0_raw[sizeof(DrawModelInfo_t)] = {};
+    auto *p0_h = reinterpret_cast<DrawModelInfo_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_DrawModelInfo_t_to_host(p0_g, p0_h);
+    auto *p1 = xb::gptr<const matrix3x4_t>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->DrawModelStaticProp(*p0_h, *p1, (int)p2);
+    XB_CATCH(t, "IStudioRender::DrawModelStaticProp")
+    return 12;
+}
+static uint32_t g2h_IStudioRender_0_31(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::DrawStaticPropDecals", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::DrawStaticPropDecals", 8, xb::RET_NONE);
+    alignas(16) unsigned char p0_raw[sizeof(DrawModelInfo_t)] = {};
+    auto *p0_h = reinterpret_cast<DrawModelInfo_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_DrawModelInfo_t_to_host(p0_g, p0_h);
+    auto *p1 = xb::gptr<const matrix3x4_t>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->DrawStaticPropDecals(*p0_h, *p1);
+    XB_CATCH(t, "IStudioRender::DrawStaticPropDecals")
+    return 8;
+}
+static uint32_t g2h_IStudioRender_0_32(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::DrawStaticPropShadows", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::DrawStaticPropShadows", 12, xb::RET_NONE);
+    alignas(16) unsigned char p0_raw[sizeof(DrawModelInfo_t)] = {};
+    auto *p0_h = reinterpret_cast<DrawModelInfo_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_DrawModelInfo_t_to_host(p0_g, p0_h);
+    auto *p1 = xb::gptr<const matrix3x4_t>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->DrawStaticPropShadows(*p0_h, *p1, (int)p2);
+    XB_CATCH(t, "IStudioRender::DrawStaticPropShadows")
+    return 12;
+}
+static uint32_t g2h_IStudioRender_0_33(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::ForcedMaterialOverride", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::ForcedMaterialOverride", 8, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IMaterial>(xb::arg(t, 0), IF_IMaterial);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->ForcedMaterialOverride(p0, (OverrideType_t)p1);
+    XB_CATCH(t, "IStudioRender::ForcedMaterialOverride")
+    return 8;
+}
+static uint32_t g2h_IStudioRender_0_34(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::CreateDecalList", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::CreateDecalList", 4, xb::RET_U32);
+    alignas(16) unsigned char p0_raw[sizeof(studiohwdata_t)] = {};
+    auto *p0_h = reinterpret_cast<studiohwdata_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_studiohwdata_t_to_host(p0_g, p0_h);
+    XB_TRY
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IStudioRender *>(self)->CreateDecalList((p0_g ? p0_h : nullptr))), XB_TYPE("StudioDecalHandle_t__")));
+        if (p0_g) fc_studiohwdata_t_to_guest(p0_h, p0_g);
+    XB_CATCH(t, "IStudioRender::CreateDecalList")
+    return 4;
+}
+static uint32_t g2h_IStudioRender_0_35(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::DestroyDecalList", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::DestroyDecalList", 4, xb::RET_NONE);
+    auto p0 = (StudioDecalHandle_t)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("StudioDecalHandle_t__"));
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->DestroyDecalList(p0);
+    XB_CATCH(t, "IStudioRender::DestroyDecalList")
+    return 4;
+}
+static uint32_t g2h_IStudioRender_0_36(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::AddDecal", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::AddDecal", 40, xb::RET_NONE);
+    auto p0 = (StudioDecalHandle_t)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("StudioDecalHandle_t__"));
+    auto *p1 = (studiohdr_t *)xb::mirror_to_host(xb::arg(t, 1), XB_TYPE("studiohdr_t"));
+    auto *p2 = xb::gptr<matrix3x4_t>(xb::arg(t, 2));
+    auto *p3 = xb::gptr<const Ray_t>(xb::arg(t, 3));
+    auto *p4 = xb::gptr<const Vector>(xb::arg(t, 4));
+    auto *p5 = xb::to_host<::IMaterial>(xb::arg(t, 5), IF_IMaterial);
+    float p6; { uint32_t w = xb::arg(t, 6); memcpy(&p6, &w, 4); }
+    auto p7 = (int32_t)(xb::arg(t, 7));
+    auto p8 = ((xb::arg(t, 8)) & 0xff) != 0;
+    auto p9 = (int32_t)(xb::arg(t, 9));
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->AddDecal(p0, p1, p2, *p3, *p4, p5, (float)p6, (int)p7, (bool)p8, (int)p9);
+    XB_CATCH(t, "IStudioRender::AddDecal")
+    return 40;
+}
+static uint32_t g2h_IStudioRender_0_37(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::ComputeLighting", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::ComputeLighting", 24, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto *p2 = xb::gptr<LightDesc_t>(xb::arg(t, 2));
+    auto *p3 = xb::gptr<const Vector>(xb::arg(t, 3));
+    auto *p4 = xb::gptr<const Vector>(xb::arg(t, 4));
+    auto *p5 = xb::gptr<Vector>(xb::arg(t, 5));
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->ComputeLighting(p0, (int)p1, p2, *p3, *p4, *p5);
+    XB_CATCH(t, "IStudioRender::ComputeLighting")
+    return 24;
+}
+static uint32_t g2h_IStudioRender_0_38(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::ComputeLightingConstDirectional", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::ComputeLightingConstDirectional", 28, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto *p2 = xb::gptr<LightDesc_t>(xb::arg(t, 2));
+    auto *p3 = xb::gptr<const Vector>(xb::arg(t, 3));
+    auto *p4 = xb::gptr<const Vector>(xb::arg(t, 4));
+    auto *p5 = xb::gptr<Vector>(xb::arg(t, 5));
+    float p6; { uint32_t w = xb::arg(t, 6); memcpy(&p6, &w, 4); }
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->ComputeLightingConstDirectional(p0, (int)p1, p2, *p3, *p4, *p5, (float)p6);
+    XB_CATCH(t, "IStudioRender::ComputeLightingConstDirectional")
+    return 28;
+}
+static uint32_t g2h_IStudioRender_0_39(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::AddShadow", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::AddShadow", 20, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IMaterial>(xb::arg(t, 0), IF_IMaterial);
+    auto p1 = (void *)xb::opaque_to_host(xb::arg(t, 1), nullptr);
+    alignas(16) unsigned char p2_raw[sizeof(FlashlightState_t)] = {};
+    auto *p2_h = reinterpret_cast<FlashlightState_t *>(p2_raw);
+    x86b_gptr p2_g = xb::arg(t, 2);
+    if (p2_g) fc_FlashlightState_t_to_host(p2_g, p2_h);
+    auto *p3 = xb::gptr<VMatrix>(xb::arg(t, 3));
+    auto *p4 = xb::to_host<::ITexture>(xb::arg(t, 4), IF_ITexture);
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->AddShadow(p0, p1, (p2_g ? p2_h : nullptr), p3, p4);
+        if (p2_g) fc_FlashlightState_t_to_guest(p2_h, p2_g);
+    XB_CATCH(t, "IStudioRender::AddShadow")
+    return 20;
+}
+static uint32_t g2h_IStudioRender_0_40(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::ClearAllShadows", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::ClearAllShadows", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->ClearAllShadows();
+    XB_CATCH(t, "IStudioRender::ClearAllShadows")
+    return 0;
+}
+static uint32_t g2h_IStudioRender_0_41(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::ComputeModelLod", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::ComputeModelLod", 12, xb::RET_U32);
+    alignas(16) unsigned char p0_raw[sizeof(studiohwdata_t)] = {};
+    auto *p0_h = reinterpret_cast<studiohwdata_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_studiohwdata_t_to_host(p0_g, p0_h);
+    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
+    auto *p2 = xb::gptr<float>(xb::arg(t, 2));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IStudioRender *>(self)->ComputeModelLod((p0_g ? p0_h : nullptr), (float)p1, p2)));
+        if (p0_g) fc_studiohwdata_t_to_guest(p0_h, p0_g);
+    XB_CATCH(t, "IStudioRender::ComputeModelLod")
+    return 12;
+}
+static std::atomic<uint32_t> n_u_IStudioRender_0_42{0};
+static const xb::UnsupportedInfo u_IStudioRender_0_42 = {"IStudioRender", "GetPerfStats", "param 0 pResults (DrawModelResults_t *): DrawModelResults_t with different layout: template CUtlVectorFixed<IMaterial *, 8>", 42, 12, xb::RET_NONE, false, &n_u_IStudioRender_0_42};
+static std::atomic<uint32_t> n_u_IStudioRender_0_43{0};
+static const xb::UnsupportedInfo u_IStudioRender_0_43 = {"IStudioRender", "GetTriangles", "param 2 out (GetTriangles_Output_t &): GetTriangles_Output_t with different layout: template CUtlVector<GetTriangles_MaterialBatch_t>", 43, 12, xb::RET_NONE, false, &n_u_IStudioRender_0_43};
+static uint32_t g2h_IStudioRender_0_44(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::GetMaterialList", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::GetMaterialList", 12, xb::RET_U32);
+    auto *p0 = (studiohdr_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("studiohdr_t"));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    uint32_t *p2_g = xb::gptr<uint32_t>(xb::arg(t, 2));
+    size_t p2_n = p2_g ? (size_t)1 : 0;
+    xb::Temp<xb_id<IMaterial *>> p2(p2_n);
+    for (size_t i_ = 0; i_ < p2_n; ++i_) p2[i_] = (xb_id<IMaterial *>)xb::to_host<::IMaterial>(p2_g[i_], IF_IMaterial);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IStudioRender *>(self)->GetMaterialList(p0, (int)p1, (p2_g ? p2.data() : nullptr))));
+        for (size_t i_ = 0; i_ < p2_n; ++i_) p2_g[i_] = xb::to_guest(const_cast<::IMaterial *>(p2[i_]), IF_IMaterial);
+    XB_CATCH(t, "IStudioRender::GetMaterialList")
+    return 12;
+}
+static uint32_t g2h_IStudioRender_0_45(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::GetMaterialListFromBodyAndSkin", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::GetMaterialListFromBodyAndSkin", 20, xb::RET_U32);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    auto p3 = (int32_t)(xb::arg(t, 3));
+    uint32_t *p4_g = xb::gptr<uint32_t>(xb::arg(t, 4));
+    size_t p4_n = p4_g ? (size_t)1 : 0;
+    xb::Temp<xb_id<IMaterial *>> p4(p4_n);
+    for (size_t i_ = 0; i_ < p4_n; ++i_) p4[i_] = (xb_id<IMaterial *>)xb::to_host<::IMaterial>(p4_g[i_], IF_IMaterial);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IStudioRender *>(self)->GetMaterialListFromBodyAndSkin((MDLHandle_t)p0, (int)p1, (int)p2, (int)p3, (p4_g ? p4.data() : nullptr))));
+        for (size_t i_ = 0; i_ < p4_n; ++i_) p4_g[i_] = xb::to_guest(const_cast<::IMaterial *>(p4[i_]), IF_IMaterial);
+    XB_CATCH(t, "IStudioRender::GetMaterialListFromBodyAndSkin")
+    return 20;
+}
+static uint32_t g2h_IStudioRender_0_46(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::DrawModelArray", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::DrawModelArray", 20, xb::RET_NONE);
+    alignas(16) unsigned char p0_raw[sizeof(DrawModelInfo_t)] = {};
+    auto *p0_h = reinterpret_cast<DrawModelInfo_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_DrawModelInfo_t_to_host(p0_g, p0_h);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto *p2 = xb::gptr<model_array_instance_t>(xb::arg(t, 2));
+    auto p3 = (int32_t)(xb::arg(t, 3));
+    auto p4 = (int32_t)(xb::arg(t, 4));
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->DrawModelArray(*p0_h, (int)p1, p2, (int)p3, (int)p4);
+    XB_CATCH(t, "IStudioRender::DrawModelArray")
+    return 20;
+}
+static const xb::GuestSlot kSlots_IStudioRender_0[] = {
+    {g2h_IStudioRender_0_0, nullptr, "IStudioRender::Connect"},
+    {g2h_IStudioRender_0_1, nullptr, "IStudioRender::Disconnect"},
+    {g2h_IStudioRender_0_2, nullptr, "IStudioRender::QueryInterface"},
+    {g2h_IStudioRender_0_3, nullptr, "IStudioRender::Init"},
+    {g2h_IStudioRender_0_4, nullptr, "IStudioRender::Shutdown"},
+    {g2h_IStudioRender_0_5, nullptr, "IStudioRender::BeginFrame"},
+    {g2h_IStudioRender_0_6, nullptr, "IStudioRender::EndFrame"},
+    {g2h_IStudioRender_0_7, nullptr, "IStudioRender::Mat_Stub"},
+    {g2h_IStudioRender_0_8, nullptr, "IStudioRender::UpdateConfig"},
+    {g2h_IStudioRender_0_9, nullptr, "IStudioRender::GetCurrentConfig"},
+    {g2h_IStudioRender_0_10, nullptr, "IStudioRender::LoadModel"},
+    {g2h_IStudioRender_0_11, nullptr, "IStudioRender::UnloadModel"},
+    {g2h_IStudioRender_0_12, nullptr, "IStudioRender::RefreshStudioHdr"},
+    {g2h_IStudioRender_0_13, nullptr, "IStudioRender::SetEyeViewTarget"},
+    {g2h_IStudioRender_0_14, nullptr, "IStudioRender::GetNumAmbientLightSamples"},
+    {g2h_IStudioRender_0_15, nullptr, "IStudioRender::GetAmbientLightDirections"},
+    {g2h_IStudioRender_0_16, nullptr, "IStudioRender::SetAmbientLightColors"},
+    {g2h_IStudioRender_0_17, nullptr, "IStudioRender::SetAmbientLightColors"},
+    {g2h_IStudioRender_0_18, nullptr, "IStudioRender::SetLocalLights"},
+    {g2h_IStudioRender_0_19, nullptr, "IStudioRender::SetViewState"},
+    {g2h_IStudioRender_0_20, nullptr, "IStudioRender::LockFlexWeights"},
+    {g2h_IStudioRender_0_21, nullptr, "IStudioRender::UnlockFlexWeights"},
+    {g2h_IStudioRender_0_22, nullptr, "IStudioRender::LockBoneMatrices"},
+    {g2h_IStudioRender_0_23, nullptr, "IStudioRender::UnlockBoneMatrices"},
+    {g2h_IStudioRender_0_24, nullptr, "IStudioRender::GetNumLODs"},
+    {g2h_IStudioRender_0_25, nullptr, "IStudioRender::GetLODSwitchValue"},
+    {g2h_IStudioRender_0_26, nullptr, "IStudioRender::SetLODSwitchValue"},
+    {g2h_IStudioRender_0_27, nullptr, "IStudioRender::SetColorModulation"},
+    {g2h_IStudioRender_0_28, nullptr, "IStudioRender::SetAlphaModulation"},
+    {xb::g2h_unsupported, &u_IStudioRender_0_29, "IStudioRender::DrawModel"},
+    {g2h_IStudioRender_0_30, nullptr, "IStudioRender::DrawModelStaticProp"},
+    {g2h_IStudioRender_0_31, nullptr, "IStudioRender::DrawStaticPropDecals"},
+    {g2h_IStudioRender_0_32, nullptr, "IStudioRender::DrawStaticPropShadows"},
+    {g2h_IStudioRender_0_33, nullptr, "IStudioRender::ForcedMaterialOverride"},
+    {g2h_IStudioRender_0_34, nullptr, "IStudioRender::CreateDecalList"},
+    {g2h_IStudioRender_0_35, nullptr, "IStudioRender::DestroyDecalList"},
+    {g2h_IStudioRender_0_36, nullptr, "IStudioRender::AddDecal"},
+    {g2h_IStudioRender_0_37, nullptr, "IStudioRender::ComputeLighting"},
+    {g2h_IStudioRender_0_38, nullptr, "IStudioRender::ComputeLightingConstDirectional"},
+    {g2h_IStudioRender_0_39, nullptr, "IStudioRender::AddShadow"},
+    {g2h_IStudioRender_0_40, nullptr, "IStudioRender::ClearAllShadows"},
+    {g2h_IStudioRender_0_41, nullptr, "IStudioRender::ComputeModelLod"},
+    {xb::g2h_unsupported, &u_IStudioRender_0_42, "IStudioRender::GetPerfStats"},
+    {xb::g2h_unsupported, &u_IStudioRender_0_43, "IStudioRender::GetTriangles"},
+    {g2h_IStudioRender_0_44, nullptr, "IStudioRender::GetMaterialList"},
+    {g2h_IStudioRender_0_45, nullptr, "IStudioRender::GetMaterialListFromBodyAndSkin"},
+    {g2h_IStudioRender_0_46, nullptr, "IStudioRender::DrawModelArray"},
+};
+static const xb::GuestVTable kVT_IStudioRender[] = {{0, 47, kSlots_IStudioRender_0}};
+static xb::IfaceState kState_IStudioRender;
+const xb::IfaceInfo IF_IStudioRender = {"IStudioRender", 4, 1, kVT_IStudioRender, nullptr, nullptr, 0, nullptr, &kState_IStudioRender};
+
+// ==== ITexture (g2h+h2g) ========================================
+static uint32_t g2h_ITexture_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetName", false);
+    if (!self) return xb::bad_this(t, "ITexture::GetName", 0, xb::RET_U32);
+    XB_TRY
+        { const char *r_ = static_cast<::ITexture *>(self)->GetName(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "ITexture::GetName")
+    return 0;
+}
+static uint32_t g2h_ITexture_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetMappingWidth", false);
+    if (!self) return xb::bad_this(t, "ITexture::GetMappingWidth", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ITexture *>(self)->GetMappingWidth()));
+    XB_CATCH(t, "ITexture::GetMappingWidth")
+    return 0;
+}
+static uint32_t g2h_ITexture_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetMappingHeight", false);
+    if (!self) return xb::bad_this(t, "ITexture::GetMappingHeight", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ITexture *>(self)->GetMappingHeight()));
+    XB_CATCH(t, "ITexture::GetMappingHeight")
+    return 0;
+}
+static uint32_t g2h_ITexture_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetActualWidth", false);
+    if (!self) return xb::bad_this(t, "ITexture::GetActualWidth", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ITexture *>(self)->GetActualWidth()));
+    XB_CATCH(t, "ITexture::GetActualWidth")
+    return 0;
+}
+static uint32_t g2h_ITexture_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetActualHeight", false);
+    if (!self) return xb::bad_this(t, "ITexture::GetActualHeight", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ITexture *>(self)->GetActualHeight()));
+    XB_CATCH(t, "ITexture::GetActualHeight")
+    return 0;
+}
+static uint32_t g2h_ITexture_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetNumAnimationFrames", false);
+    if (!self) return xb::bad_this(t, "ITexture::GetNumAnimationFrames", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ITexture *>(self)->GetNumAnimationFrames()));
+    XB_CATCH(t, "ITexture::GetNumAnimationFrames")
+    return 0;
+}
+static uint32_t g2h_ITexture_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::IsTranslucent", false);
+    if (!self) return xb::bad_this(t, "ITexture::IsTranslucent", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ITexture *>(self)->IsTranslucent()) ? 1u : 0u);
+    XB_CATCH(t, "ITexture::IsTranslucent")
+    return 0;
+}
+static uint32_t g2h_ITexture_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::IsMipmapped", false);
+    if (!self) return xb::bad_this(t, "ITexture::IsMipmapped", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ITexture *>(self)->IsMipmapped()) ? 1u : 0u);
+    XB_CATCH(t, "ITexture::IsMipmapped")
+    return 0;
+}
+static uint32_t g2h_ITexture_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetLowResColorSample", false);
+    if (!self) return xb::bad_this(t, "ITexture::GetLowResColorSample", 12, xb::RET_NONE);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
+    auto *p2 = xb::gptr<float>(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::ITexture *>(self)->GetLowResColorSample((float)p0, (float)p1, p2);
+    XB_CATCH(t, "ITexture::GetLowResColorSample")
+    return 12;
+}
+static uint32_t g2h_ITexture_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetResourceData", false);
+    if (!self) return xb::bad_this(t, "ITexture::GetResourceData", 8, xb::RET_U32);
+    XB_TRY
+        xbsdk::texture_get_resource_data(t, static_cast<::ITexture *>(self));
+    XB_CATCH(t, "ITexture::GetResourceData")
+    return 8;
+}
+static uint32_t g2h_ITexture_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::IncrementReferenceCount", false);
+    if (!self) return xb::bad_this(t, "ITexture::IncrementReferenceCount", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::ITexture *>(self)->IncrementReferenceCount();
+    XB_CATCH(t, "ITexture::IncrementReferenceCount")
+    return 0;
+}
+static uint32_t g2h_ITexture_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::DecrementReferenceCount", false);
+    if (!self) return xb::bad_this(t, "ITexture::DecrementReferenceCount", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::ITexture *>(self)->DecrementReferenceCount();
+    XB_CATCH(t, "ITexture::DecrementReferenceCount")
+    return 0;
+}
+static uint32_t g2h_ITexture_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::SetTextureRegenerator", false);
+    if (!self) return xb::bad_this(t, "ITexture::SetTextureRegenerator", 4, xb::RET_NONE);
+    auto *p0 = xb::to_host<::ITextureRegenerator>(xb::arg(t, 0), IF_ITextureRegenerator);
+    XB_TRY
+        static_cast<::ITexture *>(self)->SetTextureRegenerator(p0);
+    XB_CATCH(t, "ITexture::SetTextureRegenerator")
+    return 4;
+}
+static uint32_t g2h_ITexture_0_13(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::Download", false);
+    if (!self) return xb::bad_this(t, "ITexture::Download", 8, xb::RET_NONE);
+    auto *p0 = xb::gptr<Rect_t>(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::ITexture *>(self)->Download(p0, (int)p1);
+    XB_CATCH(t, "ITexture::Download")
+    return 8;
+}
+static uint32_t g2h_ITexture_0_14(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetApproximateVidMemBytes", false);
+    if (!self) return xb::bad_this(t, "ITexture::GetApproximateVidMemBytes", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ITexture *>(self)->GetApproximateVidMemBytes()));
+    XB_CATCH(t, "ITexture::GetApproximateVidMemBytes")
+    return 0;
+}
+static uint32_t g2h_ITexture_0_15(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::IsError", false);
+    if (!self) return xb::bad_this(t, "ITexture::IsError", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ITexture *>(self)->IsError()) ? 1u : 0u);
+    XB_CATCH(t, "ITexture::IsError")
+    return 0;
+}
+static uint32_t g2h_ITexture_0_16(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::IsVolumeTexture", false);
+    if (!self) return xb::bad_this(t, "ITexture::IsVolumeTexture", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ITexture *>(self)->IsVolumeTexture()) ? 1u : 0u);
+    XB_CATCH(t, "ITexture::IsVolumeTexture")
+    return 0;
+}
+static uint32_t g2h_ITexture_0_17(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetMappingDepth", false);
+    if (!self) return xb::bad_this(t, "ITexture::GetMappingDepth", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ITexture *>(self)->GetMappingDepth()));
+    XB_CATCH(t, "ITexture::GetMappingDepth")
+    return 0;
+}
+static uint32_t g2h_ITexture_0_18(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetActualDepth", false);
+    if (!self) return xb::bad_this(t, "ITexture::GetActualDepth", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ITexture *>(self)->GetActualDepth()));
+    XB_CATCH(t, "ITexture::GetActualDepth")
+    return 0;
+}
+static uint32_t g2h_ITexture_0_19(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetImageFormat", false);
+    if (!self) return xb::bad_this(t, "ITexture::GetImageFormat", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ITexture *>(self)->GetImageFormat()));
+    XB_CATCH(t, "ITexture::GetImageFormat")
+    return 0;
+}
+static uint32_t g2h_ITexture_0_20(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetNormalDecodeMode", false);
+    if (!self) return xb::bad_this(t, "ITexture::GetNormalDecodeMode", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ITexture *>(self)->GetNormalDecodeMode()));
+    XB_CATCH(t, "ITexture::GetNormalDecodeMode")
+    return 0;
+}
+static uint32_t g2h_ITexture_0_21(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::IsRenderTarget", false);
+    if (!self) return xb::bad_this(t, "ITexture::IsRenderTarget", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ITexture *>(self)->IsRenderTarget()) ? 1u : 0u);
+    XB_CATCH(t, "ITexture::IsRenderTarget")
+    return 0;
+}
+static uint32_t g2h_ITexture_0_22(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::IsCubeMap", false);
+    if (!self) return xb::bad_this(t, "ITexture::IsCubeMap", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ITexture *>(self)->IsCubeMap()) ? 1u : 0u);
+    XB_CATCH(t, "ITexture::IsCubeMap")
+    return 0;
+}
+static uint32_t g2h_ITexture_0_23(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::IsNormalMap", false);
+    if (!self) return xb::bad_this(t, "ITexture::IsNormalMap", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ITexture *>(self)->IsNormalMap()) ? 1u : 0u);
+    XB_CATCH(t, "ITexture::IsNormalMap")
+    return 0;
+}
+static uint32_t g2h_ITexture_0_24(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::IsProcedural", false);
+    if (!self) return xb::bad_this(t, "ITexture::IsProcedural", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ITexture *>(self)->IsProcedural()) ? 1u : 0u);
+    XB_CATCH(t, "ITexture::IsProcedural")
+    return 0;
+}
+static uint32_t g2h_ITexture_0_25(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::DeleteIfUnreferenced", false);
+    if (!self) return xb::bad_this(t, "ITexture::DeleteIfUnreferenced", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::ITexture *>(self)->DeleteIfUnreferenced();
+    XB_CATCH(t, "ITexture::DeleteIfUnreferenced")
+    return 0;
+}
+static uint32_t g2h_ITexture_0_26(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::SwapContents", false);
+    if (!self) return xb::bad_this(t, "ITexture::SwapContents", 4, xb::RET_NONE);
+    auto *p0 = xb::to_host<::ITexture>(xb::arg(t, 0), IF_ITexture);
+    XB_TRY
+        static_cast<::ITexture *>(self)->SwapContents(p0);
+    XB_CATCH(t, "ITexture::SwapContents")
+    return 4;
+}
+static uint32_t g2h_ITexture_0_27(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetFlags", false);
+    if (!self) return xb::bad_this(t, "ITexture::GetFlags", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ITexture *>(self)->GetFlags()));
+    XB_CATCH(t, "ITexture::GetFlags")
+    return 0;
+}
+static uint32_t g2h_ITexture_0_28(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::ForceLODOverride", false);
+    if (!self) return xb::bad_this(t, "ITexture::ForceLODOverride", 4, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::ITexture *>(self)->ForceLODOverride((int)p0);
+    XB_CATCH(t, "ITexture::ForceLODOverride")
+    return 4;
+}
+static uint32_t g2h_ITexture_0_29(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITexture>(t, 0, "ITexture::SaveToFile", false);
+    if (!self) return xb::bad_this(t, "ITexture::SaveToFile", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ITexture *>(self)->SaveToFile((const char *)p0)) ? 1u : 0u);
+    XB_CATCH(t, "ITexture::SaveToFile")
+    return 4;
+}
+static const xb::GuestSlot kSlots_ITexture_0[] = {
+    {g2h_ITexture_0_0, nullptr, "ITexture::GetName"},
+    {g2h_ITexture_0_1, nullptr, "ITexture::GetMappingWidth"},
+    {g2h_ITexture_0_2, nullptr, "ITexture::GetMappingHeight"},
+    {g2h_ITexture_0_3, nullptr, "ITexture::GetActualWidth"},
+    {g2h_ITexture_0_4, nullptr, "ITexture::GetActualHeight"},
+    {g2h_ITexture_0_5, nullptr, "ITexture::GetNumAnimationFrames"},
+    {g2h_ITexture_0_6, nullptr, "ITexture::IsTranslucent"},
+    {g2h_ITexture_0_7, nullptr, "ITexture::IsMipmapped"},
+    {g2h_ITexture_0_8, nullptr, "ITexture::GetLowResColorSample"},
+    {g2h_ITexture_0_9, nullptr, "ITexture::GetResourceData"},
+    {g2h_ITexture_0_10, nullptr, "ITexture::IncrementReferenceCount"},
+    {g2h_ITexture_0_11, nullptr, "ITexture::DecrementReferenceCount"},
+    {g2h_ITexture_0_12, nullptr, "ITexture::SetTextureRegenerator"},
+    {g2h_ITexture_0_13, nullptr, "ITexture::Download"},
+    {g2h_ITexture_0_14, nullptr, "ITexture::GetApproximateVidMemBytes"},
+    {g2h_ITexture_0_15, nullptr, "ITexture::IsError"},
+    {g2h_ITexture_0_16, nullptr, "ITexture::IsVolumeTexture"},
+    {g2h_ITexture_0_17, nullptr, "ITexture::GetMappingDepth"},
+    {g2h_ITexture_0_18, nullptr, "ITexture::GetActualDepth"},
+    {g2h_ITexture_0_19, nullptr, "ITexture::GetImageFormat"},
+    {g2h_ITexture_0_20, nullptr, "ITexture::GetNormalDecodeMode"},
+    {g2h_ITexture_0_21, nullptr, "ITexture::IsRenderTarget"},
+    {g2h_ITexture_0_22, nullptr, "ITexture::IsCubeMap"},
+    {g2h_ITexture_0_23, nullptr, "ITexture::IsNormalMap"},
+    {g2h_ITexture_0_24, nullptr, "ITexture::IsProcedural"},
+    {g2h_ITexture_0_25, nullptr, "ITexture::DeleteIfUnreferenced"},
+    {g2h_ITexture_0_26, nullptr, "ITexture::SwapContents"},
+    {g2h_ITexture_0_27, nullptr, "ITexture::GetFlags"},
+    {g2h_ITexture_0_28, nullptr, "ITexture::ForceLODOverride"},
+    {g2h_ITexture_0_29, nullptr, "ITexture::SaveToFile"},
+};
+static const xb::GuestVTable kVT_ITexture[] = {{0, 30, kSlots_ITexture_0}};
+struct HP_ITexture final : public ::ITexture, public xb::HostProxy {
+    explicit HP_ITexture(x86b_gptr g) : xb::HostProxy(g, &IF_ITexture) {}
+    ~HP_ITexture() { host_proxy_destroyed(this, 0, -1); }
+    auto GetName() const -> const char * override {
+        xb::Call c(this, 0, 0, "ITexture::GetName", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (const char *)xb::gptr<const char>(r.u32);
+    }
+    auto GetMappingWidth() const -> int override {
+        xb::Call c(this, 0, 1, "ITexture::GetMappingWidth", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto GetMappingHeight() const -> int override {
+        xb::Call c(this, 0, 2, "ITexture::GetMappingHeight", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto GetActualWidth() const -> int override {
+        xb::Call c(this, 0, 3, "ITexture::GetActualWidth", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto GetActualHeight() const -> int override {
+        xb::Call c(this, 0, 4, "ITexture::GetActualHeight", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto GetNumAnimationFrames() const -> int override {
+        xb::Call c(this, 0, 5, "ITexture::GetNumAnimationFrames", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto IsTranslucent() const -> bool override {
+        xb::Call c(this, 0, 6, "ITexture::IsTranslucent", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto IsMipmapped() const -> bool override {
+        xb::Call c(this, 0, 7, "ITexture::IsMipmapped", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto GetLowResColorSample(float a0, float a1, float * a2) const -> void override {
+        xb::Call c(this, 0, 8, "ITexture::GetLowResColorSample", false);
+        c.f32((float)a0);
+        c.f32((float)a1);
+        c.ptr(c.inout((void *)a2, sizeof(float) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto GetResourceData(uint32 a0, size_t * a1) const -> void * override {
+        xb::h2g_unsupported("ITexture", "GetResourceData", "param 1 pNumBytes (size_t *): pointer to size_t with different width", __builtin_return_address(0));
+        return xb::Zero<void *>::get();
+    }
+    auto IncrementReferenceCount() -> void override {
+        xb::Call c(this, 0, 10, "ITexture::IncrementReferenceCount", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto DecrementReferenceCount() -> void override {
+        xb::Call c(this, 0, 11, "ITexture::DecrementReferenceCount", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto SetTextureRegenerator(ITextureRegenerator * a0) -> void override {
+        xb::Call c(this, 0, 12, "ITexture::SetTextureRegenerator", false);
+        c.u32(xb::to_guest(const_cast<::ITextureRegenerator *>(static_cast<const ::ITextureRegenerator *>(a0)), IF_ITextureRegenerator));
+        c.run(X86B_RET_NONE);
+    }
+    auto Download(Rect_t * a0, int a1) -> void override {
+        xb::Call c(this, 0, 13, "ITexture::Download", false);
+        c.ptr(c.inout((void *)a0, sizeof(Rect_t) * (size_t)(1)));
+        c.u32((uint32_t)a1);
+        c.run(X86B_RET_NONE);
+    }
+    auto GetApproximateVidMemBytes() const -> int override {
+        xb::Call c(this, 0, 14, "ITexture::GetApproximateVidMemBytes", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto IsError() const -> bool override {
+        xb::Call c(this, 0, 15, "ITexture::IsError", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto IsVolumeTexture() const -> bool override {
+        xb::Call c(this, 0, 16, "ITexture::IsVolumeTexture", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto GetMappingDepth() const -> int override {
+        xb::Call c(this, 0, 17, "ITexture::GetMappingDepth", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto GetActualDepth() const -> int override {
+        xb::Call c(this, 0, 18, "ITexture::GetActualDepth", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto GetImageFormat() const -> ImageFormat override {
+        xb::Call c(this, 0, 19, "ITexture::GetImageFormat", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (ImageFormat)((int32_t)(r.u32));
+    }
+    auto GetNormalDecodeMode() const -> NormalDecodeMode_t override {
+        xb::Call c(this, 0, 20, "ITexture::GetNormalDecodeMode", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (NormalDecodeMode_t)((int32_t)(r.u32));
+    }
+    auto IsRenderTarget() const -> bool override {
+        xb::Call c(this, 0, 21, "ITexture::IsRenderTarget", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto IsCubeMap() const -> bool override {
+        xb::Call c(this, 0, 22, "ITexture::IsCubeMap", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto IsNormalMap() const -> bool override {
+        xb::Call c(this, 0, 23, "ITexture::IsNormalMap", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto IsProcedural() const -> bool override {
+        xb::Call c(this, 0, 24, "ITexture::IsProcedural", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto DeleteIfUnreferenced() -> void override {
+        xb::Call c(this, 0, 25, "ITexture::DeleteIfUnreferenced", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto SwapContents(ITexture * a0) -> void override {
+        xb::Call c(this, 0, 26, "ITexture::SwapContents", false);
+        c.u32(xb::to_guest(const_cast<::ITexture *>(static_cast<const ::ITexture *>(a0)), IF_ITexture));
+        c.run(X86B_RET_NONE);
+    }
+    auto GetFlags() const -> unsigned int override {
+        xb::Call c(this, 0, 27, "ITexture::GetFlags", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (unsigned int)((uint32_t)(r.u32));
+    }
+    auto ForceLODOverride(int a0) -> void override {
+        xb::Call c(this, 0, 28, "ITexture::ForceLODOverride", false);
+        c.u32((uint32_t)a0);
+        c.run(X86B_RET_NONE);
+    }
+    auto SaveToFile(const char * a0) -> bool override {
+        xb::Call c(this, 0, 29, "ITexture::SaveToFile", false);
+        c.ptr(c.str(a0));
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+};
+static void *make_host_ITexture(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_ITexture(g); *base = p; return static_cast<::ITexture *>(p); }
+static void destroy_host_ITexture(xb::HostProxy *base) { delete static_cast<HP_ITexture *>(base); }
+static xb::IfaceState kState_ITexture;
+const xb::IfaceInfo IF_ITexture = {"ITexture", 4, 1, kVT_ITexture, make_host_ITexture, destroy_host_ITexture, 0, nullptr, &kState_ITexture};
+
+// ==== ITextureRegenerator (g2h+h2g) ========================================
+static uint32_t g2h_ITextureRegenerator_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITextureRegenerator>(t, 0, "ITextureRegenerator::RegenerateTextureBits", false);
+    if (!self) return xb::bad_this(t, "ITextureRegenerator::RegenerateTextureBits", 12, xb::RET_NONE);
+    auto *p0 = xb::to_host<::ITexture>(xb::arg(t, 0), IF_ITexture);
+    auto *p1 = xb::to_host<::IVTFTexture>(xb::arg(t, 1), IF_IVTFTexture);
+    auto *p2 = xb::gptr<Rect_t>(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::ITextureRegenerator *>(self)->RegenerateTextureBits(p0, p1, p2);
+    XB_CATCH(t, "ITextureRegenerator::RegenerateTextureBits")
+    return 12;
+}
+static uint32_t g2h_ITextureRegenerator_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::ITextureRegenerator>(t, 0, "ITextureRegenerator::Release", false);
+    if (!self) return xb::bad_this(t, "ITextureRegenerator::Release", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::ITextureRegenerator *>(self)->Release();
+    XB_CATCH(t, "ITextureRegenerator::Release")
+    return 0;
+}
+static const xb::GuestSlot kSlots_ITextureRegenerator_0[] = {
+    {g2h_ITextureRegenerator_0_0, nullptr, "ITextureRegenerator::RegenerateTextureBits"},
+    {g2h_ITextureRegenerator_0_1, nullptr, "ITextureRegenerator::Release"},
+};
+static const xb::GuestVTable kVT_ITextureRegenerator[] = {{0, 2, kSlots_ITextureRegenerator_0}};
+struct HP_ITextureRegenerator final : public ::ITextureRegenerator, public xb::HostProxy {
+    explicit HP_ITextureRegenerator(x86b_gptr g) : xb::HostProxy(g, &IF_ITextureRegenerator) {}
+    ~HP_ITextureRegenerator() { host_proxy_destroyed(this, 0, -1); }
+    auto RegenerateTextureBits(ITexture * a0, IVTFTexture * a1, Rect_t * a2) -> void override {
+        xb::Call c(this, 0, 0, "ITextureRegenerator::RegenerateTextureBits", false);
+        c.u32(xb::to_guest(const_cast<::ITexture *>(static_cast<const ::ITexture *>(a0)), IF_ITexture));
+        c.u32(xb::to_guest(const_cast<::IVTFTexture *>(static_cast<const ::IVTFTexture *>(a1)), IF_IVTFTexture));
+        c.ptr(c.inout((void *)a2, sizeof(Rect_t) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto Release() -> void override {
+        xb::Call c(this, 0, 1, "ITextureRegenerator::Release", false);
+        c.run(X86B_RET_NONE);
+    }
+};
+static void *make_host_ITextureRegenerator(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_ITextureRegenerator(g); *base = p; return static_cast<::ITextureRegenerator *>(p); }
+static void destroy_host_ITextureRegenerator(xb::HostProxy *base) { delete static_cast<HP_ITextureRegenerator *>(base); }
+static xb::IfaceState kState_ITextureRegenerator;
+const xb::IfaceInfo IF_ITextureRegenerator = {"ITextureRegenerator", 4, 1, kVT_ITextureRegenerator, make_host_ITextureRegenerator, destroy_host_ITextureRegenerator, 0, nullptr, &kState_ITextureRegenerator};
+
+// ==== ITraceFilter (h2g) ========================================
+struct HP_ITraceFilter final : public ::ITraceFilter, public xb::HostProxy {
+    explicit HP_ITraceFilter(x86b_gptr g) : xb::HostProxy(g, &IF_ITraceFilter) {}
+    ~HP_ITraceFilter() { host_proxy_destroyed(this, 0, -1); }
+    auto ShouldHitEntity(IHandleEntity * a0, int a1) -> bool override {
+        xb::Call c(this, 0, 0, "ITraceFilter::ShouldHitEntity", false);
+        c.u32(xb::to_guest(const_cast<::IHandleEntity *>(static_cast<const ::IHandleEntity *>(a0)), IF_IHandleEntity));
+        c.u32((uint32_t)a1);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto GetTraceType() const -> TraceType_t override {
+        xb::Call c(this, 0, 1, "ITraceFilter::GetTraceType", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (TraceType_t)((int32_t)(r.u32));
+    }
+};
+static void *make_host_ITraceFilter(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_ITraceFilter(g); *base = p; return static_cast<::ITraceFilter *>(p); }
+static void destroy_host_ITraceFilter(xb::HostProxy *base) { delete static_cast<HP_ITraceFilter *>(base); }
+static xb::IfaceState kState_ITraceFilter;
+const xb::IfaceInfo IF_ITraceFilter = {"ITraceFilter", 4, 0, nullptr, make_host_ITraceFilter, destroy_host_ITraceFilter, 0, nullptr, &kState_ITraceFilter};
+
+// ==== IUniformRandomStream (g2h) ========================================
+static uint32_t g2h_IUniformRandomStream_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IUniformRandomStream>(t, 0, "IUniformRandomStream::SetSeed", false);
+    if (!self) return xb::bad_this(t, "IUniformRandomStream::SetSeed", 4, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IUniformRandomStream *>(self)->SetSeed((int)p0);
+    XB_CATCH(t, "IUniformRandomStream::SetSeed")
+    return 4;
+}
+static uint32_t g2h_IUniformRandomStream_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IUniformRandomStream>(t, 0, "IUniformRandomStream::RandomFloat", false);
+    if (!self) return xb::bad_this(t, "IUniformRandomStream::RandomFloat", 8, xb::RET_FLOAT);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::IUniformRandomStream *>(self)->RandomFloat((float)p0, (float)p1)));
+    XB_CATCH(t, "IUniformRandomStream::RandomFloat")
+    return 8;
+}
+static uint32_t g2h_IUniformRandomStream_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IUniformRandomStream>(t, 0, "IUniformRandomStream::RandomInt", false);
+    if (!self) return xb::bad_this(t, "IUniformRandomStream::RandomInt", 8, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IUniformRandomStream *>(self)->RandomInt((int)p0, (int)p1)));
+    XB_CATCH(t, "IUniformRandomStream::RandomInt")
+    return 8;
+}
+static uint32_t g2h_IUniformRandomStream_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IUniformRandomStream>(t, 0, "IUniformRandomStream::RandomFloatExp", false);
+    if (!self) return xb::bad_this(t, "IUniformRandomStream::RandomFloatExp", 12, xb::RET_FLOAT);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
+    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::IUniformRandomStream *>(self)->RandomFloatExp((float)p0, (float)p1, (float)p2)));
+    XB_CATCH(t, "IUniformRandomStream::RandomFloatExp")
+    return 12;
+}
+static const xb::GuestSlot kSlots_IUniformRandomStream_0[] = {
+    {g2h_IUniformRandomStream_0_0, nullptr, "IUniformRandomStream::SetSeed"},
+    {g2h_IUniformRandomStream_0_1, nullptr, "IUniformRandomStream::RandomFloat"},
+    {g2h_IUniformRandomStream_0_2, nullptr, "IUniformRandomStream::RandomInt"},
+    {g2h_IUniformRandomStream_0_3, nullptr, "IUniformRandomStream::RandomFloatExp"},
+};
+static const xb::GuestVTable kVT_IUniformRandomStream[] = {{0, 4, kSlots_IUniformRandomStream_0}};
+static xb::IfaceState kState_IUniformRandomStream;
+const xb::IfaceInfo IF_IUniformRandomStream = {"IUniformRandomStream", 4, 1, kVT_IUniformRandomStream, nullptr, nullptr, 0, nullptr, &kState_IUniformRandomStream};
+
 // ==== IUploadGameStats (g2h) ========================================
 static uint32_t g2h_IUploadGameStats_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IUploadGameStats>(t, 0, "IUploadGameStats::UploadGameStats", false);
@@ -928,7 +2318,7 @@ static uint32_t g2h_IVEngineClient_0_42(x86b_thread *t, void *) {
     auto *self = xb::self<::IVEngineClient>(t, 0, "IVEngineClient::GetBSPTreeQuery", false);
     if (!self) return xb::bad_this(t, "IVEngineClient::GetBSPTreeQuery", 0, xb::RET_U32);
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IVEngineClient013 *>(self)->GetBSPTreeQuery()), XB_TYPE("ISpatialQuery")));
+        xb::ret_u32(t, xb::to_guest(const_cast<::ISpatialQuery *>(static_cast<const ::ISpatialQuery *>((static_cast<::IVEngineClient013 *>(self)->GetBSPTreeQuery()))), IF_ISpatialQuery));
     XB_CATCH(t, "IVEngineClient::GetBSPTreeQuery")
     return 0;
 }
@@ -1209,7 +2599,7 @@ static uint32_t g2h_IVEngineClient_0_72(x86b_thread *t, void *) {
     auto *self = xb::self<::IVEngineClient>(t, 0, "IVEngineClient::GetNetChannelInfo", false);
     if (!self) return xb::bad_this(t, "IVEngineClient::GetNetChannelInfo", 0, xb::RET_U32);
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IVEngineClient013 *>(self)->GetNetChannelInfo()), XB_TYPE("INetChannelInfo")));
+        xb::ret_u32(t, xb::to_guest(const_cast<::INetChannelInfo *>(static_cast<const ::INetChannelInfo *>((static_cast<::IVEngineClient013 *>(self)->GetNetChannelInfo()))), IF_INetChannelInfo));
     XB_CATCH(t, "IVEngineClient::GetNetChannelInfo")
     return 0;
 }
@@ -1917,3268 +3307,5 @@ static const xb::GuestSlot kSlots_IVEngineClient_0[] = {
 static const xb::GuestVTable kVT_IVEngineClient[] = {{0, 139, kSlots_IVEngineClient_0}};
 static xb::IfaceState kState_IVEngineClient;
 const xb::IfaceInfo IF_IVEngineClient = {"IVEngineClient", 4, 1, kVT_IVEngineClient, nullptr, nullptr, 0, nullptr, &kState_IVEngineClient};
-
-// ==== IVEngineServer (g2h) ========================================
-static uint32_t g2h_IVEngineServer_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::ChangeLevel", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::ChangeLevel", 8, xb::RET_NONE);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->ChangeLevel((const char *)p0, (const char *)p1);
-    XB_CATCH(t, "IVEngineServer::ChangeLevel")
-    return 8;
-}
-static uint32_t g2h_IVEngineServer_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::IsMapValid", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::IsMapValid", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVEngineServer *>(self)->IsMapValid((const char *)p0)));
-    XB_CATCH(t, "IVEngineServer::IsMapValid")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::IsDedicatedServer", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::IsDedicatedServer", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVEngineServer *>(self)->IsDedicatedServer()) ? 1u : 0u);
-    XB_CATCH(t, "IVEngineServer::IsDedicatedServer")
-    return 0;
-}
-static uint32_t g2h_IVEngineServer_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::IsInEditMode", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::IsInEditMode", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVEngineServer *>(self)->IsInEditMode()));
-    XB_CATCH(t, "IVEngineServer::IsInEditMode")
-    return 0;
-}
-static uint32_t g2h_IVEngineServer_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::PrecacheModel", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::PrecacheModel", 8, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVEngineServer *>(self)->PrecacheModel((const char *)p0, (bool)p1)));
-    XB_CATCH(t, "IVEngineServer::PrecacheModel")
-    return 8;
-}
-static uint32_t g2h_IVEngineServer_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::PrecacheSentenceFile", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::PrecacheSentenceFile", 8, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVEngineServer *>(self)->PrecacheSentenceFile((const char *)p0, (bool)p1)));
-    XB_CATCH(t, "IVEngineServer::PrecacheSentenceFile")
-    return 8;
-}
-static uint32_t g2h_IVEngineServer_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::PrecacheDecal", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::PrecacheDecal", 8, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVEngineServer *>(self)->PrecacheDecal((const char *)p0, (bool)p1)));
-    XB_CATCH(t, "IVEngineServer::PrecacheDecal")
-    return 8;
-}
-static uint32_t g2h_IVEngineServer_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::PrecacheGeneric", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::PrecacheGeneric", 8, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVEngineServer *>(self)->PrecacheGeneric((const char *)p0, (bool)p1)));
-    XB_CATCH(t, "IVEngineServer::PrecacheGeneric")
-    return 8;
-}
-static uint32_t g2h_IVEngineServer_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::IsModelPrecached", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::IsModelPrecached", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVEngineServer *>(self)->IsModelPrecached((const char *)p0)) ? 1u : 0u);
-    XB_CATCH(t, "IVEngineServer::IsModelPrecached")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::IsDecalPrecached", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::IsDecalPrecached", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVEngineServer *>(self)->IsDecalPrecached((const char *)p0)) ? 1u : 0u);
-    XB_CATCH(t, "IVEngineServer::IsDecalPrecached")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::IsGenericPrecached", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::IsGenericPrecached", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVEngineServer *>(self)->IsGenericPrecached((const char *)p0)) ? 1u : 0u);
-    XB_CATCH(t, "IVEngineServer::IsGenericPrecached")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_11(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetClusterForOrigin", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::GetClusterForOrigin", 4, xb::RET_U32);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVEngineServer *>(self)->GetClusterForOrigin(*p0)));
-    XB_CATCH(t, "IVEngineServer::GetClusterForOrigin")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_12(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetPVSForCluster", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::GetPVSForCluster", 12, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto *p2 = xb::gptr<unsigned char>(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVEngineServer *>(self)->GetPVSForCluster((int)p0, (int)p1, p2)));
-    XB_CATCH(t, "IVEngineServer::GetPVSForCluster")
-    return 12;
-}
-static uint32_t g2h_IVEngineServer_0_13(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::CheckOriginInPVS", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::CheckOriginInPVS", 12, xb::RET_U32);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const unsigned char>(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVEngineServer *>(self)->CheckOriginInPVS(*p0, p1, (int)p2)) ? 1u : 0u);
-    XB_CATCH(t, "IVEngineServer::CheckOriginInPVS")
-    return 12;
-}
-static uint32_t g2h_IVEngineServer_0_14(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::CheckBoxInPVS", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::CheckBoxInPVS", 16, xb::RET_U32);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<const unsigned char>(xb::arg(t, 2));
-    auto p3 = (int32_t)(xb::arg(t, 3));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVEngineServer *>(self)->CheckBoxInPVS(*p0, *p1, p2, (int)p3)) ? 1u : 0u);
-    XB_CATCH(t, "IVEngineServer::CheckBoxInPVS")
-    return 16;
-}
-static uint32_t g2h_IVEngineServer_0_15(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetPlayerUserId", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::GetPlayerUserId", 4, xb::RET_U32);
-    auto *p0 = (const edict_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("edict_t"));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVEngineServer *>(self)->GetPlayerUserId(p0)));
-    XB_CATCH(t, "IVEngineServer::GetPlayerUserId")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_16(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetPlayerNetworkIDString", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::GetPlayerNetworkIDString", 4, xb::RET_U32);
-    auto *p0 = (const edict_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("edict_t"));
-    XB_TRY
-        { const char *r_ = static_cast<::IVEngineServer *>(self)->GetPlayerNetworkIDString(p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
-    XB_CATCH(t, "IVEngineServer::GetPlayerNetworkIDString")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_17(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetEntityCount", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::GetEntityCount", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVEngineServer *>(self)->GetEntityCount()));
-    XB_CATCH(t, "IVEngineServer::GetEntityCount")
-    return 0;
-}
-static uint32_t g2h_IVEngineServer_0_18(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::IndexOfEdict", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::IndexOfEdict", 4, xb::RET_U32);
-    auto *p0 = (const edict_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("edict_t"));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVEngineServer *>(self)->IndexOfEdict(p0)));
-    XB_CATCH(t, "IVEngineServer::IndexOfEdict")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_19(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::PEntityOfEntIndex", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::PEntityOfEntIndex", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IVEngineServer *>(self)->PEntityOfEntIndex((int)p0)), XB_TYPE("edict_t")));
-    XB_CATCH(t, "IVEngineServer::PEntityOfEntIndex")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_20(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetPlayerNetInfo", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::GetPlayerNetInfo", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IVEngineServer *>(self)->GetPlayerNetInfo((int)p0)), XB_TYPE("INetChannelInfo")));
-    XB_CATCH(t, "IVEngineServer::GetPlayerNetInfo")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_21(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::CreateEdict", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::CreateEdict", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IVEngineServer *>(self)->CreateEdict((int)p0)), XB_TYPE("edict_t")));
-    XB_CATCH(t, "IVEngineServer::CreateEdict")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_22(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::RemoveEdict", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::RemoveEdict", 4, xb::RET_NONE);
-    auto *p0 = (edict_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("edict_t"));
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->RemoveEdict(p0);
-    XB_CATCH(t, "IVEngineServer::RemoveEdict")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_23(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::PvAllocEntPrivateData", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::PvAllocEntPrivateData", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IVEngineServer *>(self)->PvAllocEntPrivateData((long)p0)), nullptr));
-    XB_CATCH(t, "IVEngineServer::PvAllocEntPrivateData")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_24(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::FreeEntPrivateData", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::FreeEntPrivateData", 4, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->FreeEntPrivateData(p0);
-    XB_CATCH(t, "IVEngineServer::FreeEntPrivateData")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_25(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::SaveAllocMemory", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::SaveAllocMemory", 8, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
-    auto p1 = (uint32_t)(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IVEngineServer *>(self)->SaveAllocMemory((size_t)p0, (size_t)p1)), nullptr));
-    XB_CATCH(t, "IVEngineServer::SaveAllocMemory")
-    return 8;
-}
-static uint32_t g2h_IVEngineServer_0_26(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::SaveFreeMemory", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::SaveFreeMemory", 4, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->SaveFreeMemory(p0);
-    XB_CATCH(t, "IVEngineServer::SaveFreeMemory")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_27(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::EmitAmbientSound", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::EmitAmbientSound", 32, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    const char *p2 = xb::gptr<const char>(xb::arg(t, 2));
-    float p3; { uint32_t w = xb::arg(t, 3); memcpy(&p3, &w, 4); }
-    auto p4 = (int32_t)(xb::arg(t, 4));
-    auto p5 = (int32_t)(xb::arg(t, 5));
-    auto p6 = (int32_t)(xb::arg(t, 6));
-    float p7; { uint32_t w = xb::arg(t, 7); memcpy(&p7, &w, 4); }
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->EmitAmbientSound((int)p0, *p1, (const char *)p2, (float)p3, (soundlevel_t)p4, (int)p5, (int)p6, (float)p7);
-    XB_CATCH(t, "IVEngineServer::EmitAmbientSound")
-    return 32;
-}
-static uint32_t g2h_IVEngineServer_0_28(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::FadeClientVolume", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::FadeClientVolume", 20, xb::RET_NONE);
-    auto *p0 = (const edict_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("edict_t"));
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
-    float p3; { uint32_t w = xb::arg(t, 3); memcpy(&p3, &w, 4); }
-    float p4; { uint32_t w = xb::arg(t, 4); memcpy(&p4, &w, 4); }
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->FadeClientVolume(p0, (float)p1, (float)p2, (float)p3, (float)p4);
-    XB_CATCH(t, "IVEngineServer::FadeClientVolume")
-    return 20;
-}
-static uint32_t g2h_IVEngineServer_0_29(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::SentenceGroupPick", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::SentenceGroupPick", 12, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = xb::gptr<char>(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVEngineServer *>(self)->SentenceGroupPick((int)p0, p1, (int)p2)));
-    XB_CATCH(t, "IVEngineServer::SentenceGroupPick")
-    return 12;
-}
-static uint32_t g2h_IVEngineServer_0_30(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::SentenceGroupPickSequential", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::SentenceGroupPickSequential", 20, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = xb::gptr<char>(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    auto p3 = (int32_t)(xb::arg(t, 3));
-    auto p4 = (int32_t)(xb::arg(t, 4));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVEngineServer *>(self)->SentenceGroupPickSequential((int)p0, p1, (int)p2, (int)p3, (int)p4)));
-    XB_CATCH(t, "IVEngineServer::SentenceGroupPickSequential")
-    return 20;
-}
-static uint32_t g2h_IVEngineServer_0_31(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::SentenceIndexFromName", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::SentenceIndexFromName", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVEngineServer *>(self)->SentenceIndexFromName((const char *)p0)));
-    XB_CATCH(t, "IVEngineServer::SentenceIndexFromName")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_32(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::SentenceNameFromIndex", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::SentenceNameFromIndex", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        { const char *r_ = static_cast<::IVEngineServer *>(self)->SentenceNameFromIndex((int)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
-    XB_CATCH(t, "IVEngineServer::SentenceNameFromIndex")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_33(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::SentenceGroupIndexFromName", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::SentenceGroupIndexFromName", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVEngineServer *>(self)->SentenceGroupIndexFromName((const char *)p0)));
-    XB_CATCH(t, "IVEngineServer::SentenceGroupIndexFromName")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_34(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::SentenceGroupNameFromIndex", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::SentenceGroupNameFromIndex", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        { const char *r_ = static_cast<::IVEngineServer *>(self)->SentenceGroupNameFromIndex((int)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
-    XB_CATCH(t, "IVEngineServer::SentenceGroupNameFromIndex")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_35(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::SentenceLength", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::SentenceLength", 4, xb::RET_FLOAT);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_fp(t, (double)(static_cast<::IVEngineServer *>(self)->SentenceLength((int)p0)));
-    XB_CATCH(t, "IVEngineServer::SentenceLength")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_36(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::ServerCommand", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::ServerCommand", 4, xb::RET_NONE);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->ServerCommand((const char *)p0);
-    XB_CATCH(t, "IVEngineServer::ServerCommand")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_37(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::ServerExecute", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::ServerExecute", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->ServerExecute();
-    XB_CATCH(t, "IVEngineServer::ServerExecute")
-    return 0;
-}
-static uint32_t g2h_IVEngineServer_0_38(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::ClientCommand", true);
-    if (!self) return xb::bad_this(t, "IVEngineServer::ClientCommand", 0, xb::RET_NONE);
-    auto *p0 = (edict_t *)xb::mirror_to_host(xb::arg(t, 1), XB_TYPE("edict_t"));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 2));
-    char fmtbuf_[4096];
-    xb::format_guest(fmtbuf_, sizeof(fmtbuf_), p1, t, 3);
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->ClientCommand(p0, "%s", fmtbuf_);
-    XB_CATCH(t, "IVEngineServer::ClientCommand")
-    return 0;
-}
-static uint32_t g2h_IVEngineServer_0_39(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::LightStyle", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::LightStyle", 8, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->LightStyle((int)p0, (const char *)p1);
-    XB_CATCH(t, "IVEngineServer::LightStyle")
-    return 8;
-}
-static uint32_t g2h_IVEngineServer_0_40(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::StaticDecal", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::StaticDecal", 20, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    auto p3 = (int32_t)(xb::arg(t, 3));
-    auto p4 = ((xb::arg(t, 4)) & 0xff) != 0;
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->StaticDecal(*p0, (int)p1, (int)p2, (int)p3, (bool)p4);
-    XB_CATCH(t, "IVEngineServer::StaticDecal")
-    return 20;
-}
-static std::atomic<uint32_t> n_u_IVEngineServer_0_41{0};
-static const xb::UnsupportedInfo u_IVEngineServer_0_41 = {"IVEngineServer", "Message_DetermineMulticastRecipients", "param 2 playerbits (CBitVec<255> &): CBitVec<255> with different layout: template CBitVec<255>", 41, 12, xb::RET_NONE, false, &n_u_IVEngineServer_0_41};
-static uint32_t g2h_IVEngineServer_0_42(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::EntityMessageBegin", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::EntityMessageBegin", 12, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = (ServerClass *)xb::mirror_to_host(xb::arg(t, 1), XB_TYPE("ServerClass"));
-    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
-    XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IVEngineServer *>(self)->EntityMessageBegin((int)p0, p1, (bool)p2)), XB_TYPE("bf_write")));
-    XB_CATCH(t, "IVEngineServer::EntityMessageBegin")
-    return 12;
-}
-static uint32_t g2h_IVEngineServer_0_43(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::UserMessageBegin", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::UserMessageBegin", 8, xb::RET_U32);
-    auto *p0 = xb::to_host<::IRecipientFilter>(xb::arg(t, 0), IF_IRecipientFilter);
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IVEngineServer *>(self)->UserMessageBegin(p0, (int)p1)), XB_TYPE("bf_write")));
-    XB_CATCH(t, "IVEngineServer::UserMessageBegin")
-    return 8;
-}
-static uint32_t g2h_IVEngineServer_0_44(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::MessageEnd", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::MessageEnd", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->MessageEnd();
-    XB_CATCH(t, "IVEngineServer::MessageEnd")
-    return 0;
-}
-static uint32_t g2h_IVEngineServer_0_45(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::ClientPrintf", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::ClientPrintf", 8, xb::RET_NONE);
-    auto *p0 = (edict_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("edict_t"));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->ClientPrintf(p0, (const char *)p1);
-    XB_CATCH(t, "IVEngineServer::ClientPrintf")
-    return 8;
-}
-static uint32_t g2h_IVEngineServer_0_46(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::Con_NPrintf", true);
-    if (!self) return xb::bad_this(t, "IVEngineServer::Con_NPrintf", 0, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 1));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 2));
-    char fmtbuf_[4096];
-    xb::format_guest(fmtbuf_, sizeof(fmtbuf_), p1, t, 3);
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->Con_NPrintf((int)p0, "%s", fmtbuf_);
-    XB_CATCH(t, "IVEngineServer::Con_NPrintf")
-    return 0;
-}
-static uint32_t g2h_IVEngineServer_0_47(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::Con_NXPrintf", true);
-    if (!self) return xb::bad_this(t, "IVEngineServer::Con_NXPrintf", 0, xb::RET_NONE);
-    auto p0 = (const struct con_nprint_s *)xb::opaque_to_host(xb::arg(t, 1), XB_TYPE("con_nprint_s"));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 2));
-    char fmtbuf_[4096];
-    xb::format_guest(fmtbuf_, sizeof(fmtbuf_), p1, t, 3);
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->Con_NXPrintf(p0, "%s", fmtbuf_);
-    XB_CATCH(t, "IVEngineServer::Con_NXPrintf")
-    return 0;
-}
-static uint32_t g2h_IVEngineServer_0_48(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::SetView", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::SetView", 8, xb::RET_NONE);
-    auto *p0 = (const edict_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("edict_t"));
-    auto *p1 = (const edict_t *)xb::mirror_to_host(xb::arg(t, 1), XB_TYPE("edict_t"));
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->SetView(p0, p1);
-    XB_CATCH(t, "IVEngineServer::SetView")
-    return 8;
-}
-static uint32_t g2h_IVEngineServer_0_49(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::Time", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::Time", 0, xb::RET_FLOAT);
-    XB_TRY
-        xb::ret_fp(t, (double)(static_cast<::IVEngineServer *>(self)->Time()));
-    XB_CATCH(t, "IVEngineServer::Time")
-    return 0;
-}
-static uint32_t g2h_IVEngineServer_0_50(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::CrosshairAngle", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::CrosshairAngle", 12, xb::RET_NONE);
-    auto *p0 = (const edict_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("edict_t"));
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->CrosshairAngle(p0, (float)p1, (float)p2);
-    XB_CATCH(t, "IVEngineServer::CrosshairAngle")
-    return 12;
-}
-static uint32_t g2h_IVEngineServer_0_51(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetGameDir", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::GetGameDir", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<char>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->GetGameDir(p0, (int)p1);
-    XB_CATCH(t, "IVEngineServer::GetGameDir")
-    return 8;
-}
-static uint32_t g2h_IVEngineServer_0_52(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::CompareFileTime", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::CompareFileTime", 12, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<int>(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVEngineServer *>(self)->CompareFileTime((const char *)p0, (const char *)p1, p2)));
-    XB_CATCH(t, "IVEngineServer::CompareFileTime")
-    return 12;
-}
-static uint32_t g2h_IVEngineServer_0_53(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::LockNetworkStringTables", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::LockNetworkStringTables", 4, xb::RET_U32);
-    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVEngineServer *>(self)->LockNetworkStringTables((bool)p0)) ? 1u : 0u);
-    XB_CATCH(t, "IVEngineServer::LockNetworkStringTables")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_54(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::CreateFakeClient", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::CreateFakeClient", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IVEngineServer *>(self)->CreateFakeClient((const char *)p0)), XB_TYPE("edict_t")));
-    XB_CATCH(t, "IVEngineServer::CreateFakeClient")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_55(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetClientConVarValue", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::GetClientConVarValue", 8, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    XB_TRY
-        { const char *r_ = static_cast<::IVEngineServer *>(self)->GetClientConVarValue((int)p0, (const char *)p1); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
-    XB_CATCH(t, "IVEngineServer::GetClientConVarValue")
-    return 8;
-}
-static uint32_t g2h_IVEngineServer_0_56(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::ParseFile", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::ParseFile", 12, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<char>(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    XB_TRY
-        { const char *r_ = static_cast<::IVEngineServer *>(self)->ParseFile((const char *)p0, p1, (int)p2); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
-    XB_CATCH(t, "IVEngineServer::ParseFile")
-    return 12;
-}
-static uint32_t g2h_IVEngineServer_0_57(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::CopyFile", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::CopyFile", 8, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVEngineServer *>(self)->CopyFile((const char *)p0, (const char *)p1)) ? 1u : 0u);
-    XB_CATCH(t, "IVEngineServer::CopyFile")
-    return 8;
-}
-static uint32_t g2h_IVEngineServer_0_58(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::ResetPVS", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::ResetPVS", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<byte>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->ResetPVS(p0, (int)p1);
-    XB_CATCH(t, "IVEngineServer::ResetPVS")
-    return 8;
-}
-static uint32_t g2h_IVEngineServer_0_59(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::AddOriginToPVS", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::AddOriginToPVS", 4, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->AddOriginToPVS(*p0);
-    XB_CATCH(t, "IVEngineServer::AddOriginToPVS")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_60(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::SetAreaPortalState", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::SetAreaPortalState", 8, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->SetAreaPortalState((int)p0, (int)p1);
-    XB_CATCH(t, "IVEngineServer::SetAreaPortalState")
-    return 8;
-}
-static uint32_t g2h_IVEngineServer_0_61(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::PlaybackTempEntity", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::PlaybackTempEntity", 20, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IRecipientFilter>(xb::arg(t, 0), IF_IRecipientFilter);
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    auto p2 = (const void *)xb::opaque_to_host(xb::arg(t, 2), nullptr);
-    auto *p3 = (const SendTable *)xb::mirror_to_host(xb::arg(t, 3), XB_TYPE("SendTable"));
-    auto p4 = (int32_t)(xb::arg(t, 4));
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->PlaybackTempEntity(*p0, (float)p1, p2, p3, (int)p4);
-    XB_CATCH(t, "IVEngineServer::PlaybackTempEntity")
-    return 20;
-}
-static uint32_t g2h_IVEngineServer_0_62(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::CheckHeadnodeVisible", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::CheckHeadnodeVisible", 12, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const byte>(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVEngineServer *>(self)->CheckHeadnodeVisible((int)p0, p1, (int)p2)));
-    XB_CATCH(t, "IVEngineServer::CheckHeadnodeVisible")
-    return 12;
-}
-static uint32_t g2h_IVEngineServer_0_63(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::CheckAreasConnected", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::CheckAreasConnected", 8, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVEngineServer *>(self)->CheckAreasConnected((int)p0, (int)p1)));
-    XB_CATCH(t, "IVEngineServer::CheckAreasConnected")
-    return 8;
-}
-static uint32_t g2h_IVEngineServer_0_64(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetArea", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::GetArea", 4, xb::RET_U32);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVEngineServer *>(self)->GetArea(*p0)));
-    XB_CATCH(t, "IVEngineServer::GetArea")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_65(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetAreaBits", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::GetAreaBits", 12, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = xb::gptr<unsigned char>(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->GetAreaBits((int)p0, p1, (int)p2);
-    XB_CATCH(t, "IVEngineServer::GetAreaBits")
-    return 12;
-}
-static uint32_t g2h_IVEngineServer_0_66(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetAreaPortalPlane", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::GetAreaPortalPlane", 12, xb::RET_U32);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto *p2 = xb::gptr<VPlane>(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVEngineServer *>(self)->GetAreaPortalPlane(*p0, (int)p1, p2)) ? 1u : 0u);
-    XB_CATCH(t, "IVEngineServer::GetAreaPortalPlane")
-    return 12;
-}
-static uint32_t g2h_IVEngineServer_0_67(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::LoadGameState", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::LoadGameState", 8, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVEngineServer *>(self)->LoadGameState((const char *)p0, (bool)p1)) ? 1u : 0u);
-    XB_CATCH(t, "IVEngineServer::LoadGameState")
-    return 8;
-}
-static uint32_t g2h_IVEngineServer_0_68(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::LoadAdjacentEnts", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::LoadAdjacentEnts", 8, xb::RET_NONE);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->LoadAdjacentEnts((const char *)p0, (const char *)p1);
-    XB_CATCH(t, "IVEngineServer::LoadAdjacentEnts")
-    return 8;
-}
-static uint32_t g2h_IVEngineServer_0_69(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::ClearSaveDir", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::ClearSaveDir", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->ClearSaveDir();
-    XB_CATCH(t, "IVEngineServer::ClearSaveDir")
-    return 0;
-}
-static uint32_t g2h_IVEngineServer_0_70(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetMapEntitiesString", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::GetMapEntitiesString", 0, xb::RET_U32);
-    XB_TRY
-        { const char *r_ = static_cast<::IVEngineServer *>(self)->GetMapEntitiesString(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
-    XB_CATCH(t, "IVEngineServer::GetMapEntitiesString")
-    return 0;
-}
-static uint32_t g2h_IVEngineServer_0_71(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::TextMessageGet", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::TextMessageGet", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IVEngineServer *>(self)->TextMessageGet((const char *)p0)), XB_TYPE("client_textmessage_t")));
-    XB_CATCH(t, "IVEngineServer::TextMessageGet")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_72(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::LogPrint", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::LogPrint", 4, xb::RET_NONE);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->LogPrint((const char *)p0);
-    XB_CATCH(t, "IVEngineServer::LogPrint")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_73(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::BuildEntityClusterList", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::BuildEntityClusterList", 8, xb::RET_NONE);
-    auto *p0 = (edict_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("edict_t"));
-    auto *p1 = (PVSInfo_t *)xb::mirror_to_host(xb::arg(t, 1), XB_TYPE("PVSInfo_t"));
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->BuildEntityClusterList(p0, p1);
-    XB_CATCH(t, "IVEngineServer::BuildEntityClusterList")
-    return 8;
-}
-static uint32_t g2h_IVEngineServer_0_74(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::SolidMoved", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::SolidMoved", 16, xb::RET_NONE);
-    auto *p0 = (edict_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("edict_t"));
-    auto *p1 = xb::to_host<::ICollideable>(xb::arg(t, 1), IF_ICollideable);
-    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
-    auto p3 = ((xb::arg(t, 3)) & 0xff) != 0;
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->SolidMoved(p0, p1, p2, (bool)p3);
-    XB_CATCH(t, "IVEngineServer::SolidMoved")
-    return 16;
-}
-static uint32_t g2h_IVEngineServer_0_75(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::TriggerMoved", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::TriggerMoved", 8, xb::RET_NONE);
-    auto *p0 = (edict_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("edict_t"));
-    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->TriggerMoved(p0, (bool)p1);
-    XB_CATCH(t, "IVEngineServer::TriggerMoved")
-    return 8;
-}
-static uint32_t g2h_IVEngineServer_0_76(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::CreateSpatialPartition", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::CreateSpatialPartition", 8, xb::RET_U32);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::ISpatialPartition *>(static_cast<const ::ISpatialPartition *>((static_cast<::IVEngineServer *>(self)->CreateSpatialPartition(*p0, *p1)))), IF_ISpatialPartition));
-    XB_CATCH(t, "IVEngineServer::CreateSpatialPartition")
-    return 8;
-}
-static uint32_t g2h_IVEngineServer_0_77(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::DestroySpatialPartition", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::DestroySpatialPartition", 4, xb::RET_NONE);
-    auto *p0 = xb::to_host<::ISpatialPartition>(xb::arg(t, 0), IF_ISpatialPartition);
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->DestroySpatialPartition(p0);
-    XB_CATCH(t, "IVEngineServer::DestroySpatialPartition")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_78(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::DrawMapToScratchPad", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::DrawMapToScratchPad", 8, xb::RET_NONE);
-    auto p0 = (IScratchPad3D *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("IScratchPad3D"));
-    auto p1 = (uint32_t)(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->DrawMapToScratchPad(p0, (unsigned long)p1);
-    XB_CATCH(t, "IVEngineServer::DrawMapToScratchPad")
-    return 8;
-}
-static std::atomic<uint32_t> n_u_IVEngineServer_0_79{0};
-static const xb::UnsupportedInfo u_IVEngineServer_0_79 = {"IVEngineServer", "GetEntityTransmitBitsForClient", "return const CBitVec<(1 << 11)> *: uninstantiated template CBitVec<2048>", 79, 4, xb::RET_U32, false, &n_u_IVEngineServer_0_79};
-static uint32_t g2h_IVEngineServer_0_80(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::IsPaused", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::IsPaused", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVEngineServer *>(self)->IsPaused()) ? 1u : 0u);
-    XB_CATCH(t, "IVEngineServer::IsPaused")
-    return 0;
-}
-static uint32_t g2h_IVEngineServer_0_81(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::ForceExactFile", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::ForceExactFile", 4, xb::RET_NONE);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->ForceExactFile((const char *)p0);
-    XB_CATCH(t, "IVEngineServer::ForceExactFile")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_82(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::ForceModelBounds", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::ForceModelBounds", 12, xb::RET_NONE);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->ForceModelBounds((const char *)p0, *p1, *p2);
-    XB_CATCH(t, "IVEngineServer::ForceModelBounds")
-    return 12;
-}
-static uint32_t g2h_IVEngineServer_0_83(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::ClearSaveDirAfterClientLoad", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::ClearSaveDirAfterClientLoad", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->ClearSaveDirAfterClientLoad();
-    XB_CATCH(t, "IVEngineServer::ClearSaveDirAfterClientLoad")
-    return 0;
-}
-static uint32_t g2h_IVEngineServer_0_84(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::SetFakeClientConVarValue", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::SetFakeClientConVarValue", 12, xb::RET_NONE);
-    auto *p0 = (edict_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("edict_t"));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    const char *p2 = xb::gptr<const char>(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->SetFakeClientConVarValue(p0, (const char *)p1, (const char *)p2);
-    XB_CATCH(t, "IVEngineServer::SetFakeClientConVarValue")
-    return 12;
-}
-static uint32_t g2h_IVEngineServer_0_85(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::ForceSimpleMaterial", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::ForceSimpleMaterial", 4, xb::RET_NONE);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->ForceSimpleMaterial((const char *)p0);
-    XB_CATCH(t, "IVEngineServer::ForceSimpleMaterial")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_86(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::IsInCommentaryMode", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::IsInCommentaryMode", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVEngineServer *>(self)->IsInCommentaryMode()));
-    XB_CATCH(t, "IVEngineServer::IsInCommentaryMode")
-    return 0;
-}
-static uint32_t g2h_IVEngineServer_0_87(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::SetAreaPortalStates", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::SetAreaPortalStates", 12, xb::RET_NONE);
-    auto *p0 = xb::gptr<const int>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const int>(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->SetAreaPortalStates(p0, p1, (int)p2);
-    XB_CATCH(t, "IVEngineServer::SetAreaPortalStates")
-    return 12;
-}
-static uint32_t g2h_IVEngineServer_0_88(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::NotifyEdictFlagsChange", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::NotifyEdictFlagsChange", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->NotifyEdictFlagsChange((int)p0);
-    XB_CATCH(t, "IVEngineServer::NotifyEdictFlagsChange")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_89(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetPrevCheckTransmitInfo", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::GetPrevCheckTransmitInfo", 4, xb::RET_U32);
-    auto *p0 = (edict_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("edict_t"));
-    XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IVEngineServer *>(self)->GetPrevCheckTransmitInfo(p0)), XB_TYPE("CCheckTransmitInfo")));
-    XB_CATCH(t, "IVEngineServer::GetPrevCheckTransmitInfo")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_90(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetSharedEdictChangeInfo", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::GetSharedEdictChangeInfo", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IVEngineServer *>(self)->GetSharedEdictChangeInfo()), XB_TYPE("CSharedEdictChangeInfo")));
-    XB_CATCH(t, "IVEngineServer::GetSharedEdictChangeInfo")
-    return 0;
-}
-static uint32_t g2h_IVEngineServer_0_91(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::AllowImmediateEdictReuse", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::AllowImmediateEdictReuse", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->AllowImmediateEdictReuse();
-    XB_CATCH(t, "IVEngineServer::AllowImmediateEdictReuse")
-    return 0;
-}
-static uint32_t g2h_IVEngineServer_0_92(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::IsInternalBuild", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::IsInternalBuild", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVEngineServer *>(self)->IsInternalBuild()) ? 1u : 0u);
-    XB_CATCH(t, "IVEngineServer::IsInternalBuild")
-    return 0;
-}
-static uint32_t g2h_IVEngineServer_0_93(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetChangeAccessor", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::GetChangeAccessor", 4, xb::RET_U32);
-    auto *p0 = (const edict_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("edict_t"));
-    XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IVEngineServer *>(self)->GetChangeAccessor(p0)), XB_TYPE("IChangeInfoAccessor")));
-    XB_CATCH(t, "IVEngineServer::GetChangeAccessor")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_94(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetMostRecentlyLoadedFileName", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::GetMostRecentlyLoadedFileName", 0, xb::RET_U32);
-    XB_TRY
-        { const char *r_ = static_cast<::IVEngineServer *>(self)->GetMostRecentlyLoadedFileName(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
-    XB_CATCH(t, "IVEngineServer::GetMostRecentlyLoadedFileName")
-    return 0;
-}
-static uint32_t g2h_IVEngineServer_0_95(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetSaveFileName", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::GetSaveFileName", 0, xb::RET_U32);
-    XB_TRY
-        { const char *r_ = static_cast<::IVEngineServer *>(self)->GetSaveFileName(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
-    XB_CATCH(t, "IVEngineServer::GetSaveFileName")
-    return 0;
-}
-static uint32_t g2h_IVEngineServer_0_96(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::MultiplayerEndGame", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::MultiplayerEndGame", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->MultiplayerEndGame();
-    XB_CATCH(t, "IVEngineServer::MultiplayerEndGame")
-    return 0;
-}
-static uint32_t g2h_IVEngineServer_0_97(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::ChangeTeam", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::ChangeTeam", 4, xb::RET_NONE);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->ChangeTeam((const char *)p0);
-    XB_CATCH(t, "IVEngineServer::ChangeTeam")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_98(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::CleanUpEntityClusterList", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::CleanUpEntityClusterList", 4, xb::RET_NONE);
-    auto *p0 = (PVSInfo_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("PVSInfo_t"));
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->CleanUpEntityClusterList(p0);
-    XB_CATCH(t, "IVEngineServer::CleanUpEntityClusterList")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_99(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::SetAchievementMgr", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::SetAchievementMgr", 4, xb::RET_NONE);
-    auto p0 = (IAchievementMgr *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("IAchievementMgr"));
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->SetAchievementMgr(p0);
-    XB_CATCH(t, "IVEngineServer::SetAchievementMgr")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_100(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetAchievementMgr", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::GetAchievementMgr", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IVEngineServer *>(self)->GetAchievementMgr()), XB_TYPE("IAchievementMgr")));
-    XB_CATCH(t, "IVEngineServer::GetAchievementMgr")
-    return 0;
-}
-static uint32_t g2h_IVEngineServer_0_101(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetAppID", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::GetAppID", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVEngineServer *>(self)->GetAppID()));
-    XB_CATCH(t, "IVEngineServer::GetAppID")
-    return 0;
-}
-static uint32_t g2h_IVEngineServer_0_102(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::IsLowViolence", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::IsLowViolence", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVEngineServer *>(self)->IsLowViolence()) ? 1u : 0u);
-    XB_CATCH(t, "IVEngineServer::IsLowViolence")
-    return 0;
-}
-static uint32_t g2h_IVEngineServer_0_103(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::StartQueryCvarValue", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::StartQueryCvarValue", 8, xb::RET_U32);
-    auto *p0 = (edict_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("edict_t"));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVEngineServer *>(self)->StartQueryCvarValue(p0, (const char *)p1)));
-    XB_CATCH(t, "IVEngineServer::StartQueryCvarValue")
-    return 8;
-}
-static uint32_t g2h_IVEngineServer_0_104(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::InsertServerCommand", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::InsertServerCommand", 4, xb::RET_NONE);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->InsertServerCommand((const char *)p0);
-    XB_CATCH(t, "IVEngineServer::InsertServerCommand")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_105(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetPlayerInfo", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::GetPlayerInfo", 8, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = xb::gptr<player_info_t>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVEngineServer *>(self)->GetPlayerInfo((int)p0, p1)) ? 1u : 0u);
-    XB_CATCH(t, "IVEngineServer::GetPlayerInfo")
-    return 8;
-}
-static uint32_t g2h_IVEngineServer_0_106(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::IsClientFullyAuthenticated", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::IsClientFullyAuthenticated", 4, xb::RET_U32);
-    auto *p0 = (edict_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("edict_t"));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVEngineServer *>(self)->IsClientFullyAuthenticated(p0)) ? 1u : 0u);
-    XB_CATCH(t, "IVEngineServer::IsClientFullyAuthenticated")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_107(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::SetDedicatedServerBenchmarkMode", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::SetDedicatedServerBenchmarkMode", 4, xb::RET_NONE);
-    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->SetDedicatedServerBenchmarkMode((bool)p0);
-    XB_CATCH(t, "IVEngineServer::SetDedicatedServerBenchmarkMode")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_108(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::SetGamestatsData", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::SetGamestatsData", 4, xb::RET_NONE);
-    auto p0 = (CGamestatsData *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CGamestatsData"));
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->SetGamestatsData(p0);
-    XB_CATCH(t, "IVEngineServer::SetGamestatsData")
-    return 4;
-}
-static uint32_t g2h_IVEngineServer_0_109(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetGamestatsData", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::GetGamestatsData", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IVEngineServer *>(self)->GetGamestatsData()), XB_TYPE("CGamestatsData")));
-    XB_CATCH(t, "IVEngineServer::GetGamestatsData")
-    return 0;
-}
-static std::atomic<uint32_t> n_u_IVEngineServer_0_110{0};
-static const xb::UnsupportedInfo u_IVEngineServer_0_110 = {"IVEngineServer", "GetClientSteamID", "return const CSteamID *: CSteamID complete on one side only", 110, 4, xb::RET_U32, false, &n_u_IVEngineServer_0_110};
-static std::atomic<uint32_t> n_u_IVEngineServer_0_111{0};
-static const xb::UnsupportedInfo u_IVEngineServer_0_111 = {"IVEngineServer", "GetGameServerSteamID", "return const CSteamID *: CSteamID complete on one side only", 111, 0, xb::RET_U32, false, &n_u_IVEngineServer_0_111};
-static uint32_t g2h_IVEngineServer_0_112(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::ClientCommandKeyValues", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::ClientCommandKeyValues", 8, xb::RET_NONE);
-    auto *p0 = (edict_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("edict_t"));
-    x86b_gptr p1_g = xb::arg(t, 1);
-    ::KeyValues *p1 = xbsdk::kv_to_host(p1_g);
-    XB_TRY
-        static_cast<::IVEngineServer *>(self)->ClientCommandKeyValues(p0, p1);
-        xbsdk::kv_free_guest(p1_g);
-    XB_CATCH(t, "IVEngineServer::ClientCommandKeyValues")
-    return 8;
-}
-static std::atomic<uint32_t> n_u_IVEngineServer_0_113{0};
-static const xb::UnsupportedInfo u_IVEngineServer_0_113 = {"IVEngineServer", "GetClientSteamIDByPlayerIndex", "return const CSteamID *: CSteamID complete on one side only", 113, 4, xb::RET_U32, false, &n_u_IVEngineServer_0_113};
-static uint32_t g2h_IVEngineServer_0_114(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetClusterCount", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::GetClusterCount", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVEngineServer *>(self)->GetClusterCount()));
-    XB_CATCH(t, "IVEngineServer::GetClusterCount")
-    return 0;
-}
-static uint32_t g2h_IVEngineServer_0_115(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetAllClusterBounds", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::GetAllClusterBounds", 8, xb::RET_U32);
-    auto *p0 = xb::gptr<bbox_t>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVEngineServer *>(self)->GetAllClusterBounds(p0, (int)p1)));
-    XB_CATCH(t, "IVEngineServer::GetAllClusterBounds")
-    return 8;
-}
-static uint32_t g2h_IVEngineServer_0_116(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::CreateFakeClientEx", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::CreateFakeClientEx", 8, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
-    XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IVEngineServer *>(self)->CreateFakeClientEx((const char *)p0, (bool)p1)), XB_TYPE("edict_t")));
-    XB_CATCH(t, "IVEngineServer::CreateFakeClientEx")
-    return 8;
-}
-static uint32_t g2h_IVEngineServer_0_117(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetServerVersion", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::GetServerVersion", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVEngineServer *>(self)->GetServerVersion()));
-    XB_CATCH(t, "IVEngineServer::GetServerVersion")
-    return 0;
-}
-static uint32_t g2h_IVEngineServer_0_118(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetServerTime", false);
-    if (!self) return xb::bad_this(t, "IVEngineServer::GetServerTime", 0, xb::RET_FLOAT);
-    XB_TRY
-        xb::ret_fp(t, (double)(static_cast<::IVEngineServer *>(self)->GetServerTime()));
-    XB_CATCH(t, "IVEngineServer::GetServerTime")
-    return 0;
-}
-static const xb::GuestSlot kSlots_IVEngineServer_0[] = {
-    {g2h_IVEngineServer_0_0, nullptr, "IVEngineServer::ChangeLevel"},
-    {g2h_IVEngineServer_0_1, nullptr, "IVEngineServer::IsMapValid"},
-    {g2h_IVEngineServer_0_2, nullptr, "IVEngineServer::IsDedicatedServer"},
-    {g2h_IVEngineServer_0_3, nullptr, "IVEngineServer::IsInEditMode"},
-    {g2h_IVEngineServer_0_4, nullptr, "IVEngineServer::PrecacheModel"},
-    {g2h_IVEngineServer_0_5, nullptr, "IVEngineServer::PrecacheSentenceFile"},
-    {g2h_IVEngineServer_0_6, nullptr, "IVEngineServer::PrecacheDecal"},
-    {g2h_IVEngineServer_0_7, nullptr, "IVEngineServer::PrecacheGeneric"},
-    {g2h_IVEngineServer_0_8, nullptr, "IVEngineServer::IsModelPrecached"},
-    {g2h_IVEngineServer_0_9, nullptr, "IVEngineServer::IsDecalPrecached"},
-    {g2h_IVEngineServer_0_10, nullptr, "IVEngineServer::IsGenericPrecached"},
-    {g2h_IVEngineServer_0_11, nullptr, "IVEngineServer::GetClusterForOrigin"},
-    {g2h_IVEngineServer_0_12, nullptr, "IVEngineServer::GetPVSForCluster"},
-    {g2h_IVEngineServer_0_13, nullptr, "IVEngineServer::CheckOriginInPVS"},
-    {g2h_IVEngineServer_0_14, nullptr, "IVEngineServer::CheckBoxInPVS"},
-    {g2h_IVEngineServer_0_15, nullptr, "IVEngineServer::GetPlayerUserId"},
-    {g2h_IVEngineServer_0_16, nullptr, "IVEngineServer::GetPlayerNetworkIDString"},
-    {g2h_IVEngineServer_0_17, nullptr, "IVEngineServer::GetEntityCount"},
-    {g2h_IVEngineServer_0_18, nullptr, "IVEngineServer::IndexOfEdict"},
-    {g2h_IVEngineServer_0_19, nullptr, "IVEngineServer::PEntityOfEntIndex"},
-    {g2h_IVEngineServer_0_20, nullptr, "IVEngineServer::GetPlayerNetInfo"},
-    {g2h_IVEngineServer_0_21, nullptr, "IVEngineServer::CreateEdict"},
-    {g2h_IVEngineServer_0_22, nullptr, "IVEngineServer::RemoveEdict"},
-    {g2h_IVEngineServer_0_23, nullptr, "IVEngineServer::PvAllocEntPrivateData"},
-    {g2h_IVEngineServer_0_24, nullptr, "IVEngineServer::FreeEntPrivateData"},
-    {g2h_IVEngineServer_0_25, nullptr, "IVEngineServer::SaveAllocMemory"},
-    {g2h_IVEngineServer_0_26, nullptr, "IVEngineServer::SaveFreeMemory"},
-    {g2h_IVEngineServer_0_27, nullptr, "IVEngineServer::EmitAmbientSound"},
-    {g2h_IVEngineServer_0_28, nullptr, "IVEngineServer::FadeClientVolume"},
-    {g2h_IVEngineServer_0_29, nullptr, "IVEngineServer::SentenceGroupPick"},
-    {g2h_IVEngineServer_0_30, nullptr, "IVEngineServer::SentenceGroupPickSequential"},
-    {g2h_IVEngineServer_0_31, nullptr, "IVEngineServer::SentenceIndexFromName"},
-    {g2h_IVEngineServer_0_32, nullptr, "IVEngineServer::SentenceNameFromIndex"},
-    {g2h_IVEngineServer_0_33, nullptr, "IVEngineServer::SentenceGroupIndexFromName"},
-    {g2h_IVEngineServer_0_34, nullptr, "IVEngineServer::SentenceGroupNameFromIndex"},
-    {g2h_IVEngineServer_0_35, nullptr, "IVEngineServer::SentenceLength"},
-    {g2h_IVEngineServer_0_36, nullptr, "IVEngineServer::ServerCommand"},
-    {g2h_IVEngineServer_0_37, nullptr, "IVEngineServer::ServerExecute"},
-    {g2h_IVEngineServer_0_38, nullptr, "IVEngineServer::ClientCommand"},
-    {g2h_IVEngineServer_0_39, nullptr, "IVEngineServer::LightStyle"},
-    {g2h_IVEngineServer_0_40, nullptr, "IVEngineServer::StaticDecal"},
-    {xb::g2h_unsupported, &u_IVEngineServer_0_41, "IVEngineServer::Message_DetermineMulticastRecipients"},
-    {g2h_IVEngineServer_0_42, nullptr, "IVEngineServer::EntityMessageBegin"},
-    {g2h_IVEngineServer_0_43, nullptr, "IVEngineServer::UserMessageBegin"},
-    {g2h_IVEngineServer_0_44, nullptr, "IVEngineServer::MessageEnd"},
-    {g2h_IVEngineServer_0_45, nullptr, "IVEngineServer::ClientPrintf"},
-    {g2h_IVEngineServer_0_46, nullptr, "IVEngineServer::Con_NPrintf"},
-    {g2h_IVEngineServer_0_47, nullptr, "IVEngineServer::Con_NXPrintf"},
-    {g2h_IVEngineServer_0_48, nullptr, "IVEngineServer::SetView"},
-    {g2h_IVEngineServer_0_49, nullptr, "IVEngineServer::Time"},
-    {g2h_IVEngineServer_0_50, nullptr, "IVEngineServer::CrosshairAngle"},
-    {g2h_IVEngineServer_0_51, nullptr, "IVEngineServer::GetGameDir"},
-    {g2h_IVEngineServer_0_52, nullptr, "IVEngineServer::CompareFileTime"},
-    {g2h_IVEngineServer_0_53, nullptr, "IVEngineServer::LockNetworkStringTables"},
-    {g2h_IVEngineServer_0_54, nullptr, "IVEngineServer::CreateFakeClient"},
-    {g2h_IVEngineServer_0_55, nullptr, "IVEngineServer::GetClientConVarValue"},
-    {g2h_IVEngineServer_0_56, nullptr, "IVEngineServer::ParseFile"},
-    {g2h_IVEngineServer_0_57, nullptr, "IVEngineServer::CopyFile"},
-    {g2h_IVEngineServer_0_58, nullptr, "IVEngineServer::ResetPVS"},
-    {g2h_IVEngineServer_0_59, nullptr, "IVEngineServer::AddOriginToPVS"},
-    {g2h_IVEngineServer_0_60, nullptr, "IVEngineServer::SetAreaPortalState"},
-    {g2h_IVEngineServer_0_61, nullptr, "IVEngineServer::PlaybackTempEntity"},
-    {g2h_IVEngineServer_0_62, nullptr, "IVEngineServer::CheckHeadnodeVisible"},
-    {g2h_IVEngineServer_0_63, nullptr, "IVEngineServer::CheckAreasConnected"},
-    {g2h_IVEngineServer_0_64, nullptr, "IVEngineServer::GetArea"},
-    {g2h_IVEngineServer_0_65, nullptr, "IVEngineServer::GetAreaBits"},
-    {g2h_IVEngineServer_0_66, nullptr, "IVEngineServer::GetAreaPortalPlane"},
-    {g2h_IVEngineServer_0_67, nullptr, "IVEngineServer::LoadGameState"},
-    {g2h_IVEngineServer_0_68, nullptr, "IVEngineServer::LoadAdjacentEnts"},
-    {g2h_IVEngineServer_0_69, nullptr, "IVEngineServer::ClearSaveDir"},
-    {g2h_IVEngineServer_0_70, nullptr, "IVEngineServer::GetMapEntitiesString"},
-    {g2h_IVEngineServer_0_71, nullptr, "IVEngineServer::TextMessageGet"},
-    {g2h_IVEngineServer_0_72, nullptr, "IVEngineServer::LogPrint"},
-    {g2h_IVEngineServer_0_73, nullptr, "IVEngineServer::BuildEntityClusterList"},
-    {g2h_IVEngineServer_0_74, nullptr, "IVEngineServer::SolidMoved"},
-    {g2h_IVEngineServer_0_75, nullptr, "IVEngineServer::TriggerMoved"},
-    {g2h_IVEngineServer_0_76, nullptr, "IVEngineServer::CreateSpatialPartition"},
-    {g2h_IVEngineServer_0_77, nullptr, "IVEngineServer::DestroySpatialPartition"},
-    {g2h_IVEngineServer_0_78, nullptr, "IVEngineServer::DrawMapToScratchPad"},
-    {xb::g2h_unsupported, &u_IVEngineServer_0_79, "IVEngineServer::GetEntityTransmitBitsForClient"},
-    {g2h_IVEngineServer_0_80, nullptr, "IVEngineServer::IsPaused"},
-    {g2h_IVEngineServer_0_81, nullptr, "IVEngineServer::ForceExactFile"},
-    {g2h_IVEngineServer_0_82, nullptr, "IVEngineServer::ForceModelBounds"},
-    {g2h_IVEngineServer_0_83, nullptr, "IVEngineServer::ClearSaveDirAfterClientLoad"},
-    {g2h_IVEngineServer_0_84, nullptr, "IVEngineServer::SetFakeClientConVarValue"},
-    {g2h_IVEngineServer_0_85, nullptr, "IVEngineServer::ForceSimpleMaterial"},
-    {g2h_IVEngineServer_0_86, nullptr, "IVEngineServer::IsInCommentaryMode"},
-    {g2h_IVEngineServer_0_87, nullptr, "IVEngineServer::SetAreaPortalStates"},
-    {g2h_IVEngineServer_0_88, nullptr, "IVEngineServer::NotifyEdictFlagsChange"},
-    {g2h_IVEngineServer_0_89, nullptr, "IVEngineServer::GetPrevCheckTransmitInfo"},
-    {g2h_IVEngineServer_0_90, nullptr, "IVEngineServer::GetSharedEdictChangeInfo"},
-    {g2h_IVEngineServer_0_91, nullptr, "IVEngineServer::AllowImmediateEdictReuse"},
-    {g2h_IVEngineServer_0_92, nullptr, "IVEngineServer::IsInternalBuild"},
-    {g2h_IVEngineServer_0_93, nullptr, "IVEngineServer::GetChangeAccessor"},
-    {g2h_IVEngineServer_0_94, nullptr, "IVEngineServer::GetMostRecentlyLoadedFileName"},
-    {g2h_IVEngineServer_0_95, nullptr, "IVEngineServer::GetSaveFileName"},
-    {g2h_IVEngineServer_0_96, nullptr, "IVEngineServer::MultiplayerEndGame"},
-    {g2h_IVEngineServer_0_97, nullptr, "IVEngineServer::ChangeTeam"},
-    {g2h_IVEngineServer_0_98, nullptr, "IVEngineServer::CleanUpEntityClusterList"},
-    {g2h_IVEngineServer_0_99, nullptr, "IVEngineServer::SetAchievementMgr"},
-    {g2h_IVEngineServer_0_100, nullptr, "IVEngineServer::GetAchievementMgr"},
-    {g2h_IVEngineServer_0_101, nullptr, "IVEngineServer::GetAppID"},
-    {g2h_IVEngineServer_0_102, nullptr, "IVEngineServer::IsLowViolence"},
-    {g2h_IVEngineServer_0_103, nullptr, "IVEngineServer::StartQueryCvarValue"},
-    {g2h_IVEngineServer_0_104, nullptr, "IVEngineServer::InsertServerCommand"},
-    {g2h_IVEngineServer_0_105, nullptr, "IVEngineServer::GetPlayerInfo"},
-    {g2h_IVEngineServer_0_106, nullptr, "IVEngineServer::IsClientFullyAuthenticated"},
-    {g2h_IVEngineServer_0_107, nullptr, "IVEngineServer::SetDedicatedServerBenchmarkMode"},
-    {g2h_IVEngineServer_0_108, nullptr, "IVEngineServer::SetGamestatsData"},
-    {g2h_IVEngineServer_0_109, nullptr, "IVEngineServer::GetGamestatsData"},
-    {xb::g2h_unsupported, &u_IVEngineServer_0_110, "IVEngineServer::GetClientSteamID"},
-    {xb::g2h_unsupported, &u_IVEngineServer_0_111, "IVEngineServer::GetGameServerSteamID"},
-    {g2h_IVEngineServer_0_112, nullptr, "IVEngineServer::ClientCommandKeyValues"},
-    {xb::g2h_unsupported, &u_IVEngineServer_0_113, "IVEngineServer::GetClientSteamIDByPlayerIndex"},
-    {g2h_IVEngineServer_0_114, nullptr, "IVEngineServer::GetClusterCount"},
-    {g2h_IVEngineServer_0_115, nullptr, "IVEngineServer::GetAllClusterBounds"},
-    {g2h_IVEngineServer_0_116, nullptr, "IVEngineServer::CreateFakeClientEx"},
-    {g2h_IVEngineServer_0_117, nullptr, "IVEngineServer::GetServerVersion"},
-    {g2h_IVEngineServer_0_118, nullptr, "IVEngineServer::GetServerTime"},
-};
-static const xb::GuestVTable kVT_IVEngineServer[] = {{0, 119, kSlots_IVEngineServer_0}};
-static xb::IfaceState kState_IVEngineServer;
-const xb::IfaceInfo IF_IVEngineServer = {"IVEngineServer", 4, 1, kVT_IVEngineServer, nullptr, nullptr, 0, nullptr, &kState_IVEngineServer};
-
-// ==== IVModelInfo (g2h) ========================================
-static std::atomic<uint32_t> n_u_IVModelInfo_0_0{0};
-static const xb::UnsupportedInfo u_IVModelInfo_0_0 = {"IVModelInfo", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IVModelInfo_0_0};
-static uint32_t g2h_IVModelInfo_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetModel", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetModel", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IVModelInfo *>(self)->GetModel((int)p0)), XB_TYPE("model_t")));
-    XB_CATCH(t, "IVModelInfo::GetModel")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetModelIndex", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetModelIndex", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelInfo *>(self)->GetModelIndex((const char *)p0)));
-    XB_CATCH(t, "IVModelInfo::GetModelIndex")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetModelName", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetModelName", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        { const char *r_ = static_cast<::IVModelInfo *>(self)->GetModelName(p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
-    XB_CATCH(t, "IVModelInfo::GetModelName")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetVCollide", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetVCollide", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IVModelInfo *>(self)->GetVCollide((int)p0)), XB_TYPE("vcollide_t")));
-    XB_CATCH(t, "IVModelInfo::GetVCollide")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetVCollide", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetVCollide", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IVModelInfo *>(self)->GetVCollide(p0)), XB_TYPE("vcollide_t")));
-    XB_CATCH(t, "IVModelInfo::GetVCollide")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetModelBounds", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetModelBounds", 12, xb::RET_NONE);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    auto *p1 = xb::gptr<Vector>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<Vector>(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->GetModelBounds(p0, *p1, *p2);
-    XB_CATCH(t, "IVModelInfo::GetModelBounds")
-    return 12;
-}
-static uint32_t g2h_IVModelInfo_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetModelRenderBounds", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetModelRenderBounds", 12, xb::RET_NONE);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    auto *p1 = xb::gptr<Vector>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<Vector>(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->GetModelRenderBounds(p0, *p1, *p2);
-    XB_CATCH(t, "IVModelInfo::GetModelRenderBounds")
-    return 12;
-}
-static uint32_t g2h_IVModelInfo_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetModelFrameCount", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetModelFrameCount", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelInfo *>(self)->GetModelFrameCount(p0)));
-    XB_CATCH(t, "IVModelInfo::GetModelFrameCount")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetModelType", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetModelType", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelInfo *>(self)->GetModelType(p0)));
-    XB_CATCH(t, "IVModelInfo::GetModelType")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetModelExtraData", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetModelExtraData", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IVModelInfo *>(self)->GetModelExtraData(p0)), nullptr));
-    XB_CATCH(t, "IVModelInfo::GetModelExtraData")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_11(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::ModelHasMaterialProxy", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::ModelHasMaterialProxy", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVModelInfo *>(self)->ModelHasMaterialProxy(p0)) ? 1u : 0u);
-    XB_CATCH(t, "IVModelInfo::ModelHasMaterialProxy")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_12(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::IsTranslucent", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::IsTranslucent", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVModelInfo *>(self)->IsTranslucent(p0)) ? 1u : 0u);
-    XB_CATCH(t, "IVModelInfo::IsTranslucent")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_13(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::IsTranslucentTwoPass", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::IsTranslucentTwoPass", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVModelInfo *>(self)->IsTranslucentTwoPass(p0)) ? 1u : 0u);
-    XB_CATCH(t, "IVModelInfo::IsTranslucentTwoPass")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_14(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::RecomputeTranslucency", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::RecomputeTranslucency", 20, xb::RET_NONE);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    auto p3 = (void *)xb::opaque_to_host(xb::arg(t, 3), nullptr);
-    float p4; { uint32_t w = xb::arg(t, 4); memcpy(&p4, &w, 4); }
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->RecomputeTranslucency(p0, (int)p1, (int)p2, p3, (float)p4);
-    XB_CATCH(t, "IVModelInfo::RecomputeTranslucency")
-    return 20;
-}
-static uint32_t g2h_IVModelInfo_0_15(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetModelMaterialCount", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetModelMaterialCount", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelInfo *>(self)->GetModelMaterialCount(p0)));
-    XB_CATCH(t, "IVModelInfo::GetModelMaterialCount")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_16(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetModelMaterials", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetModelMaterials", 12, xb::RET_NONE);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    uint32_t *p2_g = xb::gptr<uint32_t>(xb::arg(t, 2));
-    size_t p2_n = p2_g ? (size_t)1 : 0;
-    xb::Temp<xb_id<IMaterial *>> p2(p2_n);
-    for (size_t i_ = 0; i_ < p2_n; ++i_) p2[i_] = (xb_id<IMaterial *>)xb::to_host<::IMaterial>(p2_g[i_], IF_IMaterial);
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->GetModelMaterials(p0, (int)p1, (p2_g ? p2.data() : nullptr));
-        for (size_t i_ = 0; i_ < p2_n; ++i_) p2_g[i_] = xb::to_guest(const_cast<::IMaterial *>(p2[i_]), IF_IMaterial);
-    XB_CATCH(t, "IVModelInfo::GetModelMaterials")
-    return 12;
-}
-static uint32_t g2h_IVModelInfo_0_17(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::IsModelVertexLit", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::IsModelVertexLit", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVModelInfo *>(self)->IsModelVertexLit(p0)) ? 1u : 0u);
-    XB_CATCH(t, "IVModelInfo::IsModelVertexLit")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_18(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetModelKeyValueText", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetModelKeyValueText", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        { const char *r_ = static_cast<::IVModelInfo *>(self)->GetModelKeyValueText(p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
-    XB_CATCH(t, "IVModelInfo::GetModelKeyValueText")
-    return 4;
-}
-static std::atomic<uint32_t> n_u_IVModelInfo_0_19{0};
-static const xb::UnsupportedInfo u_IVModelInfo_0_19 = {"IVModelInfo", "GetModelKeyValue", "param 1 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>", 19, 8, xb::RET_U32, false, &n_u_IVModelInfo_0_19};
-static uint32_t g2h_IVModelInfo_0_20(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetModelRadius", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetModelRadius", 4, xb::RET_FLOAT);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_fp(t, (double)(static_cast<::IVModelInfo *>(self)->GetModelRadius(p0)));
-    XB_CATCH(t, "IVModelInfo::GetModelRadius")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_21(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::FindModel", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::FindModel", 4, xb::RET_U32);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
-    XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IVModelInfo *>(self)->FindModel(p0)), XB_TYPE("studiohdr_t")));
-    XB_CATCH(t, "IVModelInfo::FindModel")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_22(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::FindModel", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::FindModel", 12, xb::RET_U32);
-    auto *p0 = (const studiohdr_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("studiohdr_t"));
-    uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
-    size_t p1_n = p1_g ? (size_t)1 : 0;
-    xb::Temp<xb_id<void *>> p1(p1_n);
-    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = (xb_id<void *>)xb::opaque_to_host(p1_g[i_], nullptr);
-    const char *p2 = xb::gptr<const char>(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IVModelInfo *>(self)->FindModel(p0, (p1_g ? p1.data() : nullptr), (const char *)p2)), XB_TYPE("studiohdr_t")));
-        for (size_t i_ = 0; i_ < p1_n; ++i_) p1_g[i_] = xb::opaque_to_guest((const void *)(p1[i_]), nullptr);
-    XB_CATCH(t, "IVModelInfo::FindModel")
-    return 12;
-}
-static uint32_t g2h_IVModelInfo_0_23(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetVirtualModel", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetVirtualModel", 4, xb::RET_U32);
-    auto *p0 = (const studiohdr_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("studiohdr_t"));
-    XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IVModelInfo *>(self)->GetVirtualModel(p0)), XB_TYPE("virtualmodel_t")));
-    XB_CATCH(t, "IVModelInfo::GetVirtualModel")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_24(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetAnimBlock", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetAnimBlock", 8, xb::RET_U32);
-    auto *p0 = (const studiohdr_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("studiohdr_t"));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        { byte *r_ = static_cast<::IVModelInfo *>(self)->GetAnimBlock(p0, (int)p1); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ || !r_ ? g_ : xb::ret_slot(r_, sizeof(*r_))); }
-    XB_CATCH(t, "IVModelInfo::GetAnimBlock")
-    return 8;
-}
-static uint32_t g2h_IVModelInfo_0_25(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetModelMaterialColorAndLighting", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetModelMaterialColorAndLighting", 24, xb::RET_NONE);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<const QAngle>(xb::arg(t, 2));
-    alignas(16) unsigned char p3_raw[sizeof(trace_t)] = {};
-    auto *p3_h = reinterpret_cast<trace_t *>(p3_raw);
-    x86b_gptr p3_g = xb::arg(t, 3);
-    if (p3_g) fc_CGameTrace_to_host(p3_g, p3_h);
-    auto *p4 = xb::gptr<Vector>(xb::arg(t, 4));
-    auto *p5 = xb::gptr<Vector>(xb::arg(t, 5));
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->GetModelMaterialColorAndLighting(p0, *p1, *p2, (p3_g ? p3_h : nullptr), *p4, *p5);
-        if (p3_g) fc_CGameTrace_to_guest(p3_h, p3_g);
-    XB_CATCH(t, "IVModelInfo::GetModelMaterialColorAndLighting")
-    return 24;
-}
-static uint32_t g2h_IVModelInfo_0_26(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetIlluminationPoint", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetIlluminationPoint", 20, xb::RET_NONE);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    auto *p1 = xb::to_host<::IClientRenderable>(xb::arg(t, 1), IF_IClientRenderable);
-    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
-    auto *p3 = xb::gptr<const QAngle>(xb::arg(t, 3));
-    auto *p4 = xb::gptr<Vector>(xb::arg(t, 4));
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->GetIlluminationPoint(p0, p1, *p2, *p3, p4);
-    XB_CATCH(t, "IVModelInfo::GetIlluminationPoint")
-    return 20;
-}
-static uint32_t g2h_IVModelInfo_0_27(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetModelContents", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetModelContents", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelInfo *>(self)->GetModelContents((int)p0)));
-    XB_CATCH(t, "IVModelInfo::GetModelContents")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_28(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetStudiomodel", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetStudiomodel", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IVModelInfo *>(self)->GetStudiomodel(p0)), XB_TYPE("studiohdr_t")));
-    XB_CATCH(t, "IVModelInfo::GetStudiomodel")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_29(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetModelSpriteWidth", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetModelSpriteWidth", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelInfo *>(self)->GetModelSpriteWidth(p0)));
-    XB_CATCH(t, "IVModelInfo::GetModelSpriteWidth")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_30(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetModelSpriteHeight", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetModelSpriteHeight", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelInfo *>(self)->GetModelSpriteHeight(p0)));
-    XB_CATCH(t, "IVModelInfo::GetModelSpriteHeight")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_31(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::SetLevelScreenFadeRange", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::SetLevelScreenFadeRange", 8, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->SetLevelScreenFadeRange((float)p0, (float)p1);
-    XB_CATCH(t, "IVModelInfo::SetLevelScreenFadeRange")
-    return 8;
-}
-static uint32_t g2h_IVModelInfo_0_32(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetLevelScreenFadeRange", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetLevelScreenFadeRange", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<float>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<float>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->GetLevelScreenFadeRange(p0, p1);
-    XB_CATCH(t, "IVModelInfo::GetLevelScreenFadeRange")
-    return 8;
-}
-static uint32_t g2h_IVModelInfo_0_33(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::SetViewScreenFadeRange", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::SetViewScreenFadeRange", 8, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->SetViewScreenFadeRange((float)p0, (float)p1);
-    XB_CATCH(t, "IVModelInfo::SetViewScreenFadeRange")
-    return 8;
-}
-static uint32_t g2h_IVModelInfo_0_34(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::ComputeLevelScreenFade", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::ComputeLevelScreenFade", 12, xb::RET_U32);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelInfo *>(self)->ComputeLevelScreenFade(*p0, (float)p1, (float)p2)));
-    XB_CATCH(t, "IVModelInfo::ComputeLevelScreenFade")
-    return 12;
-}
-static uint32_t g2h_IVModelInfo_0_35(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::ComputeViewScreenFade", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::ComputeViewScreenFade", 12, xb::RET_U32);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelInfo *>(self)->ComputeViewScreenFade(*p0, (float)p1, (float)p2)));
-    XB_CATCH(t, "IVModelInfo::ComputeViewScreenFade")
-    return 12;
-}
-static std::atomic<uint32_t> n_u_IVModelInfo_0_36{0};
-static const xb::UnsupportedInfo u_IVModelInfo_0_36 = {"IVModelInfo", "GetAutoplayList", "param 1 pAutoplayList (unsigned short **): pointer to pointer unsigned short ** needs an annotation", 36, 8, xb::RET_U32, false, &n_u_IVModelInfo_0_36};
-static uint32_t g2h_IVModelInfo_0_37(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetCollideForVirtualTerrain", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetCollideForVirtualTerrain", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IVModelInfo *>(self)->GetCollideForVirtualTerrain((int)p0)), XB_TYPE("CPhysCollide")));
-    XB_CATCH(t, "IVModelInfo::GetCollideForVirtualTerrain")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_38(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::IsUsingFBTexture", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::IsUsingFBTexture", 16, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    auto p3 = (void *)xb::opaque_to_host(xb::arg(t, 3), nullptr);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVModelInfo *>(self)->IsUsingFBTexture(p0, (int)p1, (int)p2, p3)) ? 1u : 0u);
-    XB_CATCH(t, "IVModelInfo::IsUsingFBTexture")
-    return 16;
-}
-static uint32_t g2h_IVModelInfo_0_39(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::FindOrLoadModel", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::FindOrLoadModel", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IVModelInfo *>(self)->FindOrLoadModel((const char *)p0)), XB_TYPE("model_t")));
-    XB_CATCH(t, "IVModelInfo::FindOrLoadModel")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_40(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::InitDynamicModels", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::InitDynamicModels", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->InitDynamicModels();
-    XB_CATCH(t, "IVModelInfo::InitDynamicModels")
-    return 0;
-}
-static uint32_t g2h_IVModelInfo_0_41(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::ShutdownDynamicModels", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::ShutdownDynamicModels", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->ShutdownDynamicModels();
-    XB_CATCH(t, "IVModelInfo::ShutdownDynamicModels")
-    return 0;
-}
-static uint32_t g2h_IVModelInfo_0_42(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::AddDynamicModel", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::AddDynamicModel", 8, xb::RET_NONE);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->AddDynamicModel((const char *)p0, (int)p1);
-    XB_CATCH(t, "IVModelInfo::AddDynamicModel")
-    return 8;
-}
-static uint32_t g2h_IVModelInfo_0_43(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::ReferenceModel", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::ReferenceModel", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->ReferenceModel((int)p0);
-    XB_CATCH(t, "IVModelInfo::ReferenceModel")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_44(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::UnreferenceModel", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::UnreferenceModel", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->UnreferenceModel((int)p0);
-    XB_CATCH(t, "IVModelInfo::UnreferenceModel")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_45(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::CleanupDynamicModels", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::CleanupDynamicModels", 4, xb::RET_NONE);
-    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->CleanupDynamicModels((bool)p0);
-    XB_CATCH(t, "IVModelInfo::CleanupDynamicModels")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_46(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetCacheHandle", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetCacheHandle", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelInfo *>(self)->GetCacheHandle(p0)));
-    XB_CATCH(t, "IVModelInfo::GetCacheHandle")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_47(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetBrushModelPlaneCount", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetBrushModelPlaneCount", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelInfo *>(self)->GetBrushModelPlaneCount(p0)));
-    XB_CATCH(t, "IVModelInfo::GetBrushModelPlaneCount")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_48(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetBrushModelPlane", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetBrushModelPlane", 16, xb::RET_NONE);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto *p2 = xb::gptr<cplane_t>(xb::arg(t, 2));
-    auto *p3 = xb::gptr<Vector>(xb::arg(t, 3));
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->GetBrushModelPlane(p0, (int)p1, *p2, p3);
-    XB_CATCH(t, "IVModelInfo::GetBrushModelPlane")
-    return 16;
-}
-static uint32_t g2h_IVModelInfo_0_49(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetSurfacepropsForVirtualTerrain", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetSurfacepropsForVirtualTerrain", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelInfo *>(self)->GetSurfacepropsForVirtualTerrain((int)p0)));
-    XB_CATCH(t, "IVModelInfo::GetSurfacepropsForVirtualTerrain")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_50(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::OnLevelChange", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::OnLevelChange", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->OnLevelChange();
-    XB_CATCH(t, "IVModelInfo::OnLevelChange")
-    return 0;
-}
-static uint32_t g2h_IVModelInfo_0_51(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetModelClientSideIndex", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::GetModelClientSideIndex", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelInfo *>(self)->GetModelClientSideIndex((const char *)p0)));
-    XB_CATCH(t, "IVModelInfo::GetModelClientSideIndex")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_52(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::RegisterDynamicModel", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::RegisterDynamicModel", 8, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelInfo *>(self)->RegisterDynamicModel((const char *)p0, (bool)p1)));
-    XB_CATCH(t, "IVModelInfo::RegisterDynamicModel")
-    return 8;
-}
-static uint32_t g2h_IVModelInfo_0_53(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::IsDynamicModelLoading", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::IsDynamicModelLoading", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVModelInfo *>(self)->IsDynamicModelLoading((int)p0)) ? 1u : 0u);
-    XB_CATCH(t, "IVModelInfo::IsDynamicModelLoading")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_54(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::AddRefDynamicModel", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::AddRefDynamicModel", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->AddRefDynamicModel((int)p0);
-    XB_CATCH(t, "IVModelInfo::AddRefDynamicModel")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_55(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::ReleaseDynamicModel", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::ReleaseDynamicModel", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->ReleaseDynamicModel((int)p0);
-    XB_CATCH(t, "IVModelInfo::ReleaseDynamicModel")
-    return 4;
-}
-static uint32_t g2h_IVModelInfo_0_56(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::RegisterModelLoadCallback", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::RegisterModelLoadCallback", 12, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = xb::to_host<::IModelLoadCallback>(xb::arg(t, 1), IF_IModelLoadCallback);
-    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVModelInfo *>(self)->RegisterModelLoadCallback((int)p0, p1, (bool)p2)) ? 1u : 0u);
-    XB_CATCH(t, "IVModelInfo::RegisterModelLoadCallback")
-    return 12;
-}
-static uint32_t g2h_IVModelInfo_0_57(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::UnregisterModelLoadCallback", false);
-    if (!self) return xb::bad_this(t, "IVModelInfo::UnregisterModelLoadCallback", 8, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = xb::to_host<::IModelLoadCallback>(xb::arg(t, 1), IF_IModelLoadCallback);
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->UnregisterModelLoadCallback((int)p0, p1);
-    XB_CATCH(t, "IVModelInfo::UnregisterModelLoadCallback")
-    return 8;
-}
-static const xb::GuestSlot kSlots_IVModelInfo_0[] = {
-    {xb::g2h_unsupported, &u_IVModelInfo_0_0, "IVModelInfo::~"},
-    {g2h_IVModelInfo_0_1, nullptr, "IVModelInfo::GetModel"},
-    {g2h_IVModelInfo_0_2, nullptr, "IVModelInfo::GetModelIndex"},
-    {g2h_IVModelInfo_0_3, nullptr, "IVModelInfo::GetModelName"},
-    {g2h_IVModelInfo_0_4, nullptr, "IVModelInfo::GetVCollide"},
-    {g2h_IVModelInfo_0_5, nullptr, "IVModelInfo::GetVCollide"},
-    {g2h_IVModelInfo_0_6, nullptr, "IVModelInfo::GetModelBounds"},
-    {g2h_IVModelInfo_0_7, nullptr, "IVModelInfo::GetModelRenderBounds"},
-    {g2h_IVModelInfo_0_8, nullptr, "IVModelInfo::GetModelFrameCount"},
-    {g2h_IVModelInfo_0_9, nullptr, "IVModelInfo::GetModelType"},
-    {g2h_IVModelInfo_0_10, nullptr, "IVModelInfo::GetModelExtraData"},
-    {g2h_IVModelInfo_0_11, nullptr, "IVModelInfo::ModelHasMaterialProxy"},
-    {g2h_IVModelInfo_0_12, nullptr, "IVModelInfo::IsTranslucent"},
-    {g2h_IVModelInfo_0_13, nullptr, "IVModelInfo::IsTranslucentTwoPass"},
-    {g2h_IVModelInfo_0_14, nullptr, "IVModelInfo::RecomputeTranslucency"},
-    {g2h_IVModelInfo_0_15, nullptr, "IVModelInfo::GetModelMaterialCount"},
-    {g2h_IVModelInfo_0_16, nullptr, "IVModelInfo::GetModelMaterials"},
-    {g2h_IVModelInfo_0_17, nullptr, "IVModelInfo::IsModelVertexLit"},
-    {g2h_IVModelInfo_0_18, nullptr, "IVModelInfo::GetModelKeyValueText"},
-    {xb::g2h_unsupported, &u_IVModelInfo_0_19, "IVModelInfo::GetModelKeyValue"},
-    {g2h_IVModelInfo_0_20, nullptr, "IVModelInfo::GetModelRadius"},
-    {g2h_IVModelInfo_0_21, nullptr, "IVModelInfo::FindModel"},
-    {g2h_IVModelInfo_0_22, nullptr, "IVModelInfo::FindModel"},
-    {g2h_IVModelInfo_0_23, nullptr, "IVModelInfo::GetVirtualModel"},
-    {g2h_IVModelInfo_0_24, nullptr, "IVModelInfo::GetAnimBlock"},
-    {g2h_IVModelInfo_0_25, nullptr, "IVModelInfo::GetModelMaterialColorAndLighting"},
-    {g2h_IVModelInfo_0_26, nullptr, "IVModelInfo::GetIlluminationPoint"},
-    {g2h_IVModelInfo_0_27, nullptr, "IVModelInfo::GetModelContents"},
-    {g2h_IVModelInfo_0_28, nullptr, "IVModelInfo::GetStudiomodel"},
-    {g2h_IVModelInfo_0_29, nullptr, "IVModelInfo::GetModelSpriteWidth"},
-    {g2h_IVModelInfo_0_30, nullptr, "IVModelInfo::GetModelSpriteHeight"},
-    {g2h_IVModelInfo_0_31, nullptr, "IVModelInfo::SetLevelScreenFadeRange"},
-    {g2h_IVModelInfo_0_32, nullptr, "IVModelInfo::GetLevelScreenFadeRange"},
-    {g2h_IVModelInfo_0_33, nullptr, "IVModelInfo::SetViewScreenFadeRange"},
-    {g2h_IVModelInfo_0_34, nullptr, "IVModelInfo::ComputeLevelScreenFade"},
-    {g2h_IVModelInfo_0_35, nullptr, "IVModelInfo::ComputeViewScreenFade"},
-    {xb::g2h_unsupported, &u_IVModelInfo_0_36, "IVModelInfo::GetAutoplayList"},
-    {g2h_IVModelInfo_0_37, nullptr, "IVModelInfo::GetCollideForVirtualTerrain"},
-    {g2h_IVModelInfo_0_38, nullptr, "IVModelInfo::IsUsingFBTexture"},
-    {g2h_IVModelInfo_0_39, nullptr, "IVModelInfo::FindOrLoadModel"},
-    {g2h_IVModelInfo_0_40, nullptr, "IVModelInfo::InitDynamicModels"},
-    {g2h_IVModelInfo_0_41, nullptr, "IVModelInfo::ShutdownDynamicModels"},
-    {g2h_IVModelInfo_0_42, nullptr, "IVModelInfo::AddDynamicModel"},
-    {g2h_IVModelInfo_0_43, nullptr, "IVModelInfo::ReferenceModel"},
-    {g2h_IVModelInfo_0_44, nullptr, "IVModelInfo::UnreferenceModel"},
-    {g2h_IVModelInfo_0_45, nullptr, "IVModelInfo::CleanupDynamicModels"},
-    {g2h_IVModelInfo_0_46, nullptr, "IVModelInfo::GetCacheHandle"},
-    {g2h_IVModelInfo_0_47, nullptr, "IVModelInfo::GetBrushModelPlaneCount"},
-    {g2h_IVModelInfo_0_48, nullptr, "IVModelInfo::GetBrushModelPlane"},
-    {g2h_IVModelInfo_0_49, nullptr, "IVModelInfo::GetSurfacepropsForVirtualTerrain"},
-    {g2h_IVModelInfo_0_50, nullptr, "IVModelInfo::OnLevelChange"},
-    {g2h_IVModelInfo_0_51, nullptr, "IVModelInfo::GetModelClientSideIndex"},
-    {g2h_IVModelInfo_0_52, nullptr, "IVModelInfo::RegisterDynamicModel"},
-    {g2h_IVModelInfo_0_53, nullptr, "IVModelInfo::IsDynamicModelLoading"},
-    {g2h_IVModelInfo_0_54, nullptr, "IVModelInfo::AddRefDynamicModel"},
-    {g2h_IVModelInfo_0_55, nullptr, "IVModelInfo::ReleaseDynamicModel"},
-    {g2h_IVModelInfo_0_56, nullptr, "IVModelInfo::RegisterModelLoadCallback"},
-    {g2h_IVModelInfo_0_57, nullptr, "IVModelInfo::UnregisterModelLoadCallback"},
-};
-static const xb::GuestVTable kVT_IVModelInfo[] = {{0, 58, kSlots_IVModelInfo_0}};
-static xb::IfaceState kState_IVModelInfo;
-const xb::IfaceInfo IF_IVModelInfo = {"IVModelInfo", 4, 1, kVT_IVModelInfo, nullptr, nullptr, 0, nullptr, &kState_IVModelInfo};
-
-// ==== IVModelInfoClient (g2h) ========================================
-static std::atomic<uint32_t> n_u_IVModelInfoClient_0_0{0};
-static const xb::UnsupportedInfo u_IVModelInfoClient_0_0 = {"IVModelInfoClient", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IVModelInfoClient_0_0};
-static uint32_t g2h_IVModelInfoClient_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetModel", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetModel", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IVModelInfo *>(self)->GetModel((int)p0)), XB_TYPE("model_t")));
-    XB_CATCH(t, "IVModelInfoClient::GetModel")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetModelIndex", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetModelIndex", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelInfo *>(self)->GetModelIndex((const char *)p0)));
-    XB_CATCH(t, "IVModelInfoClient::GetModelIndex")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetModelName", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetModelName", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        { const char *r_ = static_cast<::IVModelInfo *>(self)->GetModelName(p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
-    XB_CATCH(t, "IVModelInfoClient::GetModelName")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetVCollide", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetVCollide", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IVModelInfo *>(self)->GetVCollide((int)p0)), XB_TYPE("vcollide_t")));
-    XB_CATCH(t, "IVModelInfoClient::GetVCollide")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetVCollide", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetVCollide", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IVModelInfo *>(self)->GetVCollide(p0)), XB_TYPE("vcollide_t")));
-    XB_CATCH(t, "IVModelInfoClient::GetVCollide")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetModelBounds", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetModelBounds", 12, xb::RET_NONE);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    auto *p1 = xb::gptr<Vector>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<Vector>(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->GetModelBounds(p0, *p1, *p2);
-    XB_CATCH(t, "IVModelInfoClient::GetModelBounds")
-    return 12;
-}
-static uint32_t g2h_IVModelInfoClient_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetModelRenderBounds", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetModelRenderBounds", 12, xb::RET_NONE);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    auto *p1 = xb::gptr<Vector>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<Vector>(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->GetModelRenderBounds(p0, *p1, *p2);
-    XB_CATCH(t, "IVModelInfoClient::GetModelRenderBounds")
-    return 12;
-}
-static uint32_t g2h_IVModelInfoClient_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetModelFrameCount", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetModelFrameCount", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelInfo *>(self)->GetModelFrameCount(p0)));
-    XB_CATCH(t, "IVModelInfoClient::GetModelFrameCount")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetModelType", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetModelType", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelInfo *>(self)->GetModelType(p0)));
-    XB_CATCH(t, "IVModelInfoClient::GetModelType")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetModelExtraData", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetModelExtraData", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IVModelInfo *>(self)->GetModelExtraData(p0)), nullptr));
-    XB_CATCH(t, "IVModelInfoClient::GetModelExtraData")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_11(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::ModelHasMaterialProxy", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::ModelHasMaterialProxy", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVModelInfo *>(self)->ModelHasMaterialProxy(p0)) ? 1u : 0u);
-    XB_CATCH(t, "IVModelInfoClient::ModelHasMaterialProxy")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_12(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::IsTranslucent", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::IsTranslucent", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVModelInfo *>(self)->IsTranslucent(p0)) ? 1u : 0u);
-    XB_CATCH(t, "IVModelInfoClient::IsTranslucent")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_13(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::IsTranslucentTwoPass", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::IsTranslucentTwoPass", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVModelInfo *>(self)->IsTranslucentTwoPass(p0)) ? 1u : 0u);
-    XB_CATCH(t, "IVModelInfoClient::IsTranslucentTwoPass")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_14(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::RecomputeTranslucency", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::RecomputeTranslucency", 20, xb::RET_NONE);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    auto p3 = (void *)xb::opaque_to_host(xb::arg(t, 3), nullptr);
-    float p4; { uint32_t w = xb::arg(t, 4); memcpy(&p4, &w, 4); }
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->RecomputeTranslucency(p0, (int)p1, (int)p2, p3, (float)p4);
-    XB_CATCH(t, "IVModelInfoClient::RecomputeTranslucency")
-    return 20;
-}
-static uint32_t g2h_IVModelInfoClient_0_15(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetModelMaterialCount", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetModelMaterialCount", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelInfo *>(self)->GetModelMaterialCount(p0)));
-    XB_CATCH(t, "IVModelInfoClient::GetModelMaterialCount")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_16(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetModelMaterials", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetModelMaterials", 12, xb::RET_NONE);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    uint32_t *p2_g = xb::gptr<uint32_t>(xb::arg(t, 2));
-    size_t p2_n = p2_g ? (size_t)1 : 0;
-    xb::Temp<xb_id<IMaterial *>> p2(p2_n);
-    for (size_t i_ = 0; i_ < p2_n; ++i_) p2[i_] = (xb_id<IMaterial *>)xb::to_host<::IMaterial>(p2_g[i_], IF_IMaterial);
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->GetModelMaterials(p0, (int)p1, (p2_g ? p2.data() : nullptr));
-        for (size_t i_ = 0; i_ < p2_n; ++i_) p2_g[i_] = xb::to_guest(const_cast<::IMaterial *>(p2[i_]), IF_IMaterial);
-    XB_CATCH(t, "IVModelInfoClient::GetModelMaterials")
-    return 12;
-}
-static uint32_t g2h_IVModelInfoClient_0_17(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::IsModelVertexLit", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::IsModelVertexLit", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVModelInfo *>(self)->IsModelVertexLit(p0)) ? 1u : 0u);
-    XB_CATCH(t, "IVModelInfoClient::IsModelVertexLit")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_18(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetModelKeyValueText", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetModelKeyValueText", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        { const char *r_ = static_cast<::IVModelInfo *>(self)->GetModelKeyValueText(p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
-    XB_CATCH(t, "IVModelInfoClient::GetModelKeyValueText")
-    return 4;
-}
-static std::atomic<uint32_t> n_u_IVModelInfoClient_0_19{0};
-static const xb::UnsupportedInfo u_IVModelInfoClient_0_19 = {"IVModelInfoClient", "GetModelKeyValue", "param 1 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>", 19, 8, xb::RET_U32, false, &n_u_IVModelInfoClient_0_19};
-static uint32_t g2h_IVModelInfoClient_0_20(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetModelRadius", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetModelRadius", 4, xb::RET_FLOAT);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_fp(t, (double)(static_cast<::IVModelInfo *>(self)->GetModelRadius(p0)));
-    XB_CATCH(t, "IVModelInfoClient::GetModelRadius")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_21(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::FindModel", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::FindModel", 4, xb::RET_U32);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
-    XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IVModelInfo *>(self)->FindModel(p0)), XB_TYPE("studiohdr_t")));
-    XB_CATCH(t, "IVModelInfoClient::FindModel")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_22(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::FindModel", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::FindModel", 12, xb::RET_U32);
-    auto *p0 = (const studiohdr_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("studiohdr_t"));
-    uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
-    size_t p1_n = p1_g ? (size_t)1 : 0;
-    xb::Temp<xb_id<void *>> p1(p1_n);
-    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = (xb_id<void *>)xb::opaque_to_host(p1_g[i_], nullptr);
-    const char *p2 = xb::gptr<const char>(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IVModelInfo *>(self)->FindModel(p0, (p1_g ? p1.data() : nullptr), (const char *)p2)), XB_TYPE("studiohdr_t")));
-        for (size_t i_ = 0; i_ < p1_n; ++i_) p1_g[i_] = xb::opaque_to_guest((const void *)(p1[i_]), nullptr);
-    XB_CATCH(t, "IVModelInfoClient::FindModel")
-    return 12;
-}
-static uint32_t g2h_IVModelInfoClient_0_23(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetVirtualModel", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetVirtualModel", 4, xb::RET_U32);
-    auto *p0 = (const studiohdr_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("studiohdr_t"));
-    XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IVModelInfo *>(self)->GetVirtualModel(p0)), XB_TYPE("virtualmodel_t")));
-    XB_CATCH(t, "IVModelInfoClient::GetVirtualModel")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_24(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetAnimBlock", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetAnimBlock", 8, xb::RET_U32);
-    auto *p0 = (const studiohdr_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("studiohdr_t"));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        { byte *r_ = static_cast<::IVModelInfo *>(self)->GetAnimBlock(p0, (int)p1); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ || !r_ ? g_ : xb::ret_slot(r_, sizeof(*r_))); }
-    XB_CATCH(t, "IVModelInfoClient::GetAnimBlock")
-    return 8;
-}
-static uint32_t g2h_IVModelInfoClient_0_25(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetModelMaterialColorAndLighting", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetModelMaterialColorAndLighting", 24, xb::RET_NONE);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<const QAngle>(xb::arg(t, 2));
-    alignas(16) unsigned char p3_raw[sizeof(trace_t)] = {};
-    auto *p3_h = reinterpret_cast<trace_t *>(p3_raw);
-    x86b_gptr p3_g = xb::arg(t, 3);
-    if (p3_g) fc_CGameTrace_to_host(p3_g, p3_h);
-    auto *p4 = xb::gptr<Vector>(xb::arg(t, 4));
-    auto *p5 = xb::gptr<Vector>(xb::arg(t, 5));
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->GetModelMaterialColorAndLighting(p0, *p1, *p2, (p3_g ? p3_h : nullptr), *p4, *p5);
-        if (p3_g) fc_CGameTrace_to_guest(p3_h, p3_g);
-    XB_CATCH(t, "IVModelInfoClient::GetModelMaterialColorAndLighting")
-    return 24;
-}
-static uint32_t g2h_IVModelInfoClient_0_26(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetIlluminationPoint", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetIlluminationPoint", 20, xb::RET_NONE);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    auto *p1 = xb::to_host<::IClientRenderable>(xb::arg(t, 1), IF_IClientRenderable);
-    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
-    auto *p3 = xb::gptr<const QAngle>(xb::arg(t, 3));
-    auto *p4 = xb::gptr<Vector>(xb::arg(t, 4));
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->GetIlluminationPoint(p0, p1, *p2, *p3, p4);
-    XB_CATCH(t, "IVModelInfoClient::GetIlluminationPoint")
-    return 20;
-}
-static uint32_t g2h_IVModelInfoClient_0_27(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetModelContents", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetModelContents", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelInfo *>(self)->GetModelContents((int)p0)));
-    XB_CATCH(t, "IVModelInfoClient::GetModelContents")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_28(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetStudiomodel", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetStudiomodel", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IVModelInfo *>(self)->GetStudiomodel(p0)), XB_TYPE("studiohdr_t")));
-    XB_CATCH(t, "IVModelInfoClient::GetStudiomodel")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_29(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetModelSpriteWidth", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetModelSpriteWidth", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelInfo *>(self)->GetModelSpriteWidth(p0)));
-    XB_CATCH(t, "IVModelInfoClient::GetModelSpriteWidth")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_30(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetModelSpriteHeight", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetModelSpriteHeight", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelInfo *>(self)->GetModelSpriteHeight(p0)));
-    XB_CATCH(t, "IVModelInfoClient::GetModelSpriteHeight")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_31(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::SetLevelScreenFadeRange", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::SetLevelScreenFadeRange", 8, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->SetLevelScreenFadeRange((float)p0, (float)p1);
-    XB_CATCH(t, "IVModelInfoClient::SetLevelScreenFadeRange")
-    return 8;
-}
-static uint32_t g2h_IVModelInfoClient_0_32(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetLevelScreenFadeRange", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetLevelScreenFadeRange", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<float>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<float>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->GetLevelScreenFadeRange(p0, p1);
-    XB_CATCH(t, "IVModelInfoClient::GetLevelScreenFadeRange")
-    return 8;
-}
-static uint32_t g2h_IVModelInfoClient_0_33(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::SetViewScreenFadeRange", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::SetViewScreenFadeRange", 8, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->SetViewScreenFadeRange((float)p0, (float)p1);
-    XB_CATCH(t, "IVModelInfoClient::SetViewScreenFadeRange")
-    return 8;
-}
-static uint32_t g2h_IVModelInfoClient_0_34(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::ComputeLevelScreenFade", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::ComputeLevelScreenFade", 12, xb::RET_U32);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelInfo *>(self)->ComputeLevelScreenFade(*p0, (float)p1, (float)p2)));
-    XB_CATCH(t, "IVModelInfoClient::ComputeLevelScreenFade")
-    return 12;
-}
-static uint32_t g2h_IVModelInfoClient_0_35(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::ComputeViewScreenFade", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::ComputeViewScreenFade", 12, xb::RET_U32);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelInfo *>(self)->ComputeViewScreenFade(*p0, (float)p1, (float)p2)));
-    XB_CATCH(t, "IVModelInfoClient::ComputeViewScreenFade")
-    return 12;
-}
-static std::atomic<uint32_t> n_u_IVModelInfoClient_0_36{0};
-static const xb::UnsupportedInfo u_IVModelInfoClient_0_36 = {"IVModelInfoClient", "GetAutoplayList", "param 1 pAutoplayList (unsigned short **): pointer to pointer unsigned short ** needs an annotation", 36, 8, xb::RET_U32, false, &n_u_IVModelInfoClient_0_36};
-static uint32_t g2h_IVModelInfoClient_0_37(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetCollideForVirtualTerrain", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetCollideForVirtualTerrain", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IVModelInfo *>(self)->GetCollideForVirtualTerrain((int)p0)), XB_TYPE("CPhysCollide")));
-    XB_CATCH(t, "IVModelInfoClient::GetCollideForVirtualTerrain")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_38(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::IsUsingFBTexture", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::IsUsingFBTexture", 16, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    auto p3 = (void *)xb::opaque_to_host(xb::arg(t, 3), nullptr);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVModelInfo *>(self)->IsUsingFBTexture(p0, (int)p1, (int)p2, p3)) ? 1u : 0u);
-    XB_CATCH(t, "IVModelInfoClient::IsUsingFBTexture")
-    return 16;
-}
-static uint32_t g2h_IVModelInfoClient_0_39(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::FindOrLoadModel", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::FindOrLoadModel", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IVModelInfoClient *>(self)->FindOrLoadModel((const char *)p0)), XB_TYPE("model_t")));
-    XB_CATCH(t, "IVModelInfoClient::FindOrLoadModel")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_40(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::InitDynamicModels", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::InitDynamicModels", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->InitDynamicModels();
-    XB_CATCH(t, "IVModelInfoClient::InitDynamicModels")
-    return 0;
-}
-static uint32_t g2h_IVModelInfoClient_0_41(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::ShutdownDynamicModels", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::ShutdownDynamicModels", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->ShutdownDynamicModels();
-    XB_CATCH(t, "IVModelInfoClient::ShutdownDynamicModels")
-    return 0;
-}
-static uint32_t g2h_IVModelInfoClient_0_42(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::AddDynamicModel", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::AddDynamicModel", 8, xb::RET_NONE);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->AddDynamicModel((const char *)p0, (int)p1);
-    XB_CATCH(t, "IVModelInfoClient::AddDynamicModel")
-    return 8;
-}
-static uint32_t g2h_IVModelInfoClient_0_43(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::ReferenceModel", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::ReferenceModel", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->ReferenceModel((int)p0);
-    XB_CATCH(t, "IVModelInfoClient::ReferenceModel")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_44(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::UnreferenceModel", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::UnreferenceModel", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->UnreferenceModel((int)p0);
-    XB_CATCH(t, "IVModelInfoClient::UnreferenceModel")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_45(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::CleanupDynamicModels", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::CleanupDynamicModels", 4, xb::RET_NONE);
-    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->CleanupDynamicModels((bool)p0);
-    XB_CATCH(t, "IVModelInfoClient::CleanupDynamicModels")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_46(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetCacheHandle", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetCacheHandle", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelInfo *>(self)->GetCacheHandle(p0)));
-    XB_CATCH(t, "IVModelInfoClient::GetCacheHandle")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_47(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetBrushModelPlaneCount", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetBrushModelPlaneCount", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelInfo *>(self)->GetBrushModelPlaneCount(p0)));
-    XB_CATCH(t, "IVModelInfoClient::GetBrushModelPlaneCount")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_48(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetBrushModelPlane", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetBrushModelPlane", 16, xb::RET_NONE);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto *p2 = xb::gptr<cplane_t>(xb::arg(t, 2));
-    auto *p3 = xb::gptr<Vector>(xb::arg(t, 3));
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->GetBrushModelPlane(p0, (int)p1, *p2, p3);
-    XB_CATCH(t, "IVModelInfoClient::GetBrushModelPlane")
-    return 16;
-}
-static uint32_t g2h_IVModelInfoClient_0_49(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetSurfacepropsForVirtualTerrain", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetSurfacepropsForVirtualTerrain", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelInfo *>(self)->GetSurfacepropsForVirtualTerrain((int)p0)));
-    XB_CATCH(t, "IVModelInfoClient::GetSurfacepropsForVirtualTerrain")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_50(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::OnLevelChange", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::OnLevelChange", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->OnLevelChange();
-    XB_CATCH(t, "IVModelInfoClient::OnLevelChange")
-    return 0;
-}
-static uint32_t g2h_IVModelInfoClient_0_51(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetModelClientSideIndex", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::GetModelClientSideIndex", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelInfo *>(self)->GetModelClientSideIndex((const char *)p0)));
-    XB_CATCH(t, "IVModelInfoClient::GetModelClientSideIndex")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_52(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::RegisterDynamicModel", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::RegisterDynamicModel", 8, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelInfo *>(self)->RegisterDynamicModel((const char *)p0, (bool)p1)));
-    XB_CATCH(t, "IVModelInfoClient::RegisterDynamicModel")
-    return 8;
-}
-static uint32_t g2h_IVModelInfoClient_0_53(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::IsDynamicModelLoading", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::IsDynamicModelLoading", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVModelInfo *>(self)->IsDynamicModelLoading((int)p0)) ? 1u : 0u);
-    XB_CATCH(t, "IVModelInfoClient::IsDynamicModelLoading")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_54(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::AddRefDynamicModel", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::AddRefDynamicModel", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->AddRefDynamicModel((int)p0);
-    XB_CATCH(t, "IVModelInfoClient::AddRefDynamicModel")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_55(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::ReleaseDynamicModel", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::ReleaseDynamicModel", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->ReleaseDynamicModel((int)p0);
-    XB_CATCH(t, "IVModelInfoClient::ReleaseDynamicModel")
-    return 4;
-}
-static uint32_t g2h_IVModelInfoClient_0_56(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::RegisterModelLoadCallback", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::RegisterModelLoadCallback", 12, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = xb::to_host<::IModelLoadCallback>(xb::arg(t, 1), IF_IModelLoadCallback);
-    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVModelInfo *>(self)->RegisterModelLoadCallback((int)p0, p1, (bool)p2)) ? 1u : 0u);
-    XB_CATCH(t, "IVModelInfoClient::RegisterModelLoadCallback")
-    return 12;
-}
-static uint32_t g2h_IVModelInfoClient_0_57(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::UnregisterModelLoadCallback", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::UnregisterModelLoadCallback", 8, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = xb::to_host<::IModelLoadCallback>(xb::arg(t, 1), IF_IModelLoadCallback);
-    XB_TRY
-        static_cast<::IVModelInfo *>(self)->UnregisterModelLoadCallback((int)p0, p1);
-    XB_CATCH(t, "IVModelInfoClient::UnregisterModelLoadCallback")
-    return 8;
-}
-static uint32_t g2h_IVModelInfoClient_0_58(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::OnDynamicModelsStringTableChange", false);
-    if (!self) return xb::bad_this(t, "IVModelInfoClient::OnDynamicModelsStringTableChange", 12, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    auto p2 = (const void *)xb::opaque_to_host(xb::arg(t, 2), nullptr);
-    XB_TRY
-        static_cast<::IVModelInfoClient *>(self)->OnDynamicModelsStringTableChange((int)p0, (const char *)p1, p2);
-    XB_CATCH(t, "IVModelInfoClient::OnDynamicModelsStringTableChange")
-    return 12;
-}
-static const xb::GuestSlot kSlots_IVModelInfoClient_0[] = {
-    {xb::g2h_unsupported, &u_IVModelInfoClient_0_0, "IVModelInfoClient::~"},
-    {g2h_IVModelInfoClient_0_1, nullptr, "IVModelInfoClient::GetModel"},
-    {g2h_IVModelInfoClient_0_2, nullptr, "IVModelInfoClient::GetModelIndex"},
-    {g2h_IVModelInfoClient_0_3, nullptr, "IVModelInfoClient::GetModelName"},
-    {g2h_IVModelInfoClient_0_4, nullptr, "IVModelInfoClient::GetVCollide"},
-    {g2h_IVModelInfoClient_0_5, nullptr, "IVModelInfoClient::GetVCollide"},
-    {g2h_IVModelInfoClient_0_6, nullptr, "IVModelInfoClient::GetModelBounds"},
-    {g2h_IVModelInfoClient_0_7, nullptr, "IVModelInfoClient::GetModelRenderBounds"},
-    {g2h_IVModelInfoClient_0_8, nullptr, "IVModelInfoClient::GetModelFrameCount"},
-    {g2h_IVModelInfoClient_0_9, nullptr, "IVModelInfoClient::GetModelType"},
-    {g2h_IVModelInfoClient_0_10, nullptr, "IVModelInfoClient::GetModelExtraData"},
-    {g2h_IVModelInfoClient_0_11, nullptr, "IVModelInfoClient::ModelHasMaterialProxy"},
-    {g2h_IVModelInfoClient_0_12, nullptr, "IVModelInfoClient::IsTranslucent"},
-    {g2h_IVModelInfoClient_0_13, nullptr, "IVModelInfoClient::IsTranslucentTwoPass"},
-    {g2h_IVModelInfoClient_0_14, nullptr, "IVModelInfoClient::RecomputeTranslucency"},
-    {g2h_IVModelInfoClient_0_15, nullptr, "IVModelInfoClient::GetModelMaterialCount"},
-    {g2h_IVModelInfoClient_0_16, nullptr, "IVModelInfoClient::GetModelMaterials"},
-    {g2h_IVModelInfoClient_0_17, nullptr, "IVModelInfoClient::IsModelVertexLit"},
-    {g2h_IVModelInfoClient_0_18, nullptr, "IVModelInfoClient::GetModelKeyValueText"},
-    {xb::g2h_unsupported, &u_IVModelInfoClient_0_19, "IVModelInfoClient::GetModelKeyValue"},
-    {g2h_IVModelInfoClient_0_20, nullptr, "IVModelInfoClient::GetModelRadius"},
-    {g2h_IVModelInfoClient_0_21, nullptr, "IVModelInfoClient::FindModel"},
-    {g2h_IVModelInfoClient_0_22, nullptr, "IVModelInfoClient::FindModel"},
-    {g2h_IVModelInfoClient_0_23, nullptr, "IVModelInfoClient::GetVirtualModel"},
-    {g2h_IVModelInfoClient_0_24, nullptr, "IVModelInfoClient::GetAnimBlock"},
-    {g2h_IVModelInfoClient_0_25, nullptr, "IVModelInfoClient::GetModelMaterialColorAndLighting"},
-    {g2h_IVModelInfoClient_0_26, nullptr, "IVModelInfoClient::GetIlluminationPoint"},
-    {g2h_IVModelInfoClient_0_27, nullptr, "IVModelInfoClient::GetModelContents"},
-    {g2h_IVModelInfoClient_0_28, nullptr, "IVModelInfoClient::GetStudiomodel"},
-    {g2h_IVModelInfoClient_0_29, nullptr, "IVModelInfoClient::GetModelSpriteWidth"},
-    {g2h_IVModelInfoClient_0_30, nullptr, "IVModelInfoClient::GetModelSpriteHeight"},
-    {g2h_IVModelInfoClient_0_31, nullptr, "IVModelInfoClient::SetLevelScreenFadeRange"},
-    {g2h_IVModelInfoClient_0_32, nullptr, "IVModelInfoClient::GetLevelScreenFadeRange"},
-    {g2h_IVModelInfoClient_0_33, nullptr, "IVModelInfoClient::SetViewScreenFadeRange"},
-    {g2h_IVModelInfoClient_0_34, nullptr, "IVModelInfoClient::ComputeLevelScreenFade"},
-    {g2h_IVModelInfoClient_0_35, nullptr, "IVModelInfoClient::ComputeViewScreenFade"},
-    {xb::g2h_unsupported, &u_IVModelInfoClient_0_36, "IVModelInfoClient::GetAutoplayList"},
-    {g2h_IVModelInfoClient_0_37, nullptr, "IVModelInfoClient::GetCollideForVirtualTerrain"},
-    {g2h_IVModelInfoClient_0_38, nullptr, "IVModelInfoClient::IsUsingFBTexture"},
-    {g2h_IVModelInfoClient_0_39, nullptr, "IVModelInfoClient::FindOrLoadModel"},
-    {g2h_IVModelInfoClient_0_40, nullptr, "IVModelInfoClient::InitDynamicModels"},
-    {g2h_IVModelInfoClient_0_41, nullptr, "IVModelInfoClient::ShutdownDynamicModels"},
-    {g2h_IVModelInfoClient_0_42, nullptr, "IVModelInfoClient::AddDynamicModel"},
-    {g2h_IVModelInfoClient_0_43, nullptr, "IVModelInfoClient::ReferenceModel"},
-    {g2h_IVModelInfoClient_0_44, nullptr, "IVModelInfoClient::UnreferenceModel"},
-    {g2h_IVModelInfoClient_0_45, nullptr, "IVModelInfoClient::CleanupDynamicModels"},
-    {g2h_IVModelInfoClient_0_46, nullptr, "IVModelInfoClient::GetCacheHandle"},
-    {g2h_IVModelInfoClient_0_47, nullptr, "IVModelInfoClient::GetBrushModelPlaneCount"},
-    {g2h_IVModelInfoClient_0_48, nullptr, "IVModelInfoClient::GetBrushModelPlane"},
-    {g2h_IVModelInfoClient_0_49, nullptr, "IVModelInfoClient::GetSurfacepropsForVirtualTerrain"},
-    {g2h_IVModelInfoClient_0_50, nullptr, "IVModelInfoClient::OnLevelChange"},
-    {g2h_IVModelInfoClient_0_51, nullptr, "IVModelInfoClient::GetModelClientSideIndex"},
-    {g2h_IVModelInfoClient_0_52, nullptr, "IVModelInfoClient::RegisterDynamicModel"},
-    {g2h_IVModelInfoClient_0_53, nullptr, "IVModelInfoClient::IsDynamicModelLoading"},
-    {g2h_IVModelInfoClient_0_54, nullptr, "IVModelInfoClient::AddRefDynamicModel"},
-    {g2h_IVModelInfoClient_0_55, nullptr, "IVModelInfoClient::ReleaseDynamicModel"},
-    {g2h_IVModelInfoClient_0_56, nullptr, "IVModelInfoClient::RegisterModelLoadCallback"},
-    {g2h_IVModelInfoClient_0_57, nullptr, "IVModelInfoClient::UnregisterModelLoadCallback"},
-    {g2h_IVModelInfoClient_0_58, nullptr, "IVModelInfoClient::OnDynamicModelsStringTableChange"},
-};
-static const xb::GuestVTable kVT_IVModelInfoClient[] = {{0, 59, kSlots_IVModelInfoClient_0}};
-static const xb::BaseInfo kBases_IVModelInfoClient[] = {
-    {&IF_IVModelInfo, 0, [](void *p) -> void * { return static_cast<::IVModelInfo *>(static_cast<::IVModelInfoClient *>(p)); }},
-};
-static xb::IfaceState kState_IVModelInfoClient;
-const xb::IfaceInfo IF_IVModelInfoClient = {"IVModelInfoClient", 4, 1, kVT_IVModelInfoClient, nullptr, nullptr, 1, kBases_IVModelInfoClient, &kState_IVModelInfoClient};
-
-// ==== IVModelRender (g2h) ========================================
-static uint32_t g2h_IVModelRender_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelRender>(t, 0, "IVModelRender::DrawModel", false);
-    if (!self) return xb::bad_this(t, "IVModelRender::DrawModel", 48, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = xb::to_host<::IClientRenderable>(xb::arg(t, 1), IF_IClientRenderable);
-    auto p2 = (uint16_t)(xb::arg(t, 2));
-    auto p3 = (int32_t)(xb::arg(t, 3));
-    auto p4 = (const model_t *)xb::opaque_to_host(xb::arg(t, 4), XB_TYPE("model_t"));
-    auto *p5 = xb::gptr<const Vector>(xb::arg(t, 5));
-    auto *p6 = xb::gptr<const QAngle>(xb::arg(t, 6));
-    auto p7 = (int32_t)(xb::arg(t, 7));
-    auto p8 = (int32_t)(xb::arg(t, 8));
-    auto p9 = (int32_t)(xb::arg(t, 9));
-    auto *p10 = xb::gptr<const matrix3x4_t>(xb::arg(t, 10));
-    auto *p11 = xb::gptr<const matrix3x4_t>(xb::arg(t, 11));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelRender *>(self)->DrawModel((int)p0, p1, (ModelInstanceHandle_t)p2, (int)p3, p4, *p5, *p6, (int)p7, (int)p8, (int)p9, p10, p11)));
-    XB_CATCH(t, "IVModelRender::DrawModel")
-    return 48;
-}
-static uint32_t g2h_IVModelRender_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelRender>(t, 0, "IVModelRender::ForcedMaterialOverride", false);
-    if (!self) return xb::bad_this(t, "IVModelRender::ForcedMaterialOverride", 8, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IMaterial>(xb::arg(t, 0), IF_IMaterial);
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IVModelRender *>(self)->ForcedMaterialOverride(p0, (OverrideType_t)p1);
-    XB_CATCH(t, "IVModelRender::ForcedMaterialOverride")
-    return 8;
-}
-static std::atomic<uint32_t> n_u_IVModelRender_0_2{0};
-static const xb::UnsupportedInfo u_IVModelRender_0_2 = {"IVModelRender", "SetViewTarget", "param 0 pStudioHdr (const CStudioHdr *): CStudioHdr with different layout: template CUtlVector<const studiohdr_t *>", 2, 12, xb::RET_NONE, false, &n_u_IVModelRender_0_2};
-static std::atomic<uint32_t> n_u_IVModelRender_0_3{0};
-static const xb::UnsupportedInfo u_IVModelRender_0_3 = {"IVModelRender", "CreateInstance", "param 1 pCache (LightCacheHandle_t *): pointer to pointer LightCacheHandle_t * needs an annotation", 3, 8, xb::RET_U32, false, &n_u_IVModelRender_0_3};
-static uint32_t g2h_IVModelRender_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelRender>(t, 0, "IVModelRender::DestroyInstance", false);
-    if (!self) return xb::bad_this(t, "IVModelRender::DestroyInstance", 4, xb::RET_NONE);
-    auto p0 = (uint16_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IVModelRender *>(self)->DestroyInstance((ModelInstanceHandle_t)p0);
-    XB_CATCH(t, "IVModelRender::DestroyInstance")
-    return 4;
-}
-static std::atomic<uint32_t> n_u_IVModelRender_0_5{0};
-static const xb::UnsupportedInfo u_IVModelRender_0_5 = {"IVModelRender", "SetStaticLighting", "param 1 pHandle (LightCacheHandle_t *): pointer to pointer LightCacheHandle_t * needs an annotation", 5, 8, xb::RET_NONE, false, &n_u_IVModelRender_0_5};
-static uint32_t g2h_IVModelRender_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelRender>(t, 0, "IVModelRender::GetStaticLighting", false);
-    if (!self) return xb::bad_this(t, "IVModelRender::GetStaticLighting", 4, xb::RET_U32);
-    auto p0 = (uint16_t)(xb::arg(t, 0));
-    XB_TRY
-        { struct LightCacheHandle_t__ *r_ = static_cast<::IVModelRender *>(self)->GetStaticLighting((ModelInstanceHandle_t)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ || !r_ ? g_ : xb::ret_slot(r_, sizeof(*r_))); }
-    XB_CATCH(t, "IVModelRender::GetStaticLighting")
-    return 4;
-}
-static uint32_t g2h_IVModelRender_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelRender>(t, 0, "IVModelRender::ChangeInstance", false);
-    if (!self) return xb::bad_this(t, "IVModelRender::ChangeInstance", 8, xb::RET_U32);
-    auto p0 = (uint16_t)(xb::arg(t, 0));
-    auto *p1 = xb::to_host<::IClientRenderable>(xb::arg(t, 1), IF_IClientRenderable);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVModelRender *>(self)->ChangeInstance((ModelInstanceHandle_t)p0, p1)) ? 1u : 0u);
-    XB_CATCH(t, "IVModelRender::ChangeInstance")
-    return 8;
-}
-static uint32_t g2h_IVModelRender_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelRender>(t, 0, "IVModelRender::AddDecal", false);
-    if (!self) return xb::bad_this(t, "IVModelRender::AddDecal", 28, xb::RET_NONE);
-    auto p0 = (uint16_t)(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Ray_t>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
-    auto p3 = (int32_t)(xb::arg(t, 3));
-    auto p4 = (int32_t)(xb::arg(t, 4));
-    auto p5 = ((xb::arg(t, 5)) & 0xff) != 0;
-    auto p6 = (int32_t)(xb::arg(t, 6));
-    XB_TRY
-        static_cast<::IVModelRender *>(self)->AddDecal((ModelInstanceHandle_t)p0, *p1, *p2, (int)p3, (int)p4, (bool)p5, (int)p6);
-    XB_CATCH(t, "IVModelRender::AddDecal")
-    return 28;
-}
-static uint32_t g2h_IVModelRender_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelRender>(t, 0, "IVModelRender::RemoveAllDecals", false);
-    if (!self) return xb::bad_this(t, "IVModelRender::RemoveAllDecals", 4, xb::RET_NONE);
-    auto p0 = (uint16_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IVModelRender *>(self)->RemoveAllDecals((ModelInstanceHandle_t)p0);
-    XB_CATCH(t, "IVModelRender::RemoveAllDecals")
-    return 4;
-}
-static uint32_t g2h_IVModelRender_0_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelRender>(t, 0, "IVModelRender::RemoveAllDecalsFromAllModels", false);
-    if (!self) return xb::bad_this(t, "IVModelRender::RemoveAllDecalsFromAllModels", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IVModelRender *>(self)->RemoveAllDecalsFromAllModels();
-    XB_CATCH(t, "IVModelRender::RemoveAllDecalsFromAllModels")
-    return 0;
-}
-static uint32_t g2h_IVModelRender_0_11(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelRender>(t, 0, "IVModelRender::DrawModelShadowSetup", false);
-    if (!self) return xb::bad_this(t, "IVModelRender::DrawModelShadowSetup", 20, xb::RET_U32);
-    auto *p0 = xb::to_host<::IClientRenderable>(xb::arg(t, 0), IF_IClientRenderable);
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    alignas(16) unsigned char p3_raw[sizeof(DrawModelInfo_t)] = {};
-    auto *p3_h = reinterpret_cast<DrawModelInfo_t *>(p3_raw);
-    x86b_gptr p3_g = xb::arg(t, 3);
-    if (p3_g) fc_DrawModelInfo_t_to_host(p3_g, p3_h);
-    auto *p4 = xb::gptr<matrix3x4_t>(xb::arg(t, 4));
-    XB_TRY
-        { matrix3x4_t *r_ = static_cast<::IVModelRender *>(self)->DrawModelShadowSetup(p0, (int)p1, (int)p2, (p3_g ? p3_h : nullptr), p4); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ || !r_ ? g_ : xb::ret_slot(r_, sizeof(*r_))); }
-        if (p3_g) fc_DrawModelInfo_t_to_guest(p3_h, p3_g);
-    XB_CATCH(t, "IVModelRender::DrawModelShadowSetup")
-    return 20;
-}
-static uint32_t g2h_IVModelRender_0_12(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelRender>(t, 0, "IVModelRender::DrawModelShadow", false);
-    if (!self) return xb::bad_this(t, "IVModelRender::DrawModelShadow", 12, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IClientRenderable>(xb::arg(t, 0), IF_IClientRenderable);
-    alignas(16) unsigned char p1_raw[sizeof(DrawModelInfo_t)] = {};
-    auto *p1_h = reinterpret_cast<DrawModelInfo_t *>(p1_raw);
-    x86b_gptr p1_g = xb::arg(t, 1);
-    if (p1_g) fc_DrawModelInfo_t_to_host(p1_g, p1_h);
-    auto *p2 = xb::gptr<matrix3x4_t>(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::IVModelRender *>(self)->DrawModelShadow(p0, *p1_h, p2);
-    XB_CATCH(t, "IVModelRender::DrawModelShadow")
-    return 12;
-}
-static uint32_t g2h_IVModelRender_0_13(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelRender>(t, 0, "IVModelRender::RecomputeStaticLighting", false);
-    if (!self) return xb::bad_this(t, "IVModelRender::RecomputeStaticLighting", 4, xb::RET_U32);
-    auto p0 = (uint16_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVModelRender *>(self)->RecomputeStaticLighting((ModelInstanceHandle_t)p0)) ? 1u : 0u);
-    XB_CATCH(t, "IVModelRender::RecomputeStaticLighting")
-    return 4;
-}
-static uint32_t g2h_IVModelRender_0_14(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelRender>(t, 0, "IVModelRender::ReleaseAllStaticPropColorData", false);
-    if (!self) return xb::bad_this(t, "IVModelRender::ReleaseAllStaticPropColorData", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IVModelRender *>(self)->ReleaseAllStaticPropColorData();
-    XB_CATCH(t, "IVModelRender::ReleaseAllStaticPropColorData")
-    return 0;
-}
-static uint32_t g2h_IVModelRender_0_15(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelRender>(t, 0, "IVModelRender::RestoreAllStaticPropColorData", false);
-    if (!self) return xb::bad_this(t, "IVModelRender::RestoreAllStaticPropColorData", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IVModelRender *>(self)->RestoreAllStaticPropColorData();
-    XB_CATCH(t, "IVModelRender::RestoreAllStaticPropColorData")
-    return 0;
-}
-static uint32_t g2h_IVModelRender_0_16(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelRender>(t, 0, "IVModelRender::DrawModelEx", false);
-    if (!self) return xb::bad_this(t, "IVModelRender::DrawModelEx", 4, xb::RET_U32);
-    alignas(16) unsigned char p0_raw[sizeof(ModelRenderInfo_t)] = {};
-    auto *p0_h = reinterpret_cast<ModelRenderInfo_t *>(p0_raw);
-    x86b_gptr p0_g = xb::arg(t, 0);
-    if (p0_g) fc_ModelRenderInfo_t_to_host(p0_g, p0_h);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelRender *>(self)->DrawModelEx(*p0_h)));
-        if (p0_g) fc_ModelRenderInfo_t_to_guest(p0_h, p0_g);
-    XB_CATCH(t, "IVModelRender::DrawModelEx")
-    return 4;
-}
-static uint32_t g2h_IVModelRender_0_17(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelRender>(t, 0, "IVModelRender::DrawModelExStaticProp", false);
-    if (!self) return xb::bad_this(t, "IVModelRender::DrawModelExStaticProp", 4, xb::RET_U32);
-    alignas(16) unsigned char p0_raw[sizeof(ModelRenderInfo_t)] = {};
-    auto *p0_h = reinterpret_cast<ModelRenderInfo_t *>(p0_raw);
-    x86b_gptr p0_g = xb::arg(t, 0);
-    if (p0_g) fc_ModelRenderInfo_t_to_host(p0_g, p0_h);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelRender *>(self)->DrawModelExStaticProp(*p0_h)));
-        if (p0_g) fc_ModelRenderInfo_t_to_guest(p0_h, p0_g);
-    XB_CATCH(t, "IVModelRender::DrawModelExStaticProp")
-    return 4;
-}
-static std::atomic<uint32_t> n_u_IVModelRender_0_18{0};
-static const xb::UnsupportedInfo u_IVModelRender_0_18 = {"IVModelRender", "DrawModelSetup", "param 3 ppBoneToWorldOut (matrix3x4_t **): pointer to pointer matrix3x4_t ** needs an annotation", 18, 16, xb::RET_U32, false, &n_u_IVModelRender_0_18};
-static uint32_t g2h_IVModelRender_0_19(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelRender>(t, 0, "IVModelRender::DrawModelExecute", false);
-    if (!self) return xb::bad_this(t, "IVModelRender::DrawModelExecute", 12, xb::RET_NONE);
-    alignas(16) unsigned char p0_raw[sizeof(DrawModelState_t)] = {};
-    auto *p0_h = reinterpret_cast<DrawModelState_t *>(p0_raw);
-    x86b_gptr p0_g = xb::arg(t, 0);
-    if (p0_g) fc_DrawModelState_t_to_host(p0_g, p0_h);
-    alignas(16) unsigned char p1_raw[sizeof(ModelRenderInfo_t)] = {};
-    auto *p1_h = reinterpret_cast<ModelRenderInfo_t *>(p1_raw);
-    x86b_gptr p1_g = xb::arg(t, 1);
-    if (p1_g) fc_ModelRenderInfo_t_to_host(p1_g, p1_h);
-    auto *p2 = xb::gptr<matrix3x4_t>(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::IVModelRender *>(self)->DrawModelExecute(*p0_h, *p1_h, p2);
-    XB_CATCH(t, "IVModelRender::DrawModelExecute")
-    return 12;
-}
-static uint32_t g2h_IVModelRender_0_20(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelRender>(t, 0, "IVModelRender::SetupLighting", false);
-    if (!self) return xb::bad_this(t, "IVModelRender::SetupLighting", 4, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IVModelRender *>(self)->SetupLighting(*p0);
-    XB_CATCH(t, "IVModelRender::SetupLighting")
-    return 4;
-}
-static uint32_t g2h_IVModelRender_0_21(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelRender>(t, 0, "IVModelRender::DrawStaticPropArrayFast", false);
-    if (!self) return xb::bad_this(t, "IVModelRender::DrawStaticPropArrayFast", 12, xb::RET_U32);
-    alignas(16) unsigned char p0_raw[sizeof(StaticPropRenderInfo_t)] = {};
-    auto *p0_h = reinterpret_cast<StaticPropRenderInfo_t *>(p0_raw);
-    x86b_gptr p0_g = xb::arg(t, 0);
-    if (p0_g) fc_StaticPropRenderInfo_t_to_host(p0_g, p0_h);
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVModelRender *>(self)->DrawStaticPropArrayFast((p0_g ? p0_h : nullptr), (int)p1, (bool)p2)));
-        if (p0_g) fc_StaticPropRenderInfo_t_to_guest(p0_h, p0_g);
-    XB_CATCH(t, "IVModelRender::DrawStaticPropArrayFast")
-    return 12;
-}
-static uint32_t g2h_IVModelRender_0_22(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelRender>(t, 0, "IVModelRender::SuppressEngineLighting", false);
-    if (!self) return xb::bad_this(t, "IVModelRender::SuppressEngineLighting", 4, xb::RET_NONE);
-    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
-    XB_TRY
-        static_cast<::IVModelRender *>(self)->SuppressEngineLighting((bool)p0);
-    XB_CATCH(t, "IVModelRender::SuppressEngineLighting")
-    return 4;
-}
-static uint32_t g2h_IVModelRender_0_23(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelRender>(t, 0, "IVModelRender::SetupColorMeshes", false);
-    if (!self) return xb::bad_this(t, "IVModelRender::SetupColorMeshes", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IVModelRender *>(self)->SetupColorMeshes((int)p0);
-    XB_CATCH(t, "IVModelRender::SetupColorMeshes")
-    return 4;
-}
-static uint32_t g2h_IVModelRender_0_24(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVModelRender>(t, 0, "IVModelRender::AddColoredDecal", false);
-    if (!self) return xb::bad_this(t, "IVModelRender::AddColoredDecal", 32, xb::RET_NONE);
-    auto p0 = (uint16_t)(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Ray_t>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
-    auto p3 = (int32_t)(xb::arg(t, 3));
-    auto p4 = (int32_t)(xb::arg(t, 4));
-    auto p5 = xb::load<Color>(xb::arg_addr(t, 5));
-    auto p6 = ((xb::arg(t, 6)) & 0xff) != 0;
-    auto p7 = (int32_t)(xb::arg(t, 7));
-    XB_TRY
-        static_cast<::IVModelRender *>(self)->AddColoredDecal((ModelInstanceHandle_t)p0, *p1, *p2, (int)p3, (int)p4, p5, (bool)p6, (int)p7);
-    XB_CATCH(t, "IVModelRender::AddColoredDecal")
-    return 32;
-}
-static const xb::GuestSlot kSlots_IVModelRender_0[] = {
-    {g2h_IVModelRender_0_0, nullptr, "IVModelRender::DrawModel"},
-    {g2h_IVModelRender_0_1, nullptr, "IVModelRender::ForcedMaterialOverride"},
-    {xb::g2h_unsupported, &u_IVModelRender_0_2, "IVModelRender::SetViewTarget"},
-    {xb::g2h_unsupported, &u_IVModelRender_0_3, "IVModelRender::CreateInstance"},
-    {g2h_IVModelRender_0_4, nullptr, "IVModelRender::DestroyInstance"},
-    {xb::g2h_unsupported, &u_IVModelRender_0_5, "IVModelRender::SetStaticLighting"},
-    {g2h_IVModelRender_0_6, nullptr, "IVModelRender::GetStaticLighting"},
-    {g2h_IVModelRender_0_7, nullptr, "IVModelRender::ChangeInstance"},
-    {g2h_IVModelRender_0_8, nullptr, "IVModelRender::AddDecal"},
-    {g2h_IVModelRender_0_9, nullptr, "IVModelRender::RemoveAllDecals"},
-    {g2h_IVModelRender_0_10, nullptr, "IVModelRender::RemoveAllDecalsFromAllModels"},
-    {g2h_IVModelRender_0_11, nullptr, "IVModelRender::DrawModelShadowSetup"},
-    {g2h_IVModelRender_0_12, nullptr, "IVModelRender::DrawModelShadow"},
-    {g2h_IVModelRender_0_13, nullptr, "IVModelRender::RecomputeStaticLighting"},
-    {g2h_IVModelRender_0_14, nullptr, "IVModelRender::ReleaseAllStaticPropColorData"},
-    {g2h_IVModelRender_0_15, nullptr, "IVModelRender::RestoreAllStaticPropColorData"},
-    {g2h_IVModelRender_0_16, nullptr, "IVModelRender::DrawModelEx"},
-    {g2h_IVModelRender_0_17, nullptr, "IVModelRender::DrawModelExStaticProp"},
-    {xb::g2h_unsupported, &u_IVModelRender_0_18, "IVModelRender::DrawModelSetup"},
-    {g2h_IVModelRender_0_19, nullptr, "IVModelRender::DrawModelExecute"},
-    {g2h_IVModelRender_0_20, nullptr, "IVModelRender::SetupLighting"},
-    {g2h_IVModelRender_0_21, nullptr, "IVModelRender::DrawStaticPropArrayFast"},
-    {g2h_IVModelRender_0_22, nullptr, "IVModelRender::SuppressEngineLighting"},
-    {g2h_IVModelRender_0_23, nullptr, "IVModelRender::SetupColorMeshes"},
-    {g2h_IVModelRender_0_24, nullptr, "IVModelRender::AddColoredDecal"},
-};
-static const xb::GuestVTable kVT_IVModelRender[] = {{0, 25, kSlots_IVModelRender_0}};
-static xb::IfaceState kState_IVModelRender;
-const xb::IfaceInfo IF_IVModelRender = {"IVModelRender", 4, 1, kVT_IVModelRender, nullptr, nullptr, 0, nullptr, &kState_IVModelRender};
-
-// ==== IVPhysicsDebugOverlay (g2h+h2g) ========================================
-static uint32_t g2h_IVPhysicsDebugOverlay_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsDebugOverlay>(t, 0, "IVPhysicsDebugOverlay::AddEntityTextOverlay", true);
-    if (!self) return xb::bad_this(t, "IVPhysicsDebugOverlay::AddEntityTextOverlay", 0, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 1));
-    auto p1 = (int32_t)(xb::arg(t, 2));
-    float p2; { uint32_t w = xb::arg(t, 3); memcpy(&p2, &w, 4); }
-    auto p3 = (int32_t)(xb::arg(t, 4));
-    auto p4 = (int32_t)(xb::arg(t, 5));
-    auto p5 = (int32_t)(xb::arg(t, 6));
-    auto p6 = (int32_t)(xb::arg(t, 7));
-    const char *p7 = xb::gptr<const char>(xb::arg(t, 8));
-    char fmtbuf_[4096];
-    xb::format_guest(fmtbuf_, sizeof(fmtbuf_), p7, t, 9);
-    XB_TRY
-        static_cast<::IVPhysicsDebugOverlay *>(self)->AddEntityTextOverlay((int)p0, (int)p1, (float)p2, (int)p3, (int)p4, (int)p5, (int)p6, "%s", fmtbuf_);
-    XB_CATCH(t, "IVPhysicsDebugOverlay::AddEntityTextOverlay")
-    return 0;
-}
-static uint32_t g2h_IVPhysicsDebugOverlay_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsDebugOverlay>(t, 0, "IVPhysicsDebugOverlay::AddBoxOverlay", false);
-    if (!self) return xb::bad_this(t, "IVPhysicsDebugOverlay::AddBoxOverlay", 36, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
-    auto *p3 = xb::gptr<const QAngle>(xb::arg(t, 3));
-    auto p4 = (int32_t)(xb::arg(t, 4));
-    auto p5 = (int32_t)(xb::arg(t, 5));
-    auto p6 = (int32_t)(xb::arg(t, 6));
-    auto p7 = (int32_t)(xb::arg(t, 7));
-    float p8; { uint32_t w = xb::arg(t, 8); memcpy(&p8, &w, 4); }
-    XB_TRY
-        static_cast<::IVPhysicsDebugOverlay *>(self)->AddBoxOverlay(*p0, *p1, *p2, *p3, (int)p4, (int)p5, (int)p6, (int)p7, (float)p8);
-    XB_CATCH(t, "IVPhysicsDebugOverlay::AddBoxOverlay")
-    return 36;
-}
-static uint32_t g2h_IVPhysicsDebugOverlay_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsDebugOverlay>(t, 0, "IVPhysicsDebugOverlay::AddTriangleOverlay", false);
-    if (!self) return xb::bad_this(t, "IVPhysicsDebugOverlay::AddTriangleOverlay", 36, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
-    auto p3 = (int32_t)(xb::arg(t, 3));
-    auto p4 = (int32_t)(xb::arg(t, 4));
-    auto p5 = (int32_t)(xb::arg(t, 5));
-    auto p6 = (int32_t)(xb::arg(t, 6));
-    auto p7 = ((xb::arg(t, 7)) & 0xff) != 0;
-    float p8; { uint32_t w = xb::arg(t, 8); memcpy(&p8, &w, 4); }
-    XB_TRY
-        static_cast<::IVPhysicsDebugOverlay *>(self)->AddTriangleOverlay(*p0, *p1, *p2, (int)p3, (int)p4, (int)p5, (int)p6, (bool)p7, (float)p8);
-    XB_CATCH(t, "IVPhysicsDebugOverlay::AddTriangleOverlay")
-    return 36;
-}
-static uint32_t g2h_IVPhysicsDebugOverlay_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsDebugOverlay>(t, 0, "IVPhysicsDebugOverlay::AddLineOverlay", false);
-    if (!self) return xb::bad_this(t, "IVPhysicsDebugOverlay::AddLineOverlay", 28, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    auto p3 = (int32_t)(xb::arg(t, 3));
-    auto p4 = (int32_t)(xb::arg(t, 4));
-    auto p5 = ((xb::arg(t, 5)) & 0xff) != 0;
-    float p6; { uint32_t w = xb::arg(t, 6); memcpy(&p6, &w, 4); }
-    XB_TRY
-        static_cast<::IVPhysicsDebugOverlay *>(self)->AddLineOverlay(*p0, *p1, (int)p2, (int)p3, (int)p4, (bool)p5, (float)p6);
-    XB_CATCH(t, "IVPhysicsDebugOverlay::AddLineOverlay")
-    return 28;
-}
-static uint32_t g2h_IVPhysicsDebugOverlay_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsDebugOverlay>(t, 0, "IVPhysicsDebugOverlay::AddTextOverlay", true);
-    if (!self) return xb::bad_this(t, "IVPhysicsDebugOverlay::AddTextOverlay", 0, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto p1 = (int32_t)(xb::arg(t, 2));
-    float p2; { uint32_t w = xb::arg(t, 3); memcpy(&p2, &w, 4); }
-    const char *p3 = xb::gptr<const char>(xb::arg(t, 4));
-    char fmtbuf_[4096];
-    xb::format_guest(fmtbuf_, sizeof(fmtbuf_), p3, t, 5);
-    XB_TRY
-        static_cast<::IVPhysicsDebugOverlay *>(self)->AddTextOverlay(*p0, (int)p1, (float)p2, "%s", fmtbuf_);
-    XB_CATCH(t, "IVPhysicsDebugOverlay::AddTextOverlay")
-    return 0;
-}
-static uint32_t g2h_IVPhysicsDebugOverlay_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsDebugOverlay>(t, 0, "IVPhysicsDebugOverlay::AddTextOverlay", true);
-    if (!self) return xb::bad_this(t, "IVPhysicsDebugOverlay::AddTextOverlay", 0, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 1));
-    float p1; { uint32_t w = xb::arg(t, 2); memcpy(&p1, &w, 4); }
-    const char *p2 = xb::gptr<const char>(xb::arg(t, 3));
-    char fmtbuf_[4096];
-    xb::format_guest(fmtbuf_, sizeof(fmtbuf_), p2, t, 4);
-    XB_TRY
-        static_cast<::IVPhysicsDebugOverlay *>(self)->AddTextOverlay(*p0, (float)p1, "%s", fmtbuf_);
-    XB_CATCH(t, "IVPhysicsDebugOverlay::AddTextOverlay")
-    return 0;
-}
-static uint32_t g2h_IVPhysicsDebugOverlay_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsDebugOverlay>(t, 0, "IVPhysicsDebugOverlay::AddScreenTextOverlay", false);
-    if (!self) return xb::bad_this(t, "IVPhysicsDebugOverlay::AddScreenTextOverlay", 32, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
-    auto p3 = (int32_t)(xb::arg(t, 3));
-    auto p4 = (int32_t)(xb::arg(t, 4));
-    auto p5 = (int32_t)(xb::arg(t, 5));
-    auto p6 = (int32_t)(xb::arg(t, 6));
-    const char *p7 = xb::gptr<const char>(xb::arg(t, 7));
-    XB_TRY
-        static_cast<::IVPhysicsDebugOverlay *>(self)->AddScreenTextOverlay((float)p0, (float)p1, (float)p2, (int)p3, (int)p4, (int)p5, (int)p6, (const char *)p7);
-    XB_CATCH(t, "IVPhysicsDebugOverlay::AddScreenTextOverlay")
-    return 32;
-}
-static uint32_t g2h_IVPhysicsDebugOverlay_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsDebugOverlay>(t, 0, "IVPhysicsDebugOverlay::AddSweptBoxOverlay", false);
-    if (!self) return xb::bad_this(t, "IVPhysicsDebugOverlay::AddSweptBoxOverlay", 40, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
-    auto *p3 = xb::gptr<const Vector>(xb::arg(t, 3));
-    auto *p4 = xb::gptr<const QAngle>(xb::arg(t, 4));
-    auto p5 = (int32_t)(xb::arg(t, 5));
-    auto p6 = (int32_t)(xb::arg(t, 6));
-    auto p7 = (int32_t)(xb::arg(t, 7));
-    auto p8 = (int32_t)(xb::arg(t, 8));
-    float p9; { uint32_t w = xb::arg(t, 9); memcpy(&p9, &w, 4); }
-    XB_TRY
-        static_cast<::IVPhysicsDebugOverlay *>(self)->AddSweptBoxOverlay(*p0, *p1, *p2, *p3, *p4, (int)p5, (int)p6, (int)p7, (int)p8, (float)p9);
-    XB_CATCH(t, "IVPhysicsDebugOverlay::AddSweptBoxOverlay")
-    return 40;
-}
-static uint32_t g2h_IVPhysicsDebugOverlay_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsDebugOverlay>(t, 0, "IVPhysicsDebugOverlay::AddTextOverlayRGB", true);
-    if (!self) return xb::bad_this(t, "IVPhysicsDebugOverlay::AddTextOverlayRGB", 0, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto p1 = (int32_t)(xb::arg(t, 2));
-    float p2; { uint32_t w = xb::arg(t, 3); memcpy(&p2, &w, 4); }
-    float p3; { uint32_t w = xb::arg(t, 4); memcpy(&p3, &w, 4); }
-    float p4; { uint32_t w = xb::arg(t, 5); memcpy(&p4, &w, 4); }
-    float p5; { uint32_t w = xb::arg(t, 6); memcpy(&p5, &w, 4); }
-    float p6; { uint32_t w = xb::arg(t, 7); memcpy(&p6, &w, 4); }
-    const char *p7 = xb::gptr<const char>(xb::arg(t, 8));
-    char fmtbuf_[4096];
-    xb::format_guest(fmtbuf_, sizeof(fmtbuf_), p7, t, 9);
-    XB_TRY
-        static_cast<::IVPhysicsDebugOverlay *>(self)->AddTextOverlayRGB(*p0, (int)p1, (float)p2, (float)p3, (float)p4, (float)p5, (float)p6, "%s", fmtbuf_);
-    XB_CATCH(t, "IVPhysicsDebugOverlay::AddTextOverlayRGB")
-    return 0;
-}
-static const xb::GuestSlot kSlots_IVPhysicsDebugOverlay_0[] = {
-    {g2h_IVPhysicsDebugOverlay_0_0, nullptr, "IVPhysicsDebugOverlay::AddEntityTextOverlay"},
-    {g2h_IVPhysicsDebugOverlay_0_1, nullptr, "IVPhysicsDebugOverlay::AddBoxOverlay"},
-    {g2h_IVPhysicsDebugOverlay_0_2, nullptr, "IVPhysicsDebugOverlay::AddTriangleOverlay"},
-    {g2h_IVPhysicsDebugOverlay_0_3, nullptr, "IVPhysicsDebugOverlay::AddLineOverlay"},
-    {g2h_IVPhysicsDebugOverlay_0_4, nullptr, "IVPhysicsDebugOverlay::AddTextOverlay"},
-    {g2h_IVPhysicsDebugOverlay_0_5, nullptr, "IVPhysicsDebugOverlay::AddTextOverlay"},
-    {g2h_IVPhysicsDebugOverlay_0_6, nullptr, "IVPhysicsDebugOverlay::AddScreenTextOverlay"},
-    {g2h_IVPhysicsDebugOverlay_0_7, nullptr, "IVPhysicsDebugOverlay::AddSweptBoxOverlay"},
-    {g2h_IVPhysicsDebugOverlay_0_8, nullptr, "IVPhysicsDebugOverlay::AddTextOverlayRGB"},
-};
-static const xb::GuestVTable kVT_IVPhysicsDebugOverlay[] = {{0, 9, kSlots_IVPhysicsDebugOverlay_0}};
-struct HP_IVPhysicsDebugOverlay final : public ::IVPhysicsDebugOverlay, public xb::HostProxy {
-    explicit HP_IVPhysicsDebugOverlay(x86b_gptr g) : xb::HostProxy(g, &IF_IVPhysicsDebugOverlay) {}
-    ~HP_IVPhysicsDebugOverlay() { host_proxy_destroyed(this, 0, -1); }
-    auto AddEntityTextOverlay(int a0, int a1, float a2, int a3, int a4, int a5, int a6, const char * a7, ...) -> void override {
-        va_list ap_; va_start(ap_, a7); const char *text_ = xb::vformat_tmp(a7, ap_); va_end(ap_);
-        xb::Call c(this, 0, 0, "IVPhysicsDebugOverlay::AddEntityTextOverlay", true);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.f32((float)a2);
-        c.u32((uint32_t)a3);
-        c.u32((uint32_t)a4);
-        c.u32((uint32_t)a5);
-        c.u32((uint32_t)a6);
-        c.ptr(c.str("%s"));
-        c.ptr(c.str(text_));
-        c.run(X86B_RET_NONE);
-    }
-    auto AddBoxOverlay(const Vector & a0, const Vector & a1, const Vector & a2, const QAngle & a3, int a4, int a5, int a6, int a7, float a8) -> void override {
-        xb::Call c(this, 0, 1, "IVPhysicsDebugOverlay::AddBoxOverlay", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a1, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a2, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a3, sizeof(const QAngle) * (size_t)(1)));
-        c.u32((uint32_t)a4);
-        c.u32((uint32_t)a5);
-        c.u32((uint32_t)a6);
-        c.u32((uint32_t)a7);
-        c.f32((float)a8);
-        c.run(X86B_RET_NONE);
-    }
-    auto AddTriangleOverlay(const Vector & a0, const Vector & a1, const Vector & a2, int a3, int a4, int a5, int a6, bool a7, float a8) -> void override {
-        xb::Call c(this, 0, 2, "IVPhysicsDebugOverlay::AddTriangleOverlay", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a1, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a2, sizeof(const Vector) * (size_t)(1)));
-        c.u32((uint32_t)a3);
-        c.u32((uint32_t)a4);
-        c.u32((uint32_t)a5);
-        c.u32((uint32_t)a6);
-        c.u32(a7 ? 1u : 0u);
-        c.f32((float)a8);
-        c.run(X86B_RET_NONE);
-    }
-    auto AddLineOverlay(const Vector & a0, const Vector & a1, int a2, int a3, int a4, bool a5, float a6) -> void override {
-        xb::Call c(this, 0, 3, "IVPhysicsDebugOverlay::AddLineOverlay", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a1, sizeof(const Vector) * (size_t)(1)));
-        c.u32((uint32_t)a2);
-        c.u32((uint32_t)a3);
-        c.u32((uint32_t)a4);
-        c.u32(a5 ? 1u : 0u);
-        c.f32((float)a6);
-        c.run(X86B_RET_NONE);
-    }
-    auto AddTextOverlay(const Vector & a0, float a1, const char * a2, ...) -> void override {
-        va_list ap_; va_start(ap_, a2); const char *text_ = xb::vformat_tmp(a2, ap_); va_end(ap_);
-        xb::Call c(this, 0, 5, "IVPhysicsDebugOverlay::AddTextOverlay", true);
-        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
-        c.f32((float)a1);
-        c.ptr(c.str("%s"));
-        c.ptr(c.str(text_));
-        c.run(X86B_RET_NONE);
-    }
-    auto AddTextOverlay(const Vector & a0, int a1, float a2, const char * a3, ...) -> void override {
-        va_list ap_; va_start(ap_, a3); const char *text_ = xb::vformat_tmp(a3, ap_); va_end(ap_);
-        xb::Call c(this, 0, 4, "IVPhysicsDebugOverlay::AddTextOverlay", true);
-        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
-        c.u32((uint32_t)a1);
-        c.f32((float)a2);
-        c.ptr(c.str("%s"));
-        c.ptr(c.str(text_));
-        c.run(X86B_RET_NONE);
-    }
-    auto AddScreenTextOverlay(float a0, float a1, float a2, int a3, int a4, int a5, int a6, const char * a7) -> void override {
-        xb::Call c(this, 0, 6, "IVPhysicsDebugOverlay::AddScreenTextOverlay", false);
-        c.f32((float)a0);
-        c.f32((float)a1);
-        c.f32((float)a2);
-        c.u32((uint32_t)a3);
-        c.u32((uint32_t)a4);
-        c.u32((uint32_t)a5);
-        c.u32((uint32_t)a6);
-        c.ptr(c.str(a7));
-        c.run(X86B_RET_NONE);
-    }
-    auto AddSweptBoxOverlay(const Vector & a0, const Vector & a1, const Vector & a2, const Vector & a3, const QAngle & a4, int a5, int a6, int a7, int a8, float a9) -> void override {
-        xb::Call c(this, 0, 7, "IVPhysicsDebugOverlay::AddSweptBoxOverlay", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a1, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a2, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a3, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a4, sizeof(const QAngle) * (size_t)(1)));
-        c.u32((uint32_t)a5);
-        c.u32((uint32_t)a6);
-        c.u32((uint32_t)a7);
-        c.u32((uint32_t)a8);
-        c.f32((float)a9);
-        c.run(X86B_RET_NONE);
-    }
-    auto AddTextOverlayRGB(const Vector & a0, int a1, float a2, float a3, float a4, float a5, float a6, const char * a7, ...) -> void override {
-        va_list ap_; va_start(ap_, a7); const char *text_ = xb::vformat_tmp(a7, ap_); va_end(ap_);
-        xb::Call c(this, 0, 8, "IVPhysicsDebugOverlay::AddTextOverlayRGB", true);
-        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
-        c.u32((uint32_t)a1);
-        c.f32((float)a2);
-        c.f32((float)a3);
-        c.f32((float)a4);
-        c.f32((float)a5);
-        c.f32((float)a6);
-        c.ptr(c.str("%s"));
-        c.ptr(c.str(text_));
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IVPhysicsDebugOverlay(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IVPhysicsDebugOverlay(g); *base = p; return static_cast<::IVPhysicsDebugOverlay *>(p); }
-static void destroy_host_IVPhysicsDebugOverlay(xb::HostProxy *base) { delete static_cast<HP_IVPhysicsDebugOverlay *>(base); }
-static xb::IfaceState kState_IVPhysicsDebugOverlay;
-const xb::IfaceInfo IF_IVPhysicsDebugOverlay = {"IVPhysicsDebugOverlay", 4, 1, kVT_IVPhysicsDebugOverlay, make_host_IVPhysicsDebugOverlay, destroy_host_IVPhysicsDebugOverlay, 0, nullptr, &kState_IVPhysicsDebugOverlay};
-
-// ==== IVPhysicsKeyHandler (g2h+h2g) ========================================
-static uint32_t g2h_IVPhysicsKeyHandler_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsKeyHandler>(t, 0, "IVPhysicsKeyHandler::ParseKeyValue", false);
-    if (!self) return xb::bad_this(t, "IVPhysicsKeyHandler::ParseKeyValue", 12, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    const char *p2 = xb::gptr<const char>(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::IVPhysicsKeyHandler *>(self)->ParseKeyValue(p0, (const char *)p1, (const char *)p2);
-    XB_CATCH(t, "IVPhysicsKeyHandler::ParseKeyValue")
-    return 12;
-}
-static uint32_t g2h_IVPhysicsKeyHandler_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsKeyHandler>(t, 0, "IVPhysicsKeyHandler::SetDefaults", false);
-    if (!self) return xb::bad_this(t, "IVPhysicsKeyHandler::SetDefaults", 4, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
-    XB_TRY
-        static_cast<::IVPhysicsKeyHandler *>(self)->SetDefaults(p0);
-    XB_CATCH(t, "IVPhysicsKeyHandler::SetDefaults")
-    return 4;
-}
-static const xb::GuestSlot kSlots_IVPhysicsKeyHandler_0[] = {
-    {g2h_IVPhysicsKeyHandler_0_0, nullptr, "IVPhysicsKeyHandler::ParseKeyValue"},
-    {g2h_IVPhysicsKeyHandler_0_1, nullptr, "IVPhysicsKeyHandler::SetDefaults"},
-};
-static const xb::GuestVTable kVT_IVPhysicsKeyHandler[] = {{0, 2, kSlots_IVPhysicsKeyHandler_0}};
-struct HP_IVPhysicsKeyHandler final : public ::IVPhysicsKeyHandler, public xb::HostProxy {
-    explicit HP_IVPhysicsKeyHandler(x86b_gptr g) : xb::HostProxy(g, &IF_IVPhysicsKeyHandler) {}
-    ~HP_IVPhysicsKeyHandler() { host_proxy_destroyed(this, 0, -1); }
-    auto ParseKeyValue(void * a0, const char * a1, const char * a2) -> void override {
-        xb::Call c(this, 0, 0, "IVPhysicsKeyHandler::ParseKeyValue", false);
-        c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
-        c.ptr(c.str(a1));
-        c.ptr(c.str(a2));
-        c.run(X86B_RET_NONE);
-    }
-    auto SetDefaults(void * a0) -> void override {
-        xb::Call c(this, 0, 1, "IVPhysicsKeyHandler::SetDefaults", false);
-        c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IVPhysicsKeyHandler(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IVPhysicsKeyHandler(g); *base = p; return static_cast<::IVPhysicsKeyHandler *>(p); }
-static void destroy_host_IVPhysicsKeyHandler(xb::HostProxy *base) { delete static_cast<HP_IVPhysicsKeyHandler *>(base); }
-static xb::IfaceState kState_IVPhysicsKeyHandler;
-const xb::IfaceInfo IF_IVPhysicsKeyHandler = {"IVPhysicsKeyHandler", 4, 1, kVT_IVPhysicsKeyHandler, make_host_IVPhysicsKeyHandler, destroy_host_IVPhysicsKeyHandler, 0, nullptr, &kState_IVPhysicsKeyHandler};
-
-// ==== IVPhysicsKeyParser (g2h+h2g) ========================================
-static std::atomic<uint32_t> n_u_IVPhysicsKeyParser_0_0{0};
-static const xb::UnsupportedInfo u_IVPhysicsKeyParser_0_0 = {"IVPhysicsKeyParser", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IVPhysicsKeyParser_0_0};
-static uint32_t g2h_IVPhysicsKeyParser_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsKeyParser>(t, 0, "IVPhysicsKeyParser::GetCurrentBlockName", false);
-    if (!self) return xb::bad_this(t, "IVPhysicsKeyParser::GetCurrentBlockName", 0, xb::RET_U32);
-    XB_TRY
-        { const char *r_ = static_cast<::IVPhysicsKeyParser *>(self)->GetCurrentBlockName(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
-    XB_CATCH(t, "IVPhysicsKeyParser::GetCurrentBlockName")
-    return 0;
-}
-static uint32_t g2h_IVPhysicsKeyParser_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsKeyParser>(t, 0, "IVPhysicsKeyParser::Finished", false);
-    if (!self) return xb::bad_this(t, "IVPhysicsKeyParser::Finished", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVPhysicsKeyParser *>(self)->Finished()) ? 1u : 0u);
-    XB_CATCH(t, "IVPhysicsKeyParser::Finished")
-    return 0;
-}
-static uint32_t g2h_IVPhysicsKeyParser_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsKeyParser>(t, 0, "IVPhysicsKeyParser::ParseSolid", false);
-    if (!self) return xb::bad_this(t, "IVPhysicsKeyParser::ParseSolid", 8, xb::RET_NONE);
-    alignas(16) unsigned char p0_raw[sizeof(solid_t)] = {};
-    auto *p0_h = reinterpret_cast<solid_t *>(p0_raw);
-    x86b_gptr p0_g = xb::arg(t, 0);
-    if (p0_g) fc_solid_t_to_host(p0_g, p0_h);
-    auto *p1 = xb::to_host<::IVPhysicsKeyHandler>(xb::arg(t, 1), IF_IVPhysicsKeyHandler);
-    XB_TRY
-        static_cast<::IVPhysicsKeyParser *>(self)->ParseSolid((p0_g ? p0_h : nullptr), p1);
-        if (p0_g) fc_solid_t_to_guest(p0_h, p0_g);
-    XB_CATCH(t, "IVPhysicsKeyParser::ParseSolid")
-    return 8;
-}
-static uint32_t g2h_IVPhysicsKeyParser_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsKeyParser>(t, 0, "IVPhysicsKeyParser::ParseFluid", false);
-    if (!self) return xb::bad_this(t, "IVPhysicsKeyParser::ParseFluid", 8, xb::RET_NONE);
-    alignas(16) unsigned char p0_raw[sizeof(fluid_t)] = {};
-    auto *p0_h = reinterpret_cast<fluid_t *>(p0_raw);
-    x86b_gptr p0_g = xb::arg(t, 0);
-    if (p0_g) fc_fluid_t_to_host(p0_g, p0_h);
-    auto *p1 = xb::to_host<::IVPhysicsKeyHandler>(xb::arg(t, 1), IF_IVPhysicsKeyHandler);
-    XB_TRY
-        static_cast<::IVPhysicsKeyParser *>(self)->ParseFluid((p0_g ? p0_h : nullptr), p1);
-        if (p0_g) fc_fluid_t_to_guest(p0_h, p0_g);
-    XB_CATCH(t, "IVPhysicsKeyParser::ParseFluid")
-    return 8;
-}
-static uint32_t g2h_IVPhysicsKeyParser_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsKeyParser>(t, 0, "IVPhysicsKeyParser::ParseRagdollConstraint", false);
-    if (!self) return xb::bad_this(t, "IVPhysicsKeyParser::ParseRagdollConstraint", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<constraint_ragdollparams_t>(xb::arg(t, 0));
-    auto *p1 = xb::to_host<::IVPhysicsKeyHandler>(xb::arg(t, 1), IF_IVPhysicsKeyHandler);
-    XB_TRY
-        static_cast<::IVPhysicsKeyParser *>(self)->ParseRagdollConstraint(p0, p1);
-    XB_CATCH(t, "IVPhysicsKeyParser::ParseRagdollConstraint")
-    return 8;
-}
-static uint32_t g2h_IVPhysicsKeyParser_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsKeyParser>(t, 0, "IVPhysicsKeyParser::ParseSurfaceTable", false);
-    if (!self) return xb::bad_this(t, "IVPhysicsKeyParser::ParseSurfaceTable", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
-    auto *p1 = xb::to_host<::IVPhysicsKeyHandler>(xb::arg(t, 1), IF_IVPhysicsKeyHandler);
-    XB_TRY
-        static_cast<::IVPhysicsKeyParser *>(self)->ParseSurfaceTable(p0, p1);
-    XB_CATCH(t, "IVPhysicsKeyParser::ParseSurfaceTable")
-    return 8;
-}
-static uint32_t g2h_IVPhysicsKeyParser_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsKeyParser>(t, 0, "IVPhysicsKeyParser::ParseCustom", false);
-    if (!self) return xb::bad_this(t, "IVPhysicsKeyParser::ParseCustom", 8, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
-    auto *p1 = xb::to_host<::IVPhysicsKeyHandler>(xb::arg(t, 1), IF_IVPhysicsKeyHandler);
-    XB_TRY
-        static_cast<::IVPhysicsKeyParser *>(self)->ParseCustom(p0, p1);
-    XB_CATCH(t, "IVPhysicsKeyParser::ParseCustom")
-    return 8;
-}
-static uint32_t g2h_IVPhysicsKeyParser_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsKeyParser>(t, 0, "IVPhysicsKeyParser::ParseVehicle", false);
-    if (!self) return xb::bad_this(t, "IVPhysicsKeyParser::ParseVehicle", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<vehicleparams_t>(xb::arg(t, 0));
-    auto *p1 = xb::to_host<::IVPhysicsKeyHandler>(xb::arg(t, 1), IF_IVPhysicsKeyHandler);
-    XB_TRY
-        static_cast<::IVPhysicsKeyParser *>(self)->ParseVehicle(p0, p1);
-    XB_CATCH(t, "IVPhysicsKeyParser::ParseVehicle")
-    return 8;
-}
-static uint32_t g2h_IVPhysicsKeyParser_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsKeyParser>(t, 0, "IVPhysicsKeyParser::SkipBlock", false);
-    if (!self) return xb::bad_this(t, "IVPhysicsKeyParser::SkipBlock", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IVPhysicsKeyParser *>(self)->SkipBlock();
-    XB_CATCH(t, "IVPhysicsKeyParser::SkipBlock")
-    return 0;
-}
-static const xb::GuestSlot kSlots_IVPhysicsKeyParser_0[] = {
-    {xb::g2h_unsupported, &u_IVPhysicsKeyParser_0_0, "IVPhysicsKeyParser::~"},
-    {g2h_IVPhysicsKeyParser_0_1, nullptr, "IVPhysicsKeyParser::GetCurrentBlockName"},
-    {g2h_IVPhysicsKeyParser_0_2, nullptr, "IVPhysicsKeyParser::Finished"},
-    {g2h_IVPhysicsKeyParser_0_3, nullptr, "IVPhysicsKeyParser::ParseSolid"},
-    {g2h_IVPhysicsKeyParser_0_4, nullptr, "IVPhysicsKeyParser::ParseFluid"},
-    {g2h_IVPhysicsKeyParser_0_5, nullptr, "IVPhysicsKeyParser::ParseRagdollConstraint"},
-    {g2h_IVPhysicsKeyParser_0_6, nullptr, "IVPhysicsKeyParser::ParseSurfaceTable"},
-    {g2h_IVPhysicsKeyParser_0_7, nullptr, "IVPhysicsKeyParser::ParseCustom"},
-    {g2h_IVPhysicsKeyParser_0_8, nullptr, "IVPhysicsKeyParser::ParseVehicle"},
-    {g2h_IVPhysicsKeyParser_0_9, nullptr, "IVPhysicsKeyParser::SkipBlock"},
-};
-static const xb::GuestVTable kVT_IVPhysicsKeyParser[] = {{0, 10, kSlots_IVPhysicsKeyParser_0}};
-struct HP_IVPhysicsKeyParser final : public ::IVPhysicsKeyParser, public xb::HostProxy {
-    explicit HP_IVPhysicsKeyParser(x86b_gptr g) : xb::HostProxy(g, &IF_IVPhysicsKeyParser) {}
-    ~HP_IVPhysicsKeyParser() override { host_proxy_destroyed(this, 0, 0); }
-    auto GetCurrentBlockName() -> const char * override {
-        xb::Call c(this, 0, 1, "IVPhysicsKeyParser::GetCurrentBlockName", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto Finished() -> bool override {
-        xb::Call c(this, 0, 2, "IVPhysicsKeyParser::Finished", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto ParseSolid(solid_t * a0, IVPhysicsKeyHandler * a1) -> void override {
-        xb::Call c(this, 0, 3, "IVPhysicsKeyParser::ParseSolid", false);
-        x86b_gptr a0_g = a0 ? xb::Scratch::alloc(1596, 8) : 0;
-        if (a0_g) fc_solid_t_to_guest(a0, a0_g);
-        c.u32(a0_g);
-        c.u32(xb::to_guest(const_cast<::IVPhysicsKeyHandler *>(static_cast<const ::IVPhysicsKeyHandler *>(a1)), IF_IVPhysicsKeyHandler));
-        c.run(X86B_RET_NONE);
-        if (a0_g) fc_solid_t_to_host(a0_g, const_cast<solid_t *>(a0));
-    }
-    auto ParseFluid(fluid_t * a0, IVPhysicsKeyHandler * a1) -> void override {
-        xb::Call c(this, 0, 4, "IVPhysicsKeyParser::ParseFluid", false);
-        x86b_gptr a0_g = a0 ? xb::Scratch::alloc(568, 8) : 0;
-        if (a0_g) fc_fluid_t_to_guest(a0, a0_g);
-        c.u32(a0_g);
-        c.u32(xb::to_guest(const_cast<::IVPhysicsKeyHandler *>(static_cast<const ::IVPhysicsKeyHandler *>(a1)), IF_IVPhysicsKeyHandler));
-        c.run(X86B_RET_NONE);
-        if (a0_g) fc_fluid_t_to_host(a0_g, const_cast<fluid_t *>(a0));
-    }
-    auto ParseRagdollConstraint(constraint_ragdollparams_t * a0, IVPhysicsKeyHandler * a1) -> void override {
-        xb::Call c(this, 0, 5, "IVPhysicsKeyParser::ParseRagdollConstraint", false);
-        c.ptr(c.inout((void *)a0, sizeof(constraint_ragdollparams_t) * (size_t)(1)));
-        c.u32(xb::to_guest(const_cast<::IVPhysicsKeyHandler *>(static_cast<const ::IVPhysicsKeyHandler *>(a1)), IF_IVPhysicsKeyHandler));
-        c.run(X86B_RET_NONE);
-    }
-    auto ParseSurfaceTable(int * a0, IVPhysicsKeyHandler * a1) -> void override {
-        xb::Call c(this, 0, 6, "IVPhysicsKeyParser::ParseSurfaceTable", false);
-        c.ptr(c.inout((void *)a0, sizeof(int) * (size_t)(1)));
-        c.u32(xb::to_guest(const_cast<::IVPhysicsKeyHandler *>(static_cast<const ::IVPhysicsKeyHandler *>(a1)), IF_IVPhysicsKeyHandler));
-        c.run(X86B_RET_NONE);
-    }
-    auto ParseCustom(void * a0, IVPhysicsKeyHandler * a1) -> void override {
-        xb::Call c(this, 0, 7, "IVPhysicsKeyParser::ParseCustom", false);
-        c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
-        c.u32(xb::to_guest(const_cast<::IVPhysicsKeyHandler *>(static_cast<const ::IVPhysicsKeyHandler *>(a1)), IF_IVPhysicsKeyHandler));
-        c.run(X86B_RET_NONE);
-    }
-    auto ParseVehicle(vehicleparams_t * a0, IVPhysicsKeyHandler * a1) -> void override {
-        xb::Call c(this, 0, 8, "IVPhysicsKeyParser::ParseVehicle", false);
-        c.ptr(c.inout((void *)a0, sizeof(vehicleparams_t) * (size_t)(1)));
-        c.u32(xb::to_guest(const_cast<::IVPhysicsKeyHandler *>(static_cast<const ::IVPhysicsKeyHandler *>(a1)), IF_IVPhysicsKeyHandler));
-        c.run(X86B_RET_NONE);
-    }
-    auto SkipBlock() -> void override {
-        xb::Call c(this, 0, 9, "IVPhysicsKeyParser::SkipBlock", false);
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IVPhysicsKeyParser(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IVPhysicsKeyParser(g); *base = p; return static_cast<::IVPhysicsKeyParser *>(p); }
-static void destroy_host_IVPhysicsKeyParser(xb::HostProxy *base) { delete static_cast<HP_IVPhysicsKeyParser *>(base); }
-static xb::IfaceState kState_IVPhysicsKeyParser;
-const xb::IfaceInfo IF_IVPhysicsKeyParser = {"IVPhysicsKeyParser", 4, 1, kVT_IVPhysicsKeyParser, make_host_IVPhysicsKeyParser, destroy_host_IVPhysicsKeyParser, 0, nullptr, &kState_IVPhysicsKeyParser};
 
 } // namespace xbgen

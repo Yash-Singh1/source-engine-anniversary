@@ -6,17 +6,36 @@
 #pragma once
 #include "xb.h"
 
+namespace vgui { class IPanel; }
 class CCommand;
 class bf_read;
 class bf_write;
+class CCheckTransmitInfo;
 class KeyValues;
 class IFileSystem;
 class IBaseFileSystem;
+class IVEngineServer;
+class IVModelInfo;
+class IMatRenderContext;
+class IPhysicsCollision;
+class ISoundEmitterSystemBase;
+class IShadowMgr;
+class ITexture;
+class IVRenderView;
+class IStudioRender;
+class IMesh;
+class IVertexBuffer;
+class IIndexBuffer;
 
 namespace xbsdk {
 x86b_gptr ccommand_to_guest(xb::Call &c, CCommand *cmd);
 x86b_gptr bfread_to_guest(xb::Call &c, bf_read *buf);
 x86b_gptr bfwrite_to_guest(xb::Call &c, bf_write *buf);
+// The engine's per-client transmit state (8504 bytes in i386) with its two transmit bit
+// vectors copied into scratch; the bits and areas the mod sets are copied back.
+x86b_gptr checktransmit_to_guest(xb::Call &c, CCheckTransmitInfo *info);
+// GetPrevCheckTransmitInfo: a window copy per engine record (type hook).
+void install_checktransmit_hooks();
 
 // KeyValues trees. The mod keeps its own symbol table and allocator (the PE layer's
 // KeyValuesSystem shim and heap), so a tree crossing the boundary is copied:
@@ -43,4 +62,58 @@ void fs_free_optimal_read_buffer(x86b_thread *t, IFileSystem *fs);
 void fs_read_file(x86b_thread *t, IBaseFileSystem *fs);
 void fs_read_to_buffer(x86b_thread *t, IFileSystem *fs);
 void fs_write_file(x86b_thread *t, IBaseFileSystem *fs);
+void modelinfo_get_model_key_value(x86b_thread *t, IVModelInfo *info);
+// Memory the engine allocates for the mod to use as its own (entity private data, render
+// data): the mod's heap, so the mod sees real memory and the engine reads it in the window.
+void engine_alloc_ent_private_data(x86b_thread *t, IVEngineServer *engine);
+void engine_free_ent_private_data(x86b_thread *t, IVEngineServer *engine);
+void render_lock_data(x86b_thread *t, IMatRenderContext *context);
+void render_unlock_data(x86b_thread *t, IMatRenderContext *context);
+// vcollide_t (12 bytes in i386): engine records the mod reads get a window copy per record
+// (type hook "vcollide_t"); records the mod owns are filled and freed through these.
+void install_vcollide_hooks();
+// CSoundParametersInternal *InternalGetParametersForSound(int): a window copy in i386 layout
+// per sound entry, refreshed on every call.
+void sound_internal_parameters(x86b_thread *t, ISoundEmitterSystemBase *sounds);
+// int GetAutoplayList(const studiohdr_t *, unsigned short **): the engine's list, copied into
+// the window once per model.
+void modelinfo_get_autoplay_list(x86b_thread *t, IVModelInfo *info);
+// const FlashlightState_t &GetFlashlightState(ShadowHandle_t): an i386 copy per shadow,
+// refreshed on every call.
+void shadow_get_flashlight_state(x86b_thread *t, IShadowMgr *shadows);
+// void *GetResourceData(uint32 eDataType, size_t *pNumBytes): a window copy per texture and
+// resource type (sheet data), refreshed on every call.
+void texture_get_resource_data(x86b_thread *t, ITexture *texture);
+// unsigned char **GetAreaBits(): a window slot holding a window copy of the area bits.
+void render_get_area_bits(x86b_thread *t, IVRenderView *render);
+// LockFlexWeights(int, float **, float **) / UnlockFlexWeights(): the mod fills window buffers,
+// copied into studiorender's on unlock.
+void studio_lock_flex_weights(x86b_thread *t, IStudioRender *studio);
+void studio_unlock_flex_weights(x86b_thread *t, IStudioRender *studio);
+// CUtlVector<VPANEL> &GetChildren(VPANEL): an i386 vector of guest panel handles per panel.
+void panel_get_children(x86b_thread *t, ::vgui::IPanel *panels);
+// Mesh and buffer locks (mesh_conv.cpp): the mod writes through window mirrors of the
+// locked ranges, copied into the native buffers on unlock and modify-end.
+void mesh_lock(x86b_thread *t, IMesh *mesh);
+void mesh_unlock(x86b_thread *t, IMesh *mesh);
+void mesh_modify_begin(x86b_thread *t, IMesh *mesh);
+void mesh_modify_begin_ex(x86b_thread *t, IMesh *mesh);
+void mesh_modify_end(x86b_thread *t, IMesh *mesh);
+void vertexbuffer_lock(x86b_thread *t, IVertexBuffer *vb);
+void vertexbuffer_unlock(x86b_thread *t, IVertexBuffer *vb);
+void indexbuffer_lock(x86b_thread *t, IIndexBuffer *ib);
+void indexbuffer_unlock(x86b_thread *t, IIndexBuffer *ib);
+void indexbuffer_modify_begin(x86b_thread *t, IIndexBuffer *ib);
+void indexbuffer_modify_end(x86b_thread *t, IIndexBuffer *ib);
+
+// void * parameters whose record the engine names at run time (TypedVoidConv).
+struct TypedRecord {
+    const char *name;
+    uint32_t guest_size, host_size;
+    void (*to_guest)(const void *host, x86b_gptr guest); // null: identical layout
+    void (*to_host)(x86b_gptr guest, void *host);
+};
+x86b_gptr typed_to_guest(xb::Call &c, void *host, const TypedRecord *table, bool out_only);
+void physics_vcollide_load(x86b_thread *t, IPhysicsCollision *collision);
+void physics_vcollide_unload(x86b_thread *t, IPhysicsCollision *collision);
 } // namespace xbsdk

@@ -33,12 +33,19 @@ void ForeignGame_SyncClassIDs();
 class bf_write;
 void ForeignGame_SyncBitWriter( bf_write *pWriter );
 
+// Storage the engine allocates for a game library to construct its own object in
+// (CEngineSprite): the mod's heap when a bridged mod runs, else the C++ heap.
+void *ForeignGame_AllocGameObject( size_t nSize );
+void ForeignGame_FreeGameObject( void *pObject );
+
 #else // a 32-bit engine loads Windows game DLLs itself
 
 inline bool ForeignGame_ProbeInsteadOfRunning( CSysModule *, bool ) { return false; }
 inline bool ForeignGame_Probed() { return false; }
 inline void ForeignGame_SyncClassIDs() {}
 inline void ForeignGame_SyncBitWriter( class bf_write * ) {}
+inline void *ForeignGame_AllocGameObject( size_t nSize ) { return new byte[ nSize ]; }
+inline void ForeignGame_FreeGameObject( void *pObject ) { delete[] (byte *)pObject; }
 
 #endif // GUESTWINDOW_REFS
 

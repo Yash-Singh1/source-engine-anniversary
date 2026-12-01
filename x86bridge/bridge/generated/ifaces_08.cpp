@@ -12,6 +12,525 @@
 
 namespace xbgen {
 
+// ==== IPhysicsTraceFilter (g2h+h2g) ========================================
+static uint32_t g2h_IPhysicsTraceFilter_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsTraceFilter>(t, 0, "IPhysicsTraceFilter::ShouldHitObject", false);
+    if (!self) return xb::bad_this(t, "IPhysicsTraceFilter::ShouldHitObject", 8, xb::RET_U32);
+    auto *p0 = xb::to_host<::IPhysicsObject>(xb::arg(t, 0), IF_IPhysicsObject);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IPhysicsTraceFilter *>(self)->ShouldHitObject(p0, (int)p1)) ? 1u : 0u);
+    XB_CATCH(t, "IPhysicsTraceFilter::ShouldHitObject")
+    return 8;
+}
+static uint32_t g2h_IPhysicsTraceFilter_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsTraceFilter>(t, 0, "IPhysicsTraceFilter::GetTraceType", false);
+    if (!self) return xb::bad_this(t, "IPhysicsTraceFilter::GetTraceType", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsTraceFilter *>(self)->GetTraceType()));
+    XB_CATCH(t, "IPhysicsTraceFilter::GetTraceType")
+    return 0;
+}
+static const xb::GuestSlot kSlots_IPhysicsTraceFilter_0[] = {
+    {g2h_IPhysicsTraceFilter_0_0, nullptr, "IPhysicsTraceFilter::ShouldHitObject"},
+    {g2h_IPhysicsTraceFilter_0_1, nullptr, "IPhysicsTraceFilter::GetTraceType"},
+};
+static const xb::GuestVTable kVT_IPhysicsTraceFilter[] = {{0, 2, kSlots_IPhysicsTraceFilter_0}};
+struct HP_IPhysicsTraceFilter final : public ::IPhysicsTraceFilter, public xb::HostProxy {
+    explicit HP_IPhysicsTraceFilter(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsTraceFilter) {}
+    ~HP_IPhysicsTraceFilter() { host_proxy_destroyed(this, 0, -1); }
+    auto ShouldHitObject(IPhysicsObject * a0, int a1) -> bool override {
+        xb::Call c(this, 0, 0, "IPhysicsTraceFilter::ShouldHitObject", false);
+        c.u32(xb::to_guest(const_cast<::IPhysicsObject *>(static_cast<const ::IPhysicsObject *>(a0)), IF_IPhysicsObject));
+        c.u32((uint32_t)a1);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto GetTraceType() const -> PhysicsTraceType_t override {
+        xb::Call c(this, 0, 1, "IPhysicsTraceFilter::GetTraceType", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (PhysicsTraceType_t)((int32_t)(r.u32));
+    }
+};
+static void *make_host_IPhysicsTraceFilter(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IPhysicsTraceFilter(g); *base = p; return static_cast<::IPhysicsTraceFilter *>(p); }
+static void destroy_host_IPhysicsTraceFilter(xb::HostProxy *base) { delete static_cast<HP_IPhysicsTraceFilter *>(base); }
+static xb::IfaceState kState_IPhysicsTraceFilter;
+const xb::IfaceInfo IF_IPhysicsTraceFilter = {"IPhysicsTraceFilter", 4, 1, kVT_IPhysicsTraceFilter, make_host_IPhysicsTraceFilter, destroy_host_IPhysicsTraceFilter, 0, nullptr, &kState_IPhysicsTraceFilter};
+
+// ==== IPhysicsVehicleController (g2h+h2g) ========================================
+static std::atomic<uint32_t> n_u_IPhysicsVehicleController_0_0{0};
+static const xb::UnsupportedInfo u_IPhysicsVehicleController_0_0 = {"IPhysicsVehicleController", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IPhysicsVehicleController_0_0};
+static uint32_t g2h_IPhysicsVehicleController_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsVehicleController>(t, 0, "IPhysicsVehicleController::Update", false);
+    if (!self) return xb::bad_this(t, "IPhysicsVehicleController::Update", 8, xb::RET_NONE);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    auto *p1 = xb::gptr<vehicle_controlparams_t>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IPhysicsVehicleController *>(self)->Update((float)p0, *p1);
+    XB_CATCH(t, "IPhysicsVehicleController::Update")
+    return 8;
+}
+static uint32_t g2h_IPhysicsVehicleController_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsVehicleController>(t, 0, "IPhysicsVehicleController::GetOperatingParams", false);
+    if (!self) return xb::bad_this(t, "IPhysicsVehicleController::GetOperatingParams", 0, xb::RET_U32);
+    XB_TRY
+        { const vehicle_operatingparams_t &r_ = static_cast<::IPhysicsVehicleController *>(self)->GetOperatingParams(); x86b_gptr g_ = x86b_guest(&r_); xb::ret_u32(t, g_ ? g_ : xb::ret_slot(&r_, sizeof(r_))); }
+    XB_CATCH(t, "IPhysicsVehicleController::GetOperatingParams")
+    return 0;
+}
+static uint32_t g2h_IPhysicsVehicleController_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsVehicleController>(t, 0, "IPhysicsVehicleController::GetVehicleParams", false);
+    if (!self) return xb::bad_this(t, "IPhysicsVehicleController::GetVehicleParams", 0, xb::RET_U32);
+    XB_TRY
+        { const vehicleparams_t &r_ = static_cast<::IPhysicsVehicleController *>(self)->GetVehicleParams(); x86b_gptr g_ = x86b_guest(&r_); xb::ret_u32(t, g_ ? g_ : xb::ret_slot(&r_, sizeof(r_))); }
+    XB_CATCH(t, "IPhysicsVehicleController::GetVehicleParams")
+    return 0;
+}
+static uint32_t g2h_IPhysicsVehicleController_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsVehicleController>(t, 0, "IPhysicsVehicleController::GetVehicleParamsForChange", false);
+    if (!self) return xb::bad_this(t, "IPhysicsVehicleController::GetVehicleParamsForChange", 0, xb::RET_U32);
+    XB_TRY
+        { vehicleparams_t &r_ = static_cast<::IPhysicsVehicleController *>(self)->GetVehicleParamsForChange(); x86b_gptr g_ = x86b_guest(&r_); xb::ret_u32(t, g_ ? g_ : xb::ret_slot(&r_, sizeof(r_))); }
+    XB_CATCH(t, "IPhysicsVehicleController::GetVehicleParamsForChange")
+    return 0;
+}
+static uint32_t g2h_IPhysicsVehicleController_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsVehicleController>(t, 0, "IPhysicsVehicleController::UpdateBooster", false);
+    if (!self) return xb::bad_this(t, "IPhysicsVehicleController::UpdateBooster", 4, xb::RET_FLOAT);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::IPhysicsVehicleController *>(self)->UpdateBooster((float)p0)));
+    XB_CATCH(t, "IPhysicsVehicleController::UpdateBooster")
+    return 4;
+}
+static uint32_t g2h_IPhysicsVehicleController_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsVehicleController>(t, 0, "IPhysicsVehicleController::GetWheelCount", false);
+    if (!self) return xb::bad_this(t, "IPhysicsVehicleController::GetWheelCount", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsVehicleController *>(self)->GetWheelCount()));
+    XB_CATCH(t, "IPhysicsVehicleController::GetWheelCount")
+    return 0;
+}
+static uint32_t g2h_IPhysicsVehicleController_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsVehicleController>(t, 0, "IPhysicsVehicleController::GetWheel", false);
+    if (!self) return xb::bad_this(t, "IPhysicsVehicleController::GetWheel", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IPhysicsObject *>(static_cast<const ::IPhysicsObject *>((static_cast<::IPhysicsVehicleController *>(self)->GetWheel((int)p0)))), IF_IPhysicsObject));
+    XB_CATCH(t, "IPhysicsVehicleController::GetWheel")
+    return 4;
+}
+static uint32_t g2h_IPhysicsVehicleController_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsVehicleController>(t, 0, "IPhysicsVehicleController::GetWheelContactPoint", false);
+    if (!self) return xb::bad_this(t, "IPhysicsVehicleController::GetWheelContactPoint", 12, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto *p1 = xb::gptr<Vector>(xb::arg(t, 1));
+    auto *p2 = xb::gptr<int>(xb::arg(t, 2));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IPhysicsVehicleController *>(self)->GetWheelContactPoint((int)p0, p1, p2)) ? 1u : 0u);
+    XB_CATCH(t, "IPhysicsVehicleController::GetWheelContactPoint")
+    return 12;
+}
+static uint32_t g2h_IPhysicsVehicleController_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsVehicleController>(t, 0, "IPhysicsVehicleController::SetSpringLength", false);
+    if (!self) return xb::bad_this(t, "IPhysicsVehicleController::SetSpringLength", 8, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
+    XB_TRY
+        static_cast<::IPhysicsVehicleController *>(self)->SetSpringLength((int)p0, (float)p1);
+    XB_CATCH(t, "IPhysicsVehicleController::SetSpringLength")
+    return 8;
+}
+static uint32_t g2h_IPhysicsVehicleController_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsVehicleController>(t, 0, "IPhysicsVehicleController::SetWheelFriction", false);
+    if (!self) return xb::bad_this(t, "IPhysicsVehicleController::SetWheelFriction", 8, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
+    XB_TRY
+        static_cast<::IPhysicsVehicleController *>(self)->SetWheelFriction((int)p0, (float)p1);
+    XB_CATCH(t, "IPhysicsVehicleController::SetWheelFriction")
+    return 8;
+}
+static uint32_t g2h_IPhysicsVehicleController_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsVehicleController>(t, 0, "IPhysicsVehicleController::OnVehicleEnter", false);
+    if (!self) return xb::bad_this(t, "IPhysicsVehicleController::OnVehicleEnter", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IPhysicsVehicleController *>(self)->OnVehicleEnter();
+    XB_CATCH(t, "IPhysicsVehicleController::OnVehicleEnter")
+    return 0;
+}
+static uint32_t g2h_IPhysicsVehicleController_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsVehicleController>(t, 0, "IPhysicsVehicleController::OnVehicleExit", false);
+    if (!self) return xb::bad_this(t, "IPhysicsVehicleController::OnVehicleExit", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IPhysicsVehicleController *>(self)->OnVehicleExit();
+    XB_CATCH(t, "IPhysicsVehicleController::OnVehicleExit")
+    return 0;
+}
+static uint32_t g2h_IPhysicsVehicleController_0_13(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsVehicleController>(t, 0, "IPhysicsVehicleController::SetEngineDisabled", false);
+    if (!self) return xb::bad_this(t, "IPhysicsVehicleController::SetEngineDisabled", 4, xb::RET_NONE);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IPhysicsVehicleController *>(self)->SetEngineDisabled((bool)p0);
+    XB_CATCH(t, "IPhysicsVehicleController::SetEngineDisabled")
+    return 4;
+}
+static uint32_t g2h_IPhysicsVehicleController_0_14(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsVehicleController>(t, 0, "IPhysicsVehicleController::IsEngineDisabled", false);
+    if (!self) return xb::bad_this(t, "IPhysicsVehicleController::IsEngineDisabled", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IPhysicsVehicleController *>(self)->IsEngineDisabled()) ? 1u : 0u);
+    XB_CATCH(t, "IPhysicsVehicleController::IsEngineDisabled")
+    return 0;
+}
+static uint32_t g2h_IPhysicsVehicleController_0_15(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsVehicleController>(t, 0, "IPhysicsVehicleController::GetCarSystemDebugData", false);
+    if (!self) return xb::bad_this(t, "IPhysicsVehicleController::GetCarSystemDebugData", 4, xb::RET_NONE);
+    auto *p0 = xb::gptr<vehicle_debugcarsystem_t>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IPhysicsVehicleController *>(self)->GetCarSystemDebugData(*p0);
+    XB_CATCH(t, "IPhysicsVehicleController::GetCarSystemDebugData")
+    return 4;
+}
+static uint32_t g2h_IPhysicsVehicleController_0_16(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsVehicleController>(t, 0, "IPhysicsVehicleController::VehicleDataReload", false);
+    if (!self) return xb::bad_this(t, "IPhysicsVehicleController::VehicleDataReload", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IPhysicsVehicleController *>(self)->VehicleDataReload();
+    XB_CATCH(t, "IPhysicsVehicleController::VehicleDataReload")
+    return 0;
+}
+static const xb::GuestSlot kSlots_IPhysicsVehicleController_0[] = {
+    {xb::g2h_unsupported, &u_IPhysicsVehicleController_0_0, "IPhysicsVehicleController::~"},
+    {g2h_IPhysicsVehicleController_0_1, nullptr, "IPhysicsVehicleController::Update"},
+    {g2h_IPhysicsVehicleController_0_2, nullptr, "IPhysicsVehicleController::GetOperatingParams"},
+    {g2h_IPhysicsVehicleController_0_3, nullptr, "IPhysicsVehicleController::GetVehicleParams"},
+    {g2h_IPhysicsVehicleController_0_4, nullptr, "IPhysicsVehicleController::GetVehicleParamsForChange"},
+    {g2h_IPhysicsVehicleController_0_5, nullptr, "IPhysicsVehicleController::UpdateBooster"},
+    {g2h_IPhysicsVehicleController_0_6, nullptr, "IPhysicsVehicleController::GetWheelCount"},
+    {g2h_IPhysicsVehicleController_0_7, nullptr, "IPhysicsVehicleController::GetWheel"},
+    {g2h_IPhysicsVehicleController_0_8, nullptr, "IPhysicsVehicleController::GetWheelContactPoint"},
+    {g2h_IPhysicsVehicleController_0_9, nullptr, "IPhysicsVehicleController::SetSpringLength"},
+    {g2h_IPhysicsVehicleController_0_10, nullptr, "IPhysicsVehicleController::SetWheelFriction"},
+    {g2h_IPhysicsVehicleController_0_11, nullptr, "IPhysicsVehicleController::OnVehicleEnter"},
+    {g2h_IPhysicsVehicleController_0_12, nullptr, "IPhysicsVehicleController::OnVehicleExit"},
+    {g2h_IPhysicsVehicleController_0_13, nullptr, "IPhysicsVehicleController::SetEngineDisabled"},
+    {g2h_IPhysicsVehicleController_0_14, nullptr, "IPhysicsVehicleController::IsEngineDisabled"},
+    {g2h_IPhysicsVehicleController_0_15, nullptr, "IPhysicsVehicleController::GetCarSystemDebugData"},
+    {g2h_IPhysicsVehicleController_0_16, nullptr, "IPhysicsVehicleController::VehicleDataReload"},
+};
+static const xb::GuestVTable kVT_IPhysicsVehicleController[] = {{0, 17, kSlots_IPhysicsVehicleController_0}};
+struct HP_IPhysicsVehicleController final : public ::IPhysicsVehicleController, public xb::HostProxy {
+    explicit HP_IPhysicsVehicleController(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsVehicleController) {}
+    ~HP_IPhysicsVehicleController() override { host_proxy_destroyed(this, 0, 0); }
+    auto Update(float a0, vehicle_controlparams_t & a1) -> void override {
+        xb::Call c(this, 0, 1, "IPhysicsVehicleController::Update", false);
+        c.f32((float)a0);
+        c.ptr(c.inout((void *)&a1, sizeof(vehicle_controlparams_t) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto GetOperatingParams() -> const vehicle_operatingparams_t & override {
+        xb::Call c(this, 0, 2, "IPhysicsVehicleController::GetOperatingParams", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return *xb::gptr<const vehicle_operatingparams_t>(r.u32);
+    }
+    auto GetVehicleParams() -> const vehicleparams_t & override {
+        xb::Call c(this, 0, 3, "IPhysicsVehicleController::GetVehicleParams", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return *xb::gptr<const vehicleparams_t>(r.u32);
+    }
+    auto GetVehicleParamsForChange() -> vehicleparams_t & override {
+        xb::Call c(this, 0, 4, "IPhysicsVehicleController::GetVehicleParamsForChange", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return *xb::gptr<vehicleparams_t>(r.u32);
+    }
+    auto UpdateBooster(float a0) -> float override {
+        xb::Call c(this, 0, 5, "IPhysicsVehicleController::UpdateBooster", false);
+        c.f32((float)a0);
+        x86b_value r = c.run(X86B_RET_FLOAT);
+        (void)r;
+        return (float)r.f;
+    }
+    auto GetWheelCount() -> int override {
+        xb::Call c(this, 0, 6, "IPhysicsVehicleController::GetWheelCount", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto GetWheel(int a0) -> IPhysicsObject * override {
+        xb::Call c(this, 0, 7, "IPhysicsVehicleController::GetWheel", false);
+        c.u32((uint32_t)a0);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return xb::to_host<::IPhysicsObject>(r.u32, IF_IPhysicsObject);
+    }
+    auto GetWheelContactPoint(int a0, Vector * a1, int * a2) -> bool override {
+        xb::Call c(this, 0, 8, "IPhysicsVehicleController::GetWheelContactPoint", false);
+        c.u32((uint32_t)a0);
+        c.ptr(c.inout((void *)a1, sizeof(Vector) * (size_t)(1)));
+        c.ptr(c.inout((void *)a2, sizeof(int) * (size_t)(1)));
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto SetSpringLength(int a0, float a1) -> void override {
+        xb::Call c(this, 0, 9, "IPhysicsVehicleController::SetSpringLength", false);
+        c.u32((uint32_t)a0);
+        c.f32((float)a1);
+        c.run(X86B_RET_NONE);
+    }
+    auto SetWheelFriction(int a0, float a1) -> void override {
+        xb::Call c(this, 0, 10, "IPhysicsVehicleController::SetWheelFriction", false);
+        c.u32((uint32_t)a0);
+        c.f32((float)a1);
+        c.run(X86B_RET_NONE);
+    }
+    auto OnVehicleEnter() -> void override {
+        xb::Call c(this, 0, 11, "IPhysicsVehicleController::OnVehicleEnter", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto OnVehicleExit() -> void override {
+        xb::Call c(this, 0, 12, "IPhysicsVehicleController::OnVehicleExit", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto SetEngineDisabled(bool a0) -> void override {
+        xb::Call c(this, 0, 13, "IPhysicsVehicleController::SetEngineDisabled", false);
+        c.u32(a0 ? 1u : 0u);
+        c.run(X86B_RET_NONE);
+    }
+    auto IsEngineDisabled() -> bool override {
+        xb::Call c(this, 0, 14, "IPhysicsVehicleController::IsEngineDisabled", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto GetCarSystemDebugData(vehicle_debugcarsystem_t & a0) -> void override {
+        xb::Call c(this, 0, 15, "IPhysicsVehicleController::GetCarSystemDebugData", false);
+        c.ptr(c.inout((void *)&a0, sizeof(vehicle_debugcarsystem_t) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto VehicleDataReload() -> void override {
+        xb::Call c(this, 0, 16, "IPhysicsVehicleController::VehicleDataReload", false);
+        c.run(X86B_RET_NONE);
+    }
+};
+static void *make_host_IPhysicsVehicleController(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IPhysicsVehicleController(g); *base = p; return static_cast<::IPhysicsVehicleController *>(p); }
+static void destroy_host_IPhysicsVehicleController(xb::HostProxy *base) { delete static_cast<HP_IPhysicsVehicleController *>(base); }
+static xb::IfaceState kState_IPhysicsVehicleController;
+const xb::IfaceInfo IF_IPhysicsVehicleController = {"IPhysicsVehicleController", 4, 1, kVT_IPhysicsVehicleController, make_host_IPhysicsVehicleController, destroy_host_IPhysicsVehicleController, 0, nullptr, &kState_IPhysicsVehicleController};
+
+// ==== IPlayerInfo (h2g) ========================================
+struct HP_IPlayerInfo final : public ::IPlayerInfo, public xb::HostProxy {
+    explicit HP_IPlayerInfo(x86b_gptr g) : xb::HostProxy(g, &IF_IPlayerInfo) {}
+    ~HP_IPlayerInfo() { host_proxy_destroyed(this, 0, -1); }
+    auto GetName() -> const char * override {
+        xb::Call c(this, 0, 0, "IPlayerInfo::GetName", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (const char *)xb::gptr<const char>(r.u32);
+    }
+    auto GetUserID() -> int override {
+        xb::Call c(this, 0, 1, "IPlayerInfo::GetUserID", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto GetNetworkIDString() -> const char * override {
+        xb::Call c(this, 0, 2, "IPlayerInfo::GetNetworkIDString", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (const char *)xb::gptr<const char>(r.u32);
+    }
+    auto GetTeamIndex() -> int override {
+        xb::Call c(this, 0, 3, "IPlayerInfo::GetTeamIndex", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto ChangeTeam(int a0) -> void override {
+        xb::Call c(this, 0, 4, "IPlayerInfo::ChangeTeam", false);
+        c.u32((uint32_t)a0);
+        c.run(X86B_RET_NONE);
+    }
+    auto GetFragCount() -> int override {
+        xb::Call c(this, 0, 5, "IPlayerInfo::GetFragCount", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto GetDeathCount() -> int override {
+        xb::Call c(this, 0, 6, "IPlayerInfo::GetDeathCount", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto IsConnected() -> bool override {
+        xb::Call c(this, 0, 7, "IPlayerInfo::IsConnected", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto GetArmorValue() -> int override {
+        xb::Call c(this, 0, 8, "IPlayerInfo::GetArmorValue", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto IsHLTV() -> bool override {
+        xb::Call c(this, 0, 9, "IPlayerInfo::IsHLTV", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto IsPlayer() -> bool override {
+        xb::Call c(this, 0, 10, "IPlayerInfo::IsPlayer", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto IsFakeClient() -> bool override {
+        xb::Call c(this, 0, 11, "IPlayerInfo::IsFakeClient", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto IsDead() -> bool override {
+        xb::Call c(this, 0, 12, "IPlayerInfo::IsDead", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto IsInAVehicle() -> bool override {
+        xb::Call c(this, 0, 13, "IPlayerInfo::IsInAVehicle", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto IsObserver() -> bool override {
+        xb::Call c(this, 0, 14, "IPlayerInfo::IsObserver", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto GetAbsOrigin() -> const Vector override {
+        xb::Call c(this, 0, 15, "IPlayerInfo::GetAbsOrigin", false);
+        x86b_gptr sret = c.sret(sizeof(const Vector));
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return xb::load<const Vector>(x86b_host(sret));
+    }
+    auto GetAbsAngles() -> const QAngle override {
+        xb::Call c(this, 0, 16, "IPlayerInfo::GetAbsAngles", false);
+        x86b_gptr sret = c.sret(sizeof(const QAngle));
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return xb::load<const QAngle>(x86b_host(sret));
+    }
+    auto GetPlayerMins() -> const Vector override {
+        xb::Call c(this, 0, 17, "IPlayerInfo::GetPlayerMins", false);
+        x86b_gptr sret = c.sret(sizeof(const Vector));
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return xb::load<const Vector>(x86b_host(sret));
+    }
+    auto GetPlayerMaxs() -> const Vector override {
+        xb::Call c(this, 0, 18, "IPlayerInfo::GetPlayerMaxs", false);
+        x86b_gptr sret = c.sret(sizeof(const Vector));
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return xb::load<const Vector>(x86b_host(sret));
+    }
+    auto GetWeaponName() -> const char * override {
+        xb::Call c(this, 0, 19, "IPlayerInfo::GetWeaponName", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (const char *)xb::gptr<const char>(r.u32);
+    }
+    auto GetModelName() -> const char * override {
+        xb::Call c(this, 0, 20, "IPlayerInfo::GetModelName", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (const char *)xb::gptr<const char>(r.u32);
+    }
+    auto GetHealth() -> const int override {
+        xb::Call c(this, 0, 21, "IPlayerInfo::GetHealth", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (const int)((int32_t)(r.u32));
+    }
+    auto GetMaxHealth() -> const int override {
+        xb::Call c(this, 0, 22, "IPlayerInfo::GetMaxHealth", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (const int)((int32_t)(r.u32));
+    }
+    auto GetLastUserCommand() -> CBotCmd override {
+        xb::h2g_unsupported("IPlayerInfo", "GetLastUserCommand", "return CBotCmd: CBotCmd with different layout: CBotCmd has virtual functions", __builtin_return_address(0));
+        return xb::Zero<CBotCmd>::get();
+    }
+    auto IsReplay() -> bool override {
+        xb::Call c(this, 0, 24, "IPlayerInfo::IsReplay", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+};
+static void *make_host_IPlayerInfo(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IPlayerInfo(g); *base = p; return static_cast<::IPlayerInfo *>(p); }
+static void destroy_host_IPlayerInfo(xb::HostProxy *base) { delete static_cast<HP_IPlayerInfo *>(base); }
+static xb::IfaceState kState_IPlayerInfo;
+const xb::IfaceInfo IF_IPlayerInfo = {"IPlayerInfo", 4, 0, nullptr, make_host_IPlayerInfo, destroy_host_IPlayerInfo, 0, nullptr, &kState_IPlayerInfo};
+
+// ==== IPlayerInfoManager (h2g) ========================================
+struct HP_IPlayerInfoManager final : public ::IPlayerInfoManager, public xb::HostProxy {
+    explicit HP_IPlayerInfoManager(x86b_gptr g) : xb::HostProxy(g, &IF_IPlayerInfoManager) {}
+    ~HP_IPlayerInfoManager() { host_proxy_destroyed(this, 0, -1); }
+    auto GetPlayerInfo(edict_t * a0) -> IPlayerInfo * override {
+        xb::Call c(this, 0, 0, "IPlayerInfoManager::GetPlayerInfo", false);
+        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return xb::to_host<::IPlayerInfo>(r.u32, IF_IPlayerInfo);
+    }
+    auto GetGlobalVars() -> CGlobalVars * override {
+        xb::Call c(this, 0, 1, "IPlayerInfoManager::GetGlobalVars", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (CGlobalVars *)xb::mirror_to_host(r.u32, XB_TYPE("CGlobalVars"));
+    }
+};
+static void *make_host_IPlayerInfoManager(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IPlayerInfoManager(g); *base = p; return static_cast<::IPlayerInfoManager *>(p); }
+static void destroy_host_IPlayerInfoManager(xb::HostProxy *base) { delete static_cast<HP_IPlayerInfoManager *>(base); }
+static xb::IfaceState kState_IPlayerInfoManager;
+const xb::IfaceInfo IF_IPlayerInfoManager = {"IPlayerInfoManager", 4, 0, nullptr, make_host_IPlayerInfoManager, destroy_host_IPlayerInfoManager, 0, nullptr, &kState_IPlayerInfoManager};
+
+// ==== IPluginHelpersCheck (h2g) ========================================
+struct HP_IPluginHelpersCheck final : public ::IPluginHelpersCheck, public xb::HostProxy {
+    explicit HP_IPluginHelpersCheck(x86b_gptr g) : xb::HostProxy(g, &IF_IPluginHelpersCheck) {}
+    ~HP_IPluginHelpersCheck() { host_proxy_destroyed(this, 0, -1); }
+    auto CreateMessage(const char * a0, edict_t * a1, DIALOG_TYPE a2, KeyValues * a3) -> bool override {
+        xb::Call c(this, 0, 0, "IPluginHelpersCheck::CreateMessage", false);
+        c.ptr(c.str(a0));
+        c.u32(xb::mirror_to_guest((const void *)a1, XB_TYPE("edict_t")));
+        c.u32((uint32_t)a2);
+        x86b_gptr a3_g = xbsdk::kv_to_guest(a3);
+        c.u32(a3_g);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        xbsdk::kv_free_guest(a3_g);
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+};
+static void *make_host_IPluginHelpersCheck(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IPluginHelpersCheck(g); *base = p; return static_cast<::IPluginHelpersCheck *>(p); }
+static void destroy_host_IPluginHelpersCheck(xb::HostProxy *base) { delete static_cast<HP_IPluginHelpersCheck *>(base); }
+static xb::IfaceState kState_IPluginHelpersCheck;
+const xb::IfaceInfo IF_IPluginHelpersCheck = {"IPluginHelpersCheck", 4, 0, nullptr, make_host_IPluginHelpersCheck, destroy_host_IPluginHelpersCheck, 0, nullptr, &kState_IPluginHelpersCheck};
+
 // ==== IPrediction (h2g) ========================================
 struct HP_IPrediction final : public ::IPrediction, public xb::HostProxy {
     explicit HP_IPrediction(x86b_gptr g) : xb::HostProxy(g, &IF_IPrediction) {}
@@ -709,265 +1228,5 @@ static const xb::GuestSlot kSlots_ISceneFileCache_0[] = {
 static const xb::GuestVTable kVT_ISceneFileCache[] = {{0, 11, kSlots_ISceneFileCache_0}};
 static xb::IfaceState kState_ISceneFileCache;
 const xb::IfaceInfo IF_ISceneFileCache = {"ISceneFileCache", 4, 1, kVT_ISceneFileCache, nullptr, nullptr, 0, nullptr, &kState_ISceneFileCache};
-
-// ==== IServerChoreoTools (h2g) ========================================
-struct HP_IServerChoreoTools final : public ::IServerChoreoTools, public xb::HostProxy {
-    explicit HP_IServerChoreoTools(x86b_gptr g) : xb::HostProxy(g, &IF_IServerChoreoTools) {}
-    ~HP_IServerChoreoTools() override { host_proxy_destroyed(this, 0, 0); }
-    auto NextChoreoEntity(EntitySearchResult a0) -> EntitySearchResult override {
-        xb::Call c(this, 0, 1, "IServerChoreoTools::NextChoreoEntity", false);
-        c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (EntitySearchResult)xb::opaque_to_host(r.u32, nullptr);
-    }
-    auto GetSceneFile(EntitySearchResult a0) -> const char * override {
-        xb::Call c(this, 0, 2, "IServerChoreoTools::GetSceneFile", false);
-        c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto GetEntIndex(EntitySearchResult a0) -> int override {
-        xb::Call c(this, 0, 3, "IServerChoreoTools::GetEntIndex", false);
-        c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto ReloadSceneFromDisk(int a0) -> void override {
-        xb::Call c(this, 0, 4, "IServerChoreoTools::ReloadSceneFromDisk", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IServerChoreoTools(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IServerChoreoTools(g); *base = p; return static_cast<::IServerChoreoTools *>(p); }
-static void destroy_host_IServerChoreoTools(xb::HostProxy *base) { delete static_cast<HP_IServerChoreoTools *>(base); }
-static xb::IfaceState kState_IServerChoreoTools;
-const xb::IfaceInfo IF_IServerChoreoTools = {"IServerChoreoTools", 4, 0, nullptr, make_host_IServerChoreoTools, destroy_host_IServerChoreoTools, 0, nullptr, &kState_IServerChoreoTools};
-
-// ==== IServerDLLSharedAppSystems (h2g) ========================================
-struct HP_IServerDLLSharedAppSystems final : public ::IServerDLLSharedAppSystems, public xb::HostProxy {
-    explicit HP_IServerDLLSharedAppSystems(x86b_gptr g) : xb::HostProxy(g, &IF_IServerDLLSharedAppSystems) {}
-    ~HP_IServerDLLSharedAppSystems() { host_proxy_destroyed(this, 0, -1); }
-    auto Count() -> int override {
-        xb::Call c(this, 0, 0, "IServerDLLSharedAppSystems::Count", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetDllName(int a0) -> const char * override {
-        xb::Call c(this, 0, 1, "IServerDLLSharedAppSystems::GetDllName", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto GetInterfaceName(int a0) -> const char * override {
-        xb::Call c(this, 0, 2, "IServerDLLSharedAppSystems::GetInterfaceName", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-};
-static void *make_host_IServerDLLSharedAppSystems(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IServerDLLSharedAppSystems(g); *base = p; return static_cast<::IServerDLLSharedAppSystems *>(p); }
-static void destroy_host_IServerDLLSharedAppSystems(xb::HostProxy *base) { delete static_cast<HP_IServerDLLSharedAppSystems *>(base); }
-static xb::IfaceState kState_IServerDLLSharedAppSystems;
-const xb::IfaceInfo IF_IServerDLLSharedAppSystems = {"IServerDLLSharedAppSystems", 4, 0, nullptr, make_host_IServerDLLSharedAppSystems, destroy_host_IServerDLLSharedAppSystems, 0, nullptr, &kState_IServerDLLSharedAppSystems};
-
-// ==== IServerEngineTools (g2h) ========================================
-static std::atomic<uint32_t> n_u_IServerEngineTools_0_0{0};
-static const xb::UnsupportedInfo u_IServerEngineTools_0_0 = {"IServerEngineTools", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IServerEngineTools_0_0};
-static uint32_t g2h_IServerEngineTools_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IServerEngineTools>(t, 0, "IServerEngineTools::LevelInitPreEntityAllTools", false);
-    if (!self) return xb::bad_this(t, "IServerEngineTools::LevelInitPreEntityAllTools", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IServerEngineTools *>(self)->LevelInitPreEntityAllTools();
-    XB_CATCH(t, "IServerEngineTools::LevelInitPreEntityAllTools")
-    return 0;
-}
-static uint32_t g2h_IServerEngineTools_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IServerEngineTools>(t, 0, "IServerEngineTools::LevelInitPostEntityAllTools", false);
-    if (!self) return xb::bad_this(t, "IServerEngineTools::LevelInitPostEntityAllTools", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IServerEngineTools *>(self)->LevelInitPostEntityAllTools();
-    XB_CATCH(t, "IServerEngineTools::LevelInitPostEntityAllTools")
-    return 0;
-}
-static uint32_t g2h_IServerEngineTools_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IServerEngineTools>(t, 0, "IServerEngineTools::LevelShutdownPreEntityAllTools", false);
-    if (!self) return xb::bad_this(t, "IServerEngineTools::LevelShutdownPreEntityAllTools", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IServerEngineTools *>(self)->LevelShutdownPreEntityAllTools();
-    XB_CATCH(t, "IServerEngineTools::LevelShutdownPreEntityAllTools")
-    return 0;
-}
-static uint32_t g2h_IServerEngineTools_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IServerEngineTools>(t, 0, "IServerEngineTools::LevelShutdownPostEntityAllTools", false);
-    if (!self) return xb::bad_this(t, "IServerEngineTools::LevelShutdownPostEntityAllTools", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IServerEngineTools *>(self)->LevelShutdownPostEntityAllTools();
-    XB_CATCH(t, "IServerEngineTools::LevelShutdownPostEntityAllTools")
-    return 0;
-}
-static uint32_t g2h_IServerEngineTools_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IServerEngineTools>(t, 0, "IServerEngineTools::FrameUpdatePreEntityThinkAllTools", false);
-    if (!self) return xb::bad_this(t, "IServerEngineTools::FrameUpdatePreEntityThinkAllTools", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IServerEngineTools *>(self)->FrameUpdatePreEntityThinkAllTools();
-    XB_CATCH(t, "IServerEngineTools::FrameUpdatePreEntityThinkAllTools")
-    return 0;
-}
-static uint32_t g2h_IServerEngineTools_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IServerEngineTools>(t, 0, "IServerEngineTools::FrameUpdatePostEntityThinkAllTools", false);
-    if (!self) return xb::bad_this(t, "IServerEngineTools::FrameUpdatePostEntityThinkAllTools", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IServerEngineTools *>(self)->FrameUpdatePostEntityThinkAllTools();
-    XB_CATCH(t, "IServerEngineTools::FrameUpdatePostEntityThinkAllTools")
-    return 0;
-}
-static uint32_t g2h_IServerEngineTools_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::IServerEngineTools>(t, 0, "IServerEngineTools::PreClientUpdateAllTools", false);
-    if (!self) return xb::bad_this(t, "IServerEngineTools::PreClientUpdateAllTools", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IServerEngineTools *>(self)->PreClientUpdateAllTools();
-    XB_CATCH(t, "IServerEngineTools::PreClientUpdateAllTools")
-    return 0;
-}
-static uint32_t g2h_IServerEngineTools_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::IServerEngineTools>(t, 0, "IServerEngineTools::GetEntityData", false);
-    if (!self) return xb::bad_this(t, "IServerEngineTools::GetEntityData", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        { const char *r_ = static_cast<::IServerEngineTools *>(self)->GetEntityData((const char *)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
-    XB_CATCH(t, "IServerEngineTools::GetEntityData")
-    return 4;
-}
-static uint32_t g2h_IServerEngineTools_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::IServerEngineTools>(t, 0, "IServerEngineTools::PreSetupVisibilityAllTools", false);
-    if (!self) return xb::bad_this(t, "IServerEngineTools::PreSetupVisibilityAllTools", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IServerEngineTools *>(self)->PreSetupVisibilityAllTools();
-    XB_CATCH(t, "IServerEngineTools::PreSetupVisibilityAllTools")
-    return 0;
-}
-static uint32_t g2h_IServerEngineTools_0_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::IServerEngineTools>(t, 0, "IServerEngineTools::InToolMode", false);
-    if (!self) return xb::bad_this(t, "IServerEngineTools::InToolMode", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IServerEngineTools *>(self)->InToolMode()) ? 1u : 0u);
-    XB_CATCH(t, "IServerEngineTools::InToolMode")
-    return 0;
-}
-static const xb::GuestSlot kSlots_IServerEngineTools_0[] = {
-    {xb::g2h_unsupported, &u_IServerEngineTools_0_0, "IServerEngineTools::~"},
-    {g2h_IServerEngineTools_0_1, nullptr, "IServerEngineTools::LevelInitPreEntityAllTools"},
-    {g2h_IServerEngineTools_0_2, nullptr, "IServerEngineTools::LevelInitPostEntityAllTools"},
-    {g2h_IServerEngineTools_0_3, nullptr, "IServerEngineTools::LevelShutdownPreEntityAllTools"},
-    {g2h_IServerEngineTools_0_4, nullptr, "IServerEngineTools::LevelShutdownPostEntityAllTools"},
-    {g2h_IServerEngineTools_0_5, nullptr, "IServerEngineTools::FrameUpdatePreEntityThinkAllTools"},
-    {g2h_IServerEngineTools_0_6, nullptr, "IServerEngineTools::FrameUpdatePostEntityThinkAllTools"},
-    {g2h_IServerEngineTools_0_7, nullptr, "IServerEngineTools::PreClientUpdateAllTools"},
-    {g2h_IServerEngineTools_0_8, nullptr, "IServerEngineTools::GetEntityData"},
-    {g2h_IServerEngineTools_0_9, nullptr, "IServerEngineTools::PreSetupVisibilityAllTools"},
-    {g2h_IServerEngineTools_0_10, nullptr, "IServerEngineTools::InToolMode"},
-};
-static const xb::GuestVTable kVT_IServerEngineTools[] = {{0, 11, kSlots_IServerEngineTools_0}};
-static xb::IfaceState kState_IServerEngineTools;
-const xb::IfaceInfo IF_IServerEngineTools = {"IServerEngineTools", 4, 1, kVT_IServerEngineTools, nullptr, nullptr, 0, nullptr, &kState_IServerEngineTools};
-
-// ==== IServerEntity (h2g) ========================================
-struct HP_IServerEntity final : public ::IServerEntity, public xb::HostProxy {
-    explicit HP_IServerEntity(x86b_gptr g) : xb::HostProxy(g, &IF_IServerEntity) {}
-    ~HP_IServerEntity() override { host_proxy_destroyed(this, 0, 0); }
-    auto GetModelIndex() const -> int override {
-        xb::Call c(this, 0, 6, "IServerEntity::GetModelIndex", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetModelName() const -> string_t override {
-        xb::Call c(this, 0, 7, "IServerEntity::GetModelName", false);
-        x86b_gptr sret = c.sret(4);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return [&] { alignas(16) unsigned char raw_[sizeof(string_t)] = {}; fc_string_t_to_host(sret, raw_); return *reinterpret_cast<string_t *>(raw_); }();
-    }
-    auto SetModelIndex(int a0) -> void override {
-        xb::Call c(this, 0, 8, "IServerEntity::SetModelIndex", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetCollideable() -> ICollideable * override {
-        xb::Call c(this, 0, 3, "IServerEntity::GetCollideable", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::ICollideable>(r.u32, IF_ICollideable);
-    }
-    auto GetNetworkable() -> IServerNetworkable * override {
-        xb::Call c(this, 0, 4, "IServerEntity::GetNetworkable", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IServerNetworkable>(r.u32, IF_IServerNetworkable);
-    }
-    auto GetBaseEntity() -> CBaseEntity * override {
-        xb::Call c(this, 0, 5, "IServerEntity::GetBaseEntity", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (CBaseEntity *)xb::opaque_to_host(r.u32, XB_TYPE("CBaseEntity"));
-    }
-    auto SetRefEHandle(const CBaseHandle & a0) -> void override {
-        xb::Call c(this, 0, 1, "IServerEntity::SetRefEHandle", false);
-        x86b_gptr a0_g = (&a0) ? xb::Scratch::alloc(4, 4) : 0;
-        if (a0_g) *xb::gptr<uint32_t>(a0_g) = (uint32_t)(*(&a0)).ToInt();
-        c.u32(a0_g);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetRefEHandle() const -> const CBaseHandle & override {
-        xb::Call c(this, 0, 2, "IServerEntity::GetRefEHandle", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::ret_ring<CBaseHandle>(xb::intlike_from<CBaseHandle>(r.u32 ? *xb::gptr<uint32_t>(r.u32) : 0));
-    }
-};
-static void *make_host_IServerEntity(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IServerEntity(g); *base = p; return static_cast<::IServerEntity *>(p); }
-static void destroy_host_IServerEntity(xb::HostProxy *base) { delete static_cast<HP_IServerEntity *>(base); }
-static const xb::BaseInfo kBases_IServerEntity[] = {
-    {&IF_IServerUnknown, 0, [](void *p) -> void * { return static_cast<::IServerUnknown *>(static_cast<::IServerEntity *>(p)); }},
-    {&IF_IHandleEntity, 0, [](void *p) -> void * { return static_cast<::IHandleEntity *>(static_cast<::IServerEntity *>(p)); }},
-};
-static xb::IfaceState kState_IServerEntity;
-const xb::IfaceInfo IF_IServerEntity = {"IServerEntity", 4, 0, nullptr, make_host_IServerEntity, destroy_host_IServerEntity, 2, kBases_IServerEntity, &kState_IServerEntity};
-
-// ==== IServerGCLobby (h2g) ========================================
-struct HP_IServerGCLobby final : public ::IServerGCLobby, public xb::HostProxy {
-    explicit HP_IServerGCLobby(x86b_gptr g) : xb::HostProxy(g, &IF_IServerGCLobby) {}
-    ~HP_IServerGCLobby() { host_proxy_destroyed(this, 0, -1); }
-    auto HasLobby() const -> bool override {
-        xb::Call c(this, 0, 0, "IServerGCLobby::HasLobby", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SteamIDAllowedToConnect(const CSteamID & a0) const -> bool override {
-        xb::h2g_unsupported("IServerGCLobby", "SteamIDAllowedToConnect", "param 0 steamId (const CSteamID &): CSteamID complete on one side only", __builtin_return_address(0));
-        return xb::Zero<bool>::get();
-    }
-    auto UpdateServerDetails() -> void override {
-        xb::Call c(this, 0, 2, "IServerGCLobby::UpdateServerDetails", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto ShouldHibernate() -> bool override {
-        xb::Call c(this, 0, 3, "IServerGCLobby::ShouldHibernate", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-};
-static void *make_host_IServerGCLobby(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IServerGCLobby(g); *base = p; return static_cast<::IServerGCLobby *>(p); }
-static void destroy_host_IServerGCLobby(xb::HostProxy *base) { delete static_cast<HP_IServerGCLobby *>(base); }
-static xb::IfaceState kState_IServerGCLobby;
-const xb::IfaceInfo IF_IServerGCLobby = {"IServerGCLobby", 4, 0, nullptr, make_host_IServerGCLobby, destroy_host_IServerGCLobby, 0, nullptr, &kState_IServerGCLobby};
 
 } // namespace xbgen

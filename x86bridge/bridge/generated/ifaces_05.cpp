@@ -12,6 +12,1990 @@
 
 namespace xbgen {
 
+// ==== IMaterialSystemHardwareConfig (g2h) ========================================
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::HasDestAlphaBuffer", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::HasDestAlphaBuffer", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->HasDestAlphaBuffer()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::HasDestAlphaBuffer")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::HasStencilBuffer", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::HasStencilBuffer", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->HasStencilBuffer()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::HasStencilBuffer")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::GetFrameBufferColorDepth", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::GetFrameBufferColorDepth", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystemHardwareConfig *>(self)->GetFrameBufferColorDepth()));
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::GetFrameBufferColorDepth")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::GetSamplerCount", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::GetSamplerCount", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystemHardwareConfig *>(self)->GetSamplerCount()));
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::GetSamplerCount")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::HasSetDeviceGammaRamp", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::HasSetDeviceGammaRamp", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->HasSetDeviceGammaRamp()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::HasSetDeviceGammaRamp")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::SupportsCompressedTextures", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::SupportsCompressedTextures", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->SupportsCompressedTextures()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::SupportsCompressedTextures")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::SupportsCompressedVertices", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::SupportsCompressedVertices", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystemHardwareConfig *>(self)->SupportsCompressedVertices()));
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::SupportsCompressedVertices")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::SupportsNormalMapCompression", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::SupportsNormalMapCompression", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->SupportsNormalMapCompression()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::SupportsNormalMapCompression")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::SupportsVertexAndPixelShaders", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::SupportsVertexAndPixelShaders", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->SupportsVertexAndPixelShaders()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::SupportsVertexAndPixelShaders")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::SupportsPixelShaders_1_4", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::SupportsPixelShaders_1_4", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->SupportsPixelShaders_1_4()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::SupportsPixelShaders_1_4")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::SupportsStaticControlFlow", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::SupportsStaticControlFlow", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->SupportsStaticControlFlow()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::SupportsStaticControlFlow")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::SupportsPixelShaders_2_0", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::SupportsPixelShaders_2_0", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->SupportsPixelShaders_2_0()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::SupportsPixelShaders_2_0")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::SupportsVertexShaders_2_0", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::SupportsVertexShaders_2_0", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->SupportsVertexShaders_2_0()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::SupportsVertexShaders_2_0")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_13(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::MaximumAnisotropicLevel", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::MaximumAnisotropicLevel", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystemHardwareConfig *>(self)->MaximumAnisotropicLevel()));
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::MaximumAnisotropicLevel")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_14(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::MaxTextureWidth", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::MaxTextureWidth", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystemHardwareConfig *>(self)->MaxTextureWidth()));
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::MaxTextureWidth")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_15(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::MaxTextureHeight", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::MaxTextureHeight", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystemHardwareConfig *>(self)->MaxTextureHeight()));
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::MaxTextureHeight")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_16(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::TextureMemorySize", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::TextureMemorySize", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystemHardwareConfig *>(self)->TextureMemorySize()));
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::TextureMemorySize")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_17(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::SupportsOverbright", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::SupportsOverbright", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->SupportsOverbright()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::SupportsOverbright")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_18(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::SupportsCubeMaps", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::SupportsCubeMaps", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->SupportsCubeMaps()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::SupportsCubeMaps")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_19(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::SupportsMipmappedCubemaps", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::SupportsMipmappedCubemaps", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->SupportsMipmappedCubemaps()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::SupportsMipmappedCubemaps")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_20(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::SupportsNonPow2Textures", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::SupportsNonPow2Textures", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->SupportsNonPow2Textures()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::SupportsNonPow2Textures")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_21(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::GetTextureStageCount", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::GetTextureStageCount", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystemHardwareConfig *>(self)->GetTextureStageCount()));
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::GetTextureStageCount")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_22(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::NumVertexShaderConstants", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::NumVertexShaderConstants", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystemHardwareConfig *>(self)->NumVertexShaderConstants()));
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::NumVertexShaderConstants")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_23(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::NumPixelShaderConstants", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::NumPixelShaderConstants", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystemHardwareConfig *>(self)->NumPixelShaderConstants()));
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::NumPixelShaderConstants")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_24(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::MaxNumLights", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::MaxNumLights", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystemHardwareConfig *>(self)->MaxNumLights()));
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::MaxNumLights")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_25(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::SupportsHardwareLighting", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::SupportsHardwareLighting", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->SupportsHardwareLighting()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::SupportsHardwareLighting")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_26(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::MaxBlendMatrices", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::MaxBlendMatrices", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystemHardwareConfig *>(self)->MaxBlendMatrices()));
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::MaxBlendMatrices")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_27(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::MaxBlendMatrixIndices", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::MaxBlendMatrixIndices", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystemHardwareConfig *>(self)->MaxBlendMatrixIndices()));
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::MaxBlendMatrixIndices")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_28(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::MaxTextureAspectRatio", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::MaxTextureAspectRatio", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystemHardwareConfig *>(self)->MaxTextureAspectRatio()));
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::MaxTextureAspectRatio")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_29(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::MaxVertexShaderBlendMatrices", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::MaxVertexShaderBlendMatrices", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystemHardwareConfig *>(self)->MaxVertexShaderBlendMatrices()));
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::MaxVertexShaderBlendMatrices")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_30(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::MaxUserClipPlanes", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::MaxUserClipPlanes", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystemHardwareConfig *>(self)->MaxUserClipPlanes()));
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::MaxUserClipPlanes")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_31(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::UseFastClipping", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::UseFastClipping", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->UseFastClipping()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::UseFastClipping")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_32(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::GetDXSupportLevel", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::GetDXSupportLevel", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystemHardwareConfig *>(self)->GetDXSupportLevel()));
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::GetDXSupportLevel")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_33(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::GetShaderDLLName", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::GetShaderDLLName", 0, xb::RET_U32);
+    XB_TRY
+        { const char *r_ = static_cast<::IMaterialSystemHardwareConfig *>(self)->GetShaderDLLName(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::GetShaderDLLName")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_34(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::ReadPixelsFromFrontBuffer", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::ReadPixelsFromFrontBuffer", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->ReadPixelsFromFrontBuffer()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::ReadPixelsFromFrontBuffer")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_35(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::PreferDynamicTextures", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::PreferDynamicTextures", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->PreferDynamicTextures()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::PreferDynamicTextures")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_36(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::SupportsHDR", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::SupportsHDR", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->SupportsHDR()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::SupportsHDR")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_37(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::HasProjectedBumpEnv", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::HasProjectedBumpEnv", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->HasProjectedBumpEnv()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::HasProjectedBumpEnv")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_38(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::SupportsSpheremapping", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::SupportsSpheremapping", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->SupportsSpheremapping()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::SupportsSpheremapping")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_39(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::NeedsAAClamp", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::NeedsAAClamp", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->NeedsAAClamp()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::NeedsAAClamp")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_40(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::NeedsATICentroidHack", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::NeedsATICentroidHack", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->NeedsATICentroidHack()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::NeedsATICentroidHack")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_41(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::SupportsColorOnSecondStream", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::SupportsColorOnSecondStream", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->SupportsColorOnSecondStream()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::SupportsColorOnSecondStream")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_42(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::SupportsStaticPlusDynamicLighting", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::SupportsStaticPlusDynamicLighting", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->SupportsStaticPlusDynamicLighting()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::SupportsStaticPlusDynamicLighting")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_43(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::PreferReducedFillrate", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::PreferReducedFillrate", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->PreferReducedFillrate()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::PreferReducedFillrate")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_44(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::GetMaxDXSupportLevel", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::GetMaxDXSupportLevel", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystemHardwareConfig *>(self)->GetMaxDXSupportLevel()));
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::GetMaxDXSupportLevel")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_45(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::SpecifiesFogColorInLinearSpace", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::SpecifiesFogColorInLinearSpace", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->SpecifiesFogColorInLinearSpace()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::SpecifiesFogColorInLinearSpace")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_46(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::SupportsSRGB", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::SupportsSRGB", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->SupportsSRGB()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::SupportsSRGB")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_47(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::FakeSRGBWrite", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::FakeSRGBWrite", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->FakeSRGBWrite()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::FakeSRGBWrite")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_48(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::CanDoSRGBReadFromRTs", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::CanDoSRGBReadFromRTs", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->CanDoSRGBReadFromRTs()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::CanDoSRGBReadFromRTs")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_49(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::SupportsGLMixedSizeTargets", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::SupportsGLMixedSizeTargets", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->SupportsGLMixedSizeTargets()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::SupportsGLMixedSizeTargets")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_50(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::IsAAEnabled", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::IsAAEnabled", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->IsAAEnabled()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::IsAAEnabled")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_51(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::GetVertexTextureCount", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::GetVertexTextureCount", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystemHardwareConfig *>(self)->GetVertexTextureCount()));
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::GetVertexTextureCount")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_52(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::GetMaxVertexTextureDimension", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::GetMaxVertexTextureDimension", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystemHardwareConfig *>(self)->GetMaxVertexTextureDimension()));
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::GetMaxVertexTextureDimension")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_53(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::MaxTextureDepth", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::MaxTextureDepth", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystemHardwareConfig *>(self)->MaxTextureDepth()));
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::MaxTextureDepth")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_54(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::GetHDRType", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::GetHDRType", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystemHardwareConfig *>(self)->GetHDRType()));
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::GetHDRType")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_55(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::GetHardwareHDRType", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::GetHardwareHDRType", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystemHardwareConfig *>(self)->GetHardwareHDRType()));
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::GetHardwareHDRType")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_56(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::SupportsPixelShaders_2_b", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::SupportsPixelShaders_2_b", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->SupportsPixelShaders_2_b()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::SupportsPixelShaders_2_b")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_57(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::SupportsStreamOffset", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::SupportsStreamOffset", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->SupportsStreamOffset()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::SupportsStreamOffset")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_58(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::StencilBufferBits", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::StencilBufferBits", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystemHardwareConfig *>(self)->StencilBufferBits()));
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::StencilBufferBits")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_59(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::MaxViewports", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::MaxViewports", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystemHardwareConfig *>(self)->MaxViewports()));
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::MaxViewports")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_60(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::OverrideStreamOffsetSupport", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::OverrideStreamOffsetSupport", 8, xb::RET_NONE);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IMaterialSystemHardwareConfig *>(self)->OverrideStreamOffsetSupport((bool)p0, (bool)p1);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::OverrideStreamOffsetSupport")
+    return 8;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_61(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::GetShadowFilterMode", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::GetShadowFilterMode", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystemHardwareConfig *>(self)->GetShadowFilterMode()));
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::GetShadowFilterMode")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_62(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::NeedsShaderSRGBConversion", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::NeedsShaderSRGBConversion", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystemHardwareConfig *>(self)->NeedsShaderSRGBConversion()));
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::NeedsShaderSRGBConversion")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_63(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::UsesSRGBCorrectBlending", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::UsesSRGBCorrectBlending", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->UsesSRGBCorrectBlending()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::UsesSRGBCorrectBlending")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_64(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::SupportsShaderModel_3_0", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::SupportsShaderModel_3_0", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->SupportsShaderModel_3_0()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::SupportsShaderModel_3_0")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_65(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::HasFastVertexTextures", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::HasFastVertexTextures", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->HasFastVertexTextures()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::HasFastVertexTextures")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_66(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::MaxHWMorphBatchCount", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::MaxHWMorphBatchCount", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystemHardwareConfig *>(self)->MaxHWMorphBatchCount()));
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::MaxHWMorphBatchCount")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_67(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::ActuallySupportsPixelShaders_2_b", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::ActuallySupportsPixelShaders_2_b", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->ActuallySupportsPixelShaders_2_b()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::ActuallySupportsPixelShaders_2_b")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_68(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::SupportsHDRMode", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::SupportsHDRMode", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->SupportsHDRMode((HDRType_t)p0)) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::SupportsHDRMode")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_69(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::GetHDREnabled", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::GetHDREnabled", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->GetHDREnabled()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::GetHDREnabled")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_70(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::SetHDREnabled", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::SetHDREnabled", 4, xb::RET_NONE);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IMaterialSystemHardwareConfig *>(self)->SetHDREnabled((bool)p0);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::SetHDREnabled")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_71(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::SupportsBorderColor", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::SupportsBorderColor", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->SupportsBorderColor()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::SupportsBorderColor")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemHardwareConfig_0_72(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemHardwareConfig>(t, 0, "IMaterialSystemHardwareConfig::SupportsFetch4", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemHardwareConfig::SupportsFetch4", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystemHardwareConfig *>(self)->SupportsFetch4()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemHardwareConfig::SupportsFetch4")
+    return 0;
+}
+static const xb::GuestSlot kSlots_IMaterialSystemHardwareConfig_0[] = {
+    {g2h_IMaterialSystemHardwareConfig_0_0, nullptr, "IMaterialSystemHardwareConfig::HasDestAlphaBuffer"},
+    {g2h_IMaterialSystemHardwareConfig_0_1, nullptr, "IMaterialSystemHardwareConfig::HasStencilBuffer"},
+    {g2h_IMaterialSystemHardwareConfig_0_2, nullptr, "IMaterialSystemHardwareConfig::GetFrameBufferColorDepth"},
+    {g2h_IMaterialSystemHardwareConfig_0_3, nullptr, "IMaterialSystemHardwareConfig::GetSamplerCount"},
+    {g2h_IMaterialSystemHardwareConfig_0_4, nullptr, "IMaterialSystemHardwareConfig::HasSetDeviceGammaRamp"},
+    {g2h_IMaterialSystemHardwareConfig_0_5, nullptr, "IMaterialSystemHardwareConfig::SupportsCompressedTextures"},
+    {g2h_IMaterialSystemHardwareConfig_0_6, nullptr, "IMaterialSystemHardwareConfig::SupportsCompressedVertices"},
+    {g2h_IMaterialSystemHardwareConfig_0_7, nullptr, "IMaterialSystemHardwareConfig::SupportsNormalMapCompression"},
+    {g2h_IMaterialSystemHardwareConfig_0_8, nullptr, "IMaterialSystemHardwareConfig::SupportsVertexAndPixelShaders"},
+    {g2h_IMaterialSystemHardwareConfig_0_9, nullptr, "IMaterialSystemHardwareConfig::SupportsPixelShaders_1_4"},
+    {g2h_IMaterialSystemHardwareConfig_0_10, nullptr, "IMaterialSystemHardwareConfig::SupportsStaticControlFlow"},
+    {g2h_IMaterialSystemHardwareConfig_0_11, nullptr, "IMaterialSystemHardwareConfig::SupportsPixelShaders_2_0"},
+    {g2h_IMaterialSystemHardwareConfig_0_12, nullptr, "IMaterialSystemHardwareConfig::SupportsVertexShaders_2_0"},
+    {g2h_IMaterialSystemHardwareConfig_0_13, nullptr, "IMaterialSystemHardwareConfig::MaximumAnisotropicLevel"},
+    {g2h_IMaterialSystemHardwareConfig_0_14, nullptr, "IMaterialSystemHardwareConfig::MaxTextureWidth"},
+    {g2h_IMaterialSystemHardwareConfig_0_15, nullptr, "IMaterialSystemHardwareConfig::MaxTextureHeight"},
+    {g2h_IMaterialSystemHardwareConfig_0_16, nullptr, "IMaterialSystemHardwareConfig::TextureMemorySize"},
+    {g2h_IMaterialSystemHardwareConfig_0_17, nullptr, "IMaterialSystemHardwareConfig::SupportsOverbright"},
+    {g2h_IMaterialSystemHardwareConfig_0_18, nullptr, "IMaterialSystemHardwareConfig::SupportsCubeMaps"},
+    {g2h_IMaterialSystemHardwareConfig_0_19, nullptr, "IMaterialSystemHardwareConfig::SupportsMipmappedCubemaps"},
+    {g2h_IMaterialSystemHardwareConfig_0_20, nullptr, "IMaterialSystemHardwareConfig::SupportsNonPow2Textures"},
+    {g2h_IMaterialSystemHardwareConfig_0_21, nullptr, "IMaterialSystemHardwareConfig::GetTextureStageCount"},
+    {g2h_IMaterialSystemHardwareConfig_0_22, nullptr, "IMaterialSystemHardwareConfig::NumVertexShaderConstants"},
+    {g2h_IMaterialSystemHardwareConfig_0_23, nullptr, "IMaterialSystemHardwareConfig::NumPixelShaderConstants"},
+    {g2h_IMaterialSystemHardwareConfig_0_24, nullptr, "IMaterialSystemHardwareConfig::MaxNumLights"},
+    {g2h_IMaterialSystemHardwareConfig_0_25, nullptr, "IMaterialSystemHardwareConfig::SupportsHardwareLighting"},
+    {g2h_IMaterialSystemHardwareConfig_0_26, nullptr, "IMaterialSystemHardwareConfig::MaxBlendMatrices"},
+    {g2h_IMaterialSystemHardwareConfig_0_27, nullptr, "IMaterialSystemHardwareConfig::MaxBlendMatrixIndices"},
+    {g2h_IMaterialSystemHardwareConfig_0_28, nullptr, "IMaterialSystemHardwareConfig::MaxTextureAspectRatio"},
+    {g2h_IMaterialSystemHardwareConfig_0_29, nullptr, "IMaterialSystemHardwareConfig::MaxVertexShaderBlendMatrices"},
+    {g2h_IMaterialSystemHardwareConfig_0_30, nullptr, "IMaterialSystemHardwareConfig::MaxUserClipPlanes"},
+    {g2h_IMaterialSystemHardwareConfig_0_31, nullptr, "IMaterialSystemHardwareConfig::UseFastClipping"},
+    {g2h_IMaterialSystemHardwareConfig_0_32, nullptr, "IMaterialSystemHardwareConfig::GetDXSupportLevel"},
+    {g2h_IMaterialSystemHardwareConfig_0_33, nullptr, "IMaterialSystemHardwareConfig::GetShaderDLLName"},
+    {g2h_IMaterialSystemHardwareConfig_0_34, nullptr, "IMaterialSystemHardwareConfig::ReadPixelsFromFrontBuffer"},
+    {g2h_IMaterialSystemHardwareConfig_0_35, nullptr, "IMaterialSystemHardwareConfig::PreferDynamicTextures"},
+    {g2h_IMaterialSystemHardwareConfig_0_36, nullptr, "IMaterialSystemHardwareConfig::SupportsHDR"},
+    {g2h_IMaterialSystemHardwareConfig_0_37, nullptr, "IMaterialSystemHardwareConfig::HasProjectedBumpEnv"},
+    {g2h_IMaterialSystemHardwareConfig_0_38, nullptr, "IMaterialSystemHardwareConfig::SupportsSpheremapping"},
+    {g2h_IMaterialSystemHardwareConfig_0_39, nullptr, "IMaterialSystemHardwareConfig::NeedsAAClamp"},
+    {g2h_IMaterialSystemHardwareConfig_0_40, nullptr, "IMaterialSystemHardwareConfig::NeedsATICentroidHack"},
+    {g2h_IMaterialSystemHardwareConfig_0_41, nullptr, "IMaterialSystemHardwareConfig::SupportsColorOnSecondStream"},
+    {g2h_IMaterialSystemHardwareConfig_0_42, nullptr, "IMaterialSystemHardwareConfig::SupportsStaticPlusDynamicLighting"},
+    {g2h_IMaterialSystemHardwareConfig_0_43, nullptr, "IMaterialSystemHardwareConfig::PreferReducedFillrate"},
+    {g2h_IMaterialSystemHardwareConfig_0_44, nullptr, "IMaterialSystemHardwareConfig::GetMaxDXSupportLevel"},
+    {g2h_IMaterialSystemHardwareConfig_0_45, nullptr, "IMaterialSystemHardwareConfig::SpecifiesFogColorInLinearSpace"},
+    {g2h_IMaterialSystemHardwareConfig_0_46, nullptr, "IMaterialSystemHardwareConfig::SupportsSRGB"},
+    {g2h_IMaterialSystemHardwareConfig_0_47, nullptr, "IMaterialSystemHardwareConfig::FakeSRGBWrite"},
+    {g2h_IMaterialSystemHardwareConfig_0_48, nullptr, "IMaterialSystemHardwareConfig::CanDoSRGBReadFromRTs"},
+    {g2h_IMaterialSystemHardwareConfig_0_49, nullptr, "IMaterialSystemHardwareConfig::SupportsGLMixedSizeTargets"},
+    {g2h_IMaterialSystemHardwareConfig_0_50, nullptr, "IMaterialSystemHardwareConfig::IsAAEnabled"},
+    {g2h_IMaterialSystemHardwareConfig_0_51, nullptr, "IMaterialSystemHardwareConfig::GetVertexTextureCount"},
+    {g2h_IMaterialSystemHardwareConfig_0_52, nullptr, "IMaterialSystemHardwareConfig::GetMaxVertexTextureDimension"},
+    {g2h_IMaterialSystemHardwareConfig_0_53, nullptr, "IMaterialSystemHardwareConfig::MaxTextureDepth"},
+    {g2h_IMaterialSystemHardwareConfig_0_54, nullptr, "IMaterialSystemHardwareConfig::GetHDRType"},
+    {g2h_IMaterialSystemHardwareConfig_0_55, nullptr, "IMaterialSystemHardwareConfig::GetHardwareHDRType"},
+    {g2h_IMaterialSystemHardwareConfig_0_56, nullptr, "IMaterialSystemHardwareConfig::SupportsPixelShaders_2_b"},
+    {g2h_IMaterialSystemHardwareConfig_0_57, nullptr, "IMaterialSystemHardwareConfig::SupportsStreamOffset"},
+    {g2h_IMaterialSystemHardwareConfig_0_58, nullptr, "IMaterialSystemHardwareConfig::StencilBufferBits"},
+    {g2h_IMaterialSystemHardwareConfig_0_59, nullptr, "IMaterialSystemHardwareConfig::MaxViewports"},
+    {g2h_IMaterialSystemHardwareConfig_0_60, nullptr, "IMaterialSystemHardwareConfig::OverrideStreamOffsetSupport"},
+    {g2h_IMaterialSystemHardwareConfig_0_61, nullptr, "IMaterialSystemHardwareConfig::GetShadowFilterMode"},
+    {g2h_IMaterialSystemHardwareConfig_0_62, nullptr, "IMaterialSystemHardwareConfig::NeedsShaderSRGBConversion"},
+    {g2h_IMaterialSystemHardwareConfig_0_63, nullptr, "IMaterialSystemHardwareConfig::UsesSRGBCorrectBlending"},
+    {g2h_IMaterialSystemHardwareConfig_0_64, nullptr, "IMaterialSystemHardwareConfig::SupportsShaderModel_3_0"},
+    {g2h_IMaterialSystemHardwareConfig_0_65, nullptr, "IMaterialSystemHardwareConfig::HasFastVertexTextures"},
+    {g2h_IMaterialSystemHardwareConfig_0_66, nullptr, "IMaterialSystemHardwareConfig::MaxHWMorphBatchCount"},
+    {g2h_IMaterialSystemHardwareConfig_0_67, nullptr, "IMaterialSystemHardwareConfig::ActuallySupportsPixelShaders_2_b"},
+    {g2h_IMaterialSystemHardwareConfig_0_68, nullptr, "IMaterialSystemHardwareConfig::SupportsHDRMode"},
+    {g2h_IMaterialSystemHardwareConfig_0_69, nullptr, "IMaterialSystemHardwareConfig::GetHDREnabled"},
+    {g2h_IMaterialSystemHardwareConfig_0_70, nullptr, "IMaterialSystemHardwareConfig::SetHDREnabled"},
+    {g2h_IMaterialSystemHardwareConfig_0_71, nullptr, "IMaterialSystemHardwareConfig::SupportsBorderColor"},
+    {g2h_IMaterialSystemHardwareConfig_0_72, nullptr, "IMaterialSystemHardwareConfig::SupportsFetch4"},
+};
+static const xb::GuestVTable kVT_IMaterialSystemHardwareConfig[] = {{0, 73, kSlots_IMaterialSystemHardwareConfig_0}};
+static xb::IfaceState kState_IMaterialSystemHardwareConfig;
+const xb::IfaceInfo IF_IMaterialSystemHardwareConfig = {"IMaterialSystemHardwareConfig", 4, 1, kVT_IMaterialSystemHardwareConfig, nullptr, nullptr, 0, nullptr, &kState_IMaterialSystemHardwareConfig};
+
+// ==== IMaterialSystemStub (g2h) ========================================
+static uint32_t g2h_IMaterialSystemStub_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::Connect", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::Connect", 4, xb::RET_U32);
+    auto p0 = (CreateInterfaceFn)xb::factory_to_host(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystem *>(self)->Connect(p0)) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemStub::Connect")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::Disconnect", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::Disconnect", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->Disconnect();
+    XB_CATCH(t, "IMaterialSystemStub::Disconnect")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::QueryInterface", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::QueryInterface", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::wrap_native_by_name(p0, (void *)(static_cast<::IMaterialSystem *>(self)->QueryInterface((const char *)p0))));
+    XB_CATCH(t, "IMaterialSystemStub::QueryInterface")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::Init", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::Init", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystem *>(self)->Init()));
+    XB_CATCH(t, "IMaterialSystemStub::Init")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::Shutdown", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::Shutdown", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->Shutdown();
+    XB_CATCH(t, "IMaterialSystemStub::Shutdown")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::Init", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::Init", 16, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    auto *p1 = xb::to_host<::IMaterialProxyFactory>(xb::arg(t, 1), IF_IMaterialProxyFactory);
+    auto p2 = (CreateInterfaceFn)xb::factory_to_host(xb::arg(t, 2));
+    auto p3 = (CreateInterfaceFn)xb::factory_to_host(xb::arg(t, 3));
+    XB_TRY
+        xb::ret_u32(t, xb::factory_to_guest((xb::CreateFn)(static_cast<::IMaterialSystem *>(self)->Init((const char *)p0, p1, p2, p3))));
+    XB_CATCH(t, "IMaterialSystemStub::Init")
+    return 16;
+}
+static uint32_t g2h_IMaterialSystemStub_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::SetShaderAPI", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::SetShaderAPI", 4, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->SetShaderAPI((const char *)p0);
+    XB_CATCH(t, "IMaterialSystemStub::SetShaderAPI")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::SetAdapter", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::SetAdapter", 8, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->SetAdapter((int)p0, (int)p1);
+    XB_CATCH(t, "IMaterialSystemStub::SetAdapter")
+    return 8;
+}
+static uint32_t g2h_IMaterialSystemStub_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::ModInit", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::ModInit", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->ModInit();
+    XB_CATCH(t, "IMaterialSystemStub::ModInit")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::ModShutdown", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::ModShutdown", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->ModShutdown();
+    XB_CATCH(t, "IMaterialSystemStub::ModShutdown")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::SetThreadMode", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::SetThreadMode", 8, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->SetThreadMode((MaterialThreadMode_t)p0, (int)p1);
+    XB_CATCH(t, "IMaterialSystemStub::SetThreadMode")
+    return 8;
+}
+static uint32_t g2h_IMaterialSystemStub_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetThreadMode", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetThreadMode", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystem *>(self)->GetThreadMode()));
+    XB_CATCH(t, "IMaterialSystemStub::GetThreadMode")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::IsRenderThreadSafe", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::IsRenderThreadSafe", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystem *>(self)->IsRenderThreadSafe()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemStub::IsRenderThreadSafe")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_13(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::ExecuteQueued", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::ExecuteQueued", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->ExecuteQueued();
+    XB_CATCH(t, "IMaterialSystemStub::ExecuteQueued")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_14(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetHardwareConfig", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetHardwareConfig", 8, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IMaterialSystemHardwareConfig *>(static_cast<const ::IMaterialSystemHardwareConfig *>((static_cast<::IMaterialSystem *>(self)->GetHardwareConfig((const char *)p0, p1)))), IF_IMaterialSystemHardwareConfig));
+    XB_CATCH(t, "IMaterialSystemStub::GetHardwareConfig")
+    return 8;
+}
+static uint32_t g2h_IMaterialSystemStub_0_15(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::UpdateConfig", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::UpdateConfig", 4, xb::RET_U32);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystem *>(self)->UpdateConfig((bool)p0)) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemStub::UpdateConfig")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_16(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::OverrideConfig", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::OverrideConfig", 8, xb::RET_U32);
+    auto *p0 = (const MaterialSystem_Config_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("MaterialSystem_Config_t"));
+    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystem *>(self)->OverrideConfig(*p0, (bool)p1)) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemStub::OverrideConfig")
+    return 8;
+}
+static uint32_t g2h_IMaterialSystemStub_0_17(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetCurrentConfigForVideoCard", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetCurrentConfigForVideoCard", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)&(static_cast<::IMaterialSystem *>(self)->GetCurrentConfigForVideoCard()), XB_TYPE("MaterialSystem_Config_t")));
+    XB_CATCH(t, "IMaterialSystemStub::GetCurrentConfigForVideoCard")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_18(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetRecommendedConfigurationInfo", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetRecommendedConfigurationInfo", 8, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    x86b_gptr p1_g = xb::arg(t, 1);
+    ::KeyValues *p1 = xbsdk::kv_to_host(p1_g);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystem *>(self)->GetRecommendedConfigurationInfo((int)p0, p1)) ? 1u : 0u);
+        xbsdk::kv_assign_guest(p1_g, p1);
+        xbsdk::kv_free_host(p1);
+    XB_CATCH(t, "IMaterialSystemStub::GetRecommendedConfigurationInfo")
+    return 8;
+}
+static uint32_t g2h_IMaterialSystemStub_0_19(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetDisplayAdapterCount", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetDisplayAdapterCount", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystem *>(self)->GetDisplayAdapterCount()));
+    XB_CATCH(t, "IMaterialSystemStub::GetDisplayAdapterCount")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_20(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetCurrentAdapter", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetCurrentAdapter", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystem *>(self)->GetCurrentAdapter()));
+    XB_CATCH(t, "IMaterialSystemStub::GetCurrentAdapter")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_21(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetDisplayAdapterInfo", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetDisplayAdapterInfo", 8, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto *p1 = xb::gptr<MaterialAdapterInfo_t>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->GetDisplayAdapterInfo((int)p0, *p1);
+    XB_CATCH(t, "IMaterialSystemStub::GetDisplayAdapterInfo")
+    return 8;
+}
+static uint32_t g2h_IMaterialSystemStub_0_22(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetModeCount", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetModeCount", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystem *>(self)->GetModeCount((int)p0)));
+    XB_CATCH(t, "IMaterialSystemStub::GetModeCount")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_23(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetModeInfo", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetModeInfo", 12, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto *p2 = xb::gptr<MaterialVideoMode_t>(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->GetModeInfo((int)p0, (int)p1, *p2);
+    XB_CATCH(t, "IMaterialSystemStub::GetModeInfo")
+    return 12;
+}
+static uint32_t g2h_IMaterialSystemStub_0_24(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::AddModeChangeCallBack", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::AddModeChangeCallBack", 4, xb::RET_NONE);
+    auto p0 = (ModeChangeCallbackFunc_t)fp_4_to_host(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->AddModeChangeCallBack(p0);
+    XB_CATCH(t, "IMaterialSystemStub::AddModeChangeCallBack")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_25(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetDisplayMode", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetDisplayMode", 4, xb::RET_NONE);
+    auto *p0 = xb::gptr<MaterialVideoMode_t>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->GetDisplayMode(*p0);
+    XB_CATCH(t, "IMaterialSystemStub::GetDisplayMode")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_26(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::SetMode", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::SetMode", 8, xb::RET_U32);
+    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
+    auto *p1 = (const MaterialSystem_Config_t *)xb::opaque_to_host(xb::arg(t, 1), XB_TYPE("MaterialSystem_Config_t"));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystem *>(self)->SetMode(p0, *p1)) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemStub::SetMode")
+    return 8;
+}
+static uint32_t g2h_IMaterialSystemStub_0_27(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::SupportsMSAAMode", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::SupportsMSAAMode", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystem *>(self)->SupportsMSAAMode((int)p0)) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemStub::SupportsMSAAMode")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_28(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetVideoCardIdentifier", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetVideoCardIdentifier", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)&(static_cast<::IMaterialSystem *>(self)->GetVideoCardIdentifier()), XB_TYPE("MaterialSystemHardwareIdentifier_t")));
+    XB_CATCH(t, "IMaterialSystemStub::GetVideoCardIdentifier")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_29(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::SpewDriverInfo", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::SpewDriverInfo", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->SpewDriverInfo();
+    XB_CATCH(t, "IMaterialSystemStub::SpewDriverInfo")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_30(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetDXLevelDefaults", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetDXLevelDefaults", 8, xb::RET_NONE);
+    auto *p0 = xb::gptr<uint>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<uint>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->GetDXLevelDefaults(*p0, *p1);
+    XB_CATCH(t, "IMaterialSystemStub::GetDXLevelDefaults")
+    return 8;
+}
+static uint32_t g2h_IMaterialSystemStub_0_31(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetBackBufferDimensions", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetBackBufferDimensions", 8, xb::RET_NONE);
+    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->GetBackBufferDimensions(*p0, *p1);
+    XB_CATCH(t, "IMaterialSystemStub::GetBackBufferDimensions")
+    return 8;
+}
+static uint32_t g2h_IMaterialSystemStub_0_32(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetBackBufferFormat", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetBackBufferFormat", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystem *>(self)->GetBackBufferFormat()));
+    XB_CATCH(t, "IMaterialSystemStub::GetBackBufferFormat")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_33(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::SupportsHDRMode", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::SupportsHDRMode", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystem *>(self)->SupportsHDRMode((HDRType_t)p0)) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemStub::SupportsHDRMode")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_34(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::AddView", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::AddView", 4, xb::RET_U32);
+    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystem *>(self)->AddView(p0)) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemStub::AddView")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_35(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::RemoveView", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::RemoveView", 4, xb::RET_NONE);
+    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->RemoveView(p0);
+    XB_CATCH(t, "IMaterialSystemStub::RemoveView")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_36(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::SetView", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::SetView", 4, xb::RET_NONE);
+    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->SetView(p0);
+    XB_CATCH(t, "IMaterialSystemStub::SetView")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_37(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::BeginFrame", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::BeginFrame", 4, xb::RET_NONE);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->BeginFrame((float)p0);
+    XB_CATCH(t, "IMaterialSystemStub::BeginFrame")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_38(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::EndFrame", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::EndFrame", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->EndFrame();
+    XB_CATCH(t, "IMaterialSystemStub::EndFrame")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_39(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::Flush", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::Flush", 4, xb::RET_NONE);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->Flush((bool)p0);
+    XB_CATCH(t, "IMaterialSystemStub::Flush")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_40(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::SwapBuffers", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::SwapBuffers", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->SwapBuffers();
+    XB_CATCH(t, "IMaterialSystemStub::SwapBuffers")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_41(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::EvictManagedResources", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::EvictManagedResources", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->EvictManagedResources();
+    XB_CATCH(t, "IMaterialSystemStub::EvictManagedResources")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_42(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::ReleaseResources", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::ReleaseResources", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->ReleaseResources();
+    XB_CATCH(t, "IMaterialSystemStub::ReleaseResources")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_43(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::ReacquireResources", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::ReacquireResources", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->ReacquireResources();
+    XB_CATCH(t, "IMaterialSystemStub::ReacquireResources")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_44(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::AddReleaseFunc", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::AddReleaseFunc", 4, xb::RET_NONE);
+    auto p0 = (MaterialBufferReleaseFunc_t)fp_4_to_host(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->AddReleaseFunc(p0);
+    XB_CATCH(t, "IMaterialSystemStub::AddReleaseFunc")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_45(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::RemoveReleaseFunc", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::RemoveReleaseFunc", 4, xb::RET_NONE);
+    auto p0 = (MaterialBufferReleaseFunc_t)fp_4_to_host(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->RemoveReleaseFunc(p0);
+    XB_CATCH(t, "IMaterialSystemStub::RemoveReleaseFunc")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_46(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::AddRestoreFunc", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::AddRestoreFunc", 4, xb::RET_NONE);
+    auto p0 = (MaterialBufferRestoreFunc_t)fp_10_to_host(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->AddRestoreFunc(p0);
+    XB_CATCH(t, "IMaterialSystemStub::AddRestoreFunc")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_47(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::RemoveRestoreFunc", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::RemoveRestoreFunc", 4, xb::RET_NONE);
+    auto p0 = (MaterialBufferRestoreFunc_t)fp_10_to_host(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->RemoveRestoreFunc(p0);
+    XB_CATCH(t, "IMaterialSystemStub::RemoveRestoreFunc")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_48(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::ResetTempHWMemory", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::ResetTempHWMemory", 4, xb::RET_NONE);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->ResetTempHWMemory((bool)p0);
+    XB_CATCH(t, "IMaterialSystemStub::ResetTempHWMemory")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_49(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::HandleDeviceLost", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::HandleDeviceLost", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->HandleDeviceLost();
+    XB_CATCH(t, "IMaterialSystemStub::HandleDeviceLost")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_50(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::ShaderCount", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::ShaderCount", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystem *>(self)->ShaderCount()));
+    XB_CATCH(t, "IMaterialSystemStub::ShaderCount")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_51(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetShaders", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetShaders", 12, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    uint32_t *p2_g = xb::gptr<uint32_t>(xb::arg(t, 2));
+    size_t p2_n = p2_g ? (size_t)1 : 0;
+    xb::Temp<xb_id<IShader *>> p2(p2_n);
+    for (size_t i_ = 0; i_ < p2_n; ++i_) p2[i_] = (xb_id<IShader *>)xb::to_host<::IShader>(p2_g[i_], IF_IShader);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystem *>(self)->GetShaders((int)p0, (int)p1, (p2_g ? p2.data() : nullptr))));
+        for (size_t i_ = 0; i_ < p2_n; ++i_) p2_g[i_] = xb::to_guest(const_cast<::IShader *>(p2[i_]), IF_IShader);
+    XB_CATCH(t, "IMaterialSystemStub::GetShaders")
+    return 12;
+}
+static uint32_t g2h_IMaterialSystemStub_0_52(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::ShaderFlagCount", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::ShaderFlagCount", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystem *>(self)->ShaderFlagCount()));
+    XB_CATCH(t, "IMaterialSystemStub::ShaderFlagCount")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_53(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::ShaderFlagName", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::ShaderFlagName", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        { const char *r_ = static_cast<::IMaterialSystem *>(self)->ShaderFlagName((int)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "IMaterialSystemStub::ShaderFlagName")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_54(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetShaderFallback", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetShaderFallback", 12, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<char>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->GetShaderFallback((const char *)p0, p1, (int)p2);
+    XB_CATCH(t, "IMaterialSystemStub::GetShaderFallback")
+    return 12;
+}
+static uint32_t g2h_IMaterialSystemStub_0_55(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetMaterialProxyFactory", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetMaterialProxyFactory", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IMaterialProxyFactory *>(static_cast<const ::IMaterialProxyFactory *>((static_cast<::IMaterialSystem *>(self)->GetMaterialProxyFactory()))), IF_IMaterialProxyFactory));
+    XB_CATCH(t, "IMaterialSystemStub::GetMaterialProxyFactory")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_56(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::SetMaterialProxyFactory", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::SetMaterialProxyFactory", 4, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IMaterialProxyFactory>(xb::arg(t, 0), IF_IMaterialProxyFactory);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->SetMaterialProxyFactory(p0);
+    XB_CATCH(t, "IMaterialSystemStub::SetMaterialProxyFactory")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_57(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::EnableEditorMaterials", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::EnableEditorMaterials", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->EnableEditorMaterials();
+    XB_CATCH(t, "IMaterialSystemStub::EnableEditorMaterials")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_58(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::SetInStubMode", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::SetInStubMode", 4, xb::RET_NONE);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->SetInStubMode((bool)p0);
+    XB_CATCH(t, "IMaterialSystemStub::SetInStubMode")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_59(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::DebugPrintUsedMaterials", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::DebugPrintUsedMaterials", 8, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->DebugPrintUsedMaterials((const char *)p0, (bool)p1);
+    XB_CATCH(t, "IMaterialSystemStub::DebugPrintUsedMaterials")
+    return 8;
+}
+static uint32_t g2h_IMaterialSystemStub_0_60(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::DebugPrintUsedTextures", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::DebugPrintUsedTextures", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->DebugPrintUsedTextures();
+    XB_CATCH(t, "IMaterialSystemStub::DebugPrintUsedTextures")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_61(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::ToggleSuppressMaterial", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::ToggleSuppressMaterial", 4, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->ToggleSuppressMaterial((const char *)p0);
+    XB_CATCH(t, "IMaterialSystemStub::ToggleSuppressMaterial")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_62(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::ToggleDebugMaterial", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::ToggleDebugMaterial", 4, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->ToggleDebugMaterial((const char *)p0);
+    XB_CATCH(t, "IMaterialSystemStub::ToggleDebugMaterial")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_63(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::UsingFastClipping", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::UsingFastClipping", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystem *>(self)->UsingFastClipping()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemStub::UsingFastClipping")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_64(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::StencilBufferBits", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::StencilBufferBits", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystem *>(self)->StencilBufferBits()));
+    XB_CATCH(t, "IMaterialSystemStub::StencilBufferBits")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_65(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::UncacheAllMaterials", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::UncacheAllMaterials", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->UncacheAllMaterials();
+    XB_CATCH(t, "IMaterialSystemStub::UncacheAllMaterials")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_66(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::UncacheUnusedMaterials", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::UncacheUnusedMaterials", 4, xb::RET_NONE);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->UncacheUnusedMaterials((bool)p0);
+    XB_CATCH(t, "IMaterialSystemStub::UncacheUnusedMaterials")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_67(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::CacheUsedMaterials", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::CacheUsedMaterials", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->CacheUsedMaterials();
+    XB_CATCH(t, "IMaterialSystemStub::CacheUsedMaterials")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_68(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::ReloadTextures", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::ReloadTextures", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->ReloadTextures();
+    XB_CATCH(t, "IMaterialSystemStub::ReloadTextures")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_69(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::ReloadMaterials", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::ReloadMaterials", 4, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->ReloadMaterials((const char *)p0);
+    XB_CATCH(t, "IMaterialSystemStub::ReloadMaterials")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_70(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::CreateMaterial", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::CreateMaterial", 8, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    x86b_gptr p1_g = xb::arg(t, 1);
+    ::KeyValues *p1 = xbsdk::kv_to_host(p1_g);
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>((static_cast<::IMaterialSystem *>(self)->CreateMaterial((const char *)p0, p1)))), IF_IMaterial));
+        xbsdk::kv_free_guest(p1_g);
+    XB_CATCH(t, "IMaterialSystemStub::CreateMaterial")
+    return 8;
+}
+static uint32_t g2h_IMaterialSystemStub_0_71(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::FindMaterial", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::FindMaterial", 16, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
+    const char *p3 = xb::gptr<const char>(xb::arg(t, 3));
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>((static_cast<::IMaterialSystem *>(self)->FindMaterial((const char *)p0, (const char *)p1, (bool)p2, (const char *)p3)))), IF_IMaterial));
+    XB_CATCH(t, "IMaterialSystemStub::FindMaterial")
+    return 16;
+}
+static uint32_t g2h_IMaterialSystemStub_0_72(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::IsMaterialLoaded", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::IsMaterialLoaded", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystem *>(self)->IsMaterialLoaded((const char *)p0)) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemStub::IsMaterialLoaded")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_73(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::FirstMaterial", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::FirstMaterial", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystem *>(self)->FirstMaterial()));
+    XB_CATCH(t, "IMaterialSystemStub::FirstMaterial")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_74(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::NextMaterial", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::NextMaterial", 4, xb::RET_U32);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystem *>(self)->NextMaterial((MaterialHandle_t)p0)));
+    XB_CATCH(t, "IMaterialSystemStub::NextMaterial")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_75(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::InvalidMaterial", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::InvalidMaterial", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystem *>(self)->InvalidMaterial()));
+    XB_CATCH(t, "IMaterialSystemStub::InvalidMaterial")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_76(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetMaterial", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetMaterial", 4, xb::RET_U32);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>((static_cast<::IMaterialSystem *>(self)->GetMaterial((MaterialHandle_t)p0)))), IF_IMaterial));
+    XB_CATCH(t, "IMaterialSystemStub::GetMaterial")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_77(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetNumMaterials", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetNumMaterials", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystem *>(self)->GetNumMaterials()));
+    XB_CATCH(t, "IMaterialSystemStub::GetNumMaterials")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_78(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::SetAsyncTextureLoadCache", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::SetAsyncTextureLoadCache", 4, xb::RET_NONE);
+    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->SetAsyncTextureLoadCache(p0);
+    XB_CATCH(t, "IMaterialSystemStub::SetAsyncTextureLoadCache")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_79(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::FindTexture", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::FindTexture", 16, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
+    auto p3 = (int32_t)(xb::arg(t, 3));
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::ITexture *>(static_cast<const ::ITexture *>((static_cast<::IMaterialSystem *>(self)->FindTexture((const char *)p0, (const char *)p1, (bool)p2, (int)p3)))), IF_ITexture));
+    XB_CATCH(t, "IMaterialSystemStub::FindTexture")
+    return 16;
+}
+static uint32_t g2h_IMaterialSystemStub_0_80(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::IsTextureLoaded", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::IsTextureLoaded", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystem *>(self)->IsTextureLoaded((const char *)p0)) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemStub::IsTextureLoaded")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_81(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::CreateProceduralTexture", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::CreateProceduralTexture", 24, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    auto p3 = (int32_t)(xb::arg(t, 3));
+    auto p4 = (int32_t)(xb::arg(t, 4));
+    auto p5 = (int32_t)(xb::arg(t, 5));
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::ITexture *>(static_cast<const ::ITexture *>((static_cast<::IMaterialSystem *>(self)->CreateProceduralTexture((const char *)p0, (const char *)p1, (int)p2, (int)p3, (ImageFormat)p4, (int)p5)))), IF_ITexture));
+    XB_CATCH(t, "IMaterialSystemStub::CreateProceduralTexture")
+    return 24;
+}
+static uint32_t g2h_IMaterialSystemStub_0_82(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::BeginRenderTargetAllocation", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::BeginRenderTargetAllocation", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->BeginRenderTargetAllocation();
+    XB_CATCH(t, "IMaterialSystemStub::BeginRenderTargetAllocation")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_83(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::EndRenderTargetAllocation", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::EndRenderTargetAllocation", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->EndRenderTargetAllocation();
+    XB_CATCH(t, "IMaterialSystemStub::EndRenderTargetAllocation")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_84(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::CreateRenderTargetTexture", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::CreateRenderTargetTexture", 20, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    auto p3 = (int32_t)(xb::arg(t, 3));
+    auto p4 = (int32_t)(xb::arg(t, 4));
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::ITexture *>(static_cast<const ::ITexture *>((static_cast<::IMaterialSystem *>(self)->CreateRenderTargetTexture((int)p0, (int)p1, (RenderTargetSizeMode_t)p2, (ImageFormat)p3, (MaterialRenderTargetDepth_t)p4)))), IF_ITexture));
+    XB_CATCH(t, "IMaterialSystemStub::CreateRenderTargetTexture")
+    return 20;
+}
+static uint32_t g2h_IMaterialSystemStub_0_85(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::CreateNamedRenderTargetTextureEx", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::CreateNamedRenderTargetTextureEx", 32, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    auto p3 = (int32_t)(xb::arg(t, 3));
+    auto p4 = (int32_t)(xb::arg(t, 4));
+    auto p5 = (int32_t)(xb::arg(t, 5));
+    auto p6 = (uint32_t)(xb::arg(t, 6));
+    auto p7 = (uint32_t)(xb::arg(t, 7));
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::ITexture *>(static_cast<const ::ITexture *>((static_cast<::IMaterialSystem *>(self)->CreateNamedRenderTargetTextureEx((const char *)p0, (int)p1, (int)p2, (RenderTargetSizeMode_t)p3, (ImageFormat)p4, (MaterialRenderTargetDepth_t)p5, (unsigned int)p6, (unsigned int)p7)))), IF_ITexture));
+    XB_CATCH(t, "IMaterialSystemStub::CreateNamedRenderTargetTextureEx")
+    return 32;
+}
+static uint32_t g2h_IMaterialSystemStub_0_86(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::CreateNamedRenderTargetTexture", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::CreateNamedRenderTargetTexture", 32, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    auto p3 = (int32_t)(xb::arg(t, 3));
+    auto p4 = (int32_t)(xb::arg(t, 4));
+    auto p5 = (int32_t)(xb::arg(t, 5));
+    auto p6 = ((xb::arg(t, 6)) & 0xff) != 0;
+    auto p7 = ((xb::arg(t, 7)) & 0xff) != 0;
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::ITexture *>(static_cast<const ::ITexture *>((static_cast<::IMaterialSystem *>(self)->CreateNamedRenderTargetTexture((const char *)p0, (int)p1, (int)p2, (RenderTargetSizeMode_t)p3, (ImageFormat)p4, (MaterialRenderTargetDepth_t)p5, (bool)p6, (bool)p7)))), IF_ITexture));
+    XB_CATCH(t, "IMaterialSystemStub::CreateNamedRenderTargetTexture")
+    return 32;
+}
+static uint32_t g2h_IMaterialSystemStub_0_87(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::CreateNamedRenderTargetTextureEx2", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::CreateNamedRenderTargetTextureEx2", 32, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    auto p3 = (int32_t)(xb::arg(t, 3));
+    auto p4 = (int32_t)(xb::arg(t, 4));
+    auto p5 = (int32_t)(xb::arg(t, 5));
+    auto p6 = (uint32_t)(xb::arg(t, 6));
+    auto p7 = (uint32_t)(xb::arg(t, 7));
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::ITexture *>(static_cast<const ::ITexture *>((static_cast<::IMaterialSystem *>(self)->CreateNamedRenderTargetTextureEx2((const char *)p0, (int)p1, (int)p2, (RenderTargetSizeMode_t)p3, (ImageFormat)p4, (MaterialRenderTargetDepth_t)p5, (unsigned int)p6, (unsigned int)p7)))), IF_ITexture));
+    XB_CATCH(t, "IMaterialSystemStub::CreateNamedRenderTargetTextureEx2")
+    return 32;
+}
+static uint32_t g2h_IMaterialSystemStub_0_88(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::BeginLightmapAllocation", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::BeginLightmapAllocation", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->BeginLightmapAllocation();
+    XB_CATCH(t, "IMaterialSystemStub::BeginLightmapAllocation")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_89(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::EndLightmapAllocation", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::EndLightmapAllocation", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->EndLightmapAllocation();
+    XB_CATCH(t, "IMaterialSystemStub::EndLightmapAllocation")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_90(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::AllocateLightmap", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::AllocateLightmap", 16, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto *p2 = xb::gptr<int>(xb::arg(t, 2));
+    auto *p3 = xb::to_host<::IMaterial>(xb::arg(t, 3), IF_IMaterial);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystem *>(self)->AllocateLightmap((int)p0, (int)p1, p2, p3)));
+    XB_CATCH(t, "IMaterialSystemStub::AllocateLightmap")
+    return 16;
+}
+static uint32_t g2h_IMaterialSystemStub_0_91(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::AllocateWhiteLightmap", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::AllocateWhiteLightmap", 4, xb::RET_U32);
+    auto *p0 = xb::to_host<::IMaterial>(xb::arg(t, 0), IF_IMaterial);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystem *>(self)->AllocateWhiteLightmap(p0)));
+    XB_CATCH(t, "IMaterialSystemStub::AllocateWhiteLightmap")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_92(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::UpdateLightmap", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::UpdateLightmap", 28, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
+    auto *p2 = xb::gptr<int>(xb::arg(t, 2));
+    auto *p3 = xb::gptr<float>(xb::arg(t, 3));
+    auto *p4 = xb::gptr<float>(xb::arg(t, 4));
+    auto *p5 = xb::gptr<float>(xb::arg(t, 5));
+    auto *p6 = xb::gptr<float>(xb::arg(t, 6));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->UpdateLightmap((int)p0, p1, p2, p3, p4, p5, p6);
+    XB_CATCH(t, "IMaterialSystemStub::UpdateLightmap")
+    return 28;
+}
+static uint32_t g2h_IMaterialSystemStub_0_93(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetNumSortIDs", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetNumSortIDs", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystem *>(self)->GetNumSortIDs()));
+    XB_CATCH(t, "IMaterialSystemStub::GetNumSortIDs")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_94(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetSortInfo", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetSortInfo", 4, xb::RET_NONE);
+    alignas(16) unsigned char p0_raw[sizeof(MaterialSystem_SortInfo_t)] = {};
+    auto *p0_h = reinterpret_cast<MaterialSystem_SortInfo_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_MaterialSystem_SortInfo_t_to_host(p0_g, p0_h);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->GetSortInfo((p0_g ? p0_h : nullptr));
+        if (p0_g) fc_MaterialSystem_SortInfo_t_to_guest(p0_h, p0_g);
+    XB_CATCH(t, "IMaterialSystemStub::GetSortInfo")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_95(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetLightmapPageSize", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetLightmapPageSize", 12, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
+    auto *p2 = xb::gptr<int>(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->GetLightmapPageSize((int)p0, p1, p2);
+    XB_CATCH(t, "IMaterialSystemStub::GetLightmapPageSize")
+    return 12;
+}
+static uint32_t g2h_IMaterialSystemStub_0_96(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::ResetMaterialLightmapPageInfo", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::ResetMaterialLightmapPageInfo", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->ResetMaterialLightmapPageInfo();
+    XB_CATCH(t, "IMaterialSystemStub::ResetMaterialLightmapPageInfo")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_97(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::ClearBuffers", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::ClearBuffers", 12, xb::RET_NONE);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
+    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->ClearBuffers((bool)p0, (bool)p1, (bool)p2);
+    XB_CATCH(t, "IMaterialSystemStub::ClearBuffers")
+    return 12;
+}
+static uint32_t g2h_IMaterialSystemStub_0_98(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetRenderContext", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetRenderContext", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IMatRenderContext *>(static_cast<const ::IMatRenderContext *>((static_cast<::IMaterialSystem *>(self)->GetRenderContext()))), IF_IMatRenderContext));
+    XB_CATCH(t, "IMaterialSystemStub::GetRenderContext")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_99(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::SupportsShadowDepthTextures", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::SupportsShadowDepthTextures", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystem *>(self)->SupportsShadowDepthTextures()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemStub::SupportsShadowDepthTextures")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_100(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::BeginUpdateLightmaps", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::BeginUpdateLightmaps", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->BeginUpdateLightmaps();
+    XB_CATCH(t, "IMaterialSystemStub::BeginUpdateLightmaps")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_101(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::EndUpdateLightmaps", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::EndUpdateLightmaps", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->EndUpdateLightmaps();
+    XB_CATCH(t, "IMaterialSystemStub::EndUpdateLightmaps")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_102(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::Lock", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::Lock", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IMaterialSystem *>(self)->Lock()), XB_TYPE("MaterialLock_t__")));
+    XB_CATCH(t, "IMaterialSystemStub::Lock")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_103(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::Unlock", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::Unlock", 4, xb::RET_NONE);
+    auto p0 = (MaterialLock_t)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("MaterialLock_t__"));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->Unlock(p0);
+    XB_CATCH(t, "IMaterialSystemStub::Unlock")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_104(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetShadowDepthTextureFormat", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetShadowDepthTextureFormat", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystem *>(self)->GetShadowDepthTextureFormat()));
+    XB_CATCH(t, "IMaterialSystemStub::GetShadowDepthTextureFormat")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_105(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::SupportsFetch4", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::SupportsFetch4", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystem *>(self)->SupportsFetch4()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemStub::SupportsFetch4")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_106(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::CreateRenderContext", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::CreateRenderContext", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IMatRenderContext *>(static_cast<const ::IMatRenderContext *>((static_cast<::IMaterialSystem *>(self)->CreateRenderContext((MaterialContextType_t)p0)))), IF_IMatRenderContext));
+    XB_CATCH(t, "IMaterialSystemStub::CreateRenderContext")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_107(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::SetRenderContext", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::SetRenderContext", 4, xb::RET_U32);
+    auto *p0 = xb::to_host<::IMatRenderContext>(xb::arg(t, 0), IF_IMatRenderContext);
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IMatRenderContext *>(static_cast<const ::IMatRenderContext *>((static_cast<::IMaterialSystem *>(self)->SetRenderContext(p0)))), IF_IMatRenderContext));
+    XB_CATCH(t, "IMaterialSystemStub::SetRenderContext")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_108(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::SupportsCSAAMode", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::SupportsCSAAMode", 8, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystem *>(self)->SupportsCSAAMode((int)p0, (int)p1)) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemStub::SupportsCSAAMode")
+    return 8;
+}
+static uint32_t g2h_IMaterialSystemStub_0_109(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::RemoveModeChangeCallBack", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::RemoveModeChangeCallBack", 4, xb::RET_NONE);
+    auto p0 = (ModeChangeCallbackFunc_t)fp_4_to_host(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->RemoveModeChangeCallBack(p0);
+    XB_CATCH(t, "IMaterialSystemStub::RemoveModeChangeCallBack")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_110(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::FindProceduralMaterial", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::FindProceduralMaterial", 12, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    x86b_gptr p2_g = xb::arg(t, 2);
+    ::KeyValues *p2 = xbsdk::kv_to_host(p2_g);
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>((static_cast<::IMaterialSystem *>(self)->FindProceduralMaterial((const char *)p0, (const char *)p1, p2)))), IF_IMaterial));
+        xbsdk::kv_free_guest(p2_g);
+    XB_CATCH(t, "IMaterialSystemStub::FindProceduralMaterial")
+    return 12;
+}
+static uint32_t g2h_IMaterialSystemStub_0_111(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetNullTextureFormat", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetNullTextureFormat", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystem *>(self)->GetNullTextureFormat()));
+    XB_CATCH(t, "IMaterialSystemStub::GetNullTextureFormat")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_112(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::AddTextureAlias", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::AddTextureAlias", 8, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->AddTextureAlias((const char *)p0, (const char *)p1);
+    XB_CATCH(t, "IMaterialSystemStub::AddTextureAlias")
+    return 8;
+}
+static uint32_t g2h_IMaterialSystemStub_0_113(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::RemoveTextureAlias", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::RemoveTextureAlias", 4, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->RemoveTextureAlias((const char *)p0);
+    XB_CATCH(t, "IMaterialSystemStub::RemoveTextureAlias")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_114(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::AllocateDynamicLightmap", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::AllocateDynamicLightmap", 12, xb::RET_U32);
+    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterialSystem *>(self)->AllocateDynamicLightmap(p0, p1, (int)p2)));
+    XB_CATCH(t, "IMaterialSystemStub::AllocateDynamicLightmap")
+    return 12;
+}
+static uint32_t g2h_IMaterialSystemStub_0_115(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::SetExcludedTextures", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::SetExcludedTextures", 4, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->SetExcludedTextures((const char *)p0);
+    XB_CATCH(t, "IMaterialSystemStub::SetExcludedTextures")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_116(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::UpdateExcludedTextures", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::UpdateExcludedTextures", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->UpdateExcludedTextures();
+    XB_CATCH(t, "IMaterialSystemStub::UpdateExcludedTextures")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_117(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::IsInFrame", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::IsInFrame", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystem *>(self)->IsInFrame()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemStub::IsInFrame")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_118(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::CompactMemory", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::CompactMemory", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->CompactMemory();
+    XB_CATCH(t, "IMaterialSystemStub::CompactMemory")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_119(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::ReloadFilesInList", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::ReloadFilesInList", 4, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IFileList>(xb::arg(t, 0), IF_IFileList);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->ReloadFilesInList(p0);
+    XB_CATCH(t, "IMaterialSystemStub::ReloadFilesInList")
+    return 4;
+}
+static uint32_t g2h_IMaterialSystemStub_0_120(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::AllowThreading", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::AllowThreading", 8, xb::RET_U32);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterialSystem *>(self)->AllowThreading((bool)p0, (int)p1)) ? 1u : 0u);
+    XB_CATCH(t, "IMaterialSystemStub::AllowThreading")
+    return 8;
+}
+static uint32_t g2h_IMaterialSystemStub_0_121(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::FindMaterialEx", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::FindMaterialEx", 20, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    auto p3 = ((xb::arg(t, 3)) & 0xff) != 0;
+    const char *p4 = xb::gptr<const char>(xb::arg(t, 4));
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>((static_cast<::IMaterialSystem *>(self)->FindMaterialEx((const char *)p0, (const char *)p1, (int)p2, (bool)p3, (const char *)p4)))), IF_IMaterial));
+    XB_CATCH(t, "IMaterialSystemStub::FindMaterialEx")
+    return 20;
+}
+static uint32_t g2h_IMaterialSystemStub_0_122(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::SetRenderTargetFrameBufferSizeOverrides", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::SetRenderTargetFrameBufferSizeOverrides", 8, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->SetRenderTargetFrameBufferSizeOverrides((int)p0, (int)p1);
+    XB_CATCH(t, "IMaterialSystemStub::SetRenderTargetFrameBufferSizeOverrides")
+    return 8;
+}
+static uint32_t g2h_IMaterialSystemStub_0_123(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetRenderTargetFrameBufferDimensions", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetRenderTargetFrameBufferDimensions", 8, xb::RET_NONE);
+    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->GetRenderTargetFrameBufferDimensions(*p0, *p1);
+    XB_CATCH(t, "IMaterialSystemStub::GetRenderTargetFrameBufferDimensions")
+    return 8;
+}
+static uint32_t g2h_IMaterialSystemStub_0_124(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetDisplayDeviceName", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetDisplayDeviceName", 0, xb::RET_U32);
+    XB_TRY
+        { const char *r_ = static_cast<::IMaterialSystem *>(self)->GetDisplayDeviceName(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "IMaterialSystemStub::GetDisplayDeviceName")
+    return 0;
+}
+static uint32_t g2h_IMaterialSystemStub_0_125(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::SetRealMaterialSystem", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::SetRealMaterialSystem", 4, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IMaterialSystem>(xb::arg(t, 0), IF_IMaterialSystem);
+    XB_TRY
+        static_cast<::IMaterialSystemStub *>(self)->SetRealMaterialSystem(p0);
+    XB_CATCH(t, "IMaterialSystemStub::SetRealMaterialSystem")
+    return 4;
+}
+static const xb::GuestSlot kSlots_IMaterialSystemStub_0[] = {
+    {g2h_IMaterialSystemStub_0_0, nullptr, "IMaterialSystemStub::Connect"},
+    {g2h_IMaterialSystemStub_0_1, nullptr, "IMaterialSystemStub::Disconnect"},
+    {g2h_IMaterialSystemStub_0_2, nullptr, "IMaterialSystemStub::QueryInterface"},
+    {g2h_IMaterialSystemStub_0_3, nullptr, "IMaterialSystemStub::Init"},
+    {g2h_IMaterialSystemStub_0_4, nullptr, "IMaterialSystemStub::Shutdown"},
+    {g2h_IMaterialSystemStub_0_5, nullptr, "IMaterialSystemStub::Init"},
+    {g2h_IMaterialSystemStub_0_6, nullptr, "IMaterialSystemStub::SetShaderAPI"},
+    {g2h_IMaterialSystemStub_0_7, nullptr, "IMaterialSystemStub::SetAdapter"},
+    {g2h_IMaterialSystemStub_0_8, nullptr, "IMaterialSystemStub::ModInit"},
+    {g2h_IMaterialSystemStub_0_9, nullptr, "IMaterialSystemStub::ModShutdown"},
+    {g2h_IMaterialSystemStub_0_10, nullptr, "IMaterialSystemStub::SetThreadMode"},
+    {g2h_IMaterialSystemStub_0_11, nullptr, "IMaterialSystemStub::GetThreadMode"},
+    {g2h_IMaterialSystemStub_0_12, nullptr, "IMaterialSystemStub::IsRenderThreadSafe"},
+    {g2h_IMaterialSystemStub_0_13, nullptr, "IMaterialSystemStub::ExecuteQueued"},
+    {g2h_IMaterialSystemStub_0_14, nullptr, "IMaterialSystemStub::GetHardwareConfig"},
+    {g2h_IMaterialSystemStub_0_15, nullptr, "IMaterialSystemStub::UpdateConfig"},
+    {g2h_IMaterialSystemStub_0_16, nullptr, "IMaterialSystemStub::OverrideConfig"},
+    {g2h_IMaterialSystemStub_0_17, nullptr, "IMaterialSystemStub::GetCurrentConfigForVideoCard"},
+    {g2h_IMaterialSystemStub_0_18, nullptr, "IMaterialSystemStub::GetRecommendedConfigurationInfo"},
+    {g2h_IMaterialSystemStub_0_19, nullptr, "IMaterialSystemStub::GetDisplayAdapterCount"},
+    {g2h_IMaterialSystemStub_0_20, nullptr, "IMaterialSystemStub::GetCurrentAdapter"},
+    {g2h_IMaterialSystemStub_0_21, nullptr, "IMaterialSystemStub::GetDisplayAdapterInfo"},
+    {g2h_IMaterialSystemStub_0_22, nullptr, "IMaterialSystemStub::GetModeCount"},
+    {g2h_IMaterialSystemStub_0_23, nullptr, "IMaterialSystemStub::GetModeInfo"},
+    {g2h_IMaterialSystemStub_0_24, nullptr, "IMaterialSystemStub::AddModeChangeCallBack"},
+    {g2h_IMaterialSystemStub_0_25, nullptr, "IMaterialSystemStub::GetDisplayMode"},
+    {g2h_IMaterialSystemStub_0_26, nullptr, "IMaterialSystemStub::SetMode"},
+    {g2h_IMaterialSystemStub_0_27, nullptr, "IMaterialSystemStub::SupportsMSAAMode"},
+    {g2h_IMaterialSystemStub_0_28, nullptr, "IMaterialSystemStub::GetVideoCardIdentifier"},
+    {g2h_IMaterialSystemStub_0_29, nullptr, "IMaterialSystemStub::SpewDriverInfo"},
+    {g2h_IMaterialSystemStub_0_30, nullptr, "IMaterialSystemStub::GetDXLevelDefaults"},
+    {g2h_IMaterialSystemStub_0_31, nullptr, "IMaterialSystemStub::GetBackBufferDimensions"},
+    {g2h_IMaterialSystemStub_0_32, nullptr, "IMaterialSystemStub::GetBackBufferFormat"},
+    {g2h_IMaterialSystemStub_0_33, nullptr, "IMaterialSystemStub::SupportsHDRMode"},
+    {g2h_IMaterialSystemStub_0_34, nullptr, "IMaterialSystemStub::AddView"},
+    {g2h_IMaterialSystemStub_0_35, nullptr, "IMaterialSystemStub::RemoveView"},
+    {g2h_IMaterialSystemStub_0_36, nullptr, "IMaterialSystemStub::SetView"},
+    {g2h_IMaterialSystemStub_0_37, nullptr, "IMaterialSystemStub::BeginFrame"},
+    {g2h_IMaterialSystemStub_0_38, nullptr, "IMaterialSystemStub::EndFrame"},
+    {g2h_IMaterialSystemStub_0_39, nullptr, "IMaterialSystemStub::Flush"},
+    {g2h_IMaterialSystemStub_0_40, nullptr, "IMaterialSystemStub::SwapBuffers"},
+    {g2h_IMaterialSystemStub_0_41, nullptr, "IMaterialSystemStub::EvictManagedResources"},
+    {g2h_IMaterialSystemStub_0_42, nullptr, "IMaterialSystemStub::ReleaseResources"},
+    {g2h_IMaterialSystemStub_0_43, nullptr, "IMaterialSystemStub::ReacquireResources"},
+    {g2h_IMaterialSystemStub_0_44, nullptr, "IMaterialSystemStub::AddReleaseFunc"},
+    {g2h_IMaterialSystemStub_0_45, nullptr, "IMaterialSystemStub::RemoveReleaseFunc"},
+    {g2h_IMaterialSystemStub_0_46, nullptr, "IMaterialSystemStub::AddRestoreFunc"},
+    {g2h_IMaterialSystemStub_0_47, nullptr, "IMaterialSystemStub::RemoveRestoreFunc"},
+    {g2h_IMaterialSystemStub_0_48, nullptr, "IMaterialSystemStub::ResetTempHWMemory"},
+    {g2h_IMaterialSystemStub_0_49, nullptr, "IMaterialSystemStub::HandleDeviceLost"},
+    {g2h_IMaterialSystemStub_0_50, nullptr, "IMaterialSystemStub::ShaderCount"},
+    {g2h_IMaterialSystemStub_0_51, nullptr, "IMaterialSystemStub::GetShaders"},
+    {g2h_IMaterialSystemStub_0_52, nullptr, "IMaterialSystemStub::ShaderFlagCount"},
+    {g2h_IMaterialSystemStub_0_53, nullptr, "IMaterialSystemStub::ShaderFlagName"},
+    {g2h_IMaterialSystemStub_0_54, nullptr, "IMaterialSystemStub::GetShaderFallback"},
+    {g2h_IMaterialSystemStub_0_55, nullptr, "IMaterialSystemStub::GetMaterialProxyFactory"},
+    {g2h_IMaterialSystemStub_0_56, nullptr, "IMaterialSystemStub::SetMaterialProxyFactory"},
+    {g2h_IMaterialSystemStub_0_57, nullptr, "IMaterialSystemStub::EnableEditorMaterials"},
+    {g2h_IMaterialSystemStub_0_58, nullptr, "IMaterialSystemStub::SetInStubMode"},
+    {g2h_IMaterialSystemStub_0_59, nullptr, "IMaterialSystemStub::DebugPrintUsedMaterials"},
+    {g2h_IMaterialSystemStub_0_60, nullptr, "IMaterialSystemStub::DebugPrintUsedTextures"},
+    {g2h_IMaterialSystemStub_0_61, nullptr, "IMaterialSystemStub::ToggleSuppressMaterial"},
+    {g2h_IMaterialSystemStub_0_62, nullptr, "IMaterialSystemStub::ToggleDebugMaterial"},
+    {g2h_IMaterialSystemStub_0_63, nullptr, "IMaterialSystemStub::UsingFastClipping"},
+    {g2h_IMaterialSystemStub_0_64, nullptr, "IMaterialSystemStub::StencilBufferBits"},
+    {g2h_IMaterialSystemStub_0_65, nullptr, "IMaterialSystemStub::UncacheAllMaterials"},
+    {g2h_IMaterialSystemStub_0_66, nullptr, "IMaterialSystemStub::UncacheUnusedMaterials"},
+    {g2h_IMaterialSystemStub_0_67, nullptr, "IMaterialSystemStub::CacheUsedMaterials"},
+    {g2h_IMaterialSystemStub_0_68, nullptr, "IMaterialSystemStub::ReloadTextures"},
+    {g2h_IMaterialSystemStub_0_69, nullptr, "IMaterialSystemStub::ReloadMaterials"},
+    {g2h_IMaterialSystemStub_0_70, nullptr, "IMaterialSystemStub::CreateMaterial"},
+    {g2h_IMaterialSystemStub_0_71, nullptr, "IMaterialSystemStub::FindMaterial"},
+    {g2h_IMaterialSystemStub_0_72, nullptr, "IMaterialSystemStub::IsMaterialLoaded"},
+    {g2h_IMaterialSystemStub_0_73, nullptr, "IMaterialSystemStub::FirstMaterial"},
+    {g2h_IMaterialSystemStub_0_74, nullptr, "IMaterialSystemStub::NextMaterial"},
+    {g2h_IMaterialSystemStub_0_75, nullptr, "IMaterialSystemStub::InvalidMaterial"},
+    {g2h_IMaterialSystemStub_0_76, nullptr, "IMaterialSystemStub::GetMaterial"},
+    {g2h_IMaterialSystemStub_0_77, nullptr, "IMaterialSystemStub::GetNumMaterials"},
+    {g2h_IMaterialSystemStub_0_78, nullptr, "IMaterialSystemStub::SetAsyncTextureLoadCache"},
+    {g2h_IMaterialSystemStub_0_79, nullptr, "IMaterialSystemStub::FindTexture"},
+    {g2h_IMaterialSystemStub_0_80, nullptr, "IMaterialSystemStub::IsTextureLoaded"},
+    {g2h_IMaterialSystemStub_0_81, nullptr, "IMaterialSystemStub::CreateProceduralTexture"},
+    {g2h_IMaterialSystemStub_0_82, nullptr, "IMaterialSystemStub::BeginRenderTargetAllocation"},
+    {g2h_IMaterialSystemStub_0_83, nullptr, "IMaterialSystemStub::EndRenderTargetAllocation"},
+    {g2h_IMaterialSystemStub_0_84, nullptr, "IMaterialSystemStub::CreateRenderTargetTexture"},
+    {g2h_IMaterialSystemStub_0_85, nullptr, "IMaterialSystemStub::CreateNamedRenderTargetTextureEx"},
+    {g2h_IMaterialSystemStub_0_86, nullptr, "IMaterialSystemStub::CreateNamedRenderTargetTexture"},
+    {g2h_IMaterialSystemStub_0_87, nullptr, "IMaterialSystemStub::CreateNamedRenderTargetTextureEx2"},
+    {g2h_IMaterialSystemStub_0_88, nullptr, "IMaterialSystemStub::BeginLightmapAllocation"},
+    {g2h_IMaterialSystemStub_0_89, nullptr, "IMaterialSystemStub::EndLightmapAllocation"},
+    {g2h_IMaterialSystemStub_0_90, nullptr, "IMaterialSystemStub::AllocateLightmap"},
+    {g2h_IMaterialSystemStub_0_91, nullptr, "IMaterialSystemStub::AllocateWhiteLightmap"},
+    {g2h_IMaterialSystemStub_0_92, nullptr, "IMaterialSystemStub::UpdateLightmap"},
+    {g2h_IMaterialSystemStub_0_93, nullptr, "IMaterialSystemStub::GetNumSortIDs"},
+    {g2h_IMaterialSystemStub_0_94, nullptr, "IMaterialSystemStub::GetSortInfo"},
+    {g2h_IMaterialSystemStub_0_95, nullptr, "IMaterialSystemStub::GetLightmapPageSize"},
+    {g2h_IMaterialSystemStub_0_96, nullptr, "IMaterialSystemStub::ResetMaterialLightmapPageInfo"},
+    {g2h_IMaterialSystemStub_0_97, nullptr, "IMaterialSystemStub::ClearBuffers"},
+    {g2h_IMaterialSystemStub_0_98, nullptr, "IMaterialSystemStub::GetRenderContext"},
+    {g2h_IMaterialSystemStub_0_99, nullptr, "IMaterialSystemStub::SupportsShadowDepthTextures"},
+    {g2h_IMaterialSystemStub_0_100, nullptr, "IMaterialSystemStub::BeginUpdateLightmaps"},
+    {g2h_IMaterialSystemStub_0_101, nullptr, "IMaterialSystemStub::EndUpdateLightmaps"},
+    {g2h_IMaterialSystemStub_0_102, nullptr, "IMaterialSystemStub::Lock"},
+    {g2h_IMaterialSystemStub_0_103, nullptr, "IMaterialSystemStub::Unlock"},
+    {g2h_IMaterialSystemStub_0_104, nullptr, "IMaterialSystemStub::GetShadowDepthTextureFormat"},
+    {g2h_IMaterialSystemStub_0_105, nullptr, "IMaterialSystemStub::SupportsFetch4"},
+    {g2h_IMaterialSystemStub_0_106, nullptr, "IMaterialSystemStub::CreateRenderContext"},
+    {g2h_IMaterialSystemStub_0_107, nullptr, "IMaterialSystemStub::SetRenderContext"},
+    {g2h_IMaterialSystemStub_0_108, nullptr, "IMaterialSystemStub::SupportsCSAAMode"},
+    {g2h_IMaterialSystemStub_0_109, nullptr, "IMaterialSystemStub::RemoveModeChangeCallBack"},
+    {g2h_IMaterialSystemStub_0_110, nullptr, "IMaterialSystemStub::FindProceduralMaterial"},
+    {g2h_IMaterialSystemStub_0_111, nullptr, "IMaterialSystemStub::GetNullTextureFormat"},
+    {g2h_IMaterialSystemStub_0_112, nullptr, "IMaterialSystemStub::AddTextureAlias"},
+    {g2h_IMaterialSystemStub_0_113, nullptr, "IMaterialSystemStub::RemoveTextureAlias"},
+    {g2h_IMaterialSystemStub_0_114, nullptr, "IMaterialSystemStub::AllocateDynamicLightmap"},
+    {g2h_IMaterialSystemStub_0_115, nullptr, "IMaterialSystemStub::SetExcludedTextures"},
+    {g2h_IMaterialSystemStub_0_116, nullptr, "IMaterialSystemStub::UpdateExcludedTextures"},
+    {g2h_IMaterialSystemStub_0_117, nullptr, "IMaterialSystemStub::IsInFrame"},
+    {g2h_IMaterialSystemStub_0_118, nullptr, "IMaterialSystemStub::CompactMemory"},
+    {g2h_IMaterialSystemStub_0_119, nullptr, "IMaterialSystemStub::ReloadFilesInList"},
+    {g2h_IMaterialSystemStub_0_120, nullptr, "IMaterialSystemStub::AllowThreading"},
+    {g2h_IMaterialSystemStub_0_121, nullptr, "IMaterialSystemStub::FindMaterialEx"},
+    {g2h_IMaterialSystemStub_0_122, nullptr, "IMaterialSystemStub::SetRenderTargetFrameBufferSizeOverrides"},
+    {g2h_IMaterialSystemStub_0_123, nullptr, "IMaterialSystemStub::GetRenderTargetFrameBufferDimensions"},
+    {g2h_IMaterialSystemStub_0_124, nullptr, "IMaterialSystemStub::GetDisplayDeviceName"},
+    {g2h_IMaterialSystemStub_0_125, nullptr, "IMaterialSystemStub::SetRealMaterialSystem"},
+};
+static const xb::GuestVTable kVT_IMaterialSystemStub[] = {{0, 126, kSlots_IMaterialSystemStub_0}};
+static const xb::BaseInfo kBases_IMaterialSystemStub[] = {
+    {&IF_IMaterialSystem, 0, [](void *p) -> void * { return static_cast<::IMaterialSystem *>(static_cast<::IMaterialSystemStub *>(p)); }},
+};
+static xb::IfaceState kState_IMaterialSystemStub;
+const xb::IfaceInfo IF_IMaterialSystemStub = {"IMaterialSystemStub", 4, 1, kVT_IMaterialSystemStub, nullptr, nullptr, 1, kBases_IMaterialSystemStub, &kState_IMaterialSystemStub};
+
 // ==== IMaterialVar (g2h+h2g) ========================================
 struct Acc_IMaterialVar__IMaterialVar : ::IMaterialVar {
     static auto pm_0() { return static_cast<xb_id<int> (::IMaterialVar::*)() const>(&Acc_IMaterialVar__IMaterialVar::GetIntValueInternal); }
@@ -377,7 +2361,7 @@ struct HP_IMaterialVar final : public ::IMaterialVar, public xb::HostProxy {
     }
     auto SetVecValue(const float * a0, int a1) -> void override {
         xb::Call c(this, 0, 12, "IMaterialVar::SetVecValue", false);
-        c.ptr(c.in((const void *)a0, sizeof(const float) * (size_t)(1)));
+        c.ptr(c.in((const void *)a0, sizeof(const float) * (size_t)(a1)));
         c.u32((uint32_t)a1);
         c.run(X86B_RET_NONE);
     }
@@ -404,7 +2388,7 @@ struct HP_IMaterialVar final : public ::IMaterialVar, public xb::HostProxy {
     }
     auto GetLinearVecValue(float * a0, int a1) const -> void override {
         xb::Call c(this, 0, 13, "IMaterialVar::GetLinearVecValue", false);
-        c.ptr(c.inout((void *)a0, sizeof(float) * (size_t)(1)));
+        c.ptr(c.inout((void *)a0, sizeof(float) * (size_t)(a1)));
         c.u32((uint32_t)a1);
         c.run(X86B_RET_NONE);
     }
@@ -493,7 +2477,7 @@ struct HP_IMaterialVar final : public ::IMaterialVar, public xb::HostProxy {
     }
     auto GetVecValueInternal(float * a0, int a1) const -> void override {
         xb::Call c(this, 0, 28, "IMaterialVar::GetVecValueInternal", false);
-        c.ptr(c.inout((void *)a0, sizeof(float) * (size_t)(1)));
+        c.ptr(c.inout((void *)a0, sizeof(float) * (size_t)(a1)));
         c.u32((uint32_t)a1);
         c.run(X86B_RET_NONE);
     }
@@ -561,10 +2545,22 @@ static uint32_t g2h_IMesh_0_6(x86b_thread *t, void *) {
     XB_CATCH(t, "IMesh::GetRoomRemaining")
     return 0;
 }
-static std::atomic<uint32_t> n_u_IMesh_0_7{0};
-static const xb::UnsupportedInfo u_IMesh_0_7 = {"IMesh", "Lock", "param 2 desc (VertexDesc_t &): mesh lock buffers need window storage", 7, 12, xb::RET_U32, false, &n_u_IMesh_0_7};
-static std::atomic<uint32_t> n_u_IMesh_0_8{0};
-static const xb::UnsupportedInfo u_IMesh_0_8 = {"IMesh", "Unlock", "param 1 desc (VertexDesc_t &): mesh lock buffers need window storage", 8, 8, xb::RET_NONE, false, &n_u_IMesh_0_8};
+static uint32_t g2h_IMesh_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMesh>(t, 0, "IMesh::Lock", false);
+    if (!self) return xb::bad_this(t, "IMesh::Lock", 12, xb::RET_U32);
+    XB_TRY
+        xbsdk::vertexbuffer_lock(t, static_cast<::IVertexBuffer *>(self));
+    XB_CATCH(t, "IMesh::Lock")
+    return 12;
+}
+static uint32_t g2h_IMesh_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMesh>(t, 0, "IMesh::Unlock", false);
+    if (!self) return xb::bad_this(t, "IMesh::Unlock", 8, xb::RET_NONE);
+    XB_TRY
+        xbsdk::vertexbuffer_unlock(t, static_cast<::IVertexBuffer *>(self));
+    XB_CATCH(t, "IMesh::Unlock")
+    return 8;
+}
 static std::atomic<uint32_t> n_u_IMesh_0_9{0};
 static const xb::UnsupportedInfo u_IMesh_0_9 = {"IMesh", "Spew", "param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage", 9, 8, xb::RET_NONE, false, &n_u_IMesh_0_9};
 static std::atomic<uint32_t> n_u_IMesh_0_10{0};
@@ -614,16 +2610,46 @@ static std::atomic<uint32_t> n_u_IMesh_0_16{0};
 static const xb::UnsupportedInfo u_IMesh_0_16 = {"IMesh", "Spew", "param 2 desc (const MeshDesc_t &): mesh lock buffers need window storage", 16, 12, xb::RET_NONE, false, &n_u_IMesh_0_16};
 static std::atomic<uint32_t> n_u_IMesh_0_17{0};
 static const xb::UnsupportedInfo u_IMesh_0_17 = {"IMesh", "ValidateData", "param 2 desc (const MeshDesc_t &): mesh lock buffers need window storage", 17, 12, xb::RET_NONE, false, &n_u_IMesh_0_17};
-static std::atomic<uint32_t> n_u_IMesh_0_18{0};
-static const xb::UnsupportedInfo u_IMesh_0_18 = {"IMesh", "LockMesh", "param 2 desc (MeshDesc_t &): mesh lock buffers need window storage", 18, 12, xb::RET_NONE, false, &n_u_IMesh_0_18};
-static std::atomic<uint32_t> n_u_IMesh_0_19{0};
-static const xb::UnsupportedInfo u_IMesh_0_19 = {"IMesh", "ModifyBegin", "param 4 desc (MeshDesc_t &): mesh lock buffers need window storage", 19, 20, xb::RET_NONE, false, &n_u_IMesh_0_19};
-static std::atomic<uint32_t> n_u_IMesh_0_20{0};
-static const xb::UnsupportedInfo u_IMesh_0_20 = {"IMesh", "ModifyEnd", "param 0 desc (MeshDesc_t &): mesh lock buffers need window storage", 20, 4, xb::RET_NONE, false, &n_u_IMesh_0_20};
-static std::atomic<uint32_t> n_u_IMesh_0_21{0};
-static const xb::UnsupportedInfo u_IMesh_0_21 = {"IMesh", "UnlockMesh", "param 2 desc (MeshDesc_t &): mesh lock buffers need window storage", 21, 12, xb::RET_NONE, false, &n_u_IMesh_0_21};
-static std::atomic<uint32_t> n_u_IMesh_0_22{0};
-static const xb::UnsupportedInfo u_IMesh_0_22 = {"IMesh", "ModifyBeginEx", "param 5 desc (MeshDesc_t &): mesh lock buffers need window storage", 22, 24, xb::RET_NONE, false, &n_u_IMesh_0_22};
+static uint32_t g2h_IMesh_0_18(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMesh>(t, 0, "IMesh::LockMesh", false);
+    if (!self) return xb::bad_this(t, "IMesh::LockMesh", 12, xb::RET_NONE);
+    XB_TRY
+        xbsdk::mesh_lock(t, static_cast<::IMesh *>(self));
+    XB_CATCH(t, "IMesh::LockMesh")
+    return 12;
+}
+static uint32_t g2h_IMesh_0_19(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMesh>(t, 0, "IMesh::ModifyBegin", false);
+    if (!self) return xb::bad_this(t, "IMesh::ModifyBegin", 20, xb::RET_NONE);
+    XB_TRY
+        xbsdk::mesh_modify_begin(t, static_cast<::IMesh *>(self));
+    XB_CATCH(t, "IMesh::ModifyBegin")
+    return 20;
+}
+static uint32_t g2h_IMesh_0_20(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMesh>(t, 0, "IMesh::ModifyEnd", false);
+    if (!self) return xb::bad_this(t, "IMesh::ModifyEnd", 4, xb::RET_NONE);
+    XB_TRY
+        xbsdk::mesh_modify_end(t, static_cast<::IMesh *>(self));
+    XB_CATCH(t, "IMesh::ModifyEnd")
+    return 4;
+}
+static uint32_t g2h_IMesh_0_21(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMesh>(t, 0, "IMesh::UnlockMesh", false);
+    if (!self) return xb::bad_this(t, "IMesh::UnlockMesh", 12, xb::RET_NONE);
+    XB_TRY
+        xbsdk::mesh_unlock(t, static_cast<::IMesh *>(self));
+    XB_CATCH(t, "IMesh::UnlockMesh")
+    return 12;
+}
+static uint32_t g2h_IMesh_0_22(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMesh>(t, 0, "IMesh::ModifyBeginEx", false);
+    if (!self) return xb::bad_this(t, "IMesh::ModifyBeginEx", 24, xb::RET_NONE);
+    XB_TRY
+        xbsdk::mesh_modify_begin_ex(t, static_cast<::IMesh *>(self));
+    XB_CATCH(t, "IMesh::ModifyBeginEx")
+    return 24;
+}
 static uint32_t g2h_IMesh_0_23(x86b_thread *t, void *) {
     auto *self = xb::self<::IMesh>(t, 0, "IMesh::SetFlexMesh", false);
     if (!self) return xb::bad_this(t, "IMesh::SetFlexMesh", 8, xb::RET_NONE);
@@ -709,14 +2735,38 @@ static uint32_t g2h_IMesh_4_6(x86b_thread *t, void *) {
     XB_CATCH(t, "IMesh::GetRoomRemaining")
     return 0;
 }
-static std::atomic<uint32_t> n_u_IMesh_4_7{0};
-static const xb::UnsupportedInfo u_IMesh_4_7 = {"IMesh", "Lock", "param 2 desc (IndexDesc_t &): mesh lock buffers need window storage", 7, 12, xb::RET_U32, false, &n_u_IMesh_4_7};
-static std::atomic<uint32_t> n_u_IMesh_4_8{0};
-static const xb::UnsupportedInfo u_IMesh_4_8 = {"IMesh", "Unlock", "param 1 desc (IndexDesc_t &): mesh lock buffers need window storage", 8, 8, xb::RET_NONE, false, &n_u_IMesh_4_8};
-static std::atomic<uint32_t> n_u_IMesh_4_9{0};
-static const xb::UnsupportedInfo u_IMesh_4_9 = {"IMesh", "ModifyBegin", "param 3 desc (IndexDesc_t &): mesh lock buffers need window storage", 9, 16, xb::RET_NONE, false, &n_u_IMesh_4_9};
-static std::atomic<uint32_t> n_u_IMesh_4_10{0};
-static const xb::UnsupportedInfo u_IMesh_4_10 = {"IMesh", "ModifyEnd", "param 0 desc (IndexDesc_t &): mesh lock buffers need window storage", 10, 4, xb::RET_NONE, false, &n_u_IMesh_4_10};
+static uint32_t g2h_IMesh_4_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMesh>(t, 4, "IMesh::Lock", false);
+    if (!self) return xb::bad_this(t, "IMesh::Lock", 12, xb::RET_U32);
+    XB_TRY
+        xbsdk::indexbuffer_lock(t, static_cast<::IIndexBuffer *>(self));
+    XB_CATCH(t, "IMesh::Lock")
+    return 12;
+}
+static uint32_t g2h_IMesh_4_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMesh>(t, 4, "IMesh::Unlock", false);
+    if (!self) return xb::bad_this(t, "IMesh::Unlock", 8, xb::RET_NONE);
+    XB_TRY
+        xbsdk::indexbuffer_unlock(t, static_cast<::IIndexBuffer *>(self));
+    XB_CATCH(t, "IMesh::Unlock")
+    return 8;
+}
+static uint32_t g2h_IMesh_4_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMesh>(t, 4, "IMesh::ModifyBegin", false);
+    if (!self) return xb::bad_this(t, "IMesh::ModifyBegin", 16, xb::RET_NONE);
+    XB_TRY
+        xbsdk::indexbuffer_modify_begin(t, static_cast<::IIndexBuffer *>(self));
+    XB_CATCH(t, "IMesh::ModifyBegin")
+    return 16;
+}
+static uint32_t g2h_IMesh_4_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMesh>(t, 4, "IMesh::ModifyEnd", false);
+    if (!self) return xb::bad_this(t, "IMesh::ModifyEnd", 4, xb::RET_NONE);
+    XB_TRY
+        xbsdk::indexbuffer_modify_end(t, static_cast<::IIndexBuffer *>(self));
+    XB_CATCH(t, "IMesh::ModifyEnd")
+    return 4;
+}
 static std::atomic<uint32_t> n_u_IMesh_4_11{0};
 static const xb::UnsupportedInfo u_IMesh_4_11 = {"IMesh", "Spew", "param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage", 11, 8, xb::RET_NONE, false, &n_u_IMesh_4_11};
 static std::atomic<uint32_t> n_u_IMesh_4_12{0};
@@ -729,8 +2779,8 @@ static const xb::GuestSlot kSlots_IMesh_0[] = {
     {g2h_IMesh_0_4, nullptr, "IMesh::BeginCastBuffer"},
     {g2h_IMesh_0_5, nullptr, "IMesh::EndCastBuffer"},
     {g2h_IMesh_0_6, nullptr, "IMesh::GetRoomRemaining"},
-    {xb::g2h_unsupported, &u_IMesh_0_7, "IMesh::Lock"},
-    {xb::g2h_unsupported, &u_IMesh_0_8, "IMesh::Unlock"},
+    {g2h_IMesh_0_7, nullptr, "IMesh::Lock"},
+    {g2h_IMesh_0_8, nullptr, "IMesh::Unlock"},
     {xb::g2h_unsupported, &u_IMesh_0_9, "IMesh::Spew"},
     {xb::g2h_unsupported, &u_IMesh_0_10, "IMesh::ValidateData"},
     {g2h_IMesh_0_11, nullptr, "IMesh::SetPrimitiveType"},
@@ -740,11 +2790,11 @@ static const xb::GuestSlot kSlots_IMesh_0[] = {
     {xb::g2h_unsupported, &u_IMesh_0_15, "IMesh::CopyToMeshBuilder"},
     {xb::g2h_unsupported, &u_IMesh_0_16, "IMesh::Spew"},
     {xb::g2h_unsupported, &u_IMesh_0_17, "IMesh::ValidateData"},
-    {xb::g2h_unsupported, &u_IMesh_0_18, "IMesh::LockMesh"},
-    {xb::g2h_unsupported, &u_IMesh_0_19, "IMesh::ModifyBegin"},
-    {xb::g2h_unsupported, &u_IMesh_0_20, "IMesh::ModifyEnd"},
-    {xb::g2h_unsupported, &u_IMesh_0_21, "IMesh::UnlockMesh"},
-    {xb::g2h_unsupported, &u_IMesh_0_22, "IMesh::ModifyBeginEx"},
+    {g2h_IMesh_0_18, nullptr, "IMesh::LockMesh"},
+    {g2h_IMesh_0_19, nullptr, "IMesh::ModifyBegin"},
+    {g2h_IMesh_0_20, nullptr, "IMesh::ModifyEnd"},
+    {g2h_IMesh_0_21, nullptr, "IMesh::UnlockMesh"},
+    {g2h_IMesh_0_22, nullptr, "IMesh::ModifyBeginEx"},
     {g2h_IMesh_0_23, nullptr, "IMesh::SetFlexMesh"},
     {g2h_IMesh_0_24, nullptr, "IMesh::DisableFlexMesh"},
     {g2h_IMesh_0_25, nullptr, "IMesh::MarkAsDrawn"},
@@ -758,10 +2808,10 @@ static const xb::GuestSlot kSlots_IMesh_1[] = {
     {g2h_IMesh_4_4, nullptr, "IMesh::BeginCastBuffer"},
     {g2h_IMesh_4_5, nullptr, "IMesh::EndCastBuffer"},
     {g2h_IMesh_4_6, nullptr, "IMesh::GetRoomRemaining"},
-    {xb::g2h_unsupported, &u_IMesh_4_7, "IMesh::Lock"},
-    {xb::g2h_unsupported, &u_IMesh_4_8, "IMesh::Unlock"},
-    {xb::g2h_unsupported, &u_IMesh_4_9, "IMesh::ModifyBegin"},
-    {xb::g2h_unsupported, &u_IMesh_4_10, "IMesh::ModifyEnd"},
+    {g2h_IMesh_4_7, nullptr, "IMesh::Lock"},
+    {g2h_IMesh_4_8, nullptr, "IMesh::Unlock"},
+    {g2h_IMesh_4_9, nullptr, "IMesh::ModifyBegin"},
+    {g2h_IMesh_4_10, nullptr, "IMesh::ModifyEnd"},
     {xb::g2h_unsupported, &u_IMesh_4_11, "IMesh::Spew"},
     {xb::g2h_unsupported, &u_IMesh_4_12, "IMesh::ValidateData"},
 };
@@ -788,7 +2838,7 @@ struct HP_IMesh final : public ::IMesh, public xb::HostProxy {
     }
     auto Draw(CPrimList * a0, int a1) -> void override {
         xb::Call c(this, 0, 12, "IMesh::Draw", false);
-        c.ptr(c.inout((void *)a0, sizeof(CPrimList) * (size_t)(1)));
+        c.ptr(c.inout((void *)a0, sizeof(CPrimList) * (size_t)(a1)));
         c.u32((uint32_t)a1);
         c.run(X86B_RET_NONE);
     }
@@ -959,6 +3009,62 @@ static void destroy_host_IModelLoadCallback(xb::HostProxy *base) { delete static
 static xb::IfaceState kState_IModelLoadCallback;
 const xb::IfaceInfo IF_IModelLoadCallback = {"IModelLoadCallback", 4, 0, nullptr, make_host_IModelLoadCallback, destroy_host_IModelLoadCallback, 0, nullptr, &kState_IModelLoadCallback};
 
+// ==== IMorph (g2h+h2g) ========================================
+static uint32_t g2h_IMorph_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMorph>(t, 0, "IMorph::Lock", false);
+    if (!self) return xb::bad_this(t, "IMorph::Lock", 4, xb::RET_NONE);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    XB_TRY
+        static_cast<::IMorph *>(self)->Lock((float)p0);
+    XB_CATCH(t, "IMorph::Lock")
+    return 4;
+}
+static uint32_t g2h_IMorph_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMorph>(t, 0, "IMorph::AddMorph", false);
+    if (!self) return xb::bad_this(t, "IMorph::AddMorph", 4, xb::RET_NONE);
+    auto *p0 = xb::gptr<const MorphVertexInfo_t>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMorph *>(self)->AddMorph(*p0);
+    XB_CATCH(t, "IMorph::AddMorph")
+    return 4;
+}
+static uint32_t g2h_IMorph_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMorph>(t, 0, "IMorph::Unlock", false);
+    if (!self) return xb::bad_this(t, "IMorph::Unlock", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMorph *>(self)->Unlock();
+    XB_CATCH(t, "IMorph::Unlock")
+    return 0;
+}
+static const xb::GuestSlot kSlots_IMorph_0[] = {
+    {g2h_IMorph_0_0, nullptr, "IMorph::Lock"},
+    {g2h_IMorph_0_1, nullptr, "IMorph::AddMorph"},
+    {g2h_IMorph_0_2, nullptr, "IMorph::Unlock"},
+};
+static const xb::GuestVTable kVT_IMorph[] = {{0, 3, kSlots_IMorph_0}};
+struct HP_IMorph final : public ::IMorph, public xb::HostProxy {
+    explicit HP_IMorph(x86b_gptr g) : xb::HostProxy(g, &IF_IMorph) {}
+    ~HP_IMorph() { host_proxy_destroyed(this, 0, -1); }
+    auto Lock(float a0) -> void override {
+        xb::Call c(this, 0, 0, "IMorph::Lock", false);
+        c.f32((float)a0);
+        c.run(X86B_RET_NONE);
+    }
+    auto AddMorph(const MorphVertexInfo_t & a0) -> void override {
+        xb::Call c(this, 0, 1, "IMorph::AddMorph", false);
+        c.ptr(c.in((const void *)&a0, sizeof(const MorphVertexInfo_t) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto Unlock() -> void override {
+        xb::Call c(this, 0, 2, "IMorph::Unlock", false);
+        c.run(X86B_RET_NONE);
+    }
+};
+static void *make_host_IMorph(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IMorph(g); *base = p; return static_cast<::IMorph *>(p); }
+static void destroy_host_IMorph(xb::HostProxy *base) { delete static_cast<HP_IMorph *>(base); }
+static xb::IfaceState kState_IMorph;
+const xb::IfaceInfo IF_IMorph = {"IMorph", 4, 1, kVT_IMorph, make_host_IMorph, destroy_host_IMorph, 0, nullptr, &kState_IMorph};
+
 // ==== IMotionEvent (g2h+h2g) ========================================
 static uint32_t g2h_IMotionEvent_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IMotionEvent>(t, 0, "IMotionEvent::Simulate", false);
@@ -996,6 +3102,273 @@ static void *make_host_IMotionEvent(x86b_gptr g, xb::HostProxy **base) { auto *p
 static void destroy_host_IMotionEvent(xb::HostProxy *base) { delete static_cast<HP_IMotionEvent *>(base); }
 static xb::IfaceState kState_IMotionEvent;
 const xb::IfaceInfo IF_IMotionEvent = {"IMotionEvent", 4, 1, kVT_IMotionEvent, make_host_IMotionEvent, destroy_host_IMotionEvent, 0, nullptr, &kState_IMotionEvent};
+
+// ==== INetChannelInfo (g2h) ========================================
+static uint32_t g2h_INetChannelInfo_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetChannelInfo>(t, 0, "INetChannelInfo::GetName", false);
+    if (!self) return xb::bad_this(t, "INetChannelInfo::GetName", 0, xb::RET_U32);
+    XB_TRY
+        { const char *r_ = static_cast<::INetChannelInfo *>(self)->GetName(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "INetChannelInfo::GetName")
+    return 0;
+}
+static uint32_t g2h_INetChannelInfo_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetChannelInfo>(t, 0, "INetChannelInfo::GetAddress", false);
+    if (!self) return xb::bad_this(t, "INetChannelInfo::GetAddress", 0, xb::RET_U32);
+    XB_TRY
+        { const char *r_ = static_cast<::INetChannelInfo *>(self)->GetAddress(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "INetChannelInfo::GetAddress")
+    return 0;
+}
+static uint32_t g2h_INetChannelInfo_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetChannelInfo>(t, 0, "INetChannelInfo::GetTime", false);
+    if (!self) return xb::bad_this(t, "INetChannelInfo::GetTime", 0, xb::RET_FLOAT);
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::INetChannelInfo *>(self)->GetTime()));
+    XB_CATCH(t, "INetChannelInfo::GetTime")
+    return 0;
+}
+static uint32_t g2h_INetChannelInfo_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetChannelInfo>(t, 0, "INetChannelInfo::GetTimeConnected", false);
+    if (!self) return xb::bad_this(t, "INetChannelInfo::GetTimeConnected", 0, xb::RET_FLOAT);
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::INetChannelInfo *>(self)->GetTimeConnected()));
+    XB_CATCH(t, "INetChannelInfo::GetTimeConnected")
+    return 0;
+}
+static uint32_t g2h_INetChannelInfo_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetChannelInfo>(t, 0, "INetChannelInfo::GetBufferSize", false);
+    if (!self) return xb::bad_this(t, "INetChannelInfo::GetBufferSize", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::INetChannelInfo *>(self)->GetBufferSize()));
+    XB_CATCH(t, "INetChannelInfo::GetBufferSize")
+    return 0;
+}
+static uint32_t g2h_INetChannelInfo_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetChannelInfo>(t, 0, "INetChannelInfo::GetDataRate", false);
+    if (!self) return xb::bad_this(t, "INetChannelInfo::GetDataRate", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::INetChannelInfo *>(self)->GetDataRate()));
+    XB_CATCH(t, "INetChannelInfo::GetDataRate")
+    return 0;
+}
+static uint32_t g2h_INetChannelInfo_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetChannelInfo>(t, 0, "INetChannelInfo::IsLoopback", false);
+    if (!self) return xb::bad_this(t, "INetChannelInfo::IsLoopback", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::INetChannelInfo *>(self)->IsLoopback()) ? 1u : 0u);
+    XB_CATCH(t, "INetChannelInfo::IsLoopback")
+    return 0;
+}
+static uint32_t g2h_INetChannelInfo_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetChannelInfo>(t, 0, "INetChannelInfo::IsTimingOut", false);
+    if (!self) return xb::bad_this(t, "INetChannelInfo::IsTimingOut", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::INetChannelInfo *>(self)->IsTimingOut()) ? 1u : 0u);
+    XB_CATCH(t, "INetChannelInfo::IsTimingOut")
+    return 0;
+}
+static uint32_t g2h_INetChannelInfo_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetChannelInfo>(t, 0, "INetChannelInfo::IsPlayback", false);
+    if (!self) return xb::bad_this(t, "INetChannelInfo::IsPlayback", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::INetChannelInfo *>(self)->IsPlayback()) ? 1u : 0u);
+    XB_CATCH(t, "INetChannelInfo::IsPlayback")
+    return 0;
+}
+static uint32_t g2h_INetChannelInfo_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetChannelInfo>(t, 0, "INetChannelInfo::GetLatency", false);
+    if (!self) return xb::bad_this(t, "INetChannelInfo::GetLatency", 4, xb::RET_FLOAT);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::INetChannelInfo *>(self)->GetLatency((int)p0)));
+    XB_CATCH(t, "INetChannelInfo::GetLatency")
+    return 4;
+}
+static uint32_t g2h_INetChannelInfo_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetChannelInfo>(t, 0, "INetChannelInfo::GetAvgLatency", false);
+    if (!self) return xb::bad_this(t, "INetChannelInfo::GetAvgLatency", 4, xb::RET_FLOAT);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::INetChannelInfo *>(self)->GetAvgLatency((int)p0)));
+    XB_CATCH(t, "INetChannelInfo::GetAvgLatency")
+    return 4;
+}
+static uint32_t g2h_INetChannelInfo_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetChannelInfo>(t, 0, "INetChannelInfo::GetAvgLoss", false);
+    if (!self) return xb::bad_this(t, "INetChannelInfo::GetAvgLoss", 4, xb::RET_FLOAT);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::INetChannelInfo *>(self)->GetAvgLoss((int)p0)));
+    XB_CATCH(t, "INetChannelInfo::GetAvgLoss")
+    return 4;
+}
+static uint32_t g2h_INetChannelInfo_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetChannelInfo>(t, 0, "INetChannelInfo::GetAvgChoke", false);
+    if (!self) return xb::bad_this(t, "INetChannelInfo::GetAvgChoke", 4, xb::RET_FLOAT);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::INetChannelInfo *>(self)->GetAvgChoke((int)p0)));
+    XB_CATCH(t, "INetChannelInfo::GetAvgChoke")
+    return 4;
+}
+static uint32_t g2h_INetChannelInfo_0_13(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetChannelInfo>(t, 0, "INetChannelInfo::GetAvgData", false);
+    if (!self) return xb::bad_this(t, "INetChannelInfo::GetAvgData", 4, xb::RET_FLOAT);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::INetChannelInfo *>(self)->GetAvgData((int)p0)));
+    XB_CATCH(t, "INetChannelInfo::GetAvgData")
+    return 4;
+}
+static uint32_t g2h_INetChannelInfo_0_14(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetChannelInfo>(t, 0, "INetChannelInfo::GetAvgPackets", false);
+    if (!self) return xb::bad_this(t, "INetChannelInfo::GetAvgPackets", 4, xb::RET_FLOAT);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::INetChannelInfo *>(self)->GetAvgPackets((int)p0)));
+    XB_CATCH(t, "INetChannelInfo::GetAvgPackets")
+    return 4;
+}
+static uint32_t g2h_INetChannelInfo_0_15(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetChannelInfo>(t, 0, "INetChannelInfo::GetTotalData", false);
+    if (!self) return xb::bad_this(t, "INetChannelInfo::GetTotalData", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::INetChannelInfo *>(self)->GetTotalData((int)p0)));
+    XB_CATCH(t, "INetChannelInfo::GetTotalData")
+    return 4;
+}
+static uint32_t g2h_INetChannelInfo_0_16(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetChannelInfo>(t, 0, "INetChannelInfo::GetSequenceNr", false);
+    if (!self) return xb::bad_this(t, "INetChannelInfo::GetSequenceNr", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::INetChannelInfo *>(self)->GetSequenceNr((int)p0)));
+    XB_CATCH(t, "INetChannelInfo::GetSequenceNr")
+    return 4;
+}
+static uint32_t g2h_INetChannelInfo_0_17(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetChannelInfo>(t, 0, "INetChannelInfo::IsValidPacket", false);
+    if (!self) return xb::bad_this(t, "INetChannelInfo::IsValidPacket", 8, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::INetChannelInfo *>(self)->IsValidPacket((int)p0, (int)p1)) ? 1u : 0u);
+    XB_CATCH(t, "INetChannelInfo::IsValidPacket")
+    return 8;
+}
+static uint32_t g2h_INetChannelInfo_0_18(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetChannelInfo>(t, 0, "INetChannelInfo::GetPacketTime", false);
+    if (!self) return xb::bad_this(t, "INetChannelInfo::GetPacketTime", 8, xb::RET_FLOAT);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::INetChannelInfo *>(self)->GetPacketTime((int)p0, (int)p1)));
+    XB_CATCH(t, "INetChannelInfo::GetPacketTime")
+    return 8;
+}
+static uint32_t g2h_INetChannelInfo_0_19(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetChannelInfo>(t, 0, "INetChannelInfo::GetPacketBytes", false);
+    if (!self) return xb::bad_this(t, "INetChannelInfo::GetPacketBytes", 12, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::INetChannelInfo *>(self)->GetPacketBytes((int)p0, (int)p1, (int)p2)));
+    XB_CATCH(t, "INetChannelInfo::GetPacketBytes")
+    return 12;
+}
+static uint32_t g2h_INetChannelInfo_0_20(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetChannelInfo>(t, 0, "INetChannelInfo::GetStreamProgress", false);
+    if (!self) return xb::bad_this(t, "INetChannelInfo::GetStreamProgress", 12, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
+    auto *p2 = xb::gptr<int>(xb::arg(t, 2));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::INetChannelInfo *>(self)->GetStreamProgress((int)p0, p1, p2)) ? 1u : 0u);
+    XB_CATCH(t, "INetChannelInfo::GetStreamProgress")
+    return 12;
+}
+static uint32_t g2h_INetChannelInfo_0_21(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetChannelInfo>(t, 0, "INetChannelInfo::GetTimeSinceLastReceived", false);
+    if (!self) return xb::bad_this(t, "INetChannelInfo::GetTimeSinceLastReceived", 0, xb::RET_FLOAT);
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::INetChannelInfo *>(self)->GetTimeSinceLastReceived()));
+    XB_CATCH(t, "INetChannelInfo::GetTimeSinceLastReceived")
+    return 0;
+}
+static uint32_t g2h_INetChannelInfo_0_22(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetChannelInfo>(t, 0, "INetChannelInfo::GetCommandInterpolationAmount", false);
+    if (!self) return xb::bad_this(t, "INetChannelInfo::GetCommandInterpolationAmount", 8, xb::RET_FLOAT);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::INetChannelInfo *>(self)->GetCommandInterpolationAmount((int)p0, (int)p1)));
+    XB_CATCH(t, "INetChannelInfo::GetCommandInterpolationAmount")
+    return 8;
+}
+static uint32_t g2h_INetChannelInfo_0_23(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetChannelInfo>(t, 0, "INetChannelInfo::GetPacketResponseLatency", false);
+    if (!self) return xb::bad_this(t, "INetChannelInfo::GetPacketResponseLatency", 16, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto *p2 = xb::gptr<int>(xb::arg(t, 2));
+    auto *p3 = xb::gptr<int>(xb::arg(t, 3));
+    XB_TRY
+        static_cast<::INetChannelInfo *>(self)->GetPacketResponseLatency((int)p0, (int)p1, p2, p3);
+    XB_CATCH(t, "INetChannelInfo::GetPacketResponseLatency")
+    return 16;
+}
+static uint32_t g2h_INetChannelInfo_0_24(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetChannelInfo>(t, 0, "INetChannelInfo::GetRemoteFramerate", false);
+    if (!self) return xb::bad_this(t, "INetChannelInfo::GetRemoteFramerate", 8, xb::RET_NONE);
+    auto *p0 = xb::gptr<float>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<float>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::INetChannelInfo *>(self)->GetRemoteFramerate(p0, p1);
+    XB_CATCH(t, "INetChannelInfo::GetRemoteFramerate")
+    return 8;
+}
+static uint32_t g2h_INetChannelInfo_0_25(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetChannelInfo>(t, 0, "INetChannelInfo::GetTimeoutSeconds", false);
+    if (!self) return xb::bad_this(t, "INetChannelInfo::GetTimeoutSeconds", 0, xb::RET_FLOAT);
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::INetChannelInfo *>(self)->GetTimeoutSeconds()));
+    XB_CATCH(t, "INetChannelInfo::GetTimeoutSeconds")
+    return 0;
+}
+static const xb::GuestSlot kSlots_INetChannelInfo_0[] = {
+    {g2h_INetChannelInfo_0_0, nullptr, "INetChannelInfo::GetName"},
+    {g2h_INetChannelInfo_0_1, nullptr, "INetChannelInfo::GetAddress"},
+    {g2h_INetChannelInfo_0_2, nullptr, "INetChannelInfo::GetTime"},
+    {g2h_INetChannelInfo_0_3, nullptr, "INetChannelInfo::GetTimeConnected"},
+    {g2h_INetChannelInfo_0_4, nullptr, "INetChannelInfo::GetBufferSize"},
+    {g2h_INetChannelInfo_0_5, nullptr, "INetChannelInfo::GetDataRate"},
+    {g2h_INetChannelInfo_0_6, nullptr, "INetChannelInfo::IsLoopback"},
+    {g2h_INetChannelInfo_0_7, nullptr, "INetChannelInfo::IsTimingOut"},
+    {g2h_INetChannelInfo_0_8, nullptr, "INetChannelInfo::IsPlayback"},
+    {g2h_INetChannelInfo_0_9, nullptr, "INetChannelInfo::GetLatency"},
+    {g2h_INetChannelInfo_0_10, nullptr, "INetChannelInfo::GetAvgLatency"},
+    {g2h_INetChannelInfo_0_11, nullptr, "INetChannelInfo::GetAvgLoss"},
+    {g2h_INetChannelInfo_0_12, nullptr, "INetChannelInfo::GetAvgChoke"},
+    {g2h_INetChannelInfo_0_13, nullptr, "INetChannelInfo::GetAvgData"},
+    {g2h_INetChannelInfo_0_14, nullptr, "INetChannelInfo::GetAvgPackets"},
+    {g2h_INetChannelInfo_0_15, nullptr, "INetChannelInfo::GetTotalData"},
+    {g2h_INetChannelInfo_0_16, nullptr, "INetChannelInfo::GetSequenceNr"},
+    {g2h_INetChannelInfo_0_17, nullptr, "INetChannelInfo::IsValidPacket"},
+    {g2h_INetChannelInfo_0_18, nullptr, "INetChannelInfo::GetPacketTime"},
+    {g2h_INetChannelInfo_0_19, nullptr, "INetChannelInfo::GetPacketBytes"},
+    {g2h_INetChannelInfo_0_20, nullptr, "INetChannelInfo::GetStreamProgress"},
+    {g2h_INetChannelInfo_0_21, nullptr, "INetChannelInfo::GetTimeSinceLastReceived"},
+    {g2h_INetChannelInfo_0_22, nullptr, "INetChannelInfo::GetCommandInterpolationAmount"},
+    {g2h_INetChannelInfo_0_23, nullptr, "INetChannelInfo::GetPacketResponseLatency"},
+    {g2h_INetChannelInfo_0_24, nullptr, "INetChannelInfo::GetRemoteFramerate"},
+    {g2h_INetChannelInfo_0_25, nullptr, "INetChannelInfo::GetTimeoutSeconds"},
+};
+static const xb::GuestVTable kVT_INetChannelInfo[] = {{0, 26, kSlots_INetChannelInfo_0}};
+static xb::IfaceState kState_INetChannelInfo;
+const xb::IfaceInfo IF_INetChannelInfo = {"INetChannelInfo", 4, 1, kVT_INetChannelInfo, nullptr, nullptr, 0, nullptr, &kState_INetChannelInfo};
 
 // ==== INetworkStringTable (g2h+h2g) ========================================
 static std::atomic<uint32_t> n_u_INetworkStringTable_0_0{0};
@@ -1768,787 +4141,5 @@ static void *make_host_IPVSNotify(x86b_gptr g, xb::HostProxy **base) { auto *p =
 static void destroy_host_IPVSNotify(xb::HostProxy *base) { delete static_cast<HP_IPVSNotify *>(base); }
 static xb::IfaceState kState_IPVSNotify;
 const xb::IfaceInfo IF_IPVSNotify = {"IPVSNotify", 4, 1, kVT_IPVSNotify, make_host_IPVSNotify, destroy_host_IPVSNotify, 0, nullptr, &kState_IPVSNotify};
-
-// ==== IPartitionEnumerator (h2g) ========================================
-struct HP_IPartitionEnumerator final : public ::IPartitionEnumerator, public xb::HostProxy {
-    explicit HP_IPartitionEnumerator(x86b_gptr g) : xb::HostProxy(g, &IF_IPartitionEnumerator) {}
-    ~HP_IPartitionEnumerator() { host_proxy_destroyed(this, 0, -1); }
-    auto EnumElement(IHandleEntity * a0) -> IterationRetval_t override {
-        xb::Call c(this, 0, 0, "IPartitionEnumerator::EnumElement", false);
-        c.u32(xb::to_guest(const_cast<::IHandleEntity *>(static_cast<const ::IHandleEntity *>(a0)), IF_IHandleEntity));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (IterationRetval_t)((int32_t)(r.u32));
-    }
-};
-static void *make_host_IPartitionEnumerator(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IPartitionEnumerator(g); *base = p; return static_cast<::IPartitionEnumerator *>(p); }
-static void destroy_host_IPartitionEnumerator(xb::HostProxy *base) { delete static_cast<HP_IPartitionEnumerator *>(base); }
-static xb::IfaceState kState_IPartitionEnumerator;
-const xb::IfaceInfo IF_IPartitionEnumerator = {"IPartitionEnumerator", 4, 0, nullptr, make_host_IPartitionEnumerator, destroy_host_IPartitionEnumerator, 0, nullptr, &kState_IPartitionEnumerator};
-
-// ==== IPartitionQueryCallback (h2g) ========================================
-struct HP_IPartitionQueryCallback final : public ::IPartitionQueryCallback, public xb::HostProxy {
-    explicit HP_IPartitionQueryCallback(x86b_gptr g) : xb::HostProxy(g, &IF_IPartitionQueryCallback) {}
-    ~HP_IPartitionQueryCallback() { host_proxy_destroyed(this, 0, -1); }
-    auto OnPreQuery_V1() -> void override {
-        xb::Call c(this, 0, 0, "IPartitionQueryCallback::OnPreQuery_V1", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto OnPreQuery(SpatialPartitionListMask_t a0) -> void override {
-        xb::Call c(this, 0, 1, "IPartitionQueryCallback::OnPreQuery", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto OnPostQuery(SpatialPartitionListMask_t a0) -> void override {
-        xb::Call c(this, 0, 2, "IPartitionQueryCallback::OnPostQuery", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IPartitionQueryCallback(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IPartitionQueryCallback(g); *base = p; return static_cast<::IPartitionQueryCallback *>(p); }
-static void destroy_host_IPartitionQueryCallback(xb::HostProxy *base) { delete static_cast<HP_IPartitionQueryCallback *>(base); }
-static xb::IfaceState kState_IPartitionQueryCallback;
-const xb::IfaceInfo IF_IPartitionQueryCallback = {"IPartitionQueryCallback", 4, 0, nullptr, make_host_IPartitionQueryCallback, destroy_host_IPartitionQueryCallback, 0, nullptr, &kState_IPartitionQueryCallback};
-
-// ==== IPhysics (g2h) ========================================
-static uint32_t g2h_IPhysics_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysics>(t, 0, "IPhysics::Connect", false);
-    if (!self) return xb::bad_this(t, "IPhysics::Connect", 4, xb::RET_U32);
-    auto p0 = (CreateInterfaceFn)xb::factory_to_host(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IAppSystem *>(self)->Connect(p0)) ? 1u : 0u);
-    XB_CATCH(t, "IPhysics::Connect")
-    return 4;
-}
-static uint32_t g2h_IPhysics_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysics>(t, 0, "IPhysics::Disconnect", false);
-    if (!self) return xb::bad_this(t, "IPhysics::Disconnect", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IAppSystem *>(self)->Disconnect();
-    XB_CATCH(t, "IPhysics::Disconnect")
-    return 0;
-}
-static uint32_t g2h_IPhysics_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysics>(t, 0, "IPhysics::QueryInterface", false);
-    if (!self) return xb::bad_this(t, "IPhysics::QueryInterface", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::wrap_native_by_name(p0, (void *)(static_cast<::IAppSystem *>(self)->QueryInterface((const char *)p0))));
-    XB_CATCH(t, "IPhysics::QueryInterface")
-    return 4;
-}
-static uint32_t g2h_IPhysics_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysics>(t, 0, "IPhysics::Init", false);
-    if (!self) return xb::bad_this(t, "IPhysics::Init", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IAppSystem *>(self)->Init()));
-    XB_CATCH(t, "IPhysics::Init")
-    return 0;
-}
-static uint32_t g2h_IPhysics_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysics>(t, 0, "IPhysics::Shutdown", false);
-    if (!self) return xb::bad_this(t, "IPhysics::Shutdown", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IAppSystem *>(self)->Shutdown();
-    XB_CATCH(t, "IPhysics::Shutdown")
-    return 0;
-}
-static uint32_t g2h_IPhysics_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysics>(t, 0, "IPhysics::CreateEnvironment", false);
-    if (!self) return xb::bad_this(t, "IPhysics::CreateEnvironment", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::IPhysicsEnvironment *>(static_cast<const ::IPhysicsEnvironment *>((static_cast<::IPhysics *>(self)->CreateEnvironment()))), IF_IPhysicsEnvironment));
-    XB_CATCH(t, "IPhysics::CreateEnvironment")
-    return 0;
-}
-static uint32_t g2h_IPhysics_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysics>(t, 0, "IPhysics::DestroyEnvironment", false);
-    if (!self) return xb::bad_this(t, "IPhysics::DestroyEnvironment", 4, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IPhysicsEnvironment>(xb::arg(t, 0), IF_IPhysicsEnvironment);
-    XB_TRY
-        static_cast<::IPhysics *>(self)->DestroyEnvironment(p0);
-    XB_CATCH(t, "IPhysics::DestroyEnvironment")
-    xb::retire_native((void *)static_cast<::IPhysicsEnvironment *>(p0), &IF_IPhysicsEnvironment);
-    return 4;
-}
-static uint32_t g2h_IPhysics_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysics>(t, 0, "IPhysics::GetActiveEnvironmentByIndex", false);
-    if (!self) return xb::bad_this(t, "IPhysics::GetActiveEnvironmentByIndex", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::IPhysicsEnvironment *>(static_cast<const ::IPhysicsEnvironment *>((static_cast<::IPhysics *>(self)->GetActiveEnvironmentByIndex((int)p0)))), IF_IPhysicsEnvironment));
-    XB_CATCH(t, "IPhysics::GetActiveEnvironmentByIndex")
-    return 4;
-}
-static uint32_t g2h_IPhysics_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysics>(t, 0, "IPhysics::CreateObjectPairHash", false);
-    if (!self) return xb::bad_this(t, "IPhysics::CreateObjectPairHash", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::IPhysicsObjectPairHash *>(static_cast<const ::IPhysicsObjectPairHash *>((static_cast<::IPhysics *>(self)->CreateObjectPairHash()))), IF_IPhysicsObjectPairHash));
-    XB_CATCH(t, "IPhysics::CreateObjectPairHash")
-    return 0;
-}
-static uint32_t g2h_IPhysics_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysics>(t, 0, "IPhysics::DestroyObjectPairHash", false);
-    if (!self) return xb::bad_this(t, "IPhysics::DestroyObjectPairHash", 4, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IPhysicsObjectPairHash>(xb::arg(t, 0), IF_IPhysicsObjectPairHash);
-    XB_TRY
-        static_cast<::IPhysics *>(self)->DestroyObjectPairHash(p0);
-    XB_CATCH(t, "IPhysics::DestroyObjectPairHash")
-    xb::retire_native((void *)static_cast<::IPhysicsObjectPairHash *>(p0), &IF_IPhysicsObjectPairHash);
-    return 4;
-}
-static uint32_t g2h_IPhysics_0_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysics>(t, 0, "IPhysics::FindOrCreateCollisionSet", false);
-    if (!self) return xb::bad_this(t, "IPhysics::FindOrCreateCollisionSet", 8, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysics *>(self)->FindOrCreateCollisionSet((unsigned int)p0, (int)p1)), XB_TYPE("IPhysicsCollisionSet")));
-    XB_CATCH(t, "IPhysics::FindOrCreateCollisionSet")
-    return 8;
-}
-static uint32_t g2h_IPhysics_0_11(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysics>(t, 0, "IPhysics::FindCollisionSet", false);
-    if (!self) return xb::bad_this(t, "IPhysics::FindCollisionSet", 4, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysics *>(self)->FindCollisionSet((unsigned int)p0)), XB_TYPE("IPhysicsCollisionSet")));
-    XB_CATCH(t, "IPhysics::FindCollisionSet")
-    return 4;
-}
-static uint32_t g2h_IPhysics_0_12(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysics>(t, 0, "IPhysics::DestroyAllCollisionSets", false);
-    if (!self) return xb::bad_this(t, "IPhysics::DestroyAllCollisionSets", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IPhysics *>(self)->DestroyAllCollisionSets();
-    XB_CATCH(t, "IPhysics::DestroyAllCollisionSets")
-    return 0;
-}
-static const xb::GuestSlot kSlots_IPhysics_0[] = {
-    {g2h_IPhysics_0_0, nullptr, "IPhysics::Connect"},
-    {g2h_IPhysics_0_1, nullptr, "IPhysics::Disconnect"},
-    {g2h_IPhysics_0_2, nullptr, "IPhysics::QueryInterface"},
-    {g2h_IPhysics_0_3, nullptr, "IPhysics::Init"},
-    {g2h_IPhysics_0_4, nullptr, "IPhysics::Shutdown"},
-    {g2h_IPhysics_0_5, nullptr, "IPhysics::CreateEnvironment"},
-    {g2h_IPhysics_0_6, nullptr, "IPhysics::DestroyEnvironment"},
-    {g2h_IPhysics_0_7, nullptr, "IPhysics::GetActiveEnvironmentByIndex"},
-    {g2h_IPhysics_0_8, nullptr, "IPhysics::CreateObjectPairHash"},
-    {g2h_IPhysics_0_9, nullptr, "IPhysics::DestroyObjectPairHash"},
-    {g2h_IPhysics_0_10, nullptr, "IPhysics::FindOrCreateCollisionSet"},
-    {g2h_IPhysics_0_11, nullptr, "IPhysics::FindCollisionSet"},
-    {g2h_IPhysics_0_12, nullptr, "IPhysics::DestroyAllCollisionSets"},
-};
-static const xb::GuestVTable kVT_IPhysics[] = {{0, 13, kSlots_IPhysics_0}};
-static xb::IfaceState kState_IPhysics;
-const xb::IfaceInfo IF_IPhysics = {"IPhysics", 4, 1, kVT_IPhysics, nullptr, nullptr, 0, nullptr, &kState_IPhysics};
-
-// ==== IPhysicsCollision (g2h) ========================================
-static std::atomic<uint32_t> n_u_IPhysicsCollision_0_0{0};
-static const xb::UnsupportedInfo u_IPhysicsCollision_0_0 = {"IPhysicsCollision", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IPhysicsCollision_0_0};
-static std::atomic<uint32_t> n_u_IPhysicsCollision_0_1{0};
-static const xb::UnsupportedInfo u_IPhysicsCollision_0_1 = {"IPhysicsCollision", "ConvexFromVerts", "param 0 pVerts (Vector **): pointer to pointer Vector ** needs an annotation", 1, 8, xb::RET_U32, false, &n_u_IPhysicsCollision_0_1};
-static uint32_t g2h_IPhysicsCollision_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::ConvexFromPlanes", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::ConvexFromPlanes", 12, xb::RET_U32);
-    auto *p0 = xb::gptr<float>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsCollision *>(self)->ConvexFromPlanes(p0, (int)p1, (float)p2)), XB_TYPE("CPhysConvex")));
-    XB_CATCH(t, "IPhysicsCollision::ConvexFromPlanes")
-    return 12;
-}
-static uint32_t g2h_IPhysicsCollision_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::ConvexVolume", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::ConvexVolume", 4, xb::RET_FLOAT);
-    auto p0 = (CPhysConvex *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysConvex"));
-    XB_TRY
-        xb::ret_fp(t, (double)(static_cast<::IPhysicsCollision *>(self)->ConvexVolume(p0)));
-    XB_CATCH(t, "IPhysicsCollision::ConvexVolume")
-    return 4;
-}
-static uint32_t g2h_IPhysicsCollision_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::ConvexSurfaceArea", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::ConvexSurfaceArea", 4, xb::RET_FLOAT);
-    auto p0 = (CPhysConvex *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysConvex"));
-    XB_TRY
-        xb::ret_fp(t, (double)(static_cast<::IPhysicsCollision *>(self)->ConvexSurfaceArea(p0)));
-    XB_CATCH(t, "IPhysicsCollision::ConvexSurfaceArea")
-    return 4;
-}
-static uint32_t g2h_IPhysicsCollision_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::SetConvexGameData", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::SetConvexGameData", 8, xb::RET_NONE);
-    auto p0 = (CPhysConvex *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysConvex"));
-    auto p1 = (uint32_t)(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IPhysicsCollision *>(self)->SetConvexGameData(p0, (unsigned int)p1);
-    XB_CATCH(t, "IPhysicsCollision::SetConvexGameData")
-    return 8;
-}
-static uint32_t g2h_IPhysicsCollision_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::ConvexFree", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::ConvexFree", 4, xb::RET_NONE);
-    auto p0 = (CPhysConvex *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysConvex"));
-    XB_TRY
-        static_cast<::IPhysicsCollision *>(self)->ConvexFree(p0);
-    XB_CATCH(t, "IPhysicsCollision::ConvexFree")
-    return 4;
-}
-static uint32_t g2h_IPhysicsCollision_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::BBoxToConvex", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::BBoxToConvex", 8, xb::RET_U32);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsCollision *>(self)->BBoxToConvex(*p0, *p1)), XB_TYPE("CPhysConvex")));
-    XB_CATCH(t, "IPhysicsCollision::BBoxToConvex")
-    return 8;
-}
-static uint32_t g2h_IPhysicsCollision_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::ConvexFromConvexPolyhedron", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::ConvexFromConvexPolyhedron", 4, xb::RET_U32);
-    auto *p0 = (const CPolyhedron *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPolyhedron"));
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsCollision *>(self)->ConvexFromConvexPolyhedron(*p0)), XB_TYPE("CPhysConvex")));
-    XB_CATCH(t, "IPhysicsCollision::ConvexFromConvexPolyhedron")
-    return 4;
-}
-static uint32_t g2h_IPhysicsCollision_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::ConvexesFromConvexPolygon", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::ConvexesFromConvexPolygon", 16, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    uint32_t *p3_g = xb::gptr<uint32_t>(xb::arg(t, 3));
-    size_t p3_n = p3_g ? (size_t)1 : 0;
-    xb::Temp<xb_id<CPhysConvex *>> p3(p3_n);
-    for (size_t i_ = 0; i_ < p3_n; ++i_) p3[i_] = (xb_id<CPhysConvex *>)xb::opaque_to_host(p3_g[i_], XB_TYPE("CPhysConvex"));
-    XB_TRY
-        static_cast<::IPhysicsCollision *>(self)->ConvexesFromConvexPolygon(*p0, p1, (int)p2, (p3_g ? p3.data() : nullptr));
-        for (size_t i_ = 0; i_ < p3_n; ++i_) p3_g[i_] = xb::opaque_to_guest((const void *)(p3[i_]), XB_TYPE("CPhysConvex"));
-    XB_CATCH(t, "IPhysicsCollision::ConvexesFromConvexPolygon")
-    return 16;
-}
-static uint32_t g2h_IPhysicsCollision_0_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::PolysoupCreate", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::PolysoupCreate", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsCollision *>(self)->PolysoupCreate()), XB_TYPE("CPhysPolysoup")));
-    XB_CATCH(t, "IPhysicsCollision::PolysoupCreate")
-    return 0;
-}
-static uint32_t g2h_IPhysicsCollision_0_11(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::PolysoupDestroy", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::PolysoupDestroy", 4, xb::RET_NONE);
-    auto p0 = (CPhysPolysoup *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysPolysoup"));
-    XB_TRY
-        static_cast<::IPhysicsCollision *>(self)->PolysoupDestroy(p0);
-    XB_CATCH(t, "IPhysicsCollision::PolysoupDestroy")
-    return 4;
-}
-static uint32_t g2h_IPhysicsCollision_0_12(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::PolysoupAddTriangle", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::PolysoupAddTriangle", 20, xb::RET_NONE);
-    auto p0 = (CPhysPolysoup *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysPolysoup"));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
-    auto *p3 = xb::gptr<const Vector>(xb::arg(t, 3));
-    auto p4 = (int32_t)(xb::arg(t, 4));
-    XB_TRY
-        static_cast<::IPhysicsCollision *>(self)->PolysoupAddTriangle(p0, *p1, *p2, *p3, (int)p4);
-    XB_CATCH(t, "IPhysicsCollision::PolysoupAddTriangle")
-    return 20;
-}
-static uint32_t g2h_IPhysicsCollision_0_13(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::ConvertPolysoupToCollide", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::ConvertPolysoupToCollide", 8, xb::RET_U32);
-    auto p0 = (CPhysPolysoup *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysPolysoup"));
-    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsCollision *>(self)->ConvertPolysoupToCollide(p0, (bool)p1)), XB_TYPE("CPhysCollide")));
-    XB_CATCH(t, "IPhysicsCollision::ConvertPolysoupToCollide")
-    return 8;
-}
-static uint32_t g2h_IPhysicsCollision_0_14(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::ConvertConvexToCollide", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::ConvertConvexToCollide", 8, xb::RET_U32);
-    uint32_t *p0_g = xb::gptr<uint32_t>(xb::arg(t, 0));
-    size_t p0_n = p0_g ? (size_t)((int32_t)xb::arg(t, 1)) : 0;
-    xb::Temp<xb_id<CPhysConvex *>> p0(p0_n);
-    for (size_t i_ = 0; i_ < p0_n; ++i_) p0[i_] = (xb_id<CPhysConvex *>)xb::opaque_to_host(p0_g[i_], XB_TYPE("CPhysConvex"));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsCollision *>(self)->ConvertConvexToCollide((p0_g ? p0.data() : nullptr), (int)p1)), XB_TYPE("CPhysCollide")));
-        for (size_t i_ = 0; i_ < p0_n; ++i_) p0_g[i_] = xb::opaque_to_guest((const void *)(p0[i_]), XB_TYPE("CPhysConvex"));
-    XB_CATCH(t, "IPhysicsCollision::ConvertConvexToCollide")
-    return 8;
-}
-static uint32_t g2h_IPhysicsCollision_0_15(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::ConvertConvexToCollideParams", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::ConvertConvexToCollideParams", 12, xb::RET_U32);
-    uint32_t *p0_g = xb::gptr<uint32_t>(xb::arg(t, 0));
-    size_t p0_n = p0_g ? (size_t)((int32_t)xb::arg(t, 1)) : 0;
-    xb::Temp<xb_id<CPhysConvex *>> p0(p0_n);
-    for (size_t i_ = 0; i_ < p0_n; ++i_) p0[i_] = (xb_id<CPhysConvex *>)xb::opaque_to_host(p0_g[i_], XB_TYPE("CPhysConvex"));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    alignas(16) unsigned char p2_raw[sizeof(convertconvexparams_t)] = {};
-    auto *p2_h = reinterpret_cast<convertconvexparams_t *>(p2_raw);
-    x86b_gptr p2_g = xb::arg(t, 2);
-    if (p2_g) fc_convertconvexparams_t_to_host(p2_g, p2_h);
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsCollision *>(self)->ConvertConvexToCollideParams((p0_g ? p0.data() : nullptr), (int)p1, *p2_h)), XB_TYPE("CPhysCollide")));
-        for (size_t i_ = 0; i_ < p0_n; ++i_) p0_g[i_] = xb::opaque_to_guest((const void *)(p0[i_]), XB_TYPE("CPhysConvex"));
-    XB_CATCH(t, "IPhysicsCollision::ConvertConvexToCollideParams")
-    return 12;
-}
-static uint32_t g2h_IPhysicsCollision_0_16(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::DestroyCollide", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::DestroyCollide", 4, xb::RET_NONE);
-    auto p0 = (CPhysCollide *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysCollide"));
-    XB_TRY
-        static_cast<::IPhysicsCollision *>(self)->DestroyCollide(p0);
-    XB_CATCH(t, "IPhysicsCollision::DestroyCollide")
-    return 4;
-}
-static uint32_t g2h_IPhysicsCollision_0_17(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::CollideSize", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::CollideSize", 4, xb::RET_U32);
-    auto p0 = (CPhysCollide *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysCollide"));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsCollision *>(self)->CollideSize(p0)));
-    XB_CATCH(t, "IPhysicsCollision::CollideSize")
-    return 4;
-}
-static uint32_t g2h_IPhysicsCollision_0_18(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::CollideWrite", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::CollideWrite", 12, xb::RET_U32);
-    auto *p0 = xb::gptr<char>(xb::arg(t, 0));
-    auto p1 = (CPhysCollide *)xb::opaque_to_host(xb::arg(t, 1), XB_TYPE("CPhysCollide"));
-    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsCollision *>(self)->CollideWrite(p0, p1, (bool)p2)));
-    XB_CATCH(t, "IPhysicsCollision::CollideWrite")
-    return 12;
-}
-static uint32_t g2h_IPhysicsCollision_0_19(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::UnserializeCollide", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::UnserializeCollide", 12, xb::RET_U32);
-    auto *p0 = xb::gptr<char>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsCollision *>(self)->UnserializeCollide(p0, (int)p1, (int)p2)), XB_TYPE("CPhysCollide")));
-    XB_CATCH(t, "IPhysicsCollision::UnserializeCollide")
-    return 12;
-}
-static uint32_t g2h_IPhysicsCollision_0_20(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::CollideVolume", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::CollideVolume", 4, xb::RET_FLOAT);
-    auto p0 = (CPhysCollide *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysCollide"));
-    XB_TRY
-        xb::ret_fp(t, (double)(static_cast<::IPhysicsCollision *>(self)->CollideVolume(p0)));
-    XB_CATCH(t, "IPhysicsCollision::CollideVolume")
-    return 4;
-}
-static uint32_t g2h_IPhysicsCollision_0_21(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::CollideSurfaceArea", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::CollideSurfaceArea", 4, xb::RET_FLOAT);
-    auto p0 = (CPhysCollide *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysCollide"));
-    XB_TRY
-        xb::ret_fp(t, (double)(static_cast<::IPhysicsCollision *>(self)->CollideSurfaceArea(p0)));
-    XB_CATCH(t, "IPhysicsCollision::CollideSurfaceArea")
-    return 4;
-}
-static uint32_t g2h_IPhysicsCollision_0_22(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::CollideGetExtent", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::CollideGetExtent", 20, xb::RET_SRET);
-    x86b_gptr sret = xb::arg(t, 0);
-    auto p0 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 1), XB_TYPE("CPhysCollide"));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 2));
-    auto *p2 = xb::gptr<const QAngle>(xb::arg(t, 3));
-    auto *p3 = xb::gptr<const Vector>(xb::arg(t, 4));
-    XB_TRY
-        { Vector r_ = static_cast<::IPhysicsCollision *>(self)->CollideGetExtent(p0, *p1, *p2, *p3); memcpy(x86b_host(sret), &r_, sizeof(r_)); xb::ret_u32(t, sret); }
-    XB_CATCH(t, "IPhysicsCollision::CollideGetExtent")
-    return 20;
-}
-static uint32_t g2h_IPhysicsCollision_0_23(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::CollideGetAABB", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::CollideGetAABB", 20, xb::RET_NONE);
-    auto *p0 = xb::gptr<Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<Vector>(xb::arg(t, 1));
-    auto p2 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 2), XB_TYPE("CPhysCollide"));
-    auto *p3 = xb::gptr<const Vector>(xb::arg(t, 3));
-    auto *p4 = xb::gptr<const QAngle>(xb::arg(t, 4));
-    XB_TRY
-        static_cast<::IPhysicsCollision *>(self)->CollideGetAABB(p0, p1, p2, *p3, *p4);
-    XB_CATCH(t, "IPhysicsCollision::CollideGetAABB")
-    return 20;
-}
-static uint32_t g2h_IPhysicsCollision_0_24(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::CollideGetMassCenter", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::CollideGetMassCenter", 8, xb::RET_NONE);
-    auto p0 = (CPhysCollide *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysCollide"));
-    auto *p1 = xb::gptr<Vector>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IPhysicsCollision *>(self)->CollideGetMassCenter(p0, p1);
-    XB_CATCH(t, "IPhysicsCollision::CollideGetMassCenter")
-    return 8;
-}
-static uint32_t g2h_IPhysicsCollision_0_25(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::CollideSetMassCenter", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::CollideSetMassCenter", 8, xb::RET_NONE);
-    auto p0 = (CPhysCollide *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysCollide"));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IPhysicsCollision *>(self)->CollideSetMassCenter(p0, *p1);
-    XB_CATCH(t, "IPhysicsCollision::CollideSetMassCenter")
-    return 8;
-}
-static uint32_t g2h_IPhysicsCollision_0_26(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::CollideGetOrthographicAreas", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::CollideGetOrthographicAreas", 8, xb::RET_SRET);
-    x86b_gptr sret = xb::arg(t, 0);
-    auto p0 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 1), XB_TYPE("CPhysCollide"));
-    XB_TRY
-        { Vector r_ = static_cast<::IPhysicsCollision *>(self)->CollideGetOrthographicAreas(p0); memcpy(x86b_host(sret), &r_, sizeof(r_)); xb::ret_u32(t, sret); }
-    XB_CATCH(t, "IPhysicsCollision::CollideGetOrthographicAreas")
-    return 8;
-}
-static uint32_t g2h_IPhysicsCollision_0_27(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::CollideSetOrthographicAreas", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::CollideSetOrthographicAreas", 8, xb::RET_NONE);
-    auto p0 = (CPhysCollide *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysCollide"));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IPhysicsCollision *>(self)->CollideSetOrthographicAreas(p0, *p1);
-    XB_CATCH(t, "IPhysicsCollision::CollideSetOrthographicAreas")
-    return 8;
-}
-static uint32_t g2h_IPhysicsCollision_0_28(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::CollideIndex", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::CollideIndex", 4, xb::RET_U32);
-    auto p0 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysCollide"));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsCollision *>(self)->CollideIndex(p0)));
-    XB_CATCH(t, "IPhysicsCollision::CollideIndex")
-    return 4;
-}
-static uint32_t g2h_IPhysicsCollision_0_29(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::BBoxToCollide", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::BBoxToCollide", 8, xb::RET_U32);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsCollision *>(self)->BBoxToCollide(*p0, *p1)), XB_TYPE("CPhysCollide")));
-    XB_CATCH(t, "IPhysicsCollision::BBoxToCollide")
-    return 8;
-}
-static uint32_t g2h_IPhysicsCollision_0_30(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::GetConvexesUsedInCollideable", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::GetConvexesUsedInCollideable", 12, xb::RET_U32);
-    auto p0 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysCollide"));
-    uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
-    size_t p1_n = p1_g ? (size_t)1 : 0;
-    xb::Temp<xb_id<CPhysConvex *>> p1(p1_n);
-    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = (xb_id<CPhysConvex *>)xb::opaque_to_host(p1_g[i_], XB_TYPE("CPhysConvex"));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsCollision *>(self)->GetConvexesUsedInCollideable(p0, (p1_g ? p1.data() : nullptr), (int)p2)));
-        for (size_t i_ = 0; i_ < p1_n; ++i_) p1_g[i_] = xb::opaque_to_guest((const void *)(p1[i_]), XB_TYPE("CPhysConvex"));
-    XB_CATCH(t, "IPhysicsCollision::GetConvexesUsedInCollideable")
-    return 12;
-}
-static uint32_t g2h_IPhysicsCollision_0_31(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::TraceBox", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::TraceBox", 28, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
-    auto p1 = (uint32_t)(xb::arg(t, 1));
-    auto *p2 = xb::to_host<::IConvexInfo>(xb::arg(t, 2), IF_IConvexInfo);
-    auto p3 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 3), XB_TYPE("CPhysCollide"));
-    auto *p4 = xb::gptr<const Vector>(xb::arg(t, 4));
-    auto *p5 = xb::gptr<const QAngle>(xb::arg(t, 5));
-    alignas(16) unsigned char p6_raw[sizeof(trace_t)] = {};
-    auto *p6_h = reinterpret_cast<trace_t *>(p6_raw);
-    x86b_gptr p6_g = xb::arg(t, 6);
-    if (p6_g) fc_CGameTrace_to_host(p6_g, p6_h);
-    XB_TRY
-        static_cast<::IPhysicsCollision *>(self)->TraceBox(*p0, (unsigned int)p1, p2, p3, *p4, *p5, (p6_g ? p6_h : nullptr));
-        if (p6_g) fc_CGameTrace_to_guest(p6_h, p6_g);
-    XB_CATCH(t, "IPhysicsCollision::TraceBox")
-    return 28;
-}
-static uint32_t g2h_IPhysicsCollision_0_32(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::TraceBox", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::TraceBox", 20, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
-    auto p1 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 1), XB_TYPE("CPhysCollide"));
-    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
-    auto *p3 = xb::gptr<const QAngle>(xb::arg(t, 3));
-    alignas(16) unsigned char p4_raw[sizeof(trace_t)] = {};
-    auto *p4_h = reinterpret_cast<trace_t *>(p4_raw);
-    x86b_gptr p4_g = xb::arg(t, 4);
-    if (p4_g) fc_CGameTrace_to_host(p4_g, p4_h);
-    XB_TRY
-        static_cast<::IPhysicsCollision *>(self)->TraceBox(*p0, p1, *p2, *p3, (p4_g ? p4_h : nullptr));
-        if (p4_g) fc_CGameTrace_to_guest(p4_h, p4_g);
-    XB_CATCH(t, "IPhysicsCollision::TraceBox")
-    return 20;
-}
-static uint32_t g2h_IPhysicsCollision_0_33(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::TraceBox", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::TraceBox", 32, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
-    auto *p3 = xb::gptr<const Vector>(xb::arg(t, 3));
-    auto p4 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 4), XB_TYPE("CPhysCollide"));
-    auto *p5 = xb::gptr<const Vector>(xb::arg(t, 5));
-    auto *p6 = xb::gptr<const QAngle>(xb::arg(t, 6));
-    alignas(16) unsigned char p7_raw[sizeof(trace_t)] = {};
-    auto *p7_h = reinterpret_cast<trace_t *>(p7_raw);
-    x86b_gptr p7_g = xb::arg(t, 7);
-    if (p7_g) fc_CGameTrace_to_host(p7_g, p7_h);
-    XB_TRY
-        static_cast<::IPhysicsCollision *>(self)->TraceBox(*p0, *p1, *p2, *p3, p4, *p5, *p6, (p7_g ? p7_h : nullptr));
-        if (p7_g) fc_CGameTrace_to_guest(p7_h, p7_g);
-    XB_CATCH(t, "IPhysicsCollision::TraceBox")
-    return 32;
-}
-static uint32_t g2h_IPhysicsCollision_0_34(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::TraceCollide", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::TraceCollide", 32, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto p2 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 2), XB_TYPE("CPhysCollide"));
-    auto *p3 = xb::gptr<const QAngle>(xb::arg(t, 3));
-    auto p4 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 4), XB_TYPE("CPhysCollide"));
-    auto *p5 = xb::gptr<const Vector>(xb::arg(t, 5));
-    auto *p6 = xb::gptr<const QAngle>(xb::arg(t, 6));
-    alignas(16) unsigned char p7_raw[sizeof(trace_t)] = {};
-    auto *p7_h = reinterpret_cast<trace_t *>(p7_raw);
-    x86b_gptr p7_g = xb::arg(t, 7);
-    if (p7_g) fc_CGameTrace_to_host(p7_g, p7_h);
-    XB_TRY
-        static_cast<::IPhysicsCollision *>(self)->TraceCollide(*p0, *p1, p2, *p3, p4, *p5, *p6, (p7_g ? p7_h : nullptr));
-        if (p7_g) fc_CGameTrace_to_guest(p7_h, p7_g);
-    XB_CATCH(t, "IPhysicsCollision::TraceCollide")
-    return 32;
-}
-static uint32_t g2h_IPhysicsCollision_0_35(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::IsBoxIntersectingCone", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::IsBoxIntersectingCone", 12, xb::RET_U32);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<const truncatedcone_t>(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IPhysicsCollision *>(self)->IsBoxIntersectingCone(*p0, *p1, *p2)) ? 1u : 0u);
-    XB_CATCH(t, "IPhysicsCollision::IsBoxIntersectingCone")
-    return 12;
-}
-static uint32_t g2h_IPhysicsCollision_0_36(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::VCollideLoad", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::VCollideLoad", 20, xb::RET_NONE);
-    auto *p0 = (vcollide_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("vcollide_t"));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    const char *p2 = xb::gptr<const char>(xb::arg(t, 2));
-    auto p3 = (int32_t)(xb::arg(t, 3));
-    auto p4 = ((xb::arg(t, 4)) & 0xff) != 0;
-    XB_TRY
-        static_cast<::IPhysicsCollision *>(self)->VCollideLoad(p0, (int)p1, (const char *)p2, (int)p3, (bool)p4);
-    XB_CATCH(t, "IPhysicsCollision::VCollideLoad")
-    return 20;
-}
-static uint32_t g2h_IPhysicsCollision_0_37(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::VCollideUnload", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::VCollideUnload", 4, xb::RET_NONE);
-    auto *p0 = (vcollide_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("vcollide_t"));
-    XB_TRY
-        static_cast<::IPhysicsCollision *>(self)->VCollideUnload(p0);
-    XB_CATCH(t, "IPhysicsCollision::VCollideUnload")
-    return 4;
-}
-static uint32_t g2h_IPhysicsCollision_0_38(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::VPhysicsKeyParserCreate", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::VPhysicsKeyParserCreate", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::IVPhysicsKeyParser *>(static_cast<const ::IVPhysicsKeyParser *>((static_cast<::IPhysicsCollision *>(self)->VPhysicsKeyParserCreate((const char *)p0)))), IF_IVPhysicsKeyParser));
-    XB_CATCH(t, "IPhysicsCollision::VPhysicsKeyParserCreate")
-    return 4;
-}
-static uint32_t g2h_IPhysicsCollision_0_39(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::VPhysicsKeyParserDestroy", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::VPhysicsKeyParserDestroy", 4, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IVPhysicsKeyParser>(xb::arg(t, 0), IF_IVPhysicsKeyParser);
-    XB_TRY
-        static_cast<::IPhysicsCollision *>(self)->VPhysicsKeyParserDestroy(p0);
-    XB_CATCH(t, "IPhysicsCollision::VPhysicsKeyParserDestroy")
-    xb::retire_native((void *)static_cast<::IVPhysicsKeyParser *>(p0), &IF_IVPhysicsKeyParser);
-    return 4;
-}
-static std::atomic<uint32_t> n_u_IPhysicsCollision_0_40{0};
-static const xb::UnsupportedInfo u_IPhysicsCollision_0_40 = {"IPhysicsCollision", "CreateDebugMesh", "param 1 outVerts (Vector **): pointer to pointer Vector ** needs an annotation", 40, 8, xb::RET_U32, false, &n_u_IPhysicsCollision_0_40};
-static uint32_t g2h_IPhysicsCollision_0_41(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::DestroyDebugMesh", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::DestroyDebugMesh", 8, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = xb::gptr<Vector>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IPhysicsCollision *>(self)->DestroyDebugMesh((int)p0, p1);
-    XB_CATCH(t, "IPhysicsCollision::DestroyDebugMesh")
-    return 8;
-}
-static uint32_t g2h_IPhysicsCollision_0_42(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::CreateQueryModel", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::CreateQueryModel", 4, xb::RET_U32);
-    auto p0 = (CPhysCollide *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysCollide"));
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::ICollisionQuery *>(static_cast<const ::ICollisionQuery *>((static_cast<::IPhysicsCollision *>(self)->CreateQueryModel(p0)))), IF_ICollisionQuery));
-    XB_CATCH(t, "IPhysicsCollision::CreateQueryModel")
-    return 4;
-}
-static uint32_t g2h_IPhysicsCollision_0_43(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::DestroyQueryModel", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::DestroyQueryModel", 4, xb::RET_NONE);
-    auto *p0 = xb::to_host<::ICollisionQuery>(xb::arg(t, 0), IF_ICollisionQuery);
-    XB_TRY
-        static_cast<::IPhysicsCollision *>(self)->DestroyQueryModel(p0);
-    XB_CATCH(t, "IPhysicsCollision::DestroyQueryModel")
-    xb::retire_native((void *)static_cast<::ICollisionQuery *>(p0), &IF_ICollisionQuery);
-    return 4;
-}
-static uint32_t g2h_IPhysicsCollision_0_44(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::ThreadContextCreate", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::ThreadContextCreate", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::IPhysicsCollision *>(static_cast<const ::IPhysicsCollision *>((static_cast<::IPhysicsCollision *>(self)->ThreadContextCreate()))), IF_IPhysicsCollision));
-    XB_CATCH(t, "IPhysicsCollision::ThreadContextCreate")
-    return 0;
-}
-static uint32_t g2h_IPhysicsCollision_0_45(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::ThreadContextDestroy", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::ThreadContextDestroy", 4, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IPhysicsCollision>(xb::arg(t, 0), IF_IPhysicsCollision);
-    XB_TRY
-        static_cast<::IPhysicsCollision *>(self)->ThreadContextDestroy(p0);
-    XB_CATCH(t, "IPhysicsCollision::ThreadContextDestroy")
-    return 4;
-}
-static uint32_t g2h_IPhysicsCollision_0_46(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::CreateVirtualMesh", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::CreateVirtualMesh", 4, xb::RET_U32);
-    auto *p0 = (const virtualmeshparams_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("virtualmeshparams_t"));
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsCollision *>(self)->CreateVirtualMesh(*p0)), XB_TYPE("CPhysCollide")));
-    XB_CATCH(t, "IPhysicsCollision::CreateVirtualMesh")
-    return 4;
-}
-static uint32_t g2h_IPhysicsCollision_0_47(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::SupportsVirtualMesh", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::SupportsVirtualMesh", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IPhysicsCollision *>(self)->SupportsVirtualMesh()) ? 1u : 0u);
-    XB_CATCH(t, "IPhysicsCollision::SupportsVirtualMesh")
-    return 0;
-}
-static uint32_t g2h_IPhysicsCollision_0_48(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::GetBBoxCacheSize", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::GetBBoxCacheSize", 8, xb::RET_U32);
-    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IPhysicsCollision *>(self)->GetBBoxCacheSize(p0, p1)) ? 1u : 0u);
-    XB_CATCH(t, "IPhysicsCollision::GetBBoxCacheSize")
-    return 8;
-}
-static uint32_t g2h_IPhysicsCollision_0_49(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::PolyhedronFromConvex", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::PolyhedronFromConvex", 8, xb::RET_U32);
-    auto p0 = (CPhysConvex *const)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysConvex"));
-    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsCollision *>(self)->PolyhedronFromConvex(p0, (bool)p1)), XB_TYPE("CPolyhedron")));
-    XB_CATCH(t, "IPhysicsCollision::PolyhedronFromConvex")
-    return 8;
-}
-static uint32_t g2h_IPhysicsCollision_0_50(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::OutputDebugInfo", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::OutputDebugInfo", 4, xb::RET_NONE);
-    auto p0 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysCollide"));
-    XB_TRY
-        static_cast<::IPhysicsCollision *>(self)->OutputDebugInfo(p0);
-    XB_CATCH(t, "IPhysicsCollision::OutputDebugInfo")
-    return 4;
-}
-static uint32_t g2h_IPhysicsCollision_0_51(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::ReadStat", false);
-    if (!self) return xb::bad_this(t, "IPhysicsCollision::ReadStat", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsCollision *>(self)->ReadStat((int)p0)));
-    XB_CATCH(t, "IPhysicsCollision::ReadStat")
-    return 4;
-}
-static const xb::GuestSlot kSlots_IPhysicsCollision_0[] = {
-    {xb::g2h_unsupported, &u_IPhysicsCollision_0_0, "IPhysicsCollision::~"},
-    {xb::g2h_unsupported, &u_IPhysicsCollision_0_1, "IPhysicsCollision::ConvexFromVerts"},
-    {g2h_IPhysicsCollision_0_2, nullptr, "IPhysicsCollision::ConvexFromPlanes"},
-    {g2h_IPhysicsCollision_0_3, nullptr, "IPhysicsCollision::ConvexVolume"},
-    {g2h_IPhysicsCollision_0_4, nullptr, "IPhysicsCollision::ConvexSurfaceArea"},
-    {g2h_IPhysicsCollision_0_5, nullptr, "IPhysicsCollision::SetConvexGameData"},
-    {g2h_IPhysicsCollision_0_6, nullptr, "IPhysicsCollision::ConvexFree"},
-    {g2h_IPhysicsCollision_0_7, nullptr, "IPhysicsCollision::BBoxToConvex"},
-    {g2h_IPhysicsCollision_0_8, nullptr, "IPhysicsCollision::ConvexFromConvexPolyhedron"},
-    {g2h_IPhysicsCollision_0_9, nullptr, "IPhysicsCollision::ConvexesFromConvexPolygon"},
-    {g2h_IPhysicsCollision_0_10, nullptr, "IPhysicsCollision::PolysoupCreate"},
-    {g2h_IPhysicsCollision_0_11, nullptr, "IPhysicsCollision::PolysoupDestroy"},
-    {g2h_IPhysicsCollision_0_12, nullptr, "IPhysicsCollision::PolysoupAddTriangle"},
-    {g2h_IPhysicsCollision_0_13, nullptr, "IPhysicsCollision::ConvertPolysoupToCollide"},
-    {g2h_IPhysicsCollision_0_14, nullptr, "IPhysicsCollision::ConvertConvexToCollide"},
-    {g2h_IPhysicsCollision_0_15, nullptr, "IPhysicsCollision::ConvertConvexToCollideParams"},
-    {g2h_IPhysicsCollision_0_16, nullptr, "IPhysicsCollision::DestroyCollide"},
-    {g2h_IPhysicsCollision_0_17, nullptr, "IPhysicsCollision::CollideSize"},
-    {g2h_IPhysicsCollision_0_18, nullptr, "IPhysicsCollision::CollideWrite"},
-    {g2h_IPhysicsCollision_0_19, nullptr, "IPhysicsCollision::UnserializeCollide"},
-    {g2h_IPhysicsCollision_0_20, nullptr, "IPhysicsCollision::CollideVolume"},
-    {g2h_IPhysicsCollision_0_21, nullptr, "IPhysicsCollision::CollideSurfaceArea"},
-    {g2h_IPhysicsCollision_0_22, nullptr, "IPhysicsCollision::CollideGetExtent"},
-    {g2h_IPhysicsCollision_0_23, nullptr, "IPhysicsCollision::CollideGetAABB"},
-    {g2h_IPhysicsCollision_0_24, nullptr, "IPhysicsCollision::CollideGetMassCenter"},
-    {g2h_IPhysicsCollision_0_25, nullptr, "IPhysicsCollision::CollideSetMassCenter"},
-    {g2h_IPhysicsCollision_0_26, nullptr, "IPhysicsCollision::CollideGetOrthographicAreas"},
-    {g2h_IPhysicsCollision_0_27, nullptr, "IPhysicsCollision::CollideSetOrthographicAreas"},
-    {g2h_IPhysicsCollision_0_28, nullptr, "IPhysicsCollision::CollideIndex"},
-    {g2h_IPhysicsCollision_0_29, nullptr, "IPhysicsCollision::BBoxToCollide"},
-    {g2h_IPhysicsCollision_0_30, nullptr, "IPhysicsCollision::GetConvexesUsedInCollideable"},
-    {g2h_IPhysicsCollision_0_31, nullptr, "IPhysicsCollision::TraceBox"},
-    {g2h_IPhysicsCollision_0_32, nullptr, "IPhysicsCollision::TraceBox"},
-    {g2h_IPhysicsCollision_0_33, nullptr, "IPhysicsCollision::TraceBox"},
-    {g2h_IPhysicsCollision_0_34, nullptr, "IPhysicsCollision::TraceCollide"},
-    {g2h_IPhysicsCollision_0_35, nullptr, "IPhysicsCollision::IsBoxIntersectingCone"},
-    {g2h_IPhysicsCollision_0_36, nullptr, "IPhysicsCollision::VCollideLoad"},
-    {g2h_IPhysicsCollision_0_37, nullptr, "IPhysicsCollision::VCollideUnload"},
-    {g2h_IPhysicsCollision_0_38, nullptr, "IPhysicsCollision::VPhysicsKeyParserCreate"},
-    {g2h_IPhysicsCollision_0_39, nullptr, "IPhysicsCollision::VPhysicsKeyParserDestroy"},
-    {xb::g2h_unsupported, &u_IPhysicsCollision_0_40, "IPhysicsCollision::CreateDebugMesh"},
-    {g2h_IPhysicsCollision_0_41, nullptr, "IPhysicsCollision::DestroyDebugMesh"},
-    {g2h_IPhysicsCollision_0_42, nullptr, "IPhysicsCollision::CreateQueryModel"},
-    {g2h_IPhysicsCollision_0_43, nullptr, "IPhysicsCollision::DestroyQueryModel"},
-    {g2h_IPhysicsCollision_0_44, nullptr, "IPhysicsCollision::ThreadContextCreate"},
-    {g2h_IPhysicsCollision_0_45, nullptr, "IPhysicsCollision::ThreadContextDestroy"},
-    {g2h_IPhysicsCollision_0_46, nullptr, "IPhysicsCollision::CreateVirtualMesh"},
-    {g2h_IPhysicsCollision_0_47, nullptr, "IPhysicsCollision::SupportsVirtualMesh"},
-    {g2h_IPhysicsCollision_0_48, nullptr, "IPhysicsCollision::GetBBoxCacheSize"},
-    {g2h_IPhysicsCollision_0_49, nullptr, "IPhysicsCollision::PolyhedronFromConvex"},
-    {g2h_IPhysicsCollision_0_50, nullptr, "IPhysicsCollision::OutputDebugInfo"},
-    {g2h_IPhysicsCollision_0_51, nullptr, "IPhysicsCollision::ReadStat"},
-};
-static const xb::GuestVTable kVT_IPhysicsCollision[] = {{0, 52, kSlots_IPhysicsCollision_0}};
-static xb::IfaceState kState_IPhysicsCollision;
-const xb::IfaceInfo IF_IPhysicsCollision = {"IPhysicsCollision", 4, 1, kVT_IPhysicsCollision, nullptr, nullptr, 0, nullptr, &kState_IPhysicsCollision};
 
 } // namespace xbgen

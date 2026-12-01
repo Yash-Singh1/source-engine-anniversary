@@ -186,3 +186,10 @@ class CBasePlayer;
 #include "iclientnetworkable.h"
 #include "ivoiceserver.h"
 #include "p4lib/ip4.h"
+// Interfaces engine methods return that were opaque without their declarations.
+#include "inetchannelinfo.h"
+#include "vphysics/collision_set.h"
+#include "bsptreedata.h"
+#include "ifilelist.h"
+#include "materialsystem/imorph.h"
+#include "ihltv.h"

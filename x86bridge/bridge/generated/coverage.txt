@@ -1,22 +1,19 @@
-interfaces bridged: 169 (g2h 117, h2g 101)
-g2h: 3573 methods: auto 2771, heuristic 267, annotated 376, unsupported 112, dtor 47
-h2g: 1545 methods: auto 1304, heuristic 106, annotated 86, unsupported 46, host-only 3
+interfaces bridged: 176 (g2h 123, h2g 105)
+g2h: 3623 methods: auto 2766, heuristic 303, annotated 427, unsupported 79, dtor 48
+h2g: 1561 methods: auto 1305, heuristic 112, annotated 95, unsupported 46, host-only 3
 top unsupported reasons:
-     54  mesh lock buffers need window storage
+     37  mesh lock buffers need window storage
       7  host method is private
-      7  CUtlBuffer with different layout: template CUtlMemory<unsigned char>
       6  uninstantiated template CUtlVector<ICollideable *>
-      6  pointer to size_t with different width
+      5  CUtlBuffer with different layout: template CUtlMemory<unsigned char>
       5  uninstantiated template CUtlVector<P4File_t>
+      5  pointer to size_t with different width
       4  CSteamID complete on one side only
       3  async request outlives the call; needs window storage
       3  CUtlVector<Vector> with different layout: template CUtlVector<Vector>
       3  polymorphic CTraceListData is not bridged
-      3  pointer to pointer FSAsyncControl_t * needs an annotation
       3  pointer to pointer char ** needs an annotation
-      3  pointer to pointer unsigned short ** needs an annotation
       3  mesh builder holds locked buffers
-      3  returns a pointer to FlashlightState_t (different layout)
       3  CSoundParametersInternal with different layout: template sound_interval_t<float16_with_ass
       2  polymorphic CMemoryFileBacking is not bridged
       2  char * without a size parameter needs an annotation
@@ -27,4 +24,7 @@ top unsupported reasons:
       2  returns a pointer to pointer const IPhysicsObject **
       2  physsaveparams_t with different layout: physsaveparams_t::pSave: polymorphic ISave is not 
       2  physrestoreparams_t with different layout: physrestoreparams_t::pRestore: polymorphic IRes
+      2  returns a pointer to FlashlightState_t (different layout)
+      2  DrawModelResults_t with different layout: template CUtlVectorFixed<IMaterial *, 8>
+      1  CUtlVector<CUtlString> with different layout: template CUtlVector<CUtlString>
 present on one side only: IHTMLChromeController, IReplaySystem

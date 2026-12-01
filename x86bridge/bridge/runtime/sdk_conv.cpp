@@ -111,9 +111,11 @@ x86b_gptr bfwrite_to_guest(xb::Call &c, bf_write *buf) {
 
 // ---- KeyValues --------------------------------------------------------------------------------
 #include "x86bridge_pe.h"
+#include <map>
 #include <mutex>
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 namespace xbsdk {
 namespace {
@@ -374,6 +376,17 @@ void fs_read_to_buffer(x86b_thread *t, IFileSystem *fs) {
     x86b_set_reg(t, X86B_EAX, ok && !(b->m_Error & CUtlBuffer_i386::PUT_OVERFLOW) ? 1 : 0);
 }
 
+// bool GetModelKeyValue(const model_t *model, CUtlBuffer &buf)
+void modelinfo_get_model_key_value(x86b_thread *t, IVModelInfo *info) {
+    static xb::TypeHooks *modelHooks = xb::type_hooks("model_t");
+    auto *model = static_cast<const model_t *>(xb::opaque_to_host(x86b_arg(t, 0), modelHooks));
+    auto *b = guestBuffer(x86b_arg(t, 1));
+    CUtlBuffer data(0, 0, nativeFlags(b));
+    const bool ok = info->GetModelKeyValue(model, data);
+    if (ok) appendToGuest(b, data);
+    x86b_set_reg(t, X86B_EAX, ok ? 1 : 0);
+}
+
 // bool WriteFile(const char *pFileName, const char *pPath, CUtlBuffer &buf)
 void fs_write_file(x86b_thread *t, IBaseFileSystem *fs) {
     auto *b = guestBuffer(x86b_arg(t, 2));
@@ -386,5 +399,485 @@ void fs_write_file(x86b_thread *t, IBaseFileSystem *fs) {
     const bool ok = fs->WriteFile(static_cast<const char *>(x86b_host(x86b_arg(t, 0))),
                                   static_cast<const char *>(x86b_host(x86b_arg(t, 1))), data);
     x86b_set_reg(t, X86B_EAX, ok ? 1 : 0);
+}
+} // namespace xbsdk
+
+// ---- engine memory the mod uses as its own --------------------------------------------------------
+namespace xbsdk {
+// void *PvAllocEntPrivateData(long cb): calloc on the engine side.
+void engine_alloc_ent_private_data(x86b_thread *t, IVEngineServer *) {
+    const uint32_t size = x86b_arg(t, 0);
+    x86b_set_reg(t, X86B_EAX, x86bp_heap_alloc(size ? size : 1, 1));
+}
+// void FreeEntPrivateData(void *pEntity)
+void engine_free_ent_private_data(x86b_thread *t, IVEngineServer *) {
+    if (const x86b_gptr g = x86b_arg(t, 0)) x86bp_heap_free(g);
+}
+// void *LockRenderData(int nSizeInBytes) / void UnlockRenderData(void *pData): the engine
+// keeps render data on a stack it releases when the last lock goes away; so do we, per thread.
+namespace {
+thread_local int t_renderLocks;
+thread_local std::vector<x86b_gptr> t_renderBlocks;
+} // namespace
+void render_lock_data(x86b_thread *t, IMatRenderContext *) {
+    const uint32_t size = x86b_arg(t, 0);
+    const x86b_gptr g = x86bp_heap_alloc(size ? size : 1, 0);
+    if (g) t_renderBlocks.push_back(g);
+    ++t_renderLocks;
+    x86b_set_reg(t, X86B_EAX, g);
+}
+void render_unlock_data(x86b_thread *, IMatRenderContext *) {
+    if (t_renderLocks > 0 && --t_renderLocks == 0) {
+        for (x86b_gptr g : t_renderBlocks) x86bp_heap_free(g);
+        t_renderBlocks.clear();
+    }
+}
+} // namespace xbsdk
+
+// ---- vcollide_t ---------------------------------------------------------------------------------
+namespace xbsdk {
+namespace {
+// i386 vcollide_t: solidCount:15 + isPacked:1 at 0, descSize 2, solids 4, pKeyValues 8.
+struct VCollide32 {
+    uint16_t count_packed, descSize;
+    uint32_t solids, keyValues;
+};
+static_assert(sizeof(VCollide32) == 12, "i386 vcollide_t");
+
+std::mutex g_vcollideLock;
+struct EngineCopy {
+    x86b_gptr guest;
+    CPhysCollide **solids;
+    int count;
+};
+std::unordered_map<const vcollide_t *, EngineCopy> g_engineVCollides; // engine record -> window copy
+std::unordered_map<x86b_gptr, const vcollide_t *> g_vcollideHost;     // window copy -> engine record
+std::unordered_map<x86b_gptr, vcollide_t *> g_modVCollides;           // mod record -> native data
+
+x86b_gptr solidToken(CPhysCollide *solid) {
+    static xb::TypeHooks *hooks = xb::type_hooks("CPhysCollide");
+    return xb::opaque_to_guest(solid, hooks);
+}
+
+void fillGuest(VCollide32 *d, const vcollide_t *s, x86b_gptr (*alloc)(size_t)) {
+    d->count_packed = uint16_t(s->solidCount | (s->isPacked << 15));
+    d->descSize = s->descSize;
+    d->solids = s->solidCount ? alloc(4 * s->solidCount) : 0;
+    for (int i = 0; i < s->solidCount; ++i)
+        static_cast<uint32_t *>(x86b_host(d->solids))[i] = solidToken(s->solids[i]);
+    d->keyValues = 0;
+    if (s->pKeyValues) {
+        size_t n = strlen(s->pKeyValues) + 1;
+        d->keyValues = alloc(n);
+        memcpy(x86b_host(d->keyValues), s->pKeyValues, n);
+    }
+}
+
+x86b_gptr windowAlloc(size_t n) { return x86b_guest(GuestWindow_Alloc(n)); }
+x86b_gptr heapAlloc(size_t n) { return x86bp_heap_alloc(n, 1); }
+
+x86b_gptr vcollideToGuest(const void *host) {
+    auto *s = static_cast<const vcollide_t *>(host);
+    if (x86b_gptr g = x86b_guest(s)) return g;
+    std::lock_guard guard(g_vcollideLock);
+    auto it = g_engineVCollides.find(s);
+    // A model reloaded at the same address gets a fresh copy.
+    if (it != g_engineVCollides.end() && it->second.solids == s->solids && it->second.count == s->solidCount)
+        return it->second.guest;
+    const x86b_gptr g = windowAlloc(sizeof(VCollide32));
+    fillGuest(static_cast<VCollide32 *>(x86b_host(g)), s, windowAlloc);
+    g_engineVCollides[s] = {g, s->solids, s->solidCount};
+    g_vcollideHost[g] = s;
+    return g;
+}
+
+void *vcollideToHost(x86b_gptr g) {
+    std::lock_guard guard(g_vcollideLock);
+    if (auto it = g_vcollideHost.find(g); it != g_vcollideHost.end()) return const_cast<vcollide_t *>(it->second);
+    if (auto it = g_modVCollides.find(g); it != g_modVCollides.end()) return it->second;
+    xb::log("vcollide_t: guest 0x%08x is neither an engine record nor one the mod loaded", g);
+    return nullptr;
+}
+} // namespace
+
+void install_vcollide_hooks() {
+    auto *h = xb::type_hooks("vcollide_t");
+    h->to_guest.store(vcollideToGuest);
+    h->to_host.store(vcollideToHost);
+}
+
+// void VCollideLoad(vcollide_t *pOutput, int solidCount, const char *pBuffer, int size, bool swap)
+void physics_vcollide_load(x86b_thread *t, IPhysicsCollision *collision) {
+    const x86b_gptr out = x86b_arg(t, 0);
+    auto *native = new vcollide_t{};
+    collision->VCollideLoad(native, int(x86b_arg(t, 1)), static_cast<const char *>(x86b_host(x86b_arg(t, 2))),
+                            int(x86b_arg(t, 3)), (x86b_arg(t, 4) & 0xff) != 0);
+    if (!out) {
+        collision->VCollideUnload(native);
+        delete native;
+        return;
+    }
+    fillGuest(static_cast<VCollide32 *>(x86b_host(out)), native, heapAlloc);
+    std::lock_guard guard(g_vcollideLock);
+    if (auto it = g_modVCollides.find(out); it != g_modVCollides.end()) {
+        collision->VCollideUnload(it->second);
+        delete it->second;
+    }
+    g_modVCollides[out] = native;
+}
+
+// void VCollideUnload(vcollide_t *pVCollide)
+void physics_vcollide_unload(x86b_thread *t, IPhysicsCollision *collision) {
+    const x86b_gptr g = x86b_arg(t, 0);
+    if (!g) return;
+    vcollide_t *native = nullptr;
+    {
+        std::lock_guard guard(g_vcollideLock);
+        auto it = g_modVCollides.find(g);
+        if (it == g_modVCollides.end()) {
+            xb::log("IPhysicsCollision::VCollideUnload: guest 0x%08x was not loaded by the mod", g);
+            return;
+        }
+        native = it->second;
+        g_modVCollides.erase(it);
+    }
+    auto *d = static_cast<VCollide32 *>(x86b_host(g));
+    if (d->solids) x86bp_heap_free(d->solids);
+    if (d->keyValues) x86bp_heap_free(d->keyValues);
+    memset(d, 0, sizeof(*d));
+    collision->VCollideUnload(native);
+    delete native;
+}
+} // namespace xbsdk
+
+// ---- void * records named by the engine -------------------------------------------------------------
+namespace xbsdk {
+// The guest copy is preceded by its table entry, for the copy back after the call.
+x86b_gptr typed_to_guest(xb::Call &c, void *host, const TypedRecord *table, bool out_only) {
+    if (!host) return 0;
+    if (x86b_gptr g = x86b_guest(host)) return g;
+    const char *type = GuestWindow_RecordType(host);
+    const TypedRecord *e = table;
+    while (e->name && (!type || strcmp(e->name, type) != 0)) ++e;
+    if (!e->name) {
+        static std::atomic<int> reported{0};
+        if (reported.fetch_add(1) < 16)
+            xb::log("void * record %p has no known type (%s); the mod gets an opaque value", host, type ? type : "unnamed");
+        return xb::opaque_to_guest(host);
+    }
+    const x86b_gptr block = xb::Scratch::alloc(8 + e->guest_size, 8);
+    memcpy(x86b_host(block), &e, sizeof(e));
+    const x86b_gptr g = block + 8;
+    if (out_only) memset(x86b_host(g), 0, e->guest_size);
+    else if (e->to_guest) e->to_guest(host, g);
+    else memcpy(x86b_host(g), host, e->guest_size);
+    c.after([](void *h, x86b_gptr guest) {
+        const TypedRecord *entry;
+        memcpy(&entry, x86b_host(guest - 8), sizeof(entry));
+        if (entry->to_host) entry->to_host(guest, h);
+        else memcpy(h, x86b_host(guest), entry->guest_size);
+    }, host, g);
+    return g;
+}
+} // namespace xbsdk
+
+// ---- CSoundParametersInternal -----------------------------------------------------------------------
+namespace xbsdk {
+namespace {
+// i386: m_pSoundNames 0, m_pConvertedNames 4, counts 8/10, then 16 bytes of plain fields.
+struct SoundParams32 {
+    uint32_t names, converted;
+    uint16_t nNames, nConverted;
+    uint8_t rest[16];
+};
+static_assert(sizeof(SoundParams32) == 28, "i386 CSoundParametersInternal");
+struct SoundCopy {
+    SoundParams32 *guest;
+    void *names, *converted;
+    int nNamesCap, nConvertedCap;
+};
+std::mutex g_soundLock;
+std::unordered_map<const void *, SoundCopy> g_soundCopies;
+
+// A SoundFile list: inline in the pointer field when there is one entry (as the SDK does).
+uint32_t soundFiles(const SoundFile *list, int count, void *&block, int &cap) {
+    if (count == 1) {
+        uint32_t inline_value;
+        memcpy(&inline_value, list, 4);
+        return inline_value;
+    }
+    if (count <= 0) return 0;
+    if (count > cap) {
+        GuestWindow_Free(block);
+        block = GuestWindow_Alloc(4 * size_t(count));
+        cap = count;
+    }
+    memcpy(block, list, 4 * size_t(count));
+    return GuestWindow_ToGuest(block);
+}
+} // namespace
+
+void sound_internal_parameters(x86b_thread *t, ISoundEmitterSystemBase *sounds) {
+    CSoundParametersInternal *p = sounds->InternalGetParametersForSound(int(x86b_arg(t, 0)));
+    if (!p) {
+        x86b_set_reg(t, X86B_EAX, 0);
+        return;
+    }
+    std::lock_guard guard(g_soundLock);
+    SoundCopy &c = g_soundCopies[p];
+    if (!c.guest) c.guest = static_cast<SoundParams32 *>(GuestWindow_Alloc(sizeof(SoundParams32)));
+    c.guest->nNames = uint16_t(p->NumSoundNames());
+    c.guest->nConverted = uint16_t(p->NumConvertedNames());
+    c.guest->names = soundFiles(p->GetSoundNames(), p->NumSoundNames(), c.names, c.nNamesCap);
+    c.guest->converted = soundFiles(p->GetConvertedNames(), p->NumConvertedNames(), c.converted, c.nConvertedCap);
+    // volume, soundlevel, pitch, channel, delay_msec, flags, reserved: same bytes after the
+    // two counts (host offset 20, guest offset 12).
+    memcpy(c.guest->rest, reinterpret_cast<const char *>(p) + 20, sizeof(c.guest->rest));
+    x86b_set_reg(t, X86B_EAX, GuestWindow_ToGuest(c.guest));
+}
+} // namespace xbsdk
+
+// ---- CCheckTransmitInfo -------------------------------------------------------------------------------
+namespace xbsdk {
+namespace {
+// i386: m_pClientEnt 0, m_PVS[8192] 4, m_nPVSSize 8196, m_pTransmitEdict 8200,
+// m_pTransmitAlways 8204, m_AreasNetworked 8208, m_Areas[8] 8212, m_AreaFloodNums[256] 8244,
+// m_nMapAreas 8500.
+struct CheckTransmit32 {
+    uint32_t clientEnt;
+    uint8_t pvs[8192];
+    int32_t pvsSize;
+    uint32_t transmitEdict, transmitAlways;
+    int32_t areasNetworked;
+    int32_t areas[8];
+    uint8_t areaFloodNums[256];
+    int32_t mapAreas;
+};
+static_assert(sizeof(CheckTransmit32) == 8504, "i386 CCheckTransmitInfo");
+constexpr size_t BitVecBytes = sizeof(CBitVec<MAX_EDICTS>);
+
+void fillCheckTransmit(CheckTransmit32 *d, const CCheckTransmitInfo *s, uint8_t *bits, x86b_gptr gbits) {
+    d->clientEnt = x86b_guest(s->m_pClientEnt);
+    static_assert(sizeof(s->m_PVS) == sizeof(d->pvs), "PVS size");
+    memcpy(d->pvs, s->m_PVS, sizeof(d->pvs));
+    d->pvsSize = s->m_nPVSSize;
+    d->transmitEdict = d->transmitAlways = 0;
+    if (s->m_pTransmitEdict) {
+        memcpy(bits, s->m_pTransmitEdict, BitVecBytes);
+        d->transmitEdict = gbits;
+    }
+    if (s->m_pTransmitAlways) {
+        memcpy(bits + BitVecBytes, s->m_pTransmitAlways, BitVecBytes);
+        d->transmitAlways = gbits + BitVecBytes;
+    }
+    d->areasNetworked = s->m_AreasNetworked;
+    memcpy(d->areas, s->m_Areas, sizeof(d->areas));
+    memcpy(d->areaFloodNums, s->m_AreaFloodNums, sizeof(d->areaFloodNums));
+    d->mapAreas = s->m_nMapAreas;
+}
+
+std::mutex g_prevLock;
+std::unordered_map<const CCheckTransmitInfo *, x86b_gptr> g_prevCopies;
+
+x86b_gptr checkTransmitToGuest(const void *host) {
+    auto *s = static_cast<const CCheckTransmitInfo *>(host);
+    if (x86b_gptr g = x86b_guest(s)) return g;
+    std::lock_guard guard(g_prevLock);
+    x86b_gptr &g = g_prevCopies[s];
+    if (!g) g = x86b_guest(GuestWindow_Alloc(sizeof(CheckTransmit32) + 2 * BitVecBytes));
+    fillCheckTransmit(static_cast<CheckTransmit32 *>(x86b_host(g)), s,
+                      static_cast<uint8_t *>(x86b_host(g + sizeof(CheckTransmit32))), g + sizeof(CheckTransmit32));
+    return g;
+}
+} // namespace
+
+x86b_gptr checktransmit_to_guest(xb::Call &c, CCheckTransmitInfo *info) {
+    if (!info) return 0;
+    if (x86b_gptr g = x86b_guest(info)) return g;
+    const x86b_gptr g = xb::Scratch::alloc(sizeof(CheckTransmit32) + 2 * BitVecBytes, 8);
+    fillCheckTransmit(static_cast<CheckTransmit32 *>(x86b_host(g)), info,
+                      static_cast<uint8_t *>(x86b_host(g + sizeof(CheckTransmit32))), g + sizeof(CheckTransmit32));
+    c.after([](void *host, x86b_gptr guest) {
+        auto *s = static_cast<CCheckTransmitInfo *>(host);
+        auto *d = static_cast<const CheckTransmit32 *>(x86b_host(guest));
+        if (s->m_pTransmitEdict && d->transmitEdict)
+            memcpy(s->m_pTransmitEdict, x86b_host(d->transmitEdict), BitVecBytes);
+        if (s->m_pTransmitAlways && d->transmitAlways)
+            memcpy(s->m_pTransmitAlways, x86b_host(d->transmitAlways), BitVecBytes);
+        s->m_AreasNetworked = d->areasNetworked;
+        memcpy(s->m_Areas, d->areas, sizeof(d->areas));
+    }, info, g);
+    return g;
+}
+
+void install_checktransmit_hooks() {
+    xb::type_hooks("CCheckTransmitInfo")->to_guest.store(checkTransmitToGuest);
+}
+} // namespace xbsdk
+
+// ---- autoplay lists and flashlight states ------------------------------------------------------------
+#include "xbgen.h"
+namespace xbsdk {
+namespace {
+std::mutex g_copyLock;
+struct ListCopy {
+    const unsigned short *source;
+    int count;
+    x86b_gptr guest;
+};
+std::unordered_map<const void *, ListCopy> g_autoplay;     // per studiohdr_t
+std::unordered_map<uint32_t, x86b_gptr> g_flashlights;      // per shadow handle
+} // namespace
+
+void modelinfo_get_autoplay_list(x86b_thread *t, IVModelInfo *info) {
+    auto *hdr = static_cast<const studiohdr_t *>(x86b_host(x86b_arg(t, 0)));
+    auto *out = static_cast<uint32_t *>(x86b_host(x86b_arg(t, 1)));
+    unsigned short *list = nullptr;
+    const int count = info->GetAutoplayList(hdr, &list);
+    if (out) {
+        uint32_t g = 0;
+        if (list && count > 0) {
+            std::lock_guard guard(g_copyLock);
+            ListCopy &c = g_autoplay[hdr];
+            if (c.source != list || c.count != count || !c.guest) {
+                if (c.guest) GuestWindow_Free(x86b_host(c.guest));
+                c = {list, count, x86b_guest(GuestWindow_Alloc(sizeof(unsigned short) * size_t(count)))};
+            }
+            memcpy(x86b_host(c.guest), list, sizeof(unsigned short) * size_t(count));
+            g = c.guest;
+        }
+        *out = g;
+    }
+    x86b_set_reg(t, X86B_EAX, uint32_t(count));
+}
+
+void shadow_get_flashlight_state(x86b_thread *t, IShadowMgr *shadows) {
+    const uint32_t handle = x86b_arg(t, 0);
+    const FlashlightState_t &state = shadows->GetFlashlightState(ShadowHandle_t(handle));
+    std::lock_guard guard(g_copyLock);
+    x86b_gptr &g = g_flashlights[handle];
+    if (!g) g = x86b_guest(GuestWindow_Alloc(256)); // the i386 record is 132 bytes
+    xbgen::fc_FlashlightState_t_to_guest(&state, g);
+    x86b_set_reg(t, X86B_EAX, g);
+}
+} // namespace xbsdk
+
+namespace xbsdk {
+namespace {
+struct ResourceCopy {
+    x86b_gptr guest;
+    size_t size;
+};
+std::map<std::pair<const ITexture *, uint32_t>, ResourceCopy> g_resources;
+} // namespace
+
+void texture_get_resource_data(x86b_thread *t, ITexture *texture) {
+    const uint32_t type = x86b_arg(t, 0);
+    auto *out = static_cast<uint32_t *>(x86b_host(x86b_arg(t, 1)));
+    size_t size = 0;
+    const void *data = texture->GetResourceData(type, &size);
+    x86b_gptr g = 0;
+    if (data && size) {
+        std::lock_guard guard(g_copyLock);
+        ResourceCopy &c = g_resources[{texture, type}];
+        if (!c.guest || c.size < size) {
+            if (c.guest) GuestWindow_Free(x86b_host(c.guest));
+            c = {x86b_guest(GuestWindow_Alloc(size)), size};
+        }
+        memcpy(x86b_host(c.guest), data, size);
+        g = c.guest;
+    }
+    if (out) *out = uint32_t(size);
+    x86b_set_reg(t, X86B_EAX, g);
+}
+} // namespace xbsdk
+
+namespace xbsdk {
+void render_get_area_bits(x86b_thread *t, IVRenderView *render) {
+    // [0] the pointer slot the mod reads, [4..] MAX_AREA_STATE_BYTES (32) of area bits.
+    static x86b_gptr block = x86b_guest(GuestWindow_Alloc(4 + 32));
+    unsigned char **bits = render->GetAreaBits();
+    auto *slot = static_cast<uint32_t *>(x86b_host(block));
+    if (bits && *bits) {
+        memcpy(x86b_host(block + 4), *bits, 32);
+        *slot = block + 4;
+    } else {
+        *slot = 0;
+    }
+    x86b_set_reg(t, X86B_EAX, bits ? block : 0);
+}
+} // namespace xbsdk
+
+namespace xbsdk {
+namespace {
+struct FlexLock {
+    float *weights = nullptr, *delayed = nullptr;
+    int count = 0;
+    x86b_gptr guest = 0;
+    int capacity = 0;
+};
+thread_local FlexLock t_flex;
+} // namespace
+
+void studio_lock_flex_weights(x86b_thread *t, IStudioRender *studio) {
+    const int count = int(x86b_arg(t, 0));
+    auto *outWeights = static_cast<uint32_t *>(x86b_host(x86b_arg(t, 1)));
+    auto *outDelayed = static_cast<uint32_t *>(x86b_host(x86b_arg(t, 2)));
+    FlexLock &f = t_flex;
+    f.weights = f.delayed = nullptr;
+    studio->LockFlexWeights(count, &f.weights, outDelayed ? &f.delayed : nullptr);
+    f.count = count;
+    if (count > f.capacity) {
+        if (f.guest) GuestWindow_Free(x86b_host(f.guest));
+        f.guest = x86b_guest(GuestWindow_Alloc(2 * sizeof(float) * size_t(count)));
+        f.capacity = count;
+    }
+    const size_t bytes = sizeof(float) * size_t(count);
+    if (f.weights && count) memcpy(x86b_host(f.guest), f.weights, bytes);
+    if (f.delayed && count) memcpy(x86b_host(f.guest + bytes), f.delayed, bytes);
+    if (outWeights) *outWeights = f.weights ? f.guest : 0;
+    if (outDelayed) *outDelayed = f.delayed ? f.guest + uint32_t(bytes) : 0;
+}
+
+void studio_unlock_flex_weights(x86b_thread *, IStudioRender *studio) {
+    FlexLock &f = t_flex;
+    const size_t bytes = sizeof(float) * size_t(f.count);
+    if (f.weights && f.count) memcpy(f.weights, x86b_host(f.guest), bytes);
+    if (f.delayed && f.count) memcpy(f.delayed, x86b_host(f.guest + bytes), bytes);
+    f.weights = f.delayed = nullptr;
+    studio->UnlockFlexWeights();
+}
+} // namespace xbsdk
+
+namespace xbsdk {
+namespace {
+struct ChildList {
+    CUtlVector_i386<uint32_t> *vec = nullptr;
+    uint32_t *items = nullptr;
+    int capacity = 0;
+};
+std::unordered_map<uint64_t, ChildList> g_children;
+} // namespace
+
+void panel_get_children(x86b_thread *t, ::vgui::IPanel *panels) {
+    const uint64_t panel = xb::handle_to_host(x86b_arg(t, 0), "vpanel");
+    CUtlVector<vgui::VPANEL> &children = panels->GetChildren(vgui::VPANEL(panel));
+    std::lock_guard guard(g_copyLock);
+    ChildList &c = g_children[panel];
+    if (!c.vec) c.vec = static_cast<CUtlVector_i386<uint32_t> *>(GuestWindow_Alloc(sizeof(CUtlVector_i386<uint32_t>)));
+    const int n = children.Count();
+    if (n > c.capacity) {
+        GuestWindow_Free(c.items);
+        c.capacity = n + 8;
+        c.items = static_cast<uint32_t *>(GuestWindow_Alloc(sizeof(uint32_t) * size_t(c.capacity)));
+    }
+    for (int i = 0; i < n; ++i) c.items[i] = xb::handle_to_guest(uint64_t(children[i]), "vpanel");
+    // An external buffer the mod never grows or frees (CUtlMemory::EXTERNAL_BUFFER_MARKER).
+    c.vec->m_Memory.m_pMemory = c.items;
+    c.vec->m_Memory.m_nAllocationCount = c.capacity;
+    c.vec->m_Memory.m_nGrowSize = -1;
+    c.vec->m_Size = n;
+    c.vec->m_pElements = c.items;
+    x86b_set_reg(t, X86B_EAX, x86b_guest(c.vec));
 }
 } // namespace xbsdk

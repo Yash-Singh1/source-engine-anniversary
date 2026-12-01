@@ -357,6 +357,20 @@ void *GuestWindow_Resolve( uint32 nGuest, const char *pType )
 	return nGuest && pResolver ? pResolver( nGuest, pType ) : NULL;
 }
 
+static thread_local const void *t_pNotedRecord;
+static thread_local const char *t_pNotedType;
+
+void GuestWindow_NoteRecord( const void *p, const char *pType )
+{
+	t_pNotedRecord = p;
+	t_pNotedType = pType;
+}
+
+const char *GuestWindow_RecordType( const void *p )
+{
+	return p && p == t_pNotedRecord ? t_pNotedType : NULL;
+}
+
 static GuestHeapFuncs_t s_GuestHeap;
 
 void GuestHeap_Install( const GuestHeapFuncs_t *pFuncs )

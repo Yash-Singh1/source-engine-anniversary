@@ -823,7 +823,7 @@ struct HP_IBaseClientDLL final : public ::IBaseClientDLL, public xb::HostProxy {
     }
     auto ReloadFilesInList(IFileList * a0) -> void override {
         xb::Call c(this, 0, 67, "IBaseClientDLL::ReloadFilesInList", false);
-        c.u32(xb::opaque_to_guest((const void *)a0, XB_TYPE("IFileList")));
+        c.u32(xb::to_guest(const_cast<::IFileList *>(static_cast<const ::IFileList *>(a0)), IF_IFileList));
         c.run(X86B_RET_NONE);
     }
     auto StartStatsReporting(HANDLE a0, bool a1) -> void override {

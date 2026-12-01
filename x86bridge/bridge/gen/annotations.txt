@@ -13,7 +13,7 @@
 # friends cross as their window body: install TypeHooks "ConVar" etc. (see the adapters doc).
 mirror CGlobalVars CGlobalVarsBase edict_t CBaseEdict CSharedEdictChangeInfo IChangeInfoAccessor
 mirror ConVar ConCommand ConCommandBase IConVar
-mirror CCheckTransmitInfo PVSInfo_t client_textmessage_t
+mirror PVSInfo_t client_textmessage_t
 mirror studiohdr_t studiohdr2_t virtualmodel_t vcollide_t surfacedata_t dlight_t
 mirror CSaveRestoreData datamap_t typedescription_t
 mirror SendTable SendProp ServerClass RecvTable RecvProp ClientClass
@@ -23,6 +23,7 @@ mirror CStandardSendProxies CStandardRecvProxies
 type CCommand* custom name=ccommand
 type bf_read* custom name=bfread
 type bf_write* custom name=bfwrite
+type CCheckTransmitInfo* custom name=checktransmit
 # Callee-allocated read buffers come from the mod's heap, so the mod can free them.
 IFileSystem::ReadFileEx method custom name=fs_read_file_ex
 IFileSystem::FreeOptimalReadBuffer method custom name=fs_free_optimal_read_buffer
@@ -30,6 +31,51 @@ IFileSystem::AllocOptimalReadBuffer method custom name=fs_alloc_optimal_read_buf
 IFileSystem::ReadFile method custom name=fs_read_file
 IFileSystem::ReadToBuffer method custom name=fs_read_to_buffer
 IFileSystem::WriteFile method custom name=fs_write_file
+IVModelInfo::GetModelKeyValue method custom name=modelinfo_get_model_key_value
+IVModelInfo::GetAutoplayList method custom name=modelinfo_get_autoplay_list
+IShadowMgr::GetFlashlightState method custom name=shadow_get_flashlight_state
+ITexture::GetResourceData method custom name=texture_get_resource_data
+IVRenderView::GetAreaBits method custom name=render_get_area_bits
+IVEngineServer::PvAllocEntPrivateData method custom name=engine_alloc_ent_private_data
+IVEngineServer::FreeEntPrivateData method custom name=engine_free_ent_private_data
+IMatRenderContext::LockRenderData method custom name=render_lock_data
+IPhysicsCollision::VCollideLoad method custom name=physics_vcollide_load
+ISoundEmitterSystemBase::InternalGetParametersForSound method custom name=sound_internal_parameters
+IPhysicsCollision::VCollideUnload method custom name=physics_vcollide_unload
+IMatRenderContext::UnlockRenderData method custom name=render_unlock_data
+# Records vphysics' key parser fills, passed to the mod's IVPhysicsKeyHandler as void *
+# (vphysics/vcollide_parse.cpp names them with GuestWindow_NoteRecord).
+IVPhysicsKeyHandler::SetDefaults #0 typed out=1 types=solid_t,fluid_t,constraint_ragdollparams_t,vehicleparams_t
+IVPhysicsKeyHandler::ParseKeyValue #0 typed types=solid_t,fluid_t,constraint_ragdollparams_t,vehicleparams_t
+# virtualgroup_t::cache holds an MDL handle, not a pointer.
+"IVModelInfo::FindModel(void *) const" #0 int
+"IVModelInfoClient::FindModel(void *) const" #0 int
+# The bone array of SetupWeights is not sized by the flex count that follows it.
+IClientRenderable::SetupWeights #0 podptr count=1
+# Parallel arrays sized by a later count.
+vgui::ISurface::DrawPolyLine #0 podptr count=#2
+vgui::ISurface::DrawPolyLine #1 podptr count=#2
+IVEngineServer::SetAreaPortalStates #0 podptr count=#2
+IVEngineServer::SetAreaPortalStates #1 podptr count=#2
+# Optional pointer to one light-cache handle (in, and out for SetStaticLighting).
+IVModelRender::CreateInstance #1 ptrarray count=1
+IVModelRender::SetStaticLighting #1 ptrarray count=1
+IMesh::LockMesh method custom name=mesh_lock
+IMesh::UnlockMesh method custom name=mesh_unlock
+"IMesh::ModifyBegin(int, int, int, int, MeshDesc_t &)" method custom name=mesh_modify_begin
+IMesh::ModifyBeginEx method custom name=mesh_modify_begin_ex
+"IMesh::ModifyEnd(MeshDesc_t &)" method custom name=mesh_modify_end
+"IVertexBuffer::Lock(int, bool, VertexDesc_t &)" method custom name=vertexbuffer_lock
+"IVertexBuffer::Unlock(int, VertexDesc_t &)" method custom name=vertexbuffer_unlock
+"IIndexBuffer::Lock(int, bool, IndexDesc_t &)" method custom name=indexbuffer_lock
+"IIndexBuffer::Unlock(int, IndexDesc_t &)" method custom name=indexbuffer_unlock
+"IIndexBuffer::ModifyBegin(bool, int, int, IndexDesc_t &)" method custom name=indexbuffer_modify_begin
+"IIndexBuffer::ModifyEnd(IndexDesc_t &)" method custom name=indexbuffer_modify_end
+vgui::IPanel::GetChildren method custom name=panel_get_children
+IStudioRender::LockFlexWeights method custom name=studio_lock_flex_weights
+IStudioRender::UnlockFlexWeights method custom name=studio_unlock_flex_weights
+# Out arrays sized by the object's own count.
+IPhysicsEnvironment::GetActiveObjects #0 ptrarray count=self.GetActiveObjectCount()
 # KeyValues trees are copied (the mod has its own symbol table); see KeyValuesConv.
 type KeyValues* kv mode=in
 vgui::IVGui::PostMessage #1 kv mode=own

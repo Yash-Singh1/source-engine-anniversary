@@ -14,6 +14,7 @@
 #include "tier0/guestwindow.h"
 #include "tier1/convar.h"
 #include "icvar.h"
+#include "tier1/convar_serverbounded.h"
 
 #include <mutex>
 #include <string>
@@ -28,6 +29,7 @@ x86b_gptr bfWriterToGuest(const void *host);
 }
 namespace xbabi {
 void install_datatable_hooks(); // datatables.cpp
+void install_model_hooks();     // models.cpp
 void note_game_object(const char *version, x86b_gptr guest);
 } // namespace xbabi
 
@@ -56,9 +58,10 @@ constexpr uint32_t SlotDispatch = 12;
 
 uint32_t guestBody(const ConCommandBase *p) { return GuestWindow_ToGuest(p->GetBody()); }
 
-class GuestConVar final : public ConVar {
+// Value changes run the mod's own code (its allocator, its change callback).
+template <class Base> class GuestConVarT : public Base {
 public:
-    explicit GuestConVar(ConCommandBaseBody *body, CVarDLLIdentifier_t id) : ConVar(body), m_id(id) {}
+    explicit GuestConVarT(ConCommandBaseBody *body, CVarDLLIdentifier_t id) : Base(body), m_id(id) {}
     bool IsCommand() const override { return false; }
     CVarDLLIdentifier_t GetDLLIdentifier() const override { return m_id; }
     void SetValue(const char *value) override {
@@ -97,6 +100,26 @@ private:
     }
     CVarDLLIdentifier_t m_id;
 };
+using GuestConVar = GuestConVarT<ConVar>;
+
+// ConVar_ServerBounded (cl_interp_ratio and friends): the engine calls its virtual GetFloat.
+// MSVC slots after ConVar's 16: 16 GetFloat, 17 GetInt, 18 GetBool.
+class GuestBoundedConVar final : public GuestConVarT<ConVar_ServerBounded> {
+public:
+    using GuestConVarT::GuestConVarT;
+    float GetFloat() const override {
+        xb::Call c(guestBody(this), 16u, "ConVar_ServerBounded::GetFloat");
+        return c.run(X86B_RET_FLOAT).f;
+    }
+    int GetInt() const override {
+        xb::Call c(guestBody(this), 17u, "ConVar_ServerBounded::GetInt");
+        return int(c.run(X86B_RET_U32).u32);
+    }
+    bool GetBool() const override {
+        xb::Call c(guestBody(this), 18u, "ConVar_ServerBounded::GetBool");
+        return (c.run(X86B_RET_U32).u32 & 0xff) != 0;
+    }
+};
 
 class GuestConCommand final : public ConCommand {
 public:
@@ -131,8 +154,10 @@ ConCommandBase *cvarForBody(uint32_t g) {
     const bool command = (isCommand.run(X86B_RET_U32).u32 & 0xff) != 0;
     xb::Call identifier(g, SlotGetDLLIdentifier, "ConCommandBase::GetDLLIdentifier");
     const auto id = CVarDLLIdentifier_t(identifier.run(X86B_RET_U32).u32);
-    ConCommandBase *native = command ? static_cast<ConCommandBase *>(new GuestConCommand(body, id))
-                                     : static_cast<ConCommandBase *>(new GuestConVar(body, id));
+    ConCommandBase *native;
+    if (command) native = new GuestConCommand(body, id);
+    else if (xb::guest_rtti_derives(g, ".?AVConVar_ServerBounded@@")) native = new GuestBoundedConVar(body, id);
+    else native = new GuestConVar(body, id);
     g_guestCvars.emplace(g, native);
     return native;
 }
@@ -226,6 +251,9 @@ XBABI_EXPORT int x86babi_attach(void) {
     installCvarHooks();
     GuestWindow_SetResolver(resolveGuest);
     xbabi::install_datatable_hooks();
+    xbsdk::install_vcollide_hooks();
+    xbsdk::install_checktransmit_hooks();
+    xbabi::install_model_hooks();
     xb::type_hooks("bf_write")->to_guest.store(bfWriterToGuest);
     x86bh_set_factory_adapter(factoryAdapter, nullptr);
     xb::log("interface adapters attached");

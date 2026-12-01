@@ -40,6 +40,7 @@ static const xb::IfaceInfo *const kByName[] = {
     &IF_IEngineTrace,
     &IF_IEngineVGui,
     &IF_IEntityEnumerator,
+    &IF_IFileList,
     &IF_IFileSystem,
     &IF_IG15,
     &IF_IGameClientExports,
@@ -49,6 +50,7 @@ static const xb::IfaceInfo *const kByName[] = {
     &IF_IGameUI,
     &IF_IGameUIFuncs,
     &IF_IHLTVDirector,
+    &IF_IHLTVServer,
     &IF_IHandleEntity,
     &IF_IHaptics,
     &IF_IIndexBuffer,
@@ -67,7 +69,9 @@ static const xb::IfaceInfo *const kByName[] = {
     &IF_IMaterialVar,
     &IF_IMesh,
     &IF_IModelLoadCallback,
+    &IF_IMorph,
     &IF_IMotionEvent,
+    &IF_INetChannelInfo,
     &IF_INetworkStringTable,
     &IF_INetworkStringTableContainer,
     &IF_IP4,
@@ -78,6 +82,7 @@ static const xb::IfaceInfo *const kByName[] = {
     &IF_IPhysicsCollision,
     &IF_IPhysicsCollisionData,
     &IF_IPhysicsCollisionEvent,
+    &IF_IPhysicsCollisionSet,
     &IF_IPhysicsCollisionSolver,
     &IF_IPhysicsConstraint,
     &IF_IPhysicsConstraintEvent,
@@ -128,7 +133,9 @@ static const xb::IfaceInfo *const kByName[] = {
     &IF_IShadowMgr,
     &IF_ISoundEmitterSystemBase,
     &IF_ISourceVirtualReality,
+    &IF_ISpatialLeafEnumerator,
     &IF_ISpatialPartition,
+    &IF_ISpatialQuery,
     &IF_IStaticPropMgrClient,
     &IF_IStaticPropMgrServer,
     &IF_IStudioRender,
@@ -268,5 +275,8 @@ static const xb::VersionEntry kVersions[] = {
     {"VSERVERTOOLS002", &IF_IServerTools},
     {"VSERVERCHOREOTOOLS001", &IF_IServerChoreoTools},
     {nullptr, nullptr}};
-void register_versions() { xb::register_versions(kVersions, sizeof(kVersions) / sizeof(kVersions[0]) - 1); }
+void register_versions() {
+    xb::register_versions(kVersions, sizeof(kVersions) / sizeof(kVersions[0]) - 1);
+    xb::register_ifaces(kByName, sizeof(kByName) / sizeof(kByName[0]));
+}
 } // namespace xbgen

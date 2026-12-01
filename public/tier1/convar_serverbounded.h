@@ -35,6 +35,13 @@ public:
 	ConVar_ServerBounded( char const *pName, char const *pDefaultValue, int flags, char const *pHelpString, bool bMin, float fMin, bool bMax, float fMax )
 		: ConVar( pName, pDefaultValue, flags, pHelpString, bMin, fMin, bMax, fMax ) {}
 
+#ifdef GUESTWINDOW_REFS
+protected:
+	// A native stand-in for a 32-bit mod's bounded ConVar (x86bridge); see ConVar.
+	explicit ConVar_ServerBounded( ConCommandBaseBody *pGuestBody ) : ConVar( pGuestBody ) {}
+public:
+#endif
+
 	// You must implement GetFloat.
 	virtual float GetFloat() const = 0;
 	

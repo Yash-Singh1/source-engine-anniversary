@@ -66,6 +66,13 @@ typedef void *( *GuestWindowResolveFn )( uint32 nGuest, const char *pType );
 PLATFORM_INTERFACE void GuestWindow_SetResolver( GuestWindowResolveFn pResolver );
 PLATFORM_INTERFACE void *GuestWindow_Resolve( uint32 nGuest, const char *pType );
 
+// Engine code about to hand an untyped pointer to mod code names the record it
+// points to ("solid_t"), so the bridge can convert it. One note per thread;
+// CGuestWindowRecordNote scopes it. GuestWindow_RecordType( p ) returns the
+// type noted for p, or NULL.
+PLATFORM_INTERFACE void GuestWindow_NoteRecord( const void *p, const char *pType );
+PLATFORM_INTERFACE const char *GuestWindow_RecordType( const void *p );
+
 // The guest range of tier0's arena, [*pStart, *pEnd). The bridge marks it as
 // taken so guest allocations never land there.
 PLATFORM_INTERFACE void GuestWindow_ArenaRange( uint32 *pStart, uint32 *pEnd );
@@ -85,6 +92,13 @@ inline void *GuestWindow_ToHost( uint32 g )
 	return g ? g_pGuestWindowBase + g : NULL;
 }
 
+class CGuestWindowRecordNote
+{
+public:
+	CGuestWindowRecordNote( const void *p, const char *pType ) { GuestWindow_NoteRecord( p, pType ); }
+	~CGuestWindowRecordNote() { GuestWindow_NoteRecord( NULL, NULL ); }
+};
+
 #else // 32-bit: the address space is the window
 
 #include <stdlib.h>
@@ -98,6 +112,11 @@ inline const char *GuestWindow_String( const char *pString ) { return pString; }
 inline bool GuestWindow_Contains( const void * ) { return true; }
 inline uint32 GuestWindow_ToGuest( const void *p ) { return (uint32)(uintp)p; }
 inline void *GuestWindow_ToHost( uint32 g ) { return (void *)(uintp)g; }
+class CGuestWindowRecordNote
+{
+public:
+	CGuestWindowRecordNote( const void *, const char * ) {}
+};
 
 #endif // GUESTWINDOW_REFS
 

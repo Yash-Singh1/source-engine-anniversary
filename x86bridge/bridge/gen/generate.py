@@ -541,6 +541,28 @@ class KeyValuesConv(PtrConv):
         return [], 'X86B_RET_U32', 'xbsdk::kv_to_host_cached(r.u32)'
 
 
+class TypedVoidConv(PtrConv):
+    """void * whose record type the engine names at run time (tier0 GuestWindow_NoteRecord):
+    the candidates are listed in the annotation; the record is converted into scratch for the
+    guest and back after the call (runtime/sdk_conv.cpp typed_to_guest). Window pointers pass."""
+
+    def __init__(self, g, h, entries, out):
+        super().__init__(g, h)
+        self.entries = entries  # [(name, gsize, hsize, rid or None)]
+        self.out = out          # the callee only fills the record: the guest starts from zeros
+
+    def g2h_param(self, ctx, i, var):
+        return [f'void *{var} = x86b_host(xb::arg(t, {i}));'], var, 1
+
+    def h2g_param(self, ctx, var):
+        rows = []
+        for name, gsize, hsize, rid in self.entries:
+            conv = f'fc_{rid}_to_guest, fc_{rid}_to_host' if rid else 'nullptr, nullptr'
+            rows.append(f'{{{cstr(name)}, {gsize}, {hsize}, {conv}}}')
+        return [f'static const xbsdk::TypedRecord {var}_t[] = {{{", ".join(rows)}, {{nullptr, 0, 0, nullptr, nullptr}}}};',
+                f'c.u32(xbsdk::typed_to_guest(c, (void *){var}, {var}_t, {str(self.out).lower()}));']
+
+
 class IntLikeConv(Conv):
     """Class wrapping one 32-bit integer whose host width differs (CBaseHandle), or a plain
     integer typedef wider on the host (vgui::HFont), including by reference."""
@@ -884,6 +906,10 @@ class VoidConv(Conv):
 
 
 SIZE_NAME = re.compile(r'(max|len|size|count|bytes|buflen|nchars|cch|cb)', re.I)
+# Element counts after a pointer to plain values: nEdicts, count, numVerts, nPoints.
+COUNT_NAME = re.compile(r'^(n[A-Z_]|num|count|cnt|iCount)|[Cc]ount|Num[A-Z]')
+NOT_COUNT_NAME = re.compile(r'(level|index|flag|mask|mode|type|priority|frame|face|mip|node|id$)', re.I)
+BYTE_COUNT_NAME = re.compile(r'(size|bytes|len)', re.I)  # a count only of 1-byte elements
 
 
 class Classifier:
@@ -998,10 +1024,14 @@ class Classifier:
         if pk in ('bool', 'int', 'float', 'double'):
             if gp.get('size') != hp.get('size'):
                 raise Unsupported(f'pointer to {hp["spelling"]} with different width')
-            return PodPtrConv(g, h, None, const)
+            return self.pod_array(g, h, ctx, ret, const)
         if pk == 'record':
             rec = gp['record']
             hrec = hp.get('record')
+            if rec.endswith('__'):
+                # DECLARE_POINTER_HANDLE( X ): an index or cookie typed as a pointer to a dummy
+                # struct; never dereferenced, so it crosses as an opaque value.
+                return OpaqueConv(g, h)
             if rec in self.ann.mirror or hrec in self.ann.mirror:
                 return MirrorConv(g, h)
             if gp.get('dynamic') or hp.get('dynamic') or rec in self.known_dynamic:
@@ -1013,7 +1043,7 @@ class Classifier:
                     raise Unsupported(f'uninstantiated template {rec}')
                 return OpaqueConv(g, h)
             if gp.get('complete') and hp.get('complete') and self.layouts.identical(rec, hrec):
-                return PodPtrConv(g, h, None, const)
+                return self.pod_array(g, h, ctx, ret, const)
             if not gp.get('complete') or not hp.get('complete'):
                 raise Unsupported(f'{rec} complete on one side only')
             if ret:
@@ -1024,6 +1054,17 @@ class Classifier:
         if pk == 'fnptr':
             raise Unsupported(f'pointer to function pointer {h["spelling"]}')
         raise Unsupported(f'pointer to {pk}')
+
+    def pod_array(self, g, h, ctx, ret, const):
+        """Pointer to plain values: one element, or as many as an element-count parameter that
+        follows it says (const unsigned short *pEdictIndices, int nEdicts)."""
+        if not ret and h['kind'] == 'ptr':
+            n = ctx.next_count_param(g.get('pointee', {}).get('size', 0))
+            if n:
+                conv = PodPtrConv(g, h, n, const)
+                conv.heuristic = True
+                return conv
+        return PodPtrConv(g, h, None, const)
 
     def fieldcopy(self, g, h, rec, byval):
         fid, info = self.records(rec)
@@ -1051,6 +1092,9 @@ class Classifier:
             elif rec in self.ann.mirror:
                 raise Unsupported(f'array of mirrored {rec} pointers')
             elif not target_g.get('complete') and not target_h.get('complete') and '<' not in rec:
+                elem = ('opaque', hooks_expr(inner_h))
+            elif rec.endswith('__'):
+                # DECLARE_POINTER_HANDLE( X ): struct X__ { int unused; } *X, a handle value.
                 elem = ('opaque', hooks_expr(inner_h))
         elif k == 'void':
             elem = ('opaque', 'nullptr')
@@ -1101,6 +1145,20 @@ class Classifier:
             return CustomConv(g, h, args['name'])
         if policy == 'kv':
             return KeyValuesConv(g, h, args.get('mode', 'in'))
+        if policy == 'typed':
+            entries = []
+            for name in args.get('types', '').split(','):
+                gr, hr = self.ghost['records'].get(name), self.hhost['records'].get(name)
+                if not gr or not hr:
+                    raise Unsupported(f'typed: no layout for {name} (add its header to sdk_headers.h)')
+                if self.layouts.identical(name):
+                    entries.append((name, gr['size'], hr['size'], None))
+                    continue
+                rid, info = self.records(name)
+                if isinstance(info, str):
+                    raise Unsupported(f'typed: {name}: {info}')
+                entries.append((name, gr['size'], hr['size'], rid))
+            return TypedVoidConv(g, h, entries, args.get('out') == '1')
         if policy == 'intlike':
             return IntLikeConv(g, h, args.get('get', ''))
         if policy == 'ptrarray':
@@ -1147,9 +1205,29 @@ class MethodCtx:
                 return (nxt, p['name'])
         return None
 
+    def next_count_param(self, elem_size=0):
+        """An int right after (or before) this parameter named like an element count, else None.
+        Byte sizes count only arrays of 1-byte elements."""
+        if self.index is None:
+            return None
+        for nxt in (self.index + 1, self.index - 1):  # (T *p, int n) or (int n, T *p)
+            if 0 <= nxt < len(self.params):
+                p = self.params[nxt]
+                name = p['name']
+                if p['type']['kind'] != 'int' or NOT_COUNT_NAME.search(name):
+                    continue
+                if BYTE_COUNT_NAME.search(name) and elem_size != 1:
+                    continue
+                if COUNT_NAME.search(name) or (elem_size == 1 and BYTE_COUNT_NAME.search(name)):
+                    return (nxt, name)
+        return None
+
     def param_ref(self, spec):
         if spec.isdigit():
             return ('const', spec)
+        if spec.startswith('self.'):
+            # A call on the object itself (the callee's own count: GetActiveObjectCount()).
+            return ('self', spec[5:])
         if spec.startswith('#'):
             i = int(spec[1:])
             return (i, self.params[i]['name'])
@@ -1166,6 +1244,8 @@ class MethodCtx:
             return '1'
         if ref[0] == 'const':
             return ref[1]
+        if ref[0] == 'self':
+            return f'(int)(self->{ref[1]})' if self.direction == 'g2h' else f'(int)(this->{ref[1]})'
         if self.dword_index is not None:
             return f'(int32_t)xb::arg(t, {self.dword_index[ref[0]]})'
         return f'{self.var_prefix}{ref[0]}'
@@ -1341,8 +1421,10 @@ class Generator:
         try:
             ret = cls.classify(gm['ret'], hm['ret'], ctx, param_pol.get('ret'), ret=True)
         except Unsupported as e:
-            raise Unsupported(f'return {hm["ret"]["spelling"]}: {e}')
-        if isinstance(ret, (BufConv, WBufConv, SkipConv)):
+            if 'custom' not in method_ann or direction != 'g2h':
+                raise Unsupported(f'return {hm["ret"]["spelling"]}: {e}')
+            ret = SkipConv(gm['ret'], hm['ret'])  # the hand-written body sets EAX itself
+        if isinstance(ret, (BufConv, WBufConv, SkipConv)) and 'custom' not in method_ann:
             raise Unsupported('buffer policy on a return value')
         annotated |= ret.annotated or 'ret' in param_pol
         heuristic |= ret.heuristic
@@ -1471,7 +1553,10 @@ class Generator:
             for v in versions:
                 lines.append(f'    {{{cstr(v)}, &IF_{mangle(n)}}},')
         lines.append('    {nullptr, nullptr}};')
-        lines.append('void register_versions() { xb::register_versions(kVersions, sizeof(kVersions) / sizeof(kVersions[0]) - 1); }')
+        lines.append('void register_versions() {')
+        lines.append('    xb::register_versions(kVersions, sizeof(kVersions) / sizeof(kVersions[0]) - 1);')
+        lines.append('    xb::register_ifaces(kByName, sizeof(kByName) / sizeof(kByName[0]));')
+        lines.append('}')
         lines.append(f'}} // namespace {self.ns}')
         return '\n'.join(lines) + '\n'
 

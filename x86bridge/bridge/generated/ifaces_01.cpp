@@ -919,7 +919,7 @@ struct HP_IClientEntity final : public ::IClientEntity, public xb::HostProxy {
     }
     auto SetupBones(matrix3x4_t * a0, int a1, int a2, float a3) -> bool override {
         xb::Call c(this, 4, 16, "IClientEntity::SetupBones", false);
-        c.ptr(c.inout((void *)a0, sizeof(matrix3x4_t) * (size_t)(1)));
+        c.ptr(c.inout((void *)a0, sizeof(matrix3x4_t) * (size_t)(a1)));
         c.u32((uint32_t)a1);
         c.u32((uint32_t)a2);
         c.f32((float)a3);
@@ -931,7 +931,7 @@ struct HP_IClientEntity final : public ::IClientEntity, public xb::HostProxy {
         xb::Call c(this, 4, 17, "IClientEntity::SetupWeights", false);
         c.ptr(c.in((const void *)a0, sizeof(const matrix3x4_t) * (size_t)(1)));
         c.u32((uint32_t)a1);
-        c.ptr(c.inout((void *)a2, sizeof(float) * (size_t)(1)));
+        c.ptr(c.inout((void *)a2, sizeof(float) * (size_t)(a1)));
         c.ptr(c.inout((void *)a3, sizeof(float) * (size_t)(1)));
         c.run(X86B_RET_NONE);
     }
@@ -1275,7 +1275,7 @@ struct HP_IClientLeafSystemEngine final : public ::IClientLeafSystemEngine, publ
         xb::Call c(this, 0, 2, "IClientLeafSystemEngine::AddRenderableToLeaves", false);
         c.u32((uint32_t)a0);
         c.u32((uint32_t)a1);
-        c.ptr(c.inout((void *)a2, sizeof(unsigned short) * (size_t)(1)));
+        c.ptr(c.inout((void *)a2, sizeof(unsigned short) * (size_t)(a1)));
         c.run(X86B_RET_NONE);
     }
     auto ChangeRenderableRenderGroup(ClientRenderHandle_t a0, RenderGroup_t a1) -> void override {
@@ -2035,7 +2035,7 @@ struct HP_IClientRenderable final : public ::IClientRenderable, public xb::HostP
     }
     auto SetupBones(matrix3x4_t * a0, int a1, int a2, float a3) -> bool override {
         xb::Call c(this, 0, 16, "IClientRenderable::SetupBones", false);
-        c.ptr(c.inout((void *)a0, sizeof(matrix3x4_t) * (size_t)(1)));
+        c.ptr(c.inout((void *)a0, sizeof(matrix3x4_t) * (size_t)(a1)));
         c.u32((uint32_t)a1);
         c.u32((uint32_t)a2);
         c.f32((float)a3);
@@ -2047,7 +2047,7 @@ struct HP_IClientRenderable final : public ::IClientRenderable, public xb::HostP
         xb::Call c(this, 0, 17, "IClientRenderable::SetupWeights", false);
         c.ptr(c.in((const void *)a0, sizeof(const matrix3x4_t) * (size_t)(1)));
         c.u32((uint32_t)a1);
-        c.ptr(c.inout((void *)a2, sizeof(float) * (size_t)(1)));
+        c.ptr(c.inout((void *)a2, sizeof(float) * (size_t)(a1)));
         c.ptr(c.inout((void *)a3, sizeof(float) * (size_t)(1)));
         c.run(X86B_RET_NONE);
     }

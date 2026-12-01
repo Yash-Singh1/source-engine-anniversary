@@ -2663,6 +2663,9 @@ void heapNew(x86b_gptr pointer, size_t size, size_t bytes, bool clear) {
 
 x86b_gptr heapAlloc(size_t bytes, bool clear) {
     if (bytes > 0xfffe0000) return 0;
+    // X86BP_HEAP_CLEAR=1: every block starts zeroed (diagnoses reads of uninitialized memory).
+    static const bool clearAll = [] { const char *v = getenv("X86BP_HEAP_CLEAR"); return v && *v == '1'; }();
+    clear = clear || clearAll;
     auto size = (std::max<size_t>(1, bytes) + 15) & ~size_t(15);
     std::lock_guard lock(heapLock);
     if (size <= SmallBlockLimit) {

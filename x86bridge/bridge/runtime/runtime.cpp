@@ -2,6 +2,8 @@
 #include "xb.h"
 
 #include <dlfcn.h>
+#include <mach/mach.h>
+#include <mach/mach_vm.h>
 #include <mutex>
 #include <shared_mutex>
 #include <stdarg.h>
@@ -33,6 +35,53 @@ void log(const char *fmt, ...) {
 
 void describe_guest(x86b_gptr address, char *out, size_t length) {
     if (!x86b_symbolize(address, out, length)) snprintf(out, length, "guest:0x%08x", address);
+}
+
+// Read guest memory that may be unmapped or protected (uninitialized out records) without
+// faulting.
+static bool guest_read(x86b_gptr g, void *out, size_t size) {
+    if (!g) return false;
+    mach_vm_size_t got = 0;
+    return mach_vm_read_overwrite(mach_task_self(), mach_vm_address_t(uintptr_t(x86b_host(g))), size,
+                                  mach_vm_address_t(uintptr_t(out)), &got) == KERN_SUCCESS && got == size;
+}
+
+// MSVC RTTI type names of a guest object's class and all its bases, empty without RTTI.
+// vftable[-1] -> CompleteObjectLocator { sig, offset, cdOffset, pTypeDescriptor, pClassDescriptor }
+// ClassHierarchyDescriptor { sig, attributes, numBaseClasses, pBaseClassArray }
+// BaseClassDescriptor { pTypeDescriptor, ... }; TypeDescriptor { pVFTable, spare, name[] }
+static std::vector<std::string> guest_rtti_bases(x86b_gptr object) {
+    std::vector<std::string> names;
+    // Every RTTI record lives inside a loaded module image; read nothing else.
+    auto in_module = [](x86b_gptr g) {
+        char where[8];
+        return g && x86b_symbolize(g, where, sizeof(where)) && x86b_symbolize(g + 3, where, sizeof(where));
+    };
+    auto word = [&](x86b_gptr g) -> uint32_t {
+        uint32_t v = 0;
+        if (in_module(g)) memcpy(&v, x86b_host(g), 4);
+        return v;
+    };
+    // The object is a live guest object (heap or static); its vftable must be in a module.
+    x86b_gptr vtable = 0;
+    if (!guest_read(object, &vtable, 4) || !in_module(vtable)) return names;
+    const x86b_gptr locator = vtable ? word(vtable - 4) : 0;
+    const x86b_gptr hierarchy = locator ? word(locator + 16) : 0;
+    if (!hierarchy) return names;
+    const uint32_t count = word(hierarchy + 8);
+    const x86b_gptr bases = word(hierarchy + 12);
+    for (uint32_t i = 0; i < count && i < 64 && bases; ++i) {
+        const x86b_gptr type = word(word(bases + 4 * i));
+        if (type && in_module(type + 8)) names.emplace_back(static_cast<const char *>(x86b_host(type + 8)), 0, 255);
+    }
+    for (auto &n : names) n = n.c_str(); // stop at the terminator
+    return names;
+}
+
+bool guest_rtti_derives(x86b_gptr object, const char *mangled) {
+    for (const auto &n : guest_rtti_bases(object))
+        if (n == mangled) return true;
+    return false;
 }
 
 void describe_host(const void *address, char *out, size_t length) {
@@ -267,9 +316,81 @@ x86b_gptr guest_of(void *host, const IfaceInfo *iface, const char *version) {
     return g;
 }
 
+// Every generated interface, for choosing the most derived host proxy of a guest object.
+static const IfaceInfo *const *g_all_ifaces;
+static size_t g_all_iface_count;
+void register_ifaces(const IfaceInfo *const *list, size_t count) {
+    g_all_ifaces = list;
+    g_all_iface_count = count;
+}
+
+// MSVC RTTI type name of a qualified C++ class name: "vgui::Panel" -> ".?AVPanel@vgui@@".
+static std::string rtti_name(const char *qualified, char tag) {
+    std::vector<std::string> parts;
+    std::string q(qualified);
+    for (size_t pos = 0;;) {
+        size_t next = q.find("::", pos);
+        parts.push_back(q.substr(pos, next == std::string::npos ? std::string::npos : next - pos));
+        if (next == std::string::npos) break;
+        pos = next + 2;
+    }
+    std::string out = std::string(".?A") + tag;
+    for (auto it = parts.rbegin(); it != parts.rend(); ++it) out += *it + "@";
+    return out + "@";
+}
+
+static bool guest_is(const std::vector<std::string> &bases, const IfaceInfo *info) {
+    const std::string v = rtti_name(info->name, 'V'), u = rtti_name(info->name, 'U');
+    for (const auto &n : bases)
+        if (n == v || n == u) return true;
+    return false;
+}
+
+// A guest object first seen through a base interface (IHandleEntity from the spatial
+// partition) gets the proxy of the most derived bridged interface its RTTI names, so engine
+// code may downcast it (IHandleEntity -> IServerUnknown) as it does with native objects.
+static const IfaceInfo *most_derived(x86b_gptr guest, const IfaceInfo *iface, uint32_t *offset) {
+    const IfaceInfo *best = nullptr;
+    *offset = 0;
+    // The complete object's RTTI sits behind any of its vfptrs; this one is iface's.
+    const std::vector<std::string> bases = guest_rtti_bases(guest);
+    if (bases.empty()) return nullptr;
+    for (size_t i = 0; i < g_all_iface_count; ++i) {
+        const IfaceInfo *info = g_all_ifaces[i];
+        if (info == iface || !info->make_host || (best && info->nbases <= best->nbases)) continue;
+        for (uint32_t b = 0; b < info->nbases; ++b) {
+            if (info->bases[b].iface != iface) continue;
+            const uint32_t off = info->bases[b].guest_offset;
+            if (guest_is(bases, info)) {
+                best = info;
+                *offset = off;
+            }
+            break;
+        }
+    }
+    return best;
+}
+
 void *host_of(x86b_gptr guest, const IfaceInfo *iface) {
     if (!guest) return nullptr;
     if (void *h = find_host(guest, iface)) return h;
+    // An object that cannot even be read (a garbage pointer in an uninitialized out record)
+    // gets no proxy.
+    uint32_t vptr = 0;
+    if (!guest_read(guest, &vptr, 4) || !vptr) return nullptr;
+    if (g_all_ifaces) {
+        uint32_t offset = 0;
+        if (const IfaceInfo *derived = most_derived(guest, iface, &offset)) {
+            host_of(guest - offset, derived);
+            if (void *h = find_host(guest, iface)) return h;
+        }
+        static const bool debug = getenv("X86B_DEBUG_PROXIES") != nullptr;
+        if (debug) {
+            auto bases = guest_rtti_bases(guest);
+            log("host proxy %s for guest 0x%08x (RTTI: %s, %zu bases)", iface->name, guest,
+                bases.empty() ? "none" : bases[0].c_str(), bases.size());
+        }
+    }
     if (!iface->make_host) {
         // A guest proxy passed back as a base type it was not registered under.
         log("no host adapter for guest %s 0x%08x", iface->name, guest);
@@ -365,7 +486,19 @@ RegistryStats registry_stats() {
 }
 
 // ---- g2h stub support -----------------------------------------------------------------------
+// X86B_TRACE=<substring> logs every crossing whose method name contains it ("::" for all).
+static const char *trace_filter() {
+    static const char *filter = getenv("X86B_TRACE");
+    return filter && *filter ? filter : nullptr;
+}
+static void trace(const char *dir, const char *method, x86b_gptr caller) {
+    char where[128];
+    describe_guest(caller, where, sizeof(where));
+    log("trace %s %s from %s", dir, method, where);
+}
+
 void *self_slow(x86b_thread *t, x86b_gptr g, uint32_t vfptr_offset, const char *method) {
+    if (const char *f = trace_filter(); f && strstr(method, f)) trace("g2h", method, guest_return_address(t));
     ProxyRecord *rec = record_of(g - vfptr_offset);
     if (!rec || rec->dead || !rec->native) {
         char where[128];
@@ -916,6 +1049,7 @@ void Call::after(void (*fn)(void *, x86b_gptr), void *host, x86b_gptr guest) {
 
 Call::Call(const HostProxy *p, uint32_t this_offset, uint32_t slot, const char *method, bool variadic)
     : this_(p->guest_ + this_offset), target_(0), method_(method), conv_(variadic ? X86B_CDECL : X86B_THISCALL) {
+    if (const char *f = trace_filter(); f && strstr(method, f)) trace("h2g", method, 0);
     p->iface_->state->h2g_calls.fetch_add(1, std::memory_order_relaxed);
     x86b_gptr vptr = *static_cast<uint32_t *>(x86b_host(this_));
     if (vptr) target_ = *static_cast<uint32_t *>(x86b_host(vptr + 4 * slot));

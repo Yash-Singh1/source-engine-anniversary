@@ -2012,7 +2012,7 @@ void SV_CreateBaseline (void)
 			// create basline from zero values
 			if ( !SendTable_Encode(
 				pSendTable, 
-				edict->GetUnknown(), 
+				edict->GetDataTableBase(), 
 				&writeBuf, 
 				entnum,
 				NULL,

@@ -45,7 +45,8 @@ def main():
         f'(deny file-write* (subpath "{os.path.realpath(p)}"))\n' for p in PROTECTED)
     with tempfile.NamedTemporaryFile("w", suffix=".sb", delete=False, dir=root.parent) as sb:
         sb.write(profile)
-    env = dict(os.environ, DYLD_INSERT_LIBRARIES=str(NOFOCUS), X86B_NO_DIALOG="1", SDL_AUDIODRIVER="dummy",
+    inserts = ":".join([str(NOFOCUS)] + [p for p in os.environ.get("X86B_EXTRA_INSERT", "").split(":") if p])
+    env = dict(os.environ, DYLD_INSERT_LIBRARIES=inserts, X86B_NO_DIALOG="1", SDL_AUDIODRIVER="dummy",
                SDL_AUDIO_DRIVER="dummy", SDL_MAC_BACKGROUND_APP="1", SDL_WINDOW_ACTIVATE_WHEN_RAISED="0",
                SDL_WINDOW_ACTIVATE_WHEN_SHOWN="0")
     command = ["sandbox-exec", "-f", sb.name, str(root / "hl2_osx"), "-game", args.game, "-windowed",

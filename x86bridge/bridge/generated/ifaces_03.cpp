@@ -12,6 +12,49 @@
 
 namespace xbgen {
 
+// ==== IFileList (g2h+h2g) ========================================
+static uint32_t g2h_IFileList_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IFileList>(t, 0, "IFileList::IsFileInList", false);
+    if (!self) return xb::bad_this(t, "IFileList::IsFileInList", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IFileList *>(self)->IsFileInList((const char *)p0)) ? 1u : 0u);
+    XB_CATCH(t, "IFileList::IsFileInList")
+    return 4;
+}
+static uint32_t g2h_IFileList_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IFileList>(t, 0, "IFileList::Release", false);
+    if (!self) return xb::bad_this(t, "IFileList::Release", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IFileList *>(self)->Release();
+    XB_CATCH(t, "IFileList::Release")
+    return 0;
+}
+static const xb::GuestSlot kSlots_IFileList_0[] = {
+    {g2h_IFileList_0_0, nullptr, "IFileList::IsFileInList"},
+    {g2h_IFileList_0_1, nullptr, "IFileList::Release"},
+};
+static const xb::GuestVTable kVT_IFileList[] = {{0, 2, kSlots_IFileList_0}};
+struct HP_IFileList final : public ::IFileList, public xb::HostProxy {
+    explicit HP_IFileList(x86b_gptr g) : xb::HostProxy(g, &IF_IFileList) {}
+    ~HP_IFileList() { host_proxy_destroyed(this, 0, -1); }
+    auto IsFileInList(const char * a0) -> bool override {
+        xb::Call c(this, 0, 0, "IFileList::IsFileInList", false);
+        c.ptr(c.str(a0));
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto Release() -> void override {
+        xb::Call c(this, 0, 1, "IFileList::Release", false);
+        c.run(X86B_RET_NONE);
+    }
+};
+static void *make_host_IFileList(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IFileList(g); *base = p; return static_cast<::IFileList *>(p); }
+static void destroy_host_IFileList(xb::HostProxy *base) { delete static_cast<HP_IFileList *>(base); }
+static xb::IfaceState kState_IFileList;
+const xb::IfaceInfo IF_IFileList = {"IFileList", 4, 1, kVT_IFileList, make_host_IFileList, destroy_host_IFileList, 0, nullptr, &kState_IFileList};
+
 // ==== IFileSystem (g2h) ========================================
 static uint32_t g2h_IFileSystem_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::Connect", false);
@@ -384,10 +427,38 @@ static uint32_t g2h_IFileSystem_0_36(x86b_thread *t, void *) {
 }
 static std::atomic<uint32_t> n_u_IFileSystem_0_37{0};
 static const xb::UnsupportedInfo u_IFileSystem_0_37 = {"IFileSystem", "AsyncReadMultiple", "param 0 pRequests (const FileAsyncRequest_t *): async request outlives the call; needs window storage", 37, 12, xb::RET_U32, false, &n_u_IFileSystem_0_37};
-static std::atomic<uint32_t> n_u_IFileSystem_0_38{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_38 = {"IFileSystem", "AsyncAppend", "param 4 pControl (FSAsyncControl_t *): pointer to pointer FSAsyncControl_t * needs an annotation", 38, 20, xb::RET_U32, false, &n_u_IFileSystem_0_38};
-static std::atomic<uint32_t> n_u_IFileSystem_0_39{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_39 = {"IFileSystem", "AsyncAppendFile", "param 2 pControl (FSAsyncControl_t *): pointer to pointer FSAsyncControl_t * needs an annotation", 39, 12, xb::RET_U32, false, &n_u_IFileSystem_0_39};
+static uint32_t g2h_IFileSystem_0_38(x86b_thread *t, void *) {
+    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncAppend", false);
+    if (!self) return xb::bad_this(t, "IFileSystem::AsyncAppend", 20, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const void>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    auto p3 = ((xb::arg(t, 3)) & 0xff) != 0;
+    uint32_t *p4_g = xb::gptr<uint32_t>(xb::arg(t, 4));
+    size_t p4_n = p4_g ? (size_t)1 : 0;
+    xb::Temp<xb_id<FSAsyncControl_t>> p4(p4_n);
+    for (size_t i_ = 0; i_ < p4_n; ++i_) p4[i_] = (xb_id<FSAsyncControl_t>)xb::opaque_to_host(p4_g[i_], XB_TYPE("FSAsyncControl_t__"));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->AsyncAppend((const char *)p0, p1, (int)p2, (bool)p3, (p4_g ? p4.data() : nullptr))));
+        for (size_t i_ = 0; i_ < p4_n; ++i_) p4_g[i_] = xb::opaque_to_guest((const void *)(p4[i_]), XB_TYPE("FSAsyncControl_t__"));
+    XB_CATCH(t, "IFileSystem::AsyncAppend")
+    return 20;
+}
+static uint32_t g2h_IFileSystem_0_39(x86b_thread *t, void *) {
+    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncAppendFile", false);
+    if (!self) return xb::bad_this(t, "IFileSystem::AsyncAppendFile", 12, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    uint32_t *p2_g = xb::gptr<uint32_t>(xb::arg(t, 2));
+    size_t p2_n = p2_g ? (size_t)1 : 0;
+    xb::Temp<xb_id<FSAsyncControl_t>> p2(p2_n);
+    for (size_t i_ = 0; i_ < p2_n; ++i_) p2[i_] = (xb_id<FSAsyncControl_t>)xb::opaque_to_host(p2_g[i_], XB_TYPE("FSAsyncControl_t__"));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->AsyncAppendFile((const char *)p0, (const char *)p1, (p2_g ? p2.data() : nullptr))));
+        for (size_t i_ = 0; i_ < p2_n; ++i_) p2_g[i_] = xb::opaque_to_guest((const void *)(p2[i_]), XB_TYPE("FSAsyncControl_t__"));
+    XB_CATCH(t, "IFileSystem::AsyncAppendFile")
+    return 12;
+}
 static uint32_t g2h_IFileSystem_0_40(x86b_thread *t, void *) {
     auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncFinishAll", false);
     if (!self) return xb::bad_this(t, "IFileSystem::AsyncFinishAll", 4, xb::RET_NONE);
@@ -447,12 +518,24 @@ static uint32_t g2h_IFileSystem_0_46(x86b_thread *t, void *) {
     XB_CATCH(t, "IFileSystem::AsyncRemoveFetcher")
     return 4;
 }
-static std::atomic<uint32_t> n_u_IFileSystem_0_47{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_47 = {"IFileSystem", "AsyncBeginRead", "param 1 phFile (FSAsyncFile_t *): pointer to pointer FSAsyncFile_t * needs an annotation", 47, 8, xb::RET_U32, false, &n_u_IFileSystem_0_47};
+static uint32_t g2h_IFileSystem_0_47(x86b_thread *t, void *) {
+    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncBeginRead", false);
+    if (!self) return xb::bad_this(t, "IFileSystem::AsyncBeginRead", 8, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
+    size_t p1_n = p1_g ? (size_t)1 : 0;
+    xb::Temp<xb_id<FSAsyncFile_t>> p1(p1_n);
+    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = (xb_id<FSAsyncFile_t>)xb::opaque_to_host(p1_g[i_], XB_TYPE("FSAsyncFile_t__"));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->AsyncBeginRead((const char *)p0, (p1_g ? p1.data() : nullptr))));
+        for (size_t i_ = 0; i_ < p1_n; ++i_) p1_g[i_] = xb::opaque_to_guest((const void *)(p1[i_]), XB_TYPE("FSAsyncFile_t__"));
+    XB_CATCH(t, "IFileSystem::AsyncBeginRead")
+    return 8;
+}
 static uint32_t g2h_IFileSystem_0_48(x86b_thread *t, void *) {
     auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncEndRead", false);
     if (!self) return xb::bad_this(t, "IFileSystem::AsyncEndRead", 4, xb::RET_U32);
-    auto *p0 = xb::gptr<struct FSAsyncFile_t__>(xb::arg(t, 0));
+    auto p0 = (FSAsyncFile_t)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("FSAsyncFile_t__"));
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->AsyncEndRead(p0)));
     XB_CATCH(t, "IFileSystem::AsyncEndRead")
@@ -461,7 +544,7 @@ static uint32_t g2h_IFileSystem_0_48(x86b_thread *t, void *) {
 static uint32_t g2h_IFileSystem_0_49(x86b_thread *t, void *) {
     auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncFinish", false);
     if (!self) return xb::bad_this(t, "IFileSystem::AsyncFinish", 8, xb::RET_U32);
-    auto *p0 = xb::gptr<struct FSAsyncControl_t__>(xb::arg(t, 0));
+    auto p0 = (FSAsyncControl_t)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("FSAsyncControl_t__"));
     auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->AsyncFinish(p0, (bool)p1)));
@@ -471,7 +554,7 @@ static uint32_t g2h_IFileSystem_0_49(x86b_thread *t, void *) {
 static uint32_t g2h_IFileSystem_0_50(x86b_thread *t, void *) {
     auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncGetResult", false);
     if (!self) return xb::bad_this(t, "IFileSystem::AsyncGetResult", 12, xb::RET_U32);
-    auto *p0 = xb::gptr<struct FSAsyncControl_t__>(xb::arg(t, 0));
+    auto p0 = (FSAsyncControl_t)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("FSAsyncControl_t__"));
     uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
     size_t p1_n = p1_g ? (size_t)1 : 0;
     xb::Temp<xb_id<void *>> p1(p1_n);
@@ -486,7 +569,7 @@ static uint32_t g2h_IFileSystem_0_50(x86b_thread *t, void *) {
 static uint32_t g2h_IFileSystem_0_51(x86b_thread *t, void *) {
     auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncAbort", false);
     if (!self) return xb::bad_this(t, "IFileSystem::AsyncAbort", 4, xb::RET_U32);
-    auto *p0 = xb::gptr<struct FSAsyncControl_t__>(xb::arg(t, 0));
+    auto p0 = (FSAsyncControl_t)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("FSAsyncControl_t__"));
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->AsyncAbort(p0)));
     XB_CATCH(t, "IFileSystem::AsyncAbort")
@@ -495,7 +578,7 @@ static uint32_t g2h_IFileSystem_0_51(x86b_thread *t, void *) {
 static uint32_t g2h_IFileSystem_0_52(x86b_thread *t, void *) {
     auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncStatus", false);
     if (!self) return xb::bad_this(t, "IFileSystem::AsyncStatus", 4, xb::RET_U32);
-    auto *p0 = xb::gptr<struct FSAsyncControl_t__>(xb::arg(t, 0));
+    auto p0 = (FSAsyncControl_t)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("FSAsyncControl_t__"));
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->AsyncStatus(p0)));
     XB_CATCH(t, "IFileSystem::AsyncStatus")
@@ -504,7 +587,7 @@ static uint32_t g2h_IFileSystem_0_52(x86b_thread *t, void *) {
 static uint32_t g2h_IFileSystem_0_53(x86b_thread *t, void *) {
     auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncSetPriority", false);
     if (!self) return xb::bad_this(t, "IFileSystem::AsyncSetPriority", 8, xb::RET_U32);
-    auto *p0 = xb::gptr<struct FSAsyncControl_t__>(xb::arg(t, 0));
+    auto p0 = (FSAsyncControl_t)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("FSAsyncControl_t__"));
     auto p1 = (int32_t)(xb::arg(t, 1));
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->AsyncSetPriority(p0, (int)p1)));
@@ -514,7 +597,7 @@ static uint32_t g2h_IFileSystem_0_53(x86b_thread *t, void *) {
 static uint32_t g2h_IFileSystem_0_54(x86b_thread *t, void *) {
     auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncAddRef", false);
     if (!self) return xb::bad_this(t, "IFileSystem::AsyncAddRef", 4, xb::RET_NONE);
-    auto *p0 = xb::gptr<struct FSAsyncControl_t__>(xb::arg(t, 0));
+    auto p0 = (FSAsyncControl_t)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("FSAsyncControl_t__"));
     XB_TRY
         static_cast<::IFileSystem *>(self)->AsyncAddRef(p0);
     XB_CATCH(t, "IFileSystem::AsyncAddRef")
@@ -523,7 +606,7 @@ static uint32_t g2h_IFileSystem_0_54(x86b_thread *t, void *) {
 static uint32_t g2h_IFileSystem_0_55(x86b_thread *t, void *) {
     auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncRelease", false);
     if (!self) return xb::bad_this(t, "IFileSystem::AsyncRelease", 4, xb::RET_NONE);
-    auto *p0 = xb::gptr<struct FSAsyncControl_t__>(xb::arg(t, 0));
+    auto p0 = (FSAsyncControl_t)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("FSAsyncControl_t__"));
     XB_TRY
         static_cast<::IFileSystem *>(self)->AsyncRelease(p0);
     XB_CATCH(t, "IFileSystem::AsyncRelease")
@@ -735,8 +818,24 @@ static uint32_t g2h_IFileSystem_0_78(x86b_thread *t, void *) {
     XB_CATCH(t, "IFileSystem::ExtractRootKeyName")
     return 20;
 }
-static std::atomic<uint32_t> n_u_IFileSystem_0_79{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_79 = {"IFileSystem", "AsyncWrite", "param 5 pControl (FSAsyncControl_t *): pointer to pointer FSAsyncControl_t * needs an annotation", 79, 24, xb::RET_U32, false, &n_u_IFileSystem_0_79};
+static uint32_t g2h_IFileSystem_0_79(x86b_thread *t, void *) {
+    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncWrite", false);
+    if (!self) return xb::bad_this(t, "IFileSystem::AsyncWrite", 24, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const void>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    auto p3 = ((xb::arg(t, 3)) & 0xff) != 0;
+    auto p4 = ((xb::arg(t, 4)) & 0xff) != 0;
+    uint32_t *p5_g = xb::gptr<uint32_t>(xb::arg(t, 5));
+    size_t p5_n = p5_g ? (size_t)1 : 0;
+    xb::Temp<xb_id<FSAsyncControl_t>> p5(p5_n);
+    for (size_t i_ = 0; i_ < p5_n; ++i_) p5[i_] = (xb_id<FSAsyncControl_t>)xb::opaque_to_host(p5_g[i_], XB_TYPE("FSAsyncControl_t__"));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->AsyncWrite((const char *)p0, p1, (int)p2, (bool)p3, (bool)p4, (p5_g ? p5.data() : nullptr))));
+        for (size_t i_ = 0; i_ < p5_n; ++i_) p5_g[i_] = xb::opaque_to_guest((const void *)(p5[i_]), XB_TYPE("FSAsyncControl_t__"));
+    XB_CATCH(t, "IFileSystem::AsyncWrite")
+    return 24;
+}
 static std::atomic<uint32_t> n_u_IFileSystem_0_80{0};
 static const xb::UnsupportedInfo u_IFileSystem_0_80 = {"IFileSystem", "AsyncWriteFile", "param 1 pSrc (const CUtlBuffer *): CUtlBuffer with different layout: template CUtlMemory<unsigned char>", 80, 24, xb::RET_U32, false, &n_u_IFileSystem_0_80};
 static std::atomic<uint32_t> n_u_IFileSystem_0_81{0};
@@ -864,10 +963,10 @@ static uint32_t g2h_IFileSystem_0_94(x86b_thread *t, void *) {
     uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
     size_t p1_n = p1_g ? (size_t)1 : 0;
     xb::Temp<xb_id<IFileList *>> p1(p1_n);
-    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = (xb_id<IFileList *>)xb::opaque_to_host(p1_g[i_], XB_TYPE("IFileList"));
+    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = (xb_id<IFileList *>)xb::to_host<::IFileList>(p1_g[i_], IF_IFileList);
     XB_TRY
         static_cast<::IFileSystem *>(self)->RegisterFileWhitelist(p0, (p1_g ? p1.data() : nullptr));
-        for (size_t i_ = 0; i_ < p1_n; ++i_) p1_g[i_] = xb::opaque_to_guest((const void *)(p1[i_]), XB_TYPE("IFileList"));
+        for (size_t i_ = 0; i_ < p1_n; ++i_) p1_g[i_] = xb::to_guest(const_cast<::IFileList *>(p1[i_]), IF_IFileList);
     XB_CATCH(t, "IFileSystem::RegisterFileWhitelist")
     return 8;
 }
@@ -884,7 +983,7 @@ static uint32_t g2h_IFileSystem_0_96(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "IFileSystem::CacheFileCRCs", 12, xb::RET_NONE);
     const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
     auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (IFileList *)xb::opaque_to_host(xb::arg(t, 2), XB_TYPE("IFileList"));
+    auto *p2 = xb::to_host<::IFileList>(xb::arg(t, 2), IF_IFileList);
     XB_TRY
         static_cast<::IFileSystem *>(self)->CacheFileCRCs((const char *)p0, (ECacheCRCType)p1, p2);
     XB_CATCH(t, "IFileSystem::CacheFileCRCs")
@@ -1232,8 +1331,8 @@ static const xb::GuestSlot kSlots_IFileSystem_0[] = {
     {g2h_IFileSystem_0_35, nullptr, "IFileSystem::FindOrAddFileName"},
     {g2h_IFileSystem_0_36, nullptr, "IFileSystem::String"},
     {xb::g2h_unsupported, &u_IFileSystem_0_37, "IFileSystem::AsyncReadMultiple"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_38, "IFileSystem::AsyncAppend"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_39, "IFileSystem::AsyncAppendFile"},
+    {g2h_IFileSystem_0_38, nullptr, "IFileSystem::AsyncAppend"},
+    {g2h_IFileSystem_0_39, nullptr, "IFileSystem::AsyncAppendFile"},
     {g2h_IFileSystem_0_40, nullptr, "IFileSystem::AsyncFinishAll"},
     {g2h_IFileSystem_0_41, nullptr, "IFileSystem::AsyncFinishAllWrites"},
     {g2h_IFileSystem_0_42, nullptr, "IFileSystem::AsyncFlush"},
@@ -1241,7 +1340,7 @@ static const xb::GuestSlot kSlots_IFileSystem_0[] = {
     {g2h_IFileSystem_0_44, nullptr, "IFileSystem::AsyncResume"},
     {g2h_IFileSystem_0_45, nullptr, "IFileSystem::AsyncAddFetcher"},
     {g2h_IFileSystem_0_46, nullptr, "IFileSystem::AsyncRemoveFetcher"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_47, "IFileSystem::AsyncBeginRead"},
+    {g2h_IFileSystem_0_47, nullptr, "IFileSystem::AsyncBeginRead"},
     {g2h_IFileSystem_0_48, nullptr, "IFileSystem::AsyncEndRead"},
     {g2h_IFileSystem_0_49, nullptr, "IFileSystem::AsyncFinish"},
     {g2h_IFileSystem_0_50, nullptr, "IFileSystem::AsyncGetResult"},
@@ -1273,7 +1372,7 @@ static const xb::GuestSlot kSlots_IFileSystem_0[] = {
     {g2h_IFileSystem_0_76, nullptr, "IFileSystem::LoadKeyValues"},
     {g2h_IFileSystem_0_77, nullptr, "IFileSystem::LoadKeyValues"},
     {g2h_IFileSystem_0_78, nullptr, "IFileSystem::ExtractRootKeyName"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_79, "IFileSystem::AsyncWrite"},
+    {g2h_IFileSystem_0_79, nullptr, "IFileSystem::AsyncWrite"},
     {xb::g2h_unsupported, &u_IFileSystem_0_80, "IFileSystem::AsyncWriteFile"},
     {xb::g2h_unsupported, &u_IFileSystem_0_81, "IFileSystem::AsyncReadMultipleCreditAlloc"},
     {g2h_IFileSystem_0_82, nullptr, "IFileSystem::GetFileTypeForFullPath"},
@@ -2389,14 +2488,14 @@ struct HP_IHLTVDirector final : public ::IHLTVDirector, public xb::HostProxy {
     }
     auto SetHLTVServer(IHLTVServer * a0) -> void override {
         xb::Call c(this, 0, 2, "IHLTVDirector::SetHLTVServer", false);
-        c.u32(xb::opaque_to_guest((const void *)a0, XB_TYPE("IHLTVServer")));
+        c.u32(xb::to_guest(const_cast<::IHLTVServer *>(static_cast<const ::IHLTVServer *>(a0)), IF_IHLTVServer));
         c.run(X86B_RET_NONE);
     }
     auto GetHLTVServer() -> IHLTVServer * override {
         xb::Call c(this, 0, 3, "IHLTVDirector::GetHLTVServer", false);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
-        return (IHLTVServer *)xb::opaque_to_host(r.u32, XB_TYPE("IHLTVServer"));
+        return xb::to_host<::IHLTVServer>(r.u32, IF_IHLTVServer);
     }
     auto GetDirectorTick() -> int override {
         xb::Call c(this, 0, 4, "IHLTVDirector::GetDirectorTick", false);
@@ -2432,6 +2531,180 @@ static void *make_host_IHLTVDirector(x86b_gptr g, xb::HostProxy **base) { auto *
 static void destroy_host_IHLTVDirector(xb::HostProxy *base) { delete static_cast<HP_IHLTVDirector *>(base); }
 static xb::IfaceState kState_IHLTVDirector;
 const xb::IfaceInfo IF_IHLTVDirector = {"IHLTVDirector", 4, 0, nullptr, make_host_IHLTVDirector, destroy_host_IHLTVDirector, 0, nullptr, &kState_IHLTVDirector};
+
+// ==== IHLTVServer (g2h+h2g) ========================================
+static std::atomic<uint32_t> n_u_IHLTVServer_0_0{0};
+static const xb::UnsupportedInfo u_IHLTVServer_0_0 = {"IHLTVServer", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IHLTVServer_0_0};
+static uint32_t g2h_IHLTVServer_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::GetBaseServer", false);
+    if (!self) return xb::bad_this(t, "IHLTVServer::GetBaseServer", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IHLTVServer *>(self)->GetBaseServer()), XB_TYPE("IServer")));
+    XB_CATCH(t, "IHLTVServer::GetBaseServer")
+    return 0;
+}
+static uint32_t g2h_IHLTVServer_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::GetDirector", false);
+    if (!self) return xb::bad_this(t, "IHLTVServer::GetDirector", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IHLTVDirector *>(static_cast<const ::IHLTVDirector *>((static_cast<::IHLTVServer *>(self)->GetDirector()))), IF_IHLTVDirector));
+    XB_CATCH(t, "IHLTVServer::GetDirector")
+    return 0;
+}
+static uint32_t g2h_IHLTVServer_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::GetHLTVSlot", false);
+    if (!self) return xb::bad_this(t, "IHLTVServer::GetHLTVSlot", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IHLTVServer *>(self)->GetHLTVSlot()));
+    XB_CATCH(t, "IHLTVServer::GetHLTVSlot")
+    return 0;
+}
+static uint32_t g2h_IHLTVServer_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::GetOnlineTime", false);
+    if (!self) return xb::bad_this(t, "IHLTVServer::GetOnlineTime", 0, xb::RET_FLOAT);
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::IHLTVServer *>(self)->GetOnlineTime()));
+    XB_CATCH(t, "IHLTVServer::GetOnlineTime")
+    return 0;
+}
+static uint32_t g2h_IHLTVServer_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::GetLocalStats", false);
+    if (!self) return xb::bad_this(t, "IHLTVServer::GetLocalStats", 12, xb::RET_NONE);
+    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
+    auto *p2 = xb::gptr<int>(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::IHLTVServer *>(self)->GetLocalStats(*p0, *p1, *p2);
+    XB_CATCH(t, "IHLTVServer::GetLocalStats")
+    return 12;
+}
+static uint32_t g2h_IHLTVServer_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::GetGlobalStats", false);
+    if (!self) return xb::bad_this(t, "IHLTVServer::GetGlobalStats", 12, xb::RET_NONE);
+    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
+    auto *p2 = xb::gptr<int>(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::IHLTVServer *>(self)->GetGlobalStats(*p0, *p1, *p2);
+    XB_CATCH(t, "IHLTVServer::GetGlobalStats")
+    return 12;
+}
+static uint32_t g2h_IHLTVServer_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::GetRelayAddress", false);
+    if (!self) return xb::bad_this(t, "IHLTVServer::GetRelayAddress", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IHLTVServer *>(self)->GetRelayAddress()), XB_TYPE("netadr_s")));
+    XB_CATCH(t, "IHLTVServer::GetRelayAddress")
+    return 0;
+}
+static uint32_t g2h_IHLTVServer_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::IsMasterProxy", false);
+    if (!self) return xb::bad_this(t, "IHLTVServer::IsMasterProxy", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IHLTVServer *>(self)->IsMasterProxy()) ? 1u : 0u);
+    XB_CATCH(t, "IHLTVServer::IsMasterProxy")
+    return 0;
+}
+static uint32_t g2h_IHLTVServer_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::IsDemoPlayback", false);
+    if (!self) return xb::bad_this(t, "IHLTVServer::IsDemoPlayback", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IHLTVServer *>(self)->IsDemoPlayback()) ? 1u : 0u);
+    XB_CATCH(t, "IHLTVServer::IsDemoPlayback")
+    return 0;
+}
+static uint32_t g2h_IHLTVServer_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::BroadcastEvent", false);
+    if (!self) return xb::bad_this(t, "IHLTVServer::BroadcastEvent", 4, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IGameEvent>(xb::arg(t, 0), IF_IGameEvent);
+    XB_TRY
+        static_cast<::IHLTVServer *>(self)->BroadcastEvent(p0);
+    XB_CATCH(t, "IHLTVServer::BroadcastEvent")
+    return 4;
+}
+static const xb::GuestSlot kSlots_IHLTVServer_0[] = {
+    {xb::g2h_unsupported, &u_IHLTVServer_0_0, "IHLTVServer::~"},
+    {g2h_IHLTVServer_0_1, nullptr, "IHLTVServer::GetBaseServer"},
+    {g2h_IHLTVServer_0_2, nullptr, "IHLTVServer::GetDirector"},
+    {g2h_IHLTVServer_0_3, nullptr, "IHLTVServer::GetHLTVSlot"},
+    {g2h_IHLTVServer_0_4, nullptr, "IHLTVServer::GetOnlineTime"},
+    {g2h_IHLTVServer_0_5, nullptr, "IHLTVServer::GetLocalStats"},
+    {g2h_IHLTVServer_0_6, nullptr, "IHLTVServer::GetGlobalStats"},
+    {g2h_IHLTVServer_0_7, nullptr, "IHLTVServer::GetRelayAddress"},
+    {g2h_IHLTVServer_0_8, nullptr, "IHLTVServer::IsMasterProxy"},
+    {g2h_IHLTVServer_0_9, nullptr, "IHLTVServer::IsDemoPlayback"},
+    {g2h_IHLTVServer_0_10, nullptr, "IHLTVServer::BroadcastEvent"},
+};
+static const xb::GuestVTable kVT_IHLTVServer[] = {{0, 11, kSlots_IHLTVServer_0}};
+struct HP_IHLTVServer final : public ::IHLTVServer, public xb::HostProxy {
+    explicit HP_IHLTVServer(x86b_gptr g) : xb::HostProxy(g, &IF_IHLTVServer) {}
+    ~HP_IHLTVServer() override { host_proxy_destroyed(this, 0, 0); }
+    auto GetBaseServer() -> IServer * override {
+        xb::Call c(this, 0, 1, "IHLTVServer::GetBaseServer", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (IServer *)xb::opaque_to_host(r.u32, XB_TYPE("IServer"));
+    }
+    auto GetDirector() -> IHLTVDirector * override {
+        xb::Call c(this, 0, 2, "IHLTVServer::GetDirector", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return xb::to_host<::IHLTVDirector>(r.u32, IF_IHLTVDirector);
+    }
+    auto GetHLTVSlot() -> int override {
+        xb::Call c(this, 0, 3, "IHLTVServer::GetHLTVSlot", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto GetOnlineTime() -> float override {
+        xb::Call c(this, 0, 4, "IHLTVServer::GetOnlineTime", false);
+        x86b_value r = c.run(X86B_RET_FLOAT);
+        (void)r;
+        return (float)r.f;
+    }
+    auto GetLocalStats(int & a0, int & a1, int & a2) -> void override {
+        xb::Call c(this, 0, 5, "IHLTVServer::GetLocalStats", false);
+        c.ptr(c.inout((void *)&a0, sizeof(int) * (size_t)(1)));
+        c.ptr(c.inout((void *)&a1, sizeof(int) * (size_t)(1)));
+        c.ptr(c.inout((void *)&a2, sizeof(int) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto GetGlobalStats(int & a0, int & a1, int & a2) -> void override {
+        xb::Call c(this, 0, 6, "IHLTVServer::GetGlobalStats", false);
+        c.ptr(c.inout((void *)&a0, sizeof(int) * (size_t)(1)));
+        c.ptr(c.inout((void *)&a1, sizeof(int) * (size_t)(1)));
+        c.ptr(c.inout((void *)&a2, sizeof(int) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto GetRelayAddress() -> const netadr_s * override {
+        xb::Call c(this, 0, 7, "IHLTVServer::GetRelayAddress", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (const netadr_s *)xb::opaque_to_host(r.u32, XB_TYPE("netadr_s"));
+    }
+    auto IsMasterProxy() -> bool override {
+        xb::Call c(this, 0, 8, "IHLTVServer::IsMasterProxy", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto IsDemoPlayback() -> bool override {
+        xb::Call c(this, 0, 9, "IHLTVServer::IsDemoPlayback", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto BroadcastEvent(IGameEvent * a0) -> void override {
+        xb::Call c(this, 0, 10, "IHLTVServer::BroadcastEvent", false);
+        c.u32(xb::to_guest(const_cast<::IGameEvent *>(static_cast<const ::IGameEvent *>(a0)), IF_IGameEvent));
+        c.run(X86B_RET_NONE);
+    }
+};
+static void *make_host_IHLTVServer(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IHLTVServer(g); *base = p; return static_cast<::IHLTVServer *>(p); }
+static void destroy_host_IHLTVServer(xb::HostProxy *base) { delete static_cast<HP_IHLTVServer *>(base); }
+static xb::IfaceState kState_IHLTVServer;
+const xb::IfaceInfo IF_IHLTVServer = {"IHLTVServer", 4, 1, kVT_IHLTVServer, make_host_IHLTVServer, destroy_host_IHLTVServer, 0, nullptr, &kState_IHLTVServer};
 
 // ==== IHandleEntity (g2h+h2g) ========================================
 static std::atomic<uint32_t> n_u_IHandleEntity_0_0{0};
@@ -2481,417 +2754,5 @@ static void *make_host_IHandleEntity(x86b_gptr g, xb::HostProxy **base) { auto *
 static void destroy_host_IHandleEntity(xb::HostProxy *base) { delete static_cast<HP_IHandleEntity *>(base); }
 static xb::IfaceState kState_IHandleEntity;
 const xb::IfaceInfo IF_IHandleEntity = {"IHandleEntity", 4, 1, kVT_IHandleEntity, make_host_IHandleEntity, destroy_host_IHandleEntity, 0, nullptr, &kState_IHandleEntity};
-
-// ==== IHaptics (g2h) ========================================
-static uint32_t g2h_IHaptics_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHaptics>(t, 0, "IHaptics::Initialize", false);
-    if (!self) return xb::bad_this(t, "IHaptics::Initialize", 40, xb::RET_U32);
-    auto *p0 = xb::to_host<::IVEngineClient>(xb::arg(t, 0), IF_IVEngineClient);
-    auto p1 = (IViewRender *)xb::opaque_to_host(xb::arg(t, 1), XB_TYPE("IViewRender"));
-    auto *p2 = xb::to_host<::vgui::IInputInternal>(xb::arg(t, 2), IF_vgui__IInputInternal);
-    auto *p3 = (CGlobalVarsBase *)xb::mirror_to_host(xb::arg(t, 3), XB_TYPE("CGlobalVarsBase"));
-    auto p4 = (CreateInterfaceFn)xb::factory_to_host(xb::arg(t, 4));
-    auto p5 = (void *)xb::opaque_to_host(xb::arg(t, 5), nullptr);
-    auto *p6 = xb::to_host<::IFileSystem>(xb::arg(t, 6), IF_IFileSystem);
-    auto *p7 = xb::to_host<::IEngineVGui>(xb::arg(t, 7), IF_IEngineVGui);
-    auto p8 = (ActivityList_IndexForName_t)fp_5_to_host(xb::arg(t, 8));
-    auto p9 = (ActivityList_NameForIndex_t)fp_6_to_host(xb::arg(t, 9));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IHaptics *>(self)->Initialize(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9)) ? 1u : 0u);
-    XB_CATCH(t, "IHaptics::Initialize")
-    return 40;
-}
-static uint32_t g2h_IHaptics_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHaptics>(t, 0, "IHaptics::HasDevice", false);
-    if (!self) return xb::bad_this(t, "IHaptics::HasDevice", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IHaptics *>(self)->HasDevice()) ? 1u : 0u);
-    XB_CATCH(t, "IHaptics::HasDevice")
-    return 0;
-}
-static uint32_t g2h_IHaptics_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHaptics>(t, 0, "IHaptics::ShutdownHaptics", false);
-    if (!self) return xb::bad_this(t, "IHaptics::ShutdownHaptics", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IHaptics *>(self)->ShutdownHaptics();
-    XB_CATCH(t, "IHaptics::ShutdownHaptics")
-    return 0;
-}
-static uint32_t g2h_IHaptics_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHaptics>(t, 0, "IHaptics::CalculateMove", false);
-    if (!self) return xb::bad_this(t, "IHaptics::CalculateMove", 12, xb::RET_NONE);
-    auto *p0 = xb::gptr<float>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<float>(xb::arg(t, 1));
-    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
-    XB_TRY
-        static_cast<::IHaptics *>(self)->CalculateMove(*p0, *p1, (float)p2);
-    XB_CATCH(t, "IHaptics::CalculateMove")
-    return 12;
-}
-static uint32_t g2h_IHaptics_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHaptics>(t, 0, "IHaptics::OnPlayerChanged", false);
-    if (!self) return xb::bad_this(t, "IHaptics::OnPlayerChanged", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IHaptics *>(self)->OnPlayerChanged();
-    XB_CATCH(t, "IHaptics::OnPlayerChanged")
-    return 0;
-}
-static uint32_t g2h_IHaptics_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHaptics>(t, 0, "IHaptics::SetNavigationClass", false);
-    if (!self) return xb::bad_this(t, "IHaptics::SetNavigationClass", 4, xb::RET_NONE);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IHaptics *>(self)->SetNavigationClass((const char *)p0);
-    XB_CATCH(t, "IHaptics::SetNavigationClass")
-    return 4;
-}
-static uint32_t g2h_IHaptics_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHaptics>(t, 0, "IHaptics::GetNavigationClass", false);
-    if (!self) return xb::bad_this(t, "IHaptics::GetNavigationClass", 0, xb::RET_U32);
-    XB_TRY
-        { const char *r_ = static_cast<::IHaptics *>(self)->GetNavigationClass(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
-    XB_CATCH(t, "IHaptics::GetNavigationClass")
-    return 0;
-}
-static uint32_t g2h_IHaptics_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHaptics>(t, 0, "IHaptics::GameProcess", false);
-    if (!self) return xb::bad_this(t, "IHaptics::GameProcess", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IHaptics *>(self)->GameProcess();
-    XB_CATCH(t, "IHaptics::GameProcess")
-    return 0;
-}
-static uint32_t g2h_IHaptics_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHaptics>(t, 0, "IHaptics::MenuProcess", false);
-    if (!self) return xb::bad_this(t, "IHaptics::MenuProcess", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IHaptics *>(self)->MenuProcess();
-    XB_CATCH(t, "IHaptics::MenuProcess")
-    return 0;
-}
-static std::atomic<uint32_t> n_u_IHaptics_0_9{0};
-static const xb::UnsupportedInfo u_IHaptics_0_9 = {"IHaptics", "ProcessHapticEvent", "variadic method without a trailing format string", 9, 4, xb::RET_NONE, true, &n_u_IHaptics_0_9};
-static uint32_t g2h_IHaptics_0_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHaptics>(t, 0, "IHaptics::ProcessHapticWeaponActivity", false);
-    if (!self) return xb::bad_this(t, "IHaptics::ProcessHapticWeaponActivity", 8, xb::RET_NONE);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IHaptics *>(self)->ProcessHapticWeaponActivity((const char *)p0, (int)p1);
-    XB_CATCH(t, "IHaptics::ProcessHapticWeaponActivity")
-    return 8;
-}
-static uint32_t g2h_IHaptics_0_11(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHaptics>(t, 0, "IHaptics::HapticsPunch", false);
-    if (!self) return xb::bad_this(t, "IHaptics::HapticsPunch", 8, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    auto *p1 = xb::gptr<const QAngle>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IHaptics *>(self)->HapticsPunch((float)p0, *p1);
-    XB_CATCH(t, "IHaptics::HapticsPunch")
-    return 8;
-}
-static uint32_t g2h_IHaptics_0_12(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHaptics>(t, 0, "IHaptics::ApplyDamageEffect", false);
-    if (!self) return xb::bad_this(t, "IHaptics::ApplyDamageEffect", 12, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::IHaptics *>(self)->ApplyDamageEffect((float)p0, (int)p1, *p2);
-    XB_CATCH(t, "IHaptics::ApplyDamageEffect")
-    return 12;
-}
-static uint32_t g2h_IHaptics_0_13(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHaptics>(t, 0, "IHaptics::UpdateAvatarVelocity", false);
-    if (!self) return xb::bad_this(t, "IHaptics::UpdateAvatarVelocity", 4, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IHaptics *>(self)->UpdateAvatarVelocity(*p0);
-    XB_CATCH(t, "IHaptics::UpdateAvatarVelocity")
-    return 4;
-}
-static uint32_t g2h_IHaptics_0_14(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHaptics>(t, 0, "IHaptics::RemoveAvatarEffect", false);
-    if (!self) return xb::bad_this(t, "IHaptics::RemoveAvatarEffect", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IHaptics *>(self)->RemoveAvatarEffect();
-    XB_CATCH(t, "IHaptics::RemoveAvatarEffect")
-    return 0;
-}
-static uint32_t g2h_IHaptics_0_15(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHaptics>(t, 0, "IHaptics::SetConstantForce", false);
-    if (!self) return xb::bad_this(t, "IHaptics::SetConstantForce", 4, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IHaptics *>(self)->SetConstantForce(*p0);
-    XB_CATCH(t, "IHaptics::SetConstantForce")
-    return 4;
-}
-static uint32_t g2h_IHaptics_0_16(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHaptics>(t, 0, "IHaptics::GetConstantForce", false);
-    if (!self) return xb::bad_this(t, "IHaptics::GetConstantForce", 4, xb::RET_SRET);
-    x86b_gptr sret = xb::arg(t, 0);
-    XB_TRY
-        { Vector r_ = static_cast<::IHaptics *>(self)->GetConstantForce(); memcpy(x86b_host(sret), &r_, sizeof(r_)); xb::ret_u32(t, sret); }
-    XB_CATCH(t, "IHaptics::GetConstantForce")
-    return 4;
-}
-static uint32_t g2h_IHaptics_0_17(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHaptics>(t, 0, "IHaptics::SetDrag", false);
-    if (!self) return xb::bad_this(t, "IHaptics::SetDrag", 4, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    XB_TRY
-        static_cast<::IHaptics *>(self)->SetDrag((float)p0);
-    XB_CATCH(t, "IHaptics::SetDrag")
-    return 4;
-}
-static uint32_t g2h_IHaptics_0_18(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHaptics>(t, 0, "IHaptics::SetShake", false);
-    if (!self) return xb::bad_this(t, "IHaptics::SetShake", 8, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    XB_TRY
-        static_cast<::IHaptics *>(self)->SetShake((float)p0, (float)p1);
-    XB_CATCH(t, "IHaptics::SetShake")
-    return 8;
-}
-static uint32_t g2h_IHaptics_0_19(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHaptics>(t, 0, "IHaptics::SetHeld", false);
-    if (!self) return xb::bad_this(t, "IHaptics::SetHeld", 4, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    XB_TRY
-        static_cast<::IHaptics *>(self)->SetHeld((float)p0);
-    XB_CATCH(t, "IHaptics::SetHeld")
-    return 4;
-}
-static uint32_t g2h_IHaptics_0_20(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHaptics>(t, 0, "IHaptics::SetMoveSurface", false);
-    if (!self) return xb::bad_this(t, "IHaptics::SetMoveSurface", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IHaptics *>(self)->SetMoveSurface((HapticSurfaceType_t)p0);
-    XB_CATCH(t, "IHaptics::SetMoveSurface")
-    return 4;
-}
-static uint32_t g2h_IHaptics_0_21(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHaptics>(t, 0, "IHaptics::GetMoveSurface", false);
-    if (!self) return xb::bad_this(t, "IHaptics::GetMoveSurface", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IHaptics *>(self)->GetMoveSurface()));
-    XB_CATCH(t, "IHaptics::GetMoveSurface")
-    return 0;
-}
-static uint32_t g2h_IHaptics_0_22(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHaptics>(t, 0, "IHaptics::SetDangling", false);
-    if (!self) return xb::bad_this(t, "IHaptics::SetDangling", 4, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    XB_TRY
-        static_cast<::IHaptics *>(self)->SetDangling((float)p0);
-    XB_CATCH(t, "IHaptics::SetDangling")
-    return 4;
-}
-static uint32_t g2h_IHaptics_0_23(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHaptics>(t, 0, "IHaptics::LocalPlayerReset", false);
-    if (!self) return xb::bad_this(t, "IHaptics::LocalPlayerReset", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IHaptics *>(self)->LocalPlayerReset();
-    XB_CATCH(t, "IHaptics::LocalPlayerReset")
-    return 0;
-}
-static uint32_t g2h_IHaptics_0_24(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHaptics>(t, 0, "IHaptics::UpdatePlayerFOV", false);
-    if (!self) return xb::bad_this(t, "IHaptics::UpdatePlayerFOV", 4, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    XB_TRY
-        static_cast<::IHaptics *>(self)->UpdatePlayerFOV((float)p0);
-    XB_CATCH(t, "IHaptics::UpdatePlayerFOV")
-    return 4;
-}
-static uint32_t g2h_IHaptics_0_25(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHaptics>(t, 0, "IHaptics::WorldPrecache", false);
-    if (!self) return xb::bad_this(t, "IHaptics::WorldPrecache", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IHaptics *>(self)->WorldPrecache();
-    XB_CATCH(t, "IHaptics::WorldPrecache")
-    return 0;
-}
-static const xb::GuestSlot kSlots_IHaptics_0[] = {
-    {g2h_IHaptics_0_0, nullptr, "IHaptics::Initialize"},
-    {g2h_IHaptics_0_1, nullptr, "IHaptics::HasDevice"},
-    {g2h_IHaptics_0_2, nullptr, "IHaptics::ShutdownHaptics"},
-    {g2h_IHaptics_0_3, nullptr, "IHaptics::CalculateMove"},
-    {g2h_IHaptics_0_4, nullptr, "IHaptics::OnPlayerChanged"},
-    {g2h_IHaptics_0_5, nullptr, "IHaptics::SetNavigationClass"},
-    {g2h_IHaptics_0_6, nullptr, "IHaptics::GetNavigationClass"},
-    {g2h_IHaptics_0_7, nullptr, "IHaptics::GameProcess"},
-    {g2h_IHaptics_0_8, nullptr, "IHaptics::MenuProcess"},
-    {xb::g2h_unsupported, &u_IHaptics_0_9, "IHaptics::ProcessHapticEvent"},
-    {g2h_IHaptics_0_10, nullptr, "IHaptics::ProcessHapticWeaponActivity"},
-    {g2h_IHaptics_0_11, nullptr, "IHaptics::HapticsPunch"},
-    {g2h_IHaptics_0_12, nullptr, "IHaptics::ApplyDamageEffect"},
-    {g2h_IHaptics_0_13, nullptr, "IHaptics::UpdateAvatarVelocity"},
-    {g2h_IHaptics_0_14, nullptr, "IHaptics::RemoveAvatarEffect"},
-    {g2h_IHaptics_0_15, nullptr, "IHaptics::SetConstantForce"},
-    {g2h_IHaptics_0_16, nullptr, "IHaptics::GetConstantForce"},
-    {g2h_IHaptics_0_17, nullptr, "IHaptics::SetDrag"},
-    {g2h_IHaptics_0_18, nullptr, "IHaptics::SetShake"},
-    {g2h_IHaptics_0_19, nullptr, "IHaptics::SetHeld"},
-    {g2h_IHaptics_0_20, nullptr, "IHaptics::SetMoveSurface"},
-    {g2h_IHaptics_0_21, nullptr, "IHaptics::GetMoveSurface"},
-    {g2h_IHaptics_0_22, nullptr, "IHaptics::SetDangling"},
-    {g2h_IHaptics_0_23, nullptr, "IHaptics::LocalPlayerReset"},
-    {g2h_IHaptics_0_24, nullptr, "IHaptics::UpdatePlayerFOV"},
-    {g2h_IHaptics_0_25, nullptr, "IHaptics::WorldPrecache"},
-};
-static const xb::GuestVTable kVT_IHaptics[] = {{0, 26, kSlots_IHaptics_0}};
-static xb::IfaceState kState_IHaptics;
-const xb::IfaceInfo IF_IHaptics = {"IHaptics", 4, 1, kVT_IHaptics, nullptr, nullptr, 0, nullptr, &kState_IHaptics};
-
-// ==== IIndexBuffer (g2h+h2g) ========================================
-static std::atomic<uint32_t> n_u_IIndexBuffer_0_0{0};
-static const xb::UnsupportedInfo u_IIndexBuffer_0_0 = {"IIndexBuffer", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IIndexBuffer_0_0};
-static uint32_t g2h_IIndexBuffer_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IIndexBuffer>(t, 0, "IIndexBuffer::IndexCount", false);
-    if (!self) return xb::bad_this(t, "IIndexBuffer::IndexCount", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IIndexBuffer *>(self)->IndexCount()));
-    XB_CATCH(t, "IIndexBuffer::IndexCount")
-    return 0;
-}
-static uint32_t g2h_IIndexBuffer_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IIndexBuffer>(t, 0, "IIndexBuffer::IndexFormat", false);
-    if (!self) return xb::bad_this(t, "IIndexBuffer::IndexFormat", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IIndexBuffer *>(self)->IndexFormat()));
-    XB_CATCH(t, "IIndexBuffer::IndexFormat")
-    return 0;
-}
-static uint32_t g2h_IIndexBuffer_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IIndexBuffer>(t, 0, "IIndexBuffer::IsDynamic", false);
-    if (!self) return xb::bad_this(t, "IIndexBuffer::IsDynamic", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IIndexBuffer *>(self)->IsDynamic()) ? 1u : 0u);
-    XB_CATCH(t, "IIndexBuffer::IsDynamic")
-    return 0;
-}
-static uint32_t g2h_IIndexBuffer_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IIndexBuffer>(t, 0, "IIndexBuffer::BeginCastBuffer", false);
-    if (!self) return xb::bad_this(t, "IIndexBuffer::BeginCastBuffer", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IIndexBuffer *>(self)->BeginCastBuffer((MaterialIndexFormat_t)p0);
-    XB_CATCH(t, "IIndexBuffer::BeginCastBuffer")
-    return 4;
-}
-static uint32_t g2h_IIndexBuffer_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IIndexBuffer>(t, 0, "IIndexBuffer::EndCastBuffer", false);
-    if (!self) return xb::bad_this(t, "IIndexBuffer::EndCastBuffer", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IIndexBuffer *>(self)->EndCastBuffer();
-    XB_CATCH(t, "IIndexBuffer::EndCastBuffer")
-    return 0;
-}
-static uint32_t g2h_IIndexBuffer_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IIndexBuffer>(t, 0, "IIndexBuffer::GetRoomRemaining", false);
-    if (!self) return xb::bad_this(t, "IIndexBuffer::GetRoomRemaining", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IIndexBuffer *>(self)->GetRoomRemaining()));
-    XB_CATCH(t, "IIndexBuffer::GetRoomRemaining")
-    return 0;
-}
-static std::atomic<uint32_t> n_u_IIndexBuffer_0_7{0};
-static const xb::UnsupportedInfo u_IIndexBuffer_0_7 = {"IIndexBuffer", "Lock", "param 2 desc (IndexDesc_t &): mesh lock buffers need window storage", 7, 12, xb::RET_U32, false, &n_u_IIndexBuffer_0_7};
-static std::atomic<uint32_t> n_u_IIndexBuffer_0_8{0};
-static const xb::UnsupportedInfo u_IIndexBuffer_0_8 = {"IIndexBuffer", "Unlock", "param 1 desc (IndexDesc_t &): mesh lock buffers need window storage", 8, 8, xb::RET_NONE, false, &n_u_IIndexBuffer_0_8};
-static std::atomic<uint32_t> n_u_IIndexBuffer_0_9{0};
-static const xb::UnsupportedInfo u_IIndexBuffer_0_9 = {"IIndexBuffer", "ModifyBegin", "param 3 desc (IndexDesc_t &): mesh lock buffers need window storage", 9, 16, xb::RET_NONE, false, &n_u_IIndexBuffer_0_9};
-static std::atomic<uint32_t> n_u_IIndexBuffer_0_10{0};
-static const xb::UnsupportedInfo u_IIndexBuffer_0_10 = {"IIndexBuffer", "ModifyEnd", "param 0 desc (IndexDesc_t &): mesh lock buffers need window storage", 10, 4, xb::RET_NONE, false, &n_u_IIndexBuffer_0_10};
-static std::atomic<uint32_t> n_u_IIndexBuffer_0_11{0};
-static const xb::UnsupportedInfo u_IIndexBuffer_0_11 = {"IIndexBuffer", "Spew", "param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage", 11, 8, xb::RET_NONE, false, &n_u_IIndexBuffer_0_11};
-static std::atomic<uint32_t> n_u_IIndexBuffer_0_12{0};
-static const xb::UnsupportedInfo u_IIndexBuffer_0_12 = {"IIndexBuffer", "ValidateData", "param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage", 12, 8, xb::RET_NONE, false, &n_u_IIndexBuffer_0_12};
-static const xb::GuestSlot kSlots_IIndexBuffer_0[] = {
-    {xb::g2h_unsupported, &u_IIndexBuffer_0_0, "IIndexBuffer::~"},
-    {g2h_IIndexBuffer_0_1, nullptr, "IIndexBuffer::IndexCount"},
-    {g2h_IIndexBuffer_0_2, nullptr, "IIndexBuffer::IndexFormat"},
-    {g2h_IIndexBuffer_0_3, nullptr, "IIndexBuffer::IsDynamic"},
-    {g2h_IIndexBuffer_0_4, nullptr, "IIndexBuffer::BeginCastBuffer"},
-    {g2h_IIndexBuffer_0_5, nullptr, "IIndexBuffer::EndCastBuffer"},
-    {g2h_IIndexBuffer_0_6, nullptr, "IIndexBuffer::GetRoomRemaining"},
-    {xb::g2h_unsupported, &u_IIndexBuffer_0_7, "IIndexBuffer::Lock"},
-    {xb::g2h_unsupported, &u_IIndexBuffer_0_8, "IIndexBuffer::Unlock"},
-    {xb::g2h_unsupported, &u_IIndexBuffer_0_9, "IIndexBuffer::ModifyBegin"},
-    {xb::g2h_unsupported, &u_IIndexBuffer_0_10, "IIndexBuffer::ModifyEnd"},
-    {xb::g2h_unsupported, &u_IIndexBuffer_0_11, "IIndexBuffer::Spew"},
-    {xb::g2h_unsupported, &u_IIndexBuffer_0_12, "IIndexBuffer::ValidateData"},
-};
-static const xb::GuestVTable kVT_IIndexBuffer[] = {{0, 13, kSlots_IIndexBuffer_0}};
-struct HP_IIndexBuffer final : public ::IIndexBuffer, public xb::HostProxy {
-    explicit HP_IIndexBuffer(x86b_gptr g) : xb::HostProxy(g, &IF_IIndexBuffer) {}
-    ~HP_IIndexBuffer() override { host_proxy_destroyed(this, 0, 0); }
-    auto IndexCount() const -> int override {
-        xb::Call c(this, 0, 1, "IIndexBuffer::IndexCount", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto IndexFormat() const -> MaterialIndexFormat_t override {
-        xb::Call c(this, 0, 2, "IIndexBuffer::IndexFormat", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (MaterialIndexFormat_t)((int32_t)(r.u32));
-    }
-    auto IsDynamic() const -> bool override {
-        xb::Call c(this, 0, 3, "IIndexBuffer::IsDynamic", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto BeginCastBuffer(MaterialIndexFormat_t a0) -> void override {
-        xb::Call c(this, 0, 4, "IIndexBuffer::BeginCastBuffer", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto EndCastBuffer() -> void override {
-        xb::Call c(this, 0, 5, "IIndexBuffer::EndCastBuffer", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetRoomRemaining() const -> int override {
-        xb::Call c(this, 0, 6, "IIndexBuffer::GetRoomRemaining", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto Lock(int a0, bool a1, IndexDesc_t & a2) -> bool override {
-        xb::h2g_unsupported("IIndexBuffer", "Lock", "param 2 desc (IndexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
-        return xb::Zero<bool>::get();
-    }
-    auto Unlock(int a0, IndexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IIndexBuffer", "Unlock", "param 1 desc (IndexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto ModifyBegin(bool a0, int a1, int a2, IndexDesc_t & a3) -> void override {
-        xb::h2g_unsupported("IIndexBuffer", "ModifyBegin", "param 3 desc (IndexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto ModifyEnd(IndexDesc_t & a0) -> void override {
-        xb::h2g_unsupported("IIndexBuffer", "ModifyEnd", "param 0 desc (IndexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto Spew(int a0, const IndexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IIndexBuffer", "Spew", "param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto ValidateData(int a0, const IndexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IIndexBuffer", "ValidateData", "param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-};
-static void *make_host_IIndexBuffer(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IIndexBuffer(g); *base = p; return static_cast<::IIndexBuffer *>(p); }
-static void destroy_host_IIndexBuffer(xb::HostProxy *base) { delete static_cast<HP_IIndexBuffer *>(base); }
-static xb::IfaceState kState_IIndexBuffer;
-const xb::IfaceInfo IF_IIndexBuffer = {"IIndexBuffer", 4, 1, kVT_IIndexBuffer, make_host_IIndexBuffer, destroy_host_IIndexBuffer, 0, nullptr, &kState_IIndexBuffer};
 
 } // namespace xbgen

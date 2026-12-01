@@ -735,6 +735,12 @@ IShader* CShaderSystem::FindShader( char const* pShaderName )
 		}
 	}
 
+	// Source SDK mods ship their own copies of the stock shaders as "SDK_<name>" in
+	// game_shader_dx9. When that library cannot be used (a 32-bit Windows mod running
+	// in process through x86bridge), the stock shader of the same name stands in.
+	if ( !V_strnicmp( pShaderName, "SDK_", 4 ) && pShaderName[4] )
+		return FindShader( pShaderName + 4 );
+
 	return NULL;
 }
 
