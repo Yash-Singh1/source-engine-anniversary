@@ -2115,6 +2115,7 @@ class Generator:
                 rev.setdefault(hm['key'], (gkey, q))
         gmethods = {gm['key']: gm for gm in gi['methods']}
         cls_name = f'HP_{m}'
+        members = []
         lines = [f'struct {cls_name} final : public {cxx}, public xb::HostProxy {{',
                  f'    explicit {cls_name}(x86b_gptr g) : xb::HostProxy(g, &IF_{m}) {{}}']
         dtor_slot = -1
@@ -2152,6 +2153,20 @@ class Generator:
                 try:
                     convs, ret, annotated, heuristic, mann = self.classify_method(name, gm, hm, 'h2g', self.cls)
                     body = self.emit_h2g_body(name, gm, hm, convs, ret, mann)
+                    if 'cache' in mann:
+                        # The guest object's answer never changes (method cache): keep the first.
+                        rs = self.ret_spelling(hm)
+                        if hm['params'] or '&' in rs or rs == 'void' or not body or not body[-1].startswith('return '):
+                            raise Unsupported('cache needs a method without parameters returning a value')
+                        # Keyed on the guest object's vftable pointer: a proxy can outlive its
+                        # object, and a new object at the same address may be another class.
+                        slot = gm.get('slot')
+                        body = [f'const uint32_t vfptr_ = *static_cast<const uint32_t *>(x86b_host(guest_));',
+                                f'if (vfptr_ && cache_{slot}_vfptr_ == vfptr_) return cache_{slot}_;'] + body[:-1] + [
+                            f'cache_{slot}_ = {body[-1][len("return "):].rstrip(";")};',
+                            f'cache_{slot}_vfptr_ = vfptr_;', f'return cache_{slot}_;']
+                        members.append(f'    {rs} cache_{slot}_{{}};')
+                        members.append(f'    uint32_t cache_{slot}_vfptr_ = 0;')
                     status = 'annotated' if annotated else ('heuristic' if heuristic else 'auto')
                     if quality == 'loose':
                         status += '+loose'
@@ -2164,6 +2179,9 @@ class Generator:
             lines.append(f'    {sig} {{')
             lines += ['        ' + l for l in body]
             lines.append('    }')
+        if members:
+            lines.append('private:')
+            lines += members
         lines.append('};')
         lines.append(f'static void *make_host_{m}(x86b_gptr g, xb::HostProxy **base) {{ auto *p = new {cls_name}(g); *base = p; '
                      f'return static_cast<{cxx} *>(p); }}')

@@ -203,3 +203,10 @@ type CMeshBuilder* unsupported reason="mesh builder holds locked buffers"
 # ---- localization: mutable wchar_t pointers that are input strings ----
 "vgui::ILocalize::AddString(const char *, wchar_t *, const char *)" #1 wstring
 "vgui::ILocalize::SetValueByIndex(StringIndex_t, wchar_t *)" #1 wstring
+
+# Answers fixed by the object's class (this plus a fixed offset), asked every tick by the
+# engine: the host proxy keeps the first for that vftable (method cache). Only methods the
+# object's own class implements: IServerNetworkable is CServerNetworkProperty, one class
+# for every entity, forwarding to its owner, so its vftable says nothing about the answer.
+IServerEntity::GetCollideable method cache
+IServerEntity::GetNetworkable method cache

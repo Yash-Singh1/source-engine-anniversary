@@ -3284,8 +3284,8 @@ IServerEngineTools	g2h	InToolMode()	auto
 IServerEntity	h2g	GetModelIndex() const	auto	
 IServerEntity	h2g	GetModelName() const	heuristic	
 IServerEntity	h2g	SetModelIndex(int)	auto	
-IServerEntity	h2g	GetCollideable()	auto	
-IServerEntity	h2g	GetNetworkable()	auto	
+IServerEntity	h2g	GetCollideable()	annotated	
+IServerEntity	h2g	GetNetworkable()	annotated	
 IServerEntity	h2g	GetBaseEntity()	auto	
 IServerEntity	h2g	SetRefEHandle(const CBaseHandle &)	annotated	
 IServerEntity	h2g	GetRefEHandle() const	annotated	

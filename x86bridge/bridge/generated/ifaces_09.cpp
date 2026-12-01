@@ -958,16 +958,24 @@ struct HP_IServerEntity final : public ::IServerEntity, public xb::HostProxy {
         c.run(X86B_RET_NONE);
     }
     auto GetCollideable() -> ICollideable * override {
+        const uint32_t vfptr_ = *static_cast<const uint32_t *>(x86b_host(guest_));
+        if (vfptr_ && cache_3_vfptr_ == vfptr_) return cache_3_;
         xb::Call c(this, 0, 3, "IServerEntity::GetCollideable", false);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
-        return xb::to_host<::ICollideable>(r.u32, IF_ICollideable);
+        cache_3_ = xb::to_host<::ICollideable>(r.u32, IF_ICollideable);
+        cache_3_vfptr_ = vfptr_;
+        return cache_3_;
     }
     auto GetNetworkable() -> IServerNetworkable * override {
+        const uint32_t vfptr_ = *static_cast<const uint32_t *>(x86b_host(guest_));
+        if (vfptr_ && cache_4_vfptr_ == vfptr_) return cache_4_;
         xb::Call c(this, 0, 4, "IServerEntity::GetNetworkable", false);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
-        return xb::to_host<::IServerNetworkable>(r.u32, IF_IServerNetworkable);
+        cache_4_ = xb::to_host<::IServerNetworkable>(r.u32, IF_IServerNetworkable);
+        cache_4_vfptr_ = vfptr_;
+        return cache_4_;
     }
     auto GetBaseEntity() -> CBaseEntity * override {
         xb::Call c(this, 0, 5, "IServerEntity::GetBaseEntity", false);
@@ -988,6 +996,11 @@ struct HP_IServerEntity final : public ::IServerEntity, public xb::HostProxy {
         (void)r;
         return xb::ret_ring<CBaseHandle>(xb::intlike_from<CBaseHandle>(r.u32 ? *xb::gptr<uint32_t>(r.u32) : 0));
     }
+private:
+    ICollideable * cache_3_{};
+    uint32_t cache_3_vfptr_ = 0;
+    IServerNetworkable * cache_4_{};
+    uint32_t cache_4_vfptr_ = 0;
 };
 static void *make_host_IServerEntity(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IServerEntity(g); *base = p; return static_cast<::IServerEntity *>(p); }
 static void destroy_host_IServerEntity(xb::HostProxy *base) { delete static_cast<HP_IServerEntity *>(base); }
