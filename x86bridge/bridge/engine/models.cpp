@@ -2,7 +2,7 @@
 // off it through self-relative offsets, vertex data, anim blocks) is allocated in the window
 // by the MDL cache, so it crosses unchanged. virtualmodel_t holds CUtlVectors and a mutex,
 // so the mod gets an i386 copy per virtual model, kept in the window and rebuilt when the
-// engine's model grows. See ../../docs/native-abi-layouts.md, "Studio model data".
+// engine's model grows or is replaced. See ../../docs/native-abi-layouts.md, "Studio model data".
 #include "sdk_headers.h"
 #include "xb.h"
 #include "studio.h"
@@ -39,7 +39,7 @@ constexpr int32_t ExternalBuffer = -1; // CUtlMemory::EXTERNAL_BUFFER_MARKER: ne
 struct Copy {
     VModel32 *guest = nullptr;
     std::vector<void *> blocks; // arrays owned by this copy
-    int counts[8] = {};
+    std::vector<uintptr_t> signature; // what changed() compares
 };
 std::mutex g_lock;
 std::unordered_map<const virtualmodel_t *, Copy> g_copies;
@@ -55,6 +55,30 @@ template <class T> void fill(Vec32 &d, const CUtlVector<T> &s, Copy &c) {
     memcpy(block, s.Base(), sizeof(T) * size_t(s.Count()));
     c.blocks.push_back(block);
     d.memory = d.elements = GuestWindow_ToGuest(block);
+}
+
+// The counts of every vector, and each group's MDL handle. The engine frees a virtual model
+// when its model unloads (a level change) and can build the next one at the same address
+// with the same counts but other handles; groups are appended whole and their maps filled
+// in later, which changes counts.
+void signature(const virtualmodel_t *v, std::vector<uintptr_t> &out) {
+    out.clear();
+    for (int n : {v->m_seq.Count(), v->m_anim.Count(), v->m_attachment.Count(), v->m_pose.Count(),
+                  v->m_group.Count(), v->m_node.Count(), v->m_iklock.Count(), v->m_autoplaySequences.Count()})
+        out.push_back(uintptr_t(n));
+    for (int i = 0; i < v->m_group.Count(); ++i) {
+        const virtualgroup_t &s = v->m_group[i];
+        out.push_back(uintptr_t(s.cache));
+        for (const CUtlVector<int> *m : {&s.boneMap, &s.masterBone, &s.masterSeq, &s.masterAnim,
+                                         &s.masterAttachment, &s.masterPose, &s.masterNode})
+            out.push_back(uintptr_t(m->Count()));
+    }
+}
+
+bool changed(const Copy &c, const virtualmodel_t *v) {
+    thread_local std::vector<uintptr_t> now;
+    signature(v, now);
+    return now != c.signature;
 }
 
 void build(Copy &c, const virtualmodel_t *v) {
@@ -86,17 +110,7 @@ void build(Copy &c, const virtualmodel_t *v) {
         }
         g.group.memory = g.group.elements = GuestWindow_ToGuest(groups);
     }
-    const int counts[8] = {v->m_seq.Count(), v->m_anim.Count(), v->m_attachment.Count(), v->m_pose.Count(),
-                           v->m_group.Count(), v->m_node.Count(), v->m_iklock.Count(),
-                           v->m_autoplaySequences.Count()};
-    memcpy(c.counts, counts, sizeof(counts));
-}
-
-bool changed(const Copy &c, const virtualmodel_t *v) {
-    const int counts[8] = {v->m_seq.Count(), v->m_anim.Count(), v->m_attachment.Count(), v->m_pose.Count(),
-                           v->m_group.Count(), v->m_node.Count(), v->m_iklock.Count(),
-                           v->m_autoplaySequences.Count()};
-    return memcmp(c.counts, counts, sizeof(counts)) != 0;
+    signature(v, c.signature);
 }
 
 x86b_gptr vmodelToGuest(const void *host) {
@@ -105,9 +119,6 @@ x86b_gptr vmodelToGuest(const void *host) {
     std::lock_guard guard(g_lock);
     Copy &c = g_copies[v];
     if (!c.guest || changed(c, v)) {
-        // Bone maps of existing groups can also be filled in later: rebuilding on any count
-        // change of the groups' own vectors would need a deeper check; groups are appended
-        // whole by the engine, so the top-level counts are enough.
         build(c, v);
         g_hosts[GuestWindow_ToGuest(c.guest)] = v;
     }
