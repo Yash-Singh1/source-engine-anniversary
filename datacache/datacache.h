@@ -135,7 +135,8 @@ public:
 	//--------------------------------------------------------
 
 	virtual int *GetFrameUnlockCounterPtr();
-	int			m_nFrameUnlockCounter;
+	// Polled inline by 32-bit mod code (GetFrameUnlockCounterPtr): in the guest window.
+	int			&m_nFrameUnlockCounter;
 
 	//--------------------------------------------------------
 

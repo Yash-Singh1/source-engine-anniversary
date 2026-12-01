@@ -30,8 +30,8 @@ class CCommand;
 #define	MAX_STYLESTRING	64
 #define	MAX_ELIGHTS		64		// entity only point lights
 
-extern	dlight_t		cl_dlights[MAX_DLIGHTS];
-extern	dlight_t		cl_elights[MAX_ELIGHTS];
+extern	dlight_t		(&cl_dlights)[MAX_DLIGHTS];	// in the guest window
+extern	dlight_t		(&cl_elights)[MAX_ELIGHTS];
 extern bool g_bActiveDlights;
 extern bool g_bActiveElights;
 

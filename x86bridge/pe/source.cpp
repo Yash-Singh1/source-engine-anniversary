@@ -898,3 +898,8 @@ void clearSource() {
     lastFailed = 0;
 }
 } // namespace pe
+
+x86b_gptr x86bp_heap_alloc(size_t size, int clear) { return pe::heapAlloc(size, clear != 0); }
+x86b_gptr x86bp_heap_realloc(x86b_gptr pointer, size_t size) { return pe::heapRealloc(pointer, size); }
+int x86bp_heap_free(x86b_gptr pointer) { return pointer && pe::heapFree(pointer) ? 1 : 0; }
+size_t x86bp_heap_size(x86b_gptr pointer) { return pe::heapSize(pointer); }

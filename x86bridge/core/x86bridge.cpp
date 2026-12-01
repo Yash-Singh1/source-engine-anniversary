@@ -719,6 +719,9 @@ bool symbolize(x86b_gptr address, char *out, size_t length) {
 
 void x86b_set_log(x86b_log_fn hook) { log_hook.store(hook); }
 void x86b_set_symbolizer(x86b_symbolize_fn hook) { symbolizer.store(hook); }
+int x86b_symbolize(x86b_gptr address, char *out, size_t length) {
+    return x86b::symbolize(address, out, length) ? 1 : 0;
+}
 
 int x86b_stack_bounds(x86b_thread *thread, x86b_gptr *low, x86b_gptr *high) {
     if (!thread || !low || !high) {

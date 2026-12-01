@@ -91,6 +91,9 @@ void x86b_set_log(x86b_log_fn fn);
 // Optional symbolizer pe/ provides so crash reports show "server.dll+0x1234".
 typedef int (*x86b_symbolize_fn)(x86b_gptr addr, char *out, size_t outlen);
 void x86b_set_symbolizer(x86b_symbolize_fn fn);
+// Name a guest address ("server.dll+0x1234") through the installed symbolizer.
+// Returns nonzero on success.
+int  x86b_symbolize(x86b_gptr addr, char *out, size_t outlen);
 
 // Sample every running thread each millisecond: the guest instruction for translated
 // code, the host address otherwise. x86b_profile_write() appends one line per sample,

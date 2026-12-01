@@ -17,7 +17,8 @@ this path.
 | `public/tier0/guestwindow.h`, `tier0/guestwindow.cpp` | tier0 reserves the 4 GiB window (4 GiB aligned) the first time anything asks for it, before any shared record exists. It owns an arena at guest `0x60000000`–`0x80000000` for engine records, with a size-class allocator (`GuestWindow_Alloc`/`Free`/`Realloc`, zero filled, usable from static constructors) and an interned string pool (`GuestWindow_String`). It also keeps the registry of foreign modules, so every module's copy of tier1 sees the same handles. |
 | `public/tier0/gref.h` | `gref<T>` (32-bit window reference), `gstr` (window string), `WindowNew<T>`, and the `I386_LAYOUT_*` static-assert macros. In 32-bit builds `gref<T>` is `T *`. |
 | `tier1/interface.cpp` | `Sys_LoadModule` falls back to the `.dll` when no native library exists and the `.dll` is PE32 i386. `Sys_GetFactory` and `Sys_UnloadModule` route foreign handles to tier0. |
-| `x86bridge/host/` | `libx86bridge_host.dylib`: core + PE loader, exporting only `x86bh_*` ([x86bridge_host.h](x86bridge_host.h)). tier0 `dlopen`s it from tier0's own directory on the first foreign load. |
+| `x86bridge/host/` | `libx86bridge_host.dylib`: core + PE loader. It exports `x86bh_*` ([x86bridge_host.h](x86bridge_host.h)) and the core and loader C APIs (`x86b_*`, `x86bp_*`) for the adapters; FEX and fmt stay private. tier0 `dlopen`s it from tier0's own directory on the first foreign load. |
+| `public/tier0/guestheap.h`, `public/tier1/utl_i386.h` | The mod's own heap (installed by the host library from `x86bp_heap_*`) and i386 views of `CUtlMemory`, `CUtlVector` and `CUtlBuffer` that grow mod-owned containers with it. |
 | `engine/foreign_game.cpp` | The probe used while no adapters exist (below). |
 | `launcher/x86bridge_handoff.cpp` | `-x86bridge_inprocess` skips the hand-off. `waf install` copies `x86bridge/build/libx86bridge_host.dylib` into `bin/` when it has been built. |
 

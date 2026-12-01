@@ -64,7 +64,7 @@ numbers in this file, and compiled in both the arm64 and i386 builds.
 | `CCheckTransmitInfo` | 8504 | E | planned |
 | `bf_write`, `bf_read` | 24, 24 | E and C | planned |
 | `KeyValues` | 32 | E and M | planned |
-| `CUtlMemory`, `CUtlVector`, `CUtlString`, `CUtlBuffer` | 12, 20, 16, 48 | M (engine fills mod containers) | planned (i386 views) |
+| `CUtlMemory`, `CUtlVector`, `CUtlString`, `CUtlBuffer` | 12, 20, 16, 48 | M (engine fills mod containers) | **views done** (`tier1/utl_i386.h`; `CUtlString` planned) |
 | `CSaveRestoreData`, `CSaveRestoreSegment`, `CGameSaveRestoreInfo` | 1440, 24, 1412 | M | planned |
 | `datamap_t`, `typedescription_t` | 24, 52 | M and E | planned |
 | `SendProp`, `SendTable`, `ServerClass` | 80, 20, 20 | M | planned (i386 views) |
@@ -78,12 +78,12 @@ numbers in this file, and compiled in both the arm64 and i386 builds.
 | `studiohdr_t`, `studiohdr2_t`, `mstudio*` | 408, 256, … | E | planned (window model cache) |
 | `virtualmodel_t`, `virtualgroup_t` | 168, 144 | E | planned |
 | `vcollide_t` | 12 | E | planned |
-| `surfacedata_t` | 96 | E | planned (storage move only) |
-| `dlight_t` | 64 | E | planned (storage move only) |
+| `surfacedata_t` | 96 | E | **moved to the window** |
+| `dlight_t` | 64 | E | **moved to the window** |
 | `client_textmessage_t` | 64 | E | planned |
 | `FlashlightState_t` (Mapbase) | 132 | C | adapter, Mapbase variant |
-| `CBaseHandle` | 4 | E/M/C | planned (`unsigned long` → `uint32`) |
-| MDL cache frame-unlock counters | 4 each | E | planned (storage move only) |
+| `CBaseHandle` | 4 | E/M/C | **converted** (`uint32 m_Index`) |
+| MDL cache frame-unlock counters | 4 each | E | **moved to the window** |
 | Engine-returned C strings, string-table user data | n/a | E | planned (window string pool) |
 | `CViewSetup`, `player_info_t`, `InputEvent_t`, `vgui::Vertex_t`, `Vector`, `QAngle`, `matrix3x4_t`, `VMatrix`, `cplane_t`, `mstudiobone_t` … | identical | C | share bytes |
 
@@ -353,15 +353,17 @@ the key-value text into the window.
 ### surfacedata_t: 96 bytes
 
 `IPhysicsSurfaceProps::GetSurfaceData` returns a pointer into vphysics' table,
-read inline every footstep and impact. Layout identical. Plan: vphysics
-allocates the table in the window.
+read inline every footstep and impact. Layout identical. Done: each
+`CSurface` in `vphysics/physics_material.cpp` keeps its `surfacedata_t` in the
+window (a reference member, shared by copies of the surface).
 
 ### dlight_t: 64 bytes
 
 `IVEfx::CL_AllocDlight`, `CL_AllocElight` and `GetElightByKey` return pointers
 into the engine's `cl_dlights`/`cl_elights` arrays; the client writes origin,
-radius, colour, die and decay inline. Pointer-free and identical. Plan: allocate
-both arrays in the window.
+radius, colour, die and decay inline. Pointer-free and identical. Done:
+`cl_dlights` and `cl_elights` are references to window arrays
+(`engine/cl_main.cpp`), so `sizeof` and indexing are unchanged.
 
 ### client_textmessage_t: 64 bytes
 
@@ -373,7 +375,8 @@ allocation of the titles table.
 ### MDL cache frame-unlock counters
 
 `IMDLCache::GetFrameUnlockCounterPtr` and `IDataCache` equivalents return an
-`int *` the mod polls every frame. Plan: the counters move into the window.
+`int *` the mod polls every frame. Done: `CDataCacheSection::m_nFrameUnlockCounter`
+is a reference to a window `int` (`datacache/datacache.h`).
 
 ### Engine-returned strings and user data
 
@@ -520,11 +523,17 @@ allocator and the i386 growth rules.
 | `CUtlString` | `CUtlBinaryBlock`: `CUtlMemory<unsigned char>` 0, `m_nActualLength` 12 |
 | `CUtlBuffer` | `m_Memory` 0, `m_Get` 12, `m_Put` 16, `m_Error` 20, `m_Flags` 21, `m_Reserved` 22, `m_nTab` 24, `m_nMaxPut` 28, `m_nOffset` 32, `m_GetOverflowFunc` 36, `m_PutOverflowFunc` 40 (MSVC pmfs), `m_Byteswap` 44 |
 
-Plan: header-only i386 views (`CUtlVector_i386<T>` and so on) whose growth
-calls the guest-visible `IMemAlloc` (the window allocator) and which never touch
-the overflow function slots: the adapter fills a guest `CUtlBuffer` by growing
-`m_Memory` directly and updating `m_Put`, the same as the inline `Put` path the
-mod's own code would take. Native containers keep their layout.
+Done: `public/tier1/utl_i386.h` has `CUtlMemory_i386<T>`, `CUtlVector_i386<T>`
+and `CUtlBuffer_i386` with the i386 layout (static_asserts), tier1's growth
+rules (`UtlMemory_CalcNewAllocationCount`, `Grow`, `ConvertToGrowableMemory`,
+`EnsureCapacity`) and the buffer's `CheckPut`/`PutOverflow`/`Put`/
+`AddNullTermination` path. They allocate from the mod's own heap through
+`public/tier0/guestheap.h` (`GuestHeap_Alloc/Realloc/Free`), which the host
+library installs from the PE layer's guest heap (`x86bp_heap_*`), so the mod
+can later grow or free the memory itself. `CUtlBuffer_i386::Put` assumes the
+default overflow function; a buffer with a custom one (the overflow slots hold
+MSVC member function pointers into the mod) needs a guest call. Native
+containers keep their layout.
 
 ### CUserCmd: 84 bytes with HL2 game flags
 
@@ -555,9 +564,9 @@ missed.
   `VertexDesc_t` (164), `IndexDesc_t` (16), `objectparams_t` (44),
   `vcollisionevent_t` (32), `VisibleFogVolumeInfo_t` (24), `SurfInfo` (216):
   pointer fields converted per call.
-- `CBaseHandle` (4): `m_Index` is `unsigned long`, 8 bytes on arm64. Plan:
-  change it to `uint32` in the native build; the value encoding is unchanged and
-  handles stored inside shared records then match.
+- `CBaseHandle` (4): `m_Index` was `unsigned long`/`uintp`, 8 bytes on arm64.
+  Done: `uint32` on every platform (`public/basehandle.h`, static_assert); the
+  value encoding is unchanged and handles inside shared records match.
 - `vgui::VPANEL`, `vgui::HFont`, `wchar_t`, `long`: width differences handled
   by value at the call.
 
@@ -577,9 +586,14 @@ missed.
   `x86b_claim(addr, size, prot)`, which records an already-mapped guest range as
   in use (the tier0 arena) without touching its memory. Both are additive.
 - The x86bridge host library (`x86bridge/host/`) exports the load, export
-  lookup and raw `CreateInterface` entry points described in
-  [../host/NOTES.md](../host/NOTES.md). The adapter lane plugs its factory
+  lookup and raw `CreateInterface` entry points (`x86bh_*`), and the core and
+  loader C APIs (`x86b_*`, `x86bp_*`) for adapters linked into the engine
+  ([../host/NOTES.md](../host/NOTES.md)). The adapter lane plugs its factory
   adapter in with `x86bh_set_factory_adapter`.
+- `x86b_symbolize(addr, out, len)` (core, additive): names a guest address
+  through the installed symbolizer (`client.dll+0x1234`).
+- `x86bp_heap_alloc/realloc/free/size` (PE, additive): the heap behind the
+  guest's `g_pMemAlloc` shim, also reachable through tier0's `GuestHeap_*`.
 - Guest vftables for engine bodies: bodies of `ConCommandBase`, `ConVar` (with
   its `IConVar` base at 24) and `ConCommand` start with 0 in their vptr slots.
   The adapter lane fills them per object with

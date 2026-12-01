@@ -6,6 +6,7 @@
 
 #include "pch_tier0.h"
 #include "tier0/guestwindow.h"
+#include "tier0/guestheap.h"
 
 #ifdef GUESTWINDOW_REFS
 
@@ -354,6 +355,34 @@ void *GuestWindow_Resolve( uint32 nGuest, const char *pType )
 {
 	GuestWindowResolveFn pResolver = __atomic_load_n( &s_pResolver, __ATOMIC_ACQUIRE );
 	return nGuest && pResolver ? pResolver( nGuest, pType ) : NULL;
+}
+
+static GuestHeapFuncs_t s_GuestHeap;
+
+void GuestHeap_Install( const GuestHeapFuncs_t *pFuncs )
+{
+	if ( pFuncs )
+		s_GuestHeap = *pFuncs;
+	else
+		memset( &s_GuestHeap, 0, sizeof( s_GuestHeap ) );
+}
+
+uint32 GuestHeap_Alloc( size_t nSize )
+{
+	return s_GuestHeap.pAlloc ? s_GuestHeap.pAlloc( nSize, 0 ) : 0;
+}
+
+uint32 GuestHeap_Realloc( uint32 nGuest, size_t nSize )
+{
+	if ( !s_GuestHeap.pRealloc )
+		return 0;
+	return nGuest ? s_GuestHeap.pRealloc( nGuest, nSize ) : s_GuestHeap.pAlloc( nSize, 0 );
+}
+
+void GuestHeap_Free( uint32 nGuest )
+{
+	if ( nGuest && s_GuestHeap.pFree )
+		s_GuestHeap.pFree( nGuest );
 }
 
 void GuestWindow_ArenaRange( uint32 *pStart, uint32 *pEnd )

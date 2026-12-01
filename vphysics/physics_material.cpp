@@ -14,6 +14,7 @@
 #include "tier1/strtools.h" 
 #include "vcollide_parse_private.h"
 #include "ctype.h"
+#include "tier0/gref.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -55,8 +56,11 @@ public:
 	CUtlSymbol			m_name;
 	unsigned short		m_pad;
 
-	// physics properties
-	surfacedata_t	data;
+	// physics properties. GetSurfaceData hands this to 32-bit mod code, which
+	// reads it inline, so it lives in the guest window (the layout is the same
+	// on both ABIs). Copies of a CSurface share it; surfaces live as long as the
+	// process.
+	surfacedata_t	&data = *WindowNew<surfacedata_t>();
 };
 
 

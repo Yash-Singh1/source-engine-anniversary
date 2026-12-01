@@ -63,7 +63,9 @@ public:
 protected:
 	// The low NUM_SERIAL_BITS hold the index. If this value is less than MAX_EDICTS, then the entity is networkable.
 	// The high NUM_SERIAL_NUM_BITS bits are the serial number.
-	unsigned long	m_Index;
+	// 32 bits on every platform: handles are stored in records shared with
+	// 32-bit mod code (x86bridge/docs/native-abi-layouts.md).
+	uint32	m_Index;
 };
 
 
@@ -150,7 +152,7 @@ inline bool CBaseHandle::operator <( const CBaseHandle &other ) const
 
 inline bool CBaseHandle::operator <( const IHandleEntity *pEntity ) const
 {
-	unsigned long otherIndex = (pEntity) ? pEntity->GetRefEHandle().m_Index : INVALID_EHANDLE_INDEX;
+	uint32 otherIndex = (pEntity) ? pEntity->GetRefEHandle().m_Index : INVALID_EHANDLE_INDEX;
 	return m_Index < otherIndex;
 }
 
@@ -173,5 +175,7 @@ inline const CBaseHandle& CBaseHandle::Set( const IHandleEntity *pEntity )
 	return *this;
 }
 
+
+static_assert( sizeof( CBaseHandle ) == 4, "CBaseHandle must match its i386 size" );
 
 #endif // BASEHANDLE_H

@@ -46,6 +46,14 @@ x86b_gptr x86bp_proc(x86b_gptr module, const char *name, unsigned ordinal);
 x86b_gptr x86bp_module(const char *name);
 const char *x86bp_error(void);
 
+// The heap behind the guest's tier0 allocator (g_pMemAlloc, KeyValues memory)
+// when the built-in Source shims are in use. Engine code that grows or frees a
+// container the mod owns must use it.
+x86b_gptr x86bp_heap_alloc(size_t size, int clear);
+x86b_gptr x86bp_heap_realloc(x86b_gptr pointer, size_t size);
+int       x86bp_heap_free(x86b_gptr pointer);
+size_t    x86bp_heap_size(x86b_gptr pointer);
+
 typedef void (*x86bp_import_visitor)(const char *dll, const char *name, unsigned ordinal,
                                      enum x86bp_binding binding, x86b_gptr address, void *user);
 void x86bp_imports(x86b_gptr module, x86bp_import_visitor visit, void *user);

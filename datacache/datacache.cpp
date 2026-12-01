@@ -74,7 +74,7 @@ CDataCacheSection::CDataCacheSection( CDataCache *pSharedCache, IDataCacheClient
 	m_LRU( pSharedCache->m_LRU ),
 	m_mutex( pSharedCache->m_mutex ),
 	m_pSharedCache( pSharedCache ),
-	m_nFrameUnlockCounter( 0 ),
+	m_nFrameUnlockCounter( *WindowNew<int>( 0 ) ),
 	m_options( 0 )
 {
 	memset( &m_status, 0, sizeof(m_status) );

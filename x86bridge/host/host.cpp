@@ -150,6 +150,18 @@ bool start(const fs::path &dll) {
         x86b_shutdown();
         return false;
     }
+    // Engine code that grows a container the mod owns allocates from the
+    // mod's own heap (public/tier0/guestheap.h).
+    using InstallHeap = void (*)(const void *);
+    if (auto install = reinterpret_cast<InstallHeap>(dlsym(RTLD_DEFAULT, "GuestHeap_Install"))) {
+        static const struct {
+            x86b_gptr (*alloc)(size_t, int);
+            x86b_gptr (*realloc)(x86b_gptr, size_t);
+            int (*free)(x86b_gptr);
+            size_t (*size)(x86b_gptr);
+        } heap{x86bp_heap_alloc, x86bp_heap_realloc, x86bp_heap_free, x86bp_heap_size};
+        install(&heap);
+    }
     started = true;
     logf("guest window at %p, engine arena 0x%08x-0x%08x", static_cast<void *>(x86b_base()), arenaStart,
          arenaEnd);
@@ -343,6 +355,8 @@ void x86bh_shutdown(void) {
         module->refs = 1;
         x86bh_unload(module);
     }
+    if (auto install = reinterpret_cast<void (*)(const void *)>(dlsym(RTLD_DEFAULT, "GuestHeap_Install")))
+        install(nullptr);
     x86bp_shutdown();
     x86b_shutdown();
     started = false;
