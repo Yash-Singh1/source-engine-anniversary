@@ -122,7 +122,7 @@ static const xb::GuestSlot kSlots_IVPhysicsKeyParser_0[] = {
 static const xb::GuestVTable kVT_IVPhysicsKeyParser[] = {{0, 10, kSlots_IVPhysicsKeyParser_0}};
 struct HP_IVPhysicsKeyParser final : public ::IVPhysicsKeyParser, public xb::HostProxy {
     explicit HP_IVPhysicsKeyParser(x86b_gptr g) : xb::HostProxy(g, &IF_IVPhysicsKeyParser) {}
-    ~HP_IVPhysicsKeyParser() override { host_proxy_destroyed(this, -2008193595407917061, -4324014776997904431); }
+    ~HP_IVPhysicsKeyParser() override { host_proxy_destroyed(this, 0, 0); }
     auto GetCurrentBlockName() -> const char * override {
         xb::Call c(this, 0, 1, "IVPhysicsKeyParser::GetCurrentBlockName", false);
         x86b_value r = c.run(X86B_RET_U32);
@@ -1303,7 +1303,7 @@ static const xb::GuestSlot kSlots_IVTFTexture_0[] = {
 static const xb::GuestVTable kVT_IVTFTexture[] = {{0, 54, kSlots_IVTFTexture_0}};
 struct HP_IVTFTexture final : public ::IVTFTexture, public xb::HostProxy {
     explicit HP_IVTFTexture(x86b_gptr g) : xb::HostProxy(g, &IF_IVTFTexture) {}
-    ~HP_IVTFTexture() override { host_proxy_destroyed(this, 7287193635141856216, 152578644607516385); }
+    ~HP_IVTFTexture() override { host_proxy_destroyed(this, 0, 0); }
     auto Init(int a0, int a1, int a2, ImageFormat a3, int a4, int a5, int a6) -> bool override {
         xb::Call c(this, 0, 1, "IVTFTexture::Init", false);
         c.u32((uint32_t)a0);
@@ -1783,7 +1783,7 @@ static const xb::GuestSlot kSlots_IVertexBuffer_0[] = {
 static const xb::GuestVTable kVT_IVertexBuffer[] = {{0, 11, kSlots_IVertexBuffer_0}};
 struct HP_IVertexBuffer final : public ::IVertexBuffer, public xb::HostProxy {
     explicit HP_IVertexBuffer(x86b_gptr g) : xb::HostProxy(g, &IF_IVertexBuffer) {}
-    ~HP_IVertexBuffer() override { host_proxy_destroyed(this, 7287756585162386392, 512866614797680361); }
+    ~HP_IVertexBuffer() override { host_proxy_destroyed(this, 0, 0); }
     auto VertexCount() const -> int override {
         xb::Call c(this, 0, 1, "IVertexBuffer::VertexCount", false);
         x86b_value r = c.run(X86B_RET_U32);
@@ -2181,7 +2181,7 @@ static const xb::GuestSlot kSlots_IVideoMaterial_0[] = {
 static const xb::GuestVTable kVT_IVideoMaterial[] = {{0, 30, kSlots_IVideoMaterial_0}};
 struct HP_IVideoMaterial final : public ::IVideoMaterial, public xb::HostProxy {
     explicit HP_IVideoMaterial(x86b_gptr g) : xb::HostProxy(g, &IF_IVideoMaterial) {}
-    ~HP_IVideoMaterial() override { host_proxy_destroyed(this, -1936136001361575941, -4323997184803471405); }
+    ~HP_IVideoMaterial() override { host_proxy_destroyed(this, 0, 0); }
     auto GetVideoFileName() -> const char * override {
         xb::Call c(this, 0, 1, "IVideoMaterial::GetVideoFileName", false);
         x86b_value r = c.run(X86B_RET_U32);
@@ -2524,7 +2524,7 @@ static const xb::GuestSlot kSlots_IVideoRecorder_0[] = {
 static const xb::GuestVTable kVT_IVideoRecorder[] = {{0, 16, kSlots_IVideoRecorder_0}};
 struct HP_IVideoRecorder final : public ::IVideoRecorder, public xb::HostProxy {
     explicit HP_IVideoRecorder(x86b_gptr g) : xb::HostProxy(g, &IF_IVideoRecorder) {}
-    ~HP_IVideoRecorder() override { host_proxy_destroyed(this, -1936136001361575941, -4323997184803471405); }
+    ~HP_IVideoRecorder() override { host_proxy_destroyed(this, 0, 0); }
     auto EstimateMovieFileSize(size_t * a0, int a1, int a2, VideoFrameRate_t a3, float a4, VideoEncodeCodec_t a5, int a6, AudioEncodeSourceFormat_t a7, int a8) -> bool override {
         xb::h2g_unsupported("IVideoRecorder", "EstimateMovieFileSize", "param 0 pEstSize (size_t *): pointer to size_t with different width", __builtin_return_address(0));
         return xb::Zero<bool>::get();

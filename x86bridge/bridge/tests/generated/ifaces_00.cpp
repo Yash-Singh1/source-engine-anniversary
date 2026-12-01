@@ -451,7 +451,7 @@ static uint32_t g2h_IBtHostService_0_17(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "IBtHostService::WideLen", 4, xb::RET_U32);
     xb::WStr p0(xb::arg(t, 0));
     XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IBtHostService *>(self)->WideLen(p0.get())));
+        xb::ret_u32(t, (uint32_t)(static_cast<::IBtHostService *>(self)->WideLen((const wchar_t *)(p0.get()))));
     XB_CATCH(t, "IBtHostService::WideLen")
     return 4;
 }

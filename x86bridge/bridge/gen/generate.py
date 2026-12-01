@@ -1937,8 +1937,13 @@ class Generator:
         dtor_slot = -1
         dtor_off = 0
         gd = next((gm for gm in gi['methods'] if gm['dtor']), None)
-        if gd is not None and 'slot' in gd:
-            dtor_slot, dtor_off = gd['slot'], gd['this_offset']
+        if gd is not None:
+            # The deleting destructor's place comes from the dumped vftable layouts:
+            # MicrosoftVTableContext::getMethodVFTableLocation has no entry for it.
+            for vt in gi.get('vftables') or []:
+                if '~' in vt['slots']:
+                    dtor_slot, dtor_off = vt['slots'].index('~'), vt['offset']
+                    break
         if hi.get('dtor_virtual'):
             lines.append(f'    ~{cls_name}() override {{ host_proxy_destroyed(this, {dtor_off}, {dtor_slot}); }}')
         else:

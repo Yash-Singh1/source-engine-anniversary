@@ -1249,7 +1249,7 @@ static const xb::GuestSlot kSlots_vgui__IImage_0[] = {
 static const xb::GuestVTable kVT_vgui__IImage[] = {{0, 12, kSlots_vgui__IImage_0}};
 struct HP_vgui__IImage final : public ::vgui::IImage, public xb::HostProxy {
     explicit HP_vgui__IImage(x86b_gptr g) : xb::HostProxy(g, &IF_vgui__IImage) {}
-    ~HP_vgui__IImage() override { host_proxy_destroyed(this, -1936136001361592325, -4323997184803471405); }
+    ~HP_vgui__IImage() override { host_proxy_destroyed(this, 0, 6); }
     auto Paint() -> void override {
         xb::Call c(this, 0, 0, "vgui::IImage::Paint", false);
         c.run(X86B_RET_NONE);

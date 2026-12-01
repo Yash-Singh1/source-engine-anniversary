@@ -15,7 +15,7 @@ namespace xbgen {
 // ==== IPrediction (h2g) ========================================
 struct HP_IPrediction final : public ::IPrediction, public xb::HostProxy {
     explicit HP_IPrediction(x86b_gptr g) : xb::HostProxy(g, &IF_IPrediction) {}
-    ~HP_IPrediction() override { host_proxy_destroyed(this, -2008195794854862854, -4540189896652493103); }
+    ~HP_IPrediction() override { host_proxy_destroyed(this, 0, 0); }
     auto Init() -> void override {
         xb::Call c(this, 0, 1, "IPrediction::Init", false);
         c.run(X86B_RET_NONE);
@@ -531,7 +531,7 @@ const xb::IfaceInfo IF_IQueuedLoader = {"IQueuedLoader", 4, 1, kVT_IQueuedLoader
 // ==== IRecipientFilter (h2g) ========================================
 struct HP_IRecipientFilter final : public ::IRecipientFilter, public xb::HostProxy {
     explicit HP_IRecipientFilter(x86b_gptr g) : xb::HostProxy(g, &IF_IRecipientFilter) {}
-    ~HP_IRecipientFilter() override { host_proxy_destroyed(this, -2008195794569650182, -4324014915515318575); }
+    ~HP_IRecipientFilter() override { host_proxy_destroyed(this, 0, 0); }
     auto IsReliable() const -> bool override {
         xb::Call c(this, 0, 1, "IRecipientFilter::IsReliable", false);
         x86b_value r = c.run(X86B_RET_U32);
@@ -713,7 +713,7 @@ const xb::IfaceInfo IF_ISceneFileCache = {"ISceneFileCache", 4, 1, kVT_ISceneFil
 // ==== IServerChoreoTools (h2g) ========================================
 struct HP_IServerChoreoTools final : public ::IServerChoreoTools, public xb::HostProxy {
     explicit HP_IServerChoreoTools(x86b_gptr g) : xb::HostProxy(g, &IF_IServerChoreoTools) {}
-    ~HP_IServerChoreoTools() override { host_proxy_destroyed(this, -2008195794586427398, -4540187697629233455); }
+    ~HP_IServerChoreoTools() override { host_proxy_destroyed(this, 0, 0); }
     auto NextChoreoEntity(EntitySearchResult a0) -> EntitySearchResult override {
         xb::Call c(this, 0, 1, "IServerChoreoTools::NextChoreoEntity", false);
         c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
@@ -880,7 +880,7 @@ const xb::IfaceInfo IF_IServerEngineTools = {"IServerEngineTools", 4, 1, kVT_ISe
 // ==== IServerEntity (h2g) ========================================
 struct HP_IServerEntity final : public ::IServerEntity, public xb::HostProxy {
     explicit HP_IServerEntity(x86b_gptr g) : xb::HostProxy(g, &IF_IServerEntity) {}
-    ~HP_IServerEntity() override { host_proxy_destroyed(this, -2008195794569650182, -4396072509553246511); }
+    ~HP_IServerEntity() override { host_proxy_destroyed(this, 0, 0); }
     auto GetModelIndex() const -> int override {
         xb::Call c(this, 0, 6, "IServerEntity::GetModelIndex", false);
         x86b_value r = c.run(X86B_RET_U32);

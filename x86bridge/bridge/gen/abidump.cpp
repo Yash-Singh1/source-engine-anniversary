@@ -451,9 +451,10 @@ private:
             m["params"] = std::move(params);
             auto floc = md->getLocation();
             m["line"] = int64_t(sm.getSpellingLineNumber(floc));
-            if (MSCtx && !hasVirtualBase) {
-                GlobalDecl gd = isa<CXXDestructorDecl>(md) ? GlobalDecl(cast<CXXDestructorDecl>(md), Dtor_Deleting)
-                                                           : GlobalDecl(md);
+            // Destructors: the context keeps no location for the deleting destructor (the
+            // lookup reads past the map), so generate.py takes it from the vftable layouts.
+            if (MSCtx && !hasVirtualBase && !isa<CXXDestructorDecl>(md)) {
+                GlobalDecl gd(md);
                 auto loc = MSCtx->getMethodVFTableLocation(gd);
                 m["this_offset"] = c.baseOffset + loc.VFPtrOffset.getQuantity();
                 m["slot"] = int64_t(loc.Index);

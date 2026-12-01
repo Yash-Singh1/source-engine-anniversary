@@ -412,7 +412,7 @@ const xb::IfaceInfo IF_IServerGameDLL = {"IServerGameDLL", 4, 0, nullptr, make_h
 // ==== IServerGameEnts (h2g) ========================================
 struct HP_IServerGameEnts final : public ::IServerGameEnts, public xb::HostProxy {
     explicit HP_IServerGameEnts(x86b_gptr g) : xb::HostProxy(g, &IF_IServerGameEnts) {}
-    ~HP_IServerGameEnts() override { host_proxy_destroyed(this, -2008195794586427398, -4540187697629233455); }
+    ~HP_IServerGameEnts() override { host_proxy_destroyed(this, 0, 0); }
     auto SetDebugEdictBase(edict_t * a0) -> void override {
         xb::Call c(this, 0, 1, "IServerGameEnts::SetDebugEdictBase", false);
         c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
@@ -474,7 +474,7 @@ const xb::IfaceInfo IF_IServerGameTags = {"IServerGameTags", 4, 0, nullptr, make
 // ==== IServerNetworkable (h2g) ========================================
 struct HP_IServerNetworkable final : public ::IServerNetworkable, public xb::HostProxy {
     explicit HP_IServerNetworkable(x86b_gptr g) : xb::HostProxy(g, &IF_IServerNetworkable) {}
-    ~HP_IServerNetworkable() override { host_proxy_destroyed(this, -2008195794569650182, -4324014915515318575); }
+    ~HP_IServerNetworkable() override { host_proxy_destroyed(this, 0, 9); }
     auto GetEntityHandle() -> IHandleEntity * override {
         xb::Call c(this, 0, 0, "IServerNetworkable::GetEntityHandle", false);
         x86b_value r = c.run(X86B_RET_U32);
@@ -710,7 +710,7 @@ const xb::IfaceInfo IF_IServerPluginHelpers = {"IServerPluginHelpers", 4, 1, kVT
 // ==== IServerTools (h2g) ========================================
 struct HP_IServerTools final : public ::IServerTools, public xb::HostProxy {
     explicit HP_IServerTools(x86b_gptr g) : xb::HostProxy(g, &IF_IServerTools) {}
-    ~HP_IServerTools() override { host_proxy_destroyed(this, -2008195794586427398, -4540187697629233455); }
+    ~HP_IServerTools() override { host_proxy_destroyed(this, 0, 0); }
     auto GetIServerEntity(IClientEntity * a0) -> IServerEntity * override {
         xb::Call c(this, 0, 1, "IServerTools::GetIServerEntity", false);
         c.u32(xb::to_guest(const_cast<::IClientEntity *>(static_cast<const ::IClientEntity *>(a0)), IF_IClientEntity));
@@ -937,7 +937,7 @@ const xb::IfaceInfo IF_IServerTools = {"IServerTools", 4, 0, nullptr, make_host_
 // ==== IServerUnknown (h2g) ========================================
 struct HP_IServerUnknown final : public ::IServerUnknown, public xb::HostProxy {
     explicit HP_IServerUnknown(x86b_gptr g) : xb::HostProxy(g, &IF_IServerUnknown) {}
-    ~HP_IServerUnknown() override { host_proxy_destroyed(this, -2008195794569650182, -4396072509553246511); }
+    ~HP_IServerUnknown() override { host_proxy_destroyed(this, 0, 0); }
     auto GetCollideable() -> ICollideable * override {
         xb::Call c(this, 0, 3, "IServerUnknown::GetCollideable", false);
         x86b_value r = c.run(X86B_RET_U32);
