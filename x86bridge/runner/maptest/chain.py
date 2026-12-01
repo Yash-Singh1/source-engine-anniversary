@@ -67,7 +67,7 @@ def main():
     lines = []
     label = f"chain-{int(time.time())}"
     try:
-        with Session(label, args.out / "sessions", timeout=3600) as g:
+        with Session(label, args.out / "sessions", timeout=7200) as g:
             g.send(timeout=240)
             lines += g.send("sv_cheats 1", f"map {route[0]}", timeout=120)
             g.wait_map(route[0], collect=lines)
