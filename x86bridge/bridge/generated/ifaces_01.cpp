@@ -2470,7 +2470,7 @@ struct HP_IClientTools final : public ::IClientTools, public xb::HostProxy {
     }
     auto CreateFlashlight(const FlashlightState_t & a0) -> ClientShadowHandle_t override {
         xb::Call c(this, 0, 24, "IClientTools::CreateFlashlight", false);
-        x86b_gptr a0_g = (&a0) ? xb::Scratch::alloc(132, 8) : 0;
+        x86b_gptr a0_g = (&a0) ? xb::Scratch::alloc(160, 8) : 0;
         if (a0_g) fc_FlashlightState_t_to_guest((&a0), a0_g);
         c.u32(a0_g);
         x86b_value r = c.run(X86B_RET_U32);
@@ -2485,7 +2485,7 @@ struct HP_IClientTools final : public ::IClientTools, public xb::HostProxy {
     auto UpdateFlashlightState(ClientShadowHandle_t a0, const FlashlightState_t & a1) -> void override {
         xb::Call c(this, 0, 26, "IClientTools::UpdateFlashlightState", false);
         c.u32((uint32_t)a0);
-        x86b_gptr a1_g = (&a1) ? xb::Scratch::alloc(132, 8) : 0;
+        x86b_gptr a1_g = (&a1) ? xb::Scratch::alloc(160, 8) : 0;
         if (a1_g) fc_FlashlightState_t_to_guest((&a1), a1_g);
         c.u32(a1_g);
         c.run(X86B_RET_NONE);

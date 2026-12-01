@@ -3213,7 +3213,7 @@ ISave	h2g	WriteShort(const short *, int)	heuristic
 ISave	h2g	WriteInt(const int *, int)	heuristic	
 ISave	h2g	WriteBool(const bool *, int)	heuristic	
 ISave	h2g	WriteFloat(const float *, int)	heuristic	
-ISave	h2g	WriteData(const char *, int)	auto	
+ISave	h2g	WriteData(const char *, int)	annotated	
 ISave	h2g	WriteString(const char *)	auto	
 ISave	h2g	WriteString(const string_t *, int)	heuristic	
 ISave	h2g	WriteVector(const Vector &)	auto	
@@ -4361,7 +4361,7 @@ IVRenderView	g2h	SetColorModulation(const float *)	auto
 IVRenderView	g2h	GetColorModulation(float *)	auto	
 IVRenderView	g2h	SceneBegin()	auto	
 IVRenderView	g2h	SceneEnd()	auto	
-IVRenderView	g2h	GetVisibleFogVolume(const Vector &, VisibleFogVolumeInfo_t *)	heuristic	
+IVRenderView	g2h	GetVisibleFogVolume(const Vector &, VisibleFogVolumeInfo_t *)	annotated	
 IVRenderView	g2h	CreateWorldList()	auto	
 IVRenderView	g2h	BuildWorldLists(IWorldRenderList *, WorldListInfo_t *, int, const VisOverrideData_t *, bool, float *)	heuristic	
 IVRenderView	g2h	DrawWorldLists(IWorldRenderList *, unsigned long, float)	heuristic	

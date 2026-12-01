@@ -279,6 +279,15 @@ XBABI_EXPORT x86b_gptr x86babi_find_guest(void *host, const char *iface) {
     return info ? xb::find_guest(host, info) : 0;
 }
 
+// The native object a guest address stands for, if the bridge knows it: a guest proxy of a
+// native object ("ITexture": the textures Mapbase's client passes to the shaders as ints).
+// Looked up by name (dlsym) by native libraries that may also run without the bridge
+// (materialsystem/stdshaders_mapbase). Never makes a proxy; NULL when there is none.
+XBABI_EXPORT void *x86bridge_guest_object_to_host(uint32_t guest, const char *iface) {
+    const xb::IfaceInfo *info = iface ? xbgen::iface_by_name(iface) : nullptr;
+    return info && guest ? xb::find_host(guest, info) : nullptr;
+}
+
 // ---- engine bit writers the mod fills across calls --------------------------------------------
 // IVEngineServer::UserMessageBegin/EntityMessageBegin return the engine's message writer; the
 // mod writes into it with its own tier1 until MessageEnd. The mod gets a window descriptor in

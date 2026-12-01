@@ -90,6 +90,10 @@ ISave::WriteInt pname string kept=1
 ISave::WriteBool pname string kept=1
 ISave::WriteFloat pname string kept=1
 ISave::WriteData pname string kept=1
+# Binary blocks, not strings: vphysics writes its objects' pointer keys (8 bytes, mostly zero
+# bytes) and other raw data through them, and a C-string copy cut them at the first zero.
+"ISave::WriteData(const char *, int)" pdata buf count=size
+"ISave::WriteData(const char *, int, const char *)" pdata buf count=size
 ISave::WriteString pname string kept=1
 ISave::WriteVector pname string kept=1
 ISave::WriteQuaternion pname string kept=1
@@ -215,6 +219,7 @@ IPhysicsEnvironment::SweepCollideable #6 out
 IPhysicsCollision::TraceCollide #7 out
 IStaticPropMgrClient::TraceRayAgainstStaticProp #2 out
 IStaticPropMgrServer::TraceRayAgainstStaticProp #2 out
+IVRenderView::GetVisibleFogVolume #1 out
 # Records the callee keeps or whose pointers address locked buffers: not per-call copies.
 type FileAsyncRequest_t* unsupported reason="async request outlives the call; needs window storage"
 type MeshDesc_t* unsupported reason="mesh lock buffers need window storage"

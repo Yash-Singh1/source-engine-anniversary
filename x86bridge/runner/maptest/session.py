@@ -187,8 +187,11 @@ class Session:
             # run_native.py would take the game lock itself; this session already holds it.
             env["X86B_GAME_LOCK_HELD"] = "1"
             # MAPTEST_LLDB=1 runs the game under lldb; MAPTEST_LLDB_CMDS (';;'-separated) run when it stops.
+            # MAPTEST_LLDB_PRE (';;'-separated) runs before the game starts (breakpoints).
             debug = ["--lldb", *[x for c in os.environ.get("MAPTEST_LLDB_CMDS", "").split(";;") if c
-                                 for x in ("--lldb-cmd", c)]] if os.environ.get("MAPTEST_LLDB") == "1" else []
+                                 for x in ("--lldb-cmd", c)],
+                     *[x for c in os.environ.get("MAPTEST_LLDB_PRE", "").split(";;") if c
+                       for x in ("--lldb-pre", c)]] if os.environ.get("MAPTEST_LLDB") == "1" else []
             command = [sys.executable, str(RUN_NATIVE), "--root", str(self.stage / "root"), "--game", "rtbr",
                        "--timeout", str(self.timeout), *debug, "--", "-x86bridge_inprocess", "+exec", "x86b_drive",
                        *self.args]

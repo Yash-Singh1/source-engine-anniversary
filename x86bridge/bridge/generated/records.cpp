@@ -62,8 +62,16 @@ void fc_vrect_t_out_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 12, H + 12, 4);
     memset(G + 16, 0, 4);
 }
-// FlashlightState_t: guest 132 bytes, host 136 bytes
+// FlashlightState_t: guest 160 bytes, host 136 bytes
+//   note: FlashlightState_t::m_FarZAtten exists on one side only
 //   note: FlashlightState_t::m_bAlwaysDraw exists on one side only
+//   note: FlashlightState_t::m_bGlobalLight exists on one side only
+//   note: FlashlightState_t::m_bOrtho exists on one side only
+//   note: FlashlightState_t::m_fBrightnessScale exists on one side only
+//   note: FlashlightState_t::m_fOrthoBottom exists on one side only
+//   note: FlashlightState_t::m_fOrthoLeft exists on one side only
+//   note: FlashlightState_t::m_fOrthoRight exists on one side only
+//   note: FlashlightState_t::m_fOrthoTop exists on one side only
 void fc_FlashlightState_t_to_host(x86b_gptr g, void *h) {
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
@@ -88,11 +96,11 @@ void fc_FlashlightState_t_to_host(x86b_gptr g, void *h) {
     memcpy(H + 104, G + 100, 4);
     memcpy(H + 108, G + 104, 4);
     memcpy(H + 112, G + 108, 4);
-    memcpy(H + 116, G + 113, 1);
-    memcpy(H + 120, G + 116, 4);
-    memcpy(H + 124, G + 120, 4);
-    memcpy(H + 128, G + 124, 4);
-    memcpy(H + 132, G + 128, 4);
+    memcpy(H + 116, G + 142, 1);
+    memcpy(H + 120, G + 144, 4);
+    memcpy(H + 124, G + 148, 4);
+    memcpy(H + 128, G + 152, 4);
+    memcpy(H + 132, G + 156, 4);
 }
 void fc_FlashlightState_t_to_guest(const void *h, x86b_gptr g) {
     auto *G = static_cast<char *>(x86b_host(g));
@@ -118,11 +126,11 @@ void fc_FlashlightState_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 100, H + 104, 4);
     memcpy(G + 104, H + 108, 4);
     memcpy(G + 108, H + 112, 4);
-    memcpy(G + 113, H + 116, 1);
-    memcpy(G + 116, H + 120, 4);
-    memcpy(G + 120, H + 124, 4);
-    memcpy(G + 124, H + 128, 4);
-    memcpy(G + 128, H + 132, 4);
+    memcpy(G + 142, H + 116, 1);
+    memcpy(G + 144, H + 120, 4);
+    memcpy(G + 148, H + 124, 4);
+    memcpy(G + 152, H + 128, 4);
+    memcpy(G + 156, H + 132, 4);
 }
 void fc_FlashlightState_t_out_to_host(x86b_gptr g, void *h) {
     auto *G = static_cast<const char *>(x86b_host(g));
@@ -148,11 +156,11 @@ void fc_FlashlightState_t_out_to_host(x86b_gptr g, void *h) {
     memcpy(H + 104, G + 100, 4);
     memcpy(H + 108, G + 104, 4);
     memcpy(H + 112, G + 108, 4);
-    memcpy(H + 116, G + 113, 1);
-    memcpy(H + 120, G + 116, 4);
-    memcpy(H + 124, G + 120, 4);
-    memcpy(H + 128, G + 124, 4);
-    memcpy(H + 132, G + 128, 4);
+    memcpy(H + 116, G + 142, 1);
+    memcpy(H + 120, G + 144, 4);
+    memcpy(H + 124, G + 148, 4);
+    memcpy(H + 128, G + 152, 4);
+    memcpy(H + 132, G + 156, 4);
 }
 void fc_FlashlightState_t_out_in_to_host(x86b_gptr g, void *h) {
     auto *G = static_cast<const char *>(x86b_host(g));
@@ -178,11 +186,11 @@ void fc_FlashlightState_t_out_in_to_host(x86b_gptr g, void *h) {
     memcpy(H + 104, G + 100, 4);
     memcpy(H + 108, G + 104, 4);
     memcpy(H + 112, G + 108, 4);
-    memcpy(H + 116, G + 113, 1);
-    memcpy(H + 120, G + 116, 4);
-    memcpy(H + 124, G + 120, 4);
-    memcpy(H + 128, G + 124, 4);
-    memcpy(H + 132, G + 128, 4);
+    memcpy(H + 116, G + 142, 1);
+    memcpy(H + 120, G + 144, 4);
+    memcpy(H + 124, G + 148, 4);
+    memcpy(H + 128, G + 152, 4);
+    memcpy(H + 132, G + 156, 4);
 }
 void fc_FlashlightState_t_out_to_guest(const void *h, x86b_gptr g) {
     auto *G = static_cast<char *>(x86b_host(g));
@@ -208,11 +216,11 @@ void fc_FlashlightState_t_out_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 100, H + 104, 4);
     memcpy(G + 104, H + 108, 4);
     memcpy(G + 108, H + 112, 4);
-    memcpy(G + 113, H + 116, 1);
-    memcpy(G + 116, H + 120, 4);
-    memcpy(G + 120, H + 124, 4);
-    memcpy(G + 124, H + 128, 4);
-    memcpy(G + 128, H + 132, 4);
+    memcpy(G + 142, H + 116, 1);
+    memcpy(G + 144, H + 120, 4);
+    memcpy(G + 148, H + 124, 4);
+    memcpy(G + 152, H + 128, 4);
+    memcpy(G + 156, H + 132, 4);
 }
 // CGameTrace: guest 84 bytes, host 104 bytes
 void fc_CGameTrace_to_host(x86b_gptr g, void *h) {

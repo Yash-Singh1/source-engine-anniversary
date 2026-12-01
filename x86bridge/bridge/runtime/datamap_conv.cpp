@@ -12,6 +12,7 @@
 #include "tier0/guestwindow.h"
 
 #include <algorithm>
+#include <dlfcn.h>
 #include <mutex>
 #include <unordered_map>
 
@@ -117,14 +118,27 @@ x86b_gptr mapToGuest(const datamap_t *map) {
     return g;
 }
 
-// Bytes of the native record a table describes: the furthest field end.
+// Bytes of the native record a table describes: the furthest field end. DEFINE_CUSTOM_FIELD
+// and its kind (vphysics' DEFINE_VPHYSPTR) leave fieldSizeInBytes 0: such a field reaches the
+// next field in memory (fields are not listed in memory order), or, last in memory, is taken
+// as fieldSize pointers. A record cut short there saved the field as zero: a hinge's
+// attached object, the last field of vphysics_save_cphysicsconstraint_t, restored as NULL.
 size_t tableExtent(const typedescription_t *fields, int count) {
     size_t end = 0;
     for (int i = 0; i < count; ++i) {
         const typedescription_t &f = fields[i];
+        const size_t offset = size_t(f.fieldOffset[TD_OFFSET_NORMAL]);
         size_t bytes = size_t(f.fieldSizeInBytes);
-        if (!bytes && f.fieldType == FIELD_EMBEDDED && f.td) bytes = size_t(f.fieldSize) * 4; // unknown: be generous
-        end = (std::max)(end, size_t(f.fieldOffset[TD_OFFSET_NORMAL]) + bytes);
+        if (!bytes) {
+            size_t next = SIZE_MAX;
+            for (int j = 0; j < count; ++j) {
+                const size_t o = size_t(fields[j].fieldOffset[TD_OFFSET_NORMAL]);
+                if (o > offset) next = (std::min)(next, o);
+            }
+            const size_t guess = size_t((std::max)(int(f.fieldSize), 1)) * (f.fieldType == FIELD_EMBEDDED ? 4 : sizeof(void *));
+            bytes = next != SIZE_MAX ? next - offset : guess;
+        }
+        end = (std::max)(end, offset + bytes);
     }
     return end;
 }
@@ -235,9 +249,38 @@ x86b_gptr physToGuest(void *host, int type) {
     }
 }
 
-// Old objects named in a saved game are keys only. vphysics keys them by its native
-// pointer; the mod by its proxy. Saves made in this process can be matched up.
-std::unordered_map<x86b_gptr, void *> g_savedObjects;
+// Old objects named in a saved game are keys only: vphysics writes one for each object
+// and pointer it saves, and the mod names the objects it recreates (the world object) in
+// physprerestoreparams_t by its proxy's address. vphysics asks for the mod's name for
+// every object it saves (VPhysics_SetSaveKeyFunc), so the keys agree in any process.
+void *physSaveKey(void *host) {
+    static const xb::IfaceInfo *const order[] = {
+        &xbgen::IF_IPhysicsObject, &xbgen::IF_IPhysicsConstraint, &xbgen::IF_IPhysicsConstraintGroup,
+        &xbgen::IF_IPhysicsSpring, &xbgen::IF_IPhysicsFluidController, &xbgen::IF_IPhysicsShadowController,
+        &xbgen::IF_IPhysicsPlayerController, &xbgen::IF_IPhysicsMotionController,
+        &xbgen::IF_IPhysicsVehicleController,
+    };
+    static const bool debug = getenv("X86B_DEBUG_SAVE") != nullptr;
+    for (const xb::IfaceInfo *info : order)
+        if (x86b_gptr g = xb::find_guest(host, info)) {
+            if (debug) xb::log("physics save key: %p -> 0x%08x (%s)", host, g, info->name);
+            return reinterpret_cast<void *>(uintptr_t(g));
+        }
+    if (debug) xb::log("physics save key: %p (no proxy)", host);
+    return host; // never seen by the mod: native pointers lie above 4 GiB, so no key collides
+}
+
+void usePhysSaveKeys() {
+    static std::once_flag once;
+    std::call_once(once, [] {
+        if (getenv("X86B_NO_PHYS_SAVE_KEYS")) return; // native pointers as keys (comparison runs)
+        using SetFn = void (*)(void *(*)(void *));
+        if (auto set = reinterpret_cast<SetFn>(dlsym(RTLD_DEFAULT, "VPhysics_SetSaveKeyFunc")))
+            set(physSaveKey);
+        else
+            xb::log("physics save/restore: vphysics has no VPhysics_SetSaveKeyFunc; saves load only in this process");
+    });
+}
 
 } // namespace
 
@@ -338,11 +381,11 @@ void physenv_save(x86b_thread *t, IPhysicsEnvironment *env) {
     params.pSave = xb::to_host<ISave>(g->save, xbgen::IF_ISave);
     params.pObject = physToHost(g->object, g->type);
     params.type = PhysInterfaceId_t(g->type);
-    {
-        std::lock_guard guard(g_lock);
-        g_savedObjects[g->object] = params.pObject;
-    }
+    usePhysSaveKeys();
     const bool ok = params.pSave && params.pObject && env->Save(params);
+    static const bool debug = getenv("X86B_DEBUG_SAVE") != nullptr;
+    if (debug) xb::log("physics save: type %d guest 0x%08x host %p key %p ok %d", g->type, g->object, params.pObject,
+                       params.pObject ? physSaveKey(params.pObject) : nullptr, ok);
     x86b_set_reg(t, X86B_EAX, ok ? 1u : 0u);
 }
 
@@ -363,8 +406,14 @@ void physenv_restore(x86b_thread *t, IPhysicsEnvironment *env) {
     params.pCollisionModel = static_cast<const CPhysCollide *>(xb::opaque_to_host(g->collisionModel, XB_TYPE("CPhysCollide")));
     params.pEnvironment = xb::to_host<IPhysicsEnvironment>(g->environment, xbgen::IF_IPhysicsEnvironment);
     params.pGameTrace = xb::to_host<IPhysicsGameTrace>(g->gameTrace, xbgen::IF_IPhysicsGameTrace);
+    usePhysSaveKeys();
+    static const bool debugPre = getenv("X86B_DEBUG_SAVE") != nullptr;
+    if (debugPre) xb::log("physics restore: type %d into 0x%08x (game data 0x%08x)", g->type, g->ppObject, g->gameData);
     const bool ok = params.pRestore && env->Restore(params);
     if (auto *out = static_cast<uint32_t *>(x86b_host(g->ppObject))) *out = physToGuest(object, g->type);
+    static const bool debug = getenv("X86B_DEBUG_SAVE") != nullptr;
+    if (debug) xb::log("physics restore: type %d -> host %p guest 0x%08x ok %d", g->type, object,
+                       physToGuest(object, g->type), ok);
     x86b_set_reg(t, X86B_EAX, ok ? 1u : 0u);
 }
 
@@ -375,15 +424,16 @@ void physenv_pre_restore(x86b_thread *t, IPhysicsEnvironment *env) {
     const size_t bytes = sizeof(physprerestoreparams_t) + sizeof(physrecreateparams_t) * size_t((std::max)(count - 1, 0));
     auto *params = static_cast<physprerestoreparams_t *>(calloc(1, bytes));
     params->recreatedObjectCount = count;
-    {
-        std::lock_guard guard(g_lock);
-        for (int i = 0; i < count; ++i) {
-            // Recreated objects are physics objects (the mod's physics_saverestore.cpp).
-            auto it = g_savedObjects.find(pairs[2 * i]);
-            params->recreatedObjectList[i].pOldObject = it != g_savedObjects.end() ? it->second : nullptr;
-            params->recreatedObjectList[i].pNewObject = physToHost(pairs[2 * i + 1], PIID_IPHYSICSOBJECT);
-        }
+    for (int i = 0; i < count; ++i) {
+        // Recreated objects are physics objects (the mod's physics_saverestore.cpp); the old
+        // one is the save key, the proxy address the mod saved.
+        params->recreatedObjectList[i].pOldObject = reinterpret_cast<void *>(uintptr_t(pairs[2 * i]));
+        params->recreatedObjectList[i].pNewObject = physToHost(pairs[2 * i + 1], PIID_IPHYSICSOBJECT);
     }
+    usePhysSaveKeys();
+    static const bool debug = getenv("X86B_DEBUG_SAVE") != nullptr;
+    for (int i = 0; debug && i < count; ++i)
+        xb::log("physics prerestore: old 0x%08x new %p", pairs[2 * i], params->recreatedObjectList[i].pNewObject);
     env->PreRestore(*params);
     free(params);
 }

@@ -447,8 +447,14 @@ static_assert(sizeof(VCollide32) == 12, "i386 vcollide_t");
 std::mutex g_vcollideLock;
 struct EngineCopy {
     x86b_gptr guest;
-    CPhysCollide **solids;
-    int count;
+    std::vector<CPhysCollide *> solids; // the engine's solids when the copy was made
+    const char *keyValues;
+    bool matches(const vcollide_t *s) const {
+        if (int(solids.size()) != s->solidCount || keyValues != s->pKeyValues) return false;
+        for (int i = 0; i < s->solidCount; ++i)
+            if (solids[size_t(i)] != s->solids[i]) return false;
+        return true;
+    }
 };
 std::unordered_map<const vcollide_t *, EngineCopy> g_engineVCollides; // engine record -> window copy
 std::unordered_map<x86b_gptr, const vcollide_t *> g_vcollideHost;     // window copy -> engine record
@@ -478,15 +484,21 @@ x86b_gptr heapAlloc(size_t n) { return x86bp_heap_alloc(n, 1); }
 
 x86b_gptr vcollideToGuest(const void *host) {
     auto *s = static_cast<const vcollide_t *>(host);
+    static const bool debug = getenv("X86B_DEBUG_VCOLLIDE") != nullptr;
+    if (debug) xb::log("vcollide_t %p: %d solids at %p", host, s ? s->solidCount : -1, s ? (void *)s->solids : nullptr);
     if (x86b_gptr g = x86b_guest(s)) return g;
     std::lock_guard guard(g_vcollideLock);
     auto it = g_engineVCollides.find(s);
-    // A model reloaded at the same address gets a fresh copy.
-    if (it != g_engineVCollides.end() && it->second.solids == s->solids && it->second.count == s->solidCount)
-        return it->second.guest;
+    // The MDL cache unloads a model's collision data and loads it again into the same
+    // vcollide_t (a level change), where the new solids array can land where the old one was:
+    // the copy is checked solid by solid, or the mod builds objects from freed solids (and
+    // saves a garbage CollideIndex for them, so they do not restore).
+    if (it != g_engineVCollides.end() && it->second.matches(s)) return it->second.guest;
     const x86b_gptr g = windowAlloc(sizeof(VCollide32));
     fillGuest(static_cast<VCollide32 *>(x86b_host(g)), s, windowAlloc);
-    g_engineVCollides[s] = {g, s->solids, s->solidCount};
+    EngineCopy copy{g, std::vector<CPhysCollide *>(s->solids, s->solids + s->solidCount), s->pKeyValues};
+    if (debug && it != g_engineVCollides.end()) xb::log("vcollide_t %p reloaded: new copy 0x%08x", host, g);
+    g_engineVCollides[s] = std::move(copy);
     g_vcollideHost[g] = s;
     return g;
 }

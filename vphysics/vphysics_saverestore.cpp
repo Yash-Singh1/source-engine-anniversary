@@ -26,6 +26,28 @@ static void AddPtrAssociation( void *pOldValue, void *pNewValue )
 	s_VPhysPtrMap.Insert( pOldValue, pNewValue );
 }
 
+//-----------------------------------------------------------------------------
+// Save keys. A saved game names vphysics objects by their pointers at save time,
+// and the game names the objects it recreates (the world object) the same way in
+// physprerestoreparams_t. A game library whose pointers differ from ours (a 32-bit
+// mod run through x86bridge, which sees proxies) installs a function giving the
+// name the game uses for an object, so a save restores in a new process too.
+//-----------------------------------------------------------------------------
+static void *( *s_pfnSaveKey )( void *pObject ) = NULL;
+
+DLL_EXPORT void VPhysics_SetSaveKeyFunc( void *( *pfnSaveKey )( void *pObject ) )
+{
+	s_pfnSaveKey = pfnSaveKey;
+}
+
+static inline void *SaveKey( void *pObject )
+{
+	return ( pObject && s_pfnSaveKey ) ? s_pfnSaveKey( pObject ) : pObject;
+}
+
+// Saved pointers that named no restored object (they restore as NULL), reported by PostRestore.
+static int s_nUnresolvedPtrs = 0;
+
 
 //-----------------------------------------------------------------------------
 // Purpose: Save/load part of CPhysicsEnvironment
@@ -58,7 +80,8 @@ bool CPhysicsEnvironment::Save( const physsaveparams_t &params )
 	if ( type >= 0 && type < PIID_NUM_TYPES )
 	{
 #if defined( PLATFORM_64BITS )
-		params.pSave->WriteData( (char *)&params.pObject, sizeof(void*) );
+		void *pKey = SaveKey( params.pObject );
+		params.pSave->WriteData( (char *)&pKey, sizeof(void*) );
 #else
 		params.pSave->WriteInt( (int *)&params.pObject );
 #endif
@@ -144,7 +167,8 @@ void CVPhysPtrSaveRestoreOps::Save( const SaveRestoreFieldInfo_t &fieldInfo, ISa
 	int nObjects = fieldInfo.pTypeDesc->fieldSize;
 	for ( int i = 0; i < nObjects; i++ )
 	{
-		pSave->WriteData( (char*)pField, sizeof(void*) );
+		void *pKey = SaveKey( *(void **)pField );
+		pSave->WriteData( (char*)&pKey, sizeof(void*) );
 		pField += sizeof(void*);
 	}
 #else
@@ -187,6 +211,8 @@ void CVPhysPtrSaveRestoreOps::Restore( const SaveRestoreFieldInfo_t &fieldInfo, 
 		}
 		else
 		{
+			if ( *ppField )
+				++s_nUnresolvedPtrs;
 			*ppField = NULL;
 		}
 
@@ -198,6 +224,9 @@ void CVPhysPtrSaveRestoreOps::Restore( const SaveRestoreFieldInfo_t &fieldInfo, 
 
 void CVPhysPtrSaveRestoreOps::PostRestore()
 {	
+	if ( s_nUnresolvedPtrs )
+		DevWarning( "vphysics restore: %d saved pointers named no restored object\n", s_nUnresolvedPtrs );
+	s_nUnresolvedPtrs = 0;
 	s_VPhysPtrMap.RemoveAll();
 	PostRestorePhysicsObject();
 	PostRestorePhysicsConstraintGroup();
@@ -216,7 +245,8 @@ void CVPhysPtrUtlVectorSaveRestoreOps::Save( const SaveRestoreFieldInfo_t &field
 	for ( int i = 0; i < nObjects; i++ )
 	{
 #if defined( PLATFORM_64BITS )
-		pSave->WriteData( (char*)&pUtlVector->Element(i), sizeof(void*) );
+		void *pKey = SaveKey( (void *)pUtlVector->Element(i) );
+		pSave->WriteData( (char*)&pKey, sizeof(void*) );
 #else
 		pSave->WriteInt( &pUtlVector->Element(i) );
 #endif
@@ -248,6 +278,8 @@ void CVPhysPtrUtlVectorSaveRestoreOps::Restore( const SaveRestoreFieldInfo_t &fi
 		}
 		else
 		{
+			if ( *ppElem )
+				++s_nUnresolvedPtrs;
 			*ppElem = NULL;
 		}
 	}

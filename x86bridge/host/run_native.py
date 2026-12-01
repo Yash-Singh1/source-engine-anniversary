@@ -31,6 +31,8 @@ def main():
     parser.add_argument("--timeout", type=int, default=300)
     parser.add_argument("--log", type=Path)
     parser.add_argument("--lldb", action="store_true", help="run under lldb in batch mode; backtraces on a crash")
+    parser.add_argument("--lldb-pre", action="append", default=[],
+                        help="with --lldb: a command to run before the game starts (breakpoints; repeatable)")
     parser.add_argument("--lldb-cmd", action="append", default=[],
                         help="with --lldb: another command to run when the game stops (repeatable)")
     parser.add_argument("--size", default="1280x720", help="window size, WIDTHxHEIGHT")
@@ -64,6 +66,7 @@ def main():
                    # FEX takes faults in the guest window itself (code writes, guard pages).
                    "-o", "settings set platform.plugin.darwin.ignored-exceptions EXC_BAD_ACCESS|EXC_BAD_INSTRUCTION",
                    "-o", "process handle SIGUSR1 SIGUSR2 SIGPIPE SIGBUS SIGSEGV -n false -p true -s false",
+                   *[x for c in args.lldb_pre for x in ("-o", c)],
                    "-o", "run", "-k", "thread backtrace all -c 40",
                    *[x for c in args.lldb_cmd for x in ("-k", c)], "-k", "quit 1", "--", *command[3:]]
     # No run may reach the real Steam client (stage_native.py installs steam_offline.cpp's

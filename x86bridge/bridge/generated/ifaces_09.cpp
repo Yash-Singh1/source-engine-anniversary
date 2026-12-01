@@ -360,7 +360,7 @@ struct HP_ISave final : public ::ISave, public xb::HostProxy {
     }
     auto WriteData(const char * a0, int a1) -> void override {
         xb::Call c(this, 0, 19, "ISave::WriteData", false);
-        c.ptr(c.str(a0));
+        c.ptr(c.in((const void *)a0, sizeof(const char) * (size_t)(a1)));
         c.u32((uint32_t)a1);
         c.run(X86B_RET_NONE);
     }
@@ -431,7 +431,7 @@ struct HP_ISave final : public ::ISave, public xb::HostProxy {
         xb::Call c(this, 0, 18, "ISave::WriteData", false);
         c.u32(a0 ? (x86b_guest(a0) ? x86b_guest(a0) : xb::intern(a0)) : 0u);
         c.u32((uint32_t)a1);
-        c.ptr(c.str(a2));
+        c.ptr(c.in((const void *)a2, sizeof(const char) * (size_t)(a1)));
         c.run(X86B_RET_NONE);
     }
     auto WriteString(const char * a0, const char * a1) -> void override {

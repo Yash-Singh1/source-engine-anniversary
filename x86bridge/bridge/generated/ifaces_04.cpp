@@ -3992,7 +3992,7 @@ struct HP_IMatRenderContext final : public ::IMatRenderContext, public xb::HostP
     }
     auto SetFlashlightState(const FlashlightState_t & a0, const VMatrix & a1) -> void override {
         xb::Call c(this, 0, 84, "IMatRenderContext::SetFlashlightState", false);
-        x86b_gptr a0_g = (&a0) ? xb::Scratch::alloc(132, 8) : 0;
+        x86b_gptr a0_g = (&a0) ? xb::Scratch::alloc(160, 8) : 0;
         if (a0_g) fc_FlashlightState_t_to_guest((&a0), a0_g);
         c.u32(a0_g);
         c.ptr(c.in((const void *)&a1, sizeof(const VMatrix) * (size_t)(1)));
@@ -4311,7 +4311,7 @@ struct HP_IMatRenderContext final : public ::IMatRenderContext, public xb::HostP
     }
     auto SetFlashlightStateEx(const FlashlightState_t & a0, const VMatrix & a1, ITexture * a2) -> void override {
         xb::Call c(this, 0, 135, "IMatRenderContext::SetFlashlightStateEx", false);
-        x86b_gptr a0_g = (&a0) ? xb::Scratch::alloc(132, 8) : 0;
+        x86b_gptr a0_g = (&a0) ? xb::Scratch::alloc(160, 8) : 0;
         if (a0_g) fc_FlashlightState_t_to_guest((&a0), a0_g);
         c.u32(a0_g);
         c.ptr(c.in((const void *)&a1, sizeof(const VMatrix) * (size_t)(1)));

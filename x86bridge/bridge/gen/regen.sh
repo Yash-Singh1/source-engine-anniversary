@@ -65,9 +65,12 @@ fi
 mkdir -p "$out"
 grep -v '^#' "$roots" | awk 'NF {print $1}' > "$work/roots-$mode.txt"
 
+# Mapbase's game DLLs also define ASW_PROJECTED_TEXTURES, DYNAMIC_RTT_SHADOWS and GLOWS_ENABLE
+# (client_mapbase.vpc, server_mapbase.vpc); of the public headers only FlashlightState_t changes.
 guest_flags=(-target i686-pc-windows-msvc -fms-extensions -fms-compatibility -D__GNUC__=4
     -D__GNUC_MINOR__=2 -D_X86_ -DWIN32 -D_WINDOWS -DNDEBUG -DCOMPILER_MSVC -DMAPBASE
-    -DMAPBASE_VSCRIPT -DRAD_TELEMETRY_DISABLED -D_CRT_SECURE_NO_WARNINGS -std=c++14 -Wno-everything)
+    -DMAPBASE_VSCRIPT -DASW_PROJECTED_TEXTURES -DDYNAMIC_RTT_SHADOWS -DGLOWS_ENABLE
+    -DRAD_TELEMETRY_DISABLED -D_CRT_SECURE_NO_WARNINGS -std=c++14 -Wno-everything)
 host_flags=(-target arm64-apple-macos -isysroot "$(xcrun --show-sdk-path)" -fms-extensions
     -fsigned-char -DDX_TO_GL_ABSTRACTION -DGL_GLEXT_PROTOTYPES -DOSX=1 -D_OSX=1 -DPOSIX=1
     -D_POSIX=1 -DPLATFORM_POSIX=1 -DPLATFORM_64BITS=1 -DGNUC -DNO_HOOK_MALLOC

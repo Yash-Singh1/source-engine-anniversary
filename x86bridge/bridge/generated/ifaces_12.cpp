@@ -5264,7 +5264,7 @@ static uint32_t g2h_IVRenderView_0_10(x86b_thread *t, void *) {
     alignas(16) unsigned char p1_raw[sizeof(VisibleFogVolumeInfo_t)] = {};
     auto *p1_h = reinterpret_cast<VisibleFogVolumeInfo_t *>(p1_raw);
     x86b_gptr p1_g = xb::arg(t, 1);
-    if (p1_g) fc_VisibleFogVolumeInfo_t_to_host(p1_g, p1_h);
+    if (p1_g) fc_VisibleFogVolumeInfo_t_out_in_to_host(p1_g, p1_h);
     XB_TRY
         static_cast<::IVRenderView *>(self)->GetVisibleFogVolume(*p0, (p1_g ? p1_h : nullptr));
         if (p1_g) fc_VisibleFogVolumeInfo_t_to_guest(p1_h, p1_g);
