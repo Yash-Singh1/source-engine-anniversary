@@ -72,10 +72,10 @@ x86bridge: unloaded client.dll
 x86bridge: stopped
 ```
 
-The material system also finds RTBR's `game_shader_dx6.dll` and
-`game_shader_dx9.dll` through the same fallback. They load, return
-`ShaderDLL004` guest objects, find no adapter and unload, so the native shaders
-are used as before.
+The material system also finds RTBR's `game_shader_dx6.dll` through the same
+fallback. It loads, returns a `ShaderDLL004` guest object, finds no adapter and
+unloads. `game_shader_dx9.dll` is Mapbase's and never loads: a native build of it
+stands in (Mod shaders, below).
 
 ## Testing
 
@@ -141,28 +141,23 @@ uses) for frame rates to be comparable.
 ### Mod shaders
 
 RTBR's materials use Mapbase's shaders, built as `SDK_<name>` in its
-`game_shader_dx9.dll` (on the first map and the menu: `SDK_UnlitGeneric`,
-`SDK_Sprite`, `SDK_VertexLitGeneric`, `SDK_LightmappedGeneric`,
-`SDK_DecalModulate`, `SDK_Cable`, `SDK_Refract`, `SDK_Eyes`, `SDK_Water`,
-`SDK_WorldVertexTransition`, `SDK_Teeth`, `SDK_Engine_Post`, `DepthOfField`), plus
-Shader Editor effects (`shaders/fxc`: ssao, sunrays, pbr, …). The shader library
-loads but has no adapter (`ShaderDLL004` would mean bridging `IShaderDynamicAPI`
-and `IShaderShadow` per draw), so `materialsystem/shadersystem.cpp` lets the stock
-shader of the same name stand in for each `SDK_` shader. Mapbase also ships
-unprefixed `.vcs` files that override stock ones (`engine_post_ps20b.vcs` with 8192
-combos where the stock `Engine_Post` has 320, `blurgaussian_3x3`,
-`depth_of_field`); with them the stock shaders drew garbage (an ellipse vignette and
-posterised colour). When a mod shader library is a 32-bit module without an
-adapter, the material system exposes every GAME path outside the mod as
-`NATIVE_SHADERS`, which the shader API searches first.
+`game_shader_dx9.dll`, an unmodified Mapbase v7.0 build. The engine reads that file,
+recognises Mapbase 7.0 by the default of its `mapbase_version_shaders` ConVar, and loads
+`libgame_shader_dx9_mapbase.dylib` (`materialsystem/stdshaders_mapbase`, Mapbase's
+open-source shader code built natively) from the engine's `bin` instead; another Mapbase
+version, or `-nonativemodshaders`, keeps the stock shaders standing in for the `SDK_`
+names as before. The mod's compiled `sdk_*.vcs` files match the port's combo headers.
+Bridging the shader DLL was never an option: shaders run per draw call.
 
-The way to full visual parity is porting Mapbase's open-source stdshaders (the
-`SDK_` set) to the native build, not bridging the shader DLL: shaders run per draw
-call, so a bridge would add thousands of crossings per frame, and the Shader
-Editor's own DLL would need the same. The stock fallbacks already render the
-first map correctly; what they lack are Mapbase's additions (parallax corrected
-cubemaps, `$phong` on brushes, the post-process controller's vignette and local
-contrast, ...).
+Mapbase also ships `.vcs` files under stock names that override stock ones
+(`engine_post_ps20b.vcs` with 8192 combos where the stock `Engine_Post` has 320); with
+them the stock shaders drew garbage. So when a mod shader library is a 32-bit module,
+the material system still exposes every GAME path outside the mod as `NATIVE_SHADERS`,
+which the shader API searches first. Mapbase's own code reads `sdk_*` and
+`depth_of_field_*` files, which only the mod has.
+
+The Shader Editor (`shadereditor_2013.dll`) is never loaded by RTBR's client. Inventory,
+details and the comparison with `x86bridge-run`: [../docs/rtbr-shaders.md](../docs/rtbr-shaders.md).
 
 ## Next
 
