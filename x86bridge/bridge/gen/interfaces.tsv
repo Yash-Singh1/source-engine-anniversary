@@ -89,7 +89,9 @@ IBotManager                     h2g   BotManager001                             
 IPluginHelpersCheck             h2g   PluginHelpersCheck001                             S
 IServerTools                    h2g   VSERVERTOOLS002                                   S
 IServerChoreoTools              h2g   VSERVERCHOREOTOOLS001                             S
-IShaderDLL                      h2g   ShaderDLL004                                      shader
+# ShaderDLL004 is IShaderDLLInternal (materialsystem/IShaderSystem.h), whose IShader objects
+# the material system drives through the shader API; not bridged. The material system then
+# finds no interface in the mod's shader DLLs and uses the native shaders.
 #
 # ---- engine objects kept in guest layout whose virtuals the mod calls (mirror: guest
 #      vftables only, `this` resolved through TypeHooks; ConCommandBase::SetGuestVTables) ----

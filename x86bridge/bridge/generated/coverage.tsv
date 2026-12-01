@@ -155,7 +155,7 @@ IClientEngineTools	g2h	LevelShutdownPreEntityAllTools()	auto
 IClientEngineTools	g2h	LevelShutdownPostEntityAllTools()	auto	
 IClientEngineTools	g2h	PreRenderAllTools()	auto	
 IClientEngineTools	g2h	PostRenderAllTools()	auto	
-IClientEngineTools	g2h	PostToolMessage(HTOOLHANDLE, KeyValues *)	auto	
+IClientEngineTools	g2h	PostToolMessage(HTOOLHANDLE, KeyValues *)	annotated	
 IClientEngineTools	g2h	AdjustEngineViewport(int &, int &, int &, int &)	auto	
 IClientEngineTools	g2h	SetupEngineView(Vector &, QAngle &, float &)	auto	
 IClientEngineTools	g2h	SetupAudioState(AudioState_t &)	auto	
@@ -477,7 +477,7 @@ IClientTools	h2g	AddToDirtyShadowList(ClientShadowHandle_t, bool)	auto
 IClientTools	h2g	MarkRenderToTextureShadowDirty(ClientShadowHandle_t)	auto	
 IClientTools	h2g	EnableRecordingMode(bool)	auto	
 IClientTools	h2g	IsInRecordingMode() const	auto	
-IClientTools	h2g	TriggerTempEntity(KeyValues *)	auto	
+IClientTools	h2g	TriggerTempEntity(KeyValues *)	annotated	
 IClientTools	h2g	GetOwningWeaponEntIndex(int)	auto	
 IClientTools	h2g	GetEntIndex(EntitySearchResult)	heuristic	
 IClientTools	h2g	FindGlobalFlexcontroller(const char *)	auto	
@@ -489,7 +489,7 @@ IClientTools	h2g	IsNPC(EntitySearchResult)	heuristic
 IClientTools	h2g	GetAbsOrigin(HTOOLHANDLE)	auto	
 IClientTools	h2g	GetAbsAngles(HTOOLHANDLE)	auto	
 IClientTools	h2g	ReloadParticleDefintions(const char *, const void *, int)	heuristic	
-IClientTools	h2g	PostToolMessage(KeyValues *)	auto	
+IClientTools	h2g	PostToolMessage(KeyValues *)	annotated	
 IClientTools	h2g	EnableParticleSystems(bool)	auto	
 IClientTools	h2g	IsRenderingThirdPerson() const	auto	
 IClientUnknown	g2h	~	dtor	guest destructor call is ignored
@@ -665,7 +665,7 @@ IDataCacheSection	g2h	UnlockMutex()	auto
 IDataCacheSection	g2h	AddEx(DataCacheClientID_t, const void *, unsigned int, unsigned int, DataCacheHandle_t *)	annotated	
 IDebugTextureInfo	g2h	EnableDebugTextureList(bool)	auto	
 IDebugTextureInfo	g2h	EnableGetAllTextures(bool)	auto	
-IDebugTextureInfo	g2h	GetDebugTextureList()	auto	
+IDebugTextureInfo	g2h	GetDebugTextureList()	annotated	
 IDebugTextureInfo	g2h	GetTextureMemoryUsed(IDebugTextureInfo::TextureMemoryType)	auto	
 IDebugTextureInfo	g2h	IsDebugTextureListFresh(int)	auto	
 IDebugTextureInfo	g2h	SetDebugTextureRendering(bool)	auto	
@@ -783,22 +783,22 @@ IFileSystem	g2h	RemoveLoggingFunc(FileSystemLoggingFunc_t)	auto
 IFileSystem	g2h	GetFilesystemStatistics()	unsupported	return const FileSystemStatistics *: returns a pointer to FileSystemStatistics (different layout)
 IFileSystem	g2h	OpenEx(const char *, const char *, unsigned int, const char *, char **)	unsupported	param 4 ppszResolvedFilename (char **): pointer to pointer char ** needs an annotation
 IFileSystem	g2h	ReadEx(void *, int, int, FileHandle_t)	annotated	
-IFileSystem	g2h	ReadFileEx(const char *, const char *, void **, bool, bool, int, int, FSAllocFunc_t)	heuristic	
+IFileSystem	g2h	ReadFileEx(const char *, const char *, void **, bool, bool, int, int, FSAllocFunc_t)	annotated	
 IFileSystem	g2h	FindFileName(const char *)	heuristic	
 IFileSystem	g2h	SetupPreloadData()	auto	
 IFileSystem	g2h	DiscardPreloadData()	auto	
 IFileSystem	g2h	LoadCompiledKeyValues(IFileSystem::KeyValuesPreloadType_t, const char *)	auto	
-IFileSystem	g2h	LoadKeyValues(KeyValues &, IFileSystem::KeyValuesPreloadType_t, const char *, const char *)	auto	
-IFileSystem	g2h	LoadKeyValues(IFileSystem::KeyValuesPreloadType_t, const char *, const char *)	auto	
+IFileSystem	g2h	LoadKeyValues(KeyValues &, IFileSystem::KeyValuesPreloadType_t, const char *, const char *)	annotated	
+IFileSystem	g2h	LoadKeyValues(IFileSystem::KeyValuesPreloadType_t, const char *, const char *)	annotated	
 IFileSystem	g2h	ExtractRootKeyName(IFileSystem::KeyValuesPreloadType_t, char *, size_t, const char *, const char *)	annotated	
 IFileSystem	g2h	AsyncWrite(const char *, const void *, int, bool, bool, FSAsyncControl_t *)	unsupported	param 5 pControl (FSAsyncControl_t *): pointer to pointer FSAsyncControl_t * needs an annotation
 IFileSystem	g2h	AsyncWriteFile(const char *, const CUtlBuffer *, int, bool, bool, FSAsyncControl_t *)	unsupported	param 1 pSrc (const CUtlBuffer *): CUtlBuffer with different layout: template CUtlMemory<unsigned char>
 IFileSystem	g2h	AsyncReadMultipleCreditAlloc(const FileAsyncRequest_t *, int, const char *, int, FSAsyncControl_t *)	unsupported	param 0 pRequests (const FileAsyncRequest_t *): async request outlives the call; needs window storage
 IFileSystem	g2h	GetFileTypeForFullPath(const char *, wchar_t *, size_t)	annotated	
-IFileSystem	g2h	ReadToBuffer(FileHandle_t, CUtlBuffer &, int, FSAllocFunc_t)	unsupported	param 1 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>
+IFileSystem	g2h	ReadToBuffer(FileHandle_t, CUtlBuffer &, int, FSAllocFunc_t)	annotated	
 IFileSystem	g2h	GetOptimalIOConstraints(FileHandle_t, unsigned int *, unsigned int *, unsigned int *)	annotated	
 IFileSystem	g2h	AllocOptimalReadBuffer(FileHandle_t, unsigned int, unsigned int)	annotated	
-IFileSystem	g2h	FreeOptimalReadBuffer(void *)	heuristic	
+IFileSystem	g2h	FreeOptimalReadBuffer(void *)	annotated	
 IFileSystem	g2h	BeginMapAccess()	auto	
 IFileSystem	g2h	EndMapAccess()	auto	
 IFileSystem	g2h	FullPathToRelativePathEx(const char *, const char *, char *, int)	heuristic	
@@ -838,8 +838,8 @@ IFileSystem	g2h	FileExists(const char *, const char *)	auto
 IFileSystem	g2h	IsFileWritable(const char *, const char *)	auto	
 IFileSystem	g2h	SetFileWritable(const char *, bool, const char *)	auto	
 IFileSystem	g2h	GetFileTime(const char *, const char *)	heuristic	
-IFileSystem	g2h	ReadFile(const char *, const char *, CUtlBuffer &, int, int, FSAllocFunc_t)	unsupported	param 2 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>
-IFileSystem	g2h	WriteFile(const char *, const char *, CUtlBuffer &)	unsupported	param 2 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>
+IFileSystem	g2h	ReadFile(const char *, const char *, CUtlBuffer &, int, int, FSAllocFunc_t)	annotated	
+IFileSystem	g2h	WriteFile(const char *, const char *, CUtlBuffer &)	annotated	
 IFileSystem	g2h	UnzipFile(const char *, const char *, const char *)	auto	
 IG15	g2h	GetLCDSize(int &, int &)	auto	
 IG15	g2h	Init(const char *)	auto	
@@ -1718,7 +1718,7 @@ IMaterial	g2h	GetAlphaModulation()	auto
 IMaterial	g2h	GetColorModulation(float *, float *, float *)	auto	
 IMaterial	g2h	GetMorphFormat() const	auto	
 IMaterial	g2h	FindVarFast(const char *, unsigned int *)	auto	
-IMaterial	g2h	SetShaderAndParams(KeyValues *)	auto	
+IMaterial	g2h	SetShaderAndParams(KeyValues *)	annotated	
 IMaterial	g2h	GetShaderName() const	auto	
 IMaterial	g2h	DeleteIfUnreferenced()	auto	
 IMaterial	g2h	IsSpriteCard()	auto	
@@ -1775,7 +1775,7 @@ IMaterial	h2g	GetAlphaModulation()	auto
 IMaterial	h2g	GetColorModulation(float *, float *, float *)	auto	
 IMaterial	h2g	GetMorphFormat() const	auto	
 IMaterial	h2g	FindVarFast(const char *, unsigned int *)	auto	
-IMaterial	h2g	SetShaderAndParams(KeyValues *)	auto	
+IMaterial	h2g	SetShaderAndParams(KeyValues *)	annotated	
 IMaterial	h2g	GetShaderName() const	auto	
 IMaterial	h2g	DeleteIfUnreferenced()	auto	
 IMaterial	h2g	IsSpriteCard()	auto	
@@ -1784,7 +1784,7 @@ IMaterial	h2g	CheckProxyReplacement(void *)	heuristic
 IMaterial	h2g	RefreshPreservingMaterialVars()	auto	
 IMaterial	h2g	WasReloadedFromWhitelist()	auto	
 IMaterial	h2g	IsPrecached() const	auto	
-IMaterialProxy	h2g	Init(IMaterial *, KeyValues *)	auto	
+IMaterialProxy	h2g	Init(IMaterial *, KeyValues *)	annotated	
 IMaterialProxy	h2g	OnBind(void *)	heuristic	
 IMaterialProxy	h2g	Release()	annotated	
 IMaterialProxy	h2g	GetMaterial()	auto	
@@ -1810,7 +1810,7 @@ IMaterialSystem	g2h	GetHardwareConfig(const char *, int *)	auto
 IMaterialSystem	g2h	UpdateConfig(bool)	auto	
 IMaterialSystem	g2h	OverrideConfig(const MaterialSystem_Config_t &, bool)	auto	
 IMaterialSystem	g2h	GetCurrentConfigForVideoCard() const	auto	
-IMaterialSystem	g2h	GetRecommendedConfigurationInfo(int, KeyValues *)	auto	
+IMaterialSystem	g2h	GetRecommendedConfigurationInfo(int, KeyValues *)	annotated	
 IMaterialSystem	g2h	GetDisplayAdapterCount() const	auto	
 IMaterialSystem	g2h	GetCurrentAdapter() const	auto	
 IMaterialSystem	g2h	GetDisplayAdapterInfo(int, MaterialAdapterInfo_t &) const	auto	
@@ -1862,7 +1862,7 @@ IMaterialSystem	g2h	UncacheUnusedMaterials(bool)	auto
 IMaterialSystem	g2h	CacheUsedMaterials()	auto	
 IMaterialSystem	g2h	ReloadTextures()	auto	
 IMaterialSystem	g2h	ReloadMaterials(const char *)	auto	
-IMaterialSystem	g2h	CreateMaterial(const char *, KeyValues *)	auto	
+IMaterialSystem	g2h	CreateMaterial(const char *, KeyValues *)	annotated	
 IMaterialSystem	g2h	FindMaterial(const char *, const char *, bool, const char *)	auto	
 IMaterialSystem	g2h	IsMaterialLoaded(const char *)	auto	
 IMaterialSystem	g2h	FirstMaterial() const	auto	
@@ -1902,7 +1902,7 @@ IMaterialSystem	g2h	CreateRenderContext(MaterialContextType_t)	auto
 IMaterialSystem	g2h	SetRenderContext(IMatRenderContext *)	auto	
 IMaterialSystem	g2h	SupportsCSAAMode(int, int)	auto	
 IMaterialSystem	g2h	RemoveModeChangeCallBack(ModeChangeCallbackFunc_t)	auto	
-IMaterialSystem	g2h	FindProceduralMaterial(const char *, const char *, KeyValues *)	auto	
+IMaterialSystem	g2h	FindProceduralMaterial(const char *, const char *, KeyValues *)	annotated	
 IMaterialSystem	g2h	GetNullTextureFormat()	auto	
 IMaterialSystem	g2h	AddTextureAlias(const char *, const char *)	auto	
 IMaterialSystem	g2h	RemoveTextureAlias(const char *)	auto	
@@ -2008,7 +2008,7 @@ IMaterialSystemStub	g2h	GetHardwareConfig(const char *, int *)	auto
 IMaterialSystemStub	g2h	UpdateConfig(bool)	auto	
 IMaterialSystemStub	g2h	OverrideConfig(const MaterialSystem_Config_t &, bool)	auto	
 IMaterialSystemStub	g2h	GetCurrentConfigForVideoCard() const	auto	
-IMaterialSystemStub	g2h	GetRecommendedConfigurationInfo(int, KeyValues *)	auto	
+IMaterialSystemStub	g2h	GetRecommendedConfigurationInfo(int, KeyValues *)	annotated	
 IMaterialSystemStub	g2h	GetDisplayAdapterCount() const	auto	
 IMaterialSystemStub	g2h	GetCurrentAdapter() const	auto	
 IMaterialSystemStub	g2h	GetDisplayAdapterInfo(int, MaterialAdapterInfo_t &) const	auto	
@@ -2060,7 +2060,7 @@ IMaterialSystemStub	g2h	UncacheUnusedMaterials(bool)	auto
 IMaterialSystemStub	g2h	CacheUsedMaterials()	auto	
 IMaterialSystemStub	g2h	ReloadTextures()	auto	
 IMaterialSystemStub	g2h	ReloadMaterials(const char *)	auto	
-IMaterialSystemStub	g2h	CreateMaterial(const char *, KeyValues *)	auto	
+IMaterialSystemStub	g2h	CreateMaterial(const char *, KeyValues *)	annotated	
 IMaterialSystemStub	g2h	FindMaterial(const char *, const char *, bool, const char *)	auto	
 IMaterialSystemStub	g2h	IsMaterialLoaded(const char *)	auto	
 IMaterialSystemStub	g2h	FirstMaterial() const	auto	
@@ -2100,7 +2100,7 @@ IMaterialSystemStub	g2h	CreateRenderContext(MaterialContextType_t)	auto
 IMaterialSystemStub	g2h	SetRenderContext(IMatRenderContext *)	auto	
 IMaterialSystemStub	g2h	SupportsCSAAMode(int, int)	auto	
 IMaterialSystemStub	g2h	RemoveModeChangeCallBack(ModeChangeCallbackFunc_t)	auto	
-IMaterialSystemStub	g2h	FindProceduralMaterial(const char *, const char *, KeyValues *)	auto	
+IMaterialSystemStub	g2h	FindProceduralMaterial(const char *, const char *, KeyValues *)	annotated	
 IMaterialSystemStub	g2h	GetNullTextureFormat()	auto	
 IMaterialSystemStub	g2h	AddTextureAlias(const char *, const char *)	auto	
 IMaterialSystemStub	g2h	RemoveTextureAlias(const char *)	auto	
@@ -3007,7 +3007,7 @@ IPlayerInfo	h2g	GetLastUserCommand()	unsupported	return CBotCmd: CBotCmd with di
 IPlayerInfo	h2g	IsReplay()	auto	
 IPlayerInfoManager	h2g	GetPlayerInfo(edict_t *)	auto	
 IPlayerInfoManager	h2g	GetGlobalVars()	auto	
-IPluginHelpersCheck	h2g	CreateMessage(const char *, edict_t *, DIALOG_TYPE, KeyValues *)	auto	
+IPluginHelpersCheck	h2g	CreateMessage(const char *, edict_t *, DIALOG_TYPE, KeyValues *)	annotated	
 IPrediction	h2g	Init()	auto	
 IPrediction	h2g	Shutdown()	auto	
 IPrediction	h2g	Update(int, bool, int, int)	auto	
@@ -3129,7 +3129,7 @@ IServerGameClients	h2g	ClientEarPosition(edict_t *, Vector *)	auto
 IServerGameClients	h2g	GetReplayDelay(edict_t *, int &)	auto	
 IServerGameClients	h2g	GetBugReportInfo(char *, int)	heuristic	
 IServerGameClients	h2g	NetworkIDValidated(const char *, const char *)	auto	
-IServerGameClients	h2g	ClientCommandKeyValues(edict_t *, KeyValues *)	auto	
+IServerGameClients	h2g	ClientCommandKeyValues(edict_t *, KeyValues *)	annotated	
 IServerGameClients	h2g	ClientSpawned(edict_t *)	auto	
 IServerGameDLL	h2g	DLLInit(CreateInterfaceFn, CreateInterfaceFn, CreateInterfaceFn, CGlobalVars *)	annotated	
 IServerGameDLL	h2g	ReplayInit(CreateInterfaceFn)	annotated	
@@ -3179,7 +3179,7 @@ IServerGameEnts	h2g	FreeContainingEntity(edict_t *)	auto
 IServerGameEnts	h2g	BaseEntityToEdict(CBaseEntity *)	auto	
 IServerGameEnts	h2g	EdictToBaseEntity(edict_t *)	auto	
 IServerGameEnts	h2g	CheckTransmit(CCheckTransmitInfo *, const unsigned short *, int)	auto	
-IServerGameTags	h2g	GetTaggedConVarList(KeyValues *)	auto	
+IServerGameTags	h2g	GetTaggedConVarList(KeyValues *)	annotated	
 IServerNetworkable	h2g	GetEntityHandle()	auto	
 IServerNetworkable	h2g	GetServerClass()	auto	
 IServerNetworkable	h2g	GetEdict() const	auto	
@@ -3209,7 +3209,7 @@ IServerPluginCallbacks	h2g	NetworkIDValidated(const char *, const char *)	auto
 IServerPluginCallbacks	h2g	OnQueryCvarValueFinished(QueryCvarCookie_t, edict_t *, EQueryCvarValueStatus, const char *, const char *)	auto	
 IServerPluginCallbacks	h2g	OnEdictAllocated(edict_t *)	auto	
 IServerPluginCallbacks	h2g	OnEdictFreed(const edict_t *)	auto	
-IServerPluginHelpers	g2h	CreateMessage(edict_t *, DIALOG_TYPE, KeyValues *, IServerPluginCallbacks *)	auto	
+IServerPluginHelpers	g2h	CreateMessage(edict_t *, DIALOG_TYPE, KeyValues *, IServerPluginCallbacks *)	annotated	
 IServerPluginHelpers	g2h	ClientCommand(edict_t *, const char *)	auto	
 IServerPluginHelpers	g2h	StartQueryCvarValue(edict_t *, const char *)	auto	
 IServerTools	h2g	GetIServerEntity(IClientEntity *)	auto	
@@ -3249,22 +3249,6 @@ IServerUnknown	h2g	GetNetworkable()	auto
 IServerUnknown	h2g	GetBaseEntity()	auto	
 IServerUnknown	h2g	SetRefEHandle(const CBaseHandle &)	annotated	
 IServerUnknown	h2g	GetRefEHandle() const	annotated	
-IShader	g2h	GetName() const	auto	
-IShader	g2h	GetFallbackShader(IMaterialVar **) const	heuristic	
-IShader	g2h	GetNumParams() const	auto	
-IShader	g2h	InitShaderParams(IMaterialVar **, const char *)	heuristic	
-IShader	g2h	InitShaderInstance(IMaterialVar **, IShaderInit *, const char *, const char *)	heuristic	
-IShader	g2h	DrawElements(IMaterialVar **, int, IShaderShadow *, IShaderDynamicAPI *, VertexCompressionType_t, CBasePerMaterialContextData **)	heuristic	
-IShader	g2h	GetParamName(int) const	auto	
-IShader	g2h	GetParamHelp(int) const	auto	
-IShader	g2h	GetParamType(int) const	auto	
-IShader	g2h	GetParamDefault(int) const	auto	
-IShader	g2h	ComputeModulationFlags(IMaterialVar **, IShaderDynamicAPI *)	heuristic	
-IShader	g2h	NeedsPowerOfTwoFrameBufferTexture(IMaterialVar **, bool) const	heuristic	
-IShader	g2h	NeedsFullFrameBufferTexture(IMaterialVar **, bool) const	heuristic	
-IShader	g2h	IsTranslucent(IMaterialVar **) const	heuristic	
-IShader	g2h	GetParamFlags(int) const	auto	
-IShader	g2h	GetFlags() const	auto	
 IShader	h2g	GetName() const	auto	
 IShader	h2g	GetFallbackShader(IMaterialVar **) const	heuristic	
 IShader	h2g	GetNumParams() const	auto	
@@ -3281,7 +3265,6 @@ IShader	h2g	NeedsFullFrameBufferTexture(IMaterialVar **, bool) const	heuristic
 IShader	h2g	IsTranslucent(IMaterialVar **) const	heuristic	
 IShader	h2g	GetParamFlags(int) const	auto	
 IShader	h2g	GetFlags() const	auto	
-IShaderDLL	h2g	InsertShader(IShader *)	auto	
 IShaderDynamicAPI	g2h	SetViewports(int, const ShaderViewport_t *)	auto	
 IShaderDynamicAPI	g2h	GetViewports(ShaderViewport_t *, int) const	auto	
 IShaderDynamicAPI	g2h	CurrentTime() const	auto	
@@ -3381,112 +3364,9 @@ IShaderDynamicAPI	g2h	SetStandardTextureHandle(StandardTextureId_t, ShaderAPITex
 IShaderDynamicAPI	g2h	GetCurrentColorCorrection(ShaderColorCorrectionInfo_t *)	auto	
 IShaderDynamicAPI	g2h	SetPSNearAndFarZ(int)	auto	
 IShaderDynamicAPI	g2h	SetDepthFeatheringPixelShaderConstant(int, float)	auto	
-IShaderDynamicAPI	h2g	SetViewports(int, const ShaderViewport_t *)	auto	
-IShaderDynamicAPI	h2g	GetViewports(ShaderViewport_t *, int) const	auto	
-IShaderDynamicAPI	h2g	CurrentTime() const	auto	
-IShaderDynamicAPI	h2g	GetLightmapDimensions(int *, int *)	auto	
-IShaderDynamicAPI	h2g	GetSceneFogMode()	auto	
-IShaderDynamicAPI	h2g	GetSceneFogColor(unsigned char *)	auto	
-IShaderDynamicAPI	h2g	MatrixMode(MaterialMatrixMode_t)	auto	
-IShaderDynamicAPI	h2g	PushMatrix()	auto	
-IShaderDynamicAPI	h2g	PopMatrix()	auto	
-IShaderDynamicAPI	h2g	LoadMatrix(float *)	auto	
-IShaderDynamicAPI	h2g	MultMatrix(float *)	auto	
-IShaderDynamicAPI	h2g	MultMatrixLocal(float *)	auto	
-IShaderDynamicAPI	h2g	GetMatrix(MaterialMatrixMode_t, float *)	auto	
-IShaderDynamicAPI	h2g	LoadIdentity()	auto	
-IShaderDynamicAPI	h2g	LoadCameraToWorld()	auto	
-IShaderDynamicAPI	h2g	Ortho(double, double, double, double, double, double)	auto	
-IShaderDynamicAPI	h2g	PerspectiveX(double, double, double, double)	auto	
-IShaderDynamicAPI	h2g	PickMatrix(int, int, int, int)	auto	
-IShaderDynamicAPI	h2g	Rotate(float, float, float, float)	auto	
-IShaderDynamicAPI	h2g	Translate(float, float, float)	auto	
-IShaderDynamicAPI	h2g	Scale(float, float, float)	auto	
-IShaderDynamicAPI	h2g	ScaleXY(float, float)	auto	
-IShaderDynamicAPI	h2g	Color3f(float, float, float)	auto	
-IShaderDynamicAPI	h2g	Color3fv(const float *)	auto	
-IShaderDynamicAPI	h2g	Color4f(float, float, float, float)	auto	
-IShaderDynamicAPI	h2g	Color4fv(const float *)	auto	
-IShaderDynamicAPI	h2g	Color3ub(unsigned char, unsigned char, unsigned char)	auto	
-IShaderDynamicAPI	h2g	Color3ubv(const unsigned char *)	auto	
-IShaderDynamicAPI	h2g	Color4ub(unsigned char, unsigned char, unsigned char, unsigned char)	auto	
-IShaderDynamicAPI	h2g	Color4ubv(const unsigned char *)	auto	
-IShaderDynamicAPI	h2g	SetVertexShaderConstant(int, const float *, int, bool)	auto	
-IShaderDynamicAPI	h2g	SetPixelShaderConstant(int, const float *, int, bool)	auto	
-IShaderDynamicAPI	h2g	SetDefaultState()	auto	
-IShaderDynamicAPI	h2g	GetWorldSpaceCameraPosition(float *) const	auto	
-IShaderDynamicAPI	h2g	GetCurrentNumBones() const	auto	
-IShaderDynamicAPI	h2g	GetCurrentLightCombo() const	auto	
-IShaderDynamicAPI	h2g	GetCurrentFogType() const	auto	
-IShaderDynamicAPI	h2g	SetTextureTransformDimension(TextureStage_t, int, bool)	auto	
-IShaderDynamicAPI	h2g	DisableTextureTransform(TextureStage_t)	auto	
-IShaderDynamicAPI	h2g	SetBumpEnvMatrix(TextureStage_t, float, float, float, float)	auto	
-IShaderDynamicAPI	h2g	SetVertexShaderIndex(int)	auto	
-IShaderDynamicAPI	h2g	SetPixelShaderIndex(int)	auto	
-IShaderDynamicAPI	h2g	GetBackBufferDimensions(int &, int &) const	auto	
-IShaderDynamicAPI	h2g	GetMaxLights() const	auto	
-IShaderDynamicAPI	h2g	GetLight(int) const	auto	
-IShaderDynamicAPI	h2g	SetPixelShaderFogParams(int)	auto	
-IShaderDynamicAPI	h2g	SetVertexShaderStateAmbientLightCube()	auto	
-IShaderDynamicAPI	h2g	SetPixelShaderStateAmbientLightCube(int, bool)	auto	
-IShaderDynamicAPI	h2g	CommitPixelShaderLighting(int)	auto	
-IShaderDynamicAPI	h2g	GetVertexModifyBuilder()	unsupported	return CMeshBuilder *: mesh builder holds locked buffers
-IShaderDynamicAPI	h2g	InFlashlightMode() const	auto	
-IShaderDynamicAPI	h2g	GetFlashlightState(VMatrix &) const	unsupported	return const FlashlightState_t &: returns a pointer to FlashlightState_t (different layout)
-IShaderDynamicAPI	h2g	InEditorMode() const	auto	
-IShaderDynamicAPI	h2g	GetBoundMorphFormat()	auto	
-IShaderDynamicAPI	h2g	BindStandardTexture(Sampler_t, StandardTextureId_t)	auto	
-IShaderDynamicAPI	h2g	GetRenderTargetEx(int)	auto	
-IShaderDynamicAPI	h2g	SetToneMappingScaleLinear(const Vector &)	auto	
-IShaderDynamicAPI	h2g	GetToneMappingScaleLinear() const	auto	
-IShaderDynamicAPI	h2g	GetLightMapScaleFactor() const	auto	
-IShaderDynamicAPI	h2g	LoadBoneMatrix(int, const float *)	auto	
-IShaderDynamicAPI	h2g	PerspectiveOffCenterX(double, double, double, double, double, double, double, double)	auto	
-IShaderDynamicAPI	h2g	SetFloatRenderingParameter(int, float)	auto	
-IShaderDynamicAPI	h2g	SetIntRenderingParameter(int, int)	auto	
-IShaderDynamicAPI	h2g	SetVectorRenderingParameter(int, const Vector &)	auto	
-IShaderDynamicAPI	h2g	GetFloatRenderingParameter(int) const	auto	
-IShaderDynamicAPI	h2g	GetIntRenderingParameter(int) const	auto	
-IShaderDynamicAPI	h2g	GetVectorRenderingParameter(int) const	auto	
-IShaderDynamicAPI	h2g	SetStencilEnable(bool)	auto	
-IShaderDynamicAPI	h2g	SetStencilFailOperation(StencilOperation_t)	auto	
-IShaderDynamicAPI	h2g	SetStencilZFailOperation(StencilOperation_t)	auto	
-IShaderDynamicAPI	h2g	SetStencilPassOperation(StencilOperation_t)	auto	
-IShaderDynamicAPI	h2g	SetStencilCompareFunction(StencilComparisonFunction_t)	auto	
-IShaderDynamicAPI	h2g	SetStencilReferenceValue(int)	auto	
-IShaderDynamicAPI	h2g	SetStencilTestMask(uint32)	auto	
-IShaderDynamicAPI	h2g	SetStencilWriteMask(uint32)	auto	
-IShaderDynamicAPI	h2g	ClearStencilBufferRectangle(int, int, int, int, int)	auto	
-IShaderDynamicAPI	h2g	GetDXLevelDefaults(uint &, uint &)	auto	
-IShaderDynamicAPI	h2g	GetFlashlightStateEx(VMatrix &, ITexture **) const	unsupported	return const FlashlightState_t &: returns a pointer to FlashlightState_t (different layout)
-IShaderDynamicAPI	h2g	GetAmbientLightCubeLuminance()	auto	
-IShaderDynamicAPI	h2g	GetDX9LightState(LightState_t *) const	auto	
-IShaderDynamicAPI	h2g	GetPixelFogCombo()	auto	
-IShaderDynamicAPI	h2g	BindStandardVertexTexture(VertexTextureSampler_t, StandardTextureId_t)	auto	
-IShaderDynamicAPI	h2g	IsHWMorphingEnabled() const	auto	
-IShaderDynamicAPI	h2g	GetStandardTextureDimensions(int *, int *, StandardTextureId_t)	auto	
-IShaderDynamicAPI	h2g	SetBooleanVertexShaderConstant(int, const BOOL *, int, bool)	auto	
-IShaderDynamicAPI	h2g	SetIntegerVertexShaderConstant(int, const int *, int, bool)	auto	
-IShaderDynamicAPI	h2g	SetBooleanPixelShaderConstant(int, const BOOL *, int, bool)	auto	
-IShaderDynamicAPI	h2g	SetIntegerPixelShaderConstant(int, const int *, int, bool)	auto	
-IShaderDynamicAPI	h2g	ShouldWriteDepthToDestAlpha() const	auto	
-IShaderDynamicAPI	h2g	PushDeformation(const DeformationBase_t *)	auto	
-IShaderDynamicAPI	h2g	PopDeformation()	auto	
-IShaderDynamicAPI	h2g	GetNumActiveDeformations() const	auto	
-IShaderDynamicAPI	h2g	GetPackedDeformationInformation(int, float *, int, int, int *) const	auto	
-IShaderDynamicAPI	h2g	MarkUnusedVertexFields(unsigned int, int, bool *)	auto	
-IShaderDynamicAPI	h2g	ExecuteCommandBuffer(uint8 *)	auto	
-IShaderDynamicAPI	h2g	SetStandardTextureHandle(StandardTextureId_t, ShaderAPITextureHandle_t)	annotated	
-IShaderDynamicAPI	h2g	GetCurrentColorCorrection(ShaderColorCorrectionInfo_t *)	auto	
-IShaderDynamicAPI	h2g	SetPSNearAndFarZ(int)	auto	
-IShaderDynamicAPI	h2g	SetDepthFeatheringPixelShaderConstant(int, float)	auto	
-IShaderDynamicAPI	h2g	GetPixelFogCombo1(bool)	host-only	not in the guest version of this interface
 IShaderInit	g2h	LoadTexture(IMaterialVar *, const char *, int)	auto	
 IShaderInit	g2h	LoadBumpMap(IMaterialVar *, const char *)	auto	
 IShaderInit	g2h	LoadCubeMap(IMaterialVar **, IMaterialVar *, int)	heuristic	
-IShaderInit	h2g	LoadTexture(IMaterialVar *, const char *, int)	auto	
-IShaderInit	h2g	LoadBumpMap(IMaterialVar *, const char *)	auto	
-IShaderInit	h2g	LoadCubeMap(IMaterialVar **, IMaterialVar *, int)	heuristic	
 IShaderShadow	g2h	SetDefaultState()	auto	
 IShaderShadow	g2h	DepthFunc(ShaderDepthFunc_t)	auto	
 IShaderShadow	g2h	EnableDepthWrites(bool)	auto	
@@ -3539,58 +3419,6 @@ IShaderShadow	g2h	EnableAlphaToCoverage(bool)	auto
 IShaderShadow	g2h	SetShadowDepthFiltering(Sampler_t)	auto	
 IShaderShadow	g2h	BlendOp(ShaderBlendOp_t)	auto	
 IShaderShadow	g2h	BlendOpSeparateAlpha(ShaderBlendOp_t)	auto	
-IShaderShadow	h2g	SetDefaultState()	auto	
-IShaderShadow	h2g	DepthFunc(ShaderDepthFunc_t)	auto	
-IShaderShadow	h2g	EnableDepthWrites(bool)	auto	
-IShaderShadow	h2g	EnableDepthTest(bool)	auto	
-IShaderShadow	h2g	EnablePolyOffset(PolygonOffsetMode_t)	auto	
-IShaderShadow	h2g	EnableStencil(bool)	auto	
-IShaderShadow	h2g	StencilFunc(ShaderStencilFunc_t)	auto	
-IShaderShadow	h2g	StencilPassOp(ShaderStencilOp_t)	auto	
-IShaderShadow	h2g	StencilFailOp(ShaderStencilOp_t)	auto	
-IShaderShadow	h2g	StencilDepthFailOp(ShaderStencilOp_t)	auto	
-IShaderShadow	h2g	StencilReference(int)	auto	
-IShaderShadow	h2g	StencilMask(int)	auto	
-IShaderShadow	h2g	StencilWriteMask(int)	auto	
-IShaderShadow	h2g	EnableColorWrites(bool)	auto	
-IShaderShadow	h2g	EnableAlphaWrites(bool)	auto	
-IShaderShadow	h2g	EnableBlending(bool)	auto	
-IShaderShadow	h2g	BlendFunc(ShaderBlendFactor_t, ShaderBlendFactor_t)	auto	
-IShaderShadow	h2g	EnableAlphaTest(bool)	auto	
-IShaderShadow	h2g	AlphaFunc(ShaderAlphaFunc_t, float)	auto	
-IShaderShadow	h2g	PolyMode(ShaderPolyModeFace_t, ShaderPolyMode_t)	auto	
-IShaderShadow	h2g	EnableCulling(bool)	auto	
-IShaderShadow	h2g	EnableConstantColor(bool)	auto	
-IShaderShadow	h2g	VertexShaderVertexFormat(unsigned int, int, int *, int)	auto	
-IShaderShadow	h2g	SetVertexShader(const char *, int)	auto	
-IShaderShadow	h2g	SetPixelShader(const char *, int)	auto	
-IShaderShadow	h2g	EnableLighting(bool)	auto	
-IShaderShadow	h2g	EnableSpecular(bool)	auto	
-IShaderShadow	h2g	EnableSRGBWrite(bool)	auto	
-IShaderShadow	h2g	EnableSRGBRead(Sampler_t, bool)	auto	
-IShaderShadow	h2g	EnableVertexBlend(bool)	auto	
-IShaderShadow	h2g	OverbrightValue(TextureStage_t, float)	auto	
-IShaderShadow	h2g	EnableTexture(Sampler_t, bool)	auto	
-IShaderShadow	h2g	EnableTexGen(TextureStage_t, bool)	auto	
-IShaderShadow	h2g	TexGen(TextureStage_t, ShaderTexGenParam_t)	auto	
-IShaderShadow	h2g	EnableCustomPixelPipe(bool)	auto	
-IShaderShadow	h2g	CustomTextureStages(int)	auto	
-IShaderShadow	h2g	CustomTextureOperation(TextureStage_t, ShaderTexChannel_t, ShaderTexOp_t, ShaderTexArg_t, ShaderTexArg_t)	auto	
-IShaderShadow	h2g	DrawFlags(unsigned int)	auto	
-IShaderShadow	h2g	EnableAlphaPipe(bool)	auto	
-IShaderShadow	h2g	EnableConstantAlpha(bool)	auto	
-IShaderShadow	h2g	EnableVertexAlpha(bool)	auto	
-IShaderShadow	h2g	EnableTextureAlpha(TextureStage_t, bool)	auto	
-IShaderShadow	h2g	EnableBlendingSeparateAlpha(bool)	auto	
-IShaderShadow	h2g	BlendFuncSeparateAlpha(ShaderBlendFactor_t, ShaderBlendFactor_t)	auto	
-IShaderShadow	h2g	FogMode(ShaderFogMode_t)	auto	
-IShaderShadow	h2g	SetDiffuseMaterialSource(ShaderMaterialSource_t)	auto	
-IShaderShadow	h2g	SetMorphFormat(MorphFormat_t)	auto	
-IShaderShadow	h2g	DisableFogGammaCorrection(bool)	auto	
-IShaderShadow	h2g	EnableAlphaToCoverage(bool)	auto	
-IShaderShadow	h2g	SetShadowDepthFiltering(Sampler_t)	auto	
-IShaderShadow	h2g	BlendOp(ShaderBlendOp_t)	auto	
-IShaderShadow	h2g	BlendOpSeparateAlpha(ShaderBlendOp_t)	auto	
 IShadowMgr	g2h	CreateShadow(IMaterial *, IMaterial *, void *, int)	heuristic	
 IShadowMgr	g2h	DestroyShadow(ShadowHandle_t)	auto	
 IShadowMgr	g2h	SetShadowMaterial(ShadowHandle_t, IMaterial *, IMaterial *, void *)	heuristic	
@@ -4023,7 +3851,7 @@ IVEngineClient	g2h	OnStorageDeviceDetached()	auto
 IVEngineClient	g2h	ResetDemoInterpolation()	auto	
 IVEngineClient	g2h	SetGamestatsData(CGamestatsData *)	auto	
 IVEngineClient	g2h	GetGamestatsData()	auto	
-IVEngineClient	g2h	ServerCmdKeyValues(KeyValues *)	auto	
+IVEngineClient	g2h	ServerCmdKeyValues(KeyValues *)	annotated	
 IVEngineClient	g2h	IsSkippingPlayback()	auto	
 IVEngineClient	g2h	IsLoadingDemo()	auto	
 IVEngineClient	g2h	IsPlayingDemoALocallyRecordedDemo()	auto	
@@ -4147,7 +3975,7 @@ IVEngineServer	g2h	SetGamestatsData(CGamestatsData *)	auto
 IVEngineServer	g2h	GetGamestatsData()	auto	
 IVEngineServer	g2h	GetClientSteamID(edict_t *)	unsupported	return const CSteamID *: CSteamID complete on one side only
 IVEngineServer	g2h	GetGameServerSteamID()	unsupported	return const CSteamID *: CSteamID complete on one side only
-IVEngineServer	g2h	ClientCommandKeyValues(edict_t *, KeyValues *)	auto	
+IVEngineServer	g2h	ClientCommandKeyValues(edict_t *, KeyValues *)	annotated	
 IVEngineServer	g2h	GetClientSteamIDByPlayerIndex(int)	unsupported	return const CSteamID *: CSteamID complete on one side only
 IVEngineServer	g2h	GetClusterCount()	auto	
 IVEngineServer	g2h	GetAllClusterBounds(bbox_t *, int)	auto	
@@ -4655,6 +4483,27 @@ IWorldRenderList	g2h	AddRef()	auto
 IWorldRenderList	g2h	Release()	auto	
 IWorldRenderList	h2g	AddRef()	auto	
 IWorldRenderList	h2g	Release()	auto	
+vgui::IBorder	g2h	~	dtor	guest destructor call is ignored
+vgui::IBorder	g2h	Paint(int, int, int, int, int, int, int)	auto	
+vgui::IBorder	g2h	Paint(int, int, int, int)	auto	
+vgui::IBorder	g2h	Paint(vgui::VPANEL)	annotated	
+vgui::IBorder	g2h	SetInset(int, int, int, int)	auto	
+vgui::IBorder	g2h	GetInset(int &, int &, int &, int &)	auto	
+vgui::IBorder	g2h	ApplySchemeSettings(vgui::IScheme *, KeyValues *)	annotated	
+vgui::IBorder	g2h	GetName()	auto	
+vgui::IBorder	g2h	SetName(const char *)	auto	
+vgui::IBorder	g2h	GetBackgroundType()	auto	
+vgui::IBorder	g2h	PaintFirst()	auto	
+vgui::IBorder	h2g	Paint(vgui::VPANEL)	annotated	
+vgui::IBorder	h2g	Paint(int, int, int, int)	auto	
+vgui::IBorder	h2g	Paint(int, int, int, int, int, int, int)	auto	
+vgui::IBorder	h2g	SetInset(int, int, int, int)	auto	
+vgui::IBorder	h2g	GetInset(int &, int &, int &, int &)	auto	
+vgui::IBorder	h2g	ApplySchemeSettings(vgui::IScheme *, KeyValues *)	annotated	
+vgui::IBorder	h2g	GetName()	auto	
+vgui::IBorder	h2g	SetName(const char *)	auto	
+vgui::IBorder	h2g	GetBackgroundType()	auto	
+vgui::IBorder	h2g	PaintFirst()	auto	
 vgui::IClientPanel	h2g	GetVPanel()	annotated	
 vgui::IClientPanel	h2g	Think()	auto	
 vgui::IClientPanel	h2g	PerformApplySchemeSettings()	auto	
@@ -4666,7 +4515,7 @@ vgui::IClientPanel	h2g	GetClipRect(int &, int &, int &, int &)	auto
 vgui::IClientPanel	h2g	OnChildAdded(vgui::VPANEL)	annotated	
 vgui::IClientPanel	h2g	OnSizeChanged(int, int)	auto	
 vgui::IClientPanel	h2g	InternalFocusChanged(bool)	auto	
-vgui::IClientPanel	h2g	RequestInfo(KeyValues *)	auto	
+vgui::IClientPanel	h2g	RequestInfo(KeyValues *)	annotated	
 vgui::IClientPanel	h2g	RequestFocus(int)	auto	
 vgui::IClientPanel	h2g	RequestFocusPrev(vgui::VPANEL)	annotated	
 vgui::IClientPanel	h2g	RequestFocusNext(vgui::VPANEL)	annotated	
@@ -4992,8 +4841,8 @@ vgui::ILocalize	g2h	GetLocalizationFileName(int)	auto
 vgui::ILocalize	g2h	GetFileNameByIndex(StringIndex_t)	heuristic	
 vgui::ILocalize	g2h	ReloadLocalizationFiles()	auto	
 vgui::ILocalize	g2h	FindAsUTF8(const char *)	auto	
-vgui::ILocalize	g2h	ConstructString(wchar_t *, int, StringIndex_t, KeyValues *)	heuristic	
-vgui::ILocalize	g2h	ConstructString(wchar_t *, int, const char *, KeyValues *)	heuristic	
+vgui::ILocalize	g2h	ConstructString(wchar_t *, int, StringIndex_t, KeyValues *)	annotated	
+vgui::ILocalize	g2h	ConstructString(wchar_t *, int, const char *, KeyValues *)	annotated	
 vgui::IPanel	g2h	~	dtor	guest destructor call is ignored
 vgui::IPanel	g2h	Init(vgui::VPANEL, vgui::IClientPanel *)	annotated	
 vgui::IPanel	g2h	SetPos(vgui::VPANEL, int, int)	annotated	
@@ -5065,7 +4914,18 @@ vgui::IScheme	g2h	GetBorderCount() const	auto
 vgui::IScheme	g2h	GetBorderAtIndex(int)	auto	
 vgui::IScheme	g2h	GetFontCount() const	auto	
 vgui::IScheme	g2h	GetFontAtIndex(int)	annotated	
-vgui::IScheme	g2h	GetColorData() const	auto	
+vgui::IScheme	g2h	GetColorData() const	annotated	
+vgui::IScheme	h2g	GetResourceString(const char *)	auto	
+vgui::IScheme	h2g	GetBorder(const char *)	auto	
+vgui::IScheme	h2g	GetFont(const char *, bool)	annotated	
+vgui::IScheme	h2g	GetFontName(const vgui::HFont &)	annotated	
+vgui::IScheme	h2g	GetColor(const char *, Color)	auto	
+vgui::IScheme	h2g	GetBorderCount() const	auto	
+vgui::IScheme	h2g	GetBorderAtIndex(int)	auto	
+vgui::IScheme	h2g	GetFontCount() const	auto	
+vgui::IScheme	h2g	GetFontAtIndex(int)	annotated	
+vgui::IScheme	h2g	GetColorData() const	annotated	
+vgui::IScheme	h2g	GetBorder2(const char *)	host-only	not in the guest version of this interface
 vgui::ISchemeManager	g2h	~	dtor	guest destructor call is ignored
 vgui::ISchemeManager	g2h	LoadSchemeFromFile(const char *, const char *)	annotated	
 vgui::ISchemeManager	g2h	ReloadSchemes()	auto	
@@ -5250,7 +5110,7 @@ vgui::ISystem	g2h	SetRegistryString(const char *, const char *)	auto
 vgui::ISystem	g2h	GetRegistryString(const char *, char *, int)	heuristic	
 vgui::ISystem	g2h	SetRegistryInteger(const char *, int)	auto	
 vgui::ISystem	g2h	GetRegistryInteger(const char *, int &)	auto	
-vgui::ISystem	g2h	GetUserConfigFileData(const char *, int)	auto	
+vgui::ISystem	g2h	GetUserConfigFileData(const char *, int)	annotated	
 vgui::ISystem	g2h	SetUserConfigFile(const char *, const char *)	auto	
 vgui::ISystem	g2h	SaveUserConfigFile()	auto	
 vgui::ISystem	g2h	SetWatchForComputerUse(bool)	auto	

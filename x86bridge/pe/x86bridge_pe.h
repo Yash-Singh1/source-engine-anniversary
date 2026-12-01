@@ -53,6 +53,10 @@ x86b_gptr x86bp_heap_alloc(size_t size, int clear);
 x86b_gptr x86bp_heap_realloc(x86b_gptr pointer, size_t size);
 int       x86bp_heap_free(x86b_gptr pointer);
 size_t    x86bp_heap_size(x86b_gptr pointer);
+// The guest KeyValues symbol table behind the built-in KeyValuesSystem() shim:
+// the symbol of a key name (-1 if absent and !create), and a symbol's name.
+int       x86bp_keyvalues_symbol(const char *name, int create);
+x86b_gptr x86bp_keyvalues_name(int symbol);
 
 typedef void (*x86bp_import_visitor)(const char *dll, const char *name, unsigned ordinal,
                                      enum x86bp_binding binding, x86b_gptr address, void *user);

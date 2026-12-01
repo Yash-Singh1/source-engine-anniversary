@@ -13,4 +13,6 @@ void *fp_0_to_host(x86b_gptr guest_fn);   // void (*)(int)
 x86b_gptr fp_0_to_guest(void *host_fn);
 // Registers every factory name below with xb::register_versions.
 void register_versions();
+// The descriptor of a bridged class by its qualified name ("IServerNetworkable"), or null.
+const xb::IfaceInfo *iface_by_name(const char *name);
 } // namespace xbtest

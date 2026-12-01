@@ -28,6 +28,8 @@
 #include "vgui/ISurface.h"
 #include "vgui/IVGui.h"
 #include "vgui/IClientPanel.h"
+#include "vgui/IBorder.h"
+#include "vgui/IImage.h"
 #include "inputsystem/iinputsystem.h"
 #include "materialsystem/imaterialsystem.h"
 #include "materialsystem/imesh.h"
@@ -122,6 +124,8 @@ class CBasePlayer;
 #include "vgui/ILocalize.h"
 #include "vgui/ISystem.h"
 #include "vgui/IClientPanel.h"
+#include "vgui/IBorder.h"
+#include "vgui/IImage.h"
 #if __has_include("VGuiMatSurface/IMatSystemSurface.h")
 #include "VGuiMatSurface/IMatSystemSurface.h"
 #else

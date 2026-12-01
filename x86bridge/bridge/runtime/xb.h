@@ -298,6 +298,8 @@ public:
     Call(const HostProxy *p, uint32_t this_offset, uint32_t slot, const char *method, bool variadic = false);
     // A plain guest function (cdecl or stdcall).
     Call(x86b_gptr fn, bool stdcall, const char *what);
+    // thiscall on a guest object that has no host proxy (`this_ptr` is the vfptr's address).
+    Call(x86b_gptr this_ptr, uint32_t slot, const char *method);
     // Run fn(host, guest) after the guest returns (copy-back of hand-converted records).
     void after(void (*fn)(void *host, x86b_gptr guest), void *host, x86b_gptr guest);
     void u32(uint32_t v) { push(v); }

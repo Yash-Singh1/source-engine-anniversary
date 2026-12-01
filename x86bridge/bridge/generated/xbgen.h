@@ -120,11 +120,10 @@ extern const xb::IfaceInfo IF_IServerPluginCallbacks; // IServerPluginCallbacks:
 extern const xb::IfaceInfo IF_IServerPluginHelpers; // IServerPluginHelpers: g2h
 extern const xb::IfaceInfo IF_IServerTools; // IServerTools: h2g
 extern const xb::IfaceInfo IF_IServerUnknown; // IServerUnknown: h2g
-extern const xb::IfaceInfo IF_IShader; // IShader: g2h+h2g
-extern const xb::IfaceInfo IF_IShaderDLL; // IShaderDLL: h2g
-extern const xb::IfaceInfo IF_IShaderDynamicAPI; // IShaderDynamicAPI: g2h+h2g
-extern const xb::IfaceInfo IF_IShaderInit; // IShaderInit: g2h+h2g
-extern const xb::IfaceInfo IF_IShaderShadow; // IShaderShadow: g2h+h2g
+extern const xb::IfaceInfo IF_IShader; // IShader: h2g
+extern const xb::IfaceInfo IF_IShaderDynamicAPI; // IShaderDynamicAPI: g2h
+extern const xb::IfaceInfo IF_IShaderInit; // IShaderInit: g2h
+extern const xb::IfaceInfo IF_IShaderShadow; // IShaderShadow: g2h
 extern const xb::IfaceInfo IF_IShadowMgr; // IShadowMgr: g2h
 extern const xb::IfaceInfo IF_ISoundEmitterSystemBase; // ISoundEmitterSystemBase: g2h
 extern const xb::IfaceInfo IF_ISourceVirtualReality; // ISourceVirtualReality: g2h
@@ -159,6 +158,7 @@ extern const xb::IfaceInfo IF_IVideoRecorder; // IVideoRecorder: g2h+h2g
 extern const xb::IfaceInfo IF_IVideoServices; // IVideoServices: g2h
 extern const xb::IfaceInfo IF_IVoiceServer; // IVoiceServer: g2h
 extern const xb::IfaceInfo IF_IWorldRenderList; // IWorldRenderList: g2h+h2g
+extern const xb::IfaceInfo IF_vgui__IBorder; // vgui::IBorder: g2h+h2g
 extern const xb::IfaceInfo IF_vgui__IClientPanel; // vgui::IClientPanel: h2g
 extern const xb::IfaceInfo IF_vgui__IHTML; // vgui::IHTML: g2h+h2g
 extern const xb::IfaceInfo IF_vgui__IHTMLEvents; // vgui::IHTMLEvents: h2g
@@ -167,7 +167,7 @@ extern const xb::IfaceInfo IF_vgui__IInput; // vgui::IInput: g2h
 extern const xb::IfaceInfo IF_vgui__IInputInternal; // vgui::IInputInternal: g2h
 extern const xb::IfaceInfo IF_vgui__ILocalize; // vgui::ILocalize: g2h
 extern const xb::IfaceInfo IF_vgui__IPanel; // vgui::IPanel: g2h
-extern const xb::IfaceInfo IF_vgui__IScheme; // vgui::IScheme: g2h
+extern const xb::IfaceInfo IF_vgui__IScheme; // vgui::IScheme: g2h+h2g
 extern const xb::IfaceInfo IF_vgui__ISchemeManager; // vgui::ISchemeManager: g2h
 extern const xb::IfaceInfo IF_vgui__ISurface; // vgui::ISurface: g2h
 extern const xb::IfaceInfo IF_vgui__ISystem; // vgui::ISystem: g2h
@@ -256,4 +256,6 @@ void *fp_13_to_host(x86b_gptr guest_fn);   // void (*)(const char *, void *, voi
 x86b_gptr fp_13_to_guest(void *host_fn);
 // Registers every factory name below with xb::register_versions.
 void register_versions();
+// The descriptor of a bridged class by its qualified name ("IServerNetworkable"), or null.
+const xb::IfaceInfo *iface_by_name(const char *name);
 } // namespace xbgen

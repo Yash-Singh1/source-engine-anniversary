@@ -337,6 +337,12 @@ void Sys_Printf(char *fmt, ...)
 
 bool Sys_MessageBox(const char *title, const char *info, bool bShowOkAndCancel)
 {
+	// Unattended runs (x86bridge test scripts): never open a modal window.
+	if ( getenv( "X86B_NO_DIALOG" ) )
+	{
+		fprintf( stderr, "Sys_MessageBox (suppressed): %s: %s\n", title, info );
+		return false;
+	}
 #ifdef _WIN32
 
 	if ( IDOK == ::MessageBox( NULL, title, info, MB_ICONEXCLAMATION | ( bShowOkAndCancel ? MB_OKCANCEL : MB_OK ) ) )

@@ -12,83 +12,7 @@
 
 namespace xbgen {
 
-// ==== IShaderInit (g2h+h2g) ========================================
-static uint32_t g2h_IShaderInit_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IShaderInit>(t, 0, "IShaderInit::LoadTexture", false);
-    if (!self) return xb::bad_this(t, "IShaderInit::LoadTexture", 12, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IMaterialVar>(xb::arg(t, 0), IF_IMaterialVar);
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::IShaderInit *>(self)->LoadTexture(p0, (const char *)p1, (int)p2);
-    XB_CATCH(t, "IShaderInit::LoadTexture")
-    return 12;
-}
-static uint32_t g2h_IShaderInit_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IShaderInit>(t, 0, "IShaderInit::LoadBumpMap", false);
-    if (!self) return xb::bad_this(t, "IShaderInit::LoadBumpMap", 8, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IMaterialVar>(xb::arg(t, 0), IF_IMaterialVar);
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IShaderInit *>(self)->LoadBumpMap(p0, (const char *)p1);
-    XB_CATCH(t, "IShaderInit::LoadBumpMap")
-    return 8;
-}
-static uint32_t g2h_IShaderInit_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IShaderInit>(t, 0, "IShaderInit::LoadCubeMap", false);
-    if (!self) return xb::bad_this(t, "IShaderInit::LoadCubeMap", 12, xb::RET_NONE);
-    uint32_t *p0_g = xb::gptr<uint32_t>(xb::arg(t, 0));
-    size_t p0_n = p0_g ? (size_t)1 : 0;
-    xb::Temp<xb_id<IMaterialVar *>> p0(p0_n);
-    for (size_t i_ = 0; i_ < p0_n; ++i_) p0[i_] = (xb_id<IMaterialVar *>)xb::to_host<::IMaterialVar>(p0_g[i_], IF_IMaterialVar);
-    auto *p1 = xb::to_host<::IMaterialVar>(xb::arg(t, 1), IF_IMaterialVar);
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::IShaderInit *>(self)->LoadCubeMap((p0_g ? p0.data() : nullptr), p1, (int)p2);
-        for (size_t i_ = 0; i_ < p0_n; ++i_) p0_g[i_] = xb::to_guest(const_cast<::IMaterialVar *>(p0[i_]), IF_IMaterialVar);
-    XB_CATCH(t, "IShaderInit::LoadCubeMap")
-    return 12;
-}
-static const xb::GuestSlot kSlots_IShaderInit_0[] = {
-    {g2h_IShaderInit_0_0, nullptr, "IShaderInit::LoadTexture"},
-    {g2h_IShaderInit_0_1, nullptr, "IShaderInit::LoadBumpMap"},
-    {g2h_IShaderInit_0_2, nullptr, "IShaderInit::LoadCubeMap"},
-};
-static const xb::GuestVTable kVT_IShaderInit[] = {{0, 3, kSlots_IShaderInit_0}};
-struct HP_IShaderInit final : public ::IShaderInit, public xb::HostProxy {
-    explicit HP_IShaderInit(x86b_gptr g) : xb::HostProxy(g, &IF_IShaderInit) {}
-    ~HP_IShaderInit() { host_proxy_destroyed(this, 0, -1); }
-    auto LoadTexture(IMaterialVar * a0, const char * a1, int a2) -> void override {
-        xb::Call c(this, 0, 0, "IShaderInit::LoadTexture", false);
-        c.u32(xb::to_guest(const_cast<::IMaterialVar *>(static_cast<const ::IMaterialVar *>(a0)), IF_IMaterialVar));
-        c.ptr(c.str(a1));
-        c.u32((uint32_t)a2);
-        c.run(X86B_RET_NONE);
-    }
-    auto LoadBumpMap(IMaterialVar * a0, const char * a1) -> void override {
-        xb::Call c(this, 0, 1, "IShaderInit::LoadBumpMap", false);
-        c.u32(xb::to_guest(const_cast<::IMaterialVar *>(static_cast<const ::IMaterialVar *>(a0)), IF_IMaterialVar));
-        c.ptr(c.str(a1));
-        c.run(X86B_RET_NONE);
-    }
-    auto LoadCubeMap(IMaterialVar ** a0, IMaterialVar * a1, int a2) -> void override {
-        xb::Call c(this, 0, 2, "IShaderInit::LoadCubeMap", false);
-        size_t a0_n = a0 ? (size_t)1 : 0;
-        x86b_gptr a0_g = a0_n ? xb::Scratch::alloc(4 * a0_n, 4) : 0;
-        for (size_t i_ = 0; i_ < a0_n; ++i_) xb::gptr<uint32_t>(a0_g)[i_] = xb::to_guest(const_cast<::IMaterialVar *>((a0)[i_]), IF_IMaterialVar);
-        c.u32(a0_g);
-        c.u32(xb::to_guest(const_cast<::IMaterialVar *>(static_cast<const ::IMaterialVar *>(a1)), IF_IMaterialVar));
-        c.u32((uint32_t)a2);
-        c.run(X86B_RET_NONE);
-        for (size_t i_ = 0; i_ < a0_n; ++i_) (a0)[i_] = (xb_id<IMaterialVar *>)xb::to_host<::IMaterialVar>(xb::gptr<uint32_t>(a0_g)[i_], IF_IMaterialVar);
-    }
-};
-static void *make_host_IShaderInit(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IShaderInit(g); *base = p; return static_cast<::IShaderInit *>(p); }
-static void destroy_host_IShaderInit(xb::HostProxy *base) { delete static_cast<HP_IShaderInit *>(base); }
-static xb::IfaceState kState_IShaderInit;
-const xb::IfaceInfo IF_IShaderInit = {"IShaderInit", 4, 1, kVT_IShaderInit, make_host_IShaderInit, destroy_host_IShaderInit, 0, nullptr, &kState_IShaderInit};
-
-// ==== IShaderShadow (g2h+h2g) ========================================
+// ==== IShaderShadow (g2h) ========================================
 static uint32_t g2h_IShaderShadow_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IShaderShadow>(t, 0, "IShaderShadow::SetDefaultState", false);
     if (!self) return xb::bad_this(t, "IShaderShadow::SetDefaultState", 0, xb::RET_NONE);
@@ -630,292 +554,8 @@ static const xb::GuestSlot kSlots_IShaderShadow_0[] = {
     {g2h_IShaderShadow_0_51, nullptr, "IShaderShadow::BlendOpSeparateAlpha"},
 };
 static const xb::GuestVTable kVT_IShaderShadow[] = {{0, 52, kSlots_IShaderShadow_0}};
-struct HP_IShaderShadow final : public ::IShaderShadow, public xb::HostProxy {
-    explicit HP_IShaderShadow(x86b_gptr g) : xb::HostProxy(g, &IF_IShaderShadow) {}
-    ~HP_IShaderShadow() { host_proxy_destroyed(this, 0, -1); }
-    auto SetDefaultState() -> void override {
-        xb::Call c(this, 0, 0, "IShaderShadow::SetDefaultState", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto DepthFunc(ShaderDepthFunc_t a0) -> void override {
-        xb::Call c(this, 0, 1, "IShaderShadow::DepthFunc", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto EnableDepthWrites(bool a0) -> void override {
-        xb::Call c(this, 0, 2, "IShaderShadow::EnableDepthWrites", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto EnableDepthTest(bool a0) -> void override {
-        xb::Call c(this, 0, 3, "IShaderShadow::EnableDepthTest", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto EnablePolyOffset(PolygonOffsetMode_t a0) -> void override {
-        xb::Call c(this, 0, 4, "IShaderShadow::EnablePolyOffset", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto EnableStencil(bool a0) -> void override {
-        xb::Call c(this, 0, 5, "IShaderShadow::EnableStencil", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto StencilFunc(ShaderStencilFunc_t a0) -> void override {
-        xb::Call c(this, 0, 6, "IShaderShadow::StencilFunc", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto StencilPassOp(ShaderStencilOp_t a0) -> void override {
-        xb::Call c(this, 0, 7, "IShaderShadow::StencilPassOp", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto StencilFailOp(ShaderStencilOp_t a0) -> void override {
-        xb::Call c(this, 0, 8, "IShaderShadow::StencilFailOp", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto StencilDepthFailOp(ShaderStencilOp_t a0) -> void override {
-        xb::Call c(this, 0, 9, "IShaderShadow::StencilDepthFailOp", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto StencilReference(int a0) -> void override {
-        xb::Call c(this, 0, 10, "IShaderShadow::StencilReference", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto StencilMask(int a0) -> void override {
-        xb::Call c(this, 0, 11, "IShaderShadow::StencilMask", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto StencilWriteMask(int a0) -> void override {
-        xb::Call c(this, 0, 12, "IShaderShadow::StencilWriteMask", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto EnableColorWrites(bool a0) -> void override {
-        xb::Call c(this, 0, 13, "IShaderShadow::EnableColorWrites", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto EnableAlphaWrites(bool a0) -> void override {
-        xb::Call c(this, 0, 14, "IShaderShadow::EnableAlphaWrites", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto EnableBlending(bool a0) -> void override {
-        xb::Call c(this, 0, 15, "IShaderShadow::EnableBlending", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto BlendFunc(ShaderBlendFactor_t a0, ShaderBlendFactor_t a1) -> void override {
-        xb::Call c(this, 0, 16, "IShaderShadow::BlendFunc", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto EnableAlphaTest(bool a0) -> void override {
-        xb::Call c(this, 0, 17, "IShaderShadow::EnableAlphaTest", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto AlphaFunc(ShaderAlphaFunc_t a0, float a1) -> void override {
-        xb::Call c(this, 0, 18, "IShaderShadow::AlphaFunc", false);
-        c.u32((uint32_t)a0);
-        c.f32((float)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto PolyMode(ShaderPolyModeFace_t a0, ShaderPolyMode_t a1) -> void override {
-        xb::Call c(this, 0, 19, "IShaderShadow::PolyMode", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto EnableCulling(bool a0) -> void override {
-        xb::Call c(this, 0, 20, "IShaderShadow::EnableCulling", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto EnableConstantColor(bool a0) -> void override {
-        xb::Call c(this, 0, 21, "IShaderShadow::EnableConstantColor", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto VertexShaderVertexFormat(unsigned int a0, int a1, int * a2, int a3) -> void override {
-        xb::Call c(this, 0, 22, "IShaderShadow::VertexShaderVertexFormat", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.ptr(c.inout((void *)a2, sizeof(int) * (size_t)(1)));
-        c.u32((uint32_t)a3);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetVertexShader(const char * a0, int a1) -> void override {
-        xb::Call c(this, 0, 23, "IShaderShadow::SetVertexShader", false);
-        c.ptr(c.str(a0));
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetPixelShader(const char * a0, int a1) -> void override {
-        xb::Call c(this, 0, 24, "IShaderShadow::SetPixelShader", false);
-        c.ptr(c.str(a0));
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto EnableLighting(bool a0) -> void override {
-        xb::Call c(this, 0, 25, "IShaderShadow::EnableLighting", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto EnableSpecular(bool a0) -> void override {
-        xb::Call c(this, 0, 26, "IShaderShadow::EnableSpecular", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto EnableSRGBWrite(bool a0) -> void override {
-        xb::Call c(this, 0, 27, "IShaderShadow::EnableSRGBWrite", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto EnableSRGBRead(Sampler_t a0, bool a1) -> void override {
-        xb::Call c(this, 0, 28, "IShaderShadow::EnableSRGBRead", false);
-        c.u32((uint32_t)a0);
-        c.u32(a1 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto EnableVertexBlend(bool a0) -> void override {
-        xb::Call c(this, 0, 29, "IShaderShadow::EnableVertexBlend", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto OverbrightValue(TextureStage_t a0, float a1) -> void override {
-        xb::Call c(this, 0, 30, "IShaderShadow::OverbrightValue", false);
-        c.u32((uint32_t)a0);
-        c.f32((float)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto EnableTexture(Sampler_t a0, bool a1) -> void override {
-        xb::Call c(this, 0, 31, "IShaderShadow::EnableTexture", false);
-        c.u32((uint32_t)a0);
-        c.u32(a1 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto EnableTexGen(TextureStage_t a0, bool a1) -> void override {
-        xb::Call c(this, 0, 32, "IShaderShadow::EnableTexGen", false);
-        c.u32((uint32_t)a0);
-        c.u32(a1 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto TexGen(TextureStage_t a0, ShaderTexGenParam_t a1) -> void override {
-        xb::Call c(this, 0, 33, "IShaderShadow::TexGen", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto EnableCustomPixelPipe(bool a0) -> void override {
-        xb::Call c(this, 0, 34, "IShaderShadow::EnableCustomPixelPipe", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto CustomTextureStages(int a0) -> void override {
-        xb::Call c(this, 0, 35, "IShaderShadow::CustomTextureStages", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto CustomTextureOperation(TextureStage_t a0, ShaderTexChannel_t a1, ShaderTexOp_t a2, ShaderTexArg_t a3, ShaderTexArg_t a4) -> void override {
-        xb::Call c(this, 0, 36, "IShaderShadow::CustomTextureOperation", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.u32((uint32_t)a2);
-        c.u32((uint32_t)a3);
-        c.u32((uint32_t)a4);
-        c.run(X86B_RET_NONE);
-    }
-    auto DrawFlags(unsigned int a0) -> void override {
-        xb::Call c(this, 0, 37, "IShaderShadow::DrawFlags", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto EnableAlphaPipe(bool a0) -> void override {
-        xb::Call c(this, 0, 38, "IShaderShadow::EnableAlphaPipe", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto EnableConstantAlpha(bool a0) -> void override {
-        xb::Call c(this, 0, 39, "IShaderShadow::EnableConstantAlpha", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto EnableVertexAlpha(bool a0) -> void override {
-        xb::Call c(this, 0, 40, "IShaderShadow::EnableVertexAlpha", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto EnableTextureAlpha(TextureStage_t a0, bool a1) -> void override {
-        xb::Call c(this, 0, 41, "IShaderShadow::EnableTextureAlpha", false);
-        c.u32((uint32_t)a0);
-        c.u32(a1 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto EnableBlendingSeparateAlpha(bool a0) -> void override {
-        xb::Call c(this, 0, 42, "IShaderShadow::EnableBlendingSeparateAlpha", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto BlendFuncSeparateAlpha(ShaderBlendFactor_t a0, ShaderBlendFactor_t a1) -> void override {
-        xb::Call c(this, 0, 43, "IShaderShadow::BlendFuncSeparateAlpha", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto FogMode(ShaderFogMode_t a0) -> void override {
-        xb::Call c(this, 0, 44, "IShaderShadow::FogMode", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetDiffuseMaterialSource(ShaderMaterialSource_t a0) -> void override {
-        xb::Call c(this, 0, 45, "IShaderShadow::SetDiffuseMaterialSource", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetMorphFormat(MorphFormat_t a0) -> void override {
-        xb::Call c(this, 0, 46, "IShaderShadow::SetMorphFormat", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto DisableFogGammaCorrection(bool a0) -> void override {
-        xb::Call c(this, 0, 47, "IShaderShadow::DisableFogGammaCorrection", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto EnableAlphaToCoverage(bool a0) -> void override {
-        xb::Call c(this, 0, 48, "IShaderShadow::EnableAlphaToCoverage", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetShadowDepthFiltering(Sampler_t a0) -> void override {
-        xb::Call c(this, 0, 49, "IShaderShadow::SetShadowDepthFiltering", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto BlendOp(ShaderBlendOp_t a0) -> void override {
-        xb::Call c(this, 0, 50, "IShaderShadow::BlendOp", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto BlendOpSeparateAlpha(ShaderBlendOp_t a0) -> void override {
-        xb::Call c(this, 0, 51, "IShaderShadow::BlendOpSeparateAlpha", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IShaderShadow(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IShaderShadow(g); *base = p; return static_cast<::IShaderShadow *>(p); }
-static void destroy_host_IShaderShadow(xb::HostProxy *base) { delete static_cast<HP_IShaderShadow *>(base); }
 static xb::IfaceState kState_IShaderShadow;
-const xb::IfaceInfo IF_IShaderShadow = {"IShaderShadow", 4, 1, kVT_IShaderShadow, make_host_IShaderShadow, destroy_host_IShaderShadow, 0, nullptr, &kState_IShaderShadow};
+const xb::IfaceInfo IF_IShaderShadow = {"IShaderShadow", 4, 1, kVT_IShaderShadow, nullptr, nullptr, 0, nullptr, &kState_IShaderShadow};
 
 // ==== IShadowMgr (g2h) ========================================
 static uint32_t g2h_IShadowMgr_0_0(x86b_thread *t, void *) {
@@ -3572,5 +3212,56 @@ static void *make_host_ITraceFilter(x86b_gptr g, xb::HostProxy **base) { auto *p
 static void destroy_host_ITraceFilter(xb::HostProxy *base) { delete static_cast<HP_ITraceFilter *>(base); }
 static xb::IfaceState kState_ITraceFilter;
 const xb::IfaceInfo IF_ITraceFilter = {"ITraceFilter", 4, 0, nullptr, make_host_ITraceFilter, destroy_host_ITraceFilter, 0, nullptr, &kState_ITraceFilter};
+
+// ==== IUniformRandomStream (g2h) ========================================
+static uint32_t g2h_IUniformRandomStream_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IUniformRandomStream>(t, 0, "IUniformRandomStream::SetSeed", false);
+    if (!self) return xb::bad_this(t, "IUniformRandomStream::SetSeed", 4, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IUniformRandomStream *>(self)->SetSeed((int)p0);
+    XB_CATCH(t, "IUniformRandomStream::SetSeed")
+    return 4;
+}
+static uint32_t g2h_IUniformRandomStream_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IUniformRandomStream>(t, 0, "IUniformRandomStream::RandomFloat", false);
+    if (!self) return xb::bad_this(t, "IUniformRandomStream::RandomFloat", 8, xb::RET_FLOAT);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::IUniformRandomStream *>(self)->RandomFloat((float)p0, (float)p1)));
+    XB_CATCH(t, "IUniformRandomStream::RandomFloat")
+    return 8;
+}
+static uint32_t g2h_IUniformRandomStream_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IUniformRandomStream>(t, 0, "IUniformRandomStream::RandomInt", false);
+    if (!self) return xb::bad_this(t, "IUniformRandomStream::RandomInt", 8, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IUniformRandomStream *>(self)->RandomInt((int)p0, (int)p1)));
+    XB_CATCH(t, "IUniformRandomStream::RandomInt")
+    return 8;
+}
+static uint32_t g2h_IUniformRandomStream_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IUniformRandomStream>(t, 0, "IUniformRandomStream::RandomFloatExp", false);
+    if (!self) return xb::bad_this(t, "IUniformRandomStream::RandomFloatExp", 12, xb::RET_FLOAT);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
+    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::IUniformRandomStream *>(self)->RandomFloatExp((float)p0, (float)p1, (float)p2)));
+    XB_CATCH(t, "IUniformRandomStream::RandomFloatExp")
+    return 12;
+}
+static const xb::GuestSlot kSlots_IUniformRandomStream_0[] = {
+    {g2h_IUniformRandomStream_0_0, nullptr, "IUniformRandomStream::SetSeed"},
+    {g2h_IUniformRandomStream_0_1, nullptr, "IUniformRandomStream::RandomFloat"},
+    {g2h_IUniformRandomStream_0_2, nullptr, "IUniformRandomStream::RandomInt"},
+    {g2h_IUniformRandomStream_0_3, nullptr, "IUniformRandomStream::RandomFloatExp"},
+};
+static const xb::GuestVTable kVT_IUniformRandomStream[] = {{0, 4, kSlots_IUniformRandomStream_0}};
+static xb::IfaceState kState_IUniformRandomStream;
+const xb::IfaceInfo IF_IUniformRandomStream = {"IUniformRandomStream", 4, 1, kVT_IUniformRandomStream, nullptr, nullptr, 0, nullptr, &kState_IUniformRandomStream};
 
 } // namespace xbgen

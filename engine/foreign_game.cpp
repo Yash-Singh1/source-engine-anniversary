@@ -14,6 +14,7 @@
 #include "icvar.h"
 #include "sv_main.h"
 #include "client.h"
+#include <dlfcn.h>
 
 #ifdef GUESTWINDOW_REFS
 
@@ -25,6 +26,21 @@ static bool s_bProbed;
 bool ForeignGame_Probed()
 {
 	return s_bProbed;
+}
+
+void ForeignGame_SyncBitWriter( bf_write *pWriter )
+{
+	static void ( *s_pSync )( bf_write * ) = (void ( * )( bf_write * ))dlsym( RTLD_DEFAULT, "x86babi_sync_bf_write" );
+	if ( s_pSync )
+		s_pSync( pWriter );
+}
+
+void ForeignGame_SyncClassIDs()
+{
+	// libx86bridge_abi.dylib (x86bridge/bridge/engine) is loaded globally by the bridge.
+	static void ( *s_pSync )() = (void ( * )())dlsym( RTLD_DEFAULT, "x86babi_sync_class_ids" );
+	if ( s_pSync )
+		s_pSync();
 }
 
 static uint32 ProbeInterface( CSysModule *pModule, const char *pLibrary, const char *pInterface )

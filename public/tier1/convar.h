@@ -209,6 +209,8 @@ public:
 
 	// The record 32-bit mod code sees; in the 32-bit build, this object.
 	ConCommandBaseBody			*GetBody() const;
+	// False when the body belongs to the mod (AttachBody).
+	bool						OwnsBody() const;
 #ifdef GUESTWINDOW_REFS
 	// Use a body the mod owns (its own ConVar or ConCommand object) instead of
 	// this object's window body. The body must outlive this object.
@@ -224,8 +226,6 @@ protected:
 	ConCommandBaseFields		&Base()			{ return GetBody()->m_Base; }
 	const ConCommandBaseFields	&Base() const	{ return GetBody()->m_Base; }
 	void						SetNext( ConCommandBase *pNext );
-	// False when the body belongs to the mod (AttachBody).
-	bool						OwnsBody() const;
 
 	virtual void				Create( const char *pName, const char *pHelpString = 0, 
 									int flags = 0 );
@@ -371,6 +371,14 @@ public:
 	// Invoke the function
 	virtual void Dispatch( const CCommand &command );
 
+#ifdef GUESTWINDOW_REFS
+protected:
+	// A native stand-in for a ConCommand the mod owns (x86bridge): not
+	// registered, no callback, the mod's body attached. The subclass forwards
+	// Dispatch to the mod.
+	explicit ConCommand( ConCommandBaseBody *pGuestBody );
+#endif
+
 private:
 	// NOTE: To maintain backward compat, we have to be very careful:
 	// All public virtual methods must appear in the same order always
@@ -490,6 +498,12 @@ private:
 	FnChangeCallback_t			ChangeCallback() const { return const_cast<ConVar *>( this )->ChangeCallback(); }
 
 #ifdef GUESTWINDOW_REFS
+protected:
+	// A native stand-in for a ConVar the mod owns (x86bridge): not registered,
+	// the mod's body attached, its own parent. The subclass forwards value
+	// changes to the mod.
+	explicit ConVar( ConCommandBaseBody *pGuestBody );
+
 private:
 	ConVar						*m_pParentNative;		// Var().m_pParent refers to its body
 	FnChangeCallback_t			m_fnChangeCallbackNative;

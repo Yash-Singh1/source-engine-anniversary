@@ -903,3 +903,27 @@ x86b_gptr x86bp_heap_alloc(size_t size, int clear) { return pe::heapAlloc(size, 
 x86b_gptr x86bp_heap_realloc(x86b_gptr pointer, size_t size) { return pe::heapRealloc(pointer, size); }
 int x86bp_heap_free(x86b_gptr pointer) { return pointer && pe::heapFree(pointer) ? 1 : 0; }
 size_t x86bp_heap_size(x86b_gptr pointer) { return pe::heapSize(pointer); }
+
+int x86bp_keyvalues_symbol(const char *name, int create) {
+    using namespace pe;
+    if (!name) return -1;
+    std::lock_guard loader(loaderLock);
+    std::lock_guard lock(sourceLock);
+    const auto key = lower(name);
+    auto found = keyIds.find(key);
+    if (found != keyIds.end()) return int(found->second);
+    if (!create) return -1;
+    const auto string = guestString(name);
+    if (!string) return -1;
+    const auto id = keyNames.size();
+    keyNames.push_back(string);
+    keyIds.emplace(key, uint32_t(id));
+    return int(id);
+}
+
+x86b_gptr x86bp_keyvalues_name(int symbol) {
+    using namespace pe;
+    std::lock_guard loader(loaderLock);
+    std::lock_guard lock(sourceLock);
+    return symbol >= 0 && size_t(symbol) < keyNames.size() ? keyNames[size_t(symbol)] : 0;
+}

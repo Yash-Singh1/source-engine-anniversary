@@ -2514,8 +2514,10 @@ struct HP_IClientTools final : public ::IClientTools, public xb::HostProxy {
     }
     auto TriggerTempEntity(KeyValues * a0) -> void override {
         xb::Call c(this, 0, 31, "IClientTools::TriggerTempEntity", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("KeyValues")));
+        x86b_gptr a0_g = xbsdk::kv_to_guest(a0);
+        c.u32(a0_g);
         c.run(X86B_RET_NONE);
+        xbsdk::kv_free_guest(a0_g);
     }
     auto GetOwningWeaponEntIndex(int a0) -> int override {
         xb::Call c(this, 0, 32, "IClientTools::GetOwningWeaponEntIndex", false);
@@ -2598,8 +2600,10 @@ struct HP_IClientTools final : public ::IClientTools, public xb::HostProxy {
     }
     auto PostToolMessage(KeyValues * a0) -> void override {
         xb::Call c(this, 0, 43, "IClientTools::PostToolMessage", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("KeyValues")));
+        x86b_gptr a0_g = xbsdk::kv_to_guest(a0);
+        c.u32(a0_g);
         c.run(X86B_RET_NONE);
+        xbsdk::kv_free_guest(a0_g);
     }
     auto EnableParticleSystems(bool a0) -> void override {
         xb::Call c(this, 0, 44, "IClientTools::EnableParticleSystems", false);

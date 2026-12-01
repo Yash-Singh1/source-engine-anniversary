@@ -12,9 +12,6 @@
 #include <unordered_set>
 #include <vector>
 
-namespace x86b {
-bool symbolize(x86b_gptr address, char *out, size_t length); // core/x86bridge.cpp
-}
 
 namespace xb {
 
@@ -35,7 +32,7 @@ void log(const char *fmt, ...) {
 }
 
 void describe_guest(x86b_gptr address, char *out, size_t length) {
-    if (!x86b::symbolize(address, out, length)) snprintf(out, length, "guest:0x%08x", address);
+    if (!x86b_symbolize(address, out, length)) snprintf(out, length, "guest:0x%08x", address);
 }
 
 void describe_host(const void *address, char *out, size_t length) {
@@ -903,6 +900,13 @@ x86b_gptr fnptr_to_guest(void *f, std::atomic<x86b_gptr> *slots, void *const *ta
 Call::Call(x86b_gptr fn, bool stdcall, const char *what)
     : this_(0), target_(fn), method_(what), conv_(stdcall ? X86B_STDCALL : X86B_CDECL) {
     if (!fn) log("%s: null guest function", what);
+}
+
+Call::Call(x86b_gptr this_ptr, uint32_t slot, const char *method)
+    : this_(this_ptr), target_(0), method_(method), conv_(X86B_THISCALL) {
+    x86b_gptr vptr = this_ptr ? *static_cast<uint32_t *>(x86b_host(this_ptr)) : 0;
+    if (vptr) target_ = *static_cast<uint32_t *>(x86b_host(vptr + 4 * slot));
+    if (!target_) log("%s: guest object 0x%08x has no vftable entry %u", method, this_ptr, slot);
 }
 
 void Call::after(void (*fn)(void *, x86b_gptr), void *host, x86b_gptr guest) {

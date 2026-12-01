@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Uses the Darwin register recovery and dispatcher conventions from voile-lkd's
 // MIT-licensed fexdarwin signal delegator.
+#include <execinfo.h>
 #include "internal.h"
 
 #include <FEXCore/Utils/ArchHelpers/Arm64.h>
@@ -264,6 +265,14 @@ void DarwinSignals::handle(int signal, siginfo_t *info, void *context) {
         }
         const auto &old = self->previous[i];
         if (old.sa_handler == SIG_DFL || old.sa_handler == SIG_IGN) {
+            // The process ends here: say where (crash reports stop after a while on macOS).
+            auto *uc = static_cast<ucontext_t *>(context);
+            char line[160];
+            const int n = snprintf(line, sizeof(line), "x86bridge: host fault: signal %d at pc %p, address %p\n",
+                                   signal, reinterpret_cast<void *>(uc->uc_mcontext->__ss.__pc), info->si_addr);
+            if (n > 0) write(2, line, size_t(n));
+            void *frames[64];
+            backtrace_symbols_fd(frames, backtrace(frames, 64), 2);
             sigaction(signal, &old, nullptr);
             if (old.sa_handler == SIG_IGN) {
                 _exit(128 + signal); // A synchronous fault cannot be ignored and retried.

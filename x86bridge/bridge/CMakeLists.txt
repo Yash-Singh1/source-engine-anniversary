@@ -18,10 +18,21 @@ file(GLOB x86b_generated CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/generate
 add_library(x86bridge_abi STATIC ${x86b_generated} runtime/sdk_weak.cpp runtime/sdk_conv.cpp)
 target_compile_features(x86bridge_abi PUBLIC cxx_std_17)
 target_compile_definitions(x86bridge_abi PRIVATE ${x86b_sdk_defines})
-target_include_directories(x86bridge_abi PUBLIC generated PRIVATE gen ${x86b_sdk_includes})
+target_include_directories(x86bridge_abi PUBLIC generated PRIVATE gen ${x86b_sdk_includes} "${PROJECT_SOURCE_DIR}/pe")
 target_include_directories(x86bridge_abi SYSTEM PRIVATE /opt/homebrew/include /opt/homebrew/include/SDL2)
 target_compile_options(x86bridge_abi PRIVATE -fsigned-char -fms-extensions -Wno-everything)
 target_link_libraries(x86bridge_abi PUBLIC x86bridge_bridge_rt)
+# Out-of-line SDK code the converters call (tier1 bit buffers, KeyValues, CUtlBuffer; tier0's
+# window and guest heap): the native engine build when there is one, else test stubs.
+set(X86B_ENGINE_BUILD "${X86B_SDK_ROOT}/build-arm64" CACHE PATH "Native arm64 engine waf build (tier1, mathlib, tier0, vstdlib)")
+if(EXISTS "${X86B_ENGINE_BUILD}/tier1/libtier1.a")
+  set(x86b_engine_libs "${X86B_ENGINE_BUILD}/tier1/libtier1.a" "${X86B_ENGINE_BUILD}/mathlib/libmathlib.a"
+      "${X86B_ENGINE_BUILD}/tier0/libtier0.dylib" "${X86B_ENGINE_BUILD}/vstdlib/libvstdlib.dylib" iconv)
+  set(x86b_sdk_stub_defs "")
+else()
+  set(x86b_engine_libs "")
+  set(x86b_sdk_stub_defs X86B_SDK_STUBS)
+endif()
 
 # ---- standalone tests: i686 test DLL through the PE loader, no game needed ----
 if(X86B_BUILD_TESTS)
@@ -85,7 +96,8 @@ if(X86B_BUILD_TESTS)
     target_include_directories(x86b_bridge_sdk_tests SYSTEM PRIVATE /opt/homebrew/include /opt/homebrew/include/SDL2)
     # The SDK headers do not build as C++20 (rewritten comparison operators); x86bridge_pe asks for 20.
     target_compile_options(x86b_bridge_sdk_tests PRIVATE -std=gnu++17 -fsigned-char -fms-extensions -Wno-everything)
-    target_link_libraries(x86b_bridge_sdk_tests PRIVATE x86bridge_abi x86bridge_pe x86bridge)
+    target_compile_definitions(x86b_bridge_sdk_tests PRIVATE ${x86b_sdk_stub_defs})
+    target_link_libraries(x86b_bridge_sdk_tests PRIVATE x86bridge_abi x86bridge_pe x86bridge ${x86b_engine_libs})
     add_dependencies(x86b_bridge_sdk_tests x86b_bt_sdk_guest)
     add_test(NAME x86bridge-bridge-sdk COMMAND x86b_bridge_sdk_tests "${bt_dir}")
     set_tests_properties(x86bridge-bridge-sdk PROPERTIES TIMEOUT 60)
@@ -96,7 +108,33 @@ if(X86B_BUILD_TESTS)
   target_compile_definitions(x86b_bridge_link_check PRIVATE ${x86b_sdk_defines})
   target_include_directories(x86b_bridge_link_check PRIVATE gen ${x86b_sdk_includes})
   target_include_directories(x86b_bridge_link_check SYSTEM PRIVATE /opt/homebrew/include /opt/homebrew/include/SDL2)
-  target_compile_options(x86b_bridge_link_check PRIVATE -fsigned-char -fms-extensions -Wno-everything)
-  target_link_libraries(x86b_bridge_link_check PRIVATE x86bridge_abi)
+  target_compile_options(x86b_bridge_link_check PRIVATE -std=gnu++17 -fsigned-char -fms-extensions -Wno-everything)
+  target_compile_definitions(x86b_bridge_link_check PRIVATE ${x86b_sdk_stub_defs})
+  target_link_libraries(x86b_bridge_link_check PRIVATE x86bridge_abi x86bridge_pe x86bridge ${x86b_engine_libs})
   add_test(NAME x86bridge-bridge-link COMMAND x86b_bridge_link_check)
+endif()
+
+# ---- libx86bridge_abi.dylib: the adapters inside the native engine process ----
+# libx86bridge_host.dylib loads it from its own directory when the bridge starts
+# (engine/abi_module.cpp). It takes the core and loader from the host library, and
+# tier0, vstdlib, tier1 and mathlib from the native engine build.
+if(EXISTS "${X86B_ENGINE_BUILD}/tier1/libtier1.a")
+  add_library(x86bridge_abi_module SHARED engine/abi_module.cpp engine/datatables.cpp runtime/runtime.cpp
+              runtime/sdk_conv.cpp runtime/sdk_weak.cpp "${X86B_SDK_ROOT}/public/dt_send.cpp"
+              "${X86B_SDK_ROOT}/public/dt_recv.cpp" "${X86B_SDK_ROOT}/public/dt_utlvector_common.cpp" ${x86b_generated})
+  target_compile_features(x86bridge_abi_module PRIVATE cxx_std_17)
+  target_compile_definitions(x86bridge_abi_module PRIVATE ${x86b_sdk_defines})
+  target_include_directories(x86bridge_abi_module PRIVATE generated runtime gen ${x86b_sdk_includes}
+                             "${PROJECT_SOURCE_DIR}/include" "${PROJECT_SOURCE_DIR}/host" "${PROJECT_SOURCE_DIR}/pe")
+  target_include_directories(x86bridge_abi_module SYSTEM PRIVATE /opt/homebrew/include /opt/homebrew/include/SDL2)
+  target_compile_options(x86bridge_abi_module PRIVATE -fsigned-char -fms-extensions -fvisibility=hidden
+                         -Wno-everything)
+  target_link_libraries(x86bridge_abi_module PRIVATE x86bridge_host ${x86b_engine_libs})
+  # It sits next to tier0, vstdlib and the host library in the game's bin directory.
+  set_target_properties(x86bridge_abi_module PROPERTIES
+    OUTPUT_NAME x86bridge_abi
+    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
+    INSTALL_NAME_DIR "@rpath"
+    BUILD_WITH_INSTALL_RPATH ON
+    INSTALL_RPATH "@loader_path")
 endif()

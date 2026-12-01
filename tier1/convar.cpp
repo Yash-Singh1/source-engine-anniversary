@@ -669,6 +669,19 @@ ConCommand::ConCommand( const char *pName, ICommandCallback *pCallback, const ch
 //-----------------------------------------------------------------------------
 // Destructor
 //-----------------------------------------------------------------------------
+#ifdef GUESTWINDOW_REFS
+ConCommand::ConCommand( ConCommandBaseBody *pGuestBody ) :
+	ConCommandBase( CONCOMMAND_BODY_SIZE( ConCommandBody ) )
+{
+	m_fnCommandCallback = NULL;
+	m_bUsingNewCommandCallback = true;
+	m_bUsingCommandCallbackInterface = false;
+	m_fnCompletionCallback = DefaultCompletionFunc;
+	m_bHasCompletionCallback = false;
+	AttachBody( pGuestBody );
+}
+#endif
+
 ConCommand::~ConCommand( void )
 {
 }
@@ -798,6 +811,16 @@ ConVar::ConVar( const char *pName, const char *pDefaultValue, int flags, const c
 //-----------------------------------------------------------------------------
 // Destructor
 //-----------------------------------------------------------------------------
+#ifdef GUESTWINDOW_REFS
+ConVar::ConVar( ConCommandBaseBody *pGuestBody ) :
+	ConCommandBase( CONCOMMAND_BODY_SIZE( ConVarBody ) )
+{
+	m_pParentNative = this;
+	m_fnChangeCallbackNative = NULL;
+	AttachBody( pGuestBody );
+}
+#endif
+
 ConVar::~ConVar( void )
 {
 	// A body the mod owns keeps its own string.

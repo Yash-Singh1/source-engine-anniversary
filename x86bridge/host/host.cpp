@@ -95,6 +95,26 @@ std::string windowsPath(const fs::path &path) {
     return result;
 }
 
+// The generated interface adapters live in libx86bridge_abi.dylib next to this library
+// (bridge/engine/abi_module.cpp). Without it, or with X86B_NO_ADAPTERS=1, factories return
+// raw guest pointers only and the engine probes the mod instead of running it.
+void attachAdapters() {
+    if (const char *off = getenv("X86B_NO_ADAPTERS"); off && *off == '1') {
+        logLine("interface adapters disabled (X86B_NO_ADAPTERS)");
+        return;
+    }
+    Dl_info self{};
+    if (!dladdr(reinterpret_cast<void *>(&attachAdapters), &self) || !self.dli_fname) return;
+    const auto path = fs::path(self.dli_fname).parent_path() / "libx86bridge_abi.dylib";
+    void *module = dlopen(path.c_str(), RTLD_NOW | RTLD_GLOBAL); // the engine finds x86babi_* by name
+    if (!module) {
+        logf("no interface adapters: %s", dlerror());
+        return;
+    }
+    auto attach = reinterpret_cast<int (*)()>(dlsym(module, "x86babi_attach"));
+    if (!attach || !attach()) logf("%s did not attach", path.c_str());
+}
+
 bool start(const fs::path &dll) {
     if (started) return true;
     tier0.base = reinterpret_cast<uint8_t *(*)()>(dlsym(RTLD_DEFAULT, "GuestWindow_Base"));
@@ -165,6 +185,7 @@ bool start(const fs::path &dll) {
     started = true;
     logf("guest window at %p, engine arena 0x%08x-0x%08x", static_cast<void *>(x86b_base()), arenaStart,
          arenaEnd);
+    attachAdapters();
     return true;
 }
 

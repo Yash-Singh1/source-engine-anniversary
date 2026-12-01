@@ -10,6 +10,7 @@ reaches those folders. The native launcher, engine and HL2 game libraries are
 linked from the install directory instead of the guest build.
 """
 import argparse
+import shutil
 import sys
 from pathlib import Path
 
@@ -47,11 +48,17 @@ def main():
     for name in ("hl2.exe", "bin"):
         if (root / name).is_symlink():
             (root / name).unlink()
+    # tier0 loads the host library from its own real directory, and the host library the
+    # adapters from its own: copies in the install's bin, so @loader_path finds tier0.
+    for name in ("libx86bridge_host.dylib", "libx86bridge_abi.dylib"):
+        built = args.bridge.resolve() / name
+        target = install / "bin" / name
+        if not built.is_file():
+            continue
+        if target.is_symlink() or target.exists():
+            target.unlink()
+        shutil.copy2(built, target)
     link_files(install / "bin", root / "bin")
-    host = args.bridge.resolve() / "libx86bridge_host.dylib"
-    if (root / "bin" / host.name).is_symlink():
-        (root / "bin" / host.name).unlink()
-    (root / "bin" / host.name).symlink_to(host)
     for name in ("hl2_osx", "hl2_launcher"):
         if (root / name).is_symlink():
             (root / name).unlink()

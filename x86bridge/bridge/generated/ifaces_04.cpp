@@ -6559,9 +6559,11 @@ static uint32_t g2h_IMaterial_0_47(x86b_thread *t, void *) {
 static uint32_t g2h_IMaterial_0_48(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::SetShaderAndParams", false);
     if (!self) return xb::bad_this(t, "IMaterial::SetShaderAndParams", 4, xb::RET_NONE);
-    auto *p0 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("KeyValues"));
+    x86b_gptr p0_g = xb::arg(t, 0);
+    ::KeyValues *p0 = xbsdk::kv_to_host(p0_g);
     XB_TRY
         static_cast<::IMaterial *>(self)->SetShaderAndParams(p0);
+        xbsdk::kv_free_host(p0);
     XB_CATCH(t, "IMaterial::SetShaderAndParams")
     return 4;
 }
@@ -6988,8 +6990,10 @@ struct HP_IMaterial final : public ::IMaterial, public xb::HostProxy {
     }
     auto SetShaderAndParams(KeyValues * a0) -> void override {
         xb::Call c(this, 0, 48, "IMaterial::SetShaderAndParams", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("KeyValues")));
+        x86b_gptr a0_g = xbsdk::kv_to_guest(a0);
+        c.u32(a0_g);
         c.run(X86B_RET_NONE);
+        xbsdk::kv_free_guest(a0_g);
     }
     auto GetShaderName() const -> const char * override {
         xb::Call c(this, 0, 49, "IMaterial::GetShaderName", false);
@@ -7048,9 +7052,11 @@ struct HP_IMaterialProxy final : public ::IMaterialProxy, public xb::HostProxy {
     auto Init(IMaterial * a0, KeyValues * a1) -> bool override {
         xb::Call c(this, 0, 0, "IMaterialProxy::Init", false);
         c.u32(xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>(a0)), IF_IMaterial));
-        c.u32(xb::mirror_to_guest((const void *)a1, XB_TYPE("KeyValues")));
+        x86b_gptr a1_g = xbsdk::kv_to_guest(a1);
+        c.u32(a1_g);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
+        xbsdk::kv_free_guest(a1_g);
         return (bool)(((r.u32) & 0xff) != 0);
     }
     auto OnBind(void * a0) -> void override {
@@ -7286,9 +7292,12 @@ static uint32_t g2h_IMaterialSystem_0_18(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::GetRecommendedConfigurationInfo", false);
     if (!self) return xb::bad_this(t, "IMaterialSystem::GetRecommendedConfigurationInfo", 8, xb::RET_U32);
     auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 1), XB_TYPE("KeyValues"));
+    x86b_gptr p1_g = xb::arg(t, 1);
+    ::KeyValues *p1 = xbsdk::kv_to_host(p1_g);
     XB_TRY
         xb::ret_u32(t, (static_cast<::IMaterialSystem *>(self)->GetRecommendedConfigurationInfo((int)p0, p1)) ? 1u : 0u);
+        xbsdk::kv_assign_guest(p1_g, p1);
+        xbsdk::kv_free_host(p1);
     XB_CATCH(t, "IMaterialSystem::GetRecommendedConfigurationInfo")
     return 8;
 }
@@ -7749,9 +7758,11 @@ static uint32_t g2h_IMaterialSystem_0_70(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::CreateMaterial", false);
     if (!self) return xb::bad_this(t, "IMaterialSystem::CreateMaterial", 8, xb::RET_U32);
     const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto *p1 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 1), XB_TYPE("KeyValues"));
+    x86b_gptr p1_g = xb::arg(t, 1);
+    ::KeyValues *p1 = xbsdk::kv_to_host(p1_g);
     XB_TRY
         xb::ret_u32(t, xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>((static_cast<::IMaterialSystem *>(self)->CreateMaterial((const char *)p0, p1)))), IF_IMaterial));
+        xbsdk::kv_free_guest(p1_g);
     XB_CATCH(t, "IMaterialSystem::CreateMaterial")
     return 8;
 }
@@ -8149,9 +8160,11 @@ static uint32_t g2h_IMaterialSystem_0_110(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "IMaterialSystem::FindProceduralMaterial", 12, xb::RET_U32);
     const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
     const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    auto *p2 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 2), XB_TYPE("KeyValues"));
+    x86b_gptr p2_g = xb::arg(t, 2);
+    ::KeyValues *p2 = xbsdk::kv_to_host(p2_g);
     XB_TRY
         xb::ret_u32(t, xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>((static_cast<::IMaterialSystem *>(self)->FindProceduralMaterial((const char *)p0, (const char *)p1, p2)))), IF_IMaterial));
+        xbsdk::kv_free_guest(p2_g);
     XB_CATCH(t, "IMaterialSystem::FindProceduralMaterial")
     return 12;
 }
@@ -9250,9 +9263,12 @@ static uint32_t g2h_IMaterialSystemStub_0_18(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetRecommendedConfigurationInfo", false);
     if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetRecommendedConfigurationInfo", 8, xb::RET_U32);
     auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 1), XB_TYPE("KeyValues"));
+    x86b_gptr p1_g = xb::arg(t, 1);
+    ::KeyValues *p1 = xbsdk::kv_to_host(p1_g);
     XB_TRY
         xb::ret_u32(t, (static_cast<::IMaterialSystem *>(self)->GetRecommendedConfigurationInfo((int)p0, p1)) ? 1u : 0u);
+        xbsdk::kv_assign_guest(p1_g, p1);
+        xbsdk::kv_free_host(p1);
     XB_CATCH(t, "IMaterialSystemStub::GetRecommendedConfigurationInfo")
     return 8;
 }
@@ -9713,9 +9729,11 @@ static uint32_t g2h_IMaterialSystemStub_0_70(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::CreateMaterial", false);
     if (!self) return xb::bad_this(t, "IMaterialSystemStub::CreateMaterial", 8, xb::RET_U32);
     const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto *p1 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 1), XB_TYPE("KeyValues"));
+    x86b_gptr p1_g = xb::arg(t, 1);
+    ::KeyValues *p1 = xbsdk::kv_to_host(p1_g);
     XB_TRY
         xb::ret_u32(t, xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>((static_cast<::IMaterialSystem *>(self)->CreateMaterial((const char *)p0, p1)))), IF_IMaterial));
+        xbsdk::kv_free_guest(p1_g);
     XB_CATCH(t, "IMaterialSystemStub::CreateMaterial")
     return 8;
 }
@@ -10113,9 +10131,11 @@ static uint32_t g2h_IMaterialSystemStub_0_110(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "IMaterialSystemStub::FindProceduralMaterial", 12, xb::RET_U32);
     const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
     const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    auto *p2 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 2), XB_TYPE("KeyValues"));
+    x86b_gptr p2_g = xb::arg(t, 2);
+    ::KeyValues *p2 = xbsdk::kv_to_host(p2_g);
     XB_TRY
         xb::ret_u32(t, xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>((static_cast<::IMaterialSystem *>(self)->FindProceduralMaterial((const char *)p0, (const char *)p1, p2)))), IF_IMaterial));
+        xbsdk::kv_free_guest(p2_g);
     XB_CATCH(t, "IMaterialSystemStub::FindProceduralMaterial")
     return 12;
 }

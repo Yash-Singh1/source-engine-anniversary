@@ -995,7 +995,7 @@ static uint32_t g2h_IDebugTextureInfo_0_2(x86b_thread *t, void *) {
     auto *self = xb::self<::IDebugTextureInfo>(t, 0, "IDebugTextureInfo::GetDebugTextureList", false);
     if (!self) return xb::bad_this(t, "IDebugTextureInfo::GetDebugTextureList", 0, xb::RET_U32);
     XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IDebugTextureInfo *>(self)->GetDebugTextureList()), XB_TYPE("KeyValues")));
+        xb::ret_u32(t, xbsdk::kv_to_guest_cached(static_cast<::IDebugTextureInfo *>(self)->GetDebugTextureList()));
     XB_CATCH(t, "IDebugTextureInfo::GetDebugTextureList")
     return 0;
 }

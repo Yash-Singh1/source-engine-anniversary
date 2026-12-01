@@ -12,7 +12,7 @@
 # engine reads through i386 views. Either way a pointer crosses unchanged. ConVar and
 # friends cross as their window body: install TypeHooks "ConVar" etc. (see the adapters doc).
 mirror CGlobalVars CGlobalVarsBase edict_t CBaseEdict CSharedEdictChangeInfo IChangeInfoAccessor
-mirror ConVar ConCommand ConCommandBase IConVar KeyValues
+mirror ConVar ConCommand ConCommandBase IConVar
 mirror CCheckTransmitInfo PVSInfo_t client_textmessage_t
 mirror studiohdr_t studiohdr2_t virtualmodel_t vcollide_t surfacedata_t dlight_t
 mirror CSaveRestoreData datamap_t typedescription_t
@@ -23,6 +23,26 @@ mirror CStandardSendProxies CStandardRecvProxies
 type CCommand* custom name=ccommand
 type bf_read* custom name=bfread
 type bf_write* custom name=bfwrite
+# Callee-allocated read buffers come from the mod's heap, so the mod can free them.
+IFileSystem::ReadFileEx method custom name=fs_read_file_ex
+IFileSystem::FreeOptimalReadBuffer method custom name=fs_free_optimal_read_buffer
+IFileSystem::AllocOptimalReadBuffer method custom name=fs_alloc_optimal_read_buffer
+IFileSystem::ReadFile method custom name=fs_read_file
+IFileSystem::ReadToBuffer method custom name=fs_read_to_buffer
+IFileSystem::WriteFile method custom name=fs_write_file
+# KeyValues trees are copied (the mod has its own symbol table); see KeyValuesConv.
+type KeyValues* kv mode=in
+vgui::IVGui::PostMessage #1 kv mode=own
+IVEngineClient::ServerCmdKeyValues #0 kv mode=own
+IVEngineServer::ClientCommandKeyValues #1 kv mode=own
+IMaterialSystem::CreateMaterial #1 kv mode=own
+IMaterialSystem::FindProceduralMaterial #2 kv mode=own
+IMaterialSystem::GetRecommendedConfigurationInfo #1 kv mode=inout
+vgui::IPanel::RequestInfo #1 kv mode=inout
+vgui::IClientPanel::RequestInfo #0 kv mode=inout
+IServerGameTags::GetTaggedConVarList #0 kv mode=inout
+"IFileSystem::LoadKeyValues(IFileSystem::KeyValuesPreloadType_t, const char *, const char *)" ret kv mode=own
+"IFileSystem::LoadKeyValues(KeyValues &, IFileSystem::KeyValuesPreloadType_t, const char *, const char *)" #0 kv mode=inout
 # CBaseHandle wraps one 32-bit index (unsigned long, 8 bytes on arm64).
 type CBaseHandle intlike get=ToInt()
 type CBaseHandle* intlike get=ToInt()

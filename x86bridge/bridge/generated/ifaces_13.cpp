@@ -83,9 +83,12 @@ struct HP_vgui__IClientPanel final : public ::vgui::IClientPanel, public xb::Hos
     }
     auto RequestInfo(KeyValues * a0) -> bool override {
         xb::Call c(this, 0, 11, "vgui::IClientPanel::RequestInfo", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("KeyValues")));
+        x86b_gptr a0_g = xbsdk::kv_to_guest(a0);
+        c.u32(a0_g);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
+        xbsdk::kv_assign_host(const_cast<::KeyValues *>(a0), a0_g);
+        xbsdk::kv_free_guest(a0_g);
         return (bool)(((r.u32) & 0xff) != 0);
     }
     auto RequestFocus(int a0) -> void override {
@@ -109,9 +112,11 @@ struct HP_vgui__IClientPanel final : public ::vgui::IClientPanel, public xb::Hos
     }
     auto OnMessage(const KeyValues * a0, vgui::VPANEL a1) -> void override {
         xb::Call c(this, 0, 15, "vgui::IClientPanel::OnMessage", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("KeyValues")));
+        x86b_gptr a0_g = xbsdk::kv_to_guest(a0);
+        c.u32(a0_g);
         c.u32(xb::handle_to_guest((uint64_t)a1, "vpanel"));
         c.run(X86B_RET_NONE);
+        xbsdk::kv_free_guest(a0_g);
     }
     auto GetCurrentKeyFocus() -> vgui::VPANEL override {
         xb::Call c(this, 0, 16, "vgui::IClientPanel::GetCurrentKeyFocus", false);
@@ -2958,9 +2963,11 @@ static uint32_t g2h_vgui__ILocalize_0_16(x86b_thread *t, void *) {
     xb::WBuf p0(xb::arg(t, 0), ((size_t)((int32_t)xb::arg(t, 1)) / 2));
     auto p1 = (int32_t)(xb::arg(t, 1));
     auto p2 = (uint32_t)(xb::arg(t, 2));
-    auto *p3 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 3), XB_TYPE("KeyValues"));
+    x86b_gptr p3_g = xb::arg(t, 3);
+    ::KeyValues *p3 = xbsdk::kv_to_host(p3_g);
     XB_TRY
         static_cast<::ILocalize *>(self)->ConstructString(p0.get(), (int)p1, (StringIndex_t)p2, p3);
+        xbsdk::kv_free_host(p3);
     XB_CATCH(t, "vgui::ILocalize::ConstructString")
     return 16;
 }
@@ -2970,9 +2977,11 @@ static uint32_t g2h_vgui__ILocalize_0_17(x86b_thread *t, void *) {
     xb::WBuf p0(xb::arg(t, 0), ((size_t)((int32_t)xb::arg(t, 1)) / 2));
     auto p1 = (int32_t)(xb::arg(t, 1));
     const char *p2 = xb::gptr<const char>(xb::arg(t, 2));
-    auto *p3 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 3), XB_TYPE("KeyValues"));
+    x86b_gptr p3_g = xb::arg(t, 3);
+    ::KeyValues *p3 = xbsdk::kv_to_host(p3_g);
     XB_TRY
         static_cast<::ILocalize *>(self)->ConstructString(p0.get(), (int)p1, (const char *)p2, p3);
+        xbsdk::kv_free_host(p3);
     XB_CATCH(t, "vgui::ILocalize::ConstructString")
     return 16;
 }
@@ -3368,10 +3377,12 @@ static uint32_t g2h_vgui__IPanel_0_38(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::IPanel>(t, 0, "vgui::IPanel::SendMessage", false);
     if (!self) return xb::bad_this(t, "vgui::IPanel::SendMessage", 12, xb::RET_NONE);
     auto p0 = (vgui::VPANEL)xb::handle_to_host(xb::arg(t, 0), "vpanel");
-    auto *p1 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 1), XB_TYPE("KeyValues"));
+    x86b_gptr p1_g = xb::arg(t, 1);
+    ::KeyValues *p1 = xbsdk::kv_to_host(p1_g);
     auto p2 = (vgui::VPANEL)xb::handle_to_host(xb::arg(t, 2), "vpanel");
     XB_TRY
         static_cast<::vgui::IPanel *>(self)->SendMessage(p0, p1, p2);
+        xbsdk::kv_free_host(p1);
     XB_CATCH(t, "vgui::IPanel::SendMessage")
     return 12;
 }
@@ -3460,9 +3471,12 @@ static uint32_t g2h_vgui__IPanel_0_47(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::IPanel>(t, 0, "vgui::IPanel::RequestInfo", false);
     if (!self) return xb::bad_this(t, "vgui::IPanel::RequestInfo", 8, xb::RET_U32);
     auto p0 = (vgui::VPANEL)xb::handle_to_host(xb::arg(t, 0), "vpanel");
-    auto *p1 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 1), XB_TYPE("KeyValues"));
+    x86b_gptr p1_g = xb::arg(t, 1);
+    ::KeyValues *p1 = xbsdk::kv_to_host(p1_g);
     XB_TRY
         xb::ret_u32(t, (static_cast<::vgui::IPanel *>(self)->RequestInfo(p0, p1)) ? 1u : 0u);
+        xbsdk::kv_assign_guest(p1_g, p1);
+        xbsdk::kv_free_host(p1);
     XB_CATCH(t, "vgui::IPanel::RequestInfo")
     return 8;
 }
@@ -3660,7 +3674,7 @@ static const xb::GuestVTable kVT_vgui__IPanel[] = {{0, 61, kSlots_vgui__IPanel_0
 static xb::IfaceState kState_vgui__IPanel;
 const xb::IfaceInfo IF_vgui__IPanel = {"vgui::IPanel", 4, 1, kVT_vgui__IPanel, nullptr, nullptr, 0, nullptr, &kState_vgui__IPanel};
 
-// ==== vgui::IScheme (g2h) ========================================
+// ==== vgui::IScheme (g2h+h2g) ========================================
 static std::atomic<uint32_t> n_u_vgui__IScheme_0_0{0};
 static const xb::UnsupportedInfo u_vgui__IScheme_0_0 = {"vgui::IScheme", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_vgui__IScheme_0_0};
 static uint32_t g2h_vgui__IScheme_0_1(x86b_thread *t, void *) {
@@ -3677,7 +3691,7 @@ static uint32_t g2h_vgui__IScheme_0_2(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "vgui::IScheme::GetBorder", 4, xb::RET_U32);
     const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::vgui::IScheme *>(self)->GetBorder((const char *)p0)), XB_TYPE("vgui::IBorder")));
+        xb::ret_u32(t, xb::to_guest(const_cast<::vgui::IBorder *>(static_cast<const ::vgui::IBorder *>((static_cast<::vgui::IScheme *>(self)->GetBorder((const char *)p0)))), IF_vgui__IBorder));
     XB_CATCH(t, "vgui::IScheme::GetBorder")
     return 4;
 }
@@ -3725,7 +3739,7 @@ static uint32_t g2h_vgui__IScheme_0_7(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "vgui::IScheme::GetBorderAtIndex", 4, xb::RET_U32);
     auto p0 = (int32_t)(xb::arg(t, 0));
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::vgui::IScheme *>(self)->GetBorderAtIndex((int)p0)), XB_TYPE("vgui::IBorder")));
+        xb::ret_u32(t, xb::to_guest(const_cast<::vgui::IBorder *>(static_cast<const ::vgui::IBorder *>((static_cast<::vgui::IScheme *>(self)->GetBorderAtIndex((int)p0)))), IF_vgui__IBorder));
     XB_CATCH(t, "vgui::IScheme::GetBorderAtIndex")
     return 4;
 }
@@ -3750,7 +3764,7 @@ static uint32_t g2h_vgui__IScheme_0_10(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::IScheme>(t, 0, "vgui::IScheme::GetColorData", false);
     if (!self) return xb::bad_this(t, "vgui::IScheme::GetColorData", 0, xb::RET_U32);
     XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::vgui::IScheme *>(self)->GetColorData()), XB_TYPE("KeyValues")));
+        xb::ret_u32(t, xbsdk::kv_to_guest_cached(static_cast<::vgui::IScheme *>(self)->GetColorData()));
     XB_CATCH(t, "vgui::IScheme::GetColorData")
     return 0;
 }
@@ -3768,8 +3782,90 @@ static const xb::GuestSlot kSlots_vgui__IScheme_0[] = {
     {g2h_vgui__IScheme_0_10, nullptr, "vgui::IScheme::GetColorData"},
 };
 static const xb::GuestVTable kVT_vgui__IScheme[] = {{0, 11, kSlots_vgui__IScheme_0}};
+struct HP_vgui__IScheme final : public ::vgui::IScheme, public xb::HostProxy {
+    explicit HP_vgui__IScheme(x86b_gptr g) : xb::HostProxy(g, &IF_vgui__IScheme) {}
+    ~HP_vgui__IScheme() override { host_proxy_destroyed(this, 0, 0); }
+    auto GetResourceString(const char * a0) -> const char * override {
+        xb::Call c(this, 0, 1, "vgui::IScheme::GetResourceString", false);
+        c.ptr(c.str(a0));
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (const char *)xb::gptr<const char>(r.u32);
+    }
+    auto GetBorder(const char * a0) -> vgui::IBorder * override {
+        xb::Call c(this, 0, 2, "vgui::IScheme::GetBorder", false);
+        c.ptr(c.str(a0));
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return xb::to_host<::vgui::IBorder>(r.u32, IF_vgui__IBorder);
+    }
+    auto GetFont(const char * a0, bool a1) -> vgui::HFont override {
+        xb::Call c(this, 0, 3, "vgui::IScheme::GetFont", false);
+        c.ptr(c.str(a0));
+        c.u32(a1 ? 1u : 0u);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (vgui::HFont)((uint32_t)(r.u32));
+    }
+    auto GetFontName(const vgui::HFont & a0) -> const char * override {
+        xb::Call c(this, 0, 4, "vgui::IScheme::GetFontName", false);
+        x86b_gptr a0_g = (&a0) ? xb::Scratch::alloc(4, 4) : 0;
+        if (a0_g) *xb::gptr<uint32_t>(a0_g) = (uint32_t)(*(&a0));
+        c.u32(a0_g);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (const char *)xb::gptr<const char>(r.u32);
+    }
+    auto GetColor(const char * a0, Color a1) -> Color override {
+        xb::Call c(this, 0, 5, "vgui::IScheme::GetColor", false);
+        x86b_gptr sret = c.sret(sizeof(Color));
+        c.ptr(c.str(a0));
+        c.bytes(&a1, sizeof(a1));
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return xb::load<Color>(x86b_host(sret));
+    }
+    auto GetBorderCount() const -> int override {
+        xb::Call c(this, 0, 6, "vgui::IScheme::GetBorderCount", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto GetBorderAtIndex(int a0) -> vgui::IBorder * override {
+        xb::Call c(this, 0, 7, "vgui::IScheme::GetBorderAtIndex", false);
+        c.u32((uint32_t)a0);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return xb::to_host<::vgui::IBorder>(r.u32, IF_vgui__IBorder);
+    }
+    auto GetFontCount() const -> int override {
+        xb::Call c(this, 0, 8, "vgui::IScheme::GetFontCount", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto GetFontAtIndex(int a0) -> vgui::HFont override {
+        xb::Call c(this, 0, 9, "vgui::IScheme::GetFontAtIndex", false);
+        c.u32((uint32_t)a0);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (vgui::HFont)((uint32_t)(r.u32));
+    }
+    auto GetColorData() const -> const KeyValues * override {
+        xb::Call c(this, 0, 10, "vgui::IScheme::GetColorData", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return xbsdk::kv_to_host_cached(r.u32);
+    }
+    auto GetBorder2(const char * a0) -> vgui::IBorder * override {
+        xb::h2g_unsupported("vgui::IScheme", "GetBorder2", "not in the guest version of this interface", __builtin_return_address(0));
+        return xb::Zero<vgui::IBorder *>::get();
+    }
+};
+static void *make_host_vgui__IScheme(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_vgui__IScheme(g); *base = p; return static_cast<::vgui::IScheme *>(p); }
+static void destroy_host_vgui__IScheme(xb::HostProxy *base) { delete static_cast<HP_vgui__IScheme *>(base); }
 static xb::IfaceState kState_vgui__IScheme;
-const xb::IfaceInfo IF_vgui__IScheme = {"vgui::IScheme", 4, 1, kVT_vgui__IScheme, nullptr, nullptr, 0, nullptr, &kState_vgui__IScheme};
+const xb::IfaceInfo IF_vgui__IScheme = {"vgui::IScheme", 4, 1, kVT_vgui__IScheme, make_host_vgui__IScheme, destroy_host_vgui__IScheme, 0, nullptr, &kState_vgui__IScheme};
 
 // ==== vgui::ISchemeManager (g2h) ========================================
 static std::atomic<uint32_t> n_u_vgui__ISchemeManager_0_0{0};
@@ -5737,7 +5833,7 @@ static uint32_t g2h_vgui__ISystem_0_16(x86b_thread *t, void *) {
     const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
     auto p1 = (int32_t)(xb::arg(t, 1));
     XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::vgui::ISystem *>(self)->GetUserConfigFileData((const char *)p0, (int)p1)), XB_TYPE("KeyValues")));
+        xb::ret_u32(t, xbsdk::kv_to_guest_cached(static_cast<::vgui::ISystem *>(self)->GetUserConfigFileData((const char *)p0, (int)p1)));
     XB_CATCH(t, "vgui::ISystem::GetUserConfigFileData")
     return 8;
 }

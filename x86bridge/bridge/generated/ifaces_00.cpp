@@ -1193,9 +1193,11 @@ static uint32_t g2h_IClientEngineTools_0_7(x86b_thread *t, void *) {
     auto *self = xb::self<::IClientEngineTools>(t, 0, "IClientEngineTools::PostToolMessage", false);
     if (!self) return xb::bad_this(t, "IClientEngineTools::PostToolMessage", 8, xb::RET_NONE);
     auto p0 = (uint32_t)(xb::arg(t, 0));
-    auto *p1 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 1), XB_TYPE("KeyValues"));
+    x86b_gptr p1_g = xb::arg(t, 1);
+    ::KeyValues *p1 = xbsdk::kv_to_host(p1_g);
     XB_TRY
         static_cast<::IClientEngineTools *>(self)->PostToolMessage((HTOOLHANDLE)p0, p1);
+        xbsdk::kv_free_host(p1);
     XB_CATCH(t, "IClientEngineTools::PostToolMessage")
     return 8;
 }

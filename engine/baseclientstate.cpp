@@ -5,6 +5,7 @@
 //===============================================================================
 
 #include "client_pch.h"
+#include "foreign_game.h"
 #include "baseclientstate.h"
 #include "vstdlib/random.h"
 #include <inetchannel.h>
@@ -1621,6 +1622,7 @@ bool CBaseClientState::LinkClasses()
 		}
 	}
 
+	ForeignGame_SyncClassIDs();
 	return true;
 }
 

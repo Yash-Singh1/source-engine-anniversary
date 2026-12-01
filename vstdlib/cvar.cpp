@@ -333,7 +333,7 @@ void CCvar::RegisterConCommand( ConCommandBase *variable )
 					if( Q_stricmp( pChildVar->Var().m_pszDefaultValue, pParentVar->Var().m_pszDefaultValue ) != 0 )
 					{
 						Warning( "Parent and child ConVars with different default values! %s child: %s parent: %s (parent wins)\n", 
-							variable->GetName(), pChildVar->Var().m_pszDefaultValue, pParentVar->Var().m_pszDefaultValue );
+							variable->GetName(), (const char *)pChildVar->Var().m_pszDefaultValue, (const char *)pParentVar->Var().m_pszDefaultValue );
 					}
 				}
 
@@ -363,7 +363,7 @@ void CCvar::RegisterConCommand( ConCommandBase *variable )
 						if ( Q_stricmp( pParentVar->Base().m_pszHelpString, pChildVar->Base().m_pszHelpString ) != 0 )
 						{
 							Warning( "Convar %s has multiple help strings:\n\tparent (wins): \"%s\"\n\tchild: \"%s\"\n", 
-								variable->GetName(), pParentVar->Base().m_pszHelpString, pChildVar->Base().m_pszHelpString );
+								variable->GetName(), (const char *)pParentVar->Base().m_pszHelpString, (const char *)pChildVar->Base().m_pszHelpString );
 						}
 					}
 					else

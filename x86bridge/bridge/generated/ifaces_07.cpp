@@ -1458,9 +1458,11 @@ struct HP_IPluginHelpersCheck final : public ::IPluginHelpersCheck, public xb::H
         c.ptr(c.str(a0));
         c.u32(xb::mirror_to_guest((const void *)a1, XB_TYPE("edict_t")));
         c.u32((uint32_t)a2);
-        c.u32(xb::mirror_to_guest((const void *)a3, XB_TYPE("KeyValues")));
+        x86b_gptr a3_g = xbsdk::kv_to_guest(a3);
+        c.u32(a3_g);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
+        xbsdk::kv_free_guest(a3_g);
         return (bool)(((r.u32) & 0xff) != 0);
     }
 };

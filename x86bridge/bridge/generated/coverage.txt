@@ -1,15 +1,13 @@
-interfaces bridged: 169 (g2h 117, h2g 103)
-g2h: 3578 methods: auto 2787, heuristic 279, annotated 351, unsupported 115, dtor 46
-h2g: 1680 methods: auto 1448, heuristic 107, annotated 73, unsupported 49, host-only 3
+interfaces bridged: 169 (g2h 117, h2g 101)
+g2h: 3573 methods: auto 2771, heuristic 267, annotated 376, unsupported 112, dtor 47
+h2g: 1545 methods: auto 1304, heuristic 106, annotated 86, unsupported 46, host-only 3
 top unsupported reasons:
      54  mesh lock buffers need window storage
-     10  CUtlBuffer with different layout: template CUtlMemory<unsigned char>
       7  host method is private
+      7  CUtlBuffer with different layout: template CUtlMemory<unsigned char>
       6  uninstantiated template CUtlVector<ICollideable *>
       6  pointer to size_t with different width
       5  uninstantiated template CUtlVector<P4File_t>
-      5  returns a pointer to FlashlightState_t (different layout)
-      4  mesh builder holds locked buffers
       4  CSteamID complete on one side only
       3  async request outlives the call; needs window storage
       3  CUtlVector<Vector> with different layout: template CUtlVector<Vector>
@@ -17,6 +15,8 @@ top unsupported reasons:
       3  pointer to pointer FSAsyncControl_t * needs an annotation
       3  pointer to pointer char ** needs an annotation
       3  pointer to pointer unsigned short ** needs an annotation
+      3  mesh builder holds locked buffers
+      3  returns a pointer to FlashlightState_t (different layout)
       3  CSoundParametersInternal with different layout: template sound_interval_t<float16_with_ass
       2  polymorphic CMemoryFileBacking is not bridged
       2  char * without a size parameter needs an annotation

@@ -657,20 +657,8 @@ static uint32_t g2h_IFileSystem_0_70(x86b_thread *t, void *) {
 static uint32_t g2h_IFileSystem_0_71(x86b_thread *t, void *) {
     auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::ReadFileEx", false);
     if (!self) return xb::bad_this(t, "IFileSystem::ReadFileEx", 32, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    uint32_t *p2_g = xb::gptr<uint32_t>(xb::arg(t, 2));
-    size_t p2_n = p2_g ? (size_t)1 : 0;
-    xb::Temp<xb_id<void *>> p2(p2_n);
-    for (size_t i_ = 0; i_ < p2_n; ++i_) p2[i_] = (xb_id<void *>)xb::opaque_to_host(p2_g[i_], nullptr);
-    auto p3 = ((xb::arg(t, 3)) & 0xff) != 0;
-    auto p4 = ((xb::arg(t, 4)) & 0xff) != 0;
-    auto p5 = (int32_t)(xb::arg(t, 5));
-    auto p6 = (int32_t)(xb::arg(t, 6));
-    auto p7 = (FSAllocFunc_t)fp_3_to_host(xb::arg(t, 7));
     XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->ReadFileEx((const char *)p0, (const char *)p1, (p2_g ? p2.data() : nullptr), (bool)p3, (bool)p4, (int)p5, (int)p6, p7)));
-        for (size_t i_ = 0; i_ < p2_n; ++i_) p2_g[i_] = xb::opaque_to_guest((const void *)(p2[i_]), nullptr);
+        xbsdk::fs_read_file_ex(t, static_cast<::IFileSystem *>(self));
     XB_CATCH(t, "IFileSystem::ReadFileEx")
     return 32;
 }
@@ -712,12 +700,14 @@ static uint32_t g2h_IFileSystem_0_75(x86b_thread *t, void *) {
 static uint32_t g2h_IFileSystem_0_76(x86b_thread *t, void *) {
     auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::LoadKeyValues", false);
     if (!self) return xb::bad_this(t, "IFileSystem::LoadKeyValues", 16, xb::RET_U32);
-    auto *p0 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("KeyValues"));
+    x86b_gptr p0_g = xb::arg(t, 0);
+    ::KeyValues *p0 = xbsdk::kv_to_host(p0_g);
     auto p1 = (int32_t)(xb::arg(t, 1));
     const char *p2 = xb::gptr<const char>(xb::arg(t, 2));
     const char *p3 = xb::gptr<const char>(xb::arg(t, 3));
     XB_TRY
         xb::ret_u32(t, (static_cast<::IFileSystem *>(self)->LoadKeyValues(*p0, (IFileSystem::KeyValuesPreloadType_t)p1, (const char *)p2, (const char *)p3)) ? 1u : 0u);
+        xbsdk::kv_free_host(p0);
     XB_CATCH(t, "IFileSystem::LoadKeyValues")
     return 16;
 }
@@ -728,7 +718,7 @@ static uint32_t g2h_IFileSystem_0_77(x86b_thread *t, void *) {
     const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
     const char *p2 = xb::gptr<const char>(xb::arg(t, 2));
     XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IFileSystem *>(self)->LoadKeyValues((IFileSystem::KeyValuesPreloadType_t)p0, (const char *)p1, (const char *)p2)), XB_TYPE("KeyValues")));
+        xb::ret_u32(t, xbsdk::kv_to_guest_cached(static_cast<::IFileSystem *>(self)->LoadKeyValues((IFileSystem::KeyValuesPreloadType_t)p0, (const char *)p1, (const char *)p2)));
     XB_CATCH(t, "IFileSystem::LoadKeyValues")
     return 12;
 }
@@ -762,8 +752,14 @@ static uint32_t g2h_IFileSystem_0_82(x86b_thread *t, void *) {
     XB_CATCH(t, "IFileSystem::GetFileTypeForFullPath")
     return 12;
 }
-static std::atomic<uint32_t> n_u_IFileSystem_0_83{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_83 = {"IFileSystem", "ReadToBuffer", "param 1 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>", 83, 16, xb::RET_U32, false, &n_u_IFileSystem_0_83};
+static uint32_t g2h_IFileSystem_0_83(x86b_thread *t, void *) {
+    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::ReadToBuffer", false);
+    if (!self) return xb::bad_this(t, "IFileSystem::ReadToBuffer", 16, xb::RET_U32);
+    XB_TRY
+        xbsdk::fs_read_to_buffer(t, static_cast<::IFileSystem *>(self));
+    XB_CATCH(t, "IFileSystem::ReadToBuffer")
+    return 16;
+}
 static uint32_t g2h_IFileSystem_0_84(x86b_thread *t, void *) {
     auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::GetOptimalIOConstraints", false);
     if (!self) return xb::bad_this(t, "IFileSystem::GetOptimalIOConstraints", 16, xb::RET_U32);
@@ -779,20 +775,16 @@ static uint32_t g2h_IFileSystem_0_84(x86b_thread *t, void *) {
 static uint32_t g2h_IFileSystem_0_85(x86b_thread *t, void *) {
     auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AllocOptimalReadBuffer", false);
     if (!self) return xb::bad_this(t, "IFileSystem::AllocOptimalReadBuffer", 12, xb::RET_U32);
-    auto p0 = (FileHandle_t)xb::opaque_to_host(xb::arg(t, 0), nullptr);
-    auto p1 = (uint32_t)(xb::arg(t, 1));
-    auto p2 = (uint32_t)(xb::arg(t, 2));
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IFileSystem *>(self)->AllocOptimalReadBuffer(p0, (unsigned int)p1, (unsigned int)p2)), nullptr));
+        xbsdk::fs_alloc_optimal_read_buffer(t, static_cast<::IFileSystem *>(self));
     XB_CATCH(t, "IFileSystem::AllocOptimalReadBuffer")
     return 12;
 }
 static uint32_t g2h_IFileSystem_0_86(x86b_thread *t, void *) {
     auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::FreeOptimalReadBuffer", false);
     if (!self) return xb::bad_this(t, "IFileSystem::FreeOptimalReadBuffer", 4, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
     XB_TRY
-        static_cast<::IFileSystem *>(self)->FreeOptimalReadBuffer(p0);
+        xbsdk::fs_free_optimal_read_buffer(t, static_cast<::IFileSystem *>(self));
     XB_CATCH(t, "IFileSystem::FreeOptimalReadBuffer")
     return 4;
 }
@@ -1174,10 +1166,22 @@ static uint32_t g2h_IFileSystem_4_13(x86b_thread *t, void *) {
     XB_CATCH(t, "IFileSystem::GetFileTime")
     return 8;
 }
-static std::atomic<uint32_t> n_u_IFileSystem_4_14{0};
-static const xb::UnsupportedInfo u_IFileSystem_4_14 = {"IFileSystem", "ReadFile", "param 2 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>", 14, 24, xb::RET_U32, false, &n_u_IFileSystem_4_14};
-static std::atomic<uint32_t> n_u_IFileSystem_4_15{0};
-static const xb::UnsupportedInfo u_IFileSystem_4_15 = {"IFileSystem", "WriteFile", "param 2 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>", 15, 12, xb::RET_U32, false, &n_u_IFileSystem_4_15};
+static uint32_t g2h_IFileSystem_4_14(x86b_thread *t, void *) {
+    auto *self = xb::self<::IFileSystem>(t, 4, "IFileSystem::ReadFile", false);
+    if (!self) return xb::bad_this(t, "IFileSystem::ReadFile", 24, xb::RET_U32);
+    XB_TRY
+        xbsdk::fs_read_file(t, static_cast<::IBaseFileSystem *>(self));
+    XB_CATCH(t, "IFileSystem::ReadFile")
+    return 24;
+}
+static uint32_t g2h_IFileSystem_4_15(x86b_thread *t, void *) {
+    auto *self = xb::self<::IFileSystem>(t, 4, "IFileSystem::WriteFile", false);
+    if (!self) return xb::bad_this(t, "IFileSystem::WriteFile", 12, xb::RET_U32);
+    XB_TRY
+        xbsdk::fs_write_file(t, static_cast<::IBaseFileSystem *>(self));
+    XB_CATCH(t, "IFileSystem::WriteFile")
+    return 12;
+}
 static uint32_t g2h_IFileSystem_4_16(x86b_thread *t, void *) {
     auto *self = xb::self<::IFileSystem>(t, 4, "IFileSystem::UnzipFile", false);
     if (!self) return xb::bad_this(t, "IFileSystem::UnzipFile", 12, xb::RET_U32);
@@ -1273,7 +1277,7 @@ static const xb::GuestSlot kSlots_IFileSystem_0[] = {
     {xb::g2h_unsupported, &u_IFileSystem_0_80, "IFileSystem::AsyncWriteFile"},
     {xb::g2h_unsupported, &u_IFileSystem_0_81, "IFileSystem::AsyncReadMultipleCreditAlloc"},
     {g2h_IFileSystem_0_82, nullptr, "IFileSystem::GetFileTypeForFullPath"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_83, "IFileSystem::ReadToBuffer"},
+    {g2h_IFileSystem_0_83, nullptr, "IFileSystem::ReadToBuffer"},
     {g2h_IFileSystem_0_84, nullptr, "IFileSystem::GetOptimalIOConstraints"},
     {g2h_IFileSystem_0_85, nullptr, "IFileSystem::AllocOptimalReadBuffer"},
     {g2h_IFileSystem_0_86, nullptr, "IFileSystem::FreeOptimalReadBuffer"},
@@ -1318,8 +1322,8 @@ static const xb::GuestSlot kSlots_IFileSystem_1[] = {
     {g2h_IFileSystem_4_11, nullptr, "IFileSystem::IsFileWritable"},
     {g2h_IFileSystem_4_12, nullptr, "IFileSystem::SetFileWritable"},
     {g2h_IFileSystem_4_13, nullptr, "IFileSystem::GetFileTime"},
-    {xb::g2h_unsupported, &u_IFileSystem_4_14, "IFileSystem::ReadFile"},
-    {xb::g2h_unsupported, &u_IFileSystem_4_15, "IFileSystem::WriteFile"},
+    {g2h_IFileSystem_4_14, nullptr, "IFileSystem::ReadFile"},
+    {g2h_IFileSystem_4_15, nullptr, "IFileSystem::WriteFile"},
     {g2h_IFileSystem_4_16, nullptr, "IFileSystem::UnzipFile"},
 };
 static const xb::GuestVTable kVT_IFileSystem[] = {{0, 112, kSlots_IFileSystem_0}, {4, 17, kSlots_IFileSystem_1}};

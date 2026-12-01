@@ -25,10 +25,20 @@ bool ForeignGame_ProbeInsteadOfRunning( CSysModule *pLoaded, bool bClient );
 // True after the probe ran; the engine exits with success.
 bool ForeignGame_Probed();
 
+// The engine assigned class IDs to the native copies of a bridged mod's client or
+// server classes; copy them into the mod's own records.
+void ForeignGame_SyncClassIDs();
+
+// A bridged mod filled an engine bit writer through a window copy; bring it back.
+class bf_write;
+void ForeignGame_SyncBitWriter( bf_write *pWriter );
+
 #else // a 32-bit engine loads Windows game DLLs itself
 
 inline bool ForeignGame_ProbeInsteadOfRunning( CSysModule *, bool ) { return false; }
 inline bool ForeignGame_Probed() { return false; }
+inline void ForeignGame_SyncClassIDs() {}
+inline void ForeignGame_SyncBitWriter( class bf_write * ) {}
 
 #endif // GUESTWINDOW_REFS
 

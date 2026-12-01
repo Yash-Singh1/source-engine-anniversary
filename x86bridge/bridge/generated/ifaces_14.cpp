@@ -193,11 +193,13 @@ static uint32_t g2h_vgui__IVGui_0_20(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::IVGui>(t, 0, "vgui::IVGui::PostMessage", false);
     if (!self) return xb::bad_this(t, "vgui::IVGui::PostMessage", 16, xb::RET_NONE);
     auto p0 = (vgui::VPANEL)xb::handle_to_host(xb::arg(t, 0), "vpanel");
-    auto *p1 = (KeyValues *)xb::mirror_to_host(xb::arg(t, 1), XB_TYPE("KeyValues"));
+    x86b_gptr p1_g = xb::arg(t, 1);
+    ::KeyValues *p1 = xbsdk::kv_to_host(p1_g);
     auto p2 = (vgui::VPANEL)xb::handle_to_host(xb::arg(t, 2), "vpanel");
     float p3; { uint32_t w = xb::arg(t, 3); memcpy(&p3, &w, 4); }
     XB_TRY
         static_cast<::vgui::IVGui *>(self)->PostMessage(p0, p1, p2, (float)p3);
+        xbsdk::kv_free_guest(p1_g);
     XB_CATCH(t, "vgui::IVGui::PostMessage")
     return 16;
 }
