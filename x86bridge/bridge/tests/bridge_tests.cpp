@@ -9,6 +9,7 @@
 #include "xbgen.h"
 
 #include <atomic>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -271,6 +272,19 @@ int main(int argc, char **argv) {
     // A retired native object: stale guest calls report instead of crashing.
     xb::retire_native(static_cast<IBtMulti *>(&service.multi), &xbtest::IF_IBtMulti);
     CHECK(xb::find_guest(static_cast<IBtMulti *>(&service.multi), &xbtest::IF_IBtMulti) == 0);
+
+    // Call overhead (printed only).
+    {
+        using clock = std::chrono::steady_clock;
+        auto t0 = clock::now();
+        int sum = 0;
+        for (int i = 0; i < 100000; ++i) sum += cb->Over(i);
+        auto t1 = clock::now();
+        root->ThreadWork(100000); // 100000 guest -> host calls
+        auto t2 = clock::now();
+        auto ns = [](auto d) { return double(std::chrono::duration_cast<std::chrono::nanoseconds>(d).count()) / 100000; };
+        printf("call overhead: host->guest %.0f ns, guest->host %.0f ns per call (%d)\n", ns(t1 - t0), ns(t2 - t1), sum & 1);
+    }
 
     auto stats = xb::registry_stats();
     printf("bridge tests: %d checks, %d failures; proxies: %zu guest, %zu host, %zu entries, %zu retired\n", checks,

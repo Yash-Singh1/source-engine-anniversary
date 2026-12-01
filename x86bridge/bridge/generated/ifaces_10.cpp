@@ -1017,8 +1017,19 @@ static uint32_t g2h_IShadowMgr_0_15(x86b_thread *t, void *) {
     XB_CATCH(t, "IShadowMgr::SetFalloffBias")
     return 8;
 }
-static std::atomic<uint32_t> n_u_IShadowMgr_0_16{0};
-static const xb::UnsupportedInfo u_IShadowMgr_0_16 = {"IShadowMgr", "UpdateFlashlightState", "param 1 lightState (const FlashlightState_t &): pointer to FlashlightState_t with different layout", 16, 8, xb::RET_NONE, false, &n_u_IShadowMgr_0_16};
+static uint32_t g2h_IShadowMgr_0_16(x86b_thread *t, void *) {
+    auto *self = xb::self<::IShadowMgr>(t, 0, "IShadowMgr::UpdateFlashlightState", false);
+    if (!self) return xb::bad_this(t, "IShadowMgr::UpdateFlashlightState", 8, xb::RET_NONE);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    alignas(16) unsigned char p1_raw[sizeof(FlashlightState_t)] = {};
+    auto *p1_h = reinterpret_cast<FlashlightState_t *>(p1_raw);
+    x86b_gptr p1_g = xb::arg(t, 1);
+    if (p1_g) fc_FlashlightState_t_to_host(p1_g, p1_h);
+    XB_TRY
+        static_cast<::IShadowMgr *>(self)->UpdateFlashlightState((ShadowHandle_t)p0, *p1_h);
+    XB_CATCH(t, "IShadowMgr::UpdateFlashlightState")
+    return 8;
+}
 static uint32_t g2h_IShadowMgr_0_17(x86b_thread *t, void *) {
     auto *self = xb::self<::IShadowMgr>(t, 0, "IShadowMgr::DrawFlashlightDepthTexture", false);
     if (!self) return xb::bad_this(t, "IShadowMgr::DrawFlashlightDepthTexture", 0, xb::RET_NONE);
@@ -1061,7 +1072,7 @@ static uint32_t g2h_IShadowMgr_0_20(x86b_thread *t, void *) {
     return 12;
 }
 static std::atomic<uint32_t> n_u_IShadowMgr_0_21{0};
-static const xb::UnsupportedInfo u_IShadowMgr_0_21 = {"IShadowMgr", "GetFlashlightState", "return const FlashlightState_t &: pointer to FlashlightState_t with different layout", 21, 4, xb::RET_U32, false, &n_u_IShadowMgr_0_21};
+static const xb::UnsupportedInfo u_IShadowMgr_0_21 = {"IShadowMgr", "GetFlashlightState", "return const FlashlightState_t &: returns a pointer to FlashlightState_t (different layout)", 21, 4, xb::RET_U32, false, &n_u_IShadowMgr_0_21};
 static uint32_t g2h_IShadowMgr_0_22(x86b_thread *t, void *) {
     auto *self = xb::self<::IShadowMgr>(t, 0, "IShadowMgr::SetFlashlightRenderState", false);
     if (!self) return xb::bad_this(t, "IShadowMgr::SetFlashlightRenderState", 4, xb::RET_NONE);
@@ -1088,7 +1099,7 @@ static const xb::GuestSlot kSlots_IShadowMgr_0[] = {
     {g2h_IShadowMgr_0_13, nullptr, "IShadowMgr::AddExtraClipPlane"},
     {g2h_IShadowMgr_0_14, nullptr, "IShadowMgr::EnableShadow"},
     {g2h_IShadowMgr_0_15, nullptr, "IShadowMgr::SetFalloffBias"},
-    {xb::g2h_unsupported, &u_IShadowMgr_0_16, "IShadowMgr::UpdateFlashlightState"},
+    {g2h_IShadowMgr_0_16, nullptr, "IShadowMgr::UpdateFlashlightState"},
     {g2h_IShadowMgr_0_17, nullptr, "IShadowMgr::DrawFlashlightDepthTexture"},
     {g2h_IShadowMgr_0_18, nullptr, "IShadowMgr::AddFlashlightRenderable"},
     {g2h_IShadowMgr_0_19, nullptr, "IShadowMgr::CreateShadowEx"},
@@ -1298,9 +1309,9 @@ static uint32_t g2h_ISoundEmitterSystemBase_0_21(x86b_thread *t, void *) {
     return 0;
 }
 static std::atomic<uint32_t> n_u_ISoundEmitterSystemBase_0_22{0};
-static const xb::UnsupportedInfo u_ISoundEmitterSystemBase_0_22 = {"ISoundEmitterSystemBase", "InternalGetParametersForSound", "return CSoundParametersInternal *: pointer to CSoundParametersInternal with different layout", 22, 4, xb::RET_U32, false, &n_u_ISoundEmitterSystemBase_0_22};
+static const xb::UnsupportedInfo u_ISoundEmitterSystemBase_0_22 = {"ISoundEmitterSystemBase", "InternalGetParametersForSound", "return CSoundParametersInternal *: returns a pointer to CSoundParametersInternal (different layout)", 22, 4, xb::RET_U32, false, &n_u_ISoundEmitterSystemBase_0_22};
 static std::atomic<uint32_t> n_u_ISoundEmitterSystemBase_0_23{0};
-static const xb::UnsupportedInfo u_ISoundEmitterSystemBase_0_23 = {"ISoundEmitterSystemBase", "AddSound", "param 2 params (const CSoundParametersInternal &): pointer to CSoundParametersInternal with different layout", 23, 12, xb::RET_U32, false, &n_u_ISoundEmitterSystemBase_0_23};
+static const xb::UnsupportedInfo u_ISoundEmitterSystemBase_0_23 = {"ISoundEmitterSystemBase", "AddSound", "param 2 params (const CSoundParametersInternal &): CSoundParametersInternal with different layout: template sound_interval_t<float16_with_assign>", 23, 12, xb::RET_U32, false, &n_u_ISoundEmitterSystemBase_0_23};
 static uint32_t g2h_ISoundEmitterSystemBase_0_24(x86b_thread *t, void *) {
     auto *self = xb::self<::ISoundEmitterSystemBase>(t, 0, "ISoundEmitterSystemBase::RemoveSound", false);
     if (!self) return xb::bad_this(t, "ISoundEmitterSystemBase::RemoveSound", 4, xb::RET_NONE);
@@ -1331,7 +1342,7 @@ static uint32_t g2h_ISoundEmitterSystemBase_0_26(x86b_thread *t, void *) {
     return 8;
 }
 static std::atomic<uint32_t> n_u_ISoundEmitterSystemBase_0_27{0};
-static const xb::UnsupportedInfo u_ISoundEmitterSystemBase_0_27 = {"ISoundEmitterSystemBase", "UpdateSoundParameters", "param 1 params (const CSoundParametersInternal &): pointer to CSoundParametersInternal with different layout", 27, 8, xb::RET_NONE, false, &n_u_ISoundEmitterSystemBase_0_27};
+static const xb::UnsupportedInfo u_ISoundEmitterSystemBase_0_27 = {"ISoundEmitterSystemBase", "UpdateSoundParameters", "param 1 params (const CSoundParametersInternal &): CSoundParametersInternal with different layout: template sound_interval_t<float16_with_assign>", 27, 8, xb::RET_NONE, false, &n_u_ISoundEmitterSystemBase_0_27};
 static uint32_t g2h_ISoundEmitterSystemBase_0_28(x86b_thread *t, void *) {
     auto *self = xb::self<::ISoundEmitterSystemBase>(t, 0, "ISoundEmitterSystemBase::GetNumSoundScripts", false);
     if (!self) return xb::bad_this(t, "ISoundEmitterSystemBase::GetNumSoundScripts", 0, xb::RET_U32);
@@ -1377,7 +1388,7 @@ static uint32_t g2h_ISoundEmitterSystemBase_0_32(x86b_thread *t, void *) {
     return 4;
 }
 static std::atomic<uint32_t> n_u_ISoundEmitterSystemBase_0_33{0};
-static const xb::UnsupportedInfo u_ISoundEmitterSystemBase_0_33 = {"ISoundEmitterSystemBase", "ExpandSoundNameMacros", "param 0 params (CSoundParametersInternal &): pointer to CSoundParametersInternal with different layout", 33, 8, xb::RET_NONE, false, &n_u_ISoundEmitterSystemBase_0_33};
+static const xb::UnsupportedInfo u_ISoundEmitterSystemBase_0_33 = {"ISoundEmitterSystemBase", "ExpandSoundNameMacros", "param 0 params (CSoundParametersInternal &): CSoundParametersInternal with different layout: template sound_interval_t<float16_with_assign>", 33, 8, xb::RET_NONE, false, &n_u_ISoundEmitterSystemBase_0_33};
 static uint32_t g2h_ISoundEmitterSystemBase_0_34(x86b_thread *t, void *) {
     auto *self = xb::self<::ISoundEmitterSystemBase>(t, 0, "ISoundEmitterSystemBase::GetActorGender", false);
     if (!self) return xb::bad_this(t, "ISoundEmitterSystemBase::GetActorGender", 4, xb::RET_U32);
@@ -2171,8 +2182,21 @@ static uint32_t g2h_IStaticPropMgrClient_0_0(x86b_thread *t, void *) {
     XB_CATCH(t, "IStaticPropMgrClient::CreateVPhysicsRepresentations")
     return 12;
 }
-static std::atomic<uint32_t> n_u_IStaticPropMgrClient_0_1{0};
-static const xb::UnsupportedInfo u_IStaticPropMgrClient_0_1 = {"IStaticPropMgrClient", "TraceRayAgainstStaticProp", "param 2 tr (trace_t &): pointer to CGameTrace with different layout", 1, 12, xb::RET_NONE, false, &n_u_IStaticPropMgrClient_0_1};
+static uint32_t g2h_IStaticPropMgrClient_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStaticPropMgrClient>(t, 0, "IStaticPropMgrClient::TraceRayAgainstStaticProp", false);
+    if (!self) return xb::bad_this(t, "IStaticPropMgrClient::TraceRayAgainstStaticProp", 12, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    alignas(16) unsigned char p2_raw[sizeof(trace_t)] = {};
+    auto *p2_h = reinterpret_cast<trace_t *>(p2_raw);
+    x86b_gptr p2_g = xb::arg(t, 2);
+    if (p2_g) fc_CGameTrace_to_host(p2_g, p2_h);
+    XB_TRY
+        static_cast<::IStaticPropMgr *>(self)->TraceRayAgainstStaticProp(*p0, (int)p1, *p2_h);
+        if (p2_g) fc_CGameTrace_to_guest(p2_h, p2_g);
+    XB_CATCH(t, "IStaticPropMgrClient::TraceRayAgainstStaticProp")
+    return 12;
+}
 static uint32_t g2h_IStaticPropMgrClient_0_2(x86b_thread *t, void *) {
     auto *self = xb::self<::IStaticPropMgrClient>(t, 0, "IStaticPropMgrClient::IsStaticProp", false);
     if (!self) return xb::bad_this(t, "IStaticPropMgrClient::IsStaticProp", 4, xb::RET_U32);
@@ -2210,8 +2234,24 @@ static uint32_t g2h_IStaticPropMgrClient_0_5(x86b_thread *t, void *) {
     XB_CATCH(t, "IStaticPropMgrClient::ComputePropOpacity")
     return 8;
 }
-static std::atomic<uint32_t> n_u_IStaticPropMgrClient_0_6{0};
-static const xb::UnsupportedInfo u_IStaticPropMgrClient_0_6 = {"IStaticPropMgrClient", "AddDecalToStaticProp", "param 5 tr (trace_t &): pointer to CGameTrace with different layout", 6, 24, xb::RET_NONE, false, &n_u_IStaticPropMgrClient_0_6};
+static uint32_t g2h_IStaticPropMgrClient_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStaticPropMgrClient>(t, 0, "IStaticPropMgrClient::AddDecalToStaticProp", false);
+    if (!self) return xb::bad_this(t, "IStaticPropMgrClient::AddDecalToStaticProp", 24, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    auto p3 = (int32_t)(xb::arg(t, 3));
+    auto p4 = ((xb::arg(t, 4)) & 0xff) != 0;
+    alignas(16) unsigned char p5_raw[sizeof(trace_t)] = {};
+    auto *p5_h = reinterpret_cast<trace_t *>(p5_raw);
+    x86b_gptr p5_g = xb::arg(t, 5);
+    if (p5_g) fc_CGameTrace_to_host(p5_g, p5_h);
+    XB_TRY
+        static_cast<::IStaticPropMgrClient *>(self)->AddDecalToStaticProp(*p0, *p1, (int)p2, (int)p3, (bool)p4, *p5_h);
+        if (p5_g) fc_CGameTrace_to_guest(p5_h, p5_g);
+    XB_CATCH(t, "IStaticPropMgrClient::AddDecalToStaticProp")
+    return 24;
+}
 static uint32_t g2h_IStaticPropMgrClient_0_7(x86b_thread *t, void *) {
     auto *self = xb::self<::IStaticPropMgrClient>(t, 0, "IStaticPropMgrClient::AddShadowToStaticProp", false);
     if (!self) return xb::bad_this(t, "IStaticPropMgrClient::AddShadowToStaticProp", 8, xb::RET_NONE);
@@ -2231,8 +2271,22 @@ static uint32_t g2h_IStaticPropMgrClient_0_8(x86b_thread *t, void *) {
     XB_CATCH(t, "IStaticPropMgrClient::RemoveAllShadowsFromStaticProp")
     return 4;
 }
-static std::atomic<uint32_t> n_u_IStaticPropMgrClient_0_9{0};
-static const xb::UnsupportedInfo u_IStaticPropMgrClient_0_9 = {"IStaticPropMgrClient", "GetStaticPropMaterialColorAndLighting", "param 0 pTrace (trace_t *): pointer to CGameTrace with different layout", 9, 16, xb::RET_NONE, false, &n_u_IStaticPropMgrClient_0_9};
+static uint32_t g2h_IStaticPropMgrClient_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStaticPropMgrClient>(t, 0, "IStaticPropMgrClient::GetStaticPropMaterialColorAndLighting", false);
+    if (!self) return xb::bad_this(t, "IStaticPropMgrClient::GetStaticPropMaterialColorAndLighting", 16, xb::RET_NONE);
+    alignas(16) unsigned char p0_raw[sizeof(trace_t)] = {};
+    auto *p0_h = reinterpret_cast<trace_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_CGameTrace_to_host(p0_g, p0_h);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto *p2 = xb::gptr<Vector>(xb::arg(t, 2));
+    auto *p3 = xb::gptr<Vector>(xb::arg(t, 3));
+    XB_TRY
+        static_cast<::IStaticPropMgrClient *>(self)->GetStaticPropMaterialColorAndLighting((p0_g ? p0_h : nullptr), (int)p1, *p2, *p3);
+        if (p0_g) fc_CGameTrace_to_guest(p0_h, p0_g);
+    XB_CATCH(t, "IStaticPropMgrClient::GetStaticPropMaterialColorAndLighting")
+    return 16;
+}
 static std::atomic<uint32_t> n_u_IStaticPropMgrClient_0_10{0};
 static const xb::UnsupportedInfo u_IStaticPropMgrClient_0_10 = {"IStaticPropMgrClient", "GetAllStaticProps", "param 0 pOutput (CUtlVector<ICollideable *> *): uninstantiated template CUtlVector<ICollideable *>", 10, 4, xb::RET_NONE, false, &n_u_IStaticPropMgrClient_0_10};
 static std::atomic<uint32_t> n_u_IStaticPropMgrClient_0_11{0};
@@ -2255,24 +2309,42 @@ static uint32_t g2h_IStaticPropMgrClient_0_13(x86b_thread *t, void *) {
     XB_CATCH(t, "IStaticPropMgrClient::DrawStaticProps")
     return 16;
 }
-static std::atomic<uint32_t> n_u_IStaticPropMgrClient_0_14{0};
-static const xb::UnsupportedInfo u_IStaticPropMgrClient_0_14 = {"IStaticPropMgrClient", "AddColorDecalToStaticProp", "param 5 tr (trace_t &): pointer to CGameTrace with different layout", 14, 32, xb::RET_NONE, false, &n_u_IStaticPropMgrClient_0_14};
+static uint32_t g2h_IStaticPropMgrClient_0_14(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStaticPropMgrClient>(t, 0, "IStaticPropMgrClient::AddColorDecalToStaticProp", false);
+    if (!self) return xb::bad_this(t, "IStaticPropMgrClient::AddColorDecalToStaticProp", 32, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    auto p3 = (int32_t)(xb::arg(t, 3));
+    auto p4 = ((xb::arg(t, 4)) & 0xff) != 0;
+    alignas(16) unsigned char p5_raw[sizeof(trace_t)] = {};
+    auto *p5_h = reinterpret_cast<trace_t *>(p5_raw);
+    x86b_gptr p5_g = xb::arg(t, 5);
+    if (p5_g) fc_CGameTrace_to_host(p5_g, p5_h);
+    auto p6 = ((xb::arg(t, 6)) & 0xff) != 0;
+    auto p7 = xb::load<Color>(xb::arg_addr(t, 7));
+    XB_TRY
+        static_cast<::IStaticPropMgrClient *>(self)->AddColorDecalToStaticProp(*p0, *p1, (int)p2, (int)p3, (bool)p4, *p5_h, (bool)p6, p7);
+        if (p5_g) fc_CGameTrace_to_guest(p5_h, p5_g);
+    XB_CATCH(t, "IStaticPropMgrClient::AddColorDecalToStaticProp")
+    return 32;
+}
 static const xb::GuestSlot kSlots_IStaticPropMgrClient_0[] = {
     {g2h_IStaticPropMgrClient_0_0, nullptr, "IStaticPropMgrClient::CreateVPhysicsRepresentations"},
-    {xb::g2h_unsupported, &u_IStaticPropMgrClient_0_1, "IStaticPropMgrClient::TraceRayAgainstStaticProp"},
+    {g2h_IStaticPropMgrClient_0_1, nullptr, "IStaticPropMgrClient::TraceRayAgainstStaticProp"},
     {g2h_IStaticPropMgrClient_0_2, nullptr, "IStaticPropMgrClient::IsStaticProp"},
     {g2h_IStaticPropMgrClient_0_3, nullptr, "IStaticPropMgrClient::IsStaticProp"},
     {g2h_IStaticPropMgrClient_0_4, nullptr, "IStaticPropMgrClient::GetStaticPropByIndex"},
     {g2h_IStaticPropMgrClient_0_5, nullptr, "IStaticPropMgrClient::ComputePropOpacity"},
-    {xb::g2h_unsupported, &u_IStaticPropMgrClient_0_6, "IStaticPropMgrClient::AddDecalToStaticProp"},
+    {g2h_IStaticPropMgrClient_0_6, nullptr, "IStaticPropMgrClient::AddDecalToStaticProp"},
     {g2h_IStaticPropMgrClient_0_7, nullptr, "IStaticPropMgrClient::AddShadowToStaticProp"},
     {g2h_IStaticPropMgrClient_0_8, nullptr, "IStaticPropMgrClient::RemoveAllShadowsFromStaticProp"},
-    {xb::g2h_unsupported, &u_IStaticPropMgrClient_0_9, "IStaticPropMgrClient::GetStaticPropMaterialColorAndLighting"},
+    {g2h_IStaticPropMgrClient_0_9, nullptr, "IStaticPropMgrClient::GetStaticPropMaterialColorAndLighting"},
     {xb::g2h_unsupported, &u_IStaticPropMgrClient_0_10, "IStaticPropMgrClient::GetAllStaticProps"},
     {xb::g2h_unsupported, &u_IStaticPropMgrClient_0_11, "IStaticPropMgrClient::GetAllStaticPropsInAABB"},
     {xb::g2h_unsupported, &u_IStaticPropMgrClient_0_12, "IStaticPropMgrClient::GetAllStaticPropsInOBB"},
     {g2h_IStaticPropMgrClient_0_13, nullptr, "IStaticPropMgrClient::DrawStaticProps"},
-    {xb::g2h_unsupported, &u_IStaticPropMgrClient_0_14, "IStaticPropMgrClient::AddColorDecalToStaticProp"},
+    {g2h_IStaticPropMgrClient_0_14, nullptr, "IStaticPropMgrClient::AddColorDecalToStaticProp"},
 };
 static const xb::GuestVTable kVT_IStaticPropMgrClient[] = {{0, 15, kSlots_IStaticPropMgrClient_0}};
 static xb::IfaceState kState_IStaticPropMgrClient;
@@ -2290,8 +2362,21 @@ static uint32_t g2h_IStaticPropMgrServer_0_0(x86b_thread *t, void *) {
     XB_CATCH(t, "IStaticPropMgrServer::CreateVPhysicsRepresentations")
     return 12;
 }
-static std::atomic<uint32_t> n_u_IStaticPropMgrServer_0_1{0};
-static const xb::UnsupportedInfo u_IStaticPropMgrServer_0_1 = {"IStaticPropMgrServer", "TraceRayAgainstStaticProp", "param 2 tr (trace_t &): pointer to CGameTrace with different layout", 1, 12, xb::RET_NONE, false, &n_u_IStaticPropMgrServer_0_1};
+static uint32_t g2h_IStaticPropMgrServer_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStaticPropMgrServer>(t, 0, "IStaticPropMgrServer::TraceRayAgainstStaticProp", false);
+    if (!self) return xb::bad_this(t, "IStaticPropMgrServer::TraceRayAgainstStaticProp", 12, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    alignas(16) unsigned char p2_raw[sizeof(trace_t)] = {};
+    auto *p2_h = reinterpret_cast<trace_t *>(p2_raw);
+    x86b_gptr p2_g = xb::arg(t, 2);
+    if (p2_g) fc_CGameTrace_to_host(p2_g, p2_h);
+    XB_TRY
+        static_cast<::IStaticPropMgr *>(self)->TraceRayAgainstStaticProp(*p0, (int)p1, *p2_h);
+        if (p2_g) fc_CGameTrace_to_guest(p2_h, p2_g);
+    XB_CATCH(t, "IStaticPropMgrServer::TraceRayAgainstStaticProp")
+    return 12;
+}
 static uint32_t g2h_IStaticPropMgrServer_0_2(x86b_thread *t, void *) {
     auto *self = xb::self<::IStaticPropMgrServer>(t, 0, "IStaticPropMgrServer::IsStaticProp", false);
     if (!self) return xb::bad_this(t, "IStaticPropMgrServer::IsStaticProp", 4, xb::RET_U32);
@@ -2327,7 +2412,7 @@ static std::atomic<uint32_t> n_u_IStaticPropMgrServer_0_7{0};
 static const xb::UnsupportedInfo u_IStaticPropMgrServer_0_7 = {"IStaticPropMgrServer", "GetAllStaticPropsInOBB", "param 4 pOutput (CUtlVector<ICollideable *> *): uninstantiated template CUtlVector<ICollideable *>", 7, 20, xb::RET_NONE, false, &n_u_IStaticPropMgrServer_0_7};
 static const xb::GuestSlot kSlots_IStaticPropMgrServer_0[] = {
     {g2h_IStaticPropMgrServer_0_0, nullptr, "IStaticPropMgrServer::CreateVPhysicsRepresentations"},
-    {xb::g2h_unsupported, &u_IStaticPropMgrServer_0_1, "IStaticPropMgrServer::TraceRayAgainstStaticProp"},
+    {g2h_IStaticPropMgrServer_0_1, nullptr, "IStaticPropMgrServer::TraceRayAgainstStaticProp"},
     {g2h_IStaticPropMgrServer_0_2, nullptr, "IStaticPropMgrServer::IsStaticProp"},
     {g2h_IStaticPropMgrServer_0_3, nullptr, "IStaticPropMgrServer::IsStaticProp"},
     {g2h_IStaticPropMgrServer_0_4, nullptr, "IStaticPropMgrServer::GetStaticPropByIndex"},
@@ -2425,12 +2510,48 @@ static uint32_t g2h_IStudioRender_0_9(x86b_thread *t, void *) {
     XB_CATCH(t, "IStudioRender::GetCurrentConfig")
     return 4;
 }
-static std::atomic<uint32_t> n_u_IStudioRender_0_10{0};
-static const xb::UnsupportedInfo u_IStudioRender_0_10 = {"IStudioRender", "LoadModel", "param 2 pHardwareData (studiohwdata_t *): pointer to studiohwdata_t with different layout", 10, 12, xb::RET_U32, false, &n_u_IStudioRender_0_10};
-static std::atomic<uint32_t> n_u_IStudioRender_0_11{0};
-static const xb::UnsupportedInfo u_IStudioRender_0_11 = {"IStudioRender", "UnloadModel", "param 0 pHardwareData (studiohwdata_t *): pointer to studiohwdata_t with different layout", 11, 4, xb::RET_NONE, false, &n_u_IStudioRender_0_11};
-static std::atomic<uint32_t> n_u_IStudioRender_0_12{0};
-static const xb::UnsupportedInfo u_IStudioRender_0_12 = {"IStudioRender", "RefreshStudioHdr", "param 1 pHardwareData (studiohwdata_t *): pointer to studiohwdata_t with different layout", 12, 8, xb::RET_NONE, false, &n_u_IStudioRender_0_12};
+static uint32_t g2h_IStudioRender_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::LoadModel", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::LoadModel", 12, xb::RET_U32);
+    auto *p0 = (studiohdr_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("studiohdr_t"));
+    auto p1 = (void *)xb::opaque_to_host(xb::arg(t, 1), nullptr);
+    alignas(16) unsigned char p2_raw[sizeof(studiohwdata_t)] = {};
+    auto *p2_h = reinterpret_cast<studiohwdata_t *>(p2_raw);
+    x86b_gptr p2_g = xb::arg(t, 2);
+    if (p2_g) fc_studiohwdata_t_to_host(p2_g, p2_h);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IStudioRender *>(self)->LoadModel(p0, p1, (p2_g ? p2_h : nullptr))) ? 1u : 0u);
+        if (p2_g) fc_studiohwdata_t_to_guest(p2_h, p2_g);
+    XB_CATCH(t, "IStudioRender::LoadModel")
+    return 12;
+}
+static uint32_t g2h_IStudioRender_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::UnloadModel", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::UnloadModel", 4, xb::RET_NONE);
+    alignas(16) unsigned char p0_raw[sizeof(studiohwdata_t)] = {};
+    auto *p0_h = reinterpret_cast<studiohwdata_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_studiohwdata_t_to_host(p0_g, p0_h);
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->UnloadModel((p0_g ? p0_h : nullptr));
+        if (p0_g) fc_studiohwdata_t_to_guest(p0_h, p0_g);
+    XB_CATCH(t, "IStudioRender::UnloadModel")
+    return 4;
+}
+static uint32_t g2h_IStudioRender_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::RefreshStudioHdr", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::RefreshStudioHdr", 8, xb::RET_NONE);
+    auto *p0 = (studiohdr_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("studiohdr_t"));
+    alignas(16) unsigned char p1_raw[sizeof(studiohwdata_t)] = {};
+    auto *p1_h = reinterpret_cast<studiohwdata_t *>(p1_raw);
+    x86b_gptr p1_g = xb::arg(t, 1);
+    if (p1_g) fc_studiohwdata_t_to_host(p1_g, p1_h);
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->RefreshStudioHdr(p0, (p1_g ? p1_h : nullptr));
+        if (p1_g) fc_studiohwdata_t_to_guest(p1_h, p1_g);
+    XB_CATCH(t, "IStudioRender::RefreshStudioHdr")
+    return 8;
+}
 static uint32_t g2h_IStudioRender_0_13(x86b_thread *t, void *) {
     auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::SetEyeViewTarget", false);
     if (!self) return xb::bad_this(t, "IStudioRender::SetEyeViewTarget", 12, xb::RET_NONE);
@@ -2525,12 +2646,46 @@ static uint32_t g2h_IStudioRender_0_23(x86b_thread *t, void *) {
     XB_CATCH(t, "IStudioRender::UnlockBoneMatrices")
     return 0;
 }
-static std::atomic<uint32_t> n_u_IStudioRender_0_24{0};
-static const xb::UnsupportedInfo u_IStudioRender_0_24 = {"IStudioRender", "GetNumLODs", "param 0 hardwareData (const studiohwdata_t &): pointer to studiohwdata_t with different layout", 24, 4, xb::RET_U32, false, &n_u_IStudioRender_0_24};
-static std::atomic<uint32_t> n_u_IStudioRender_0_25{0};
-static const xb::UnsupportedInfo u_IStudioRender_0_25 = {"IStudioRender", "GetLODSwitchValue", "param 0 hardwareData (const studiohwdata_t &): pointer to studiohwdata_t with different layout", 25, 8, xb::RET_FLOAT, false, &n_u_IStudioRender_0_25};
-static std::atomic<uint32_t> n_u_IStudioRender_0_26{0};
-static const xb::UnsupportedInfo u_IStudioRender_0_26 = {"IStudioRender", "SetLODSwitchValue", "param 0 hardwareData (studiohwdata_t &): pointer to studiohwdata_t with different layout", 26, 12, xb::RET_NONE, false, &n_u_IStudioRender_0_26};
+static uint32_t g2h_IStudioRender_0_24(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::GetNumLODs", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::GetNumLODs", 4, xb::RET_U32);
+    alignas(16) unsigned char p0_raw[sizeof(studiohwdata_t)] = {};
+    auto *p0_h = reinterpret_cast<studiohwdata_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_studiohwdata_t_to_host(p0_g, p0_h);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IStudioRender *>(self)->GetNumLODs(*p0_h)));
+    XB_CATCH(t, "IStudioRender::GetNumLODs")
+    return 4;
+}
+static uint32_t g2h_IStudioRender_0_25(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::GetLODSwitchValue", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::GetLODSwitchValue", 8, xb::RET_FLOAT);
+    alignas(16) unsigned char p0_raw[sizeof(studiohwdata_t)] = {};
+    auto *p0_h = reinterpret_cast<studiohwdata_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_studiohwdata_t_to_host(p0_g, p0_h);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::IStudioRender *>(self)->GetLODSwitchValue(*p0_h, (int)p1)));
+    XB_CATCH(t, "IStudioRender::GetLODSwitchValue")
+    return 8;
+}
+static uint32_t g2h_IStudioRender_0_26(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::SetLODSwitchValue", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::SetLODSwitchValue", 12, xb::RET_NONE);
+    alignas(16) unsigned char p0_raw[sizeof(studiohwdata_t)] = {};
+    auto *p0_h = reinterpret_cast<studiohwdata_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_studiohwdata_t_to_host(p0_g, p0_h);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->SetLODSwitchValue(*p0_h, (int)p1, (float)p2);
+        if (p0_g) fc_studiohwdata_t_to_guest(p0_h, p0_g);
+    XB_CATCH(t, "IStudioRender::SetLODSwitchValue")
+    return 12;
+}
 static uint32_t g2h_IStudioRender_0_27(x86b_thread *t, void *) {
     auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::SetColorModulation", false);
     if (!self) return xb::bad_this(t, "IStudioRender::SetColorModulation", 4, xb::RET_NONE);
@@ -2550,13 +2705,48 @@ static uint32_t g2h_IStudioRender_0_28(x86b_thread *t, void *) {
     return 4;
 }
 static std::atomic<uint32_t> n_u_IStudioRender_0_29{0};
-static const xb::UnsupportedInfo u_IStudioRender_0_29 = {"IStudioRender", "DrawModel", "param 0 pResults (DrawModelResults_t *): pointer to DrawModelResults_t with different layout", 29, 28, xb::RET_NONE, false, &n_u_IStudioRender_0_29};
-static std::atomic<uint32_t> n_u_IStudioRender_0_30{0};
-static const xb::UnsupportedInfo u_IStudioRender_0_30 = {"IStudioRender", "DrawModelStaticProp", "param 0 drawInfo (const DrawModelInfo_t &): pointer to DrawModelInfo_t with different layout", 30, 12, xb::RET_NONE, false, &n_u_IStudioRender_0_30};
-static std::atomic<uint32_t> n_u_IStudioRender_0_31{0};
-static const xb::UnsupportedInfo u_IStudioRender_0_31 = {"IStudioRender", "DrawStaticPropDecals", "param 0 drawInfo (const DrawModelInfo_t &): pointer to DrawModelInfo_t with different layout", 31, 8, xb::RET_NONE, false, &n_u_IStudioRender_0_31};
-static std::atomic<uint32_t> n_u_IStudioRender_0_32{0};
-static const xb::UnsupportedInfo u_IStudioRender_0_32 = {"IStudioRender", "DrawStaticPropShadows", "param 0 drawInfo (const DrawModelInfo_t &): pointer to DrawModelInfo_t with different layout", 32, 12, xb::RET_NONE, false, &n_u_IStudioRender_0_32};
+static const xb::UnsupportedInfo u_IStudioRender_0_29 = {"IStudioRender", "DrawModel", "param 0 pResults (DrawModelResults_t *): DrawModelResults_t with different layout: template CUtlVectorFixed<IMaterial *, 8>", 29, 28, xb::RET_NONE, false, &n_u_IStudioRender_0_29};
+static uint32_t g2h_IStudioRender_0_30(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::DrawModelStaticProp", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::DrawModelStaticProp", 12, xb::RET_NONE);
+    alignas(16) unsigned char p0_raw[sizeof(DrawModelInfo_t)] = {};
+    auto *p0_h = reinterpret_cast<DrawModelInfo_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_DrawModelInfo_t_to_host(p0_g, p0_h);
+    auto *p1 = xb::gptr<const matrix3x4_t>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->DrawModelStaticProp(*p0_h, *p1, (int)p2);
+    XB_CATCH(t, "IStudioRender::DrawModelStaticProp")
+    return 12;
+}
+static uint32_t g2h_IStudioRender_0_31(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::DrawStaticPropDecals", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::DrawStaticPropDecals", 8, xb::RET_NONE);
+    alignas(16) unsigned char p0_raw[sizeof(DrawModelInfo_t)] = {};
+    auto *p0_h = reinterpret_cast<DrawModelInfo_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_DrawModelInfo_t_to_host(p0_g, p0_h);
+    auto *p1 = xb::gptr<const matrix3x4_t>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->DrawStaticPropDecals(*p0_h, *p1);
+    XB_CATCH(t, "IStudioRender::DrawStaticPropDecals")
+    return 8;
+}
+static uint32_t g2h_IStudioRender_0_32(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::DrawStaticPropShadows", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::DrawStaticPropShadows", 12, xb::RET_NONE);
+    alignas(16) unsigned char p0_raw[sizeof(DrawModelInfo_t)] = {};
+    auto *p0_h = reinterpret_cast<DrawModelInfo_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_DrawModelInfo_t_to_host(p0_g, p0_h);
+    auto *p1 = xb::gptr<const matrix3x4_t>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->DrawStaticPropShadows(*p0_h, *p1, (int)p2);
+    XB_CATCH(t, "IStudioRender::DrawStaticPropShadows")
+    return 12;
+}
 static uint32_t g2h_IStudioRender_0_33(x86b_thread *t, void *) {
     auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::ForcedMaterialOverride", false);
     if (!self) return xb::bad_this(t, "IStudioRender::ForcedMaterialOverride", 8, xb::RET_NONE);
@@ -2567,8 +2757,19 @@ static uint32_t g2h_IStudioRender_0_33(x86b_thread *t, void *) {
     XB_CATCH(t, "IStudioRender::ForcedMaterialOverride")
     return 8;
 }
-static std::atomic<uint32_t> n_u_IStudioRender_0_34{0};
-static const xb::UnsupportedInfo u_IStudioRender_0_34 = {"IStudioRender", "CreateDecalList", "param 0 pHardwareData (studiohwdata_t *): pointer to studiohwdata_t with different layout", 34, 4, xb::RET_U32, false, &n_u_IStudioRender_0_34};
+static uint32_t g2h_IStudioRender_0_34(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::CreateDecalList", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::CreateDecalList", 4, xb::RET_U32);
+    alignas(16) unsigned char p0_raw[sizeof(studiohwdata_t)] = {};
+    auto *p0_h = reinterpret_cast<studiohwdata_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_studiohwdata_t_to_host(p0_g, p0_h);
+    XB_TRY
+        { struct StudioDecalHandle_t__ *r_ = static_cast<::IStudioRender *>(self)->CreateDecalList((p0_g ? p0_h : nullptr)); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ || !r_ ? g_ : xb::ret_slot(r_, sizeof(*r_))); }
+        if (p0_g) fc_studiohwdata_t_to_guest(p0_h, p0_g);
+    XB_CATCH(t, "IStudioRender::CreateDecalList")
+    return 4;
+}
 static uint32_t g2h_IStudioRender_0_35(x86b_thread *t, void *) {
     auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::DestroyDecalList", false);
     if (!self) return xb::bad_this(t, "IStudioRender::DestroyDecalList", 4, xb::RET_NONE);
@@ -2625,8 +2826,23 @@ static uint32_t g2h_IStudioRender_0_38(x86b_thread *t, void *) {
     XB_CATCH(t, "IStudioRender::ComputeLightingConstDirectional")
     return 28;
 }
-static std::atomic<uint32_t> n_u_IStudioRender_0_39{0};
-static const xb::UnsupportedInfo u_IStudioRender_0_39 = {"IStudioRender", "AddShadow", "param 2 m_pFlashlightState (FlashlightState_t *): pointer to FlashlightState_t with different layout", 39, 20, xb::RET_NONE, false, &n_u_IStudioRender_0_39};
+static uint32_t g2h_IStudioRender_0_39(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::AddShadow", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::AddShadow", 20, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IMaterial>(xb::arg(t, 0), IF_IMaterial);
+    auto p1 = (void *)xb::opaque_to_host(xb::arg(t, 1), nullptr);
+    alignas(16) unsigned char p2_raw[sizeof(FlashlightState_t)] = {};
+    auto *p2_h = reinterpret_cast<FlashlightState_t *>(p2_raw);
+    x86b_gptr p2_g = xb::arg(t, 2);
+    if (p2_g) fc_FlashlightState_t_to_host(p2_g, p2_h);
+    auto *p3 = xb::gptr<VMatrix>(xb::arg(t, 3));
+    auto *p4 = xb::to_host<::ITexture>(xb::arg(t, 4), IF_ITexture);
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->AddShadow(p0, p1, (p2_g ? p2_h : nullptr), p3, p4);
+        if (p2_g) fc_FlashlightState_t_to_guest(p2_h, p2_g);
+    XB_CATCH(t, "IStudioRender::AddShadow")
+    return 20;
+}
 static uint32_t g2h_IStudioRender_0_40(x86b_thread *t, void *) {
     auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::ClearAllShadows", false);
     if (!self) return xb::bad_this(t, "IStudioRender::ClearAllShadows", 0, xb::RET_NONE);
@@ -2635,12 +2851,25 @@ static uint32_t g2h_IStudioRender_0_40(x86b_thread *t, void *) {
     XB_CATCH(t, "IStudioRender::ClearAllShadows")
     return 0;
 }
-static std::atomic<uint32_t> n_u_IStudioRender_0_41{0};
-static const xb::UnsupportedInfo u_IStudioRender_0_41 = {"IStudioRender", "ComputeModelLod", "param 0 pHardwareData (studiohwdata_t *): pointer to studiohwdata_t with different layout", 41, 12, xb::RET_U32, false, &n_u_IStudioRender_0_41};
+static uint32_t g2h_IStudioRender_0_41(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::ComputeModelLod", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::ComputeModelLod", 12, xb::RET_U32);
+    alignas(16) unsigned char p0_raw[sizeof(studiohwdata_t)] = {};
+    auto *p0_h = reinterpret_cast<studiohwdata_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_studiohwdata_t_to_host(p0_g, p0_h);
+    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
+    auto *p2 = xb::gptr<float>(xb::arg(t, 2));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IStudioRender *>(self)->ComputeModelLod((p0_g ? p0_h : nullptr), (float)p1, p2)));
+        if (p0_g) fc_studiohwdata_t_to_guest(p0_h, p0_g);
+    XB_CATCH(t, "IStudioRender::ComputeModelLod")
+    return 12;
+}
 static std::atomic<uint32_t> n_u_IStudioRender_0_42{0};
-static const xb::UnsupportedInfo u_IStudioRender_0_42 = {"IStudioRender", "GetPerfStats", "param 0 pResults (DrawModelResults_t *): pointer to DrawModelResults_t with different layout", 42, 12, xb::RET_NONE, false, &n_u_IStudioRender_0_42};
+static const xb::UnsupportedInfo u_IStudioRender_0_42 = {"IStudioRender", "GetPerfStats", "param 0 pResults (DrawModelResults_t *): DrawModelResults_t with different layout: template CUtlVectorFixed<IMaterial *, 8>", 42, 12, xb::RET_NONE, false, &n_u_IStudioRender_0_42};
 static std::atomic<uint32_t> n_u_IStudioRender_0_43{0};
-static const xb::UnsupportedInfo u_IStudioRender_0_43 = {"IStudioRender", "GetTriangles", "param 0 info (const DrawModelInfo_t &): pointer to DrawModelInfo_t with different layout", 43, 12, xb::RET_NONE, false, &n_u_IStudioRender_0_43};
+static const xb::UnsupportedInfo u_IStudioRender_0_43 = {"IStudioRender", "GetTriangles", "param 2 out (GetTriangles_Output_t &): GetTriangles_Output_t with different layout: template CUtlVector<GetTriangles_MaterialBatch_t>", 43, 12, xb::RET_NONE, false, &n_u_IStudioRender_0_43};
 static uint32_t g2h_IStudioRender_0_44(x86b_thread *t, void *) {
     auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::GetMaterialList", false);
     if (!self) return xb::bad_this(t, "IStudioRender::GetMaterialList", 12, xb::RET_U32);
@@ -2673,8 +2902,22 @@ static uint32_t g2h_IStudioRender_0_45(x86b_thread *t, void *) {
     XB_CATCH(t, "IStudioRender::GetMaterialListFromBodyAndSkin")
     return 20;
 }
-static std::atomic<uint32_t> n_u_IStudioRender_0_46{0};
-static const xb::UnsupportedInfo u_IStudioRender_0_46 = {"IStudioRender", "DrawModelArray", "param 0 drawInfo (const DrawModelInfo_t &): pointer to DrawModelInfo_t with different layout", 46, 20, xb::RET_NONE, false, &n_u_IStudioRender_0_46};
+static uint32_t g2h_IStudioRender_0_46(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::DrawModelArray", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::DrawModelArray", 20, xb::RET_NONE);
+    alignas(16) unsigned char p0_raw[sizeof(DrawModelInfo_t)] = {};
+    auto *p0_h = reinterpret_cast<DrawModelInfo_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_DrawModelInfo_t_to_host(p0_g, p0_h);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto *p2 = xb::gptr<model_array_instance_t>(xb::arg(t, 2));
+    auto p3 = (int32_t)(xb::arg(t, 3));
+    auto p4 = (int32_t)(xb::arg(t, 4));
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->DrawModelArray(*p0_h, (int)p1, p2, (int)p3, (int)p4);
+    XB_CATCH(t, "IStudioRender::DrawModelArray")
+    return 20;
+}
 static const xb::GuestSlot kSlots_IStudioRender_0[] = {
     {g2h_IStudioRender_0_0, nullptr, "IStudioRender::Connect"},
     {g2h_IStudioRender_0_1, nullptr, "IStudioRender::Disconnect"},
@@ -2686,9 +2929,9 @@ static const xb::GuestSlot kSlots_IStudioRender_0[] = {
     {g2h_IStudioRender_0_7, nullptr, "IStudioRender::Mat_Stub"},
     {g2h_IStudioRender_0_8, nullptr, "IStudioRender::UpdateConfig"},
     {g2h_IStudioRender_0_9, nullptr, "IStudioRender::GetCurrentConfig"},
-    {xb::g2h_unsupported, &u_IStudioRender_0_10, "IStudioRender::LoadModel"},
-    {xb::g2h_unsupported, &u_IStudioRender_0_11, "IStudioRender::UnloadModel"},
-    {xb::g2h_unsupported, &u_IStudioRender_0_12, "IStudioRender::RefreshStudioHdr"},
+    {g2h_IStudioRender_0_10, nullptr, "IStudioRender::LoadModel"},
+    {g2h_IStudioRender_0_11, nullptr, "IStudioRender::UnloadModel"},
+    {g2h_IStudioRender_0_12, nullptr, "IStudioRender::RefreshStudioHdr"},
     {g2h_IStudioRender_0_13, nullptr, "IStudioRender::SetEyeViewTarget"},
     {g2h_IStudioRender_0_14, nullptr, "IStudioRender::GetNumAmbientLightSamples"},
     {g2h_IStudioRender_0_15, nullptr, "IStudioRender::GetAmbientLightDirections"},
@@ -2700,29 +2943,29 @@ static const xb::GuestSlot kSlots_IStudioRender_0[] = {
     {g2h_IStudioRender_0_21, nullptr, "IStudioRender::UnlockFlexWeights"},
     {g2h_IStudioRender_0_22, nullptr, "IStudioRender::LockBoneMatrices"},
     {g2h_IStudioRender_0_23, nullptr, "IStudioRender::UnlockBoneMatrices"},
-    {xb::g2h_unsupported, &u_IStudioRender_0_24, "IStudioRender::GetNumLODs"},
-    {xb::g2h_unsupported, &u_IStudioRender_0_25, "IStudioRender::GetLODSwitchValue"},
-    {xb::g2h_unsupported, &u_IStudioRender_0_26, "IStudioRender::SetLODSwitchValue"},
+    {g2h_IStudioRender_0_24, nullptr, "IStudioRender::GetNumLODs"},
+    {g2h_IStudioRender_0_25, nullptr, "IStudioRender::GetLODSwitchValue"},
+    {g2h_IStudioRender_0_26, nullptr, "IStudioRender::SetLODSwitchValue"},
     {g2h_IStudioRender_0_27, nullptr, "IStudioRender::SetColorModulation"},
     {g2h_IStudioRender_0_28, nullptr, "IStudioRender::SetAlphaModulation"},
     {xb::g2h_unsupported, &u_IStudioRender_0_29, "IStudioRender::DrawModel"},
-    {xb::g2h_unsupported, &u_IStudioRender_0_30, "IStudioRender::DrawModelStaticProp"},
-    {xb::g2h_unsupported, &u_IStudioRender_0_31, "IStudioRender::DrawStaticPropDecals"},
-    {xb::g2h_unsupported, &u_IStudioRender_0_32, "IStudioRender::DrawStaticPropShadows"},
+    {g2h_IStudioRender_0_30, nullptr, "IStudioRender::DrawModelStaticProp"},
+    {g2h_IStudioRender_0_31, nullptr, "IStudioRender::DrawStaticPropDecals"},
+    {g2h_IStudioRender_0_32, nullptr, "IStudioRender::DrawStaticPropShadows"},
     {g2h_IStudioRender_0_33, nullptr, "IStudioRender::ForcedMaterialOverride"},
-    {xb::g2h_unsupported, &u_IStudioRender_0_34, "IStudioRender::CreateDecalList"},
+    {g2h_IStudioRender_0_34, nullptr, "IStudioRender::CreateDecalList"},
     {g2h_IStudioRender_0_35, nullptr, "IStudioRender::DestroyDecalList"},
     {g2h_IStudioRender_0_36, nullptr, "IStudioRender::AddDecal"},
     {g2h_IStudioRender_0_37, nullptr, "IStudioRender::ComputeLighting"},
     {g2h_IStudioRender_0_38, nullptr, "IStudioRender::ComputeLightingConstDirectional"},
-    {xb::g2h_unsupported, &u_IStudioRender_0_39, "IStudioRender::AddShadow"},
+    {g2h_IStudioRender_0_39, nullptr, "IStudioRender::AddShadow"},
     {g2h_IStudioRender_0_40, nullptr, "IStudioRender::ClearAllShadows"},
-    {xb::g2h_unsupported, &u_IStudioRender_0_41, "IStudioRender::ComputeModelLod"},
+    {g2h_IStudioRender_0_41, nullptr, "IStudioRender::ComputeModelLod"},
     {xb::g2h_unsupported, &u_IStudioRender_0_42, "IStudioRender::GetPerfStats"},
     {xb::g2h_unsupported, &u_IStudioRender_0_43, "IStudioRender::GetTriangles"},
     {g2h_IStudioRender_0_44, nullptr, "IStudioRender::GetMaterialList"},
     {g2h_IStudioRender_0_45, nullptr, "IStudioRender::GetMaterialListFromBodyAndSkin"},
-    {xb::g2h_unsupported, &u_IStudioRender_0_46, "IStudioRender::DrawModelArray"},
+    {g2h_IStudioRender_0_46, nullptr, "IStudioRender::DrawModelArray"},
 };
 static const xb::GuestVTable kVT_IStudioRender[] = {{0, 47, kSlots_IStudioRender_0}};
 static xb::IfaceState kState_IStudioRender;

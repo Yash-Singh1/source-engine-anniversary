@@ -297,8 +297,18 @@ static uint32_t g2h_IQueuedLoader_0_8(x86b_thread *t, void *) {
     XB_CATCH(t, "IQueuedLoader::EndMapLoading")
     return 4;
 }
-static std::atomic<uint32_t> n_u_IQueuedLoader_0_9{0};
-static const xb::UnsupportedInfo u_IQueuedLoader_0_9 = {"IQueuedLoader", "AddJob", "param 0 pLoaderJob (const LoaderJob_t *): pointer to LoaderJob_t with different layout", 9, 4, xb::RET_U32, false, &n_u_IQueuedLoader_0_9};
+static uint32_t g2h_IQueuedLoader_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IQueuedLoader>(t, 0, "IQueuedLoader::AddJob", false);
+    if (!self) return xb::bad_this(t, "IQueuedLoader::AddJob", 4, xb::RET_U32);
+    alignas(16) unsigned char p0_raw[sizeof(LoaderJob_t)] = {};
+    auto *p0_h = reinterpret_cast<LoaderJob_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_LoaderJob_t_to_host(p0_g, p0_h);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IQueuedLoader *>(self)->AddJob((p0_g ? p0_h : nullptr))) ? 1u : 0u);
+    XB_CATCH(t, "IQueuedLoader::AddJob")
+    return 4;
+}
 static uint32_t g2h_IQueuedLoader_0_10(x86b_thread *t, void *) {
     auto *self = xb::self<::IQueuedLoader>(t, 0, "IQueuedLoader::AddMapResource", false);
     if (!self) return xb::bad_this(t, "IQueuedLoader::AddMapResource", 4, xb::RET_NONE);
@@ -312,7 +322,7 @@ static uint32_t g2h_IQueuedLoader_0_11(x86b_thread *t, void *) {
     auto *self = xb::self<::IQueuedLoader>(t, 0, "IQueuedLoader::DynamicLoadMapResource", false);
     if (!self) return xb::bad_this(t, "IQueuedLoader::DynamicLoadMapResource", 16, xb::RET_NONE);
     const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto p1 = (DynamicResourceCallback_t)fp_12_to_host(xb::arg(t, 1));
+    auto p1 = (DynamicResourceCallback_t)fp_13_to_host(xb::arg(t, 1));
     auto p2 = (void *)xb::opaque_to_host(xb::arg(t, 2), nullptr);
     auto p3 = (void *)xb::opaque_to_host(xb::arg(t, 3), nullptr);
     XB_TRY
@@ -350,7 +360,7 @@ static uint32_t g2h_IQueuedLoader_0_15(x86b_thread *t, void *) {
     auto *self = xb::self<::IQueuedLoader>(t, 0, "IQueuedLoader::ClaimAnonymousJob", false);
     if (!self) return xb::bad_this(t, "IQueuedLoader::ClaimAnonymousJob", 16, xb::RET_U32);
     const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto p1 = (QueuedLoaderCallback_t)fp_13_to_host(xb::arg(t, 1));
+    auto p1 = (QueuedLoaderCallback_t)fp_12_to_host(xb::arg(t, 1));
     auto p2 = (void *)xb::opaque_to_host(xb::arg(t, 2), nullptr);
     auto p3 = (void *)xb::opaque_to_host(xb::arg(t, 3), nullptr);
     XB_TRY
@@ -424,7 +434,7 @@ static const xb::GuestSlot kSlots_IQueuedLoader_0[] = {
     {g2h_IQueuedLoader_0_6, nullptr, "IQueuedLoader::InstallProgress"},
     {g2h_IQueuedLoader_0_7, nullptr, "IQueuedLoader::BeginMapLoading"},
     {g2h_IQueuedLoader_0_8, nullptr, "IQueuedLoader::EndMapLoading"},
-    {xb::g2h_unsupported, &u_IQueuedLoader_0_9, "IQueuedLoader::AddJob"},
+    {g2h_IQueuedLoader_0_9, nullptr, "IQueuedLoader::AddJob"},
     {g2h_IQueuedLoader_0_10, nullptr, "IQueuedLoader::AddMapResource"},
     {g2h_IQueuedLoader_0_11, nullptr, "IQueuedLoader::DynamicLoadMapResource"},
     {xb::g2h_unsupported, &u_IQueuedLoader_0_12, "IQueuedLoader::QueueDynamicLoadFunctor"},
@@ -446,7 +456,7 @@ const xb::IfaceInfo IF_IQueuedLoader = {"IQueuedLoader", 4, 1, kVT_IQueuedLoader
 // ==== IRecipientFilter (h2g) ========================================
 struct HP_IRecipientFilter final : public ::IRecipientFilter, public xb::HostProxy {
     explicit HP_IRecipientFilter(x86b_gptr g) : xb::HostProxy(g, &IF_IRecipientFilter) {}
-    ~HP_IRecipientFilter() override { host_proxy_destroyed(this, 6963726108193689390, -8486189381973680293); }
+    ~HP_IRecipientFilter() override { host_proxy_destroyed(this, -4667974356803055617, -6344386277878230873); }
     auto IsReliable() const -> bool override {
         xb::Call c(this, 0, 1, "IRecipientFilter::IsReliable", false);
         x86b_value r = c.run(X86B_RET_U32);
@@ -628,7 +638,7 @@ const xb::IfaceInfo IF_ISceneFileCache = {"ISceneFileCache", 4, 1, kVT_ISceneFil
 // ==== IServerChoreoTools (h2g) ========================================
 struct HP_IServerChoreoTools final : public ::IServerChoreoTools, public xb::HostProxy {
     explicit HP_IServerChoreoTools(x86b_gptr g) : xb::HostProxy(g, &IF_IServerChoreoTools) {}
-    ~HP_IServerChoreoTools() override { host_proxy_destroyed(this, 6954699117721259822, -8486259750717858213); }
+    ~HP_IServerChoreoTools() override { host_proxy_destroyed(this, -6973817372460381185, 2878985758974447783); }
     auto NextChoreoEntity(EntitySearchResult a0) -> EntitySearchResult override {
         xb::Call c(this, 0, 1, "IServerChoreoTools::NextChoreoEntity", false);
         c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
@@ -795,7 +805,7 @@ const xb::IfaceInfo IF_IServerEngineTools = {"IServerEngineTools", 4, 1, kVT_ISe
 // ==== IServerEntity (h2g) ========================================
 struct HP_IServerEntity final : public ::IServerEntity, public xb::HostProxy {
     explicit HP_IServerEntity(x86b_gptr g) : xb::HostProxy(g, &IF_IServerEntity) {}
-    ~HP_IServerEntity() override { host_proxy_destroyed(this, 6963708516007644974, -8486189381973680549); }
+    ~HP_IServerEntity() override { host_proxy_destroyed(this, -4667974356803055617, -6344386277878230873); }
     auto GetModelIndex() const -> int override {
         xb::Call c(this, 0, 6, "IServerEntity::GetModelIndex", false);
         x86b_value r = c.run(X86B_RET_U32);
@@ -803,7 +813,7 @@ struct HP_IServerEntity final : public ::IServerEntity, public xb::HostProxy {
         return (int)((int32_t)(r.u32));
     }
     auto GetModelName() const -> string_t override {
-        xb::h2g_unsupported("IServerEntity", "GetModelName", "return string_t: record string_t by value with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IServerEntity", "GetModelName", "FieldCopyConv cannot be a return value", __builtin_return_address(0));
         return xb::Zero<string_t>::get();
     }
     auto SetModelIndex(int a0) -> void override {
@@ -837,8 +847,10 @@ struct HP_IServerEntity final : public ::IServerEntity, public xb::HostProxy {
         c.run(X86B_RET_NONE);
     }
     auto GetRefEHandle() const -> const CBaseHandle & override {
-        xb::h2g_unsupported("IServerEntity", "GetRefEHandle", "reference return of an int-like class", __builtin_return_address(0));
-        return xb::Zero<const CBaseHandle &>::get();
+        xb::Call c(this, 0, 2, "IServerEntity::GetRefEHandle", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return xb::ret_ring<CBaseHandle>(xb::intlike_from<CBaseHandle>(r.u32 ? *xb::gptr<uint32_t>(r.u32) : 0));
     }
 };
 static void *make_host_IServerEntity(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IServerEntity(g); *base = p; return static_cast<::IServerEntity *>(p); }

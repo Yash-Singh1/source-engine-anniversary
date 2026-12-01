@@ -127,6 +127,54 @@ struct FakeEvent : IGameEvent {
     void SetString(const char *key, const char *v) override { values[key] = v; }
 };
 
+struct FakeTrace : IEngineTrace {
+    int GetPointContents(const Vector &, IHandleEntity **) override { return 0; }
+    int GetPointContents_Collideable(ICollideable *, const Vector &) override { return 0; }
+    void ClipRayToEntity(const Ray_t &ray, unsigned int mask, IHandleEntity *ent, trace_t *tr) override {
+        tr->m_pEnt = reinterpret_cast<CBaseEntity *>(ent);
+        const CBaseHandle &h = ent->GetRefEHandle(); // int-like reference return from the guest
+        tr->hitbox = h.GetEntryIndex() * 100 + h.GetSerialNumber();
+    }
+    void ClipRayToCollideable(const Ray_t &, unsigned int, ICollideable *, trace_t *) override {}
+    void TraceRay(const Ray_t &ray, unsigned int mask, ITraceFilter *filter, trace_t *tr) override {
+        bool hit = filter->ShouldHitEntity(reinterpret_cast<IHandleEntity *>(&dummy_entity), mask);
+        tr->startpos = ray.m_Start;
+        tr->endpos = ray.m_Start + ray.m_Delta * 0.25f;
+        tr->fraction = hit && filter->GetTraceType() == TRACE_ENTITIES_ONLY ? 0.25f : -1;
+        tr->allsolid = true;
+        tr->startsolid = false;
+        tr->plane.normal.Init(0, 0, 1);
+        static std::string surface = "concrete"; // host memory: must reach the guest as a window copy
+        tr->surface.name = surface.c_str();
+        tr->surface.surfaceProps = 31;
+        tr->contents = int(mask);
+        tr->hitgroup = 2;
+        tr->physicsbone = 7;
+        tr->m_pEnt = nullptr;
+    }
+    void SetupLeafAndEntityListRay(const Ray_t &, CTraceListData &) override {}
+    void SetupLeafAndEntityListBox(const Vector &, const Vector &, CTraceListData &) override {}
+    void TraceRayAgainstLeafAndEntityList(const Ray_t &, CTraceListData &, unsigned int, ITraceFilter *, trace_t *) override {}
+    void SweepCollideable(ICollideable *, const Vector &, const Vector &, const QAngle &, unsigned int, ITraceFilter *,
+                          trace_t *) override {}
+    void EnumerateEntities(const Ray_t &, bool, IEntityEnumerator *) override {}
+    void EnumerateEntities(const Vector &, const Vector &, IEntityEnumerator *) override {}
+    ICollideable *GetCollideable(IHandleEntity *) override { return nullptr; }
+    int GetStatByIndex(int, bool) override { return 0; }
+    void GetBrushesInAABB(const Vector &, const Vector &, CUtlVector<int> *, int) override {}
+    CPhysCollide *GetCollidableFromDisplacementsInAABB(const Vector &, const Vector &) override { return nullptr; }
+    bool GetBrushInfo(int, CUtlVector<Vector4D> *, int *) override { return false; }
+    bool PointOutsideWorld(const Vector &) override { return false; }
+    int GetLeafContainingPoint(const Vector &) override { return 0; }
+    // A native IHandleEntity the guest filter sees (as a guest proxy).
+    struct DummyEntity : IHandleEntity {
+        CBaseHandle h;
+        void SetRefEHandle(const CBaseHandle &v) override { h = v; }
+        const CBaseHandle &GetRefEHandle() const override { return h; }
+    } dummy_entity;
+};
+
+FakeTrace trace;
 FakeOverlay overlay;
 FakeRandom random_stream;
 
@@ -134,6 +182,7 @@ void *host_factory(const char *name, int *rc) {
     void *result = nullptr;
     if (!strcmp(name, VDEBUG_OVERLAY_INTERFACE_VERSION)) result = static_cast<IVDebugOverlay *>(&overlay);
     else if (!strcmp(name, VENGINE_CLIENT_RANDOM_INTERFACE_VERSION)) result = static_cast<IUniformRandomStream *>(&random_stream);
+    else if (!strcmp(name, INTERFACEVERSION_ENGINETRACE_CLIENT)) result = static_cast<IEngineTrace *>(&trace);
     if (rc) *rc = result ? IFACE_OK : IFACE_FAILED;
     return result;
 }

@@ -1,0 +1,10 @@
+interface	direction	versions	root	methods	auto	heuristic	annotated	unsupported	host-only	dtor
+IBtBaseA	g2h	-	root	2	2	0	0	0	0	0
+IBtBaseA	h2g	-	root	2	2	0	0	0	0	0
+IBtBaseB	g2h	-	root	2	2	0	0	0	0	0
+IBtBaseB	h2g	-	root	2	2	0	0	0	0	0
+IBtGuestCallback	h2g	BtGuestCallback001	root	14	11	1	2	0	0	0
+IBtGuestRoot	h2g	BtGuestRoot001	root	9	7	1	1	0	0	0
+IBtHostService	g2h	BtHostService001	root	31	26	3	1	1	0	0
+IBtMulti	g2h	BtMulti001	root	5	5	0	0	0	0	0
+IBtMulti	h2g	BtMulti001	root	5	5	0	0	0	0	0

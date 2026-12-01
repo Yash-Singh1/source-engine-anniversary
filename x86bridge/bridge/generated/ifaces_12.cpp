@@ -104,8 +104,20 @@ static uint32_t g2h_IVRenderView_0_9(x86b_thread *t, void *) {
     XB_CATCH(t, "IVRenderView::SceneEnd")
     return 0;
 }
-static std::atomic<uint32_t> n_u_IVRenderView_0_10{0};
-static const xb::UnsupportedInfo u_IVRenderView_0_10 = {"IVRenderView", "GetVisibleFogVolume", "param 1 pInfo (VisibleFogVolumeInfo_t *): pointer to VisibleFogVolumeInfo_t with different layout", 10, 8, xb::RET_NONE, false, &n_u_IVRenderView_0_10};
+static uint32_t g2h_IVRenderView_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVRenderView>(t, 0, "IVRenderView::GetVisibleFogVolume", false);
+    if (!self) return xb::bad_this(t, "IVRenderView::GetVisibleFogVolume", 8, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    alignas(16) unsigned char p1_raw[sizeof(VisibleFogVolumeInfo_t)] = {};
+    auto *p1_h = reinterpret_cast<VisibleFogVolumeInfo_t *>(p1_raw);
+    x86b_gptr p1_g = xb::arg(t, 1);
+    if (p1_g) fc_VisibleFogVolumeInfo_t_to_host(p1_g, p1_h);
+    XB_TRY
+        static_cast<::IVRenderView *>(self)->GetVisibleFogVolume(*p0, (p1_g ? p1_h : nullptr));
+        if (p1_g) fc_VisibleFogVolumeInfo_t_to_guest(p1_h, p1_g);
+    XB_CATCH(t, "IVRenderView::GetVisibleFogVolume")
+    return 8;
+}
 static uint32_t g2h_IVRenderView_0_11(x86b_thread *t, void *) {
     auto *self = xb::self<::IVRenderView>(t, 0, "IVRenderView::CreateWorldList", false);
     if (!self) return xb::bad_this(t, "IVRenderView::CreateWorldList", 0, xb::RET_U32);
@@ -114,8 +126,24 @@ static uint32_t g2h_IVRenderView_0_11(x86b_thread *t, void *) {
     XB_CATCH(t, "IVRenderView::CreateWorldList")
     return 0;
 }
-static std::atomic<uint32_t> n_u_IVRenderView_0_12{0};
-static const xb::UnsupportedInfo u_IVRenderView_0_12 = {"IVRenderView", "BuildWorldLists", "param 1 pInfo (WorldListInfo_t *): pointer to WorldListInfo_t with different layout", 12, 24, xb::RET_NONE, false, &n_u_IVRenderView_0_12};
+static uint32_t g2h_IVRenderView_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVRenderView>(t, 0, "IVRenderView::BuildWorldLists", false);
+    if (!self) return xb::bad_this(t, "IVRenderView::BuildWorldLists", 24, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IWorldRenderList>(xb::arg(t, 0), IF_IWorldRenderList);
+    alignas(16) unsigned char p1_raw[sizeof(WorldListInfo_t)] = {};
+    auto *p1_h = reinterpret_cast<WorldListInfo_t *>(p1_raw);
+    x86b_gptr p1_g = xb::arg(t, 1);
+    if (p1_g) fc_WorldListInfo_t_to_host(p1_g, p1_h);
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    auto *p3 = xb::gptr<const VisOverrideData_t>(xb::arg(t, 3));
+    auto p4 = ((xb::arg(t, 4)) & 0xff) != 0;
+    auto *p5 = xb::gptr<float>(xb::arg(t, 5));
+    XB_TRY
+        static_cast<::IVRenderView *>(self)->BuildWorldLists(p0, (p1_g ? p1_h : nullptr), (int)p2, p3, (bool)p4, p5);
+        if (p1_g) fc_WorldListInfo_t_to_guest(p1_h, p1_g);
+    XB_CATCH(t, "IVRenderView::BuildWorldLists")
+    return 24;
+}
 static uint32_t g2h_IVRenderView_0_13(x86b_thread *t, void *) {
     auto *self = xb::self<::IVRenderView>(t, 0, "IVRenderView::DrawWorldLists", false);
     if (!self) return xb::bad_this(t, "IVRenderView::DrawWorldLists", 12, xb::RET_NONE);
@@ -522,9 +550,9 @@ static const xb::GuestSlot kSlots_IVRenderView_0[] = {
     {g2h_IVRenderView_0_7, nullptr, "IVRenderView::GetColorModulation"},
     {g2h_IVRenderView_0_8, nullptr, "IVRenderView::SceneBegin"},
     {g2h_IVRenderView_0_9, nullptr, "IVRenderView::SceneEnd"},
-    {xb::g2h_unsupported, &u_IVRenderView_0_10, "IVRenderView::GetVisibleFogVolume"},
+    {g2h_IVRenderView_0_10, nullptr, "IVRenderView::GetVisibleFogVolume"},
     {g2h_IVRenderView_0_11, nullptr, "IVRenderView::CreateWorldList"},
-    {xb::g2h_unsupported, &u_IVRenderView_0_12, "IVRenderView::BuildWorldLists"},
+    {g2h_IVRenderView_0_12, nullptr, "IVRenderView::BuildWorldLists"},
     {g2h_IVRenderView_0_13, nullptr, "IVRenderView::DrawWorldLists"},
     {g2h_IVRenderView_0_14, nullptr, "IVRenderView::DrawTopView"},
     {g2h_IVRenderView_0_15, nullptr, "IVRenderView::TopViewBounds"},
@@ -649,9 +677,9 @@ static uint32_t g2h_IVTFTexture_0_8(x86b_thread *t, void *) {
     return 8;
 }
 static std::atomic<uint32_t> n_u_IVTFTexture_0_9{0};
-static const xb::UnsupportedInfo u_IVTFTexture_0_9 = {"IVTFTexture", "Unserialize", "param 0 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout", 9, 12, xb::RET_U32, false, &n_u_IVTFTexture_0_9};
+static const xb::UnsupportedInfo u_IVTFTexture_0_9 = {"IVTFTexture", "Unserialize", "param 0 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>", 9, 12, xb::RET_U32, false, &n_u_IVTFTexture_0_9};
 static std::atomic<uint32_t> n_u_IVTFTexture_0_10{0};
-static const xb::UnsupportedInfo u_IVTFTexture_0_10 = {"IVTFTexture", "Serialize", "param 0 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout", 10, 4, xb::RET_U32, false, &n_u_IVTFTexture_0_10};
+static const xb::UnsupportedInfo u_IVTFTexture_0_10 = {"IVTFTexture", "Serialize", "param 0 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>", 10, 4, xb::RET_U32, false, &n_u_IVTFTexture_0_10};
 static uint32_t g2h_IVTFTexture_0_11(x86b_thread *t, void *) {
     auto *self = xb::self<::IVTFTexture>(t, 0, "IVTFTexture::LowResFileInfo", false);
     if (!self) return xb::bad_this(t, "IVTFTexture::LowResFileInfo", 8, xb::RET_NONE);
@@ -1100,7 +1128,7 @@ static const xb::GuestSlot kSlots_IVTFTexture_0[] = {
 static const xb::GuestVTable kVT_IVTFTexture[] = {{0, 54, kSlots_IVTFTexture_0}};
 struct HP_IVTFTexture final : public ::IVTFTexture, public xb::HostProxy {
     explicit HP_IVTFTexture(x86b_gptr g) : xb::HostProxy(g, &IF_IVTFTexture) {}
-    ~HP_IVTFTexture() override { host_proxy_destroyed(this, 6954971728322661926, -8171170710664431270); }
+    ~HP_IVTFTexture() override { host_proxy_destroyed(this, 4395515984903377026, 3414890463221023105); }
     auto Init(int a0, int a1, int a2, ImageFormat a3, int a4, int a5, int a6) -> bool override {
         xb::Call c(this, 0, 1, "IVTFTexture::Init", false);
         c.u32((uint32_t)a0);
@@ -1160,11 +1188,11 @@ struct HP_IVTFTexture final : public ::IVTFTexture, public xb::HostProxy {
         return (unsigned int)((uint32_t)(r.u32));
     }
     auto Unserialize(CUtlBuffer & a0, bool a1, int a2) -> bool override {
-        xb::h2g_unsupported("IVTFTexture", "Unserialize", "param 0 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IVTFTexture", "Unserialize", "param 0 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>", __builtin_return_address(0));
         return xb::Zero<bool>::get();
     }
     auto Serialize(CUtlBuffer & a0) -> bool override {
-        xb::h2g_unsupported("IVTFTexture", "Serialize", "param 0 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IVTFTexture", "Serialize", "param 0 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>", __builtin_return_address(0));
         return xb::Zero<bool>::get();
     }
     auto LowResFileInfo(int * a0, int * a1) const -> void override {
@@ -1557,13 +1585,13 @@ static uint32_t g2h_IVertexBuffer_0_6(x86b_thread *t, void *) {
     return 0;
 }
 static std::atomic<uint32_t> n_u_IVertexBuffer_0_7{0};
-static const xb::UnsupportedInfo u_IVertexBuffer_0_7 = {"IVertexBuffer", "Lock", "param 2 desc (VertexDesc_t &): pointer to VertexDesc_t with different layout", 7, 12, xb::RET_U32, false, &n_u_IVertexBuffer_0_7};
+static const xb::UnsupportedInfo u_IVertexBuffer_0_7 = {"IVertexBuffer", "Lock", "param 2 desc (VertexDesc_t &): mesh lock buffers need window storage", 7, 12, xb::RET_U32, false, &n_u_IVertexBuffer_0_7};
 static std::atomic<uint32_t> n_u_IVertexBuffer_0_8{0};
-static const xb::UnsupportedInfo u_IVertexBuffer_0_8 = {"IVertexBuffer", "Unlock", "param 1 desc (VertexDesc_t &): pointer to VertexDesc_t with different layout", 8, 8, xb::RET_NONE, false, &n_u_IVertexBuffer_0_8};
+static const xb::UnsupportedInfo u_IVertexBuffer_0_8 = {"IVertexBuffer", "Unlock", "param 1 desc (VertexDesc_t &): mesh lock buffers need window storage", 8, 8, xb::RET_NONE, false, &n_u_IVertexBuffer_0_8};
 static std::atomic<uint32_t> n_u_IVertexBuffer_0_9{0};
-static const xb::UnsupportedInfo u_IVertexBuffer_0_9 = {"IVertexBuffer", "Spew", "param 1 desc (const VertexDesc_t &): pointer to VertexDesc_t with different layout", 9, 8, xb::RET_NONE, false, &n_u_IVertexBuffer_0_9};
+static const xb::UnsupportedInfo u_IVertexBuffer_0_9 = {"IVertexBuffer", "Spew", "param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage", 9, 8, xb::RET_NONE, false, &n_u_IVertexBuffer_0_9};
 static std::atomic<uint32_t> n_u_IVertexBuffer_0_10{0};
-static const xb::UnsupportedInfo u_IVertexBuffer_0_10 = {"IVertexBuffer", "ValidateData", "param 1 desc (const VertexDesc_t &): pointer to VertexDesc_t with different layout", 10, 8, xb::RET_NONE, false, &n_u_IVertexBuffer_0_10};
+static const xb::UnsupportedInfo u_IVertexBuffer_0_10 = {"IVertexBuffer", "ValidateData", "param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage", 10, 8, xb::RET_NONE, false, &n_u_IVertexBuffer_0_10};
 static const xb::GuestSlot kSlots_IVertexBuffer_0[] = {
     {xb::g2h_unsupported, &u_IVertexBuffer_0_0, "IVertexBuffer::~"},
     {g2h_IVertexBuffer_0_1, nullptr, "IVertexBuffer::VertexCount"},
@@ -1580,7 +1608,7 @@ static const xb::GuestSlot kSlots_IVertexBuffer_0[] = {
 static const xb::GuestVTable kVT_IVertexBuffer[] = {{0, 11, kSlots_IVertexBuffer_0}};
 struct HP_IVertexBuffer final : public ::IVertexBuffer, public xb::HostProxy {
     explicit HP_IVertexBuffer(x86b_gptr g) : xb::HostProxy(g, &IF_IVertexBuffer) {}
-    ~HP_IVertexBuffer() override { host_proxy_destroyed(this, 6954971728859532854, -8171170710664431270); }
+    ~HP_IVertexBuffer() override { host_proxy_destroyed(this, 4395515984903377350, 3453171060053672321); }
     auto VertexCount() const -> int override {
         xb::Call c(this, 0, 1, "IVertexBuffer::VertexCount", false);
         x86b_value r = c.run(X86B_RET_U32);
@@ -1615,19 +1643,19 @@ struct HP_IVertexBuffer final : public ::IVertexBuffer, public xb::HostProxy {
         return (int)((int32_t)(r.u32));
     }
     auto Lock(int a0, bool a1, VertexDesc_t & a2) -> bool override {
-        xb::h2g_unsupported("IVertexBuffer", "Lock", "param 2 desc (VertexDesc_t &): pointer to VertexDesc_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IVertexBuffer", "Lock", "param 2 desc (VertexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
         return xb::Zero<bool>::get();
     }
     auto Unlock(int a0, VertexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IVertexBuffer", "Unlock", "param 1 desc (VertexDesc_t &): pointer to VertexDesc_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IVertexBuffer", "Unlock", "param 1 desc (VertexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
         return xb::Zero<void>::get();
     }
     auto Spew(int a0, const VertexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IVertexBuffer", "Spew", "param 1 desc (const VertexDesc_t &): pointer to VertexDesc_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IVertexBuffer", "Spew", "param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
         return xb::Zero<void>::get();
     }
     auto ValidateData(int a0, const VertexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IVertexBuffer", "ValidateData", "param 1 desc (const VertexDesc_t &): pointer to VertexDesc_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IVertexBuffer", "ValidateData", "param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
         return xb::Zero<void>::get();
     }
 };
@@ -1978,7 +2006,7 @@ static const xb::GuestSlot kSlots_IVideoMaterial_0[] = {
 static const xb::GuestVTable kVT_IVideoMaterial[] = {{0, 30, kSlots_IVideoMaterial_0}};
 struct HP_IVideoMaterial final : public ::IVideoMaterial, public xb::HostProxy {
     explicit HP_IVideoMaterial(x86b_gptr g) : xb::HostProxy(g, &IF_IVideoMaterial) {}
-    ~HP_IVideoMaterial() override { host_proxy_destroyed(this, -1657324662872371330, -8161648457722364065); }
+    ~HP_IVideoMaterial() override { host_proxy_destroyed(this, -56269706708934657, -3247064008058961); }
     auto GetVideoFileName() -> const char * override {
         xb::Call c(this, 0, 1, "IVideoMaterial::GetVideoFileName", false);
         x86b_value r = c.run(X86B_RET_U32);
@@ -2321,7 +2349,7 @@ static const xb::GuestSlot kSlots_IVideoRecorder_0[] = {
 static const xb::GuestVTable kVT_IVideoRecorder[] = {{0, 16, kSlots_IVideoRecorder_0}};
 struct HP_IVideoRecorder final : public ::IVideoRecorder, public xb::HostProxy {
     explicit HP_IVideoRecorder(x86b_gptr g) : xb::HostProxy(g, &IF_IVideoRecorder) {}
-    ~HP_IVideoRecorder() override { host_proxy_destroyed(this, -1657324662872371330, -8161648457722364065); }
+    ~HP_IVideoRecorder() override { host_proxy_destroyed(this, -56269706708934657, -3247064008058961); }
     auto EstimateMovieFileSize(size_t * a0, int a1, int a2, VideoFrameRate_t a3, float a4, VideoEncodeCodec_t a5, int a6, AudioEncodeSourceFormat_t a7, int a8) -> bool override {
         xb::h2g_unsupported("IVideoRecorder", "EstimateMovieFileSize", "param 0 pEstSize (size_t *): pointer to size_t with different width", __builtin_return_address(0));
         return xb::Zero<bool>::get();

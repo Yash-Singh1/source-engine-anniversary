@@ -562,13 +562,13 @@ static uint32_t g2h_IMesh_0_6(x86b_thread *t, void *) {
     return 0;
 }
 static std::atomic<uint32_t> n_u_IMesh_0_7{0};
-static const xb::UnsupportedInfo u_IMesh_0_7 = {"IMesh", "Lock", "param 2 desc (VertexDesc_t &): pointer to VertexDesc_t with different layout", 7, 12, xb::RET_U32, false, &n_u_IMesh_0_7};
+static const xb::UnsupportedInfo u_IMesh_0_7 = {"IMesh", "Lock", "param 2 desc (VertexDesc_t &): mesh lock buffers need window storage", 7, 12, xb::RET_U32, false, &n_u_IMesh_0_7};
 static std::atomic<uint32_t> n_u_IMesh_0_8{0};
-static const xb::UnsupportedInfo u_IMesh_0_8 = {"IMesh", "Unlock", "param 1 desc (VertexDesc_t &): pointer to VertexDesc_t with different layout", 8, 8, xb::RET_NONE, false, &n_u_IMesh_0_8};
+static const xb::UnsupportedInfo u_IMesh_0_8 = {"IMesh", "Unlock", "param 1 desc (VertexDesc_t &): mesh lock buffers need window storage", 8, 8, xb::RET_NONE, false, &n_u_IMesh_0_8};
 static std::atomic<uint32_t> n_u_IMesh_0_9{0};
-static const xb::UnsupportedInfo u_IMesh_0_9 = {"IMesh", "Spew", "param 1 desc (const VertexDesc_t &): pointer to VertexDesc_t with different layout", 9, 8, xb::RET_NONE, false, &n_u_IMesh_0_9};
+static const xb::UnsupportedInfo u_IMesh_0_9 = {"IMesh", "Spew", "param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage", 9, 8, xb::RET_NONE, false, &n_u_IMesh_0_9};
 static std::atomic<uint32_t> n_u_IMesh_0_10{0};
-static const xb::UnsupportedInfo u_IMesh_0_10 = {"IMesh", "ValidateData", "param 1 desc (const VertexDesc_t &): pointer to VertexDesc_t with different layout", 10, 8, xb::RET_NONE, false, &n_u_IMesh_0_10};
+static const xb::UnsupportedInfo u_IMesh_0_10 = {"IMesh", "ValidateData", "param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage", 10, 8, xb::RET_NONE, false, &n_u_IMesh_0_10};
 static uint32_t g2h_IMesh_0_11(x86b_thread *t, void *) {
     auto *self = xb::self<::IMesh>(t, 0, "IMesh::SetPrimitiveType", false);
     if (!self) return xb::bad_this(t, "IMesh::SetPrimitiveType", 4, xb::RET_NONE);
@@ -609,21 +609,21 @@ static uint32_t g2h_IMesh_0_14(x86b_thread *t, void *) {
     return 8;
 }
 static std::atomic<uint32_t> n_u_IMesh_0_15{0};
-static const xb::UnsupportedInfo u_IMesh_0_15 = {"IMesh", "CopyToMeshBuilder", "param 5 builder (CMeshBuilder &): pointer to CMeshBuilder with different layout", 15, 24, xb::RET_NONE, false, &n_u_IMesh_0_15};
+static const xb::UnsupportedInfo u_IMesh_0_15 = {"IMesh", "CopyToMeshBuilder", "param 5 builder (CMeshBuilder &): mesh builder holds locked buffers", 15, 24, xb::RET_NONE, false, &n_u_IMesh_0_15};
 static std::atomic<uint32_t> n_u_IMesh_0_16{0};
-static const xb::UnsupportedInfo u_IMesh_0_16 = {"IMesh", "Spew", "param 2 desc (const MeshDesc_t &): pointer to MeshDesc_t with different layout", 16, 12, xb::RET_NONE, false, &n_u_IMesh_0_16};
+static const xb::UnsupportedInfo u_IMesh_0_16 = {"IMesh", "Spew", "param 2 desc (const MeshDesc_t &): mesh lock buffers need window storage", 16, 12, xb::RET_NONE, false, &n_u_IMesh_0_16};
 static std::atomic<uint32_t> n_u_IMesh_0_17{0};
-static const xb::UnsupportedInfo u_IMesh_0_17 = {"IMesh", "ValidateData", "param 2 desc (const MeshDesc_t &): pointer to MeshDesc_t with different layout", 17, 12, xb::RET_NONE, false, &n_u_IMesh_0_17};
+static const xb::UnsupportedInfo u_IMesh_0_17 = {"IMesh", "ValidateData", "param 2 desc (const MeshDesc_t &): mesh lock buffers need window storage", 17, 12, xb::RET_NONE, false, &n_u_IMesh_0_17};
 static std::atomic<uint32_t> n_u_IMesh_0_18{0};
-static const xb::UnsupportedInfo u_IMesh_0_18 = {"IMesh", "LockMesh", "param 2 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout", 18, 12, xb::RET_NONE, false, &n_u_IMesh_0_18};
+static const xb::UnsupportedInfo u_IMesh_0_18 = {"IMesh", "LockMesh", "param 2 desc (MeshDesc_t &): mesh lock buffers need window storage", 18, 12, xb::RET_NONE, false, &n_u_IMesh_0_18};
 static std::atomic<uint32_t> n_u_IMesh_0_19{0};
-static const xb::UnsupportedInfo u_IMesh_0_19 = {"IMesh", "ModifyBegin", "param 4 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout", 19, 20, xb::RET_NONE, false, &n_u_IMesh_0_19};
+static const xb::UnsupportedInfo u_IMesh_0_19 = {"IMesh", "ModifyBegin", "param 4 desc (MeshDesc_t &): mesh lock buffers need window storage", 19, 20, xb::RET_NONE, false, &n_u_IMesh_0_19};
 static std::atomic<uint32_t> n_u_IMesh_0_20{0};
-static const xb::UnsupportedInfo u_IMesh_0_20 = {"IMesh", "ModifyEnd", "param 0 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout", 20, 4, xb::RET_NONE, false, &n_u_IMesh_0_20};
+static const xb::UnsupportedInfo u_IMesh_0_20 = {"IMesh", "ModifyEnd", "param 0 desc (MeshDesc_t &): mesh lock buffers need window storage", 20, 4, xb::RET_NONE, false, &n_u_IMesh_0_20};
 static std::atomic<uint32_t> n_u_IMesh_0_21{0};
-static const xb::UnsupportedInfo u_IMesh_0_21 = {"IMesh", "UnlockMesh", "param 2 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout", 21, 12, xb::RET_NONE, false, &n_u_IMesh_0_21};
+static const xb::UnsupportedInfo u_IMesh_0_21 = {"IMesh", "UnlockMesh", "param 2 desc (MeshDesc_t &): mesh lock buffers need window storage", 21, 12, xb::RET_NONE, false, &n_u_IMesh_0_21};
 static std::atomic<uint32_t> n_u_IMesh_0_22{0};
-static const xb::UnsupportedInfo u_IMesh_0_22 = {"IMesh", "ModifyBeginEx", "param 5 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout", 22, 24, xb::RET_NONE, false, &n_u_IMesh_0_22};
+static const xb::UnsupportedInfo u_IMesh_0_22 = {"IMesh", "ModifyBeginEx", "param 5 desc (MeshDesc_t &): mesh lock buffers need window storage", 22, 24, xb::RET_NONE, false, &n_u_IMesh_0_22};
 static uint32_t g2h_IMesh_0_23(x86b_thread *t, void *) {
     auto *self = xb::self<::IMesh>(t, 0, "IMesh::SetFlexMesh", false);
     if (!self) return xb::bad_this(t, "IMesh::SetFlexMesh", 8, xb::RET_NONE);
@@ -710,17 +710,17 @@ static uint32_t g2h_IMesh_4_6(x86b_thread *t, void *) {
     return 0;
 }
 static std::atomic<uint32_t> n_u_IMesh_4_7{0};
-static const xb::UnsupportedInfo u_IMesh_4_7 = {"IMesh", "Lock", "param 2 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout", 7, 12, xb::RET_U32, false, &n_u_IMesh_4_7};
+static const xb::UnsupportedInfo u_IMesh_4_7 = {"IMesh", "Lock", "param 2 desc (IndexDesc_t &): mesh lock buffers need window storage", 7, 12, xb::RET_U32, false, &n_u_IMesh_4_7};
 static std::atomic<uint32_t> n_u_IMesh_4_8{0};
-static const xb::UnsupportedInfo u_IMesh_4_8 = {"IMesh", "Unlock", "param 1 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout", 8, 8, xb::RET_NONE, false, &n_u_IMesh_4_8};
+static const xb::UnsupportedInfo u_IMesh_4_8 = {"IMesh", "Unlock", "param 1 desc (IndexDesc_t &): mesh lock buffers need window storage", 8, 8, xb::RET_NONE, false, &n_u_IMesh_4_8};
 static std::atomic<uint32_t> n_u_IMesh_4_9{0};
-static const xb::UnsupportedInfo u_IMesh_4_9 = {"IMesh", "ModifyBegin", "param 3 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout", 9, 16, xb::RET_NONE, false, &n_u_IMesh_4_9};
+static const xb::UnsupportedInfo u_IMesh_4_9 = {"IMesh", "ModifyBegin", "param 3 desc (IndexDesc_t &): mesh lock buffers need window storage", 9, 16, xb::RET_NONE, false, &n_u_IMesh_4_9};
 static std::atomic<uint32_t> n_u_IMesh_4_10{0};
-static const xb::UnsupportedInfo u_IMesh_4_10 = {"IMesh", "ModifyEnd", "param 0 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout", 10, 4, xb::RET_NONE, false, &n_u_IMesh_4_10};
+static const xb::UnsupportedInfo u_IMesh_4_10 = {"IMesh", "ModifyEnd", "param 0 desc (IndexDesc_t &): mesh lock buffers need window storage", 10, 4, xb::RET_NONE, false, &n_u_IMesh_4_10};
 static std::atomic<uint32_t> n_u_IMesh_4_11{0};
-static const xb::UnsupportedInfo u_IMesh_4_11 = {"IMesh", "Spew", "param 1 desc (const IndexDesc_t &): pointer to IndexDesc_t with different layout", 11, 8, xb::RET_NONE, false, &n_u_IMesh_4_11};
+static const xb::UnsupportedInfo u_IMesh_4_11 = {"IMesh", "Spew", "param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage", 11, 8, xb::RET_NONE, false, &n_u_IMesh_4_11};
 static std::atomic<uint32_t> n_u_IMesh_4_12{0};
-static const xb::UnsupportedInfo u_IMesh_4_12 = {"IMesh", "ValidateData", "param 1 desc (const IndexDesc_t &): pointer to IndexDesc_t with different layout", 12, 8, xb::RET_NONE, false, &n_u_IMesh_4_12};
+static const xb::UnsupportedInfo u_IMesh_4_12 = {"IMesh", "ValidateData", "param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage", 12, 8, xb::RET_NONE, false, &n_u_IMesh_4_12};
 static const xb::GuestSlot kSlots_IMesh_0[] = {
     {xb::g2h_unsupported, &u_IMesh_0_0, "IMesh::~"},
     {g2h_IMesh_0_1, nullptr, "IMesh::VertexCount"},
@@ -768,7 +768,7 @@ static const xb::GuestSlot kSlots_IMesh_1[] = {
 static const xb::GuestVTable kVT_IMesh[] = {{0, 27, kSlots_IMesh_0}, {4, 13, kSlots_IMesh_1}};
 struct HP_IMesh final : public ::IMesh, public xb::HostProxy {
     explicit HP_IMesh(x86b_gptr g) : xb::HostProxy(g, &IF_IMesh) {}
-    ~HP_IMesh() override { host_proxy_destroyed(this, 6954971728859532854, -8171170710664431270); }
+    ~HP_IMesh() override { host_proxy_destroyed(this, 4395515984903377350, 3453171060053672321); }
     auto SetPrimitiveType(MaterialPrimitiveType_t a0) -> void override {
         xb::Call c(this, 0, 11, "IMesh::SetPrimitiveType", false);
         c.u32((uint32_t)a0);
@@ -793,35 +793,35 @@ struct HP_IMesh final : public ::IMesh, public xb::HostProxy {
         c.run(X86B_RET_NONE);
     }
     auto CopyToMeshBuilder(int a0, int a1, int a2, int a3, int a4, CMeshBuilder & a5) -> void override {
-        xb::h2g_unsupported("IMesh", "CopyToMeshBuilder", "param 5 builder (CMeshBuilder &): pointer to CMeshBuilder with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IMesh", "CopyToMeshBuilder", "param 5 builder (CMeshBuilder &): mesh builder holds locked buffers", __builtin_return_address(0));
         return xb::Zero<void>::get();
     }
     auto Spew(int a0, int a1, const MeshDesc_t & a2) -> void override {
-        xb::h2g_unsupported("IMesh", "Spew", "param 2 desc (const MeshDesc_t &): pointer to MeshDesc_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IMesh", "Spew", "param 2 desc (const MeshDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
         return xb::Zero<void>::get();
     }
     auto ValidateData(int a0, int a1, const MeshDesc_t & a2) -> void override {
-        xb::h2g_unsupported("IMesh", "ValidateData", "param 2 desc (const MeshDesc_t &): pointer to MeshDesc_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IMesh", "ValidateData", "param 2 desc (const MeshDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
         return xb::Zero<void>::get();
     }
     auto LockMesh(int a0, int a1, MeshDesc_t & a2) -> void override {
-        xb::h2g_unsupported("IMesh", "LockMesh", "param 2 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IMesh", "LockMesh", "param 2 desc (MeshDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
         return xb::Zero<void>::get();
     }
     auto ModifyBegin(int a0, int a1, int a2, int a3, MeshDesc_t & a4) -> void override {
-        xb::h2g_unsupported("IMesh", "ModifyBegin", "param 4 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IMesh", "ModifyBegin", "param 4 desc (MeshDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
         return xb::Zero<void>::get();
     }
     auto ModifyEnd(MeshDesc_t & a0) -> void override {
-        xb::h2g_unsupported("IMesh", "ModifyEnd", "param 0 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IMesh", "ModifyEnd", "param 0 desc (MeshDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
         return xb::Zero<void>::get();
     }
     auto UnlockMesh(int a0, int a1, MeshDesc_t & a2) -> void override {
-        xb::h2g_unsupported("IMesh", "UnlockMesh", "param 2 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IMesh", "UnlockMesh", "param 2 desc (MeshDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
         return xb::Zero<void>::get();
     }
     auto ModifyBeginEx(bool a0, int a1, int a2, int a3, int a4, MeshDesc_t & a5) -> void override {
-        xb::h2g_unsupported("IMesh", "ModifyBeginEx", "param 5 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IMesh", "ModifyBeginEx", "param 5 desc (MeshDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
         return xb::Zero<void>::get();
     }
     auto SetFlexMesh(IMesh * a0, int a1) -> void override {
@@ -878,19 +878,19 @@ struct HP_IMesh final : public ::IMesh, public xb::HostProxy {
         return (int)((int32_t)(r.u32));
     }
     auto Lock(int a0, bool a1, VertexDesc_t & a2) -> bool override {
-        xb::h2g_unsupported("IMesh", "Lock", "param 2 desc (VertexDesc_t &): pointer to VertexDesc_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IMesh", "Lock", "param 2 desc (VertexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
         return xb::Zero<bool>::get();
     }
     auto Unlock(int a0, VertexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IMesh", "Unlock", "param 1 desc (VertexDesc_t &): pointer to VertexDesc_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IMesh", "Unlock", "param 1 desc (VertexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
         return xb::Zero<void>::get();
     }
     auto Spew(int a0, const VertexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IMesh", "Spew", "param 1 desc (const VertexDesc_t &): pointer to VertexDesc_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IMesh", "Spew", "param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
         return xb::Zero<void>::get();
     }
     auto ValidateData(int a0, const VertexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IMesh", "ValidateData", "param 1 desc (const VertexDesc_t &): pointer to VertexDesc_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IMesh", "ValidateData", "param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
         return xb::Zero<void>::get();
     }
     auto IndexCount() const -> int override {
@@ -911,27 +911,27 @@ struct HP_IMesh final : public ::IMesh, public xb::HostProxy {
         c.run(X86B_RET_NONE);
     }
     auto Lock(int a0, bool a1, IndexDesc_t & a2) -> bool override {
-        xb::h2g_unsupported("IMesh", "Lock", "param 2 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IMesh", "Lock", "param 2 desc (IndexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
         return xb::Zero<bool>::get();
     }
     auto Unlock(int a0, IndexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IMesh", "Unlock", "param 1 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IMesh", "Unlock", "param 1 desc (IndexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
         return xb::Zero<void>::get();
     }
     auto ModifyBegin(bool a0, int a1, int a2, IndexDesc_t & a3) -> void override {
-        xb::h2g_unsupported("IMesh", "ModifyBegin", "param 3 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IMesh", "ModifyBegin", "param 3 desc (IndexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
         return xb::Zero<void>::get();
     }
     auto ModifyEnd(IndexDesc_t & a0) -> void override {
-        xb::h2g_unsupported("IMesh", "ModifyEnd", "param 0 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IMesh", "ModifyEnd", "param 0 desc (IndexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
         return xb::Zero<void>::get();
     }
     auto Spew(int a0, const IndexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IMesh", "Spew", "param 1 desc (const IndexDesc_t &): pointer to IndexDesc_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IMesh", "Spew", "param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
         return xb::Zero<void>::get();
     }
     auto ValidateData(int a0, const IndexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IMesh", "ValidateData", "param 1 desc (const IndexDesc_t &): pointer to IndexDesc_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IMesh", "ValidateData", "param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
         return xb::Zero<void>::get();
     }
 };
@@ -1138,7 +1138,7 @@ static const xb::GuestSlot kSlots_INetworkStringTable_0[] = {
 static const xb::GuestVTable kVT_INetworkStringTable[] = {{0, 14, kSlots_INetworkStringTable_0}};
 struct HP_INetworkStringTable final : public ::INetworkStringTable, public xb::HostProxy {
     explicit HP_INetworkStringTable(x86b_gptr g) : xb::HostProxy(g, &IF_INetworkStringTable) {}
-    ~HP_INetworkStringTable() override { host_proxy_destroyed(this, 6963831661309955886, -8486189380882104485); }
+    ~HP_INetworkStringTable() override { host_proxy_destroyed(this, -56288338373570561, -5767924975684250713); }
     auto GetTableName() const -> const char * override {
         xb::Call c(this, 0, 1, "INetworkStringTable::GetTableName", false);
         x86b_value r = c.run(X86B_RET_U32);
@@ -1868,6 +1868,7 @@ static uint32_t g2h_IPhysics_0_6(x86b_thread *t, void *) {
     XB_TRY
         static_cast<::IPhysics *>(self)->DestroyEnvironment(p0);
     XB_CATCH(t, "IPhysics::DestroyEnvironment")
+    xb::retire_native((void *)static_cast<::IPhysicsEnvironment *>(p0), &IF_IPhysicsEnvironment);
     return 4;
 }
 static uint32_t g2h_IPhysics_0_7(x86b_thread *t, void *) {
@@ -1894,6 +1895,7 @@ static uint32_t g2h_IPhysics_0_9(x86b_thread *t, void *) {
     XB_TRY
         static_cast<::IPhysics *>(self)->DestroyObjectPairHash(p0);
     XB_CATCH(t, "IPhysics::DestroyObjectPairHash")
+    xb::retire_native((void *)static_cast<::IPhysicsObjectPairHash *>(p0), &IF_IPhysicsObjectPairHash);
     return 4;
 }
 static uint32_t g2h_IPhysics_0_10(x86b_thread *t, void *) {
@@ -2084,8 +2086,24 @@ static uint32_t g2h_IPhysicsCollision_0_14(x86b_thread *t, void *) {
     XB_CATCH(t, "IPhysicsCollision::ConvertConvexToCollide")
     return 8;
 }
-static std::atomic<uint32_t> n_u_IPhysicsCollision_0_15{0};
-static const xb::UnsupportedInfo u_IPhysicsCollision_0_15 = {"IPhysicsCollision", "ConvertConvexToCollideParams", "param 2 convertParams (const convertconvexparams_t &): pointer to convertconvexparams_t with different layout", 15, 12, xb::RET_U32, false, &n_u_IPhysicsCollision_0_15};
+static uint32_t g2h_IPhysicsCollision_0_15(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::ConvertConvexToCollideParams", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::ConvertConvexToCollideParams", 12, xb::RET_U32);
+    uint32_t *p0_g = xb::gptr<uint32_t>(xb::arg(t, 0));
+    size_t p0_n = p0_g ? (size_t)((int32_t)xb::arg(t, 1)) : 0;
+    xb::Temp<xb_id<CPhysConvex *>> p0(p0_n);
+    for (size_t i_ = 0; i_ < p0_n; ++i_) p0[i_] = (xb_id<CPhysConvex *>)xb::opaque_to_host(p0_g[i_], XB_TYPE("CPhysConvex"));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    alignas(16) unsigned char p2_raw[sizeof(convertconvexparams_t)] = {};
+    auto *p2_h = reinterpret_cast<convertconvexparams_t *>(p2_raw);
+    x86b_gptr p2_g = xb::arg(t, 2);
+    if (p2_g) fc_convertconvexparams_t_to_host(p2_g, p2_h);
+    XB_TRY
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsCollision *>(self)->ConvertConvexToCollideParams((p0_g ? p0.data() : nullptr), (int)p1, *p2_h)), XB_TYPE("CPhysCollide")));
+        for (size_t i_ = 0; i_ < p0_n; ++i_) p0_g[i_] = xb::opaque_to_guest((const void *)(p0[i_]), XB_TYPE("CPhysConvex"));
+    XB_CATCH(t, "IPhysicsCollision::ConvertConvexToCollideParams")
+    return 12;
+}
 static uint32_t g2h_IPhysicsCollision_0_16(x86b_thread *t, void *) {
     auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::DestroyCollide", false);
     if (!self) return xb::bad_this(t, "IPhysicsCollision::DestroyCollide", 4, xb::RET_NONE);
@@ -2244,14 +2262,82 @@ static uint32_t g2h_IPhysicsCollision_0_30(x86b_thread *t, void *) {
     XB_CATCH(t, "IPhysicsCollision::GetConvexesUsedInCollideable")
     return 12;
 }
-static std::atomic<uint32_t> n_u_IPhysicsCollision_0_31{0};
-static const xb::UnsupportedInfo u_IPhysicsCollision_0_31 = {"IPhysicsCollision", "TraceBox", "param 6 ptr (trace_t *): pointer to CGameTrace with different layout", 31, 28, xb::RET_NONE, false, &n_u_IPhysicsCollision_0_31};
-static std::atomic<uint32_t> n_u_IPhysicsCollision_0_32{0};
-static const xb::UnsupportedInfo u_IPhysicsCollision_0_32 = {"IPhysicsCollision", "TraceBox", "param 4 ptr (trace_t *): pointer to CGameTrace with different layout", 32, 20, xb::RET_NONE, false, &n_u_IPhysicsCollision_0_32};
-static std::atomic<uint32_t> n_u_IPhysicsCollision_0_33{0};
-static const xb::UnsupportedInfo u_IPhysicsCollision_0_33 = {"IPhysicsCollision", "TraceBox", "param 7 ptr (trace_t *): pointer to CGameTrace with different layout", 33, 32, xb::RET_NONE, false, &n_u_IPhysicsCollision_0_33};
-static std::atomic<uint32_t> n_u_IPhysicsCollision_0_34{0};
-static const xb::UnsupportedInfo u_IPhysicsCollision_0_34 = {"IPhysicsCollision", "TraceCollide", "param 7 ptr (trace_t *): pointer to CGameTrace with different layout", 34, 32, xb::RET_NONE, false, &n_u_IPhysicsCollision_0_34};
+static uint32_t g2h_IPhysicsCollision_0_31(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::TraceBox", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::TraceBox", 28, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
+    auto p1 = (uint32_t)(xb::arg(t, 1));
+    auto *p2 = xb::to_host<::IConvexInfo>(xb::arg(t, 2), IF_IConvexInfo);
+    auto p3 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 3), XB_TYPE("CPhysCollide"));
+    auto *p4 = xb::gptr<const Vector>(xb::arg(t, 4));
+    auto *p5 = xb::gptr<const QAngle>(xb::arg(t, 5));
+    alignas(16) unsigned char p6_raw[sizeof(trace_t)] = {};
+    auto *p6_h = reinterpret_cast<trace_t *>(p6_raw);
+    x86b_gptr p6_g = xb::arg(t, 6);
+    if (p6_g) fc_CGameTrace_to_host(p6_g, p6_h);
+    XB_TRY
+        static_cast<::IPhysicsCollision *>(self)->TraceBox(*p0, (unsigned int)p1, p2, p3, *p4, *p5, (p6_g ? p6_h : nullptr));
+        if (p6_g) fc_CGameTrace_to_guest(p6_h, p6_g);
+    XB_CATCH(t, "IPhysicsCollision::TraceBox")
+    return 28;
+}
+static uint32_t g2h_IPhysicsCollision_0_32(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::TraceBox", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::TraceBox", 20, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
+    auto p1 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 1), XB_TYPE("CPhysCollide"));
+    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
+    auto *p3 = xb::gptr<const QAngle>(xb::arg(t, 3));
+    alignas(16) unsigned char p4_raw[sizeof(trace_t)] = {};
+    auto *p4_h = reinterpret_cast<trace_t *>(p4_raw);
+    x86b_gptr p4_g = xb::arg(t, 4);
+    if (p4_g) fc_CGameTrace_to_host(p4_g, p4_h);
+    XB_TRY
+        static_cast<::IPhysicsCollision *>(self)->TraceBox(*p0, p1, *p2, *p3, (p4_g ? p4_h : nullptr));
+        if (p4_g) fc_CGameTrace_to_guest(p4_h, p4_g);
+    XB_CATCH(t, "IPhysicsCollision::TraceBox")
+    return 20;
+}
+static uint32_t g2h_IPhysicsCollision_0_33(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::TraceBox", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::TraceBox", 32, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
+    auto *p3 = xb::gptr<const Vector>(xb::arg(t, 3));
+    auto p4 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 4), XB_TYPE("CPhysCollide"));
+    auto *p5 = xb::gptr<const Vector>(xb::arg(t, 5));
+    auto *p6 = xb::gptr<const QAngle>(xb::arg(t, 6));
+    alignas(16) unsigned char p7_raw[sizeof(trace_t)] = {};
+    auto *p7_h = reinterpret_cast<trace_t *>(p7_raw);
+    x86b_gptr p7_g = xb::arg(t, 7);
+    if (p7_g) fc_CGameTrace_to_host(p7_g, p7_h);
+    XB_TRY
+        static_cast<::IPhysicsCollision *>(self)->TraceBox(*p0, *p1, *p2, *p3, p4, *p5, *p6, (p7_g ? p7_h : nullptr));
+        if (p7_g) fc_CGameTrace_to_guest(p7_h, p7_g);
+    XB_CATCH(t, "IPhysicsCollision::TraceBox")
+    return 32;
+}
+static uint32_t g2h_IPhysicsCollision_0_34(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::TraceCollide", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::TraceCollide", 32, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    auto p2 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 2), XB_TYPE("CPhysCollide"));
+    auto *p3 = xb::gptr<const QAngle>(xb::arg(t, 3));
+    auto p4 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 4), XB_TYPE("CPhysCollide"));
+    auto *p5 = xb::gptr<const Vector>(xb::arg(t, 5));
+    auto *p6 = xb::gptr<const QAngle>(xb::arg(t, 6));
+    alignas(16) unsigned char p7_raw[sizeof(trace_t)] = {};
+    auto *p7_h = reinterpret_cast<trace_t *>(p7_raw);
+    x86b_gptr p7_g = xb::arg(t, 7);
+    if (p7_g) fc_CGameTrace_to_host(p7_g, p7_h);
+    XB_TRY
+        static_cast<::IPhysicsCollision *>(self)->TraceCollide(*p0, *p1, p2, *p3, p4, *p5, *p6, (p7_g ? p7_h : nullptr));
+        if (p7_g) fc_CGameTrace_to_guest(p7_h, p7_g);
+    XB_CATCH(t, "IPhysicsCollision::TraceCollide")
+    return 32;
+}
 static uint32_t g2h_IPhysicsCollision_0_35(x86b_thread *t, void *) {
     auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::IsBoxIntersectingCone", false);
     if (!self) return xb::bad_this(t, "IPhysicsCollision::IsBoxIntersectingCone", 12, xb::RET_U32);
@@ -2301,6 +2387,7 @@ static uint32_t g2h_IPhysicsCollision_0_39(x86b_thread *t, void *) {
     XB_TRY
         static_cast<::IPhysicsCollision *>(self)->VPhysicsKeyParserDestroy(p0);
     XB_CATCH(t, "IPhysicsCollision::VPhysicsKeyParserDestroy")
+    xb::retire_native((void *)static_cast<::IVPhysicsKeyParser *>(p0), &IF_IVPhysicsKeyParser);
     return 4;
 }
 static std::atomic<uint32_t> n_u_IPhysicsCollision_0_40{0};
@@ -2331,6 +2418,7 @@ static uint32_t g2h_IPhysicsCollision_0_43(x86b_thread *t, void *) {
     XB_TRY
         static_cast<::IPhysicsCollision *>(self)->DestroyQueryModel(p0);
     XB_CATCH(t, "IPhysicsCollision::DestroyQueryModel")
+    xb::retire_native((void *)static_cast<::ICollisionQuery *>(p0), &IF_ICollisionQuery);
     return 4;
 }
 static uint32_t g2h_IPhysicsCollision_0_44(x86b_thread *t, void *) {
@@ -2421,7 +2509,7 @@ static const xb::GuestSlot kSlots_IPhysicsCollision_0[] = {
     {g2h_IPhysicsCollision_0_12, nullptr, "IPhysicsCollision::PolysoupAddTriangle"},
     {g2h_IPhysicsCollision_0_13, nullptr, "IPhysicsCollision::ConvertPolysoupToCollide"},
     {g2h_IPhysicsCollision_0_14, nullptr, "IPhysicsCollision::ConvertConvexToCollide"},
-    {xb::g2h_unsupported, &u_IPhysicsCollision_0_15, "IPhysicsCollision::ConvertConvexToCollideParams"},
+    {g2h_IPhysicsCollision_0_15, nullptr, "IPhysicsCollision::ConvertConvexToCollideParams"},
     {g2h_IPhysicsCollision_0_16, nullptr, "IPhysicsCollision::DestroyCollide"},
     {g2h_IPhysicsCollision_0_17, nullptr, "IPhysicsCollision::CollideSize"},
     {g2h_IPhysicsCollision_0_18, nullptr, "IPhysicsCollision::CollideWrite"},
@@ -2437,10 +2525,10 @@ static const xb::GuestSlot kSlots_IPhysicsCollision_0[] = {
     {g2h_IPhysicsCollision_0_28, nullptr, "IPhysicsCollision::CollideIndex"},
     {g2h_IPhysicsCollision_0_29, nullptr, "IPhysicsCollision::BBoxToCollide"},
     {g2h_IPhysicsCollision_0_30, nullptr, "IPhysicsCollision::GetConvexesUsedInCollideable"},
-    {xb::g2h_unsupported, &u_IPhysicsCollision_0_31, "IPhysicsCollision::TraceBox"},
-    {xb::g2h_unsupported, &u_IPhysicsCollision_0_32, "IPhysicsCollision::TraceBox"},
-    {xb::g2h_unsupported, &u_IPhysicsCollision_0_33, "IPhysicsCollision::TraceBox"},
-    {xb::g2h_unsupported, &u_IPhysicsCollision_0_34, "IPhysicsCollision::TraceCollide"},
+    {g2h_IPhysicsCollision_0_31, nullptr, "IPhysicsCollision::TraceBox"},
+    {g2h_IPhysicsCollision_0_32, nullptr, "IPhysicsCollision::TraceBox"},
+    {g2h_IPhysicsCollision_0_33, nullptr, "IPhysicsCollision::TraceBox"},
+    {g2h_IPhysicsCollision_0_34, nullptr, "IPhysicsCollision::TraceCollide"},
     {g2h_IPhysicsCollision_0_35, nullptr, "IPhysicsCollision::IsBoxIntersectingCone"},
     {g2h_IPhysicsCollision_0_36, nullptr, "IPhysicsCollision::VCollideLoad"},
     {g2h_IPhysicsCollision_0_37, nullptr, "IPhysicsCollision::VCollideUnload"},

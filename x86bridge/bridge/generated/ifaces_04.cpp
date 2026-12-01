@@ -542,7 +542,7 @@ static uint32_t g2h_IMDLCache_0_10(x86b_thread *t, void *) {
     return 4;
 }
 static std::atomic<uint32_t> n_u_IMDLCache_0_11{0};
-static const xb::UnsupportedInfo u_IMDLCache_0_11 = {"IMDLCache", "GetHardwareData", "return studiohwdata_t *: pointer to studiohwdata_t with different layout", 11, 4, xb::RET_U32, false, &n_u_IMDLCache_0_11};
+static const xb::UnsupportedInfo u_IMDLCache_0_11 = {"IMDLCache", "GetHardwareData", "return studiohwdata_t *: returns a pointer to studiohwdata_t (different layout)", 11, 4, xb::RET_U32, false, &n_u_IMDLCache_0_11};
 static uint32_t g2h_IMDLCache_0_12(x86b_thread *t, void *) {
     auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::GetVCollide", false);
     if (!self) return xb::bad_this(t, "IMDLCache::GetVCollide", 4, xb::RET_U32);
@@ -1724,8 +1724,19 @@ static uint32_t g2h_IMatRenderContext_0_83(x86b_thread *t, void *) {
     XB_CATCH(t, "IMatRenderContext::SetFlashlightMode")
     return 4;
 }
-static std::atomic<uint32_t> n_u_IMatRenderContext_0_84{0};
-static const xb::UnsupportedInfo u_IMatRenderContext_0_84 = {"IMatRenderContext", "SetFlashlightState", "param 0 state (const FlashlightState_t &): pointer to FlashlightState_t with different layout", 84, 8, xb::RET_NONE, false, &n_u_IMatRenderContext_0_84};
+static uint32_t g2h_IMatRenderContext_0_84(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMatRenderContext>(t, 0, "IMatRenderContext::SetFlashlightState", false);
+    if (!self) return xb::bad_this(t, "IMatRenderContext::SetFlashlightState", 8, xb::RET_NONE);
+    alignas(16) unsigned char p0_raw[sizeof(FlashlightState_t)] = {};
+    auto *p0_h = reinterpret_cast<FlashlightState_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_FlashlightState_t_to_host(p0_g, p0_h);
+    auto *p1 = xb::gptr<const VMatrix>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IMatRenderContext *>(self)->SetFlashlightState(*p0_h, *p1);
+    XB_CATCH(t, "IMatRenderContext::SetFlashlightState")
+    return 8;
+}
 static uint32_t g2h_IMatRenderContext_0_85(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatRenderContext>(t, 0, "IMatRenderContext::GetHeightClipMode", false);
     if (!self) return xb::bad_this(t, "IMatRenderContext::GetHeightClipMode", 0, xb::RET_U32);
@@ -2221,8 +2232,20 @@ static uint32_t g2h_IMatRenderContext_0_134(x86b_thread *t, void *) {
     XB_CATCH(t, "IMatRenderContext::GetFlexMesh")
     return 0;
 }
-static std::atomic<uint32_t> n_u_IMatRenderContext_0_135{0};
-static const xb::UnsupportedInfo u_IMatRenderContext_0_135 = {"IMatRenderContext", "SetFlashlightStateEx", "param 0 state (const FlashlightState_t &): pointer to FlashlightState_t with different layout", 135, 12, xb::RET_NONE, false, &n_u_IMatRenderContext_0_135};
+static uint32_t g2h_IMatRenderContext_0_135(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMatRenderContext>(t, 0, "IMatRenderContext::SetFlashlightStateEx", false);
+    if (!self) return xb::bad_this(t, "IMatRenderContext::SetFlashlightStateEx", 12, xb::RET_NONE);
+    alignas(16) unsigned char p0_raw[sizeof(FlashlightState_t)] = {};
+    auto *p0_h = reinterpret_cast<FlashlightState_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_FlashlightState_t_to_host(p0_g, p0_h);
+    auto *p1 = xb::gptr<const VMatrix>(xb::arg(t, 1));
+    auto *p2 = xb::to_host<::ITexture>(xb::arg(t, 2), IF_ITexture);
+    XB_TRY
+        static_cast<::IMatRenderContext *>(self)->SetFlashlightStateEx(*p0_h, *p1, p2);
+    XB_CATCH(t, "IMatRenderContext::SetFlashlightStateEx")
+    return 12;
+}
 static uint32_t g2h_IMatRenderContext_0_136(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatRenderContext>(t, 0, "IMatRenderContext::GetLocalCubemap", false);
     if (!self) return xb::bad_this(t, "IMatRenderContext::GetLocalCubemap", 0, xb::RET_U32);
@@ -2868,7 +2891,7 @@ static const xb::GuestSlot kSlots_IMatRenderContext_0[] = {
     {g2h_IMatRenderContext_0_81, nullptr, "IMatRenderContext::EndOcclusionQueryDrawing"},
     {g2h_IMatRenderContext_0_82, nullptr, "IMatRenderContext::OcclusionQuery_GetNumPixelsRendered"},
     {g2h_IMatRenderContext_0_83, nullptr, "IMatRenderContext::SetFlashlightMode"},
-    {xb::g2h_unsupported, &u_IMatRenderContext_0_84, "IMatRenderContext::SetFlashlightState"},
+    {g2h_IMatRenderContext_0_84, nullptr, "IMatRenderContext::SetFlashlightState"},
     {g2h_IMatRenderContext_0_85, nullptr, "IMatRenderContext::GetHeightClipMode"},
     {g2h_IMatRenderContext_0_86, nullptr, "IMatRenderContext::ComputePixelDiameterOfSphere"},
     {g2h_IMatRenderContext_0_87, nullptr, "IMatRenderContext::EnableUserClipTransformOverride"},
@@ -2919,7 +2942,7 @@ static const xb::GuestSlot kSlots_IMatRenderContext_0[] = {
     {g2h_IMatRenderContext_0_132, nullptr, "IMatRenderContext::DisableAllLocalLights"},
     {g2h_IMatRenderContext_0_133, nullptr, "IMatRenderContext::CompareMaterialCombos"},
     {g2h_IMatRenderContext_0_134, nullptr, "IMatRenderContext::GetFlexMesh"},
-    {xb::g2h_unsupported, &u_IMatRenderContext_0_135, "IMatRenderContext::SetFlashlightStateEx"},
+    {g2h_IMatRenderContext_0_135, nullptr, "IMatRenderContext::SetFlashlightStateEx"},
     {g2h_IMatRenderContext_0_136, nullptr, "IMatRenderContext::GetLocalCubemap"},
     {g2h_IMatRenderContext_0_137, nullptr, "IMatRenderContext::ClearBuffersObeyStencil"},
     {g2h_IMatRenderContext_0_138, nullptr, "IMatRenderContext::EnableClipping"},
@@ -3485,8 +3508,12 @@ struct HP_IMatRenderContext final : public ::IMatRenderContext, public xb::HostP
         c.run(X86B_RET_NONE);
     }
     auto SetFlashlightState(const FlashlightState_t & a0, const VMatrix & a1) -> void override {
-        xb::h2g_unsupported("IMatRenderContext", "SetFlashlightState", "param 0 state (const FlashlightState_t &): pointer to FlashlightState_t with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
+        xb::Call c(this, 0, 84, "IMatRenderContext::SetFlashlightState", false);
+        x86b_gptr a0_g = (&a0) ? xb::Scratch::alloc(132, 8) : 0;
+        if (a0_g) fc_FlashlightState_t_to_guest((&a0), a0_g);
+        c.u32(a0_g);
+        c.ptr(c.in((const void *)&a1, sizeof(const VMatrix) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
     }
     auto GetHeightClipMode() -> MaterialHeightClipMode_t override {
         xb::Call c(this, 0, 85, "IMatRenderContext::GetHeightClipMode", false);
@@ -3800,8 +3827,13 @@ struct HP_IMatRenderContext final : public ::IMatRenderContext, public xb::HostP
         return xb::to_host<::IMesh>(r.u32, IF_IMesh);
     }
     auto SetFlashlightStateEx(const FlashlightState_t & a0, const VMatrix & a1, ITexture * a2) -> void override {
-        xb::h2g_unsupported("IMatRenderContext", "SetFlashlightStateEx", "param 0 state (const FlashlightState_t &): pointer to FlashlightState_t with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
+        xb::Call c(this, 0, 135, "IMatRenderContext::SetFlashlightStateEx", false);
+        x86b_gptr a0_g = (&a0) ? xb::Scratch::alloc(132, 8) : 0;
+        if (a0_g) fc_FlashlightState_t_to_guest((&a0), a0_g);
+        c.u32(a0_g);
+        c.ptr(c.in((const void *)&a1, sizeof(const VMatrix) * (size_t)(1)));
+        c.u32(xb::to_guest(const_cast<::ITexture *>(static_cast<const ::ITexture *>(a2)), IF_ITexture));
+        c.run(X86B_RET_NONE);
     }
     auto GetLocalCubemap() -> ITexture * override {
         xb::Call c(this, 0, 136, "IMatRenderContext::GetLocalCubemap", false);
@@ -5210,10 +5242,32 @@ static uint32_t g2h_IMatSystemSurface_0_105(x86b_thread *t, void *) {
     XB_CATCH(t, "IMatSystemSurface::SetWorkspaceInsets")
     return 16;
 }
-static std::atomic<uint32_t> n_u_IMatSystemSurface_0_106{0};
-static const xb::UnsupportedInfo u_IMatSystemSurface_0_106 = {"IMatSystemSurface", "DrawGetUnicodeCharRenderInfo", "param 1 info (vgui::CharRenderInfo &): pointer to vgui::CharRenderInfo with different layout", 106, 8, xb::RET_U32, false, &n_u_IMatSystemSurface_0_106};
-static std::atomic<uint32_t> n_u_IMatSystemSurface_0_107{0};
-static const xb::UnsupportedInfo u_IMatSystemSurface_0_107 = {"IMatSystemSurface", "DrawRenderCharFromInfo", "param 0 info (const vgui::CharRenderInfo &): pointer to vgui::CharRenderInfo with different layout", 107, 4, xb::RET_NONE, false, &n_u_IMatSystemSurface_0_107};
+static uint32_t g2h_IMatSystemSurface_0_106(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::DrawGetUnicodeCharRenderInfo", false);
+    if (!self) return xb::bad_this(t, "IMatSystemSurface::DrawGetUnicodeCharRenderInfo", 8, xb::RET_U32);
+    auto p0 = (wchar_t)(uint16_t)(xb::arg(t, 0));
+    alignas(16) unsigned char p1_raw[sizeof(vgui::CharRenderInfo)] = {};
+    auto *p1_h = reinterpret_cast<vgui::CharRenderInfo *>(p1_raw);
+    x86b_gptr p1_g = xb::arg(t, 1);
+    if (p1_g) fc_vgui__CharRenderInfo_to_host(p1_g, p1_h);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::vgui::ISurface *>(self)->DrawGetUnicodeCharRenderInfo((wchar_t)p0, *p1_h)) ? 1u : 0u);
+        if (p1_g) fc_vgui__CharRenderInfo_to_guest(p1_h, p1_g);
+    XB_CATCH(t, "IMatSystemSurface::DrawGetUnicodeCharRenderInfo")
+    return 8;
+}
+static uint32_t g2h_IMatSystemSurface_0_107(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::DrawRenderCharFromInfo", false);
+    if (!self) return xb::bad_this(t, "IMatSystemSurface::DrawRenderCharFromInfo", 4, xb::RET_NONE);
+    alignas(16) unsigned char p0_raw[sizeof(vgui::CharRenderInfo)] = {};
+    auto *p0_h = reinterpret_cast<vgui::CharRenderInfo *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_vgui__CharRenderInfo_to_host(p0_g, p0_h);
+    XB_TRY
+        static_cast<::vgui::ISurface *>(self)->DrawRenderCharFromInfo(*p0_h);
+    XB_CATCH(t, "IMatSystemSurface::DrawRenderCharFromInfo")
+    return 4;
+}
 static uint32_t g2h_IMatSystemSurface_0_108(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::DrawSetAlphaMultiplier", false);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::DrawSetAlphaMultiplier", 4, xb::RET_NONE);
@@ -6013,8 +6067,8 @@ static const xb::GuestSlot kSlots_IMatSystemSurface_0[] = {
     {g2h_IMatSystemSurface_0_103, nullptr, "IMatSystemSurface::GetTitle"},
     {g2h_IMatSystemSurface_0_104, nullptr, "IMatSystemSurface::IsCursorLocked"},
     {g2h_IMatSystemSurface_0_105, nullptr, "IMatSystemSurface::SetWorkspaceInsets"},
-    {xb::g2h_unsupported, &u_IMatSystemSurface_0_106, "IMatSystemSurface::DrawGetUnicodeCharRenderInfo"},
-    {xb::g2h_unsupported, &u_IMatSystemSurface_0_107, "IMatSystemSurface::DrawRenderCharFromInfo"},
+    {g2h_IMatSystemSurface_0_106, nullptr, "IMatSystemSurface::DrawGetUnicodeCharRenderInfo"},
+    {g2h_IMatSystemSurface_0_107, nullptr, "IMatSystemSurface::DrawRenderCharFromInfo"},
     {g2h_IMatSystemSurface_0_108, nullptr, "IMatSystemSurface::DrawSetAlphaMultiplier"},
     {g2h_IMatSystemSurface_0_109, nullptr, "IMatSystemSurface::DrawGetAlphaMultiplier"},
     {g2h_IMatSystemSurface_0_110, nullptr, "IMatSystemSurface::SetAllowHTMLJavaScript"},
@@ -6990,7 +7044,7 @@ const xb::IfaceInfo IF_IMaterial = {"IMaterial", 4, 1, kVT_IMaterial, make_host_
 // ==== IMaterialProxy (h2g) ========================================
 struct HP_IMaterialProxy final : public ::IMaterialProxy, public xb::HostProxy {
     explicit HP_IMaterialProxy(x86b_gptr g) : xb::HostProxy(g, &IF_IMaterialProxy) {}
-    ~HP_IMaterialProxy() override { host_proxy_destroyed(this, 6954698018209629994, -8486259750726247845); }
+    ~HP_IMaterialProxy() override { host_proxy_destroyed(this, -6973817372460381185, 2590755382822736035); }
     auto Init(IMaterial * a0, KeyValues * a1) -> bool override {
         xb::Call c(this, 0, 0, "IMaterialProxy::Init", false);
         c.u32(xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>(a0)), IF_IMaterial));
@@ -7007,6 +7061,8 @@ struct HP_IMaterialProxy final : public ::IMaterialProxy, public xb::HostProxy {
     auto Release() -> void override {
         xb::Call c(this, 0, 2, "IMaterialProxy::Release", false);
         c.run(X86B_RET_NONE);
+        auto keep_ = 0; (void)keep_;
+        xb::retire_guest(guest_, &IF_IMaterialProxy);
     }
     auto GetMaterial() -> IMaterial * override {
         xb::Call c(this, 0, 3, "IMaterialProxy::GetMaterial", false);
@@ -7943,8 +7999,19 @@ static uint32_t g2h_IMaterialSystem_0_93(x86b_thread *t, void *) {
     XB_CATCH(t, "IMaterialSystem::GetNumSortIDs")
     return 0;
 }
-static std::atomic<uint32_t> n_u_IMaterialSystem_0_94{0};
-static const xb::UnsupportedInfo u_IMaterialSystem_0_94 = {"IMaterialSystem", "GetSortInfo", "param 0 sortInfoArray (MaterialSystem_SortInfo_t *): pointer to MaterialSystem_SortInfo_t with different layout", 94, 4, xb::RET_NONE, false, &n_u_IMaterialSystem_0_94};
+static uint32_t g2h_IMaterialSystem_0_94(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::GetSortInfo", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystem::GetSortInfo", 4, xb::RET_NONE);
+    alignas(16) unsigned char p0_raw[sizeof(MaterialSystem_SortInfo_t)] = {};
+    auto *p0_h = reinterpret_cast<MaterialSystem_SortInfo_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_MaterialSystem_SortInfo_t_to_host(p0_g, p0_h);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->GetSortInfo((p0_g ? p0_h : nullptr));
+        if (p0_g) fc_MaterialSystem_SortInfo_t_to_guest(p0_h, p0_g);
+    XB_CATCH(t, "IMaterialSystem::GetSortInfo")
+    return 4;
+}
 static uint32_t g2h_IMaterialSystem_0_95(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::GetLightmapPageSize", false);
     if (!self) return xb::bad_this(t, "IMaterialSystem::GetLightmapPageSize", 12, xb::RET_NONE);
@@ -8314,7 +8381,7 @@ static const xb::GuestSlot kSlots_IMaterialSystem_0[] = {
     {g2h_IMaterialSystem_0_91, nullptr, "IMaterialSystem::AllocateWhiteLightmap"},
     {g2h_IMaterialSystem_0_92, nullptr, "IMaterialSystem::UpdateLightmap"},
     {g2h_IMaterialSystem_0_93, nullptr, "IMaterialSystem::GetNumSortIDs"},
-    {xb::g2h_unsupported, &u_IMaterialSystem_0_94, "IMaterialSystem::GetSortInfo"},
+    {g2h_IMaterialSystem_0_94, nullptr, "IMaterialSystem::GetSortInfo"},
     {g2h_IMaterialSystem_0_95, nullptr, "IMaterialSystem::GetLightmapPageSize"},
     {g2h_IMaterialSystem_0_96, nullptr, "IMaterialSystem::ResetMaterialLightmapPageInfo"},
     {g2h_IMaterialSystem_0_97, nullptr, "IMaterialSystem::ClearBuffers"},
@@ -9896,8 +9963,19 @@ static uint32_t g2h_IMaterialSystemStub_0_93(x86b_thread *t, void *) {
     XB_CATCH(t, "IMaterialSystemStub::GetNumSortIDs")
     return 0;
 }
-static std::atomic<uint32_t> n_u_IMaterialSystemStub_0_94{0};
-static const xb::UnsupportedInfo u_IMaterialSystemStub_0_94 = {"IMaterialSystemStub", "GetSortInfo", "param 0 sortInfoArray (MaterialSystem_SortInfo_t *): pointer to MaterialSystem_SortInfo_t with different layout", 94, 4, xb::RET_NONE, false, &n_u_IMaterialSystemStub_0_94};
+static uint32_t g2h_IMaterialSystemStub_0_94(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetSortInfo", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetSortInfo", 4, xb::RET_NONE);
+    alignas(16) unsigned char p0_raw[sizeof(MaterialSystem_SortInfo_t)] = {};
+    auto *p0_h = reinterpret_cast<MaterialSystem_SortInfo_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_MaterialSystem_SortInfo_t_to_host(p0_g, p0_h);
+    XB_TRY
+        static_cast<::IMaterialSystem *>(self)->GetSortInfo((p0_g ? p0_h : nullptr));
+        if (p0_g) fc_MaterialSystem_SortInfo_t_to_guest(p0_h, p0_g);
+    XB_CATCH(t, "IMaterialSystemStub::GetSortInfo")
+    return 4;
+}
 static uint32_t g2h_IMaterialSystemStub_0_95(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetLightmapPageSize", false);
     if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetLightmapPageSize", 12, xb::RET_NONE);
@@ -10276,7 +10354,7 @@ static const xb::GuestSlot kSlots_IMaterialSystemStub_0[] = {
     {g2h_IMaterialSystemStub_0_91, nullptr, "IMaterialSystemStub::AllocateWhiteLightmap"},
     {g2h_IMaterialSystemStub_0_92, nullptr, "IMaterialSystemStub::UpdateLightmap"},
     {g2h_IMaterialSystemStub_0_93, nullptr, "IMaterialSystemStub::GetNumSortIDs"},
-    {xb::g2h_unsupported, &u_IMaterialSystemStub_0_94, "IMaterialSystemStub::GetSortInfo"},
+    {g2h_IMaterialSystemStub_0_94, nullptr, "IMaterialSystemStub::GetSortInfo"},
     {g2h_IMaterialSystemStub_0_95, nullptr, "IMaterialSystemStub::GetLightmapPageSize"},
     {g2h_IMaterialSystemStub_0_96, nullptr, "IMaterialSystemStub::ResetMaterialLightmapPageInfo"},
     {g2h_IMaterialSystemStub_0_97, nullptr, "IMaterialSystemStub::ClearBuffers"},

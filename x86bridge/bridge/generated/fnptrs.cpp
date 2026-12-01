@@ -304,34 +304,8 @@ static uint32_t fp_11_stub(x86b_thread *t, void *ctx_) {
 void *fp_11_to_host(x86b_gptr g) { return xb::fnptr_to_host(g, fp_11::slots, fp_11::table, "fnptr pfnStringChanged"); }
 x86b_gptr fp_11_to_guest(void *f) { return xb::fnptr_to_guest(f, fp_11::slots, fp_11::table, fp_11_stub, "fnptr pfnStringChanged"); }
 
-// ---- void (*)(const char *, void *, void *): h2g ok, g2h ok
-namespace fp_12 {
-using F = xb_id<DynamicResourceCallback_t>;
-static std::atomic<x86b_gptr> slots[32];
-template <int N> static xb_id<void> tramp(const char * a0, void * a1, void * a2) {
-    xb::Call c(slots[N].load(), false, "fnptr DynamicResourceCallback_t");
-    c.ptr(c.str(a0));
-    c.u32(xb::opaque_to_guest((const void *)a1, nullptr));
-    c.u32(xb::opaque_to_guest((const void *)a2, nullptr));
-    x86b_value r = c.run(X86B_RET_NONE); (void)r;
-}
-static void *const table[32] = {(void *)&tramp<0>, (void *)&tramp<1>, (void *)&tramp<2>, (void *)&tramp<3>, (void *)&tramp<4>, (void *)&tramp<5>, (void *)&tramp<6>, (void *)&tramp<7>, (void *)&tramp<8>, (void *)&tramp<9>, (void *)&tramp<10>, (void *)&tramp<11>, (void *)&tramp<12>, (void *)&tramp<13>, (void *)&tramp<14>, (void *)&tramp<15>, (void *)&tramp<16>, (void *)&tramp<17>, (void *)&tramp<18>, (void *)&tramp<19>, (void *)&tramp<20>, (void *)&tramp<21>, (void *)&tramp<22>, (void *)&tramp<23>, (void *)&tramp<24>, (void *)&tramp<25>, (void *)&tramp<26>, (void *)&tramp<27>, (void *)&tramp<28>, (void *)&tramp<29>, (void *)&tramp<30>, (void *)&tramp<31>};
-} // namespace
-static uint32_t fp_12_stub(x86b_thread *t, void *ctx_) {
-    auto f_ = (fp_12::F)ctx_;
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto p1 = (void *)xb::opaque_to_host(xb::arg(t, 1), nullptr);
-    auto p2 = (void *)xb::opaque_to_host(xb::arg(t, 2), nullptr);
-    XB_TRY
-        f_((const char *)p0, p1, p2);
-    XB_CATCH(t, "fnptr DynamicResourceCallback_t")
-    return 0;
-}
-void *fp_12_to_host(x86b_gptr g) { return xb::fnptr_to_host(g, fp_12::slots, fp_12::table, "fnptr DynamicResourceCallback_t"); }
-x86b_gptr fp_12_to_guest(void *f) { return xb::fnptr_to_guest(f, fp_12::slots, fp_12::table, fp_12_stub, "fnptr DynamicResourceCallback_t"); }
-
 // ---- void (*)(void *, void *, const void *, int, LoaderError_t): h2g ok, g2h ok
-namespace fp_13 {
+namespace fp_12 {
 using F = xb_id<QueuedLoaderCallback_t>;
 static std::atomic<x86b_gptr> slots[32];
 template <int N> static xb_id<void> tramp(void * a0, void * a1, const void * a2, int a3, LoaderError_t a4) {
@@ -345,8 +319,8 @@ template <int N> static xb_id<void> tramp(void * a0, void * a1, const void * a2,
 }
 static void *const table[32] = {(void *)&tramp<0>, (void *)&tramp<1>, (void *)&tramp<2>, (void *)&tramp<3>, (void *)&tramp<4>, (void *)&tramp<5>, (void *)&tramp<6>, (void *)&tramp<7>, (void *)&tramp<8>, (void *)&tramp<9>, (void *)&tramp<10>, (void *)&tramp<11>, (void *)&tramp<12>, (void *)&tramp<13>, (void *)&tramp<14>, (void *)&tramp<15>, (void *)&tramp<16>, (void *)&tramp<17>, (void *)&tramp<18>, (void *)&tramp<19>, (void *)&tramp<20>, (void *)&tramp<21>, (void *)&tramp<22>, (void *)&tramp<23>, (void *)&tramp<24>, (void *)&tramp<25>, (void *)&tramp<26>, (void *)&tramp<27>, (void *)&tramp<28>, (void *)&tramp<29>, (void *)&tramp<30>, (void *)&tramp<31>};
 } // namespace
-static uint32_t fp_13_stub(x86b_thread *t, void *ctx_) {
-    auto f_ = (fp_13::F)ctx_;
+static uint32_t fp_12_stub(x86b_thread *t, void *ctx_) {
+    auto f_ = (fp_12::F)ctx_;
     auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
     auto p1 = (void *)xb::opaque_to_host(xb::arg(t, 1), nullptr);
     auto p2 = (const void *)xb::opaque_to_host(xb::arg(t, 2), nullptr);
@@ -357,7 +331,33 @@ static uint32_t fp_13_stub(x86b_thread *t, void *ctx_) {
     XB_CATCH(t, "fnptr QueuedLoaderCallback_t")
     return 0;
 }
-void *fp_13_to_host(x86b_gptr g) { return xb::fnptr_to_host(g, fp_13::slots, fp_13::table, "fnptr QueuedLoaderCallback_t"); }
-x86b_gptr fp_13_to_guest(void *f) { return xb::fnptr_to_guest(f, fp_13::slots, fp_13::table, fp_13_stub, "fnptr QueuedLoaderCallback_t"); }
+void *fp_12_to_host(x86b_gptr g) { return xb::fnptr_to_host(g, fp_12::slots, fp_12::table, "fnptr QueuedLoaderCallback_t"); }
+x86b_gptr fp_12_to_guest(void *f) { return xb::fnptr_to_guest(f, fp_12::slots, fp_12::table, fp_12_stub, "fnptr QueuedLoaderCallback_t"); }
+
+// ---- void (*)(const char *, void *, void *): h2g ok, g2h ok
+namespace fp_13 {
+using F = xb_id<DynamicResourceCallback_t>;
+static std::atomic<x86b_gptr> slots[32];
+template <int N> static xb_id<void> tramp(const char * a0, void * a1, void * a2) {
+    xb::Call c(slots[N].load(), false, "fnptr DynamicResourceCallback_t");
+    c.ptr(c.str(a0));
+    c.u32(xb::opaque_to_guest((const void *)a1, nullptr));
+    c.u32(xb::opaque_to_guest((const void *)a2, nullptr));
+    x86b_value r = c.run(X86B_RET_NONE); (void)r;
+}
+static void *const table[32] = {(void *)&tramp<0>, (void *)&tramp<1>, (void *)&tramp<2>, (void *)&tramp<3>, (void *)&tramp<4>, (void *)&tramp<5>, (void *)&tramp<6>, (void *)&tramp<7>, (void *)&tramp<8>, (void *)&tramp<9>, (void *)&tramp<10>, (void *)&tramp<11>, (void *)&tramp<12>, (void *)&tramp<13>, (void *)&tramp<14>, (void *)&tramp<15>, (void *)&tramp<16>, (void *)&tramp<17>, (void *)&tramp<18>, (void *)&tramp<19>, (void *)&tramp<20>, (void *)&tramp<21>, (void *)&tramp<22>, (void *)&tramp<23>, (void *)&tramp<24>, (void *)&tramp<25>, (void *)&tramp<26>, (void *)&tramp<27>, (void *)&tramp<28>, (void *)&tramp<29>, (void *)&tramp<30>, (void *)&tramp<31>};
+} // namespace
+static uint32_t fp_13_stub(x86b_thread *t, void *ctx_) {
+    auto f_ = (fp_13::F)ctx_;
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    auto p1 = (void *)xb::opaque_to_host(xb::arg(t, 1), nullptr);
+    auto p2 = (void *)xb::opaque_to_host(xb::arg(t, 2), nullptr);
+    XB_TRY
+        f_((const char *)p0, p1, p2);
+    XB_CATCH(t, "fnptr DynamicResourceCallback_t")
+    return 0;
+}
+void *fp_13_to_host(x86b_gptr g) { return xb::fnptr_to_host(g, fp_13::slots, fp_13::table, "fnptr DynamicResourceCallback_t"); }
+x86b_gptr fp_13_to_guest(void *f) { return xb::fnptr_to_guest(f, fp_13::slots, fp_13::table, fp_13_stub, "fnptr DynamicResourceCallback_t"); }
 
 } // namespace xbgen

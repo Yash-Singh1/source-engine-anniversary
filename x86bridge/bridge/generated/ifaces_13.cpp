@@ -1073,7 +1073,7 @@ static const xb::GuestSlot kSlots_vgui__IImage_0[] = {
 static const xb::GuestVTable kVT_vgui__IImage[] = {{0, 12, kSlots_vgui__IImage_0}};
 struct HP_vgui__IImage final : public ::vgui::IImage, public xb::HostProxy {
     explicit HP_vgui__IImage(x86b_gptr g) : xb::HostProxy(g, &IF_vgui__IImage) {}
-    ~HP_vgui__IImage() override { host_proxy_destroyed(this, -1657324662872371394, -8161648732600271009); }
+    ~HP_vgui__IImage() override { host_proxy_destroyed(this, -56269706776043521, -3247064008058961); }
     auto Paint() -> void override {
         xb::Call c(this, 0, 0, "vgui::IImage::Paint", false);
         c.run(X86B_RET_NONE);
@@ -1403,12 +1403,48 @@ static uint32_t g2h_vgui__IInput_0_29(x86b_thread *t, void *) {
     XB_CATCH(t, "vgui::IInput::GetIMELanguageShortCode")
     return 8;
 }
-static std::atomic<uint32_t> n_u_vgui__IInput_0_30{0};
-static const xb::UnsupportedInfo u_vgui__IInput_0_30 = {"vgui::IInput", "GetIMELanguageList", "param 0 dest (vgui::IInput::LanguageItem *): pointer to vgui::IInput::LanguageItem with different layout", 30, 8, xb::RET_U32, false, &n_u_vgui__IInput_0_30};
-static std::atomic<uint32_t> n_u_vgui__IInput_0_31{0};
-static const xb::UnsupportedInfo u_vgui__IInput_0_31 = {"vgui::IInput", "GetIMEConversionModes", "param 0 dest (vgui::IInput::ConversionModeItem *): pointer to vgui::IInput::ConversionModeItem with different layout", 31, 8, xb::RET_U32, false, &n_u_vgui__IInput_0_31};
-static std::atomic<uint32_t> n_u_vgui__IInput_0_32{0};
-static const xb::UnsupportedInfo u_vgui__IInput_0_32 = {"vgui::IInput", "GetIMESentenceModes", "param 0 dest (vgui::IInput::SentenceModeItem *): pointer to vgui::IInput::SentenceModeItem with different layout", 32, 8, xb::RET_U32, false, &n_u_vgui__IInput_0_32};
+static uint32_t g2h_vgui__IInput_0_30(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IInput>(t, 0, "vgui::IInput::GetIMELanguageList", false);
+    if (!self) return xb::bad_this(t, "vgui::IInput::GetIMELanguageList", 8, xb::RET_U32);
+    alignas(16) unsigned char p0_raw[sizeof(vgui::IInput::LanguageItem)] = {};
+    auto *p0_h = reinterpret_cast<vgui::IInput::LanguageItem *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_vgui__IInput__LanguageItem_to_host(p0_g, p0_h);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::vgui::IInput *>(self)->GetIMELanguageList((p0_g ? p0_h : nullptr), (int)p1)));
+        if (p0_g) fc_vgui__IInput__LanguageItem_to_guest(p0_h, p0_g);
+    XB_CATCH(t, "vgui::IInput::GetIMELanguageList")
+    return 8;
+}
+static uint32_t g2h_vgui__IInput_0_31(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IInput>(t, 0, "vgui::IInput::GetIMEConversionModes", false);
+    if (!self) return xb::bad_this(t, "vgui::IInput::GetIMEConversionModes", 8, xb::RET_U32);
+    alignas(16) unsigned char p0_raw[sizeof(vgui::IInput::ConversionModeItem)] = {};
+    auto *p0_h = reinterpret_cast<vgui::IInput::ConversionModeItem *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_vgui__IInput__ConversionModeItem_to_host(p0_g, p0_h);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::vgui::IInput *>(self)->GetIMEConversionModes((p0_g ? p0_h : nullptr), (int)p1)));
+        if (p0_g) fc_vgui__IInput__ConversionModeItem_to_guest(p0_h, p0_g);
+    XB_CATCH(t, "vgui::IInput::GetIMEConversionModes")
+    return 8;
+}
+static uint32_t g2h_vgui__IInput_0_32(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IInput>(t, 0, "vgui::IInput::GetIMESentenceModes", false);
+    if (!self) return xb::bad_this(t, "vgui::IInput::GetIMESentenceModes", 8, xb::RET_U32);
+    alignas(16) unsigned char p0_raw[sizeof(vgui::IInput::SentenceModeItem)] = {};
+    auto *p0_h = reinterpret_cast<vgui::IInput::SentenceModeItem *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_vgui__IInput__SentenceModeItem_to_host(p0_g, p0_h);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::vgui::IInput *>(self)->GetIMESentenceModes((p0_g ? p0_h : nullptr), (int)p1)));
+        if (p0_g) fc_vgui__IInput__SentenceModeItem_to_guest(p0_h, p0_g);
+    XB_CATCH(t, "vgui::IInput::GetIMESentenceModes")
+    return 8;
+}
 static uint32_t g2h_vgui__IInput_0_33(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::IInput>(t, 0, "vgui::IInput::OnChangeIMEByHandle", false);
     if (!self) return xb::bad_this(t, "vgui::IInput::OnChangeIMEByHandle", 4, xb::RET_NONE);
@@ -1699,9 +1735,9 @@ static const xb::GuestSlot kSlots_vgui__IInput_0[] = {
     {g2h_vgui__IInput_0_27, nullptr, "vgui::IInput::GetEnglishIMEHandle"},
     {g2h_vgui__IInput_0_28, nullptr, "vgui::IInput::GetIMELanguageName"},
     {g2h_vgui__IInput_0_29, nullptr, "vgui::IInput::GetIMELanguageShortCode"},
-    {xb::g2h_unsupported, &u_vgui__IInput_0_30, "vgui::IInput::GetIMELanguageList"},
-    {xb::g2h_unsupported, &u_vgui__IInput_0_31, "vgui::IInput::GetIMEConversionModes"},
-    {xb::g2h_unsupported, &u_vgui__IInput_0_32, "vgui::IInput::GetIMESentenceModes"},
+    {g2h_vgui__IInput_0_30, nullptr, "vgui::IInput::GetIMELanguageList"},
+    {g2h_vgui__IInput_0_31, nullptr, "vgui::IInput::GetIMEConversionModes"},
+    {g2h_vgui__IInput_0_32, nullptr, "vgui::IInput::GetIMESentenceModes"},
     {g2h_vgui__IInput_0_33, nullptr, "vgui::IInput::OnChangeIMEByHandle"},
     {g2h_vgui__IInput_0_34, nullptr, "vgui::IInput::OnChangeIMEConversionModeByHandle"},
     {g2h_vgui__IInput_0_35, nullptr, "vgui::IInput::OnChangeIMESentenceModeByHandle"},
@@ -1999,12 +2035,48 @@ static uint32_t g2h_vgui__IInputInternal_0_29(x86b_thread *t, void *) {
     XB_CATCH(t, "vgui::IInputInternal::GetIMELanguageShortCode")
     return 8;
 }
-static std::atomic<uint32_t> n_u_vgui__IInputInternal_0_30{0};
-static const xb::UnsupportedInfo u_vgui__IInputInternal_0_30 = {"vgui::IInputInternal", "GetIMELanguageList", "param 0 dest (vgui::IInput::LanguageItem *): pointer to vgui::IInput::LanguageItem with different layout", 30, 8, xb::RET_U32, false, &n_u_vgui__IInputInternal_0_30};
-static std::atomic<uint32_t> n_u_vgui__IInputInternal_0_31{0};
-static const xb::UnsupportedInfo u_vgui__IInputInternal_0_31 = {"vgui::IInputInternal", "GetIMEConversionModes", "param 0 dest (vgui::IInput::ConversionModeItem *): pointer to vgui::IInput::ConversionModeItem with different layout", 31, 8, xb::RET_U32, false, &n_u_vgui__IInputInternal_0_31};
-static std::atomic<uint32_t> n_u_vgui__IInputInternal_0_32{0};
-static const xb::UnsupportedInfo u_vgui__IInputInternal_0_32 = {"vgui::IInputInternal", "GetIMESentenceModes", "param 0 dest (vgui::IInput::SentenceModeItem *): pointer to vgui::IInput::SentenceModeItem with different layout", 32, 8, xb::RET_U32, false, &n_u_vgui__IInputInternal_0_32};
+static uint32_t g2h_vgui__IInputInternal_0_30(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IInputInternal>(t, 0, "vgui::IInputInternal::GetIMELanguageList", false);
+    if (!self) return xb::bad_this(t, "vgui::IInputInternal::GetIMELanguageList", 8, xb::RET_U32);
+    alignas(16) unsigned char p0_raw[sizeof(vgui::IInput::LanguageItem)] = {};
+    auto *p0_h = reinterpret_cast<vgui::IInput::LanguageItem *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_vgui__IInput__LanguageItem_to_host(p0_g, p0_h);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::vgui::IInput *>(self)->GetIMELanguageList((p0_g ? p0_h : nullptr), (int)p1)));
+        if (p0_g) fc_vgui__IInput__LanguageItem_to_guest(p0_h, p0_g);
+    XB_CATCH(t, "vgui::IInputInternal::GetIMELanguageList")
+    return 8;
+}
+static uint32_t g2h_vgui__IInputInternal_0_31(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IInputInternal>(t, 0, "vgui::IInputInternal::GetIMEConversionModes", false);
+    if (!self) return xb::bad_this(t, "vgui::IInputInternal::GetIMEConversionModes", 8, xb::RET_U32);
+    alignas(16) unsigned char p0_raw[sizeof(vgui::IInput::ConversionModeItem)] = {};
+    auto *p0_h = reinterpret_cast<vgui::IInput::ConversionModeItem *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_vgui__IInput__ConversionModeItem_to_host(p0_g, p0_h);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::vgui::IInput *>(self)->GetIMEConversionModes((p0_g ? p0_h : nullptr), (int)p1)));
+        if (p0_g) fc_vgui__IInput__ConversionModeItem_to_guest(p0_h, p0_g);
+    XB_CATCH(t, "vgui::IInputInternal::GetIMEConversionModes")
+    return 8;
+}
+static uint32_t g2h_vgui__IInputInternal_0_32(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::IInputInternal>(t, 0, "vgui::IInputInternal::GetIMESentenceModes", false);
+    if (!self) return xb::bad_this(t, "vgui::IInputInternal::GetIMESentenceModes", 8, xb::RET_U32);
+    alignas(16) unsigned char p0_raw[sizeof(vgui::IInput::SentenceModeItem)] = {};
+    auto *p0_h = reinterpret_cast<vgui::IInput::SentenceModeItem *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_vgui__IInput__SentenceModeItem_to_host(p0_g, p0_h);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::vgui::IInput *>(self)->GetIMESentenceModes((p0_g ? p0_h : nullptr), (int)p1)));
+        if (p0_g) fc_vgui__IInput__SentenceModeItem_to_guest(p0_h, p0_g);
+    XB_CATCH(t, "vgui::IInputInternal::GetIMESentenceModes")
+    return 8;
+}
 static uint32_t g2h_vgui__IInputInternal_0_33(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::IInputInternal>(t, 0, "vgui::IInputInternal::OnChangeIMEByHandle", false);
     if (!self) return xb::bad_this(t, "vgui::IInputInternal::OnChangeIMEByHandle", 4, xb::RET_NONE);
@@ -2495,9 +2567,9 @@ static const xb::GuestSlot kSlots_vgui__IInputInternal_0[] = {
     {g2h_vgui__IInputInternal_0_27, nullptr, "vgui::IInputInternal::GetEnglishIMEHandle"},
     {g2h_vgui__IInputInternal_0_28, nullptr, "vgui::IInputInternal::GetIMELanguageName"},
     {g2h_vgui__IInputInternal_0_29, nullptr, "vgui::IInputInternal::GetIMELanguageShortCode"},
-    {xb::g2h_unsupported, &u_vgui__IInputInternal_0_30, "vgui::IInputInternal::GetIMELanguageList"},
-    {xb::g2h_unsupported, &u_vgui__IInputInternal_0_31, "vgui::IInputInternal::GetIMEConversionModes"},
-    {xb::g2h_unsupported, &u_vgui__IInputInternal_0_32, "vgui::IInputInternal::GetIMESentenceModes"},
+    {g2h_vgui__IInputInternal_0_30, nullptr, "vgui::IInputInternal::GetIMELanguageList"},
+    {g2h_vgui__IInputInternal_0_31, nullptr, "vgui::IInputInternal::GetIMEConversionModes"},
+    {g2h_vgui__IInputInternal_0_32, nullptr, "vgui::IInputInternal::GetIMESentenceModes"},
     {g2h_vgui__IInputInternal_0_33, nullptr, "vgui::IInputInternal::OnChangeIMEByHandle"},
     {g2h_vgui__IInputInternal_0_34, nullptr, "vgui::IInputInternal::OnChangeIMEConversionModeByHandle"},
     {g2h_vgui__IInputInternal_0_35, nullptr, "vgui::IInputInternal::OnChangeIMESentenceModeByHandle"},
@@ -4685,10 +4757,32 @@ static uint32_t g2h_vgui__ISurface_0_105(x86b_thread *t, void *) {
     XB_CATCH(t, "vgui::ISurface::SetWorkspaceInsets")
     return 16;
 }
-static std::atomic<uint32_t> n_u_vgui__ISurface_0_106{0};
-static const xb::UnsupportedInfo u_vgui__ISurface_0_106 = {"vgui::ISurface", "DrawGetUnicodeCharRenderInfo", "param 1 info (vgui::CharRenderInfo &): pointer to vgui::CharRenderInfo with different layout", 106, 8, xb::RET_U32, false, &n_u_vgui__ISurface_0_106};
-static std::atomic<uint32_t> n_u_vgui__ISurface_0_107{0};
-static const xb::UnsupportedInfo u_vgui__ISurface_0_107 = {"vgui::ISurface", "DrawRenderCharFromInfo", "param 0 info (const vgui::CharRenderInfo &): pointer to vgui::CharRenderInfo with different layout", 107, 4, xb::RET_NONE, false, &n_u_vgui__ISurface_0_107};
+static uint32_t g2h_vgui__ISurface_0_106(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::ISurface>(t, 0, "vgui::ISurface::DrawGetUnicodeCharRenderInfo", false);
+    if (!self) return xb::bad_this(t, "vgui::ISurface::DrawGetUnicodeCharRenderInfo", 8, xb::RET_U32);
+    auto p0 = (wchar_t)(uint16_t)(xb::arg(t, 0));
+    alignas(16) unsigned char p1_raw[sizeof(vgui::CharRenderInfo)] = {};
+    auto *p1_h = reinterpret_cast<vgui::CharRenderInfo *>(p1_raw);
+    x86b_gptr p1_g = xb::arg(t, 1);
+    if (p1_g) fc_vgui__CharRenderInfo_to_host(p1_g, p1_h);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::vgui::ISurface *>(self)->DrawGetUnicodeCharRenderInfo((wchar_t)p0, *p1_h)) ? 1u : 0u);
+        if (p1_g) fc_vgui__CharRenderInfo_to_guest(p1_h, p1_g);
+    XB_CATCH(t, "vgui::ISurface::DrawGetUnicodeCharRenderInfo")
+    return 8;
+}
+static uint32_t g2h_vgui__ISurface_0_107(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::ISurface>(t, 0, "vgui::ISurface::DrawRenderCharFromInfo", false);
+    if (!self) return xb::bad_this(t, "vgui::ISurface::DrawRenderCharFromInfo", 4, xb::RET_NONE);
+    alignas(16) unsigned char p0_raw[sizeof(vgui::CharRenderInfo)] = {};
+    auto *p0_h = reinterpret_cast<vgui::CharRenderInfo *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_vgui__CharRenderInfo_to_host(p0_g, p0_h);
+    XB_TRY
+        static_cast<::vgui::ISurface *>(self)->DrawRenderCharFromInfo(*p0_h);
+    XB_CATCH(t, "vgui::ISurface::DrawRenderCharFromInfo")
+    return 4;
+}
 static uint32_t g2h_vgui__ISurface_0_108(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ISurface>(t, 0, "vgui::ISurface::DrawSetAlphaMultiplier", false);
     if (!self) return xb::bad_this(t, "vgui::ISurface::DrawSetAlphaMultiplier", 4, xb::RET_NONE);
@@ -5227,8 +5321,8 @@ static const xb::GuestSlot kSlots_vgui__ISurface_0[] = {
     {g2h_vgui__ISurface_0_103, nullptr, "vgui::ISurface::GetTitle"},
     {g2h_vgui__ISurface_0_104, nullptr, "vgui::ISurface::IsCursorLocked"},
     {g2h_vgui__ISurface_0_105, nullptr, "vgui::ISurface::SetWorkspaceInsets"},
-    {xb::g2h_unsupported, &u_vgui__ISurface_0_106, "vgui::ISurface::DrawGetUnicodeCharRenderInfo"},
-    {xb::g2h_unsupported, &u_vgui__ISurface_0_107, "vgui::ISurface::DrawRenderCharFromInfo"},
+    {g2h_vgui__ISurface_0_106, nullptr, "vgui::ISurface::DrawGetUnicodeCharRenderInfo"},
+    {g2h_vgui__ISurface_0_107, nullptr, "vgui::ISurface::DrawRenderCharFromInfo"},
     {g2h_vgui__ISurface_0_108, nullptr, "vgui::ISurface::DrawSetAlphaMultiplier"},
     {g2h_vgui__ISurface_0_109, nullptr, "vgui::ISurface::DrawGetAlphaMultiplier"},
     {g2h_vgui__ISurface_0_110, nullptr, "vgui::ISurface::SetAllowHTMLJavaScript"},

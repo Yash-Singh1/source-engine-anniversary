@@ -27,6 +27,7 @@ class Annotations:
         self.types = {}            # type/typedef name -> (policy, args)
         self.iface_dir = {}        # iface -> set of directions
         self.methods = []          # (iface, selector, target, policy, args)
+        self.fields = {}           # (record, field) -> (policy, args)
         if path and os.path.exists(path):
             self.parse(path)
 
@@ -42,6 +43,9 @@ class Annotations:
                 self.mirror.update(words[1:])
             elif head == 'type':
                 self.types[words[1]] = (words[2], kv(words[3:]))
+            elif head == 'field':
+                rec, _, field = words[1].rpartition('::')
+                self.fields[(rec, field)] = (words[2], kv(words[3:]))
             elif head == 'iface':
                 args = kv(words[2:])
                 d = args.get('dir', 'both')
@@ -476,6 +480,17 @@ class CustomConv(PtrConv):
         ps = self.pointee_spelling().replace('const ', '')
         return [f'c.u32(xbsdk::{self.name}_to_guest(c, const_cast<{ps} *>({self.host_ptr(var)})));']
 
+    # Returned objects are engine-owned and kept in guest layout (bf_write from
+    # UserMessageBegin): same object both ways.
+    def g2h_ret(self, ctx, call):
+        return MirrorConv.g2h_ret(self, ctx, call)
+
+    def h2g_ret(self, ctx):
+        return MirrorConv.h2g_ret(self, ctx)
+
+    def hooks(self):
+        return hooks_expr(self.h)
+
 
 class IntLikeConv(Conv):
     """Class wrapping one 32-bit integer whose host width differs (CBaseHandle)."""
@@ -521,13 +536,73 @@ class IntLikeConv(Conv):
 
     def g2h_ret(self, ctx, call):
         if self.ref:
-            raise Unsupported('reference return of an int-like class')
+            # Reference to the host's value: the guest gets a pointer to a per-thread copy.
+            return [f'{{ uint32_t v_ = (uint32_t)({"(" + call + ")->" if self.is_ptr else "(" + call + ")."}{self.get}); '
+                    f'xb::ret_u32(t, xb::ret_slot(&v_, 4)); }}'], 'RET_U32'
         return [f'{{ uint32_t v_ = (uint32_t)({call}).{self.get}; memcpy(x86b_host(sret), &v_, 4); xb::ret_u32(t, sret); }}'], 'RET_SRET'
 
     def h2g_ret(self, ctx):
         if self.ref:
-            raise Unsupported('reference return of an int-like class')
+            # The guest returns a pointer to its 32-bit value; the host gets a per-thread copy.
+            expr = f'xb::ret_ring<{self.base}>(xb::intlike_from<{self.base}>(r.u32 ? *xb::gptr<uint32_t>(r.u32) : 0))'
+            return [], 'X86B_RET_U32', expr if not self.is_ptr else f'&{expr}'
         return [f'x86b_gptr sret = c.sret(4);'], 'X86B_RET_U32', f'xb::intlike_from<{self.base}>(*xb::gptr<uint32_t>(sret))'
+
+
+class FieldCopyConv(Conv):
+    """Record whose layout differs only in pointer width (or narrow integers): converted field
+    by field into a temporary on the callee's side and back after the call (generated
+    fc_<record>_to_host / _to_guest in records.cpp). Not for records the callee keeps."""
+
+    def __init__(self, g, h, rec, fid, byval):
+        super().__init__(g, h)
+        self.rec = rec
+        self.fid = fid
+        self.byval = byval
+        if byval:
+            self.const = True
+            self.ref = self.is_ptr = False
+            self.hs = spell(h)
+        else:
+            self.ref = True
+            self.is_ptr = h['kind'] == 'ptr'
+            self.const = g['pointee'].get('const', False)
+            self.hs = spell(h['pointee']).replace('const ', '')
+        self.gsize = (g if byval else g['pointee'])['size']
+
+    @property
+    def dwords(self):
+        return (self.gsize + 3) // 4 if self.byval else 1
+
+    def g2h_param(self, ctx, i, var):
+        lines = [f'alignas(16) unsigned char {var}_raw[sizeof({self.hs})] = {{}};',
+                 f'auto *{var}_h = reinterpret_cast<{self.hs} *>({var}_raw);']
+        if self.byval:
+            lines.append(f'fc_{self.fid}_to_host(x86b_get_reg(t, X86B_ESP) + {4 * (i + 1)}, {var}_h);')
+            return lines, f'*{var}_h', self.dwords
+        lines.append(f'x86b_gptr {var}_g = xb::arg(t, {i});')
+        lines.append(f'if ({var}_g) fc_{self.fid}_to_host({var}_g, {var}_h);')
+        return lines, (f'({var}_g ? {var}_h : nullptr)' if self.is_ptr else f'*{var}_h'), 1
+
+    def g2h_post(self, ctx, var):
+        if self.byval or self.const:
+            return []
+        return [f'if ({var}_g) fc_{self.fid}_to_guest({var}_h, {var}_g);']
+
+    def h2g_param(self, ctx, var):
+        if self.byval:
+            return [f'{{ x86b_gptr tmp_ = xb::Scratch::alloc({self.gsize}, 8); fc_{self.fid}_to_guest(&{var}, tmp_); '
+                    f'c.bytes(x86b_host(tmp_), {self.gsize}); }}']
+        p = var if self.is_ptr else f'(&{var})'
+        return [f'x86b_gptr {var}_g = {p} ? xb::Scratch::alloc({self.gsize}, 8) : 0;',
+                f'if ({var}_g) fc_{self.fid}_to_guest({p}, {var}_g);',
+                f'c.u32({var}_g);']
+
+    def h2g_post(self, ctx, var):
+        if self.byval or self.const:
+            return []
+        p = var if self.is_ptr else f'(&{var})'
+        return [f'if ({var}_g) fc_{self.fid}_to_host({var}_g, const_cast<{self.hs} *>({p}));']
 
 
 class PtrPtrConv(PtrConv):
@@ -728,8 +803,9 @@ SIZE_NAME = re.compile(r'(max|len|size|count|bytes|buflen|nchars|cch|cb)', re.I)
 
 
 class Classifier:
-    def __init__(self, ann, layouts, bridged, guest, host, fnptrs=None):
+    def __init__(self, ann, layouts, bridged, guest, host, fnptrs=None, records=None):
         self.fnptrs = fnptrs
+        self.records = records
         self.ann = ann
         self.layouts = layouts
         self.bridged = bridged      # set of interface names with adapters
@@ -780,7 +856,7 @@ class Classifier:
                 raise Unsupported(f'incomplete record by value {g["spelling"]}')
             if self.layouts.identical(g['record'], h['record']):
                 return PodValueConv(g, h)
-            raise Unsupported(f'record {g["record"]} by value with different layout')
+            return self.fieldcopy(g, h, g['record'], True)
         if gk == 'fnptr':
             return self.classify_fnptr(g, h, ctx, ret)
         if gk in ('ptr', 'ref', 'rref'):
@@ -851,12 +927,24 @@ class Classifier:
                 return PodPtrConv(g, h, None, const)
             if not gp.get('complete') or not hp.get('complete'):
                 raise Unsupported(f'{rec} complete on one side only')
-            raise Unsupported(f'pointer to {rec} with different layout')
+            if ret:
+                raise Unsupported(f'returns a pointer to {rec} (different layout)')
+            return self.fieldcopy(g, h, rec, False)
         if pk == 'ptr':
             return self.classify_ptrptr(g, h, ctx, ret, None)
         if pk == 'fnptr':
             raise Unsupported(f'pointer to function pointer {h["spelling"]}')
         raise Unsupported(f'pointer to {pk}')
+
+    def fieldcopy(self, g, h, rec, byval):
+        fid, info = self.records(rec)
+        if isinstance(info, str):
+            raise Unsupported(f'{rec} with different layout: {info}')
+        conv = FieldCopyConv(g, h, rec, fid, byval)
+        conv.heuristic = info['pointers']
+        if byval and (h.get('size') or 0) and not g.get('trivial_copy', True):
+            raise Unsupported(f'{rec} by value is not trivially copyable')
+        return conv
 
     def classify_ptrptr(self, g, h, ctx, ret, count):
         """T ** and T *& where T is an interface, an opaque/incomplete type, void or const char."""
@@ -1201,7 +1289,9 @@ class Generator:
     def run(self):
         self.compute_dirs()
         self.fn_registry = collections.OrderedDict()
-        cls = Classifier(self.ann, self.layouts, self.bridged, self.guest, self.host, self.fnptr_info)
+        self.rec_registry = collections.OrderedDict()
+        self.record_notes = {}
+        cls = Classifier(self.ann, self.layouts, self.bridged, self.guest, self.host, self.fnptr_info, self.record_info)
         self.cls = cls
         os.makedirs(self.args.out, exist_ok=True)
         names = sorted(self.bridged)
@@ -1216,10 +1306,12 @@ class Generator:
                 body.append(self.emit_iface(n))
             outputs[f'ifaces_{gi:02d}.cpp'] = self.file_header() + '\n'.join(body) + f'\n}} // namespace {self.ns}\n'
         outputs['fnptrs.cpp'] = self.emit_fnptrs()
+        outputs['records.cpp'] = self.emit_records()
         outputs['xbgen.h'] = self.emit_header(names)
         outputs['versions.cpp'] = self.emit_versions(names)
         outputs['coverage.tsv'] = self.emit_coverage()
         outputs['coverage.txt'] = self.emit_summary()
+        outputs['coverage-interfaces.tsv'] = self.emit_iface_coverage()
         # Remove stale outputs.
         for f in os.listdir(self.args.out):
             if f.startswith('ifaces_') and f not in outputs:
@@ -1249,6 +1341,10 @@ class Generator:
                  f'namespace {self.ns} {{']
         for n in names:
             lines.append(f'extern const xb::IfaceInfo IF_{mangle(n)}; // {n}: {"+".join(sorted(self.dirs[n]))}')
+        for rec, (rid, info) in self.rec_registry.items():
+            if not isinstance(info, str):
+                lines.append(f'void fc_{rid}_to_host(x86b_gptr guest, void *host);   // {rec}')
+                lines.append(f'void fc_{rid}_to_guest(const void *host, x86b_gptr guest);')
         for key, (fid, info) in self.fn_registry.items():
             lines.append(f'void *fp_{fid}_to_host(x86b_gptr guest_fn);   // {key}')
             lines.append(f'x86b_gptr fp_{fid}_to_guest(void *host_fn);')
@@ -1492,6 +1588,200 @@ class Generator:
                 info[d] = str(e)
         return fid, info
 
+    def record_info(self, rec):
+        """Flatten a record pair into copy items, or return a reason string."""
+        if rec in self.rec_registry:
+            return self.rec_registry[rec]
+        rid = mangle(rec)
+        self.rec_registry[rec] = (rid, 'recursive record')
+        try:
+            items = []
+            pointers = self.flatten(rec, rec, 0, 0, items, 0)
+            info = {'items': items, 'pointers': pointers,
+                    'gsize': self.guest['records'][rec]['size'], 'hsize': self.host['records'][rec]['size']}
+        except Unsupported as e:
+            info = str(e)
+        self.rec_registry[rec] = (rid, info)
+        return rid, info
+
+    def flatten(self, top, rec, goff, hoff, items, depth):
+        if depth > 6:
+            raise Unsupported('nesting too deep')
+        if '<' in rec:
+            raise Unsupported(f'template {rec}')
+        gr, hr = self.guest['records'].get(rec), self.host['records'].get(rec)
+        if not gr or not hr:
+            raise Unsupported(f'no layout for {rec}')
+        if gr['dynamic'] or hr['dynamic']:
+            raise Unsupported(f'{rec} has virtual functions')
+        if self.layouts.identical(rec):
+            items.append(('bytes', goff, hoff, gr['size']))
+            return False
+        if gr.get('union') or hr.get('union'):
+            raise Unsupported(f'union {rec}')
+        if len(gr['bases']) != len(hr['bases']):
+            raise Unsupported(f'{rec} bases differ')
+        pointers = False
+        for gb, hb in zip(gr['bases'], hr['bases']):
+            if gb['name'] != hb['name'] or gb['offset'] < 0:
+                raise Unsupported(f'{rec} bases differ')
+            pointers |= self.flatten(top, gb['name'], goff + gb['offset'], hoff + hb['offset'], items, depth + 1)
+        # Fields pair up by name. A field only one side has (Mapbase's
+        # FlashlightState_t::m_bAlwaysDraw) is left alone: zero on the host, untouched in the guest.
+        hfields = {f['name']: f for f in hr['fields']}
+        gnames = {f['name'] for f in gr['fields']}
+        for extra in [f['name'] for f in gr['fields'] if f['name'] not in hfields] + \
+                     [f['name'] for f in hr['fields'] if f['name'] not in gnames]:
+            self.record_notes.setdefault(top, set()).add(f'{rec}::{extra} exists on one side only')
+            pointers = True  # report as heuristic
+        for gf in gr['fields']:
+            hf = hfields.get(gf['name'])
+            if hf is None:
+                continue
+            go, ho = goff + gf['offset_bits'] // 8, hoff + hf['offset_bits'] // 8
+            if gf.get('bit_width') or hf.get('bit_width'):
+                raise Unsupported(f'{rec}::{gf["name"]} is a bit field')
+            ann = self.ann.fields.get((rec, gf['name'])) or self.ann.fields.get((top, gf['name']))
+            if ann and ann[0] == 'skip':
+                continue
+            if ann:
+                items.append(('ptr', go, ho, self.field_ptr_kind(rec, gf['name'], gf['type'], hf['type'], ann)))
+                pointers = True
+                continue
+            pointers |= self.flatten_value(top, rec, gf['name'], gf['type'], hf['type'], go, ho, items, depth)
+        return pointers
+
+    def flatten_value(self, top, rec, name, gt, ht, go, ho, items, depth):
+        if self.layouts.same_scalar_type(gt, ht):
+            items.append(('bytes', go, ho, gt['size']))
+            return False
+        if gt['kind'] in ('int', 'bool') and ht['kind'] == gt['kind']:
+            # Integer width differs (long, wchar_t): wchar_t is unsigned UTF-16 in the guest.
+            signed = bool(gt.get('signed')) and not gt.get('wchar')
+            items.append(('int', go, ho, gt['size'], ht['size'], signed))
+            return False
+        if gt['kind'] == 'record' and ht['kind'] == 'record' and gt.get('complete') and ht.get('complete'):
+            return self.flatten(top, gt['record'], go, ho, items, depth + 1)
+        if gt['kind'] in ('ptr', 'fnptr') and ht['kind'] == gt['kind']:
+            items.append(('ptr', go, ho, self.field_ptr_kind(rec, name, gt, ht, None)))
+            return True
+        if gt['kind'] == 'array' and ht['kind'] == 'array' and gt.get('count') == ht.get('count') and gt.get('count'):
+            ge, he = gt['element'], ht['element']
+            gs, hs = gt['size'] // gt['count'], ht['size'] // ht['count']
+            pointers = False
+            for i in range(gt['count']):
+                pointers |= self.flatten_value(top, rec, name, ge, he, go + i * gs, ho + i * hs, items, depth)
+            return pointers
+        raise Unsupported(f'{rec}::{name} ({ht["spelling"]}) cannot be converted')
+
+    def field_ptr_kind(self, rec, field, gt, ht, ann):
+        """(kind, detail) for a pointer field: string, iface X, mirror, opaque, pod size, fn id."""
+        if ann:
+            policy, args = ann
+            if policy == 'iface':
+                name = args['type']
+                if name not in self.bridged:
+                    raise Unsupported(f'{rec}::{field}: {name} is not bridged')
+                return ('iface', name)
+            if policy in ('opaque', 'mirror'):
+                return (policy, hooks_expr(ht))
+            if policy == 'string':
+                return ('string', None)
+            raise Unsupported(f'{rec}::{field}: field policy {policy}')
+        if gt['kind'] == 'fnptr':
+            fid, info = self.fnptr_info(gt, ht)
+            if isinstance(info['h2g'], str) and isinstance(info['g2h'], str):
+                raise Unsupported(f'{rec}::{field}: function pointer {info["h2g"]}')
+            return ('fn', fid)
+        gp, hp = gt.get('pointee', {}), ht.get('pointee', {})
+        k = gp.get('kind')
+        if k == 'int' and gp.get('canon') in ('char', 'const char'):
+            return ('string', None)
+        if k == 'void':
+            return ('opaque', 'nullptr')
+        if k == 'record':
+            r = gp['record']
+            if r in self.ann.mirror:
+                return ('mirror', hooks_expr(ht))
+            if r in self.bridged:
+                return ('iface', r)
+            if gp.get('dynamic') or hp.get('dynamic'):
+                raise Unsupported(f'{rec}::{field}: polymorphic {r} is not bridged')
+            if not gp.get('complete') and not hp.get('complete'):
+                return ('opaque', hooks_expr(ht))
+            if gp.get('complete') and hp.get('complete') and self.layouts.identical(r, hp.get('record')):
+                return ('pod', gp['size'])
+            return ('opaque', hooks_expr(ht))
+        if k in ('int', 'float', 'double', 'bool') and gp.get('size') == hp.get('size'):
+            return ('pod', gp['size'])
+        raise Unsupported(f'{rec}::{field} ({ht["spelling"]}) cannot be converted')
+
+    def emit_records(self):
+        out = ['// Generated by bridge/gen/generate.py. Do not edit.',
+               '// Field-by-field converters for per-call records whose layout differs between the',
+               '// guest (i386) and the host (pointer width, narrow integers).']
+        out.append(self.file_header().split('namespace')[0] + f'namespace {self.ns} {{\n')
+        def ptr_to_host(kind, detail, v):
+            if kind == 'string':
+                return f'x86b_host({v})'
+            if kind == 'iface':
+                return f'(void *)xb::to_host<::{detail}>({v}, IF_{mangle(detail)})'
+            if kind == 'mirror':
+                return f'xb::mirror_to_host({v}, {detail})'
+            if kind == 'opaque':
+                return f'xb::opaque_to_host({v}, {detail})'
+            if kind == 'pod':
+                return f'x86b_host({v})'
+            return f'fp_{detail}_to_host({v})'
+        def ptr_to_guest(kind, detail, p):
+            if kind == 'string':
+                return f'({p} ? (x86b_guest({p}) ? x86b_guest({p}) : xb::intern((const char *){p})) : 0)'
+            if kind == 'iface':
+                return f'xb::to_guest((::{detail} *){p}, IF_{mangle(detail)})'
+            if kind == 'mirror':
+                return f'xb::mirror_to_guest({p}, {detail})'
+            if kind == 'opaque':
+                return f'xb::opaque_to_guest({p}, {detail})'
+            if kind == 'pod':
+                return f'({p} ? (x86b_guest({p}) ? x86b_guest({p}) : xb::ret_slot({p}, {detail})) : 0)'
+            return f'fp_{detail}_to_guest((void *){p})'
+        for rec, (rid, info) in self.rec_registry.items():
+            if isinstance(info, str):
+                out.append(f'// {rec}: {info}')
+                continue
+            th, tg = [], []
+            for item in info['items']:
+                kind = item[0]
+                if kind == 'bytes':
+                    _, go, ho, n = item
+                    th.append(f'    memcpy(H + {ho}, G + {go}, {n});')
+                    tg.append(f'    memcpy(G + {go}, H + {ho}, {n});')
+                elif kind == 'int':
+                    _, go, ho, gs, hs, signed = item
+                    gt = f'{"int" if signed else "uint"}{gs * 8}_t'
+                    ht = f'{"int" if signed else "uint"}{hs * 8}_t'
+                    th.append(f'    {{ {gt} v; memcpy(&v, G + {go}, {gs}); {ht} w = ({ht})v; memcpy(H + {ho}, &w, {hs}); }}')
+                    tg.append(f'    {{ {ht} w; memcpy(&w, H + {ho}, {hs}); {gt} v = ({gt})w; memcpy(G + {go}, &v, {gs}); }}')
+                else:
+                    _, go, ho, (pk, detail) = item
+                    th.append(f'    {{ uint32_t v; memcpy(&v, G + {go}, 4); void *p = {ptr_to_host(pk, detail, "v")}; memcpy(H + {ho}, &p, sizeof(p)); }}')
+                    tg.append(f'    {{ const void *p; memcpy(&p, H + {ho}, sizeof(p)); uint32_t v = {ptr_to_guest(pk, detail, "p")}; memcpy(G + {go}, &v, 4); }}')
+            out.append(f'// {rec}: guest {info["gsize"]} bytes, host {info["hsize"]} bytes')
+            for note in sorted(self.record_notes.get(rec, ())):
+                out.append(f'//   note: {note}')
+            out.append(f'void fc_{rid}_to_host(x86b_gptr g, void *h) {{')
+            out.append('    auto *G = static_cast<const char *>(x86b_host(g));')
+            out.append('    auto *H = static_cast<char *>(h);')
+            out += th
+            out.append('}')
+            out.append(f'void fc_{rid}_to_guest(const void *h, x86b_gptr g) {{')
+            out.append('    auto *G = static_cast<char *>(x86b_host(g));')
+            out.append('    auto *H = static_cast<const char *>(h);')
+            out += tg
+            out.append('}')
+        out.append(f'}} // namespace {self.ns}')
+        return '\n'.join(out) + '\n'
+
     def emit_fnptrs(self):
         out = [f'// Generated by bridge/gen/generate.py. Do not edit.',
                f'// Function pointer types crossing the boundary: host trampolines for guest functions',
@@ -1584,7 +1874,7 @@ class Generator:
         what = args.get('param')
         out = []
         for i, (p, conv) in enumerate(zip(hm['params'], convs)):
-            if p['name'] == what and isinstance(conv, IfaceConv):
+            if (p['name'] == what or what == f'#{i}') and isinstance(conv, IfaceConv):
                 out.append(f'    xb::retire_native((void *)static_cast<::{conv.iface} *>(p{i}), &IF_{mangle(conv.iface)});')
         return out
 
@@ -1711,6 +2001,19 @@ class Generator:
         rows = ['interface\tdirection\tmethod\tstatus\treason']
         for r in self.coverage:
             rows.append('\t'.join(str(x).replace('\t', ' ') for x in r))
+        return '\n'.join(rows) + '\n'
+
+    def emit_iface_coverage(self):
+        """One row per interface and direction: how its methods are handled."""
+        by = collections.defaultdict(collections.Counter)
+        for iface, d, key, status, reason in self.coverage:
+            by[(iface, d)][status.split('+')[0]] += 1
+        cols = ('auto', 'heuristic', 'annotated', 'unsupported', 'host-only', 'dtor')
+        rows = ['interface\tdirection\tversions\troot\tmethods\t' + '\t'.join(cols)]
+        for (iface, d), c in sorted(by.items()):
+            versions = ','.join(self.roots.get(iface, (None, []))[1]) or '-'
+            root = 'root' if iface in self.roots else 'reached'
+            rows.append(f'{iface}\t{d}\t{versions}\t{root}\t{sum(c.values())}\t' + '\t'.join(str(c[k]) for k in cols))
         return '\n'.join(rows) + '\n'
 
     def emit_summary(self):

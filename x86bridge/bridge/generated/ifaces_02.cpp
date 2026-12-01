@@ -621,8 +621,13 @@ struct HP_IDataCacheClient final : public ::IDataCacheClient, public xb::HostPro
     explicit HP_IDataCacheClient(x86b_gptr g) : xb::HostProxy(g, &IF_IDataCacheClient) {}
     ~HP_IDataCacheClient() { host_proxy_destroyed(this, 0, -1); }
     auto HandleCacheNotification(const DataCacheNotification_t & a0) -> bool override {
-        xb::h2g_unsupported("IDataCacheClient", "HandleCacheNotification", "param 0 notification (const DataCacheNotification_t &): pointer to DataCacheNotification_t with different layout", __builtin_return_address(0));
-        return xb::Zero<bool>::get();
+        xb::Call c(this, 0, 0, "IDataCacheClient::HandleCacheNotification", false);
+        x86b_gptr a0_g = (&a0) ? xb::Scratch::alloc(20, 8) : 0;
+        if (a0_g) fc_DataCacheNotification_t_to_guest((&a0), a0_g);
+        c.u32(a0_g);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
     }
     auto GetItemName(DataCacheClientID_t a0, const void * a1, char * a2, unsigned int a3) -> bool override {
         xb::Call c(this, 0, 1, "IDataCacheClient::GetItemName", false);
@@ -1073,11 +1078,11 @@ static uint32_t g2h_IEngineSound_0_3(x86b_thread *t, void *) {
     return 4;
 }
 static std::atomic<uint32_t> n_u_IEngineSound_0_4{0};
-static const xb::UnsupportedInfo u_IEngineSound_0_4 = {"IEngineSound", "EmitSound", "param 11 pUtlVecOrigins (CUtlVector<Vector> *): pointer to CUtlVector<Vector> with different layout", 4, 60, xb::RET_NONE, false, &n_u_IEngineSound_0_4};
+static const xb::UnsupportedInfo u_IEngineSound_0_4 = {"IEngineSound", "EmitSound", "param 11 pUtlVecOrigins (CUtlVector<Vector> *): CUtlVector<Vector> with different layout: template CUtlVector<Vector>", 4, 60, xb::RET_NONE, false, &n_u_IEngineSound_0_4};
 static std::atomic<uint32_t> n_u_IEngineSound_0_5{0};
-static const xb::UnsupportedInfo u_IEngineSound_0_5 = {"IEngineSound", "EmitSound", "param 11 pUtlVecOrigins (CUtlVector<Vector> *): pointer to CUtlVector<Vector> with different layout", 5, 60, xb::RET_NONE, false, &n_u_IEngineSound_0_5};
+static const xb::UnsupportedInfo u_IEngineSound_0_5 = {"IEngineSound", "EmitSound", "param 11 pUtlVecOrigins (CUtlVector<Vector> *): CUtlVector<Vector> with different layout: template CUtlVector<Vector>", 5, 60, xb::RET_NONE, false, &n_u_IEngineSound_0_5};
 static std::atomic<uint32_t> n_u_IEngineSound_0_6{0};
-static const xb::UnsupportedInfo u_IEngineSound_0_6 = {"IEngineSound", "EmitSentenceByIndex", "param 11 pUtlVecOrigins (CUtlVector<Vector> *): pointer to CUtlVector<Vector> with different layout", 6, 60, xb::RET_NONE, false, &n_u_IEngineSound_0_6};
+static const xb::UnsupportedInfo u_IEngineSound_0_6 = {"IEngineSound", "EmitSentenceByIndex", "param 11 pUtlVecOrigins (CUtlVector<Vector> *): CUtlVector<Vector> with different layout: template CUtlVector<Vector>", 6, 60, xb::RET_NONE, false, &n_u_IEngineSound_0_6};
 static uint32_t g2h_IEngineSound_0_7(x86b_thread *t, void *) {
     auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::StopSound", false);
     if (!self) return xb::bad_this(t, "IEngineSound::StopSound", 12, xb::RET_NONE);
@@ -1257,20 +1262,79 @@ static uint32_t g2h_IEngineTrace_0_1(x86b_thread *t, void *) {
     XB_CATCH(t, "IEngineTrace::GetPointContents_Collideable")
     return 8;
 }
-static std::atomic<uint32_t> n_u_IEngineTrace_0_2{0};
-static const xb::UnsupportedInfo u_IEngineTrace_0_2 = {"IEngineTrace", "ClipRayToEntity", "param 3 pTrace (trace_t *): pointer to CGameTrace with different layout", 2, 16, xb::RET_NONE, false, &n_u_IEngineTrace_0_2};
-static std::atomic<uint32_t> n_u_IEngineTrace_0_3{0};
-static const xb::UnsupportedInfo u_IEngineTrace_0_3 = {"IEngineTrace", "ClipRayToCollideable", "param 3 pTrace (trace_t *): pointer to CGameTrace with different layout", 3, 16, xb::RET_NONE, false, &n_u_IEngineTrace_0_3};
-static std::atomic<uint32_t> n_u_IEngineTrace_0_4{0};
-static const xb::UnsupportedInfo u_IEngineTrace_0_4 = {"IEngineTrace", "TraceRay", "param 3 pTrace (trace_t *): pointer to CGameTrace with different layout", 4, 16, xb::RET_NONE, false, &n_u_IEngineTrace_0_4};
+static uint32_t g2h_IEngineTrace_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::ClipRayToEntity", false);
+    if (!self) return xb::bad_this(t, "IEngineTrace::ClipRayToEntity", 16, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
+    auto p1 = (uint32_t)(xb::arg(t, 1));
+    auto *p2 = xb::to_host<::IHandleEntity>(xb::arg(t, 2), IF_IHandleEntity);
+    alignas(16) unsigned char p3_raw[sizeof(trace_t)] = {};
+    auto *p3_h = reinterpret_cast<trace_t *>(p3_raw);
+    x86b_gptr p3_g = xb::arg(t, 3);
+    if (p3_g) fc_CGameTrace_to_host(p3_g, p3_h);
+    XB_TRY
+        static_cast<::IEngineTrace *>(self)->ClipRayToEntity(*p0, (unsigned int)p1, p2, (p3_g ? p3_h : nullptr));
+        if (p3_g) fc_CGameTrace_to_guest(p3_h, p3_g);
+    XB_CATCH(t, "IEngineTrace::ClipRayToEntity")
+    return 16;
+}
+static uint32_t g2h_IEngineTrace_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::ClipRayToCollideable", false);
+    if (!self) return xb::bad_this(t, "IEngineTrace::ClipRayToCollideable", 16, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
+    auto p1 = (uint32_t)(xb::arg(t, 1));
+    auto *p2 = xb::to_host<::ICollideable>(xb::arg(t, 2), IF_ICollideable);
+    alignas(16) unsigned char p3_raw[sizeof(trace_t)] = {};
+    auto *p3_h = reinterpret_cast<trace_t *>(p3_raw);
+    x86b_gptr p3_g = xb::arg(t, 3);
+    if (p3_g) fc_CGameTrace_to_host(p3_g, p3_h);
+    XB_TRY
+        static_cast<::IEngineTrace *>(self)->ClipRayToCollideable(*p0, (unsigned int)p1, p2, (p3_g ? p3_h : nullptr));
+        if (p3_g) fc_CGameTrace_to_guest(p3_h, p3_g);
+    XB_CATCH(t, "IEngineTrace::ClipRayToCollideable")
+    return 16;
+}
+static uint32_t g2h_IEngineTrace_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::TraceRay", false);
+    if (!self) return xb::bad_this(t, "IEngineTrace::TraceRay", 16, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
+    auto p1 = (uint32_t)(xb::arg(t, 1));
+    auto *p2 = xb::to_host<::ITraceFilter>(xb::arg(t, 2), IF_ITraceFilter);
+    alignas(16) unsigned char p3_raw[sizeof(trace_t)] = {};
+    auto *p3_h = reinterpret_cast<trace_t *>(p3_raw);
+    x86b_gptr p3_g = xb::arg(t, 3);
+    if (p3_g) fc_CGameTrace_to_host(p3_g, p3_h);
+    XB_TRY
+        static_cast<::IEngineTrace *>(self)->TraceRay(*p0, (unsigned int)p1, p2, (p3_g ? p3_h : nullptr));
+        if (p3_g) fc_CGameTrace_to_guest(p3_h, p3_g);
+    XB_CATCH(t, "IEngineTrace::TraceRay")
+    return 16;
+}
 static std::atomic<uint32_t> n_u_IEngineTrace_0_5{0};
 static const xb::UnsupportedInfo u_IEngineTrace_0_5 = {"IEngineTrace", "SetupLeafAndEntityListRay", "param 1 traceData (CTraceListData &): polymorphic CTraceListData is not bridged", 5, 8, xb::RET_NONE, false, &n_u_IEngineTrace_0_5};
 static std::atomic<uint32_t> n_u_IEngineTrace_0_6{0};
 static const xb::UnsupportedInfo u_IEngineTrace_0_6 = {"IEngineTrace", "SetupLeafAndEntityListBox", "param 2 traceData (CTraceListData &): polymorphic CTraceListData is not bridged", 6, 12, xb::RET_NONE, false, &n_u_IEngineTrace_0_6};
 static std::atomic<uint32_t> n_u_IEngineTrace_0_7{0};
 static const xb::UnsupportedInfo u_IEngineTrace_0_7 = {"IEngineTrace", "TraceRayAgainstLeafAndEntityList", "param 1 traceData (CTraceListData &): polymorphic CTraceListData is not bridged", 7, 20, xb::RET_NONE, false, &n_u_IEngineTrace_0_7};
-static std::atomic<uint32_t> n_u_IEngineTrace_0_8{0};
-static const xb::UnsupportedInfo u_IEngineTrace_0_8 = {"IEngineTrace", "SweepCollideable", "param 6 pTrace (trace_t *): pointer to CGameTrace with different layout", 8, 28, xb::RET_NONE, false, &n_u_IEngineTrace_0_8};
+static uint32_t g2h_IEngineTrace_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::SweepCollideable", false);
+    if (!self) return xb::bad_this(t, "IEngineTrace::SweepCollideable", 28, xb::RET_NONE);
+    auto *p0 = xb::to_host<::ICollideable>(xb::arg(t, 0), IF_ICollideable);
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
+    auto *p3 = xb::gptr<const QAngle>(xb::arg(t, 3));
+    auto p4 = (uint32_t)(xb::arg(t, 4));
+    auto *p5 = xb::to_host<::ITraceFilter>(xb::arg(t, 5), IF_ITraceFilter);
+    alignas(16) unsigned char p6_raw[sizeof(trace_t)] = {};
+    auto *p6_h = reinterpret_cast<trace_t *>(p6_raw);
+    x86b_gptr p6_g = xb::arg(t, 6);
+    if (p6_g) fc_CGameTrace_to_host(p6_g, p6_h);
+    XB_TRY
+        static_cast<::IEngineTrace *>(self)->SweepCollideable(p0, *p1, *p2, *p3, (unsigned int)p4, p5, (p6_g ? p6_h : nullptr));
+        if (p6_g) fc_CGameTrace_to_guest(p6_h, p6_g);
+    XB_CATCH(t, "IEngineTrace::SweepCollideable")
+    return 28;
+}
 static uint32_t g2h_IEngineTrace_0_9(x86b_thread *t, void *) {
     auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::EnumerateEntities", false);
     if (!self) return xb::bad_this(t, "IEngineTrace::EnumerateEntities", 12, xb::RET_NONE);
@@ -1313,7 +1377,7 @@ static uint32_t g2h_IEngineTrace_0_12(x86b_thread *t, void *) {
     return 8;
 }
 static std::atomic<uint32_t> n_u_IEngineTrace_0_13{0};
-static const xb::UnsupportedInfo u_IEngineTrace_0_13 = {"IEngineTrace", "GetBrushesInAABB", "param 2 pOutput (CUtlVector<int> *): pointer to CUtlVector<int> with different layout", 13, 16, xb::RET_NONE, false, &n_u_IEngineTrace_0_13};
+static const xb::UnsupportedInfo u_IEngineTrace_0_13 = {"IEngineTrace", "GetBrushesInAABB", "param 2 pOutput (CUtlVector<int> *): CUtlVector<int> with different layout: template CUtlVector<int>", 13, 16, xb::RET_NONE, false, &n_u_IEngineTrace_0_13};
 static uint32_t g2h_IEngineTrace_0_14(x86b_thread *t, void *) {
     auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::GetCollidableFromDisplacementsInAABB", false);
     if (!self) return xb::bad_this(t, "IEngineTrace::GetCollidableFromDisplacementsInAABB", 8, xb::RET_U32);
@@ -1325,7 +1389,7 @@ static uint32_t g2h_IEngineTrace_0_14(x86b_thread *t, void *) {
     return 8;
 }
 static std::atomic<uint32_t> n_u_IEngineTrace_0_15{0};
-static const xb::UnsupportedInfo u_IEngineTrace_0_15 = {"IEngineTrace", "GetBrushInfo", "param 1 pPlanesOut (CUtlVector<Vector4D> *): pointer to CUtlVector<Vector4D> with different layout", 15, 12, xb::RET_U32, false, &n_u_IEngineTrace_0_15};
+static const xb::UnsupportedInfo u_IEngineTrace_0_15 = {"IEngineTrace", "GetBrushInfo", "param 1 pPlanesOut (CUtlVector<Vector4D> *): CUtlVector<Vector4D> with different layout: template CUtlVector<Vector4D>", 15, 12, xb::RET_U32, false, &n_u_IEngineTrace_0_15};
 static uint32_t g2h_IEngineTrace_0_16(x86b_thread *t, void *) {
     auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::PointOutsideWorld", false);
     if (!self) return xb::bad_this(t, "IEngineTrace::PointOutsideWorld", 4, xb::RET_U32);
@@ -1347,13 +1411,13 @@ static uint32_t g2h_IEngineTrace_0_17(x86b_thread *t, void *) {
 static const xb::GuestSlot kSlots_IEngineTrace_0[] = {
     {g2h_IEngineTrace_0_0, nullptr, "IEngineTrace::GetPointContents"},
     {g2h_IEngineTrace_0_1, nullptr, "IEngineTrace::GetPointContents_Collideable"},
-    {xb::g2h_unsupported, &u_IEngineTrace_0_2, "IEngineTrace::ClipRayToEntity"},
-    {xb::g2h_unsupported, &u_IEngineTrace_0_3, "IEngineTrace::ClipRayToCollideable"},
-    {xb::g2h_unsupported, &u_IEngineTrace_0_4, "IEngineTrace::TraceRay"},
+    {g2h_IEngineTrace_0_2, nullptr, "IEngineTrace::ClipRayToEntity"},
+    {g2h_IEngineTrace_0_3, nullptr, "IEngineTrace::ClipRayToCollideable"},
+    {g2h_IEngineTrace_0_4, nullptr, "IEngineTrace::TraceRay"},
     {xb::g2h_unsupported, &u_IEngineTrace_0_5, "IEngineTrace::SetupLeafAndEntityListRay"},
     {xb::g2h_unsupported, &u_IEngineTrace_0_6, "IEngineTrace::SetupLeafAndEntityListBox"},
     {xb::g2h_unsupported, &u_IEngineTrace_0_7, "IEngineTrace::TraceRayAgainstLeafAndEntityList"},
-    {xb::g2h_unsupported, &u_IEngineTrace_0_8, "IEngineTrace::SweepCollideable"},
+    {g2h_IEngineTrace_0_8, nullptr, "IEngineTrace::SweepCollideable"},
     {g2h_IEngineTrace_0_9, nullptr, "IEngineTrace::EnumerateEntities"},
     {g2h_IEngineTrace_0_10, nullptr, "IEngineTrace::EnumerateEntities"},
     {g2h_IEngineTrace_0_11, nullptr, "IEngineTrace::GetCollideable"},

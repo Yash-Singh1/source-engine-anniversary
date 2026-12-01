@@ -119,6 +119,7 @@ template <class T> inline T *to_host(x86b_gptr g, const IfaceInfo &info) {
 
 // Guest proxy record, stored as a 64-bit host pointer just before the proxy's first vfptr.
 struct ProxyRecord {
+    uint64_t magic;
     void *native;            // static type: the interface the proxy was made for
     const IfaceInfo *iface;
     const char *version;
@@ -225,6 +226,16 @@ void *mirror_self(x86b_thread *t, uint32_t vfptr_offset, TypeHooks *hooks, const
 // Guest vftable `index` of a generated interface (built on first use). The engine stores it
 // in objects it keeps in guest layout (ConCommandBase::SetGuestVTables).
 x86b_gptr guest_vtable(const IfaceInfo *iface, unsigned index);
+
+// Stable-enough storage for a by-reference return converted on the host side (per-thread
+// ring of 16 values; callers copy the value immediately in practice).
+template <class T> inline const T &ret_ring(const T &v) {
+    thread_local T ring[16];
+    thread_local unsigned next = 0;
+    T &slot = ring[next++ & 15];
+    slot = v;
+    return slot;
+}
 
 // Classes that wrap one 32-bit integer which is wider on the host (CBaseHandle).
 template <class T> inline T intlike_from(uint32_t v) { return T((unsigned long)v); }

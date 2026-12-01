@@ -282,7 +282,7 @@ const xb::IfaceInfo IF_IServerGameDLL = {"IServerGameDLL", 4, 0, nullptr, make_h
 // ==== IServerGameEnts (h2g) ========================================
 struct HP_IServerGameEnts final : public ::IServerGameEnts, public xb::HostProxy {
     explicit HP_IServerGameEnts(x86b_gptr g) : xb::HostProxy(g, &IF_IServerGameEnts) {}
-    ~HP_IServerGameEnts() override { host_proxy_destroyed(this, 6954699117721257770, -8486259750717859237); }
+    ~HP_IServerGameEnts() override { host_proxy_destroyed(this, -6973817372460381185, 2878985758974447779); }
     auto SetDebugEdictBase(edict_t * a0) -> void override {
         xb::Call c(this, 0, 1, "IServerGameEnts::SetDebugEdictBase", false);
         c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
@@ -344,7 +344,7 @@ const xb::IfaceInfo IF_IServerGameTags = {"IServerGameTags", 4, 0, nullptr, make
 // ==== IServerNetworkable (h2g) ========================================
 struct HP_IServerNetworkable final : public ::IServerNetworkable, public xb::HostProxy {
     explicit HP_IServerNetworkable(x86b_gptr g) : xb::HostProxy(g, &IF_IServerNetworkable) {}
-    ~HP_IServerNetworkable() override { host_proxy_destroyed(this, 6963708516007644974, -8486189381973680293); }
+    ~HP_IServerNetworkable() override { host_proxy_destroyed(this, -4667974356803055617, -6344386277878230873); }
     auto GetEntityHandle() -> IHandleEntity * override {
         xb::Call c(this, 0, 0, "IServerNetworkable::GetEntityHandle", false);
         x86b_value r = c.run(X86B_RET_U32);
@@ -372,6 +372,8 @@ struct HP_IServerNetworkable final : public ::IServerNetworkable, public xb::Hos
     auto Release() -> void override {
         xb::Call c(this, 0, 4, "IServerNetworkable::Release", false);
         c.run(X86B_RET_NONE);
+        auto keep_ = 0; (void)keep_;
+        xb::retire_guest(guest_, &IF_IServerNetworkable);
     }
     auto AreaNum() const -> int override {
         xb::Call c(this, 0, 5, "IServerNetworkable::AreaNum", false);
@@ -578,7 +580,7 @@ const xb::IfaceInfo IF_IServerPluginHelpers = {"IServerPluginHelpers", 4, 1, kVT
 // ==== IServerTools (h2g) ========================================
 struct HP_IServerTools final : public ::IServerTools, public xb::HostProxy {
     explicit HP_IServerTools(x86b_gptr g) : xb::HostProxy(g, &IF_IServerTools) {}
-    ~HP_IServerTools() override { host_proxy_destroyed(this, 6954699117721259822, -8486259750717858213); }
+    ~HP_IServerTools() override { host_proxy_destroyed(this, -6973817372460381185, 2878985758974447783); }
     auto GetIServerEntity(IClientEntity * a0) -> IServerEntity * override {
         xb::Call c(this, 0, 1, "IServerTools::GetIServerEntity", false);
         c.u32(xb::to_guest(const_cast<::IClientEntity *>(static_cast<const ::IClientEntity *>(a0)), IF_IClientEntity));
@@ -805,7 +807,7 @@ const xb::IfaceInfo IF_IServerTools = {"IServerTools", 4, 0, nullptr, make_host_
 // ==== IServerUnknown (h2g) ========================================
 struct HP_IServerUnknown final : public ::IServerUnknown, public xb::HostProxy {
     explicit HP_IServerUnknown(x86b_gptr g) : xb::HostProxy(g, &IF_IServerUnknown) {}
-    ~HP_IServerUnknown() override { host_proxy_destroyed(this, 6963708516007644974, -8486189381973680549); }
+    ~HP_IServerUnknown() override { host_proxy_destroyed(this, -4667974356803055617, -6344386277878230873); }
     auto GetCollideable() -> ICollideable * override {
         xb::Call c(this, 0, 3, "IServerUnknown::GetCollideable", false);
         x86b_value r = c.run(X86B_RET_U32);
@@ -832,8 +834,10 @@ struct HP_IServerUnknown final : public ::IServerUnknown, public xb::HostProxy {
         c.run(X86B_RET_NONE);
     }
     auto GetRefEHandle() const -> const CBaseHandle & override {
-        xb::h2g_unsupported("IServerUnknown", "GetRefEHandle", "reference return of an int-like class", __builtin_return_address(0));
-        return xb::Zero<const CBaseHandle &>::get();
+        xb::Call c(this, 0, 2, "IServerUnknown::GetRefEHandle", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return xb::ret_ring<CBaseHandle>(xb::intlike_from<CBaseHandle>(r.u32 ? *xb::gptr<uint32_t>(r.u32) : 0));
     }
 };
 static void *make_host_IServerUnknown(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IServerUnknown(g); *base = p; return static_cast<::IServerUnknown *>(p); }
@@ -1706,7 +1710,7 @@ static uint32_t g2h_IShaderDynamicAPI_0_48(x86b_thread *t, void *) {
     return 4;
 }
 static std::atomic<uint32_t> n_u_IShaderDynamicAPI_0_49{0};
-static const xb::UnsupportedInfo u_IShaderDynamicAPI_0_49 = {"IShaderDynamicAPI", "GetVertexModifyBuilder", "return CMeshBuilder *: pointer to CMeshBuilder with different layout", 49, 0, xb::RET_U32, false, &n_u_IShaderDynamicAPI_0_49};
+static const xb::UnsupportedInfo u_IShaderDynamicAPI_0_49 = {"IShaderDynamicAPI", "GetVertexModifyBuilder", "return CMeshBuilder *: mesh builder holds locked buffers", 49, 0, xb::RET_U32, false, &n_u_IShaderDynamicAPI_0_49};
 static uint32_t g2h_IShaderDynamicAPI_0_50(x86b_thread *t, void *) {
     auto *self = xb::self<::IShaderDynamicAPI>(t, 0, "IShaderDynamicAPI::InFlashlightMode", false);
     if (!self) return xb::bad_this(t, "IShaderDynamicAPI::InFlashlightMode", 0, xb::RET_U32);
@@ -1716,7 +1720,7 @@ static uint32_t g2h_IShaderDynamicAPI_0_50(x86b_thread *t, void *) {
     return 0;
 }
 static std::atomic<uint32_t> n_u_IShaderDynamicAPI_0_51{0};
-static const xb::UnsupportedInfo u_IShaderDynamicAPI_0_51 = {"IShaderDynamicAPI", "GetFlashlightState", "return const FlashlightState_t &: pointer to FlashlightState_t with different layout", 51, 4, xb::RET_U32, false, &n_u_IShaderDynamicAPI_0_51};
+static const xb::UnsupportedInfo u_IShaderDynamicAPI_0_51 = {"IShaderDynamicAPI", "GetFlashlightState", "return const FlashlightState_t &: returns a pointer to FlashlightState_t (different layout)", 51, 4, xb::RET_U32, false, &n_u_IShaderDynamicAPI_0_51};
 static uint32_t g2h_IShaderDynamicAPI_0_52(x86b_thread *t, void *) {
     auto *self = xb::self<::IShaderDynamicAPI>(t, 0, "IShaderDynamicAPI::InEditorMode", false);
     if (!self) return xb::bad_this(t, "IShaderDynamicAPI::InEditorMode", 0, xb::RET_U32);
@@ -1957,7 +1961,7 @@ static uint32_t g2h_IShaderDynamicAPI_0_76(x86b_thread *t, void *) {
     return 8;
 }
 static std::atomic<uint32_t> n_u_IShaderDynamicAPI_0_77{0};
-static const xb::UnsupportedInfo u_IShaderDynamicAPI_0_77 = {"IShaderDynamicAPI", "GetFlashlightStateEx", "return const FlashlightState_t &: pointer to FlashlightState_t with different layout", 77, 8, xb::RET_U32, false, &n_u_IShaderDynamicAPI_0_77};
+static const xb::UnsupportedInfo u_IShaderDynamicAPI_0_77 = {"IShaderDynamicAPI", "GetFlashlightStateEx", "return const FlashlightState_t &: returns a pointer to FlashlightState_t (different layout)", 77, 8, xb::RET_U32, false, &n_u_IShaderDynamicAPI_0_77};
 static uint32_t g2h_IShaderDynamicAPI_0_78(x86b_thread *t, void *) {
     auto *self = xb::self<::IShaderDynamicAPI>(t, 0, "IShaderDynamicAPI::GetAmbientLightCubeLuminance", false);
     if (!self) return xb::bad_this(t, "IShaderDynamicAPI::GetAmbientLightCubeLuminance", 0, xb::RET_FLOAT);
@@ -2566,7 +2570,7 @@ struct HP_IShaderDynamicAPI final : public ::IShaderDynamicAPI, public xb::HostP
         c.run(X86B_RET_NONE);
     }
     auto GetVertexModifyBuilder() -> CMeshBuilder * override {
-        xb::h2g_unsupported("IShaderDynamicAPI", "GetVertexModifyBuilder", "return CMeshBuilder *: pointer to CMeshBuilder with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IShaderDynamicAPI", "GetVertexModifyBuilder", "return CMeshBuilder *: mesh builder holds locked buffers", __builtin_return_address(0));
         return xb::Zero<CMeshBuilder *>::get();
     }
     auto InFlashlightMode() const -> bool override {
@@ -2576,7 +2580,7 @@ struct HP_IShaderDynamicAPI final : public ::IShaderDynamicAPI, public xb::HostP
         return (bool)(((r.u32) & 0xff) != 0);
     }
     auto GetFlashlightState(VMatrix & a0) const -> const FlashlightState_t & override {
-        xb::h2g_unsupported("IShaderDynamicAPI", "GetFlashlightState", "return const FlashlightState_t &: pointer to FlashlightState_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IShaderDynamicAPI", "GetFlashlightState", "return const FlashlightState_t &: returns a pointer to FlashlightState_t (different layout)", __builtin_return_address(0));
         return xb::Zero<const FlashlightState_t &>::get();
     }
     auto InEditorMode() const -> bool override {
@@ -2735,7 +2739,7 @@ struct HP_IShaderDynamicAPI final : public ::IShaderDynamicAPI, public xb::HostP
         c.run(X86B_RET_NONE);
     }
     auto GetFlashlightStateEx(VMatrix & a0, ITexture ** a1) const -> const FlashlightState_t & override {
-        xb::h2g_unsupported("IShaderDynamicAPI", "GetFlashlightStateEx", "return const FlashlightState_t &: pointer to FlashlightState_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IShaderDynamicAPI", "GetFlashlightStateEx", "return const FlashlightState_t &: returns a pointer to FlashlightState_t (different layout)", __builtin_return_address(0));
         return xb::Zero<const FlashlightState_t &>::get();
     }
     auto GetAmbientLightCubeLuminance() -> float override {

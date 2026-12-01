@@ -9,6 +9,8 @@
 #include "vstdlib/random.h"
 #include "igameevents.h"
 #include "ivguicenterprint.h"
+#include "engine/IEngineTrace.h"
+#include "gametrace.h"
 
 extern "C" {
 int _fltused = 0;
@@ -115,6 +117,23 @@ public:
     }
 };
 
+class Filter : public ITraceFilter {
+public:
+    int calls = 0;
+    bool ShouldHitEntity(IHandleEntity *ent, int mask) override {
+        ++calls;
+        return ent != 0 && mask == MASK_SOLID;
+    }
+    TraceType_t GetTraceType() const override { return TRACE_ENTITIES_ONLY; }
+};
+
+class GuestEntity : public IHandleEntity {
+public:
+    CBaseHandle handle;
+    void SetRefEHandle(const CBaseHandle &h) override { handle = h; }
+    const CBaseHandle &GetRefEHandle() const override { return handle; }
+};
+
 alignas(8) static char g_center_mem[sizeof(CenterPrint)];
 alignas(8) static char g_listener_mem[sizeof(Listener)];
 
@@ -149,6 +168,26 @@ extern "C" __declspec(dllexport) int __cdecl bt_sdk_run(CreateInterfaceFn factor
     CHECK(8, overlay->ScreenPosition(0.25f, 0.5f, screen) == 0 && screen.x == 0.25f && screen.y == 0.5f);
     overlay->AddBoxOverlay2(a, b, b, ang, Color(1, 2, 3, 4), Color(5, 6, 7, 8), 1.0f);
     overlay->AddEntityTextOverlay(3, 1, 2.0f, 255, 0, 0, 255, "ent %s %d", "x", -1);
+
+    // trace_t converted field by field; the filter and entity are guest objects.
+    IEngineTrace *trace = (IEngineTrace *)factory(INTERFACEVERSION_ENGINETRACE_CLIENT, 0);
+    CHECK(9, trace != 0);
+    Ray_t ray;
+    ray.Init(Vector(1, 2, 3), Vector(11, 2, 3));
+    Filter filter;
+    GuestEntity ent;
+    ent.handle = CBaseHandle(5, 9);
+    trace_t tr;
+    tr.m_pEnt = 0;
+    trace->TraceRay(ray, MASK_SOLID, &filter, &tr);
+    CHECK(10, tr.fraction == 0.25f && tr.startpos.x == 1 && tr.endpos.x == 3.5f && tr.allsolid && !tr.startsolid);
+    CHECK(11, tr.surface.name && same(tr.surface.name, "concrete") && tr.surface.surfaceProps == 31);
+    CHECK(12, tr.contents == MASK_SOLID && tr.hitgroup == 2 && tr.physicsbone == 7 && tr.plane.normal.z == 1);
+    CHECK(13, filter.calls == 1 && tr.m_pEnt == 0);
+    // The host sets m_pEnt to the IHandleEntity it was given: the guest gets its own object back.
+    trace->ClipRayToEntity(ray, MASK_SOLID, &ent, &tr);
+    CHECK(14, (void *)tr.m_pEnt == (void *)static_cast<IHandleEntity *>(&ent));
+    CHECK(15, tr.hitbox == 5 * 100 + 9);
     return 0;
 }
 

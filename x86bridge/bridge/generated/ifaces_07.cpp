@@ -143,7 +143,7 @@ static const xb::GuestSlot kSlots_IPhysicsObjectPairHash_0[] = {
 static const xb::GuestVTable kVT_IPhysicsObjectPairHash[] = {{0, 8, kSlots_IPhysicsObjectPairHash_0}};
 struct HP_IPhysicsObjectPairHash final : public ::IPhysicsObjectPairHash, public xb::HostProxy {
     explicit HP_IPhysicsObjectPairHash(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsObjectPairHash) {}
-    ~HP_IPhysicsObjectPairHash() override { host_proxy_destroyed(this, -1679842661009223874, -8161648732600271013); }
+    ~HP_IPhysicsObjectPairHash() override { host_proxy_destroyed(this, -56287298987257857, -3247081187929177); }
     auto AddObjectPair(void * a0, void * a1) -> void override {
         xb::Call c(this, 0, 1, "IPhysicsObjectPairHash::AddObjectPair", false);
         c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
@@ -363,7 +363,7 @@ static const xb::GuestSlot kSlots_IPhysicsPlayerController_0[] = {
 static const xb::GuestVTable kVT_IPhysicsPlayerController[] = {{0, 17, kSlots_IPhysicsPlayerController_0}};
 struct HP_IPhysicsPlayerController final : public ::IPhysicsPlayerController, public xb::HostProxy {
     explicit HP_IPhysicsPlayerController(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsPlayerController) {}
-    ~HP_IPhysicsPlayerController() override { host_proxy_destroyed(this, 6954971728322661942, -8171170710664431270); }
+    ~HP_IPhysicsPlayerController() override { host_proxy_destroyed(this, 4395515984903377090, 3414890463221023105); }
     auto Update(const Vector & a0, const Vector & a1, float a2, bool a3, IPhysicsObject * a4) -> void override {
         xb::Call c(this, 0, 1, "IPhysicsPlayerController::Update", false);
         c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
@@ -610,7 +610,7 @@ static const xb::GuestSlot kSlots_IPhysicsShadowController_0[] = {
 static const xb::GuestVTable kVT_IPhysicsShadowController[] = {{0, 15, kSlots_IPhysicsShadowController_0}};
 struct HP_IPhysicsShadowController final : public ::IPhysicsShadowController, public xb::HostProxy {
     explicit HP_IPhysicsShadowController(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsShadowController) {}
-    ~HP_IPhysicsShadowController() override { host_proxy_destroyed(this, 6954971728322661942, -8171170710664431270); }
+    ~HP_IPhysicsShadowController() override { host_proxy_destroyed(this, 4395515984903377090, 3414890463221023105); }
     auto Update(const Vector & a0, const QAngle & a1, float a2) -> void override {
         xb::Call c(this, 0, 1, "IPhysicsShadowController::Update", false);
         c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
@@ -766,7 +766,7 @@ static const xb::GuestSlot kSlots_IPhysicsSpring_0[] = {
 static const xb::GuestVTable kVT_IPhysicsSpring[] = {{0, 7, kSlots_IPhysicsSpring_0}};
 struct HP_IPhysicsSpring final : public ::IPhysicsSpring, public xb::HostProxy {
     explicit HP_IPhysicsSpring(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsSpring) {}
-    ~HP_IPhysicsSpring() override { host_proxy_destroyed(this, 6954971728322661942, -8171170710664431270); }
+    ~HP_IPhysicsSpring() override { host_proxy_destroyed(this, 4395515984903377026, 3414890463221023105); }
     auto GetEndpoints(Vector * a0, Vector * a1) -> void override {
         xb::Call c(this, 0, 1, "IPhysicsSpring::GetEndpoints", false);
         c.ptr(c.inout((void *)a0, sizeof(Vector) * (size_t)(1)));
@@ -1125,7 +1125,7 @@ static const xb::GuestSlot kSlots_IPhysicsVehicleController_0[] = {
 static const xb::GuestVTable kVT_IPhysicsVehicleController[] = {{0, 17, kSlots_IPhysicsVehicleController_0}};
 struct HP_IPhysicsVehicleController final : public ::IPhysicsVehicleController, public xb::HostProxy {
     explicit HP_IPhysicsVehicleController(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsVehicleController) {}
-    ~HP_IPhysicsVehicleController() override { host_proxy_destroyed(this, 6954971728322661942, -8171170710664431270); }
+    ~HP_IPhysicsVehicleController() override { host_proxy_destroyed(this, 4395515984903377346, 3414890463221023105); }
     auto Update(float a0, vehicle_controlparams_t & a1) -> void override {
         xb::Call c(this, 0, 1, "IPhysicsVehicleController::Update", false);
         c.f32((float)a0);
@@ -1371,7 +1371,7 @@ struct HP_IPlayerInfo final : public ::IPlayerInfo, public xb::HostProxy {
         return (const int)((int32_t)(r.u32));
     }
     auto GetLastUserCommand() -> CBotCmd override {
-        xb::h2g_unsupported("IPlayerInfo", "GetLastUserCommand", "return CBotCmd: record CBotCmd by value with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IPlayerInfo", "GetLastUserCommand", "return CBotCmd: CBotCmd with different layout: CBotCmd has virtual functions", __builtin_return_address(0));
         return xb::Zero<CBotCmd>::get();
     }
     auto IsReplay() -> bool override {
@@ -1432,7 +1432,7 @@ const xb::IfaceInfo IF_IPluginHelpersCheck = {"IPluginHelpersCheck", 4, 0, nullp
 // ==== IPrediction (h2g) ========================================
 struct HP_IPrediction final : public ::IPrediction, public xb::HostProxy {
     explicit HP_IPrediction(x86b_gptr g) : xb::HostProxy(g, &IF_IPrediction) {}
-    ~HP_IPrediction() override { host_proxy_destroyed(this, 6954689222110316330, -8495269149004244389); }
+    ~HP_IPrediction() override { host_proxy_destroyed(this, -6973817372460381185, 2446640194746880163); }
     auto Init() -> void override {
         xb::Call c(this, 0, 1, "IPrediction::Init", false);
         c.run(X86B_RET_NONE);

@@ -9,7 +9,7 @@ ConCommand	mirror	IsRegistered() const	auto
 ConCommand	mirror	GetDLLIdentifier() const	auto	
 ConCommand	mirror	Create(const char *, const char *, int)	auto	
 ConCommand	mirror	Init()	auto	
-ConCommand	mirror	AutoCompleteSuggest(const char *, CUtlVector<CUtlString> &)	unsupported	param 1 commands (CUtlVector<CUtlString> &): pointer to CUtlVector<CUtlString> with different layout
+ConCommand	mirror	AutoCompleteSuggest(const char *, CUtlVector<CUtlString> &)	unsupported	param 1 commands (CUtlVector<CUtlString> &): CUtlVector<CUtlString> with different layout: template CUtlVector<CUtlString>
 ConCommand	mirror	CanAutoComplete()	auto	
 ConCommand	mirror	Dispatch(const CCommand &)	annotated	
 ConCommandBase	mirror	~	dtor	guest destructor call is ignored
@@ -41,7 +41,7 @@ ConVar	mirror	Create(const char *, const char *, int, const char *, bool, float,
 ConVar	mirror	SetValue(int)	auto	
 ConVar	mirror	SetValue(float)	auto	
 ConVar	mirror	SetValue(const char *)	auto	
-IAsyncFileFetch	h2g	Start(const FileAsyncRequest_t &, IAsyncFileFetch::Handle *, IThreadPool *)	unsupported	param 0 request (const FileAsyncRequest_t &): pointer to FileAsyncRequest_t with different layout
+IAsyncFileFetch	h2g	Start(const FileAsyncRequest_t &, IAsyncFileFetch::Handle *, IThreadPool *)	unsupported	param 0 request (const FileAsyncRequest_t &): async request outlives the call; needs window storage
 IAsyncFileFetch	h2g	FinishSynchronous(IAsyncFileFetch::Handle)	heuristic	
 IAsyncFileFetch	h2g	Abort(IAsyncFileFetch::Handle)	heuristic	
 IBaseClientDLL	h2g	Init(CreateInterfaceFn, CreateInterfaceFn, CGlobalVarsBase *)	annotated	
@@ -70,7 +70,7 @@ IBaseClientDLL	h2g	ExtraMouseSample(float, bool)	auto
 IBaseClientDLL	h2g	WriteUsercmdDeltaToBuffer(bf_write *, int, int, bool)	annotated	
 IBaseClientDLL	h2g	EncodeUserCmdToBuffer(bf_write &, int)	annotated	
 IBaseClientDLL	h2g	DecodeUserCmdFromBuffer(bf_read &, int)	annotated	
-IBaseClientDLL	h2g	View_Render(vrect_t *)	unsupported	param 0 rect (vrect_t *): pointer to vrect_t with different layout
+IBaseClientDLL	h2g	View_Render(vrect_t *)	heuristic	
 IBaseClientDLL	h2g	RenderView(const CViewSetup &, int, int)	auto	
 IBaseClientDLL	h2g	View_Fade(ScreenFade_t *)	auto	
 IBaseClientDLL	h2g	SetCrosshairAngle(const QAngle &)	auto	
@@ -165,7 +165,7 @@ IClientEngineTools	g2h	IsThirdPersonCamera()	auto
 IClientEngineTools	g2h	InToolMode()	auto	
 IClientEntity	g2h	~	dtor	guest destructor call is ignored
 IClientEntity	g2h	SetRefEHandle(const CBaseHandle &)	annotated	
-IClientEntity	g2h	GetRefEHandle() const	unsupported	reference return of an int-like class
+IClientEntity	g2h	GetRefEHandle() const	annotated	
 IClientEntity	g2h	GetCollideable()	auto	
 IClientEntity	g2h	GetClientNetworkable()	auto	
 IClientEntity	g2h	GetClientRenderable()	auto	
@@ -221,7 +221,7 @@ IClientEntity	g2h	OnThreadedDrawSetup()	auto
 IClientEntity	g2h	UsesFlexDelayedWeights()	auto	
 IClientEntity	g2h	RecordToolMessage()	auto	
 IClientEntity	g2h	IgnoresZBuffer() const	auto	
-IClientEntity	g2h	Release()	auto	
+IClientEntity	g2h	Release()	annotated	
 IClientEntity	g2h	GetClientClass()	auto	
 IClientEntity	g2h	NotifyShouldTransmit(ShouldTransmitState_t)	auto	
 IClientEntity	g2h	OnPreDataChanged(DataUpdateType_t)	auto	
@@ -236,7 +236,7 @@ IClientEntity	g2h	SetDestroyedOnRecreateEntities()	auto
 IClientEntity	g2h	ClientThink()	auto	
 IClientEntity	g2h	GetThinkHandle()	auto	
 IClientEntity	g2h	SetThinkHandle(ClientThinkHandle_t)	auto	
-IClientEntity	h2g	Release()	auto	
+IClientEntity	h2g	Release()	annotated	
 IClientEntity	h2g	GetAbsOrigin() const	auto	
 IClientEntity	h2g	GetAbsAngles() const	auto	
 IClientEntity	h2g	GetMouth()	auto	
@@ -248,7 +248,7 @@ IClientEntity	h2g	GetIClientEntity()	auto
 IClientEntity	h2g	GetBaseEntity()	auto	
 IClientEntity	h2g	GetClientThinkable()	auto	
 IClientEntity	h2g	SetRefEHandle(const CBaseHandle &)	annotated	
-IClientEntity	h2g	GetRefEHandle() const	unsupported	reference return of an int-like class
+IClientEntity	h2g	GetRefEHandle() const	annotated	
 IClientEntity	h2g	GetIClientUnknown()	auto	
 IClientEntity	h2g	GetRenderOrigin()	auto	
 IClientEntity	h2g	GetRenderAngles()	auto	
@@ -322,7 +322,7 @@ IClientLeafSystemEngine	h2g	RemoveRenderable(ClientRenderHandle_t)	auto
 IClientLeafSystemEngine	h2g	AddRenderableToLeaves(ClientRenderHandle_t, int, unsigned short *)	auto	
 IClientLeafSystemEngine	h2g	ChangeRenderableRenderGroup(ClientRenderHandle_t, RenderGroup_t)	auto	
 IClientNetworkable	g2h	GetIClientUnknown()	auto	
-IClientNetworkable	g2h	Release()	auto	
+IClientNetworkable	g2h	Release()	annotated	
 IClientNetworkable	g2h	GetClientClass()	auto	
 IClientNetworkable	g2h	NotifyShouldTransmit(ShouldTransmitState_t)	auto	
 IClientNetworkable	g2h	OnPreDataChanged(DataUpdateType_t)	auto	
@@ -335,7 +335,7 @@ IClientNetworkable	g2h	ReceiveMessage(int, bf_read &)	annotated
 IClientNetworkable	g2h	GetDataTableBasePtr()	heuristic	
 IClientNetworkable	g2h	SetDestroyedOnRecreateEntities()	auto	
 IClientNetworkable	h2g	GetIClientUnknown()	auto	
-IClientNetworkable	h2g	Release()	auto	
+IClientNetworkable	h2g	Release()	annotated	
 IClientNetworkable	h2g	GetClientClass()	auto	
 IClientNetworkable	h2g	NotifyShouldTransmit(ShouldTransmitState_t)	auto	
 IClientNetworkable	h2g	OnPreDataChanged(DataUpdateType_t)	auto	
@@ -441,12 +441,12 @@ IClientThinkable	g2h	GetIClientUnknown()	auto
 IClientThinkable	g2h	ClientThink()	auto	
 IClientThinkable	g2h	GetThinkHandle()	auto	
 IClientThinkable	g2h	SetThinkHandle(ClientThinkHandle_t)	auto	
-IClientThinkable	g2h	Release()	auto	
+IClientThinkable	g2h	Release()	annotated	
 IClientThinkable	h2g	GetIClientUnknown()	auto	
 IClientThinkable	h2g	ClientThink()	auto	
 IClientThinkable	h2g	GetThinkHandle()	auto	
 IClientThinkable	h2g	SetThinkHandle(ClientThinkHandle_t)	auto	
-IClientThinkable	h2g	Release()	auto	
+IClientThinkable	h2g	Release()	annotated	
 IClientTools	h2g	AttachToEntity(EntitySearchResult)	heuristic	
 IClientTools	h2g	DetachFromEntity(EntitySearchResult)	heuristic	
 IClientTools	h2g	IsValidHandle(HTOOLHANDLE)	auto	
@@ -470,9 +470,9 @@ IClientTools	h2g	GetLocalPlayer()	heuristic
 IClientTools	h2g	GetLocalPlayerEyePosition(Vector &, QAngle &, float &)	auto	
 IClientTools	h2g	CreateShadow(CBaseHandle, int)	annotated	
 IClientTools	h2g	DestroyShadow(ClientShadowHandle_t)	auto	
-IClientTools	h2g	CreateFlashlight(const FlashlightState_t &)	unsupported	param 0 lightState (const FlashlightState_t &): pointer to FlashlightState_t with different layout
+IClientTools	h2g	CreateFlashlight(const FlashlightState_t &)	heuristic	
 IClientTools	h2g	DestroyFlashlight(ClientShadowHandle_t)	auto	
-IClientTools	h2g	UpdateFlashlightState(ClientShadowHandle_t, const FlashlightState_t &)	unsupported	param 1 lightState (const FlashlightState_t &): pointer to FlashlightState_t with different layout
+IClientTools	h2g	UpdateFlashlightState(ClientShadowHandle_t, const FlashlightState_t &)	heuristic	
 IClientTools	h2g	AddToDirtyShadowList(ClientShadowHandle_t, bool)	auto	
 IClientTools	h2g	MarkRenderToTextureShadowDirty(ClientShadowHandle_t)	auto	
 IClientTools	h2g	EnableRecordingMode(bool)	auto	
@@ -494,7 +494,7 @@ IClientTools	h2g	EnableParticleSystems(bool)	auto
 IClientTools	h2g	IsRenderingThirdPerson() const	auto	
 IClientUnknown	g2h	~	dtor	guest destructor call is ignored
 IClientUnknown	g2h	SetRefEHandle(const CBaseHandle &)	annotated	
-IClientUnknown	g2h	GetRefEHandle() const	unsupported	reference return of an int-like class
+IClientUnknown	g2h	GetRefEHandle() const	annotated	
 IClientUnknown	g2h	GetCollideable()	auto	
 IClientUnknown	g2h	GetClientNetworkable()	auto	
 IClientUnknown	g2h	GetClientRenderable()	auto	
@@ -508,7 +508,7 @@ IClientUnknown	h2g	GetIClientEntity()	auto
 IClientUnknown	h2g	GetBaseEntity()	auto	
 IClientUnknown	h2g	GetClientThinkable()	auto	
 IClientUnknown	h2g	SetRefEHandle(const CBaseHandle &)	annotated	
-IClientUnknown	h2g	GetRefEHandle() const	unsupported	reference return of an int-like class
+IClientUnknown	h2g	GetRefEHandle() const	annotated	
 IClientVirtualReality	h2g	Connect(CreateInterfaceFn)	annotated	
 IClientVirtualReality	h2g	Disconnect()	auto	
 IClientVirtualReality	h2g	QueryInterface(const char *)	annotated	
@@ -521,8 +521,8 @@ ICollideable	g2h	OBBMaxsPreScaled() const	auto
 ICollideable	g2h	OBBMins() const	auto	
 ICollideable	g2h	OBBMaxs() const	auto	
 ICollideable	g2h	WorldSpaceTriggerBounds(Vector *, Vector *) const	auto	
-ICollideable	g2h	TestCollision(const Ray_t &, unsigned int, trace_t &)	unsupported	param 2 tr (trace_t &): pointer to CGameTrace with different layout
-ICollideable	g2h	TestHitboxes(const Ray_t &, unsigned int, trace_t &)	unsupported	param 2 tr (trace_t &): pointer to CGameTrace with different layout
+ICollideable	g2h	TestCollision(const Ray_t &, unsigned int, trace_t &)	heuristic	
+ICollideable	g2h	TestHitboxes(const Ray_t &, unsigned int, trace_t &)	heuristic	
 ICollideable	g2h	GetCollisionModelIndex()	auto	
 ICollideable	g2h	GetCollisionModel()	auto	
 ICollideable	g2h	GetCollisionOrigin() const	auto	
@@ -541,8 +541,8 @@ ICollideable	h2g	OBBMaxsPreScaled() const	auto
 ICollideable	h2g	OBBMins() const	auto	
 ICollideable	h2g	OBBMaxs() const	auto	
 ICollideable	h2g	WorldSpaceTriggerBounds(Vector *, Vector *) const	auto	
-ICollideable	h2g	TestCollision(const Ray_t &, unsigned int, trace_t &)	unsupported	param 2 tr (trace_t &): pointer to CGameTrace with different layout
-ICollideable	h2g	TestHitboxes(const Ray_t &, unsigned int, trace_t &)	unsupported	param 2 tr (trace_t &): pointer to CGameTrace with different layout
+ICollideable	h2g	TestCollision(const Ray_t &, unsigned int, trace_t &)	heuristic	
+ICollideable	h2g	TestHitboxes(const Ray_t &, unsigned int, trace_t &)	heuristic	
 ICollideable	h2g	GetCollisionModelIndex()	auto	
 ICollideable	h2g	GetCollisionModel()	auto	
 ICollideable	h2g	GetCollisionOrigin() const	auto	
@@ -631,7 +631,7 @@ IDataCache	g2h	FindSection(const char *)	auto
 IDataCache	g2h	Purge(unsigned int)	auto	
 IDataCache	g2h	Flush(bool, bool)	auto	
 IDataCache	g2h	OutputReport(DataCacheReportType_t, const char *)	auto	
-IDataCacheClient	h2g	HandleCacheNotification(const DataCacheNotification_t &)	unsupported	param 0 notification (const DataCacheNotification_t &): pointer to DataCacheNotification_t with different layout
+IDataCacheClient	h2g	HandleCacheNotification(const DataCacheNotification_t &)	heuristic	
 IDataCacheClient	h2g	GetItemName(DataCacheClientID_t, const void *, char *, unsigned int)	annotated	
 IDataCacheSection	g2h	GetSharedCache()	auto	
 IDataCacheSection	g2h	GetName()	auto	
@@ -673,9 +673,9 @@ IEngineSound	g2h	PrecacheSound(const char *, bool, bool)	auto
 IEngineSound	g2h	IsSoundPrecached(const char *)	auto	
 IEngineSound	g2h	PrefetchSound(const char *)	auto	
 IEngineSound	g2h	GetSoundDuration(const char *)	auto	
-IEngineSound	g2h	EmitSound(IRecipientFilter &, int, int, const char *, float, soundlevel_t, int, int, int, const Vector *, const Vector *, CUtlVector<Vector> *, bool, float, int)	unsupported	param 11 pUtlVecOrigins (CUtlVector<Vector> *): pointer to CUtlVector<Vector> with different layout
-IEngineSound	g2h	EmitSound(IRecipientFilter &, int, int, const char *, float, float, int, int, int, const Vector *, const Vector *, CUtlVector<Vector> *, bool, float, int)	unsupported	param 11 pUtlVecOrigins (CUtlVector<Vector> *): pointer to CUtlVector<Vector> with different layout
-IEngineSound	g2h	EmitSentenceByIndex(IRecipientFilter &, int, int, int, float, soundlevel_t, int, int, int, const Vector *, const Vector *, CUtlVector<Vector> *, bool, float, int)	unsupported	param 11 pUtlVecOrigins (CUtlVector<Vector> *): pointer to CUtlVector<Vector> with different layout
+IEngineSound	g2h	EmitSound(IRecipientFilter &, int, int, const char *, float, soundlevel_t, int, int, int, const Vector *, const Vector *, CUtlVector<Vector> *, bool, float, int)	unsupported	param 11 pUtlVecOrigins (CUtlVector<Vector> *): CUtlVector<Vector> with different layout: template CUtlVector<Vector>
+IEngineSound	g2h	EmitSound(IRecipientFilter &, int, int, const char *, float, float, int, int, int, const Vector *, const Vector *, CUtlVector<Vector> *, bool, float, int)	unsupported	param 11 pUtlVecOrigins (CUtlVector<Vector> *): CUtlVector<Vector> with different layout: template CUtlVector<Vector>
+IEngineSound	g2h	EmitSentenceByIndex(IRecipientFilter &, int, int, int, float, soundlevel_t, int, int, int, const Vector *, const Vector *, CUtlVector<Vector> *, bool, float, int)	unsupported	param 11 pUtlVecOrigins (CUtlVector<Vector> *): CUtlVector<Vector> with different layout: template CUtlVector<Vector>
 IEngineSound	g2h	StopSound(int, int, const char *)	auto	
 IEngineSound	g2h	StopAllSounds(bool)	auto	
 IEngineSound	g2h	SetRoomType(IRecipientFilter &, int)	auto	
@@ -692,20 +692,20 @@ IEngineSound	g2h	NotifyBeginMoviePlayback()	auto
 IEngineSound	g2h	NotifyEndMoviePlayback()	auto	
 IEngineTrace	g2h	GetPointContents(const Vector &, IHandleEntity **)	heuristic	
 IEngineTrace	g2h	GetPointContents_Collideable(ICollideable *, const Vector &)	auto	
-IEngineTrace	g2h	ClipRayToEntity(const Ray_t &, unsigned int, IHandleEntity *, trace_t *)	unsupported	param 3 pTrace (trace_t *): pointer to CGameTrace with different layout
-IEngineTrace	g2h	ClipRayToCollideable(const Ray_t &, unsigned int, ICollideable *, trace_t *)	unsupported	param 3 pTrace (trace_t *): pointer to CGameTrace with different layout
-IEngineTrace	g2h	TraceRay(const Ray_t &, unsigned int, ITraceFilter *, trace_t *)	unsupported	param 3 pTrace (trace_t *): pointer to CGameTrace with different layout
+IEngineTrace	g2h	ClipRayToEntity(const Ray_t &, unsigned int, IHandleEntity *, trace_t *)	heuristic	
+IEngineTrace	g2h	ClipRayToCollideable(const Ray_t &, unsigned int, ICollideable *, trace_t *)	heuristic	
+IEngineTrace	g2h	TraceRay(const Ray_t &, unsigned int, ITraceFilter *, trace_t *)	heuristic	
 IEngineTrace	g2h	SetupLeafAndEntityListRay(const Ray_t &, CTraceListData &)	unsupported	param 1 traceData (CTraceListData &): polymorphic CTraceListData is not bridged
 IEngineTrace	g2h	SetupLeafAndEntityListBox(const Vector &, const Vector &, CTraceListData &)	unsupported	param 2 traceData (CTraceListData &): polymorphic CTraceListData is not bridged
 IEngineTrace	g2h	TraceRayAgainstLeafAndEntityList(const Ray_t &, CTraceListData &, unsigned int, ITraceFilter *, trace_t *)	unsupported	param 1 traceData (CTraceListData &): polymorphic CTraceListData is not bridged
-IEngineTrace	g2h	SweepCollideable(ICollideable *, const Vector &, const Vector &, const QAngle &, unsigned int, ITraceFilter *, trace_t *)	unsupported	param 6 pTrace (trace_t *): pointer to CGameTrace with different layout
+IEngineTrace	g2h	SweepCollideable(ICollideable *, const Vector &, const Vector &, const QAngle &, unsigned int, ITraceFilter *, trace_t *)	heuristic	
 IEngineTrace	g2h	EnumerateEntities(const Vector &, const Vector &, IEntityEnumerator *)	auto	
 IEngineTrace	g2h	EnumerateEntities(const Ray_t &, bool, IEntityEnumerator *)	auto	
 IEngineTrace	g2h	GetCollideable(IHandleEntity *)	auto	
 IEngineTrace	g2h	GetStatByIndex(int, bool)	auto	
-IEngineTrace	g2h	GetBrushesInAABB(const Vector &, const Vector &, CUtlVector<int> *, int)	unsupported	param 2 pOutput (CUtlVector<int> *): pointer to CUtlVector<int> with different layout
+IEngineTrace	g2h	GetBrushesInAABB(const Vector &, const Vector &, CUtlVector<int> *, int)	unsupported	param 2 pOutput (CUtlVector<int> *): CUtlVector<int> with different layout: template CUtlVector<int>
 IEngineTrace	g2h	GetCollidableFromDisplacementsInAABB(const Vector &, const Vector &)	auto	
-IEngineTrace	g2h	GetBrushInfo(int, CUtlVector<Vector4D> *, int *)	unsupported	param 1 pPlanesOut (CUtlVector<Vector4D> *): pointer to CUtlVector<Vector4D> with different layout
+IEngineTrace	g2h	GetBrushInfo(int, CUtlVector<Vector4D> *, int *)	unsupported	param 1 pPlanesOut (CUtlVector<Vector4D> *): CUtlVector<Vector4D> with different layout: template CUtlVector<Vector4D>
 IEngineTrace	g2h	PointOutsideWorld(const Vector &)	auto	
 IEngineTrace	g2h	GetLeafContainingPoint(const Vector &)	auto	
 IEngineVGui	g2h	~	dtor	guest destructor call is ignored
@@ -749,7 +749,7 @@ IFileSystem	g2h	FullPathToRelativePath(const char *, char *, int)	heuristic
 IFileSystem	g2h	GetCurrentDirectory(char *, int)	heuristic	
 IFileSystem	g2h	FindOrAddFileName(const char *)	heuristic	
 IFileSystem	g2h	String(const FileNameHandle_t &, char *, int)	heuristic	
-IFileSystem	g2h	AsyncReadMultiple(const FileAsyncRequest_t *, int, FSAsyncControl_t *)	unsupported	param 0 pRequests (const FileAsyncRequest_t *): pointer to FileAsyncRequest_t with different layout
+IFileSystem	g2h	AsyncReadMultiple(const FileAsyncRequest_t *, int, FSAsyncControl_t *)	unsupported	param 0 pRequests (const FileAsyncRequest_t *): async request outlives the call; needs window storage
 IFileSystem	g2h	AsyncAppend(const char *, const void *, int, bool, FSAsyncControl_t *)	unsupported	param 4 pControl (FSAsyncControl_t *): pointer to pointer FSAsyncControl_t * needs an annotation
 IFileSystem	g2h	AsyncAppendFile(const char *, const char *, FSAsyncControl_t *)	unsupported	param 2 pControl (FSAsyncControl_t *): pointer to pointer FSAsyncControl_t * needs an annotation
 IFileSystem	g2h	AsyncFinishAll(int)	auto	
@@ -780,7 +780,7 @@ IFileSystem	g2h	SetWarningFunc(void (*)(const char *, ...))	auto
 IFileSystem	g2h	SetWarningLevel(FileWarningLevel_t)	auto	
 IFileSystem	g2h	AddLoggingFunc(void (*)(const char *, const char *))	auto	
 IFileSystem	g2h	RemoveLoggingFunc(FileSystemLoggingFunc_t)	auto	
-IFileSystem	g2h	GetFilesystemStatistics()	unsupported	return const FileSystemStatistics *: pointer to FileSystemStatistics with different layout
+IFileSystem	g2h	GetFilesystemStatistics()	unsupported	return const FileSystemStatistics *: returns a pointer to FileSystemStatistics (different layout)
 IFileSystem	g2h	OpenEx(const char *, const char *, unsigned int, const char *, char **)	unsupported	param 4 ppszResolvedFilename (char **): pointer to pointer char ** needs an annotation
 IFileSystem	g2h	ReadEx(void *, int, int, FileHandle_t)	annotated	
 IFileSystem	g2h	ReadFileEx(const char *, const char *, void **, bool, bool, int, int, FSAllocFunc_t)	heuristic	
@@ -792,10 +792,10 @@ IFileSystem	g2h	LoadKeyValues(KeyValues &, IFileSystem::KeyValuesPreloadType_t, 
 IFileSystem	g2h	LoadKeyValues(IFileSystem::KeyValuesPreloadType_t, const char *, const char *)	auto	
 IFileSystem	g2h	ExtractRootKeyName(IFileSystem::KeyValuesPreloadType_t, char *, size_t, const char *, const char *)	annotated	
 IFileSystem	g2h	AsyncWrite(const char *, const void *, int, bool, bool, FSAsyncControl_t *)	unsupported	param 5 pControl (FSAsyncControl_t *): pointer to pointer FSAsyncControl_t * needs an annotation
-IFileSystem	g2h	AsyncWriteFile(const char *, const CUtlBuffer *, int, bool, bool, FSAsyncControl_t *)	unsupported	param 1 pSrc (const CUtlBuffer *): pointer to CUtlBuffer with different layout
-IFileSystem	g2h	AsyncReadMultipleCreditAlloc(const FileAsyncRequest_t *, int, const char *, int, FSAsyncControl_t *)	unsupported	param 0 pRequests (const FileAsyncRequest_t *): pointer to FileAsyncRequest_t with different layout
+IFileSystem	g2h	AsyncWriteFile(const char *, const CUtlBuffer *, int, bool, bool, FSAsyncControl_t *)	unsupported	param 1 pSrc (const CUtlBuffer *): CUtlBuffer with different layout: template CUtlMemory<unsigned char>
+IFileSystem	g2h	AsyncReadMultipleCreditAlloc(const FileAsyncRequest_t *, int, const char *, int, FSAsyncControl_t *)	unsupported	param 0 pRequests (const FileAsyncRequest_t *): async request outlives the call; needs window storage
 IFileSystem	g2h	GetFileTypeForFullPath(const char *, wchar_t *, size_t)	annotated	
-IFileSystem	g2h	ReadToBuffer(FileHandle_t, CUtlBuffer &, int, FSAllocFunc_t)	unsupported	param 1 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout
+IFileSystem	g2h	ReadToBuffer(FileHandle_t, CUtlBuffer &, int, FSAllocFunc_t)	unsupported	param 1 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>
 IFileSystem	g2h	GetOptimalIOConstraints(FileHandle_t, unsigned int *, unsigned int *, unsigned int *)	annotated	
 IFileSystem	g2h	AllocOptimalReadBuffer(FileHandle_t, unsigned int, unsigned int)	annotated	
 IFileSystem	g2h	FreeOptimalReadBuffer(void *)	heuristic	
@@ -838,8 +838,8 @@ IFileSystem	g2h	FileExists(const char *, const char *)	auto
 IFileSystem	g2h	IsFileWritable(const char *, const char *)	auto	
 IFileSystem	g2h	SetFileWritable(const char *, bool, const char *)	auto	
 IFileSystem	g2h	GetFileTime(const char *, const char *)	heuristic	
-IFileSystem	g2h	ReadFile(const char *, const char *, CUtlBuffer &, int, int, FSAllocFunc_t)	unsupported	param 2 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout
-IFileSystem	g2h	WriteFile(const char *, const char *, CUtlBuffer &)	unsupported	param 2 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout
+IFileSystem	g2h	ReadFile(const char *, const char *, CUtlBuffer &, int, int, FSAllocFunc_t)	unsupported	param 2 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>
+IFileSystem	g2h	WriteFile(const char *, const char *, CUtlBuffer &)	unsupported	param 2 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>
 IFileSystem	g2h	UnzipFile(const char *, const char *, const char *)	auto	
 IG15	g2h	GetLCDSize(int &, int &)	auto	
 IG15	g2h	Init(const char *)	auto	
@@ -899,7 +899,7 @@ IGameEventManager2	g2h	CreateEvent(const char *, bool)	auto
 IGameEventManager2	g2h	FireEvent(IGameEvent *, bool)	auto	
 IGameEventManager2	g2h	FireEventClientSide(IGameEvent *)	auto	
 IGameEventManager2	g2h	DuplicateEvent(IGameEvent *)	auto	
-IGameEventManager2	g2h	FreeEvent(IGameEvent *)	auto	
+IGameEventManager2	g2h	FreeEvent(IGameEvent *)	annotated	
 IGameEventManager2	g2h	SerializeEvent(IGameEvent *, bf_write *)	annotated	
 IGameEventManager2	g2h	UnserializeEvent(bf_read *)	annotated	
 IGameUI	g2h	Initialize(CreateInterfaceFn)	annotated	
@@ -921,7 +921,7 @@ IGameUI	g2h	SessionNotification(const int, const int)	auto
 IGameUI	g2h	SystemNotification(const int)	auto	
 IGameUI	g2h	ShowMessageDialog(const uint, vgui::Panel *)	auto	
 IGameUI	g2h	UpdatePlayerInfo(uint64, const char *, int, byte, int, bool)	auto	
-IGameUI	g2h	SessionSearchResult(int, void *, XSESSION_SEARCHRESULT *, int)	unsupported	param 2 pResult (XSESSION_SEARCHRESULT *): pointer to _XSESSION_SEARCHRESULT with different layout
+IGameUI	g2h	SessionSearchResult(int, void *, XSESSION_SEARCHRESULT *, int)	heuristic	
 IGameUI	g2h	OnCreditsFinished()	auto	
 IGameUI	g2h	SetLoadingBackgroundDialog(vgui::VPANEL)	annotated	
 IGameUI	g2h	BonusMapUnlock(const char *, const char *)	auto	
@@ -957,9 +957,9 @@ IHLTVDirector	h2g	GetDelay()	auto
 IHLTVDirector	h2g	GetModEvents()	unsupported	return const char **: returns a pointer to pointer const char **
 IHandleEntity	g2h	~	dtor	guest destructor call is ignored
 IHandleEntity	g2h	SetRefEHandle(const CBaseHandle &)	annotated	
-IHandleEntity	g2h	GetRefEHandle() const	unsupported	reference return of an int-like class
+IHandleEntity	g2h	GetRefEHandle() const	annotated	
 IHandleEntity	h2g	SetRefEHandle(const CBaseHandle &)	annotated	
-IHandleEntity	h2g	GetRefEHandle() const	unsupported	reference return of an int-like class
+IHandleEntity	h2g	GetRefEHandle() const	annotated	
 IHaptics	g2h	Initialize(IVEngineClient *, IViewRender *, vgui::IInputInternal *, CGlobalVarsBase *, CreateInterfaceFn, void *, IFileSystem *, IEngineVGui *, ActivityList_IndexForName_t, ActivityList_NameForIndex_t)	annotated	
 IHaptics	g2h	HasDevice()	auto	
 IHaptics	g2h	ShutdownHaptics()	auto	
@@ -993,24 +993,24 @@ IIndexBuffer	g2h	IsDynamic() const	auto
 IIndexBuffer	g2h	BeginCastBuffer(MaterialIndexFormat_t)	auto	
 IIndexBuffer	g2h	EndCastBuffer()	auto	
 IIndexBuffer	g2h	GetRoomRemaining() const	auto	
-IIndexBuffer	g2h	Lock(int, bool, IndexDesc_t &)	unsupported	param 2 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout
-IIndexBuffer	g2h	Unlock(int, IndexDesc_t &)	unsupported	param 1 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout
-IIndexBuffer	g2h	ModifyBegin(bool, int, int, IndexDesc_t &)	unsupported	param 3 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout
-IIndexBuffer	g2h	ModifyEnd(IndexDesc_t &)	unsupported	param 0 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout
-IIndexBuffer	g2h	Spew(int, const IndexDesc_t &)	unsupported	param 1 desc (const IndexDesc_t &): pointer to IndexDesc_t with different layout
-IIndexBuffer	g2h	ValidateData(int, const IndexDesc_t &)	unsupported	param 1 desc (const IndexDesc_t &): pointer to IndexDesc_t with different layout
+IIndexBuffer	g2h	Lock(int, bool, IndexDesc_t &)	unsupported	param 2 desc (IndexDesc_t &): mesh lock buffers need window storage
+IIndexBuffer	g2h	Unlock(int, IndexDesc_t &)	unsupported	param 1 desc (IndexDesc_t &): mesh lock buffers need window storage
+IIndexBuffer	g2h	ModifyBegin(bool, int, int, IndexDesc_t &)	unsupported	param 3 desc (IndexDesc_t &): mesh lock buffers need window storage
+IIndexBuffer	g2h	ModifyEnd(IndexDesc_t &)	unsupported	param 0 desc (IndexDesc_t &): mesh lock buffers need window storage
+IIndexBuffer	g2h	Spew(int, const IndexDesc_t &)	unsupported	param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage
+IIndexBuffer	g2h	ValidateData(int, const IndexDesc_t &)	unsupported	param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage
 IIndexBuffer	h2g	IndexCount() const	auto	
 IIndexBuffer	h2g	IndexFormat() const	auto	
 IIndexBuffer	h2g	IsDynamic() const	auto	
 IIndexBuffer	h2g	BeginCastBuffer(MaterialIndexFormat_t)	auto	
 IIndexBuffer	h2g	EndCastBuffer()	auto	
 IIndexBuffer	h2g	GetRoomRemaining() const	auto	
-IIndexBuffer	h2g	Lock(int, bool, IndexDesc_t &)	unsupported	param 2 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout
-IIndexBuffer	h2g	Unlock(int, IndexDesc_t &)	unsupported	param 1 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout
-IIndexBuffer	h2g	ModifyBegin(bool, int, int, IndexDesc_t &)	unsupported	param 3 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout
-IIndexBuffer	h2g	ModifyEnd(IndexDesc_t &)	unsupported	param 0 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout
-IIndexBuffer	h2g	Spew(int, const IndexDesc_t &)	unsupported	param 1 desc (const IndexDesc_t &): pointer to IndexDesc_t with different layout
-IIndexBuffer	h2g	ValidateData(int, const IndexDesc_t &)	unsupported	param 1 desc (const IndexDesc_t &): pointer to IndexDesc_t with different layout
+IIndexBuffer	h2g	Lock(int, bool, IndexDesc_t &)	unsupported	param 2 desc (IndexDesc_t &): mesh lock buffers need window storage
+IIndexBuffer	h2g	Unlock(int, IndexDesc_t &)	unsupported	param 1 desc (IndexDesc_t &): mesh lock buffers need window storage
+IIndexBuffer	h2g	ModifyBegin(bool, int, int, IndexDesc_t &)	unsupported	param 3 desc (IndexDesc_t &): mesh lock buffers need window storage
+IIndexBuffer	h2g	ModifyEnd(IndexDesc_t &)	unsupported	param 0 desc (IndexDesc_t &): mesh lock buffers need window storage
+IIndexBuffer	h2g	Spew(int, const IndexDesc_t &)	unsupported	param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage
+IIndexBuffer	h2g	ValidateData(int, const IndexDesc_t &)	unsupported	param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage
 IInputSystem	g2h	Connect(CreateInterfaceFn)	annotated	
 IInputSystem	g2h	Disconnect()	auto	
 IInputSystem	g2h	QueryInterface(const char *)	annotated	
@@ -1066,7 +1066,7 @@ IMDLCache	g2h	AddRef(MDLHandle_t)	auto
 IMDLCache	g2h	Release(MDLHandle_t)	auto	
 IMDLCache	g2h	GetRef(MDLHandle_t)	auto	
 IMDLCache	g2h	GetStudioHdr(MDLHandle_t)	auto	
-IMDLCache	g2h	GetHardwareData(MDLHandle_t)	unsupported	return studiohwdata_t *: pointer to studiohwdata_t with different layout
+IMDLCache	g2h	GetHardwareData(MDLHandle_t)	unsupported	return studiohwdata_t *: returns a pointer to studiohwdata_t (different layout)
 IMDLCache	g2h	GetVCollide(MDLHandle_t)	auto	
 IMDLCache	g2h	GetAnimBlock(MDLHandle_t, int)	auto	
 IMDLCache	g2h	GetVirtualModel(MDLHandle_t)	auto	
@@ -1186,7 +1186,7 @@ IMatRenderContext	g2h	BeginOcclusionQueryDrawing(OcclusionQueryObjectHandle_t)	a
 IMatRenderContext	g2h	EndOcclusionQueryDrawing(OcclusionQueryObjectHandle_t)	auto	
 IMatRenderContext	g2h	OcclusionQuery_GetNumPixelsRendered(OcclusionQueryObjectHandle_t)	auto	
 IMatRenderContext	g2h	SetFlashlightMode(bool)	auto	
-IMatRenderContext	g2h	SetFlashlightState(const FlashlightState_t &, const VMatrix &)	unsupported	param 0 state (const FlashlightState_t &): pointer to FlashlightState_t with different layout
+IMatRenderContext	g2h	SetFlashlightState(const FlashlightState_t &, const VMatrix &)	heuristic	
 IMatRenderContext	g2h	GetHeightClipMode()	auto	
 IMatRenderContext	g2h	ComputePixelDiameterOfSphere(const Vector &, float)	auto	
 IMatRenderContext	g2h	EnableUserClipTransformOverride(bool)	auto	
@@ -1237,7 +1237,7 @@ IMatRenderContext	g2h	GetMaxIndicesToRender()	auto
 IMatRenderContext	g2h	DisableAllLocalLights()	auto	
 IMatRenderContext	g2h	CompareMaterialCombos(IMaterial *, IMaterial *, int, int)	auto	
 IMatRenderContext	g2h	GetFlexMesh()	auto	
-IMatRenderContext	g2h	SetFlashlightStateEx(const FlashlightState_t &, const VMatrix &, ITexture *)	unsupported	param 0 state (const FlashlightState_t &): pointer to FlashlightState_t with different layout
+IMatRenderContext	g2h	SetFlashlightStateEx(const FlashlightState_t &, const VMatrix &, ITexture *)	heuristic	
 IMatRenderContext	g2h	GetLocalCubemap()	auto	
 IMatRenderContext	g2h	ClearBuffersObeyStencil(bool, bool)	auto	
 IMatRenderContext	g2h	EnableClipping(bool)	auto	
@@ -1380,7 +1380,7 @@ IMatRenderContext	h2g	BeginOcclusionQueryDrawing(OcclusionQueryObjectHandle_t)	a
 IMatRenderContext	h2g	EndOcclusionQueryDrawing(OcclusionQueryObjectHandle_t)	auto	
 IMatRenderContext	h2g	OcclusionQuery_GetNumPixelsRendered(OcclusionQueryObjectHandle_t)	auto	
 IMatRenderContext	h2g	SetFlashlightMode(bool)	auto	
-IMatRenderContext	h2g	SetFlashlightState(const FlashlightState_t &, const VMatrix &)	unsupported	param 0 state (const FlashlightState_t &): pointer to FlashlightState_t with different layout
+IMatRenderContext	h2g	SetFlashlightState(const FlashlightState_t &, const VMatrix &)	heuristic	
 IMatRenderContext	h2g	GetHeightClipMode()	auto	
 IMatRenderContext	h2g	ComputePixelDiameterOfSphere(const Vector &, float)	auto	
 IMatRenderContext	h2g	EnableUserClipTransformOverride(bool)	auto	
@@ -1431,7 +1431,7 @@ IMatRenderContext	h2g	GetMaxIndicesToRender()	auto
 IMatRenderContext	h2g	DisableAllLocalLights()	auto	
 IMatRenderContext	h2g	CompareMaterialCombos(IMaterial *, IMaterial *, int, int)	auto	
 IMatRenderContext	h2g	GetFlexMesh()	auto	
-IMatRenderContext	h2g	SetFlashlightStateEx(const FlashlightState_t &, const VMatrix &, ITexture *)	unsupported	param 0 state (const FlashlightState_t &): pointer to FlashlightState_t with different layout
+IMatRenderContext	h2g	SetFlashlightStateEx(const FlashlightState_t &, const VMatrix &, ITexture *)	heuristic	
 IMatRenderContext	h2g	GetLocalCubemap()	auto	
 IMatRenderContext	h2g	ClearBuffersObeyStencil(bool, bool)	auto	
 IMatRenderContext	h2g	EnableClipping(bool)	auto	
@@ -1602,8 +1602,8 @@ IMatSystemSurface	g2h	DrawTexturedPolygon(int, vgui::Vertex_t *, bool)	auto
 IMatSystemSurface	g2h	GetTitle(vgui::VPANEL)	annotated	
 IMatSystemSurface	g2h	IsCursorLocked() const	auto	
 IMatSystemSurface	g2h	SetWorkspaceInsets(int, int, int, int)	auto	
-IMatSystemSurface	g2h	DrawGetUnicodeCharRenderInfo(wchar_t, vgui::CharRenderInfo &)	unsupported	param 1 info (vgui::CharRenderInfo &): pointer to vgui::CharRenderInfo with different layout
-IMatSystemSurface	g2h	DrawRenderCharFromInfo(const vgui::CharRenderInfo &)	unsupported	param 0 info (const vgui::CharRenderInfo &): pointer to vgui::CharRenderInfo with different layout
+IMatSystemSurface	g2h	DrawGetUnicodeCharRenderInfo(wchar_t, vgui::CharRenderInfo &)	heuristic	
+IMatSystemSurface	g2h	DrawRenderCharFromInfo(const vgui::CharRenderInfo &)	heuristic	
 IMatSystemSurface	g2h	DrawSetAlphaMultiplier(float)	auto	
 IMatSystemSurface	g2h	DrawGetAlphaMultiplier()	auto	
 IMatSystemSurface	g2h	SetAllowHTMLJavaScript(bool)	auto	
@@ -1786,7 +1786,7 @@ IMaterial	h2g	WasReloadedFromWhitelist()	auto
 IMaterial	h2g	IsPrecached() const	auto	
 IMaterialProxy	h2g	Init(IMaterial *, KeyValues *)	auto	
 IMaterialProxy	h2g	OnBind(void *)	heuristic	
-IMaterialProxy	h2g	Release()	auto	
+IMaterialProxy	h2g	Release()	annotated	
 IMaterialProxy	h2g	GetMaterial()	auto	
 IMaterialProxyFactory	g2h	CreateProxy(const char *)	auto	
 IMaterialProxyFactory	g2h	DeleteProxy(IMaterialProxy *)	auto	
@@ -1886,7 +1886,7 @@ IMaterialSystem	g2h	AllocateLightmap(int, int, int *, IMaterial *)	auto
 IMaterialSystem	g2h	AllocateWhiteLightmap(IMaterial *)	auto	
 IMaterialSystem	g2h	UpdateLightmap(int, int *, int *, float *, float *, float *, float *)	auto	
 IMaterialSystem	g2h	GetNumSortIDs()	auto	
-IMaterialSystem	g2h	GetSortInfo(MaterialSystem_SortInfo_t *)	unsupported	param 0 sortInfoArray (MaterialSystem_SortInfo_t *): pointer to MaterialSystem_SortInfo_t with different layout
+IMaterialSystem	g2h	GetSortInfo(MaterialSystem_SortInfo_t *)	heuristic	
 IMaterialSystem	g2h	GetLightmapPageSize(int, int *, int *) const	auto	
 IMaterialSystem	g2h	ResetMaterialLightmapPageInfo()	auto	
 IMaterialSystem	g2h	ClearBuffers(bool, bool, bool)	auto	
@@ -2084,7 +2084,7 @@ IMaterialSystemStub	g2h	AllocateLightmap(int, int, int *, IMaterial *)	auto
 IMaterialSystemStub	g2h	AllocateWhiteLightmap(IMaterial *)	auto	
 IMaterialSystemStub	g2h	UpdateLightmap(int, int *, int *, float *, float *, float *, float *)	auto	
 IMaterialSystemStub	g2h	GetNumSortIDs()	auto	
-IMaterialSystemStub	g2h	GetSortInfo(MaterialSystem_SortInfo_t *)	unsupported	param 0 sortInfoArray (MaterialSystem_SortInfo_t *): pointer to MaterialSystem_SortInfo_t with different layout
+IMaterialSystemStub	g2h	GetSortInfo(MaterialSystem_SortInfo_t *)	heuristic	
 IMaterialSystemStub	g2h	GetLightmapPageSize(int, int *, int *) const	auto	
 IMaterialSystemStub	g2h	ResetMaterialLightmapPageInfo()	auto	
 IMaterialSystemStub	g2h	ClearBuffers(bool, bool, bool)	auto	
@@ -2185,22 +2185,22 @@ IMesh	g2h	IsDynamic() const	auto
 IMesh	g2h	BeginCastBuffer(VertexFormat_t)	auto	
 IMesh	g2h	EndCastBuffer()	auto	
 IMesh	g2h	GetRoomRemaining() const	auto	
-IMesh	g2h	Lock(int, bool, VertexDesc_t &)	unsupported	param 2 desc (VertexDesc_t &): pointer to VertexDesc_t with different layout
-IMesh	g2h	Unlock(int, VertexDesc_t &)	unsupported	param 1 desc (VertexDesc_t &): pointer to VertexDesc_t with different layout
-IMesh	g2h	Spew(int, const VertexDesc_t &)	unsupported	param 1 desc (const VertexDesc_t &): pointer to VertexDesc_t with different layout
-IMesh	g2h	ValidateData(int, const VertexDesc_t &)	unsupported	param 1 desc (const VertexDesc_t &): pointer to VertexDesc_t with different layout
+IMesh	g2h	Lock(int, bool, VertexDesc_t &)	unsupported	param 2 desc (VertexDesc_t &): mesh lock buffers need window storage
+IMesh	g2h	Unlock(int, VertexDesc_t &)	unsupported	param 1 desc (VertexDesc_t &): mesh lock buffers need window storage
+IMesh	g2h	Spew(int, const VertexDesc_t &)	unsupported	param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage
+IMesh	g2h	ValidateData(int, const VertexDesc_t &)	unsupported	param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage
 IMesh	g2h	SetPrimitiveType(MaterialPrimitiveType_t)	auto	
 IMesh	g2h	Draw(CPrimList *, int)	auto	
 IMesh	g2h	Draw(int, int)	auto	
 IMesh	g2h	SetColorMesh(IMesh *, int)	auto	
-IMesh	g2h	CopyToMeshBuilder(int, int, int, int, int, CMeshBuilder &)	unsupported	param 5 builder (CMeshBuilder &): pointer to CMeshBuilder with different layout
-IMesh	g2h	Spew(int, int, const MeshDesc_t &)	unsupported	param 2 desc (const MeshDesc_t &): pointer to MeshDesc_t with different layout
-IMesh	g2h	ValidateData(int, int, const MeshDesc_t &)	unsupported	param 2 desc (const MeshDesc_t &): pointer to MeshDesc_t with different layout
-IMesh	g2h	LockMesh(int, int, MeshDesc_t &)	unsupported	param 2 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout
-IMesh	g2h	ModifyBegin(int, int, int, int, MeshDesc_t &)	unsupported	param 4 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout
-IMesh	g2h	ModifyEnd(MeshDesc_t &)	unsupported	param 0 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout
-IMesh	g2h	UnlockMesh(int, int, MeshDesc_t &)	unsupported	param 2 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout
-IMesh	g2h	ModifyBeginEx(bool, int, int, int, int, MeshDesc_t &)	unsupported	param 5 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout
+IMesh	g2h	CopyToMeshBuilder(int, int, int, int, int, CMeshBuilder &)	unsupported	param 5 builder (CMeshBuilder &): mesh builder holds locked buffers
+IMesh	g2h	Spew(int, int, const MeshDesc_t &)	unsupported	param 2 desc (const MeshDesc_t &): mesh lock buffers need window storage
+IMesh	g2h	ValidateData(int, int, const MeshDesc_t &)	unsupported	param 2 desc (const MeshDesc_t &): mesh lock buffers need window storage
+IMesh	g2h	LockMesh(int, int, MeshDesc_t &)	unsupported	param 2 desc (MeshDesc_t &): mesh lock buffers need window storage
+IMesh	g2h	ModifyBegin(int, int, int, int, MeshDesc_t &)	unsupported	param 4 desc (MeshDesc_t &): mesh lock buffers need window storage
+IMesh	g2h	ModifyEnd(MeshDesc_t &)	unsupported	param 0 desc (MeshDesc_t &): mesh lock buffers need window storage
+IMesh	g2h	UnlockMesh(int, int, MeshDesc_t &)	unsupported	param 2 desc (MeshDesc_t &): mesh lock buffers need window storage
+IMesh	g2h	ModifyBeginEx(bool, int, int, int, int, MeshDesc_t &)	unsupported	param 5 desc (MeshDesc_t &): mesh lock buffers need window storage
 IMesh	g2h	SetFlexMesh(IMesh *, int)	auto	
 IMesh	g2h	DisableFlexMesh()	auto	
 IMesh	g2h	MarkAsDrawn()	auto	
@@ -2208,24 +2208,24 @@ IMesh	g2h	ComputeMemoryUsed()	auto
 IMesh	g2h	IndexCount() const	auto	
 IMesh	g2h	IndexFormat() const	auto	
 IMesh	g2h	BeginCastBuffer(MaterialIndexFormat_t)	auto	
-IMesh	g2h	Lock(int, bool, IndexDesc_t &)	unsupported	param 2 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout
-IMesh	g2h	Unlock(int, IndexDesc_t &)	unsupported	param 1 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout
-IMesh	g2h	ModifyBegin(bool, int, int, IndexDesc_t &)	unsupported	param 3 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout
-IMesh	g2h	ModifyEnd(IndexDesc_t &)	unsupported	param 0 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout
-IMesh	g2h	Spew(int, const IndexDesc_t &)	unsupported	param 1 desc (const IndexDesc_t &): pointer to IndexDesc_t with different layout
-IMesh	g2h	ValidateData(int, const IndexDesc_t &)	unsupported	param 1 desc (const IndexDesc_t &): pointer to IndexDesc_t with different layout
+IMesh	g2h	Lock(int, bool, IndexDesc_t &)	unsupported	param 2 desc (IndexDesc_t &): mesh lock buffers need window storage
+IMesh	g2h	Unlock(int, IndexDesc_t &)	unsupported	param 1 desc (IndexDesc_t &): mesh lock buffers need window storage
+IMesh	g2h	ModifyBegin(bool, int, int, IndexDesc_t &)	unsupported	param 3 desc (IndexDesc_t &): mesh lock buffers need window storage
+IMesh	g2h	ModifyEnd(IndexDesc_t &)	unsupported	param 0 desc (IndexDesc_t &): mesh lock buffers need window storage
+IMesh	g2h	Spew(int, const IndexDesc_t &)	unsupported	param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage
+IMesh	g2h	ValidateData(int, const IndexDesc_t &)	unsupported	param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage
 IMesh	h2g	SetPrimitiveType(MaterialPrimitiveType_t)	auto	
 IMesh	h2g	Draw(int, int)	auto	
 IMesh	h2g	SetColorMesh(IMesh *, int)	auto	
 IMesh	h2g	Draw(CPrimList *, int)	auto	
-IMesh	h2g	CopyToMeshBuilder(int, int, int, int, int, CMeshBuilder &)	unsupported	param 5 builder (CMeshBuilder &): pointer to CMeshBuilder with different layout
-IMesh	h2g	Spew(int, int, const MeshDesc_t &)	unsupported	param 2 desc (const MeshDesc_t &): pointer to MeshDesc_t with different layout
-IMesh	h2g	ValidateData(int, int, const MeshDesc_t &)	unsupported	param 2 desc (const MeshDesc_t &): pointer to MeshDesc_t with different layout
-IMesh	h2g	LockMesh(int, int, MeshDesc_t &)	unsupported	param 2 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout
-IMesh	h2g	ModifyBegin(int, int, int, int, MeshDesc_t &)	unsupported	param 4 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout
-IMesh	h2g	ModifyEnd(MeshDesc_t &)	unsupported	param 0 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout
-IMesh	h2g	UnlockMesh(int, int, MeshDesc_t &)	unsupported	param 2 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout
-IMesh	h2g	ModifyBeginEx(bool, int, int, int, int, MeshDesc_t &)	unsupported	param 5 desc (MeshDesc_t &): pointer to MeshDesc_t with different layout
+IMesh	h2g	CopyToMeshBuilder(int, int, int, int, int, CMeshBuilder &)	unsupported	param 5 builder (CMeshBuilder &): mesh builder holds locked buffers
+IMesh	h2g	Spew(int, int, const MeshDesc_t &)	unsupported	param 2 desc (const MeshDesc_t &): mesh lock buffers need window storage
+IMesh	h2g	ValidateData(int, int, const MeshDesc_t &)	unsupported	param 2 desc (const MeshDesc_t &): mesh lock buffers need window storage
+IMesh	h2g	LockMesh(int, int, MeshDesc_t &)	unsupported	param 2 desc (MeshDesc_t &): mesh lock buffers need window storage
+IMesh	h2g	ModifyBegin(int, int, int, int, MeshDesc_t &)	unsupported	param 4 desc (MeshDesc_t &): mesh lock buffers need window storage
+IMesh	h2g	ModifyEnd(MeshDesc_t &)	unsupported	param 0 desc (MeshDesc_t &): mesh lock buffers need window storage
+IMesh	h2g	UnlockMesh(int, int, MeshDesc_t &)	unsupported	param 2 desc (MeshDesc_t &): mesh lock buffers need window storage
+IMesh	h2g	ModifyBeginEx(bool, int, int, int, int, MeshDesc_t &)	unsupported	param 5 desc (MeshDesc_t &): mesh lock buffers need window storage
 IMesh	h2g	SetFlexMesh(IMesh *, int)	auto	
 IMesh	h2g	DisableFlexMesh()	auto	
 IMesh	h2g	MarkAsDrawn()	auto	
@@ -2236,19 +2236,19 @@ IMesh	h2g	IsDynamic() const	auto
 IMesh	h2g	BeginCastBuffer(VertexFormat_t)	auto	
 IMesh	h2g	EndCastBuffer()	auto	
 IMesh	h2g	GetRoomRemaining() const	auto	
-IMesh	h2g	Lock(int, bool, VertexDesc_t &)	unsupported	param 2 desc (VertexDesc_t &): pointer to VertexDesc_t with different layout
-IMesh	h2g	Unlock(int, VertexDesc_t &)	unsupported	param 1 desc (VertexDesc_t &): pointer to VertexDesc_t with different layout
-IMesh	h2g	Spew(int, const VertexDesc_t &)	unsupported	param 1 desc (const VertexDesc_t &): pointer to VertexDesc_t with different layout
-IMesh	h2g	ValidateData(int, const VertexDesc_t &)	unsupported	param 1 desc (const VertexDesc_t &): pointer to VertexDesc_t with different layout
+IMesh	h2g	Lock(int, bool, VertexDesc_t &)	unsupported	param 2 desc (VertexDesc_t &): mesh lock buffers need window storage
+IMesh	h2g	Unlock(int, VertexDesc_t &)	unsupported	param 1 desc (VertexDesc_t &): mesh lock buffers need window storage
+IMesh	h2g	Spew(int, const VertexDesc_t &)	unsupported	param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage
+IMesh	h2g	ValidateData(int, const VertexDesc_t &)	unsupported	param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage
 IMesh	h2g	IndexCount() const	auto	
 IMesh	h2g	IndexFormat() const	auto	
 IMesh	h2g	BeginCastBuffer(MaterialIndexFormat_t)	auto	
-IMesh	h2g	Lock(int, bool, IndexDesc_t &)	unsupported	param 2 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout
-IMesh	h2g	Unlock(int, IndexDesc_t &)	unsupported	param 1 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout
-IMesh	h2g	ModifyBegin(bool, int, int, IndexDesc_t &)	unsupported	param 3 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout
-IMesh	h2g	ModifyEnd(IndexDesc_t &)	unsupported	param 0 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout
-IMesh	h2g	Spew(int, const IndexDesc_t &)	unsupported	param 1 desc (const IndexDesc_t &): pointer to IndexDesc_t with different layout
-IMesh	h2g	ValidateData(int, const IndexDesc_t &)	unsupported	param 1 desc (const IndexDesc_t &): pointer to IndexDesc_t with different layout
+IMesh	h2g	Lock(int, bool, IndexDesc_t &)	unsupported	param 2 desc (IndexDesc_t &): mesh lock buffers need window storage
+IMesh	h2g	Unlock(int, IndexDesc_t &)	unsupported	param 1 desc (IndexDesc_t &): mesh lock buffers need window storage
+IMesh	h2g	ModifyBegin(bool, int, int, IndexDesc_t &)	unsupported	param 3 desc (IndexDesc_t &): mesh lock buffers need window storage
+IMesh	h2g	ModifyEnd(IndexDesc_t &)	unsupported	param 0 desc (IndexDesc_t &): mesh lock buffers need window storage
+IMesh	h2g	Spew(int, const IndexDesc_t &)	unsupported	param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage
+IMesh	h2g	ValidateData(int, const IndexDesc_t &)	unsupported	param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage
 IModelLoadCallback	h2g	OnModelLoadComplete(const model_t *)	auto	
 IMotionEvent	g2h	Simulate(IPhysicsMotionController *, IPhysicsObject *, float, Vector &, AngularImpulse &)	auto	
 IMotionEvent	h2g	Simulate(IPhysicsMotionController *, IPhysicsObject *, float, Vector &, AngularImpulse &)	auto	
@@ -2343,10 +2343,10 @@ IPhysics	g2h	QueryInterface(const char *)	annotated
 IPhysics	g2h	Init()	auto	
 IPhysics	g2h	Shutdown()	auto	
 IPhysics	g2h	CreateEnvironment()	auto	
-IPhysics	g2h	DestroyEnvironment(IPhysicsEnvironment *)	auto	
+IPhysics	g2h	DestroyEnvironment(IPhysicsEnvironment *)	annotated	
 IPhysics	g2h	GetActiveEnvironmentByIndex(int)	auto	
 IPhysics	g2h	CreateObjectPairHash()	auto	
-IPhysics	g2h	DestroyObjectPairHash(IPhysicsObjectPairHash *)	auto	
+IPhysics	g2h	DestroyObjectPairHash(IPhysicsObjectPairHash *)	annotated	
 IPhysics	g2h	FindOrCreateCollisionSet(unsigned int, int)	auto	
 IPhysics	g2h	FindCollisionSet(unsigned int)	auto	
 IPhysics	g2h	DestroyAllCollisionSets()	auto	
@@ -2365,7 +2365,7 @@ IPhysicsCollision	g2h	PolysoupDestroy(CPhysPolysoup *)	auto
 IPhysicsCollision	g2h	PolysoupAddTriangle(CPhysPolysoup *, const Vector &, const Vector &, const Vector &, int)	auto	
 IPhysicsCollision	g2h	ConvertPolysoupToCollide(CPhysPolysoup *, bool)	auto	
 IPhysicsCollision	g2h	ConvertConvexToCollide(CPhysConvex **, int)	heuristic	
-IPhysicsCollision	g2h	ConvertConvexToCollideParams(CPhysConvex **, int, const convertconvexparams_t &)	unsupported	param 2 convertParams (const convertconvexparams_t &): pointer to convertconvexparams_t with different layout
+IPhysicsCollision	g2h	ConvertConvexToCollideParams(CPhysConvex **, int, const convertconvexparams_t &)	heuristic	
 IPhysicsCollision	g2h	DestroyCollide(CPhysCollide *)	auto	
 IPhysicsCollision	g2h	CollideSize(CPhysCollide *)	auto	
 IPhysicsCollision	g2h	CollideWrite(char *, CPhysCollide *, bool)	heuristic	
@@ -2381,19 +2381,19 @@ IPhysicsCollision	g2h	CollideSetOrthographicAreas(CPhysCollide *, const Vector &
 IPhysicsCollision	g2h	CollideIndex(const CPhysCollide *)	auto	
 IPhysicsCollision	g2h	BBoxToCollide(const Vector &, const Vector &)	auto	
 IPhysicsCollision	g2h	GetConvexesUsedInCollideable(const CPhysCollide *, CPhysConvex **, int)	heuristic	
-IPhysicsCollision	g2h	TraceBox(const Ray_t &, unsigned int, IConvexInfo *, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)	unsupported	param 6 ptr (trace_t *): pointer to CGameTrace with different layout
-IPhysicsCollision	g2h	TraceBox(const Ray_t &, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)	unsupported	param 4 ptr (trace_t *): pointer to CGameTrace with different layout
-IPhysicsCollision	g2h	TraceBox(const Vector &, const Vector &, const Vector &, const Vector &, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)	unsupported	param 7 ptr (trace_t *): pointer to CGameTrace with different layout
-IPhysicsCollision	g2h	TraceCollide(const Vector &, const Vector &, const CPhysCollide *, const QAngle &, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)	unsupported	param 7 ptr (trace_t *): pointer to CGameTrace with different layout
+IPhysicsCollision	g2h	TraceBox(const Ray_t &, unsigned int, IConvexInfo *, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)	heuristic	
+IPhysicsCollision	g2h	TraceBox(const Ray_t &, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)	heuristic	
+IPhysicsCollision	g2h	TraceBox(const Vector &, const Vector &, const Vector &, const Vector &, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)	heuristic	
+IPhysicsCollision	g2h	TraceCollide(const Vector &, const Vector &, const CPhysCollide *, const QAngle &, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)	heuristic	
 IPhysicsCollision	g2h	IsBoxIntersectingCone(const Vector &, const Vector &, const truncatedcone_t &)	auto	
 IPhysicsCollision	g2h	VCollideLoad(vcollide_t *, int, const char *, int, bool)	auto	
 IPhysicsCollision	g2h	VCollideUnload(vcollide_t *)	auto	
 IPhysicsCollision	g2h	VPhysicsKeyParserCreate(const char *)	auto	
-IPhysicsCollision	g2h	VPhysicsKeyParserDestroy(IVPhysicsKeyParser *)	auto	
+IPhysicsCollision	g2h	VPhysicsKeyParserDestroy(IVPhysicsKeyParser *)	annotated	
 IPhysicsCollision	g2h	CreateDebugMesh(const CPhysCollide *, Vector **)	unsupported	param 1 outVerts (Vector **): pointer to pointer Vector ** needs an annotation
 IPhysicsCollision	g2h	DestroyDebugMesh(int, Vector *)	auto	
 IPhysicsCollision	g2h	CreateQueryModel(CPhysCollide *)	auto	
-IPhysicsCollision	g2h	DestroyQueryModel(ICollisionQuery *)	auto	
+IPhysicsCollision	g2h	DestroyQueryModel(ICollisionQuery *)	annotated	
 IPhysicsCollision	g2h	ThreadContextCreate()	auto	
 IPhysicsCollision	g2h	ThreadContextDestroy(IPhysicsCollision *)	auto	
 IPhysicsCollision	g2h	CreateVirtualMesh(const virtualmeshparams_t &)	auto	
@@ -2408,8 +2408,8 @@ IPhysicsCollisionData	g2h	GetContactSpeed(Vector &)	auto
 IPhysicsCollisionData	h2g	GetSurfaceNormal(Vector &)	auto	
 IPhysicsCollisionData	h2g	GetContactPoint(Vector &)	auto	
 IPhysicsCollisionData	h2g	GetContactSpeed(Vector &)	auto	
-IPhysicsCollisionEvent	g2h	PreCollision(vcollisionevent_t *)	unsupported	param 0 pEvent (vcollisionevent_t *): pointer to vcollisionevent_t with different layout
-IPhysicsCollisionEvent	g2h	PostCollision(vcollisionevent_t *)	unsupported	param 0 pEvent (vcollisionevent_t *): pointer to vcollisionevent_t with different layout
+IPhysicsCollisionEvent	g2h	PreCollision(vcollisionevent_t *)	heuristic	
+IPhysicsCollisionEvent	g2h	PostCollision(vcollisionevent_t *)	heuristic	
 IPhysicsCollisionEvent	g2h	Friction(IPhysicsObject *, float, int, int, IPhysicsCollisionData *)	auto	
 IPhysicsCollisionEvent	g2h	StartTouch(IPhysicsObject *, IPhysicsObject *, IPhysicsCollisionData *)	auto	
 IPhysicsCollisionEvent	g2h	EndTouch(IPhysicsObject *, IPhysicsObject *, IPhysicsCollisionData *)	auto	
@@ -2418,8 +2418,8 @@ IPhysicsCollisionEvent	g2h	FluidEndTouch(IPhysicsObject *, IPhysicsFluidControll
 IPhysicsCollisionEvent	g2h	PostSimulationFrame()	auto	
 IPhysicsCollisionEvent	g2h	ObjectEnterTrigger(IPhysicsObject *, IPhysicsObject *)	auto	
 IPhysicsCollisionEvent	g2h	ObjectLeaveTrigger(IPhysicsObject *, IPhysicsObject *)	auto	
-IPhysicsCollisionEvent	h2g	PreCollision(vcollisionevent_t *)	unsupported	param 0 pEvent (vcollisionevent_t *): pointer to vcollisionevent_t with different layout
-IPhysicsCollisionEvent	h2g	PostCollision(vcollisionevent_t *)	unsupported	param 0 pEvent (vcollisionevent_t *): pointer to vcollisionevent_t with different layout
+IPhysicsCollisionEvent	h2g	PreCollision(vcollisionevent_t *)	heuristic	
+IPhysicsCollisionEvent	h2g	PostCollision(vcollisionevent_t *)	heuristic	
 IPhysicsCollisionEvent	h2g	Friction(IPhysicsObject *, float, int, int, IPhysicsCollisionData *)	auto	
 IPhysicsCollisionEvent	h2g	StartTouch(IPhysicsObject *, IPhysicsObject *, IPhysicsCollisionData *)	auto	
 IPhysicsCollisionEvent	h2g	EndTouch(IPhysicsObject *, IPhysicsObject *, IPhysicsCollisionData *)	auto	
@@ -2485,14 +2485,14 @@ IPhysicsEnvironment	g2h	SetGravity(const Vector &)	auto
 IPhysicsEnvironment	g2h	GetGravity(Vector *) const	auto	
 IPhysicsEnvironment	g2h	SetAirDensity(float)	auto	
 IPhysicsEnvironment	g2h	GetAirDensity() const	auto	
-IPhysicsEnvironment	g2h	CreatePolyObject(const CPhysCollide *, int, const Vector &, const QAngle &, objectparams_t *)	unsupported	param 4 pParams (objectparams_t *): pointer to objectparams_t with different layout
-IPhysicsEnvironment	g2h	CreatePolyObjectStatic(const CPhysCollide *, int, const Vector &, const QAngle &, objectparams_t *)	unsupported	param 4 pParams (objectparams_t *): pointer to objectparams_t with different layout
-IPhysicsEnvironment	g2h	CreateSphereObject(float, int, const Vector &, const QAngle &, objectparams_t *, bool)	unsupported	param 4 pParams (objectparams_t *): pointer to objectparams_t with different layout
-IPhysicsEnvironment	g2h	DestroyObject(IPhysicsObject *)	auto	
-IPhysicsEnvironment	g2h	CreateFluidController(IPhysicsObject *, fluidparams_t *)	unsupported	param 1 pParams (fluidparams_t *): pointer to fluidparams_t with different layout
-IPhysicsEnvironment	g2h	DestroyFluidController(IPhysicsFluidController *)	auto	
+IPhysicsEnvironment	g2h	CreatePolyObject(const CPhysCollide *, int, const Vector &, const QAngle &, objectparams_t *)	heuristic	
+IPhysicsEnvironment	g2h	CreatePolyObjectStatic(const CPhysCollide *, int, const Vector &, const QAngle &, objectparams_t *)	heuristic	
+IPhysicsEnvironment	g2h	CreateSphereObject(float, int, const Vector &, const QAngle &, objectparams_t *, bool)	heuristic	
+IPhysicsEnvironment	g2h	DestroyObject(IPhysicsObject *)	annotated	
+IPhysicsEnvironment	g2h	CreateFluidController(IPhysicsObject *, fluidparams_t *)	heuristic	
+IPhysicsEnvironment	g2h	DestroyFluidController(IPhysicsFluidController *)	annotated	
 IPhysicsEnvironment	g2h	CreateSpring(IPhysicsObject *, IPhysicsObject *, springparams_t *)	auto	
-IPhysicsEnvironment	g2h	DestroySpring(IPhysicsSpring *)	auto	
+IPhysicsEnvironment	g2h	DestroySpring(IPhysicsSpring *)	annotated	
 IPhysicsEnvironment	g2h	CreateRagdollConstraint(IPhysicsObject *, IPhysicsObject *, IPhysicsConstraintGroup *, const constraint_ragdollparams_t &)	auto	
 IPhysicsEnvironment	g2h	CreateHingeConstraint(IPhysicsObject *, IPhysicsObject *, IPhysicsConstraintGroup *, const constraint_hingeparams_t &)	auto	
 IPhysicsEnvironment	g2h	CreateFixedConstraint(IPhysicsObject *, IPhysicsObject *, IPhysicsConstraintGroup *, const constraint_fixedparams_t &)	auto	
@@ -2500,17 +2500,17 @@ IPhysicsEnvironment	g2h	CreateSlidingConstraint(IPhysicsObject *, IPhysicsObject
 IPhysicsEnvironment	g2h	CreateBallsocketConstraint(IPhysicsObject *, IPhysicsObject *, IPhysicsConstraintGroup *, const constraint_ballsocketparams_t &)	auto	
 IPhysicsEnvironment	g2h	CreatePulleyConstraint(IPhysicsObject *, IPhysicsObject *, IPhysicsConstraintGroup *, const constraint_pulleyparams_t &)	auto	
 IPhysicsEnvironment	g2h	CreateLengthConstraint(IPhysicsObject *, IPhysicsObject *, IPhysicsConstraintGroup *, const constraint_lengthparams_t &)	auto	
-IPhysicsEnvironment	g2h	DestroyConstraint(IPhysicsConstraint *)	auto	
+IPhysicsEnvironment	g2h	DestroyConstraint(IPhysicsConstraint *)	annotated	
 IPhysicsEnvironment	g2h	CreateConstraintGroup(const constraint_groupparams_t &)	auto	
-IPhysicsEnvironment	g2h	DestroyConstraintGroup(IPhysicsConstraintGroup *)	auto	
+IPhysicsEnvironment	g2h	DestroyConstraintGroup(IPhysicsConstraintGroup *)	annotated	
 IPhysicsEnvironment	g2h	CreateShadowController(IPhysicsObject *, bool, bool)	auto	
-IPhysicsEnvironment	g2h	DestroyShadowController(IPhysicsShadowController *)	auto	
+IPhysicsEnvironment	g2h	DestroyShadowController(IPhysicsShadowController *)	annotated	
 IPhysicsEnvironment	g2h	CreatePlayerController(IPhysicsObject *)	auto	
-IPhysicsEnvironment	g2h	DestroyPlayerController(IPhysicsPlayerController *)	auto	
+IPhysicsEnvironment	g2h	DestroyPlayerController(IPhysicsPlayerController *)	annotated	
 IPhysicsEnvironment	g2h	CreateMotionController(IMotionEvent *)	auto	
-IPhysicsEnvironment	g2h	DestroyMotionController(IPhysicsMotionController *)	auto	
+IPhysicsEnvironment	g2h	DestroyMotionController(IPhysicsMotionController *)	annotated	
 IPhysicsEnvironment	g2h	CreateVehicleController(IPhysicsObject *, const vehicleparams_t &, unsigned int, IPhysicsGameTrace *)	auto	
-IPhysicsEnvironment	g2h	DestroyVehicleController(IPhysicsVehicleController *)	auto	
+IPhysicsEnvironment	g2h	DestroyVehicleController(IPhysicsVehicleController *)	annotated	
 IPhysicsEnvironment	g2h	SetCollisionSolver(IPhysicsCollisionSolver *)	auto	
 IPhysicsEnvironment	g2h	Simulate(float)	auto	
 IPhysicsEnvironment	g2h	IsInSimulation() const	auto	
@@ -2529,13 +2529,13 @@ IPhysicsEnvironment	g2h	GetObjectList(int *) const	unsupported	return const IPhy
 IPhysicsEnvironment	g2h	TransferObject(IPhysicsObject *, IPhysicsEnvironment *)	auto	
 IPhysicsEnvironment	g2h	CleanupDeleteList()	auto	
 IPhysicsEnvironment	g2h	EnableDeleteQueue(bool)	auto	
-IPhysicsEnvironment	g2h	Save(const physsaveparams_t &)	unsupported	param 0 params (const physsaveparams_t &): pointer to physsaveparams_t with different layout
-IPhysicsEnvironment	g2h	PreRestore(const physprerestoreparams_t &)	unsupported	param 0 params (const physprerestoreparams_t &): pointer to physprerestoreparams_t with different layout
-IPhysicsEnvironment	g2h	Restore(const physrestoreparams_t &)	unsupported	param 0 params (const physrestoreparams_t &): pointer to physrestoreparams_t with different layout
+IPhysicsEnvironment	g2h	Save(const physsaveparams_t &)	unsupported	param 0 params (const physsaveparams_t &): physsaveparams_t with different layout: physsaveparams_t::pSave: polymorphic ISave is not bridged
+IPhysicsEnvironment	g2h	PreRestore(const physprerestoreparams_t &)	heuristic	
+IPhysicsEnvironment	g2h	Restore(const physrestoreparams_t &)	unsupported	param 0 params (const physrestoreparams_t &): physrestoreparams_t with different layout: physrestoreparams_t::pRestore: polymorphic IRestore is not bridged
 IPhysicsEnvironment	g2h	PostRestore()	auto	
 IPhysicsEnvironment	g2h	IsCollisionModelUsed(CPhysCollide *) const	auto	
-IPhysicsEnvironment	g2h	TraceRay(const Ray_t &, unsigned int, IPhysicsTraceFilter *, trace_t *)	unsupported	param 3 pTrace (trace_t *): pointer to CGameTrace with different layout
-IPhysicsEnvironment	g2h	SweepCollideable(const CPhysCollide *, const Vector &, const Vector &, const QAngle &, unsigned int, IPhysicsTraceFilter *, trace_t *)	unsupported	param 6 pTrace (trace_t *): pointer to CGameTrace with different layout
+IPhysicsEnvironment	g2h	TraceRay(const Ray_t &, unsigned int, IPhysicsTraceFilter *, trace_t *)	heuristic	
+IPhysicsEnvironment	g2h	SweepCollideable(const CPhysCollide *, const Vector &, const Vector &, const QAngle &, unsigned int, IPhysicsTraceFilter *, trace_t *)	heuristic	
 IPhysicsEnvironment	g2h	GetPerformanceSettings(physics_performanceparams_t *) const	auto	
 IPhysicsEnvironment	g2h	SetPerformanceSettings(const physics_performanceparams_t *)	auto	
 IPhysicsEnvironment	g2h	ReadStats(physics_stats_t *)	auto	
@@ -2551,14 +2551,14 @@ IPhysicsEnvironment	h2g	SetGravity(const Vector &)	auto
 IPhysicsEnvironment	h2g	GetGravity(Vector *) const	auto	
 IPhysicsEnvironment	h2g	SetAirDensity(float)	auto	
 IPhysicsEnvironment	h2g	GetAirDensity() const	auto	
-IPhysicsEnvironment	h2g	CreatePolyObject(const CPhysCollide *, int, const Vector &, const QAngle &, objectparams_t *)	unsupported	param 4 pParams (objectparams_t *): pointer to objectparams_t with different layout
-IPhysicsEnvironment	h2g	CreatePolyObjectStatic(const CPhysCollide *, int, const Vector &, const QAngle &, objectparams_t *)	unsupported	param 4 pParams (objectparams_t *): pointer to objectparams_t with different layout
-IPhysicsEnvironment	h2g	CreateSphereObject(float, int, const Vector &, const QAngle &, objectparams_t *, bool)	unsupported	param 4 pParams (objectparams_t *): pointer to objectparams_t with different layout
-IPhysicsEnvironment	h2g	DestroyObject(IPhysicsObject *)	auto	
-IPhysicsEnvironment	h2g	CreateFluidController(IPhysicsObject *, fluidparams_t *)	unsupported	param 1 pParams (fluidparams_t *): pointer to fluidparams_t with different layout
-IPhysicsEnvironment	h2g	DestroyFluidController(IPhysicsFluidController *)	auto	
+IPhysicsEnvironment	h2g	CreatePolyObject(const CPhysCollide *, int, const Vector &, const QAngle &, objectparams_t *)	heuristic	
+IPhysicsEnvironment	h2g	CreatePolyObjectStatic(const CPhysCollide *, int, const Vector &, const QAngle &, objectparams_t *)	heuristic	
+IPhysicsEnvironment	h2g	CreateSphereObject(float, int, const Vector &, const QAngle &, objectparams_t *, bool)	heuristic	
+IPhysicsEnvironment	h2g	DestroyObject(IPhysicsObject *)	annotated	
+IPhysicsEnvironment	h2g	CreateFluidController(IPhysicsObject *, fluidparams_t *)	heuristic	
+IPhysicsEnvironment	h2g	DestroyFluidController(IPhysicsFluidController *)	annotated	
 IPhysicsEnvironment	h2g	CreateSpring(IPhysicsObject *, IPhysicsObject *, springparams_t *)	auto	
-IPhysicsEnvironment	h2g	DestroySpring(IPhysicsSpring *)	auto	
+IPhysicsEnvironment	h2g	DestroySpring(IPhysicsSpring *)	annotated	
 IPhysicsEnvironment	h2g	CreateRagdollConstraint(IPhysicsObject *, IPhysicsObject *, IPhysicsConstraintGroup *, const constraint_ragdollparams_t &)	auto	
 IPhysicsEnvironment	h2g	CreateHingeConstraint(IPhysicsObject *, IPhysicsObject *, IPhysicsConstraintGroup *, const constraint_hingeparams_t &)	auto	
 IPhysicsEnvironment	h2g	CreateFixedConstraint(IPhysicsObject *, IPhysicsObject *, IPhysicsConstraintGroup *, const constraint_fixedparams_t &)	auto	
@@ -2566,17 +2566,17 @@ IPhysicsEnvironment	h2g	CreateSlidingConstraint(IPhysicsObject *, IPhysicsObject
 IPhysicsEnvironment	h2g	CreateBallsocketConstraint(IPhysicsObject *, IPhysicsObject *, IPhysicsConstraintGroup *, const constraint_ballsocketparams_t &)	auto	
 IPhysicsEnvironment	h2g	CreatePulleyConstraint(IPhysicsObject *, IPhysicsObject *, IPhysicsConstraintGroup *, const constraint_pulleyparams_t &)	auto	
 IPhysicsEnvironment	h2g	CreateLengthConstraint(IPhysicsObject *, IPhysicsObject *, IPhysicsConstraintGroup *, const constraint_lengthparams_t &)	auto	
-IPhysicsEnvironment	h2g	DestroyConstraint(IPhysicsConstraint *)	auto	
+IPhysicsEnvironment	h2g	DestroyConstraint(IPhysicsConstraint *)	annotated	
 IPhysicsEnvironment	h2g	CreateConstraintGroup(const constraint_groupparams_t &)	auto	
-IPhysicsEnvironment	h2g	DestroyConstraintGroup(IPhysicsConstraintGroup *)	auto	
+IPhysicsEnvironment	h2g	DestroyConstraintGroup(IPhysicsConstraintGroup *)	annotated	
 IPhysicsEnvironment	h2g	CreateShadowController(IPhysicsObject *, bool, bool)	auto	
-IPhysicsEnvironment	h2g	DestroyShadowController(IPhysicsShadowController *)	auto	
+IPhysicsEnvironment	h2g	DestroyShadowController(IPhysicsShadowController *)	annotated	
 IPhysicsEnvironment	h2g	CreatePlayerController(IPhysicsObject *)	auto	
-IPhysicsEnvironment	h2g	DestroyPlayerController(IPhysicsPlayerController *)	auto	
+IPhysicsEnvironment	h2g	DestroyPlayerController(IPhysicsPlayerController *)	annotated	
 IPhysicsEnvironment	h2g	CreateMotionController(IMotionEvent *)	auto	
-IPhysicsEnvironment	h2g	DestroyMotionController(IPhysicsMotionController *)	auto	
+IPhysicsEnvironment	h2g	DestroyMotionController(IPhysicsMotionController *)	annotated	
 IPhysicsEnvironment	h2g	CreateVehicleController(IPhysicsObject *, const vehicleparams_t &, unsigned int, IPhysicsGameTrace *)	auto	
-IPhysicsEnvironment	h2g	DestroyVehicleController(IPhysicsVehicleController *)	auto	
+IPhysicsEnvironment	h2g	DestroyVehicleController(IPhysicsVehicleController *)	annotated	
 IPhysicsEnvironment	h2g	SetCollisionSolver(IPhysicsCollisionSolver *)	auto	
 IPhysicsEnvironment	h2g	Simulate(float)	auto	
 IPhysicsEnvironment	h2g	IsInSimulation() const	auto	
@@ -2595,13 +2595,13 @@ IPhysicsEnvironment	h2g	GetObjectList(int *) const	unsupported	return const IPhy
 IPhysicsEnvironment	h2g	TransferObject(IPhysicsObject *, IPhysicsEnvironment *)	auto	
 IPhysicsEnvironment	h2g	CleanupDeleteList()	auto	
 IPhysicsEnvironment	h2g	EnableDeleteQueue(bool)	auto	
-IPhysicsEnvironment	h2g	Save(const physsaveparams_t &)	unsupported	param 0 params (const physsaveparams_t &): pointer to physsaveparams_t with different layout
-IPhysicsEnvironment	h2g	PreRestore(const physprerestoreparams_t &)	unsupported	param 0 params (const physprerestoreparams_t &): pointer to physprerestoreparams_t with different layout
-IPhysicsEnvironment	h2g	Restore(const physrestoreparams_t &)	unsupported	param 0 params (const physrestoreparams_t &): pointer to physrestoreparams_t with different layout
+IPhysicsEnvironment	h2g	Save(const physsaveparams_t &)	unsupported	param 0 params (const physsaveparams_t &): physsaveparams_t with different layout: physsaveparams_t::pSave: polymorphic ISave is not bridged
+IPhysicsEnvironment	h2g	PreRestore(const physprerestoreparams_t &)	heuristic	
+IPhysicsEnvironment	h2g	Restore(const physrestoreparams_t &)	unsupported	param 0 params (const physrestoreparams_t &): physrestoreparams_t with different layout: physrestoreparams_t::pRestore: polymorphic IRestore is not bridged
 IPhysicsEnvironment	h2g	PostRestore()	auto	
 IPhysicsEnvironment	h2g	IsCollisionModelUsed(CPhysCollide *) const	auto	
-IPhysicsEnvironment	h2g	TraceRay(const Ray_t &, unsigned int, IPhysicsTraceFilter *, trace_t *)	unsupported	param 3 pTrace (trace_t *): pointer to CGameTrace with different layout
-IPhysicsEnvironment	h2g	SweepCollideable(const CPhysCollide *, const Vector &, const Vector &, const QAngle &, unsigned int, IPhysicsTraceFilter *, trace_t *)	unsupported	param 6 pTrace (trace_t *): pointer to CGameTrace with different layout
+IPhysicsEnvironment	h2g	TraceRay(const Ray_t &, unsigned int, IPhysicsTraceFilter *, trace_t *)	heuristic	
+IPhysicsEnvironment	h2g	SweepCollideable(const CPhysCollide *, const Vector &, const Vector &, const QAngle &, unsigned int, IPhysicsTraceFilter *, trace_t *)	heuristic	
 IPhysicsEnvironment	h2g	GetPerformanceSettings(physics_performanceparams_t *) const	auto	
 IPhysicsEnvironment	h2g	SetPerformanceSettings(const physics_performanceparams_t *)	auto	
 IPhysicsEnvironment	h2g	ReadStats(physics_stats_t *)	auto	
@@ -2651,11 +2651,11 @@ IPhysicsFrictionSnapshot	h2g	MarkContactForDelete()	auto
 IPhysicsFrictionSnapshot	h2g	DeleteAllMarkedContacts(bool)	auto	
 IPhysicsFrictionSnapshot	h2g	NextFrictionData()	auto	
 IPhysicsFrictionSnapshot	h2g	GetFrictionCoefficient()	auto	
-IPhysicsGameTrace	g2h	VehicleTraceRay(const Ray_t &, void *, trace_t *)	unsupported	param 2 pTrace (trace_t *): pointer to CGameTrace with different layout
-IPhysicsGameTrace	g2h	VehicleTraceRayWithWater(const Ray_t &, void *, trace_t *)	unsupported	param 2 pTrace (trace_t *): pointer to CGameTrace with different layout
+IPhysicsGameTrace	g2h	VehicleTraceRay(const Ray_t &, void *, trace_t *)	heuristic	
+IPhysicsGameTrace	g2h	VehicleTraceRayWithWater(const Ray_t &, void *, trace_t *)	heuristic	
 IPhysicsGameTrace	g2h	VehiclePointInWater(const Vector &)	auto	
-IPhysicsGameTrace	h2g	VehicleTraceRay(const Ray_t &, void *, trace_t *)	unsupported	param 2 pTrace (trace_t *): pointer to CGameTrace with different layout
-IPhysicsGameTrace	h2g	VehicleTraceRayWithWater(const Ray_t &, void *, trace_t *)	unsupported	param 2 pTrace (trace_t *): pointer to CGameTrace with different layout
+IPhysicsGameTrace	h2g	VehicleTraceRay(const Ray_t &, void *, trace_t *)	heuristic	
+IPhysicsGameTrace	h2g	VehicleTraceRayWithWater(const Ray_t &, void *, trace_t *)	heuristic	
 IPhysicsGameTrace	h2g	VehiclePointInWater(const Vector &)	auto	
 IPhysicsMotionController	g2h	~	dtor	guest destructor call is ignored
 IPhysicsMotionController	g2h	SetEventHandler(IMotionEvent *)	auto	
@@ -2754,7 +2754,7 @@ IPhysicsObject	g2h	RemoveTrigger()	auto
 IPhysicsObject	g2h	BecomeHinged(int)	auto	
 IPhysicsObject	g2h	RemoveHinged()	auto	
 IPhysicsObject	g2h	CreateFrictionSnapshot()	auto	
-IPhysicsObject	g2h	DestroyFrictionSnapshot(IPhysicsFrictionSnapshot *)	auto	
+IPhysicsObject	g2h	DestroyFrictionSnapshot(IPhysicsFrictionSnapshot *)	annotated	
 IPhysicsObject	g2h	OutputDebugInfo() const	auto	
 IPhysicsObject	h2g	IsStatic() const	auto	
 IPhysicsObject	h2g	IsAsleep() const	auto	
@@ -2835,7 +2835,7 @@ IPhysicsObject	h2g	RemoveTrigger()	auto
 IPhysicsObject	h2g	BecomeHinged(int)	auto	
 IPhysicsObject	h2g	RemoveHinged()	auto	
 IPhysicsObject	h2g	CreateFrictionSnapshot()	auto	
-IPhysicsObject	h2g	DestroyFrictionSnapshot(IPhysicsFrictionSnapshot *)	auto	
+IPhysicsObject	h2g	DestroyFrictionSnapshot(IPhysicsFrictionSnapshot *)	annotated	
 IPhysicsObject	h2g	OutputDebugInfo() const	auto	
 IPhysicsObjectEvent	g2h	ObjectWake(IPhysicsObject *)	auto	
 IPhysicsObjectEvent	g2h	ObjectSleep(IPhysicsObject *)	auto	
@@ -3001,7 +3001,7 @@ IPlayerInfo	h2g	GetWeaponName()	auto
 IPlayerInfo	h2g	GetModelName()	auto	
 IPlayerInfo	h2g	GetHealth()	auto	
 IPlayerInfo	h2g	GetMaxHealth()	auto	
-IPlayerInfo	h2g	GetLastUserCommand()	unsupported	return CBotCmd: record CBotCmd by value with different layout
+IPlayerInfo	h2g	GetLastUserCommand()	unsupported	return CBotCmd: CBotCmd with different layout: CBotCmd has virtual functions
 IPlayerInfo	h2g	IsReplay()	auto	
 IPlayerInfoManager	h2g	GetPlayerInfo(edict_t *)	auto	
 IPlayerInfoManager	h2g	GetGlobalVars()	auto	
@@ -3048,7 +3048,7 @@ IQueuedLoader	g2h	InstallLoader(ResourcePreload_t, IResourcePreload *)	auto
 IQueuedLoader	g2h	InstallProgress(ILoaderProgress *)	auto	
 IQueuedLoader	g2h	BeginMapLoading(const char *, bool, bool)	auto	
 IQueuedLoader	g2h	EndMapLoading(bool)	auto	
-IQueuedLoader	g2h	AddJob(const LoaderJob_t *)	unsupported	param 0 pLoaderJob (const LoaderJob_t *): pointer to LoaderJob_t with different layout
+IQueuedLoader	g2h	AddJob(const LoaderJob_t *)	heuristic	
 IQueuedLoader	g2h	AddMapResource(const char *)	auto	
 IQueuedLoader	g2h	DynamicLoadMapResource(const char *, DynamicResourceCallback_t, void *, void *)	heuristic	
 IQueuedLoader	g2h	QueueDynamicLoadFunctor(CFunctor *)	unsupported	param 0 pFunctor (CFunctor *): polymorphic CFunctor is not bridged
@@ -3100,13 +3100,13 @@ IServerEngineTools	g2h	GetEntityData(const char *)	auto
 IServerEngineTools	g2h	PreSetupVisibilityAllTools()	auto	
 IServerEngineTools	g2h	InToolMode()	auto	
 IServerEntity	h2g	GetModelIndex() const	auto	
-IServerEntity	h2g	GetModelName() const	unsupported	return string_t: record string_t by value with different layout
+IServerEntity	h2g	GetModelName() const	unsupported	FieldCopyConv cannot be a return value
 IServerEntity	h2g	SetModelIndex(int)	auto	
 IServerEntity	h2g	GetCollideable()	auto	
 IServerEntity	h2g	GetNetworkable()	auto	
 IServerEntity	h2g	GetBaseEntity()	auto	
 IServerEntity	h2g	SetRefEHandle(const CBaseHandle &)	annotated	
-IServerEntity	h2g	GetRefEHandle() const	unsupported	reference return of an int-like class
+IServerEntity	h2g	GetRefEHandle() const	annotated	
 IServerGCLobby	h2g	HasLobby() const	auto	
 IServerGCLobby	h2g	SteamIDAllowedToConnect(const CSteamID &) const	unsupported	param 0 steamId (const CSteamID &): CSteamID complete on one side only
 IServerGCLobby	h2g	UpdateServerDetails()	auto	
@@ -3182,7 +3182,7 @@ IServerNetworkable	h2g	GetEntityHandle()	auto
 IServerNetworkable	h2g	GetServerClass()	auto	
 IServerNetworkable	h2g	GetEdict() const	auto	
 IServerNetworkable	h2g	GetClassName() const	auto	
-IServerNetworkable	h2g	Release()	auto	
+IServerNetworkable	h2g	Release()	annotated	
 IServerNetworkable	h2g	AreaNum() const	auto	
 IServerNetworkable	h2g	GetBaseNetworkable()	auto	
 IServerNetworkable	h2g	GetBaseEntity()	auto	
@@ -3246,7 +3246,7 @@ IServerUnknown	h2g	GetCollideable()	auto
 IServerUnknown	h2g	GetNetworkable()	auto	
 IServerUnknown	h2g	GetBaseEntity()	auto	
 IServerUnknown	h2g	SetRefEHandle(const CBaseHandle &)	annotated	
-IServerUnknown	h2g	GetRefEHandle() const	unsupported	reference return of an int-like class
+IServerUnknown	h2g	GetRefEHandle() const	annotated	
 IShader	g2h	GetName() const	auto	
 IShader	g2h	GetFallbackShader(IMaterialVar **) const	heuristic	
 IShader	g2h	GetNumParams() const	auto	
@@ -3329,9 +3329,9 @@ IShaderDynamicAPI	g2h	SetPixelShaderFogParams(int)	auto
 IShaderDynamicAPI	g2h	SetVertexShaderStateAmbientLightCube()	auto	
 IShaderDynamicAPI	g2h	SetPixelShaderStateAmbientLightCube(int, bool)	auto	
 IShaderDynamicAPI	g2h	CommitPixelShaderLighting(int)	auto	
-IShaderDynamicAPI	g2h	GetVertexModifyBuilder()	unsupported	return CMeshBuilder *: pointer to CMeshBuilder with different layout
+IShaderDynamicAPI	g2h	GetVertexModifyBuilder()	unsupported	return CMeshBuilder *: mesh builder holds locked buffers
 IShaderDynamicAPI	g2h	InFlashlightMode() const	auto	
-IShaderDynamicAPI	g2h	GetFlashlightState(VMatrix &) const	unsupported	return const FlashlightState_t &: pointer to FlashlightState_t with different layout
+IShaderDynamicAPI	g2h	GetFlashlightState(VMatrix &) const	unsupported	return const FlashlightState_t &: returns a pointer to FlashlightState_t (different layout)
 IShaderDynamicAPI	g2h	InEditorMode() const	auto	
 IShaderDynamicAPI	g2h	GetBoundMorphFormat()	auto	
 IShaderDynamicAPI	g2h	BindStandardTexture(Sampler_t, StandardTextureId_t)	auto	
@@ -3357,7 +3357,7 @@ IShaderDynamicAPI	g2h	SetStencilTestMask(uint32)	auto
 IShaderDynamicAPI	g2h	SetStencilWriteMask(uint32)	auto	
 IShaderDynamicAPI	g2h	ClearStencilBufferRectangle(int, int, int, int, int)	auto	
 IShaderDynamicAPI	g2h	GetDXLevelDefaults(uint &, uint &)	auto	
-IShaderDynamicAPI	g2h	GetFlashlightStateEx(VMatrix &, ITexture **) const	unsupported	return const FlashlightState_t &: pointer to FlashlightState_t with different layout
+IShaderDynamicAPI	g2h	GetFlashlightStateEx(VMatrix &, ITexture **) const	unsupported	return const FlashlightState_t &: returns a pointer to FlashlightState_t (different layout)
 IShaderDynamicAPI	g2h	GetAmbientLightCubeLuminance()	auto	
 IShaderDynamicAPI	g2h	GetDX9LightState(LightState_t *) const	auto	
 IShaderDynamicAPI	g2h	GetPixelFogCombo()	auto	
@@ -3428,9 +3428,9 @@ IShaderDynamicAPI	h2g	SetPixelShaderFogParams(int)	auto
 IShaderDynamicAPI	h2g	SetVertexShaderStateAmbientLightCube()	auto	
 IShaderDynamicAPI	h2g	SetPixelShaderStateAmbientLightCube(int, bool)	auto	
 IShaderDynamicAPI	h2g	CommitPixelShaderLighting(int)	auto	
-IShaderDynamicAPI	h2g	GetVertexModifyBuilder()	unsupported	return CMeshBuilder *: pointer to CMeshBuilder with different layout
+IShaderDynamicAPI	h2g	GetVertexModifyBuilder()	unsupported	return CMeshBuilder *: mesh builder holds locked buffers
 IShaderDynamicAPI	h2g	InFlashlightMode() const	auto	
-IShaderDynamicAPI	h2g	GetFlashlightState(VMatrix &) const	unsupported	return const FlashlightState_t &: pointer to FlashlightState_t with different layout
+IShaderDynamicAPI	h2g	GetFlashlightState(VMatrix &) const	unsupported	return const FlashlightState_t &: returns a pointer to FlashlightState_t (different layout)
 IShaderDynamicAPI	h2g	InEditorMode() const	auto	
 IShaderDynamicAPI	h2g	GetBoundMorphFormat()	auto	
 IShaderDynamicAPI	h2g	BindStandardTexture(Sampler_t, StandardTextureId_t)	auto	
@@ -3456,7 +3456,7 @@ IShaderDynamicAPI	h2g	SetStencilTestMask(uint32)	auto
 IShaderDynamicAPI	h2g	SetStencilWriteMask(uint32)	auto	
 IShaderDynamicAPI	h2g	ClearStencilBufferRectangle(int, int, int, int, int)	auto	
 IShaderDynamicAPI	h2g	GetDXLevelDefaults(uint &, uint &)	auto	
-IShaderDynamicAPI	h2g	GetFlashlightStateEx(VMatrix &, ITexture **) const	unsupported	return const FlashlightState_t &: pointer to FlashlightState_t with different layout
+IShaderDynamicAPI	h2g	GetFlashlightStateEx(VMatrix &, ITexture **) const	unsupported	return const FlashlightState_t &: returns a pointer to FlashlightState_t (different layout)
 IShaderDynamicAPI	h2g	GetAmbientLightCubeLuminance()	auto	
 IShaderDynamicAPI	h2g	GetDX9LightState(LightState_t *) const	auto	
 IShaderDynamicAPI	h2g	GetPixelFogCombo()	auto	
@@ -3605,12 +3605,12 @@ IShadowMgr	g2h	ClearExtraClipPlanes(ShadowHandle_t)	auto
 IShadowMgr	g2h	AddExtraClipPlane(ShadowHandle_t, const Vector &, float)	auto	
 IShadowMgr	g2h	EnableShadow(ShadowHandle_t, bool)	auto	
 IShadowMgr	g2h	SetFalloffBias(ShadowHandle_t, unsigned char)	auto	
-IShadowMgr	g2h	UpdateFlashlightState(ShadowHandle_t, const FlashlightState_t &)	unsupported	param 1 lightState (const FlashlightState_t &): pointer to FlashlightState_t with different layout
+IShadowMgr	g2h	UpdateFlashlightState(ShadowHandle_t, const FlashlightState_t &)	heuristic	
 IShadowMgr	g2h	DrawFlashlightDepthTexture()	auto	
 IShadowMgr	g2h	AddFlashlightRenderable(ShadowHandle_t, IClientRenderable *)	auto	
 IShadowMgr	g2h	CreateShadowEx(IMaterial *, IMaterial *, void *, int)	heuristic	
 IShadowMgr	g2h	SetFlashlightDepthTexture(ShadowHandle_t, ITexture *, unsigned char)	auto	
-IShadowMgr	g2h	GetFlashlightState(ShadowHandle_t)	unsupported	return const FlashlightState_t &: pointer to FlashlightState_t with different layout
+IShadowMgr	g2h	GetFlashlightState(ShadowHandle_t)	unsupported	return const FlashlightState_t &: returns a pointer to FlashlightState_t (different layout)
 IShadowMgr	g2h	SetFlashlightRenderState(ShadowHandle_t)	auto	
 ISoundEmitterSystemBase	g2h	Connect(CreateInterfaceFn)	annotated	
 ISoundEmitterSystemBase	g2h	Disconnect()	auto	
@@ -3634,18 +3634,18 @@ ISoundEmitterSystemBase	g2h	GetSourceFileForSound(int) const	auto
 ISoundEmitterSystemBase	g2h	First() const	auto	
 ISoundEmitterSystemBase	g2h	Next(int) const	auto	
 ISoundEmitterSystemBase	g2h	InvalidIndex() const	auto	
-ISoundEmitterSystemBase	g2h	InternalGetParametersForSound(int)	unsupported	return CSoundParametersInternal *: pointer to CSoundParametersInternal with different layout
-ISoundEmitterSystemBase	g2h	AddSound(const char *, const char *, const CSoundParametersInternal &)	unsupported	param 2 params (const CSoundParametersInternal &): pointer to CSoundParametersInternal with different layout
+ISoundEmitterSystemBase	g2h	InternalGetParametersForSound(int)	unsupported	return CSoundParametersInternal *: returns a pointer to CSoundParametersInternal (different layout)
+ISoundEmitterSystemBase	g2h	AddSound(const char *, const char *, const CSoundParametersInternal &)	unsupported	param 2 params (const CSoundParametersInternal &): CSoundParametersInternal with different layout: template sound_interval_t<float16_with_assign>
 ISoundEmitterSystemBase	g2h	RemoveSound(const char *)	auto	
 ISoundEmitterSystemBase	g2h	MoveSound(const char *, const char *)	auto	
 ISoundEmitterSystemBase	g2h	RenameSound(const char *, const char *)	auto	
-ISoundEmitterSystemBase	g2h	UpdateSoundParameters(const char *, const CSoundParametersInternal &)	unsupported	param 1 params (const CSoundParametersInternal &): pointer to CSoundParametersInternal with different layout
+ISoundEmitterSystemBase	g2h	UpdateSoundParameters(const char *, const CSoundParametersInternal &)	unsupported	param 1 params (const CSoundParametersInternal &): CSoundParametersInternal with different layout: template sound_interval_t<float16_with_assign>
 ISoundEmitterSystemBase	g2h	GetNumSoundScripts() const	auto	
 ISoundEmitterSystemBase	g2h	GetSoundScriptName(int) const	auto	
 ISoundEmitterSystemBase	g2h	IsSoundScriptDirty(int) const	auto	
 ISoundEmitterSystemBase	g2h	FindSoundScript(const char *) const	auto	
 ISoundEmitterSystemBase	g2h	SaveChangesToSoundScript(int)	auto	
-ISoundEmitterSystemBase	g2h	ExpandSoundNameMacros(CSoundParametersInternal &, const char *)	unsupported	param 0 params (CSoundParametersInternal &): pointer to CSoundParametersInternal with different layout
+ISoundEmitterSystemBase	g2h	ExpandSoundNameMacros(CSoundParametersInternal &, const char *)	unsupported	param 0 params (CSoundParametersInternal &): CSoundParametersInternal with different layout: template sound_interval_t<float16_with_assign>
 ISoundEmitterSystemBase	g2h	GetActorGender(const char *)	auto	
 ISoundEmitterSystemBase	g2h	GenderExpandString(gender_t, const char *, char *, int)	heuristic	
 ISoundEmitterSystemBase	g2h	GenderExpandString(const char *, const char *, char *, int)	heuristic	
@@ -3717,22 +3717,22 @@ ISpatialPartition	g2h	RenderObjectsAlongRay(const Ray_t &, float)	auto
 ISpatialPartition	g2h	ReportStats(const char *)	auto	
 ISpatialPartition	g2h	InstallQueryCallback(IPartitionQueryCallback *)	auto	
 IStaticPropMgrClient	g2h	CreateVPhysicsRepresentations(IPhysicsEnvironment *, IVPhysicsKeyHandler *, void *)	heuristic	
-IStaticPropMgrClient	g2h	TraceRayAgainstStaticProp(const Ray_t &, int, trace_t &)	unsupported	param 2 tr (trace_t &): pointer to CGameTrace with different layout
+IStaticPropMgrClient	g2h	TraceRayAgainstStaticProp(const Ray_t &, int, trace_t &)	heuristic	
 IStaticPropMgrClient	g2h	IsStaticProp(CBaseHandle) const	annotated	
 IStaticPropMgrClient	g2h	IsStaticProp(IHandleEntity *) const	auto	
 IStaticPropMgrClient	g2h	GetStaticPropByIndex(int)	auto	
 IStaticPropMgrClient	g2h	ComputePropOpacity(const Vector &, float)	auto	
-IStaticPropMgrClient	g2h	AddDecalToStaticProp(const Vector &, const Vector &, int, int, bool, trace_t &)	unsupported	param 5 tr (trace_t &): pointer to CGameTrace with different layout
+IStaticPropMgrClient	g2h	AddDecalToStaticProp(const Vector &, const Vector &, int, int, bool, trace_t &)	heuristic	
 IStaticPropMgrClient	g2h	AddShadowToStaticProp(unsigned short, IClientRenderable *)	auto	
 IStaticPropMgrClient	g2h	RemoveAllShadowsFromStaticProp(IClientRenderable *)	auto	
-IStaticPropMgrClient	g2h	GetStaticPropMaterialColorAndLighting(trace_t *, int, Vector &, Vector &)	unsupported	param 0 pTrace (trace_t *): pointer to CGameTrace with different layout
+IStaticPropMgrClient	g2h	GetStaticPropMaterialColorAndLighting(trace_t *, int, Vector &, Vector &)	heuristic	
 IStaticPropMgrClient	g2h	GetAllStaticProps(CUtlVector<ICollideable *> *)	unsupported	param 0 pOutput (CUtlVector<ICollideable *> *): uninstantiated template CUtlVector<ICollideable *>
 IStaticPropMgrClient	g2h	GetAllStaticPropsInAABB(const Vector &, const Vector &, CUtlVector<ICollideable *> *)	unsupported	param 2 pOutput (CUtlVector<ICollideable *> *): uninstantiated template CUtlVector<ICollideable *>
 IStaticPropMgrClient	g2h	GetAllStaticPropsInOBB(const Vector &, const Vector &, const Vector &, const Vector &, CUtlVector<ICollideable *> *)	unsupported	param 4 pOutput (CUtlVector<ICollideable *> *): uninstantiated template CUtlVector<ICollideable *>
 IStaticPropMgrClient	g2h	DrawStaticProps(IClientRenderable **, int, bool, bool)	heuristic	
-IStaticPropMgrClient	g2h	AddColorDecalToStaticProp(const Vector &, const Vector &, int, int, bool, trace_t &, bool, Color)	unsupported	param 5 tr (trace_t &): pointer to CGameTrace with different layout
+IStaticPropMgrClient	g2h	AddColorDecalToStaticProp(const Vector &, const Vector &, int, int, bool, trace_t &, bool, Color)	heuristic	
 IStaticPropMgrServer	g2h	CreateVPhysicsRepresentations(IPhysicsEnvironment *, IVPhysicsKeyHandler *, void *)	heuristic	
-IStaticPropMgrServer	g2h	TraceRayAgainstStaticProp(const Ray_t &, int, trace_t &)	unsupported	param 2 tr (trace_t &): pointer to CGameTrace with different layout
+IStaticPropMgrServer	g2h	TraceRayAgainstStaticProp(const Ray_t &, int, trace_t &)	heuristic	
 IStaticPropMgrServer	g2h	IsStaticProp(CBaseHandle) const	annotated	
 IStaticPropMgrServer	g2h	IsStaticProp(IHandleEntity *) const	auto	
 IStaticPropMgrServer	g2h	GetStaticPropByIndex(int)	auto	
@@ -3749,9 +3749,9 @@ IStudioRender	g2h	EndFrame()	auto
 IStudioRender	g2h	Mat_Stub(IMaterialSystem *)	auto	
 IStudioRender	g2h	UpdateConfig(const StudioRenderConfig_t &)	auto	
 IStudioRender	g2h	GetCurrentConfig(StudioRenderConfig_t &)	auto	
-IStudioRender	g2h	LoadModel(studiohdr_t *, void *, studiohwdata_t *)	unsupported	param 2 pHardwareData (studiohwdata_t *): pointer to studiohwdata_t with different layout
-IStudioRender	g2h	UnloadModel(studiohwdata_t *)	unsupported	param 0 pHardwareData (studiohwdata_t *): pointer to studiohwdata_t with different layout
-IStudioRender	g2h	RefreshStudioHdr(studiohdr_t *, studiohwdata_t *)	unsupported	param 1 pHardwareData (studiohwdata_t *): pointer to studiohwdata_t with different layout
+IStudioRender	g2h	LoadModel(studiohdr_t *, void *, studiohwdata_t *)	heuristic	
+IStudioRender	g2h	UnloadModel(studiohwdata_t *)	heuristic	
+IStudioRender	g2h	RefreshStudioHdr(studiohdr_t *, studiohwdata_t *)	heuristic	
 IStudioRender	g2h	SetEyeViewTarget(const studiohdr_t *, int, const Vector &)	auto	
 IStudioRender	g2h	GetNumAmbientLightSamples()	auto	
 IStudioRender	g2h	GetAmbientLightDirections()	auto	
@@ -3763,29 +3763,29 @@ IStudioRender	g2h	LockFlexWeights(int, float **, float **)	unsupported	param 1 p
 IStudioRender	g2h	UnlockFlexWeights()	auto	
 IStudioRender	g2h	LockBoneMatrices(int)	auto	
 IStudioRender	g2h	UnlockBoneMatrices()	auto	
-IStudioRender	g2h	GetNumLODs(const studiohwdata_t &) const	unsupported	param 0 hardwareData (const studiohwdata_t &): pointer to studiohwdata_t with different layout
-IStudioRender	g2h	GetLODSwitchValue(const studiohwdata_t &, int) const	unsupported	param 0 hardwareData (const studiohwdata_t &): pointer to studiohwdata_t with different layout
-IStudioRender	g2h	SetLODSwitchValue(studiohwdata_t &, int, float)	unsupported	param 0 hardwareData (studiohwdata_t &): pointer to studiohwdata_t with different layout
+IStudioRender	g2h	GetNumLODs(const studiohwdata_t &) const	heuristic	
+IStudioRender	g2h	GetLODSwitchValue(const studiohwdata_t &, int) const	heuristic	
+IStudioRender	g2h	SetLODSwitchValue(studiohwdata_t &, int, float)	heuristic	
 IStudioRender	g2h	SetColorModulation(const float *)	auto	
 IStudioRender	g2h	SetAlphaModulation(float)	auto	
-IStudioRender	g2h	DrawModel(DrawModelResults_t *, const DrawModelInfo_t &, matrix3x4_t *, float *, float *, const Vector &, int)	unsupported	param 0 pResults (DrawModelResults_t *): pointer to DrawModelResults_t with different layout
-IStudioRender	g2h	DrawModelStaticProp(const DrawModelInfo_t &, const matrix3x4_t &, int)	unsupported	param 0 drawInfo (const DrawModelInfo_t &): pointer to DrawModelInfo_t with different layout
-IStudioRender	g2h	DrawStaticPropDecals(const DrawModelInfo_t &, const matrix3x4_t &)	unsupported	param 0 drawInfo (const DrawModelInfo_t &): pointer to DrawModelInfo_t with different layout
-IStudioRender	g2h	DrawStaticPropShadows(const DrawModelInfo_t &, const matrix3x4_t &, int)	unsupported	param 0 drawInfo (const DrawModelInfo_t &): pointer to DrawModelInfo_t with different layout
+IStudioRender	g2h	DrawModel(DrawModelResults_t *, const DrawModelInfo_t &, matrix3x4_t *, float *, float *, const Vector &, int)	unsupported	param 0 pResults (DrawModelResults_t *): DrawModelResults_t with different layout: template CUtlVectorFixed<IMaterial *, 8>
+IStudioRender	g2h	DrawModelStaticProp(const DrawModelInfo_t &, const matrix3x4_t &, int)	heuristic	
+IStudioRender	g2h	DrawStaticPropDecals(const DrawModelInfo_t &, const matrix3x4_t &)	heuristic	
+IStudioRender	g2h	DrawStaticPropShadows(const DrawModelInfo_t &, const matrix3x4_t &, int)	heuristic	
 IStudioRender	g2h	ForcedMaterialOverride(IMaterial *, OverrideType_t)	auto	
-IStudioRender	g2h	CreateDecalList(studiohwdata_t *)	unsupported	param 0 pHardwareData (studiohwdata_t *): pointer to studiohwdata_t with different layout
+IStudioRender	g2h	CreateDecalList(studiohwdata_t *)	heuristic	
 IStudioRender	g2h	DestroyDecalList(StudioDecalHandle_t)	auto	
 IStudioRender	g2h	AddDecal(StudioDecalHandle_t, studiohdr_t *, matrix3x4_t *, const Ray_t &, const Vector &, IMaterial *, float, int, bool, int)	auto	
 IStudioRender	g2h	ComputeLighting(const Vector *, int, LightDesc_t *, const Vector &, const Vector &, Vector &)	auto	
 IStudioRender	g2h	ComputeLightingConstDirectional(const Vector *, int, LightDesc_t *, const Vector &, const Vector &, Vector &, float)	auto	
-IStudioRender	g2h	AddShadow(IMaterial *, void *, FlashlightState_t *, VMatrix *, ITexture *)	unsupported	param 2 m_pFlashlightState (FlashlightState_t *): pointer to FlashlightState_t with different layout
+IStudioRender	g2h	AddShadow(IMaterial *, void *, FlashlightState_t *, VMatrix *, ITexture *)	heuristic	
 IStudioRender	g2h	ClearAllShadows()	auto	
-IStudioRender	g2h	ComputeModelLod(studiohwdata_t *, float, float *)	unsupported	param 0 pHardwareData (studiohwdata_t *): pointer to studiohwdata_t with different layout
-IStudioRender	g2h	GetPerfStats(DrawModelResults_t *, const DrawModelInfo_t &, CUtlBuffer *) const	unsupported	param 0 pResults (DrawModelResults_t *): pointer to DrawModelResults_t with different layout
-IStudioRender	g2h	GetTriangles(const DrawModelInfo_t &, matrix3x4_t *, GetTriangles_Output_t &)	unsupported	param 0 info (const DrawModelInfo_t &): pointer to DrawModelInfo_t with different layout
+IStudioRender	g2h	ComputeModelLod(studiohwdata_t *, float, float *)	heuristic	
+IStudioRender	g2h	GetPerfStats(DrawModelResults_t *, const DrawModelInfo_t &, CUtlBuffer *) const	unsupported	param 0 pResults (DrawModelResults_t *): DrawModelResults_t with different layout: template CUtlVectorFixed<IMaterial *, 8>
+IStudioRender	g2h	GetTriangles(const DrawModelInfo_t &, matrix3x4_t *, GetTriangles_Output_t &)	unsupported	param 2 out (GetTriangles_Output_t &): GetTriangles_Output_t with different layout: template CUtlVector<GetTriangles_MaterialBatch_t>
 IStudioRender	g2h	GetMaterialList(studiohdr_t *, int, IMaterial **)	heuristic	
 IStudioRender	g2h	GetMaterialListFromBodyAndSkin(MDLHandle_t, int, int, int, IMaterial **)	heuristic	
-IStudioRender	g2h	DrawModelArray(const DrawModelInfo_t &, int, model_array_instance_t *, int, int)	unsupported	param 0 drawInfo (const DrawModelInfo_t &): pointer to DrawModelInfo_t with different layout
+IStudioRender	g2h	DrawModelArray(const DrawModelInfo_t &, int, model_array_instance_t *, int, int)	heuristic	
 ITexture	g2h	GetName() const	auto	
 ITexture	g2h	GetMappingWidth() const	auto	
 ITexture	g2h	GetMappingHeight() const	auto	
@@ -3894,7 +3894,7 @@ IVEfx	g2h	CL_AllocElight(int)	auto
 IVEfx	g2h	CL_GetActiveDLights(dlight_t **)	unsupported	param 0 pList (dlight_t **): array of mirrored dlight_t pointers
 IVEfx	g2h	Draw_DecalNameFromIndex(int)	auto	
 IVEfx	g2h	GetElightByKey(int)	auto	
-IVEngineClient	g2h	GetIntersectingSurfaces(const model_t *, const Vector &, const float, const bool, SurfInfo *, const int)	unsupported	param 4 pInfos (SurfInfo *): pointer to SurfInfo with different layout
+IVEngineClient	g2h	GetIntersectingSurfaces(const model_t *, const Vector &, const float, const bool, SurfInfo *, const int)	heuristic	
 IVEngineClient	g2h	GetLightForPoint(const Vector &, bool)	auto	
 IVEngineClient	g2h	TraceLineMaterialAndLighting(const Vector &, const Vector &, Vector &, Vector &)	auto	
 IVEngineClient	g2h	ParseFile(const char *, char *, int)	heuristic	
@@ -4074,9 +4074,9 @@ IVEngineServer	g2h	ServerExecute()	auto
 IVEngineServer	g2h	ClientCommand(edict_t *, const char *, ...)	auto	
 IVEngineServer	g2h	LightStyle(int, const char *)	auto	
 IVEngineServer	g2h	StaticDecal(const Vector &, int, int, int, bool)	auto	
-IVEngineServer	g2h	Message_DetermineMulticastRecipients(bool, const Vector &, CBitVec<255> &)	unsupported	param 2 playerbits (CBitVec<255> &): pointer to CBitVec<255> with different layout
-IVEngineServer	g2h	EntityMessageBegin(int, ServerClass *, bool)	unsupported	CustomConv cannot be a return value
-IVEngineServer	g2h	UserMessageBegin(IRecipientFilter *, int)	unsupported	CustomConv cannot be a return value
+IVEngineServer	g2h	Message_DetermineMulticastRecipients(bool, const Vector &, CBitVec<255> &)	unsupported	param 2 playerbits (CBitVec<255> &): CBitVec<255> with different layout: template CBitVec<255>
+IVEngineServer	g2h	EntityMessageBegin(int, ServerClass *, bool)	annotated	
+IVEngineServer	g2h	UserMessageBegin(IRecipientFilter *, int)	annotated	
 IVEngineServer	g2h	MessageEnd()	auto	
 IVEngineServer	g2h	ClientPrintf(edict_t *, const char *)	auto	
 IVEngineServer	g2h	Con_NPrintf(int, const char *, ...)	auto	
@@ -4171,13 +4171,13 @@ IVModelInfo	g2h	GetModelMaterialCount(const model_t *) const	auto
 IVModelInfo	g2h	GetModelMaterials(const model_t *, int, IMaterial **)	heuristic	
 IVModelInfo	g2h	IsModelVertexLit(const model_t *) const	auto	
 IVModelInfo	g2h	GetModelKeyValueText(const model_t *)	auto	
-IVModelInfo	g2h	GetModelKeyValue(const model_t *, CUtlBuffer &)	unsupported	param 1 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout
+IVModelInfo	g2h	GetModelKeyValue(const model_t *, CUtlBuffer &)	unsupported	param 1 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>
 IVModelInfo	g2h	GetModelRadius(const model_t *)	auto	
 IVModelInfo	g2h	FindModel(void *) const	heuristic	
 IVModelInfo	g2h	FindModel(const studiohdr_t *, void **, const char *) const	heuristic	
 IVModelInfo	g2h	GetVirtualModel(const studiohdr_t *) const	auto	
 IVModelInfo	g2h	GetAnimBlock(const studiohdr_t *, int) const	auto	
-IVModelInfo	g2h	GetModelMaterialColorAndLighting(const model_t *, const Vector &, const QAngle &, trace_t *, Vector &, Vector &)	unsupported	param 3 pTrace (trace_t *): pointer to CGameTrace with different layout
+IVModelInfo	g2h	GetModelMaterialColorAndLighting(const model_t *, const Vector &, const QAngle &, trace_t *, Vector &, Vector &)	heuristic	
 IVModelInfo	g2h	GetIlluminationPoint(const model_t *, IClientRenderable *, const Vector &, const QAngle &, Vector *)	auto	
 IVModelInfo	g2h	GetModelContents(int)	auto	
 IVModelInfo	g2h	GetStudiomodel(const model_t *)	auto	
@@ -4229,13 +4229,13 @@ IVModelInfoClient	g2h	GetModelMaterialCount(const model_t *) const	auto
 IVModelInfoClient	g2h	GetModelMaterials(const model_t *, int, IMaterial **)	heuristic	
 IVModelInfoClient	g2h	IsModelVertexLit(const model_t *) const	auto	
 IVModelInfoClient	g2h	GetModelKeyValueText(const model_t *)	auto	
-IVModelInfoClient	g2h	GetModelKeyValue(const model_t *, CUtlBuffer &)	unsupported	param 1 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout
+IVModelInfoClient	g2h	GetModelKeyValue(const model_t *, CUtlBuffer &)	unsupported	param 1 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>
 IVModelInfoClient	g2h	GetModelRadius(const model_t *)	auto	
 IVModelInfoClient	g2h	FindModel(void *) const	heuristic	
 IVModelInfoClient	g2h	FindModel(const studiohdr_t *, void **, const char *) const	heuristic	
 IVModelInfoClient	g2h	GetVirtualModel(const studiohdr_t *) const	auto	
 IVModelInfoClient	g2h	GetAnimBlock(const studiohdr_t *, int) const	auto	
-IVModelInfoClient	g2h	GetModelMaterialColorAndLighting(const model_t *, const Vector &, const QAngle &, trace_t *, Vector &, Vector &)	unsupported	param 3 pTrace (trace_t *): pointer to CGameTrace with different layout
+IVModelInfoClient	g2h	GetModelMaterialColorAndLighting(const model_t *, const Vector &, const QAngle &, trace_t *, Vector &, Vector &)	heuristic	
 IVModelInfoClient	g2h	GetIlluminationPoint(const model_t *, IClientRenderable *, const Vector &, const QAngle &, Vector *)	auto	
 IVModelInfoClient	g2h	GetModelContents(int)	auto	
 IVModelInfoClient	g2h	GetStudiomodel(const model_t *)	auto	
@@ -4271,7 +4271,7 @@ IVModelInfoClient	g2h	UnregisterModelLoadCallback(int, IModelLoadCallback *)	aut
 IVModelInfoClient	g2h	OnDynamicModelsStringTableChange(int, const char *, const void *)	heuristic	
 IVModelRender	g2h	DrawModel(int, IClientRenderable *, ModelInstanceHandle_t, int, const model_t *, const Vector &, const QAngle &, int, int, int, const matrix3x4_t *, const matrix3x4_t *)	auto	
 IVModelRender	g2h	ForcedMaterialOverride(IMaterial *, OverrideType_t)	auto	
-IVModelRender	g2h	SetViewTarget(const CStudioHdr *, int, const Vector &)	unsupported	param 0 pStudioHdr (const CStudioHdr *): pointer to CStudioHdr with different layout
+IVModelRender	g2h	SetViewTarget(const CStudioHdr *, int, const Vector &)	unsupported	param 0 pStudioHdr (const CStudioHdr *): CStudioHdr with different layout: template CUtlVector<const studiohdr_t *>
 IVModelRender	g2h	CreateInstance(IClientRenderable *, LightCacheHandle_t *)	unsupported	param 1 pCache (LightCacheHandle_t *): pointer to pointer LightCacheHandle_t * needs an annotation
 IVModelRender	g2h	DestroyInstance(ModelInstanceHandle_t)	auto	
 IVModelRender	g2h	SetStaticLighting(ModelInstanceHandle_t, LightCacheHandle_t *)	unsupported	param 1 pHandle (LightCacheHandle_t *): pointer to pointer LightCacheHandle_t * needs an annotation
@@ -4280,17 +4280,17 @@ IVModelRender	g2h	ChangeInstance(ModelInstanceHandle_t, IClientRenderable *)	aut
 IVModelRender	g2h	AddDecal(ModelInstanceHandle_t, const Ray_t &, const Vector &, int, int, bool, int)	auto	
 IVModelRender	g2h	RemoveAllDecals(ModelInstanceHandle_t)	auto	
 IVModelRender	g2h	RemoveAllDecalsFromAllModels()	auto	
-IVModelRender	g2h	DrawModelShadowSetup(IClientRenderable *, int, int, DrawModelInfo_t *, matrix3x4_t *)	unsupported	param 3 pInfo (DrawModelInfo_t *): pointer to DrawModelInfo_t with different layout
-IVModelRender	g2h	DrawModelShadow(IClientRenderable *, const DrawModelInfo_t &, matrix3x4_t *)	unsupported	param 1 info (const DrawModelInfo_t &): pointer to DrawModelInfo_t with different layout
+IVModelRender	g2h	DrawModelShadowSetup(IClientRenderable *, int, int, DrawModelInfo_t *, matrix3x4_t *)	heuristic	
+IVModelRender	g2h	DrawModelShadow(IClientRenderable *, const DrawModelInfo_t &, matrix3x4_t *)	heuristic	
 IVModelRender	g2h	RecomputeStaticLighting(ModelInstanceHandle_t)	auto	
 IVModelRender	g2h	ReleaseAllStaticPropColorData()	auto	
 IVModelRender	g2h	RestoreAllStaticPropColorData()	auto	
-IVModelRender	g2h	DrawModelEx(ModelRenderInfo_t &)	unsupported	param 0 pInfo (ModelRenderInfo_t &): pointer to ModelRenderInfo_t with different layout
-IVModelRender	g2h	DrawModelExStaticProp(ModelRenderInfo_t &)	unsupported	param 0 pInfo (ModelRenderInfo_t &): pointer to ModelRenderInfo_t with different layout
-IVModelRender	g2h	DrawModelSetup(ModelRenderInfo_t &, DrawModelState_t *, matrix3x4_t *, matrix3x4_t **)	unsupported	param 0 pInfo (ModelRenderInfo_t &): pointer to ModelRenderInfo_t with different layout
-IVModelRender	g2h	DrawModelExecute(const DrawModelState_t &, const ModelRenderInfo_t &, matrix3x4_t *)	unsupported	param 0 state (const DrawModelState_t &): pointer to DrawModelState_t with different layout
+IVModelRender	g2h	DrawModelEx(ModelRenderInfo_t &)	heuristic	
+IVModelRender	g2h	DrawModelExStaticProp(ModelRenderInfo_t &)	heuristic	
+IVModelRender	g2h	DrawModelSetup(ModelRenderInfo_t &, DrawModelState_t *, matrix3x4_t *, matrix3x4_t **)	unsupported	param 3 ppBoneToWorldOut (matrix3x4_t **): pointer to pointer matrix3x4_t ** needs an annotation
+IVModelRender	g2h	DrawModelExecute(const DrawModelState_t &, const ModelRenderInfo_t &, matrix3x4_t *)	heuristic	
 IVModelRender	g2h	SetupLighting(const Vector &)	auto	
-IVModelRender	g2h	DrawStaticPropArrayFast(StaticPropRenderInfo_t *, int, bool)	unsupported	param 0 pProps (StaticPropRenderInfo_t *): pointer to StaticPropRenderInfo_t with different layout
+IVModelRender	g2h	DrawStaticPropArrayFast(StaticPropRenderInfo_t *, int, bool)	heuristic	
 IVModelRender	g2h	SuppressEngineLighting(bool)	auto	
 IVModelRender	g2h	SetupColorMeshes(int)	auto	
 IVModelRender	g2h	AddColoredDecal(ModelInstanceHandle_t, const Ray_t &, const Vector &, int, int, Color, bool, int)	auto	
@@ -4319,8 +4319,8 @@ IVPhysicsKeyHandler	h2g	SetDefaults(void *)	heuristic
 IVPhysicsKeyParser	g2h	~	dtor	guest destructor call is ignored
 IVPhysicsKeyParser	g2h	GetCurrentBlockName()	auto	
 IVPhysicsKeyParser	g2h	Finished()	auto	
-IVPhysicsKeyParser	g2h	ParseSolid(solid_t *, IVPhysicsKeyHandler *)	unsupported	param 0 pSolid (solid_t *): pointer to solid_t with different layout
-IVPhysicsKeyParser	g2h	ParseFluid(fluid_t *, IVPhysicsKeyHandler *)	unsupported	param 0 pFluid (fluid_t *): pointer to fluid_t with different layout
+IVPhysicsKeyParser	g2h	ParseSolid(solid_t *, IVPhysicsKeyHandler *)	heuristic	
+IVPhysicsKeyParser	g2h	ParseFluid(fluid_t *, IVPhysicsKeyHandler *)	heuristic	
 IVPhysicsKeyParser	g2h	ParseRagdollConstraint(constraint_ragdollparams_t *, IVPhysicsKeyHandler *)	auto	
 IVPhysicsKeyParser	g2h	ParseSurfaceTable(int *, IVPhysicsKeyHandler *)	auto	
 IVPhysicsKeyParser	g2h	ParseCustom(void *, IVPhysicsKeyHandler *)	heuristic	
@@ -4328,8 +4328,8 @@ IVPhysicsKeyParser	g2h	ParseVehicle(vehicleparams_t *, IVPhysicsKeyHandler *)	au
 IVPhysicsKeyParser	g2h	SkipBlock()	auto	
 IVPhysicsKeyParser	h2g	GetCurrentBlockName()	auto	
 IVPhysicsKeyParser	h2g	Finished()	auto	
-IVPhysicsKeyParser	h2g	ParseSolid(solid_t *, IVPhysicsKeyHandler *)	unsupported	param 0 pSolid (solid_t *): pointer to solid_t with different layout
-IVPhysicsKeyParser	h2g	ParseFluid(fluid_t *, IVPhysicsKeyHandler *)	unsupported	param 0 pFluid (fluid_t *): pointer to fluid_t with different layout
+IVPhysicsKeyParser	h2g	ParseSolid(solid_t *, IVPhysicsKeyHandler *)	heuristic	
+IVPhysicsKeyParser	h2g	ParseFluid(fluid_t *, IVPhysicsKeyHandler *)	heuristic	
 IVPhysicsKeyParser	h2g	ParseRagdollConstraint(constraint_ragdollparams_t *, IVPhysicsKeyHandler *)	auto	
 IVPhysicsKeyParser	h2g	ParseSurfaceTable(int *, IVPhysicsKeyHandler *)	auto	
 IVPhysicsKeyParser	h2g	ParseCustom(void *, IVPhysicsKeyHandler *)	heuristic	
@@ -4345,9 +4345,9 @@ IVRenderView	g2h	SetColorModulation(const float *)	auto
 IVRenderView	g2h	GetColorModulation(float *)	auto	
 IVRenderView	g2h	SceneBegin()	auto	
 IVRenderView	g2h	SceneEnd()	auto	
-IVRenderView	g2h	GetVisibleFogVolume(const Vector &, VisibleFogVolumeInfo_t *)	unsupported	param 1 pInfo (VisibleFogVolumeInfo_t *): pointer to VisibleFogVolumeInfo_t with different layout
+IVRenderView	g2h	GetVisibleFogVolume(const Vector &, VisibleFogVolumeInfo_t *)	heuristic	
 IVRenderView	g2h	CreateWorldList()	auto	
-IVRenderView	g2h	BuildWorldLists(IWorldRenderList *, WorldListInfo_t *, int, const VisOverrideData_t *, bool, float *)	unsupported	param 1 pInfo (WorldListInfo_t *): pointer to WorldListInfo_t with different layout
+IVRenderView	g2h	BuildWorldLists(IWorldRenderList *, WorldListInfo_t *, int, const VisOverrideData_t *, bool, float *)	heuristic	
 IVRenderView	g2h	DrawWorldLists(IWorldRenderList *, unsigned long, float)	heuristic	
 IVRenderView	g2h	DrawTopView(bool)	auto	
 IVRenderView	g2h	TopViewBounds(const Vector2D &, const Vector2D &)	auto	
@@ -4396,8 +4396,8 @@ IVTFTexture	g2h	SetResourceData(uint32, const void *, size_t)	annotated
 IVTFTexture	g2h	GetResourceData(uint32, size_t *) const	unsupported	param 1 pDataSize (size_t *): pointer to size_t with different width
 IVTFTexture	g2h	HasResourceEntry(uint32) const	auto	
 IVTFTexture	g2h	GetResourceTypes(uint32 *, int) const	auto	
-IVTFTexture	g2h	Unserialize(CUtlBuffer &, bool, int)	unsupported	param 0 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout
-IVTFTexture	g2h	Serialize(CUtlBuffer &)	unsupported	param 0 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout
+IVTFTexture	g2h	Unserialize(CUtlBuffer &, bool, int)	unsupported	param 0 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>
+IVTFTexture	g2h	Serialize(CUtlBuffer &)	unsupported	param 0 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>
 IVTFTexture	g2h	LowResFileInfo(int *, int *) const	auto	
 IVTFTexture	g2h	ImageFileInfo(int, int, int, int *, int *) const	auto	
 IVTFTexture	g2h	FileSize(int) const	auto	
@@ -4449,8 +4449,8 @@ IVTFTexture	h2g	SetResourceData(uint32, const void *, size_t)	annotated
 IVTFTexture	h2g	GetResourceData(uint32, size_t *) const	unsupported	param 1 pDataSize (size_t *): pointer to size_t with different width
 IVTFTexture	h2g	HasResourceEntry(uint32) const	auto	
 IVTFTexture	h2g	GetResourceTypes(uint32 *, int) const	auto	
-IVTFTexture	h2g	Unserialize(CUtlBuffer &, bool, int)	unsupported	param 0 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout
-IVTFTexture	h2g	Serialize(CUtlBuffer &)	unsupported	param 0 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout
+IVTFTexture	h2g	Unserialize(CUtlBuffer &, bool, int)	unsupported	param 0 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>
+IVTFTexture	h2g	Serialize(CUtlBuffer &)	unsupported	param 0 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>
 IVTFTexture	h2g	LowResFileInfo(int *, int *) const	auto	
 IVTFTexture	h2g	ImageFileInfo(int, int, int, int *, int *) const	auto	
 IVTFTexture	h2g	FileSize(int) const	auto	
@@ -4508,20 +4508,20 @@ IVertexBuffer	g2h	IsDynamic() const	auto
 IVertexBuffer	g2h	BeginCastBuffer(VertexFormat_t)	auto	
 IVertexBuffer	g2h	EndCastBuffer()	auto	
 IVertexBuffer	g2h	GetRoomRemaining() const	auto	
-IVertexBuffer	g2h	Lock(int, bool, VertexDesc_t &)	unsupported	param 2 desc (VertexDesc_t &): pointer to VertexDesc_t with different layout
-IVertexBuffer	g2h	Unlock(int, VertexDesc_t &)	unsupported	param 1 desc (VertexDesc_t &): pointer to VertexDesc_t with different layout
-IVertexBuffer	g2h	Spew(int, const VertexDesc_t &)	unsupported	param 1 desc (const VertexDesc_t &): pointer to VertexDesc_t with different layout
-IVertexBuffer	g2h	ValidateData(int, const VertexDesc_t &)	unsupported	param 1 desc (const VertexDesc_t &): pointer to VertexDesc_t with different layout
+IVertexBuffer	g2h	Lock(int, bool, VertexDesc_t &)	unsupported	param 2 desc (VertexDesc_t &): mesh lock buffers need window storage
+IVertexBuffer	g2h	Unlock(int, VertexDesc_t &)	unsupported	param 1 desc (VertexDesc_t &): mesh lock buffers need window storage
+IVertexBuffer	g2h	Spew(int, const VertexDesc_t &)	unsupported	param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage
+IVertexBuffer	g2h	ValidateData(int, const VertexDesc_t &)	unsupported	param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage
 IVertexBuffer	h2g	VertexCount() const	auto	
 IVertexBuffer	h2g	GetVertexFormat() const	auto	
 IVertexBuffer	h2g	IsDynamic() const	auto	
 IVertexBuffer	h2g	BeginCastBuffer(VertexFormat_t)	auto	
 IVertexBuffer	h2g	EndCastBuffer()	auto	
 IVertexBuffer	h2g	GetRoomRemaining() const	auto	
-IVertexBuffer	h2g	Lock(int, bool, VertexDesc_t &)	unsupported	param 2 desc (VertexDesc_t &): pointer to VertexDesc_t with different layout
-IVertexBuffer	h2g	Unlock(int, VertexDesc_t &)	unsupported	param 1 desc (VertexDesc_t &): pointer to VertexDesc_t with different layout
-IVertexBuffer	h2g	Spew(int, const VertexDesc_t &)	unsupported	param 1 desc (const VertexDesc_t &): pointer to VertexDesc_t with different layout
-IVertexBuffer	h2g	ValidateData(int, const VertexDesc_t &)	unsupported	param 1 desc (const VertexDesc_t &): pointer to VertexDesc_t with different layout
+IVertexBuffer	h2g	Lock(int, bool, VertexDesc_t &)	unsupported	param 2 desc (VertexDesc_t &): mesh lock buffers need window storage
+IVertexBuffer	h2g	Unlock(int, VertexDesc_t &)	unsupported	param 1 desc (VertexDesc_t &): mesh lock buffers need window storage
+IVertexBuffer	h2g	Spew(int, const VertexDesc_t &)	unsupported	param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage
+IVertexBuffer	h2g	ValidateData(int, const VertexDesc_t &)	unsupported	param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage
 IVguiMatInfo	g2h	~	dtor	guest destructor call is ignored
 IVguiMatInfo	g2h	FindVarFactory(const char *, bool *)	auto	
 IVguiMatInfo	g2h	GetNumAnimationFrames()	auto	
@@ -4856,9 +4856,9 @@ vgui::IInput	g2h	GetCurrentIMEHandle()	auto
 vgui::IInput	g2h	GetEnglishIMEHandle()	auto	
 vgui::IInput	g2h	GetIMELanguageName(wchar_t *, int)	heuristic	
 vgui::IInput	g2h	GetIMELanguageShortCode(wchar_t *, int)	heuristic	
-vgui::IInput	g2h	GetIMELanguageList(vgui::IInput::LanguageItem *, int)	unsupported	param 0 dest (vgui::IInput::LanguageItem *): pointer to vgui::IInput::LanguageItem with different layout
-vgui::IInput	g2h	GetIMEConversionModes(vgui::IInput::ConversionModeItem *, int)	unsupported	param 0 dest (vgui::IInput::ConversionModeItem *): pointer to vgui::IInput::ConversionModeItem with different layout
-vgui::IInput	g2h	GetIMESentenceModes(vgui::IInput::SentenceModeItem *, int)	unsupported	param 0 dest (vgui::IInput::SentenceModeItem *): pointer to vgui::IInput::SentenceModeItem with different layout
+vgui::IInput	g2h	GetIMELanguageList(vgui::IInput::LanguageItem *, int)	auto	
+vgui::IInput	g2h	GetIMEConversionModes(vgui::IInput::ConversionModeItem *, int)	auto	
+vgui::IInput	g2h	GetIMESentenceModes(vgui::IInput::SentenceModeItem *, int)	auto	
 vgui::IInput	g2h	OnChangeIMEByHandle(int)	auto	
 vgui::IInput	g2h	OnChangeIMEConversionModeByHandle(int)	auto	
 vgui::IInput	g2h	OnChangeIMESentenceModeByHandle(int)	auto	
@@ -4919,9 +4919,9 @@ vgui::IInputInternal	g2h	GetCurrentIMEHandle()	auto
 vgui::IInputInternal	g2h	GetEnglishIMEHandle()	auto	
 vgui::IInputInternal	g2h	GetIMELanguageName(wchar_t *, int)	heuristic	
 vgui::IInputInternal	g2h	GetIMELanguageShortCode(wchar_t *, int)	heuristic	
-vgui::IInputInternal	g2h	GetIMELanguageList(vgui::IInput::LanguageItem *, int)	unsupported	param 0 dest (vgui::IInput::LanguageItem *): pointer to vgui::IInput::LanguageItem with different layout
-vgui::IInputInternal	g2h	GetIMEConversionModes(vgui::IInput::ConversionModeItem *, int)	unsupported	param 0 dest (vgui::IInput::ConversionModeItem *): pointer to vgui::IInput::ConversionModeItem with different layout
-vgui::IInputInternal	g2h	GetIMESentenceModes(vgui::IInput::SentenceModeItem *, int)	unsupported	param 0 dest (vgui::IInput::SentenceModeItem *): pointer to vgui::IInput::SentenceModeItem with different layout
+vgui::IInputInternal	g2h	GetIMELanguageList(vgui::IInput::LanguageItem *, int)	auto	
+vgui::IInputInternal	g2h	GetIMEConversionModes(vgui::IInput::ConversionModeItem *, int)	auto	
+vgui::IInputInternal	g2h	GetIMESentenceModes(vgui::IInput::SentenceModeItem *, int)	auto	
 vgui::IInputInternal	g2h	OnChangeIMEByHandle(int)	auto	
 vgui::IInputInternal	g2h	OnChangeIMEConversionModeByHandle(int)	auto	
 vgui::IInputInternal	g2h	OnChangeIMESentenceModeByHandle(int)	auto	
@@ -5186,8 +5186,8 @@ vgui::ISurface	g2h	DrawTexturedPolygon(int, vgui::Vertex_t *, bool)	auto
 vgui::ISurface	g2h	GetTitle(vgui::VPANEL)	annotated	
 vgui::ISurface	g2h	IsCursorLocked() const	auto	
 vgui::ISurface	g2h	SetWorkspaceInsets(int, int, int, int)	auto	
-vgui::ISurface	g2h	DrawGetUnicodeCharRenderInfo(wchar_t, vgui::CharRenderInfo &)	unsupported	param 1 info (vgui::CharRenderInfo &): pointer to vgui::CharRenderInfo with different layout
-vgui::ISurface	g2h	DrawRenderCharFromInfo(const vgui::CharRenderInfo &)	unsupported	param 0 info (const vgui::CharRenderInfo &): pointer to vgui::CharRenderInfo with different layout
+vgui::ISurface	g2h	DrawGetUnicodeCharRenderInfo(wchar_t, vgui::CharRenderInfo &)	heuristic	
+vgui::ISurface	g2h	DrawRenderCharFromInfo(const vgui::CharRenderInfo &)	heuristic	
 vgui::ISurface	g2h	DrawSetAlphaMultiplier(float)	auto	
 vgui::ISurface	g2h	DrawGetAlphaMultiplier()	auto	
 vgui::ISurface	g2h	SetAllowHTMLJavaScript(bool)	auto	

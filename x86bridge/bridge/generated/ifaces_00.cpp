@@ -97,7 +97,7 @@ static uint32_t g2h_ConCommand_0_9(x86b_thread *t, void *) {
     return 0;
 }
 static std::atomic<uint32_t> n_u_ConCommand_0_10{0};
-static const xb::UnsupportedInfo u_ConCommand_0_10 = {"ConCommand", "AutoCompleteSuggest", "param 1 commands (CUtlVector<CUtlString> &): pointer to CUtlVector<CUtlString> with different layout", 10, 8, xb::RET_U32, false, &n_u_ConCommand_0_10};
+static const xb::UnsupportedInfo u_ConCommand_0_10 = {"ConCommand", "AutoCompleteSuggest", "param 1 commands (CUtlVector<CUtlString> &): CUtlVector<CUtlString> with different layout: template CUtlVector<CUtlString>", 10, 8, xb::RET_U32, false, &n_u_ConCommand_0_10};
 static uint32_t g2h_ConCommand_0_11(x86b_thread *t, void *) {
     auto *self = static_cast<::ConCommand *>(xb::mirror_self(t, 0, XB_TYPE("ConCommand"), "ConCommand::CanAutoComplete", false));
     if (!self) return xb::bad_this(t, "ConCommand::CanAutoComplete", 0, xb::RET_U32);
@@ -407,7 +407,7 @@ struct HP_IAsyncFileFetch final : public ::IAsyncFileFetch, public xb::HostProxy
     explicit HP_IAsyncFileFetch(x86b_gptr g) : xb::HostProxy(g, &IF_IAsyncFileFetch) {}
     ~HP_IAsyncFileFetch() { host_proxy_destroyed(this, 0, -1); }
     auto Start(const FileAsyncRequest_t & a0, IAsyncFileFetch::Handle * a1, IThreadPool * a2) -> FSAsyncStatus_t override {
-        xb::h2g_unsupported("IAsyncFileFetch", "Start", "param 0 request (const FileAsyncRequest_t &): pointer to FileAsyncRequest_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IAsyncFileFetch", "Start", "param 0 request (const FileAsyncRequest_t &): async request outlives the call; needs window storage", __builtin_return_address(0));
         return xb::Zero<FSAsyncStatus_t>::get();
     }
     auto FinishSynchronous(IAsyncFileFetch::Handle a0) -> FSAsyncStatus_t override {
@@ -582,8 +582,12 @@ struct HP_IBaseClientDLL final : public ::IBaseClientDLL, public xb::HostProxy {
         c.run(X86B_RET_NONE);
     }
     auto View_Render(vrect_t * a0) -> void override {
-        xb::h2g_unsupported("IBaseClientDLL", "View_Render", "param 0 rect (vrect_t *): pointer to vrect_t with different layout", __builtin_return_address(0));
-        return xb::Zero<void>::get();
+        xb::Call c(this, 0, 26, "IBaseClientDLL::View_Render", false);
+        x86b_gptr a0_g = a0 ? xb::Scratch::alloc(20, 8) : 0;
+        if (a0_g) fc_vrect_t_to_guest(a0, a0_g);
+        c.u32(a0_g);
+        c.run(X86B_RET_NONE);
+        if (a0_g) fc_vrect_t_to_host(a0_g, const_cast<vrect_t *>(a0));
     }
     auto RenderView(const CViewSetup & a0, int a1, int a2) -> void override {
         xb::Call c(this, 0, 27, "IBaseClientDLL::RenderView", false);

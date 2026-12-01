@@ -383,7 +383,7 @@ static uint32_t g2h_IFileSystem_0_36(x86b_thread *t, void *) {
     return 12;
 }
 static std::atomic<uint32_t> n_u_IFileSystem_0_37{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_37 = {"IFileSystem", "AsyncReadMultiple", "param 0 pRequests (const FileAsyncRequest_t *): pointer to FileAsyncRequest_t with different layout", 37, 12, xb::RET_U32, false, &n_u_IFileSystem_0_37};
+static const xb::UnsupportedInfo u_IFileSystem_0_37 = {"IFileSystem", "AsyncReadMultiple", "param 0 pRequests (const FileAsyncRequest_t *): async request outlives the call; needs window storage", 37, 12, xb::RET_U32, false, &n_u_IFileSystem_0_37};
 static std::atomic<uint32_t> n_u_IFileSystem_0_38{0};
 static const xb::UnsupportedInfo u_IFileSystem_0_38 = {"IFileSystem", "AsyncAppend", "param 4 pControl (FSAsyncControl_t *): pointer to pointer FSAsyncControl_t * needs an annotation", 38, 20, xb::RET_U32, false, &n_u_IFileSystem_0_38};
 static std::atomic<uint32_t> n_u_IFileSystem_0_39{0};
@@ -639,7 +639,7 @@ static uint32_t g2h_IFileSystem_0_67(x86b_thread *t, void *) {
     return 4;
 }
 static std::atomic<uint32_t> n_u_IFileSystem_0_68{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_68 = {"IFileSystem", "GetFilesystemStatistics", "return const FileSystemStatistics *: pointer to FileSystemStatistics with different layout", 68, 0, xb::RET_U32, false, &n_u_IFileSystem_0_68};
+static const xb::UnsupportedInfo u_IFileSystem_0_68 = {"IFileSystem", "GetFilesystemStatistics", "return const FileSystemStatistics *: returns a pointer to FileSystemStatistics (different layout)", 68, 0, xb::RET_U32, false, &n_u_IFileSystem_0_68};
 static std::atomic<uint32_t> n_u_IFileSystem_0_69{0};
 static const xb::UnsupportedInfo u_IFileSystem_0_69 = {"IFileSystem", "OpenEx", "param 4 ppszResolvedFilename (char **): pointer to pointer char ** needs an annotation", 69, 20, xb::RET_U32, false, &n_u_IFileSystem_0_69};
 static uint32_t g2h_IFileSystem_0_70(x86b_thread *t, void *) {
@@ -748,9 +748,9 @@ static uint32_t g2h_IFileSystem_0_78(x86b_thread *t, void *) {
 static std::atomic<uint32_t> n_u_IFileSystem_0_79{0};
 static const xb::UnsupportedInfo u_IFileSystem_0_79 = {"IFileSystem", "AsyncWrite", "param 5 pControl (FSAsyncControl_t *): pointer to pointer FSAsyncControl_t * needs an annotation", 79, 24, xb::RET_U32, false, &n_u_IFileSystem_0_79};
 static std::atomic<uint32_t> n_u_IFileSystem_0_80{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_80 = {"IFileSystem", "AsyncWriteFile", "param 1 pSrc (const CUtlBuffer *): pointer to CUtlBuffer with different layout", 80, 24, xb::RET_U32, false, &n_u_IFileSystem_0_80};
+static const xb::UnsupportedInfo u_IFileSystem_0_80 = {"IFileSystem", "AsyncWriteFile", "param 1 pSrc (const CUtlBuffer *): CUtlBuffer with different layout: template CUtlMemory<unsigned char>", 80, 24, xb::RET_U32, false, &n_u_IFileSystem_0_80};
 static std::atomic<uint32_t> n_u_IFileSystem_0_81{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_81 = {"IFileSystem", "AsyncReadMultipleCreditAlloc", "param 0 pRequests (const FileAsyncRequest_t *): pointer to FileAsyncRequest_t with different layout", 81, 20, xb::RET_U32, false, &n_u_IFileSystem_0_81};
+static const xb::UnsupportedInfo u_IFileSystem_0_81 = {"IFileSystem", "AsyncReadMultipleCreditAlloc", "param 0 pRequests (const FileAsyncRequest_t *): async request outlives the call; needs window storage", 81, 20, xb::RET_U32, false, &n_u_IFileSystem_0_81};
 static uint32_t g2h_IFileSystem_0_82(x86b_thread *t, void *) {
     auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::GetFileTypeForFullPath", false);
     if (!self) return xb::bad_this(t, "IFileSystem::GetFileTypeForFullPath", 12, xb::RET_U32);
@@ -763,7 +763,7 @@ static uint32_t g2h_IFileSystem_0_82(x86b_thread *t, void *) {
     return 12;
 }
 static std::atomic<uint32_t> n_u_IFileSystem_0_83{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_83 = {"IFileSystem", "ReadToBuffer", "param 1 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout", 83, 16, xb::RET_U32, false, &n_u_IFileSystem_0_83};
+static const xb::UnsupportedInfo u_IFileSystem_0_83 = {"IFileSystem", "ReadToBuffer", "param 1 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>", 83, 16, xb::RET_U32, false, &n_u_IFileSystem_0_83};
 static uint32_t g2h_IFileSystem_0_84(x86b_thread *t, void *) {
     auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::GetOptimalIOConstraints", false);
     if (!self) return xb::bad_this(t, "IFileSystem::GetOptimalIOConstraints", 16, xb::RET_U32);
@@ -1175,9 +1175,9 @@ static uint32_t g2h_IFileSystem_4_13(x86b_thread *t, void *) {
     return 8;
 }
 static std::atomic<uint32_t> n_u_IFileSystem_4_14{0};
-static const xb::UnsupportedInfo u_IFileSystem_4_14 = {"IFileSystem", "ReadFile", "param 2 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout", 14, 24, xb::RET_U32, false, &n_u_IFileSystem_4_14};
+static const xb::UnsupportedInfo u_IFileSystem_4_14 = {"IFileSystem", "ReadFile", "param 2 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>", 14, 24, xb::RET_U32, false, &n_u_IFileSystem_4_14};
 static std::atomic<uint32_t> n_u_IFileSystem_4_15{0};
-static const xb::UnsupportedInfo u_IFileSystem_4_15 = {"IFileSystem", "WriteFile", "param 2 buf (CUtlBuffer &): pointer to CUtlBuffer with different layout", 15, 12, xb::RET_U32, false, &n_u_IFileSystem_4_15};
+static const xb::UnsupportedInfo u_IFileSystem_4_15 = {"IFileSystem", "WriteFile", "param 2 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>", 15, 12, xb::RET_U32, false, &n_u_IFileSystem_4_15};
 static uint32_t g2h_IFileSystem_4_16(x86b_thread *t, void *) {
     auto *self = xb::self<::IFileSystem>(t, 4, "IFileSystem::UnzipFile", false);
     if (!self) return xb::bad_this(t, "IFileSystem::UnzipFile", 12, xb::RET_U32);
@@ -1464,7 +1464,7 @@ const xb::IfaceInfo IF_IG15 = {"IG15", 4, 1, kVT_IG15, nullptr, nullptr, 0, null
 // ==== IGameClientExports (h2g) ========================================
 struct HP_IGameClientExports final : public ::IGameClientExports, public xb::HostProxy {
     explicit HP_IGameClientExports(x86b_gptr g) : xb::HostProxy(g, &IF_IGameClientExports) {}
-    ~HP_IGameClientExports() override { host_proxy_destroyed(this, 6954698018205435690, -8495269149004244389); }
+    ~HP_IGameClientExports() override { host_proxy_destroyed(this, -6973817372460381185, 2446640194746880163); }
     auto IsPlayerGameVoiceMuted(int a0) -> bool override {
         xb::Call c(this, 0, 1, "IGameClientExports::IsPlayerGameVoiceMuted", false);
         c.u32((uint32_t)a0);
@@ -1655,7 +1655,7 @@ static const xb::GuestSlot kSlots_IGameEvent_0[] = {
 static const xb::GuestVTable kVT_IGameEvent[] = {{0, 13, kSlots_IGameEvent_0}};
 struct HP_IGameEvent final : public ::IGameEvent, public xb::HostProxy {
     explicit HP_IGameEvent(x86b_gptr g) : xb::HostProxy(g, &IF_IGameEvent) {}
-    ~HP_IGameEvent() override { host_proxy_destroyed(this, -2259118163079753938, -8197677529619464357); }
+    ~HP_IGameEvent() override { host_proxy_destroyed(this, -56288329779441665, -3317450502532185); }
     auto GetName() const -> const char * override {
         xb::Call c(this, 0, 1, "IGameEvent::GetName", false);
         x86b_value r = c.run(X86B_RET_U32);
@@ -1746,7 +1746,7 @@ const xb::IfaceInfo IF_IGameEvent = {"IGameEvent", 4, 1, kVT_IGameEvent, make_ho
 // ==== IGameEventListener2 (h2g) ========================================
 struct HP_IGameEventListener2 final : public ::IGameEventListener2, public xb::HostProxy {
     explicit HP_IGameEventListener2(x86b_gptr g) : xb::HostProxy(g, &IF_IGameEventListener2) {}
-    ~HP_IGameEventListener2() override { host_proxy_destroyed(this, 6963708516007644974, -8486189381973680293); }
+    ~HP_IGameEventListener2() override { host_proxy_destroyed(this, -4667974356803055617, -6344386277878230873); }
     auto FireGameEvent(IGameEvent * a0) -> void override {
         xb::Call c(this, 0, 1, "IGameEventListener2::FireGameEvent", false);
         c.u32(xb::to_guest(const_cast<::IGameEvent *>(static_cast<const ::IGameEvent *>(a0)), IF_IGameEvent));
@@ -1853,6 +1853,7 @@ static uint32_t g2h_IGameEventManager2_0_10(x86b_thread *t, void *) {
     XB_TRY
         static_cast<::IGameEventManager2 *>(self)->FreeEvent(p0);
     XB_CATCH(t, "IGameEventManager2::FreeEvent")
+    xb::retire_native((void *)static_cast<::IGameEvent *>(p0), &IF_IGameEvent);
     return 4;
 }
 static uint32_t g2h_IGameEventManager2_0_11(x86b_thread *t, void *) {
@@ -2072,8 +2073,22 @@ static uint32_t g2h_IGameUI_0_18(x86b_thread *t, void *) {
     XB_CATCH(t, "IGameUI::UpdatePlayerInfo")
     return 28;
 }
-static std::atomic<uint32_t> n_u_IGameUI_0_19{0};
-static const xb::UnsupportedInfo u_IGameUI_0_19 = {"IGameUI", "SessionSearchResult", "param 2 pResult (XSESSION_SEARCHRESULT *): pointer to _XSESSION_SEARCHRESULT with different layout", 19, 16, xb::RET_NONE, false, &n_u_IGameUI_0_19};
+static uint32_t g2h_IGameUI_0_19(x86b_thread *t, void *) {
+    auto *self = xb::self<::IGameUI>(t, 0, "IGameUI::SessionSearchResult", false);
+    if (!self) return xb::bad_this(t, "IGameUI::SessionSearchResult", 16, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (void *)xb::opaque_to_host(xb::arg(t, 1), nullptr);
+    alignas(16) unsigned char p2_raw[sizeof(XSESSION_SEARCHRESULT)] = {};
+    auto *p2_h = reinterpret_cast<XSESSION_SEARCHRESULT *>(p2_raw);
+    x86b_gptr p2_g = xb::arg(t, 2);
+    if (p2_g) fc__XSESSION_SEARCHRESULT_to_host(p2_g, p2_h);
+    auto p3 = (int32_t)(xb::arg(t, 3));
+    XB_TRY
+        static_cast<::IGameUI *>(self)->SessionSearchResult((int)p0, p1, (p2_g ? p2_h : nullptr), (int)p3);
+        if (p2_g) fc__XSESSION_SEARCHRESULT_to_guest(p2_h, p2_g);
+    XB_CATCH(t, "IGameUI::SessionSearchResult")
+    return 16;
+}
 static uint32_t g2h_IGameUI_0_20(x86b_thread *t, void *) {
     auto *self = xb::self<::IGameUI>(t, 0, "IGameUI::OnCreditsFinished", false);
     if (!self) return xb::bad_this(t, "IGameUI::OnCreditsFinished", 0, xb::RET_NONE);
@@ -2262,7 +2277,7 @@ static const xb::GuestSlot kSlots_IGameUI_0[] = {
     {g2h_IGameUI_0_16, nullptr, "IGameUI::SystemNotification"},
     {g2h_IGameUI_0_17, nullptr, "IGameUI::ShowMessageDialog"},
     {g2h_IGameUI_0_18, nullptr, "IGameUI::UpdatePlayerInfo"},
-    {xb::g2h_unsupported, &u_IGameUI_0_19, "IGameUI::SessionSearchResult"},
+    {g2h_IGameUI_0_19, nullptr, "IGameUI::SessionSearchResult"},
     {g2h_IGameUI_0_20, nullptr, "IGameUI::OnCreditsFinished"},
     {g2h_IGameUI_0_21, nullptr, "IGameUI::SetLoadingBackgroundDialog"},
     {g2h_IGameUI_0_22, nullptr, "IGameUI::BonusMapUnlock"},
@@ -2361,7 +2376,7 @@ const xb::IfaceInfo IF_IGameUIFuncs = {"IGameUIFuncs", 4, 1, kVT_IGameUIFuncs, n
 // ==== IHLTVDirector (h2g) ========================================
 struct HP_IHLTVDirector final : public ::IHLTVDirector, public xb::HostProxy {
     explicit HP_IHLTVDirector(x86b_gptr g) : xb::HostProxy(g, &IF_IHLTVDirector) {}
-    ~HP_IHLTVDirector() override { host_proxy_destroyed(this, 6954699117721257774, -8486259750717859237); }
+    ~HP_IHLTVDirector() override { host_proxy_destroyed(this, -6973817372460381185, 2878985758974447783); }
     auto IsActive() -> bool override {
         xb::Call c(this, 0, 1, "IHLTVDirector::IsActive", false);
         x86b_value r = c.run(X86B_RET_U32);
@@ -2427,17 +2442,24 @@ static uint32_t g2h_IHandleEntity_0_1(x86b_thread *t, void *) {
     XB_CATCH(t, "IHandleEntity::SetRefEHandle")
     return 4;
 }
-static std::atomic<uint32_t> n_u_IHandleEntity_0_2{0};
-static const xb::UnsupportedInfo u_IHandleEntity_0_2 = {"IHandleEntity", "GetRefEHandle", "reference return of an int-like class", 2, 0, xb::RET_U32, false, &n_u_IHandleEntity_0_2};
+static uint32_t g2h_IHandleEntity_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IHandleEntity>(t, 0, "IHandleEntity::GetRefEHandle", false);
+    if (!self) return xb::bad_this(t, "IHandleEntity::GetRefEHandle", 4, xb::RET_SRET);
+    x86b_gptr sret = xb::arg(t, 0);
+    XB_TRY
+        { uint32_t v_ = (uint32_t)((static_cast<::IHandleEntity *>(self)->GetRefEHandle()).ToInt()); xb::ret_u32(t, xb::ret_slot(&v_, 4)); }
+    XB_CATCH(t, "IHandleEntity::GetRefEHandle")
+    return 4;
+}
 static const xb::GuestSlot kSlots_IHandleEntity_0[] = {
     {xb::g2h_unsupported, &u_IHandleEntity_0_0, "IHandleEntity::~"},
     {g2h_IHandleEntity_0_1, nullptr, "IHandleEntity::SetRefEHandle"},
-    {xb::g2h_unsupported, &u_IHandleEntity_0_2, "IHandleEntity::GetRefEHandle"},
+    {g2h_IHandleEntity_0_2, nullptr, "IHandleEntity::GetRefEHandle"},
 };
 static const xb::GuestVTable kVT_IHandleEntity[] = {{0, 3, kSlots_IHandleEntity_0}};
 struct HP_IHandleEntity final : public ::IHandleEntity, public xb::HostProxy {
     explicit HP_IHandleEntity(x86b_gptr g) : xb::HostProxy(g, &IF_IHandleEntity) {}
-    ~HP_IHandleEntity() override { host_proxy_destroyed(this, 6963708516007644974, -8486189381973680549); }
+    ~HP_IHandleEntity() override { host_proxy_destroyed(this, -4667974356803055617, -6344386277878230873); }
     auto SetRefEHandle(const CBaseHandle & a0) -> void override {
         xb::Call c(this, 0, 1, "IHandleEntity::SetRefEHandle", false);
         x86b_gptr a0_g = (&a0) ? xb::Scratch::alloc(4, 4) : 0;
@@ -2446,8 +2468,10 @@ struct HP_IHandleEntity final : public ::IHandleEntity, public xb::HostProxy {
         c.run(X86B_RET_NONE);
     }
     auto GetRefEHandle() const -> const CBaseHandle & override {
-        xb::h2g_unsupported("IHandleEntity", "GetRefEHandle", "reference return of an int-like class", __builtin_return_address(0));
-        return xb::Zero<const CBaseHandle &>::get();
+        xb::Call c(this, 0, 2, "IHandleEntity::GetRefEHandle", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return xb::ret_ring<CBaseHandle>(xb::intlike_from<CBaseHandle>(r.u32 ? *xb::gptr<uint32_t>(r.u32) : 0));
     }
 };
 static void *make_host_IHandleEntity(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IHandleEntity(g); *base = p; return static_cast<::IHandleEntity *>(p); }
@@ -2774,17 +2798,17 @@ static uint32_t g2h_IIndexBuffer_0_6(x86b_thread *t, void *) {
     return 0;
 }
 static std::atomic<uint32_t> n_u_IIndexBuffer_0_7{0};
-static const xb::UnsupportedInfo u_IIndexBuffer_0_7 = {"IIndexBuffer", "Lock", "param 2 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout", 7, 12, xb::RET_U32, false, &n_u_IIndexBuffer_0_7};
+static const xb::UnsupportedInfo u_IIndexBuffer_0_7 = {"IIndexBuffer", "Lock", "param 2 desc (IndexDesc_t &): mesh lock buffers need window storage", 7, 12, xb::RET_U32, false, &n_u_IIndexBuffer_0_7};
 static std::atomic<uint32_t> n_u_IIndexBuffer_0_8{0};
-static const xb::UnsupportedInfo u_IIndexBuffer_0_8 = {"IIndexBuffer", "Unlock", "param 1 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout", 8, 8, xb::RET_NONE, false, &n_u_IIndexBuffer_0_8};
+static const xb::UnsupportedInfo u_IIndexBuffer_0_8 = {"IIndexBuffer", "Unlock", "param 1 desc (IndexDesc_t &): mesh lock buffers need window storage", 8, 8, xb::RET_NONE, false, &n_u_IIndexBuffer_0_8};
 static std::atomic<uint32_t> n_u_IIndexBuffer_0_9{0};
-static const xb::UnsupportedInfo u_IIndexBuffer_0_9 = {"IIndexBuffer", "ModifyBegin", "param 3 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout", 9, 16, xb::RET_NONE, false, &n_u_IIndexBuffer_0_9};
+static const xb::UnsupportedInfo u_IIndexBuffer_0_9 = {"IIndexBuffer", "ModifyBegin", "param 3 desc (IndexDesc_t &): mesh lock buffers need window storage", 9, 16, xb::RET_NONE, false, &n_u_IIndexBuffer_0_9};
 static std::atomic<uint32_t> n_u_IIndexBuffer_0_10{0};
-static const xb::UnsupportedInfo u_IIndexBuffer_0_10 = {"IIndexBuffer", "ModifyEnd", "param 0 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout", 10, 4, xb::RET_NONE, false, &n_u_IIndexBuffer_0_10};
+static const xb::UnsupportedInfo u_IIndexBuffer_0_10 = {"IIndexBuffer", "ModifyEnd", "param 0 desc (IndexDesc_t &): mesh lock buffers need window storage", 10, 4, xb::RET_NONE, false, &n_u_IIndexBuffer_0_10};
 static std::atomic<uint32_t> n_u_IIndexBuffer_0_11{0};
-static const xb::UnsupportedInfo u_IIndexBuffer_0_11 = {"IIndexBuffer", "Spew", "param 1 desc (const IndexDesc_t &): pointer to IndexDesc_t with different layout", 11, 8, xb::RET_NONE, false, &n_u_IIndexBuffer_0_11};
+static const xb::UnsupportedInfo u_IIndexBuffer_0_11 = {"IIndexBuffer", "Spew", "param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage", 11, 8, xb::RET_NONE, false, &n_u_IIndexBuffer_0_11};
 static std::atomic<uint32_t> n_u_IIndexBuffer_0_12{0};
-static const xb::UnsupportedInfo u_IIndexBuffer_0_12 = {"IIndexBuffer", "ValidateData", "param 1 desc (const IndexDesc_t &): pointer to IndexDesc_t with different layout", 12, 8, xb::RET_NONE, false, &n_u_IIndexBuffer_0_12};
+static const xb::UnsupportedInfo u_IIndexBuffer_0_12 = {"IIndexBuffer", "ValidateData", "param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage", 12, 8, xb::RET_NONE, false, &n_u_IIndexBuffer_0_12};
 static const xb::GuestSlot kSlots_IIndexBuffer_0[] = {
     {xb::g2h_unsupported, &u_IIndexBuffer_0_0, "IIndexBuffer::~"},
     {g2h_IIndexBuffer_0_1, nullptr, "IIndexBuffer::IndexCount"},
@@ -2803,7 +2827,7 @@ static const xb::GuestSlot kSlots_IIndexBuffer_0[] = {
 static const xb::GuestVTable kVT_IIndexBuffer[] = {{0, 13, kSlots_IIndexBuffer_0}};
 struct HP_IIndexBuffer final : public ::IIndexBuffer, public xb::HostProxy {
     explicit HP_IIndexBuffer(x86b_gptr g) : xb::HostProxy(g, &IF_IIndexBuffer) {}
-    ~HP_IIndexBuffer() override { host_proxy_destroyed(this, 6954971728859532854, -8171170710664431270); }
+    ~HP_IIndexBuffer() override { host_proxy_destroyed(this, 4395515984903377350, 3453171060053672321); }
     auto IndexCount() const -> int override {
         xb::Call c(this, 0, 1, "IIndexBuffer::IndexCount", false);
         x86b_value r = c.run(X86B_RET_U32);
@@ -2838,27 +2862,27 @@ struct HP_IIndexBuffer final : public ::IIndexBuffer, public xb::HostProxy {
         return (int)((int32_t)(r.u32));
     }
     auto Lock(int a0, bool a1, IndexDesc_t & a2) -> bool override {
-        xb::h2g_unsupported("IIndexBuffer", "Lock", "param 2 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IIndexBuffer", "Lock", "param 2 desc (IndexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
         return xb::Zero<bool>::get();
     }
     auto Unlock(int a0, IndexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IIndexBuffer", "Unlock", "param 1 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IIndexBuffer", "Unlock", "param 1 desc (IndexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
         return xb::Zero<void>::get();
     }
     auto ModifyBegin(bool a0, int a1, int a2, IndexDesc_t & a3) -> void override {
-        xb::h2g_unsupported("IIndexBuffer", "ModifyBegin", "param 3 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IIndexBuffer", "ModifyBegin", "param 3 desc (IndexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
         return xb::Zero<void>::get();
     }
     auto ModifyEnd(IndexDesc_t & a0) -> void override {
-        xb::h2g_unsupported("IIndexBuffer", "ModifyEnd", "param 0 desc (IndexDesc_t &): pointer to IndexDesc_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IIndexBuffer", "ModifyEnd", "param 0 desc (IndexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
         return xb::Zero<void>::get();
     }
     auto Spew(int a0, const IndexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IIndexBuffer", "Spew", "param 1 desc (const IndexDesc_t &): pointer to IndexDesc_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IIndexBuffer", "Spew", "param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
         return xb::Zero<void>::get();
     }
     auto ValidateData(int a0, const IndexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IIndexBuffer", "ValidateData", "param 1 desc (const IndexDesc_t &): pointer to IndexDesc_t with different layout", __builtin_return_address(0));
+        xb::h2g_unsupported("IIndexBuffer", "ValidateData", "param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
         return xb::Zero<void>::get();
     }
 };

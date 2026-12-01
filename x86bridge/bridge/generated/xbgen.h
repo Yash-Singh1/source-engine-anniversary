@@ -171,6 +171,60 @@ extern const xb::IfaceInfo IF_vgui__ISchemeManager; // vgui::ISchemeManager: g2h
 extern const xb::IfaceInfo IF_vgui__ISurface; // vgui::ISurface: g2h
 extern const xb::IfaceInfo IF_vgui__ISystem; // vgui::ISystem: g2h
 extern const xb::IfaceInfo IF_vgui__IVGui; // vgui::IVGui: g2h
+void fc_vrect_t_to_host(x86b_gptr guest, void *host);   // vrect_t
+void fc_vrect_t_to_guest(const void *host, x86b_gptr guest);
+void fc_FlashlightState_t_to_host(x86b_gptr guest, void *host);   // FlashlightState_t
+void fc_FlashlightState_t_to_guest(const void *host, x86b_gptr guest);
+void fc_CGameTrace_to_host(x86b_gptr guest, void *host);   // CGameTrace
+void fc_CGameTrace_to_guest(const void *host, x86b_gptr guest);
+void fc_DataCacheNotification_t_to_host(x86b_gptr guest, void *host);   // DataCacheNotification_t
+void fc_DataCacheNotification_t_to_guest(const void *host, x86b_gptr guest);
+void fc__XSESSION_SEARCHRESULT_to_host(x86b_gptr guest, void *host);   // _XSESSION_SEARCHRESULT
+void fc__XSESSION_SEARCHRESULT_to_guest(const void *host, x86b_gptr guest);
+void fc_vgui__CharRenderInfo_to_host(x86b_gptr guest, void *host);   // vgui::CharRenderInfo
+void fc_vgui__CharRenderInfo_to_guest(const void *host, x86b_gptr guest);
+void fc_MaterialSystem_SortInfo_t_to_host(x86b_gptr guest, void *host);   // MaterialSystem_SortInfo_t
+void fc_MaterialSystem_SortInfo_t_to_guest(const void *host, x86b_gptr guest);
+void fc_convertconvexparams_t_to_host(x86b_gptr guest, void *host);   // convertconvexparams_t
+void fc_convertconvexparams_t_to_guest(const void *host, x86b_gptr guest);
+void fc_vcollisionevent_t_to_host(x86b_gptr guest, void *host);   // vcollisionevent_t
+void fc_vcollisionevent_t_to_guest(const void *host, x86b_gptr guest);
+void fc_objectparams_t_to_host(x86b_gptr guest, void *host);   // objectparams_t
+void fc_objectparams_t_to_guest(const void *host, x86b_gptr guest);
+void fc_fluidparams_t_to_host(x86b_gptr guest, void *host);   // fluidparams_t
+void fc_fluidparams_t_to_guest(const void *host, x86b_gptr guest);
+void fc_physprerestoreparams_t_to_host(x86b_gptr guest, void *host);   // physprerestoreparams_t
+void fc_physprerestoreparams_t_to_guest(const void *host, x86b_gptr guest);
+void fc_LoaderJob_t_to_host(x86b_gptr guest, void *host);   // LoaderJob_t
+void fc_LoaderJob_t_to_guest(const void *host, x86b_gptr guest);
+void fc_string_t_to_host(x86b_gptr guest, void *host);   // string_t
+void fc_string_t_to_guest(const void *host, x86b_gptr guest);
+void fc_studiohwdata_t_to_host(x86b_gptr guest, void *host);   // studiohwdata_t
+void fc_studiohwdata_t_to_guest(const void *host, x86b_gptr guest);
+void fc_DrawModelInfo_t_to_host(x86b_gptr guest, void *host);   // DrawModelInfo_t
+void fc_DrawModelInfo_t_to_guest(const void *host, x86b_gptr guest);
+void fc_SurfInfo_to_host(x86b_gptr guest, void *host);   // SurfInfo
+void fc_SurfInfo_to_guest(const void *host, x86b_gptr guest);
+void fc_ModelRenderInfo_t_to_host(x86b_gptr guest, void *host);   // ModelRenderInfo_t
+void fc_ModelRenderInfo_t_to_guest(const void *host, x86b_gptr guest);
+void fc_DrawModelState_t_to_host(x86b_gptr guest, void *host);   // DrawModelState_t
+void fc_DrawModelState_t_to_guest(const void *host, x86b_gptr guest);
+void fc_StaticPropRenderInfo_t_to_host(x86b_gptr guest, void *host);   // StaticPropRenderInfo_t
+void fc_StaticPropRenderInfo_t_to_guest(const void *host, x86b_gptr guest);
+void fc_solid_t_to_host(x86b_gptr guest, void *host);   // solid_t
+void fc_solid_t_to_guest(const void *host, x86b_gptr guest);
+void fc_fluid_t_to_host(x86b_gptr guest, void *host);   // fluid_t
+void fc_fluid_t_to_guest(const void *host, x86b_gptr guest);
+void fc_VisibleFogVolumeInfo_t_to_host(x86b_gptr guest, void *host);   // VisibleFogVolumeInfo_t
+void fc_VisibleFogVolumeInfo_t_to_guest(const void *host, x86b_gptr guest);
+void fc_WorldListInfo_t_to_host(x86b_gptr guest, void *host);   // WorldListInfo_t
+void fc_WorldListInfo_t_to_guest(const void *host, x86b_gptr guest);
+void fc_vgui__IInput__LanguageItem_to_host(x86b_gptr guest, void *host);   // vgui::IInput::LanguageItem
+void fc_vgui__IInput__LanguageItem_to_guest(const void *host, x86b_gptr guest);
+void fc_vgui__IInput__ConversionModeItem_to_host(x86b_gptr guest, void *host);   // vgui::IInput::ConversionModeItem
+void fc_vgui__IInput__ConversionModeItem_to_guest(const void *host, x86b_gptr guest);
+void fc_vgui__IInput__SentenceModeItem_to_host(x86b_gptr guest, void *host);   // vgui::IInput::SentenceModeItem
+void fc_vgui__IInput__SentenceModeItem_to_guest(const void *host, x86b_gptr guest);
 void *fp_0_to_host(x86b_gptr guest_fn);   // void (*)(IConVar *, const char *, float)
 x86b_gptr fp_0_to_guest(void *host_fn);
 void *fp_1_to_host(x86b_gptr guest_fn);   // void (*)(const char *, ...)
@@ -195,9 +249,9 @@ void *fp_10_to_host(x86b_gptr guest_fn);   // void (*)(int)
 x86b_gptr fp_10_to_guest(void *host_fn);
 void *fp_11_to_host(x86b_gptr guest_fn);   // void (*)(void *, INetworkStringTable *, int, const char *, const void *)
 x86b_gptr fp_11_to_guest(void *host_fn);
-void *fp_12_to_host(x86b_gptr guest_fn);   // void (*)(const char *, void *, void *)
+void *fp_12_to_host(x86b_gptr guest_fn);   // void (*)(void *, void *, const void *, int, LoaderError_t)
 x86b_gptr fp_12_to_guest(void *host_fn);
-void *fp_13_to_host(x86b_gptr guest_fn);   // void (*)(void *, void *, const void *, int, LoaderError_t)
+void *fp_13_to_host(x86b_gptr guest_fn);   // void (*)(const char *, void *, void *)
 x86b_gptr fp_13_to_guest(void *host_fn);
 // Registers every factory name below with xb::register_versions.
 void register_versions();

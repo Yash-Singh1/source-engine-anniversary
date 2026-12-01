@@ -51,3 +51,35 @@ IAppSystem::QueryInterface ret iface_by_name name=pInterfaceName
 "ICenterPrint::Print(wchar_t *)" #0 wstring
 "ICenterPrint::ColorPrint(int, int, int, int, char *)" #4 string
 "ICenterPrint::ColorPrint(int, int, int, int, wchar_t *)" #4 wstring
+#
+# ---- object death: retire the proxy after the call (see docs/native-abi-adapters.md) ----
+IGameEventManager2::FreeEvent method retire param=event
+IPhysicsEnvironment::DestroyObject method retire param=#0
+IPhysicsEnvironment::DestroyFluidController method retire param=#0
+IPhysicsEnvironment::DestroySpring method retire param=#0
+IPhysicsEnvironment::DestroyConstraint method retire param=#0
+IPhysicsEnvironment::DestroyConstraintGroup method retire param=#0
+IPhysicsEnvironment::DestroyShadowController method retire param=#0
+IPhysicsEnvironment::DestroyPlayerController method retire param=#0
+IPhysicsEnvironment::DestroyMotionController method retire param=#0
+IPhysicsEnvironment::DestroyVehicleController method retire param=#0
+IPhysics::DestroyEnvironment method retire param=#0
+IPhysics::DestroyObjectPairHash method retire param=#0
+IPhysicsCollision::VPhysicsKeyParserDestroy method retire param=#0
+IPhysicsCollision::DestroyQueryModel method retire param=#0
+IPhysicsObject::DestroyFrictionSnapshot method retire param=#0
+IClientNetworkable::Release method retire param=this
+IClientThinkable::Release method retire param=this
+IServerNetworkable::Release method retire param=this
+IMaterialProxy::Release method retire param=this
+#
+# ---- per-call records converted field by field (generated records.cpp) ----
+# trace_t's entity is the IHandleEntity the engine found (guest CBaseEntity starts with it).
+field CGameTrace::m_pEnt iface type=IHandleEntity
+# Records the callee keeps or whose pointers address locked buffers: not per-call copies.
+type FileAsyncRequest_t* unsupported reason="async request outlives the call; needs window storage"
+type MeshDesc_t* unsupported reason="mesh lock buffers need window storage"
+type VertexDesc_t* unsupported reason="mesh lock buffers need window storage"
+type IndexDesc_t* unsupported reason="mesh lock buffers need window storage"
+type MeshBuffersAllocationSettings_t* unsupported reason="mesh lock buffers need window storage"
+type CMeshBuilder* unsupported reason="mesh builder holds locked buffers"

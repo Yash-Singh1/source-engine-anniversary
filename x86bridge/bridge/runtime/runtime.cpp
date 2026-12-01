@@ -63,6 +63,11 @@ struct Chunk {
 };
 std::vector<Chunk> g_chunks;
 size_t g_arena_top = 0;
+// Lock-free copy of the chunk list for the per-call `this` check.
+constexpr size_t MaxChunks = 4096;
+Chunk g_chunk_table[MaxChunks];
+std::atomic<size_t> g_chunk_count{0};
+constexpr uint64_t RecordMagic = 0x78627072786f7931ull; // "xbprxoy1"
 std::atomic<uint64_t> g_proxy_low{~0ull}, g_proxy_high{0};
 
 x86b_gptr arena_alloc_locked(size_t n, size_t align) {
@@ -75,6 +80,11 @@ x86b_gptr arena_alloc_locked(size_t n, size_t align) {
         }
         g_chunks.push_back({base, size});
         g_arena_top = 0;
+        size_t n = g_chunk_count.load(std::memory_order_relaxed);
+        if (n < MaxChunks) {
+            g_chunk_table[n] = {base, size};
+            g_chunk_count.store(n + 1, std::memory_order_release);
+        }
         uint64_t lo = g_proxy_low.load(), hi = g_proxy_high.load();
         if (base < lo) g_proxy_low.store(base);
         if (base + size > hi) g_proxy_high.store(uint64_t(base) + size);
@@ -94,9 +104,9 @@ static x86b_gptr arena_alloc(size_t n, size_t align = 8) {
 static bool in_arena(x86b_gptr g) {
     if (g < g_proxy_low.load(std::memory_order_relaxed) || g >= g_proxy_high.load(std::memory_order_relaxed))
         return false;
-    std::lock_guard lock(g_arena_mutex);
-    for (auto &c : g_chunks)
-        if (g >= c.base && g - c.base < c.size) return true;
+    size_t n = g_chunk_count.load(std::memory_order_acquire);
+    for (size_t i = n; i-- > 0;)
+        if (g >= g_chunk_table[i].base && g - g_chunk_table[i].base < g_chunk_table[i].size) return true;
     return false;
 }
 
@@ -171,13 +181,29 @@ static void build_vtables(const IfaceInfo *iface) {
     iface->state->built.store(1, std::memory_order_release);
 }
 
+// Records are never freed (retired ones stay as tombstones), and every proxy header in the
+// arena points at one, so a header read from the arena can be checked without a lock.
+static std::mutex g_records_mutex;
+static std::unordered_set<const ProxyRecord *> g_all_records;
+
 ProxyRecord *record_of(x86b_gptr complete) {
     if (complete < 8 || !in_arena(complete - 8)) return nullptr;
     ProxyRecord *rec;
     memcpy(&rec, x86b_host(complete - 8), sizeof(rec));
-    std::shared_lock lock(g_registry);
-    auto it = g_guest_proxies.find(rec);
-    if (it == g_guest_proxies.end() || rec->guest != complete) return nullptr;
+    // The header is ours only if the word before a vfptr really is a proxy header; anything
+    // else in the arena (vtables, strings) must not be dereferenced blindly.
+    if (!rec) return nullptr;
+    {
+        // Per-thread cache of known records (records are never freed).
+        thread_local const ProxyRecord *known[64];
+        auto &slot = known[(uintptr_t(rec) >> 4) & 63];
+        if (slot != rec) {
+            std::lock_guard lock(g_records_mutex);
+            if (!g_all_records.count(rec)) return nullptr;
+            slot = rec;
+        }
+    }
+    if (rec->magic != RecordMagic || rec->guest != complete) return nullptr;
     return rec;
 }
 
@@ -227,7 +253,11 @@ x86b_gptr guest_of(void *host, const IfaceInfo *iface, const char *version) {
         block = arena_alloc_locked(8 + (iface->guest_size ? iface->guest_size : 4), 8);
     }
     x86b_gptr g = block + 8;
-    auto *rec = new ProxyRecord{host, iface, version, g, false};
+    auto *rec = new ProxyRecord{RecordMagic, host, iface, version, g, false};
+    {
+        std::lock_guard rlock(g_records_mutex);
+        g_all_records.insert(rec);
+    }
     memcpy(x86b_host(block), &rec, sizeof(rec));
     for (uint32_t v = 0; v < iface->nvtables && v < 16; ++v)
         *static_cast<uint32_t *>(x86b_host(g + iface->vtables[v].offset)) = iface->state->vtables[v];
