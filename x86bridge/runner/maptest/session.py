@@ -5,13 +5,19 @@ send console command batches one at a time and read the replies from
 console.log. Every launch goes through run-rtbr.sh (background, no sound, no
 input, writes into the mod and Steam folders denied) while holding the shared
 game lock.
+
+MAPTEST_NATIVE=1 runs the native engine with the mod's DLLs in process instead
+(../../host/run_native.py, stage MAPTEST_NATIVE_STAGE from stage_native.py), with
+the same background, sandbox and offline Steam rules.
 """
+import signal
 import fcntl
 import os
 from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import time
 
 RUNNER_DIR = Path(__file__).resolve().parents[1]
@@ -19,6 +25,9 @@ SCRATCH = Path("/Volumes/Storage/sco/mods/rtbr-scratch")
 LOCK = SCRATCH / "game.lock"
 STAGE = Path(os.environ.get("MAPTEST_STAGE", SCRATCH / "maps/stage"))
 SNAPSHOT = Path(os.environ.get("MAPTEST_SNAPSHOT", SCRATCH / "maps/snap2"))
+NATIVE = os.environ.get("MAPTEST_NATIVE") == "1"
+NATIVE_STAGE = Path(os.environ.get("MAPTEST_NATIVE_STAGE", "/Volumes/Storage/sco/scratch-native-abi/stage"))
+RUN_NATIVE = RUNNER_DIR.parent / "host/run_native.py"
 FRONTWATCH = Path("/Volumes/Expansion/mac-ports/blackmesa-work/playtest/nofocus/frontwatch")
 
 # Lines the polling loop itself produces.
@@ -110,11 +119,13 @@ class GameHung(RuntimeError):
 
 
 class Session:
-    def __init__(self, label, outdir, args=(), stage=STAGE, snapshot=SNAPSHOT, timeout=1800, sound=True):
+    def __init__(self, label, outdir, args=(), stage=None, snapshot=SNAPSHOT, timeout=1800, sound=True,
+                 native=NATIVE):
         self.label = label
         self.out = Path(outdir)
         self.args = list(args)
-        self.stage = Path(stage)
+        self.native = native
+        self.stage = Path(stage or (NATIVE_STAGE if native else STAGE))
         self.snapshot = Path(snapshot)
         self.mod = self.stage / "root/rtbr"
         self.timeout = timeout
@@ -146,7 +157,8 @@ class Session:
         return False
 
     def _start(self):
-        others = subprocess.run(["pgrep", "-f", "x86bridge-run --background"], capture_output=True, text=True).stdout.split()
+        others = subprocess.run(["pgrep", "-f", "x86bridge-run --background|/hl2_osx -game"], capture_output=True,
+                                text=True).stdout.split()
         if others:
             raise RuntimeError(f"another game process holds no lock: {others}")
         console = self.mod / "console.log"
@@ -171,8 +183,29 @@ class Session:
         self.watchlog = self.out / f"{self.label}.front.log"
         self.watch = subprocess.Popen([str(FRONTWATCH), str(self.timeout + 60)], stdout=self.watchlog.open("wb"))
         self.started = time.monotonic()
-        self.proc = subprocess.Popen([str(RUNNER_DIR / "run-rtbr.sh"), "+exec", "x86b_drive", *self.args],
-                                     env=env, stdout=self.runlog, stderr=subprocess.STDOUT)
+        if self.native:
+            # run_native.py would take the game lock itself; this session already holds it.
+            env["X86B_GAME_LOCK_HELD"] = "1"
+            command = [sys.executable, str(RUN_NATIVE), "--root", str(self.stage / "root"), "--game", "rtbr",
+                       "--timeout", str(self.timeout), "--", "-x86bridge_inprocess", "+exec", "x86b_drive", *self.args]
+        else:
+            command = [str(RUNNER_DIR / "run-rtbr.sh"), "+exec", "x86b_drive", *self.args]
+        self.proc = subprocess.Popen(command, env=env, stdout=self.runlog, stderr=subprocess.STDOUT,
+                                     start_new_session=True)
+
+    def game_pid(self):
+        """The engine process (run_native.py's child in native runs)."""
+        if not self.native:
+            return self.proc.pid
+        children = subprocess.run(["pgrep", "-P", str(self.proc.pid)], capture_output=True, text=True).stdout.split()
+        return int(children[0]) if children else self.proc.pid
+
+    def kill(self):
+        try:
+            os.killpg(self.proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        self.proc.wait()
 
     def close(self):
         try:
@@ -181,8 +214,7 @@ class Session:
                     self.write_batch(["quit"])
                     self.proc.wait(30)
                 except (subprocess.TimeoutExpired, OSError):
-                    self.proc.kill()
-                    self.proc.wait()
+                    self.kill()
             if self.proc:
                 self.exit_code = self.proc.returncode
         finally:
@@ -256,9 +288,8 @@ class Session:
                 raise error
             if time.monotonic() > deadline:
                 sample = self.out / f"{self.label}.hang-sample.txt"
-                subprocess.run(["sample", str(self.proc.pid), "3", "-file", str(sample)], capture_output=True)
-                self.proc.kill()
-                self.proc.wait()
+                subprocess.run(["sample", str(self.game_pid()), "3", "-file", str(sample)], capture_output=True)
+                self.kill()
                 error = GameHung(f"no reply to batch {n} {commands!r} in {timeout}s\n" + self.tail())
                 error.lines = lines
                 raise error

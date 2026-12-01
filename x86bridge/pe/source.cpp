@@ -309,6 +309,18 @@ constexpr Method keyMethods[] = {
     {"RemoveKeyValuesFromMemoryLeakList", 1, keysApi},
 };
 
+// IsSpewActive(group, level): Mapbase's console groups (CGMsg, which VScript's print uses)
+// print nothing unless it says yes.
+bool spewActive(const char *group, int level) {
+    if (auto fn = native<bool (*)(const char *, int)>("IsSpewActive")) return fn(group, level);
+    return level <= 0;
+}
+
+uint32_t spewApi(x86b_thread *t, const Api &) {
+    const auto group = arg(t, 0) ? readA(arg(t, 0)) : std::string("developer");
+    return spewActive(group.c_str(), int(arg(t, 1))) ? 1 : 0;
+}
+
 uint32_t logApi(x86b_thread *t, const Api &api) {
     std::string_view name(api.name);
     unsigned format = 0;
@@ -326,6 +338,8 @@ uint32_t logApi(x86b_thread *t, const Api &api) {
         log(readA(arg(t, 0)) + ":" + std::to_string(arg(t, 1)) + ": " + readA(arg(t, 2)));
         return 0;
     }
+    // ConColorMsg(level, color, ...) prints only at that developer level, as tier0's does.
+    if (format == 2 && !spewActive("developer", int(arg(t, 0)))) return 0;
     const auto text = guestFormat(t, format);
     if (format == 1 && api.name[0] != '?' && (name == "DevMsg" || name == "DevWarning")) {
         if (auto fn = native<void (*)(int, const char *, ...)>(host)) {
@@ -726,7 +740,7 @@ constexpr Api tier[] = {
     {"GetCPUInformation", 0, 0, X86B_CDECL, platformApi, 0, 0},
     {"GetCPUUsage", 0, 0, X86B_CDECL, platformApi, 0, 0},
     {"GetThreadedLoadLibraryFunc", 0, 0, X86B_CDECL, platformApi, 0, 0},
-    {"IsSpewActive", 0, 2, X86B_CDECL, nullptr, 0, 0},
+    {"IsSpewActive", 0, 2, X86B_CDECL, spewApi, 0, 0},
     {"Log", 0, 1, X86B_CDECL, logApi, 0, 0},
     {"MemAllocScratch", 0, 1, X86B_CDECL, platformApi, 0, 0},
     {"MemFreeScratch", 0, 0, X86B_CDECL, platformApi, 0, 0},

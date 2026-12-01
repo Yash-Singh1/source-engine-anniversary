@@ -65,7 +65,11 @@ def main():
                    "-o", "run", "-k", "thread backtrace all -c 40", "-k", "quit 1", "--", *command[3:]]
     # No run may reach the real Steam client (stage_native.py installs steam_offline.cpp's
     # stub); the engine writes steam_appid.txt itself, so it goes before every run.
-    for lib in [root / "bin" / "libsteam_api.dylib", *root.glob("*/bin/libsteam_api.dylib")]:
+    # Engine libraries find libsteam_api through @loader_path, which is their real directory
+    # (the install's bin after a `waf install`, which puts the Steam-loading stub_steam back).
+    linked = {Path(os.path.realpath(p)).parent for p in [*root.glob("bin/*.dylib"), *root.glob("*/bin/*.dylib")] if p.is_symlink()}
+    for lib in [root / "bin" / "libsteam_api.dylib", *root.glob("*/bin/libsteam_api.dylib"),
+                *(d / "libsteam_api.dylib" for d in linked)]:
         if lib.exists() and b"x86b_offline_steam" not in Path(os.path.realpath(lib)).read_bytes():
             sys.exit(f"{lib} is not the offline Steam stub: run stage_native.py")
     if not (root / "bin" / "libsteam_api.dylib").exists():
@@ -74,8 +78,11 @@ def main():
         if appid.is_file() or appid.is_symlink():
             appid.unlink()
     log = open(args.log, "w") if args.log else None
+    # maptest/session.py holds the lock for a whole session and says so.
+    held = os.environ.get("X86B_GAME_LOCK_HELD") == "1"
     with LOCK.open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        if not held:
+            fcntl.flock(lock, fcntl.LOCK_EX)
         try:
             result = subprocess.run(command, cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT if log else None,
                                     timeout=args.timeout)
@@ -83,6 +90,9 @@ def main():
         except subprocess.TimeoutExpired:
             code = "timeout"
     os.unlink(sb.name)
+    for appid in [root / "steam_appid.txt", *root.glob("*/steam_appid.txt")]:
+        if appid.is_file() or appid.is_symlink():
+            appid.unlink()
     print(f"exit: {code}")
     sys.exit(0 if code == 0 else 1)
 
