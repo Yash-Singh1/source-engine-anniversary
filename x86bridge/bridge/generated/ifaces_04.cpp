@@ -2838,7 +2838,7 @@ static uint32_t g2h_IMatRenderContext_0_147(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatRenderContext>(t, 0, "IMatRenderContext::GetCallQueue", false);
     if (!self) return xb::bad_this(t, "IMatRenderContext::GetCallQueue", 0, xb::RET_U32);
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IMatRenderContext *>(self)->GetCallQueue()), XB_TYPE("ICallQueue")));
+        xbsdk::render_no_call_queue(t, static_cast<::IMatRenderContext *>(self));
     XB_CATCH(t, "IMatRenderContext::GetCallQueue")
     return 0;
 }

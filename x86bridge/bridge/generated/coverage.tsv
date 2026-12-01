@@ -1303,7 +1303,7 @@ IMatRenderContext	g2h	BeginBatch(IMesh *)	auto
 IMatRenderContext	g2h	BindBatch(IMesh *, IMaterial *)	auto	
 IMatRenderContext	g2h	DrawBatch(int, int)	auto	
 IMatRenderContext	g2h	EndBatch()	auto	
-IMatRenderContext	g2h	GetCallQueue()	auto	
+IMatRenderContext	g2h	GetCallQueue()	annotated	
 IMatRenderContext	g2h	GetWorldSpaceCameraPosition(Vector *)	auto	
 IMatRenderContext	g2h	GetWorldSpaceCameraVectors(Vector *, Vector *, Vector *)	auto	
 IMatRenderContext	g2h	ResetToneMappingScale(float)	auto	

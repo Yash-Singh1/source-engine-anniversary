@@ -107,6 +107,8 @@ void install_datamap_hooks();
 void install_textmessage_hooks();
 // IFileSystem::AsyncWrite/AsyncAppend: with bFreeMemory, a host copy the filesystem may free.
 void fs_async_write(x86b_thread *t, IFileSystem *fs);
+// IMatRenderContext::GetCallQueue: none for the mod (its functors are guest code).
+void render_no_call_queue(x86b_thread *t, IMatRenderContext *context);
 void fs_async_append(x86b_thread *t, IFileSystem *fs);
 int save_write_all(const xb::HostProxy *p, uint32_t off, uint32_t slot, const char *method, const void *leaf,
                    datamap_t *map);

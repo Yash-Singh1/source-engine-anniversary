@@ -1034,3 +1034,11 @@ void fs_async_append(x86b_thread *t, IFileSystem *fs) {
     x86b_set_reg(t, X86B_EAX, uint32_t(r));
 }
 } // namespace xbsdk
+
+// ---- IMatRenderContext::GetCallQueue ---------------------------------------------------------
+namespace xbsdk {
+// The queued material system's call queue runs functors on the render thread; the mod's
+// functors are guest code. With no queue the mod makes those calls itself (as with
+// mat_queue_mode 0), and they reach the queued render context in order.
+void render_no_call_queue(x86b_thread *t, IMatRenderContext *) { x86b_set_reg(t, X86B_EAX, 0); }
+} // namespace xbsdk
