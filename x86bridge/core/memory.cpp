@@ -19,6 +19,9 @@ bool GuestMemory::reserve() {
         return false;
     }
     pages.resize(WindowSize / GuestPage);
+    if (adopted) {
+        return window != nullptr && (reinterpret_cast<uintptr_t>(window) & (WindowSize - 1)) == 0;
+    }
     auto *reservation = mmap(nullptr, 2 * WindowSize, PROT_NONE, MAP_PRIVATE | MAP_ANON, -1, 0);
     if (reservation == MAP_FAILED) {
         return false;
@@ -35,7 +38,7 @@ bool GuestMemory::reserve() {
 }
 
 GuestMemory::~GuestMemory() {
-    if (window) {
+    if (window && !adopted) {
         munmap(window, WindowSize);
     }
 }
@@ -87,6 +90,22 @@ GuestRange GuestMemory::unmap(GuestRange region) {
     }
     std::lock_guard lock(mutex);
     return change(region, 0, false);
+}
+
+bool GuestMemory::claim(GuestRange region, int prot) {
+    if (!region || !valid_prot(prot) || (region.start | region.end) & (HostPage - 1)) {
+        return false;
+    }
+    std::lock_guard lock(mutex);
+    const size_t first = region.start / GuestPage;
+    const size_t last = region.end / GuestPage;
+    for (size_t i = first; i < last; ++i) {
+        if (pages[i] != 0) {
+            return false;
+        }
+    }
+    std::fill(pages.begin() + first, pages.begin() + last, static_cast<uint8_t>(Mapped | prot));
+    return true;
 }
 
 uint8_t GuestMemory::host_flags(size_t first) const {

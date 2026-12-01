@@ -330,11 +330,26 @@ extFloat80_t pop_st0(x86b_thread *thread) {
 
 } // namespace
 
+namespace {
+uint8_t *adopted_window;
+} // namespace
+
+int x86b_use_window(void *base) {
+    if (runtime || !base || (reinterpret_cast<uintptr_t>(base) & (WindowSize - 1))) {
+        return -1;
+    }
+    adopted_window = static_cast<uint8_t *>(base);
+    return 0;
+}
+
 int x86b_init() {
     if (runtime) {
         return 0;
     }
     auto bridge = std::make_unique<Runtime>();
+    if (adopted_window) {
+        bridge->memory.adopt(adopted_window);
+    }
     if (!bridge->memory.reserve()) {
         return -1;
     }
@@ -416,6 +431,11 @@ x86b_gptr x86b_guest(const void *host) {
 
 x86b_gptr x86b_map(x86b_gptr address, size_t size, int prot) {
     return runtime ? runtime->map(address, size, prot) : 0;
+}
+
+int x86b_claim(x86b_gptr address, size_t size, int prot) {
+    const auto range = GuestMemory::range(address, size);
+    return runtime && range && runtime->memory.claim(range, prot) ? 0 : -1;
 }
 
 int x86b_protect(x86b_gptr address, size_t size, int prot) {

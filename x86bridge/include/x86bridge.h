@@ -14,6 +14,10 @@ typedef uint32_t x86b_gptr; // guest (32-bit) address; host address = x86b_host(
 // Reserve the 4 GiB guest window and start FEXCore in 32-bit mode. Returns 0 on success.
 int  x86b_init(void);
 void x86b_shutdown(void);
+// Optional, before x86b_init: use a 4 GiB window the host process already reserved
+// (4 GiB aligned, PROT_NONE apart from ranges later passed to x86b_claim) instead of
+// reserving one. The bridge then never unmaps it. The native engine's tier0 owns it.
+int  x86b_use_window(void *base);
 
 // ---- guest window ---------------------------------------------------------------------
 uint8_t  *x86b_base(void);                                  // host address of guest 0
@@ -26,6 +30,9 @@ enum { X86B_PROT_R = 1, X86B_PROT_W = 2, X86B_PROT_X = 4 };
 x86b_gptr x86b_map(x86b_gptr addr, size_t size, int prot);
 int       x86b_protect(x86b_gptr addr, size_t size, int prot);
 int       x86b_unmap(x86b_gptr addr, size_t size);
+// Record a range the host already mapped inside the window (with the given
+// protection) as in use, without touching its memory. x86b_map never returns it.
+int       x86b_claim(x86b_gptr addr, size_t size, int prot);
 // Tell the JIT that guest code in this range changed (after writing code bytes).
 void      x86b_invalidate_code(x86b_gptr addr, size_t size);
 

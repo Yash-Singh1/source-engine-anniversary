@@ -71,6 +71,7 @@ ExternalProject_Add(x86b_fex
 
 add_subdirectory(core)
 add_subdirectory(pe)
+add_subdirectory(host)
 add_subdirectory(platform)
 add_subdirectory(runner)
 set(X86B_NATIVE_SOURCE_BUILD "" CACHE PATH "Native arm64 Source build for the optional host togl renderer")

@@ -99,6 +99,8 @@
 
 
 
+#include "foreign_game.h"
+
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
@@ -1754,6 +1756,11 @@ bool ClientDLL_Load()
 	}
 
 	g_ClientDLLModule = g_pFileSystem->LoadModule( "client", "GAMEBIN", false );
+	if ( ForeignGame_ProbeInsteadOfRunning( g_ClientDLLModule, true ) )
+	{
+		g_ClientDLLModule = NULL;
+		return false;
+	}
 	if ( g_ClientDLLModule )
 	{
 		g_ClientFactory = Sys_GetFactory( g_ClientDLLModule );

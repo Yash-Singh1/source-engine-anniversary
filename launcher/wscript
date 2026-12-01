@@ -72,6 +72,10 @@ def install_x86bridge(bld):
 	if bld.cmd.split('_')[0] not in ('install', 'uninstall'):
 		return
 	source = bld.path.parent.make_node('x86bridge')
+	# The in-process bridge (x86bridge/host) sits beside tier0, which loads it.
+	host = source.find_node('build/libx86bridge_host.dylib')
+	if host:
+		bld.install_files(bld.env.LIBDIR, [host])
 	runner = source.find_node('build/x86bridge-run')
 	guest = source.find_node('guest-build/out')
 	if not (runner and guest and guest.find_node('hl2.exe') and guest.find_node('bin/launcher.dll')):

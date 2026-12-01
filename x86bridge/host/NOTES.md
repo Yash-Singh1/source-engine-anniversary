@@ -1,0 +1,107 @@
+# x86bridge in the native engine process
+
+The native arm64 engine loads a mod's 32-bit Windows `client.dll` and
+`server.dll` in process. FEX runs only the mod's code. Records the mod reads
+inline live in the engine in their i386 layout inside the guest window
+([../docs/native-abi-layouts.md](../docs/native-abi-layouts.md)). The adapter
+lane converts interface calls ([../docs/native-abi-adapters.md](../docs/native-abi-adapters.md)).
+
+This replaces the launcher hand-off to `x86bridge-run` once the adapters work.
+Until then the hand-off stays the default, and `-x86bridge_inprocess` selects
+this path.
+
+## Pieces
+
+| Where | What |
+| --- | --- |
+| `public/tier0/guestwindow.h`, `tier0/guestwindow.cpp` | tier0 reserves the 4 GiB window (4 GiB aligned) the first time anything asks for it, before any shared record exists. It owns an arena at guest `0x60000000`–`0x80000000` for engine records, with a size-class allocator (`GuestWindow_Alloc`/`Free`/`Realloc`, zero filled, usable from static constructors) and an interned string pool (`GuestWindow_String`). It also keeps the registry of foreign modules, so every module's copy of tier1 sees the same handles. |
+| `public/tier0/gref.h` | `gref<T>` (32-bit window reference), `gstr` (window string), `WindowNew<T>`, and the `I386_LAYOUT_*` static-assert macros. In 32-bit builds `gref<T>` is `T *`. |
+| `tier1/interface.cpp` | `Sys_LoadModule` falls back to the `.dll` when no native library exists and the `.dll` is PE32 i386. `Sys_GetFactory` and `Sys_UnloadModule` route foreign handles to tier0. |
+| `x86bridge/host/` | `libx86bridge_host.dylib`: core + PE loader, exporting only `x86bh_*` ([x86bridge_host.h](x86bridge_host.h)). tier0 `dlopen`s it from tier0's own directory on the first foreign load. |
+| `engine/foreign_game.cpp` | The probe used while no adapters exist (below). |
+| `launcher/x86bridge_handoff.cpp` | `-x86bridge_inprocess` skips the hand-off. `waf install` copies `x86bridge/build/libx86bridge_host.dylib` into `bin/` when it has been built. |
+
+## Start-up order
+
+1. Any static constructor or engine start-up code that calls `GuestWindow_*`
+   reserves the window. Nothing else in the process maps there: the
+   reservation is `PROT_NONE` and the arena commits 1 MiB at a time.
+2. The first PE32 load calls `x86bh_load`. The library looks up tier0's window
+   functions with `dlsym(RTLD_DEFAULT)`, calls `x86b_use_window(base)` and
+   `x86b_init()`, then `x86b_claim()`s the arena so guest allocations never land
+   in it. Without tier0 (standalone tests) the core reserves its own window.
+3. `x86bp_init` gets the DLL's directory as the bin directory, the process
+   working directory as the guest's current directory, `<cwd>/hl2.exe` as the
+   main module path and the process arguments as the Windows command line.
+   Guest `ExitProcess` ends the process with `_exit`.
+4. `x86bp_load` maps the image and runs TLS callbacks, CRT start-up and
+   `DllMain`. Imports from `tier0.dll`, `vstdlib.dll` and `steam_api.dll` bind
+   to the PE layer's built-in Source shims, which forward stateless calls to the
+   native tier0 symbols now present in the process.
+
+## Factories
+
+`Sys_GetFactory` on a foreign module returns a host-callable
+`CreateInterface(const char *, int *)`: one of 32 fixed thunks, each bound to a
+module slot. It copies the name into the window, calls the guest factory
+(cdecl) and gives a non-null guest object to the adapter registered with
+`x86bh_set_factory_adapter(adapter, user)`, which returns the native object.
+Without an adapter it logs the raw pointer and fails the lookup.
+`x86bh_create_interface_raw` and tier0's `Plat_ForeignCreateInterfaceRaw`
+return the raw guest pointer. Other exports are guest addresses only
+(`x86bh_export`); they need a typed adapter to be called from host code.
+
+## Probe (milestone)
+
+While `Plat_ForeignFactoriesAdapted()` is false, the engine does not start a
+mod whose game DLLs are foreign. After the client (or server) DLL loads, it
+loads the other one, calls both factories for `VClient017` and
+`ServerGameDLL009`, logs the guest pointers, unloads both, stops the bridge
+and shuts down normally with exit code 0.
+
+```
+x86bridge: guest window at 0x300000000, engine arena 0x60000000-0x80000000
+x86bridge: loaded .../rtbr/bin/client.dll at guest 0x10000000 (DllMain, TLS and CRT start-up done), CreateInterface at 0x10352e60
+x86bridge: loaded .../rtbr/bin/server.dll at guest 0x00590000 (DllMain, TLS and CRT start-up done), CreateInterface at 0x00b68050
+x86bridge probe: client.dll CreateInterface("VClient017") = guest 0x105f6ac4, return code 0
+x86bridge probe: server.dll CreateInterface("ServerGameDLL009") = guest 0x00e75008, return code 0
+x86bridge probe: both game interfaces obtained
+x86bridge: unloaded server.dll
+x86bridge: unloaded client.dll
+x86bridge: stopped
+```
+
+The material system also finds RTBR's `game_shader_dx6.dll` and
+`game_shader_dx9.dll` through the same fallback. They load, return
+`ShaderDLL004` guest objects, find no adapter and unload, so the native shaders
+are used as before.
+
+## Testing
+
+Build the library in its own tree (the adapter lane uses `x86bridge/build`):
+
+```sh
+cmake -S x86bridge -B /Volumes/Storage/sco/scratch-native-abi/xb-build -G Ninja -DX86B_BUILD_TESTS=OFF
+cmake --build /Volumes/Storage/sco/scratch-native-abi/xb-build --target x86bridge_host
+python3 ./waf install -o build-arm64 --destdir=/Volumes/Storage/sco/scratch-native-abi/install
+ln -sf .../xb-build/libx86bridge_host.dylib .../install/bin/
+x86bridge/host/stage_native.py --install .../install --bridge .../xb-build
+x86bridge/host/run_native.py --game rtbr --log probe.log -- -x86bridge_inprocess
+x86bridge/host/run_native.py --game hl2 --log hl2.log -- +map d1_trainstation_01 +exec x86b_native_map
+```
+
+`stage_native.py` builds a game root like `../runner/stage.py`: real
+directories with one link per Steam or mod file, with the native launcher,
+engine and HL2 game libraries linked from the install. tier0 resolves its own
+real path, so the host library must sit in the install's `bin`, not only the
+stage's. `run_native.py` holds `rtbr-scratch/game.lock`, injects
+`libnofocus.dylib`, uses SDL's dummy audio driver and `-nosound`, and runs the
+engine under a sandbox profile that denies writes to the mod and Steam
+folders. Screenshots come from the engine's `jpeg` command.
+
+## Next
+
+- Attach the adapter lane's factory adapter and drop the probe.
+- Engine bodies of converted records need the adapter lane's guest vftables
+  (`ConCommandBase::SetGuestVTables`).
+- Retire `-x86bridge_inprocess` and the hand-off once RTBR reaches the menu.

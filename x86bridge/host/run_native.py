@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Unattended run of the native engine in a stage from stage_native.py.
+
+    run_native.py [--root <stage root>] [--game hl2|rtbr] [--timeout s] [--log file] [-- engine args]
+
+Never takes focus or sound: libnofocus.dylib keeps the window invisible and
+inactive, SDL uses the dummy audio driver and the engine runs -nosound. It holds
+/Volumes/Storage/sco/mods/rtbr-scratch/game.lock while the game runs, and a
+sandbox profile makes writes into the mod and Steam folders fail.
+"""
+import argparse
+import fcntl
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+LOCK = Path("/Volumes/Storage/sco/mods/rtbr-scratch/game.lock")
+NOFOCUS = Path(os.environ.get("NOFOCUS_DYLIB",
+                              "/Volumes/Expansion/mac-ports/blackmesa-work/playtest/nofocus/libnofocus.dylib"))
+PROTECTED = ("/Volumes/Storage/sco/mods/rtbr/RaisingTheBarRedux_Release",
+             "/Volumes/Expansion/SteamLibrary",
+             str(Path.home() / "Library/Application Support/Steam"))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--root", type=Path, default=Path("/Volumes/Storage/sco/scratch-native-abi/stage/root"))
+    parser.add_argument("--game", default="hl2")
+    parser.add_argument("--timeout", type=int, default=300)
+    parser.add_argument("--log", type=Path)
+    parser.add_argument("args", nargs="*")
+    args = parser.parse_args()
+    if not NOFOCUS.is_file():
+        sys.exit(f"missing {NOFOCUS}: refusing to open a window")
+    root = args.root.resolve()
+    # Test scripts (cfg/*.cfg) go into the staged game's cfg directory, never a linked one.
+    cfg = root / args.game / "cfg"
+    if cfg.is_dir() and not cfg.is_symlink():
+        for script in (Path(__file__).resolve().parent / "cfg").glob("*.cfg"):
+            (cfg / script.name).write_bytes(script.read_bytes())
+    profile = "(version 1)\n(allow default)\n" + "".join(
+        f'(deny file-write* (subpath "{os.path.realpath(p)}"))\n' for p in PROTECTED)
+    with tempfile.NamedTemporaryFile("w", suffix=".sb", delete=False, dir=root.parent) as sb:
+        sb.write(profile)
+    env = dict(os.environ, DYLD_INSERT_LIBRARIES=str(NOFOCUS), SDL_AUDIODRIVER="dummy",
+               SDL_AUDIO_DRIVER="dummy", SDL_MAC_BACKGROUND_APP="1", SDL_WINDOW_ACTIVATE_WHEN_RAISED="0",
+               SDL_WINDOW_ACTIVATE_WHEN_SHOWN="0")
+    command = ["sandbox-exec", "-f", sb.name, str(root / "hl2_osx"), "-game", args.game, "-windowed",
+               "-w", "1280", "-h", "720", "-x", "1700", "-y", "1050", "-novid", "-nojoy", "-nosound",
+               "-condebug", *args.args]
+    log = open(args.log, "w") if args.log else None
+    with LOCK.open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            result = subprocess.run(command, cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT if log else None,
+                                    timeout=args.timeout)
+            code = result.returncode
+        except subprocess.TimeoutExpired:
+            code = "timeout"
+    os.unlink(sb.name)
+    print(f"exit: {code}")
+    sys.exit(0 if code == 0 else 1)
+
+
+if __name__ == "__main__":
+    main()

@@ -311,7 +311,8 @@ static const char *GetSetting( const char *pParm, const char *pVariable )
 int X86Bridge_Handoff( int argc, char **argv )
 {
 	const char *pGame = CommandLine()->ParmValue( "-game" );
-	if ( !pGame || CommandLine()->FindParm( "-nox86bridge" ) )
+	// -x86bridge_inprocess runs the mod's DLLs inside this engine instead (in development).
+	if ( !pGame || CommandLine()->FindParm( "-nox86bridge" ) || CommandLine()->FindParm( "-x86bridge_inprocess" ) )
 		return -1;
 
 	// The engine opens -game relative to -basedir, or else the starting directory.

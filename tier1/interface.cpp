@@ -25,6 +25,7 @@
 #include "tier0/icommandline.h"
 #include "tier0/dbg.h"
 #include "tier0/threadtools.h"
+#include "tier0/guestwindow.h"
 #ifdef _WIN32
 #include <direct.h> // getcwd
 #elif POSIX
@@ -406,6 +407,17 @@ CSysModule *Sys_LoadModule( const char *pModuleName, Sys_Flags flags /* = SYS_NO
 
 		if( !bFound )
 		{
+			// A mod that ships only 32-bit Windows game libraries: load its
+			// .dll through x86bridge (see tier0/guestwindow.h).
+			char szForeign[1024];
+			Q_strncpy( szForeign, pModuleName, sizeof(szForeign) );
+			V_SetExtension( szForeign, ".dll", sizeof(szForeign) );
+			if ( Plat_IsForeignModuleFile( szForeign ) )
+			{
+				Msg( "LoadLibrary: path: %s (32-bit Windows module)\n", szForeign );
+				return reinterpret_cast<CSysModule *>( Plat_LoadForeignModule( szForeign ) );
+			}
+
 			Warning("Can't find module - %s\n", pModuleName);
 			return reinterpret_cast<CSysModule *>(hDLL);
 		}
@@ -515,6 +527,12 @@ void Sys_UnloadModule( CSysModule *pModule )
 	if ( !pModule )
 		return;
 
+	if ( Plat_IsForeignModule( pModule ) )
+	{
+		Plat_UnloadForeignModule( pModule );
+		return;
+	}
+
 	HMODULE	hDLL = reinterpret_cast<HMODULE>(pModule);
 
 #ifdef _WIN32
@@ -534,6 +552,11 @@ CreateInterfaceFn Sys_GetFactory( CSysModule *pModule )
 {
 	if ( !pModule )
 		return NULL;
+
+#ifdef GUESTWINDOW_REFS
+	if ( Plat_IsForeignModule( pModule ) )
+		return reinterpret_cast<CreateInterfaceFn>( Plat_GetForeignFactory( pModule ) );
+#endif
 
 	HMODULE	hDLL = reinterpret_cast<HMODULE>(pModule);
 #ifdef _WIN32
