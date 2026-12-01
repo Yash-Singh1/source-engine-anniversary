@@ -652,15 +652,15 @@ int CSaveRestore::IsValidSave( void )
 	{
 		Assert( serverGameClients );
 		CGameClient *pGameClient = sv.Client( 0 );
-		CPlayerState *pl = serverGameClients->GetPlayerState( pGameClient->edict );
-		if ( !pl )
+		CPlayerStateRef pl( serverGameClients->GetPlayerState( pGameClient->edict ) );
+		if ( !pl.IsValid() )
 		{
 			ConMsg ("Can't savegame without a player!\n");
 			return 0;
 		}
 			
 		// we can't save if we're dead... unless we're reporting a bug.
-		if ( pl->deadflag != false && !bugreporter->IsVisible() )
+		if ( pl.deadflag() != false && !bugreporter->IsVisible() )
 		{
 			ConMsg ("Can't savegame with a dead player\n");
 			return 0;

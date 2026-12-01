@@ -523,8 +523,7 @@ void CHLTVServer::StartMaster(CGameClient *client)
 	// let game.dll know that we are the HLTV client
 	Assert( serverGameClients );
 
-	CPlayerState *player = serverGameClients->GetPlayerState( m_MasterClient->edict );
-	player->hltv = true;
+	CPlayerStateRef( serverGameClients->GetPlayerState( m_MasterClient->edict ) ).hltv() = true;
 
 	m_Server = (CGameServer*)m_MasterClient->GetServer();
 

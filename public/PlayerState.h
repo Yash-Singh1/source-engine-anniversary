@@ -60,4 +60,65 @@ public:
 #endif
 };
 
+#if !defined( CLIENT_DLL ) && !defined( GAME_DLL )
+#include "tier0/gref.h"
+#include "tier0/guestwindow.h"
+
+#ifdef GUESTWINDOW_REFS
+// The player state of a 32-bit Windows game library (x86bridge): its i386 layout. The
+// engine reads and writes whichever layout the object's address says it is.
+struct CPlayerState_i386
+{
+	uint32		m_vtable;
+	bool		deadflag;
+	QAngle		v_angle;
+	uint32		netname;
+	int			fixangle;
+	QAngle		anglechange;
+	bool		hltv;
+	bool		replay;
+	int			frags;
+	int			deaths;
+};
+I386_LAYOUT_CHECK( CPlayerState_i386 )
+{
+	I386_LAYOUT_SIZE( CPlayerState_i386, 52 );
+	I386_LAYOUT_OFFSET( CPlayerState_i386, v_angle, 8 );
+	I386_LAYOUT_OFFSET( CPlayerState_i386, fixangle, 24 );
+	I386_LAYOUT_OFFSET( CPlayerState_i386, anglechange, 28 );
+	I386_LAYOUT_OFFSET( CPlayerState_i386, hltv, 40 );
+	I386_LAYOUT_OFFSET( CPlayerState_i386, frags, 44 );
+}
+#define PLAYERSTATE_REF_FIELD( type, name ) \
+	type &name() const { return GuestWindow_Contains( m_p ) ? ( (CPlayerState_i386 *)m_p )->name : m_p->name; }
+#else
+#define PLAYERSTATE_REF_FIELD( type, name ) \
+	type &name() const { return m_p->name; }
+#endif
+
+// The engine's view of IServerGameClients::GetPlayerState.
+class CPlayerStateRef
+{
+public:
+	explicit CPlayerStateRef( CPlayerState *p ) : m_p( p ) {}
+	bool IsValid() const { return m_p != NULL; }
+#ifdef GUESTWINDOW_REFS
+	bool deadflag() const { return GuestWindow_Contains( m_p ) ? ( (CPlayerState_i386 *)m_p )->deadflag : (bool)m_p->deadflag; }
+#else
+	bool deadflag() const { return m_p->deadflag; }
+#endif
+	PLAYERSTATE_REF_FIELD( QAngle, v_angle )
+	PLAYERSTATE_REF_FIELD( int, fixangle )
+	PLAYERSTATE_REF_FIELD( QAngle, anglechange )
+	PLAYERSTATE_REF_FIELD( bool, hltv )
+	PLAYERSTATE_REF_FIELD( bool, replay )
+	PLAYERSTATE_REF_FIELD( int, frags )
+	PLAYERSTATE_REF_FIELD( int, deaths )
+
+private:
+	CPlayerState *m_p;
+};
+#undef PLAYERSTATE_REF_FIELD
+#endif // !CLIENT_DLL && !GAME_DLL
+
 #endif // PLAYERSTATE_H
