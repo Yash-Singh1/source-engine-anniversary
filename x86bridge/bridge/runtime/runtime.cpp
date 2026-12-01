@@ -933,6 +933,8 @@ x86b_gptr opaque_to_guest(const void *host, TypeHooks *hooks) {
     x86b_gptr token = g_opaque_base + x86b_gptr(16 * (index + 1));
     g_opaque_values.push_back(host);
     g_opaque_tokens.emplace(host, token);
+    static const bool debug = getenv("X86B_DEBUG_OPAQUE") != nullptr;
+    if (debug) log("opaque token 0x%08x for %s %p in or after %s", token, hooks ? hooks->name : "void *", host, t_crossing);
     return token;
 }
 

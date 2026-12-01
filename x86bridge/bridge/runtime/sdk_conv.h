@@ -105,6 +105,8 @@ void modelrender_draw_model_setup(x86b_thread *t, IVModelRender *render);
 void install_datamap_hooks();
 // client_textmessage_t: i386 copies of the engine's text messages.
 void install_textmessage_hooks();
+// OverlayText_t: window copies of the engine's debug text list.
+void install_overlay_hooks();
 // IFileSystem::AsyncWrite/AsyncAppend: with bFreeMemory, a host copy the filesystem may free.
 void fs_async_write(x86b_thread *t, IFileSystem *fs);
 // IMatRenderContext::GetCallQueue: none for the mod (its functors are guest code).

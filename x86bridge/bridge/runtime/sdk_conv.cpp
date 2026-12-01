@@ -1056,3 +1056,51 @@ void modelrender_set_view_target(x86b_thread *t, IVModelRender *render) {
     render->SetViewTarget(reinterpret_cast<const CStudioHdr *>(standIn), int(x86b_arg(t, 1)), *target);
 }
 } // namespace xbsdk
+
+// ---- OverlayText_t (IVDebugOverlay::GetFirst/GetNext) ----------------------------------------
+#include "overlaytext.h"
+namespace xbsdk {
+namespace {
+// The engine's debug text list, read inline by the mod. Same layout up to the next pointer
+// (offset 568); each entry gets a window copy, linked to the copies of the following ones.
+constexpr size_t OverlayBody = 568;
+static_assert(offsetof(OverlayText_t, nextOverlayText) == OverlayBody, "native OverlayText_t");
+std::mutex g_overlayLock;
+std::unordered_map<const OverlayText_t *, char *> g_overlays;
+std::unordered_map<x86b_gptr, const OverlayText_t *> g_overlaysBack;
+
+x86b_gptr overlayToGuest(const void *host) {
+    if (!host) return 0;
+    if (x86b_gptr g = x86b_guest(host)) return g;
+    std::lock_guard guard(g_overlayLock);
+    x86b_gptr first = 0;
+    uint32_t *link = nullptr;
+    for (auto *o = static_cast<const OverlayText_t *>(host); o; o = o->nextOverlayText) {
+        char *&copy = g_overlays[o];
+        if (!copy) {
+            copy = static_cast<char *>(GuestWindow_Alloc(OverlayBody + 4));
+            g_overlaysBack[x86b_guest(copy)] = o;
+        }
+        memcpy(copy, o, OverlayBody);
+        const x86b_gptr g = x86b_guest(copy);
+        if (link) *link = g;
+        else first = g;
+        link = reinterpret_cast<uint32_t *>(copy + OverlayBody);
+        *link = 0;
+    }
+    return first;
+}
+
+void *overlayToHost(x86b_gptr g) {
+    std::lock_guard guard(g_overlayLock);
+    auto it = g_overlaysBack.find(g);
+    return it != g_overlaysBack.end() ? const_cast<OverlayText_t *>(it->second) : nullptr;
+}
+} // namespace
+
+void install_overlay_hooks() {
+    auto *h = xb::type_hooks("OverlayText_t");
+    h->to_guest.store(overlayToGuest);
+    h->to_host.store(overlayToHost);
+}
+} // namespace xbsdk

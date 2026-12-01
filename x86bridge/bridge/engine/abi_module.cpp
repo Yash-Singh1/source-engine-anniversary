@@ -258,6 +258,7 @@ XBABI_EXPORT int x86babi_attach(void) {
     xbabi::install_saverestore_hooks();
     xbsdk::install_datamap_hooks();
     xbsdk::install_textmessage_hooks();
+    xbsdk::install_overlay_hooks();
     xb::type_hooks("bf_write")->to_guest.store(bfWriterToGuest);
     x86bh_set_factory_adapter(factoryAdapter, nullptr);
     xb::log("interface adapters attached");
