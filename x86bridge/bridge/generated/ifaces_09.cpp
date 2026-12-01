@@ -323,7 +323,7 @@ struct HP_ISave final : public ::ISave, public xb::HostProxy {
     }
     auto StartBlock(const char * a0) -> void override {
         xb::Call c(this, 0, 8, "ISave::StartBlock", false);
-        c.ptr(c.str(a0));
+        c.u32(a0 ? (x86b_guest(a0) ? x86b_guest(a0) : xb::intern(a0)) : 0u);
         c.run(X86B_RET_NONE);
     }
     auto StartBlock() -> void override {
@@ -401,48 +401,48 @@ struct HP_ISave final : public ::ISave, public xb::HostProxy {
     }
     auto WriteShort(const char * a0, const short * a1, int a2) -> void override {
         xb::Call c(this, 0, 10, "ISave::WriteShort", false);
-        c.ptr(c.str(a0));
+        c.u32(a0 ? (x86b_guest(a0) ? x86b_guest(a0) : xb::intern(a0)) : 0u);
         c.ptr(c.in((const void *)a1, sizeof(const short) * (size_t)(a2)));
         c.u32((uint32_t)a2);
         c.run(X86B_RET_NONE);
     }
     auto WriteInt(const char * a0, const int * a1, int a2) -> void override {
         xb::Call c(this, 0, 12, "ISave::WriteInt", false);
-        c.ptr(c.str(a0));
+        c.u32(a0 ? (x86b_guest(a0) ? x86b_guest(a0) : xb::intern(a0)) : 0u);
         c.ptr(c.in((const void *)a1, sizeof(const int) * (size_t)(a2)));
         c.u32((uint32_t)a2);
         c.run(X86B_RET_NONE);
     }
     auto WriteBool(const char * a0, const bool * a1, int a2) -> void override {
         xb::Call c(this, 0, 14, "ISave::WriteBool", false);
-        c.ptr(c.str(a0));
+        c.u32(a0 ? (x86b_guest(a0) ? x86b_guest(a0) : xb::intern(a0)) : 0u);
         c.ptr(c.in((const void *)a1, sizeof(const bool) * (size_t)(a2)));
         c.u32((uint32_t)a2);
         c.run(X86B_RET_NONE);
     }
     auto WriteFloat(const char * a0, const float * a1, int a2) -> void override {
         xb::Call c(this, 0, 16, "ISave::WriteFloat", false);
-        c.ptr(c.str(a0));
+        c.u32(a0 ? (x86b_guest(a0) ? x86b_guest(a0) : xb::intern(a0)) : 0u);
         c.ptr(c.in((const void *)a1, sizeof(const float) * (size_t)(a2)));
         c.u32((uint32_t)a2);
         c.run(X86B_RET_NONE);
     }
     auto WriteData(const char * a0, int a1, const char * a2) -> void override {
         xb::Call c(this, 0, 18, "ISave::WriteData", false);
-        c.ptr(c.str(a0));
+        c.u32(a0 ? (x86b_guest(a0) ? x86b_guest(a0) : xb::intern(a0)) : 0u);
         c.u32((uint32_t)a1);
         c.ptr(c.str(a2));
         c.run(X86B_RET_NONE);
     }
     auto WriteString(const char * a0, const char * a1) -> void override {
         xb::Call c(this, 0, 21, "ISave::WriteString", false);
-        c.ptr(c.str(a0));
+        c.u32(a0 ? (x86b_guest(a0) ? x86b_guest(a0) : xb::intern(a0)) : 0u);
         c.ptr(c.str(a1));
         c.run(X86B_RET_NONE);
     }
     auto WriteString(const char * a0, const string_t * a1, int a2) -> void override {
         xb::Call c(this, 0, 20, "ISave::WriteString", false);
-        c.ptr(c.str(a0));
+        c.u32(a0 ? (x86b_guest(a0) ? x86b_guest(a0) : xb::intern(a0)) : 0u);
         x86b_gptr a1_g = a1 ? xb::Scratch::alloc(4, 8) : 0;
         if (a1_g) fc_string_t_to_guest(a1, a1_g);
         c.u32(a1_g);
@@ -451,53 +451,53 @@ struct HP_ISave final : public ::ISave, public xb::HostProxy {
     }
     auto WriteVector(const char * a0, const Vector & a1) -> void override {
         xb::Call c(this, 0, 25, "ISave::WriteVector", false);
-        c.ptr(c.str(a0));
+        c.u32(a0 ? (x86b_guest(a0) ? x86b_guest(a0) : xb::intern(a0)) : 0u);
         c.ptr(c.in((const void *)&a1, sizeof(const Vector) * (size_t)(1)));
         c.run(X86B_RET_NONE);
     }
     auto WriteVector(const char * a0, const Vector * a1, int a2) -> void override {
         xb::Call c(this, 0, 24, "ISave::WriteVector", false);
-        c.ptr(c.str(a0));
+        c.u32(a0 ? (x86b_guest(a0) ? x86b_guest(a0) : xb::intern(a0)) : 0u);
         c.ptr(c.in((const void *)a1, sizeof(const Vector) * (size_t)(a2)));
         c.u32((uint32_t)a2);
         c.run(X86B_RET_NONE);
     }
     auto WriteQuaternion(const char * a0, const Quaternion & a1) -> void override {
         xb::Call c(this, 0, 29, "ISave::WriteQuaternion", false);
-        c.ptr(c.str(a0));
+        c.u32(a0 ? (x86b_guest(a0) ? x86b_guest(a0) : xb::intern(a0)) : 0u);
         c.ptr(c.in((const void *)&a1, sizeof(const Quaternion) * (size_t)(1)));
         c.run(X86B_RET_NONE);
     }
     auto WriteQuaternion(const char * a0, const Quaternion * a1, int a2) -> void override {
         xb::Call c(this, 0, 28, "ISave::WriteQuaternion", false);
-        c.ptr(c.str(a0));
+        c.u32(a0 ? (x86b_guest(a0) ? x86b_guest(a0) : xb::intern(a0)) : 0u);
         c.ptr(c.in((const void *)a1, sizeof(const Quaternion) * (size_t)(a2)));
         c.u32((uint32_t)a2);
         c.run(X86B_RET_NONE);
     }
     auto WriteTime(const char * a0, const float * a1, int a2) -> void override {
         xb::Call c(this, 0, 33, "ISave::WriteTime", false);
-        c.ptr(c.str(a0));
+        c.u32(a0 ? (x86b_guest(a0) ? x86b_guest(a0) : xb::intern(a0)) : 0u);
         c.ptr(c.in((const void *)a1, sizeof(const float) * (size_t)(a2)));
         c.u32((uint32_t)a2);
         c.run(X86B_RET_NONE);
     }
     auto WriteTick(const char * a0, const int * a1, int a2) -> void override {
         xb::Call c(this, 0, 35, "ISave::WriteTick", false);
-        c.ptr(c.str(a0));
+        c.u32(a0 ? (x86b_guest(a0) ? x86b_guest(a0) : xb::intern(a0)) : 0u);
         c.ptr(c.in((const void *)a1, sizeof(const int) * (size_t)(a2)));
         c.u32((uint32_t)a2);
         c.run(X86B_RET_NONE);
     }
     auto WritePositionVector(const char * a0, const Vector & a1) -> void override {
         xb::Call c(this, 0, 39, "ISave::WritePositionVector", false);
-        c.ptr(c.str(a0));
+        c.u32(a0 ? (x86b_guest(a0) ? x86b_guest(a0) : xb::intern(a0)) : 0u);
         c.ptr(c.in((const void *)&a1, sizeof(const Vector) * (size_t)(1)));
         c.run(X86B_RET_NONE);
     }
     auto WritePositionVector(const char * a0, const Vector * a1, int a2) -> void override {
         xb::Call c(this, 0, 38, "ISave::WritePositionVector", false);
-        c.ptr(c.str(a0));
+        c.u32(a0 ? (x86b_guest(a0) ? x86b_guest(a0) : xb::intern(a0)) : 0u);
         c.ptr(c.in((const void *)a1, sizeof(const Vector) * (size_t)(a2)));
         c.u32((uint32_t)a2);
         c.run(X86B_RET_NONE);
@@ -1260,7 +1260,7 @@ struct HP_IServerGameDLL final : public ::IServerGameDLL, public xb::HostProxy {
     auto SaveWriteFields(CSaveRestoreData * a0, const char * a1, void * a2, datamap_t * a3, typedescription_t * a4, int a5) -> void override {
         xb::Call c(this, 0, 15, "IServerGameDLL::SaveWriteFields", false);
         c.u32(c.mirror((const void *)a0, XB_TYPE("CSaveRestoreData")));
-        c.ptr(c.str(a1));
+        c.u32(a1 ? (x86b_guest(a1) ? x86b_guest(a1) : xb::intern(a1)) : 0u);
         c.u32(xb::opaque_to_guest((const void *)a2, nullptr));
         c.u32(c.mirror((const void *)a3, XB_TYPE("datamap_t")));
         c.u32(c.mirror((const void *)a4, XB_TYPE("typedescription_t")));
@@ -1270,7 +1270,7 @@ struct HP_IServerGameDLL final : public ::IServerGameDLL, public xb::HostProxy {
     auto SaveReadFields(CSaveRestoreData * a0, const char * a1, void * a2, datamap_t * a3, typedescription_t * a4, int a5) -> void override {
         xb::Call c(this, 0, 16, "IServerGameDLL::SaveReadFields", false);
         c.u32(c.mirror((const void *)a0, XB_TYPE("CSaveRestoreData")));
-        c.ptr(c.str(a1));
+        c.u32(a1 ? (x86b_guest(a1) ? x86b_guest(a1) : xb::intern(a1)) : 0u);
         c.u32(xb::opaque_to_guest((const void *)a2, nullptr));
         c.u32(c.mirror((const void *)a3, XB_TYPE("datamap_t")));
         c.u32(c.mirror((const void *)a4, XB_TYPE("typedescription_t")));

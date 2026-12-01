@@ -1631,6 +1631,9 @@ bool CSaveRestore::SaveGameState( bool bTransition, CSaveRestoreData **ppReturnS
 
 	sectionsInfo.nBytesSymbols = pSaveData->AccessCurPos() - sections.pSymbols;
 	sectionsInfo.nSymbols = pSaveData->SizeSymbolTable();
+	if ( getenv( "X86B_DEBUG_SAVE" ) )
+		Msg( "save sections: symbols %d (%d bytes), headers %d bytes, data %d bytes\n", sectionsInfo.nSymbols,
+			 sectionsInfo.nBytesSymbols, sectionsInfo.nBytesDataHeaders, sectionsInfo.nBytesData );
 
 	//---------------------------------
 	// Output to disk
@@ -2507,6 +2510,16 @@ CSaveRestoreData *CSaveRestore::LoadSaveData( const char *level )
 	}
 
 	Assert( pszTokenList - (char *)(pSaveData + 1) == sectionsInfo.nBytesSymbols );
+	if ( getenv( "X86B_DEBUG_SAVE" ) )
+	{
+		Msg( "load sections %s: symbols %d (%d bytes), headers %d bytes, data %d bytes\n", level, sectionsInfo.nSymbols,
+			 sectionsInfo.nBytesSymbols, sectionsInfo.nBytesDataHeaders, sectionsInfo.nBytesData );
+		const unsigned char *pEnd = (const unsigned char *)pszTokenList + sectionsInfo.nBytesDataHeaders;
+		char szHex[512] = "";
+		for ( int i = -48; i < 16; i++ )
+			V_snprintf( szHex + V_strlen( szHex ), sizeof( szHex ) - V_strlen( szHex ), "%s%02x", i == 0 ? " | " : " ", pEnd[i] );
+		Msg( "headers end:%s\n", szHex );
+	}
 
 	//---------------------------------
 	// Set up the restore basis

@@ -360,6 +360,13 @@ class StringConv(PtrConv):
         return [], 'X86B_RET_U32', f'({spell(self.h)})xb::gptr<const char>(r.u32)'
 
 
+class KeptStringConv(StringConv):
+    """A string the guest keeps after the call (save/restore field names go into the mod's
+    symbol table): an interned window copy, never per-call scratch."""
+
+    def h2g_param(self, ctx, var):
+        return [f'c.u32({var} ? (x86b_guest({var}) ? x86b_guest({var}) : xb::intern({var})) : 0u);']
+
 class BufConv(PtrConv):
     """Mutable char / byte buffer with a size parameter."""
 
@@ -1124,7 +1131,7 @@ class Classifier:
         if policy == 'opaque':
             return OpaqueConv(g, h)
         if policy == 'string':
-            return StringConv(g, h)
+            return KeptStringConv(g, h) if args.get('kept') else StringConv(g, h)
         if policy == 'wstring':
             return WStringConv(g, h)
         if policy == 'buf':

@@ -143,6 +143,23 @@ typedescription_t *ForeignGame_GuestFields( const datamap_t &map, const int *pOf
 		out.flags = in.flags;
 		out.externalName = GuestString( in.externalName );
 		out.fieldSizeInBytes = in.fieldSizeInBytes;
+		if ( pOffsets )
+		{
+			// A record in its i386 layout: pointers and string_t are four bytes.
+			switch ( in.fieldType )
+			{
+			case FIELD_EDICT:
+			case FIELD_CLASSPTR:
+			case FIELD_STRING:
+			case FIELD_MODELNAME:
+			case FIELD_SOUNDNAME:
+			case FIELD_FUNCTION:
+				out.fieldSizeInBytes = 4 * in.fieldSize;
+				break;
+			default:
+				break;
+			}
+		}
 		out.fieldTolerance = in.fieldTolerance;
 	}
 	if ( s_nTables < (int)ARRAYSIZE( s_Tables ) )

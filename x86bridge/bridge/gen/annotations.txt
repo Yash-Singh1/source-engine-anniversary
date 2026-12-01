@@ -77,6 +77,23 @@ IVModelRender::DrawModelSetup method custom name=modelrender_draw_model_setup
 IFileSystem::AsyncWrite method custom name=fs_async_write
 IFileSystem::AsyncAppend method custom name=fs_async_append
 # Save/restore: native records (vphysics templates) through the mod's CSave/CRestore.
+# Block and field names: the mod's symbol table keeps the pointer.
+IServerGameDLL::SaveWriteFields #1 string kept=1
+IServerGameDLL::SaveReadFields #1 string kept=1
+IBaseClientDLL::SaveWriteFields #1 string kept=1
+IBaseClientDLL::SaveReadFields #1 string kept=1
+ISave::StartBlock pszBlockName string kept=1
+ISave::WriteShort pname string kept=1
+ISave::WriteInt pname string kept=1
+ISave::WriteBool pname string kept=1
+ISave::WriteFloat pname string kept=1
+ISave::WriteData pname string kept=1
+ISave::WriteString pname string kept=1
+ISave::WriteVector pname string kept=1
+ISave::WriteQuaternion pname string kept=1
+ISave::WriteTime pname string kept=1
+ISave::WriteTick pname string kept=1
+ISave::WritePositionVector pname string kept=1
 ISave::WriteAll method custom name=save_write_all dir=h2g
 ISave::WriteFields method custom name=save_write_fields dir=h2g
 IRestore::ReadAll method custom name=restore_read_all dir=h2g

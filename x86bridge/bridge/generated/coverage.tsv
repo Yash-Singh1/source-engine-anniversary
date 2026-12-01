@@ -82,8 +82,8 @@ IBaseClientDLL	h2g	InstallStringTableCallback(const char *)	auto
 IBaseClientDLL	h2g	FrameStageNotify(ClientFrameStage_t)	auto	
 IBaseClientDLL	h2g	DispatchUserMessage(int, bf_read &)	annotated	
 IBaseClientDLL	h2g	SaveInit(int)	auto	
-IBaseClientDLL	h2g	SaveWriteFields(CSaveRestoreData *, const char *, void *, datamap_t *, typedescription_t *, int)	heuristic	
-IBaseClientDLL	h2g	SaveReadFields(CSaveRestoreData *, const char *, void *, datamap_t *, typedescription_t *, int)	heuristic	
+IBaseClientDLL	h2g	SaveWriteFields(CSaveRestoreData *, const char *, void *, datamap_t *, typedescription_t *, int)	annotated	
+IBaseClientDLL	h2g	SaveReadFields(CSaveRestoreData *, const char *, void *, datamap_t *, typedescription_t *, int)	annotated	
 IBaseClientDLL	h2g	PreSave(CSaveRestoreData *)	auto	
 IBaseClientDLL	h2g	Save(CSaveRestoreData *)	auto	
 IBaseClientDLL	h2g	WriteSaveHeaders(CSaveRestoreData *)	auto	
@@ -3206,7 +3206,7 @@ ISave	h2g	GetWritePos() const	auto
 ISave	h2g	SetWritePos(int)	auto	
 ISave	h2g	WriteAll(const void *, datamap_t *)	annotated	
 ISave	h2g	WriteFields(const char *, const void *, datamap_t *, typedescription_t *, int)	annotated	
-ISave	h2g	StartBlock(const char *)	auto	
+ISave	h2g	StartBlock(const char *)	annotated	
 ISave	h2g	StartBlock()	auto	
 ISave	h2g	EndBlock()	auto	
 ISave	h2g	WriteShort(const short *, int)	heuristic	
@@ -3220,21 +3220,21 @@ ISave	h2g	WriteVector(const Vector &)	auto
 ISave	h2g	WriteVector(const Vector *, int)	heuristic	
 ISave	h2g	WriteQuaternion(const Quaternion &)	auto	
 ISave	h2g	WriteQuaternion(const Quaternion *, int)	heuristic	
-ISave	h2g	WriteShort(const char *, const short *, int)	heuristic	
-ISave	h2g	WriteInt(const char *, const int *, int)	heuristic	
-ISave	h2g	WriteBool(const char *, const bool *, int)	heuristic	
-ISave	h2g	WriteFloat(const char *, const float *, int)	heuristic	
-ISave	h2g	WriteData(const char *, int, const char *)	auto	
-ISave	h2g	WriteString(const char *, const char *)	auto	
-ISave	h2g	WriteString(const char *, const string_t *, int)	heuristic	
-ISave	h2g	WriteVector(const char *, const Vector &)	auto	
-ISave	h2g	WriteVector(const char *, const Vector *, int)	heuristic	
-ISave	h2g	WriteQuaternion(const char *, const Quaternion &)	auto	
-ISave	h2g	WriteQuaternion(const char *, const Quaternion *, int)	heuristic	
-ISave	h2g	WriteTime(const char *, const float *, int)	heuristic	
-ISave	h2g	WriteTick(const char *, const int *, int)	heuristic	
-ISave	h2g	WritePositionVector(const char *, const Vector &)	auto	
-ISave	h2g	WritePositionVector(const char *, const Vector *, int)	heuristic	
+ISave	h2g	WriteShort(const char *, const short *, int)	annotated	
+ISave	h2g	WriteInt(const char *, const int *, int)	annotated	
+ISave	h2g	WriteBool(const char *, const bool *, int)	annotated	
+ISave	h2g	WriteFloat(const char *, const float *, int)	annotated	
+ISave	h2g	WriteData(const char *, int, const char *)	annotated	
+ISave	h2g	WriteString(const char *, const char *)	annotated	
+ISave	h2g	WriteString(const char *, const string_t *, int)	annotated	
+ISave	h2g	WriteVector(const char *, const Vector &)	annotated	
+ISave	h2g	WriteVector(const char *, const Vector *, int)	annotated	
+ISave	h2g	WriteQuaternion(const char *, const Quaternion &)	annotated	
+ISave	h2g	WriteQuaternion(const char *, const Quaternion *, int)	annotated	
+ISave	h2g	WriteTime(const char *, const float *, int)	annotated	
+ISave	h2g	WriteTick(const char *, const int *, int)	annotated	
+ISave	h2g	WritePositionVector(const char *, const Vector &)	annotated	
+ISave	h2g	WritePositionVector(const char *, const Vector *, int)	annotated	
 ISave	h2g	WriteFunction(datamap_t *, const char *, inputfunc_t **, int)	unsupported	param 2 value (inputfunc_t **): pointer to pointer inputfunc_t ** needs an annotation
 ISave	h2g	WriteTime(const float *, int)	heuristic	
 ISave	h2g	WriteTick(const int *, int)	heuristic	
@@ -3326,8 +3326,8 @@ IServerGameDLL	h2g	GetAllServerClasses()	auto
 IServerGameDLL	h2g	GetGameDescription()	auto	
 IServerGameDLL	h2g	CreateNetworkStringTables()	auto	
 IServerGameDLL	h2g	SaveInit(int)	auto	
-IServerGameDLL	h2g	SaveWriteFields(CSaveRestoreData *, const char *, void *, datamap_t *, typedescription_t *, int)	heuristic	
-IServerGameDLL	h2g	SaveReadFields(CSaveRestoreData *, const char *, void *, datamap_t *, typedescription_t *, int)	heuristic	
+IServerGameDLL	h2g	SaveWriteFields(CSaveRestoreData *, const char *, void *, datamap_t *, typedescription_t *, int)	annotated	
+IServerGameDLL	h2g	SaveReadFields(CSaveRestoreData *, const char *, void *, datamap_t *, typedescription_t *, int)	annotated	
 IServerGameDLL	h2g	SaveGlobalState(CSaveRestoreData *)	auto	
 IServerGameDLL	h2g	RestoreGlobalState(CSaveRestoreData *)	auto	
 IServerGameDLL	h2g	PreSave(CSaveRestoreData *)	auto	

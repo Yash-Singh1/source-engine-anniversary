@@ -279,7 +279,7 @@ int save_write_fields(const xb::HostProxy *p, uint32_t off, uint32_t slot, const
     }
     WindowRecord rec(base, extent);
     xb::Call c(p, off, slot, method, false);
-    c.ptr(c.str(name));
+    c.u32(name ? (x86b_guest(name) ? x86b_guest(name) : xb::intern(name)) : 0u); // kept in the symbol table
     c.u32(rec.guest());
     c.u32(mapG);
     c.u32(fieldsG);
@@ -317,7 +317,7 @@ int restore_read_fields(const xb::HostProxy *p, uint32_t off, uint32_t slot, con
     }
     WindowRecord rec(base, extent);
     xb::Call c(p, off, slot, method, false);
-    c.ptr(c.str(name));
+    c.u32(name ? (x86b_guest(name) ? x86b_guest(name) : xb::intern(name)) : 0u); // kept in the symbol table
     c.u32(rec.guest());
     c.u32(mapG);
     c.u32(fieldsG);

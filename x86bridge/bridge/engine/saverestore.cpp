@@ -152,10 +152,19 @@ template <class H> H *pairFromGuest(ArrayPair<H> &a, x86b_gptr guest, int count)
     return a.host;
 }
 
+bool debugSave() {
+    static const bool on = getenv("X86B_DEBUG_SAVE") != nullptr;
+    return on;
+}
+
 void toGuest(Twin &t) {
     CSaveRestoreData *h = t.host;
     SRD32 &g = *t.guest;
     SegView &s = seg(h);
+    if (debugSave())
+        xb::log("save data to guest: host %p guest 0x%08x base %p cur +%d size %d/%d tokens %d (%p) table %d",
+                (void *)h, x86b_guest(t.guest), (void *)s.base, int(s.cur - s.base), s.size, s.bufferSize,
+                s.tokenCount, (void *)s.tokens, info(h).tableCount);
     g.seg.base = windowRef(s.base);
     g.seg.cur = windowRef(s.cur);
     g.seg.size = s.size;
@@ -165,6 +174,18 @@ void toGuest(Twin &t) {
     if (g.seg.tokens) {
         auto *out = static_cast<uint32_t *>(x86b_host(g.seg.tokens));
         for (int i = 0; i < s.tokenCount; ++i) out[i] = stringRef(s.tokens[i]);
+        if (debugSave()) {
+            int bad = 0, used = 0;
+            for (int i = 0; i < s.tokenCount; ++i) {
+                const char *a = s.tokens[i], *b = hostString(out[i]);
+                used += a != nullptr;
+                if ((a && *a) != (b && *b) || (a && b && *a && strcmp(a, b))) {
+                    if (bad++ < 4) xb::log("  token %d: host '%s' guest '%s'", i, a ? a : "(null)", b ? b : "(null)");
+                }
+            }
+            xb::log("  tokens used %d, mismatched %d; host[0xddf] '%s'", used, bad,
+                    s.tokenCount > 0xddf && s.tokens[0xddf] ? s.tokens[0xddf] : "(null)");
+        }
     }
 
     const saverestorelevelinfo_t &l = h->levelInfo;
@@ -213,6 +234,10 @@ void toHost(Twin &t) {
     CSaveRestoreData *h = t.host;
     const SRD32 &g = *t.guest;
     SegView &s = seg(h);
+    if (debugSave())
+        xb::log("save data to host: host %p guest 0x%08x base 0x%08x cur +%d size %d/%d tokens %d (0x%08x) table %d",
+                (void *)h, x86b_guest(t.guest), g.seg.base, int(g.seg.cur - g.seg.base), g.seg.size,
+                g.seg.bufferSize, g.seg.tokenCount, g.seg.tokens, g.tableCount);
     s.base = static_cast<char *>(g.seg.base ? x86b_host(g.seg.base) : nullptr);
     s.cur = static_cast<char *>(g.seg.cur ? x86b_host(g.seg.cur) : nullptr);
     s.size = g.seg.size;
@@ -344,6 +369,7 @@ extern "C" __attribute__((visibility("default"))) void x86babi_save_data_sync(CS
 // Save memory was reset: every twin's buffers and tables are gone.
 extern "C" __attribute__((visibility("default"))) void x86babi_save_data_forget() {
     std::lock_guard guard(g_lock);
+    if (debugSave()) xb::log("save data: forget %zu twins", g_byHost.size());
     for (auto &[host, t] : g_byHost) {
         releaseArrays(*t);
         if (t->bridgeOwnsHost) delete t->host;
