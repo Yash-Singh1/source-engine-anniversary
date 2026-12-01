@@ -270,6 +270,15 @@ static void add_pair_locked(Owner &owner, uint64_t host, x86b_gptr guest, const 
 // Every interface address of a host proxy -> the guest object behind it, whatever the
 // interface: an engine pointer that crosses untyped (opaque) goes back as the guest object.
 static std::unordered_map<uint64_t, x86b_gptr> g_proxy_addresses;
+// Each guest key of a host proxy -> the guest vfptr it was made for and the interface it was
+// made as. The client and the server share one guest heap, and the mod frees objects without
+// telling the engine, so an address can come back as an object of another class.
+struct ProxyMade {
+    uint32_t vfptr;
+    const IfaceInfo *made_as;
+    HostProxy *base;
+};
+static std::unordered_map<Key, ProxyMade, KeyHash> g_proxy_made;
 
 // Each host key of a guest proxy -> the proxy's record, so retiring a native object does
 // not scan every proxy.
@@ -281,7 +290,10 @@ static void drop_owner_locked(Owner &owner) {
         g_proxy_addresses.erase(k.addr);
         g_host_key_owner.erase(k);
     }
-    for (auto &k : owner.guest_keys) g_guest_to_host.erase(k);
+    for (auto &k : owner.guest_keys) {
+        g_guest_to_host.erase(k);
+        g_proxy_made.erase(k);
+    }
 }
 
 x86b_gptr find_guest(void *host, const IfaceInfo *iface) {
@@ -389,9 +401,50 @@ static const IfaceInfo *most_derived(x86b_gptr guest, const IfaceInfo *iface, ui
     return best;
 }
 
+// A registered host proxy for guest, unless the object at that address is no longer of a
+// class implementing the interface the proxy was made as (then its entries are dropped; the
+// proxy itself stays, since the engine may still hold it).
+static void *find_live_host(x86b_gptr guest, const IfaceInfo *iface) {
+    ProxyMade made{};
+    void *h;
+    {
+        std::shared_lock lock(g_registry);
+        auto it = g_guest_to_host.find({guest, iface});
+        if (it == g_guest_to_host.end()) return nullptr;
+        h = reinterpret_cast<void *>(uintptr_t(it->second));
+        auto mit = g_proxy_made.find({guest, iface});
+        if (mit == g_proxy_made.end()) return h;
+        made = mit->second;
+    }
+    // A plain load: a proxy was made for an object at this address, so it is mapped (the safe
+    // read is a system call, too slow for every crossing).
+    const uint32_t vfptr = *static_cast<const uint32_t *>(x86b_host(guest));
+    if (vfptr == made.vfptr || !vfptr) return h;
+    const auto bases = guest_rtti_bases(guest);
+    const bool same = bases.empty() || guest_is(bases, made.made_as);
+    std::unique_lock lock(g_registry);
+    if (same) {
+        // The same object between constructors or destructors: keep its proxy.
+        auto mit = g_proxy_made.find({guest, iface});
+        if (mit != g_proxy_made.end()) mit->second.vfptr = vfptr;
+        return h;
+    }
+    auto pit = g_host_proxies.find(made.base);
+    if (pit != g_host_proxies.end()) {
+        drop_owner_locked(pit->second);
+        g_host_proxies.erase(pit);
+        ++g_retired;
+    }
+    static std::atomic<int> reported{0};
+    if (reported.fetch_add(1) < 16)
+        log("guest 0x%08x is now %s, no longer a %s: new host proxy", guest,
+            bases.empty() ? "?" : bases[0].c_str(), made.made_as->name);
+    return nullptr;
+}
+
 void *host_of(x86b_gptr guest, const IfaceInfo *iface) {
     if (!guest) return nullptr;
-    if (void *h = find_host(guest, iface)) return h;
+    if (void *h = find_live_host(guest, iface)) return h;
     // An object that cannot even be read (a garbage pointer in an uninitialized out record)
     // gets no proxy.
     uint32_t vptr = 0;
@@ -400,7 +453,7 @@ void *host_of(x86b_gptr guest, const IfaceInfo *iface) {
         uint32_t offset = 0;
         if (const IfaceInfo *derived = most_derived(guest, iface, &offset)) {
             host_of(guest - offset, derived);
-            if (void *h = find_host(guest, iface)) return h;
+            if (void *h = find_live_host(guest, iface)) return h;
         }
         static const bool debug = getenv("X86B_DEBUG_PROXIES") != nullptr;
         if (debug) {
@@ -426,6 +479,11 @@ void *host_of(x86b_gptr guest, const IfaceInfo *iface) {
         auto &bi = iface->bases[b];
         add_pair_locked(owner, uint64_t(uintptr_t(bi.host_cast(h))), guest + bi.guest_offset, bi.iface, false);
         g_proxy_addresses.emplace(uint64_t(uintptr_t(bi.host_cast(h))), guest + bi.guest_offset);
+    }
+    for (auto &k : owner.guest_keys) {
+        uint32_t vfptr = 0;
+        guest_read(x86b_gptr(k.addr), &vfptr, 4);
+        g_proxy_made[k] = {vfptr, iface, base};
     }
     return h;
 }
