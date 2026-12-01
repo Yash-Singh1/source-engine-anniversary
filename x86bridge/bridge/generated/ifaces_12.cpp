@@ -4,6 +4,8 @@
 #include "xbgen.h"
 #include "sdk_conv.h"
 #include <stdarg.h>
+#include <cstddef>
+#include <vector>
 
 #pragma clang diagnostic ignored "-Wunused-parameter"
 #pragma clang diagnostic ignored "-Wunused-variable"
@@ -459,14 +461,15 @@ static uint32_t g2h_IVEngineClient_0_0(x86b_thread *t, void *) {
     auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
     float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
     auto p3 = ((xb::arg(t, 3)) & 0xff) != 0;
-    alignas(16) unsigned char p4_raw[sizeof(SurfInfo)] = {};
-    auto *p4_h = reinterpret_cast<SurfInfo *>(p4_raw);
     x86b_gptr p4_g = xb::arg(t, 4);
-    if (p4_g) fc_SurfInfo_to_host(p4_g, p4_h);
+    size_t p4_n = p4_g ? (size_t)((int32_t)xb::arg(t, 5)) : 0;
+    std::vector<std::max_align_t> p4_buf((p4_n * sizeof(SurfInfo)) / sizeof(std::max_align_t) + 1);
+    auto *p4_h = reinterpret_cast<SurfInfo *>(p4_buf.data());
+    for (size_t i_ = 0; i_ < p4_n; ++i_) fc_SurfInfo_out_in_to_host(p4_g + x86b_gptr(i_ * 216), p4_h + i_);
     auto p5 = (int32_t)(xb::arg(t, 5));
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::IVEngineClient013 *>(self)->GetIntersectingSurfaces(p0, *p1, (const float)p2, (const bool)p3, (p4_g ? p4_h : nullptr), (const int)p5)));
-        if (p4_g) fc_SurfInfo_to_guest(p4_h, p4_g);
+        for (size_t i_ = 0; i_ < p4_n; ++i_) fc_SurfInfo_to_guest(p4_h + i_, p4_g + x86b_gptr(i_ * 216));
     XB_CATCH(t, "IVEngineClient::GetIntersectingSurfaces")
     return 24;
 }
@@ -4586,15 +4589,16 @@ static uint32_t g2h_IVModelRender_0_20(x86b_thread *t, void *) {
 static uint32_t g2h_IVModelRender_0_21(x86b_thread *t, void *) {
     auto *self = xb::self<::IVModelRender>(t, 0, "IVModelRender::DrawStaticPropArrayFast", false);
     if (!self) return xb::bad_this(t, "IVModelRender::DrawStaticPropArrayFast", 12, xb::RET_U32);
-    alignas(16) unsigned char p0_raw[sizeof(StaticPropRenderInfo_t)] = {};
-    auto *p0_h = reinterpret_cast<StaticPropRenderInfo_t *>(p0_raw);
     x86b_gptr p0_g = xb::arg(t, 0);
-    if (p0_g) fc_StaticPropRenderInfo_t_to_host(p0_g, p0_h);
+    size_t p0_n = p0_g ? (size_t)((int32_t)xb::arg(t, 1)) : 0;
+    std::vector<std::max_align_t> p0_buf((p0_n * sizeof(StaticPropRenderInfo_t)) / sizeof(std::max_align_t) + 1);
+    auto *p0_h = reinterpret_cast<StaticPropRenderInfo_t *>(p0_buf.data());
+    for (size_t i_ = 0; i_ < p0_n; ++i_) fc_StaticPropRenderInfo_t_to_host(p0_g + x86b_gptr(i_ * 20), p0_h + i_);
     auto p1 = (int32_t)(xb::arg(t, 1));
     auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::IVModelRender *>(self)->DrawStaticPropArrayFast((p0_g ? p0_h : nullptr), (int)p1, (bool)p2)));
-        if (p0_g) fc_StaticPropRenderInfo_t_to_guest(p0_h, p0_g);
+        for (size_t i_ = 0; i_ < p0_n; ++i_) fc_StaticPropRenderInfo_t_to_guest(p0_h + i_, p0_g + x86b_gptr(i_ * 20));
     XB_CATCH(t, "IVModelRender::DrawStaticPropArrayFast")
     return 12;
 }

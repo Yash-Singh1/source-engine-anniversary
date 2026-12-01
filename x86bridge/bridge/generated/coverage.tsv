@@ -3181,7 +3181,7 @@ IRestore	h2g	ReadBool(bool *, int, int)	heuristic
 IRestore	h2g	ReadFloat(float *, int, int)	heuristic	
 IRestore	h2g	ReadData(char *, int, int)	heuristic	
 IRestore	h2g	ReadString(char *, int, int)	heuristic	
-IRestore	h2g	ReadString(string_t *, int, int)	heuristic	
+IRestore	h2g	ReadString(string_t *, int, int)	annotated	
 IRestore	h2g	ReadVector(Vector *)	auto	
 IRestore	h2g	ReadVector(Vector *, int, int)	heuristic	
 IRestore	h2g	ReadQuaternion(Quaternion *)	auto	
@@ -3215,7 +3215,7 @@ ISave	h2g	WriteBool(const bool *, int)	heuristic
 ISave	h2g	WriteFloat(const float *, int)	heuristic	
 ISave	h2g	WriteData(const char *, int)	annotated	
 ISave	h2g	WriteString(const char *)	auto	
-ISave	h2g	WriteString(const string_t *, int)	heuristic	
+ISave	h2g	WriteString(const string_t *, int)	annotated	
 ISave	h2g	WriteVector(const Vector &)	auto	
 ISave	h2g	WriteVector(const Vector *, int)	heuristic	
 ISave	h2g	WriteQuaternion(const Quaternion &)	auto	
@@ -3910,7 +3910,7 @@ IVEfx	g2h	CL_AllocElight(int)	auto
 IVEfx	g2h	CL_GetActiveDLights(dlight_t **)	unsupported	param 0 pList (dlight_t **): array of mirrored dlight_t pointers
 IVEfx	g2h	Draw_DecalNameFromIndex(int)	auto	
 IVEfx	g2h	GetElightByKey(int)	auto	
-IVEngineClient	g2h	GetIntersectingSurfaces(const model_t *, const Vector &, const float, const bool, SurfInfo *, const int)	heuristic	
+IVEngineClient	g2h	GetIntersectingSurfaces(const model_t *, const Vector &, const float, const bool, SurfInfo *, const int)	annotated	
 IVEngineClient	g2h	GetLightForPoint(const Vector &, bool)	auto	
 IVEngineClient	g2h	TraceLineMaterialAndLighting(const Vector &, const Vector &, Vector &, Vector &)	auto	
 IVEngineClient	g2h	ParseFile(const char *, char *, int)	heuristic	
@@ -4306,7 +4306,7 @@ IVModelRender	g2h	DrawModelExStaticProp(ModelRenderInfo_t &)	heuristic
 IVModelRender	g2h	DrawModelSetup(ModelRenderInfo_t &, DrawModelState_t *, matrix3x4_t *, matrix3x4_t **)	annotated	
 IVModelRender	g2h	DrawModelExecute(const DrawModelState_t &, const ModelRenderInfo_t &, matrix3x4_t *)	heuristic	
 IVModelRender	g2h	SetupLighting(const Vector &)	auto	
-IVModelRender	g2h	DrawStaticPropArrayFast(StaticPropRenderInfo_t *, int, bool)	heuristic	
+IVModelRender	g2h	DrawStaticPropArrayFast(StaticPropRenderInfo_t *, int, bool)	annotated	
 IVModelRender	g2h	SuppressEngineLighting(bool)	auto	
 IVModelRender	g2h	SetupColorMeshes(int)	auto	
 IVModelRender	g2h	AddColoredDecal(ModelInstanceHandle_t, const Ray_t &, const Vector &, int, int, Color, bool, int)	auto	

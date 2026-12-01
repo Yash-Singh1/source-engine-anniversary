@@ -4,6 +4,8 @@
 #include "xbgen.h"
 #include "sdk_conv.h"
 #include <stdarg.h>
+#include <cstddef>
+#include <vector>
 
 #pragma clang diagnostic ignored "-Wunused-parameter"
 #pragma clang diagnostic ignored "-Wunused-variable"

@@ -220,6 +220,13 @@ IPhysicsCollision::TraceCollide #7 out
 IStaticPropMgrClient::TraceRayAgainstStaticProp #2 out
 IStaticPropMgrServer::TraceRayAgainstStaticProp #2 out
 IVRenderView::GetVisibleFogVolume #1 out
+# Out arrays of field-copied records: the engine fills up to the count it is given.
+IVEngineClient::GetIntersectingSurfaces pInfos out count=nMaxInfos
+# In arrays of field-copied records.
+IVModelRender::DrawStaticPropArrayFast pProps records count=count
+"ISave::WriteString(const string_t *, int)" stringId records count=count
+"ISave::WriteString(const char *, const string_t *, int)" stringId records count=count
+"IRestore::ReadString(string_t *, int, int)" pString records count=count
 # Records the callee keeps or whose pointers address locked buffers: not per-call copies.
 type FileAsyncRequest_t* unsupported reason="async request outlives the call; needs window storage"
 type MeshDesc_t* unsupported reason="mesh lock buffers need window storage"

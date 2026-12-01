@@ -4,6 +4,8 @@
 #include "xbgen.h"
 #include "sdk_conv.h"
 #include <stdarg.h>
+#include <cstddef>
+#include <vector>
 
 #pragma clang diagnostic ignored "-Wunused-parameter"
 #pragma clang diagnostic ignored "-Wunused-variable"
@@ -141,14 +143,15 @@ struct HP_IRestore final : public ::IRestore, public xb::HostProxy {
     }
     auto ReadString(string_t * a0, int a1, int a2) -> int override {
         xb::Call c(this, 0, 19, "IRestore::ReadString", false);
-        x86b_gptr a0_g = a0 ? xb::Scratch::alloc(4, 8) : 0;
-        if (a0_g) fc_string_t_to_guest(a0, a0_g);
+        size_t a0_n = a0 ? (size_t)(a1) : 0;
+        x86b_gptr a0_g = a0_n ? xb::Scratch::alloc(4 * a0_n, 8) : 0;
+        for (size_t i_ = 0; i_ < a0_n; ++i_) fc_string_t_to_guest((a0) + i_, a0_g + x86b_gptr(i_ * 4));
         c.u32(a0_g);
         c.u32((uint32_t)a1);
         c.u32((uint32_t)a2);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
-        if (a0_g) fc_string_t_to_host(a0_g, const_cast<string_t *>(a0));
+        for (size_t i_ = 0; i_ < a0_n; ++i_) fc_string_t_to_host(a0_g + x86b_gptr(i_ * 4), const_cast<string_t *>(a0) + i_);
         return (int)((int32_t)(r.u32));
     }
     auto ReadVector(Vector * a0) -> int override {
@@ -371,8 +374,9 @@ struct HP_ISave final : public ::ISave, public xb::HostProxy {
     }
     auto WriteString(const string_t * a0, int a1) -> void override {
         xb::Call c(this, 0, 22, "ISave::WriteString", false);
-        x86b_gptr a0_g = a0 ? xb::Scratch::alloc(4, 8) : 0;
-        if (a0_g) fc_string_t_to_guest(a0, a0_g);
+        size_t a0_n = a0 ? (size_t)(a1) : 0;
+        x86b_gptr a0_g = a0_n ? xb::Scratch::alloc(4 * a0_n, 8) : 0;
+        for (size_t i_ = 0; i_ < a0_n; ++i_) fc_string_t_to_guest((a0) + i_, a0_g + x86b_gptr(i_ * 4));
         c.u32(a0_g);
         c.u32((uint32_t)a1);
         c.run(X86B_RET_NONE);
@@ -443,8 +447,9 @@ struct HP_ISave final : public ::ISave, public xb::HostProxy {
     auto WriteString(const char * a0, const string_t * a1, int a2) -> void override {
         xb::Call c(this, 0, 20, "ISave::WriteString", false);
         c.u32(a0 ? (x86b_guest(a0) ? x86b_guest(a0) : xb::intern(a0)) : 0u);
-        x86b_gptr a1_g = a1 ? xb::Scratch::alloc(4, 8) : 0;
-        if (a1_g) fc_string_t_to_guest(a1, a1_g);
+        size_t a1_n = a1 ? (size_t)(a2) : 0;
+        x86b_gptr a1_g = a1_n ? xb::Scratch::alloc(4 * a1_n, 8) : 0;
+        for (size_t i_ = 0; i_ < a1_n; ++i_) fc_string_t_to_guest((a1) + i_, a1_g + x86b_gptr(i_ * 4));
         c.u32(a1_g);
         c.u32((uint32_t)a2);
         c.run(X86B_RET_NONE);

@@ -186,6 +186,8 @@ def transition(g, m, cl, dest, result):
         deadline = time.monotonic() + 8
         while time.monotonic() < deadline:
             here = g.state(timeout=240)
+            # The console lines a state poll read (a destination's Spawn Server line can land there).
+            lines += here["lines"] if here else []
             if here and here["map"] != m:
                 state = g.wait_map(cl["to"], timeout=200, collect=lines)
                 break
@@ -218,6 +220,34 @@ def prepare(g, m, result):
     (g.mod / "save" / f"x86b_{m}.sav").unlink(missing_ok=True)
     lines += g.send(f"save x86b_{m}")
     result["save_bytes"] = wait_save(g, f"x86b_{m}", lines)
+
+
+def fresh_load(g, m, out):
+    """Load the save an earlier tour made of m, in this (another) process."""
+    dest = out / m
+    result = dict(map=m, log={})
+    earlier = json.loads((dest / "result.json").read_text()) if (dest / "result.json").exists() else {}
+    saved = earlier.get("before_save")
+    try:
+        if not saved or not earlier.get("save_bytes") or not (g.mod / "save" / f"x86b_{m}.sav").exists():
+            result["error"] = "no save from an earlier tour"
+            return
+        lines = result["log"].setdefault("load_save", [])
+        state, restored = load_save(g, f"x86b_{m}", m, saved, lines)
+        lines += g.run(6)
+        later = g.state()
+        result.update(after_load=public(state), restored=restored, after_load_later=public(later),
+                      alive=bool(later and later.get("hp", 0) > 0))
+        g.shot(f"{m}_fresh", dest / "fresh_loaded.jpg")
+        result["completed"] = True
+    except (GameDied, GameHung) as e:
+        result["failure"] = f"{type(e).__name__}: {e}"
+        result["failure_lines"] = getattr(e, "lines", [])[-80:]
+        raise
+    finally:
+        (dest / "fresh_load.json").write_text(json.dumps(result, indent=1))
+        note(f"{m}: fresh-process load restored={result.get('restored')}", result.get("error") or
+             result.get("failure", "")[:600])
 
 
 def test_map(g, m, out, transitions, only=None):
@@ -258,6 +288,8 @@ def main():
     parser.add_argument("--per-session", type=int, default=3)
     parser.add_argument("--transitions-only", action="store_true",
                         help="map arguments may be MAP or MAP:DESTINATION[,DESTINATION]; writes transitions.json")
+    parser.add_argument("--fresh-load", action="store_true",
+                        help="load the saves an earlier tour made, each in a process that did not make it")
     parser.add_argument("maps", nargs="*", help="map names (default: all, in campaign order)")
     args = parser.parse_args()
     queue = args.maps or bsp.ORDER
@@ -272,7 +304,9 @@ def main():
                 g.send(timeout=240)
                 for m in batch:
                     done += 1
-                    if args.transitions_only:
+                    if args.fresh_load:
+                        fresh_load(g, m, args.out)
+                    elif args.transitions_only:
                         name, _, targets = m.partition(":")
                         test_map(g, name, args.out, True, [t for t in targets.split(",") if t])
                     else:

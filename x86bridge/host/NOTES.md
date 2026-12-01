@@ -159,8 +159,15 @@ which the shader API searches first. Mapbase's own code reads `sdk_*` and
 The Shader Editor (`shadereditor_2013.dll`) is never loaded by RTBR's client. Inventory,
 details and the comparison with `x86bridge-run`: [../docs/rtbr-shaders.md](../docs/rtbr-shaders.md).
 
+## Map tests
+
+`runner/maptest` drives this path with `MAPTEST_NATIVE=1` (stage from `stage_native.py`):
+`chain.py` plays the whole campaign in one process, `tour.py` every map (shots, save and
+load, every changelevel), `tour.py --fresh-load` loads each tour save in a process that did
+not make it. Results: [../docs/rtbr-native-map-status.md](../docs/rtbr-native-map-status.md).
+`MAPTEST_LLDB=1` (with `MAPTEST_LLDB_PRE` breakpoints and `MAPTEST_LLDB_CMDS` for the stop)
+runs the game under lldb; a host fault prints registers and the vtable each one points at.
+
 ## Next
 
-- The campaign beyond the first transition.
-- Frame rate: the hot crossings (see the adapters doc) under a quiet machine.
-- `x86bridge-run` remains the path for whole-campaign play until then.
+- See the open list in [../docs/rtbr-native-map-status.md](../docs/rtbr-native-map-status.md).

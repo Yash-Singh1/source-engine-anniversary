@@ -1,6 +1,6 @@
 interfaces bridged: 180 (g2h 125, h2g 107)
-g2h: 3657 methods: auto 2780, heuristic 256, annotated 501, unsupported 72, dtor 48
-h2g: 1647 methods: auto 1328, heuristic 124, annotated 136, unsupported 56, host-only 3
+g2h: 3657 methods: auto 2780, heuristic 254, annotated 503, unsupported 72, dtor 48
+h2g: 1647 methods: auto 1328, heuristic 122, annotated 138, unsupported 56, host-only 3
 top unsupported reasons:
      37  mesh lock buffers need window storage
       6  uninstantiated template CUtlVector<ICollideable *>

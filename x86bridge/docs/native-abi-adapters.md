@@ -260,8 +260,9 @@ iface <Name> dir=g2h|h2g|both|none        override the direction closure
              factory  iface [type=X]  iface_by_name name=<param>  handle domain=<d>  int  skip
              unsupported reason="..."   string kept=1 (h2g: an interned window copy the guest may keep)
              kv mode=in|inout|own  typed [out=1]
-             out (a field-copied record the callee fills: plain fields cross both ways,
-                  pointer fields go in as null and come back only when the callee set them)
+             out [count=] (a field-copied record the callee fills: plain fields cross both
+                  ways, pointer fields go in as null and come back only when the callee set
+                  them; with count, an array of them)   records count= (an array of them)
     method-level: unsupported reason=..., retire param=<name|#index|this>,
                   custom name=<fn> [dir=h2g]
 ```

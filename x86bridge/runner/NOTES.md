@@ -164,6 +164,14 @@ x86bridge/runner/maptest/analyze.py --assets     # missing files against every s
 x86bridge/runner/maptest/report.py               # status lines and chapter contact sheets
 ```
 
+`MAPTEST_NATIVE=1` runs the same tools on the native engine with the mod's DLLs in
+process (`../host/run_native.py -x86bridge_inprocess`, stage `MAPTEST_NATIVE_STAGE`,
+default `/Volumes/Storage/sco/scratch-native-abi/stage` from `../host/stage_native.py`).
+The session holds the game lock and tells `run_native.py` so (`X86B_GAME_LOCK_HELD=1`);
+a hang kills the whole process group. `tour.py --fresh-load` loads each map's save from
+an earlier tour in a process that did not make it. The native report is
+`../docs/rtbr-native-map-status.md`.
+
 Driver rules that matter: `sv_cheats` is re-asserted after every load; a refused
 changelevel latches its trigger, so each attempt starts from a save; a noclip
 player does not touch a changelevel; an input outside the trigger_transition
