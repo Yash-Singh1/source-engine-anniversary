@@ -54,7 +54,30 @@ static bool guest_read(x86b_gptr g, void *out, size_t size) {
 // vftable[-1] -> CompleteObjectLocator { sig, offset, cdOffset, pTypeDescriptor, pClassDescriptor }
 // ClassHierarchyDescriptor { sig, attributes, numBaseClasses, pBaseClassArray }
 // BaseClassDescriptor { pTypeDescriptor, ... }; TypeDescriptor { pVFTable, spare, name[] }
-static std::vector<std::string> guest_rtti_bases(x86b_gptr object) {
+// Per vftable, since the class behind a vftable never changes: the lookup symbolizes each
+// RTTI pointer (to read only module memory), which is too slow for every proxy made or
+// replaced (stack trace filters and enumerators reuse their addresses with other classes).
+static const std::vector<std::string> &guest_rtti_bases(x86b_gptr object);
+static std::vector<std::string> guest_rtti_bases_uncached(x86b_gptr vtable_holder);
+
+static const std::vector<std::string> &guest_rtti_bases(x86b_gptr object) {
+    static const std::vector<std::string> none;
+    static std::shared_mutex lock;
+    static std::unordered_map<uint32_t, std::vector<std::string>> cache; // vftable -> names (stable nodes)
+    x86b_gptr vtable = 0;
+    if (!guest_read(object, &vtable, 4) || !vtable) return none;
+    {
+        std::shared_lock read(lock);
+        auto it = cache.find(vtable);
+        if (it != cache.end()) return it->second;
+    }
+    std::vector<std::string> names = guest_rtti_bases_uncached(object);
+    if (names.empty()) return none; // not a vftable in a module: nothing to remember
+    std::unique_lock write(lock);
+    return cache.emplace(vtable, std::move(names)).first->second;
+}
+
+static std::vector<std::string> guest_rtti_bases_uncached(x86b_gptr object) {
     std::vector<std::string> names;
     // Every RTTI record lives inside a loaded module image; read nothing else.
     auto in_module = [](x86b_gptr g) {
@@ -408,7 +431,7 @@ static const IfaceInfo *most_derived(x86b_gptr guest, const IfaceInfo *iface, ui
     const IfaceInfo *best = nullptr;
     *offset = 0;
     // The complete object's RTTI sits behind any of its vfptrs; this one is iface's.
-    const std::vector<std::string> bases = guest_rtti_bases(guest);
+    const std::vector<std::string> &bases = guest_rtti_bases(guest);
     if (bases.empty()) return nullptr;
     for (size_t i = 0; i < g_all_iface_count; ++i) {
         const IfaceInfo *info = g_all_ifaces[i];
@@ -478,7 +501,7 @@ static void *find_live_host(x86b_gptr guest, const IfaceInfo *iface) {
     // read is a system call, too slow for every crossing).
     const uint32_t vfptr = *static_cast<const uint32_t *>(x86b_host(guest));
     if (vfptr == made.vfptr || !vfptr) return h;
-    const auto bases = guest_rtti_bases(guest);
+    const auto &bases = guest_rtti_bases(guest);
     // A proxy made for an address without RTTI (an uninitialized pointer that crossed) is not
     // kept for the object of a known class that appears there later: it was made as whatever
     // interface that crossing named, possibly far less derived than the object.
