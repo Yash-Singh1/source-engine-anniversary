@@ -322,7 +322,21 @@ void fc_fluidparams_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 44, H + 48, 1);
     memcpy(G + 48, H + 52, 4);
 }
-// physsaveparams_t: physsaveparams_t::pSave: polymorphic ISave is not bridged
+// physsaveparams_t: guest 12 bytes, host 24 bytes
+void fc_physsaveparams_t_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    { uint32_t v; memcpy(&v, G + 0, 4); void *p = (void *)xb::to_host<::ISave>(v, IF_ISave); memcpy(H + 0, &p, sizeof(p)); }
+    { uint32_t v; memcpy(&v, G + 4, 4); void *p = xb::opaque_to_host(v, nullptr); memcpy(H + 8, &p, sizeof(p)); }
+    memcpy(H + 16, G + 8, 4);
+}
+void fc_physsaveparams_t_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    { const void *p; memcpy(&p, H + 0, sizeof(p)); uint32_t v = xb::to_guest((::ISave *)p, IF_ISave); memcpy(G + 0, &v, 4); }
+    { const void *p; memcpy(&p, H + 8, sizeof(p)); uint32_t v = xb::opaque_to_guest(p, nullptr); memcpy(G + 4, &v, 4); }
+    memcpy(G + 8, H + 16, 4);
+}
 // physprerestoreparams_t: guest 12 bytes, host 24 bytes
 void fc_physprerestoreparams_t_to_host(x86b_gptr g, void *h) {
     auto *G = static_cast<const char *>(x86b_host(g));
@@ -338,7 +352,7 @@ void fc_physprerestoreparams_t_to_guest(const void *h, x86b_gptr g) {
     { const void *p; memcpy(&p, H + 8, sizeof(p)); uint32_t v = xb::opaque_to_guest(p, nullptr); memcpy(G + 4, &v, 4); }
     { const void *p; memcpy(&p, H + 16, sizeof(p)); uint32_t v = xb::opaque_to_guest(p, nullptr); memcpy(G + 8, &v, 4); }
 }
-// physrestoreparams_t: physrestoreparams_t::pRestore: polymorphic IRestore is not bridged
+// physrestoreparams_t: physrestoreparams_t::ppObject (void **) cannot be converted
 // CBotCmd: CBotCmd has virtual functions
 // LoaderJob_t: guest 40 bytes, host 64 bytes
 void fc_LoaderJob_t_to_host(x86b_gptr g, void *h) {
@@ -379,6 +393,21 @@ void fc_string_t_to_guest(const void *h, x86b_gptr g) {
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     { const void *p; memcpy(&p, H + 0, sizeof(p)); uint32_t v = (p ? (x86b_guest(p) ? x86b_guest(p) : xb::intern((const char *)p)) : 0); memcpy(G + 0, &v, 4); }
+}
+// SaveRestoreFieldInfo_t: guest 12 bytes, host 24 bytes
+void fc_SaveRestoreFieldInfo_t_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    { uint32_t v; memcpy(&v, G + 0, 4); void *p = xb::opaque_to_host(v, nullptr); memcpy(H + 0, &p, sizeof(p)); }
+    { uint32_t v; memcpy(&v, G + 4, 4); void *p = xb::opaque_to_host(v, nullptr); memcpy(H + 8, &p, sizeof(p)); }
+    { uint32_t v; memcpy(&v, G + 8, 4); void *p = xb::mirror_to_host(v, XB_TYPE("typedescription_t")); memcpy(H + 16, &p, sizeof(p)); }
+}
+void fc_SaveRestoreFieldInfo_t_to_guest(const void *h, x86b_gptr g) {
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    { const void *p; memcpy(&p, H + 0, sizeof(p)); uint32_t v = xb::opaque_to_guest(p, nullptr); memcpy(G + 0, &v, 4); }
+    { const void *p; memcpy(&p, H + 8, sizeof(p)); uint32_t v = xb::opaque_to_guest(p, nullptr); memcpy(G + 4, &v, 4); }
+    { const void *p; memcpy(&p, H + 16, sizeof(p)); uint32_t v = xb::mirror_to_guest(p, XB_TYPE("typedescription_t")); memcpy(G + 8, &v, 4); }
 }
 // CSoundParametersInternal: template sound_interval_t<float16_with_assign>
 // studiohwdata_t: guest 16 bytes, host 24 bytes

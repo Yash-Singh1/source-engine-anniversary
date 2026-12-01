@@ -12,6 +12,645 @@
 
 namespace xbgen {
 
+// ==== IRestore (h2g) ========================================
+struct HP_IRestore final : public ::IRestore, public xb::HostProxy {
+    explicit HP_IRestore(x86b_gptr g) : xb::HostProxy(g, &IF_IRestore) {}
+    ~HP_IRestore() override { host_proxy_destroyed(this, 0, 38); }
+    auto GetReadPos() const -> int override {
+        xb::Call c(this, 0, 0, "IRestore::GetReadPos", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto SetReadPos(int a0) -> void override {
+        xb::Call c(this, 0, 1, "IRestore::SetReadPos", false);
+        c.u32((uint32_t)a0);
+        c.run(X86B_RET_NONE);
+    }
+    auto ReadAll(void * a0, datamap_t * a1) -> int override {
+        return xbsdk::restore_read_all(static_cast<const xb::HostProxy *>(this), 0, 2, "IRestore::ReadAll", a0, a1);
+    }
+    auto ReadFields(const char * a0, void * a1, datamap_t * a2, typedescription_t * a3, int a4) -> int override {
+        return xbsdk::restore_read_fields(static_cast<const xb::HostProxy *>(this), 0, 3, "IRestore::ReadFields", a0, a1, a2, a3, a4);
+    }
+    auto EmptyFields(void * a0, typedescription_t * a1, int a2) -> void override {
+        xb::Call c(this, 0, 4, "IRestore::EmptyFields", false);
+        c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
+        c.u32(c.mirror((const void *)a1, XB_TYPE("typedescription_t")));
+        c.u32((uint32_t)a2);
+        c.run(X86B_RET_NONE);
+    }
+    auto StartBlock(SaveRestoreRecordHeader_t * a0) -> void override {
+        xb::Call c(this, 0, 7, "IRestore::StartBlock", false);
+        c.ptr(c.inout((void *)a0, sizeof(SaveRestoreRecordHeader_t) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto StartBlock(char * a0) -> void override {
+        xb::h2g_unsupported("IRestore", "StartBlock", "param 0 szBlockName (char *): char * without a size parameter needs an annotation", __builtin_return_address(0));
+        return xb::Zero<void>::get();
+    }
+    auto StartBlock() -> void override {
+        xb::Call c(this, 0, 5, "IRestore::StartBlock", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto EndBlock() -> void override {
+        xb::Call c(this, 0, 8, "IRestore::EndBlock", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto ReadHeader(SaveRestoreRecordHeader_t * a0) -> void override {
+        xb::Call c(this, 0, 9, "IRestore::ReadHeader", false);
+        c.ptr(c.inout((void *)a0, sizeof(SaveRestoreRecordHeader_t) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto SkipHeader() -> int override {
+        xb::Call c(this, 0, 10, "IRestore::SkipHeader", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto StringFromHeaderSymbol(int a0) -> const char * override {
+        xb::Call c(this, 0, 11, "IRestore::StringFromHeaderSymbol", false);
+        c.u32((uint32_t)a0);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (const char *)xb::gptr<const char>(r.u32);
+    }
+    auto ReadShort() -> short override {
+        xb::Call c(this, 0, 13, "IRestore::ReadShort", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (short)((int16_t)(r.u32));
+    }
+    auto ReadShort(short * a0, int a1, int a2) -> int override {
+        xb::Call c(this, 0, 12, "IRestore::ReadShort", false);
+        c.ptr(c.inout((void *)a0, sizeof(short) * (size_t)(a1)));
+        c.u32((uint32_t)a1);
+        c.u32((uint32_t)a2);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto ReadInt(int * a0, int a1, int a2) -> int override {
+        xb::Call c(this, 0, 15, "IRestore::ReadInt", false);
+        c.ptr(c.inout((void *)a0, sizeof(int) * (size_t)(a1)));
+        c.u32((uint32_t)a1);
+        c.u32((uint32_t)a2);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto ReadInt() -> int override {
+        xb::Call c(this, 0, 14, "IRestore::ReadInt", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto ReadBool(bool * a0, int a1, int a2) -> int override {
+        xb::Call c(this, 0, 16, "IRestore::ReadBool", false);
+        c.ptr(c.inout((void *)a0, sizeof(bool) * (size_t)(a1)));
+        c.u32((uint32_t)a1);
+        c.u32((uint32_t)a2);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto ReadFloat(float * a0, int a1, int a2) -> int override {
+        xb::Call c(this, 0, 17, "IRestore::ReadFloat", false);
+        c.ptr(c.inout((void *)a0, sizeof(float) * (size_t)(a1)));
+        c.u32((uint32_t)a1);
+        c.u32((uint32_t)a2);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto ReadData(char * a0, int a1, int a2) -> int override {
+        xb::Call c(this, 0, 18, "IRestore::ReadData", false);
+        c.ptr(c.inout((void *)a0, (a0 && (a1) > 0) ? (size_t)(a1) : 0));
+        c.u32((uint32_t)a1);
+        c.u32((uint32_t)a2);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto ReadString(char * a0, int a1, int a2) -> void override {
+        xb::Call c(this, 0, 20, "IRestore::ReadString", false);
+        c.ptr(c.inout((void *)a0, (a0 && (a1) > 0) ? (size_t)(a1) : 0));
+        c.u32((uint32_t)a1);
+        c.u32((uint32_t)a2);
+        c.run(X86B_RET_NONE);
+    }
+    auto ReadString(string_t * a0, int a1, int a2) -> int override {
+        xb::Call c(this, 0, 19, "IRestore::ReadString", false);
+        x86b_gptr a0_g = a0 ? xb::Scratch::alloc(4, 8) : 0;
+        if (a0_g) fc_string_t_to_guest(a0, a0_g);
+        c.u32(a0_g);
+        c.u32((uint32_t)a1);
+        c.u32((uint32_t)a2);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        if (a0_g) fc_string_t_to_host(a0_g, const_cast<string_t *>(a0));
+        return (int)((int32_t)(r.u32));
+    }
+    auto ReadVector(Vector * a0) -> int override {
+        xb::Call c(this, 0, 22, "IRestore::ReadVector", false);
+        c.ptr(c.inout((void *)a0, sizeof(Vector) * (size_t)(1)));
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto ReadVector(Vector * a0, int a1, int a2) -> int override {
+        xb::Call c(this, 0, 21, "IRestore::ReadVector", false);
+        c.ptr(c.inout((void *)a0, sizeof(Vector) * (size_t)(a1)));
+        c.u32((uint32_t)a1);
+        c.u32((uint32_t)a2);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto ReadQuaternion(Quaternion * a0) -> int override {
+        xb::Call c(this, 0, 24, "IRestore::ReadQuaternion", false);
+        c.ptr(c.inout((void *)a0, sizeof(Quaternion) * (size_t)(1)));
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto ReadQuaternion(Quaternion * a0, int a1, int a2) -> int override {
+        xb::Call c(this, 0, 23, "IRestore::ReadQuaternion", false);
+        c.ptr(c.inout((void *)a0, sizeof(Quaternion) * (size_t)(a1)));
+        c.u32((uint32_t)a1);
+        c.u32((uint32_t)a2);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto ReadTime(float * a0, int a1, int a2) -> int override {
+        xb::Call c(this, 0, 25, "IRestore::ReadTime", false);
+        c.ptr(c.inout((void *)a0, sizeof(float) * (size_t)(a1)));
+        c.u32((uint32_t)a1);
+        c.u32((uint32_t)a2);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto ReadTick(int * a0, int a1, int a2) -> int override {
+        xb::Call c(this, 0, 26, "IRestore::ReadTick", false);
+        c.ptr(c.inout((void *)a0, sizeof(int) * (size_t)(a1)));
+        c.u32((uint32_t)a1);
+        c.u32((uint32_t)a2);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto ReadPositionVector(Vector * a0) -> int override {
+        xb::Call c(this, 0, 28, "IRestore::ReadPositionVector", false);
+        c.ptr(c.inout((void *)a0, sizeof(Vector) * (size_t)(1)));
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto ReadPositionVector(Vector * a0, int a1, int a2) -> int override {
+        xb::Call c(this, 0, 27, "IRestore::ReadPositionVector", false);
+        c.ptr(c.inout((void *)a0, sizeof(Vector) * (size_t)(a1)));
+        c.u32((uint32_t)a1);
+        c.u32((uint32_t)a2);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto ReadFunction(datamap_t * a0, inputfunc_t ** a1, int a2, int a3) -> int override {
+        xb::h2g_unsupported("IRestore", "ReadFunction", "param 1 pValue (inputfunc_t **): pointer to pointer inputfunc_t ** needs an annotation", __builtin_return_address(0));
+        return xb::Zero<int>::get();
+    }
+    auto ReadEntityPtr(CBaseEntity ** a0, int a1, int a2) -> int override {
+        xb::Call c(this, 0, 30, "IRestore::ReadEntityPtr", false);
+        size_t a0_n = a0 ? (size_t)(a1) : 0;
+        x86b_gptr a0_g = a0_n ? xb::Scratch::alloc(4 * a0_n, 4) : 0;
+        for (size_t i_ = 0; i_ < a0_n; ++i_) xb::gptr<uint32_t>(a0_g)[i_] = xb::opaque_to_guest((const void *)((a0)[i_]), XB_TYPE("CBaseEntity"));
+        c.u32(a0_g);
+        c.u32((uint32_t)a1);
+        c.u32((uint32_t)a2);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        for (size_t i_ = 0; i_ < a0_n; ++i_) (a0)[i_] = (xb_id<CBaseEntity *>)xb::opaque_to_host(xb::gptr<uint32_t>(a0_g)[i_], XB_TYPE("CBaseEntity"));
+        return (int)((int32_t)(r.u32));
+    }
+    auto ReadEdictPtr(edict_t ** a0, int a1, int a2) -> int override {
+        xb::h2g_unsupported("IRestore", "ReadEdictPtr", "param 0 ppEdict (edict_t **): array of mirrored edict_t pointers", __builtin_return_address(0));
+        return xb::Zero<int>::get();
+    }
+    auto ReadEHandle(EHANDLE * a0, int a1, int a2) -> int override {
+        xb::h2g_unsupported("IRestore", "ReadEHandle", "param 0 pEHandle (EHANDLE *): uninstantiated template CHandle<CBaseEntity>", __builtin_return_address(0));
+        return xb::Zero<int>::get();
+    }
+    auto ReadVMatrix(VMatrix * a0, int a1, int a2) -> int override {
+        xb::Call c(this, 0, 33, "IRestore::ReadVMatrix", false);
+        c.ptr(c.inout((void *)a0, sizeof(VMatrix) * (size_t)(a1)));
+        c.u32((uint32_t)a1);
+        c.u32((uint32_t)a2);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto ReadVMatrixWorldspace(VMatrix * a0, int a1, int a2) -> int override {
+        xb::Call c(this, 0, 34, "IRestore::ReadVMatrixWorldspace", false);
+        c.ptr(c.inout((void *)a0, sizeof(VMatrix) * (size_t)(a1)));
+        c.u32((uint32_t)a1);
+        c.u32((uint32_t)a2);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto ReadMatrix3x4Worldspace(matrix3x4_t * a0, int a1, int a2) -> int override {
+        xb::Call c(this, 0, 35, "IRestore::ReadMatrix3x4Worldspace", false);
+        c.ptr(c.inout((void *)a0, sizeof(matrix3x4_t) * (size_t)(a1)));
+        c.u32((uint32_t)a1);
+        c.u32((uint32_t)a2);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto GetPrecacheMode() -> bool override {
+        xb::Call c(this, 0, 36, "IRestore::GetPrecacheMode", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto GetGameSaveRestoreInfo() -> CGameSaveRestoreInfo * override {
+        xb::h2g_unsupported("IRestore", "GetGameSaveRestoreInfo", "return CGameSaveRestoreInfo *: returns a pointer to CGameSaveRestoreInfo (different layout)", __builtin_return_address(0));
+        return xb::Zero<CGameSaveRestoreInfo *>::get();
+    }
+};
+static void *make_host_IRestore(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IRestore(g); *base = p; return static_cast<::IRestore *>(p); }
+static void destroy_host_IRestore(xb::HostProxy *base) { delete static_cast<HP_IRestore *>(base); }
+static xb::IfaceState kState_IRestore;
+const xb::IfaceInfo IF_IRestore = {"IRestore", 4, 0, nullptr, make_host_IRestore, destroy_host_IRestore, 0, nullptr, &kState_IRestore};
+
+// ==== ISave (h2g) ========================================
+struct HP_ISave final : public ::ISave, public xb::HostProxy {
+    explicit HP_ISave(x86b_gptr g) : xb::HostProxy(g, &IF_ISave) {}
+    ~HP_ISave() override { host_proxy_destroyed(this, 0, 48); }
+    auto StartLogging(const char * a0) -> void override {
+        xb::Call c(this, 0, 0, "ISave::StartLogging", false);
+        c.ptr(c.str(a0));
+        c.run(X86B_RET_NONE);
+    }
+    auto EndLogging() -> void override {
+        xb::Call c(this, 0, 1, "ISave::EndLogging", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto IsAsync() -> bool override {
+        xb::Call c(this, 0, 2, "ISave::IsAsync", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto GetWritePos() const -> int override {
+        xb::Call c(this, 0, 3, "ISave::GetWritePos", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto SetWritePos(int a0) -> void override {
+        xb::Call c(this, 0, 4, "ISave::SetWritePos", false);
+        c.u32((uint32_t)a0);
+        c.run(X86B_RET_NONE);
+    }
+    auto WriteAll(const void * a0, datamap_t * a1) -> int override {
+        return xbsdk::save_write_all(static_cast<const xb::HostProxy *>(this), 0, 5, "ISave::WriteAll", a0, a1);
+    }
+    auto WriteFields(const char * a0, const void * a1, datamap_t * a2, typedescription_t * a3, int a4) -> int override {
+        return xbsdk::save_write_fields(static_cast<const xb::HostProxy *>(this), 0, 6, "ISave::WriteFields", a0, a1, a2, a3, a4);
+    }
+    auto StartBlock(const char * a0) -> void override {
+        xb::Call c(this, 0, 8, "ISave::StartBlock", false);
+        c.ptr(c.str(a0));
+        c.run(X86B_RET_NONE);
+    }
+    auto StartBlock() -> void override {
+        xb::Call c(this, 0, 7, "ISave::StartBlock", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto EndBlock() -> void override {
+        xb::Call c(this, 0, 9, "ISave::EndBlock", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto WriteShort(const short * a0, int a1) -> void override {
+        xb::Call c(this, 0, 11, "ISave::WriteShort", false);
+        c.ptr(c.in((const void *)a0, sizeof(const short) * (size_t)(a1)));
+        c.u32((uint32_t)a1);
+        c.run(X86B_RET_NONE);
+    }
+    auto WriteInt(const int * a0, int a1) -> void override {
+        xb::Call c(this, 0, 13, "ISave::WriteInt", false);
+        c.ptr(c.in((const void *)a0, sizeof(const int) * (size_t)(a1)));
+        c.u32((uint32_t)a1);
+        c.run(X86B_RET_NONE);
+    }
+    auto WriteBool(const bool * a0, int a1) -> void override {
+        xb::Call c(this, 0, 15, "ISave::WriteBool", false);
+        c.ptr(c.in((const void *)a0, sizeof(const bool) * (size_t)(a1)));
+        c.u32((uint32_t)a1);
+        c.run(X86B_RET_NONE);
+    }
+    auto WriteFloat(const float * a0, int a1) -> void override {
+        xb::Call c(this, 0, 17, "ISave::WriteFloat", false);
+        c.ptr(c.in((const void *)a0, sizeof(const float) * (size_t)(a1)));
+        c.u32((uint32_t)a1);
+        c.run(X86B_RET_NONE);
+    }
+    auto WriteData(const char * a0, int a1) -> void override {
+        xb::Call c(this, 0, 19, "ISave::WriteData", false);
+        c.ptr(c.str(a0));
+        c.u32((uint32_t)a1);
+        c.run(X86B_RET_NONE);
+    }
+    auto WriteString(const char * a0) -> void override {
+        xb::Call c(this, 0, 23, "ISave::WriteString", false);
+        c.ptr(c.str(a0));
+        c.run(X86B_RET_NONE);
+    }
+    auto WriteString(const string_t * a0, int a1) -> void override {
+        xb::Call c(this, 0, 22, "ISave::WriteString", false);
+        x86b_gptr a0_g = a0 ? xb::Scratch::alloc(4, 8) : 0;
+        if (a0_g) fc_string_t_to_guest(a0, a0_g);
+        c.u32(a0_g);
+        c.u32((uint32_t)a1);
+        c.run(X86B_RET_NONE);
+    }
+    auto WriteVector(const Vector & a0) -> void override {
+        xb::Call c(this, 0, 27, "ISave::WriteVector", false);
+        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto WriteVector(const Vector * a0, int a1) -> void override {
+        xb::Call c(this, 0, 26, "ISave::WriteVector", false);
+        c.ptr(c.in((const void *)a0, sizeof(const Vector) * (size_t)(a1)));
+        c.u32((uint32_t)a1);
+        c.run(X86B_RET_NONE);
+    }
+    auto WriteQuaternion(const Quaternion & a0) -> void override {
+        xb::Call c(this, 0, 31, "ISave::WriteQuaternion", false);
+        c.ptr(c.in((const void *)&a0, sizeof(const Quaternion) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto WriteQuaternion(const Quaternion * a0, int a1) -> void override {
+        xb::Call c(this, 0, 30, "ISave::WriteQuaternion", false);
+        c.ptr(c.in((const void *)a0, sizeof(const Quaternion) * (size_t)(a1)));
+        c.u32((uint32_t)a1);
+        c.run(X86B_RET_NONE);
+    }
+    auto WriteShort(const char * a0, const short * a1, int a2) -> void override {
+        xb::Call c(this, 0, 10, "ISave::WriteShort", false);
+        c.ptr(c.str(a0));
+        c.ptr(c.in((const void *)a1, sizeof(const short) * (size_t)(a2)));
+        c.u32((uint32_t)a2);
+        c.run(X86B_RET_NONE);
+    }
+    auto WriteInt(const char * a0, const int * a1, int a2) -> void override {
+        xb::Call c(this, 0, 12, "ISave::WriteInt", false);
+        c.ptr(c.str(a0));
+        c.ptr(c.in((const void *)a1, sizeof(const int) * (size_t)(a2)));
+        c.u32((uint32_t)a2);
+        c.run(X86B_RET_NONE);
+    }
+    auto WriteBool(const char * a0, const bool * a1, int a2) -> void override {
+        xb::Call c(this, 0, 14, "ISave::WriteBool", false);
+        c.ptr(c.str(a0));
+        c.ptr(c.in((const void *)a1, sizeof(const bool) * (size_t)(a2)));
+        c.u32((uint32_t)a2);
+        c.run(X86B_RET_NONE);
+    }
+    auto WriteFloat(const char * a0, const float * a1, int a2) -> void override {
+        xb::Call c(this, 0, 16, "ISave::WriteFloat", false);
+        c.ptr(c.str(a0));
+        c.ptr(c.in((const void *)a1, sizeof(const float) * (size_t)(a2)));
+        c.u32((uint32_t)a2);
+        c.run(X86B_RET_NONE);
+    }
+    auto WriteData(const char * a0, int a1, const char * a2) -> void override {
+        xb::Call c(this, 0, 18, "ISave::WriteData", false);
+        c.ptr(c.str(a0));
+        c.u32((uint32_t)a1);
+        c.ptr(c.str(a2));
+        c.run(X86B_RET_NONE);
+    }
+    auto WriteString(const char * a0, const char * a1) -> void override {
+        xb::Call c(this, 0, 21, "ISave::WriteString", false);
+        c.ptr(c.str(a0));
+        c.ptr(c.str(a1));
+        c.run(X86B_RET_NONE);
+    }
+    auto WriteString(const char * a0, const string_t * a1, int a2) -> void override {
+        xb::Call c(this, 0, 20, "ISave::WriteString", false);
+        c.ptr(c.str(a0));
+        x86b_gptr a1_g = a1 ? xb::Scratch::alloc(4, 8) : 0;
+        if (a1_g) fc_string_t_to_guest(a1, a1_g);
+        c.u32(a1_g);
+        c.u32((uint32_t)a2);
+        c.run(X86B_RET_NONE);
+    }
+    auto WriteVector(const char * a0, const Vector & a1) -> void override {
+        xb::Call c(this, 0, 25, "ISave::WriteVector", false);
+        c.ptr(c.str(a0));
+        c.ptr(c.in((const void *)&a1, sizeof(const Vector) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto WriteVector(const char * a0, const Vector * a1, int a2) -> void override {
+        xb::Call c(this, 0, 24, "ISave::WriteVector", false);
+        c.ptr(c.str(a0));
+        c.ptr(c.in((const void *)a1, sizeof(const Vector) * (size_t)(a2)));
+        c.u32((uint32_t)a2);
+        c.run(X86B_RET_NONE);
+    }
+    auto WriteQuaternion(const char * a0, const Quaternion & a1) -> void override {
+        xb::Call c(this, 0, 29, "ISave::WriteQuaternion", false);
+        c.ptr(c.str(a0));
+        c.ptr(c.in((const void *)&a1, sizeof(const Quaternion) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto WriteQuaternion(const char * a0, const Quaternion * a1, int a2) -> void override {
+        xb::Call c(this, 0, 28, "ISave::WriteQuaternion", false);
+        c.ptr(c.str(a0));
+        c.ptr(c.in((const void *)a1, sizeof(const Quaternion) * (size_t)(a2)));
+        c.u32((uint32_t)a2);
+        c.run(X86B_RET_NONE);
+    }
+    auto WriteTime(const char * a0, const float * a1, int a2) -> void override {
+        xb::Call c(this, 0, 33, "ISave::WriteTime", false);
+        c.ptr(c.str(a0));
+        c.ptr(c.in((const void *)a1, sizeof(const float) * (size_t)(a2)));
+        c.u32((uint32_t)a2);
+        c.run(X86B_RET_NONE);
+    }
+    auto WriteTick(const char * a0, const int * a1, int a2) -> void override {
+        xb::Call c(this, 0, 35, "ISave::WriteTick", false);
+        c.ptr(c.str(a0));
+        c.ptr(c.in((const void *)a1, sizeof(const int) * (size_t)(a2)));
+        c.u32((uint32_t)a2);
+        c.run(X86B_RET_NONE);
+    }
+    auto WritePositionVector(const char * a0, const Vector & a1) -> void override {
+        xb::Call c(this, 0, 39, "ISave::WritePositionVector", false);
+        c.ptr(c.str(a0));
+        c.ptr(c.in((const void *)&a1, sizeof(const Vector) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto WritePositionVector(const char * a0, const Vector * a1, int a2) -> void override {
+        xb::Call c(this, 0, 38, "ISave::WritePositionVector", false);
+        c.ptr(c.str(a0));
+        c.ptr(c.in((const void *)a1, sizeof(const Vector) * (size_t)(a2)));
+        c.u32((uint32_t)a2);
+        c.run(X86B_RET_NONE);
+    }
+    auto WriteFunction(datamap_t * a0, const char * a1, inputfunc_t ** a2, int a3) -> void override {
+        xb::h2g_unsupported("ISave", "WriteFunction", "param 2 value (inputfunc_t **): pointer to pointer inputfunc_t ** needs an annotation", __builtin_return_address(0));
+        return xb::Zero<void>::get();
+    }
+    auto WriteTime(const float * a0, int a1) -> void override {
+        xb::Call c(this, 0, 32, "ISave::WriteTime", false);
+        c.ptr(c.in((const void *)a0, sizeof(const float) * (size_t)(a1)));
+        c.u32((uint32_t)a1);
+        c.run(X86B_RET_NONE);
+    }
+    auto WriteTick(const int * a0, int a1) -> void override {
+        xb::Call c(this, 0, 34, "ISave::WriteTick", false);
+        c.ptr(c.in((const void *)a0, sizeof(const int) * (size_t)(a1)));
+        c.u32((uint32_t)a1);
+        c.run(X86B_RET_NONE);
+    }
+    auto WritePositionVector(const Vector & a0) -> void override {
+        xb::Call c(this, 0, 37, "ISave::WritePositionVector", false);
+        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto WritePositionVector(const Vector * a0, int a1) -> void override {
+        xb::Call c(this, 0, 36, "ISave::WritePositionVector", false);
+        c.ptr(c.in((const void *)a0, sizeof(const Vector) * (size_t)(a1)));
+        c.u32((uint32_t)a1);
+        c.run(X86B_RET_NONE);
+    }
+    auto WriteEntityPtr(const char * a0, CBaseEntity ** a1, int a2) -> void override {
+        xb::Call c(this, 0, 42, "ISave::WriteEntityPtr", false);
+        c.ptr(c.str(a0));
+        size_t a1_n = a1 ? (size_t)(a2) : 0;
+        x86b_gptr a1_g = a1_n ? xb::Scratch::alloc(4 * a1_n, 4) : 0;
+        for (size_t i_ = 0; i_ < a1_n; ++i_) xb::gptr<uint32_t>(a1_g)[i_] = xb::opaque_to_guest((const void *)((a1)[i_]), XB_TYPE("CBaseEntity"));
+        c.u32(a1_g);
+        c.u32((uint32_t)a2);
+        c.run(X86B_RET_NONE);
+        for (size_t i_ = 0; i_ < a1_n; ++i_) (a1)[i_] = (xb_id<CBaseEntity *>)xb::opaque_to_host(xb::gptr<uint32_t>(a1_g)[i_], XB_TYPE("CBaseEntity"));
+    }
+    auto WriteEdictPtr(const char * a0, edict_t ** a1, int a2) -> void override {
+        xb::h2g_unsupported("ISave", "WriteEdictPtr", "param 1 ppEdict (edict_t **): array of mirrored edict_t pointers", __builtin_return_address(0));
+        return xb::Zero<void>::get();
+    }
+    auto WriteEHandle(const char * a0, const EHANDLE * a1, int a2) -> void override {
+        xb::h2g_unsupported("ISave", "WriteEHandle", "param 1 pEHandle (const EHANDLE *): uninstantiated template CHandle<CBaseEntity>", __builtin_return_address(0));
+        return xb::Zero<void>::get();
+    }
+    auto WriteEntityPtr(CBaseEntity ** a0, int a1) -> void override {
+        xb::Call c(this, 0, 41, "ISave::WriteEntityPtr", false);
+        size_t a0_n = a0 ? (size_t)(a1) : 0;
+        x86b_gptr a0_g = a0_n ? xb::Scratch::alloc(4 * a0_n, 4) : 0;
+        for (size_t i_ = 0; i_ < a0_n; ++i_) xb::gptr<uint32_t>(a0_g)[i_] = xb::opaque_to_guest((const void *)((a0)[i_]), XB_TYPE("CBaseEntity"));
+        c.u32(a0_g);
+        c.u32((uint32_t)a1);
+        c.run(X86B_RET_NONE);
+        for (size_t i_ = 0; i_ < a0_n; ++i_) (a0)[i_] = (xb_id<CBaseEntity *>)xb::opaque_to_host(xb::gptr<uint32_t>(a0_g)[i_], XB_TYPE("CBaseEntity"));
+    }
+    auto WriteEdictPtr(edict_t ** a0, int a1) -> void override {
+        xb::h2g_unsupported("ISave", "WriteEdictPtr", "param 0 ppEdict (edict_t **): array of mirrored edict_t pointers", __builtin_return_address(0));
+        return xb::Zero<void>::get();
+    }
+    auto WriteEHandle(const EHANDLE * a0, int a1) -> void override {
+        xb::h2g_unsupported("ISave", "WriteEHandle", "param 0 pEHandle (const EHANDLE *): uninstantiated template CHandle<CBaseEntity>", __builtin_return_address(0));
+        return xb::Zero<void>::get();
+    }
+    auto GetGameSaveRestoreInfo() -> CGameSaveRestoreInfo * override {
+        xb::h2g_unsupported("ISave", "GetGameSaveRestoreInfo", "return CGameSaveRestoreInfo *: returns a pointer to CGameSaveRestoreInfo (different layout)", __builtin_return_address(0));
+        return xb::Zero<CGameSaveRestoreInfo *>::get();
+    }
+};
+static void *make_host_ISave(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_ISave(g); *base = p; return static_cast<::ISave *>(p); }
+static void destroy_host_ISave(xb::HostProxy *base) { delete static_cast<HP_ISave *>(base); }
+static xb::IfaceState kState_ISave;
+const xb::IfaceInfo IF_ISave = {"ISave", 4, 0, nullptr, make_host_ISave, destroy_host_ISave, 0, nullptr, &kState_ISave};
+
+// ==== ISaveRestoreOps (g2h) ========================================
+static uint32_t g2h_ISaveRestoreOps_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISaveRestoreOps>(t, 0, "ISaveRestoreOps::Save", false);
+    if (!self) return xb::bad_this(t, "ISaveRestoreOps::Save", 8, xb::RET_NONE);
+    alignas(16) unsigned char p0_raw[sizeof(SaveRestoreFieldInfo_t)] = {};
+    auto *p0_h = reinterpret_cast<SaveRestoreFieldInfo_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_SaveRestoreFieldInfo_t_to_host(p0_g, p0_h);
+    auto *p1 = xb::to_host<::ISave>(xb::arg(t, 1), IF_ISave);
+    XB_TRY
+        static_cast<::ISaveRestoreOps *>(self)->Save(*p0_h, p1);
+    XB_CATCH(t, "ISaveRestoreOps::Save")
+    return 8;
+}
+static uint32_t g2h_ISaveRestoreOps_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISaveRestoreOps>(t, 0, "ISaveRestoreOps::Restore", false);
+    if (!self) return xb::bad_this(t, "ISaveRestoreOps::Restore", 8, xb::RET_NONE);
+    alignas(16) unsigned char p0_raw[sizeof(SaveRestoreFieldInfo_t)] = {};
+    auto *p0_h = reinterpret_cast<SaveRestoreFieldInfo_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_SaveRestoreFieldInfo_t_to_host(p0_g, p0_h);
+    auto *p1 = xb::to_host<::IRestore>(xb::arg(t, 1), IF_IRestore);
+    XB_TRY
+        static_cast<::ISaveRestoreOps *>(self)->Restore(*p0_h, p1);
+    XB_CATCH(t, "ISaveRestoreOps::Restore")
+    return 8;
+}
+static uint32_t g2h_ISaveRestoreOps_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISaveRestoreOps>(t, 0, "ISaveRestoreOps::IsEmpty", false);
+    if (!self) return xb::bad_this(t, "ISaveRestoreOps::IsEmpty", 4, xb::RET_U32);
+    alignas(16) unsigned char p0_raw[sizeof(SaveRestoreFieldInfo_t)] = {};
+    auto *p0_h = reinterpret_cast<SaveRestoreFieldInfo_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_SaveRestoreFieldInfo_t_to_host(p0_g, p0_h);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ISaveRestoreOps *>(self)->IsEmpty(*p0_h)) ? 1u : 0u);
+    XB_CATCH(t, "ISaveRestoreOps::IsEmpty")
+    return 4;
+}
+static uint32_t g2h_ISaveRestoreOps_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISaveRestoreOps>(t, 0, "ISaveRestoreOps::MakeEmpty", false);
+    if (!self) return xb::bad_this(t, "ISaveRestoreOps::MakeEmpty", 4, xb::RET_NONE);
+    alignas(16) unsigned char p0_raw[sizeof(SaveRestoreFieldInfo_t)] = {};
+    auto *p0_h = reinterpret_cast<SaveRestoreFieldInfo_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_SaveRestoreFieldInfo_t_to_host(p0_g, p0_h);
+    XB_TRY
+        static_cast<::ISaveRestoreOps *>(self)->MakeEmpty(*p0_h);
+    XB_CATCH(t, "ISaveRestoreOps::MakeEmpty")
+    return 4;
+}
+static uint32_t g2h_ISaveRestoreOps_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISaveRestoreOps>(t, 0, "ISaveRestoreOps::Parse", false);
+    if (!self) return xb::bad_this(t, "ISaveRestoreOps::Parse", 8, xb::RET_U32);
+    alignas(16) unsigned char p0_raw[sizeof(SaveRestoreFieldInfo_t)] = {};
+    auto *p0_h = reinterpret_cast<SaveRestoreFieldInfo_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_SaveRestoreFieldInfo_t_to_host(p0_g, p0_h);
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ISaveRestoreOps *>(self)->Parse(*p0_h, (const char *)p1)) ? 1u : 0u);
+    XB_CATCH(t, "ISaveRestoreOps::Parse")
+    return 8;
+}
+static const xb::GuestSlot kSlots_ISaveRestoreOps_0[] = {
+    {g2h_ISaveRestoreOps_0_0, nullptr, "ISaveRestoreOps::Save"},
+    {g2h_ISaveRestoreOps_0_1, nullptr, "ISaveRestoreOps::Restore"},
+    {g2h_ISaveRestoreOps_0_2, nullptr, "ISaveRestoreOps::IsEmpty"},
+    {g2h_ISaveRestoreOps_0_3, nullptr, "ISaveRestoreOps::MakeEmpty"},
+    {g2h_ISaveRestoreOps_0_4, nullptr, "ISaveRestoreOps::Parse"},
+};
+static const xb::GuestVTable kVT_ISaveRestoreOps[] = {{0, 5, kSlots_ISaveRestoreOps_0}};
+static xb::IfaceState kState_ISaveRestoreOps;
+const xb::IfaceInfo IF_ISaveRestoreOps = {"ISaveRestoreOps", 4, 1, kVT_ISaveRestoreOps, nullptr, nullptr, 0, nullptr, &kState_ISaveRestoreOps};
+
 // ==== ISceneFileCache (g2h) ========================================
 static uint32_t g2h_ISceneFileCache_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::ISceneFileCache>(t, 0, "ISceneFileCache::Connect", false);
@@ -402,7 +1041,7 @@ struct HP_IServerGameClients final : public ::IServerGameClients, public xb::Hos
     }
     auto ClientConnect(edict_t * a0, const char * a1, const char * a2, char * a3, int a4) -> bool override {
         xb::Call c(this, 0, 1, "IServerGameClients::ClientConnect", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
         c.ptr(c.str(a1));
         c.ptr(c.str(a2));
         c.ptr(c.inout((void *)a3, (a3 && (a4) > 0) ? (size_t)(a4) : 0));
@@ -413,24 +1052,24 @@ struct HP_IServerGameClients final : public ::IServerGameClients, public xb::Hos
     }
     auto ClientActive(edict_t * a0, bool a1) -> void override {
         xb::Call c(this, 0, 2, "IServerGameClients::ClientActive", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
         c.u32(a1 ? 1u : 0u);
         c.run(X86B_RET_NONE);
     }
     auto ClientDisconnect(edict_t * a0) -> void override {
         xb::Call c(this, 0, 3, "IServerGameClients::ClientDisconnect", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
         c.run(X86B_RET_NONE);
     }
     auto ClientPutInServer(edict_t * a0, const char * a1) -> void override {
         xb::Call c(this, 0, 4, "IServerGameClients::ClientPutInServer", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
         c.ptr(c.str(a1));
         c.run(X86B_RET_NONE);
     }
     auto ClientCommand(edict_t * a0, const CCommand & a1) -> void override {
         xb::Call c(this, 0, 5, "IServerGameClients::ClientCommand", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
         c.u32(xbsdk::ccommand_to_guest(c, const_cast<CCommand *>(&a1)));
         c.run(X86B_RET_NONE);
     }
@@ -441,20 +1080,20 @@ struct HP_IServerGameClients final : public ::IServerGameClients, public xb::Hos
     }
     auto ClientSettingsChanged(edict_t * a0) -> void override {
         xb::Call c(this, 0, 7, "IServerGameClients::ClientSettingsChanged", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
         c.run(X86B_RET_NONE);
     }
     auto ClientSetupVisibility(edict_t * a0, edict_t * a1, unsigned char * a2, int a3) -> void override {
         xb::Call c(this, 0, 8, "IServerGameClients::ClientSetupVisibility", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
-        c.u32(xb::mirror_to_guest((const void *)a1, XB_TYPE("edict_t")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
+        c.u32(c.mirror((const void *)a1, XB_TYPE("edict_t")));
         c.ptr(c.inout((void *)a2, sizeof(unsigned char) * (size_t)(a3)));
         c.u32((uint32_t)a3);
         c.run(X86B_RET_NONE);
     }
     auto ProcessUsercmds(edict_t * a0, bf_read * a1, int a2, int a3, int a4, bool a5, bool a6) -> float override {
         xb::Call c(this, 0, 9, "IServerGameClients::ProcessUsercmds", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
         c.u32(xbsdk::bfread_to_guest(c, const_cast<bf_read *>(a1)));
         c.u32((uint32_t)a2);
         c.u32((uint32_t)a3);
@@ -471,20 +1110,20 @@ struct HP_IServerGameClients final : public ::IServerGameClients, public xb::Hos
     }
     auto GetPlayerState(edict_t * a0) -> CPlayerState * override {
         xb::Call c(this, 0, 11, "IServerGameClients::GetPlayerState", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
         return (CPlayerState *)xb::opaque_to_host(r.u32, XB_TYPE("CPlayerState"));
     }
     auto ClientEarPosition(edict_t * a0, Vector * a1) -> void override {
         xb::Call c(this, 0, 12, "IServerGameClients::ClientEarPosition", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
         c.ptr(c.inout((void *)a1, sizeof(Vector) * (size_t)(1)));
         c.run(X86B_RET_NONE);
     }
     auto GetReplayDelay(edict_t * a0, int & a1) -> int override {
         xb::Call c(this, 0, 13, "IServerGameClients::GetReplayDelay", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
         c.ptr(c.inout((void *)&a1, sizeof(int) * (size_t)(1)));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
@@ -504,7 +1143,7 @@ struct HP_IServerGameClients final : public ::IServerGameClients, public xb::Hos
     }
     auto ClientCommandKeyValues(edict_t * a0, KeyValues * a1) -> void override {
         xb::Call c(this, 0, 16, "IServerGameClients::ClientCommandKeyValues", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
         x86b_gptr a1_g = xbsdk::kv_to_guest(a1);
         c.u32(a1_g);
         c.run(X86B_RET_NONE);
@@ -512,7 +1151,7 @@ struct HP_IServerGameClients final : public ::IServerGameClients, public xb::Hos
     }
     auto ClientSpawned(edict_t * a0) -> void override {
         xb::Call c(this, 0, 17, "IServerGameClients::ClientSpawned", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
         c.run(X86B_RET_NONE);
     }
 };
@@ -530,7 +1169,7 @@ struct HP_IServerGameDLL final : public ::IServerGameDLL, public xb::HostProxy {
         c.u32(xb::factory_to_guest((xb::CreateFn)a0));
         c.u32(xb::factory_to_guest((xb::CreateFn)a1));
         c.u32(xb::factory_to_guest((xb::CreateFn)a2));
-        c.u32(xb::mirror_to_guest((const void *)a3, XB_TYPE("CGlobalVars")));
+        c.u32(c.mirror((const void *)a3, XB_TYPE("CGlobalVars")));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
         return (bool)(((r.u32) & 0xff) != 0);
@@ -562,7 +1201,7 @@ struct HP_IServerGameDLL final : public ::IServerGameDLL, public xb::HostProxy {
     }
     auto ServerActivate(edict_t * a0, int a1, int a2) -> void override {
         xb::Call c(this, 0, 4, "IServerGameDLL::ServerActivate", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
         c.u32((uint32_t)a1);
         c.u32((uint32_t)a2);
         c.run(X86B_RET_NONE);
@@ -620,42 +1259,42 @@ struct HP_IServerGameDLL final : public ::IServerGameDLL, public xb::HostProxy {
     }
     auto SaveWriteFields(CSaveRestoreData * a0, const char * a1, void * a2, datamap_t * a3, typedescription_t * a4, int a5) -> void override {
         xb::Call c(this, 0, 15, "IServerGameDLL::SaveWriteFields", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("CSaveRestoreData")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("CSaveRestoreData")));
         c.ptr(c.str(a1));
         c.u32(xb::opaque_to_guest((const void *)a2, nullptr));
-        c.u32(xb::mirror_to_guest((const void *)a3, XB_TYPE("datamap_t")));
-        c.u32(xb::mirror_to_guest((const void *)a4, XB_TYPE("typedescription_t")));
+        c.u32(c.mirror((const void *)a3, XB_TYPE("datamap_t")));
+        c.u32(c.mirror((const void *)a4, XB_TYPE("typedescription_t")));
         c.u32((uint32_t)a5);
         c.run(X86B_RET_NONE);
     }
     auto SaveReadFields(CSaveRestoreData * a0, const char * a1, void * a2, datamap_t * a3, typedescription_t * a4, int a5) -> void override {
         xb::Call c(this, 0, 16, "IServerGameDLL::SaveReadFields", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("CSaveRestoreData")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("CSaveRestoreData")));
         c.ptr(c.str(a1));
         c.u32(xb::opaque_to_guest((const void *)a2, nullptr));
-        c.u32(xb::mirror_to_guest((const void *)a3, XB_TYPE("datamap_t")));
-        c.u32(xb::mirror_to_guest((const void *)a4, XB_TYPE("typedescription_t")));
+        c.u32(c.mirror((const void *)a3, XB_TYPE("datamap_t")));
+        c.u32(c.mirror((const void *)a4, XB_TYPE("typedescription_t")));
         c.u32((uint32_t)a5);
         c.run(X86B_RET_NONE);
     }
     auto SaveGlobalState(CSaveRestoreData * a0) -> void override {
         xb::Call c(this, 0, 17, "IServerGameDLL::SaveGlobalState", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("CSaveRestoreData")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("CSaveRestoreData")));
         c.run(X86B_RET_NONE);
     }
     auto RestoreGlobalState(CSaveRestoreData * a0) -> void override {
         xb::Call c(this, 0, 18, "IServerGameDLL::RestoreGlobalState", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("CSaveRestoreData")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("CSaveRestoreData")));
         c.run(X86B_RET_NONE);
     }
     auto PreSave(CSaveRestoreData * a0) -> void override {
         xb::Call c(this, 0, 19, "IServerGameDLL::PreSave", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("CSaveRestoreData")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("CSaveRestoreData")));
         c.run(X86B_RET_NONE);
     }
     auto Save(CSaveRestoreData * a0) -> void override {
         xb::Call c(this, 0, 20, "IServerGameDLL::Save", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("CSaveRestoreData")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("CSaveRestoreData")));
         c.run(X86B_RET_NONE);
     }
     auto GetSaveComment(char * a0, int a1, float a2, float a3, bool a4) -> void override {
@@ -669,17 +1308,17 @@ struct HP_IServerGameDLL final : public ::IServerGameDLL, public xb::HostProxy {
     }
     auto WriteSaveHeaders(CSaveRestoreData * a0) -> void override {
         xb::Call c(this, 0, 22, "IServerGameDLL::WriteSaveHeaders", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("CSaveRestoreData")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("CSaveRestoreData")));
         c.run(X86B_RET_NONE);
     }
     auto ReadRestoreHeaders(CSaveRestoreData * a0) -> void override {
         xb::Call c(this, 0, 23, "IServerGameDLL::ReadRestoreHeaders", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("CSaveRestoreData")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("CSaveRestoreData")));
         c.run(X86B_RET_NONE);
     }
     auto Restore(CSaveRestoreData * a0, bool a1) -> void override {
         xb::Call c(this, 0, 24, "IServerGameDLL::Restore", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("CSaveRestoreData")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("CSaveRestoreData")));
         c.u32(a1 ? 1u : 0u);
         c.run(X86B_RET_NONE);
     }
@@ -691,7 +1330,7 @@ struct HP_IServerGameDLL final : public ::IServerGameDLL, public xb::HostProxy {
     }
     auto CreateEntityTransitionList(CSaveRestoreData * a0, int a1) -> int override {
         xb::Call c(this, 0, 26, "IServerGameDLL::CreateEntityTransitionList", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("CSaveRestoreData")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("CSaveRestoreData")));
         c.u32((uint32_t)a1);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
@@ -745,7 +1384,7 @@ struct HP_IServerGameDLL final : public ::IServerGameDLL, public xb::HostProxy {
     auto OnQueryCvarValueFinished(QueryCvarCookie_t a0, edict_t * a1, EQueryCvarValueStatus a2, const char * a3, const char * a4) -> void override {
         xb::Call c(this, 0, 35, "IServerGameDLL::OnQueryCvarValueFinished", false);
         c.u32((uint32_t)a0);
-        c.u32(xb::mirror_to_guest((const void *)a1, XB_TYPE("edict_t")));
+        c.u32(c.mirror((const void *)a1, XB_TYPE("edict_t")));
         c.u32((uint32_t)a2);
         c.ptr(c.str(a3));
         c.ptr(c.str(a4));
@@ -794,18 +1433,18 @@ struct HP_IServerGameEnts final : public ::IServerGameEnts, public xb::HostProxy
     ~HP_IServerGameEnts() override { host_proxy_destroyed(this, 0, 0); }
     auto SetDebugEdictBase(edict_t * a0) -> void override {
         xb::Call c(this, 0, 1, "IServerGameEnts::SetDebugEdictBase", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
         c.run(X86B_RET_NONE);
     }
     auto MarkEntitiesAsTouching(edict_t * a0, edict_t * a1) -> void override {
         xb::Call c(this, 0, 2, "IServerGameEnts::MarkEntitiesAsTouching", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
-        c.u32(xb::mirror_to_guest((const void *)a1, XB_TYPE("edict_t")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
+        c.u32(c.mirror((const void *)a1, XB_TYPE("edict_t")));
         c.run(X86B_RET_NONE);
     }
     auto FreeContainingEntity(edict_t * a0) -> void override {
         xb::Call c(this, 0, 3, "IServerGameEnts::FreeContainingEntity", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
         c.run(X86B_RET_NONE);
     }
     auto BaseEntityToEdict(CBaseEntity * a0) -> edict_t * override {
@@ -817,7 +1456,7 @@ struct HP_IServerGameEnts final : public ::IServerGameEnts, public xb::HostProxy
     }
     auto EdictToBaseEntity(edict_t * a0) -> CBaseEntity * override {
         xb::Call c(this, 0, 5, "IServerGameEnts::EdictToBaseEntity", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
         return (CBaseEntity *)xb::opaque_to_host(r.u32, XB_TYPE("CBaseEntity"));
@@ -834,217 +1473,5 @@ static void *make_host_IServerGameEnts(x86b_gptr g, xb::HostProxy **base) { auto
 static void destroy_host_IServerGameEnts(xb::HostProxy *base) { delete static_cast<HP_IServerGameEnts *>(base); }
 static xb::IfaceState kState_IServerGameEnts;
 const xb::IfaceInfo IF_IServerGameEnts = {"IServerGameEnts", 4, 0, nullptr, make_host_IServerGameEnts, destroy_host_IServerGameEnts, 0, nullptr, &kState_IServerGameEnts};
-
-// ==== IServerGameTags (h2g) ========================================
-struct HP_IServerGameTags final : public ::IServerGameTags, public xb::HostProxy {
-    explicit HP_IServerGameTags(x86b_gptr g) : xb::HostProxy(g, &IF_IServerGameTags) {}
-    ~HP_IServerGameTags() { host_proxy_destroyed(this, 0, -1); }
-    auto GetTaggedConVarList(KeyValues * a0) -> void override {
-        xb::Call c(this, 0, 0, "IServerGameTags::GetTaggedConVarList", false);
-        x86b_gptr a0_g = xbsdk::kv_to_guest(a0);
-        c.u32(a0_g);
-        c.run(X86B_RET_NONE);
-        xbsdk::kv_assign_host(const_cast<::KeyValues *>(a0), a0_g);
-        xbsdk::kv_free_guest(a0_g);
-    }
-};
-static void *make_host_IServerGameTags(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IServerGameTags(g); *base = p; return static_cast<::IServerGameTags *>(p); }
-static void destroy_host_IServerGameTags(xb::HostProxy *base) { delete static_cast<HP_IServerGameTags *>(base); }
-static xb::IfaceState kState_IServerGameTags;
-const xb::IfaceInfo IF_IServerGameTags = {"IServerGameTags", 4, 0, nullptr, make_host_IServerGameTags, destroy_host_IServerGameTags, 0, nullptr, &kState_IServerGameTags};
-
-// ==== IServerNetworkable (h2g) ========================================
-struct HP_IServerNetworkable final : public ::IServerNetworkable, public xb::HostProxy {
-    explicit HP_IServerNetworkable(x86b_gptr g) : xb::HostProxy(g, &IF_IServerNetworkable) {}
-    ~HP_IServerNetworkable() override { host_proxy_destroyed(this, 0, 9); }
-    auto GetEntityHandle() -> IHandleEntity * override {
-        xb::Call c(this, 0, 0, "IServerNetworkable::GetEntityHandle", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IHandleEntity>(r.u32, IF_IHandleEntity);
-    }
-    auto GetServerClass() -> ServerClass * override {
-        xb::Call c(this, 0, 1, "IServerNetworkable::GetServerClass", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (ServerClass *)xb::mirror_to_host(r.u32, XB_TYPE("ServerClass"));
-    }
-    auto GetEdict() const -> edict_t * override {
-        xb::Call c(this, 0, 2, "IServerNetworkable::GetEdict", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (edict_t *)xb::mirror_to_host(r.u32, XB_TYPE("edict_t"));
-    }
-    auto GetClassName() const -> const char * override {
-        xb::Call c(this, 0, 3, "IServerNetworkable::GetClassName", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto Release() -> void override {
-        xb::Call c(this, 0, 4, "IServerNetworkable::Release", false);
-        c.run(X86B_RET_NONE);
-        auto keep_ = 0; (void)keep_;
-        xb::retire_guest(guest_, &IF_IServerNetworkable);
-    }
-    auto AreaNum() const -> int override {
-        xb::Call c(this, 0, 5, "IServerNetworkable::AreaNum", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetBaseNetworkable() -> CBaseNetworkable * override {
-        xb::Call c(this, 0, 6, "IServerNetworkable::GetBaseNetworkable", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (CBaseNetworkable *)xb::opaque_to_host(r.u32, XB_TYPE("CBaseNetworkable"));
-    }
-    auto GetBaseEntity() -> CBaseEntity * override {
-        xb::Call c(this, 0, 7, "IServerNetworkable::GetBaseEntity", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (CBaseEntity *)xb::opaque_to_host(r.u32, XB_TYPE("CBaseEntity"));
-    }
-    auto GetPVSInfo() -> PVSInfo_t * override {
-        xb::Call c(this, 0, 8, "IServerNetworkable::GetPVSInfo", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (PVSInfo_t *)xb::mirror_to_host(r.u32, XB_TYPE("PVSInfo_t"));
-    }
-};
-static void *make_host_IServerNetworkable(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IServerNetworkable(g); *base = p; return static_cast<::IServerNetworkable *>(p); }
-static void destroy_host_IServerNetworkable(xb::HostProxy *base) { delete static_cast<HP_IServerNetworkable *>(base); }
-static xb::IfaceState kState_IServerNetworkable;
-const xb::IfaceInfo IF_IServerNetworkable = {"IServerNetworkable", 4, 0, nullptr, make_host_IServerNetworkable, destroy_host_IServerNetworkable, 0, nullptr, &kState_IServerNetworkable};
-
-// ==== IServerPluginCallbacks (h2g) ========================================
-struct HP_IServerPluginCallbacks final : public ::IServerPluginCallbacks, public xb::HostProxy {
-    explicit HP_IServerPluginCallbacks(x86b_gptr g) : xb::HostProxy(g, &IF_IServerPluginCallbacks) {}
-    ~HP_IServerPluginCallbacks() { host_proxy_destroyed(this, 0, -1); }
-    auto Load(CreateInterfaceFn a0, CreateInterfaceFn a1) -> bool override {
-        xb::Call c(this, 0, 0, "IServerPluginCallbacks::Load", false);
-        c.u32(xb::factory_to_guest((xb::CreateFn)a0));
-        c.u32(xb::factory_to_guest((xb::CreateFn)a1));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto Unload() -> void override {
-        xb::Call c(this, 0, 1, "IServerPluginCallbacks::Unload", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto Pause() -> void override {
-        xb::Call c(this, 0, 2, "IServerPluginCallbacks::Pause", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto UnPause() -> void override {
-        xb::Call c(this, 0, 3, "IServerPluginCallbacks::UnPause", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetPluginDescription() -> const char * override {
-        xb::Call c(this, 0, 4, "IServerPluginCallbacks::GetPluginDescription", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto LevelInit(const char * a0) -> void override {
-        xb::Call c(this, 0, 5, "IServerPluginCallbacks::LevelInit", false);
-        c.ptr(c.str(a0));
-        c.run(X86B_RET_NONE);
-    }
-    auto ServerActivate(edict_t * a0, int a1, int a2) -> void override {
-        xb::Call c(this, 0, 6, "IServerPluginCallbacks::ServerActivate", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
-        c.u32((uint32_t)a1);
-        c.u32((uint32_t)a2);
-        c.run(X86B_RET_NONE);
-    }
-    auto GameFrame(bool a0) -> void override {
-        xb::Call c(this, 0, 7, "IServerPluginCallbacks::GameFrame", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto LevelShutdown() -> void override {
-        xb::Call c(this, 0, 8, "IServerPluginCallbacks::LevelShutdown", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto ClientActive(edict_t * a0) -> void override {
-        xb::Call c(this, 0, 9, "IServerPluginCallbacks::ClientActive", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
-        c.run(X86B_RET_NONE);
-    }
-    auto ClientDisconnect(edict_t * a0) -> void override {
-        xb::Call c(this, 0, 10, "IServerPluginCallbacks::ClientDisconnect", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
-        c.run(X86B_RET_NONE);
-    }
-    auto ClientPutInServer(edict_t * a0, const char * a1) -> void override {
-        xb::Call c(this, 0, 11, "IServerPluginCallbacks::ClientPutInServer", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
-        c.ptr(c.str(a1));
-        c.run(X86B_RET_NONE);
-    }
-    auto SetCommandClient(int a0) -> void override {
-        xb::Call c(this, 0, 12, "IServerPluginCallbacks::SetCommandClient", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto ClientSettingsChanged(edict_t * a0) -> void override {
-        xb::Call c(this, 0, 13, "IServerPluginCallbacks::ClientSettingsChanged", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
-        c.run(X86B_RET_NONE);
-    }
-    auto ClientConnect(bool * a0, edict_t * a1, const char * a2, const char * a3, char * a4, int a5) -> PLUGIN_RESULT override {
-        xb::Call c(this, 0, 14, "IServerPluginCallbacks::ClientConnect", false);
-        c.ptr(c.inout((void *)a0, sizeof(bool) * (size_t)(1)));
-        c.u32(xb::mirror_to_guest((const void *)a1, XB_TYPE("edict_t")));
-        c.ptr(c.str(a2));
-        c.ptr(c.str(a3));
-        c.ptr(c.inout((void *)a4, (a4 && (a5) > 0) ? (size_t)(a5) : 0));
-        c.u32((uint32_t)a5);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (PLUGIN_RESULT)((int32_t)(r.u32));
-    }
-    auto ClientCommand(edict_t * a0, const CCommand & a1) -> PLUGIN_RESULT override {
-        xb::Call c(this, 0, 15, "IServerPluginCallbacks::ClientCommand", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
-        c.u32(xbsdk::ccommand_to_guest(c, const_cast<CCommand *>(&a1)));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (PLUGIN_RESULT)((int32_t)(r.u32));
-    }
-    auto NetworkIDValidated(const char * a0, const char * a1) -> PLUGIN_RESULT override {
-        xb::Call c(this, 0, 16, "IServerPluginCallbacks::NetworkIDValidated", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (PLUGIN_RESULT)((int32_t)(r.u32));
-    }
-    auto OnQueryCvarValueFinished(QueryCvarCookie_t a0, edict_t * a1, EQueryCvarValueStatus a2, const char * a3, const char * a4) -> void override {
-        xb::Call c(this, 0, 17, "IServerPluginCallbacks::OnQueryCvarValueFinished", false);
-        c.u32((uint32_t)a0);
-        c.u32(xb::mirror_to_guest((const void *)a1, XB_TYPE("edict_t")));
-        c.u32((uint32_t)a2);
-        c.ptr(c.str(a3));
-        c.ptr(c.str(a4));
-        c.run(X86B_RET_NONE);
-    }
-    auto OnEdictAllocated(edict_t * a0) -> void override {
-        xb::Call c(this, 0, 18, "IServerPluginCallbacks::OnEdictAllocated", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
-        c.run(X86B_RET_NONE);
-    }
-    auto OnEdictFreed(const edict_t * a0) -> void override {
-        xb::Call c(this, 0, 19, "IServerPluginCallbacks::OnEdictFreed", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IServerPluginCallbacks(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IServerPluginCallbacks(g); *base = p; return static_cast<::IServerPluginCallbacks *>(p); }
-static void destroy_host_IServerPluginCallbacks(xb::HostProxy *base) { delete static_cast<HP_IServerPluginCallbacks *>(base); }
-static xb::IfaceState kState_IServerPluginCallbacks;
-const xb::IfaceInfo IF_IServerPluginCallbacks = {"IServerPluginCallbacks", 4, 0, nullptr, make_host_IServerPluginCallbacks, destroy_host_IServerPluginCallbacks, 0, nullptr, &kState_IServerPluginCallbacks};
 
 } // namespace xbgen

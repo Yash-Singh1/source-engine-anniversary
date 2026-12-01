@@ -31,6 +31,7 @@ def main():
     parser.add_argument("--timeout", type=int, default=300)
     parser.add_argument("--log", type=Path)
     parser.add_argument("--lldb", action="store_true", help="run under lldb in batch mode; backtraces on a crash")
+    parser.add_argument("--size", default="1280x720", help="window size, WIDTHxHEIGHT")
     parser.add_argument("args", nargs="*")
     args = parser.parse_args()
     if not NOFOCUS.is_file():
@@ -49,15 +50,18 @@ def main():
     env = dict(os.environ, DYLD_INSERT_LIBRARIES=inserts, X86B_NO_DIALOG="1", SDL_AUDIODRIVER="dummy",
                SDL_AUDIO_DRIVER="dummy", SDL_MAC_BACKGROUND_APP="1", SDL_WINDOW_ACTIVATE_WHEN_RAISED="0",
                SDL_WINDOW_ACTIVATE_WHEN_SHOWN="0")
+    width, height = args.size.split("x")
     command = ["sandbox-exec", "-f", sb.name, str(root / "hl2_osx"), "-game", args.game, "-windowed",
-               "-w", "1280", "-h", "720", "-x", "1700", "-y", "1050", "-novid", "-nojoy", "-nosound",
+               "-w", width, "-h", height, "-x", "1700", "-y", "1050", "-novid", "-nojoy", "-nosound",
                "-condebug", *args.args]
     if args.lldb:
         # lldb runs inside the sandbox (sandbox-exec itself cannot be debugged); on a stop it
         # prints every thread.
         command = [*command[:3], "lldb", "--batch",
                    "-o", "settings set target.process.stop-on-exec false",
-                   "-o", "process handle SIGUSR1 SIGUSR2 SIGPIPE -n false -p true -s false",
+                   # FEX takes faults in the guest window itself (code writes, guard pages).
+                   "-o", "settings set platform.plugin.darwin.ignored-exceptions EXC_BAD_ACCESS|EXC_BAD_INSTRUCTION",
+                   "-o", "process handle SIGUSR1 SIGUSR2 SIGPIPE SIGBUS SIGSEGV -n false -p true -s false",
                    "-o", "run", "-k", "thread backtrace all -c 40", "-k", "quit 1", "--", *command[3:]]
     log = open(args.log, "w") if args.log else None
     with LOCK.open("a") as lock:

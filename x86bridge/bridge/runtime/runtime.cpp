@@ -267,8 +267,15 @@ static void add_pair_locked(Owner &owner, uint64_t host, x86b_gptr guest, const 
     }
 }
 
+// Every interface address of a host proxy -> the guest object behind it, whatever the
+// interface: an engine pointer that crosses untyped (opaque) goes back as the guest object.
+static std::unordered_map<uint64_t, x86b_gptr> g_proxy_addresses;
+
 static void drop_owner_locked(Owner &owner) {
-    for (auto &k : owner.host_keys) g_host_to_guest.erase(k);
+    for (auto &k : owner.host_keys) {
+        g_host_to_guest.erase(k);
+        g_proxy_addresses.erase(k.addr);
+    }
     for (auto &k : owner.guest_keys) g_guest_to_host.erase(k);
 }
 
@@ -408,9 +415,11 @@ void *host_of(x86b_gptr guest, const IfaceInfo *iface) {
     void *h = iface->make_host(guest, &base);
     auto &owner = g_host_proxies[base];
     add_pair_locked(owner, uint64_t(uintptr_t(h)), guest, iface, true);
+    g_proxy_addresses[uint64_t(uintptr_t(h))] = guest;
     for (uint32_t b = 0; b < iface->nbases; ++b) {
         auto &bi = iface->bases[b];
         add_pair_locked(owner, uint64_t(uintptr_t(bi.host_cast(h))), guest + bi.guest_offset, bi.iface, false);
+        g_proxy_addresses.emplace(uint64_t(uintptr_t(bi.host_cast(h))), guest + bi.guest_offset);
     }
     return h;
 }
@@ -582,9 +591,12 @@ void stats_count(const char *method, const char *dir) {
 
 // The latest crossing on this thread, for messages from converters that do not know it.
 thread_local const char *t_crossing = "";
+// Every crossing in both directions (engine frame statistics, appframework/sdlmgr.cpp).
+std::atomic<unsigned long long> g_crossings{0};
 
 void *self_slow(x86b_thread *t, x86b_gptr g, uint32_t vfptr_offset, const char *method) {
     t_crossing = method;
+    g_crossings.fetch_add(1, std::memory_order_relaxed);
     if (const char *f = trace_filter(); f && strstr(method, f)) trace("g2h", method, guest_return_address(t), t);
     if (stats_period()) stats_count(method, "g2h");
     ProxyRecord *rec = record_of(g - vfptr_offset);
@@ -896,6 +908,13 @@ x86b_gptr opaque_to_guest(const void *host, TypeHooks *hooks) {
     if (hooks)
         if (auto fn = hooks->to_guest.load(std::memory_order_acquire)) return fn(host);
     if (x86b_gptr g = x86b_guest(host)) return g;
+    {
+        // A host proxy of a guest object (the engine's own traces keep IHandleEntity proxies in
+        // trace_t::m_pEnt, then pass them on as CBaseEntity *).
+        std::shared_lock lock(g_registry);
+        auto it = g_proxy_addresses.find(uint64_t(uintptr_t(host)));
+        if (it != g_proxy_addresses.end()) return it->second;
+    }
     std::lock_guard lock(g_opaque_mutex);
     auto it = g_opaque_tokens.find(host);
     if (it != g_opaque_tokens.end()) return it->second;
@@ -1120,16 +1139,25 @@ x86b_gptr fnptr_to_guest(void *f, std::atomic<x86b_gptr> *slots, void *const *ta
 // ---- host -> guest calls --------------------------------------------------------------------
 Call::Call(x86b_gptr fn, bool stdcall, const char *what)
     : this_(0), target_(fn), method_(what), conv_(stdcall ? X86B_STDCALL : X86B_CDECL) {
+    g_crossings.fetch_add(1, std::memory_order_relaxed);
     if (stats_period()) stats_count(what, "h2g");
     if (!fn) log("%s: null guest function", what);
 }
 
 Call::Call(x86b_gptr this_ptr, uint32_t slot, const char *method)
     : this_(this_ptr), target_(0), method_(method), conv_(X86B_THISCALL) {
+    g_crossings.fetch_add(1, std::memory_order_relaxed);
     if (stats_period()) stats_count(method, "h2g");
     x86b_gptr vptr = this_ptr ? *static_cast<uint32_t *>(x86b_host(this_ptr)) : 0;
     if (vptr) target_ = *static_cast<uint32_t *>(x86b_host(vptr + 4 * slot));
     if (!target_) log("%s: guest object 0x%08x has no vftable entry %u", method, this_ptr, slot);
+}
+
+x86b_gptr Call::mirror(const void *host, TypeHooks *hooks) {
+    x86b_gptr g = mirror_to_guest(host, hooks);
+    if (g && hooks)
+        if (auto fn = hooks->back.load(std::memory_order_acquire)) after(fn, const_cast<void *>(host), g);
+    return g;
 }
 
 void Call::after(void (*fn)(void *, x86b_gptr), void *host, x86b_gptr guest) {
@@ -1140,6 +1168,7 @@ void Call::after(void (*fn)(void *, x86b_gptr), void *host, x86b_gptr guest) {
 Call::Call(const HostProxy *p, uint32_t this_offset, uint32_t slot, const char *method, bool variadic)
     : this_(p->guest_ + this_offset), target_(0), method_(method), conv_(variadic ? X86B_CDECL : X86B_THISCALL) {
     t_crossing = method;
+    g_crossings.fetch_add(1, std::memory_order_relaxed);
     if (const char *f = trace_filter(); f && strstr(method, f)) trace("h2g", method, 0);
     if (stats_period()) stats_count(method, "h2g");
     p->iface_->state->h2g_calls.fetch_add(1, std::memory_order_relaxed);
@@ -1381,4 +1410,8 @@ extern "C" void *xb_factory_adapter(const char *module, const char *name, x86b_g
     void *host = xb::wrap_guest_by_name(name, guest);
     if (!host) xb::log("%s: no native adapter for %s", module ? module : "?", name ? name : "(null)");
     return host;
+}
+
+extern "C" __attribute__((visibility("default"))) unsigned long long x86babi_crossings() {
+    return xb::g_crossings.load(std::memory_order_relaxed);
 }

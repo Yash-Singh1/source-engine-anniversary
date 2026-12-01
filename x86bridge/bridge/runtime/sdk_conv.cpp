@@ -926,3 +926,111 @@ void modelrender_draw_model_setup(x86b_thread *t, IVModelRender *render) {
     x86b_set_reg(t, X86B_EAX, ok ? 1u : 0u);
 }
 } // namespace xbsdk
+
+#include "client_textmessage.h"
+namespace xbsdk {
+namespace {
+// client_textmessage_t (IVEngineClient::TextMessageGet): engine-owned, read inline by the mod.
+// Each engine message gets an i386 copy in the window, refreshed on every crossing.
+struct TextMessage32 {
+    int32_t effect;
+    uint8_t r1, g1, b1, a1, r2, g2, b2, a2;
+    float x, y, fadein, fadeout, holdtime, fxtime;
+    uint32_t pVGuiSchemeFontName, pName, pMessage;
+    uint8_t bRoundedRectBackdropBox, pad[3];
+    float flBoxSize;
+    uint8_t boxcolor[4];
+    uint32_t pClearMessage;
+};
+static_assert(sizeof(TextMessage32) == 64, "i386 client_textmessage_t");
+std::mutex g_textLock;
+std::unordered_map<const client_textmessage_t *, TextMessage32 *> g_texts;
+std::unordered_map<x86b_gptr, const client_textmessage_t *> g_textsBack;
+
+uint32_t textString(const char *s) {
+    if (!s) return 0;
+    if (x86b_gptr g = x86b_guest(s)) return g;
+    return x86b_guest(GuestWindow_String(s));
+}
+
+x86b_gptr textToGuest(const void *host) {
+    auto *m = static_cast<const client_textmessage_t *>(host);
+    if (x86b_gptr g = x86b_guest(m)) return g;
+    std::lock_guard guard(g_textLock);
+    TextMessage32 *&out = g_texts[m];
+    if (!out) {
+        out = static_cast<TextMessage32 *>(GuestWindow_Alloc(sizeof(TextMessage32)));
+        g_textsBack[x86b_guest(out)] = m;
+    }
+    out->effect = m->effect;
+    out->r1 = m->r1, out->g1 = m->g1, out->b1 = m->b1, out->a1 = m->a1;
+    out->r2 = m->r2, out->g2 = m->g2, out->b2 = m->b2, out->a2 = m->a2;
+    out->x = m->x, out->y = m->y, out->fadein = m->fadein, out->fadeout = m->fadeout;
+    out->holdtime = m->holdtime, out->fxtime = m->fxtime;
+    out->pVGuiSchemeFontName = textString(m->pVGuiSchemeFontName);
+    out->pName = textString(m->pName);
+    out->pMessage = textString(m->pMessage);
+    out->bRoundedRectBackdropBox = m->bRoundedRectBackdropBox;
+    out->flBoxSize = m->flBoxSize;
+    memcpy(out->boxcolor, m->boxcolor, 4);
+    out->pClearMessage = textString(m->pClearMessage);
+    return x86b_guest(out);
+}
+
+void *textToHost(x86b_gptr g) {
+    std::lock_guard guard(g_textLock);
+    auto it = g_textsBack.find(g);
+    return it != g_textsBack.end() ? const_cast<client_textmessage_t *>(it->second) : x86b_host(g);
+}
+} // namespace
+
+void install_textmessage_hooks() {
+    auto *h = xb::type_hooks("client_textmessage_t");
+    h->to_guest.store(textToGuest);
+    h->to_host.store(textToHost);
+}
+} // namespace xbsdk
+
+// ---- filesystem async writes ----------------------------------------------------------------
+namespace xbsdk {
+namespace {
+// With bFreeMemory the filesystem frees the source after writing; a mod heap block gets a
+// host copy, and the block goes back to the mod heap now.
+const void *ownedSource(x86b_gptr g, int bytes, bool freeMemory) {
+    if (!g) return nullptr;
+    if (!freeMemory) return x86b_host(g);
+    void *copy = malloc(size_t(bytes > 0 ? bytes : 1));
+    if (bytes > 0) memcpy(copy, x86b_host(g), size_t(bytes));
+    if (!x86bp_heap_free(g)) xb::log("IFileSystem async write: 0x%08x is not a mod heap block; not freed", g);
+    return copy;
+}
+void writeControl(x86b_gptr out, FSAsyncControl_t control) {
+    if (auto *p = static_cast<uint32_t *>(x86b_host(out))) *p = xb::opaque_to_guest(control, XB_TYPE("FSAsyncControl_t__"));
+}
+} // namespace
+
+void fs_async_write(x86b_thread *t, IFileSystem *fs) {
+    const auto *name = static_cast<const char *>(x86b_host(x86b_arg(t, 0)));
+    const int bytes = int(x86b_arg(t, 2));
+    const bool freeMemory = (x86b_arg(t, 3) & 0xff) != 0;
+    const bool append = (x86b_arg(t, 4) & 0xff) != 0;
+    const x86b_gptr controlG = x86b_arg(t, 5);
+    FSAsyncControl_t control = nullptr;
+    const FSAsyncStatus_t r = fs->AsyncWrite(name, ownedSource(x86b_arg(t, 1), bytes, freeMemory), bytes, freeMemory,
+                                             append, controlG ? &control : nullptr);
+    writeControl(controlG, control);
+    x86b_set_reg(t, X86B_EAX, uint32_t(r));
+}
+
+void fs_async_append(x86b_thread *t, IFileSystem *fs) {
+    const auto *name = static_cast<const char *>(x86b_host(x86b_arg(t, 0)));
+    const int bytes = int(x86b_arg(t, 2));
+    const bool freeMemory = (x86b_arg(t, 3) & 0xff) != 0;
+    const x86b_gptr controlG = x86b_arg(t, 4);
+    FSAsyncControl_t control = nullptr;
+    const FSAsyncStatus_t r = fs->AsyncAppend(name, ownedSource(x86b_arg(t, 1), bytes, freeMemory), bytes, freeMemory,
+                                              controlG ? &control : nullptr);
+    writeControl(controlG, control);
+    x86b_set_reg(t, X86B_EAX, uint32_t(r));
+}
+} // namespace xbsdk

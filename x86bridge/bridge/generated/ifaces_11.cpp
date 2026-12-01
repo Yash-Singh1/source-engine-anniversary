@@ -12,6 +12,655 @@
 
 namespace xbgen {
 
+// ==== ISourceVirtualReality (g2h) ========================================
+static uint32_t g2h_ISourceVirtualReality_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::Connect", false);
+    if (!self) return xb::bad_this(t, "ISourceVirtualReality::Connect", 4, xb::RET_U32);
+    auto p0 = (CreateInterfaceFn)xb::factory_to_host(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ISourceVirtualReality *>(self)->Connect(p0)) ? 1u : 0u);
+    XB_CATCH(t, "ISourceVirtualReality::Connect")
+    return 4;
+}
+static uint32_t g2h_ISourceVirtualReality_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::Disconnect", false);
+    if (!self) return xb::bad_this(t, "ISourceVirtualReality::Disconnect", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::ISourceVirtualReality *>(self)->Disconnect();
+    XB_CATCH(t, "ISourceVirtualReality::Disconnect")
+    return 0;
+}
+static uint32_t g2h_ISourceVirtualReality_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::QueryInterface", false);
+    if (!self) return xb::bad_this(t, "ISourceVirtualReality::QueryInterface", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::wrap_native_by_name(p0, (void *)(static_cast<::ISourceVirtualReality *>(self)->QueryInterface((const char *)p0))));
+    XB_CATCH(t, "ISourceVirtualReality::QueryInterface")
+    return 4;
+}
+static uint32_t g2h_ISourceVirtualReality_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::Init", false);
+    if (!self) return xb::bad_this(t, "ISourceVirtualReality::Init", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ISourceVirtualReality *>(self)->Init()));
+    XB_CATCH(t, "ISourceVirtualReality::Init")
+    return 0;
+}
+static uint32_t g2h_ISourceVirtualReality_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::Shutdown", false);
+    if (!self) return xb::bad_this(t, "ISourceVirtualReality::Shutdown", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::ISourceVirtualReality *>(self)->Shutdown();
+    XB_CATCH(t, "ISourceVirtualReality::Shutdown")
+    return 0;
+}
+static std::atomic<uint32_t> n_u_ISourceVirtualReality_0_5{0};
+static const xb::UnsupportedInfo u_ISourceVirtualReality_0_5 = {"ISourceVirtualReality", "~", "guest deleting a native object; ignored", 5, 4, xb::RET_U32, false, &n_u_ISourceVirtualReality_0_5};
+static uint32_t g2h_ISourceVirtualReality_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::ShouldRunInVR", false);
+    if (!self) return xb::bad_this(t, "ISourceVirtualReality::ShouldRunInVR", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ISourceVirtualReality *>(self)->ShouldRunInVR()) ? 1u : 0u);
+    XB_CATCH(t, "ISourceVirtualReality::ShouldRunInVR")
+    return 0;
+}
+static uint32_t g2h_ISourceVirtualReality_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::IsHmdConnected", false);
+    if (!self) return xb::bad_this(t, "ISourceVirtualReality::IsHmdConnected", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ISourceVirtualReality *>(self)->IsHmdConnected()) ? 1u : 0u);
+    XB_CATCH(t, "ISourceVirtualReality::IsHmdConnected")
+    return 0;
+}
+static uint32_t g2h_ISourceVirtualReality_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::GetViewportBounds", false);
+    if (!self) return xb::bad_this(t, "ISourceVirtualReality::GetViewportBounds", 20, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
+    auto *p2 = xb::gptr<int>(xb::arg(t, 2));
+    auto *p3 = xb::gptr<int>(xb::arg(t, 3));
+    auto *p4 = xb::gptr<int>(xb::arg(t, 4));
+    XB_TRY
+        static_cast<::ISourceVirtualReality *>(self)->GetViewportBounds((ISourceVirtualReality::VREye)p0, p1, p2, p3, p4);
+    XB_CATCH(t, "ISourceVirtualReality::GetViewportBounds")
+    return 20;
+}
+static uint32_t g2h_ISourceVirtualReality_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::DoDistortionProcessing", false);
+    if (!self) return xb::bad_this(t, "ISourceVirtualReality::DoDistortionProcessing", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ISourceVirtualReality *>(self)->DoDistortionProcessing((ISourceVirtualReality::VREye)p0)) ? 1u : 0u);
+    XB_CATCH(t, "ISourceVirtualReality::DoDistortionProcessing")
+    return 4;
+}
+static uint32_t g2h_ISourceVirtualReality_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::CompositeHud", false);
+    if (!self) return xb::bad_this(t, "ISourceVirtualReality::CompositeHud", 20, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto *p1 = xb::gptr<float>(xb::arg(t, 1));
+    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
+    auto p3 = ((xb::arg(t, 3)) & 0xff) != 0;
+    auto p4 = ((xb::arg(t, 4)) & 0xff) != 0;
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ISourceVirtualReality *>(self)->CompositeHud((ISourceVirtualReality::VREye)p0, p1, (bool)p2, (bool)p3, (bool)p4)) ? 1u : 0u);
+    XB_CATCH(t, "ISourceVirtualReality::CompositeHud")
+    return 20;
+}
+static uint32_t g2h_ISourceVirtualReality_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::GetMideyePose", false);
+    if (!self) return xb::bad_this(t, "ISourceVirtualReality::GetMideyePose", 4, xb::RET_SRET);
+    x86b_gptr sret = xb::arg(t, 0);
+    XB_TRY
+        { VMatrix r_ = static_cast<::ISourceVirtualReality *>(self)->GetMideyePose(); memcpy(x86b_host(sret), &r_, sizeof(r_)); xb::ret_u32(t, sret); }
+    XB_CATCH(t, "ISourceVirtualReality::GetMideyePose")
+    return 4;
+}
+static uint32_t g2h_ISourceVirtualReality_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::SampleTrackingState", false);
+    if (!self) return xb::bad_this(t, "ISourceVirtualReality::SampleTrackingState", 8, xb::RET_U32);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ISourceVirtualReality *>(self)->SampleTrackingState((float)p0, (float)p1)) ? 1u : 0u);
+    XB_CATCH(t, "ISourceVirtualReality::SampleTrackingState")
+    return 8;
+}
+static uint32_t g2h_ISourceVirtualReality_0_13(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::GetDisplayBounds", false);
+    if (!self) return xb::bad_this(t, "ISourceVirtualReality::GetDisplayBounds", 4, xb::RET_U32);
+    auto *p0 = xb::gptr<VRRect_t>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ISourceVirtualReality *>(self)->GetDisplayBounds(p0)) ? 1u : 0u);
+    XB_CATCH(t, "ISourceVirtualReality::GetDisplayBounds")
+    return 4;
+}
+static uint32_t g2h_ISourceVirtualReality_0_14(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::GetEyeProjectionMatrix", false);
+    if (!self) return xb::bad_this(t, "ISourceVirtualReality::GetEyeProjectionMatrix", 20, xb::RET_U32);
+    auto *p0 = xb::gptr<VMatrix>(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
+    float p3; { uint32_t w = xb::arg(t, 3); memcpy(&p3, &w, 4); }
+    float p4; { uint32_t w = xb::arg(t, 4); memcpy(&p4, &w, 4); }
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ISourceVirtualReality *>(self)->GetEyeProjectionMatrix(p0, (ISourceVirtualReality::VREye)p1, (float)p2, (float)p3, (float)p4)) ? 1u : 0u);
+    XB_CATCH(t, "ISourceVirtualReality::GetEyeProjectionMatrix")
+    return 20;
+}
+static uint32_t g2h_ISourceVirtualReality_0_15(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::GetMidEyeFromEye", false);
+    if (!self) return xb::bad_this(t, "ISourceVirtualReality::GetMidEyeFromEye", 8, xb::RET_SRET);
+    x86b_gptr sret = xb::arg(t, 0);
+    auto p0 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        { VMatrix r_ = static_cast<::ISourceVirtualReality *>(self)->GetMidEyeFromEye((ISourceVirtualReality::VREye)p0); memcpy(x86b_host(sret), &r_, sizeof(r_)); xb::ret_u32(t, sret); }
+    XB_CATCH(t, "ISourceVirtualReality::GetMidEyeFromEye")
+    return 8;
+}
+static uint32_t g2h_ISourceVirtualReality_0_16(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::GetVRModeAdapter", false);
+    if (!self) return xb::bad_this(t, "ISourceVirtualReality::GetVRModeAdapter", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ISourceVirtualReality *>(self)->GetVRModeAdapter()));
+    XB_CATCH(t, "ISourceVirtualReality::GetVRModeAdapter")
+    return 0;
+}
+static uint32_t g2h_ISourceVirtualReality_0_17(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::WillDriftInYaw", false);
+    if (!self) return xb::bad_this(t, "ISourceVirtualReality::WillDriftInYaw", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ISourceVirtualReality *>(self)->WillDriftInYaw()) ? 1u : 0u);
+    XB_CATCH(t, "ISourceVirtualReality::WillDriftInYaw")
+    return 0;
+}
+static uint32_t g2h_ISourceVirtualReality_0_18(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::CreateRenderTargets", false);
+    if (!self) return xb::bad_this(t, "ISourceVirtualReality::CreateRenderTargets", 4, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IMaterialSystem>(xb::arg(t, 0), IF_IMaterialSystem);
+    XB_TRY
+        static_cast<::ISourceVirtualReality *>(self)->CreateRenderTargets(p0);
+    XB_CATCH(t, "ISourceVirtualReality::CreateRenderTargets")
+    return 4;
+}
+static uint32_t g2h_ISourceVirtualReality_0_19(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::ShutdownRenderTargets", false);
+    if (!self) return xb::bad_this(t, "ISourceVirtualReality::ShutdownRenderTargets", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::ISourceVirtualReality *>(self)->ShutdownRenderTargets();
+    XB_CATCH(t, "ISourceVirtualReality::ShutdownRenderTargets")
+    return 0;
+}
+static uint32_t g2h_ISourceVirtualReality_0_20(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::GetRenderTarget", false);
+    if (!self) return xb::bad_this(t, "ISourceVirtualReality::GetRenderTarget", 8, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::ITexture *>(static_cast<const ::ITexture *>((static_cast<::ISourceVirtualReality *>(self)->GetRenderTarget((ISourceVirtualReality::VREye)p0, (ISourceVirtualReality::EWhichRenderTarget)p1)))), IF_ITexture));
+    XB_CATCH(t, "ISourceVirtualReality::GetRenderTarget")
+    return 8;
+}
+static uint32_t g2h_ISourceVirtualReality_0_21(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::GetRenderTargetFrameBufferDimensions", false);
+    if (!self) return xb::bad_this(t, "ISourceVirtualReality::GetRenderTargetFrameBufferDimensions", 8, xb::RET_NONE);
+    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::ISourceVirtualReality *>(self)->GetRenderTargetFrameBufferDimensions(*p0, *p1);
+    XB_CATCH(t, "ISourceVirtualReality::GetRenderTargetFrameBufferDimensions")
+    return 8;
+}
+static uint32_t g2h_ISourceVirtualReality_0_22(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::Activate", false);
+    if (!self) return xb::bad_this(t, "ISourceVirtualReality::Activate", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ISourceVirtualReality *>(self)->Activate()) ? 1u : 0u);
+    XB_CATCH(t, "ISourceVirtualReality::Activate")
+    return 0;
+}
+static uint32_t g2h_ISourceVirtualReality_0_23(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::Deactivate", false);
+    if (!self) return xb::bad_this(t, "ISourceVirtualReality::Deactivate", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::ISourceVirtualReality *>(self)->Deactivate();
+    XB_CATCH(t, "ISourceVirtualReality::Deactivate")
+    return 0;
+}
+static uint32_t g2h_ISourceVirtualReality_0_24(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::ShouldForceVRMode", false);
+    if (!self) return xb::bad_this(t, "ISourceVirtualReality::ShouldForceVRMode", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ISourceVirtualReality *>(self)->ShouldForceVRMode()) ? 1u : 0u);
+    XB_CATCH(t, "ISourceVirtualReality::ShouldForceVRMode")
+    return 0;
+}
+static uint32_t g2h_ISourceVirtualReality_0_25(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::SetShouldForceVRMode", false);
+    if (!self) return xb::bad_this(t, "ISourceVirtualReality::SetShouldForceVRMode", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::ISourceVirtualReality *>(self)->SetShouldForceVRMode();
+    XB_CATCH(t, "ISourceVirtualReality::SetShouldForceVRMode")
+    return 0;
+}
+static const xb::GuestSlot kSlots_ISourceVirtualReality_0[] = {
+    {g2h_ISourceVirtualReality_0_0, nullptr, "ISourceVirtualReality::Connect"},
+    {g2h_ISourceVirtualReality_0_1, nullptr, "ISourceVirtualReality::Disconnect"},
+    {g2h_ISourceVirtualReality_0_2, nullptr, "ISourceVirtualReality::QueryInterface"},
+    {g2h_ISourceVirtualReality_0_3, nullptr, "ISourceVirtualReality::Init"},
+    {g2h_ISourceVirtualReality_0_4, nullptr, "ISourceVirtualReality::Shutdown"},
+    {xb::g2h_unsupported, &u_ISourceVirtualReality_0_5, "ISourceVirtualReality::~"},
+    {g2h_ISourceVirtualReality_0_6, nullptr, "ISourceVirtualReality::ShouldRunInVR"},
+    {g2h_ISourceVirtualReality_0_7, nullptr, "ISourceVirtualReality::IsHmdConnected"},
+    {g2h_ISourceVirtualReality_0_8, nullptr, "ISourceVirtualReality::GetViewportBounds"},
+    {g2h_ISourceVirtualReality_0_9, nullptr, "ISourceVirtualReality::DoDistortionProcessing"},
+    {g2h_ISourceVirtualReality_0_10, nullptr, "ISourceVirtualReality::CompositeHud"},
+    {g2h_ISourceVirtualReality_0_11, nullptr, "ISourceVirtualReality::GetMideyePose"},
+    {g2h_ISourceVirtualReality_0_12, nullptr, "ISourceVirtualReality::SampleTrackingState"},
+    {g2h_ISourceVirtualReality_0_13, nullptr, "ISourceVirtualReality::GetDisplayBounds"},
+    {g2h_ISourceVirtualReality_0_14, nullptr, "ISourceVirtualReality::GetEyeProjectionMatrix"},
+    {g2h_ISourceVirtualReality_0_15, nullptr, "ISourceVirtualReality::GetMidEyeFromEye"},
+    {g2h_ISourceVirtualReality_0_16, nullptr, "ISourceVirtualReality::GetVRModeAdapter"},
+    {g2h_ISourceVirtualReality_0_17, nullptr, "ISourceVirtualReality::WillDriftInYaw"},
+    {g2h_ISourceVirtualReality_0_18, nullptr, "ISourceVirtualReality::CreateRenderTargets"},
+    {g2h_ISourceVirtualReality_0_19, nullptr, "ISourceVirtualReality::ShutdownRenderTargets"},
+    {g2h_ISourceVirtualReality_0_20, nullptr, "ISourceVirtualReality::GetRenderTarget"},
+    {g2h_ISourceVirtualReality_0_21, nullptr, "ISourceVirtualReality::GetRenderTargetFrameBufferDimensions"},
+    {g2h_ISourceVirtualReality_0_22, nullptr, "ISourceVirtualReality::Activate"},
+    {g2h_ISourceVirtualReality_0_23, nullptr, "ISourceVirtualReality::Deactivate"},
+    {g2h_ISourceVirtualReality_0_24, nullptr, "ISourceVirtualReality::ShouldForceVRMode"},
+    {g2h_ISourceVirtualReality_0_25, nullptr, "ISourceVirtualReality::SetShouldForceVRMode"},
+};
+static const xb::GuestVTable kVT_ISourceVirtualReality[] = {{0, 26, kSlots_ISourceVirtualReality_0}};
+static xb::IfaceState kState_ISourceVirtualReality;
+const xb::IfaceInfo IF_ISourceVirtualReality = {"ISourceVirtualReality", 4, 1, kVT_ISourceVirtualReality, nullptr, nullptr, 0, nullptr, &kState_ISourceVirtualReality};
+
+// ==== ISpatialLeafEnumerator (h2g) ========================================
+struct HP_ISpatialLeafEnumerator final : public ::ISpatialLeafEnumerator, public xb::HostProxy {
+    explicit HP_ISpatialLeafEnumerator(x86b_gptr g) : xb::HostProxy(g, &IF_ISpatialLeafEnumerator) {}
+    ~HP_ISpatialLeafEnumerator() { host_proxy_destroyed(this, 0, -1); }
+    auto EnumerateLeaf(int a0, intp a1) -> bool override {
+        xb::Call c(this, 0, 0, "ISpatialLeafEnumerator::EnumerateLeaf", false);
+        c.u32((uint32_t)a0);
+        c.u32(xb::narrow((uint64_t)a1, true, "ISpatialLeafEnumerator::EnumerateLeaf"));
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+};
+static void *make_host_ISpatialLeafEnumerator(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_ISpatialLeafEnumerator(g); *base = p; return static_cast<::ISpatialLeafEnumerator *>(p); }
+static void destroy_host_ISpatialLeafEnumerator(xb::HostProxy *base) { delete static_cast<HP_ISpatialLeafEnumerator *>(base); }
+static xb::IfaceState kState_ISpatialLeafEnumerator;
+const xb::IfaceInfo IF_ISpatialLeafEnumerator = {"ISpatialLeafEnumerator", 4, 0, nullptr, make_host_ISpatialLeafEnumerator, destroy_host_ISpatialLeafEnumerator, 0, nullptr, &kState_ISpatialLeafEnumerator};
+
+// ==== ISpatialPartition (g2h) ========================================
+static std::atomic<uint32_t> n_u_ISpatialPartition_0_0{0};
+static const xb::UnsupportedInfo u_ISpatialPartition_0_0 = {"ISpatialPartition", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_ISpatialPartition_0_0};
+static uint32_t g2h_ISpatialPartition_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::CreateHandle", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::CreateHandle", 16, xb::RET_U32);
+    auto *p0 = xb::to_host<::IHandleEntity>(xb::arg(t, 0), IF_IHandleEntity);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
+    auto *p3 = xb::gptr<const Vector>(xb::arg(t, 3));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ISpatialPartition *>(self)->CreateHandle(p0, (SpatialPartitionListMask_t)p1, *p2, *p3)));
+    XB_CATCH(t, "ISpatialPartition::CreateHandle")
+    return 16;
+}
+static uint32_t g2h_ISpatialPartition_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::CreateHandle", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::CreateHandle", 4, xb::RET_U32);
+    auto *p0 = xb::to_host<::IHandleEntity>(xb::arg(t, 0), IF_IHandleEntity);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ISpatialPartition *>(self)->CreateHandle(p0)));
+    XB_CATCH(t, "ISpatialPartition::CreateHandle")
+    return 4;
+}
+static uint32_t g2h_ISpatialPartition_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::DestroyHandle", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::DestroyHandle", 4, xb::RET_NONE);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->DestroyHandle((SpatialPartitionHandle_t)p0);
+    XB_CATCH(t, "ISpatialPartition::DestroyHandle")
+    return 4;
+}
+static uint32_t g2h_ISpatialPartition_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::Insert", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::Insert", 8, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (uint16_t)(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->Insert((SpatialPartitionListMask_t)p0, (SpatialPartitionHandle_t)p1);
+    XB_CATCH(t, "ISpatialPartition::Insert")
+    return 8;
+}
+static uint32_t g2h_ISpatialPartition_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::Remove", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::Remove", 4, xb::RET_NONE);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->Remove((SpatialPartitionHandle_t)p0);
+    XB_CATCH(t, "ISpatialPartition::Remove")
+    return 4;
+}
+static uint32_t g2h_ISpatialPartition_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::Remove", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::Remove", 8, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (uint16_t)(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->Remove((SpatialPartitionListMask_t)p0, (SpatialPartitionHandle_t)p1);
+    XB_CATCH(t, "ISpatialPartition::Remove")
+    return 8;
+}
+static uint32_t g2h_ISpatialPartition_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RemoveAndInsert", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::RemoveAndInsert", 12, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = (uint16_t)(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->RemoveAndInsert((SpatialPartitionListMask_t)p0, (SpatialPartitionListMask_t)p1, (SpatialPartitionHandle_t)p2);
+    XB_CATCH(t, "ISpatialPartition::RemoveAndInsert")
+    return 12;
+}
+static uint32_t g2h_ISpatialPartition_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::ElementMoved", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::ElementMoved", 12, xb::RET_NONE);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->ElementMoved((SpatialPartitionHandle_t)p0, *p1, *p2);
+    XB_CATCH(t, "ISpatialPartition::ElementMoved")
+    return 12;
+}
+static uint32_t g2h_ISpatialPartition_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::HideElement", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::HideElement", 4, xb::RET_U32);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ISpatialPartition *>(self)->HideElement((SpatialPartitionHandle_t)p0)));
+    XB_CATCH(t, "ISpatialPartition::HideElement")
+    return 4;
+}
+static uint32_t g2h_ISpatialPartition_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::UnhideElement", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::UnhideElement", 8, xb::RET_NONE);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->UnhideElement((SpatialPartitionHandle_t)p0, (SpatialTempHandle_t)p1);
+    XB_CATCH(t, "ISpatialPartition::UnhideElement")
+    return 8;
+}
+static uint32_t g2h_ISpatialPartition_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::InstallQueryCallback_V1", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::InstallQueryCallback_V1", 4, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IPartitionQueryCallback>(xb::arg(t, 0), IF_IPartitionQueryCallback);
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->InstallQueryCallback_V1(p0);
+    XB_CATCH(t, "ISpatialPartition::InstallQueryCallback_V1")
+    return 4;
+}
+static uint32_t g2h_ISpatialPartition_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RemoveQueryCallback", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::RemoveQueryCallback", 4, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IPartitionQueryCallback>(xb::arg(t, 0), IF_IPartitionQueryCallback);
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->RemoveQueryCallback(p0);
+    XB_CATCH(t, "ISpatialPartition::RemoveQueryCallback")
+    return 4;
+}
+static uint32_t g2h_ISpatialPartition_0_13(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::EnumerateElementsInBox", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::EnumerateElementsInBox", 20, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
+    auto p3 = ((xb::arg(t, 3)) & 0xff) != 0;
+    auto *p4 = xb::to_host<::IPartitionEnumerator>(xb::arg(t, 4), IF_IPartitionEnumerator);
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->EnumerateElementsInBox((SpatialPartitionListMask_t)p0, *p1, *p2, (bool)p3, p4);
+    XB_CATCH(t, "ISpatialPartition::EnumerateElementsInBox")
+    return 20;
+}
+static uint32_t g2h_ISpatialPartition_0_14(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::EnumerateElementsInSphere", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::EnumerateElementsInSphere", 20, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
+    auto p3 = ((xb::arg(t, 3)) & 0xff) != 0;
+    auto *p4 = xb::to_host<::IPartitionEnumerator>(xb::arg(t, 4), IF_IPartitionEnumerator);
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->EnumerateElementsInSphere((SpatialPartitionListMask_t)p0, *p1, (float)p2, (bool)p3, p4);
+    XB_CATCH(t, "ISpatialPartition::EnumerateElementsInSphere")
+    return 20;
+}
+static uint32_t g2h_ISpatialPartition_0_15(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::EnumerateElementsAlongRay", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::EnumerateElementsAlongRay", 16, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const Ray_t>(xb::arg(t, 1));
+    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
+    auto *p3 = xb::to_host<::IPartitionEnumerator>(xb::arg(t, 3), IF_IPartitionEnumerator);
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->EnumerateElementsAlongRay((SpatialPartitionListMask_t)p0, *p1, (bool)p2, p3);
+    XB_CATCH(t, "ISpatialPartition::EnumerateElementsAlongRay")
+    return 16;
+}
+static uint32_t g2h_ISpatialPartition_0_16(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::EnumerateElementsAtPoint", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::EnumerateElementsAtPoint", 16, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
+    auto *p3 = xb::to_host<::IPartitionEnumerator>(xb::arg(t, 3), IF_IPartitionEnumerator);
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->EnumerateElementsAtPoint((SpatialPartitionListMask_t)p0, *p1, (bool)p2, p3);
+    XB_CATCH(t, "ISpatialPartition::EnumerateElementsAtPoint")
+    return 16;
+}
+static uint32_t g2h_ISpatialPartition_0_17(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::SuppressLists", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::SuppressLists", 8, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->SuppressLists((SpatialPartitionListMask_t)p0, (bool)p1);
+    XB_CATCH(t, "ISpatialPartition::SuppressLists")
+    return 8;
+}
+static uint32_t g2h_ISpatialPartition_0_18(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::GetSuppressedLists", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::GetSuppressedLists", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ISpatialPartition *>(self)->GetSuppressedLists()));
+    XB_CATCH(t, "ISpatialPartition::GetSuppressedLists")
+    return 0;
+}
+static uint32_t g2h_ISpatialPartition_0_19(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RenderAllObjectsInTree", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::RenderAllObjectsInTree", 4, xb::RET_NONE);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->RenderAllObjectsInTree((float)p0);
+    XB_CATCH(t, "ISpatialPartition::RenderAllObjectsInTree")
+    return 4;
+}
+static uint32_t g2h_ISpatialPartition_0_20(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RenderObjectsInPlayerLeafs", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::RenderObjectsInPlayerLeafs", 12, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->RenderObjectsInPlayerLeafs(*p0, *p1, (float)p2);
+    XB_CATCH(t, "ISpatialPartition::RenderObjectsInPlayerLeafs")
+    return 12;
+}
+static uint32_t g2h_ISpatialPartition_0_21(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RenderLeafsForRayTraceStart", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::RenderLeafsForRayTraceStart", 4, xb::RET_NONE);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->RenderLeafsForRayTraceStart((float)p0);
+    XB_CATCH(t, "ISpatialPartition::RenderLeafsForRayTraceStart")
+    return 4;
+}
+static uint32_t g2h_ISpatialPartition_0_22(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RenderLeafsForRayTraceEnd", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::RenderLeafsForRayTraceEnd", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->RenderLeafsForRayTraceEnd();
+    XB_CATCH(t, "ISpatialPartition::RenderLeafsForRayTraceEnd")
+    return 0;
+}
+static uint32_t g2h_ISpatialPartition_0_23(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RenderLeafsForHullTraceStart", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::RenderLeafsForHullTraceStart", 4, xb::RET_NONE);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->RenderLeafsForHullTraceStart((float)p0);
+    XB_CATCH(t, "ISpatialPartition::RenderLeafsForHullTraceStart")
+    return 4;
+}
+static uint32_t g2h_ISpatialPartition_0_24(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RenderLeafsForHullTraceEnd", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::RenderLeafsForHullTraceEnd", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->RenderLeafsForHullTraceEnd();
+    XB_CATCH(t, "ISpatialPartition::RenderLeafsForHullTraceEnd")
+    return 0;
+}
+static uint32_t g2h_ISpatialPartition_0_25(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RenderLeafsForBoxStart", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::RenderLeafsForBoxStart", 4, xb::RET_NONE);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->RenderLeafsForBoxStart((float)p0);
+    XB_CATCH(t, "ISpatialPartition::RenderLeafsForBoxStart")
+    return 4;
+}
+static uint32_t g2h_ISpatialPartition_0_26(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RenderLeafsForBoxEnd", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::RenderLeafsForBoxEnd", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->RenderLeafsForBoxEnd();
+    XB_CATCH(t, "ISpatialPartition::RenderLeafsForBoxEnd")
+    return 0;
+}
+static uint32_t g2h_ISpatialPartition_0_27(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RenderLeafsForSphereStart", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::RenderLeafsForSphereStart", 4, xb::RET_NONE);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->RenderLeafsForSphereStart((float)p0);
+    XB_CATCH(t, "ISpatialPartition::RenderLeafsForSphereStart")
+    return 4;
+}
+static uint32_t g2h_ISpatialPartition_0_28(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RenderLeafsForSphereEnd", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::RenderLeafsForSphereEnd", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->RenderLeafsForSphereEnd();
+    XB_CATCH(t, "ISpatialPartition::RenderLeafsForSphereEnd")
+    return 0;
+}
+static uint32_t g2h_ISpatialPartition_0_29(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RenderObjectsInBox", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::RenderObjectsInBox", 12, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->RenderObjectsInBox(*p0, *p1, (float)p2);
+    XB_CATCH(t, "ISpatialPartition::RenderObjectsInBox")
+    return 12;
+}
+static uint32_t g2h_ISpatialPartition_0_30(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RenderObjectsInSphere", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::RenderObjectsInSphere", 12, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
+    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->RenderObjectsInSphere(*p0, (float)p1, (float)p2);
+    XB_CATCH(t, "ISpatialPartition::RenderObjectsInSphere")
+    return 12;
+}
+static uint32_t g2h_ISpatialPartition_0_31(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RenderObjectsAlongRay", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::RenderObjectsAlongRay", 8, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
+    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->RenderObjectsAlongRay(*p0, (float)p1);
+    XB_CATCH(t, "ISpatialPartition::RenderObjectsAlongRay")
+    return 8;
+}
+static uint32_t g2h_ISpatialPartition_0_32(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::ReportStats", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::ReportStats", 4, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->ReportStats((const char *)p0);
+    XB_CATCH(t, "ISpatialPartition::ReportStats")
+    return 4;
+}
+static uint32_t g2h_ISpatialPartition_0_33(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::InstallQueryCallback", false);
+    if (!self) return xb::bad_this(t, "ISpatialPartition::InstallQueryCallback", 4, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IPartitionQueryCallback>(xb::arg(t, 0), IF_IPartitionQueryCallback);
+    XB_TRY
+        static_cast<::ISpatialPartition *>(self)->InstallQueryCallback(p0);
+    XB_CATCH(t, "ISpatialPartition::InstallQueryCallback")
+    return 4;
+}
+static const xb::GuestSlot kSlots_ISpatialPartition_0[] = {
+    {xb::g2h_unsupported, &u_ISpatialPartition_0_0, "ISpatialPartition::~"},
+    {g2h_ISpatialPartition_0_1, nullptr, "ISpatialPartition::CreateHandle"},
+    {g2h_ISpatialPartition_0_2, nullptr, "ISpatialPartition::CreateHandle"},
+    {g2h_ISpatialPartition_0_3, nullptr, "ISpatialPartition::DestroyHandle"},
+    {g2h_ISpatialPartition_0_4, nullptr, "ISpatialPartition::Insert"},
+    {g2h_ISpatialPartition_0_5, nullptr, "ISpatialPartition::Remove"},
+    {g2h_ISpatialPartition_0_6, nullptr, "ISpatialPartition::Remove"},
+    {g2h_ISpatialPartition_0_7, nullptr, "ISpatialPartition::RemoveAndInsert"},
+    {g2h_ISpatialPartition_0_8, nullptr, "ISpatialPartition::ElementMoved"},
+    {g2h_ISpatialPartition_0_9, nullptr, "ISpatialPartition::HideElement"},
+    {g2h_ISpatialPartition_0_10, nullptr, "ISpatialPartition::UnhideElement"},
+    {g2h_ISpatialPartition_0_11, nullptr, "ISpatialPartition::InstallQueryCallback_V1"},
+    {g2h_ISpatialPartition_0_12, nullptr, "ISpatialPartition::RemoveQueryCallback"},
+    {g2h_ISpatialPartition_0_13, nullptr, "ISpatialPartition::EnumerateElementsInBox"},
+    {g2h_ISpatialPartition_0_14, nullptr, "ISpatialPartition::EnumerateElementsInSphere"},
+    {g2h_ISpatialPartition_0_15, nullptr, "ISpatialPartition::EnumerateElementsAlongRay"},
+    {g2h_ISpatialPartition_0_16, nullptr, "ISpatialPartition::EnumerateElementsAtPoint"},
+    {g2h_ISpatialPartition_0_17, nullptr, "ISpatialPartition::SuppressLists"},
+    {g2h_ISpatialPartition_0_18, nullptr, "ISpatialPartition::GetSuppressedLists"},
+    {g2h_ISpatialPartition_0_19, nullptr, "ISpatialPartition::RenderAllObjectsInTree"},
+    {g2h_ISpatialPartition_0_20, nullptr, "ISpatialPartition::RenderObjectsInPlayerLeafs"},
+    {g2h_ISpatialPartition_0_21, nullptr, "ISpatialPartition::RenderLeafsForRayTraceStart"},
+    {g2h_ISpatialPartition_0_22, nullptr, "ISpatialPartition::RenderLeafsForRayTraceEnd"},
+    {g2h_ISpatialPartition_0_23, nullptr, "ISpatialPartition::RenderLeafsForHullTraceStart"},
+    {g2h_ISpatialPartition_0_24, nullptr, "ISpatialPartition::RenderLeafsForHullTraceEnd"},
+    {g2h_ISpatialPartition_0_25, nullptr, "ISpatialPartition::RenderLeafsForBoxStart"},
+    {g2h_ISpatialPartition_0_26, nullptr, "ISpatialPartition::RenderLeafsForBoxEnd"},
+    {g2h_ISpatialPartition_0_27, nullptr, "ISpatialPartition::RenderLeafsForSphereStart"},
+    {g2h_ISpatialPartition_0_28, nullptr, "ISpatialPartition::RenderLeafsForSphereEnd"},
+    {g2h_ISpatialPartition_0_29, nullptr, "ISpatialPartition::RenderObjectsInBox"},
+    {g2h_ISpatialPartition_0_30, nullptr, "ISpatialPartition::RenderObjectsInSphere"},
+    {g2h_ISpatialPartition_0_31, nullptr, "ISpatialPartition::RenderObjectsAlongRay"},
+    {g2h_ISpatialPartition_0_32, nullptr, "ISpatialPartition::ReportStats"},
+    {g2h_ISpatialPartition_0_33, nullptr, "ISpatialPartition::InstallQueryCallback"},
+};
+static const xb::GuestVTable kVT_ISpatialPartition[] = {{0, 34, kSlots_ISpatialPartition_0}};
+static xb::IfaceState kState_ISpatialPartition;
+const xb::IfaceInfo IF_ISpatialPartition = {"ISpatialPartition", 4, 1, kVT_ISpatialPartition, nullptr, nullptr, 0, nullptr, &kState_ISpatialPartition};
+
 // ==== ISpatialQuery (g2h) ========================================
 static uint32_t g2h_ISpatialQuery_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::ISpatialQuery>(t, 0, "ISpatialQuery::LeafCount", false);
@@ -1543,444 +2192,5 @@ static const xb::GuestSlot kSlots_IUploadGameStats_0[] = {
 static const xb::GuestVTable kVT_IUploadGameStats[] = {{0, 7, kSlots_IUploadGameStats_0}};
 static xb::IfaceState kState_IUploadGameStats;
 const xb::IfaceInfo IF_IUploadGameStats = {"IUploadGameStats", 4, 1, kVT_IUploadGameStats, nullptr, nullptr, 0, nullptr, &kState_IUploadGameStats};
-
-// ==== IVBAllocTracker (g2h) ========================================
-static uint32_t g2h_IVBAllocTracker_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVBAllocTracker>(t, 0, "IVBAllocTracker::CountVB", false);
-    if (!self) return xb::bad_this(t, "IVBAllocTracker::CountVB", 24, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
-    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    auto p3 = (int32_t)(xb::arg(t, 3));
-    uint64_t p4 = xb::arg(t, 4) | (uint64_t(xb::arg(t, 5)) << 32);
-    XB_TRY
-        static_cast<::IVBAllocTracker *>(self)->CountVB(p0, (bool)p1, (int)p2, (int)p3, (VertexFormat_t)p4);
-    XB_CATCH(t, "IVBAllocTracker::CountVB")
-    return 24;
-}
-static uint32_t g2h_IVBAllocTracker_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVBAllocTracker>(t, 0, "IVBAllocTracker::UnCountVB", false);
-    if (!self) return xb::bad_this(t, "IVBAllocTracker::UnCountVB", 4, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
-    XB_TRY
-        static_cast<::IVBAllocTracker *>(self)->UnCountVB(p0);
-    XB_CATCH(t, "IVBAllocTracker::UnCountVB")
-    return 4;
-}
-static uint32_t g2h_IVBAllocTracker_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVBAllocTracker>(t, 0, "IVBAllocTracker::TrackMeshAllocations", false);
-    if (!self) return xb::bad_this(t, "IVBAllocTracker::TrackMeshAllocations", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVBAllocTracker *>(self)->TrackMeshAllocations((const char *)p0)) ? 1u : 0u);
-    XB_CATCH(t, "IVBAllocTracker::TrackMeshAllocations")
-    return 4;
-}
-static const xb::GuestSlot kSlots_IVBAllocTracker_0[] = {
-    {g2h_IVBAllocTracker_0_0, nullptr, "IVBAllocTracker::CountVB"},
-    {g2h_IVBAllocTracker_0_1, nullptr, "IVBAllocTracker::UnCountVB"},
-    {g2h_IVBAllocTracker_0_2, nullptr, "IVBAllocTracker::TrackMeshAllocations"},
-};
-static const xb::GuestVTable kVT_IVBAllocTracker[] = {{0, 3, kSlots_IVBAllocTracker_0}};
-static xb::IfaceState kState_IVBAllocTracker;
-const xb::IfaceInfo IF_IVBAllocTracker = {"IVBAllocTracker", 4, 1, kVT_IVBAllocTracker, nullptr, nullptr, 0, nullptr, &kState_IVBAllocTracker};
-
-// ==== IVDebugOverlay (g2h) ========================================
-static uint32_t g2h_IVDebugOverlay_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVDebugOverlay>(t, 0, "IVDebugOverlay::AddEntityTextOverlay", true);
-    if (!self) return xb::bad_this(t, "IVDebugOverlay::AddEntityTextOverlay", 0, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 1));
-    auto p1 = (int32_t)(xb::arg(t, 2));
-    float p2; { uint32_t w = xb::arg(t, 3); memcpy(&p2, &w, 4); }
-    auto p3 = (int32_t)(xb::arg(t, 4));
-    auto p4 = (int32_t)(xb::arg(t, 5));
-    auto p5 = (int32_t)(xb::arg(t, 6));
-    auto p6 = (int32_t)(xb::arg(t, 7));
-    const char *p7 = xb::gptr<const char>(xb::arg(t, 8));
-    char fmtbuf_[4096];
-    xb::format_guest(fmtbuf_, sizeof(fmtbuf_), p7, t, 9);
-    XB_TRY
-        static_cast<::IVDebugOverlay *>(self)->AddEntityTextOverlay((int)p0, (int)p1, (float)p2, (int)p3, (int)p4, (int)p5, (int)p6, "%s", fmtbuf_);
-    XB_CATCH(t, "IVDebugOverlay::AddEntityTextOverlay")
-    return 0;
-}
-static uint32_t g2h_IVDebugOverlay_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVDebugOverlay>(t, 0, "IVDebugOverlay::AddBoxOverlay", false);
-    if (!self) return xb::bad_this(t, "IVDebugOverlay::AddBoxOverlay", 36, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
-    auto *p3 = xb::gptr<const QAngle>(xb::arg(t, 3));
-    auto p4 = (int32_t)(xb::arg(t, 4));
-    auto p5 = (int32_t)(xb::arg(t, 5));
-    auto p6 = (int32_t)(xb::arg(t, 6));
-    auto p7 = (int32_t)(xb::arg(t, 7));
-    float p8; { uint32_t w = xb::arg(t, 8); memcpy(&p8, &w, 4); }
-    XB_TRY
-        static_cast<::IVDebugOverlay *>(self)->AddBoxOverlay(*p0, *p1, *p2, *p3, (int)p4, (int)p5, (int)p6, (int)p7, (float)p8);
-    XB_CATCH(t, "IVDebugOverlay::AddBoxOverlay")
-    return 36;
-}
-static uint32_t g2h_IVDebugOverlay_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVDebugOverlay>(t, 0, "IVDebugOverlay::AddTriangleOverlay", false);
-    if (!self) return xb::bad_this(t, "IVDebugOverlay::AddTriangleOverlay", 36, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
-    auto p3 = (int32_t)(xb::arg(t, 3));
-    auto p4 = (int32_t)(xb::arg(t, 4));
-    auto p5 = (int32_t)(xb::arg(t, 5));
-    auto p6 = (int32_t)(xb::arg(t, 6));
-    auto p7 = ((xb::arg(t, 7)) & 0xff) != 0;
-    float p8; { uint32_t w = xb::arg(t, 8); memcpy(&p8, &w, 4); }
-    XB_TRY
-        static_cast<::IVDebugOverlay *>(self)->AddTriangleOverlay(*p0, *p1, *p2, (int)p3, (int)p4, (int)p5, (int)p6, (bool)p7, (float)p8);
-    XB_CATCH(t, "IVDebugOverlay::AddTriangleOverlay")
-    return 36;
-}
-static uint32_t g2h_IVDebugOverlay_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVDebugOverlay>(t, 0, "IVDebugOverlay::AddLineOverlay", false);
-    if (!self) return xb::bad_this(t, "IVDebugOverlay::AddLineOverlay", 28, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    auto p3 = (int32_t)(xb::arg(t, 3));
-    auto p4 = (int32_t)(xb::arg(t, 4));
-    auto p5 = ((xb::arg(t, 5)) & 0xff) != 0;
-    float p6; { uint32_t w = xb::arg(t, 6); memcpy(&p6, &w, 4); }
-    XB_TRY
-        static_cast<::IVDebugOverlay *>(self)->AddLineOverlay(*p0, *p1, (int)p2, (int)p3, (int)p4, (bool)p5, (float)p6);
-    XB_CATCH(t, "IVDebugOverlay::AddLineOverlay")
-    return 28;
-}
-static uint32_t g2h_IVDebugOverlay_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVDebugOverlay>(t, 0, "IVDebugOverlay::AddTextOverlay", true);
-    if (!self) return xb::bad_this(t, "IVDebugOverlay::AddTextOverlay", 0, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto p1 = (int32_t)(xb::arg(t, 2));
-    float p2; { uint32_t w = xb::arg(t, 3); memcpy(&p2, &w, 4); }
-    const char *p3 = xb::gptr<const char>(xb::arg(t, 4));
-    char fmtbuf_[4096];
-    xb::format_guest(fmtbuf_, sizeof(fmtbuf_), p3, t, 5);
-    XB_TRY
-        static_cast<::IVDebugOverlay *>(self)->AddTextOverlay(*p0, (int)p1, (float)p2, "%s", fmtbuf_);
-    XB_CATCH(t, "IVDebugOverlay::AddTextOverlay")
-    return 0;
-}
-static uint32_t g2h_IVDebugOverlay_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVDebugOverlay>(t, 0, "IVDebugOverlay::AddTextOverlay", true);
-    if (!self) return xb::bad_this(t, "IVDebugOverlay::AddTextOverlay", 0, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 1));
-    float p1; { uint32_t w = xb::arg(t, 2); memcpy(&p1, &w, 4); }
-    const char *p2 = xb::gptr<const char>(xb::arg(t, 3));
-    char fmtbuf_[4096];
-    xb::format_guest(fmtbuf_, sizeof(fmtbuf_), p2, t, 4);
-    XB_TRY
-        static_cast<::IVDebugOverlay *>(self)->AddTextOverlay(*p0, (float)p1, "%s", fmtbuf_);
-    XB_CATCH(t, "IVDebugOverlay::AddTextOverlay")
-    return 0;
-}
-static uint32_t g2h_IVDebugOverlay_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVDebugOverlay>(t, 0, "IVDebugOverlay::AddScreenTextOverlay", false);
-    if (!self) return xb::bad_this(t, "IVDebugOverlay::AddScreenTextOverlay", 32, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
-    auto p3 = (int32_t)(xb::arg(t, 3));
-    auto p4 = (int32_t)(xb::arg(t, 4));
-    auto p5 = (int32_t)(xb::arg(t, 5));
-    auto p6 = (int32_t)(xb::arg(t, 6));
-    const char *p7 = xb::gptr<const char>(xb::arg(t, 7));
-    XB_TRY
-        static_cast<::IVDebugOverlay *>(self)->AddScreenTextOverlay((float)p0, (float)p1, (float)p2, (int)p3, (int)p4, (int)p5, (int)p6, (const char *)p7);
-    XB_CATCH(t, "IVDebugOverlay::AddScreenTextOverlay")
-    return 32;
-}
-static uint32_t g2h_IVDebugOverlay_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVDebugOverlay>(t, 0, "IVDebugOverlay::AddSweptBoxOverlay", false);
-    if (!self) return xb::bad_this(t, "IVDebugOverlay::AddSweptBoxOverlay", 40, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
-    auto *p3 = xb::gptr<const Vector>(xb::arg(t, 3));
-    auto *p4 = xb::gptr<const QAngle>(xb::arg(t, 4));
-    auto p5 = (int32_t)(xb::arg(t, 5));
-    auto p6 = (int32_t)(xb::arg(t, 6));
-    auto p7 = (int32_t)(xb::arg(t, 7));
-    auto p8 = (int32_t)(xb::arg(t, 8));
-    float p9; { uint32_t w = xb::arg(t, 9); memcpy(&p9, &w, 4); }
-    XB_TRY
-        static_cast<::IVDebugOverlay *>(self)->AddSweptBoxOverlay(*p0, *p1, *p2, *p3, *p4, (int)p5, (int)p6, (int)p7, (int)p8, (float)p9);
-    XB_CATCH(t, "IVDebugOverlay::AddSweptBoxOverlay")
-    return 40;
-}
-static uint32_t g2h_IVDebugOverlay_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVDebugOverlay>(t, 0, "IVDebugOverlay::AddGridOverlay", false);
-    if (!self) return xb::bad_this(t, "IVDebugOverlay::AddGridOverlay", 4, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IVDebugOverlay *>(self)->AddGridOverlay(*p0);
-    XB_CATCH(t, "IVDebugOverlay::AddGridOverlay")
-    return 4;
-}
-static uint32_t g2h_IVDebugOverlay_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVDebugOverlay>(t, 0, "IVDebugOverlay::ScreenPosition", false);
-    if (!self) return xb::bad_this(t, "IVDebugOverlay::ScreenPosition", 12, xb::RET_U32);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    auto *p2 = xb::gptr<Vector>(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVDebugOverlay *>(self)->ScreenPosition((float)p0, (float)p1, *p2)));
-    XB_CATCH(t, "IVDebugOverlay::ScreenPosition")
-    return 12;
-}
-static uint32_t g2h_IVDebugOverlay_0_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVDebugOverlay>(t, 0, "IVDebugOverlay::ScreenPosition", false);
-    if (!self) return xb::bad_this(t, "IVDebugOverlay::ScreenPosition", 8, xb::RET_U32);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<Vector>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVDebugOverlay *>(self)->ScreenPosition(*p0, *p1)));
-    XB_CATCH(t, "IVDebugOverlay::ScreenPosition")
-    return 8;
-}
-static uint32_t g2h_IVDebugOverlay_0_11(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVDebugOverlay>(t, 0, "IVDebugOverlay::GetFirst", false);
-    if (!self) return xb::bad_this(t, "IVDebugOverlay::GetFirst", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IVDebugOverlay *>(self)->GetFirst()), XB_TYPE("OverlayText_t")));
-    XB_CATCH(t, "IVDebugOverlay::GetFirst")
-    return 0;
-}
-static uint32_t g2h_IVDebugOverlay_0_12(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVDebugOverlay>(t, 0, "IVDebugOverlay::GetNext", false);
-    if (!self) return xb::bad_this(t, "IVDebugOverlay::GetNext", 4, xb::RET_U32);
-    auto p0 = (OverlayText_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("OverlayText_t"));
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IVDebugOverlay *>(self)->GetNext(p0)), XB_TYPE("OverlayText_t")));
-    XB_CATCH(t, "IVDebugOverlay::GetNext")
-    return 4;
-}
-static uint32_t g2h_IVDebugOverlay_0_13(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVDebugOverlay>(t, 0, "IVDebugOverlay::ClearDeadOverlays", false);
-    if (!self) return xb::bad_this(t, "IVDebugOverlay::ClearDeadOverlays", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IVDebugOverlay *>(self)->ClearDeadOverlays();
-    XB_CATCH(t, "IVDebugOverlay::ClearDeadOverlays")
-    return 0;
-}
-static uint32_t g2h_IVDebugOverlay_0_14(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVDebugOverlay>(t, 0, "IVDebugOverlay::ClearAllOverlays", false);
-    if (!self) return xb::bad_this(t, "IVDebugOverlay::ClearAllOverlays", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IVDebugOverlay *>(self)->ClearAllOverlays();
-    XB_CATCH(t, "IVDebugOverlay::ClearAllOverlays")
-    return 0;
-}
-static uint32_t g2h_IVDebugOverlay_0_15(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVDebugOverlay>(t, 0, "IVDebugOverlay::AddTextOverlayRGB", true);
-    if (!self) return xb::bad_this(t, "IVDebugOverlay::AddTextOverlayRGB", 0, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto p1 = (int32_t)(xb::arg(t, 2));
-    float p2; { uint32_t w = xb::arg(t, 3); memcpy(&p2, &w, 4); }
-    auto p3 = (int32_t)(xb::arg(t, 4));
-    auto p4 = (int32_t)(xb::arg(t, 5));
-    auto p5 = (int32_t)(xb::arg(t, 6));
-    auto p6 = (int32_t)(xb::arg(t, 7));
-    const char *p7 = xb::gptr<const char>(xb::arg(t, 8));
-    char fmtbuf_[4096];
-    xb::format_guest(fmtbuf_, sizeof(fmtbuf_), p7, t, 9);
-    XB_TRY
-        static_cast<::IVDebugOverlay *>(self)->AddTextOverlayRGB(*p0, (int)p1, (float)p2, (int)p3, (int)p4, (int)p5, (int)p6, "%s", fmtbuf_);
-    XB_CATCH(t, "IVDebugOverlay::AddTextOverlayRGB")
-    return 0;
-}
-static uint32_t g2h_IVDebugOverlay_0_16(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVDebugOverlay>(t, 0, "IVDebugOverlay::AddTextOverlayRGB", true);
-    if (!self) return xb::bad_this(t, "IVDebugOverlay::AddTextOverlayRGB", 0, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto p1 = (int32_t)(xb::arg(t, 2));
-    float p2; { uint32_t w = xb::arg(t, 3); memcpy(&p2, &w, 4); }
-    float p3; { uint32_t w = xb::arg(t, 4); memcpy(&p3, &w, 4); }
-    float p4; { uint32_t w = xb::arg(t, 5); memcpy(&p4, &w, 4); }
-    float p5; { uint32_t w = xb::arg(t, 6); memcpy(&p5, &w, 4); }
-    float p6; { uint32_t w = xb::arg(t, 7); memcpy(&p6, &w, 4); }
-    const char *p7 = xb::gptr<const char>(xb::arg(t, 8));
-    char fmtbuf_[4096];
-    xb::format_guest(fmtbuf_, sizeof(fmtbuf_), p7, t, 9);
-    XB_TRY
-        static_cast<::IVDebugOverlay *>(self)->AddTextOverlayRGB(*p0, (int)p1, (float)p2, (float)p3, (float)p4, (float)p5, (float)p6, "%s", fmtbuf_);
-    XB_CATCH(t, "IVDebugOverlay::AddTextOverlayRGB")
-    return 0;
-}
-static uint32_t g2h_IVDebugOverlay_0_17(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVDebugOverlay>(t, 0, "IVDebugOverlay::AddLineOverlayAlpha", false);
-    if (!self) return xb::bad_this(t, "IVDebugOverlay::AddLineOverlayAlpha", 32, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    auto p3 = (int32_t)(xb::arg(t, 3));
-    auto p4 = (int32_t)(xb::arg(t, 4));
-    auto p5 = (int32_t)(xb::arg(t, 5));
-    auto p6 = ((xb::arg(t, 6)) & 0xff) != 0;
-    float p7; { uint32_t w = xb::arg(t, 7); memcpy(&p7, &w, 4); }
-    XB_TRY
-        static_cast<::IVDebugOverlay *>(self)->AddLineOverlayAlpha(*p0, *p1, (int)p2, (int)p3, (int)p4, (int)p5, (bool)p6, (float)p7);
-    XB_CATCH(t, "IVDebugOverlay::AddLineOverlayAlpha")
-    return 32;
-}
-static uint32_t g2h_IVDebugOverlay_0_18(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVDebugOverlay>(t, 0, "IVDebugOverlay::AddBoxOverlay2", false);
-    if (!self) return xb::bad_this(t, "IVDebugOverlay::AddBoxOverlay2", 28, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
-    auto *p3 = xb::gptr<const QAngle>(xb::arg(t, 3));
-    auto *p4 = xb::gptr<const Color>(xb::arg(t, 4));
-    auto *p5 = xb::gptr<const Color>(xb::arg(t, 5));
-    float p6; { uint32_t w = xb::arg(t, 6); memcpy(&p6, &w, 4); }
-    XB_TRY
-        static_cast<::IVDebugOverlay *>(self)->AddBoxOverlay2(*p0, *p1, *p2, *p3, *p4, *p5, (float)p6);
-    XB_CATCH(t, "IVDebugOverlay::AddBoxOverlay2")
-    return 28;
-}
-static const xb::GuestSlot kSlots_IVDebugOverlay_0[] = {
-    {g2h_IVDebugOverlay_0_0, nullptr, "IVDebugOverlay::AddEntityTextOverlay"},
-    {g2h_IVDebugOverlay_0_1, nullptr, "IVDebugOverlay::AddBoxOverlay"},
-    {g2h_IVDebugOverlay_0_2, nullptr, "IVDebugOverlay::AddTriangleOverlay"},
-    {g2h_IVDebugOverlay_0_3, nullptr, "IVDebugOverlay::AddLineOverlay"},
-    {g2h_IVDebugOverlay_0_4, nullptr, "IVDebugOverlay::AddTextOverlay"},
-    {g2h_IVDebugOverlay_0_5, nullptr, "IVDebugOverlay::AddTextOverlay"},
-    {g2h_IVDebugOverlay_0_6, nullptr, "IVDebugOverlay::AddScreenTextOverlay"},
-    {g2h_IVDebugOverlay_0_7, nullptr, "IVDebugOverlay::AddSweptBoxOverlay"},
-    {g2h_IVDebugOverlay_0_8, nullptr, "IVDebugOverlay::AddGridOverlay"},
-    {g2h_IVDebugOverlay_0_9, nullptr, "IVDebugOverlay::ScreenPosition"},
-    {g2h_IVDebugOverlay_0_10, nullptr, "IVDebugOverlay::ScreenPosition"},
-    {g2h_IVDebugOverlay_0_11, nullptr, "IVDebugOverlay::GetFirst"},
-    {g2h_IVDebugOverlay_0_12, nullptr, "IVDebugOverlay::GetNext"},
-    {g2h_IVDebugOverlay_0_13, nullptr, "IVDebugOverlay::ClearDeadOverlays"},
-    {g2h_IVDebugOverlay_0_14, nullptr, "IVDebugOverlay::ClearAllOverlays"},
-    {g2h_IVDebugOverlay_0_15, nullptr, "IVDebugOverlay::AddTextOverlayRGB"},
-    {g2h_IVDebugOverlay_0_16, nullptr, "IVDebugOverlay::AddTextOverlayRGB"},
-    {g2h_IVDebugOverlay_0_17, nullptr, "IVDebugOverlay::AddLineOverlayAlpha"},
-    {g2h_IVDebugOverlay_0_18, nullptr, "IVDebugOverlay::AddBoxOverlay2"},
-};
-static const xb::GuestVTable kVT_IVDebugOverlay[] = {{0, 19, kSlots_IVDebugOverlay_0}};
-static xb::IfaceState kState_IVDebugOverlay;
-const xb::IfaceInfo IF_IVDebugOverlay = {"IVDebugOverlay", 4, 1, kVT_IVDebugOverlay, nullptr, nullptr, 0, nullptr, &kState_IVDebugOverlay};
-
-// ==== IVEfx (g2h) ========================================
-static uint32_t g2h_IVEfx_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEfx>(t, 0, "IVEfx::Draw_DecalIndexFromName", false);
-    if (!self) return xb::bad_this(t, "IVEfx::Draw_DecalIndexFromName", 4, xb::RET_U32);
-    auto *p0 = xb::gptr<char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IVEfx *>(self)->Draw_DecalIndexFromName(p0)));
-    XB_CATCH(t, "IVEfx::Draw_DecalIndexFromName")
-    return 4;
-}
-static uint32_t g2h_IVEfx_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEfx>(t, 0, "IVEfx::DecalShoot", false);
-    if (!self) return xb::bad_this(t, "IVEfx::DecalShoot", 32, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (const model_t *)xb::opaque_to_host(xb::arg(t, 2), XB_TYPE("model_t"));
-    auto *p3 = xb::gptr<const Vector>(xb::arg(t, 3));
-    auto *p4 = xb::gptr<const QAngle>(xb::arg(t, 4));
-    auto *p5 = xb::gptr<const Vector>(xb::arg(t, 5));
-    auto *p6 = xb::gptr<const Vector>(xb::arg(t, 6));
-    auto p7 = (int32_t)(xb::arg(t, 7));
-    XB_TRY
-        static_cast<::IVEfx *>(self)->DecalShoot((int)p0, (int)p1, p2, *p3, *p4, *p5, p6, (int)p7);
-    XB_CATCH(t, "IVEfx::DecalShoot")
-    return 32;
-}
-static uint32_t g2h_IVEfx_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEfx>(t, 0, "IVEfx::DecalColorShoot", false);
-    if (!self) return xb::bad_this(t, "IVEfx::DecalColorShoot", 36, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (const model_t *)xb::opaque_to_host(xb::arg(t, 2), XB_TYPE("model_t"));
-    auto *p3 = xb::gptr<const Vector>(xb::arg(t, 3));
-    auto *p4 = xb::gptr<const QAngle>(xb::arg(t, 4));
-    auto *p5 = xb::gptr<const Vector>(xb::arg(t, 5));
-    auto *p6 = xb::gptr<const Vector>(xb::arg(t, 6));
-    auto p7 = (int32_t)(xb::arg(t, 7));
-    auto *p8 = xb::gptr<const color32>(xb::arg(t, 8));
-    XB_TRY
-        static_cast<::IVEfx *>(self)->DecalColorShoot((int)p0, (int)p1, p2, *p3, *p4, *p5, p6, (int)p7, *p8);
-    XB_CATCH(t, "IVEfx::DecalColorShoot")
-    return 36;
-}
-static uint32_t g2h_IVEfx_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEfx>(t, 0, "IVEfx::PlayerDecalShoot", false);
-    if (!self) return xb::bad_this(t, "IVEfx::PlayerDecalShoot", 40, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IMaterial>(xb::arg(t, 0), IF_IMaterial);
-    auto p1 = (void *)xb::opaque_to_host(xb::arg(t, 1), nullptr);
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    auto p3 = (const model_t *)xb::opaque_to_host(xb::arg(t, 3), XB_TYPE("model_t"));
-    auto *p4 = xb::gptr<const Vector>(xb::arg(t, 4));
-    auto *p5 = xb::gptr<const QAngle>(xb::arg(t, 5));
-    auto *p6 = xb::gptr<const Vector>(xb::arg(t, 6));
-    auto *p7 = xb::gptr<const Vector>(xb::arg(t, 7));
-    auto p8 = (int32_t)(xb::arg(t, 8));
-    auto *p9 = xb::gptr<const color32>(xb::arg(t, 9));
-    XB_TRY
-        static_cast<::IVEfx *>(self)->PlayerDecalShoot(p0, p1, (int)p2, p3, *p4, *p5, *p6, p7, (int)p8, *p9);
-    XB_CATCH(t, "IVEfx::PlayerDecalShoot")
-    return 40;
-}
-static uint32_t g2h_IVEfx_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEfx>(t, 0, "IVEfx::CL_AllocDlight", false);
-    if (!self) return xb::bad_this(t, "IVEfx::CL_AllocDlight", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IVEfx *>(self)->CL_AllocDlight((int)p0)), XB_TYPE("dlight_t")));
-    XB_CATCH(t, "IVEfx::CL_AllocDlight")
-    return 4;
-}
-static uint32_t g2h_IVEfx_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEfx>(t, 0, "IVEfx::CL_AllocElight", false);
-    if (!self) return xb::bad_this(t, "IVEfx::CL_AllocElight", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IVEfx *>(self)->CL_AllocElight((int)p0)), XB_TYPE("dlight_t")));
-    XB_CATCH(t, "IVEfx::CL_AllocElight")
-    return 4;
-}
-static std::atomic<uint32_t> n_u_IVEfx_0_6{0};
-static const xb::UnsupportedInfo u_IVEfx_0_6 = {"IVEfx", "CL_GetActiveDLights", "param 0 pList (dlight_t **): array of mirrored dlight_t pointers", 6, 4, xb::RET_U32, false, &n_u_IVEfx_0_6};
-static uint32_t g2h_IVEfx_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEfx>(t, 0, "IVEfx::Draw_DecalNameFromIndex", false);
-    if (!self) return xb::bad_this(t, "IVEfx::Draw_DecalNameFromIndex", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        { const char *r_ = static_cast<::IVEfx *>(self)->Draw_DecalNameFromIndex((int)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
-    XB_CATCH(t, "IVEfx::Draw_DecalNameFromIndex")
-    return 4;
-}
-static uint32_t g2h_IVEfx_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVEfx>(t, 0, "IVEfx::GetElightByKey", false);
-    if (!self) return xb::bad_this(t, "IVEfx::GetElightByKey", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::mirror_to_guest((const void *)(static_cast<::IVEfx *>(self)->GetElightByKey((int)p0)), XB_TYPE("dlight_t")));
-    XB_CATCH(t, "IVEfx::GetElightByKey")
-    return 4;
-}
-static const xb::GuestSlot kSlots_IVEfx_0[] = {
-    {g2h_IVEfx_0_0, nullptr, "IVEfx::Draw_DecalIndexFromName"},
-    {g2h_IVEfx_0_1, nullptr, "IVEfx::DecalShoot"},
-    {g2h_IVEfx_0_2, nullptr, "IVEfx::DecalColorShoot"},
-    {g2h_IVEfx_0_3, nullptr, "IVEfx::PlayerDecalShoot"},
-    {g2h_IVEfx_0_4, nullptr, "IVEfx::CL_AllocDlight"},
-    {g2h_IVEfx_0_5, nullptr, "IVEfx::CL_AllocElight"},
-    {xb::g2h_unsupported, &u_IVEfx_0_6, "IVEfx::CL_GetActiveDLights"},
-    {g2h_IVEfx_0_7, nullptr, "IVEfx::Draw_DecalNameFromIndex"},
-    {g2h_IVEfx_0_8, nullptr, "IVEfx::GetElightByKey"},
-};
-static const xb::GuestVTable kVT_IVEfx[] = {{0, 9, kSlots_IVEfx_0}};
-static xb::IfaceState kState_IVEfx;
-const xb::IfaceInfo IF_IVEfx = {"IVEfx", 4, 1, kVT_IVEfx, nullptr, nullptr, 0, nullptr, &kState_IVEfx};
 
 } // namespace xbgen

@@ -15,7 +15,7 @@ set(x86b_sdk_includes public common public/tier0 public/tier1 game/shared game/c
 list(TRANSFORM x86b_sdk_includes PREPEND "${X86B_SDK_ROOT}/")
 
 file(GLOB x86b_generated CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/generated/*.cpp")
-add_library(x86bridge_abi STATIC ${x86b_generated} runtime/sdk_weak.cpp runtime/sdk_conv.cpp runtime/mesh_conv.cpp)
+add_library(x86bridge_abi STATIC ${x86b_generated} runtime/sdk_weak.cpp runtime/sdk_conv.cpp runtime/mesh_conv.cpp runtime/datamap_conv.cpp)
 target_compile_features(x86bridge_abi PUBLIC cxx_std_17)
 target_compile_definitions(x86bridge_abi PRIVATE ${x86b_sdk_defines})
 target_include_directories(x86bridge_abi PUBLIC generated PRIVATE gen ${x86b_sdk_includes} "${PROJECT_SOURCE_DIR}/pe")
@@ -119,8 +119,8 @@ endif()
 # (engine/abi_module.cpp). It takes the core and loader from the host library, and
 # tier0, vstdlib, tier1 and mathlib from the native engine build.
 if(EXISTS "${X86B_ENGINE_BUILD}/tier1/libtier1.a")
-  add_library(x86bridge_abi_module SHARED engine/abi_module.cpp engine/datatables.cpp engine/models.cpp runtime/runtime.cpp
-              runtime/sdk_conv.cpp runtime/mesh_conv.cpp runtime/sdk_weak.cpp "${X86B_SDK_ROOT}/public/dt_send.cpp"
+  add_library(x86bridge_abi_module SHARED engine/abi_module.cpp engine/datatables.cpp engine/models.cpp engine/saverestore.cpp runtime/runtime.cpp
+              runtime/sdk_conv.cpp runtime/mesh_conv.cpp runtime/datamap_conv.cpp runtime/sdk_weak.cpp "${X86B_SDK_ROOT}/public/dt_send.cpp"
               "${X86B_SDK_ROOT}/public/dt_recv.cpp" "${X86B_SDK_ROOT}/public/dt_utlvector_common.cpp" ${x86b_generated})
   target_compile_features(x86bridge_abi_module PRIVATE cxx_std_17)
   target_compile_definitions(x86bridge_abi_module PRIVATE ${x86b_sdk_defines})

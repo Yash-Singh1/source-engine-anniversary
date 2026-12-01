@@ -111,6 +111,9 @@ extern const xb::IfaceInfo IF_IPureServerWhitelist; // IPureServerWhitelist: h2g
 extern const xb::IfaceInfo IF_IQueuedLoader; // IQueuedLoader: g2h
 extern const xb::IfaceInfo IF_IRecipientFilter; // IRecipientFilter: h2g
 extern const xb::IfaceInfo IF_IResourcePreload; // IResourcePreload: h2g
+extern const xb::IfaceInfo IF_IRestore; // IRestore: h2g
+extern const xb::IfaceInfo IF_ISave; // ISave: h2g
+extern const xb::IfaceInfo IF_ISaveRestoreOps; // ISaveRestoreOps: g2h
 extern const xb::IfaceInfo IF_ISceneFileCache; // ISceneFileCache: g2h
 extern const xb::IfaceInfo IF_IServerChoreoTools; // IServerChoreoTools: h2g
 extern const xb::IfaceInfo IF_IServerDLLSharedAppSystems; // IServerDLLSharedAppSystems: h2g
@@ -202,12 +205,16 @@ void fc_objectparams_t_to_host(x86b_gptr guest, void *host);   // objectparams_t
 void fc_objectparams_t_to_guest(const void *host, x86b_gptr guest);
 void fc_fluidparams_t_to_host(x86b_gptr guest, void *host);   // fluidparams_t
 void fc_fluidparams_t_to_guest(const void *host, x86b_gptr guest);
+void fc_physsaveparams_t_to_host(x86b_gptr guest, void *host);   // physsaveparams_t
+void fc_physsaveparams_t_to_guest(const void *host, x86b_gptr guest);
 void fc_physprerestoreparams_t_to_host(x86b_gptr guest, void *host);   // physprerestoreparams_t
 void fc_physprerestoreparams_t_to_guest(const void *host, x86b_gptr guest);
 void fc_LoaderJob_t_to_host(x86b_gptr guest, void *host);   // LoaderJob_t
 void fc_LoaderJob_t_to_guest(const void *host, x86b_gptr guest);
 void fc_string_t_to_host(x86b_gptr guest, void *host);   // string_t
 void fc_string_t_to_guest(const void *host, x86b_gptr guest);
+void fc_SaveRestoreFieldInfo_t_to_host(x86b_gptr guest, void *host);   // SaveRestoreFieldInfo_t
+void fc_SaveRestoreFieldInfo_t_to_guest(const void *host, x86b_gptr guest);
 void fc_studiohwdata_t_to_host(x86b_gptr guest, void *host);   // studiohwdata_t
 void fc_studiohwdata_t_to_guest(const void *host, x86b_gptr guest);
 void fc_DrawModelInfo_t_to_host(x86b_gptr guest, void *host);   // DrawModelInfo_t

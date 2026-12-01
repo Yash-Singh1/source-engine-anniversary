@@ -783,7 +783,7 @@ IFileSystem	g2h	GetCurrentDirectory(char *, int)	heuristic
 IFileSystem	g2h	FindOrAddFileName(const char *)	heuristic	
 IFileSystem	g2h	String(const FileNameHandle_t &, char *, int)	heuristic	
 IFileSystem	g2h	AsyncReadMultiple(const FileAsyncRequest_t *, int, FSAsyncControl_t *)	unsupported	param 0 pRequests (const FileAsyncRequest_t *): async request outlives the call; needs window storage
-IFileSystem	g2h	AsyncAppend(const char *, const void *, int, bool, FSAsyncControl_t *)	heuristic	
+IFileSystem	g2h	AsyncAppend(const char *, const void *, int, bool, FSAsyncControl_t *)	annotated	
 IFileSystem	g2h	AsyncAppendFile(const char *, const char *, FSAsyncControl_t *)	heuristic	
 IFileSystem	g2h	AsyncFinishAll(int)	auto	
 IFileSystem	g2h	AsyncFinishAllWrites()	auto	
@@ -824,7 +824,7 @@ IFileSystem	g2h	LoadCompiledKeyValues(IFileSystem::KeyValuesPreloadType_t, const
 IFileSystem	g2h	LoadKeyValues(KeyValues &, IFileSystem::KeyValuesPreloadType_t, const char *, const char *)	annotated	
 IFileSystem	g2h	LoadKeyValues(IFileSystem::KeyValuesPreloadType_t, const char *, const char *)	annotated	
 IFileSystem	g2h	ExtractRootKeyName(IFileSystem::KeyValuesPreloadType_t, char *, size_t, const char *, const char *)	annotated	
-IFileSystem	g2h	AsyncWrite(const char *, const void *, int, bool, bool, FSAsyncControl_t *)	heuristic	
+IFileSystem	g2h	AsyncWrite(const char *, const void *, int, bool, bool, FSAsyncControl_t *)	annotated	
 IFileSystem	g2h	AsyncWriteFile(const char *, const CUtlBuffer *, int, bool, bool, FSAsyncControl_t *)	unsupported	param 1 pSrc (const CUtlBuffer *): CUtlBuffer with different layout: template CUtlMemory<unsigned char>
 IFileSystem	g2h	AsyncReadMultipleCreditAlloc(const FileAsyncRequest_t *, int, const char *, int, FSAsyncControl_t *)	unsupported	param 0 pRequests (const FileAsyncRequest_t *): async request outlives the call; needs window storage
 IFileSystem	g2h	GetFileTypeForFullPath(const char *, wchar_t *, size_t)	annotated	
@@ -1535,8 +1535,8 @@ IMatRenderContext	h2g	SetNonInteractivePacifierTexture(ITexture *, float, float,
 IMatRenderContext	h2g	SetNonInteractiveTempFullscreenBuffer(ITexture *, MaterialNonInteractiveMode_t)	auto	
 IMatRenderContext	h2g	EnableNonInteractiveMode(MaterialNonInteractiveMode_t)	auto	
 IMatRenderContext	h2g	RefreshFrontBufferNonInteractive()	auto	
-IMatRenderContext	h2g	LockRenderData(int)	annotated	
-IMatRenderContext	h2g	UnlockRenderData(void *)	annotated	
+IMatRenderContext	h2g	LockRenderData(int)	heuristic	
+IMatRenderContext	h2g	UnlockRenderData(void *)	heuristic	
 IMatRenderContext	h2g	AddRefRenderData()	auto	
 IMatRenderContext	h2g	ReleaseRenderData()	auto	
 IMatRenderContext	h2g	IsRenderData(const void *) const	heuristic	
@@ -2618,9 +2618,9 @@ IPhysicsEnvironment	g2h	GetObjectList(int *) const	unsupported	return const IPhy
 IPhysicsEnvironment	g2h	TransferObject(IPhysicsObject *, IPhysicsEnvironment *)	auto	
 IPhysicsEnvironment	g2h	CleanupDeleteList()	auto	
 IPhysicsEnvironment	g2h	EnableDeleteQueue(bool)	auto	
-IPhysicsEnvironment	g2h	Save(const physsaveparams_t &)	unsupported	param 0 params (const physsaveparams_t &): physsaveparams_t with different layout: physsaveparams_t::pSave: polymorphic ISave is not bridged
-IPhysicsEnvironment	g2h	PreRestore(const physprerestoreparams_t &)	heuristic	
-IPhysicsEnvironment	g2h	Restore(const physrestoreparams_t &)	unsupported	param 0 params (const physrestoreparams_t &): physrestoreparams_t with different layout: physrestoreparams_t::pRestore: polymorphic IRestore is not bridged
+IPhysicsEnvironment	g2h	Save(const physsaveparams_t &)	annotated	
+IPhysicsEnvironment	g2h	PreRestore(const physprerestoreparams_t &)	annotated	
+IPhysicsEnvironment	g2h	Restore(const physrestoreparams_t &)	annotated	
 IPhysicsEnvironment	g2h	PostRestore()	auto	
 IPhysicsEnvironment	g2h	IsCollisionModelUsed(CPhysCollide *) const	auto	
 IPhysicsEnvironment	g2h	TraceRay(const Ray_t &, unsigned int, IPhysicsTraceFilter *, trace_t *)	heuristic	
@@ -2684,9 +2684,9 @@ IPhysicsEnvironment	h2g	GetObjectList(int *) const	unsupported	return const IPhy
 IPhysicsEnvironment	h2g	TransferObject(IPhysicsObject *, IPhysicsEnvironment *)	auto	
 IPhysicsEnvironment	h2g	CleanupDeleteList()	auto	
 IPhysicsEnvironment	h2g	EnableDeleteQueue(bool)	auto	
-IPhysicsEnvironment	h2g	Save(const physsaveparams_t &)	unsupported	param 0 params (const physsaveparams_t &): physsaveparams_t with different layout: physsaveparams_t::pSave: polymorphic ISave is not bridged
+IPhysicsEnvironment	h2g	Save(const physsaveparams_t &)	heuristic	
 IPhysicsEnvironment	h2g	PreRestore(const physprerestoreparams_t &)	heuristic	
-IPhysicsEnvironment	h2g	Restore(const physrestoreparams_t &)	unsupported	param 0 params (const physrestoreparams_t &): physrestoreparams_t with different layout: physrestoreparams_t::pRestore: polymorphic IRestore is not bridged
+IPhysicsEnvironment	h2g	Restore(const physrestoreparams_t &)	unsupported	param 0 params (const physrestoreparams_t &): physrestoreparams_t with different layout: physrestoreparams_t::ppObject (void **) cannot be converted
 IPhysicsEnvironment	h2g	PostRestore()	auto	
 IPhysicsEnvironment	h2g	IsCollisionModelUsed(CPhysCollide *) const	auto	
 IPhysicsEnvironment	h2g	TraceRay(const Ray_t &, unsigned int, IPhysicsTraceFilter *, trace_t *)	heuristic	
@@ -3161,6 +3161,97 @@ IResourcePreload	h2g	CreateResource(const char *)	auto
 IResourcePreload	h2g	PurgeUnreferencedResources()	auto	
 IResourcePreload	h2g	OnEndMapLoading(bool)	auto	
 IResourcePreload	h2g	PurgeAll()	auto	
+IRestore	h2g	GetReadPos() const	auto	
+IRestore	h2g	SetReadPos(int)	auto	
+IRestore	h2g	ReadAll(void *, datamap_t *)	annotated	
+IRestore	h2g	ReadFields(const char *, void *, datamap_t *, typedescription_t *, int)	annotated	
+IRestore	h2g	EmptyFields(void *, typedescription_t *, int)	heuristic	
+IRestore	h2g	StartBlock(SaveRestoreRecordHeader_t *)	auto	
+IRestore	h2g	StartBlock(char *)	unsupported	param 0 szBlockName (char *): char * without a size parameter needs an annotation
+IRestore	h2g	StartBlock()	auto	
+IRestore	h2g	EndBlock()	auto	
+IRestore	h2g	ReadHeader(SaveRestoreRecordHeader_t *)	auto	
+IRestore	h2g	SkipHeader()	auto	
+IRestore	h2g	StringFromHeaderSymbol(int)	auto	
+IRestore	h2g	ReadShort()	auto	
+IRestore	h2g	ReadShort(short *, int, int)	heuristic	
+IRestore	h2g	ReadInt(int *, int, int)	heuristic	
+IRestore	h2g	ReadInt()	auto	
+IRestore	h2g	ReadBool(bool *, int, int)	heuristic	
+IRestore	h2g	ReadFloat(float *, int, int)	heuristic	
+IRestore	h2g	ReadData(char *, int, int)	heuristic	
+IRestore	h2g	ReadString(char *, int, int)	heuristic	
+IRestore	h2g	ReadString(string_t *, int, int)	heuristic	
+IRestore	h2g	ReadVector(Vector *)	auto	
+IRestore	h2g	ReadVector(Vector *, int, int)	heuristic	
+IRestore	h2g	ReadQuaternion(Quaternion *)	auto	
+IRestore	h2g	ReadQuaternion(Quaternion *, int, int)	heuristic	
+IRestore	h2g	ReadTime(float *, int, int)	heuristic	
+IRestore	h2g	ReadTick(int *, int, int)	heuristic	
+IRestore	h2g	ReadPositionVector(Vector *)	auto	
+IRestore	h2g	ReadPositionVector(Vector *, int, int)	heuristic	
+IRestore	h2g	ReadFunction(datamap_t *, inputfunc_t **, int, int)	unsupported	param 1 pValue (inputfunc_t **): pointer to pointer inputfunc_t ** needs an annotation
+IRestore	h2g	ReadEntityPtr(CBaseEntity **, int, int)	heuristic	
+IRestore	h2g	ReadEdictPtr(edict_t **, int, int)	unsupported	param 0 ppEdict (edict_t **): array of mirrored edict_t pointers
+IRestore	h2g	ReadEHandle(EHANDLE *, int, int)	unsupported	param 0 pEHandle (EHANDLE *): uninstantiated template CHandle<CBaseEntity>
+IRestore	h2g	ReadVMatrix(VMatrix *, int, int)	heuristic	
+IRestore	h2g	ReadVMatrixWorldspace(VMatrix *, int, int)	heuristic	
+IRestore	h2g	ReadMatrix3x4Worldspace(matrix3x4_t *, int, int)	heuristic	
+IRestore	h2g	GetPrecacheMode()	auto	
+IRestore	h2g	GetGameSaveRestoreInfo()	unsupported	return CGameSaveRestoreInfo *: returns a pointer to CGameSaveRestoreInfo (different layout)
+ISave	h2g	StartLogging(const char *)	auto	
+ISave	h2g	EndLogging()	auto	
+ISave	h2g	IsAsync()	auto	
+ISave	h2g	GetWritePos() const	auto	
+ISave	h2g	SetWritePos(int)	auto	
+ISave	h2g	WriteAll(const void *, datamap_t *)	annotated	
+ISave	h2g	WriteFields(const char *, const void *, datamap_t *, typedescription_t *, int)	annotated	
+ISave	h2g	StartBlock(const char *)	auto	
+ISave	h2g	StartBlock()	auto	
+ISave	h2g	EndBlock()	auto	
+ISave	h2g	WriteShort(const short *, int)	heuristic	
+ISave	h2g	WriteInt(const int *, int)	heuristic	
+ISave	h2g	WriteBool(const bool *, int)	heuristic	
+ISave	h2g	WriteFloat(const float *, int)	heuristic	
+ISave	h2g	WriteData(const char *, int)	auto	
+ISave	h2g	WriteString(const char *)	auto	
+ISave	h2g	WriteString(const string_t *, int)	heuristic	
+ISave	h2g	WriteVector(const Vector &)	auto	
+ISave	h2g	WriteVector(const Vector *, int)	heuristic	
+ISave	h2g	WriteQuaternion(const Quaternion &)	auto	
+ISave	h2g	WriteQuaternion(const Quaternion *, int)	heuristic	
+ISave	h2g	WriteShort(const char *, const short *, int)	heuristic	
+ISave	h2g	WriteInt(const char *, const int *, int)	heuristic	
+ISave	h2g	WriteBool(const char *, const bool *, int)	heuristic	
+ISave	h2g	WriteFloat(const char *, const float *, int)	heuristic	
+ISave	h2g	WriteData(const char *, int, const char *)	auto	
+ISave	h2g	WriteString(const char *, const char *)	auto	
+ISave	h2g	WriteString(const char *, const string_t *, int)	heuristic	
+ISave	h2g	WriteVector(const char *, const Vector &)	auto	
+ISave	h2g	WriteVector(const char *, const Vector *, int)	heuristic	
+ISave	h2g	WriteQuaternion(const char *, const Quaternion &)	auto	
+ISave	h2g	WriteQuaternion(const char *, const Quaternion *, int)	heuristic	
+ISave	h2g	WriteTime(const char *, const float *, int)	heuristic	
+ISave	h2g	WriteTick(const char *, const int *, int)	heuristic	
+ISave	h2g	WritePositionVector(const char *, const Vector &)	auto	
+ISave	h2g	WritePositionVector(const char *, const Vector *, int)	heuristic	
+ISave	h2g	WriteFunction(datamap_t *, const char *, inputfunc_t **, int)	unsupported	param 2 value (inputfunc_t **): pointer to pointer inputfunc_t ** needs an annotation
+ISave	h2g	WriteTime(const float *, int)	heuristic	
+ISave	h2g	WriteTick(const int *, int)	heuristic	
+ISave	h2g	WritePositionVector(const Vector &)	auto	
+ISave	h2g	WritePositionVector(const Vector *, int)	heuristic	
+ISave	h2g	WriteEntityPtr(const char *, CBaseEntity **, int)	heuristic	
+ISave	h2g	WriteEdictPtr(const char *, edict_t **, int)	unsupported	param 1 ppEdict (edict_t **): array of mirrored edict_t pointers
+ISave	h2g	WriteEHandle(const char *, const EHANDLE *, int)	unsupported	param 1 pEHandle (const EHANDLE *): uninstantiated template CHandle<CBaseEntity>
+ISave	h2g	WriteEntityPtr(CBaseEntity **, int)	heuristic	
+ISave	h2g	WriteEdictPtr(edict_t **, int)	unsupported	param 0 ppEdict (edict_t **): array of mirrored edict_t pointers
+ISave	h2g	WriteEHandle(const EHANDLE *, int)	unsupported	param 0 pEHandle (const EHANDLE *): uninstantiated template CHandle<CBaseEntity>
+ISave	h2g	GetGameSaveRestoreInfo()	unsupported	return CGameSaveRestoreInfo *: returns a pointer to CGameSaveRestoreInfo (different layout)
+ISaveRestoreOps	g2h	Save(const SaveRestoreFieldInfo_t &, ISave *)	heuristic	
+ISaveRestoreOps	g2h	Restore(const SaveRestoreFieldInfo_t &, IRestore *)	heuristic	
+ISaveRestoreOps	g2h	IsEmpty(const SaveRestoreFieldInfo_t &)	heuristic	
+ISaveRestoreOps	g2h	MakeEmpty(const SaveRestoreFieldInfo_t &)	heuristic	
+ISaveRestoreOps	g2h	Parse(const SaveRestoreFieldInfo_t &, const char *)	heuristic	
 ISceneFileCache	g2h	Connect(CreateInterfaceFn)	annotated	
 ISceneFileCache	g2h	Disconnect()	auto	
 ISceneFileCache	g2h	QueryInterface(const char *)	annotated	

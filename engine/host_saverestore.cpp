@@ -77,6 +77,7 @@
 extern IXboxSystem *g_pXboxSystem;
 
 #include "tier0/gref.h"
+#include "foreign_game.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -205,6 +206,7 @@ public:
 
 	void FreeAll( bool bDecommit )
 	{
+		ForeignGame_SaveMemoryFreed();
 		m_nUsed = 0;
 		if ( bDecommit && m_pBase )
 		{
@@ -504,6 +506,80 @@ BEGIN_SIMPLE_DATADESC( SAVELIGHTSTYLE )
 END_DATADESC()
 
 //-----------------------------------------------------------------------------
+// The engine's own records go through the game library's field writer and reader. A
+// bridged mod gets a window copy of the record and its i386 field table
+// (engine/foreign_game.h); native games get the record itself.
+//-----------------------------------------------------------------------------
+static void GameDLLFields( bool bWrite, bool bClient, CSaveRestoreData *pSaveData, const char *pName, void *pBase,
+						   typedescription_t *pFields, int nFields )
+{
+	if ( bClient )
+	{
+		if ( bWrite )
+			g_ClientDLL->SaveWriteFields( pSaveData, pName, pBase, NULL, pFields, nFields );
+		else
+			g_ClientDLL->SaveReadFields( pSaveData, pName, pBase, NULL, pFields, nFields );
+	}
+	else
+	{
+		if ( bWrite )
+			serverGameDLL->SaveWriteFields( pSaveData, pName, pBase, NULL, pFields, nFields );
+		else
+			serverGameDLL->SaveReadFields( pSaveData, pName, pBase, NULL, pFields, nFields );
+	}
+}
+
+template < class T >
+static void EngineFields( bool bWrite, bool bClient, CSaveRestoreData *pSaveData, const char *pName, T *pData )
+{
+	const datamap_t &map = T::m_DataMap;
+	if ( !ForeignGame_SaveInGuestLayout() )
+	{
+		GameDLLFields( bWrite, bClient, pSaveData, pName, pData, map.dataDesc, map.dataNumFields );
+		return;
+	}
+	void *pWindow = GuestWindow_Alloc( sizeof( T ) );
+	memcpy( pWindow, pData, sizeof( T ) );
+	GameDLLFields( bWrite, bClient, pSaveData, pName, pWindow, ForeignGame_GuestFields( map ), map.dataNumFields );
+	memcpy( pData, pWindow, sizeof( T ) );
+	GuestWindow_Free( pWindow );
+}
+
+// levellist_t holds an edict pointer, so a bridged mod gets its i386 layout.
+static void EngineLevelListFields( bool bWrite, CSaveRestoreData *pSaveData, levellist_t *pLevel )
+{
+	if ( !ForeignGame_SaveInGuestLayout() )
+	{
+		GameDLLFields( bWrite, false, pSaveData, "ADJACENCY", pLevel, levellist_t::m_DataMap.dataDesc, levellist_t::m_DataMap.dataNumFields );
+		return;
+	}
+	struct levellist_i386
+	{
+		char	mapName[ MAX_MAP_NAME_SAVE ];
+		char	landmarkName[ 32 ];
+		uint32	pentLandmark;
+		Vector	vecLandmarkOrigin;
+	};
+	// In levellist_t's DATADESC order: mapName, landmarkName, pentLandmark, vecLandmarkOrigin.
+	static const int s_Offsets[] = { 0, MAX_MAP_NAME_SAVE, MAX_MAP_NAME_SAVE + 32, MAX_MAP_NAME_SAVE + 36 };
+	Assert( levellist_t::m_DataMap.dataNumFields == ARRAYSIZE( s_Offsets ) );
+	COMPILE_TIME_ASSERT( sizeof( levellist_i386 ) == MAX_MAP_NAME_SAVE + 48 );
+
+	levellist_i386 *pGuest = (levellist_i386 *)GuestWindow_Alloc( sizeof( levellist_i386 ) );
+	V_memcpy( pGuest->mapName, pLevel->mapName, sizeof( pGuest->mapName ) );
+	V_memcpy( pGuest->landmarkName, pLevel->landmarkName, sizeof( pGuest->landmarkName ) );
+	pGuest->pentLandmark = GuestWindow_Contains( pLevel->pentLandmark ) ? GuestWindow_ToGuest( pLevel->pentLandmark ) : 0;
+	pGuest->vecLandmarkOrigin = pLevel->vecLandmarkOrigin;
+	GameDLLFields( bWrite, false, pSaveData, "ADJACENCY", pGuest, ForeignGame_GuestFields( levellist_t::m_DataMap, s_Offsets ),
+				   levellist_t::m_DataMap.dataNumFields );
+	V_memcpy( pLevel->mapName, pGuest->mapName, sizeof( pLevel->mapName ) );
+	V_memcpy( pLevel->landmarkName, pGuest->landmarkName, sizeof( pLevel->landmarkName ) );
+	pLevel->pentLandmark = pGuest->pentLandmark ? (edict_t *)GuestWindow_ToHost( pGuest->pentLandmark ) : NULL;
+	pLevel->vecLandmarkOrigin = pGuest->vecLandmarkOrigin;
+	GuestWindow_Free( pGuest );
+}
+
+//-----------------------------------------------------------------------------
 // Purpose: 
 // Output : char const
 //-----------------------------------------------------------------------------
@@ -794,7 +870,7 @@ int CSaveRestore::SaveGameSlot( const char *pSaveName, const char *pSaveComment,
 	}
 
 	gameHeader.mapCount = SAVEGAME_MAPCOUNT_ANNIVERSARY; // No longer used. The map packer will place the map count at the head of the compound files (toml 7/18/2007)
-	serverGameDLL->SaveWriteFields( pSaveData, "GameHeader", &gameHeader, NULL, GAME_HEADER::m_DataMap.dataDesc, GAME_HEADER::m_DataMap.dataNumFields );
+	EngineFields( true, false, pSaveData, "GameHeader", &gameHeader );
 	serverGameDLL->SaveGlobalState( pSaveData );
 
 	// Write entity string token table
@@ -1047,7 +1123,7 @@ int CSaveRestore::SaveReadHeader( FileHandle_t pFile, GAME_HEADER *pHeader, int 
 		return 0;
 	}
 	
-	serverGameDLL->SaveReadFields( pSaveData, "GameHeader", pHeader, NULL, GAME_HEADER::m_DataMap.dataDesc, GAME_HEADER::m_DataMap.dataNumFields );
+	EngineFields( false, false, pSaveData, "GameHeader", pHeader );
 	if ( g_szMapLoadOverride[0] )
 	{
 		V_strncpy( pHeader->mapName, g_szMapLoadOverride, sizeof( pHeader->mapName ) );
@@ -1439,12 +1515,12 @@ void CSaveRestore::SaveGameStateGlobals( CSaveRestoreData *pSaveData )
 	}
 
 	pSaveData->levelInfo.time = 0; // prohibits rebase of header.time (why not just save time as a field_float and ditch this hack?)
-	serverGameDLL->SaveWriteFields( pSaveData, "Save Header", &header, NULL, SAVE_HEADER::m_DataMap.dataDesc, SAVE_HEADER::m_DataMap.dataNumFields );
+	EngineFields( true, false, pSaveData, "Save Header", &header );
 	pSaveData->levelInfo.time = header.time__USE_VCR_MODE;
 
 	// Write adjacency list
 	for ( i = 0; i < pSaveData->levelInfo.connectionCount; i++ )
-		serverGameDLL->SaveWriteFields( pSaveData, "ADJACENCY", pSaveData->levelInfo.levelList + i, NULL, levellist_t::m_DataMap.dataDesc, levellist_t::m_DataMap.dataNumFields );
+		EngineLevelListFields( true, pSaveData, pSaveData->levelInfo.levelList + i );
 
 	// Write the lightstyles
 	SAVELIGHTSTYLE	light;
@@ -1456,7 +1532,7 @@ void CSaveRestore::SaveGameStateGlobals( CSaveRestoreData *pSaveData )
 		{
 			light.index = i;
 			Q_strncpy( light.style, ligthStyle, sizeof( light.style ) );
-			serverGameDLL->SaveWriteFields( pSaveData, "LIGHTSTYLE", &light, NULL, SAVELIGHTSTYLE::m_DataMap.dataDesc, SAVELIGHTSTYLE::m_DataMap.dataNumFields );
+			EngineFields( true, false, pSaveData, "LIGHTSTYLE", &light );
 		}
 	}
 }
@@ -1510,7 +1586,10 @@ bool CSaveRestore::SaveGameState( bool bTransition, CSaveRestoreData **ppReturnS
 	// Build the adjacent map list (after entity table build by game in presave)
 	if ( bTransition )
 	{
+		// The mod fills gpGlobals->pSaveData, its twin of pSaveData.
+		ForeignGame_SyncSaveData( pSaveData, true );
 		serverGameDLL->BuildAdjacentMapList();
+		ForeignGame_SyncSaveData( pSaveData, false );
 	}
 	else
 	{
@@ -2019,7 +2098,7 @@ void CSaveRestore::RestoreClientState( char const *fileName, bool adjacent )
 		for ( int i = 0; i < sections.decalcount; i++ )
 		{
 			decallist_t entry;
-			g_ClientDLL->SaveReadFields( pSaveData, "DECALLIST", &entry, NULL, decallist_t::m_DataMap.dataDesc, decallist_t::m_DataMap.dataNumFields );
+			EngineFields( false, true, pSaveData, "DECALLIST", &entry );
 
 			ReapplyDecal( adjacent, table, &entry );
 		}
@@ -2029,7 +2108,7 @@ void CSaveRestore::RestoreClientState( char const *fileName, bool adjacent )
 	{
 		musicsave_t song;
 
-		g_ClientDLL->SaveReadFields( pSaveData, "MUSICLIST", &song, NULL, musicsave_t::m_DataMap.dataDesc, musicsave_t::m_DataMap.dataNumFields );
+		EngineFields( false, true, pSaveData, "MUSICLIST", &song );
 
 		// Tell sound system to restart the music
 		S_RestartSong( &song );
@@ -2095,7 +2174,7 @@ bool CSaveRestore::SaveClientState( const char *name )
 	{
 		decallist_t *entry = &decalList[ i ];
 
-		g_ClientDLL->SaveWriteFields( pSaveData, "DECALLIST", entry, NULL, decallist_t::m_DataMap.dataDesc, decallist_t::m_DataMap.dataNumFields );
+		EngineFields( true, true, pSaveData, "DECALLIST", entry );
 	}
 
 	sections.decalsize = pSaveData->AccessCurPos() - sections.decaldata;
@@ -2113,7 +2192,7 @@ bool CSaveRestore::SaveClientState( const char *name )
 	{
 		musicsave_t *song = &music[ i ];
 
-		g_ClientDLL->SaveWriteFields( pSaveData, "MUSICLIST", song, NULL, musicsave_t::m_DataMap.dataDesc, musicsave_t::m_DataMap.dataNumFields );
+		EngineFields( true, true, pSaveData, "MUSICLIST", song );
 	}
 
 	sections.musicsize = pSaveData->AccessCurPos() - sections.musicdata;
@@ -2438,7 +2517,7 @@ CSaveRestoreData *CSaveRestore::LoadSaveData( const char *level )
 	pSaveData->levelInfo.fUseLandmark = true;
 	pSaveData->levelInfo.time = 0;
 	VectorCopy( vec3_origin, pSaveData->levelInfo.vecLandmarkOffset );
-	g_ServerGlobalVariables.pSaveData = (CSaveRestoreData*)pSaveData;
+	g_ServerGlobalVariables.pSaveData = ForeignGame_GuestSaveData( pSaveData );
 
 	return pSaveData;
 }
@@ -2458,7 +2537,7 @@ void CSaveRestore::ParseSaveTables( CSaveRestoreData *pSaveData, SAVE_HEADER *pH
 	// Re-base the savedata since we re-ordered the entity/table / restore fields
 	pSaveData->Rebase();
 	// Process SAVE_HEADER
-	serverGameDLL->SaveReadFields( pSaveData, "Save Header", pHeader, NULL, SAVE_HEADER::m_DataMap.dataDesc, SAVE_HEADER::m_DataMap.dataNumFields );
+	EngineFields( false, false, pSaveData, "Save Header", pHeader );
 //	header.version = ENGINE_VERSION;
 
 	pSaveData->levelInfo.mapVersion = pHeader->mapVersion;
@@ -2469,7 +2548,7 @@ void CSaveRestore::ParseSaveTables( CSaveRestoreData *pSaveData, SAVE_HEADER *pH
 
 	// Read adjacency list
 	for ( i = 0; i < pSaveData->levelInfo.connectionCount; i++ )
-		serverGameDLL->SaveReadFields( pSaveData, "ADJACENCY", pSaveData->levelInfo.levelList + i, NULL, levellist_t::m_DataMap.dataDesc, levellist_t::m_DataMap.dataNumFields );
+		EngineLevelListFields( false, pSaveData, pSaveData->levelInfo.levelList + i );
 	
 	if ( updateGlobals )
   	{
@@ -2480,7 +2559,7 @@ void CSaveRestore::ParseSaveTables( CSaveRestoreData *pSaveData, SAVE_HEADER *pH
 
 	for ( i = 0; i < pHeader->lightStyleCount; i++ )
 	{
-		serverGameDLL->SaveReadFields( pSaveData, "LIGHTSTYLE", &light, NULL, SAVELIGHTSTYLE::m_DataMap.dataDesc, SAVELIGHTSTYLE::m_DataMap.dataNumFields );
+		EngineFields( false, false, pSaveData, "LIGHTSTYLE", &light );
 		if ( updateGlobals )
 		{
 			table->SetStringUserData( light.index, Q_strlen(light.style)+1, light.style );
@@ -2730,9 +2809,10 @@ void CSaveRestore::LoadAdjacentEnts( const char *pOldLevel, const char *pLandmar
 	Vector			landmarkOrigin;
 
 	memset( &currentLevelData, 0, sizeof(CSaveRestoreData) );
-	g_ServerGlobalVariables.pSaveData = &currentLevelData;
+	g_ServerGlobalVariables.pSaveData = ForeignGame_GuestSaveData( &currentLevelData );
 	// Build the adjacent map list
 	serverGameDLL->BuildAdjacentMapList();
+	ForeignGame_SyncSaveData( &currentLevelData, false );
 	bool foundprevious = false;
 
 	for ( i = 0; i < currentLevelData.levelInfo.connectionCount; i++ )

@@ -447,17 +447,8 @@ static const xb::UnsupportedInfo u_IFileSystem_0_37 = {"IFileSystem", "AsyncRead
 static uint32_t g2h_IFileSystem_0_38(x86b_thread *t, void *) {
     auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncAppend", false);
     if (!self) return xb::bad_this(t, "IFileSystem::AsyncAppend", 20, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const void>(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    auto p3 = ((xb::arg(t, 3)) & 0xff) != 0;
-    uint32_t *p4_g = xb::gptr<uint32_t>(xb::arg(t, 4));
-    size_t p4_n = p4_g ? (size_t)1 : 0;
-    xb::Temp<xb_id<FSAsyncControl_t>> p4(p4_n);
-    for (size_t i_ = 0; i_ < p4_n; ++i_) p4[i_] = (xb_id<FSAsyncControl_t>)xb::opaque_to_host(p4_g[i_], XB_TYPE("FSAsyncControl_t__"));
     XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->AsyncAppend((const char *)p0, p1, (int)p2, (bool)p3, (p4_g ? p4.data() : nullptr))));
-        for (size_t i_ = 0; i_ < p4_n; ++i_) p4_g[i_] = xb::opaque_to_guest((const void *)(p4[i_]), XB_TYPE("FSAsyncControl_t__"));
+        xbsdk::fs_async_append(t, static_cast<::IFileSystem *>(self));
     XB_CATCH(t, "IFileSystem::AsyncAppend")
     return 20;
 }
@@ -838,18 +829,8 @@ static uint32_t g2h_IFileSystem_0_78(x86b_thread *t, void *) {
 static uint32_t g2h_IFileSystem_0_79(x86b_thread *t, void *) {
     auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncWrite", false);
     if (!self) return xb::bad_this(t, "IFileSystem::AsyncWrite", 24, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const void>(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    auto p3 = ((xb::arg(t, 3)) & 0xff) != 0;
-    auto p4 = ((xb::arg(t, 4)) & 0xff) != 0;
-    uint32_t *p5_g = xb::gptr<uint32_t>(xb::arg(t, 5));
-    size_t p5_n = p5_g ? (size_t)1 : 0;
-    xb::Temp<xb_id<FSAsyncControl_t>> p5(p5_n);
-    for (size_t i_ = 0; i_ < p5_n; ++i_) p5[i_] = (xb_id<FSAsyncControl_t>)xb::opaque_to_host(p5_g[i_], XB_TYPE("FSAsyncControl_t__"));
     XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->AsyncWrite((const char *)p0, p1, (int)p2, (bool)p3, (bool)p4, (p5_g ? p5.data() : nullptr))));
-        for (size_t i_ = 0; i_ < p5_n; ++i_) p5_g[i_] = xb::opaque_to_guest((const void *)(p5[i_]), XB_TYPE("FSAsyncControl_t__"));
+        xbsdk::fs_async_write(t, static_cast<::IFileSystem *>(self));
     XB_CATCH(t, "IFileSystem::AsyncWrite")
     return 24;
 }

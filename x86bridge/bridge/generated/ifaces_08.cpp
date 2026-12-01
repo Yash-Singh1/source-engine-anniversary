@@ -598,7 +598,7 @@ struct HP_IPlayerInfoManager final : public ::IPlayerInfoManager, public xb::Hos
     ~HP_IPlayerInfoManager() { host_proxy_destroyed(this, 0, -1); }
     auto GetPlayerInfo(edict_t * a0) -> IPlayerInfo * override {
         xb::Call c(this, 0, 0, "IPlayerInfoManager::GetPlayerInfo", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
         return xb::to_host<::IPlayerInfo>(r.u32, IF_IPlayerInfo);
@@ -622,7 +622,7 @@ struct HP_IPluginHelpersCheck final : public ::IPluginHelpersCheck, public xb::H
     auto CreateMessage(const char * a0, edict_t * a1, DIALOG_TYPE a2, KeyValues * a3) -> bool override {
         xb::Call c(this, 0, 0, "IPluginHelpersCheck::CreateMessage", false);
         c.ptr(c.str(a0));
-        c.u32(xb::mirror_to_guest((const void *)a1, XB_TYPE("edict_t")));
+        c.u32(c.mirror((const void *)a1, XB_TYPE("edict_t")));
         c.u32((uint32_t)a2);
         x86b_gptr a3_g = xbsdk::kv_to_guest(a3);
         c.u32(a3_g);

@@ -74,6 +74,7 @@
 #include "voice.h"
 
 #include "tier0/gref.h"
+#include "foreign_game.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -1671,9 +1672,10 @@ void CGameServer::FinishRestore()
 	CWindowScoped<CSaveRestoreData> levelDataScope;
 	CSaveRestoreData &currentLevelData = *levelDataScope;
 
-	g_ServerGlobalVariables.pSaveData = &currentLevelData;
+	g_ServerGlobalVariables.pSaveData = ForeignGame_GuestSaveData( &currentLevelData );
 	// Build the adjacent map list
 	serverGameDLL->BuildAdjacentMapList();
+	ForeignGame_SyncSaveData( &currentLevelData, false );
 
 	if ( !saverestore->IsXSave() )
 	{

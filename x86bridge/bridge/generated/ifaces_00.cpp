@@ -438,7 +438,7 @@ struct HP_IBaseClientDLL final : public ::IBaseClientDLL, public xb::HostProxy {
         xb::Call c(this, 0, 0, "IBaseClientDLL::Init", false);
         c.u32(xb::factory_to_guest((xb::CreateFn)a0));
         c.u32(xb::factory_to_guest((xb::CreateFn)a1));
-        c.u32(xb::mirror_to_guest((const void *)a2, XB_TYPE("CGlobalVarsBase")));
+        c.u32(c.mirror((const void *)a2, XB_TYPE("CGlobalVarsBase")));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
         return (int)((int32_t)(r.u32));
@@ -656,47 +656,47 @@ struct HP_IBaseClientDLL final : public ::IBaseClientDLL, public xb::HostProxy {
     }
     auto SaveWriteFields(CSaveRestoreData * a0, const char * a1, void * a2, datamap_t * a3, typedescription_t * a4, int a5) -> void override {
         xb::Call c(this, 0, 38, "IBaseClientDLL::SaveWriteFields", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("CSaveRestoreData")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("CSaveRestoreData")));
         c.ptr(c.str(a1));
         c.u32(xb::opaque_to_guest((const void *)a2, nullptr));
-        c.u32(xb::mirror_to_guest((const void *)a3, XB_TYPE("datamap_t")));
-        c.u32(xb::mirror_to_guest((const void *)a4, XB_TYPE("typedescription_t")));
+        c.u32(c.mirror((const void *)a3, XB_TYPE("datamap_t")));
+        c.u32(c.mirror((const void *)a4, XB_TYPE("typedescription_t")));
         c.u32((uint32_t)a5);
         c.run(X86B_RET_NONE);
     }
     auto SaveReadFields(CSaveRestoreData * a0, const char * a1, void * a2, datamap_t * a3, typedescription_t * a4, int a5) -> void override {
         xb::Call c(this, 0, 39, "IBaseClientDLL::SaveReadFields", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("CSaveRestoreData")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("CSaveRestoreData")));
         c.ptr(c.str(a1));
         c.u32(xb::opaque_to_guest((const void *)a2, nullptr));
-        c.u32(xb::mirror_to_guest((const void *)a3, XB_TYPE("datamap_t")));
-        c.u32(xb::mirror_to_guest((const void *)a4, XB_TYPE("typedescription_t")));
+        c.u32(c.mirror((const void *)a3, XB_TYPE("datamap_t")));
+        c.u32(c.mirror((const void *)a4, XB_TYPE("typedescription_t")));
         c.u32((uint32_t)a5);
         c.run(X86B_RET_NONE);
     }
     auto PreSave(CSaveRestoreData * a0) -> void override {
         xb::Call c(this, 0, 40, "IBaseClientDLL::PreSave", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("CSaveRestoreData")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("CSaveRestoreData")));
         c.run(X86B_RET_NONE);
     }
     auto Save(CSaveRestoreData * a0) -> void override {
         xb::Call c(this, 0, 41, "IBaseClientDLL::Save", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("CSaveRestoreData")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("CSaveRestoreData")));
         c.run(X86B_RET_NONE);
     }
     auto WriteSaveHeaders(CSaveRestoreData * a0) -> void override {
         xb::Call c(this, 0, 42, "IBaseClientDLL::WriteSaveHeaders", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("CSaveRestoreData")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("CSaveRestoreData")));
         c.run(X86B_RET_NONE);
     }
     auto ReadRestoreHeaders(CSaveRestoreData * a0) -> void override {
         xb::Call c(this, 0, 43, "IBaseClientDLL::ReadRestoreHeaders", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("CSaveRestoreData")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("CSaveRestoreData")));
         c.run(X86B_RET_NONE);
     }
     auto Restore(CSaveRestoreData * a0, bool a1) -> void override {
         xb::Call c(this, 0, 44, "IBaseClientDLL::Restore", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("CSaveRestoreData")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("CSaveRestoreData")));
         c.u32(a1 ? 1u : 0u);
         c.run(X86B_RET_NONE);
     }
@@ -883,7 +883,7 @@ struct HP_IBaseClientDLL final : public ::IBaseClientDLL, public xb::HostProxy {
     }
     auto IsConnectedUserInfoChangeAllowed(IConVar * a0) -> bool override {
         xb::Call c(this, 0, 76, "IBaseClientDLL::IsConnectedUserInfoChangeAllowed", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("IConVar")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("IConVar")));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
         return (bool)(((r.u32) & 0xff) != 0);
@@ -965,7 +965,7 @@ struct HP_IBotManager final : public ::IBotManager, public xb::HostProxy {
     ~HP_IBotManager() { host_proxy_destroyed(this, 0, -1); }
     auto GetBotController(edict_t * a0) -> IBotController * override {
         xb::Call c(this, 0, 0, "IBotManager::GetBotController", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
         return xb::to_host<::IBotController>(r.u32, IF_IBotController);

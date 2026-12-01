@@ -521,22 +521,30 @@ static uint32_t g2h_IPhysicsEnvironment_0_50(x86b_thread *t, void *) {
     XB_CATCH(t, "IPhysicsEnvironment::EnableDeleteQueue")
     return 4;
 }
-static std::atomic<uint32_t> n_u_IPhysicsEnvironment_0_51{0};
-static const xb::UnsupportedInfo u_IPhysicsEnvironment_0_51 = {"IPhysicsEnvironment", "Save", "param 0 params (const physsaveparams_t &): physsaveparams_t with different layout: physsaveparams_t::pSave: polymorphic ISave is not bridged", 51, 4, xb::RET_U32, false, &n_u_IPhysicsEnvironment_0_51};
+static uint32_t g2h_IPhysicsEnvironment_0_51(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsEnvironment>(t, 0, "IPhysicsEnvironment::Save", false);
+    if (!self) return xb::bad_this(t, "IPhysicsEnvironment::Save", 4, xb::RET_U32);
+    XB_TRY
+        xbsdk::physenv_save(t, static_cast<::IPhysicsEnvironment *>(self));
+    XB_CATCH(t, "IPhysicsEnvironment::Save")
+    return 4;
+}
 static uint32_t g2h_IPhysicsEnvironment_0_52(x86b_thread *t, void *) {
     auto *self = xb::self<::IPhysicsEnvironment>(t, 0, "IPhysicsEnvironment::PreRestore", false);
     if (!self) return xb::bad_this(t, "IPhysicsEnvironment::PreRestore", 4, xb::RET_NONE);
-    alignas(16) unsigned char p0_raw[sizeof(physprerestoreparams_t)] = {};
-    auto *p0_h = reinterpret_cast<physprerestoreparams_t *>(p0_raw);
-    x86b_gptr p0_g = xb::arg(t, 0);
-    if (p0_g) fc_physprerestoreparams_t_to_host(p0_g, p0_h);
     XB_TRY
-        static_cast<::IPhysicsEnvironment *>(self)->PreRestore(*p0_h);
+        xbsdk::physenv_pre_restore(t, static_cast<::IPhysicsEnvironment *>(self));
     XB_CATCH(t, "IPhysicsEnvironment::PreRestore")
     return 4;
 }
-static std::atomic<uint32_t> n_u_IPhysicsEnvironment_0_53{0};
-static const xb::UnsupportedInfo u_IPhysicsEnvironment_0_53 = {"IPhysicsEnvironment", "Restore", "param 0 params (const physrestoreparams_t &): physrestoreparams_t with different layout: physrestoreparams_t::pRestore: polymorphic IRestore is not bridged", 53, 4, xb::RET_U32, false, &n_u_IPhysicsEnvironment_0_53};
+static uint32_t g2h_IPhysicsEnvironment_0_53(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsEnvironment>(t, 0, "IPhysicsEnvironment::Restore", false);
+    if (!self) return xb::bad_this(t, "IPhysicsEnvironment::Restore", 4, xb::RET_U32);
+    XB_TRY
+        xbsdk::physenv_restore(t, static_cast<::IPhysicsEnvironment *>(self));
+    XB_CATCH(t, "IPhysicsEnvironment::Restore")
+    return 4;
+}
 static uint32_t g2h_IPhysicsEnvironment_0_54(x86b_thread *t, void *) {
     auto *self = xb::self<::IPhysicsEnvironment>(t, 0, "IPhysicsEnvironment::PostRestore", false);
     if (!self) return xb::bad_this(t, "IPhysicsEnvironment::PostRestore", 0, xb::RET_NONE);
@@ -725,9 +733,9 @@ static const xb::GuestSlot kSlots_IPhysicsEnvironment_0[] = {
     {g2h_IPhysicsEnvironment_0_48, nullptr, "IPhysicsEnvironment::TransferObject"},
     {g2h_IPhysicsEnvironment_0_49, nullptr, "IPhysicsEnvironment::CleanupDeleteList"},
     {g2h_IPhysicsEnvironment_0_50, nullptr, "IPhysicsEnvironment::EnableDeleteQueue"},
-    {xb::g2h_unsupported, &u_IPhysicsEnvironment_0_51, "IPhysicsEnvironment::Save"},
+    {g2h_IPhysicsEnvironment_0_51, nullptr, "IPhysicsEnvironment::Save"},
     {g2h_IPhysicsEnvironment_0_52, nullptr, "IPhysicsEnvironment::PreRestore"},
-    {xb::g2h_unsupported, &u_IPhysicsEnvironment_0_53, "IPhysicsEnvironment::Restore"},
+    {g2h_IPhysicsEnvironment_0_53, nullptr, "IPhysicsEnvironment::Restore"},
     {g2h_IPhysicsEnvironment_0_54, nullptr, "IPhysicsEnvironment::PostRestore"},
     {g2h_IPhysicsEnvironment_0_55, nullptr, "IPhysicsEnvironment::IsCollisionModelUsed"},
     {g2h_IPhysicsEnvironment_0_56, nullptr, "IPhysicsEnvironment::TraceRay"},
@@ -1096,8 +1104,13 @@ struct HP_IPhysicsEnvironment final : public ::IPhysicsEnvironment, public xb::H
         c.run(X86B_RET_NONE);
     }
     auto Save(const physsaveparams_t & a0) -> bool override {
-        xb::h2g_unsupported("IPhysicsEnvironment", "Save", "param 0 params (const physsaveparams_t &): physsaveparams_t with different layout: physsaveparams_t::pSave: polymorphic ISave is not bridged", __builtin_return_address(0));
-        return xb::Zero<bool>::get();
+        xb::Call c(this, 0, 51, "IPhysicsEnvironment::Save", false);
+        x86b_gptr a0_g = (&a0) ? xb::Scratch::alloc(12, 8) : 0;
+        if (a0_g) fc_physsaveparams_t_to_guest((&a0), a0_g);
+        c.u32(a0_g);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
     }
     auto PreRestore(const physprerestoreparams_t & a0) -> void override {
         xb::Call c(this, 0, 52, "IPhysicsEnvironment::PreRestore", false);
@@ -1107,7 +1120,7 @@ struct HP_IPhysicsEnvironment final : public ::IPhysicsEnvironment, public xb::H
         c.run(X86B_RET_NONE);
     }
     auto Restore(const physrestoreparams_t & a0) -> bool override {
-        xb::h2g_unsupported("IPhysicsEnvironment", "Restore", "param 0 params (const physrestoreparams_t &): physrestoreparams_t with different layout: physrestoreparams_t::pRestore: polymorphic IRestore is not bridged", __builtin_return_address(0));
+        xb::h2g_unsupported("IPhysicsEnvironment", "Restore", "param 0 params (const physrestoreparams_t &): physrestoreparams_t with different layout: physrestoreparams_t::ppObject (void **) cannot be converted", __builtin_return_address(0));
         return xb::Zero<bool>::get();
     }
     auto PostRestore() -> void override {

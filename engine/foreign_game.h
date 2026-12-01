@@ -38,6 +38,22 @@ void ForeignGame_SyncBitWriter( bf_write *pWriter );
 void *ForeignGame_AllocGameObject( size_t nSize );
 void ForeignGame_FreeGameObject( void *pObject );
 
+// Save and restore with a bridged mod: it reads CSaveRestoreData and typedescription_t in
+// their i386 layouts. The bridge keeps an i386 twin of each CSaveRestoreData the engine
+// passes (x86bridge/bridge/engine/saverestore.cpp); these reach it where no call does.
+class CSaveRestoreData;
+struct datamap_t;
+struct typedescription_t;
+bool ForeignGame_SaveInGuestLayout();
+// What gpGlobals->pSaveData holds for pSaveData: the mod's twin, brought up to date.
+CSaveRestoreData *ForeignGame_GuestSaveData( CSaveRestoreData *pSaveData );
+void ForeignGame_SyncSaveData( CSaveRestoreData *pSaveData, bool bToGuest );
+// Save memory was reset; forget every twin.
+void ForeignGame_SaveMemoryFreed();
+// One of the engine's own field tables in i386 layout, in the window. pOffsets gives the
+// record's i386 field offsets in table order, or NULL when they match the native ones.
+typedescription_t *ForeignGame_GuestFields( const datamap_t &map, const int *pOffsets = NULL );
+
 #else // a 32-bit engine loads Windows game DLLs itself
 
 inline bool ForeignGame_ProbeInsteadOfRunning( CSysModule *, bool ) { return false; }
@@ -46,6 +62,12 @@ inline void ForeignGame_SyncClassIDs() {}
 inline void ForeignGame_SyncBitWriter( class bf_write * ) {}
 inline void *ForeignGame_AllocGameObject( size_t nSize ) { return new byte[ nSize ]; }
 inline void ForeignGame_FreeGameObject( void *pObject ) { delete[] (byte *)pObject; }
+class CSaveRestoreData;
+inline bool ForeignGame_SaveInGuestLayout() { return false; }
+inline CSaveRestoreData *ForeignGame_GuestSaveData( CSaveRestoreData *pSaveData ) { return pSaveData; }
+inline void ForeignGame_SyncSaveData( CSaveRestoreData *, bool ) {}
+inline void ForeignGame_SaveMemoryFreed() {}
+#define ForeignGame_GuestFields( map, ... ) ( (map).dataDesc )
 
 #endif // GUESTWINDOW_REFS
 

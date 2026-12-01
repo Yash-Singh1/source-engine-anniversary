@@ -21,7 +21,7 @@ using F = xb_id<FnChangeCallback_t>;
 static std::atomic<x86b_gptr> slots[32];
 template <int N> static xb_id<void> tramp(IConVar * a0, const char * a1, float a2) {
     xb::Call c(slots[N].load(), false, "fnptr FnChangeCallback_t");
-    c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("IConVar")));
+    c.u32(c.mirror((const void *)a0, XB_TYPE("IConVar")));
     c.ptr(c.str(a1));
     c.f32((float)a2);
     x86b_value r = c.run(X86B_RET_NONE); (void)r;

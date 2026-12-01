@@ -18,7 +18,7 @@ struct HP_IConCommandBaseAccessor final : public ::IConCommandBaseAccessor, publ
     ~HP_IConCommandBaseAccessor() { host_proxy_destroyed(this, 0, -1); }
     auto RegisterConCommandBase(ConCommandBase * a0) -> bool override {
         xb::Call c(this, 0, 0, "IConCommandBaseAccessor::RegisterConCommandBase", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("ConCommandBase")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("ConCommandBase")));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
         return (bool)(((r.u32) & 0xff) != 0);
@@ -431,8 +431,8 @@ struct HP_ICvarQuery final : public ::ICvarQuery, public xb::HostProxy {
     ~HP_ICvarQuery() { host_proxy_destroyed(this, 0, -1); }
     auto AreConVarsLinkable(const ConVar * a0, const ConVar * a1) -> bool override {
         xb::Call c(this, 0, 5, "ICvarQuery::AreConVarsLinkable", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("ConVar")));
-        c.u32(xb::mirror_to_guest((const void *)a1, XB_TYPE("ConVar")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("ConVar")));
+        c.u32(c.mirror((const void *)a1, XB_TYPE("ConVar")));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
         return (bool)(((r.u32) & 0xff) != 0);

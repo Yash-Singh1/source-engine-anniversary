@@ -30,6 +30,7 @@ x86b_gptr bfWriterToGuest(const void *host);
 namespace xbabi {
 void install_datatable_hooks(); // datatables.cpp
 void install_model_hooks();     // models.cpp
+void install_saverestore_hooks(); // saverestore.cpp
 void note_game_object(const char *version, x86b_gptr guest);
 } // namespace xbabi
 
@@ -254,6 +255,9 @@ XBABI_EXPORT int x86babi_attach(void) {
     xbsdk::install_vcollide_hooks();
     xbsdk::install_checktransmit_hooks();
     xbabi::install_model_hooks();
+    xbabi::install_saverestore_hooks();
+    xbsdk::install_datamap_hooks();
+    xbsdk::install_textmessage_hooks();
     xb::type_hooks("bf_write")->to_guest.store(bfWriterToGuest);
     x86bh_set_factory_adapter(factoryAdapter, nullptr);
     xb::log("interface adapters attached");

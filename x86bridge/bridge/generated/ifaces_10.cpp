@@ -12,6 +12,218 @@
 
 namespace xbgen {
 
+// ==== IServerGameTags (h2g) ========================================
+struct HP_IServerGameTags final : public ::IServerGameTags, public xb::HostProxy {
+    explicit HP_IServerGameTags(x86b_gptr g) : xb::HostProxy(g, &IF_IServerGameTags) {}
+    ~HP_IServerGameTags() { host_proxy_destroyed(this, 0, -1); }
+    auto GetTaggedConVarList(KeyValues * a0) -> void override {
+        xb::Call c(this, 0, 0, "IServerGameTags::GetTaggedConVarList", false);
+        x86b_gptr a0_g = xbsdk::kv_to_guest(a0);
+        c.u32(a0_g);
+        c.run(X86B_RET_NONE);
+        xbsdk::kv_assign_host(const_cast<::KeyValues *>(a0), a0_g);
+        xbsdk::kv_free_guest(a0_g);
+    }
+};
+static void *make_host_IServerGameTags(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IServerGameTags(g); *base = p; return static_cast<::IServerGameTags *>(p); }
+static void destroy_host_IServerGameTags(xb::HostProxy *base) { delete static_cast<HP_IServerGameTags *>(base); }
+static xb::IfaceState kState_IServerGameTags;
+const xb::IfaceInfo IF_IServerGameTags = {"IServerGameTags", 4, 0, nullptr, make_host_IServerGameTags, destroy_host_IServerGameTags, 0, nullptr, &kState_IServerGameTags};
+
+// ==== IServerNetworkable (h2g) ========================================
+struct HP_IServerNetworkable final : public ::IServerNetworkable, public xb::HostProxy {
+    explicit HP_IServerNetworkable(x86b_gptr g) : xb::HostProxy(g, &IF_IServerNetworkable) {}
+    ~HP_IServerNetworkable() override { host_proxy_destroyed(this, 0, 9); }
+    auto GetEntityHandle() -> IHandleEntity * override {
+        xb::Call c(this, 0, 0, "IServerNetworkable::GetEntityHandle", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return xb::to_host<::IHandleEntity>(r.u32, IF_IHandleEntity);
+    }
+    auto GetServerClass() -> ServerClass * override {
+        xb::Call c(this, 0, 1, "IServerNetworkable::GetServerClass", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (ServerClass *)xb::mirror_to_host(r.u32, XB_TYPE("ServerClass"));
+    }
+    auto GetEdict() const -> edict_t * override {
+        xb::Call c(this, 0, 2, "IServerNetworkable::GetEdict", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (edict_t *)xb::mirror_to_host(r.u32, XB_TYPE("edict_t"));
+    }
+    auto GetClassName() const -> const char * override {
+        xb::Call c(this, 0, 3, "IServerNetworkable::GetClassName", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (const char *)xb::gptr<const char>(r.u32);
+    }
+    auto Release() -> void override {
+        xb::Call c(this, 0, 4, "IServerNetworkable::Release", false);
+        c.run(X86B_RET_NONE);
+        auto keep_ = 0; (void)keep_;
+        xb::retire_guest(guest_, &IF_IServerNetworkable);
+    }
+    auto AreaNum() const -> int override {
+        xb::Call c(this, 0, 5, "IServerNetworkable::AreaNum", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto GetBaseNetworkable() -> CBaseNetworkable * override {
+        xb::Call c(this, 0, 6, "IServerNetworkable::GetBaseNetworkable", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (CBaseNetworkable *)xb::opaque_to_host(r.u32, XB_TYPE("CBaseNetworkable"));
+    }
+    auto GetBaseEntity() -> CBaseEntity * override {
+        xb::Call c(this, 0, 7, "IServerNetworkable::GetBaseEntity", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (CBaseEntity *)xb::opaque_to_host(r.u32, XB_TYPE("CBaseEntity"));
+    }
+    auto GetPVSInfo() -> PVSInfo_t * override {
+        xb::Call c(this, 0, 8, "IServerNetworkable::GetPVSInfo", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (PVSInfo_t *)xb::mirror_to_host(r.u32, XB_TYPE("PVSInfo_t"));
+    }
+};
+static void *make_host_IServerNetworkable(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IServerNetworkable(g); *base = p; return static_cast<::IServerNetworkable *>(p); }
+static void destroy_host_IServerNetworkable(xb::HostProxy *base) { delete static_cast<HP_IServerNetworkable *>(base); }
+static xb::IfaceState kState_IServerNetworkable;
+const xb::IfaceInfo IF_IServerNetworkable = {"IServerNetworkable", 4, 0, nullptr, make_host_IServerNetworkable, destroy_host_IServerNetworkable, 0, nullptr, &kState_IServerNetworkable};
+
+// ==== IServerPluginCallbacks (h2g) ========================================
+struct HP_IServerPluginCallbacks final : public ::IServerPluginCallbacks, public xb::HostProxy {
+    explicit HP_IServerPluginCallbacks(x86b_gptr g) : xb::HostProxy(g, &IF_IServerPluginCallbacks) {}
+    ~HP_IServerPluginCallbacks() { host_proxy_destroyed(this, 0, -1); }
+    auto Load(CreateInterfaceFn a0, CreateInterfaceFn a1) -> bool override {
+        xb::Call c(this, 0, 0, "IServerPluginCallbacks::Load", false);
+        c.u32(xb::factory_to_guest((xb::CreateFn)a0));
+        c.u32(xb::factory_to_guest((xb::CreateFn)a1));
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto Unload() -> void override {
+        xb::Call c(this, 0, 1, "IServerPluginCallbacks::Unload", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto Pause() -> void override {
+        xb::Call c(this, 0, 2, "IServerPluginCallbacks::Pause", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto UnPause() -> void override {
+        xb::Call c(this, 0, 3, "IServerPluginCallbacks::UnPause", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto GetPluginDescription() -> const char * override {
+        xb::Call c(this, 0, 4, "IServerPluginCallbacks::GetPluginDescription", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (const char *)xb::gptr<const char>(r.u32);
+    }
+    auto LevelInit(const char * a0) -> void override {
+        xb::Call c(this, 0, 5, "IServerPluginCallbacks::LevelInit", false);
+        c.ptr(c.str(a0));
+        c.run(X86B_RET_NONE);
+    }
+    auto ServerActivate(edict_t * a0, int a1, int a2) -> void override {
+        xb::Call c(this, 0, 6, "IServerPluginCallbacks::ServerActivate", false);
+        c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
+        c.u32((uint32_t)a1);
+        c.u32((uint32_t)a2);
+        c.run(X86B_RET_NONE);
+    }
+    auto GameFrame(bool a0) -> void override {
+        xb::Call c(this, 0, 7, "IServerPluginCallbacks::GameFrame", false);
+        c.u32(a0 ? 1u : 0u);
+        c.run(X86B_RET_NONE);
+    }
+    auto LevelShutdown() -> void override {
+        xb::Call c(this, 0, 8, "IServerPluginCallbacks::LevelShutdown", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto ClientActive(edict_t * a0) -> void override {
+        xb::Call c(this, 0, 9, "IServerPluginCallbacks::ClientActive", false);
+        c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
+        c.run(X86B_RET_NONE);
+    }
+    auto ClientDisconnect(edict_t * a0) -> void override {
+        xb::Call c(this, 0, 10, "IServerPluginCallbacks::ClientDisconnect", false);
+        c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
+        c.run(X86B_RET_NONE);
+    }
+    auto ClientPutInServer(edict_t * a0, const char * a1) -> void override {
+        xb::Call c(this, 0, 11, "IServerPluginCallbacks::ClientPutInServer", false);
+        c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
+        c.ptr(c.str(a1));
+        c.run(X86B_RET_NONE);
+    }
+    auto SetCommandClient(int a0) -> void override {
+        xb::Call c(this, 0, 12, "IServerPluginCallbacks::SetCommandClient", false);
+        c.u32((uint32_t)a0);
+        c.run(X86B_RET_NONE);
+    }
+    auto ClientSettingsChanged(edict_t * a0) -> void override {
+        xb::Call c(this, 0, 13, "IServerPluginCallbacks::ClientSettingsChanged", false);
+        c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
+        c.run(X86B_RET_NONE);
+    }
+    auto ClientConnect(bool * a0, edict_t * a1, const char * a2, const char * a3, char * a4, int a5) -> PLUGIN_RESULT override {
+        xb::Call c(this, 0, 14, "IServerPluginCallbacks::ClientConnect", false);
+        c.ptr(c.inout((void *)a0, sizeof(bool) * (size_t)(1)));
+        c.u32(c.mirror((const void *)a1, XB_TYPE("edict_t")));
+        c.ptr(c.str(a2));
+        c.ptr(c.str(a3));
+        c.ptr(c.inout((void *)a4, (a4 && (a5) > 0) ? (size_t)(a5) : 0));
+        c.u32((uint32_t)a5);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (PLUGIN_RESULT)((int32_t)(r.u32));
+    }
+    auto ClientCommand(edict_t * a0, const CCommand & a1) -> PLUGIN_RESULT override {
+        xb::Call c(this, 0, 15, "IServerPluginCallbacks::ClientCommand", false);
+        c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
+        c.u32(xbsdk::ccommand_to_guest(c, const_cast<CCommand *>(&a1)));
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (PLUGIN_RESULT)((int32_t)(r.u32));
+    }
+    auto NetworkIDValidated(const char * a0, const char * a1) -> PLUGIN_RESULT override {
+        xb::Call c(this, 0, 16, "IServerPluginCallbacks::NetworkIDValidated", false);
+        c.ptr(c.str(a0));
+        c.ptr(c.str(a1));
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (PLUGIN_RESULT)((int32_t)(r.u32));
+    }
+    auto OnQueryCvarValueFinished(QueryCvarCookie_t a0, edict_t * a1, EQueryCvarValueStatus a2, const char * a3, const char * a4) -> void override {
+        xb::Call c(this, 0, 17, "IServerPluginCallbacks::OnQueryCvarValueFinished", false);
+        c.u32((uint32_t)a0);
+        c.u32(c.mirror((const void *)a1, XB_TYPE("edict_t")));
+        c.u32((uint32_t)a2);
+        c.ptr(c.str(a3));
+        c.ptr(c.str(a4));
+        c.run(X86B_RET_NONE);
+    }
+    auto OnEdictAllocated(edict_t * a0) -> void override {
+        xb::Call c(this, 0, 18, "IServerPluginCallbacks::OnEdictAllocated", false);
+        c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
+        c.run(X86B_RET_NONE);
+    }
+    auto OnEdictFreed(const edict_t * a0) -> void override {
+        xb::Call c(this, 0, 19, "IServerPluginCallbacks::OnEdictFreed", false);
+        c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
+        c.run(X86B_RET_NONE);
+    }
+};
+static void *make_host_IServerPluginCallbacks(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IServerPluginCallbacks(g); *base = p; return static_cast<::IServerPluginCallbacks *>(p); }
+static void destroy_host_IServerPluginCallbacks(xb::HostProxy *base) { delete static_cast<HP_IServerPluginCallbacks *>(base); }
+static xb::IfaceState kState_IServerPluginCallbacks;
+const xb::IfaceInfo IF_IServerPluginCallbacks = {"IServerPluginCallbacks", 4, 0, nullptr, make_host_IServerPluginCallbacks, destroy_host_IServerPluginCallbacks, 0, nullptr, &kState_IServerPluginCallbacks};
+
 // ==== IServerPluginHelpers (g2h) ========================================
 static uint32_t g2h_IServerPluginHelpers_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IServerPluginHelpers>(t, 0, "IServerPluginHelpers::CreateMessage", false);
@@ -2829,654 +3041,5 @@ static const xb::GuestSlot kSlots_ISoundEmitterSystemBase_0[] = {
 static const xb::GuestVTable kVT_ISoundEmitterSystemBase[] = {{0, 44, kSlots_ISoundEmitterSystemBase_0}};
 static xb::IfaceState kState_ISoundEmitterSystemBase;
 const xb::IfaceInfo IF_ISoundEmitterSystemBase = {"ISoundEmitterSystemBase", 4, 1, kVT_ISoundEmitterSystemBase, nullptr, nullptr, 0, nullptr, &kState_ISoundEmitterSystemBase};
-
-// ==== ISourceVirtualReality (g2h) ========================================
-static uint32_t g2h_ISourceVirtualReality_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::Connect", false);
-    if (!self) return xb::bad_this(t, "ISourceVirtualReality::Connect", 4, xb::RET_U32);
-    auto p0 = (CreateInterfaceFn)xb::factory_to_host(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::ISourceVirtualReality *>(self)->Connect(p0)) ? 1u : 0u);
-    XB_CATCH(t, "ISourceVirtualReality::Connect")
-    return 4;
-}
-static uint32_t g2h_ISourceVirtualReality_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::Disconnect", false);
-    if (!self) return xb::bad_this(t, "ISourceVirtualReality::Disconnect", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::ISourceVirtualReality *>(self)->Disconnect();
-    XB_CATCH(t, "ISourceVirtualReality::Disconnect")
-    return 0;
-}
-static uint32_t g2h_ISourceVirtualReality_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::QueryInterface", false);
-    if (!self) return xb::bad_this(t, "ISourceVirtualReality::QueryInterface", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::wrap_native_by_name(p0, (void *)(static_cast<::ISourceVirtualReality *>(self)->QueryInterface((const char *)p0))));
-    XB_CATCH(t, "ISourceVirtualReality::QueryInterface")
-    return 4;
-}
-static uint32_t g2h_ISourceVirtualReality_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::Init", false);
-    if (!self) return xb::bad_this(t, "ISourceVirtualReality::Init", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::ISourceVirtualReality *>(self)->Init()));
-    XB_CATCH(t, "ISourceVirtualReality::Init")
-    return 0;
-}
-static uint32_t g2h_ISourceVirtualReality_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::Shutdown", false);
-    if (!self) return xb::bad_this(t, "ISourceVirtualReality::Shutdown", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::ISourceVirtualReality *>(self)->Shutdown();
-    XB_CATCH(t, "ISourceVirtualReality::Shutdown")
-    return 0;
-}
-static std::atomic<uint32_t> n_u_ISourceVirtualReality_0_5{0};
-static const xb::UnsupportedInfo u_ISourceVirtualReality_0_5 = {"ISourceVirtualReality", "~", "guest deleting a native object; ignored", 5, 4, xb::RET_U32, false, &n_u_ISourceVirtualReality_0_5};
-static uint32_t g2h_ISourceVirtualReality_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::ShouldRunInVR", false);
-    if (!self) return xb::bad_this(t, "ISourceVirtualReality::ShouldRunInVR", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::ISourceVirtualReality *>(self)->ShouldRunInVR()) ? 1u : 0u);
-    XB_CATCH(t, "ISourceVirtualReality::ShouldRunInVR")
-    return 0;
-}
-static uint32_t g2h_ISourceVirtualReality_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::IsHmdConnected", false);
-    if (!self) return xb::bad_this(t, "ISourceVirtualReality::IsHmdConnected", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::ISourceVirtualReality *>(self)->IsHmdConnected()) ? 1u : 0u);
-    XB_CATCH(t, "ISourceVirtualReality::IsHmdConnected")
-    return 0;
-}
-static uint32_t g2h_ISourceVirtualReality_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::GetViewportBounds", false);
-    if (!self) return xb::bad_this(t, "ISourceVirtualReality::GetViewportBounds", 20, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<int>(xb::arg(t, 2));
-    auto *p3 = xb::gptr<int>(xb::arg(t, 3));
-    auto *p4 = xb::gptr<int>(xb::arg(t, 4));
-    XB_TRY
-        static_cast<::ISourceVirtualReality *>(self)->GetViewportBounds((ISourceVirtualReality::VREye)p0, p1, p2, p3, p4);
-    XB_CATCH(t, "ISourceVirtualReality::GetViewportBounds")
-    return 20;
-}
-static uint32_t g2h_ISourceVirtualReality_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::DoDistortionProcessing", false);
-    if (!self) return xb::bad_this(t, "ISourceVirtualReality::DoDistortionProcessing", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::ISourceVirtualReality *>(self)->DoDistortionProcessing((ISourceVirtualReality::VREye)p0)) ? 1u : 0u);
-    XB_CATCH(t, "ISourceVirtualReality::DoDistortionProcessing")
-    return 4;
-}
-static uint32_t g2h_ISourceVirtualReality_0_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::CompositeHud", false);
-    if (!self) return xb::bad_this(t, "ISourceVirtualReality::CompositeHud", 20, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = xb::gptr<float>(xb::arg(t, 1));
-    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
-    auto p3 = ((xb::arg(t, 3)) & 0xff) != 0;
-    auto p4 = ((xb::arg(t, 4)) & 0xff) != 0;
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::ISourceVirtualReality *>(self)->CompositeHud((ISourceVirtualReality::VREye)p0, p1, (bool)p2, (bool)p3, (bool)p4)) ? 1u : 0u);
-    XB_CATCH(t, "ISourceVirtualReality::CompositeHud")
-    return 20;
-}
-static uint32_t g2h_ISourceVirtualReality_0_11(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::GetMideyePose", false);
-    if (!self) return xb::bad_this(t, "ISourceVirtualReality::GetMideyePose", 4, xb::RET_SRET);
-    x86b_gptr sret = xb::arg(t, 0);
-    XB_TRY
-        { VMatrix r_ = static_cast<::ISourceVirtualReality *>(self)->GetMideyePose(); memcpy(x86b_host(sret), &r_, sizeof(r_)); xb::ret_u32(t, sret); }
-    XB_CATCH(t, "ISourceVirtualReality::GetMideyePose")
-    return 4;
-}
-static uint32_t g2h_ISourceVirtualReality_0_12(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::SampleTrackingState", false);
-    if (!self) return xb::bad_this(t, "ISourceVirtualReality::SampleTrackingState", 8, xb::RET_U32);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::ISourceVirtualReality *>(self)->SampleTrackingState((float)p0, (float)p1)) ? 1u : 0u);
-    XB_CATCH(t, "ISourceVirtualReality::SampleTrackingState")
-    return 8;
-}
-static uint32_t g2h_ISourceVirtualReality_0_13(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::GetDisplayBounds", false);
-    if (!self) return xb::bad_this(t, "ISourceVirtualReality::GetDisplayBounds", 4, xb::RET_U32);
-    auto *p0 = xb::gptr<VRRect_t>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::ISourceVirtualReality *>(self)->GetDisplayBounds(p0)) ? 1u : 0u);
-    XB_CATCH(t, "ISourceVirtualReality::GetDisplayBounds")
-    return 4;
-}
-static uint32_t g2h_ISourceVirtualReality_0_14(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::GetEyeProjectionMatrix", false);
-    if (!self) return xb::bad_this(t, "ISourceVirtualReality::GetEyeProjectionMatrix", 20, xb::RET_U32);
-    auto *p0 = xb::gptr<VMatrix>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
-    float p3; { uint32_t w = xb::arg(t, 3); memcpy(&p3, &w, 4); }
-    float p4; { uint32_t w = xb::arg(t, 4); memcpy(&p4, &w, 4); }
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::ISourceVirtualReality *>(self)->GetEyeProjectionMatrix(p0, (ISourceVirtualReality::VREye)p1, (float)p2, (float)p3, (float)p4)) ? 1u : 0u);
-    XB_CATCH(t, "ISourceVirtualReality::GetEyeProjectionMatrix")
-    return 20;
-}
-static uint32_t g2h_ISourceVirtualReality_0_15(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::GetMidEyeFromEye", false);
-    if (!self) return xb::bad_this(t, "ISourceVirtualReality::GetMidEyeFromEye", 8, xb::RET_SRET);
-    x86b_gptr sret = xb::arg(t, 0);
-    auto p0 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        { VMatrix r_ = static_cast<::ISourceVirtualReality *>(self)->GetMidEyeFromEye((ISourceVirtualReality::VREye)p0); memcpy(x86b_host(sret), &r_, sizeof(r_)); xb::ret_u32(t, sret); }
-    XB_CATCH(t, "ISourceVirtualReality::GetMidEyeFromEye")
-    return 8;
-}
-static uint32_t g2h_ISourceVirtualReality_0_16(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::GetVRModeAdapter", false);
-    if (!self) return xb::bad_this(t, "ISourceVirtualReality::GetVRModeAdapter", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::ISourceVirtualReality *>(self)->GetVRModeAdapter()));
-    XB_CATCH(t, "ISourceVirtualReality::GetVRModeAdapter")
-    return 0;
-}
-static uint32_t g2h_ISourceVirtualReality_0_17(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::WillDriftInYaw", false);
-    if (!self) return xb::bad_this(t, "ISourceVirtualReality::WillDriftInYaw", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::ISourceVirtualReality *>(self)->WillDriftInYaw()) ? 1u : 0u);
-    XB_CATCH(t, "ISourceVirtualReality::WillDriftInYaw")
-    return 0;
-}
-static uint32_t g2h_ISourceVirtualReality_0_18(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::CreateRenderTargets", false);
-    if (!self) return xb::bad_this(t, "ISourceVirtualReality::CreateRenderTargets", 4, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IMaterialSystem>(xb::arg(t, 0), IF_IMaterialSystem);
-    XB_TRY
-        static_cast<::ISourceVirtualReality *>(self)->CreateRenderTargets(p0);
-    XB_CATCH(t, "ISourceVirtualReality::CreateRenderTargets")
-    return 4;
-}
-static uint32_t g2h_ISourceVirtualReality_0_19(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::ShutdownRenderTargets", false);
-    if (!self) return xb::bad_this(t, "ISourceVirtualReality::ShutdownRenderTargets", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::ISourceVirtualReality *>(self)->ShutdownRenderTargets();
-    XB_CATCH(t, "ISourceVirtualReality::ShutdownRenderTargets")
-    return 0;
-}
-static uint32_t g2h_ISourceVirtualReality_0_20(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::GetRenderTarget", false);
-    if (!self) return xb::bad_this(t, "ISourceVirtualReality::GetRenderTarget", 8, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::ITexture *>(static_cast<const ::ITexture *>((static_cast<::ISourceVirtualReality *>(self)->GetRenderTarget((ISourceVirtualReality::VREye)p0, (ISourceVirtualReality::EWhichRenderTarget)p1)))), IF_ITexture));
-    XB_CATCH(t, "ISourceVirtualReality::GetRenderTarget")
-    return 8;
-}
-static uint32_t g2h_ISourceVirtualReality_0_21(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::GetRenderTargetFrameBufferDimensions", false);
-    if (!self) return xb::bad_this(t, "ISourceVirtualReality::GetRenderTargetFrameBufferDimensions", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::ISourceVirtualReality *>(self)->GetRenderTargetFrameBufferDimensions(*p0, *p1);
-    XB_CATCH(t, "ISourceVirtualReality::GetRenderTargetFrameBufferDimensions")
-    return 8;
-}
-static uint32_t g2h_ISourceVirtualReality_0_22(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::Activate", false);
-    if (!self) return xb::bad_this(t, "ISourceVirtualReality::Activate", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::ISourceVirtualReality *>(self)->Activate()) ? 1u : 0u);
-    XB_CATCH(t, "ISourceVirtualReality::Activate")
-    return 0;
-}
-static uint32_t g2h_ISourceVirtualReality_0_23(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::Deactivate", false);
-    if (!self) return xb::bad_this(t, "ISourceVirtualReality::Deactivate", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::ISourceVirtualReality *>(self)->Deactivate();
-    XB_CATCH(t, "ISourceVirtualReality::Deactivate")
-    return 0;
-}
-static uint32_t g2h_ISourceVirtualReality_0_24(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::ShouldForceVRMode", false);
-    if (!self) return xb::bad_this(t, "ISourceVirtualReality::ShouldForceVRMode", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::ISourceVirtualReality *>(self)->ShouldForceVRMode()) ? 1u : 0u);
-    XB_CATCH(t, "ISourceVirtualReality::ShouldForceVRMode")
-    return 0;
-}
-static uint32_t g2h_ISourceVirtualReality_0_25(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISourceVirtualReality>(t, 0, "ISourceVirtualReality::SetShouldForceVRMode", false);
-    if (!self) return xb::bad_this(t, "ISourceVirtualReality::SetShouldForceVRMode", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::ISourceVirtualReality *>(self)->SetShouldForceVRMode();
-    XB_CATCH(t, "ISourceVirtualReality::SetShouldForceVRMode")
-    return 0;
-}
-static const xb::GuestSlot kSlots_ISourceVirtualReality_0[] = {
-    {g2h_ISourceVirtualReality_0_0, nullptr, "ISourceVirtualReality::Connect"},
-    {g2h_ISourceVirtualReality_0_1, nullptr, "ISourceVirtualReality::Disconnect"},
-    {g2h_ISourceVirtualReality_0_2, nullptr, "ISourceVirtualReality::QueryInterface"},
-    {g2h_ISourceVirtualReality_0_3, nullptr, "ISourceVirtualReality::Init"},
-    {g2h_ISourceVirtualReality_0_4, nullptr, "ISourceVirtualReality::Shutdown"},
-    {xb::g2h_unsupported, &u_ISourceVirtualReality_0_5, "ISourceVirtualReality::~"},
-    {g2h_ISourceVirtualReality_0_6, nullptr, "ISourceVirtualReality::ShouldRunInVR"},
-    {g2h_ISourceVirtualReality_0_7, nullptr, "ISourceVirtualReality::IsHmdConnected"},
-    {g2h_ISourceVirtualReality_0_8, nullptr, "ISourceVirtualReality::GetViewportBounds"},
-    {g2h_ISourceVirtualReality_0_9, nullptr, "ISourceVirtualReality::DoDistortionProcessing"},
-    {g2h_ISourceVirtualReality_0_10, nullptr, "ISourceVirtualReality::CompositeHud"},
-    {g2h_ISourceVirtualReality_0_11, nullptr, "ISourceVirtualReality::GetMideyePose"},
-    {g2h_ISourceVirtualReality_0_12, nullptr, "ISourceVirtualReality::SampleTrackingState"},
-    {g2h_ISourceVirtualReality_0_13, nullptr, "ISourceVirtualReality::GetDisplayBounds"},
-    {g2h_ISourceVirtualReality_0_14, nullptr, "ISourceVirtualReality::GetEyeProjectionMatrix"},
-    {g2h_ISourceVirtualReality_0_15, nullptr, "ISourceVirtualReality::GetMidEyeFromEye"},
-    {g2h_ISourceVirtualReality_0_16, nullptr, "ISourceVirtualReality::GetVRModeAdapter"},
-    {g2h_ISourceVirtualReality_0_17, nullptr, "ISourceVirtualReality::WillDriftInYaw"},
-    {g2h_ISourceVirtualReality_0_18, nullptr, "ISourceVirtualReality::CreateRenderTargets"},
-    {g2h_ISourceVirtualReality_0_19, nullptr, "ISourceVirtualReality::ShutdownRenderTargets"},
-    {g2h_ISourceVirtualReality_0_20, nullptr, "ISourceVirtualReality::GetRenderTarget"},
-    {g2h_ISourceVirtualReality_0_21, nullptr, "ISourceVirtualReality::GetRenderTargetFrameBufferDimensions"},
-    {g2h_ISourceVirtualReality_0_22, nullptr, "ISourceVirtualReality::Activate"},
-    {g2h_ISourceVirtualReality_0_23, nullptr, "ISourceVirtualReality::Deactivate"},
-    {g2h_ISourceVirtualReality_0_24, nullptr, "ISourceVirtualReality::ShouldForceVRMode"},
-    {g2h_ISourceVirtualReality_0_25, nullptr, "ISourceVirtualReality::SetShouldForceVRMode"},
-};
-static const xb::GuestVTable kVT_ISourceVirtualReality[] = {{0, 26, kSlots_ISourceVirtualReality_0}};
-static xb::IfaceState kState_ISourceVirtualReality;
-const xb::IfaceInfo IF_ISourceVirtualReality = {"ISourceVirtualReality", 4, 1, kVT_ISourceVirtualReality, nullptr, nullptr, 0, nullptr, &kState_ISourceVirtualReality};
-
-// ==== ISpatialLeafEnumerator (h2g) ========================================
-struct HP_ISpatialLeafEnumerator final : public ::ISpatialLeafEnumerator, public xb::HostProxy {
-    explicit HP_ISpatialLeafEnumerator(x86b_gptr g) : xb::HostProxy(g, &IF_ISpatialLeafEnumerator) {}
-    ~HP_ISpatialLeafEnumerator() { host_proxy_destroyed(this, 0, -1); }
-    auto EnumerateLeaf(int a0, intp a1) -> bool override {
-        xb::Call c(this, 0, 0, "ISpatialLeafEnumerator::EnumerateLeaf", false);
-        c.u32((uint32_t)a0);
-        c.u32(xb::narrow((uint64_t)a1, true, "ISpatialLeafEnumerator::EnumerateLeaf"));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-};
-static void *make_host_ISpatialLeafEnumerator(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_ISpatialLeafEnumerator(g); *base = p; return static_cast<::ISpatialLeafEnumerator *>(p); }
-static void destroy_host_ISpatialLeafEnumerator(xb::HostProxy *base) { delete static_cast<HP_ISpatialLeafEnumerator *>(base); }
-static xb::IfaceState kState_ISpatialLeafEnumerator;
-const xb::IfaceInfo IF_ISpatialLeafEnumerator = {"ISpatialLeafEnumerator", 4, 0, nullptr, make_host_ISpatialLeafEnumerator, destroy_host_ISpatialLeafEnumerator, 0, nullptr, &kState_ISpatialLeafEnumerator};
-
-// ==== ISpatialPartition (g2h) ========================================
-static std::atomic<uint32_t> n_u_ISpatialPartition_0_0{0};
-static const xb::UnsupportedInfo u_ISpatialPartition_0_0 = {"ISpatialPartition", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_ISpatialPartition_0_0};
-static uint32_t g2h_ISpatialPartition_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::CreateHandle", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::CreateHandle", 16, xb::RET_U32);
-    auto *p0 = xb::to_host<::IHandleEntity>(xb::arg(t, 0), IF_IHandleEntity);
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
-    auto *p3 = xb::gptr<const Vector>(xb::arg(t, 3));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::ISpatialPartition *>(self)->CreateHandle(p0, (SpatialPartitionListMask_t)p1, *p2, *p3)));
-    XB_CATCH(t, "ISpatialPartition::CreateHandle")
-    return 16;
-}
-static uint32_t g2h_ISpatialPartition_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::CreateHandle", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::CreateHandle", 4, xb::RET_U32);
-    auto *p0 = xb::to_host<::IHandleEntity>(xb::arg(t, 0), IF_IHandleEntity);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::ISpatialPartition *>(self)->CreateHandle(p0)));
-    XB_CATCH(t, "ISpatialPartition::CreateHandle")
-    return 4;
-}
-static uint32_t g2h_ISpatialPartition_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::DestroyHandle", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::DestroyHandle", 4, xb::RET_NONE);
-    auto p0 = (uint16_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->DestroyHandle((SpatialPartitionHandle_t)p0);
-    XB_CATCH(t, "ISpatialPartition::DestroyHandle")
-    return 4;
-}
-static uint32_t g2h_ISpatialPartition_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::Insert", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::Insert", 8, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto p1 = (uint16_t)(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->Insert((SpatialPartitionListMask_t)p0, (SpatialPartitionHandle_t)p1);
-    XB_CATCH(t, "ISpatialPartition::Insert")
-    return 8;
-}
-static uint32_t g2h_ISpatialPartition_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::Remove", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::Remove", 4, xb::RET_NONE);
-    auto p0 = (uint16_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->Remove((SpatialPartitionHandle_t)p0);
-    XB_CATCH(t, "ISpatialPartition::Remove")
-    return 4;
-}
-static uint32_t g2h_ISpatialPartition_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::Remove", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::Remove", 8, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto p1 = (uint16_t)(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->Remove((SpatialPartitionListMask_t)p0, (SpatialPartitionHandle_t)p1);
-    XB_CATCH(t, "ISpatialPartition::Remove")
-    return 8;
-}
-static uint32_t g2h_ISpatialPartition_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RemoveAndInsert", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::RemoveAndInsert", 12, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (uint16_t)(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->RemoveAndInsert((SpatialPartitionListMask_t)p0, (SpatialPartitionListMask_t)p1, (SpatialPartitionHandle_t)p2);
-    XB_CATCH(t, "ISpatialPartition::RemoveAndInsert")
-    return 12;
-}
-static uint32_t g2h_ISpatialPartition_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::ElementMoved", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::ElementMoved", 12, xb::RET_NONE);
-    auto p0 = (uint16_t)(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->ElementMoved((SpatialPartitionHandle_t)p0, *p1, *p2);
-    XB_CATCH(t, "ISpatialPartition::ElementMoved")
-    return 12;
-}
-static uint32_t g2h_ISpatialPartition_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::HideElement", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::HideElement", 4, xb::RET_U32);
-    auto p0 = (uint16_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::ISpatialPartition *>(self)->HideElement((SpatialPartitionHandle_t)p0)));
-    XB_CATCH(t, "ISpatialPartition::HideElement")
-    return 4;
-}
-static uint32_t g2h_ISpatialPartition_0_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::UnhideElement", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::UnhideElement", 8, xb::RET_NONE);
-    auto p0 = (uint16_t)(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->UnhideElement((SpatialPartitionHandle_t)p0, (SpatialTempHandle_t)p1);
-    XB_CATCH(t, "ISpatialPartition::UnhideElement")
-    return 8;
-}
-static uint32_t g2h_ISpatialPartition_0_11(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::InstallQueryCallback_V1", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::InstallQueryCallback_V1", 4, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IPartitionQueryCallback>(xb::arg(t, 0), IF_IPartitionQueryCallback);
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->InstallQueryCallback_V1(p0);
-    XB_CATCH(t, "ISpatialPartition::InstallQueryCallback_V1")
-    return 4;
-}
-static uint32_t g2h_ISpatialPartition_0_12(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RemoveQueryCallback", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::RemoveQueryCallback", 4, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IPartitionQueryCallback>(xb::arg(t, 0), IF_IPartitionQueryCallback);
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->RemoveQueryCallback(p0);
-    XB_CATCH(t, "ISpatialPartition::RemoveQueryCallback")
-    return 4;
-}
-static uint32_t g2h_ISpatialPartition_0_13(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::EnumerateElementsInBox", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::EnumerateElementsInBox", 20, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
-    auto p3 = ((xb::arg(t, 3)) & 0xff) != 0;
-    auto *p4 = xb::to_host<::IPartitionEnumerator>(xb::arg(t, 4), IF_IPartitionEnumerator);
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->EnumerateElementsInBox((SpatialPartitionListMask_t)p0, *p1, *p2, (bool)p3, p4);
-    XB_CATCH(t, "ISpatialPartition::EnumerateElementsInBox")
-    return 20;
-}
-static uint32_t g2h_ISpatialPartition_0_14(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::EnumerateElementsInSphere", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::EnumerateElementsInSphere", 20, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
-    auto p3 = ((xb::arg(t, 3)) & 0xff) != 0;
-    auto *p4 = xb::to_host<::IPartitionEnumerator>(xb::arg(t, 4), IF_IPartitionEnumerator);
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->EnumerateElementsInSphere((SpatialPartitionListMask_t)p0, *p1, (float)p2, (bool)p3, p4);
-    XB_CATCH(t, "ISpatialPartition::EnumerateElementsInSphere")
-    return 20;
-}
-static uint32_t g2h_ISpatialPartition_0_15(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::EnumerateElementsAlongRay", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::EnumerateElementsAlongRay", 16, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Ray_t>(xb::arg(t, 1));
-    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
-    auto *p3 = xb::to_host<::IPartitionEnumerator>(xb::arg(t, 3), IF_IPartitionEnumerator);
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->EnumerateElementsAlongRay((SpatialPartitionListMask_t)p0, *p1, (bool)p2, p3);
-    XB_CATCH(t, "ISpatialPartition::EnumerateElementsAlongRay")
-    return 16;
-}
-static uint32_t g2h_ISpatialPartition_0_16(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::EnumerateElementsAtPoint", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::EnumerateElementsAtPoint", 16, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
-    auto *p3 = xb::to_host<::IPartitionEnumerator>(xb::arg(t, 3), IF_IPartitionEnumerator);
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->EnumerateElementsAtPoint((SpatialPartitionListMask_t)p0, *p1, (bool)p2, p3);
-    XB_CATCH(t, "ISpatialPartition::EnumerateElementsAtPoint")
-    return 16;
-}
-static uint32_t g2h_ISpatialPartition_0_17(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::SuppressLists", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::SuppressLists", 8, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->SuppressLists((SpatialPartitionListMask_t)p0, (bool)p1);
-    XB_CATCH(t, "ISpatialPartition::SuppressLists")
-    return 8;
-}
-static uint32_t g2h_ISpatialPartition_0_18(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::GetSuppressedLists", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::GetSuppressedLists", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::ISpatialPartition *>(self)->GetSuppressedLists()));
-    XB_CATCH(t, "ISpatialPartition::GetSuppressedLists")
-    return 0;
-}
-static uint32_t g2h_ISpatialPartition_0_19(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RenderAllObjectsInTree", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::RenderAllObjectsInTree", 4, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->RenderAllObjectsInTree((float)p0);
-    XB_CATCH(t, "ISpatialPartition::RenderAllObjectsInTree")
-    return 4;
-}
-static uint32_t g2h_ISpatialPartition_0_20(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RenderObjectsInPlayerLeafs", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::RenderObjectsInPlayerLeafs", 12, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->RenderObjectsInPlayerLeafs(*p0, *p1, (float)p2);
-    XB_CATCH(t, "ISpatialPartition::RenderObjectsInPlayerLeafs")
-    return 12;
-}
-static uint32_t g2h_ISpatialPartition_0_21(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RenderLeafsForRayTraceStart", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::RenderLeafsForRayTraceStart", 4, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->RenderLeafsForRayTraceStart((float)p0);
-    XB_CATCH(t, "ISpatialPartition::RenderLeafsForRayTraceStart")
-    return 4;
-}
-static uint32_t g2h_ISpatialPartition_0_22(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RenderLeafsForRayTraceEnd", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::RenderLeafsForRayTraceEnd", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->RenderLeafsForRayTraceEnd();
-    XB_CATCH(t, "ISpatialPartition::RenderLeafsForRayTraceEnd")
-    return 0;
-}
-static uint32_t g2h_ISpatialPartition_0_23(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RenderLeafsForHullTraceStart", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::RenderLeafsForHullTraceStart", 4, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->RenderLeafsForHullTraceStart((float)p0);
-    XB_CATCH(t, "ISpatialPartition::RenderLeafsForHullTraceStart")
-    return 4;
-}
-static uint32_t g2h_ISpatialPartition_0_24(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RenderLeafsForHullTraceEnd", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::RenderLeafsForHullTraceEnd", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->RenderLeafsForHullTraceEnd();
-    XB_CATCH(t, "ISpatialPartition::RenderLeafsForHullTraceEnd")
-    return 0;
-}
-static uint32_t g2h_ISpatialPartition_0_25(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RenderLeafsForBoxStart", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::RenderLeafsForBoxStart", 4, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->RenderLeafsForBoxStart((float)p0);
-    XB_CATCH(t, "ISpatialPartition::RenderLeafsForBoxStart")
-    return 4;
-}
-static uint32_t g2h_ISpatialPartition_0_26(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RenderLeafsForBoxEnd", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::RenderLeafsForBoxEnd", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->RenderLeafsForBoxEnd();
-    XB_CATCH(t, "ISpatialPartition::RenderLeafsForBoxEnd")
-    return 0;
-}
-static uint32_t g2h_ISpatialPartition_0_27(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RenderLeafsForSphereStart", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::RenderLeafsForSphereStart", 4, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->RenderLeafsForSphereStart((float)p0);
-    XB_CATCH(t, "ISpatialPartition::RenderLeafsForSphereStart")
-    return 4;
-}
-static uint32_t g2h_ISpatialPartition_0_28(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RenderLeafsForSphereEnd", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::RenderLeafsForSphereEnd", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->RenderLeafsForSphereEnd();
-    XB_CATCH(t, "ISpatialPartition::RenderLeafsForSphereEnd")
-    return 0;
-}
-static uint32_t g2h_ISpatialPartition_0_29(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RenderObjectsInBox", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::RenderObjectsInBox", 12, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->RenderObjectsInBox(*p0, *p1, (float)p2);
-    XB_CATCH(t, "ISpatialPartition::RenderObjectsInBox")
-    return 12;
-}
-static uint32_t g2h_ISpatialPartition_0_30(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RenderObjectsInSphere", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::RenderObjectsInSphere", 12, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->RenderObjectsInSphere(*p0, (float)p1, (float)p2);
-    XB_CATCH(t, "ISpatialPartition::RenderObjectsInSphere")
-    return 12;
-}
-static uint32_t g2h_ISpatialPartition_0_31(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::RenderObjectsAlongRay", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::RenderObjectsAlongRay", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->RenderObjectsAlongRay(*p0, (float)p1);
-    XB_CATCH(t, "ISpatialPartition::RenderObjectsAlongRay")
-    return 8;
-}
-static uint32_t g2h_ISpatialPartition_0_32(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::ReportStats", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::ReportStats", 4, xb::RET_NONE);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->ReportStats((const char *)p0);
-    XB_CATCH(t, "ISpatialPartition::ReportStats")
-    return 4;
-}
-static uint32_t g2h_ISpatialPartition_0_33(x86b_thread *t, void *) {
-    auto *self = xb::self<::ISpatialPartition>(t, 0, "ISpatialPartition::InstallQueryCallback", false);
-    if (!self) return xb::bad_this(t, "ISpatialPartition::InstallQueryCallback", 4, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IPartitionQueryCallback>(xb::arg(t, 0), IF_IPartitionQueryCallback);
-    XB_TRY
-        static_cast<::ISpatialPartition *>(self)->InstallQueryCallback(p0);
-    XB_CATCH(t, "ISpatialPartition::InstallQueryCallback")
-    return 4;
-}
-static const xb::GuestSlot kSlots_ISpatialPartition_0[] = {
-    {xb::g2h_unsupported, &u_ISpatialPartition_0_0, "ISpatialPartition::~"},
-    {g2h_ISpatialPartition_0_1, nullptr, "ISpatialPartition::CreateHandle"},
-    {g2h_ISpatialPartition_0_2, nullptr, "ISpatialPartition::CreateHandle"},
-    {g2h_ISpatialPartition_0_3, nullptr, "ISpatialPartition::DestroyHandle"},
-    {g2h_ISpatialPartition_0_4, nullptr, "ISpatialPartition::Insert"},
-    {g2h_ISpatialPartition_0_5, nullptr, "ISpatialPartition::Remove"},
-    {g2h_ISpatialPartition_0_6, nullptr, "ISpatialPartition::Remove"},
-    {g2h_ISpatialPartition_0_7, nullptr, "ISpatialPartition::RemoveAndInsert"},
-    {g2h_ISpatialPartition_0_8, nullptr, "ISpatialPartition::ElementMoved"},
-    {g2h_ISpatialPartition_0_9, nullptr, "ISpatialPartition::HideElement"},
-    {g2h_ISpatialPartition_0_10, nullptr, "ISpatialPartition::UnhideElement"},
-    {g2h_ISpatialPartition_0_11, nullptr, "ISpatialPartition::InstallQueryCallback_V1"},
-    {g2h_ISpatialPartition_0_12, nullptr, "ISpatialPartition::RemoveQueryCallback"},
-    {g2h_ISpatialPartition_0_13, nullptr, "ISpatialPartition::EnumerateElementsInBox"},
-    {g2h_ISpatialPartition_0_14, nullptr, "ISpatialPartition::EnumerateElementsInSphere"},
-    {g2h_ISpatialPartition_0_15, nullptr, "ISpatialPartition::EnumerateElementsAlongRay"},
-    {g2h_ISpatialPartition_0_16, nullptr, "ISpatialPartition::EnumerateElementsAtPoint"},
-    {g2h_ISpatialPartition_0_17, nullptr, "ISpatialPartition::SuppressLists"},
-    {g2h_ISpatialPartition_0_18, nullptr, "ISpatialPartition::GetSuppressedLists"},
-    {g2h_ISpatialPartition_0_19, nullptr, "ISpatialPartition::RenderAllObjectsInTree"},
-    {g2h_ISpatialPartition_0_20, nullptr, "ISpatialPartition::RenderObjectsInPlayerLeafs"},
-    {g2h_ISpatialPartition_0_21, nullptr, "ISpatialPartition::RenderLeafsForRayTraceStart"},
-    {g2h_ISpatialPartition_0_22, nullptr, "ISpatialPartition::RenderLeafsForRayTraceEnd"},
-    {g2h_ISpatialPartition_0_23, nullptr, "ISpatialPartition::RenderLeafsForHullTraceStart"},
-    {g2h_ISpatialPartition_0_24, nullptr, "ISpatialPartition::RenderLeafsForHullTraceEnd"},
-    {g2h_ISpatialPartition_0_25, nullptr, "ISpatialPartition::RenderLeafsForBoxStart"},
-    {g2h_ISpatialPartition_0_26, nullptr, "ISpatialPartition::RenderLeafsForBoxEnd"},
-    {g2h_ISpatialPartition_0_27, nullptr, "ISpatialPartition::RenderLeafsForSphereStart"},
-    {g2h_ISpatialPartition_0_28, nullptr, "ISpatialPartition::RenderLeafsForSphereEnd"},
-    {g2h_ISpatialPartition_0_29, nullptr, "ISpatialPartition::RenderObjectsInBox"},
-    {g2h_ISpatialPartition_0_30, nullptr, "ISpatialPartition::RenderObjectsInSphere"},
-    {g2h_ISpatialPartition_0_31, nullptr, "ISpatialPartition::RenderObjectsAlongRay"},
-    {g2h_ISpatialPartition_0_32, nullptr, "ISpatialPartition::ReportStats"},
-    {g2h_ISpatialPartition_0_33, nullptr, "ISpatialPartition::InstallQueryCallback"},
-};
-static const xb::GuestVTable kVT_ISpatialPartition[] = {{0, 34, kSlots_ISpatialPartition_0}};
-static xb::IfaceState kState_ISpatialPartition;
-const xb::IfaceInfo IF_ISpatialPartition = {"ISpatialPartition", 4, 1, kVT_ISpatialPartition, nullptr, nullptr, 0, nullptr, &kState_ISpatialPartition};
 
 } // namespace xbgen

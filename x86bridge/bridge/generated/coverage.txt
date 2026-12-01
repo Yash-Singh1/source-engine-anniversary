@@ -1,6 +1,6 @@
-interfaces bridged: 177 (g2h 124, h2g 105)
-g2h: 3652 methods: auto 2781, heuristic 290, annotated 453, unsupported 80, dtor 48
-h2g: 1561 methods: auto 1305, heuristic 107, annotated 100, unsupported 46, host-only 3
+interfaces bridged: 180 (g2h 125, h2g 107)
+g2h: 3657 methods: auto 2781, heuristic 292, annotated 458, unsupported 78, dtor 48
+h2g: 1647 methods: auto 1337, heuristic 149, annotated 102, unsupported 56, host-only 3
 top unsupported reasons:
      37  mesh lock buffers need window storage
       7  host method is private
@@ -13,18 +13,18 @@ top unsupported reasons:
       3  CUtlVector<Vector> with different layout: template CUtlVector<Vector>
       3  polymorphic CTraceListData is not bridged
       3  pointer to pointer char ** needs an annotation
+      3  char * without a size parameter needs an annotation
       3  mesh builder holds locked buffers
+      3  array of mirrored edict_t pointers
+      3  uninstantiated template CHandle<CBaseEntity>
       3  CSoundParametersInternal with different layout: template sound_interval_t<float16_with_ass
       2  polymorphic CMemoryFileBacking is not bridged
-      2  char * without a size parameter needs an annotation
       2  polymorphic IHTMLChromeController is not bridged
       2  returns a pointer to pointer IMaterialVar **
       2  returns a pointer to MaterialSystemHardwareIdentifier_t (different layout)
       2  pointer to IMaterialVar::FourCC with different width
       2  pointer to pointer Vector ** needs an annotation
       2  returns a pointer to pointer const IPhysicsObject **
-      2  physsaveparams_t with different layout: physsaveparams_t::pSave: polymorphic ISave is not 
-      2  physrestoreparams_t with different layout: physrestoreparams_t::pRestore: polymorphic IRes
-      2  returns a pointer to FlashlightState_t (different layout)
-      2  DrawModelResults_t with different layout: template CUtlVectorFixed<IMaterial *, 8>
+      2  pointer to pointer inputfunc_t ** needs an annotation
+      2  returns a pointer to CGameSaveRestoreInfo (different layout)
 present on one side only: IHTMLChromeController, IReplaySystem

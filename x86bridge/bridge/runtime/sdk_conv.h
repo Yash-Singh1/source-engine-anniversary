@@ -27,6 +27,9 @@ class IMesh;
 class IVertexBuffer;
 class IIndexBuffer;
 class IVModelRender;
+class IPhysicsEnvironment;
+struct datamap_t;
+struct typedescription_t;
 
 namespace xbsdk {
 x86b_gptr ccommand_to_guest(xb::Call &c, CCommand *cmd);
@@ -97,6 +100,26 @@ void panel_get_children(x86b_thread *t, ::vgui::IPanel *panels);
 // the bone-to-world matrices the engine sets up come back as a window copy (a per-frame ring),
 // which the mod may scale and then hands to DrawModelExecute as its custom bones.
 void modelrender_draw_model_setup(x86b_thread *t, IVModelRender *render);
+// Save/restore of native records through the mod's save code (datamap_conv.cpp): i386
+// copies of native datamaps, the record in the window around the call.
+void install_datamap_hooks();
+// client_textmessage_t: i386 copies of the engine's text messages.
+void install_textmessage_hooks();
+// IFileSystem::AsyncWrite/AsyncAppend: with bFreeMemory, a host copy the filesystem may free.
+void fs_async_write(x86b_thread *t, IFileSystem *fs);
+void fs_async_append(x86b_thread *t, IFileSystem *fs);
+int save_write_all(const xb::HostProxy *p, uint32_t off, uint32_t slot, const char *method, const void *leaf,
+                   datamap_t *map);
+int save_write_fields(const xb::HostProxy *p, uint32_t off, uint32_t slot, const char *method, const char *name,
+                      const void *base, datamap_t *map, typedescription_t *fields, int count);
+int restore_read_all(const xb::HostProxy *p, uint32_t off, uint32_t slot, const char *method, void *leaf,
+                     datamap_t *map);
+int restore_read_fields(const xb::HostProxy *p, uint32_t off, uint32_t slot, const char *method, const char *name,
+                        void *base, datamap_t *map, typedescription_t *fields, int count);
+// IPhysicsEnvironment::Save/Restore/PreRestore: params records holding typed physics objects.
+void physenv_save(x86b_thread *t, IPhysicsEnvironment *env);
+void physenv_restore(x86b_thread *t, IPhysicsEnvironment *env);
+void physenv_pre_restore(x86b_thread *t, IPhysicsEnvironment *env);
 // Mesh and buffer locks (mesh_conv.cpp): the mod writes through window mirrors of the
 // locked ranges, copied into the native buffers on unlock and modify-end.
 void mesh_lock(x86b_thread *t, IMesh *mesh);

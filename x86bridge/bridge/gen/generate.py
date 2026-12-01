@@ -452,7 +452,7 @@ class MirrorConv(PtrConv):
         return [f'auto *{var} = ({ps} *)xb::mirror_to_host(xb::arg(t, {i}), {self.hooks()});'], self.host_from(var), 1
 
     def h2g_param(self, ctx, var):
-        return [f'c.u32(xb::mirror_to_guest((const void *){self.host_ptr(var)}, {self.hooks()}));']
+        return [f'c.u32(c.mirror((const void *){self.host_ptr(var)}, {self.hooks()}));']
 
     def g2h_ret(self, ctx, call):
         ref = '&' if self.is_ref else ''
@@ -1393,6 +1393,9 @@ class Generator:
                 method_ann[policy] = args
             else:
                 param_pol[target] = (policy, args)
+        # A hand-written body serves one direction: dir=h2g for the host proxy, else g2h.
+        if 'custom' in method_ann and method_ann['custom'].get('dir', 'g2h') != direction:
+            del method_ann['custom']
         if hm is None:
             raise Unsupported('no matching host method')
         if len(gm['params']) != len(hm['params']):
@@ -1409,7 +1412,7 @@ class Generator:
             try:
                 conv = cls.classify(gp['type'], hp['type'], ctx, pol)
             except Unsupported as e:
-                if 'custom' not in method_ann or direction != 'g2h':
+                if 'custom' not in method_ann:
                     raise Unsupported(f'param {i} {hp["name"]} ({hp["type"]["spelling"]}): {e}')
                 conv = SkipConv(gp['type'], hp['type'])  # a hand-written body reads it; only its size counts
             if isinstance(conv, IfaceByNameConv) or isinstance(conv, VoidConv):
@@ -1421,7 +1424,7 @@ class Generator:
         try:
             ret = cls.classify(gm['ret'], hm['ret'], ctx, param_pol.get('ret'), ret=True)
         except Unsupported as e:
-            if 'custom' not in method_ann or direction != 'g2h':
+            if 'custom' not in method_ann:
                 raise Unsupported(f'return {hm["ret"]["spelling"]}: {e}')
             ret = SkipConv(gm['ret'], hm['ret'])  # the hand-written body sets EAX itself
         if isinstance(ret, (BufConv, WBufConv, SkipConv)) and 'custom' not in method_ann:
@@ -2178,6 +2181,16 @@ class Generator:
         if slot is None:
             raise Unsupported('no guest vftable location')
         lines = []
+        custom = mann.get('custom')
+        if custom is not None:
+            # Hand-written body (runtime/sdk_conv.h): the proxy, the guest method's location and
+            # the host arguments; it makes the guest call itself.
+            if variadic:
+                raise Unsupported('custom body for a variadic method')
+            args = ''.join(f', a{i}' for i in range(len(convs)))
+            lines.append(f'return xbsdk::{custom["name"]}(static_cast<const xb::HostProxy *>(this), {off}, {slot}, '
+                         f'{cstr(what)}{args});')
+            return lines
         if variadic:
             last = f'a{len(convs) - 1}'
             lines.append(f'va_list ap_; va_start(ap_, {last}); const char *text_ = xb::vformat_tmp({last}, ap_); va_end(ap_);')

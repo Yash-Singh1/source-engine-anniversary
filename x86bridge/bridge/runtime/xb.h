@@ -214,6 +214,8 @@ struct TypeHooks {
     const char *name;
     std::atomic<x86b_gptr (*)(const void *host)> to_guest{nullptr};
     std::atomic<void *(*)(x86b_gptr guest)> to_host{nullptr};
+    // Copies the guest's side back into the host object after an h2g call that passed it.
+    std::atomic<void (*)(void *host, x86b_gptr guest)> back{nullptr};
 };
 TypeHooks *type_hooks(const char *name); // interned, never freed
 #define XB_TYPE(n) ([] { static ::xb::TypeHooks *const h_ = ::xb::type_hooks(n); return h_; }())
@@ -308,6 +310,8 @@ public:
     Call(x86b_gptr this_ptr, uint32_t slot, const char *method);
     // Run fn(host, guest) after the guest returns (copy-back of hand-converted records).
     void after(void (*fn)(void *host, x86b_gptr guest), void *host, x86b_gptr guest);
+    // A mirrored record: its guest form, copied back after the call when its type has a back hook.
+    x86b_gptr mirror(const void *host, TypeHooks *hooks);
     void u32(uint32_t v) { push(v); }
     void u64(uint64_t v) { push(uint32_t(v)); push(uint32_t(v >> 32)); }
     void f32(float v) { uint32_t u; memcpy(&u, &v, 4); push(u); }
