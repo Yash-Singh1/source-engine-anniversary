@@ -580,7 +580,11 @@ void stats_count(const char *method, const char *dir) {
 }
 } // namespace
 
+// The latest crossing on this thread, for messages from converters that do not know it.
+thread_local const char *t_crossing = "";
+
 void *self_slow(x86b_thread *t, x86b_gptr g, uint32_t vfptr_offset, const char *method) {
+    t_crossing = method;
     if (const char *f = trace_filter(); f && strstr(method, f)) trace("g2h", method, guest_return_address(t), t);
     if (stats_period()) stats_count(method, "g2h");
     ProxyRecord *rec = record_of(g - vfptr_offset);
@@ -921,7 +925,7 @@ void *opaque_to_host(x86b_gptr guest, TypeHooks *hooks) {
         std::lock_guard lock(g_opaque_mutex);
         size_t index = (guest - g_opaque_base) / 16;
         if (index >= 1 && index <= g_opaque_values.size()) return const_cast<void *>(g_opaque_values[index - 1]);
-        log("unknown opaque token 0x%08x", guest);
+        log("unknown opaque token 0x%08x (%s) in or after %s", guest, hooks ? hooks->name : "void *", t_crossing);
         return nullptr;
     }
     return x86b_host(guest);
@@ -1135,6 +1139,7 @@ void Call::after(void (*fn)(void *, x86b_gptr), void *host, x86b_gptr guest) {
 
 Call::Call(const HostProxy *p, uint32_t this_offset, uint32_t slot, const char *method, bool variadic)
     : this_(p->guest_ + this_offset), target_(0), method_(method), conv_(variadic ? X86B_CDECL : X86B_THISCALL) {
+    t_crossing = method;
     if (const char *f = trace_filter(); f && strstr(method, f)) trace("h2g", method, 0);
     if (stats_period()) stats_count(method, "h2g");
     p->iface_->state->h2g_calls.fetch_add(1, std::memory_order_relaxed);

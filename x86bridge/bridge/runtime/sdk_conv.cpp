@@ -912,8 +912,7 @@ void modelrender_draw_model_setup(x86b_thread *t, IVModelRender *render) {
     alignas(16) unsigned char infoRaw[sizeof(ModelRenderInfo_t)] = {};
     auto *info = reinterpret_cast<ModelRenderInfo_t *>(infoRaw);
     xbgen::fc_ModelRenderInfo_t_to_host(infoG, info);
-    DrawModelState_t state = {};
-    if (stateG) xbgen::fc_DrawModelState_t_to_host(stateG, &state);
+    DrawModelState_t state = {}; // out only: the mod passes an uninitialised local
     matrix3x4_t *bones = nullptr;
     const bool ok = render->DrawModelSetup(*info, &state, custom, &bones);
     uint32_t bonesG = 0;
