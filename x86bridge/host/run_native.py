@@ -63,6 +63,16 @@ def main():
                    "-o", "settings set platform.plugin.darwin.ignored-exceptions EXC_BAD_ACCESS|EXC_BAD_INSTRUCTION",
                    "-o", "process handle SIGUSR1 SIGUSR2 SIGPIPE SIGBUS SIGSEGV -n false -p true -s false",
                    "-o", "run", "-k", "thread backtrace all -c 40", "-k", "quit 1", "--", *command[3:]]
+    # No run may reach the real Steam client (stage_native.py installs steam_offline.cpp's
+    # stub); the engine writes steam_appid.txt itself, so it goes before every run.
+    for lib in [root / "bin" / "libsteam_api.dylib", *root.glob("*/bin/libsteam_api.dylib")]:
+        if lib.exists() and b"x86b_offline_steam" not in Path(os.path.realpath(lib)).read_bytes():
+            sys.exit(f"{lib} is not the offline Steam stub: run stage_native.py")
+    if not (root / "bin" / "libsteam_api.dylib").exists():
+        sys.exit("the stage has no libsteam_api.dylib: run stage_native.py")
+    for appid in [root / "steam_appid.txt", *root.glob("*/steam_appid.txt")]:
+        if appid.is_file() or appid.is_symlink():
+            appid.unlink()
     log = open(args.log, "w") if args.log else None
     with LOCK.open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)

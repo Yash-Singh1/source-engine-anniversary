@@ -58,7 +58,25 @@ def main():
         if target.is_symlink() or target.exists():
             target.unlink()
         shutil.copy2(built, target)
+    # Never the real Steam client: the engine's libsteam_api loads steamclient from the Steam
+    # install, and a test run then registers with the user's Steam as the game (and Steam
+    # Cloud syncs its config). The offline stub (steam_offline.cpp) replaces it in the
+    # install's bin and, as a real file, in the stage's bin.
+    stub = args.bridge.resolve() / "steam_offline" / "libsteam_api.dylib"
+    if not stub.is_file() or b"x86b_offline_steam" not in stub.read_bytes():
+        sys.exit(f"missing the offline Steam stub {stub}: build the x86bridge_steam_offline target")
+    target = install / "bin" / "libsteam_api.dylib"
+    if target.is_symlink() or target.exists():
+        target.unlink()
+    shutil.copy2(stub, target)
     link_files(install / "bin", root / "bin")
+    staged = root / "bin" / "libsteam_api.dylib"
+    if staged.is_symlink() or staged.exists():
+        staged.unlink()
+    shutil.copy2(stub, staged)
+    for appid in [root / "steam_appid.txt", *root.glob("*/steam_appid.txt")]:
+        if appid.is_file() or appid.is_symlink():
+            appid.unlink()
     for name in ("hl2_osx", "hl2_launcher"):
         if (root / name).is_symlink():
             (root / name).unlink()

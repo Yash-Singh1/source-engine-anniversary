@@ -100,6 +100,28 @@ stage's. `run_native.py` holds `rtbr-scratch/game.lock`, injects
 engine under a sandbox profile that denies writes to the mod and Steam
 folders. Screenshots come from the engine's `jpeg` command.
 
+## Steam: test runs never reach the Steam client
+
+The engine's own `libsteam_api` (`stub_steam/`) loads `steamclient` from the Steam
+install. A test run then registered with the user's running Steam client as Half-Life
+2 (AppID 220) or the mod (243730); Steam Cloud synced the stage's `config.cfg` through
+the client, where the sandbox's write denial cannot see it, and AutoCloud raised
+conflicts on the user's real HL2 config. So:
+
+- `stage_native.py` installs `steam_offline.cpp`'s library (target
+  `x86bridge_steam_offline`, `build/steam_offline/libsteam_api.dylib`) in the
+  install's `bin` and, as a real file, in the stage's `bin`, and deletes
+  `steam_appid.txt`. Every init fails and every interface is NULL; nothing is loaded.
+- `run_native.py` refuses to start unless every `libsteam_api.dylib` in the stage
+  carries the stub's marker (`x86b_offline_steam`), and deletes `steam_appid.txt`
+  (the engine writes it) before each run.
+- Check after changing either script: Steam's `logs/gameprocess_log.txt` must gain no
+  `AppID ... adding PID` line during a run, and nothing may appear under
+  `userdata/<id>/<appid>/remote`. Never write anything under the Steam folder.
+
+The mod's own `steam_api.dll` imports are stubs in the PE layer (`pe/source.cpp`), and
+`x86bridge-run` does not link Steam.
+
 ## Running RTBR in process
 
 `run_native.py --game rtbr -- -x86bridge_inprocess +map rtbr_d1_trainstation01`

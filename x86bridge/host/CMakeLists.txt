@@ -12,3 +12,12 @@ set_target_properties(x86bridge_host PROPERTIES
   OUTPUT_NAME x86bridge_host
   LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
   INSTALL_NAME_DIR "@rpath")
+
+# libsteam_api.dylib for test stages (steam_offline.cpp): offline, never reaches the Steam
+# client. stage_native.py copies it into every stage.
+add_library(x86bridge_steam_offline SHARED steam_offline.cpp)
+target_compile_features(x86bridge_steam_offline PRIVATE cxx_std_17)
+set_target_properties(x86bridge_steam_offline PROPERTIES
+  OUTPUT_NAME steam_api
+  LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/steam_offline"
+  INSTALL_NAME_DIR "@rpath")
