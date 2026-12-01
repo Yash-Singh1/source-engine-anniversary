@@ -19,10 +19,12 @@
 
 #include "tier1/utllinkedlist.h"
 #include "tier1/convar.h"
+#ifndef _WIN32
 #include <algorithm>
 #include <chrono>
 #include <dlfcn.h>
 #include <vector>
+#endif
 #ifdef TOGLES
 #include <EGL/egl.h>
 #endif
@@ -1280,6 +1282,7 @@ void CSDLMgr::OnFrameRendered()
 // a bridged mod, also the bridge's crossings per frame.
 static void ReportFrameStats( double flSwapMs )
 {
+#ifndef _WIN32
 	static const double s_flInterval = getenv( "X86B_FRAME_STATS" ) ? atof( getenv( "X86B_FRAME_STATS" ) ) : 0.0;
 	if ( s_flInterval <= 0 )
 		return;
@@ -1316,6 +1319,7 @@ static void ReportFrameStats( double flSwapMs )
 	s_Frames.clear();
 	s_flSwapping = 0;
 	s_Start = now;
+#endif
 }
 
 void CSDLMgr::ShowPixels( CShowPixelsParams *params )
