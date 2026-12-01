@@ -117,8 +117,10 @@ IPhysicsObjectEvent	g2h	-	root	2	2	0	0	0	0	0
 IPhysicsObjectEvent	h2g	-	root	2	2	0	0	0	0	0
 IPhysicsObjectPairHash	g2h	-	reached	8	0	7	0	0	0	1
 IPhysicsObjectPairHash	h2g	-	reached	7	0	7	0	0	0	0
-IPhysicsPlayerController	g2h	-	reached	17	15	0	0	1	0	1
-IPhysicsPlayerController	h2g	-	reached	16	15	0	0	1	0	0
+IPhysicsPlayerController	g2h	-	reached	17	16	0	0	0	0	1
+IPhysicsPlayerController	h2g	-	reached	16	16	0	0	0	0	0
+IPhysicsPlayerControllerEvent	g2h	-	root	1	1	0	0	0	0	0
+IPhysicsPlayerControllerEvent	h2g	-	root	1	1	0	0	0	0	0
 IPhysicsShadowController	g2h	-	reached	15	14	0	0	0	0	1
 IPhysicsShadowController	h2g	-	reached	14	14	0	0	0	0	0
 IPhysicsSpring	g2h	-	reached	7	6	0	0	0	0	1
@@ -141,7 +143,7 @@ ISceneFileCache	g2h	SceneFileCache002	root	11	7	0	4	0	0	0
 IServerChoreoTools	h2g	VSERVERCHOREOTOOLS001	root	4	1	3	0	0	0	0
 IServerDLLSharedAppSystems	h2g	VServerDllSharedAppSystems001	root	3	3	0	0	0	0	0
 IServerEngineTools	g2h	VSERVERENGINETOOLS001	root	11	10	0	0	0	0	1
-IServerEntity	h2g	-	root	8	5	0	2	1	0	0
+IServerEntity	h2g	-	root	8	5	1	2	0	0	0
 IServerGCLobby	h2g	-	reached	4	3	0	0	1	0	0
 IServerGameClients	h2g	ServerGameClients004	root	18	14	2	2	0	0	0
 IServerGameDLL	h2g	ServerGameDLL009	root	42	36	4	2	0	0	0
@@ -213,9 +215,9 @@ vgui::IImage	g2h	-	reached	12	10	0	1	0	0	1
 vgui::IImage	h2g	-	reached	11	10	0	1	0	0	0
 vgui::IInput	g2h	VGUI_Input005	root	63	41	6	15	0	0	1
 vgui::IInputInternal	g2h	VGUI_InputInternal001	root	85	61	6	17	0	0	1
-vgui::ILocalize	g2h	VGUI_Localize005	root	18	7	7	0	4	0	0
+vgui::ILocalize	g2h	VGUI_Localize005	root	18	7	9	2	0	0	0
 vgui::IPanel	g2h	VGUI_Panel009	root	61	0	0	59	1	0	1
-vgui::IScheme	g2h	-	reached	11	7	0	2	1	0	1
+vgui::IScheme	g2h	-	reached	11	7	0	3	0	0	1
 vgui::ISchemeManager	g2h	VGUI_Scheme010	root	16	7	0	8	0	0	1
 vgui::ISurface	g2h	VGUI_Surface030	root	152	92	3	56	1	0	0
 vgui::ISystem	g2h	VGUI_System010	root	35	26	8	0	0	0	1

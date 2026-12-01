@@ -518,7 +518,7 @@ static const xb::GuestSlot kSlots_IPhysicsConstraint_0[] = {
 static const xb::GuestVTable kVT_IPhysicsConstraint[] = {{0, 13, kSlots_IPhysicsConstraint_0}};
 struct HP_IPhysicsConstraint final : public ::IPhysicsConstraint, public xb::HostProxy {
     explicit HP_IPhysicsConstraint(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsConstraint) {}
-    ~HP_IPhysicsConstraint() override { host_proxy_destroyed(this, 4395515984903377026, 3414890463221023105); }
+    ~HP_IPhysicsConstraint() override { host_proxy_destroyed(this, 7287193635141856216, 224636238645444329); }
     auto Activate() -> void override {
         xb::Call c(this, 0, 1, "IPhysicsConstraint::Activate", false);
         c.run(X86B_RET_NONE);
@@ -688,7 +688,7 @@ static const xb::GuestSlot kSlots_IPhysicsConstraintGroup_0[] = {
 static const xb::GuestVTable kVT_IPhysicsConstraintGroup[] = {{0, 7, kSlots_IPhysicsConstraintGroup_0}};
 struct HP_IPhysicsConstraintGroup final : public ::IPhysicsConstraintGroup, public xb::HostProxy {
     explicit HP_IPhysicsConstraintGroup(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsConstraintGroup) {}
-    ~HP_IPhysicsConstraintGroup() override { host_proxy_destroyed(this, 4395515984903377026, 3414890463221023105); }
+    ~HP_IPhysicsConstraintGroup() override { host_proxy_destroyed(this, 7287193635141856216, 512866614797680361); }
     auto Activate() -> void override {
         xb::Call c(this, 0, 1, "IPhysicsConstraintGroup::Activate", false);
         c.run(X86B_RET_NONE);
@@ -1458,7 +1458,7 @@ static const xb::GuestSlot kSlots_IPhysicsEnvironment_0[] = {
 static const xb::GuestVTable kVT_IPhysicsEnvironment[] = {{0, 67, kSlots_IPhysicsEnvironment_0}};
 struct HP_IPhysicsEnvironment final : public ::IPhysicsEnvironment, public xb::HostProxy {
     explicit HP_IPhysicsEnvironment(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsEnvironment) {}
-    ~HP_IPhysicsEnvironment() override { host_proxy_destroyed(this, -56288338373570561, -4615003471077403737); }
+    ~HP_IPhysicsEnvironment() override { host_proxy_destroyed(this, -2008193595542134790, -4324014914441052207); }
     auto SetDebugOverlay(CreateInterfaceFn a0) -> void override {
         xb::Call c(this, 0, 1, "IPhysicsEnvironment::SetDebugOverlay", false);
         c.u32(xb::factory_to_guest((xb::CreateFn)a0));
@@ -1983,7 +1983,7 @@ static const xb::GuestSlot kSlots_IPhysicsFluidController_0[] = {
 static const xb::GuestVTable kVT_IPhysicsFluidController[] = {{0, 7, kSlots_IPhysicsFluidController_0}};
 struct HP_IPhysicsFluidController final : public ::IPhysicsFluidController, public xb::HostProxy {
     explicit HP_IPhysicsFluidController(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsFluidController) {}
-    ~HP_IPhysicsFluidController() override { host_proxy_destroyed(this, 4395515984903377026, 3414890463221023105); }
+    ~HP_IPhysicsFluidController() override { host_proxy_destroyed(this, 7287193635141856216, 224636238645444329); }
     auto SetGameData(void * a0) -> void override {
         xb::Call c(this, 0, 1, "IPhysicsFluidController::SetGameData", false);
         c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
@@ -2154,7 +2154,7 @@ static const xb::GuestSlot kSlots_IPhysicsFrictionSnapshot_0[] = {
 static const xb::GuestVTable kVT_IPhysicsFrictionSnapshot[] = {{0, 14, kSlots_IPhysicsFrictionSnapshot_0}};
 struct HP_IPhysicsFrictionSnapshot final : public ::IPhysicsFrictionSnapshot, public xb::HostProxy {
     explicit HP_IPhysicsFrictionSnapshot(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsFrictionSnapshot) {}
-    ~HP_IPhysicsFrictionSnapshot() override { host_proxy_destroyed(this, 4395515984903377350, 3453171060053672321); }
+    ~HP_IPhysicsFrictionSnapshot() override { host_proxy_destroyed(this, 7287756585162386392, 512866614797680361); }
     auto IsValid() -> bool override {
         xb::Call c(this, 0, 1, "IPhysicsFrictionSnapshot::IsValid", false);
         x86b_value r = c.run(X86B_RET_U32);
@@ -2403,7 +2403,7 @@ static const xb::GuestSlot kSlots_IPhysicsMotionController_0[] = {
 static const xb::GuestVTable kVT_IPhysicsMotionController[] = {{0, 9, kSlots_IPhysicsMotionController_0}};
 struct HP_IPhysicsMotionController final : public ::IPhysicsMotionController, public xb::HostProxy {
     explicit HP_IPhysicsMotionController(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsMotionController) {}
-    ~HP_IPhysicsMotionController() override { host_proxy_destroyed(this, 4395515984903377026, 3414890463221023105); }
+    ~HP_IPhysicsMotionController() override { host_proxy_destroyed(this, 7287193635141856216, 224636238645968617); }
     auto SetEventHandler(IMotionEvent * a0) -> void override {
         xb::Call c(this, 0, 1, "IPhysicsMotionController::SetEventHandler", false);
         c.u32(xb::to_guest(const_cast<::IMotionEvent *>(static_cast<const ::IMotionEvent *>(a0)), IF_IMotionEvent));
@@ -3279,7 +3279,7 @@ static const xb::GuestSlot kSlots_IPhysicsObject_0[] = {
 static const xb::GuestVTable kVT_IPhysicsObject[] = {{0, 82, kSlots_IPhysicsObject_0}};
 struct HP_IPhysicsObject final : public ::IPhysicsObject, public xb::HostProxy {
     explicit HP_IPhysicsObject(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsObject) {}
-    ~HP_IPhysicsObject() override { host_proxy_destroyed(this, 4395515984903377026, 3414890463221023105); }
+    ~HP_IPhysicsObject() override { host_proxy_destroyed(this, 7287193635141856216, 224636238645444329); }
     auto IsStatic() const -> bool override {
         xb::Call c(this, 0, 1, "IPhysicsObject::IsStatic", false);
         x86b_value r = c.run(X86B_RET_U32);

@@ -12,6 +12,57 @@
 
 namespace xbgen {
 
+// ==== IUniformRandomStream (g2h) ========================================
+static uint32_t g2h_IUniformRandomStream_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IUniformRandomStream>(t, 0, "IUniformRandomStream::SetSeed", false);
+    if (!self) return xb::bad_this(t, "IUniformRandomStream::SetSeed", 4, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IUniformRandomStream *>(self)->SetSeed((int)p0);
+    XB_CATCH(t, "IUniformRandomStream::SetSeed")
+    return 4;
+}
+static uint32_t g2h_IUniformRandomStream_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IUniformRandomStream>(t, 0, "IUniformRandomStream::RandomFloat", false);
+    if (!self) return xb::bad_this(t, "IUniformRandomStream::RandomFloat", 8, xb::RET_FLOAT);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::IUniformRandomStream *>(self)->RandomFloat((float)p0, (float)p1)));
+    XB_CATCH(t, "IUniformRandomStream::RandomFloat")
+    return 8;
+}
+static uint32_t g2h_IUniformRandomStream_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IUniformRandomStream>(t, 0, "IUniformRandomStream::RandomInt", false);
+    if (!self) return xb::bad_this(t, "IUniformRandomStream::RandomInt", 8, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IUniformRandomStream *>(self)->RandomInt((int)p0, (int)p1)));
+    XB_CATCH(t, "IUniformRandomStream::RandomInt")
+    return 8;
+}
+static uint32_t g2h_IUniformRandomStream_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IUniformRandomStream>(t, 0, "IUniformRandomStream::RandomFloatExp", false);
+    if (!self) return xb::bad_this(t, "IUniformRandomStream::RandomFloatExp", 12, xb::RET_FLOAT);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
+    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::IUniformRandomStream *>(self)->RandomFloatExp((float)p0, (float)p1, (float)p2)));
+    XB_CATCH(t, "IUniformRandomStream::RandomFloatExp")
+    return 12;
+}
+static const xb::GuestSlot kSlots_IUniformRandomStream_0[] = {
+    {g2h_IUniformRandomStream_0_0, nullptr, "IUniformRandomStream::SetSeed"},
+    {g2h_IUniformRandomStream_0_1, nullptr, "IUniformRandomStream::RandomFloat"},
+    {g2h_IUniformRandomStream_0_2, nullptr, "IUniformRandomStream::RandomInt"},
+    {g2h_IUniformRandomStream_0_3, nullptr, "IUniformRandomStream::RandomFloatExp"},
+};
+static const xb::GuestVTable kVT_IUniformRandomStream[] = {{0, 4, kSlots_IUniformRandomStream_0}};
+static xb::IfaceState kState_IUniformRandomStream;
+const xb::IfaceInfo IF_IUniformRandomStream = {"IUniformRandomStream", 4, 1, kVT_IUniformRandomStream, nullptr, nullptr, 0, nullptr, &kState_IUniformRandomStream};
+
 // ==== IUploadGameStats (g2h) ========================================
 static uint32_t g2h_IUploadGameStats_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IUploadGameStats>(t, 0, "IUploadGameStats::UploadGameStats", false);
@@ -5001,180 +5052,5 @@ static void *make_host_IVPhysicsKeyHandler(x86b_gptr g, xb::HostProxy **base) { 
 static void destroy_host_IVPhysicsKeyHandler(xb::HostProxy *base) { delete static_cast<HP_IVPhysicsKeyHandler *>(base); }
 static xb::IfaceState kState_IVPhysicsKeyHandler;
 const xb::IfaceInfo IF_IVPhysicsKeyHandler = {"IVPhysicsKeyHandler", 4, 1, kVT_IVPhysicsKeyHandler, make_host_IVPhysicsKeyHandler, destroy_host_IVPhysicsKeyHandler, 0, nullptr, &kState_IVPhysicsKeyHandler};
-
-// ==== IVPhysicsKeyParser (g2h+h2g) ========================================
-static std::atomic<uint32_t> n_u_IVPhysicsKeyParser_0_0{0};
-static const xb::UnsupportedInfo u_IVPhysicsKeyParser_0_0 = {"IVPhysicsKeyParser", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IVPhysicsKeyParser_0_0};
-static uint32_t g2h_IVPhysicsKeyParser_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsKeyParser>(t, 0, "IVPhysicsKeyParser::GetCurrentBlockName", false);
-    if (!self) return xb::bad_this(t, "IVPhysicsKeyParser::GetCurrentBlockName", 0, xb::RET_U32);
-    XB_TRY
-        { const char *r_ = static_cast<::IVPhysicsKeyParser *>(self)->GetCurrentBlockName(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
-    XB_CATCH(t, "IVPhysicsKeyParser::GetCurrentBlockName")
-    return 0;
-}
-static uint32_t g2h_IVPhysicsKeyParser_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsKeyParser>(t, 0, "IVPhysicsKeyParser::Finished", false);
-    if (!self) return xb::bad_this(t, "IVPhysicsKeyParser::Finished", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IVPhysicsKeyParser *>(self)->Finished()) ? 1u : 0u);
-    XB_CATCH(t, "IVPhysicsKeyParser::Finished")
-    return 0;
-}
-static uint32_t g2h_IVPhysicsKeyParser_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsKeyParser>(t, 0, "IVPhysicsKeyParser::ParseSolid", false);
-    if (!self) return xb::bad_this(t, "IVPhysicsKeyParser::ParseSolid", 8, xb::RET_NONE);
-    alignas(16) unsigned char p0_raw[sizeof(solid_t)] = {};
-    auto *p0_h = reinterpret_cast<solid_t *>(p0_raw);
-    x86b_gptr p0_g = xb::arg(t, 0);
-    if (p0_g) fc_solid_t_to_host(p0_g, p0_h);
-    auto *p1 = xb::to_host<::IVPhysicsKeyHandler>(xb::arg(t, 1), IF_IVPhysicsKeyHandler);
-    XB_TRY
-        static_cast<::IVPhysicsKeyParser *>(self)->ParseSolid((p0_g ? p0_h : nullptr), p1);
-        if (p0_g) fc_solid_t_to_guest(p0_h, p0_g);
-    XB_CATCH(t, "IVPhysicsKeyParser::ParseSolid")
-    return 8;
-}
-static uint32_t g2h_IVPhysicsKeyParser_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsKeyParser>(t, 0, "IVPhysicsKeyParser::ParseFluid", false);
-    if (!self) return xb::bad_this(t, "IVPhysicsKeyParser::ParseFluid", 8, xb::RET_NONE);
-    alignas(16) unsigned char p0_raw[sizeof(fluid_t)] = {};
-    auto *p0_h = reinterpret_cast<fluid_t *>(p0_raw);
-    x86b_gptr p0_g = xb::arg(t, 0);
-    if (p0_g) fc_fluid_t_to_host(p0_g, p0_h);
-    auto *p1 = xb::to_host<::IVPhysicsKeyHandler>(xb::arg(t, 1), IF_IVPhysicsKeyHandler);
-    XB_TRY
-        static_cast<::IVPhysicsKeyParser *>(self)->ParseFluid((p0_g ? p0_h : nullptr), p1);
-        if (p0_g) fc_fluid_t_to_guest(p0_h, p0_g);
-    XB_CATCH(t, "IVPhysicsKeyParser::ParseFluid")
-    return 8;
-}
-static uint32_t g2h_IVPhysicsKeyParser_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsKeyParser>(t, 0, "IVPhysicsKeyParser::ParseRagdollConstraint", false);
-    if (!self) return xb::bad_this(t, "IVPhysicsKeyParser::ParseRagdollConstraint", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<constraint_ragdollparams_t>(xb::arg(t, 0));
-    auto *p1 = xb::to_host<::IVPhysicsKeyHandler>(xb::arg(t, 1), IF_IVPhysicsKeyHandler);
-    XB_TRY
-        static_cast<::IVPhysicsKeyParser *>(self)->ParseRagdollConstraint(p0, p1);
-    XB_CATCH(t, "IVPhysicsKeyParser::ParseRagdollConstraint")
-    return 8;
-}
-static uint32_t g2h_IVPhysicsKeyParser_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsKeyParser>(t, 0, "IVPhysicsKeyParser::ParseSurfaceTable", false);
-    if (!self) return xb::bad_this(t, "IVPhysicsKeyParser::ParseSurfaceTable", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
-    auto *p1 = xb::to_host<::IVPhysicsKeyHandler>(xb::arg(t, 1), IF_IVPhysicsKeyHandler);
-    XB_TRY
-        static_cast<::IVPhysicsKeyParser *>(self)->ParseSurfaceTable(p0, p1);
-    XB_CATCH(t, "IVPhysicsKeyParser::ParseSurfaceTable")
-    return 8;
-}
-static uint32_t g2h_IVPhysicsKeyParser_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsKeyParser>(t, 0, "IVPhysicsKeyParser::ParseCustom", false);
-    if (!self) return xb::bad_this(t, "IVPhysicsKeyParser::ParseCustom", 8, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
-    auto *p1 = xb::to_host<::IVPhysicsKeyHandler>(xb::arg(t, 1), IF_IVPhysicsKeyHandler);
-    XB_TRY
-        static_cast<::IVPhysicsKeyParser *>(self)->ParseCustom(p0, p1);
-    XB_CATCH(t, "IVPhysicsKeyParser::ParseCustom")
-    return 8;
-}
-static uint32_t g2h_IVPhysicsKeyParser_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsKeyParser>(t, 0, "IVPhysicsKeyParser::ParseVehicle", false);
-    if (!self) return xb::bad_this(t, "IVPhysicsKeyParser::ParseVehicle", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<vehicleparams_t>(xb::arg(t, 0));
-    auto *p1 = xb::to_host<::IVPhysicsKeyHandler>(xb::arg(t, 1), IF_IVPhysicsKeyHandler);
-    XB_TRY
-        static_cast<::IVPhysicsKeyParser *>(self)->ParseVehicle(p0, p1);
-    XB_CATCH(t, "IVPhysicsKeyParser::ParseVehicle")
-    return 8;
-}
-static uint32_t g2h_IVPhysicsKeyParser_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsKeyParser>(t, 0, "IVPhysicsKeyParser::SkipBlock", false);
-    if (!self) return xb::bad_this(t, "IVPhysicsKeyParser::SkipBlock", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IVPhysicsKeyParser *>(self)->SkipBlock();
-    XB_CATCH(t, "IVPhysicsKeyParser::SkipBlock")
-    return 0;
-}
-static const xb::GuestSlot kSlots_IVPhysicsKeyParser_0[] = {
-    {xb::g2h_unsupported, &u_IVPhysicsKeyParser_0_0, "IVPhysicsKeyParser::~"},
-    {g2h_IVPhysicsKeyParser_0_1, nullptr, "IVPhysicsKeyParser::GetCurrentBlockName"},
-    {g2h_IVPhysicsKeyParser_0_2, nullptr, "IVPhysicsKeyParser::Finished"},
-    {g2h_IVPhysicsKeyParser_0_3, nullptr, "IVPhysicsKeyParser::ParseSolid"},
-    {g2h_IVPhysicsKeyParser_0_4, nullptr, "IVPhysicsKeyParser::ParseFluid"},
-    {g2h_IVPhysicsKeyParser_0_5, nullptr, "IVPhysicsKeyParser::ParseRagdollConstraint"},
-    {g2h_IVPhysicsKeyParser_0_6, nullptr, "IVPhysicsKeyParser::ParseSurfaceTable"},
-    {g2h_IVPhysicsKeyParser_0_7, nullptr, "IVPhysicsKeyParser::ParseCustom"},
-    {g2h_IVPhysicsKeyParser_0_8, nullptr, "IVPhysicsKeyParser::ParseVehicle"},
-    {g2h_IVPhysicsKeyParser_0_9, nullptr, "IVPhysicsKeyParser::SkipBlock"},
-};
-static const xb::GuestVTable kVT_IVPhysicsKeyParser[] = {{0, 10, kSlots_IVPhysicsKeyParser_0}};
-struct HP_IVPhysicsKeyParser final : public ::IVPhysicsKeyParser, public xb::HostProxy {
-    explicit HP_IVPhysicsKeyParser(x86b_gptr g) : xb::HostProxy(g, &IF_IVPhysicsKeyParser) {}
-    ~HP_IVPhysicsKeyParser() override { host_proxy_destroyed(this, -56287298987257857, -3247081187929177); }
-    auto GetCurrentBlockName() -> const char * override {
-        xb::Call c(this, 0, 1, "IVPhysicsKeyParser::GetCurrentBlockName", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto Finished() -> bool override {
-        xb::Call c(this, 0, 2, "IVPhysicsKeyParser::Finished", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto ParseSolid(solid_t * a0, IVPhysicsKeyHandler * a1) -> void override {
-        xb::Call c(this, 0, 3, "IVPhysicsKeyParser::ParseSolid", false);
-        x86b_gptr a0_g = a0 ? xb::Scratch::alloc(1596, 8) : 0;
-        if (a0_g) fc_solid_t_to_guest(a0, a0_g);
-        c.u32(a0_g);
-        c.u32(xb::to_guest(const_cast<::IVPhysicsKeyHandler *>(static_cast<const ::IVPhysicsKeyHandler *>(a1)), IF_IVPhysicsKeyHandler));
-        c.run(X86B_RET_NONE);
-        if (a0_g) fc_solid_t_to_host(a0_g, const_cast<solid_t *>(a0));
-    }
-    auto ParseFluid(fluid_t * a0, IVPhysicsKeyHandler * a1) -> void override {
-        xb::Call c(this, 0, 4, "IVPhysicsKeyParser::ParseFluid", false);
-        x86b_gptr a0_g = a0 ? xb::Scratch::alloc(568, 8) : 0;
-        if (a0_g) fc_fluid_t_to_guest(a0, a0_g);
-        c.u32(a0_g);
-        c.u32(xb::to_guest(const_cast<::IVPhysicsKeyHandler *>(static_cast<const ::IVPhysicsKeyHandler *>(a1)), IF_IVPhysicsKeyHandler));
-        c.run(X86B_RET_NONE);
-        if (a0_g) fc_fluid_t_to_host(a0_g, const_cast<fluid_t *>(a0));
-    }
-    auto ParseRagdollConstraint(constraint_ragdollparams_t * a0, IVPhysicsKeyHandler * a1) -> void override {
-        xb::Call c(this, 0, 5, "IVPhysicsKeyParser::ParseRagdollConstraint", false);
-        c.ptr(c.inout((void *)a0, sizeof(constraint_ragdollparams_t) * (size_t)(1)));
-        c.u32(xb::to_guest(const_cast<::IVPhysicsKeyHandler *>(static_cast<const ::IVPhysicsKeyHandler *>(a1)), IF_IVPhysicsKeyHandler));
-        c.run(X86B_RET_NONE);
-    }
-    auto ParseSurfaceTable(int * a0, IVPhysicsKeyHandler * a1) -> void override {
-        xb::Call c(this, 0, 6, "IVPhysicsKeyParser::ParseSurfaceTable", false);
-        c.ptr(c.inout((void *)a0, sizeof(int) * (size_t)(1)));
-        c.u32(xb::to_guest(const_cast<::IVPhysicsKeyHandler *>(static_cast<const ::IVPhysicsKeyHandler *>(a1)), IF_IVPhysicsKeyHandler));
-        c.run(X86B_RET_NONE);
-    }
-    auto ParseCustom(void * a0, IVPhysicsKeyHandler * a1) -> void override {
-        xb::Call c(this, 0, 7, "IVPhysicsKeyParser::ParseCustom", false);
-        c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
-        c.u32(xb::to_guest(const_cast<::IVPhysicsKeyHandler *>(static_cast<const ::IVPhysicsKeyHandler *>(a1)), IF_IVPhysicsKeyHandler));
-        c.run(X86B_RET_NONE);
-    }
-    auto ParseVehicle(vehicleparams_t * a0, IVPhysicsKeyHandler * a1) -> void override {
-        xb::Call c(this, 0, 8, "IVPhysicsKeyParser::ParseVehicle", false);
-        c.ptr(c.inout((void *)a0, sizeof(vehicleparams_t) * (size_t)(1)));
-        c.u32(xb::to_guest(const_cast<::IVPhysicsKeyHandler *>(static_cast<const ::IVPhysicsKeyHandler *>(a1)), IF_IVPhysicsKeyHandler));
-        c.run(X86B_RET_NONE);
-    }
-    auto SkipBlock() -> void override {
-        xb::Call c(this, 0, 9, "IVPhysicsKeyParser::SkipBlock", false);
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IVPhysicsKeyParser(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IVPhysicsKeyParser(g); *base = p; return static_cast<::IVPhysicsKeyParser *>(p); }
-static void destroy_host_IVPhysicsKeyParser(xb::HostProxy *base) { delete static_cast<HP_IVPhysicsKeyParser *>(base); }
-static xb::IfaceState kState_IVPhysicsKeyParser;
-const xb::IfaceInfo IF_IVPhysicsKeyParser = {"IVPhysicsKeyParser", 4, 1, kVT_IVPhysicsKeyParser, make_host_IVPhysicsKeyParser, destroy_host_IVPhysicsKeyParser, 0, nullptr, &kState_IVPhysicsKeyParser};
 
 } // namespace xbgen

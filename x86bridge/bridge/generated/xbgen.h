@@ -90,6 +90,7 @@ extern const xb::IfaceInfo IF_IPhysicsObject; // IPhysicsObject: g2h+h2g
 extern const xb::IfaceInfo IF_IPhysicsObjectEvent; // IPhysicsObjectEvent: g2h+h2g
 extern const xb::IfaceInfo IF_IPhysicsObjectPairHash; // IPhysicsObjectPairHash: g2h+h2g
 extern const xb::IfaceInfo IF_IPhysicsPlayerController; // IPhysicsPlayerController: g2h+h2g
+extern const xb::IfaceInfo IF_IPhysicsPlayerControllerEvent; // IPhysicsPlayerControllerEvent: g2h+h2g
 extern const xb::IfaceInfo IF_IPhysicsShadowController; // IPhysicsShadowController: g2h+h2g
 extern const xb::IfaceInfo IF_IPhysicsSpring; // IPhysicsSpring: g2h+h2g
 extern const xb::IfaceInfo IF_IPhysicsSurfaceProps; // IPhysicsSurfaceProps: g2h

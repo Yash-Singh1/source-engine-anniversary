@@ -12,6 +12,82 @@
 
 namespace xbgen {
 
+// ==== IShaderInit (g2h+h2g) ========================================
+static uint32_t g2h_IShaderInit_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IShaderInit>(t, 0, "IShaderInit::LoadTexture", false);
+    if (!self) return xb::bad_this(t, "IShaderInit::LoadTexture", 12, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IMaterialVar>(xb::arg(t, 0), IF_IMaterialVar);
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::IShaderInit *>(self)->LoadTexture(p0, (const char *)p1, (int)p2);
+    XB_CATCH(t, "IShaderInit::LoadTexture")
+    return 12;
+}
+static uint32_t g2h_IShaderInit_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IShaderInit>(t, 0, "IShaderInit::LoadBumpMap", false);
+    if (!self) return xb::bad_this(t, "IShaderInit::LoadBumpMap", 8, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IMaterialVar>(xb::arg(t, 0), IF_IMaterialVar);
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IShaderInit *>(self)->LoadBumpMap(p0, (const char *)p1);
+    XB_CATCH(t, "IShaderInit::LoadBumpMap")
+    return 8;
+}
+static uint32_t g2h_IShaderInit_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IShaderInit>(t, 0, "IShaderInit::LoadCubeMap", false);
+    if (!self) return xb::bad_this(t, "IShaderInit::LoadCubeMap", 12, xb::RET_NONE);
+    uint32_t *p0_g = xb::gptr<uint32_t>(xb::arg(t, 0));
+    size_t p0_n = p0_g ? (size_t)1 : 0;
+    xb::Temp<xb_id<IMaterialVar *>> p0(p0_n);
+    for (size_t i_ = 0; i_ < p0_n; ++i_) p0[i_] = (xb_id<IMaterialVar *>)xb::to_host<::IMaterialVar>(p0_g[i_], IF_IMaterialVar);
+    auto *p1 = xb::to_host<::IMaterialVar>(xb::arg(t, 1), IF_IMaterialVar);
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::IShaderInit *>(self)->LoadCubeMap((p0_g ? p0.data() : nullptr), p1, (int)p2);
+        for (size_t i_ = 0; i_ < p0_n; ++i_) p0_g[i_] = xb::to_guest(const_cast<::IMaterialVar *>(p0[i_]), IF_IMaterialVar);
+    XB_CATCH(t, "IShaderInit::LoadCubeMap")
+    return 12;
+}
+static const xb::GuestSlot kSlots_IShaderInit_0[] = {
+    {g2h_IShaderInit_0_0, nullptr, "IShaderInit::LoadTexture"},
+    {g2h_IShaderInit_0_1, nullptr, "IShaderInit::LoadBumpMap"},
+    {g2h_IShaderInit_0_2, nullptr, "IShaderInit::LoadCubeMap"},
+};
+static const xb::GuestVTable kVT_IShaderInit[] = {{0, 3, kSlots_IShaderInit_0}};
+struct HP_IShaderInit final : public ::IShaderInit, public xb::HostProxy {
+    explicit HP_IShaderInit(x86b_gptr g) : xb::HostProxy(g, &IF_IShaderInit) {}
+    ~HP_IShaderInit() { host_proxy_destroyed(this, 0, -1); }
+    auto LoadTexture(IMaterialVar * a0, const char * a1, int a2) -> void override {
+        xb::Call c(this, 0, 0, "IShaderInit::LoadTexture", false);
+        c.u32(xb::to_guest(const_cast<::IMaterialVar *>(static_cast<const ::IMaterialVar *>(a0)), IF_IMaterialVar));
+        c.ptr(c.str(a1));
+        c.u32((uint32_t)a2);
+        c.run(X86B_RET_NONE);
+    }
+    auto LoadBumpMap(IMaterialVar * a0, const char * a1) -> void override {
+        xb::Call c(this, 0, 1, "IShaderInit::LoadBumpMap", false);
+        c.u32(xb::to_guest(const_cast<::IMaterialVar *>(static_cast<const ::IMaterialVar *>(a0)), IF_IMaterialVar));
+        c.ptr(c.str(a1));
+        c.run(X86B_RET_NONE);
+    }
+    auto LoadCubeMap(IMaterialVar ** a0, IMaterialVar * a1, int a2) -> void override {
+        xb::Call c(this, 0, 2, "IShaderInit::LoadCubeMap", false);
+        size_t a0_n = a0 ? (size_t)1 : 0;
+        x86b_gptr a0_g = a0_n ? xb::Scratch::alloc(4 * a0_n, 4) : 0;
+        for (size_t i_ = 0; i_ < a0_n; ++i_) xb::gptr<uint32_t>(a0_g)[i_] = xb::to_guest(const_cast<::IMaterialVar *>((a0)[i_]), IF_IMaterialVar);
+        c.u32(a0_g);
+        c.u32(xb::to_guest(const_cast<::IMaterialVar *>(static_cast<const ::IMaterialVar *>(a1)), IF_IMaterialVar));
+        c.u32((uint32_t)a2);
+        c.run(X86B_RET_NONE);
+        for (size_t i_ = 0; i_ < a0_n; ++i_) (a0)[i_] = (xb_id<IMaterialVar *>)xb::to_host<::IMaterialVar>(xb::gptr<uint32_t>(a0_g)[i_], IF_IMaterialVar);
+    }
+};
+static void *make_host_IShaderInit(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IShaderInit(g); *base = p; return static_cast<::IShaderInit *>(p); }
+static void destroy_host_IShaderInit(xb::HostProxy *base) { delete static_cast<HP_IShaderInit *>(base); }
+static xb::IfaceState kState_IShaderInit;
+const xb::IfaceInfo IF_IShaderInit = {"IShaderInit", 4, 1, kVT_IShaderInit, make_host_IShaderInit, destroy_host_IShaderInit, 0, nullptr, &kState_IShaderInit};
+
 // ==== IShaderShadow (g2h+h2g) ========================================
 static uint32_t g2h_IShaderShadow_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IShaderShadow>(t, 0, "IShaderShadow::SetDefaultState", false);
@@ -3496,56 +3572,5 @@ static void *make_host_ITraceFilter(x86b_gptr g, xb::HostProxy **base) { auto *p
 static void destroy_host_ITraceFilter(xb::HostProxy *base) { delete static_cast<HP_ITraceFilter *>(base); }
 static xb::IfaceState kState_ITraceFilter;
 const xb::IfaceInfo IF_ITraceFilter = {"ITraceFilter", 4, 0, nullptr, make_host_ITraceFilter, destroy_host_ITraceFilter, 0, nullptr, &kState_ITraceFilter};
-
-// ==== IUniformRandomStream (g2h) ========================================
-static uint32_t g2h_IUniformRandomStream_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IUniformRandomStream>(t, 0, "IUniformRandomStream::SetSeed", false);
-    if (!self) return xb::bad_this(t, "IUniformRandomStream::SetSeed", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IUniformRandomStream *>(self)->SetSeed((int)p0);
-    XB_CATCH(t, "IUniformRandomStream::SetSeed")
-    return 4;
-}
-static uint32_t g2h_IUniformRandomStream_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IUniformRandomStream>(t, 0, "IUniformRandomStream::RandomFloat", false);
-    if (!self) return xb::bad_this(t, "IUniformRandomStream::RandomFloat", 8, xb::RET_FLOAT);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    XB_TRY
-        xb::ret_fp(t, (double)(static_cast<::IUniformRandomStream *>(self)->RandomFloat((float)p0, (float)p1)));
-    XB_CATCH(t, "IUniformRandomStream::RandomFloat")
-    return 8;
-}
-static uint32_t g2h_IUniformRandomStream_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IUniformRandomStream>(t, 0, "IUniformRandomStream::RandomInt", false);
-    if (!self) return xb::bad_this(t, "IUniformRandomStream::RandomInt", 8, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IUniformRandomStream *>(self)->RandomInt((int)p0, (int)p1)));
-    XB_CATCH(t, "IUniformRandomStream::RandomInt")
-    return 8;
-}
-static uint32_t g2h_IUniformRandomStream_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IUniformRandomStream>(t, 0, "IUniformRandomStream::RandomFloatExp", false);
-    if (!self) return xb::bad_this(t, "IUniformRandomStream::RandomFloatExp", 12, xb::RET_FLOAT);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
-    XB_TRY
-        xb::ret_fp(t, (double)(static_cast<::IUniformRandomStream *>(self)->RandomFloatExp((float)p0, (float)p1, (float)p2)));
-    XB_CATCH(t, "IUniformRandomStream::RandomFloatExp")
-    return 12;
-}
-static const xb::GuestSlot kSlots_IUniformRandomStream_0[] = {
-    {g2h_IUniformRandomStream_0_0, nullptr, "IUniformRandomStream::SetSeed"},
-    {g2h_IUniformRandomStream_0_1, nullptr, "IUniformRandomStream::RandomFloat"},
-    {g2h_IUniformRandomStream_0_2, nullptr, "IUniformRandomStream::RandomInt"},
-    {g2h_IUniformRandomStream_0_3, nullptr, "IUniformRandomStream::RandomFloatExp"},
-};
-static const xb::GuestVTable kVT_IUniformRandomStream[] = {{0, 4, kSlots_IUniformRandomStream_0}};
-static xb::IfaceState kState_IUniformRandomStream;
-const xb::IfaceInfo IF_IUniformRandomStream = {"IUniformRandomStream", 4, 1, kVT_IUniformRandomStream, nullptr, nullptr, 0, nullptr, &kState_IUniformRandomStream};
 
 } // namespace xbgen

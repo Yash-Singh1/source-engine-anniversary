@@ -35,6 +35,7 @@ type HANDLE opaque
 type vgui::VPANEL handle domain=vpanel
 type VPANEL handle domain=vpanel
 type vgui::HFont int
+type vgui::HFont* intlike
 type vgui::HCursor int
 type vgui::HTexture int
 type vgui::HScheme int
@@ -83,3 +84,7 @@ type VertexDesc_t* unsupported reason="mesh lock buffers need window storage"
 type IndexDesc_t* unsupported reason="mesh lock buffers need window storage"
 type MeshBuffersAllocationSettings_t* unsupported reason="mesh lock buffers need window storage"
 type CMeshBuilder* unsupported reason="mesh builder holds locked buffers"
+#
+# ---- localization: mutable wchar_t pointers that are input strings ----
+"vgui::ILocalize::AddString(const char *, wchar_t *, const char *)" #1 wstring
+"vgui::ILocalize::SetValueByIndex(StringIndex_t, wchar_t *)" #1 wstring

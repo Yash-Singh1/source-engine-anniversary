@@ -12,6 +12,181 @@
 
 namespace xbgen {
 
+// ==== IVPhysicsKeyParser (g2h+h2g) ========================================
+static std::atomic<uint32_t> n_u_IVPhysicsKeyParser_0_0{0};
+static const xb::UnsupportedInfo u_IVPhysicsKeyParser_0_0 = {"IVPhysicsKeyParser", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IVPhysicsKeyParser_0_0};
+static uint32_t g2h_IVPhysicsKeyParser_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVPhysicsKeyParser>(t, 0, "IVPhysicsKeyParser::GetCurrentBlockName", false);
+    if (!self) return xb::bad_this(t, "IVPhysicsKeyParser::GetCurrentBlockName", 0, xb::RET_U32);
+    XB_TRY
+        { const char *r_ = static_cast<::IVPhysicsKeyParser *>(self)->GetCurrentBlockName(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "IVPhysicsKeyParser::GetCurrentBlockName")
+    return 0;
+}
+static uint32_t g2h_IVPhysicsKeyParser_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVPhysicsKeyParser>(t, 0, "IVPhysicsKeyParser::Finished", false);
+    if (!self) return xb::bad_this(t, "IVPhysicsKeyParser::Finished", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IVPhysicsKeyParser *>(self)->Finished()) ? 1u : 0u);
+    XB_CATCH(t, "IVPhysicsKeyParser::Finished")
+    return 0;
+}
+static uint32_t g2h_IVPhysicsKeyParser_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVPhysicsKeyParser>(t, 0, "IVPhysicsKeyParser::ParseSolid", false);
+    if (!self) return xb::bad_this(t, "IVPhysicsKeyParser::ParseSolid", 8, xb::RET_NONE);
+    alignas(16) unsigned char p0_raw[sizeof(solid_t)] = {};
+    auto *p0_h = reinterpret_cast<solid_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_solid_t_to_host(p0_g, p0_h);
+    auto *p1 = xb::to_host<::IVPhysicsKeyHandler>(xb::arg(t, 1), IF_IVPhysicsKeyHandler);
+    XB_TRY
+        static_cast<::IVPhysicsKeyParser *>(self)->ParseSolid((p0_g ? p0_h : nullptr), p1);
+        if (p0_g) fc_solid_t_to_guest(p0_h, p0_g);
+    XB_CATCH(t, "IVPhysicsKeyParser::ParseSolid")
+    return 8;
+}
+static uint32_t g2h_IVPhysicsKeyParser_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVPhysicsKeyParser>(t, 0, "IVPhysicsKeyParser::ParseFluid", false);
+    if (!self) return xb::bad_this(t, "IVPhysicsKeyParser::ParseFluid", 8, xb::RET_NONE);
+    alignas(16) unsigned char p0_raw[sizeof(fluid_t)] = {};
+    auto *p0_h = reinterpret_cast<fluid_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_fluid_t_to_host(p0_g, p0_h);
+    auto *p1 = xb::to_host<::IVPhysicsKeyHandler>(xb::arg(t, 1), IF_IVPhysicsKeyHandler);
+    XB_TRY
+        static_cast<::IVPhysicsKeyParser *>(self)->ParseFluid((p0_g ? p0_h : nullptr), p1);
+        if (p0_g) fc_fluid_t_to_guest(p0_h, p0_g);
+    XB_CATCH(t, "IVPhysicsKeyParser::ParseFluid")
+    return 8;
+}
+static uint32_t g2h_IVPhysicsKeyParser_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVPhysicsKeyParser>(t, 0, "IVPhysicsKeyParser::ParseRagdollConstraint", false);
+    if (!self) return xb::bad_this(t, "IVPhysicsKeyParser::ParseRagdollConstraint", 8, xb::RET_NONE);
+    auto *p0 = xb::gptr<constraint_ragdollparams_t>(xb::arg(t, 0));
+    auto *p1 = xb::to_host<::IVPhysicsKeyHandler>(xb::arg(t, 1), IF_IVPhysicsKeyHandler);
+    XB_TRY
+        static_cast<::IVPhysicsKeyParser *>(self)->ParseRagdollConstraint(p0, p1);
+    XB_CATCH(t, "IVPhysicsKeyParser::ParseRagdollConstraint")
+    return 8;
+}
+static uint32_t g2h_IVPhysicsKeyParser_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVPhysicsKeyParser>(t, 0, "IVPhysicsKeyParser::ParseSurfaceTable", false);
+    if (!self) return xb::bad_this(t, "IVPhysicsKeyParser::ParseSurfaceTable", 8, xb::RET_NONE);
+    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
+    auto *p1 = xb::to_host<::IVPhysicsKeyHandler>(xb::arg(t, 1), IF_IVPhysicsKeyHandler);
+    XB_TRY
+        static_cast<::IVPhysicsKeyParser *>(self)->ParseSurfaceTable(p0, p1);
+    XB_CATCH(t, "IVPhysicsKeyParser::ParseSurfaceTable")
+    return 8;
+}
+static uint32_t g2h_IVPhysicsKeyParser_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVPhysicsKeyParser>(t, 0, "IVPhysicsKeyParser::ParseCustom", false);
+    if (!self) return xb::bad_this(t, "IVPhysicsKeyParser::ParseCustom", 8, xb::RET_NONE);
+    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
+    auto *p1 = xb::to_host<::IVPhysicsKeyHandler>(xb::arg(t, 1), IF_IVPhysicsKeyHandler);
+    XB_TRY
+        static_cast<::IVPhysicsKeyParser *>(self)->ParseCustom(p0, p1);
+    XB_CATCH(t, "IVPhysicsKeyParser::ParseCustom")
+    return 8;
+}
+static uint32_t g2h_IVPhysicsKeyParser_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVPhysicsKeyParser>(t, 0, "IVPhysicsKeyParser::ParseVehicle", false);
+    if (!self) return xb::bad_this(t, "IVPhysicsKeyParser::ParseVehicle", 8, xb::RET_NONE);
+    auto *p0 = xb::gptr<vehicleparams_t>(xb::arg(t, 0));
+    auto *p1 = xb::to_host<::IVPhysicsKeyHandler>(xb::arg(t, 1), IF_IVPhysicsKeyHandler);
+    XB_TRY
+        static_cast<::IVPhysicsKeyParser *>(self)->ParseVehicle(p0, p1);
+    XB_CATCH(t, "IVPhysicsKeyParser::ParseVehicle")
+    return 8;
+}
+static uint32_t g2h_IVPhysicsKeyParser_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVPhysicsKeyParser>(t, 0, "IVPhysicsKeyParser::SkipBlock", false);
+    if (!self) return xb::bad_this(t, "IVPhysicsKeyParser::SkipBlock", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IVPhysicsKeyParser *>(self)->SkipBlock();
+    XB_CATCH(t, "IVPhysicsKeyParser::SkipBlock")
+    return 0;
+}
+static const xb::GuestSlot kSlots_IVPhysicsKeyParser_0[] = {
+    {xb::g2h_unsupported, &u_IVPhysicsKeyParser_0_0, "IVPhysicsKeyParser::~"},
+    {g2h_IVPhysicsKeyParser_0_1, nullptr, "IVPhysicsKeyParser::GetCurrentBlockName"},
+    {g2h_IVPhysicsKeyParser_0_2, nullptr, "IVPhysicsKeyParser::Finished"},
+    {g2h_IVPhysicsKeyParser_0_3, nullptr, "IVPhysicsKeyParser::ParseSolid"},
+    {g2h_IVPhysicsKeyParser_0_4, nullptr, "IVPhysicsKeyParser::ParseFluid"},
+    {g2h_IVPhysicsKeyParser_0_5, nullptr, "IVPhysicsKeyParser::ParseRagdollConstraint"},
+    {g2h_IVPhysicsKeyParser_0_6, nullptr, "IVPhysicsKeyParser::ParseSurfaceTable"},
+    {g2h_IVPhysicsKeyParser_0_7, nullptr, "IVPhysicsKeyParser::ParseCustom"},
+    {g2h_IVPhysicsKeyParser_0_8, nullptr, "IVPhysicsKeyParser::ParseVehicle"},
+    {g2h_IVPhysicsKeyParser_0_9, nullptr, "IVPhysicsKeyParser::SkipBlock"},
+};
+static const xb::GuestVTable kVT_IVPhysicsKeyParser[] = {{0, 10, kSlots_IVPhysicsKeyParser_0}};
+struct HP_IVPhysicsKeyParser final : public ::IVPhysicsKeyParser, public xb::HostProxy {
+    explicit HP_IVPhysicsKeyParser(x86b_gptr g) : xb::HostProxy(g, &IF_IVPhysicsKeyParser) {}
+    ~HP_IVPhysicsKeyParser() override { host_proxy_destroyed(this, -2008193595407917061, -4324014776997904431); }
+    auto GetCurrentBlockName() -> const char * override {
+        xb::Call c(this, 0, 1, "IVPhysicsKeyParser::GetCurrentBlockName", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (const char *)xb::gptr<const char>(r.u32);
+    }
+    auto Finished() -> bool override {
+        xb::Call c(this, 0, 2, "IVPhysicsKeyParser::Finished", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto ParseSolid(solid_t * a0, IVPhysicsKeyHandler * a1) -> void override {
+        xb::Call c(this, 0, 3, "IVPhysicsKeyParser::ParseSolid", false);
+        x86b_gptr a0_g = a0 ? xb::Scratch::alloc(1596, 8) : 0;
+        if (a0_g) fc_solid_t_to_guest(a0, a0_g);
+        c.u32(a0_g);
+        c.u32(xb::to_guest(const_cast<::IVPhysicsKeyHandler *>(static_cast<const ::IVPhysicsKeyHandler *>(a1)), IF_IVPhysicsKeyHandler));
+        c.run(X86B_RET_NONE);
+        if (a0_g) fc_solid_t_to_host(a0_g, const_cast<solid_t *>(a0));
+    }
+    auto ParseFluid(fluid_t * a0, IVPhysicsKeyHandler * a1) -> void override {
+        xb::Call c(this, 0, 4, "IVPhysicsKeyParser::ParseFluid", false);
+        x86b_gptr a0_g = a0 ? xb::Scratch::alloc(568, 8) : 0;
+        if (a0_g) fc_fluid_t_to_guest(a0, a0_g);
+        c.u32(a0_g);
+        c.u32(xb::to_guest(const_cast<::IVPhysicsKeyHandler *>(static_cast<const ::IVPhysicsKeyHandler *>(a1)), IF_IVPhysicsKeyHandler));
+        c.run(X86B_RET_NONE);
+        if (a0_g) fc_fluid_t_to_host(a0_g, const_cast<fluid_t *>(a0));
+    }
+    auto ParseRagdollConstraint(constraint_ragdollparams_t * a0, IVPhysicsKeyHandler * a1) -> void override {
+        xb::Call c(this, 0, 5, "IVPhysicsKeyParser::ParseRagdollConstraint", false);
+        c.ptr(c.inout((void *)a0, sizeof(constraint_ragdollparams_t) * (size_t)(1)));
+        c.u32(xb::to_guest(const_cast<::IVPhysicsKeyHandler *>(static_cast<const ::IVPhysicsKeyHandler *>(a1)), IF_IVPhysicsKeyHandler));
+        c.run(X86B_RET_NONE);
+    }
+    auto ParseSurfaceTable(int * a0, IVPhysicsKeyHandler * a1) -> void override {
+        xb::Call c(this, 0, 6, "IVPhysicsKeyParser::ParseSurfaceTable", false);
+        c.ptr(c.inout((void *)a0, sizeof(int) * (size_t)(1)));
+        c.u32(xb::to_guest(const_cast<::IVPhysicsKeyHandler *>(static_cast<const ::IVPhysicsKeyHandler *>(a1)), IF_IVPhysicsKeyHandler));
+        c.run(X86B_RET_NONE);
+    }
+    auto ParseCustom(void * a0, IVPhysicsKeyHandler * a1) -> void override {
+        xb::Call c(this, 0, 7, "IVPhysicsKeyParser::ParseCustom", false);
+        c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
+        c.u32(xb::to_guest(const_cast<::IVPhysicsKeyHandler *>(static_cast<const ::IVPhysicsKeyHandler *>(a1)), IF_IVPhysicsKeyHandler));
+        c.run(X86B_RET_NONE);
+    }
+    auto ParseVehicle(vehicleparams_t * a0, IVPhysicsKeyHandler * a1) -> void override {
+        xb::Call c(this, 0, 8, "IVPhysicsKeyParser::ParseVehicle", false);
+        c.ptr(c.inout((void *)a0, sizeof(vehicleparams_t) * (size_t)(1)));
+        c.u32(xb::to_guest(const_cast<::IVPhysicsKeyHandler *>(static_cast<const ::IVPhysicsKeyHandler *>(a1)), IF_IVPhysicsKeyHandler));
+        c.run(X86B_RET_NONE);
+    }
+    auto SkipBlock() -> void override {
+        xb::Call c(this, 0, 9, "IVPhysicsKeyParser::SkipBlock", false);
+        c.run(X86B_RET_NONE);
+    }
+};
+static void *make_host_IVPhysicsKeyParser(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IVPhysicsKeyParser(g); *base = p; return static_cast<::IVPhysicsKeyParser *>(p); }
+static void destroy_host_IVPhysicsKeyParser(xb::HostProxy *base) { delete static_cast<HP_IVPhysicsKeyParser *>(base); }
+static xb::IfaceState kState_IVPhysicsKeyParser;
+const xb::IfaceInfo IF_IVPhysicsKeyParser = {"IVPhysicsKeyParser", 4, 1, kVT_IVPhysicsKeyParser, make_host_IVPhysicsKeyParser, destroy_host_IVPhysicsKeyParser, 0, nullptr, &kState_IVPhysicsKeyParser};
+
 // ==== IVRenderView (g2h) ========================================
 static uint32_t g2h_IVRenderView_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IVRenderView>(t, 0, "IVRenderView::DrawBrushModel", false);
@@ -1128,7 +1303,7 @@ static const xb::GuestSlot kSlots_IVTFTexture_0[] = {
 static const xb::GuestVTable kVT_IVTFTexture[] = {{0, 54, kSlots_IVTFTexture_0}};
 struct HP_IVTFTexture final : public ::IVTFTexture, public xb::HostProxy {
     explicit HP_IVTFTexture(x86b_gptr g) : xb::HostProxy(g, &IF_IVTFTexture) {}
-    ~HP_IVTFTexture() override { host_proxy_destroyed(this, 4395515984903377026, 3414890463221023105); }
+    ~HP_IVTFTexture() override { host_proxy_destroyed(this, 7287193635141856216, 152578644607516385); }
     auto Init(int a0, int a1, int a2, ImageFormat a3, int a4, int a5, int a6) -> bool override {
         xb::Call c(this, 0, 1, "IVTFTexture::Init", false);
         c.u32((uint32_t)a0);
@@ -1608,7 +1783,7 @@ static const xb::GuestSlot kSlots_IVertexBuffer_0[] = {
 static const xb::GuestVTable kVT_IVertexBuffer[] = {{0, 11, kSlots_IVertexBuffer_0}};
 struct HP_IVertexBuffer final : public ::IVertexBuffer, public xb::HostProxy {
     explicit HP_IVertexBuffer(x86b_gptr g) : xb::HostProxy(g, &IF_IVertexBuffer) {}
-    ~HP_IVertexBuffer() override { host_proxy_destroyed(this, 4395515984903377350, 3453171060053672321); }
+    ~HP_IVertexBuffer() override { host_proxy_destroyed(this, 7287756585162386392, 512866614797680361); }
     auto VertexCount() const -> int override {
         xb::Call c(this, 0, 1, "IVertexBuffer::VertexCount", false);
         x86b_value r = c.run(X86B_RET_U32);
@@ -2006,7 +2181,7 @@ static const xb::GuestSlot kSlots_IVideoMaterial_0[] = {
 static const xb::GuestVTable kVT_IVideoMaterial[] = {{0, 30, kSlots_IVideoMaterial_0}};
 struct HP_IVideoMaterial final : public ::IVideoMaterial, public xb::HostProxy {
     explicit HP_IVideoMaterial(x86b_gptr g) : xb::HostProxy(g, &IF_IVideoMaterial) {}
-    ~HP_IVideoMaterial() override { host_proxy_destroyed(this, -56269706708934657, -3247064008058961); }
+    ~HP_IVideoMaterial() override { host_proxy_destroyed(this, -1936136001361575941, -4323997184803471405); }
     auto GetVideoFileName() -> const char * override {
         xb::Call c(this, 0, 1, "IVideoMaterial::GetVideoFileName", false);
         x86b_value r = c.run(X86B_RET_U32);
@@ -2349,7 +2524,7 @@ static const xb::GuestSlot kSlots_IVideoRecorder_0[] = {
 static const xb::GuestVTable kVT_IVideoRecorder[] = {{0, 16, kSlots_IVideoRecorder_0}};
 struct HP_IVideoRecorder final : public ::IVideoRecorder, public xb::HostProxy {
     explicit HP_IVideoRecorder(x86b_gptr g) : xb::HostProxy(g, &IF_IVideoRecorder) {}
-    ~HP_IVideoRecorder() override { host_proxy_destroyed(this, -56269706708934657, -3247064008058961); }
+    ~HP_IVideoRecorder() override { host_proxy_destroyed(this, -1936136001361575941, -4323997184803471405); }
     auto EstimateMovieFileSize(size_t * a0, int a1, int a2, VideoFrameRate_t a3, float a4, VideoEncodeCodec_t a5, int a6, AudioEncodeSourceFormat_t a7, int a8) -> bool override {
         xb::h2g_unsupported("IVideoRecorder", "EstimateMovieFileSize", "param 0 pEstSize (size_t *): pointer to size_t with different width", __builtin_return_address(0));
         return xb::Zero<bool>::get();
@@ -2852,181 +3027,5 @@ static void *make_host_IWorldRenderList(x86b_gptr g, xb::HostProxy **base) { aut
 static void destroy_host_IWorldRenderList(xb::HostProxy *base) { delete static_cast<HP_IWorldRenderList *>(base); }
 static xb::IfaceState kState_IWorldRenderList;
 const xb::IfaceInfo IF_IWorldRenderList = {"IWorldRenderList", 4, 1, kVT_IWorldRenderList, make_host_IWorldRenderList, destroy_host_IWorldRenderList, 0, nullptr, &kState_IWorldRenderList};
-
-// ==== vgui::IClientPanel (h2g) ========================================
-struct HP_vgui__IClientPanel final : public ::vgui::IClientPanel, public xb::HostProxy {
-    explicit HP_vgui__IClientPanel(x86b_gptr g) : xb::HostProxy(g, &IF_vgui__IClientPanel) {}
-    ~HP_vgui__IClientPanel() { host_proxy_destroyed(this, 0, -1); }
-    auto GetVPanel() -> vgui::VPANEL override {
-        xb::Call c(this, 0, 0, "vgui::IClientPanel::GetVPanel", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (vgui::VPANEL)xb::handle_to_host(r.u32, "vpanel");
-    }
-    auto Think() -> void override {
-        xb::Call c(this, 0, 1, "vgui::IClientPanel::Think", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto PerformApplySchemeSettings() -> void override {
-        xb::Call c(this, 0, 2, "vgui::IClientPanel::PerformApplySchemeSettings", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto PaintTraverse(bool a0, bool a1) -> void override {
-        xb::Call c(this, 0, 3, "vgui::IClientPanel::PaintTraverse", false);
-        c.u32(a0 ? 1u : 0u);
-        c.u32(a1 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto Repaint() -> void override {
-        xb::Call c(this, 0, 4, "vgui::IClientPanel::Repaint", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto IsWithinTraverse(int a0, int a1, bool a2) -> vgui::VPANEL override {
-        xb::Call c(this, 0, 5, "vgui::IClientPanel::IsWithinTraverse", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.u32(a2 ? 1u : 0u);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (vgui::VPANEL)xb::handle_to_host(r.u32, "vpanel");
-    }
-    auto GetInset(int & a0, int & a1, int & a2, int & a3) -> void override {
-        xb::Call c(this, 0, 6, "vgui::IClientPanel::GetInset", false);
-        c.ptr(c.inout((void *)&a0, sizeof(int) * (size_t)(1)));
-        c.ptr(c.inout((void *)&a1, sizeof(int) * (size_t)(1)));
-        c.ptr(c.inout((void *)&a2, sizeof(int) * (size_t)(1)));
-        c.ptr(c.inout((void *)&a3, sizeof(int) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetClipRect(int & a0, int & a1, int & a2, int & a3) -> void override {
-        xb::Call c(this, 0, 7, "vgui::IClientPanel::GetClipRect", false);
-        c.ptr(c.inout((void *)&a0, sizeof(int) * (size_t)(1)));
-        c.ptr(c.inout((void *)&a1, sizeof(int) * (size_t)(1)));
-        c.ptr(c.inout((void *)&a2, sizeof(int) * (size_t)(1)));
-        c.ptr(c.inout((void *)&a3, sizeof(int) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto OnChildAdded(vgui::VPANEL a0) -> void override {
-        xb::Call c(this, 0, 8, "vgui::IClientPanel::OnChildAdded", false);
-        c.u32(xb::handle_to_guest((uint64_t)a0, "vpanel"));
-        c.run(X86B_RET_NONE);
-    }
-    auto OnSizeChanged(int a0, int a1) -> void override {
-        xb::Call c(this, 0, 9, "vgui::IClientPanel::OnSizeChanged", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto InternalFocusChanged(bool a0) -> void override {
-        xb::Call c(this, 0, 10, "vgui::IClientPanel::InternalFocusChanged", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto RequestInfo(KeyValues * a0) -> bool override {
-        xb::Call c(this, 0, 11, "vgui::IClientPanel::RequestInfo", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("KeyValues")));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto RequestFocus(int a0) -> void override {
-        xb::Call c(this, 0, 12, "vgui::IClientPanel::RequestFocus", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto RequestFocusPrev(vgui::VPANEL a0) -> bool override {
-        xb::Call c(this, 0, 13, "vgui::IClientPanel::RequestFocusPrev", false);
-        c.u32(xb::handle_to_guest((uint64_t)a0, "vpanel"));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto RequestFocusNext(vgui::VPANEL a0) -> bool override {
-        xb::Call c(this, 0, 14, "vgui::IClientPanel::RequestFocusNext", false);
-        c.u32(xb::handle_to_guest((uint64_t)a0, "vpanel"));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto OnMessage(const KeyValues * a0, vgui::VPANEL a1) -> void override {
-        xb::Call c(this, 0, 15, "vgui::IClientPanel::OnMessage", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("KeyValues")));
-        c.u32(xb::handle_to_guest((uint64_t)a1, "vpanel"));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetCurrentKeyFocus() -> vgui::VPANEL override {
-        xb::Call c(this, 0, 16, "vgui::IClientPanel::GetCurrentKeyFocus", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (vgui::VPANEL)xb::handle_to_host(r.u32, "vpanel");
-    }
-    auto GetTabPosition() -> int override {
-        xb::Call c(this, 0, 17, "vgui::IClientPanel::GetTabPosition", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetName() -> const char * override {
-        xb::Call c(this, 0, 18, "vgui::IClientPanel::GetName", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto GetClassName() -> const char * override {
-        xb::Call c(this, 0, 19, "vgui::IClientPanel::GetClassName", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto GetScheme() -> vgui::HScheme override {
-        xb::Call c(this, 0, 20, "vgui::IClientPanel::GetScheme", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (vgui::HScheme)((uint32_t)(r.u32));
-    }
-    auto IsProportional() -> bool override {
-        xb::Call c(this, 0, 21, "vgui::IClientPanel::IsProportional", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsAutoDeleteSet() -> bool override {
-        xb::Call c(this, 0, 22, "vgui::IClientPanel::IsAutoDeleteSet", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto DeletePanel() -> void override {
-        xb::Call c(this, 0, 23, "vgui::IClientPanel::DeletePanel", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto QueryInterface(vgui::EInterfaceID a0) -> void * override {
-        xb::Call c(this, 0, 24, "vgui::IClientPanel::QueryInterface", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (void *)xb::opaque_to_host(r.u32, nullptr);
-    }
-    auto GetPanel() -> vgui::Panel * override {
-        xb::Call c(this, 0, 25, "vgui::IClientPanel::GetPanel", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (vgui::Panel *)xb::opaque_to_host(r.u32, XB_TYPE("vgui::Panel"));
-    }
-    auto GetModuleName() -> const char * override {
-        xb::Call c(this, 0, 26, "vgui::IClientPanel::GetModuleName", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto OnTick() -> void override {
-        xb::Call c(this, 0, 27, "vgui::IClientPanel::OnTick", false);
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_vgui__IClientPanel(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_vgui__IClientPanel(g); *base = p; return static_cast<::vgui::IClientPanel *>(p); }
-static void destroy_host_vgui__IClientPanel(xb::HostProxy *base) { delete static_cast<HP_vgui__IClientPanel *>(base); }
-static xb::IfaceState kState_vgui__IClientPanel;
-const xb::IfaceInfo IF_vgui__IClientPanel = {"vgui::IClientPanel", 4, 0, nullptr, make_host_vgui__IClientPanel, destroy_host_vgui__IClientPanel, 0, nullptr, &kState_vgui__IClientPanel};
 
 } // namespace xbgen

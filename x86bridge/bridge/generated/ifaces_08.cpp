@@ -12,6 +12,81 @@
 
 namespace xbgen {
 
+// ==== IPrediction (h2g) ========================================
+struct HP_IPrediction final : public ::IPrediction, public xb::HostProxy {
+    explicit HP_IPrediction(x86b_gptr g) : xb::HostProxy(g, &IF_IPrediction) {}
+    ~HP_IPrediction() override { host_proxy_destroyed(this, -2008195794854862854, -4540189896652493103); }
+    auto Init() -> void override {
+        xb::Call c(this, 0, 1, "IPrediction::Init", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto Shutdown() -> void override {
+        xb::Call c(this, 0, 2, "IPrediction::Shutdown", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto Update(int a0, bool a1, int a2, int a3) -> void override {
+        xb::Call c(this, 0, 3, "IPrediction::Update", false);
+        c.u32((uint32_t)a0);
+        c.u32(a1 ? 1u : 0u);
+        c.u32((uint32_t)a2);
+        c.u32((uint32_t)a3);
+        c.run(X86B_RET_NONE);
+    }
+    auto PreEntityPacketReceived(int a0, int a1) -> void override {
+        xb::Call c(this, 0, 4, "IPrediction::PreEntityPacketReceived", false);
+        c.u32((uint32_t)a0);
+        c.u32((uint32_t)a1);
+        c.run(X86B_RET_NONE);
+    }
+    auto PostEntityPacketReceived() -> void override {
+        xb::Call c(this, 0, 5, "IPrediction::PostEntityPacketReceived", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto PostNetworkDataReceived(int a0) -> void override {
+        xb::Call c(this, 0, 6, "IPrediction::PostNetworkDataReceived", false);
+        c.u32((uint32_t)a0);
+        c.run(X86B_RET_NONE);
+    }
+    auto OnReceivedUncompressedPacket() -> void override {
+        xb::Call c(this, 0, 7, "IPrediction::OnReceivedUncompressedPacket", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto GetViewOrigin(Vector & a0) -> void override {
+        xb::Call c(this, 0, 8, "IPrediction::GetViewOrigin", false);
+        c.ptr(c.inout((void *)&a0, sizeof(Vector) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto SetViewOrigin(Vector & a0) -> void override {
+        xb::Call c(this, 0, 9, "IPrediction::SetViewOrigin", false);
+        c.ptr(c.inout((void *)&a0, sizeof(Vector) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto GetViewAngles(QAngle & a0) -> void override {
+        xb::Call c(this, 0, 10, "IPrediction::GetViewAngles", false);
+        c.ptr(c.inout((void *)&a0, sizeof(QAngle) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto SetViewAngles(QAngle & a0) -> void override {
+        xb::Call c(this, 0, 11, "IPrediction::SetViewAngles", false);
+        c.ptr(c.inout((void *)&a0, sizeof(QAngle) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto GetLocalViewAngles(QAngle & a0) -> void override {
+        xb::Call c(this, 0, 12, "IPrediction::GetLocalViewAngles", false);
+        c.ptr(c.inout((void *)&a0, sizeof(QAngle) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto SetLocalViewAngles(QAngle & a0) -> void override {
+        xb::Call c(this, 0, 13, "IPrediction::SetLocalViewAngles", false);
+        c.ptr(c.inout((void *)&a0, sizeof(QAngle) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+};
+static void *make_host_IPrediction(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IPrediction(g); *base = p; return static_cast<::IPrediction *>(p); }
+static void destroy_host_IPrediction(xb::HostProxy *base) { delete static_cast<HP_IPrediction *>(base); }
+static xb::IfaceState kState_IPrediction;
+const xb::IfaceInfo IF_IPrediction = {"IPrediction", 4, 0, nullptr, make_host_IPrediction, destroy_host_IPrediction, 0, nullptr, &kState_IPrediction};
+
 // ==== IProcessUtils (g2h) ========================================
 static uint32_t g2h_IProcessUtils_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IProcessUtils>(t, 0, "IProcessUtils::Connect", false);
@@ -456,7 +531,7 @@ const xb::IfaceInfo IF_IQueuedLoader = {"IQueuedLoader", 4, 1, kVT_IQueuedLoader
 // ==== IRecipientFilter (h2g) ========================================
 struct HP_IRecipientFilter final : public ::IRecipientFilter, public xb::HostProxy {
     explicit HP_IRecipientFilter(x86b_gptr g) : xb::HostProxy(g, &IF_IRecipientFilter) {}
-    ~HP_IRecipientFilter() override { host_proxy_destroyed(this, -4667974356803055617, -6344386277878230873); }
+    ~HP_IRecipientFilter() override { host_proxy_destroyed(this, -2008195794569650182, -4324014915515318575); }
     auto IsReliable() const -> bool override {
         xb::Call c(this, 0, 1, "IRecipientFilter::IsReliable", false);
         x86b_value r = c.run(X86B_RET_U32);
@@ -638,7 +713,7 @@ const xb::IfaceInfo IF_ISceneFileCache = {"ISceneFileCache", 4, 1, kVT_ISceneFil
 // ==== IServerChoreoTools (h2g) ========================================
 struct HP_IServerChoreoTools final : public ::IServerChoreoTools, public xb::HostProxy {
     explicit HP_IServerChoreoTools(x86b_gptr g) : xb::HostProxy(g, &IF_IServerChoreoTools) {}
-    ~HP_IServerChoreoTools() override { host_proxy_destroyed(this, -6973817372460381185, 2878985758974447783); }
+    ~HP_IServerChoreoTools() override { host_proxy_destroyed(this, -2008195794586427398, -4540187697629233455); }
     auto NextChoreoEntity(EntitySearchResult a0) -> EntitySearchResult override {
         xb::Call c(this, 0, 1, "IServerChoreoTools::NextChoreoEntity", false);
         c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
@@ -805,7 +880,7 @@ const xb::IfaceInfo IF_IServerEngineTools = {"IServerEngineTools", 4, 1, kVT_ISe
 // ==== IServerEntity (h2g) ========================================
 struct HP_IServerEntity final : public ::IServerEntity, public xb::HostProxy {
     explicit HP_IServerEntity(x86b_gptr g) : xb::HostProxy(g, &IF_IServerEntity) {}
-    ~HP_IServerEntity() override { host_proxy_destroyed(this, -4667974356803055617, -6344386277878230873); }
+    ~HP_IServerEntity() override { host_proxy_destroyed(this, -2008195794569650182, -4396072509553246511); }
     auto GetModelIndex() const -> int override {
         xb::Call c(this, 0, 6, "IServerEntity::GetModelIndex", false);
         x86b_value r = c.run(X86B_RET_U32);
@@ -813,8 +888,11 @@ struct HP_IServerEntity final : public ::IServerEntity, public xb::HostProxy {
         return (int)((int32_t)(r.u32));
     }
     auto GetModelName() const -> string_t override {
-        xb::h2g_unsupported("IServerEntity", "GetModelName", "FieldCopyConv cannot be a return value", __builtin_return_address(0));
-        return xb::Zero<string_t>::get();
+        xb::Call c(this, 0, 7, "IServerEntity::GetModelName", false);
+        x86b_gptr sret = c.sret(4);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return [&] { alignas(16) unsigned char raw_[sizeof(string_t)] = {}; fc_string_t_to_host(sret, raw_); return *reinterpret_cast<string_t *>(raw_); }();
     }
     auto SetModelIndex(int a0) -> void override {
         xb::Call c(this, 0, 8, "IServerEntity::SetModelIndex", false);
@@ -842,7 +920,7 @@ struct HP_IServerEntity final : public ::IServerEntity, public xb::HostProxy {
     auto SetRefEHandle(const CBaseHandle & a0) -> void override {
         xb::Call c(this, 0, 1, "IServerEntity::SetRefEHandle", false);
         x86b_gptr a0_g = (&a0) ? xb::Scratch::alloc(4, 4) : 0;
-        if (a0_g) *xb::gptr<uint32_t>(a0_g) = (uint32_t)((&a0))->ToInt();
+        if (a0_g) *xb::gptr<uint32_t>(a0_g) = (uint32_t)(*(&a0)).ToInt();
         c.u32(a0_g);
         c.run(X86B_RET_NONE);
     }
@@ -891,135 +969,5 @@ static void *make_host_IServerGCLobby(x86b_gptr g, xb::HostProxy **base) { auto 
 static void destroy_host_IServerGCLobby(xb::HostProxy *base) { delete static_cast<HP_IServerGCLobby *>(base); }
 static xb::IfaceState kState_IServerGCLobby;
 const xb::IfaceInfo IF_IServerGCLobby = {"IServerGCLobby", 4, 0, nullptr, make_host_IServerGCLobby, destroy_host_IServerGCLobby, 0, nullptr, &kState_IServerGCLobby};
-
-// ==== IServerGameClients (h2g) ========================================
-struct HP_IServerGameClients final : public ::IServerGameClients, public xb::HostProxy {
-    explicit HP_IServerGameClients(x86b_gptr g) : xb::HostProxy(g, &IF_IServerGameClients) {}
-    ~HP_IServerGameClients() { host_proxy_destroyed(this, 0, -1); }
-    auto GetPlayerLimits(int & a0, int & a1, int & a2) const -> void override {
-        xb::Call c(this, 0, 0, "IServerGameClients::GetPlayerLimits", false);
-        c.ptr(c.inout((void *)&a0, sizeof(int) * (size_t)(1)));
-        c.ptr(c.inout((void *)&a1, sizeof(int) * (size_t)(1)));
-        c.ptr(c.inout((void *)&a2, sizeof(int) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto ClientConnect(edict_t * a0, const char * a1, const char * a2, char * a3, int a4) -> bool override {
-        xb::Call c(this, 0, 1, "IServerGameClients::ClientConnect", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
-        c.ptr(c.str(a1));
-        c.ptr(c.str(a2));
-        c.ptr(c.inout((void *)a3, (a3 && (a4) > 0) ? (size_t)(a4) : 0));
-        c.u32((uint32_t)a4);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto ClientActive(edict_t * a0, bool a1) -> void override {
-        xb::Call c(this, 0, 2, "IServerGameClients::ClientActive", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
-        c.u32(a1 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto ClientDisconnect(edict_t * a0) -> void override {
-        xb::Call c(this, 0, 3, "IServerGameClients::ClientDisconnect", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
-        c.run(X86B_RET_NONE);
-    }
-    auto ClientPutInServer(edict_t * a0, const char * a1) -> void override {
-        xb::Call c(this, 0, 4, "IServerGameClients::ClientPutInServer", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
-        c.ptr(c.str(a1));
-        c.run(X86B_RET_NONE);
-    }
-    auto ClientCommand(edict_t * a0, const CCommand & a1) -> void override {
-        xb::Call c(this, 0, 5, "IServerGameClients::ClientCommand", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
-        c.u32(xbsdk::ccommand_to_guest(c, const_cast<CCommand *>(&a1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto SetCommandClient(int a0) -> void override {
-        xb::Call c(this, 0, 6, "IServerGameClients::SetCommandClient", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto ClientSettingsChanged(edict_t * a0) -> void override {
-        xb::Call c(this, 0, 7, "IServerGameClients::ClientSettingsChanged", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
-        c.run(X86B_RET_NONE);
-    }
-    auto ClientSetupVisibility(edict_t * a0, edict_t * a1, unsigned char * a2, int a3) -> void override {
-        xb::Call c(this, 0, 8, "IServerGameClients::ClientSetupVisibility", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
-        c.u32(xb::mirror_to_guest((const void *)a1, XB_TYPE("edict_t")));
-        c.ptr(c.inout((void *)a2, sizeof(unsigned char) * (size_t)(1)));
-        c.u32((uint32_t)a3);
-        c.run(X86B_RET_NONE);
-    }
-    auto ProcessUsercmds(edict_t * a0, bf_read * a1, int a2, int a3, int a4, bool a5, bool a6) -> float override {
-        xb::Call c(this, 0, 9, "IServerGameClients::ProcessUsercmds", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
-        c.u32(xbsdk::bfread_to_guest(c, const_cast<bf_read *>(a1)));
-        c.u32((uint32_t)a2);
-        c.u32((uint32_t)a3);
-        c.u32((uint32_t)a4);
-        c.u32(a5 ? 1u : 0u);
-        c.u32(a6 ? 1u : 0u);
-        x86b_value r = c.run(X86B_RET_FLOAT);
-        (void)r;
-        return (float)r.f;
-    }
-    auto PostClientMessagesSent_DEPRECIATED() -> void override {
-        xb::Call c(this, 0, 10, "IServerGameClients::PostClientMessagesSent_DEPRECIATED", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetPlayerState(edict_t * a0) -> CPlayerState * override {
-        xb::Call c(this, 0, 11, "IServerGameClients::GetPlayerState", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (CPlayerState *)xb::opaque_to_host(r.u32, XB_TYPE("CPlayerState"));
-    }
-    auto ClientEarPosition(edict_t * a0, Vector * a1) -> void override {
-        xb::Call c(this, 0, 12, "IServerGameClients::ClientEarPosition", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
-        c.ptr(c.inout((void *)a1, sizeof(Vector) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetReplayDelay(edict_t * a0, int & a1) -> int override {
-        xb::Call c(this, 0, 13, "IServerGameClients::GetReplayDelay", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
-        c.ptr(c.inout((void *)&a1, sizeof(int) * (size_t)(1)));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetBugReportInfo(char * a0, int a1) -> void override {
-        xb::Call c(this, 0, 14, "IServerGameClients::GetBugReportInfo", false);
-        c.ptr(c.inout((void *)a0, (a0 && (a1) > 0) ? (size_t)(a1) : 0));
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto NetworkIDValidated(const char * a0, const char * a1) -> void override {
-        xb::Call c(this, 0, 15, "IServerGameClients::NetworkIDValidated", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        c.run(X86B_RET_NONE);
-    }
-    auto ClientCommandKeyValues(edict_t * a0, KeyValues * a1) -> void override {
-        xb::Call c(this, 0, 16, "IServerGameClients::ClientCommandKeyValues", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
-        c.u32(xb::mirror_to_guest((const void *)a1, XB_TYPE("KeyValues")));
-        c.run(X86B_RET_NONE);
-    }
-    auto ClientSpawned(edict_t * a0) -> void override {
-        xb::Call c(this, 0, 17, "IServerGameClients::ClientSpawned", false);
-        c.u32(xb::mirror_to_guest((const void *)a0, XB_TYPE("edict_t")));
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IServerGameClients(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IServerGameClients(g); *base = p; return static_cast<::IServerGameClients *>(p); }
-static void destroy_host_IServerGameClients(xb::HostProxy *base) { delete static_cast<HP_IServerGameClients *>(base); }
-static xb::IfaceState kState_IServerGameClients;
-const xb::IfaceInfo IF_IServerGameClients = {"IServerGameClients", 4, 0, nullptr, make_host_IServerGameClients, destroy_host_IServerGameClients, 0, nullptr, &kState_IServerGameClients};
 
 } // namespace xbgen

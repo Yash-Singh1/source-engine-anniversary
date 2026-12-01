@@ -143,7 +143,7 @@ static const xb::GuestSlot kSlots_IPhysicsObjectPairHash_0[] = {
 static const xb::GuestVTable kVT_IPhysicsObjectPairHash[] = {{0, 8, kSlots_IPhysicsObjectPairHash_0}};
 struct HP_IPhysicsObjectPairHash final : public ::IPhysicsObjectPairHash, public xb::HostProxy {
     explicit HP_IPhysicsObjectPairHash(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsObjectPairHash) {}
-    ~HP_IPhysicsObjectPairHash() override { host_proxy_destroyed(this, -56287298987257857, -3247081187929177); }
+    ~HP_IPhysicsObjectPairHash() override { host_proxy_destroyed(this, -2008193595407917061, -4324014777002098735); }
     auto AddObjectPair(void * a0, void * a1) -> void override {
         xb::Call c(this, 0, 1, "IPhysicsObjectPairHash::AddObjectPair", false);
         c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
@@ -218,8 +218,15 @@ static uint32_t g2h_IPhysicsPlayerController_0_1(x86b_thread *t, void *) {
     XB_CATCH(t, "IPhysicsPlayerController::Update")
     return 20;
 }
-static std::atomic<uint32_t> n_u_IPhysicsPlayerController_0_2{0};
-static const xb::UnsupportedInfo u_IPhysicsPlayerController_0_2 = {"IPhysicsPlayerController", "SetEventHandler", "param 0 handler (IPhysicsPlayerControllerEvent *): polymorphic IPhysicsPlayerControllerEvent is not bridged", 2, 4, xb::RET_NONE, false, &n_u_IPhysicsPlayerController_0_2};
+static uint32_t g2h_IPhysicsPlayerController_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsPlayerController>(t, 0, "IPhysicsPlayerController::SetEventHandler", false);
+    if (!self) return xb::bad_this(t, "IPhysicsPlayerController::SetEventHandler", 4, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IPhysicsPlayerControllerEvent>(xb::arg(t, 0), IF_IPhysicsPlayerControllerEvent);
+    XB_TRY
+        static_cast<::IPhysicsPlayerController *>(self)->SetEventHandler(p0);
+    XB_CATCH(t, "IPhysicsPlayerController::SetEventHandler")
+    return 4;
+}
 static uint32_t g2h_IPhysicsPlayerController_0_3(x86b_thread *t, void *) {
     auto *self = xb::self<::IPhysicsPlayerController>(t, 0, "IPhysicsPlayerController::IsInContact", false);
     if (!self) return xb::bad_this(t, "IPhysicsPlayerController::IsInContact", 0, xb::RET_U32);
@@ -344,7 +351,7 @@ static uint32_t g2h_IPhysicsPlayerController_0_16(x86b_thread *t, void *) {
 static const xb::GuestSlot kSlots_IPhysicsPlayerController_0[] = {
     {xb::g2h_unsupported, &u_IPhysicsPlayerController_0_0, "IPhysicsPlayerController::~"},
     {g2h_IPhysicsPlayerController_0_1, nullptr, "IPhysicsPlayerController::Update"},
-    {xb::g2h_unsupported, &u_IPhysicsPlayerController_0_2, "IPhysicsPlayerController::SetEventHandler"},
+    {g2h_IPhysicsPlayerController_0_2, nullptr, "IPhysicsPlayerController::SetEventHandler"},
     {g2h_IPhysicsPlayerController_0_3, nullptr, "IPhysicsPlayerController::IsInContact"},
     {g2h_IPhysicsPlayerController_0_4, nullptr, "IPhysicsPlayerController::MaxSpeed"},
     {g2h_IPhysicsPlayerController_0_5, nullptr, "IPhysicsPlayerController::SetObject"},
@@ -363,7 +370,7 @@ static const xb::GuestSlot kSlots_IPhysicsPlayerController_0[] = {
 static const xb::GuestVTable kVT_IPhysicsPlayerController[] = {{0, 17, kSlots_IPhysicsPlayerController_0}};
 struct HP_IPhysicsPlayerController final : public ::IPhysicsPlayerController, public xb::HostProxy {
     explicit HP_IPhysicsPlayerController(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsPlayerController) {}
-    ~HP_IPhysicsPlayerController() override { host_proxy_destroyed(this, 4395515984903377090, 3414890463221023105); }
+    ~HP_IPhysicsPlayerController() override { host_proxy_destroyed(this, 7287193635141856216, 512866614797680361); }
     auto Update(const Vector & a0, const Vector & a1, float a2, bool a3, IPhysicsObject * a4) -> void override {
         xb::Call c(this, 0, 1, "IPhysicsPlayerController::Update", false);
         c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
@@ -374,8 +381,9 @@ struct HP_IPhysicsPlayerController final : public ::IPhysicsPlayerController, pu
         c.run(X86B_RET_NONE);
     }
     auto SetEventHandler(IPhysicsPlayerControllerEvent * a0) -> void override {
-        xb::h2g_unsupported("IPhysicsPlayerController", "SetEventHandler", "param 0 handler (IPhysicsPlayerControllerEvent *): polymorphic IPhysicsPlayerControllerEvent is not bridged", __builtin_return_address(0));
-        return xb::Zero<void>::get();
+        xb::Call c(this, 0, 2, "IPhysicsPlayerController::SetEventHandler", false);
+        c.u32(xb::to_guest(const_cast<::IPhysicsPlayerControllerEvent *>(static_cast<const ::IPhysicsPlayerControllerEvent *>(a0)), IF_IPhysicsPlayerControllerEvent));
+        c.run(X86B_RET_NONE);
     }
     auto IsInContact() -> bool override {
         xb::Call c(this, 0, 3, "IPhysicsPlayerController::IsInContact", false);
@@ -459,6 +467,38 @@ static void *make_host_IPhysicsPlayerController(x86b_gptr g, xb::HostProxy **bas
 static void destroy_host_IPhysicsPlayerController(xb::HostProxy *base) { delete static_cast<HP_IPhysicsPlayerController *>(base); }
 static xb::IfaceState kState_IPhysicsPlayerController;
 const xb::IfaceInfo IF_IPhysicsPlayerController = {"IPhysicsPlayerController", 4, 1, kVT_IPhysicsPlayerController, make_host_IPhysicsPlayerController, destroy_host_IPhysicsPlayerController, 0, nullptr, &kState_IPhysicsPlayerController};
+
+// ==== IPhysicsPlayerControllerEvent (g2h+h2g) ========================================
+static uint32_t g2h_IPhysicsPlayerControllerEvent_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsPlayerControllerEvent>(t, 0, "IPhysicsPlayerControllerEvent::ShouldMoveTo", false);
+    if (!self) return xb::bad_this(t, "IPhysicsPlayerControllerEvent::ShouldMoveTo", 8, xb::RET_U32);
+    auto *p0 = xb::to_host<::IPhysicsObject>(xb::arg(t, 0), IF_IPhysicsObject);
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsPlayerControllerEvent *>(self)->ShouldMoveTo(p0, *p1)));
+    XB_CATCH(t, "IPhysicsPlayerControllerEvent::ShouldMoveTo")
+    return 8;
+}
+static const xb::GuestSlot kSlots_IPhysicsPlayerControllerEvent_0[] = {
+    {g2h_IPhysicsPlayerControllerEvent_0_0, nullptr, "IPhysicsPlayerControllerEvent::ShouldMoveTo"},
+};
+static const xb::GuestVTable kVT_IPhysicsPlayerControllerEvent[] = {{0, 1, kSlots_IPhysicsPlayerControllerEvent_0}};
+struct HP_IPhysicsPlayerControllerEvent final : public ::IPhysicsPlayerControllerEvent, public xb::HostProxy {
+    explicit HP_IPhysicsPlayerControllerEvent(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsPlayerControllerEvent) {}
+    ~HP_IPhysicsPlayerControllerEvent() { host_proxy_destroyed(this, 0, -1); }
+    auto ShouldMoveTo(IPhysicsObject * a0, const Vector & a1) -> int override {
+        xb::Call c(this, 0, 0, "IPhysicsPlayerControllerEvent::ShouldMoveTo", false);
+        c.u32(xb::to_guest(const_cast<::IPhysicsObject *>(static_cast<const ::IPhysicsObject *>(a0)), IF_IPhysicsObject));
+        c.ptr(c.in((const void *)&a1, sizeof(const Vector) * (size_t)(1)));
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+};
+static void *make_host_IPhysicsPlayerControllerEvent(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IPhysicsPlayerControllerEvent(g); *base = p; return static_cast<::IPhysicsPlayerControllerEvent *>(p); }
+static void destroy_host_IPhysicsPlayerControllerEvent(xb::HostProxy *base) { delete static_cast<HP_IPhysicsPlayerControllerEvent *>(base); }
+static xb::IfaceState kState_IPhysicsPlayerControllerEvent;
+const xb::IfaceInfo IF_IPhysicsPlayerControllerEvent = {"IPhysicsPlayerControllerEvent", 4, 1, kVT_IPhysicsPlayerControllerEvent, make_host_IPhysicsPlayerControllerEvent, destroy_host_IPhysicsPlayerControllerEvent, 0, nullptr, &kState_IPhysicsPlayerControllerEvent};
 
 // ==== IPhysicsShadowController (g2h+h2g) ========================================
 static std::atomic<uint32_t> n_u_IPhysicsShadowController_0_0{0};
@@ -610,7 +650,7 @@ static const xb::GuestSlot kSlots_IPhysicsShadowController_0[] = {
 static const xb::GuestVTable kVT_IPhysicsShadowController[] = {{0, 15, kSlots_IPhysicsShadowController_0}};
 struct HP_IPhysicsShadowController final : public ::IPhysicsShadowController, public xb::HostProxy {
     explicit HP_IPhysicsShadowController(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsShadowController) {}
-    ~HP_IPhysicsShadowController() override { host_proxy_destroyed(this, 4395515984903377090, 3414890463221023105); }
+    ~HP_IPhysicsShadowController() override { host_proxy_destroyed(this, 7287193635141856216, 512866614797680361); }
     auto Update(const Vector & a0, const QAngle & a1, float a2) -> void override {
         xb::Call c(this, 0, 1, "IPhysicsShadowController::Update", false);
         c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
@@ -766,7 +806,7 @@ static const xb::GuestSlot kSlots_IPhysicsSpring_0[] = {
 static const xb::GuestVTable kVT_IPhysicsSpring[] = {{0, 7, kSlots_IPhysicsSpring_0}};
 struct HP_IPhysicsSpring final : public ::IPhysicsSpring, public xb::HostProxy {
     explicit HP_IPhysicsSpring(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsSpring) {}
-    ~HP_IPhysicsSpring() override { host_proxy_destroyed(this, 4395515984903377026, 3414890463221023105); }
+    ~HP_IPhysicsSpring() override { host_proxy_destroyed(this, 7287193635141856216, 512866614797680361); }
     auto GetEndpoints(Vector * a0, Vector * a1) -> void override {
         xb::Call c(this, 0, 1, "IPhysicsSpring::GetEndpoints", false);
         c.ptr(c.inout((void *)a0, sizeof(Vector) * (size_t)(1)));
@@ -1125,7 +1165,7 @@ static const xb::GuestSlot kSlots_IPhysicsVehicleController_0[] = {
 static const xb::GuestVTable kVT_IPhysicsVehicleController[] = {{0, 17, kSlots_IPhysicsVehicleController_0}};
 struct HP_IPhysicsVehicleController final : public ::IPhysicsVehicleController, public xb::HostProxy {
     explicit HP_IPhysicsVehicleController(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsVehicleController) {}
-    ~HP_IPhysicsVehicleController() override { host_proxy_destroyed(this, 4395515984903377346, 3414890463221023105); }
+    ~HP_IPhysicsVehicleController() override { host_proxy_destroyed(this, 7287193635208965080, 512866614797680361); }
     auto Update(float a0, vehicle_controlparams_t & a1) -> void override {
         xb::Call c(this, 0, 1, "IPhysicsVehicleController::Update", false);
         c.f32((float)a0);
@@ -1428,80 +1468,5 @@ static void *make_host_IPluginHelpersCheck(x86b_gptr g, xb::HostProxy **base) { 
 static void destroy_host_IPluginHelpersCheck(xb::HostProxy *base) { delete static_cast<HP_IPluginHelpersCheck *>(base); }
 static xb::IfaceState kState_IPluginHelpersCheck;
 const xb::IfaceInfo IF_IPluginHelpersCheck = {"IPluginHelpersCheck", 4, 0, nullptr, make_host_IPluginHelpersCheck, destroy_host_IPluginHelpersCheck, 0, nullptr, &kState_IPluginHelpersCheck};
-
-// ==== IPrediction (h2g) ========================================
-struct HP_IPrediction final : public ::IPrediction, public xb::HostProxy {
-    explicit HP_IPrediction(x86b_gptr g) : xb::HostProxy(g, &IF_IPrediction) {}
-    ~HP_IPrediction() override { host_proxy_destroyed(this, -6973817372460381185, 2446640194746880163); }
-    auto Init() -> void override {
-        xb::Call c(this, 0, 1, "IPrediction::Init", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto Shutdown() -> void override {
-        xb::Call c(this, 0, 2, "IPrediction::Shutdown", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto Update(int a0, bool a1, int a2, int a3) -> void override {
-        xb::Call c(this, 0, 3, "IPrediction::Update", false);
-        c.u32((uint32_t)a0);
-        c.u32(a1 ? 1u : 0u);
-        c.u32((uint32_t)a2);
-        c.u32((uint32_t)a3);
-        c.run(X86B_RET_NONE);
-    }
-    auto PreEntityPacketReceived(int a0, int a1) -> void override {
-        xb::Call c(this, 0, 4, "IPrediction::PreEntityPacketReceived", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto PostEntityPacketReceived() -> void override {
-        xb::Call c(this, 0, 5, "IPrediction::PostEntityPacketReceived", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto PostNetworkDataReceived(int a0) -> void override {
-        xb::Call c(this, 0, 6, "IPrediction::PostNetworkDataReceived", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto OnReceivedUncompressedPacket() -> void override {
-        xb::Call c(this, 0, 7, "IPrediction::OnReceivedUncompressedPacket", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetViewOrigin(Vector & a0) -> void override {
-        xb::Call c(this, 0, 8, "IPrediction::GetViewOrigin", false);
-        c.ptr(c.inout((void *)&a0, sizeof(Vector) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto SetViewOrigin(Vector & a0) -> void override {
-        xb::Call c(this, 0, 9, "IPrediction::SetViewOrigin", false);
-        c.ptr(c.inout((void *)&a0, sizeof(Vector) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetViewAngles(QAngle & a0) -> void override {
-        xb::Call c(this, 0, 10, "IPrediction::GetViewAngles", false);
-        c.ptr(c.inout((void *)&a0, sizeof(QAngle) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto SetViewAngles(QAngle & a0) -> void override {
-        xb::Call c(this, 0, 11, "IPrediction::SetViewAngles", false);
-        c.ptr(c.inout((void *)&a0, sizeof(QAngle) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetLocalViewAngles(QAngle & a0) -> void override {
-        xb::Call c(this, 0, 12, "IPrediction::GetLocalViewAngles", false);
-        c.ptr(c.inout((void *)&a0, sizeof(QAngle) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto SetLocalViewAngles(QAngle & a0) -> void override {
-        xb::Call c(this, 0, 13, "IPrediction::SetLocalViewAngles", false);
-        c.ptr(c.inout((void *)&a0, sizeof(QAngle) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IPrediction(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IPrediction(g); *base = p; return static_cast<::IPrediction *>(p); }
-static void destroy_host_IPrediction(xb::HostProxy *base) { delete static_cast<HP_IPrediction *>(base); }
-static xb::IfaceState kState_IPrediction;
-const xb::IfaceInfo IF_IPrediction = {"IPrediction", 4, 0, nullptr, make_host_IPrediction, destroy_host_IPrediction, 0, nullptr, &kState_IPrediction};
 
 } // namespace xbgen

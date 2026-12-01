@@ -378,7 +378,7 @@ class BufConv(PtrConv):
 
 class WStringConv(PtrConv):
     def g2h_param(self, ctx, i, var):
-        return [f'xb::WStr {var}(xb::arg(t, {i}));'], f'{var}.get()', 1
+        return [f'xb::WStr {var}(xb::arg(t, {i}));'], f'({spell(self.h)})({var}.get())', 1
 
     def h2g_param(self, ctx, var):
         return [f'c.ptr(c.wstr({var}));']
@@ -387,7 +387,7 @@ class WStringConv(PtrConv):
         return [f'xb::ret_u32(t, xb::intern_w({call}));'], 'RET_U32'
 
     def h2g_ret(self, ctx):
-        return [], 'X86B_RET_U32', 'xb::wstr_from_guest_ring(r.u32)'
+        return [], 'X86B_RET_U32', f'({spell(self.h)})xb::wstr_from_guest_ring(r.u32)'
 
 
 class WBufConv(PtrConv):
@@ -493,19 +493,29 @@ class CustomConv(PtrConv):
 
 
 class IntLikeConv(Conv):
-    """Class wrapping one 32-bit integer whose host width differs (CBaseHandle)."""
+    """Class wrapping one 32-bit integer whose host width differs (CBaseHandle), or a plain
+    integer typedef wider on the host (vgui::HFont), including by reference."""
     dwords = 1
-    retkind = 'RET_SRET'
-    sret = True
 
     def __init__(self, g, h, get):
         super().__init__(g, h)
-        self.get = get
+        self.get = get  # accessor for the integer value, '' for a plain integer type
         self.ref = h['kind'] in ('ref', 'ptr')
         self.const = g.get('pointee', {}).get('const', False) if self.ref else True
         self.is_ptr = h['kind'] == 'ptr'
         base = h['pointee'] if self.ref else h
         self.base = spell(base).replace('const ', '')
+
+    def val(self, expr):
+        return f'({expr}).{self.get}' if self.get else f'({expr})'
+
+    @property
+    def sret(self):
+        return bool(self.get) and not self.ref
+
+    @property
+    def retkind(self):
+        return 'RET_SRET' if self.sret else 'RET_U32'
 
     def g2h_param(self, ctx, i, var):
         if not self.ref:
@@ -516,15 +526,15 @@ class IntLikeConv(Conv):
 
     def g2h_post(self, ctx, var):
         if self.ref and not self.const:
-            return [f'if ({var}_g) *{var}_g = (uint32_t){var}.{self.get};']
+            return [f'if ({var}_g) *{var}_g = (uint32_t){self.val(var)};']
         return []
 
     def h2g_param(self, ctx, var):
         if not self.ref:
-            return [f'c.u32((uint32_t){var}.{self.get});']
+            return [f'c.u32((uint32_t){self.val(var)});']
         p = var if self.is_ptr else f'(&{var})'
         lines = [f'x86b_gptr {var}_g = {p} ? xb::Scratch::alloc(4, 4) : 0;',
-                 f'if ({var}_g) *xb::gptr<uint32_t>({var}_g) = (uint32_t)({p})->{self.get};',
+                 f'if ({var}_g) *xb::gptr<uint32_t>({var}_g) = (uint32_t){self.val("*" + p)};',
                  f'c.u32({var}_g);']
         return lines
 
@@ -537,15 +547,19 @@ class IntLikeConv(Conv):
     def g2h_ret(self, ctx, call):
         if self.ref:
             # Reference to the host's value: the guest gets a pointer to a per-thread copy.
-            return [f'{{ uint32_t v_ = (uint32_t)({"(" + call + ")->" if self.is_ptr else "(" + call + ")."}{self.get}); '
-                    f'xb::ret_u32(t, xb::ret_slot(&v_, 4)); }}'], 'RET_U32'
-        return [f'{{ uint32_t v_ = (uint32_t)({call}).{self.get}; memcpy(x86b_host(sret), &v_, 4); xb::ret_u32(t, sret); }}'], 'RET_SRET'
+            target = f'*({call})' if self.is_ptr else f'({call})'
+            return [f'{{ uint32_t v_ = (uint32_t){self.val(target)}; xb::ret_u32(t, xb::ret_slot(&v_, 4)); }}'], 'RET_U32'
+        if not self.get:
+            return [f'xb::ret_u32(t, (uint32_t)({call}));'], 'RET_U32'
+        return [f'{{ uint32_t v_ = (uint32_t){self.val("(" + call + ")")}; memcpy(x86b_host(sret), &v_, 4); xb::ret_u32(t, sret); }}'], 'RET_SRET'
 
     def h2g_ret(self, ctx):
         if self.ref:
             # The guest returns a pointer to its 32-bit value; the host gets a per-thread copy.
             expr = f'xb::ret_ring<{self.base}>(xb::intlike_from<{self.base}>(r.u32 ? *xb::gptr<uint32_t>(r.u32) : 0))'
             return [], 'X86B_RET_U32', expr if not self.is_ptr else f'&{expr}'
+        if not self.get:
+            return [], 'X86B_RET_U32', f'({self.base})r.u32'
         return [f'x86b_gptr sret = c.sret(4);'], 'X86B_RET_U32', f'xb::intlike_from<{self.base}>(*xb::gptr<uint32_t>(sret))'
 
 
@@ -603,6 +617,27 @@ class FieldCopyConv(Conv):
             return []
         p = var if self.is_ptr else f'(&{var})'
         return [f'if ({var}_g) fc_{self.fid}_to_host({var}_g, const_cast<{self.hs} *>({p}));']
+
+    # By-value returns go through the MSVC hidden return pointer.
+    @property
+    def sret(self):
+        return self.byval
+
+    @property
+    def retkind(self):
+        return 'RET_SRET' if self.byval else 'RET_U32'
+
+    def g2h_ret(self, ctx, call):
+        if not self.byval:
+            raise Unsupported('returns a converted record by reference')
+        return [f'{{ {self.hs} r_ = {call}; fc_{self.fid}_to_guest(&r_, sret); xb::ret_u32(t, sret); }}'], 'RET_SRET'
+
+    def h2g_ret(self, ctx):
+        if not self.byval:
+            raise Unsupported('returns a converted record by reference')
+        return ([f'x86b_gptr sret = c.sret({self.gsize});'], 'X86B_RET_U32',
+                f'[&] {{ alignas(16) unsigned char raw_[sizeof({self.hs})] = {{}}; fc_{self.fid}_to_host(sret, raw_); '
+                f'return *reinterpret_cast<{self.hs} *>(raw_); }}()')
 
 
 class PtrPtrConv(PtrConv):
@@ -818,8 +853,11 @@ class Classifier:
         for side in (h, g):
             if side.get('kind') == 'record':
                 names.append(side.get('record'))
-            if side.get('kind') in ('ptr', 'ref') and side.get('pointee', {}).get('kind') == 'record':
-                names.append(side['pointee'].get('record') + '*')
+            if side.get('kind') in ('ptr', 'ref'):
+                pointee = side.get('pointee', {})
+                if pointee.get('kind') == 'record':
+                    names.append(pointee.get('record') + '*')
+                names += [n + '*' for n in pointee.get('typedefs', [])]
         for n in names:
             if n in self.ann.types:
                 return self.ann.types[n]
@@ -899,7 +937,9 @@ class Classifier:
             if const:
                 return WStringConv(g, h)
             if ret:
-                raise Unsupported('returns a mutable wchar_t *')
+                conv = WStringConv(g, h)  # interned UTF-16 copy for the guest
+                conv.heuristic = True
+                return conv
             n = ctx.next_size_param()
             if n:
                 conv = WBufConv(g, h, n, 'byte' in n[1].lower() or 'sizeof' in n[1].lower())
@@ -1011,7 +1051,7 @@ class Classifier:
         if policy == 'custom':
             return CustomConv(g, h, args['name'])
         if policy == 'intlike':
-            return IntLikeConv(g, h, args.get('get', 'ToInt()'))
+            return IntLikeConv(g, h, args.get('get', ''))
         if policy == 'ptrarray':
             return self.classify_ptrptr(g, h, ctx, False, count)
         if policy == 'factory':

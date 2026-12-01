@@ -4427,7 +4427,7 @@ static uint32_t g2h_IMatSystemSurface_0_22(x86b_thread *t, void *) {
     auto p1 = (int32_t)(xb::arg(t, 1));
     auto p2 = (int32_t)(xb::arg(t, 2));
     XB_TRY
-        static_cast<::vgui::ISurface *>(self)->DrawPrintText(p0.get(), (int)p1, (vgui::FontDrawType_t)p2);
+        static_cast<::vgui::ISurface *>(self)->DrawPrintText((const wchar_t *)(p0.get()), (int)p1, (vgui::FontDrawType_t)p2);
     XB_CATCH(t, "IMatSystemSurface::DrawPrintText")
     return 12;
 }
@@ -4665,7 +4665,7 @@ static uint32_t g2h_IMatSystemSurface_0_46(x86b_thread *t, void *) {
     auto p0 = (vgui::VPANEL)xb::handle_to_host(xb::arg(t, 0), "vpanel");
     xb::WStr p1(xb::arg(t, 1));
     XB_TRY
-        static_cast<::vgui::ISurface *>(self)->SetTitle(p0, p1.get());
+        static_cast<::vgui::ISurface *>(self)->SetTitle(p0, (const wchar_t *)(p1.get()));
     XB_CATCH(t, "IMatSystemSurface::SetTitle")
     return 8;
 }
@@ -4943,7 +4943,7 @@ static uint32_t g2h_IMatSystemSurface_0_75(x86b_thread *t, void *) {
     auto *p2 = xb::gptr<int>(xb::arg(t, 2));
     auto *p3 = xb::gptr<int>(xb::arg(t, 3));
     XB_TRY
-        static_cast<::vgui::ISurface *>(self)->GetTextSize((vgui::HFont)p0, p1.get(), *p2, *p3);
+        static_cast<::vgui::ISurface *>(self)->GetTextSize((vgui::HFont)p0, (const wchar_t *)(p1.get()), *p2, *p3);
     XB_CATCH(t, "IMatSystemSurface::GetTextSize")
     return 16;
 }
@@ -5469,7 +5469,7 @@ static uint32_t g2h_IMatSystemSurface_0_127(x86b_thread *t, void *) {
     xb::WStr p0(xb::arg(t, 0));
     auto p1 = (int32_t)(xb::arg(t, 1));
     XB_TRY
-        static_cast<::vgui::ISurface *>(self)->DrawUnicodeString(p0.get(), (vgui::FontDrawType_t)p1);
+        static_cast<::vgui::ISurface *>(self)->DrawUnicodeString((const wchar_t *)(p0.get()), (vgui::FontDrawType_t)p1);
     XB_CATCH(t, "IMatSystemSurface::DrawUnicodeString")
     return 8;
 }
@@ -5479,7 +5479,7 @@ static uint32_t g2h_IMatSystemSurface_0_128(x86b_thread *t, void *) {
     auto p0 = (uint32_t)(xb::arg(t, 0));
     xb::WStr p1(xb::arg(t, 1));
     XB_TRY
-        static_cast<::vgui::ISurface *>(self)->PrecacheFontCharacters((vgui::HFont)p0, p1.get());
+        static_cast<::vgui::ISurface *>(self)->PrecacheFontCharacters((vgui::HFont)p0, (const wchar_t *)(p1.get()));
     XB_CATCH(t, "IMatSystemSurface::PrecacheFontCharacters")
     return 8;
 }
@@ -7044,7 +7044,7 @@ const xb::IfaceInfo IF_IMaterial = {"IMaterial", 4, 1, kVT_IMaterial, make_host_
 // ==== IMaterialProxy (h2g) ========================================
 struct HP_IMaterialProxy final : public ::IMaterialProxy, public xb::HostProxy {
     explicit HP_IMaterialProxy(x86b_gptr g) : xb::HostProxy(g, &IF_IMaterialProxy) {}
-    ~HP_IMaterialProxy() override { host_proxy_destroyed(this, -6973817372460381185, 2590755382822736035); }
+    ~HP_IMaterialProxy() override { host_proxy_destroyed(this, -2008195794854862854, -4540189896652489007); }
     auto Init(IMaterial * a0, KeyValues * a1) -> bool override {
         xb::Call c(this, 0, 0, "IMaterialProxy::Init", false);
         c.u32(xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>(a0)), IF_IMaterial));

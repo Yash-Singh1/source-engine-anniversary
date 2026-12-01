@@ -1,6 +1,6 @@
-interfaces bridged: 168 (g2h 116, h2g 102)
-g2h: 3577 methods: auto 2785, heuristic 277, annotated 348, unsupported 121, dtor 46
-h2g: 1679 methods: auto 1446, heuristic 106, annotated 73, unsupported 51, host-only 3
+interfaces bridged: 169 (g2h 117, h2g 103)
+g2h: 3578 methods: auto 2787, heuristic 279, annotated 351, unsupported 115, dtor 46
+h2g: 1680 methods: auto 1448, heuristic 107, annotated 73, unsupported 49, host-only 3
 top unsupported reasons:
      54  mesh lock buffers need window storage
      10  CUtlBuffer with different layout: template CUtlMemory<unsigned char>

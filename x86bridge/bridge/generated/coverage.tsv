@@ -2858,7 +2858,7 @@ IPhysicsObjectPairHash	h2g	GetPairCountForObject(void *)	heuristic
 IPhysicsObjectPairHash	h2g	GetPairListForObject(void *, int, void **)	heuristic	
 IPhysicsPlayerController	g2h	~	dtor	guest destructor call is ignored
 IPhysicsPlayerController	g2h	Update(const Vector &, const Vector &, float, bool, IPhysicsObject *)	auto	
-IPhysicsPlayerController	g2h	SetEventHandler(IPhysicsPlayerControllerEvent *)	unsupported	param 0 handler (IPhysicsPlayerControllerEvent *): polymorphic IPhysicsPlayerControllerEvent is not bridged
+IPhysicsPlayerController	g2h	SetEventHandler(IPhysicsPlayerControllerEvent *)	auto	
 IPhysicsPlayerController	g2h	IsInContact()	auto	
 IPhysicsPlayerController	g2h	MaxSpeed(const Vector &)	auto	
 IPhysicsPlayerController	g2h	SetObject(IPhysicsObject *)	auto	
@@ -2874,7 +2874,7 @@ IPhysicsPlayerController	g2h	GetPushMassLimit()	auto
 IPhysicsPlayerController	g2h	GetPushSpeedLimit()	auto	
 IPhysicsPlayerController	g2h	WasFrozen()	auto	
 IPhysicsPlayerController	h2g	Update(const Vector &, const Vector &, float, bool, IPhysicsObject *)	auto	
-IPhysicsPlayerController	h2g	SetEventHandler(IPhysicsPlayerControllerEvent *)	unsupported	param 0 handler (IPhysicsPlayerControllerEvent *): polymorphic IPhysicsPlayerControllerEvent is not bridged
+IPhysicsPlayerController	h2g	SetEventHandler(IPhysicsPlayerControllerEvent *)	auto	
 IPhysicsPlayerController	h2g	IsInContact()	auto	
 IPhysicsPlayerController	h2g	MaxSpeed(const Vector &)	auto	
 IPhysicsPlayerController	h2g	SetObject(IPhysicsObject *)	auto	
@@ -2889,6 +2889,8 @@ IPhysicsPlayerController	h2g	SetPushSpeedLimit(float)	auto
 IPhysicsPlayerController	h2g	GetPushMassLimit()	auto	
 IPhysicsPlayerController	h2g	GetPushSpeedLimit()	auto	
 IPhysicsPlayerController	h2g	WasFrozen()	auto	
+IPhysicsPlayerControllerEvent	g2h	ShouldMoveTo(IPhysicsObject *, const Vector &)	auto	
+IPhysicsPlayerControllerEvent	h2g	ShouldMoveTo(IPhysicsObject *, const Vector &)	auto	
 IPhysicsShadowController	g2h	~	dtor	guest destructor call is ignored
 IPhysicsShadowController	g2h	Update(const Vector &, const QAngle &, float)	auto	
 IPhysicsShadowController	g2h	MaxSpeed(float, float)	auto	
@@ -3100,7 +3102,7 @@ IServerEngineTools	g2h	GetEntityData(const char *)	auto
 IServerEngineTools	g2h	PreSetupVisibilityAllTools()	auto	
 IServerEngineTools	g2h	InToolMode()	auto	
 IServerEntity	h2g	GetModelIndex() const	auto	
-IServerEntity	h2g	GetModelName() const	unsupported	FieldCopyConv cannot be a return value
+IServerEntity	h2g	GetModelName() const	heuristic	
 IServerEntity	h2g	SetModelIndex(int)	auto	
 IServerEntity	h2g	GetCollideable()	auto	
 IServerEntity	h2g	GetNetworkable()	auto	
@@ -4976,14 +4978,14 @@ vgui::IInputInternal	g2h	SetMouseCodeState(vgui::MouseCode, vgui::MouseCodeState
 vgui::IInputInternal	g2h	UpdateButtonState(const InputEvent_t &)	auto	
 vgui::ILocalize	g2h	AddFile(const char *, const char *, bool)	auto	
 vgui::ILocalize	g2h	RemoveAll()	auto	
-vgui::ILocalize	g2h	Find(const char *)	unsupported	return wchar_t *: returns a mutable wchar_t *
+vgui::ILocalize	g2h	Find(const char *)	heuristic	
 vgui::ILocalize	g2h	FindIndex(const char *)	heuristic	
 vgui::ILocalize	g2h	GetNameByIndex(StringIndex_t)	heuristic	
-vgui::ILocalize	g2h	GetValueByIndex(StringIndex_t)	unsupported	return wchar_t *: returns a mutable wchar_t *
+vgui::ILocalize	g2h	GetValueByIndex(StringIndex_t)	heuristic	
 vgui::ILocalize	g2h	GetFirstStringIndex()	heuristic	
 vgui::ILocalize	g2h	GetNextStringIndex(StringIndex_t)	heuristic	
-vgui::ILocalize	g2h	AddString(const char *, wchar_t *, const char *)	unsupported	param 1 unicodeString (wchar_t *): wchar_t * buffer without a size parameter needs an annotation
-vgui::ILocalize	g2h	SetValueByIndex(StringIndex_t, wchar_t *)	unsupported	param 1 newValue (wchar_t *): wchar_t * buffer without a size parameter needs an annotation
+vgui::ILocalize	g2h	AddString(const char *, wchar_t *, const char *)	annotated	
+vgui::ILocalize	g2h	SetValueByIndex(StringIndex_t, wchar_t *)	annotated	
 vgui::ILocalize	g2h	SaveToFile(const char *)	auto	
 vgui::ILocalize	g2h	GetLocalizationFileCount()	auto	
 vgui::ILocalize	g2h	GetLocalizationFileName(int)	auto	
@@ -5057,7 +5059,7 @@ vgui::IScheme	g2h	~	dtor	guest destructor call is ignored
 vgui::IScheme	g2h	GetResourceString(const char *)	auto	
 vgui::IScheme	g2h	GetBorder(const char *)	auto	
 vgui::IScheme	g2h	GetFont(const char *, bool)	annotated	
-vgui::IScheme	g2h	GetFontName(const vgui::HFont &)	unsupported	param 0 font (const vgui::HFont &): pointer to const vgui::HFont with different width
+vgui::IScheme	g2h	GetFontName(const vgui::HFont &)	annotated	
 vgui::IScheme	g2h	GetColor(const char *, Color)	auto	
 vgui::IScheme	g2h	GetBorderCount() const	auto	
 vgui::IScheme	g2h	GetBorderAtIndex(int)	auto	

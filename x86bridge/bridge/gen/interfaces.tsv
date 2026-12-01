@@ -126,4 +126,5 @@ IPhysicsCollisionSolver         h2g   -                                         
 IMotionEvent                    h2g   -                                                 C,S
 IPhysicsGameTrace               h2g   -                                                 C,S
 IVPhysicsKeyHandler             h2g   -                                                 C,S
+IPhysicsPlayerControllerEvent   h2g   -                                                 C,S
 IConsoleDisplayFunc             h2g   -                                                 C

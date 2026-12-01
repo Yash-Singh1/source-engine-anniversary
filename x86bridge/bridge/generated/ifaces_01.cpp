@@ -27,12 +27,11 @@ static uint32_t g2h_IClientEntity_0_1(x86b_thread *t, void *) {
 }
 static uint32_t g2h_IClientEntity_0_2(x86b_thread *t, void *) {
     auto *self = xb::self<::IClientEntity>(t, 0, "IClientEntity::GetRefEHandle", false);
-    if (!self) return xb::bad_this(t, "IClientEntity::GetRefEHandle", 4, xb::RET_SRET);
-    x86b_gptr sret = xb::arg(t, 0);
+    if (!self) return xb::bad_this(t, "IClientEntity::GetRefEHandle", 0, xb::RET_U32);
     XB_TRY
-        { uint32_t v_ = (uint32_t)((static_cast<::IHandleEntity *>(self)->GetRefEHandle()).ToInt()); xb::ret_u32(t, xb::ret_slot(&v_, 4)); }
+        { uint32_t v_ = (uint32_t)((static_cast<::IHandleEntity *>(self)->GetRefEHandle())).ToInt(); xb::ret_u32(t, xb::ret_slot(&v_, 4)); }
     XB_CATCH(t, "IClientEntity::GetRefEHandle")
-    return 4;
+    return 0;
 }
 static uint32_t g2h_IClientEntity_0_3(x86b_thread *t, void *) {
     auto *self = xb::self<::IClientEntity>(t, 0, "IClientEntity::GetCollideable", false);
@@ -743,7 +742,7 @@ static const xb::GuestSlot kSlots_IClientEntity_3[] = {
 static const xb::GuestVTable kVT_IClientEntity[] = {{0, 13, kSlots_IClientEntity_0}, {4, 45, kSlots_IClientEntity_1}, {8, 13, kSlots_IClientEntity_2}, {12, 5, kSlots_IClientEntity_3}};
 struct HP_IClientEntity final : public ::IClientEntity, public xb::HostProxy {
     explicit HP_IClientEntity(x86b_gptr g) : xb::HostProxy(g, &IF_IClientEntity) {}
-    ~HP_IClientEntity() override { host_proxy_destroyed(this, -4667974356803055617, -6344386277878230873); }
+    ~HP_IClientEntity() override { host_proxy_destroyed(this, -2008195794569650182, -4396072509553246511); }
     auto Release() -> void override {
         xb::Call c(this, 8, 1, "IClientEntity::Release", false);
         c.run(X86B_RET_NONE);
@@ -814,7 +813,7 @@ struct HP_IClientEntity final : public ::IClientEntity, public xb::HostProxy {
     auto SetRefEHandle(const CBaseHandle & a0) -> void override {
         xb::Call c(this, 0, 1, "IClientEntity::SetRefEHandle", false);
         x86b_gptr a0_g = (&a0) ? xb::Scratch::alloc(4, 4) : 0;
-        if (a0_g) *xb::gptr<uint32_t>(a0_g) = (uint32_t)((&a0))->ToInt();
+        if (a0_g) *xb::gptr<uint32_t>(a0_g) = (uint32_t)(*(&a0)).ToInt();
         c.u32(a0_g);
         c.run(X86B_RET_NONE);
     }
@@ -1201,14 +1200,14 @@ struct HP_IClientEntityList final : public ::IClientEntityList, public xb::HostP
     }
     auto GetClientNetworkableFromHandle(CBaseHandle a0) -> IClientNetworkable * override {
         xb::Call c(this, 0, 1, "IClientEntityList::GetClientNetworkableFromHandle", false);
-        c.u32((uint32_t)a0.ToInt());
+        c.u32((uint32_t)(a0).ToInt());
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
         return xb::to_host<::IClientNetworkable>(r.u32, IF_IClientNetworkable);
     }
     auto GetClientUnknownFromHandle(CBaseHandle a0) -> IClientUnknown * override {
         xb::Call c(this, 0, 2, "IClientEntityList::GetClientUnknownFromHandle", false);
-        c.u32((uint32_t)a0.ToInt());
+        c.u32((uint32_t)(a0).ToInt());
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
         return xb::to_host<::IClientUnknown>(r.u32, IF_IClientUnknown);
@@ -1222,7 +1221,7 @@ struct HP_IClientEntityList final : public ::IClientEntityList, public xb::HostP
     }
     auto GetClientEntityFromHandle(CBaseHandle a0) -> IClientEntity * override {
         xb::Call c(this, 0, 4, "IClientEntityList::GetClientEntityFromHandle", false);
-        c.u32((uint32_t)a0.ToInt());
+        c.u32((uint32_t)(a0).ToInt());
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
         return xb::to_host<::IClientEntity>(r.u32, IF_IClientEntity);
@@ -2312,7 +2311,7 @@ const xb::IfaceInfo IF_IClientThinkable = {"IClientThinkable", 4, 1, kVT_IClient
 // ==== IClientTools (h2g) ========================================
 struct HP_IClientTools final : public ::IClientTools, public xb::HostProxy {
     explicit HP_IClientTools(x86b_gptr g) : xb::HostProxy(g, &IF_IClientTools) {}
-    ~HP_IClientTools() override { host_proxy_destroyed(this, -6973817372460381185, 2590755382822736035); }
+    ~HP_IClientTools() override { host_proxy_destroyed(this, -2008195794854862854, -4540189896652489007); }
     auto AttachToEntity(EntitySearchResult a0) -> HTOOLHANDLE override {
         xb::Call c(this, 0, 1, "IClientTools::AttachToEntity", false);
         c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
@@ -2458,7 +2457,7 @@ struct HP_IClientTools final : public ::IClientTools, public xb::HostProxy {
     }
     auto CreateShadow(CBaseHandle a0, int a1) -> ClientShadowHandle_t override {
         xb::Call c(this, 0, 22, "IClientTools::CreateShadow", false);
-        c.u32((uint32_t)a0.ToInt());
+        c.u32((uint32_t)(a0).ToInt());
         c.u32((uint32_t)a1);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
@@ -2634,12 +2633,11 @@ static uint32_t g2h_IClientUnknown_0_1(x86b_thread *t, void *) {
 }
 static uint32_t g2h_IClientUnknown_0_2(x86b_thread *t, void *) {
     auto *self = xb::self<::IClientUnknown>(t, 0, "IClientUnknown::GetRefEHandle", false);
-    if (!self) return xb::bad_this(t, "IClientUnknown::GetRefEHandle", 4, xb::RET_SRET);
-    x86b_gptr sret = xb::arg(t, 0);
+    if (!self) return xb::bad_this(t, "IClientUnknown::GetRefEHandle", 0, xb::RET_U32);
     XB_TRY
-        { uint32_t v_ = (uint32_t)((static_cast<::IHandleEntity *>(self)->GetRefEHandle()).ToInt()); xb::ret_u32(t, xb::ret_slot(&v_, 4)); }
+        { uint32_t v_ = (uint32_t)((static_cast<::IHandleEntity *>(self)->GetRefEHandle())).ToInt(); xb::ret_u32(t, xb::ret_slot(&v_, 4)); }
     XB_CATCH(t, "IClientUnknown::GetRefEHandle")
-    return 4;
+    return 0;
 }
 static uint32_t g2h_IClientUnknown_0_3(x86b_thread *t, void *) {
     auto *self = xb::self<::IClientUnknown>(t, 0, "IClientUnknown::GetCollideable", false);
@@ -2703,7 +2701,7 @@ static const xb::GuestSlot kSlots_IClientUnknown_0[] = {
 static const xb::GuestVTable kVT_IClientUnknown[] = {{0, 9, kSlots_IClientUnknown_0}};
 struct HP_IClientUnknown final : public ::IClientUnknown, public xb::HostProxy {
     explicit HP_IClientUnknown(x86b_gptr g) : xb::HostProxy(g, &IF_IClientUnknown) {}
-    ~HP_IClientUnknown() override { host_proxy_destroyed(this, -4667974356803055617, -6344386277878230873); }
+    ~HP_IClientUnknown() override { host_proxy_destroyed(this, -2008195794569650182, -4396072509553246511); }
     auto GetCollideable() -> ICollideable * override {
         xb::Call c(this, 0, 3, "IClientUnknown::GetCollideable", false);
         x86b_value r = c.run(X86B_RET_U32);
@@ -2743,7 +2741,7 @@ struct HP_IClientUnknown final : public ::IClientUnknown, public xb::HostProxy {
     auto SetRefEHandle(const CBaseHandle & a0) -> void override {
         xb::Call c(this, 0, 1, "IClientUnknown::SetRefEHandle", false);
         x86b_gptr a0_g = (&a0) ? xb::Scratch::alloc(4, 4) : 0;
-        if (a0_g) *xb::gptr<uint32_t>(a0_g) = (uint32_t)((&a0))->ToInt();
+        if (a0_g) *xb::gptr<uint32_t>(a0_g) = (uint32_t)(*(&a0)).ToInt();
         c.u32(a0_g);
         c.run(X86B_RET_NONE);
     }
@@ -2765,7 +2763,7 @@ const xb::IfaceInfo IF_IClientUnknown = {"IClientUnknown", 4, 1, kVT_IClientUnkn
 // ==== IClientVirtualReality (h2g) ========================================
 struct HP_IClientVirtualReality final : public ::IClientVirtualReality, public xb::HostProxy {
     explicit HP_IClientVirtualReality(x86b_gptr g) : xb::HostProxy(g, &IF_IClientVirtualReality) {}
-    ~HP_IClientVirtualReality() override { host_proxy_destroyed(this, -6973817372460381185, 2446640194746880163); }
+    ~HP_IClientVirtualReality() override { host_proxy_destroyed(this, -2008195794854862854, -4540189896652493103); }
     auto Connect(CreateInterfaceFn a0) -> bool override {
         xb::Call c(this, 0, 0, "IClientVirtualReality::Connect", false);
         c.u32(xb::factory_to_guest((xb::CreateFn)a0));
@@ -3234,7 +3232,7 @@ static const xb::GuestSlot kSlots_ICollisionQuery_0[] = {
 static const xb::GuestVTable kVT_ICollisionQuery[] = {{0, 8, kSlots_ICollisionQuery_0}};
 struct HP_ICollisionQuery final : public ::ICollisionQuery, public xb::HostProxy {
     explicit HP_ICollisionQuery(x86b_gptr g) : xb::HostProxy(g, &IF_ICollisionQuery) {}
-    ~HP_ICollisionQuery() override { host_proxy_destroyed(this, -56287298987257857, -3247081187929177); }
+    ~HP_ICollisionQuery() override { host_proxy_destroyed(this, -2008193595407917061, -4324014776997904431); }
     auto ConvexCount() -> int override {
         xb::Call c(this, 0, 1, "ICollisionQuery::ConvexCount", false);
         x86b_value r = c.run(X86B_RET_U32);

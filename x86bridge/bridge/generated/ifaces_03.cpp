@@ -1464,7 +1464,7 @@ const xb::IfaceInfo IF_IG15 = {"IG15", 4, 1, kVT_IG15, nullptr, nullptr, 0, null
 // ==== IGameClientExports (h2g) ========================================
 struct HP_IGameClientExports final : public ::IGameClientExports, public xb::HostProxy {
     explicit HP_IGameClientExports(x86b_gptr g) : xb::HostProxy(g, &IF_IGameClientExports) {}
-    ~HP_IGameClientExports() override { host_proxy_destroyed(this, -6973817372460381185, 2446640194746880163); }
+    ~HP_IGameClientExports() override { host_proxy_destroyed(this, -2008195794854862854, -4540189896652493103); }
     auto IsPlayerGameVoiceMuted(int a0) -> bool override {
         xb::Call c(this, 0, 1, "IGameClientExports::IsPlayerGameVoiceMuted", false);
         c.u32((uint32_t)a0);
@@ -1655,7 +1655,7 @@ static const xb::GuestSlot kSlots_IGameEvent_0[] = {
 static const xb::GuestVTable kVT_IGameEvent[] = {{0, 13, kSlots_IGameEvent_0}};
 struct HP_IGameEvent final : public ::IGameEvent, public xb::HostProxy {
     explicit HP_IGameEvent(x86b_gptr g) : xb::HostProxy(g, &IF_IGameEvent) {}
-    ~HP_IGameEvent() override { host_proxy_destroyed(this, -56288329779441665, -3317450502532185); }
+    ~HP_IGameEvent() override { host_proxy_destroyed(this, -2008193595542134790, -4324014914441052207); }
     auto GetName() const -> const char * override {
         xb::Call c(this, 0, 1, "IGameEvent::GetName", false);
         x86b_value r = c.run(X86B_RET_U32);
@@ -1746,7 +1746,7 @@ const xb::IfaceInfo IF_IGameEvent = {"IGameEvent", 4, 1, kVT_IGameEvent, make_ho
 // ==== IGameEventListener2 (h2g) ========================================
 struct HP_IGameEventListener2 final : public ::IGameEventListener2, public xb::HostProxy {
     explicit HP_IGameEventListener2(x86b_gptr g) : xb::HostProxy(g, &IF_IGameEventListener2) {}
-    ~HP_IGameEventListener2() override { host_proxy_destroyed(this, -4667974356803055617, -6344386277878230873); }
+    ~HP_IGameEventListener2() override { host_proxy_destroyed(this, -2008195794569650182, -4324014915515318575); }
     auto FireGameEvent(IGameEvent * a0) -> void override {
         xb::Call c(this, 0, 1, "IGameEventListener2::FireGameEvent", false);
         c.u32(xb::to_guest(const_cast<::IGameEvent *>(static_cast<const ::IGameEvent *>(a0)), IF_IGameEvent));
@@ -2376,7 +2376,7 @@ const xb::IfaceInfo IF_IGameUIFuncs = {"IGameUIFuncs", 4, 1, kVT_IGameUIFuncs, n
 // ==== IHLTVDirector (h2g) ========================================
 struct HP_IHLTVDirector final : public ::IHLTVDirector, public xb::HostProxy {
     explicit HP_IHLTVDirector(x86b_gptr g) : xb::HostProxy(g, &IF_IHLTVDirector) {}
-    ~HP_IHLTVDirector() override { host_proxy_destroyed(this, -6973817372460381185, 2878985758974447783); }
+    ~HP_IHLTVDirector() override { host_proxy_destroyed(this, -2008195794586427398, -4540187697629233455); }
     auto IsActive() -> bool override {
         xb::Call c(this, 0, 1, "IHLTVDirector::IsActive", false);
         x86b_value r = c.run(X86B_RET_U32);
@@ -2444,12 +2444,11 @@ static uint32_t g2h_IHandleEntity_0_1(x86b_thread *t, void *) {
 }
 static uint32_t g2h_IHandleEntity_0_2(x86b_thread *t, void *) {
     auto *self = xb::self<::IHandleEntity>(t, 0, "IHandleEntity::GetRefEHandle", false);
-    if (!self) return xb::bad_this(t, "IHandleEntity::GetRefEHandle", 4, xb::RET_SRET);
-    x86b_gptr sret = xb::arg(t, 0);
+    if (!self) return xb::bad_this(t, "IHandleEntity::GetRefEHandle", 0, xb::RET_U32);
     XB_TRY
-        { uint32_t v_ = (uint32_t)((static_cast<::IHandleEntity *>(self)->GetRefEHandle()).ToInt()); xb::ret_u32(t, xb::ret_slot(&v_, 4)); }
+        { uint32_t v_ = (uint32_t)((static_cast<::IHandleEntity *>(self)->GetRefEHandle())).ToInt(); xb::ret_u32(t, xb::ret_slot(&v_, 4)); }
     XB_CATCH(t, "IHandleEntity::GetRefEHandle")
-    return 4;
+    return 0;
 }
 static const xb::GuestSlot kSlots_IHandleEntity_0[] = {
     {xb::g2h_unsupported, &u_IHandleEntity_0_0, "IHandleEntity::~"},
@@ -2459,11 +2458,11 @@ static const xb::GuestSlot kSlots_IHandleEntity_0[] = {
 static const xb::GuestVTable kVT_IHandleEntity[] = {{0, 3, kSlots_IHandleEntity_0}};
 struct HP_IHandleEntity final : public ::IHandleEntity, public xb::HostProxy {
     explicit HP_IHandleEntity(x86b_gptr g) : xb::HostProxy(g, &IF_IHandleEntity) {}
-    ~HP_IHandleEntity() override { host_proxy_destroyed(this, -4667974356803055617, -6344386277878230873); }
+    ~HP_IHandleEntity() override { host_proxy_destroyed(this, -2008195794569650182, -4396072509553246511); }
     auto SetRefEHandle(const CBaseHandle & a0) -> void override {
         xb::Call c(this, 0, 1, "IHandleEntity::SetRefEHandle", false);
         x86b_gptr a0_g = (&a0) ? xb::Scratch::alloc(4, 4) : 0;
-        if (a0_g) *xb::gptr<uint32_t>(a0_g) = (uint32_t)((&a0))->ToInt();
+        if (a0_g) *xb::gptr<uint32_t>(a0_g) = (uint32_t)(*(&a0)).ToInt();
         c.u32(a0_g);
         c.run(X86B_RET_NONE);
     }
@@ -2827,7 +2826,7 @@ static const xb::GuestSlot kSlots_IIndexBuffer_0[] = {
 static const xb::GuestVTable kVT_IIndexBuffer[] = {{0, 13, kSlots_IIndexBuffer_0}};
 struct HP_IIndexBuffer final : public ::IIndexBuffer, public xb::HostProxy {
     explicit HP_IIndexBuffer(x86b_gptr g) : xb::HostProxy(g, &IF_IIndexBuffer) {}
-    ~HP_IIndexBuffer() override { host_proxy_destroyed(this, 4395515984903377350, 3453171060053672321); }
+    ~HP_IIndexBuffer() override { host_proxy_destroyed(this, 7287756585162386392, 512866614797680361); }
     auto IndexCount() const -> int override {
         xb::Call c(this, 0, 1, "IIndexBuffer::IndexCount", false);
         x86b_value r = c.run(X86B_RET_U32);
