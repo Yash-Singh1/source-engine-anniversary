@@ -71,6 +71,7 @@ projects={
 		'materialsystem/shaderapidx9',
 		'materialsystem/shaderlib',
 		'materialsystem/stdshaders',
+		'materialsystem/stdshaders_mapbase',
 		'mathlib',
 		'particles',
 		'scenefilecache',
@@ -654,6 +655,14 @@ def build(bld):
 	elif bld.env.DEDICATED:
 		bld.add_subproject(projects['dedicated'])
 	else:
+		# A tree configured before a project was added builds without it until reconfigured.
+		if not bld.all_envs:
+			bld.load_envs()
+		for prj in ['materialsystem/stdshaders_mapbase']:
+			if prj not in bld.all_envs and prj in projects['game']:
+				Logs.warn('%s: not configured in this tree; run waf configure to build it' % prj)
+				projects['game'].remove(prj)
+
 		if bld.env.TOGLES:
 			projects['game'] += ['togles']
 		elif bld.env.GL:
