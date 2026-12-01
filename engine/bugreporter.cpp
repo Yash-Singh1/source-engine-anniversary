@@ -1857,7 +1857,7 @@ void CBugUIPanel::OnSubmit()
 	if ( cl.IsActive() && g_ServerGlobalVariables.mapversion != 0 && host_state.worldmodel )
 	{
 		// Note, this won't work in multiplayer, oh well...
-		extern CGlobalVars g_ServerGlobalVariables;
+		extern CGlobalVars &g_ServerGlobalVariables;
 		char misc2[ 256 ];
 
 		long mapfiletime = g_pFileSystem->GetFileTime( modelloader->GetName( host_state.worldmodel ), "GAME" );

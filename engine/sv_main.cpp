@@ -73,6 +73,8 @@
 #include "host_state.h"
 #include "voice.h"
 
+#include "tier0/gref.h"
+
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 #include "tier0/memalloc.h"
@@ -98,7 +100,8 @@ extern ConVar sv_sendtables;
 
 CGameServer	sv;
 
-CGlobalVars g_ServerGlobalVariables( false );
+// In the guest window: 32-bit mod code reads it inline (globalvars_base.h).
+CGlobalVars &g_ServerGlobalVariables = *WindowNew<CGlobalVars>( false );
 
 static int	current_skill;
 
@@ -1659,11 +1662,14 @@ void CGameServer::UpdateHibernationState()
 void CGameServer::FinishRestore()
 {
 #ifndef SWDS
-	CSaveRestoreData currentLevelData;
 	char			name[MAX_OSPATH];
 
 	if ( !m_bLoadgame )
 		return;
+
+	// gpGlobals->pSaveData refers to it, so it lives in the guest window.
+	CWindowScoped<CSaveRestoreData> levelDataScope;
+	CSaveRestoreData &currentLevelData = *levelDataScope;
 
 	g_ServerGlobalVariables.pSaveData = &currentLevelData;
 	// Build the adjacent map list
@@ -2204,7 +2210,18 @@ bool SV_ActivateServer()
 
 static void SV_AllocateEdicts()
 {
-	sv.edicts = (edict_t *)Hunk_AllocName( sv.max_edicts*sizeof(edict_t), "edicts" );
+	// Mod code reaches edicts by pointer and indexes them with the i386 stride,
+	// and so do the change accessors: both live in the guest window. The arrays
+	// last until the next server spawn, as the hunk allocations they replace.
+	static edict_t *s_pEdicts;
+	static IChangeInfoAccessor *s_pChangeInfo;
+	GuestWindow_Free( s_pEdicts );
+	GuestWindow_Free( s_pChangeInfo );
+	s_pEdicts = (edict_t *)GuestWindow_Alloc( sv.max_edicts*sizeof(edict_t) );
+	s_pChangeInfo = (IChangeInfoAccessor *)GuestWindow_Alloc( sv.max_edicts * sizeof( IChangeInfoAccessor ) );
+	if ( !s_pEdicts || !s_pChangeInfo )
+		Sys_Error( "Cannot allocate %d edicts in the guest window", sv.max_edicts );
+	sv.edicts = s_pEdicts;
 
 	COMPILE_TIME_ASSERT( MAX_EDICT_BITS+1 <= 8*sizeof(sv.edicts[0].m_EdictIndex) );
 
@@ -2215,7 +2232,7 @@ static void SV_AllocateEdicts()
 		sv.edicts[i].m_EdictIndex = i;
 	}
 
-	sv.edictchangeinfo = (IChangeInfoAccessor *)Hunk_AllocName( sv.max_edicts * sizeof( IChangeInfoAccessor ), "edictchangeinfo" );
+	sv.edictchangeinfo = s_pChangeInfo;
 }
 
 #include "tier0/memdbgon.h"

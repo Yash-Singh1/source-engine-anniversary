@@ -33,11 +33,17 @@ one of:
   guest-engine build, so the layout there is unchanged.
 - `gstr`: a `gref<const char>` whose text lives in the window. Assigning a host
   string interns a copy in the window string pool.
-- *host side table*: the i386 slot holds the value the mod expects (a guest
+- `hostslot<T>`: the i386 slot holds the value the mod expects (a guest
   pointer to a guest object, or 0), and the native pointer the engine needs
-  lives in a parallel host array indexed by the record's position. Used where
-  the pointee is a native C++ object that cannot live in the window (entities,
-  networkables, vtables).
+  lives in the slot's *host shadow*: tier0 maps one 16-byte entry per 4-byte
+  guest slot at `g_pGuestWindowShadow[g / 4]` (16 GiB of address space, backed
+  only where written), holding the native pointer and the slot value it belongs
+  to. A native write stores the pointer there and the marker 1 in the slot. When
+  mod code has written a guest object inline, the first read calls
+  `GuestWindow_Resolve(guest, type)`, which the adapter lane implements
+  (`GuestWindow_SetResolver`) to return its native proxy, and caches the
+  answer. Used where the pointee is a native C++ object that cannot live in the
+  window (entities, networkables). A `hostslot` must itself be in the window.
 
 Reference types, window allocation and window statics are in
 `public/tier0/guestwindow.h` and `public/tier0/gref.h`. Every converted type has
@@ -48,12 +54,12 @@ numbers in this file, and compiled in both the arm64 and i386 builds.
 
 | Type | i386 size | Kind | Status |
 | --- | ---: | --- | --- |
-| `CGlobalVarsBase`, `CGlobalVars` | 60, 88 | E | in progress |
-| `string_t` (fields of shared records) | 4 | E/M | `gstr` in shared records; game `string_t` unchanged |
-| `ConCommandBase`, `ConVar`, `ConCommand` | 24, 72, 36 | E and M | in progress (window body) |
+| `CGlobalVarsBase`, `CGlobalVars` | 60, 88 | E | **converted** |
+| `string_t` (fields of shared records) | 4 | E/M | **`gstring_t`** in shared records; game `string_t` unchanged |
+| `ConCommandBase`, `ConVar`, `ConCommand` | 24, 72, 36 | E and M | **converted** (window body) |
 | `CCommand` | 1288 | C (engine-built, mod-read) | planned |
-| `CBaseEdict`, `edict_t`, edict array | 16, 20 | E | planned |
-| `CSharedEdictChangeInfo`, `IChangeInfoAccessor` | 4004, 4 | E | planned (layout already identical; storage move only) |
+| `CBaseEdict`, `edict_t`, edict array | 16, 20 | E | **converted** (`hostslot` pointers) |
+| `CSharedEdictChangeInfo`, `IChangeInfoAccessor` | 4004, 4 | E | **moved to the window** (layout already identical) |
 | `PVSInfo_t` | 32 | M | planned |
 | `CCheckTransmitInfo` | 8504 | E | planned |
 | `bf_write`, `bf_read` | 24, 24 | E and C | planned |
@@ -103,13 +109,17 @@ DLLs keep `gpGlobals` and read `curtime`, `frametime`, `tickcount`,
 | 76–79 | `bMapLoadFailed`, `deathmatch`, `coop`, `teamplay` | bool | | |
 | 80, 84 | `maxEntities`, `serverCount` | int | | |
 
-Allocation: both objects are window statics (`CWindowStatic<CGlobalVars>`), so
-the engine keeps its existing names and `&g_ServerGlobalVariables` is a window
-address. `pSaveData` points at a `CSaveRestoreData` the mod allocated through
-`IServerGameDLL::SaveInit`, so in a bridged game it is a guest address and in a
-native game a window address (native `SaveInit` allocates its save data with the
-window allocator). Native game code reading `gpGlobals->mapname` gets a
-`string_t` back through `gstr`'s conversion; assigning a `string_t` interns it.
+Done (`public/globalvars_base.h`, `public/edict.h`, `I386_LAYOUT_CHECK` blocks
+next to each class). The engine's two objects are references to window objects,
+`CGlobalVars &g_ServerGlobalVariables = *WindowNew<CGlobalVars>( false )`, so
+existing code keeps its names and `&g_ServerGlobalVariables` is a window
+address. `pSaveData` is a `gref<CSaveRestoreData>`. Save data comes from the
+engine's `SaveAllocMemory`, which now carves a 32 MiB window block instead of a
+`CMemoryStack`, or from the mod's `SaveInit` (guest memory); the engine's two
+stack `currentLevelData` records became `CWindowScoped<CSaveRestoreData>`.
+`mapname` and `startspot` are `gstring_t`: four bytes, converting to and from
+`string_t`; assigning interns a window copy of the text (`GuestWindow_String`).
+In client builds, which use `NO_STRING_T`, `gstring_t` is `gstr`.
 
 ### string_t: 4 bytes
 
@@ -160,9 +170,10 @@ A native C++ object cannot carry a 4-byte vptr, so the record is split:
   body. `m_pParent` and `m_pNext` are kept as native pointers too, for virtual
   dispatch, and every write updates both.
 - Engine bodies are allocated from the window when the object is constructed,
-  including statically declared ConVars. A 16-byte header in front of each body
-  holds the native object's address and a tag, so a guest address that comes
-  back (from `m_pParent`, or from an adapter) maps to its native object. The
+  including statically declared ConVars (tier0 reserves the window on first
+  use). A 16-byte prefix in front of each body holds the native object's address
+  and a tag; `ConCommandBase::FromBody` maps an engine body back to its native
+  object and returns NULL for anything outside tier0's arena (mod objects). The
   body's two vptr slots hold guest vftables that the adapter lane supplies per
   class (`SetGuestVTables`); until then they hold 0 and the mod cannot call
   virtuals on engine cvars.
@@ -174,7 +185,16 @@ A native C++ object cannot carry a 4-byte vptr, so the record is split:
   the native object. A guest callback on a guest ConVar stays in the guest body
   and is called through the adapter lane.
 - `m_pszString` points at a window buffer, reallocated with the window allocator
-  when the value grows.
+  when the value grows. A destructor frees it only for a body the engine owns.
+
+Done (`public/tier1/convar.h`, `tier1/convar.cpp`, `vstdlib/cvar.cpp`). Code
+reaches the fields through `Base()` and `Var()` (the body's field groups), the
+links through `GetNext()`/`SetNext()` and `Parent()`/`SetParent()`, which keep
+the native pointer and the body reference in step, and the native change
+callback through `ChangeCallback()`. In the 32-bit build the field groups are
+ordinary members, so the object keeps the SDK layout and `gref` is a pointer.
+The `ConCommand` callback unions stay native in the 64-bit build; its body has
+12 zero bytes there, which only matter for the mod's own commands.
 
 ### CCommand: 1288 bytes
 
@@ -207,16 +227,17 @@ stride.
 | 12 | `m_pUnk` | 32-bit slot; host side table |
 | 16 | `freetime` | unchanged |
 
-Plan: `sv.edicts` is allocated from the window with the i386 stride. The two
-pointer slots hold what the mod expects: guest addresses of the mod's
-`IServerNetworkable` and `IServerUnknown` subobjects in a bridged game, and 0 in
-a native game. The native pointers the engine uses (the native game's objects,
-or the adapter lane's native proxies for guest entities) live in a host array
-`sv.edictsHost[i]` indexed by edict number. `GetNetworkable()`, `GetUnknown()`,
-`GetIServerEntity()`, `SetEdict()` and `ClearFreeFlag()` become out-of-line
-accessors through that table; `SetEdict` with a guest object records both. The
-`edict_t *` values themselves are window addresses, valid as guest pointers
-unchanged.
+Done (`public/edict.h`, `engine/sv_main.cpp`, `engine/pr_edict.cpp`,
+`engine/vengineserver_impl.cpp`). `m_pNetworkable` and `m_pUnk` are
+`hostslot<IServerNetworkable>` and `hostslot<IServerUnknown>`, so `edict_t` is
+20 bytes again and the inline accessors keep their source: a native game's
+`SetEdict` and `edict()->m_pNetworkable = ...` store native pointers in the
+shadows, and in a bridged game the mod's inline writes store its own guest
+objects, which the engine resolves to the adapter lane's proxies on first read.
+`SV_AllocateEdicts` allocates the edict array and the `IChangeInfoAccessor`
+array from the window (freed at the next spawn, like the hunk allocations they
+replace), so every `edict_t *` is a valid guest pointer as is.
+`g_SharedEdictChangeInfo` is a window object.
 
 ### CSharedEdictChangeInfo, IChangeInfoAccessor: 4004, 4 bytes
 
@@ -224,7 +245,7 @@ unchanged.
 `g_SharedEdictChangeInfo`, and `GetChangeAccessor(edict)` returns a pointer into
 the engine's accessor array. The mod's `CBaseEdict::StateChanged` code updates
 both inline. The layouts are already identical on both ABIs (only `unsigned
-short` fields). Plan: allocate both as window statics. No field changes.
+short` fields). Done: both are window allocations (see the edict array above).
 
 ### CCheckTransmitInfo: 8504 bytes
 
@@ -559,7 +580,18 @@ missed.
   lookup and raw `CreateInterface` entry points described in
   [../host/NOTES.md](../host/NOTES.md). The adapter lane plugs its factory
   adapter in with `x86bh_set_factory_adapter`.
-- Guest vftables for engine bodies: each converted class with mod-visible
-  virtuals (`ConCommandBase`, `ConVar` and its `IConVar` base, `ConCommand`)
-  takes two guest vftable addresses from the adapter lane through
-  `ConCommandBase::SetGuestVTables`.
+- Guest vftables for engine bodies: bodies of `ConCommandBase`, `ConVar` (with
+  its `IConVar` base at 24) and `ConCommand` start with 0 in their vptr slots.
+  The adapter lane fills them per object with
+  `ConCommandBase::SetGuestVTables(vftable, iconvar_vftable)`: once for every
+  registered command when it attaches (walk `ICvar::GetCommands()`), and in its
+  `RegisterConCommand` path afterwards. Its thunks map a body back with
+  `ConCommandBase::FromBody`.
+- `GuestWindow_SetResolver(fn)` (tier0): the adapter lane's mapping from a guest
+  object written into a `hostslot` (`edict_t::m_pUnk`, `m_pNetworkable`) to its
+  native proxy. The type argument is the reading slot's `__PRETTY_FUNCTION__`,
+  which names the pointee after `T = `. `hostslot<T>::SetGuest(guest, native)`
+  stores both at once when the adapter already knows them.
+- Mod ConVars and ConCommands registered with the engine: the adapter's native
+  proxy calls `AttachBody(guest object)` so the engine reads and writes the
+  mod's own record, including `m_pParent` links across client and server.

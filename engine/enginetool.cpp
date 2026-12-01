@@ -41,7 +41,7 @@
 // External variables and APIs needed
 extern CSysModule *g_GameDLL;
 extern ConVar host_timescale;
-extern	CGlobalVars g_ServerGlobalVariables;
+extern	CGlobalVars &g_ServerGlobalVariables;
 void SV_ForceSend();
 CreateInterfaceFn ClientDLL_GetFactory( void );
 extern CNetworkStringTableContainer *networkStringTableContainerServer;

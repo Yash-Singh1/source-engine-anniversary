@@ -21,6 +21,7 @@
 #include "tier1/utlvector.h"
 #include "tier1/utlstring.h"
 #include "icvar.h"
+#include "tier0/gref.h"
 
 #ifdef _WIN32
 #define FORCEINLINE_CVAR FORCEINLINE
@@ -39,6 +40,74 @@ class CCommand;
 class ConCommand;
 class ConCommandBase;
 struct characterset_t;
+
+
+//-----------------------------------------------------------------------------
+// What 32-bit mod code sees of a command or variable.
+//
+// A mod's inline tier1 code reads engine cvars directly (GetFloat reads
+// m_pParent->m_fValue, GetNext walks m_pNext, ...), and the engine links the
+// mod's own ConVar objects into its list. So everything a mod can see lives in
+// a body with the i386 layout: in the 64-bit build a separate record in the
+// guest window, owned by the native object, or the mod's own object; in the
+// 32-bit build the object itself. See x86bridge/docs/native-abi-layouts.md.
+//-----------------------------------------------------------------------------
+#ifdef GUESTWINDOW_REFS
+struct ConCommandBaseBody;
+struct ConVarBody;
+struct ConCommandBody;
+typedef uint32 ConVarBodyCallback;		// a guest function address; 0 in engine bodies
+#define CONCOMMAND_BODY_SIZE( type ) sizeof( type )
+#else
+typedef ConCommandBase ConCommandBaseBody;
+typedef ConVar ConVarBody;
+typedef ConCommand ConCommandBody;
+typedef void ( *ConVarBodyCallback )( IConVar *var, const char *pOldValue, float flOldValue );
+#define CONCOMMAND_BODY_SIZE( type ) ( (size_t)0 )
+#endif
+
+struct ConCommandBaseFields
+{
+	gref<ConCommandBaseBody>	m_pNext;
+	bool						m_bRegistered;
+	gstr						m_pszName;
+	gstr						m_pszHelpString;
+	int							m_nFlags;
+};
+
+struct ConVarFields
+{
+	gref<ConVarBody>			m_pParent;
+	gstr						m_pszDefaultValue;
+	gref<char>					m_pszString;	// GuestWindow_Alloc
+	int							m_StringLength;
+	float						m_fValue;
+	int							m_nValue;
+	bool						m_bHasMin;
+	float						m_fMinVal;
+	bool						m_bHasMax;
+	float						m_fMaxVal;
+	ConVarBodyCallback			m_fnChangeCallback;
+};
+
+#ifdef GUESTWINDOW_REFS
+struct ConCommandBaseBody
+{
+	uint32						m_GuestVTable;	// guest vftable from the adapter lane, or 0
+	ConCommandBaseFields		m_Base;
+};
+
+struct ConVarBody : ConCommandBaseBody
+{
+	uint32						m_GuestVTableIConVar;
+	ConVarFields				m_Var;
+};
+
+struct ConCommandBody : ConCommandBaseBody
+{
+	uint32						m_GuestCallbacks[3];	// callback unions and flag bits; 0 in engine bodies
+};
+#endif
 
 
 
@@ -106,6 +175,8 @@ class ConCommandBase
 
 	// FIXME: Remove when ConVar changes are done
 	friend class CDefaultCvar;
+	I386_LAYOUT_FRIEND( ConCommandBody );
+	I386_LAYOUT_FRIEND( ConVarBody );
 
 public:
 								ConCommandBase( void );
@@ -136,7 +207,26 @@ public:
 	// Returns the DLL identifier
 	virtual CVarDLLIdentifier_t	GetDLLIdentifier() const;
 
+	// The record 32-bit mod code sees; in the 32-bit build, this object.
+	ConCommandBaseBody			*GetBody() const;
+#ifdef GUESTWINDOW_REFS
+	// Use a body the mod owns (its own ConVar or ConCommand object) instead of
+	// this object's window body. The body must outlive this object.
+	void						AttachBody( ConCommandBaseBody *pBody );
+	// The guest vftables the adapter lane supplies for this object's body.
+	void						SetGuestVTables( uint32 nVTable, uint32 nSecondVTable = 0 );
+	// The native object of a body allocated by the engine, or NULL.
+	static ConCommandBase		*FromBody( const ConCommandBaseBody *pBody );
+#endif
+
 protected:
+	explicit					ConCommandBase( size_t nBodySize );
+	ConCommandBaseFields		&Base()			{ return GetBody()->m_Base; }
+	const ConCommandBaseFields	&Base() const	{ return GetBody()->m_Base; }
+	void						SetNext( ConCommandBase *pNext );
+	// False when the body belongs to the mod (AttachBody).
+	bool						OwnsBody() const;
+
 	virtual void				Create( const char *pName, const char *pHelpString = 0, 
 									int flags = 0 );
 
@@ -148,21 +238,18 @@ protected:
 	char						*CopyString( const char *from );
 
 private:
-	// Next ConVar in chain
-	// Prior to register, it points to the next convar in the DLL.
-	// Once registered, though, m_pNext is reset to point to the next
-	// convar in the global list
-	ConCommandBase				*m_pNext;
+	void						AllocBody( size_t nBodySize );
 
-	// Has the cvar been added to the global list?
-	bool						m_bRegistered;
-
-	// Static data
-	const char 					*m_pszName;
-	const char 					*m_pszHelpString;
-	
-	// ConVar flags
-	int							m_nFlags;
+	// Base() holds: the next ConVar in the chain (before registration the
+	// module's list of the commands it defines, afterwards the global list),
+	// whether it is registered, its name, help text and flags.
+#ifdef GUESTWINDOW_REFS
+	ConCommandBaseBody			*m_pBody;
+	ConCommandBase				*m_pNextNative;	// Base().m_pNext refers to its body
+	bool						m_bOwnsBody;
+#else
+	ConCommandBaseFields		m_Base;
+#endif
 
 protected:
 	// ConVars add themselves to this list for the executable. 
@@ -261,6 +348,7 @@ inline const char *CCommand::operator[]( int nIndex ) const
 class ConCommand : public ConCommandBase
 {
 friend class CCvar;
+I386_LAYOUT_FRIEND( ConCommandBody );
 
 public:
 	typedef ConCommandBase BaseClass;
@@ -386,34 +474,29 @@ private:
 
 	// Used internally by OneTimeInit to initialize.
 	virtual void				Init();
-	int GetFlags() { return m_pParent->m_nFlags; }
+	int GetFlags() { return Parent()->Base().m_nFlags; }
+
+	I386_LAYOUT_FRIEND( ConVarBody );
+
+	// Var() holds the parent (this, or the original declaration of a ConVar
+	// defined in several modules; the parent is always a root), the default
+	// value, the value as a string, float and int, the limits, and in the
+	// 32-bit build the change callback.
+	ConVarFields				&Var()			{ return static_cast<ConVarBody *>( GetBody() )->m_Var; }
+	const ConVarFields			&Var() const	{ return static_cast<ConVarBody *>( GetBody() )->m_Var; }
+	ConVar						*Parent() const;
+	void						SetParent( ConVar *pParent );
+	FnChangeCallback_t			&ChangeCallback();
+	FnChangeCallback_t			ChangeCallback() const { return const_cast<ConVar *>( this )->ChangeCallback(); }
+
+#ifdef GUESTWINDOW_REFS
 private:
-
-	// This either points to "this" or it points to the original declaration of a ConVar.
-	// This allows ConVars to exist in separate modules, and they all use the first one to be declared.
-	// m_pParent->m_pParent must equal m_pParent (ie: m_pParent must be the root, or original, ConVar).
-	ConVar						*m_pParent;
-
-	// Static data
-	const char					*m_pszDefaultValue;
-	
-	// Value
-	// Dynamically allocated
-	char						*m_pszString;
-	int							m_StringLength;
-
-	// Values
-	float						m_fValue;
-	int							m_nValue;
-
-	// Min/Max values
-	bool						m_bHasMin;
-	float						m_fMinVal;
-	bool						m_bHasMax;
-	float						m_fMaxVal;
-	
-	// Call this function when ConVar changes
-	FnChangeCallback_t			m_fnChangeCallback;
+	ConVar						*m_pParentNative;		// Var().m_pParent refers to its body
+	FnChangeCallback_t			m_fnChangeCallbackNative;
+#else
+private:
+	ConVarFields				m_Var;
+#endif
 };
 
 
@@ -421,9 +504,67 @@ private:
 // Purpose: Return ConVar value as a float
 // Output : float
 //-----------------------------------------------------------------------------
+inline ConCommandBaseBody *ConCommandBase::GetBody() const
+{
+#ifdef GUESTWINDOW_REFS
+	return m_pBody;
+#else
+	return const_cast<ConCommandBase *>( this );
+#endif
+}
+
+// The i386 layout of the bodies (x86bridge/docs/native-abi-layouts.md).
+I386_LAYOUT_CHECK( ConVarBody )
+{
+	I386_LAYOUT_SIZE( ConCommandBaseFields, 20 );
+	I386_LAYOUT_SIZE( ConVarFields, 44 );
+	I386_LAYOUT_OFFSET( ConCommandBaseBody, m_Base, 4 );
+	I386_LAYOUT_OFFSET( ConCommandBaseBody, m_Base.m_pNext, 4 );
+	I386_LAYOUT_OFFSET( ConCommandBaseBody, m_Base.m_bRegistered, 8 );
+	I386_LAYOUT_OFFSET( ConCommandBaseBody, m_Base.m_pszName, 12 );
+	I386_LAYOUT_OFFSET( ConCommandBaseBody, m_Base.m_pszHelpString, 16 );
+	I386_LAYOUT_OFFSET( ConCommandBaseBody, m_Base.m_nFlags, 20 );
+	I386_LAYOUT_SIZE( ConVarBody, 72 );
+	I386_LAYOUT_OFFSET( ConVarBody, m_Var, 28 );
+	I386_LAYOUT_OFFSET( ConVarBody, m_Var.m_pParent, 28 );
+	I386_LAYOUT_OFFSET( ConVarBody, m_Var.m_pszDefaultValue, 32 );
+	I386_LAYOUT_OFFSET( ConVarBody, m_Var.m_pszString, 36 );
+	I386_LAYOUT_OFFSET( ConVarBody, m_Var.m_StringLength, 40 );
+	I386_LAYOUT_OFFSET( ConVarBody, m_Var.m_fValue, 44 );
+	I386_LAYOUT_OFFSET( ConVarBody, m_Var.m_nValue, 48 );
+	I386_LAYOUT_OFFSET( ConVarBody, m_Var.m_bHasMin, 52 );
+	I386_LAYOUT_OFFSET( ConVarBody, m_Var.m_fMinVal, 56 );
+	I386_LAYOUT_OFFSET( ConVarBody, m_Var.m_bHasMax, 60 );
+	I386_LAYOUT_OFFSET( ConVarBody, m_Var.m_fMaxVal, 64 );
+	I386_LAYOUT_OFFSET( ConVarBody, m_Var.m_fnChangeCallback, 68 );
+}
+
+I386_LAYOUT_CHECK( ConCommandBody )
+{
+	I386_LAYOUT_SIZE( ConCommandBody, 36 );
+}
+
+inline ConVar *ConVar::Parent() const
+{
+#ifdef GUESTWINDOW_REFS
+	return m_pParentNative;
+#else
+	return m_Var.m_pParent;
+#endif
+}
+
+inline FnChangeCallback_t &ConVar::ChangeCallback()
+{
+#ifdef GUESTWINDOW_REFS
+	return m_fnChangeCallbackNative;
+#else
+	return m_Var.m_fnChangeCallback;
+#endif
+}
+
 FORCEINLINE_CVAR float ConVar::GetFloat( void ) const
 {
-	return m_pParent->m_fValue;
+	return Parent()->Var().m_fValue;
 }
 
 //-----------------------------------------------------------------------------
@@ -432,7 +573,7 @@ FORCEINLINE_CVAR float ConVar::GetFloat( void ) const
 //-----------------------------------------------------------------------------
 FORCEINLINE_CVAR int ConVar::GetInt( void ) const 
 {
-	return m_pParent->m_nValue;
+	return Parent()->Var().m_nValue;
 }
 
 
@@ -442,10 +583,11 @@ FORCEINLINE_CVAR int ConVar::GetInt( void ) const
 //-----------------------------------------------------------------------------
 FORCEINLINE_CVAR const char *ConVar::GetString( void ) const 
 {
-	if ( m_nFlags & FCVAR_NEVER_AS_STRING )
+	if ( Base().m_nFlags & FCVAR_NEVER_AS_STRING )
 		return "FCVAR_NEVER_AS_STRING";
 
-	return ( m_pParent->m_pszString ) ? m_pParent->m_pszString : "";
+	const char *pString = Parent()->Var().m_pszString;
+	return pString ? pString : "";
 }
 
 
@@ -510,7 +652,7 @@ FORCEINLINE_CVAR const char *ConVarRef::GetName() const
 //-----------------------------------------------------------------------------
 FORCEINLINE_CVAR float ConVarRef::GetFloat( void ) const
 {
-	return m_pConVarState->m_fValue;
+	return m_pConVarState->Var().m_fValue;
 }
 
 //-----------------------------------------------------------------------------
@@ -518,7 +660,7 @@ FORCEINLINE_CVAR float ConVarRef::GetFloat( void ) const
 //-----------------------------------------------------------------------------
 FORCEINLINE_CVAR int ConVarRef::GetInt( void ) const 
 {
-	return m_pConVarState->m_nValue;
+	return m_pConVarState->Var().m_nValue;
 }
 
 //-----------------------------------------------------------------------------
@@ -527,7 +669,7 @@ FORCEINLINE_CVAR int ConVarRef::GetInt( void ) const
 FORCEINLINE_CVAR const char *ConVarRef::GetString( void ) const 
 {
 	Assert( !IsFlagSet( FCVAR_NEVER_AS_STRING ) );
-	return m_pConVarState->m_pszString;
+	return m_pConVarState->Var().m_pszString;
 }
 
 
@@ -553,7 +695,7 @@ FORCEINLINE_CVAR void ConVarRef::SetValue( bool bValue )
 
 FORCEINLINE_CVAR const char *ConVarRef::GetDefault() const
 {
-	return m_pConVarState->m_pszDefaultValue;
+	return m_pConVarState->Var().m_pszDefaultValue;
 }
 
 

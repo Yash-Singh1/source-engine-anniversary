@@ -76,6 +76,8 @@
 #include "ixboxsystem.h"
 extern IXboxSystem *g_pXboxSystem;
 
+#include "tier0/gref.h"
+
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
@@ -84,7 +86,7 @@ extern IBaseClientDLL *g_ClientDLL;
 extern ConVar	deathmatch;
 extern ConVar	skill;
 extern ConVar	save_in_memory;
-extern CGlobalVars g_ServerGlobalVariables;
+extern CGlobalVars &g_ServerGlobalVariables;
 
 extern CNetworkStringTableContainer *networkStringTableContainerServer;
 
@@ -174,15 +176,48 @@ inline void GetServerSaveCommentEx( char *comment, int maxlength, float flMinute
 // Input  : num - 
 //			size - 
 //-----------------------------------------------------------------------------
-class CSaveMemory : public CMemoryStack
+// Save data blocks are reached through gpGlobals->pSaveData by 32-bit mod code,
+// so the stack lives in the guest window (tier0/guestwindow.h).
+class CSaveMemory
 {
 public:
-	CSaveMemory()
+	enum { kReserve = 32*1024*1024, kAlign = 64 };
+
+	CSaveMemory() : m_pBase( NULL ), m_nUsed( 0 ), m_nSaveAllocs( 0 ) {}
+
+	void *Alloc( size_t nBytes, bool bClear )
 	{
-		MEM_ALLOC_CREDIT();
-		Init( 32*1024*1024, 64, 2*1024*1024 + 192*1024 );
+		if ( !m_pBase )
+		{
+			m_pBase = (byte *)GuestWindow_Alloc( kReserve );
+			if ( !m_pBase )
+				Error( "Cannot reserve %d bytes of save memory in the guest window\n", kReserve );
+		}
+		size_t nStart = ( m_nUsed + kAlign - 1 ) & ~(size_t)( kAlign - 1 );
+		if ( nBytes > kReserve - nStart )
+			Error( "Save memory exhausted (%u bytes requested)\n", (unsigned)nBytes );
+		m_nUsed = nStart + nBytes;
+		void *pResult = m_pBase + nStart;
+		if ( bClear )
+			memset( pResult, 0, nBytes );
+		return pResult;
 	}
 
+	void FreeAll( bool bDecommit )
+	{
+		m_nUsed = 0;
+		if ( bDecommit && m_pBase )
+		{
+			GuestWindow_Free( m_pBase );
+			m_pBase = NULL;
+		}
+	}
+
+private:
+	byte *m_pBase;
+	size_t m_nUsed;
+
+public:
 	int m_nSaveAllocs;
 };
 
@@ -2687,7 +2722,9 @@ void CSaveRestore::LoadAdjacentEnts( const char *pOldLevel, const char *pLandmar
 {
 	FinishAsyncSave();
 
-	CSaveRestoreData currentLevelData, *pSaveData;
+	// gpGlobals->pSaveData refers to it, so it lives in the guest window.
+	CWindowScoped<CSaveRestoreData> levelDataScope;
+	CSaveRestoreData &currentLevelData = *levelDataScope, *pSaveData;
 	int				i, test, flags, index, movedCount = 0;
 	SAVE_HEADER		header;
 	Vector			landmarkOrigin;

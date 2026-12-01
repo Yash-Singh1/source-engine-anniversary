@@ -270,7 +270,7 @@ private:
 extern	CClientState	cl;
 
 #ifndef SWDS
-extern CGlobalVarsBase g_ClientGlobalVariables;
+extern CGlobalVarsBase &g_ClientGlobalVariables;
 #endif
 
 extern bool g_bClientGameDLLGreaterThanV13;

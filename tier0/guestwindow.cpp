@@ -21,6 +21,8 @@
 #include <unordered_set>
 
 uint8 *g_pGuestWindowBase = NULL;
+GuestWindowShadow *g_pGuestWindowShadow = NULL;
+static GuestWindowResolveFn s_pResolver;
 
 namespace
 {
@@ -106,6 +108,18 @@ void Reserve()
 	if ( nAligned > nStart )
 		munmap( pReservation, nAligned - nStart );
 	munmap( (void *)( nAligned + kWindowSize ), kWindowSize - ( nAligned - nStart ) );
+
+	// One 16-byte shadow per 4-byte guest slot: 16 GiB of address space that the
+	// system only backs where it is written.
+	void *pShadow = mmap( NULL, ( kWindowSize / 4 ) * sizeof( GuestWindowShadow ), PROT_READ | PROT_WRITE,
+						  MAP_PRIVATE | MAP_ANON, -1, 0 );
+	if ( pShadow == MAP_FAILED )
+	{
+		fprintf( stderr, "tier0: cannot reserve the guest window shadow\n" );
+		munmap( (void *)nAligned, kWindowSize );
+		return;
+	}
+	g_pGuestWindowShadow = (GuestWindowShadow *)pShadow;
 
 	uint8 *pBase = (uint8 *)nAligned;
 	s_pBump = s_pCommitted = pBase + kArenaStart;
@@ -329,6 +343,17 @@ const char *GuestWindow_String( const char *pString )
 	}
 	pthread_mutex_unlock( &s_Lock );
 	return pResult;
+}
+
+void GuestWindow_SetResolver( GuestWindowResolveFn pResolver )
+{
+	__atomic_store_n( &s_pResolver, pResolver, __ATOMIC_RELEASE );
+}
+
+void *GuestWindow_Resolve( uint32 nGuest, const char *pType )
+{
+	GuestWindowResolveFn pResolver = __atomic_load_n( &s_pResolver, __ATOMIC_ACQUIRE );
+	return nGuest && pResolver ? pResolver( nGuest, pType ) : NULL;
 }
 
 void GuestWindow_ArenaRange( uint32 *pStart, uint32 *pEnd )

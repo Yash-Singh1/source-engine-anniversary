@@ -234,7 +234,7 @@ void ED_Free (edict_t *ed)
 void InitializeEntityDLLFields( edict_t *pEdict )
 {
 	// clear all the game variables
-	size_t sz = offsetof( edict_t, m_pUnk ) + sizeof( void* );
+	size_t sz = offsetof( edict_t, m_pUnk ) + sizeof( pEdict->m_pUnk );
 	memset( ((byte*)pEdict) + sz, 0, sizeof(edict_t) - sz );
 }
 

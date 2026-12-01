@@ -47,9 +47,9 @@ public:
 public:
 	
 	// Current map
-	string_t		mapname;
+	gstring_t		mapname;
 	int				mapversion;
-	string_t		startspot;
+	gstring_t		startspot;
 	MapLoadType_t	eLoadType;		// How the current map was loaded
 	bool			bMapLoadFailed;	// Map has failed to load, we need to kick back to the main menu
 
@@ -62,6 +62,21 @@ public:
 
 	int				serverCount;
 };
+
+I386_LAYOUT_CHECK( CGlobalVars )
+{
+	I386_LAYOUT_SIZE( CGlobalVars, 88 );
+	I386_LAYOUT_OFFSET( CGlobalVars, mapname, 60 );
+	I386_LAYOUT_OFFSET( CGlobalVars, mapversion, 64 );
+	I386_LAYOUT_OFFSET( CGlobalVars, startspot, 68 );
+	I386_LAYOUT_OFFSET( CGlobalVars, eLoadType, 72 );
+	I386_LAYOUT_OFFSET( CGlobalVars, bMapLoadFailed, 76 );
+	I386_LAYOUT_OFFSET( CGlobalVars, deathmatch, 77 );
+	I386_LAYOUT_OFFSET( CGlobalVars, coop, 78 );
+	I386_LAYOUT_OFFSET( CGlobalVars, teamplay, 79 );
+	I386_LAYOUT_OFFSET( CGlobalVars, maxEntities, 80 );
+	I386_LAYOUT_OFFSET( CGlobalVars, serverCount, 84 );
+}
 
 inline CGlobalVars::CGlobalVars( bool bIsClient ) : 
 	CGlobalVarsBase( bIsClient )
@@ -224,10 +239,12 @@ public:
 #endif
 
 	// NOTE: this is in the edict instead of being accessed by a virtual because the engine needs fast access to it.
-	IServerNetworkable	*m_pNetworkable;
-
+	// Mod code reads and writes these inline. They hold what it expects there
+	// (its own objects' guest addresses), and the native pointers the engine
+	// uses live in the slots' host shadows (tier0/gref.h).
+	hostslot<IServerNetworkable>	m_pNetworkable;
 protected:
-	IServerUnknown		*m_pUnk;		
+	hostslot<IServerUnknown>		m_pUnk;		
 
 
 public:
@@ -243,6 +260,7 @@ public:
 	//unsigned short m_iChangeInfoSerialNumber;
 
 	friend void InitializeEntityDLLFields( edict_t *pEdict );
+	I386_LAYOUT_FRIEND( edict_t );
 };
 
 
@@ -252,7 +270,7 @@ public:
 inline IServerEntity* CBaseEdict::GetIServerEntity()
 {
 	if ( m_fStateFlags & FL_EDICT_FULL )
-		return (IServerEntity*)m_pUnk;
+		return (IServerEntity*)(IServerUnknown*)m_pUnk;
 	else
 		return 0;
 }
@@ -358,7 +376,7 @@ inline void	CBaseEdict::ClearTransmitState()
 inline const IServerEntity* CBaseEdict::GetIServerEntity() const
 {
 	if ( m_fStateFlags & FL_EDICT_FULL )
-		return (IServerEntity*)m_pUnk;
+		return (IServerEntity*)(IServerUnknown*)m_pUnk;
 	else
 		return 0;
 }
@@ -434,6 +452,22 @@ public:
 	// The server timestampe at which the edict was freed (so we can try to use other edicts before reallocating this one)
 	float		freetime;	
 };
+
+// The engine keeps the edict array in the guest window with this i386 layout:
+// mod code indexes it by pointer arithmetic (x86bridge/docs/native-abi-layouts.md).
+I386_LAYOUT_CHECK( edict_t )
+{
+	I386_LAYOUT_SIZE( CBaseEdict, 16 );
+	I386_LAYOUT_SIZE( edict_t, 20 );
+	I386_LAYOUT_OFFSET( edict_t, m_fStateFlags, 0 );
+	I386_LAYOUT_OFFSET( edict_t, m_NetworkSerialNumber, 4 );
+	I386_LAYOUT_OFFSET( edict_t, m_EdictIndex, 6 );
+	I386_LAYOUT_OFFSET( edict_t, m_pNetworkable, 8 );
+	I386_LAYOUT_OFFSET( edict_t, m_pUnk, 12 );
+	I386_LAYOUT_OFFSET( edict_t, freetime, 16 );
+	I386_LAYOUT_SIZE( IChangeInfoAccessor, 4 );
+	I386_LAYOUT_SIZE( CSharedEdictChangeInfo, 4004 );
+}
 
 inline ICollideable *edict_t::GetCollideable()
 {

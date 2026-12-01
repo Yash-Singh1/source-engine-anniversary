@@ -47,6 +47,25 @@ PLATFORM_INTERFACE size_t GuestWindow_Size( const void *pMem );
 // share one copy. A string already in the window is returned unchanged.
 PLATFORM_INTERFACE const char *GuestWindow_String( const char *pString );
 
+// Host shadows of 32-bit slots. A slot at guest address g (4-byte aligned)
+// that must refer to a native object has a 16-byte host entry at
+// g_pGuestWindowShadow[g / 4]: the native pointer and the slot value it was
+// made for. Reserved with the window; pages are committed when first touched.
+struct GuestWindowShadow
+{
+	void *pHost;
+	uint32 nGuest;
+	uint32 nPad;
+};
+PLATFORM_INTERFACE GuestWindowShadow *g_pGuestWindowShadow;
+
+// Turns a guest object written into a slot by mod code into the native object
+// the engine uses (the adapter lane's proxy). pType names the slot's pointee
+// type. Returns NULL when there is none.
+typedef void *( *GuestWindowResolveFn )( uint32 nGuest, const char *pType );
+PLATFORM_INTERFACE void GuestWindow_SetResolver( GuestWindowResolveFn pResolver );
+PLATFORM_INTERFACE void *GuestWindow_Resolve( uint32 nGuest, const char *pType );
+
 // The guest range of tier0's arena, [*pStart, *pEnd). The bridge marks it as
 // taken so guest allocations never land there.
 PLATFORM_INTERFACE void GuestWindow_ArenaRange( uint32 *pStart, uint32 *pEnd );

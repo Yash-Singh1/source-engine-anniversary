@@ -111,7 +111,7 @@ given point.
 void SV_ResetPVS( byte* pvs, int pvssize );
 void SV_AddOriginToPVS( const Vector& origin );
 
-extern CGlobalVars g_ServerGlobalVariables;
+extern CGlobalVars &g_ServerGlobalVariables;
 
 void SV_FlushMemoryOnNextServer();
 
