@@ -324,7 +324,16 @@ void *find_host(x86b_gptr guest, const IfaceInfo *iface) {
     return it == g_guest_to_host.end() ? nullptr : reinterpret_cast<void *>(uintptr_t(it->second));
 }
 
+static x86b_gptr guest_of_impl(void *host, const IfaceInfo *iface, const char *version);
+
 x86b_gptr guest_of(void *host, const IfaceInfo *iface, const char *version) {
+    const x86b_gptr g = guest_of_impl(host, iface, version);
+    if (g && iface->state && !x86b_guest(host)) // a guest proxy of a native object
+        if (auto sync = iface->state->sync_data.load(std::memory_order_relaxed)) sync(host, g);
+    return g;
+}
+
+static x86b_gptr guest_of_impl(void *host, const IfaceInfo *iface, const char *version) {
     if (!host) return 0;
     if (x86b_gptr g = find_guest(host, iface)) return g;
     // A guest object's own address that crossed as an untyped pointer (void * proxy data):
@@ -754,6 +763,7 @@ void *self_slow(x86b_thread *t, x86b_gptr g, uint32_t vfptr_offset, const char *
         return nullptr;
     }
     rec->iface->state->g2h_calls.fetch_add(1, std::memory_order_relaxed);
+    if (auto sync = rec->iface->state->sync_data.load(std::memory_order_relaxed)) sync(rec->native, g - vfptr_offset);
     return rec->native;
 }
 

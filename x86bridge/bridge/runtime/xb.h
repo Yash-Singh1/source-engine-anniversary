@@ -65,6 +65,10 @@ struct IfaceState {
     std::atomic<int> built{0};
     x86b_gptr vtables[16];
     std::atomic<uint32_t> g2h_calls{0}, h2g_calls{0};
+    // For interfaces whose class has data members the mod reads inline (IMaterialVar's
+    // m_Type, m_intVal, m_VecVal): copies them from the native object into the guest proxy,
+    // after its vfptrs in the i386 layout, whenever the proxy is handed to the mod or called.
+    std::atomic<void (*)(const void *host, x86b_gptr proxy)> sync_data{nullptr};
 };
 // Factory name -> interface. A name starting with '*' matches as a suffix
 // ("*_IMaterialProxy003").
