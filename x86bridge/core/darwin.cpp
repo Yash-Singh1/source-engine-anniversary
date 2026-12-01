@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: MIT
 // Uses the Darwin register recovery and dispatcher conventions from voile-lkd's
 // MIT-licensed fexdarwin signal delegator.
+#include <dlfcn.h>
 #include <execinfo.h>
+#include <mach/mach.h>
+#include <mach/mach_vm.h>
 #include "internal.h"
 
 #include <FEXCore/Utils/ArchHelpers/Arm64.h>
@@ -270,6 +273,24 @@ void DarwinSignals::handle(int signal, siginfo_t *info, void *context) {
             const int n = snprintf(line, sizeof(line), "x86bridge: host fault: signal %d at pc %p, address %p\n",
                                    signal, reinterpret_cast<void *>(uc->uc_mcontext->__ss.__pc), info->si_addr);
             if (n > 0) write(2, line, size_t(n));
+            // Registers, and what the word each points at names (a C++ object's vtable):
+            // enough to tell which object a bad virtual call was made on.
+            const auto &ss = uc->uc_mcontext->__ss;
+            for (int r = 0; r < 29; ++r) {
+                const uint64_t value = ss.__x[r];
+                uint64_t word = 0;
+                mach_vm_size_t got = 0;
+                const bool readable = value > 0x100000000ull &&
+                    mach_vm_read_overwrite(mach_task_self(), value, 8, reinterpret_cast<mach_vm_address_t>(&word),
+                                           &got) == KERN_SUCCESS && got == 8;
+                Dl_info dl{};
+                const bool named = readable && word && dladdr(reinterpret_cast<void *>(word), &dl) && dl.dli_sname;
+                const int m = snprintf(line, sizeof(line), "  x%-2d %016llx  [%016llx]%s%s+0x%llx\n", r,
+                                       static_cast<unsigned long long>(value), static_cast<unsigned long long>(word),
+                                       named ? " -> " : "", named ? dl.dli_sname : "",
+                                       named ? static_cast<unsigned long long>(word - uint64_t(uintptr_t(dl.dli_saddr))) : 0ull);
+                if (m > 0) write(2, line, size_t(m < int(sizeof(line)) ? m : int(sizeof(line)) - 1));
+            }
             void *frames[64];
             backtrace_symbols_fd(frames, backtrace(frames, 64), 2);
             sigaction(signal, &old, nullptr);

@@ -2,6 +2,8 @@
 #include "xb.h"
 
 #include <algorithm>
+#include <chrono>
+#include <deque>
 #include <dlfcn.h>
 #include <time.h>
 #include <mach/mach.h>
@@ -196,6 +198,10 @@ struct KeyHash {
 struct Owner {
     std::vector<Key> host_keys;  // keys in g_host_to_guest
     std::vector<Key> guest_keys; // keys in g_guest_to_host
+    // What each key mapped to when this owner registered it: a key can since belong to a newer
+    // proxy (an address reused), and dropping this owner must leave that one alone.
+    std::vector<x86b_gptr> host_vals;
+    std::vector<uint64_t> guest_vals;
 };
 std::shared_mutex g_registry;
 std::unordered_map<Key, x86b_gptr, KeyHash> g_host_to_guest;
@@ -260,10 +266,12 @@ static void add_pair_locked(Owner &owner, uint64_t host, x86b_gptr guest, const 
     if (force || !g_host_to_guest.count(hk)) {
         g_host_to_guest[hk] = guest;
         owner.host_keys.push_back(hk);
+        owner.host_vals.push_back(guest);
     }
     if (force || !g_guest_to_host.count(gk)) {
         g_guest_to_host[gk] = host;
         owner.guest_keys.push_back(gk);
+        owner.guest_vals.push_back(host);
     }
 }
 
@@ -277,6 +285,7 @@ struct ProxyMade {
     uint32_t vfptr;
     const IfaceInfo *made_as;
     HostProxy *base;
+    bool typed; // the object had RTTI when the proxy was made (not garbage or half built)
 };
 static std::unordered_map<Key, ProxyMade, KeyHash> g_proxy_made;
 
@@ -285,13 +294,20 @@ static std::unordered_map<Key, ProxyMade, KeyHash> g_proxy_made;
 static std::unordered_map<Key, ProxyRecord *, KeyHash> g_host_key_owner;
 
 static void drop_owner_locked(Owner &owner) {
-    for (auto &k : owner.host_keys) {
-        g_host_to_guest.erase(k);
-        g_proxy_addresses.erase(k.addr);
+    for (size_t i = 0; i < owner.host_keys.size(); ++i) {
+        const Key &k = owner.host_keys[i];
+        auto it = g_host_to_guest.find(k);
+        if (it == g_host_to_guest.end() || it->second != owner.host_vals[i]) continue; // a newer owner's
+        g_host_to_guest.erase(it);
+        auto ait = g_proxy_addresses.find(k.addr);
+        if (ait != g_proxy_addresses.end() && ait->second == owner.host_vals[i]) g_proxy_addresses.erase(ait);
         g_host_key_owner.erase(k);
     }
-    for (auto &k : owner.guest_keys) {
-        g_guest_to_host.erase(k);
+    for (size_t i = 0; i < owner.guest_keys.size(); ++i) {
+        const Key &k = owner.guest_keys[i];
+        auto it = g_guest_to_host.find(k);
+        if (it == g_guest_to_host.end() || it->second != owner.guest_vals[i]) continue; // a newer owner's
+        g_guest_to_host.erase(it);
         g_proxy_made.erase(k);
     }
 }
@@ -401,9 +417,42 @@ static const IfaceInfo *most_derived(x86b_gptr guest, const IfaceInfo *iface, ui
     return best;
 }
 
+// Host proxies of guest objects the mod freed without telling the engine (their address
+// now holds an object of another class). Out of the registry at once; deleted after a grace
+// period, so an engine call already under way on another thread, or one made through a
+// pointer the engine read just before, still finds a live object. The guest destructor never
+// runs for them: the object it would destroy is gone.
+extern thread_local const char *t_crossing;
+
+struct Buried {
+    HostProxy *proxy;
+    std::chrono::steady_clock::time_point when;
+};
+static std::deque<Buried> g_graveyard; // under g_registry, oldest first
+static constexpr auto kGraveyardGrace = std::chrono::seconds(10);
+
+static void sweep_graveyard() {
+    // X86B_KEEP_BURIED=1 never frees them (to tell a use after the grace period from other faults).
+    static const bool keep = getenv("X86B_KEEP_BURIED") != nullptr;
+    if (keep) return;
+    std::vector<HostProxy *> victims;
+    {
+        std::unique_lock lock(g_registry);
+        const auto limit = std::chrono::steady_clock::now() - kGraveyardGrace;
+        while (!g_graveyard.empty() && g_graveyard.front().when < limit) {
+            victims.push_back(g_graveyard.front().proxy);
+            g_graveyard.pop_front();
+        }
+    }
+    for (HostProxy *victim : victims) {
+        victim->retired_ = true;
+        victim->iface_->destroy_host(victim);
+    }
+}
+
 // A registered host proxy for guest, unless the object at that address is no longer of a
-// class implementing the interface the proxy was made as (then its entries are dropped; the
-// proxy itself stays, since the engine may still hold it).
+// class implementing the interface the proxy was made as (then its entries are dropped and
+// the proxy goes to the graveyard).
 static void *find_live_host(x86b_gptr guest, const IfaceInfo *iface) {
     ProxyMade made{};
     void *h;
@@ -421,7 +470,10 @@ static void *find_live_host(x86b_gptr guest, const IfaceInfo *iface) {
     const uint32_t vfptr = *static_cast<const uint32_t *>(x86b_host(guest));
     if (vfptr == made.vfptr || !vfptr) return h;
     const auto bases = guest_rtti_bases(guest);
-    const bool same = bases.empty() || guest_is(bases, made.made_as);
+    // A proxy made for an address without RTTI (an uninitialized pointer that crossed) is not
+    // kept for the object of a known class that appears there later: it was made as whatever
+    // interface that crossing named, possibly far less derived than the object.
+    const bool same = bases.empty() || (made.typed && guest_is(bases, made.made_as));
     std::unique_lock lock(g_registry);
     if (same) {
         // The same object between constructors or destructors: keep its proxy.
@@ -434,11 +486,14 @@ static void *find_live_host(x86b_gptr guest, const IfaceInfo *iface) {
         drop_owner_locked(pit->second);
         g_host_proxies.erase(pit);
         ++g_retired;
+        g_graveyard.push_back({made.base, std::chrono::steady_clock::now()});
     }
+    lock.unlock();
     static std::atomic<int> reported{0};
     if (reported.fetch_add(1) < 16)
-        log("guest 0x%08x is now %s, no longer a %s: new host proxy", guest,
-            bases.empty() ? "?" : bases[0].c_str(), made.made_as->name);
+        log("guest 0x%08x is now %s, no longer a %s: new host proxy (in or after %s)", guest,
+            bases.empty() ? "?" : bases[0].c_str(), made.made_as->name, t_crossing);
+    sweep_graveyard();
     return nullptr;
 }
 
@@ -452,14 +507,28 @@ void *host_of(x86b_gptr guest, const IfaceInfo *iface) {
     if (g_all_ifaces) {
         uint32_t offset = 0;
         if (const IfaceInfo *derived = most_derived(guest, iface, &offset)) {
-            host_of(guest - offset, derived);
+            void *hd = host_of(guest - offset, derived);
             if (void *h = find_live_host(guest, iface)) return h;
-        }
-        static const bool debug = getenv("X86B_DEBUG_PROXIES") != nullptr;
-        if (debug) {
-            auto bases = guest_rtti_bases(guest);
-            log("host proxy %s for guest 0x%08x (RTTI: %s, %zu bases)", iface->name, guest,
-                bases.empty() ? "none" : bases[0].c_str(), bases.size());
+            // The derived proxy exists but has no entry for this base (another proxy held the key
+            // when it was made): give it one rather than make a proxy of the base alone, which
+            // engine code would downcast (IHandleEntity -> IServerUnknown).
+            if (hd) {
+                for (uint32_t b = 0; b < derived->nbases; ++b) {
+                    const auto &bi = derived->bases[b];
+                    if (bi.iface != iface || bi.guest_offset != offset) continue;
+                    std::unique_lock lock(g_registry);
+                    auto mit = g_proxy_made.find({guest - offset, derived});
+                    if (mit == g_proxy_made.end()) break;
+                    auto pit = g_host_proxies.find(mit->second.base);
+                    if (pit == g_host_proxies.end()) break;
+                    const ProxyMade made = mit->second;
+                    void *hb = bi.host_cast(hd);
+                    add_pair_locked(pit->second, uint64_t(uintptr_t(hb)), guest, iface, true);
+                    g_proxy_addresses[uint64_t(uintptr_t(hb))] = guest;
+                    g_proxy_made[{guest, iface}] = made;
+                    return hb;
+                }
+            }
         }
     }
     if (!iface->make_host) {
@@ -467,11 +536,22 @@ void *host_of(x86b_gptr guest, const IfaceInfo *iface) {
         log("no host adapter for guest %s 0x%08x", iface->name, guest);
         return nullptr;
     }
+    const bool typed = !guest_rtti_bases(guest).empty();
+    // Proxies of a dead object at this address that still hold the new proxy's base entries
+    // are dropped first (the lookup checks them), so the new proxy gets every entry.
+    for (uint32_t b = 0; b < iface->nbases; ++b)
+        find_live_host(guest + iface->bases[b].guest_offset, iface->bases[b].iface);
     std::unique_lock lock(g_registry);
     auto it = g_guest_to_host.find({guest, iface});
     if (it != g_guest_to_host.end()) return reinterpret_cast<void *>(uintptr_t(it->second));
     HostProxy *base = nullptr;
     void *h = iface->make_host(guest, &base);
+    static const bool debug = getenv("X86B_DEBUG_PROXIES") != nullptr;
+    if (debug) {
+        auto bases = guest_rtti_bases(guest);
+        log("host proxy %s %p for guest 0x%08x (RTTI: %s, %zu bases) in or after %s", iface->name, h, guest,
+            bases.empty() ? "none" : bases[0].c_str(), bases.size(), t_crossing);
+    }
     auto &owner = g_host_proxies[base];
     add_pair_locked(owner, uint64_t(uintptr_t(h)), guest, iface, true);
     g_proxy_addresses[uint64_t(uintptr_t(h))] = guest;
@@ -483,7 +563,7 @@ void *host_of(x86b_gptr guest, const IfaceInfo *iface) {
     for (auto &k : owner.guest_keys) {
         uint32_t vfptr = 0;
         guest_read(x86b_gptr(k.addr), &vfptr, 4);
-        g_proxy_made[k] = {vfptr, iface, base};
+        g_proxy_made[k] = {vfptr, iface, base, typed};
     }
     return h;
 }
@@ -535,6 +615,13 @@ void HostProxy::host_proxy_destroyed(void *, int dtor_this_offset, int dtor_slot
     if (retired_) return;
     {
         std::unique_lock lock(g_registry);
+        // The engine deleting a buried proxy: its guest object is already gone.
+        for (auto bit = g_graveyard.begin(); bit != g_graveyard.end(); ++bit) {
+            if (bit->proxy != this) continue;
+            g_graveyard.erase(bit);
+            retired_ = true;
+            return;
+        }
         auto it = g_host_proxies.find(this);
         if (it != g_host_proxies.end()) {
             drop_owner_locked(it->second);
