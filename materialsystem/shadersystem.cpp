@@ -374,6 +374,171 @@ const char *COM_GetModDirectory()
 	return modDir;
 }
 
+//-----------------------------------------------------------------------------
+// Native stand-ins for the shader libraries of Windows-only mods
+//
+// A mod that ships only 32-bit Windows libraries runs its game code in process through
+// x86bridge, but its shader library is not bridged: shaders run per draw call. When the
+// mod's library is a known open-source one, a native build of the same source stands in
+// for it, and the mod's compiled shaders (shaders/fxc/*.vcs) match it.
+//
+// Mapbase's game_shader_dx9 registers the ConVar "mapbase_version_shaders" with the
+// Mapbase version as its default. MSVC builds that ConVar in a static constructor:
+//   push <help>; push <flags>; push <default>; push <name>; mov ecx, <cvar>; call
+// so the version is the string pushed just before the name.
+//-----------------------------------------------------------------------------
+struct NativeModShaderDLL_t
+{
+	const char *m_pMarker;		// ConVar name the mod's library registers
+	const char *m_pVersion;		// the ConVar's default value
+	const char *m_pNativeDLL;	// native library built from the same source
+};
+
+static const NativeModShaderDLL_t s_NativeModShaderDLLs[] =
+{
+	{ "mapbase_version_shaders", "7.0", "game_shader_dx9_mapbase" DLL_EXT_STRING },
+};
+
+// The image's section containing a file offset or virtual address; offsets as in the file.
+struct PESection_t { uint32 m_nVA, m_nVSize, m_nRawPtr, m_nRawSize; };
+
+static bool ReadPE32Sections( const CUtlBuffer &file, uint32 &nImageBase, CUtlVector< PESection_t > &sections )
+{
+	const unsigned char *p = (const unsigned char *)file.Base();
+	const int nSize = file.TellPut();
+	if ( nSize < 0x40 || p[0] != 'M' || p[1] != 'Z' )
+		return false;
+	const uint32 nPE = *(const uint32 *)( p + 0x3c );
+	if ( nPE + 24 + 96 > (uint32)nSize || memcmp( p + nPE, "PE\0\0", 4 ) )
+		return false;
+	const uint16 nMachine = *(const uint16 *)( p + nPE + 4 );
+	const uint16 nSections = *(const uint16 *)( p + nPE + 6 );
+	const uint16 nOptional = *(const uint16 *)( p + nPE + 20 );
+	if ( nMachine != 0x14c || *(const uint16 *)( p + nPE + 24 ) != 0x10b )
+		return false;
+	nImageBase = *(const uint32 *)( p + nPE + 24 + 28 );
+	const uint32 nTable = nPE + 24 + nOptional;
+	if ( nTable + nSections * 40u > (uint32)nSize )
+		return false;
+	for ( int i = 0; i < nSections; ++i )
+	{
+		const unsigned char *s = p + nTable + i * 40;
+		PESection_t sec;
+		sec.m_nVSize = *(const uint32 *)( s + 8 );
+		sec.m_nVA = *(const uint32 *)( s + 12 );
+		sec.m_nRawSize = *(const uint32 *)( s + 16 );
+		sec.m_nRawPtr = *(const uint32 *)( s + 20 );
+		if ( sec.m_nRawPtr + sec.m_nRawSize <= (uint32)nSize )
+			sections.AddToTail( sec );
+	}
+	return true;
+}
+
+// The default value of the ConVar a 32-bit Windows library registers under pName, or NULL.
+static const char *FindPE32ConVarDefault( const CUtlBuffer &file, const char *pName )
+{
+	uint32 nImageBase;
+	CUtlVector< PESection_t > sections;
+	if ( !ReadPE32Sections( file, nImageBase, sections ) )
+		return NULL;
+	const unsigned char *p = (const unsigned char *)file.Base();
+	const int nSize = file.TellPut();
+	const int nNameLen = V_strlen( pName ) + 1;
+
+	for ( int nName = 1; nName + nNameLen <= nSize; ++nName )
+	{
+		if ( p[nName - 1] != 0 || memcmp( p + nName, pName, nNameLen ) )
+			continue;
+		uint32 nNameVA = 0;
+		FOR_EACH_VEC( sections, i )
+		{
+			if ( (uint32)nName >= sections[i].m_nRawPtr && (uint32)nName < sections[i].m_nRawPtr + sections[i].m_nRawSize )
+				nNameVA = nImageBase + sections[i].m_nVA + nName - sections[i].m_nRawPtr;
+		}
+		if ( !nNameVA )
+			continue;
+		for ( int nPush = 5; nPush + 5 <= nSize; ++nPush )
+		{
+			if ( p[nPush] != 0x68 || *(const uint32 *)( p + nPush + 1 ) != nNameVA || p[nPush - 5] != 0x68 )
+				continue;
+			const uint32 nValueVA = *(const uint32 *)( p + nPush - 4 );
+			FOR_EACH_VEC( sections, i )
+			{
+				const PESection_t &sec = sections[i];
+				if ( nValueVA < nImageBase + sec.m_nVA || nValueVA >= nImageBase + sec.m_nVA + sec.m_nRawSize )
+					continue;
+				const uint32 nValue = nValueVA - nImageBase - sec.m_nVA + sec.m_nRawPtr;
+				const uint32 nEnd = sec.m_nRawPtr + sec.m_nRawSize;
+				for ( uint32 j = nValue; j < nEnd && j < nValue + 64; ++j )
+				{
+					if ( !p[j] )
+						return (const char *)p + nValue;
+				}
+			}
+		}
+	}
+	return NULL;
+}
+
+//-----------------------------------------------------------------------------
+// The native library that stands in for the mod shader library pBaseName (no extension)
+// in pPathID, or NULL when the library the engine would load is native or unknown.
+//-----------------------------------------------------------------------------
+static const char *NativeShaderDLLForForeignMod( const char *pBaseName, const char *pPathID )
+{
+	// -nonativemodshaders keeps the stock shaders standing in, as before the port.
+	if ( CommandLine()->FindParm( "-nonativemodshaders" ) )
+		return NULL;
+
+	const int nLen = g_pFullFileSystem->GetSearchPath( pPathID, false, NULL, 0 );
+	if ( nLen <= 1 )
+		return NULL;
+	CUtlVector< char > paths;
+	paths.SetCount( nLen + 1 );
+	g_pFullFileSystem->GetSearchPath( pPathID, false, paths.Base(), nLen + 1 );
+
+	// The first directory of the path that holds the library decides, as in LoadModule.
+	for ( char *pPath = paths.Base(); pPath && *pPath; )
+	{
+		char *pNext = strchr( pPath, ';' );
+		if ( pNext )
+			*pNext++ = 0;
+
+		char szFile[MAX_PATH];
+		Q_snprintf( szFile, sizeof( szFile ), "%s%s%s", pPath, pBaseName, DLL_EXT_STRING );
+		if ( g_pFullFileSystem->FileExists( szFile ) )
+			return NULL;
+		Q_snprintf( szFile, sizeof( szFile ), "%slib%s%s", pPath, pBaseName, DLL_EXT_STRING );
+		if ( g_pFullFileSystem->FileExists( szFile ) )
+			return NULL;
+		Q_snprintf( szFile, sizeof( szFile ), "%s%s.dll", pPath, pBaseName );
+		if ( g_pFullFileSystem->FileExists( szFile ) )
+		{
+			if ( !Plat_IsForeignModuleFile( szFile ) )
+				return NULL;
+			CUtlBuffer file;
+			if ( !g_pFullFileSystem->ReadFile( szFile, NULL, file ) )
+				return NULL;
+			for ( int i = 0; i < ARRAYSIZE( s_NativeModShaderDLLs ); ++i )
+			{
+				const NativeModShaderDLL_t &known = s_NativeModShaderDLLs[i];
+				const char *pVersion = FindPE32ConVarDefault( file, known.m_pMarker );
+				if ( !pVersion )
+					continue;
+				if ( !V_strcmp( pVersion, known.m_pVersion ) )
+					return known.m_pNativeDLL;
+				Warning( "%s: %s \"%s\" has no native port (%s is built for \"%s\")\n",
+					szFile, known.m_pMarker, pVersion, known.m_pNativeDLL, known.m_pVersion );
+			}
+			return NULL;
+		}
+		pPath = pNext;
+	}
+	return NULL;
+}
+
+static void UseBaseGameShaderFiles();
+
 void CShaderSystem::LoadModShaderDLLs( int dxSupportLevel )
 {
 	if ( IsX360() )
@@ -397,7 +562,19 @@ void CShaderSystem::LoadModShaderDLLs( int dxSupportLevel )
 	int dxStart = 6;
 	for ( int i = dxStart; i <= dxSupportLevel; ++i )
 	{
-		Q_snprintf( buf, sizeof( buf ), "game_shader_dx%d%s", i, DLL_EXT_STRING );
+		Q_snprintf( buf, sizeof( buf ), "game_shader_dx%d", i );
+		const char *pNative = NativeShaderDLLForForeignMod( buf, pModShaderPathID );
+		if ( pNative )
+		{
+			UseBaseGameShaderFiles();
+			if ( LoadShaderDLL( pNative, "EXECUTABLE_PATH", true ) )
+			{
+				Msg( "Mod shader library %s%s: native %s stands in\n", buf, ".dll", pNative );
+				continue;
+			}
+			Warning( "Mod shader library %s%s: cannot load native %s\n", buf, ".dll", pNative );
+		}
+		Q_strncat( buf, DLL_EXT_STRING, sizeof( buf ) );
 		LoadShaderDLL( buf, pModShaderPathID, true );
 	}
 
@@ -490,12 +667,16 @@ void CShaderSystem::VerifyBaseShaderDLL( CSysModule *pModule )
 //-----------------------------------------------------------------------------
 // Methods related to reading in shader DLLs
 //-----------------------------------------------------------------------------
-// A mod shader library that is a 32-bit Windows module without a native adapter
-// (x86bridge) leaves the stock shaders standing in for its SDK_ shaders. The compiled
-// shaders the mod ships beside it (shaders/fxc/*.vcs) were built for its own shader code:
-// Mapbase, for one, overrides engine_post_ps20b.vcs with 8192 combos where the stock
-// Engine_Post has 320. Every GAME path outside the mod's own directory is exposed as
-// NATIVE_SHADERS, which the shader API searches before GAME.
+// A mod whose shader library is a 32-bit Windows module (x86bridge) gets a native build
+// of the same library (NativeShaderDLLForForeignMod) or, failing that, the stock shaders
+// standing in for its SDK_ shaders (FindShader). Either way the stock shader code also
+// runs, and the mod may ship compiled shaders under stock names that were built for its
+// own code: Mapbase overrides engine_post_ps20b.vcs with 8192 combos where the stock
+// Engine_Post has 320, and the stock shader drew garbage with it. Every GAME path outside
+// the mod's own directory is exposed as NATIVE_SHADERS, which the shader API searches
+// before GAME. The mod's own shader code still finds its files: Mapbase's are named sdk_*,
+// and the unprefixed ones it reads (depth_of_field) exist only in the mod. Only
+// example_model is in both, and RTBR uses no Example_Model material.
 //-----------------------------------------------------------------------------
 static void UseBaseGameShaderFiles()
 {
@@ -781,7 +962,8 @@ IShader* CShaderSystem::FindShader( char const* pShaderName )
 
 	// Source SDK mods ship their own copies of the stock shaders as "SDK_<name>" in
 	// game_shader_dx9. When that library cannot be used (a 32-bit Windows mod running
-	// in process through x86bridge), the stock shader of the same name stands in.
+	// in process through x86bridge, with no native build of its library), the stock
+	// shader of the same name stands in.
 	if ( !V_strnicmp( pShaderName, "SDK_", 4 ) && pShaderName[4] )
 		return FindShader( pShaderName + 4 );
 
