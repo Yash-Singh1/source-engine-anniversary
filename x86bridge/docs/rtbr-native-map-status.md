@@ -31,8 +31,8 @@ map-side ones the old path has too.
 
 | Map | Status | Evidence | Notes / open |
 | --- | --- | --- | --- |
-| background_01 | ok (menu background) | loads 4.3 s; fresh-process load FAIL; 5 shots | |
-| background_03 | ok (menu background) | loads 3.0 s; fresh-process load FAIL; 12 shots | |
+| background_01 | ok (menu background) | loads 4.3 s; 5 shots | Menu backgrounds do not save (as on the old path). |
+| background_03 | ok (menu background) | loads 3.0 s; 12 shots | |
 | rtbr_d1_intro | ok | loads 13.8 s; save/load ok; fresh-process load ok; 14 shots; transitions: d1_trainstation01 ok | The old path could not take this exit by its input; here the input works. |
 | rtbr_d1_trainstation01 | ok | loads 7.1 s; save/load ok; fresh-process load ok; 13 shots; transitions: d1_terminal ok, d1_intro ok; chain → d1_terminal input | view3: hands viewmodel drawn large in mid-screen (see Open). |
 | rtbr_d1_terminal | ok | loads 3.9 s; save/load ok; fresh-process load ok; 14 shots; transitions: d1_freetvs ok, d1_trainstation01 ok; chain → d1_freetvs touch | |
