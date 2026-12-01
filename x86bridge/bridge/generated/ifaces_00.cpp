@@ -1067,20 +1067,32 @@ struct HP_ICenterPrint final : public ::ICenterPrint, public xb::HostProxy {
         c.run(X86B_RET_NONE);
     }
     auto Print(char * a0) -> void override {
-        xb::h2g_unsupported("ICenterPrint", "Print", "param 0 text (char *): char * without a size parameter needs an annotation", __builtin_return_address(0));
-        return xb::Zero<void>::get();
+        xb::Call c(this, 0, 2, "ICenterPrint::Print", false);
+        c.ptr(c.str(a0));
+        c.run(X86B_RET_NONE);
     }
     auto Print(wchar_t * a0) -> void override {
-        xb::h2g_unsupported("ICenterPrint", "Print", "param 0 text (wchar_t *): wchar_t * buffer without a size parameter needs an annotation", __builtin_return_address(0));
-        return xb::Zero<void>::get();
+        xb::Call c(this, 0, 1, "ICenterPrint::Print", false);
+        c.ptr(c.wstr(a0));
+        c.run(X86B_RET_NONE);
     }
     auto ColorPrint(int a0, int a1, int a2, int a3, char * a4) -> void override {
-        xb::h2g_unsupported("ICenterPrint", "ColorPrint", "param 4 text (char *): char * without a size parameter needs an annotation", __builtin_return_address(0));
-        return xb::Zero<void>::get();
+        xb::Call c(this, 0, 4, "ICenterPrint::ColorPrint", false);
+        c.u32((uint32_t)a0);
+        c.u32((uint32_t)a1);
+        c.u32((uint32_t)a2);
+        c.u32((uint32_t)a3);
+        c.ptr(c.str(a4));
+        c.run(X86B_RET_NONE);
     }
     auto ColorPrint(int a0, int a1, int a2, int a3, wchar_t * a4) -> void override {
-        xb::h2g_unsupported("ICenterPrint", "ColorPrint", "param 4 text (wchar_t *): wchar_t * buffer without a size parameter needs an annotation", __builtin_return_address(0));
-        return xb::Zero<void>::get();
+        xb::Call c(this, 0, 3, "ICenterPrint::ColorPrint", false);
+        c.u32((uint32_t)a0);
+        c.u32((uint32_t)a1);
+        c.u32((uint32_t)a2);
+        c.u32((uint32_t)a3);
+        c.ptr(c.wstr(a4));
+        c.run(X86B_RET_NONE);
     }
     auto Clear() -> void override {
         xb::Call c(this, 0, 5, "ICenterPrint::Clear", false);

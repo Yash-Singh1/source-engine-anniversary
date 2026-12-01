@@ -140,10 +140,10 @@ IBrushSurface	g2h	GetVertexCount() const	auto
 IBrushSurface	g2h	GetVertexData(BrushVertex_t *)	auto	
 IBrushSurface	g2h	GetMaterial()	auto	
 ICenterPrint	h2g	SetTextColor(int, int, int, int)	auto	
-ICenterPrint	h2g	Print(char *)	unsupported	param 0 text (char *): char * without a size parameter needs an annotation
-ICenterPrint	h2g	Print(wchar_t *)	unsupported	param 0 text (wchar_t *): wchar_t * buffer without a size parameter needs an annotation
-ICenterPrint	h2g	ColorPrint(int, int, int, int, char *)	unsupported	param 4 text (char *): char * without a size parameter needs an annotation
-ICenterPrint	h2g	ColorPrint(int, int, int, int, wchar_t *)	unsupported	param 4 text (wchar_t *): wchar_t * buffer without a size parameter needs an annotation
+ICenterPrint	h2g	Print(char *)	annotated	
+ICenterPrint	h2g	Print(wchar_t *)	annotated	
+ICenterPrint	h2g	ColorPrint(int, int, int, int, char *)	annotated	
+ICenterPrint	h2g	ColorPrint(int, int, int, int, wchar_t *)	annotated	
 ICenterPrint	h2g	Clear()	auto	
 IClientDLLSharedAppSystems	h2g	Count()	auto	
 IClientDLLSharedAppSystems	h2g	GetDllName(int)	auto	

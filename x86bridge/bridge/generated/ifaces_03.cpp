@@ -1464,7 +1464,7 @@ const xb::IfaceInfo IF_IG15 = {"IG15", 4, 1, kVT_IG15, nullptr, nullptr, 0, null
 // ==== IGameClientExports (h2g) ========================================
 struct HP_IGameClientExports final : public ::IGameClientExports, public xb::HostProxy {
     explicit HP_IGameClientExports(x86b_gptr g) : xb::HostProxy(g, &IF_IGameClientExports) {}
-    ~HP_IGameClientExports() override { host_proxy_destroyed(this, 4469536479179046935, -448788774729679960); }
+    ~HP_IGameClientExports() override { host_proxy_destroyed(this, 6954698018205435690, -8495269149004244389); }
     auto IsPlayerGameVoiceMuted(int a0) -> bool override {
         xb::Call c(this, 0, 1, "IGameClientExports::IsPlayerGameVoiceMuted", false);
         c.u32((uint32_t)a0);
@@ -1655,7 +1655,7 @@ static const xb::GuestSlot kSlots_IGameEvent_0[] = {
 static const xb::GuestVTable kVT_IGameEvent[] = {{0, 13, kSlots_IGameEvent_0}};
 struct HP_IGameEvent final : public ::IGameEvent, public xb::HostProxy {
     explicit HP_IGameEvent(x86b_gptr g) : xb::HostProxy(g, &IF_IGameEvent) {}
-    ~HP_IGameEvent() override { host_proxy_destroyed(this, 4525836147714064407, -435277961888792599); }
+    ~HP_IGameEvent() override { host_proxy_destroyed(this, -2259118163079753938, -8197677529619464357); }
     auto GetName() const -> const char * override {
         xb::Call c(this, 0, 1, "IGameEvent::GetName", false);
         x86b_value r = c.run(X86B_RET_U32);
@@ -1746,7 +1746,7 @@ const xb::IfaceInfo IF_IGameEvent = {"IGameEvent", 4, 1, kVT_IGameEvent, make_ho
 // ==== IGameEventListener2 (h2g) ========================================
 struct HP_IGameEventListener2 final : public ::IGameEventListener2, public xb::HostProxy {
     explicit HP_IGameEventListener2(x86b_gptr g) : xb::HostProxy(g, &IF_IGameEventListener2) {}
-    ~HP_IGameEventListener2() override { host_proxy_destroyed(this, 4489807350426664983, -435277971552470039); }
+    ~HP_IGameEventListener2() override { host_proxy_destroyed(this, 6963708516007644974, -8486189381973680293); }
     auto FireGameEvent(IGameEvent * a0) -> void override {
         xb::Call c(this, 0, 1, "IGameEventListener2::FireGameEvent", false);
         c.u32(xb::to_guest(const_cast<::IGameEvent *>(static_cast<const ::IGameEvent *>(a0)), IF_IGameEvent));
@@ -2361,7 +2361,7 @@ const xb::IfaceInfo IF_IGameUIFuncs = {"IGameUIFuncs", 4, 1, kVT_IGameUIFuncs, n
 // ==== IHLTVDirector (h2g) ========================================
 struct HP_IHLTVDirector final : public ::IHLTVDirector, public xb::HostProxy {
     explicit HP_IHLTVDirector(x86b_gptr g) : xb::HostProxy(g, &IF_IHLTVDirector) {}
-    ~HP_IHLTVDirector() override { host_proxy_destroyed(this, 4469536754056953879, -444285175102178391); }
+    ~HP_IHLTVDirector() override { host_proxy_destroyed(this, 6954699117721257774, -8486259750717859237); }
     auto IsActive() -> bool override {
         xb::Call c(this, 0, 1, "IHLTVDirector::IsActive", false);
         x86b_value r = c.run(X86B_RET_U32);
@@ -2437,7 +2437,7 @@ static const xb::GuestSlot kSlots_IHandleEntity_0[] = {
 static const xb::GuestVTable kVT_IHandleEntity[] = {{0, 3, kSlots_IHandleEntity_0}};
 struct HP_IHandleEntity final : public ::IHandleEntity, public xb::HostProxy {
     explicit HP_IHandleEntity(x86b_gptr g) : xb::HostProxy(g, &IF_IHandleEntity) {}
-    ~HP_IHandleEntity() override { host_proxy_destroyed(this, 4487555550612979735, -444285175102178327); }
+    ~HP_IHandleEntity() override { host_proxy_destroyed(this, 6963708516007644974, -8486189381973680549); }
     auto SetRefEHandle(const CBaseHandle & a0) -> void override {
         xb::Call c(this, 0, 1, "IHandleEntity::SetRefEHandle", false);
         x86b_gptr a0_g = (&a0) ? xb::Scratch::alloc(4, 4) : 0;
@@ -2803,7 +2803,7 @@ static const xb::GuestSlot kSlots_IIndexBuffer_0[] = {
 static const xb::GuestVTable kVT_IIndexBuffer[] = {{0, 13, kSlots_IIndexBuffer_0}};
 struct HP_IIndexBuffer final : public ::IIndexBuffer, public xb::HostProxy {
     explicit HP_IIndexBuffer(x86b_gptr g) : xb::HostProxy(g, &IF_IIndexBuffer) {}
-    ~HP_IIndexBuffer() override { host_proxy_destroyed(this, 2201249259927011473, -7953765419242196735); }
+    ~HP_IIndexBuffer() override { host_proxy_destroyed(this, 6954971728859532854, -8171170710664431270); }
     auto IndexCount() const -> int override {
         xb::Call c(this, 0, 1, "IIndexBuffer::IndexCount", false);
         x86b_value r = c.run(X86B_RET_U32);

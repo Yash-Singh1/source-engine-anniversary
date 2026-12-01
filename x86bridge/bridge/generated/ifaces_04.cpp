@@ -6990,7 +6990,7 @@ const xb::IfaceInfo IF_IMaterial = {"IMaterial", 4, 1, kVT_IMaterial, make_host_
 // ==== IMaterialProxy (h2g) ========================================
 struct HP_IMaterialProxy final : public ::IMaterialProxy, public xb::HostProxy {
     explicit HP_IMaterialProxy(x86b_gptr g) : xb::HostProxy(g, &IF_IMaterialProxy) {}
-    ~HP_IMaterialProxy() override { host_proxy_destroyed(this, 4469536479179046935, -448788774729679960); }
+    ~HP_IMaterialProxy() override { host_proxy_destroyed(this, 6954698018209629994, -8486259750726247845); }
     auto Init(IMaterial * a0, KeyValues * a1) -> bool override {
         xb::Call c(this, 0, 0, "IMaterialProxy::Init", false);
         c.u32(xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>(a0)), IF_IMaterial));

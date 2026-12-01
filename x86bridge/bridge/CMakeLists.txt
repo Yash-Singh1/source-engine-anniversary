@@ -52,6 +52,45 @@ if(X86B_BUILD_TESTS)
   add_test(NAME x86bridge-bridge COMMAND x86b_bridge_tests "${bt_dir}")
   set_tests_properties(x86bridge-bridge PROPERTIES TIMEOUT 60)
 
+  # SDK smoke test: guest DLL compiled against the Mapbase v7.0 headers the mod uses.
+  set(X86B_GUEST_SDK "/Volumes/Storage/sco/ref/mapbase-v7.0/sp/src" CACHE PATH "Guest SDK (Mapbase v7.0) source tree")
+  set(X86B_MINGW_INCLUDE "/opt/homebrew/opt/mingw-w64/toolchain-i686/i686-w64-mingw32/include" CACHE PATH "MinGW i686 C headers")
+  if(EXISTS "${X86B_GUEST_SDK}/public/tier0/platform.h" AND EXISTS "${X86B_MINGW_INCLUDE}")
+    set(sdk_guest_includes public common public/tier0 public/tier1 game/shared public/game/client)
+    list(TRANSFORM sdk_guest_includes PREPEND "-I${X86B_GUEST_SDK}/")
+    set(bt_sdk_dll "${bt_dir}/bt_sdk_guest.dll")
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_custom_command(
+      OUTPUT "${bt_sdk_dll}"
+      COMMAND "${CMAKE_COMMAND}" -E make_directory "${bt_dir}"
+      COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/gen/ssemath_fix.py" "${X86B_GUEST_SDK}"
+              "${bt_dir}/ssemath-probe.h"
+      COMMAND "${X86B_GUEST_CLANG}" --target=i686-pc-windows-msvc -x c++ -std=c++14 -O2 -fno-exceptions -fno-rtti
+              -fms-extensions -fms-compatibility -fno-stack-protector -Wno-everything -D__GNUC__=4
+              -D__GNUC_MINOR__=2 -D_X86_ -DWIN32 -D_WINDOWS -DNDEBUG -DCOMPILER_MSVC -DMAPBASE
+              -DRAD_TELEMETRY_DISABLED -D_CRT_SECURE_NO_WARNINGS -DCLIENT_DLL
+              -I "${CMAKE_CURRENT_SOURCE_DIR}/gen/compat" ${sdk_guest_includes} -I "${bt_dir}"
+              -include "${CMAKE_CURRENT_SOURCE_DIR}/gen/guest-prelude.h"
+              -isystem "${X86B_MINGW_INCLUDE}"
+              -c "${CMAKE_CURRENT_SOURCE_DIR}/tests/bt_sdk_guest.cpp" -o "${bt_dir}/bt_sdk_guest.obj"
+      COMMAND "${X86B_LLD_LINK}" /dll /nodefaultlib /entry:DllMain@12 /machine:x86 /safeseh:no
+              "/out:${bt_sdk_dll}" "${bt_dir}/bt_sdk_guest.obj"
+      DEPENDS tests/bt_sdk_guest.cpp gen/guest-prelude.h gen/ssemath_fix.py
+      VERBATIM)
+    add_custom_target(x86b_bt_sdk_guest DEPENDS "${bt_sdk_dll}")
+    add_executable(x86b_bridge_sdk_tests tests/bridge_sdk_tests.cpp tests/sdk_link_stubs.cpp)
+    target_compile_features(x86b_bridge_sdk_tests PRIVATE cxx_std_17)
+    target_compile_definitions(x86b_bridge_sdk_tests PRIVATE ${x86b_sdk_defines})
+    target_include_directories(x86b_bridge_sdk_tests PRIVATE gen ${x86b_sdk_includes})
+    target_include_directories(x86b_bridge_sdk_tests SYSTEM PRIVATE /opt/homebrew/include /opt/homebrew/include/SDL2)
+    # The SDK headers do not build as C++20 (rewritten comparison operators); x86bridge_pe asks for 20.
+    target_compile_options(x86b_bridge_sdk_tests PRIVATE -std=gnu++17 -fsigned-char -fms-extensions -Wno-everything)
+    target_link_libraries(x86b_bridge_sdk_tests PRIVATE x86bridge_abi x86bridge_pe x86bridge)
+    add_dependencies(x86b_bridge_sdk_tests x86b_bt_sdk_guest)
+    add_test(NAME x86bridge-bridge-sdk COMMAND x86b_bridge_sdk_tests "${bt_dir}")
+    set_tests_properties(x86bridge-bridge-sdk PROPERTIES TIMEOUT 60)
+  endif()
+
   # Link check for the SDK adapters: every generated interface descriptor resolves.
   add_executable(x86b_bridge_link_check tests/link_check.cpp tests/sdk_link_stubs.cpp)
   target_compile_definitions(x86b_bridge_link_check PRIVATE ${x86b_sdk_defines})

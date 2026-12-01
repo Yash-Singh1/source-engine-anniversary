@@ -46,3 +46,8 @@ type size_t int
 #
 # ---- methods ----
 IAppSystem::QueryInterface ret iface_by_name name=pInterfaceName
+# ICenterPrint takes mutable char/wchar_t pointers that are plain input strings.
+"ICenterPrint::Print(char *)" #0 string
+"ICenterPrint::Print(wchar_t *)" #0 wstring
+"ICenterPrint::ColorPrint(int, int, int, int, char *)" #4 string
+"ICenterPrint::ColorPrint(int, int, int, int, wchar_t *)" #4 wstring

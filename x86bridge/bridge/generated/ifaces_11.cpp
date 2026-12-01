@@ -4946,7 +4946,7 @@ static const xb::GuestSlot kSlots_IVPhysicsKeyParser_0[] = {
 static const xb::GuestVTable kVT_IVPhysicsKeyParser[] = {{0, 10, kSlots_IVPhysicsKeyParser_0}};
 struct HP_IVPhysicsKeyParser final : public ::IVPhysicsKeyParser, public xb::HostProxy {
     explicit HP_IVPhysicsKeyParser(x86b_gptr g) : xb::HostProxy(g, &IF_IVPhysicsKeyParser) {}
-    ~HP_IVPhysicsKeyParser() override { host_proxy_destroyed(this, 4526117622690840599, -434713912285331479); }
+    ~HP_IVPhysicsKeyParser() override { host_proxy_destroyed(this, -1679842661009223874, -8161648732600271013); }
     auto GetCurrentBlockName() -> const char * override {
         xb::Call c(this, 0, 1, "IVPhysicsKeyParser::GetCurrentBlockName", false);
         x86b_value r = c.run(X86B_RET_U32);

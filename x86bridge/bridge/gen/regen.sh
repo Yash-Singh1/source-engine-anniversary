@@ -49,13 +49,7 @@ else
     roots="$gen/interfaces.tsv"
     out="$bridge/generated"
     # SSE accessors: use the pointer-based bodies (see docs/boundary.md, probe shims).
-    python3 - "$guest_src" "$work/ssemath-probe.h" <<'FIX'
-from pathlib import Path
-import re, sys
-s = (Path(sys.argv[1]) / "public/mathlib/ssemath.h").read_text()
-s = re.sub(r"#ifndef POSIX\n[^\n]*a\.m128_[^\n]*\n#else\n([^\n]*)\n#endif", r"\1", s)
-Path(sys.argv[2]).write_text(s)
-FIX
+    python3 "$gen/ssemath_fix.py" "$guest_src" "$work/ssemath-probe.h"
     sdk_inc() {
         local src="$1"
         for d in public common public/tier0 public/tier1 game/shared game/client game/server \

@@ -768,7 +768,7 @@ static const xb::GuestSlot kSlots_IMesh_1[] = {
 static const xb::GuestVTable kVT_IMesh[] = {{0, 27, kSlots_IMesh_0}, {4, 13, kSlots_IMesh_1}};
 struct HP_IMesh final : public ::IMesh, public xb::HostProxy {
     explicit HP_IMesh(x86b_gptr g) : xb::HostProxy(g, &IF_IMesh) {}
-    ~HP_IMesh() override { host_proxy_destroyed(this, 2201249259927011473, -7953765419242196735); }
+    ~HP_IMesh() override { host_proxy_destroyed(this, 6954971728859532854, -8171170710664431270); }
     auto SetPrimitiveType(MaterialPrimitiveType_t a0) -> void override {
         xb::Call c(this, 0, 11, "IMesh::SetPrimitiveType", false);
         c.u32((uint32_t)a0);
@@ -1138,7 +1138,7 @@ static const xb::GuestSlot kSlots_INetworkStringTable_0[] = {
 static const xb::GuestVTable kVT_INetworkStringTable[] = {{0, 14, kSlots_INetworkStringTable_0}};
 struct HP_INetworkStringTable final : public ::INetworkStringTable, public xb::HostProxy {
     explicit HP_INetworkStringTable(x86b_gptr g) : xb::HostProxy(g, &IF_INetworkStringTable) {}
-    ~HP_INetworkStringTable() override { host_proxy_destroyed(this, 4489807350695100439, -435277970478727191); }
+    ~HP_INetworkStringTable() override { host_proxy_destroyed(this, 6963831661309955886, -8486189380882104485); }
     auto GetTableName() const -> const char * override {
         xb::Call c(this, 0, 1, "INetworkStringTable::GetTableName", false);
         x86b_value r = c.run(X86B_RET_U32);

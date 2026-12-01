@@ -446,7 +446,7 @@ const xb::IfaceInfo IF_IQueuedLoader = {"IQueuedLoader", 4, 1, kVT_IQueuedLoader
 // ==== IRecipientFilter (h2g) ========================================
 struct HP_IRecipientFilter final : public ::IRecipientFilter, public xb::HostProxy {
     explicit HP_IRecipientFilter(x86b_gptr g) : xb::HostProxy(g, &IF_IRecipientFilter) {}
-    ~HP_IRecipientFilter() override { host_proxy_destroyed(this, 4489807350426664983, -435277971552470039); }
+    ~HP_IRecipientFilter() override { host_proxy_destroyed(this, 6963726108193689390, -8486189381973680293); }
     auto IsReliable() const -> bool override {
         xb::Call c(this, 0, 1, "IRecipientFilter::IsReliable", false);
         x86b_value r = c.run(X86B_RET_U32);
@@ -628,7 +628,7 @@ const xb::IfaceInfo IF_ISceneFileCache = {"ISceneFileCache", 4, 1, kVT_ISceneFil
 // ==== IServerChoreoTools (h2g) ========================================
 struct HP_IServerChoreoTools final : public ::IServerChoreoTools, public xb::HostProxy {
     explicit HP_IServerChoreoTools(x86b_gptr g) : xb::HostProxy(g, &IF_IServerChoreoTools) {}
-    ~HP_IServerChoreoTools() override { host_proxy_destroyed(this, 4469536754056953879, -444285175102178391); }
+    ~HP_IServerChoreoTools() override { host_proxy_destroyed(this, 6954699117721259822, -8486259750717858213); }
     auto NextChoreoEntity(EntitySearchResult a0) -> EntitySearchResult override {
         xb::Call c(this, 0, 1, "IServerChoreoTools::NextChoreoEntity", false);
         c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
@@ -795,7 +795,7 @@ const xb::IfaceInfo IF_IServerEngineTools = {"IServerEngineTools", 4, 1, kVT_ISe
 // ==== IServerEntity (h2g) ========================================
 struct HP_IServerEntity final : public ::IServerEntity, public xb::HostProxy {
     explicit HP_IServerEntity(x86b_gptr g) : xb::HostProxy(g, &IF_IServerEntity) {}
-    ~HP_IServerEntity() override { host_proxy_destroyed(this, 4487555550612979735, -444285175102178327); }
+    ~HP_IServerEntity() override { host_proxy_destroyed(this, 6963708516007644974, -8486189381973680549); }
     auto GetModelIndex() const -> int override {
         xb::Call c(this, 0, 6, "IServerEntity::GetModelIndex", false);
         x86b_value r = c.run(X86B_RET_U32);

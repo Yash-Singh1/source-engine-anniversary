@@ -32,7 +32,8 @@ class Annotations:
 
     def parse(self, path):
         for lineno, raw in enumerate(open(path), 1):
-            line = raw.split('#', 1)[0].strip()
+            # '#' starts a comment unless it is a parameter index (#0).
+            line = re.sub(r'(^|\s)#(\s|$).*', '', raw.rstrip('\n')).strip()
             if not line:
                 continue
             words = shlex.split(line)
