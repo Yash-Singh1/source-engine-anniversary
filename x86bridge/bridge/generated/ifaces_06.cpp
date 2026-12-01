@@ -218,8 +218,20 @@ const xb::IfaceInfo IF_IPhysics = {"IPhysics", 4, 1, kVT_IPhysics, nullptr, null
 // ==== IPhysicsCollision (g2h) ========================================
 static std::atomic<uint32_t> n_u_IPhysicsCollision_0_0{0};
 static const xb::UnsupportedInfo u_IPhysicsCollision_0_0 = {"IPhysicsCollision", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IPhysicsCollision_0_0};
-static std::atomic<uint32_t> n_u_IPhysicsCollision_0_1{0};
-static const xb::UnsupportedInfo u_IPhysicsCollision_0_1 = {"IPhysicsCollision", "ConvexFromVerts", "param 0 pVerts (Vector **): pointer to pointer Vector ** needs an annotation", 1, 8, xb::RET_U32, false, &n_u_IPhysicsCollision_0_1};
+static uint32_t g2h_IPhysicsCollision_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::ConvexFromVerts", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::ConvexFromVerts", 8, xb::RET_U32);
+    uint32_t *p0_g = xb::gptr<uint32_t>(xb::arg(t, 0));
+    size_t p0_n = p0_g ? (size_t)((int32_t)xb::arg(t, 1)) : 0;
+    xb::Temp<xb_id<Vector *>> p0(p0_n);
+    for (size_t i_ = 0; i_ < p0_n; ++i_) p0[i_] = (xb_id<Vector *>)x86b_host(p0_g[i_]);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsCollision *>(self)->ConvexFromVerts((p0_g ? p0.data() : nullptr), (int)p1)), XB_TYPE("CPhysConvex")));
+        for (size_t i_ = 0; i_ < p0_n; ++i_) p0_g[i_] = x86b_guest(p0[i_]);
+    XB_CATCH(t, "IPhysicsCollision::ConvexFromVerts")
+    return 8;
+}
 static uint32_t g2h_IPhysicsCollision_0_2(x86b_thread *t, void *) {
     auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::ConvexFromPlanes", false);
     if (!self) return xb::bad_this(t, "IPhysicsCollision::ConvexFromPlanes", 12, xb::RET_U32);
@@ -655,8 +667,20 @@ static uint32_t g2h_IPhysicsCollision_0_39(x86b_thread *t, void *) {
     xb::retire_native((void *)static_cast<::IVPhysicsKeyParser *>(p0), &IF_IVPhysicsKeyParser);
     return 4;
 }
-static std::atomic<uint32_t> n_u_IPhysicsCollision_0_40{0};
-static const xb::UnsupportedInfo u_IPhysicsCollision_0_40 = {"IPhysicsCollision", "CreateDebugMesh", "param 1 outVerts (Vector **): pointer to pointer Vector ** needs an annotation", 40, 8, xb::RET_U32, false, &n_u_IPhysicsCollision_0_40};
+static uint32_t g2h_IPhysicsCollision_0_40(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::CreateDebugMesh", false);
+    if (!self) return xb::bad_this(t, "IPhysicsCollision::CreateDebugMesh", 8, xb::RET_U32);
+    auto p0 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysCollide"));
+    uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
+    size_t p1_n = p1_g ? (size_t)1 : 0;
+    xb::Temp<xb_id<Vector *>> p1(p1_n);
+    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = (xb_id<Vector *>)x86b_host(p1_g[i_]);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IPhysicsCollision *>(self)->CreateDebugMesh(p0, (p1_g ? p1.data() : nullptr))));
+        for (size_t i_ = 0; i_ < p1_n; ++i_) p1_g[i_] = x86b_guest(p1[i_]);
+    XB_CATCH(t, "IPhysicsCollision::CreateDebugMesh")
+    return 8;
+}
 static uint32_t g2h_IPhysicsCollision_0_41(x86b_thread *t, void *) {
     auto *self = xb::self<::IPhysicsCollision>(t, 0, "IPhysicsCollision::DestroyDebugMesh", false);
     if (!self) return xb::bad_this(t, "IPhysicsCollision::DestroyDebugMesh", 8, xb::RET_NONE);
@@ -760,7 +784,7 @@ static uint32_t g2h_IPhysicsCollision_0_51(x86b_thread *t, void *) {
 }
 static const xb::GuestSlot kSlots_IPhysicsCollision_0[] = {
     {xb::g2h_unsupported, &u_IPhysicsCollision_0_0, "IPhysicsCollision::~"},
-    {xb::g2h_unsupported, &u_IPhysicsCollision_0_1, "IPhysicsCollision::ConvexFromVerts"},
+    {g2h_IPhysicsCollision_0_1, nullptr, "IPhysicsCollision::ConvexFromVerts"},
     {g2h_IPhysicsCollision_0_2, nullptr, "IPhysicsCollision::ConvexFromPlanes"},
     {g2h_IPhysicsCollision_0_3, nullptr, "IPhysicsCollision::ConvexVolume"},
     {g2h_IPhysicsCollision_0_4, nullptr, "IPhysicsCollision::ConvexSurfaceArea"},
@@ -799,7 +823,7 @@ static const xb::GuestSlot kSlots_IPhysicsCollision_0[] = {
     {g2h_IPhysicsCollision_0_37, nullptr, "IPhysicsCollision::VCollideUnload"},
     {g2h_IPhysicsCollision_0_38, nullptr, "IPhysicsCollision::VPhysicsKeyParserCreate"},
     {g2h_IPhysicsCollision_0_39, nullptr, "IPhysicsCollision::VPhysicsKeyParserDestroy"},
-    {xb::g2h_unsupported, &u_IPhysicsCollision_0_40, "IPhysicsCollision::CreateDebugMesh"},
+    {g2h_IPhysicsCollision_0_40, nullptr, "IPhysicsCollision::CreateDebugMesh"},
     {g2h_IPhysicsCollision_0_41, nullptr, "IPhysicsCollision::DestroyDebugMesh"},
     {g2h_IPhysicsCollision_0_42, nullptr, "IPhysicsCollision::CreateQueryModel"},
     {g2h_IPhysicsCollision_0_43, nullptr, "IPhysicsCollision::DestroyQueryModel"},

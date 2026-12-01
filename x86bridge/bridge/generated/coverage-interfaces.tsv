@@ -1,7 +1,7 @@
 interface	direction	versions	root	methods	auto	heuristic	annotated	unsupported	host-only	dtor
 ConCommand	mirror	-	root	13	10	0	1	1	0	1
 ConCommandBase	mirror	-	root	10	9	0	0	0	0	1
-ConVar	mirror	-	root	19	11	0	0	7	0	1
+ConVar	mirror	-	root	19	14	0	0	4	0	1
 IAsyncFileFetch	h2g	-	reached	3	0	2	0	1	0	0
 IBaseClientDLL	h2g	VClient017	root	77	64	3	9	1	0	0
 IBotController	h2g	-	reached	10	9	0	0	1	0	0
@@ -39,7 +39,7 @@ IDataCache	g2h	VDataCache003	root	15	13	0	2	0	0	0
 IDataCacheClient	h2g	-	reached	2	0	1	1	0	0	0
 IDataCacheSection	g2h	-	reached	30	22	5	3	0	0	0
 IDebugTextureInfo	g2h	DebugTextureInfo001	root	6	5	0	1	0	0	0
-IEngineSound	g2h	IEngineSoundClient003,IEngineSoundServer003	root	21	17	0	0	4	0	0
+IEngineSound	g2h	IEngineSoundClient003,IEngineSoundServer003	root	21	17	0	3	1	0	0
 IEngineTrace	g2h	EngineTraceClient003,EngineTraceServer003	root	18	8	5	0	5	0	0
 IEngineVGui	g2h	VEngineVGui001	root	3	1	0	1	0	0	1
 IEntityEnumerator	h2g	-	root	1	1	0	0	0	0	0
@@ -96,7 +96,7 @@ IPVSNotify	h2g	-	reached	1	1	0	0	0	0	0
 IPartitionEnumerator	h2g	-	root	1	1	0	0	0	0	0
 IPartitionQueryCallback	h2g	-	reached	3	3	0	0	0	0	0
 IPhysics	g2h	VPhysics031	root	13	9	0	4	0	0	0
-IPhysicsCollision	g2h	VPhysicsCollision007	root	52	33	12	4	2	0	1
+IPhysicsCollision	g2h	VPhysicsCollision007	root	52	33	13	5	0	0	1
 IPhysicsCollisionData	g2h	-	reached	3	3	0	0	0	0	0
 IPhysicsCollisionData	h2g	-	reached	3	3	0	0	0	0	0
 IPhysicsCollisionEvent	g2h	-	root	10	8	2	0	0	0	0
@@ -193,7 +193,7 @@ IVEngineClient	g2h	VEngineClient014	root	139	125	10	3	1	0	0
 IVEngineServer	g2h	VEngineServer021	root	119	93	13	8	5	0	0
 IVModelInfo	g2h	VModelInfoServer004	root	58	48	4	5	0	0	1
 IVModelInfoClient	g2h	VModelInfoClient006	root	59	48	5	5	0	0	1
-IVModelRender	g2h	VEngineModel016	root	25	15	6	3	1	0	0
+IVModelRender	g2h	VEngineModel016	root	25	15	6	4	0	0	0
 IVPhysicsDebugOverlay	g2h	-	reached	9	9	0	0	0	0	0
 IVPhysicsDebugOverlay	h2g	-	reached	9	9	0	0	0	0	0
 IVPhysicsKeyHandler	g2h	-	root	2	0	0	2	0	0	0

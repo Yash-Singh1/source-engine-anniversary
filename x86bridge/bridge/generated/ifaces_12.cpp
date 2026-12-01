@@ -4371,8 +4371,14 @@ static uint32_t g2h_IVModelRender_0_1(x86b_thread *t, void *) {
     XB_CATCH(t, "IVModelRender::ForcedMaterialOverride")
     return 8;
 }
-static std::atomic<uint32_t> n_u_IVModelRender_0_2{0};
-static const xb::UnsupportedInfo u_IVModelRender_0_2 = {"IVModelRender", "SetViewTarget", "param 0 pStudioHdr (const CStudioHdr *): CStudioHdr with different layout: template CUtlVector<const studiohdr_t *>", 2, 12, xb::RET_NONE, false, &n_u_IVModelRender_0_2};
+static uint32_t g2h_IVModelRender_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVModelRender>(t, 0, "IVModelRender::SetViewTarget", false);
+    if (!self) return xb::bad_this(t, "IVModelRender::SetViewTarget", 12, xb::RET_NONE);
+    XB_TRY
+        xbsdk::modelrender_set_view_target(t, static_cast<::IVModelRender *>(self));
+    XB_CATCH(t, "IVModelRender::SetViewTarget")
+    return 12;
+}
 static uint32_t g2h_IVModelRender_0_3(x86b_thread *t, void *) {
     auto *self = xb::self<::IVModelRender>(t, 0, "IVModelRender::CreateInstance", false);
     if (!self) return xb::bad_this(t, "IVModelRender::CreateInstance", 8, xb::RET_U32);
@@ -4629,7 +4635,7 @@ static uint32_t g2h_IVModelRender_0_24(x86b_thread *t, void *) {
 static const xb::GuestSlot kSlots_IVModelRender_0[] = {
     {g2h_IVModelRender_0_0, nullptr, "IVModelRender::DrawModel"},
     {g2h_IVModelRender_0_1, nullptr, "IVModelRender::ForcedMaterialOverride"},
-    {xb::g2h_unsupported, &u_IVModelRender_0_2, "IVModelRender::SetViewTarget"},
+    {g2h_IVModelRender_0_2, nullptr, "IVModelRender::SetViewTarget"},
     {g2h_IVModelRender_0_3, nullptr, "IVModelRender::CreateInstance"},
     {g2h_IVModelRender_0_4, nullptr, "IVModelRender::DestroyInstance"},
     {g2h_IVModelRender_0_5, nullptr, "IVModelRender::SetStaticLighting"},

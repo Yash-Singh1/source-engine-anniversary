@@ -143,7 +143,6 @@ void fc_DataCacheNotification_t_to_guest(const void *h, x86b_gptr g) {
     { const void *p; memcpy(&p, H + 24, sizeof(p)); uint32_t v = xb::opaque_to_guest(p, nullptr); memcpy(G + 12, &v, 4); }
     memcpy(G + 16, H + 32, 4);
 }
-// CUtlVector<Vector>: template CUtlVector<Vector>
 // CUtlVector<int>: template CUtlVector<int>
 // CUtlVector<Vector4D>: template CUtlVector<Vector4D>
 // CUtlBuffer: template CUtlMemory<unsigned char>

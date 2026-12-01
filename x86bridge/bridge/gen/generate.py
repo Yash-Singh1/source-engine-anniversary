@@ -735,6 +735,8 @@ class PtrPtrConv(PtrConv):
             return f'xb::to_host<::{v}>({g}, IF_{mangle(v)})'
         if k == 'string':
             return f'xb::gptr<const char>({g})'
+        if k == 'pod':
+            return f'x86b_host({g})'
         return f'xb::opaque_to_host({g}, {v})'
 
     def to_guest(self, hv):
@@ -743,6 +745,8 @@ class PtrPtrConv(PtrConv):
             return f'xb::to_guest(const_cast<::{v} *>({hv}), IF_{mangle(v)})'
         if k == 'string':
             return f'xb::intern({hv})'
+        if k == 'pod':
+            return f'x86b_guest({hv})'
         return f'xb::opaque_to_guest((const void *)({hv}), {v})'
 
     def n(self, ctx):
@@ -1103,6 +1107,10 @@ class Classifier:
             elif rec.endswith('__'):
                 # DECLARE_POINTER_HANDLE( X ): struct X__ { int unused; } *X, a handle value.
                 elem = ('opaque', hooks_expr(inner_h))
+            elif (target_g.get('complete') and target_h.get('complete')
+                  and self.layouts.identical(rec, target_h.get('record'))):
+                # Pointers to plain records (Vector *): window addresses either way.
+                elem = ('pod', None)
         elif k == 'void':
             elem = ('opaque', 'nullptr')
         elif k == 'int' and target_g.get('canon') == 'const char':

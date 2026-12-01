@@ -1094,12 +1094,72 @@ static uint32_t g2h_IEngineSound_0_3(x86b_thread *t, void *) {
     XB_CATCH(t, "IEngineSound::GetSoundDuration")
     return 4;
 }
-static std::atomic<uint32_t> n_u_IEngineSound_0_4{0};
-static const xb::UnsupportedInfo u_IEngineSound_0_4 = {"IEngineSound", "EmitSound", "param 11 pUtlVecOrigins (CUtlVector<Vector> *): CUtlVector<Vector> with different layout: template CUtlVector<Vector>", 4, 60, xb::RET_NONE, false, &n_u_IEngineSound_0_4};
-static std::atomic<uint32_t> n_u_IEngineSound_0_5{0};
-static const xb::UnsupportedInfo u_IEngineSound_0_5 = {"IEngineSound", "EmitSound", "param 11 pUtlVecOrigins (CUtlVector<Vector> *): CUtlVector<Vector> with different layout: template CUtlVector<Vector>", 5, 60, xb::RET_NONE, false, &n_u_IEngineSound_0_5};
-static std::atomic<uint32_t> n_u_IEngineSound_0_6{0};
-static const xb::UnsupportedInfo u_IEngineSound_0_6 = {"IEngineSound", "EmitSentenceByIndex", "param 11 pUtlVecOrigins (CUtlVector<Vector> *): CUtlVector<Vector> with different layout: template CUtlVector<Vector>", 6, 60, xb::RET_NONE, false, &n_u_IEngineSound_0_6};
+static uint32_t g2h_IEngineSound_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::EmitSound", false);
+    if (!self) return xb::bad_this(t, "IEngineSound::EmitSound", 60, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IRecipientFilter>(xb::arg(t, 0), IF_IRecipientFilter);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    const char *p3 = xb::gptr<const char>(xb::arg(t, 3));
+    float p4; { uint32_t w = xb::arg(t, 4); memcpy(&p4, &w, 4); }
+    auto p5 = (int32_t)(xb::arg(t, 5));
+    auto p6 = (int32_t)(xb::arg(t, 6));
+    auto p7 = (int32_t)(xb::arg(t, 7));
+    auto p8 = (int32_t)(xb::arg(t, 8));
+    auto *p9 = xb::gptr<const Vector>(xb::arg(t, 9));
+    auto *p10 = xb::gptr<const Vector>(xb::arg(t, 10));
+    auto p12 = ((xb::arg(t, 12)) & 0xff) != 0;
+    float p13; { uint32_t w = xb::arg(t, 13); memcpy(&p13, &w, 4); }
+    auto p14 = (int32_t)(xb::arg(t, 14));
+    XB_TRY
+        static_cast<::IEngineSound *>(self)->EmitSound(*p0, (int)p1, (int)p2, (const char *)p3, (float)p4, (soundlevel_t)p5, (int)p6, (int)p7, (int)p8, p9, p10, (CUtlVector<Vector> *)0, (bool)p12, (float)p13, (int)p14);
+    XB_CATCH(t, "IEngineSound::EmitSound")
+    return 60;
+}
+static uint32_t g2h_IEngineSound_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::EmitSound", false);
+    if (!self) return xb::bad_this(t, "IEngineSound::EmitSound", 60, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IRecipientFilter>(xb::arg(t, 0), IF_IRecipientFilter);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    const char *p3 = xb::gptr<const char>(xb::arg(t, 3));
+    float p4; { uint32_t w = xb::arg(t, 4); memcpy(&p4, &w, 4); }
+    float p5; { uint32_t w = xb::arg(t, 5); memcpy(&p5, &w, 4); }
+    auto p6 = (int32_t)(xb::arg(t, 6));
+    auto p7 = (int32_t)(xb::arg(t, 7));
+    auto p8 = (int32_t)(xb::arg(t, 8));
+    auto *p9 = xb::gptr<const Vector>(xb::arg(t, 9));
+    auto *p10 = xb::gptr<const Vector>(xb::arg(t, 10));
+    auto p12 = ((xb::arg(t, 12)) & 0xff) != 0;
+    float p13; { uint32_t w = xb::arg(t, 13); memcpy(&p13, &w, 4); }
+    auto p14 = (int32_t)(xb::arg(t, 14));
+    XB_TRY
+        static_cast<::IEngineSound *>(self)->EmitSound(*p0, (int)p1, (int)p2, (const char *)p3, (float)p4, (float)p5, (int)p6, (int)p7, (int)p8, p9, p10, (CUtlVector<Vector> *)0, (bool)p12, (float)p13, (int)p14);
+    XB_CATCH(t, "IEngineSound::EmitSound")
+    return 60;
+}
+static uint32_t g2h_IEngineSound_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::EmitSentenceByIndex", false);
+    if (!self) return xb::bad_this(t, "IEngineSound::EmitSentenceByIndex", 60, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IRecipientFilter>(xb::arg(t, 0), IF_IRecipientFilter);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    auto p3 = (int32_t)(xb::arg(t, 3));
+    float p4; { uint32_t w = xb::arg(t, 4); memcpy(&p4, &w, 4); }
+    auto p5 = (int32_t)(xb::arg(t, 5));
+    auto p6 = (int32_t)(xb::arg(t, 6));
+    auto p7 = (int32_t)(xb::arg(t, 7));
+    auto p8 = (int32_t)(xb::arg(t, 8));
+    auto *p9 = xb::gptr<const Vector>(xb::arg(t, 9));
+    auto *p10 = xb::gptr<const Vector>(xb::arg(t, 10));
+    auto p12 = ((xb::arg(t, 12)) & 0xff) != 0;
+    float p13; { uint32_t w = xb::arg(t, 13); memcpy(&p13, &w, 4); }
+    auto p14 = (int32_t)(xb::arg(t, 14));
+    XB_TRY
+        static_cast<::IEngineSound *>(self)->EmitSentenceByIndex(*p0, (int)p1, (int)p2, (int)p3, (float)p4, (soundlevel_t)p5, (int)p6, (int)p7, (int)p8, p9, p10, (CUtlVector<Vector> *)0, (bool)p12, (float)p13, (int)p14);
+    XB_CATCH(t, "IEngineSound::EmitSentenceByIndex")
+    return 60;
+}
 static uint32_t g2h_IEngineSound_0_7(x86b_thread *t, void *) {
     auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::StopSound", false);
     if (!self) return xb::bad_this(t, "IEngineSound::StopSound", 12, xb::RET_NONE);
@@ -1232,9 +1292,9 @@ static const xb::GuestSlot kSlots_IEngineSound_0[] = {
     {g2h_IEngineSound_0_1, nullptr, "IEngineSound::IsSoundPrecached"},
     {g2h_IEngineSound_0_2, nullptr, "IEngineSound::PrefetchSound"},
     {g2h_IEngineSound_0_3, nullptr, "IEngineSound::GetSoundDuration"},
-    {xb::g2h_unsupported, &u_IEngineSound_0_4, "IEngineSound::EmitSound"},
-    {xb::g2h_unsupported, &u_IEngineSound_0_5, "IEngineSound::EmitSound"},
-    {xb::g2h_unsupported, &u_IEngineSound_0_6, "IEngineSound::EmitSentenceByIndex"},
+    {g2h_IEngineSound_0_4, nullptr, "IEngineSound::EmitSound"},
+    {g2h_IEngineSound_0_5, nullptr, "IEngineSound::EmitSound"},
+    {g2h_IEngineSound_0_6, nullptr, "IEngineSound::EmitSentenceByIndex"},
     {g2h_IEngineSound_0_7, nullptr, "IEngineSound::StopSound"},
     {g2h_IEngineSound_0_8, nullptr, "IEngineSound::StopAllSounds"},
     {g2h_IEngineSound_0_9, nullptr, "IEngineSound::SetRoomType"},

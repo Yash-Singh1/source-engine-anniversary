@@ -466,13 +466,14 @@ public:
 	const char					*GetDefault( void ) const;
 	void						SetDefault( const char *pszDefault );
 
-private:
-	// Called by CCvar when the value of a var is changing.
+	// Called by CCvar when the value of a var is changing. Public so that the x86bridge
+	// adapters can forward a 32-bit mod's calls (its ConVar calls them on engine cvars).
 	virtual void				InternalSetValue(const char *value);
 	// For CVARs marked FCVAR_NEVER_AS_STRING
 	virtual void				InternalSetFloatValue( float fNewValue );
 	virtual void				InternalSetIntValue( int nValue );
 
+private:
 	virtual bool				ClampValue( float& value );
 	virtual void				ChangeStringValue( const char *tempVal, float flOldValue );
 

@@ -1,16 +1,15 @@
 interfaces bridged: 180 (g2h 125, h2g 107)
-g2h: 3657 methods: auto 2780, heuristic 292, annotated 459, unsupported 78, dtor 48
+g2h: 3657 methods: auto 2780, heuristic 293, annotated 464, unsupported 72, dtor 48
 h2g: 1647 methods: auto 1331, heuristic 135, annotated 122, unsupported 56, host-only 3
 top unsupported reasons:
      37  mesh lock buffers need window storage
-      7  host method is private
       6  uninstantiated template CUtlVector<ICollideable *>
       5  CUtlBuffer with different layout: template CUtlMemory<unsigned char>
       5  uninstantiated template CUtlVector<P4File_t>
       5  pointer to size_t with different width
+      4  host method is private
       4  CSteamID complete on one side only
       3  async request outlives the call; needs window storage
-      3  CUtlVector<Vector> with different layout: template CUtlVector<Vector>
       3  polymorphic CTraceListData is not bridged
       3  pointer to pointer char ** needs an annotation
       3  char * without a size parameter needs an annotation
@@ -23,8 +22,9 @@ top unsupported reasons:
       2  returns a pointer to pointer IMaterialVar **
       2  returns a pointer to MaterialSystemHardwareIdentifier_t (different layout)
       2  pointer to IMaterialVar::FourCC with different width
-      2  pointer to pointer Vector ** needs an annotation
       2  returns a pointer to pointer const IPhysicsObject **
       2  pointer to pointer inputfunc_t ** needs an annotation
       2  returns a pointer to CGameSaveRestoreInfo (different layout)
+      2  returns a pointer to FlashlightState_t (different layout)
+      2  DrawModelResults_t with different layout: template CUtlVectorFixed<IMaterial *, 8>
 present on one side only: IHTMLChromeController, IReplaySystem

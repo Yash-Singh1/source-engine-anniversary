@@ -109,6 +109,8 @@ void install_textmessage_hooks();
 void fs_async_write(x86b_thread *t, IFileSystem *fs);
 // IMatRenderContext::GetCallQueue: none for the mod (its functors are guest code).
 void render_no_call_queue(x86b_thread *t, IMatRenderContext *context);
+// IVModelRender::SetViewTarget: the mod's CStudioHdr through its studiohdr_t.
+void modelrender_set_view_target(x86b_thread *t, IVModelRender *render);
 void fs_async_append(x86b_thread *t, IFileSystem *fs);
 int save_write_all(const xb::HostProxy *p, uint32_t off, uint32_t slot, const char *method, const void *leaf,
                    datamap_t *map);

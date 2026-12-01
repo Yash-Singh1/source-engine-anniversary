@@ -1042,3 +1042,17 @@ namespace xbsdk {
 // mat_queue_mode 0), and they reach the queued render context in order.
 void render_no_call_queue(x86b_thread *t, IMatRenderContext *) { x86b_set_reg(t, X86B_EAX, 0); }
 } // namespace xbsdk
+
+// ---- IVModelRender::SetViewTarget ---------------------------------------------------------
+namespace xbsdk {
+// SetViewTarget(const CStudioHdr *, int, const Vector &) reads only GetRenderHdr(), the
+// studiohdr_t * that is CStudioHdr's first member in both layouts. The engine gets a stand-in
+// holding the window address of the mod's studio header.
+void modelrender_set_view_target(x86b_thread *t, IVModelRender *render) {
+    const auto *hdr = static_cast<const uint32_t *>(x86b_host(x86b_arg(t, 0)));
+    const auto *target = static_cast<const Vector *>(x86b_host(x86b_arg(t, 2)));
+    if (!hdr || !*hdr || !target) return;
+    const void *standIn[8] = {x86b_host(*hdr)};
+    render->SetViewTarget(reinterpret_cast<const CStudioHdr *>(standIn), int(x86b_arg(t, 1)), *target);
+}
+} // namespace xbsdk
