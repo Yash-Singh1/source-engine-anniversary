@@ -27,3 +27,12 @@ set_target_properties(x86bridge_steam_offline PROPERTIES
 add_library(x86bridge_mute SHARED mute.c)
 target_link_libraries(x86bridge_mute PRIVATE "-framework AudioToolbox" "-framework OpenAL")
 target_compile_options(x86bridge_mute PRIVATE -Wno-deprecated-declarations)
+
+# libx86bridge_inputtest.dylib (X86B_EXTRA_INSERT for run_native.py): keeps cursor changes in
+# the game process and injects SDL input on commands echoed to the console (inputtest.c).
+find_library(X86B_SDL2 NAMES SDL2-2.0.0 SDL2 PATHS /opt/homebrew/opt/sdl2-compat/lib NO_DEFAULT_PATH)
+if(X86B_SDL2)
+  add_library(x86bridge_inputtest SHARED inputtest.c)
+  target_include_directories(x86bridge_inputtest PRIVATE /opt/homebrew/opt/sdl2-compat/include)
+  target_link_libraries(x86bridge_inputtest PRIVATE ${X86B_SDL2} "-framework ApplicationServices")
+endif()

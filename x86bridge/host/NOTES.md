@@ -160,6 +160,40 @@ which the shader API searches first. Mapbase's own code reads `sdk_*` and
 The Shader Editor (`shadereditor_2013.dll`) is never loaded by RTBR's client. Inventory,
 details and the comparison with `x86bridge-run`: [../docs/rtbr-shaders.md](../docs/rtbr-shaders.md).
 
+## Mouse and keyboard
+
+A client built for Windows reads mouse look (`m_rawinput 0`) as the hidden cursor's
+distance from the window centre each frame through `vgui::input()->GetCursorPos`, then
+puts the cursor back in the centre (`CInput::AccumulateMouse`, `PLATFORM_WINDOWS` path).
+The engine pins the hidden cursor to the centre (relative mouse mode), so that read
+nothing. While a foreign library is loaded and the cursor is hidden,
+`vguimatsurface/Cursor.cpp` keeps a Windows-style cursor instead: the last position set
+plus the mouse motion since, counted by its own SDL event watch so `m_rawinput 1`
+(`GetRawMouseAccumulators`, the launcher's delta) is untouched. Native clients keep the
+old path. RTBR's DLLs import no user32 cursor or key-state functions and no VCR cursor
+hooks, so those PE stubs are not on its input path.
+
+`libx86bridge_inputtest.dylib` (`inputtest.c`, target `x86bridge_inputtest`) tests input
+without touching the real mouse or keyboard. Pass it with
+`X86B_EXTRA_INSERT=x86bridge/build/host/libx86bridge_inputtest.dylib`. It interposes the
+engine's SDL cursor calls (warp, relative mode, grab, show, raise) and the CoreGraphics
+ones under them so they only record what was asked, and injects SDL motion, button, wheel,
+key and focus events on the engine's thread when the console prints `MTCMD=...` (it reads
+tier0 spew). `cfg/x86b_input.cfg` runs the look, settings, focus, pause-menu, button, wheel
+and key checks; summarise with `x86b_input.py <game>/console.log <run log>`.
+`cfg/x86b_input_newgame_rtbr.cfg` (`--size 1920x1200`) starts RTBR as a player does: it
+clicks NEW GAME, chapter 2 and "Start new game", then checks mouse look and the pause menu.
+(A `map` command from a cfg at the main menu is ignored: `Host_Map_Helper` wants
+`src_command`.) The game window never has focus, so the cfgs send `MTCMD=focus,1` first
+(a window event inside the process only). sdl2-compat drops the integer `y` of a pushed
+SDL2 wheel event; the library restores it from `preciseY` on the way to the engine.
+
+Native HL2 and RTBR give the same numbers at sensitivity 3 (1000 counts of yaw, 300 of
+pitch): yaw -66, pitch +19.8, `m_pitch -0.022` -19.8, `sensitivity 1` -22, 400 counts in
+one frame -26.4, 1500 in one frame -99, `m_filter 1` -66, `m_customaccel 1` -74.8,
+`m_rawinput 1` -66 (and -19.8 inverted), `joystick 1` -66, no turn while unfocused or with
+the pause menu open, -66 again after.
+
 ## Map tests
 
 `runner/maptest` drives this path with `MAPTEST_NATIVE=1` (stage from `stage_native.py`):
