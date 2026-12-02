@@ -44,6 +44,7 @@ namespace {
 
 std::vector<std::string> g_roots;
 std::vector<std::string> g_layout_roots;
+bool g_canonical_layouts = false;
 std::set<std::string> g_stop;
 int g_depth = 3;
 std::string g_out;
@@ -108,7 +109,7 @@ public:
         while (!PendingRecords.empty()) {
             auto *rd = PendingRecords.front();
             PendingRecords.pop_front();
-            auto name = qualName(rd);
+            auto name = g_canonical_layouts ? recordName(rd) : qualName(rd);
             if (Layouts.count(name)) continue;
             Layouts[name] = dumpLayout(rd);
         }
@@ -258,7 +259,8 @@ private:
                 }
                 QualType sp = sugared->isPointerType() || sugared->isReferenceType()
                                   ? sugared->getPointeeType() : pointee;
-                o["pointee"] = typeInfo(sp, ptrDepth == 0 ? layoutDepth : 0, refs, ptrDepth + 1);
+                o["pointee"] = typeInfo(sp, ptrDepth == 0 || g_canonical_layouts ? layoutDepth : 0,
+                                        refs, ptrDepth + 1);
             }
         } else if (auto *rt = t->getAs<RecordType>()) {
             auto *rd = dyn_cast<CXXRecordDecl>(rt->getDecl());
@@ -573,6 +575,7 @@ int main(int argc, const char **argv) {
         std::string a = argv[i];
         if (a == "--") { dashdash = i; break; }
         if (a == "--roots" && i + 1 < argc) g_roots = readLines(argv[++i]);
+        else if (a == "--canonical-layouts") g_canonical_layouts = true;
         else if (a == "--layout-roots" && i + 1 < argc) g_layout_roots = readLines(argv[++i]);
         else if (a == "--stop" && i + 1 < argc) for (auto &s : readLines(argv[++i])) g_stop.insert(s);
         else if (a == "--depth" && i + 1 < argc) g_depth = atoi(argv[++i]);

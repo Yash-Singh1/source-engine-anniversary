@@ -57,3 +57,4 @@ IMaterialVar
 CUtlBuffer
 CUtlBuffer_i386
 X86BAuditCallbacks
+X86BAuditContainers

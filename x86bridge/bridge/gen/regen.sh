@@ -93,7 +93,8 @@ if [[ "$mode" == audit ]]; then
     layout_dump() {
         local side="$1"; shift
         echo "abidump $side supplemental layouts"
-        "$tool" --layout-roots "$gen/audit-layouts.txt" --out "$work/audit-layouts-$side.json" \
+        "$tool" --roots "$work/roots-audit.txt" --stop "$gen/stop.txt" --depth "${X86B_GEN_DEPTH:-2}" \
+            --canonical-layouts --layout-roots "$gen/audit-layouts.txt" --out "$work/audit-layouts-$side.json" \
             -- -resource-dir "$resource" -x c++ "$@" "$gen/sdk_audit_headers.h" \
             2> "$work/audit-layouts-$side.err" || { tail -20 "$work/audit-layouts-$side.err"; exit 1; }
     }

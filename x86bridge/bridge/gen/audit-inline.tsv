@@ -26,7 +26,7 @@ IMaterialVar	h2g	material proxy	MaterialVar32	x86bridge/bridge/engine/materials.
 KeyValues	h2g/g2h	KeyValues tree	KV32	x86bridge/bridge/runtime/sdk_conv.cpp	needs-runtime-check	The converter walks the tree and interns names. TYPE_PTR has no pointee type and individual receivers need review.
 CUtlBuffer	h2g/g2h	file I/O	CUtlBuffer_i386	public/tier1/utl_i386.h	needs-runtime-check	The view implements the default overflow handlers. Custom MSVC member-function handlers need guest calls.
 CUtlBuffer_i386	h2g/g2h	file I/O	CUtlBuffer_i386	public/tier1/utl_i386.h	safe-because	The size and overflow callback offsets are asserted.
-CUtlVector	h2g/g2h	models, VGUI and sound	CUtlVector_i386<T>	public/tier1/utl_i386.h	needs-runtime-check	The view preserves guest allocation and extent. Unhandled element specializations need their own policies.
+CUtlVector<int>	h2g/g2h	models, VGUI and sound	CUtlVector_i386<T>	public/tier1/utl_i386.h	needs-runtime-check	The view preserves guest allocation and extent. Unhandled element specializations need their own policies.
 CUtlString	h2g/g2h	out containers	CUtlBinaryBlock		needs-runtime-check	The native generic container uses wider pointers. No general shared CUtlString view exists.
 CSaveRestoreData	h2g/g2h	save and restore	SRD32	x86bridge/bridge/engine/saverestore.cpp	safe-because	Each side has a synced twin. The write-back converts symbol and entity tables.
 datamap_t	h2g/g2h	save and restore	DM32	x86bridge/bridge/runtime/datamap_conv.cpp	safe-because	Native maps are converted recursively with guest strings and proxies.
@@ -50,3 +50,6 @@ surfacedata_t	h2g	surface table	native layout	vphysics/physics_material.cpp	safe
 dlight_t	h2g	dynamic lights	native layout	engine/cl_main.cpp	safe-because	The two engine light arrays are in the window and their elements have no native pointers.
 client_textmessage_t	h2g	HUD messages	TextMessage32	x86bridge/bridge/runtime/sdk_conv.cpp	safe-because	The hook translates all four string fields into the window.
 OverlayText_t	h2g	debug overlays	window linked list	x86bridge/bridge/runtime/sdk_conv.cpp	safe-because	The hook writes the 32-bit next pointer after 568 bytes of payload.
+CUtlMemory<int>	h2g/g2h	container backing store	CUtlMemory_i386<int>	public/tier1/utl_i386.h	safe-because	The three header fields are a 32-bit window address, allocation count and grow size.
+CUtlMemory_i386<int>	h2g/g2h	container backing store	CUtlMemory_i386<int>	public/tier1/utl_i386.h	safe-because	The host view has the 12-byte i386 layout and delegates growth to the guest heap.
+CUtlVector_i386<int>	h2g/g2h	container backing store	CUtlVector_i386<int>	public/tier1/utl_i386.h	safe-because	The vector view keeps the size at 12 and the debugger pointer at 16.

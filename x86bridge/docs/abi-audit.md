@@ -5,11 +5,11 @@ arm64 macOS Anniversary view. It includes both call directions, the direction
 each value travels, the actual guest vftable slots, and the layouts and policies
 the generator uses. RTBR's two shipping DLLs and prior runs provide call evidence.
 
-The audit found 5,522 call entries and 12,840 parameter and result entries,
-including void returns and slots that have no implementation. It found 393
-record types and 1,698 fields or base subobjects. There are 182 generated
+The audit found 5,523 call entries and 12,844 parameter and result entries,
+including void returns and slots that have no implementation. It found 475
+record types and 1,944 fields or base subobjects. There are 182 generated
 interfaces. The inventory also includes 28 generated callback direction entries
-and 12 hand-written callback direction entries. A method inherited through
+and 13 hand-written callback direction entries. A method inherited through
 two interfaces or exposed through two guest vfptrs can occur more than once.
 
 ## Reproduce the inventory
@@ -63,11 +63,11 @@ enum with identical values needs neither a new converter nor a runtime probe.
 
 | Rule | Hits | What to inspect |
 | --- | ---: | --- |
-| Alignment differs | 1,499 | Native vs guest alignment of the typed value or pointee. Check copies, shared storage and manual views. |
+| Alignment differs | 1,500 | Native vs guest alignment of the typed value or pointee. Check copies, shared storage and manual views. |
 | Scalar width or signedness differs | 708 | Narrowing, enum encodings, `long`, `size_t`, `wchar_t` and typedefs. |
 | Opaque record or untyped pointer | 402 | 210 named records and 192 untyped values. Check provenance, the receiving implementation and type hooks. |
 | Shared or mirrored layout | 170 | Window allocation, static assertions, native views and copy-back hooks. |
-| Coverage gap | 150 | Missing interface or slot, unsupported adapter or host-only method with no fallback. |
+| Coverage gap | 148 | Missing interface or slot, unsupported adapter or host-only method with no fallback. |
 | Shallow pointee | 132 | A converted record whose nested pointer becomes one element, a string or a token. |
 | Floating return | 114 | Guest x87 ST0 and native return type. |
 | Extent candidate | 104 | A one-element temporary or returned snapshot with a possible array contract. |
@@ -100,6 +100,7 @@ other individual rule hits have `needs-runtime-check`.
 | Crossing | Status | Evidence or change |
 | --- | --- | --- |
 | `IVEngineClient/Server::{Set,Get}AchievementMgr`, `IAchievementMgr`, `IAchievement` | fixed | RTBR registers both manager pointers. Native GameUI calls virtual methods on the manager and the achievement returned by index. Both now have native proxies. Mapbase has no expansion-filter callbacks, so the native proxy reports that its achievements are eligible without calling guest slots that do not exist. [GameUI calls](../../gameui/matchmaking/achievementsdialog.cpp) |
+| `IFileSystem::AsyncReadMultiple` and credit overload | fixed | The muted RTBR probe called slot 37 at client RVA `0x16dd34` when requesting closed captions. The bridge now marshals the 44-byte request, passes the mod's buffer to the native job, and invokes the guest completion callback with an i386 request view. A targeted run reached the same caller and exited successfully. [Async converter](../bridge/runtime/sdk_conv.cpp) |
 | `IEngineSound::EmitSound` and `EmitSentenceByIndex` origins | fixed | RTBR reached these slots in older runs. The former skip policy passed null for `pUtlVecOrigins`. The engine appends the emitted origins and Mapbase's caption logic reads them for distance culling. The converter appends the results to the existing guest vector using its allocator. [Server origin write](../../engine/sv_main.cpp) [Bridge converter](../bridge/runtime/sdk_conv.cpp) |
 | `IVModelRender::DrawModelShadowSetup`, bone return ring, `IStudioRender::LockBoneMatrices` | fixed | RTBR calls shadow setup at client RVA `0x12679c`. The caller supplies an output record. The bridge now initializes the native output without interpreting guest stack pointers, and ring reservations no longer overlap at wrap. Direct locks return writable storage for all requested matrices. [Engine implementation](../../engine/l_studio.cpp) [Bone converters](../bridge/runtime/sdk_conv.cpp) |
 | `vgui::ISurface::{DrawGetUnicodeCharRenderInfo,DrawRenderCharFromInfo}` | fixed | Mapbase's cropped HUD glyph path indexes both vertices and changes the crop before submitting the glyph. The bridge copies both vertices and applies the edits to the original engine batch. The guest record is 44 bytes with the vertex pointer at 8. [Engine glyph implementation](../../vguimatsurface/MatSystemSurface.cpp) |
@@ -128,7 +129,8 @@ other individual rule hits have `needs-runtime-check`.
 | High | `IVPhysicsKeyHandler::{ParseKeyValue,SetDefaults}` typed `void *` | Check that every active vphysics parser class registers its record type, including nested vehicle data and mod-static prop parsers. An unregistered pointer still takes the opaque path. |
 | High | `DrawModelInfo_t::{m_pClientEntity,m_pColorMeshes,m_pHardwareData}`, `studiohwdata_t::m_pLODs` | Exercise studio shadows, static lighting and tool-only rendering. The usual shadow path returns native identities which the engine receives back. A caller that reads hardware or color-mesh members directly needs a nested view. |
 | High | `ISaveRestoreOps`, `SaveRestoreFieldInfo_t::{pField,pOwner}`, typedescription payloads | Trace vphysics, custom save fields and native/guest record provenance through save, reload and level transitions. A raw data owner pointer is unsafe if the callee interprets it in the wrong layout. |
-| High | Unsupported mesh locks, queued loader/async requests and `IStudioRender::{DrawModel,GetPerfStats,GetTriangles}` | Check active calls against the current coverage TSV. Layout, count and lifetime matter for locked memory, async callbacks and containers of material or triangle records. Direct studio draws with an output results record are still unsupported. |
+| High | Unsupported mesh locks, queued loader and `IStudioRender::{DrawModel,GetPerfStats,GetTriangles}` | Check active calls against the current coverage TSV. Layout, count and lifetime matter for locked memory, async callbacks and containers of material or triangle records. Direct studio draws with an output results record are still unsupported. |
+| Medium | Filesystem async buffer-ownership variants | Caption requests use caller-owned buffers. Test allocator callbacks, native or guest ownership transfer, and retained buffers before extending support to those variants. |
 | Medium | `IEngineSound::GetActiveSounds` | It would need the vector allocator, a 52-byte guest `SndInfo_t` per result and copies or views of the channel vectors. Search for active calls in the campaign before adding its ownership rules. |
 | Medium | `IVTFTexture::{ImageData,LowResImageData}`, `IMatRenderContext::{SelectionBuffer,ReadPixelsAndStretch}` | Verify image extent and storage lifetime, including every mip, frame, face or stride on paths used by RTBR. Writable images and retained selection buffers need their full extent and lifetime. |
 | Medium | VGUI IME language, conversion and sentence lists | The Windows implementation writes count-sized arrays whose records contain wide-character fields. Confirm whether RTBR reaches these methods with macOS IME enabled. |
@@ -138,24 +140,32 @@ other individual rule hits have `needs-runtime-check`.
 | Low | Historical `IsDebugHeap`, `ThreadedLoadLibraryFunc`, `NumIdleThreads`, `GetMode`, `SuspendExecution` | These logs come from manual PE/tier0/thread-pool shims, outside the generated adapter count. Trace the callers if any becomes consequential. |
 | Low | Missing replay, browser, Steam ID and tool/offline interfaces | Prior logs show some factory probes. Check the exact consumer before adding a proxy or concrete record view. |
 
-The historical log corpus had no hit for a method still marked unsupported by
-the current generated adapters after matching by interface and slot or method.
-It did contain the earlier `EmitSound`, `SetViewTarget`,
-`ConvexFromVerts`, `DrawModelSetup`, filesystem, GUI and physics stubs.
-The campaign is needed to exercise current paths and to confirm whether the
-unseen methods matter. Use the rule rows and the guard's call coverage to track
-untested entries. [Runtime guard](abi-guard.md)
+The earlier logs include the former `EmitSound`, `SetViewTarget`,
+`ConvexFromVerts`, `DrawModelSetup`, filesystem, GUI and physics stubs. The first
+muted audit probe added evidence for the caption loader's `AsyncReadMultiple`
+slot. That slot now has a converter. Use the inventory's evidence columns and
+the runtime guard's call coverage to track the remaining gaps.
+[Runtime guard](abi-guard.md)
 
 ## Verification
 
 An isolated arm64 build compiled all 19 generated translation units and linked
 the updated ABI module. The shared build lock was held by a full Waf build, so
 this probe used a private scratch directory and a copy of the existing native
-install. A focused runtime test passed five checks for exact-length return
-copies and a snapshot larger than the return ring. The broader standalone
-fixture hit a host fault in its bad-this test during the isolated run. The
-shared CMake build and full fixture are separate checks.
+install. The rebuilt bridge fixture passed 48 checks, including the
+page-boundary and oversized return copies. The SDK fixture passed six checks
+and the adapter link check passed. A separate i686 fixture passed achievement
+enumeration, nested achievement calls, manager state changes, expansion
+fallbacks and pointer identity across both sides.
 
-The first RTBR probe queued behind the running Half-Life 2 session. A runtime
-result requires a log containing `x86bridge_mute: loaded` and the test config's
-completion marker.
+Two muted RTBR runs loaded `rtbr_d1_terminal`, printed the mute marker and
+exited through their test configs. The first traced 5,685 model setup calls
+and 318 sound emission calls. The second triggered the caption-loader caller
+that previously reached the unsupported stub. The offline Steam stub
+prevents the native achievements dialog from reaching its callbacks, so the
+fixture covers that boundary instead.
+
+The first native HL2 probe loaded the native client and server libraries but
+timed out before the map completion marker. The retry uses the repository's
+map smoke config. The shared Waf install and CMake build are queued behind the
+full engine build.
