@@ -35,6 +35,11 @@
 
 #include "inputsystem/iinputsystem.h"
 
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+#include "tier0/guestwindow.h"
+#include <atomic>
+#endif
+
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
@@ -57,6 +62,9 @@ static float  s_fSoftwareCursorOffsetY = 0;
 static int	s_rnSoftwareCursorID[20];
 static float s_rfSoftwareCursorOffset[20][2];
 static bool s_bSoftwareCursorsInitialized = false;
+#if defined( OSX ) && defined( PLATFORM_64BITS ) && defined( GUESTWINDOW_REFS )
+static bool s_bHiddenCursorValid = false; // see UseHiddenWindowsCursor
+#endif
 
 extern CMatSystemSurface g_MatSystemSurface;
 
@@ -434,6 +442,9 @@ void ActivateCurrentCursor()
 
 	if ( s_bCursorVisible || ( s_nForceCursorVisibleCount > 0 ) )
 	{
+#if defined( OSX ) && defined( PLATFORM_64BITS ) && defined( GUESTWINDOW_REFS )
+		s_bHiddenCursorValid = false;
+#endif
 #if defined( WIN32 ) && !defined( USE_SDL )
 		::SetCursor(s_hCurrentCursor);
 #elif defined( USE_SDL )
@@ -497,8 +508,102 @@ static bool CursorGetWindowScale( float &flScaleX, float &flScaleY )
 }
 #endif
 
+#if defined( OSX ) && defined( PLATFORM_64BITS ) && defined( GUESTWINDOW_REFS )
+//-----------------------------------------------------------------------------
+// Windows cursor for a Windows game library (x86bridge).
+//
+// A client built for Windows reads mouse look as the hidden cursor's distance from the
+// window centre each frame and then puts the cursor back in the centre (CInput::
+// AccumulateMouse, PLATFORM_WINDOWS path). Here the hidden cursor is pinned to the centre
+// (relative mouse mode holds the OS cursor), which turns that into no motion at all. While
+// such a library is loaded and the cursor is hidden, the position works as on Windows
+// instead: it is the last position set plus the mouse motion since. It is not stopped at
+// the window's edge, so one fast frame of motion is not cut short (native clients and raw
+// input are not either). The motion comes from an SDL event watch with its own count, so the
+// launcher's delta (engine->GetMouseDelta, IInputSystem::GetRawMouseAccumulators for
+// m_rawinput 1) is not shared. One count is one pixel, the unit native clients read.
+//-----------------------------------------------------------------------------
+static std::atomic<int> s_nHiddenMotionX( 0 ), s_nHiddenMotionY( 0 );
+static std::atomic<bool> s_bHiddenMotionFocus( true );
+static bool s_bHiddenCursorWatch = false;
+static int s_nHiddenCursorX = 0, s_nHiddenCursorY = 0;
+
+static int SDLCALL HiddenCursorWatch( void *, SDL_Event *pEvent )
+{
+	if ( pEvent->type == SDL_MOUSEMOTION )
+	{
+		// As the launcher, which drops motion while the window is not focused.
+		if ( s_bHiddenMotionFocus )
+		{
+			s_nHiddenMotionX += pEvent->motion.xrel;
+			s_nHiddenMotionY += pEvent->motion.yrel;
+		}
+	}
+	else if ( pEvent->type == SDL_WINDOWEVENT )
+	{
+		if ( pEvent->window.event == SDL_WINDOWEVENT_FOCUS_GAINED )
+			s_bHiddenMotionFocus = true;
+		else if ( pEvent->window.event == SDL_WINDOWEVENT_FOCUS_LOST )
+			s_bHiddenMotionFocus = false;
+	}
+	return 0;
+}
+
+static bool UseHiddenWindowsCursor()
+{
+	if ( s_bCursorVisible || s_nForceCursorVisibleCount > 0 || s_bSoftwareCursorActive ||
+		 !Plat_ForeignFactoriesAdapted() )
+		return false;
+	if ( !s_bHiddenCursorWatch )
+	{
+		SDL_AddEventWatch( HiddenCursorWatch, NULL );
+		s_bHiddenCursorWatch = true;
+	}
+	return true;
+}
+
+static void HiddenCursorBounds( int &nWide, int &nTall )
+{
+	CMatRenderContextPtr pRenderContext( g_pMaterialSystem );
+	pRenderContext->GetWindowSize( nWide, nTall );
+}
+
+static void HiddenCursorSet( int x, int y )
+{
+	s_nHiddenCursorX = x;
+	s_nHiddenCursorY = y;
+	// Motion before the cursor was placed does not move it from the new place.
+	s_nHiddenMotionX = 0;
+	s_nHiddenMotionY = 0;
+	s_bHiddenCursorValid = true;
+}
+
+static void HiddenCursorGet( int &x, int &y )
+{
+	if ( !s_bHiddenCursorValid )
+	{
+		// Hidden just now: start in the centre, as before.
+		int nWide, nTall;
+		HiddenCursorBounds( nWide, nTall );
+		HiddenCursorSet( nWide / 2, nTall / 2 );
+	}
+	// Bounded only so a cursor nobody puts back cannot overflow.
+	s_nHiddenCursorX = clamp( s_nHiddenCursorX + s_nHiddenMotionX.exchange( 0 ), -1000000, 1000000 );
+	s_nHiddenCursorY = clamp( s_nHiddenCursorY + s_nHiddenMotionY.exchange( 0 ), -1000000, 1000000 );
+	x = s_nHiddenCursorX;
+	y = s_nHiddenCursorY;
+}
+#endif
+
 void CursorSetPos( void *hwnd, int x, int y )
 {
+#if defined( OSX ) && defined( PLATFORM_64BITS ) && defined( GUESTWINDOW_REFS )
+	if ( UseHiddenWindowsCursor() )
+	{
+		HiddenCursorSet( x, y );
+		return;
+	}
+#endif
 #if defined( OSX ) && defined( PLATFORM_64BITS )
 	float flScaleX, flScaleY;
 	if ( s_bCursorVisible && CursorGetWindowScale( flScaleX, flScaleY ) )
@@ -549,6 +654,13 @@ void CursorGetPos(void *hwnd, int &x, int &y)
 	}
 	else 
 	{
+#if defined( OSX ) && defined( PLATFORM_64BITS ) && defined( GUESTWINDOW_REFS )
+		if ( UseHiddenWindowsCursor() )
+		{
+			HiddenCursorGet( x, y );
+			return;
+		}
+#endif
 		// cursor is invisible, just say we have it pinned to the middle of the screen
 		CMatRenderContextPtr pRenderContext( g_pMaterialSystem );
 		int rx, ry, width, height;
