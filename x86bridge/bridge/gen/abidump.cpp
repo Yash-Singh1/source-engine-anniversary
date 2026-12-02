@@ -43,6 +43,7 @@ namespace json = llvm::json;
 namespace {
 
 std::vector<std::string> g_roots;
+std::vector<std::string> g_layout_roots;
 std::set<std::string> g_stop;
 int g_depth = 3;
 std::string g_out;
@@ -98,7 +99,12 @@ public:
             for (auto *ref : refs)
                 if (!seen.count(ref) && !g_stop.count(qualName(ref))) queue.push_back({ref, depth + 1});
         }
-        // Layouts of records requested so far, plus the records they contain by value.
+        for (auto &name : g_layout_roots) {
+            auto it = Records.find(name);
+            if (it != Records.end()) requestLayout(it->second);
+            else Missing.push_back(name);
+        }
+        // Layouts of records requested so far, plus the records they contain.
         while (!PendingRecords.empty()) {
             auto *rd = PendingRecords.front();
             PendingRecords.pop_front();
@@ -212,6 +218,8 @@ private:
             if (q->isIncompleteType() || q->isDependentType()) return json::Value(nullptr);
             return json::Value(int64_t(Ctx.getTypeAlignInChars(q).getQuantity()));
         };
+        if (!t->isVoidType() && !t->isFunctionType() && !t->isReferenceType())
+            o["align"] = alignOf(c);
         if (t->isVoidType()) {
             o["kind"] = "void";
         } else if (t->isBooleanType()) {
@@ -450,6 +458,7 @@ private:
             }
             m["params"] = std::move(params);
             auto floc = md->getLocation();
+            m["file"] = sm.getFilename(sm.getSpellingLoc(floc)).str();
             m["line"] = int64_t(sm.getSpellingLineNumber(floc));
             // Destructors: the context keeps no location for the deleting destructor (the
             // lookup reads past the map), so generate.py takes it from the vftable layouts.
@@ -501,6 +510,10 @@ private:
         o["dynamic"] = rd->isDynamicClass();
         o["trivial_copy"] = rd->isTriviallyCopyable();
         o["union"] = rd->isUnion();
+        auto &sm = Ctx.getSourceManager();
+        auto loc = rd->getLocation();
+        o["file"] = sm.getFilename(sm.getSpellingLoc(loc)).str();
+        o["line"] = int64_t(sm.getSpellingLineNumber(loc));
         json::Array bases;
         for (auto &base : rd->bases()) {
             auto *brd = base.getType()->getAsCXXRecordDecl();
@@ -560,6 +573,7 @@ int main(int argc, const char **argv) {
         std::string a = argv[i];
         if (a == "--") { dashdash = i; break; }
         if (a == "--roots" && i + 1 < argc) g_roots = readLines(argv[++i]);
+        else if (a == "--layout-roots" && i + 1 < argc) g_layout_roots = readLines(argv[++i]);
         else if (a == "--stop" && i + 1 < argc) for (auto &s : readLines(argv[++i])) g_stop.insert(s);
         else if (a == "--depth" && i + 1 < argc) g_depth = atoi(argv[++i]);
         else if (a == "--out" && i + 1 < argc) g_out = argv[++i];

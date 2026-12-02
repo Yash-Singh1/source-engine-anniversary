@@ -1,0 +1,25 @@
+interface	method	role	rule	status	evidence
+IBaseClientDLL	ClientAdjustStartSoundParams	#0	opaque-record	safe-because	RTBR client.dll vfptr RVA 0x4d5f48, slot 74 at 0x10ec50, contains ret 4.
+IBaseClientDLL	InitSprite	#0	inline-layout	safe-because	RTBR slot 32 reports 92 bytes. Sprite_LoadModel allocates guest storage and the mod initializes its own record.
+IBaseClientDLL	ShutdownSprite	#0	inline-layout	safe-because	Sprite_UnloadModel hands the mod its own initialized object.
+IClientEntity	GetMouth	ret	opaque-record	safe-because	The mouth hook translates the mod's 64-byte layout and its source entries in speech.cpp.
+IBaseClientDLL	GetClientUIMouth	ret	opaque-record	safe-because	The same CMouthInfo hook translates the client UI's mouth record.
+IVEngineClient	GetSentence	ret	opaque-record	safe-because	The sentence hook copies i386 vectors and their full phoneme and emphasis arrays.
+IVEngineClient	GetSentence	#0	opaque-record	safe-because	The audio source originally came from native sound playback as a token. Its original pointer unwraps.
+IClientEntity	GetRenderClipPlane	ret	extent-candidate	fixed	The ABI copies four floats for a native result. Guest results keep their original address.
+IClientRenderable	GetRenderClipPlane	ret	extent-candidate	fixed	The ABI copies four floats for a native result. Guest results keep their original address.
+ICollideable	GetCollisionModel	ret	opaque-record	safe-because	Mapbase receives its model identity from native modelinfo. The engine unwraps it before dereferencing it.
+IVModelInfo	GetAnimBlock	ret	extent-candidate	safe-because	The MDL cache allocates the full anim block in the window when the mod is running.
+IVModelInfoClient	GetAnimBlock	ret	extent-candidate	safe-because	The MDL cache allocates the full anim block in the window when the mod is running.
+IMDLCache	GetAnimBlock	ret	extent-candidate	safe-because	The MDL cache allocates the full anim block in the window when the mod is running.
+IMDLCache	GetVertexData	ret	extent-candidate	safe-because	The MDL cache allocates the full vertex record in the window.
+IMDLCache	GetFrameUnlockCounterPtr*	ret	extent-candidate	safe-because	The data cache stores a window int.
+IVModelInfo	GetModelExtraData	ret	opaque-void	safe-because	CModelLoader::GetExtraData returns a window sprite or window model header in the mod.
+IVModelInfoClient	GetModelExtraData	ret	opaque-void	safe-because	CModelLoader::GetExtraData returns a window sprite or window model header in the mod.
+IVRenderView	BuildWorldLists	#1	shallow-pointee	safe-because	PublishLeafLists copies both whole arrays into render-list-owned window memory.
+vgui::IPanel	GetPanel	ret	opaque-record	safe-because	VPanelWrapper verifies module ownership and gives the caller the panel from its own module.
+ISpatialQuery	EnumerateLeaves*	*	loose-match	safe-because	The engine forwards the guest's 32-bit context as intp without interpreting it.
+ISpatialLeafEnumerator	EnumerateLeaf	*	loose-match	safe-because	The callback receives the low 32 bits of the same context it gave the query.
+IVEngineClient	*GamestatsData	*	opaque-record	safe-because	The engine stores and returns the pointer unchanged. The mod's own client and server interpret the record.
+IVEngineServer	*GamestatsData	*	opaque-record	safe-because	The engine stores and returns the pointer unchanged. The mod's own client and server interpret the record.
+IPhysicsObjectPairHash	*	*	opaque-void	safe-because	The native object pair hash uses the pointers as keys.

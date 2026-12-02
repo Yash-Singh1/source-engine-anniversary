@@ -3,6 +3,7 @@
 #
 #   bridge/gen/regen.sh            SDK interfaces  -> bridge/generated/
 #   bridge/gen/regen.sh test       test interfaces -> bridge/tests/generated/
+#   bridge/gen/regen.sh audit      SDK crossing inventory -> build/bridge-gen/audit/
 #
 # 1. builds abidump (a clang tool, needs Homebrew LLVM) into x86bridge/build/bridge-gen,
 # 2. parses the interface headers twice: guest = Mapbase v7.0 SDK headers compiled for
@@ -30,6 +31,7 @@ fi
 resource="$("$llvm/bin/clang" -print-resource-dir)"
 
 mode="${1:-sdk}"
+if [[ $# != 0 ]]; then shift; fi
 if [[ "$mode" == test ]]; then
     tu="$bridge/tests/bridgetest.h"
     roots="$bridge/tests/bridgetest-interfaces.tsv"
@@ -78,14 +80,29 @@ host_flags=(-target arm64-apple-macos -isysroot "$(xcrun --show-sdk-path)" -fms-
     -DVERSION_SAFE_STEAM_API_INTERFACES -std=c++14 -Wno-everything)
 
 dump() {
-    local side="$1"; shift
+    local side="$1" source="$2"; shift 2
     echo "abidump $side"
     "$tool" --roots "$work/roots-$mode.txt" --stop "$gen/stop.txt" --depth "${X86B_GEN_DEPTH:-2}" \
-        --out "$work/$mode-$side.json" -- -resource-dir "$resource" -x c++ "$@" "$tu" \
+        --out "$work/$mode-$side.json" -- -resource-dir "$resource" -x c++ "$@" "$source" \
         2> "$work/$mode-$side.err" || { tail -20 "$work/$mode-$side.err"; exit 1; }
 }
-dump guest "${guest_flags[@]}" ${guest_extra[@]+"${guest_extra[@]}"} ${guest_inc[@]+"${guest_inc[@]}"}
-dump host "${host_flags[@]}" ${host_extra[@]+"${host_extra[@]}"} ${host_inc[@]+"${host_inc[@]}"}
+dump guest "$tu" "${guest_flags[@]}" ${guest_extra[@]+"${guest_extra[@]}"} ${guest_inc[@]+"${guest_inc[@]}"}
+dump host "$tu" "${host_flags[@]}" ${host_extra[@]+"${host_extra[@]}"} ${host_inc[@]+"${host_inc[@]}"}
+
+if [[ "$mode" == audit ]]; then
+    layout_dump() {
+        local side="$1"; shift
+        echo "abidump $side supplemental layouts"
+        "$tool" --layout-roots "$gen/audit-layouts.txt" --out "$work/audit-layouts-$side.json" \
+            -- -resource-dir "$resource" -x c++ "$@" "$gen/sdk_audit_headers.h" \
+            2> "$work/audit-layouts-$side.err" || { tail -20 "$work/audit-layouts-$side.err"; exit 1; }
+    }
+    layout_dump guest "${guest_flags[@]}" "${guest_extra[@]}" "${guest_inc[@]}"
+    layout_dump host "${host_flags[@]}" "${host_extra[@]}" "${host_inc[@]}"
+    exec python3 "$gen/audit.py" --guest "$work/audit-guest.json" --host "$work/audit-host.json" \
+        --guest-extra "$work/audit-layouts-guest.json" --host-extra "$work/audit-layouts-host.json" \
+        --out "$work/audit" --readobj "$llvm/bin/llvm-readobj" "$@"
+fi
 
 python3 "$gen/generate.py" --mode "$mode" --guest "$work/$mode-guest.json" --host "$work/$mode-host.json" \
     --interfaces "$roots" --annotations "$annotations" --out "$out" --include "$include" --namespace "$namespace" \
