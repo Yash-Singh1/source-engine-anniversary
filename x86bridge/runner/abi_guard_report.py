@@ -43,7 +43,8 @@ def main():
             for row in read_tsv(p):
                 if row["direction"].startswith("#"):
                     continue
-                calls[(row["direction"], row["method"])] += int(row["calls"])
+                # Unsupported slots and hand-written crossings may carry a signature.
+                calls[(row["direction"], row["method"].split("(")[0])] += int(row["calls"])
         for p in sorted(d.rglob("hits-*.tsv")):
             for row in read_tsv(p):
                 h = hits.setdefault(row["summary"], {"kind": row["kind"], "detail": row["detail"], "runs": 0, "count": 0})

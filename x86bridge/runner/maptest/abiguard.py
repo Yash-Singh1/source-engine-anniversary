@@ -201,9 +201,11 @@ def vehicles(g, dest, result, lines):
             hold(g, lines, "attack2", 1)
             hold(g, lines, "back", 2)
             g.shot(f"ag_vehicle_{m}_{target}_drive", dest / f"vehicle_{m}_{target}_drive.jpg")
+            # Leave as a player does (+use). Firing ExitVehicle as well, after a +use exit, makes
+            # RTBR's airboat think with no driver and crash (server.dll, in play too).
             lines += g.send("+use")
             lines += g.run(1)
-            lines += g.send("-use", f"ent_fire {target} ExitVehicle")
+            lines += g.send("-use")
             lines += g.run(2)
             result.setdefault("vehicles", []).append([m, target])
 
@@ -364,6 +366,7 @@ def main():
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--mute", type=Path, default=MUTE)
     ap.add_argument("--user-cfg", type=Path, default=USER_CFG)
+    ap.add_argument("--no-guard", action="store_true", help="the same scenarios without the guard (to compare)")
     args = ap.parse_args()
     if not args.mute.is_file():
         raise SystemExit(f"missing {args.mute}: no run without the mute library")
@@ -373,7 +376,10 @@ def main():
     for name in names:
         dest = args.out / name
         dest.mkdir(parents=True, exist_ok=True)
-        os.environ["X86B_ABI_GUARD"] = str(guard / name)
+        if args.no_guard:
+            os.environ.pop("X86B_ABI_GUARD", None)
+        else:
+            os.environ["X86B_ABI_GUARD"] = str(guard / name)
         os.environ["MAPTEST_RUN_NATIVE_OPTS"] = f"--muted-sound {args.mute}" + (" --vid" if name == "startup" else "")
         result, lines = {}, []
         label = f"ag-{name}-{int(time.time())}"

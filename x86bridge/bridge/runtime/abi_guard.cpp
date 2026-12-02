@@ -197,6 +197,9 @@ struct CountSlot {
 };
 CountSlot g_counts[2][CountSlots];
 std::atomic<uint64_t> g_overflow{0};
+// What the guard did, for the coverage file: copies placed against a guard page, by-reference
+// returns, aliases and tokens handed out, record copies checked.
+std::atomic<uint64_t> g_n_copies{0}, g_n_returns{0}, g_n_aliases{0}, g_n_tokens{0}, g_n_records{0};
 
 void write_coverage() {
     std::unordered_map<std::string, uint64_t> rows[2];
@@ -216,6 +219,11 @@ void write_coverage() {
         for (auto &r : sorted) fprintf(f, "%s\t%s\t%llu\n", d ? "h2g" : "g2h", r.first.c_str(), (unsigned long long)r.second);
     }
     if (g_overflow.load()) fprintf(f, "#\tuncounted (table full)\t%llu\n", (unsigned long long)g_overflow.load());
+    fprintf(f, "#\tguarded copies\t%llu\n#\tguarded by-reference returns\t%llu\n#\taliases (guest opaque to host)\t%llu\n"
+               "#\ttokens (host opaque to guest)\t%llu\n#\tfield-copied records checked\t%llu\n",
+            (unsigned long long)g_n_copies.load(), (unsigned long long)g_n_returns.load(),
+            (unsigned long long)g_n_aliases.load(), (unsigned long long)g_n_tokens.load(),
+            (unsigned long long)g_n_records.load());
     fclose(f);
     rename(tmp.c_str(), path.c_str());
 
@@ -585,6 +593,7 @@ x86b_gptr scratch_alloc(size_t n, size_t align) {
     if (n == 0) n = 1;
     if (n > Page - 64 || t_pool.top >= t_pool.nslots) return 0;
     if (align < 1 || align > 64) align = 8;
+    g_n_copies.fetch_add(1, std::memory_order_relaxed);
     return place(t_pool, t_pool.top++, n, align, kind);
 }
 
@@ -600,6 +609,7 @@ x86b_gptr ret_slot(size_t n) {
     if (n > Page - 64) return 0;
     const uint32_t i = t_ring.top++ % t_ring.nslots;
     close_slot(t_ring, i);
+    g_n_returns.fetch_add(1, std::memory_order_relaxed);
     return place(t_ring, i, n, 16, "by-reference return");
 }
 
@@ -644,6 +654,7 @@ void *alias_of(x86b_gptr g, TypeHooks *hooks) {
         std::lock_guard lock(g_alias_m);
         g_alias_origin[g] = {hooks ? hooks->name : "void *", t_crossing ? t_crossing : "?"};
     }
+    g_n_aliases.fetch_add(1, std::memory_order_relaxed);
     return reinterpret_cast<void *>(g_alias + g);
 }
 
@@ -662,6 +673,7 @@ x86b_gptr token_of(const void *host, TypeHooks *hooks) {
     const x86b_gptr token = g_tok + x86b_gptr(index * TokenSpacing);
     g_tokens.push_back({host, hooks ? hooks->name : "void *", t_crossing ? t_crossing : "?"});
     g_token_of.emplace(host, token);
+    g_n_tokens.fetch_add(1, std::memory_order_relaxed);
     return token;
 }
 
@@ -714,6 +726,7 @@ void guard_record_fill(x86b_gptr g, const RecordGuard *r) {
     if (!s) return; // not this thread's guarded scratch (the guest's own record, or the arena)
     if (s->start == g) s->type = r->name;
     t_pending[t_npending++ % 64] = {g, r, t_crossing};
+    guard::g_n_records.fetch_add(1, std::memory_order_relaxed);
     // Guest fields the converter never fills: the guest reads zero there.
     std::string unfilled;
     for (uint32_t i = 0; i < r->nfields; ++i) {

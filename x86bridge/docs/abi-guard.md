@@ -59,6 +59,52 @@ from aliasing after triage (`void` for `void *`).
 | `core/x86bridge.cpp`, `core/darwin.cpp`, `include/x86bridge.h` | `x86b_set_guest_fault_filter`, `x86b_set_host_fault_filter`, `x86b_set_guest_alias`. |
 | `runner/maptest/abiguard.py`, `runner/abi_guard_report.py` | The campaign and its report. |
 
-## Results
+## Campaign (2026-12-02)
 
-See [Campaign](#campaign) below (filled in by the run).
+`runner/maptest/abiguard.py`, RTBR 3.1 on the native-ABI path, every scenario in its own
+process with the sound system on and muted (`--muted-sound`, `snd_mute_losefocus 0`; every run
+logged `x86bridge_mute: loaded`), the user's `config.cfg` and `videoconfig_mac.cfg`, nothing
+frontmost. Reports: `/Volumes/Storage/sco/scratch-native-abi/abiguard/` (`run3/` is the full
+set with the final guard, `veh2/` and `run4/` the reruns after the fix; `report-final.md`).
+
+| Scenario | What it does |
+| --- | --- |
+| startup | startup videos (`--vid`), main menu, every dialog, achievements panel, bonus maps |
+| options | video options applied in a water map: AA, anisotropy, picmip, water, shadows, HDR levels, resolution, vsync, queue mode |
+| saves, fresh | save, quick save, autosave and loads in one process; then five of those saves (trainstation01, lab01, outercanals02, wastelandjeep01) loaded in a new process |
+| chain | the campaign in one process, 40 maps, every exit taken |
+| lipsync, story | a choreographed scene with speech and captions; scripted scenes on intro, trainstation01, eliden with captions |
+| vehicles | airboat (spawned and the map's), jalopy and buggy entered and driven, gun fired |
+| combat | eight NPC types, every weapon fired, grenades, RPG, explosion, damage, deaths, decals |
+| physics | gravity gun pull, hold and punt of props and a ragdoll, mega cannon, gravity and timescale changes |
+| flashlight, water, effects, hud | flashlight on NPCs and walls, expensive water above and below the surface, fire, sparks, smoke, particles, sprites, beams, ropes, weapon switching, zoom, pickups, damage, pause menu |
+
+Coverage (`report-final.md`): 1200 adapter methods crossed (958 of 3641 guest → host, 242 of
+1617 host → guest): 900 of 4112 `auto`, 209 of 644 `annotated`, 88 of 363 `heuristic`; no
+unsupported slot was called. In one vehicles process the guard placed 19.3 M copies and 2.7 M
+by-reference returns against guard pages, handed out 843 k aliases and 7.7 k tokens and checked
+86 k field-copied records.
+
+Hits:
+
+| Hit | Verdict |
+| --- | --- |
+| `interface-from-non-object`: `IHandleEntity 0x00127fa0 from IStaticPropMgrClient::AddDecalToStaticProp` (vehicles: airboat gunfire on static props) | **Bug, fixed** (a59452506). The engine fills the trace when `doTrace` is set and the mod passes an uninitialized one; the adapter converted it in and made guest stack garbage into an `IHandleEntity` proxy on every static prop decal. `AddDecalToStaticProp` and `AddColorDecalToStaticProp` now take it `out`. |
+| `host-deref-of-guest-opaque` from `IClientEntity::GetDataTableBasePtr`, `IVEngineServer::PlaybackTempEntity`, `IServerGameClients::GetPlayerState` (`CPlayerState`), `INetworkStringTable::AddString`, `ISaveRestoreOps::*` | By design (checked against the engine code with the audit lane): the datatable code writes and reads guest entities and temp entity senders with the guest offsets the imported tables carry; `PlayerState.h` reads the 52-byte i386 view; string table user data is a byte blob of the given length; native save-restore ops get fields in window copies of native records. Default exemptions. |
+
+No copy overrun, no dropped record write and no guest dereference of an engine pointer occurred
+in any scenario after the guard's copies were made to end exactly at the guard page.
+
+The vehicles scenario also stopped once in `server.dll` (`CPropAirboat`, vftable slot 59: a
+driver `EHANDLE` at +0x76c used without a check) after the driver left with `+use` and the
+scenario then fired `ExitVehicle` as well. It happens the same without the guard, and not with
+`+use` alone: an input sequence no player produces, not a crossing. The scenario leaves with
+`+use` only.
+
+Not covered: 275 `heuristic` methods were never called (`report-final.md` lists them: Perforce,
+G15, shader API constants, studio render lighting and decal lists, physics serialization,
+`IClientTools`, flex weights); the custom return rings in `runtime/sdk_conv.cpp`
+(`DrawModelSetup`, `DrawModelShadowSetup`, flex weights) are not guarded; the jeep that
+`ch_createjeep` makes does not exist in Mapbase (`prop_vehicle_hl2buggy`), the APC on lab01 is
+not drivable. The engine also printed `Too many vertex format changes in frame, whole world not
+rendered` for a few frames on outercanals01 with the airboat (for the renderer lane).

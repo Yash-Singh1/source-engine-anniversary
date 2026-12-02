@@ -230,6 +230,10 @@ Other host pointers get tokens that fault when the guest dereferences them;
 `X86B_DEBUG_OPAQUE=1` logs each new token with its type and the crossing, and an
 unknown token is logged with both.
 
+**ABI guard.** `X86B_ABI_GUARD=<dir>` makes wrong opaque, count and field-copy guesses fault
+and reports each with its crossing while the game goes on, and counts every method that
+crosses ([abi-guard.md](abi-guard.md)).
+
 **Debugging switches.** `X86B_TRACE=<substring>[,<substring>...]` logs matching crossings with
 their arguments (calls into the mod with the guest object; a leading `+` on a substring also
 logs the host call stack). A game DLL's own `_purecall` and invalid-parameter handlers
