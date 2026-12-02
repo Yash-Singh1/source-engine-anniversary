@@ -818,11 +818,16 @@ public:
 		return (float)( m_flTimeOffset + ( Plat_FloatTime() - m_flStartTime ) );
 	}
 
+	// As Valve's video materials: true while the video plays (paused, or no new frame this time,
+	// included), false once it is over or stopped. VideoPanel closes on false; IsNewFrameReady()
+	// says whether this call uploaded a new frame.
 	virtual bool Update() OVERRIDE
 	{
 		m_bNewFrameReady = false;
-		if ( !m_bReady || !m_bPlaying || m_bPaused )
+		if ( !m_bReady || !m_bPlaying )
 			return false;
+		if ( m_bPaused )
+			return true;
 
 		double elapsed = m_flTimeOffset + ( Plat_FloatTime() - m_flStartTime );
 		if ( m_Decoder.AdvanceToTime( elapsed ) )
@@ -850,10 +855,11 @@ public:
 				m_bFinished = true;
 				m_bPlaying = false;
 				m_Decoder.StopAudio();
+				return false;
 			}
 		}
 
-		return m_bNewFrameReady;
+		return true;
 	}
 
 	virtual IMaterial *GetMaterial() OVERRIDE { return m_pMaterial; }

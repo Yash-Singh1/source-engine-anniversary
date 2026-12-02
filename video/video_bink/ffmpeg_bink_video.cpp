@@ -1058,11 +1058,16 @@ public:
 
 	virtual float GetCurrentVideoTime() OVERRIDE { return (float)LoopTime( m_Player.Clock() ); }
 
+	// As Valve's video materials: true while the video plays (paused, or no new frame this time,
+	// included), false once it is over or stopped. VideoPanel closes on false; IsNewFrameReady()
+	// says whether this call uploaded a new frame.
 	virtual bool Update() OVERRIDE
 	{
 		m_bNewFrame = false;
-		if ( !m_bReady || !m_bPlaying || m_bPaused || m_bFinished )
+		if ( !m_bReady || !m_bPlaying || m_bFinished )
 			return false;
+		if ( m_bPaused )
+			return true;
 		if ( m_Player.Update() && m_pTexture )
 		{
 			UploadVideoRect( m_pTexture, m_Player );
@@ -1073,8 +1078,9 @@ public:
 			m_bFinished = true;
 			m_bPlaying = false;
 			m_Player.Halt( false );
+			return false;
 		}
-		return m_bNewFrame;
+		return true;
 	}
 
 	virtual IMaterial *GetMaterial() OVERRIDE { return m_pMaterial; }
