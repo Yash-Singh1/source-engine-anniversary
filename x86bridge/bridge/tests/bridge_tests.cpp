@@ -18,6 +18,8 @@
 #include <mutex>
 #include <string>
 #include <thread>
+#include <sys/mman.h>
+#include <unistd.h>
 #include <vector>
 
 namespace {
@@ -32,6 +34,25 @@ int checks = 0;
             fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond);                                            \
         }                                                                                                              \
     } while (0)
+
+void test_return_slots() {
+    const size_t page = size_t(sysconf(_SC_PAGESIZE));
+    void *mapping = mmap(nullptr, 2 * page, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+    CHECK(mapping != MAP_FAILED);
+    if (mapping == MAP_FAILED) return;
+    const int protectedPage = mprotect(static_cast<char *>(mapping) + page, page, PROT_NONE);
+    CHECK(protectedPage == 0);
+    auto *last = reinterpret_cast<uint32_t *>(static_cast<char *>(mapping) + page - sizeof(uint32_t));
+    *last = 0x12345678;
+    const x86b_gptr small = xb::ret_slot(last, sizeof(*last));
+    CHECK(small && *xb::gptr<uint32_t>(small) == *last);
+    munmap(mapping, 2 * page);
+
+    std::vector<unsigned char> bytes(80 * 1024, 0x5a);
+    const x86b_gptr large = xb::ret_slot(bytes.data(), bytes.size());
+    CHECK(large && memcmp(x86b_host(large), bytes.data(), bytes.size()) == 0);
+    CHECK(*xb::gptr<uint32_t>(small) == 0x12345678);
+}
 
 std::mutex log_mutex;
 std::vector<std::string> log_lines;
@@ -164,6 +185,7 @@ int main(int argc, char **argv) {
         return 3;
     }
     auto guest_factory = xb::factory_to_host(x86bp_proc(module, "CreateInterface", 0));
+    test_return_slots();
     CHECK(guest_factory != nullptr);
     int rc = -1;
     auto *root = static_cast<IBtGuestRoot *>(guest_factory("BtGuestRoot001", &rc));
