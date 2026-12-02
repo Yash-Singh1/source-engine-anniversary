@@ -27,12 +27,13 @@ source included every pixel in each engine TGA screenshot.
 | VGUI `DrawTexturedRect` | 524,099 | 0 |
 | `ViewDrawFade` | 524,072 | 0 |
 
-RTBR's startup video matched FFmpeg byte for byte inside the 1920 × 1080
-image at 2, 3, 4 and 6 seconds. Both letterbox bars stayed black. At 2 seconds,
-the old capture matched at 39.75 dB directly and 53.20 dB after a half-pixel
-shift on both axes. The native HL2 `playvideo` panel also reproduced a
-one-pixel checker encoded as H.264. Its center went from uniform gray to
-alternating 0 and 254 in the RGB screenshot.
+All eight RTBR startup video captures matched the 1920 × 1080 FFmpeg decode
+byte for byte, one capture per second starting at zero. Both letterbox
+bars stayed black. At 2 seconds, the old capture matched at 39.75 dB directly
+and 53.20 dB after a half-pixel shift on both axes. The HL2 `playvideo` panel
+and `VideoPlayerPanel` produced identical captures of a one-pixel checker
+encoded as H.264. The old `playvideo` capture had a uniform gray center.
+Both corrected captures alternated between 0 and 254 there.
 
 In HL2's `d1_trainstation_02`, the stairwell, weapon and HUD rendered
 normally. Bloom made the ceiling light glow, a test lookup inverted the
