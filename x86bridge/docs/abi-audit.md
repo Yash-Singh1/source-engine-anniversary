@@ -153,19 +153,24 @@ An isolated arm64 build compiled all 19 generated translation units and linked
 the updated ABI module. The shared build lock was held by a full Waf build, so
 this probe used a private scratch directory and a copy of the existing native
 install. The rebuilt bridge fixture passed 48 checks, including the
-page-boundary and oversized return copies. The SDK fixture passed six checks
-and the adapter link check passed. A separate i686 fixture passed achievement
-enumeration, nested achievement calls, manager state changes, expansion
-fallbacks and pointer identity across both sides.
+page-boundary and oversized return copies. The SDK fixture passed six checks.
+Separate fixtures used the generated gates to verify counted returns, convex
+and material output arrays, both glyph vertices, shadow setup, bone-ring wrap
+and appending sound origins. An i686 achievement fixture verified enumeration,
+state changes, expansion fallbacks and pointer identity.
 
-Two muted RTBR runs loaded `rtbr_d1_terminal`, printed the mute marker and
+The shared Waf build and install completed, and CMake built the arm64 bridge.
+All four bridge CTest cases passed, including the guard, SDK and link checks.
+
+Three muted RTBR runs loaded `rtbr_d1_terminal`, printed the mute marker and
 exited through their test configs. The first traced 5,685 model setup calls
 and 318 sound emission calls. The second triggered the caption-loader caller
-that previously reached the unsupported stub. The offline Steam stub
+that previously reached the unsupported stub. The third recorded guest
+`FSAsyncCallbackFunc_t` calls after the read submissions. The offline Steam stub
 prevents the native achievements dialog from reaching its callbacks, so the
 fixture covers that boundary instead.
 
-The first native HL2 probe loaded the native client and server libraries but
-timed out before the map completion marker. The retry uses the repository's
-map smoke config. The shared Waf install and CMake build are queued behind the
-full engine build.
+The native HL2 probes from the earlier install loaded the native client
+and server libraries. Two shorter runs expired during startup I/O. A longer
+run activated `d1_trainstation_01` and received SIGTRAP during map startup.
+The fresh Waf install has a separate muted verification run.

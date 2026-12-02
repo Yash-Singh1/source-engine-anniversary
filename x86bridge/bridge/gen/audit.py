@@ -195,11 +195,15 @@ class Audit:
             review = next((r for r in self.reviews if r['rule'] == rule and
                            fnmatchcase(row['interface'], r['interface']) and fnmatchcase(method, r['method']) and
                            fnmatchcase(row.get('role', ''), r['role'])), {})
+            if rule == 'alignment-differs' and row.get('policy') in ('iface', 'handle'):
+                review = {'status': 'safe-because', 'evidence':
+                          'The adapter sends a proxy or handle, so the native object retains its own alignment.'}
             # Evidence raises priority only if the receiver/path is actually observed.
             # Version strings identify a factory, not an individual vtable call.
             likelihood = 3 if row['log_lines'] else 2 if row['dll_version_string'] else 1
             impact = 1 if rule in ('floating-return', 'hidden-sret', 'wide-stack-value',
-                                   'scalar-width-or-sign', 'variadic', 'union-or-bitfield') else 3
+                                   'scalar-width-or-sign', 'variadic', 'union-or-bitfield',
+                                   'alignment-differs') else 3
             self.risks.append({**row, 'rule': rule, 'likelihood': likelihood, 'impact': impact,
                                'priority': likelihood * impact, 'adapter_status': row['status'],
                                'status': review.get('status', 'needs-runtime-check'),
