@@ -52,6 +52,8 @@ IVPhysicsKeyHandler::ParseKeyValue #0 typed types=solid_t,fluid_t,constraint_rag
 "IVModelInfoClient::FindModel(void *) const" #0 int
 # The bone array of SetupWeights is not sized by the flex count that follows it.
 IClientRenderable::SetupWeights #0 podptr count=1
+# The delayed weights are as many as the weights (C_BaseFlex fills both).
+IClientRenderable::SetupWeights #3 podptr count=#1
 # Parallel arrays sized by a later count.
 vgui::ISurface::DrawPolyLine #0 podptr count=#2
 vgui::ISurface::DrawPolyLine #1 podptr count=#2

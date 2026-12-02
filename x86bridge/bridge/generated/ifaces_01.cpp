@@ -930,7 +930,7 @@ struct HP_IClientEntity final : public ::IClientEntity, public xb::HostProxy {
         c.ptr(c.in((const void *)a0, sizeof(const matrix3x4_t) * (size_t)(1)));
         c.u32((uint32_t)a1);
         c.ptr(c.inout((void *)a2, sizeof(float) * (size_t)(a1)));
-        c.ptr(c.inout((void *)a3, sizeof(float) * (size_t)(1)));
+        c.ptr(c.inout((void *)a3, sizeof(float) * (size_t)(a1)));
         c.run(X86B_RET_NONE);
     }
     auto DoAnimationEvents() -> void override {
@@ -2046,7 +2046,7 @@ struct HP_IClientRenderable final : public ::IClientRenderable, public xb::HostP
         c.ptr(c.in((const void *)a0, sizeof(const matrix3x4_t) * (size_t)(1)));
         c.u32((uint32_t)a1);
         c.ptr(c.inout((void *)a2, sizeof(float) * (size_t)(a1)));
-        c.ptr(c.inout((void *)a3, sizeof(float) * (size_t)(1)));
+        c.ptr(c.inout((void *)a3, sizeof(float) * (size_t)(a1)));
         c.run(X86B_RET_NONE);
     }
     auto DoAnimationEvents() -> void override {
