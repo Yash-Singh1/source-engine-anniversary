@@ -26,6 +26,7 @@
 #include "vgui_controls/PropertySheet.h"
 #include "materialsystem/materialsystem_config.h"
 #include "materialsystem/imaterialsystem.h"
+#include "materialsystem/imaterial.h"
 #include "sourcevr/isourcevirtualreality.h"
 #include "VGuiMatSurface/IMatSystemSurface.h"
 #include "gameui_proportional.h"
@@ -1723,6 +1724,20 @@ void CBasePanel::DrawBackgroundImage()
 	if ( !IsSteamDeck() && ( m_bRenderingBackgroundTransition || m_eBackgroundState == BACKGROUND_LOADING ) )
 	{
 		// draw the loading image over the top
+#if defined( PLATFORM_64BITS )
+		// It fades out with the background image, which needs the material to take the vertex
+		// alpha. Mods' copies of it can lack $vertexalpha (RTBR's, converted to
+		// SDK_UnlitGeneric, does): it then stays fully lit for the whole fade and cuts off at
+		// the end. Set here, not once at load: a reload of the material's vars drops the flag.
+		{
+			IMaterial *pLoadingMaterial = materials->FindMaterial( "console/startup_loading", TEXTURE_GROUP_VGUI, false );
+			if ( pLoadingMaterial && !pLoadingMaterial->IsErrorMaterial() && !pLoadingMaterial->GetMaterialVarFlag( MATERIAL_VAR_VERTEXALPHA ) )
+			{
+				pLoadingMaterial->FindVar( "$basetexture", NULL, false ); // loads the vars; until then a flag does not stick
+				pLoadingMaterial->SetMaterialVarFlag( MATERIAL_VAR_VERTEXALPHA, true );
+			}
+		}
+#endif
 		surface()->DrawSetColor(255, 255, 255, alpha);
 		surface()->DrawSetTexture(m_iLoadingImageID);
 		int twide, ttall;
