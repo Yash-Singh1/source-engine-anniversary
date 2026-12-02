@@ -12,7 +12,7 @@ ICenterPrint	h2g	VCENTERPRINT002	root	6	2	0	4	0	0	0
 IClientDLLSharedAppSystems	h2g	VClientDllSharedAppSystems001	root	3	3	0	0	0	0	0
 IClientEngineTools	g2h	VCLIENTENGINETOOLS001	root	15	13	0	1	0	0	1
 IClientEntity	g2h	-	root	73	65	2	5	0	0	1
-IClientEntity	h2g	-	root	72	65	2	5	0	0	0
+IClientEntity	h2g	-	root	72	64	2	6	0	0	0
 IClientEntityList	h2g	VClientEntityList003	root	9	6	0	3	0	0	0
 IClientLeafSystemEngine	h2g	ClientLeafSystem002	root	4	3	1	0	0	0	0
 IClientNetworkable	g2h	-	root	13	10	1	2	0	0	0

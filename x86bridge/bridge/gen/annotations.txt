@@ -104,6 +104,7 @@ ISave::WriteAll method custom name=save_write_all dir=h2g
 ISave::WriteFields method custom name=save_write_fields dir=h2g
 IRestore::ReadAll method custom name=restore_read_all dir=h2g
 IRestore::ReadFields method custom name=restore_read_fields dir=h2g
+IClientEntity::GetSoundSpatialization method custom name=entity_get_sound_spatialization dir=h2g
 IPhysicsEnvironment::Save method custom name=physenv_save
 IPhysicsEnvironment::Restore method custom name=physenv_restore
 IPhysicsEnvironment::PreRestore method custom name=physenv_pre_restore

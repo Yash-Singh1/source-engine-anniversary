@@ -28,6 +28,7 @@ class IVertexBuffer;
 class IIndexBuffer;
 class IVModelRender;
 class IPhysicsEnvironment;
+struct SpatializationInfo_t;
 struct datamap_t;
 struct typedescription_t;
 
@@ -125,6 +126,10 @@ int restore_read_all(const xb::HostProxy *p, uint32_t off, uint32_t slot, const 
                      datamap_t *map);
 int restore_read_fields(const xb::HostProxy *p, uint32_t off, uint32_t slot, const char *method, const char *name,
                         void *base, datamap_t *map, typedescription_t *fields, int count);
+// IClientEntity::GetSoundSpatialization (h2g): SpatializationInfo_t in its i386 layout, the
+// requested outputs (pOrigin, pAngles, pflRadius) in scratch and copied back.
+bool entity_get_sound_spatialization(const xb::HostProxy *p, uint32_t off, uint32_t slot, const char *method,
+                                     SpatializationInfo_t &info);
 // IPhysicsEnvironment::Save/Restore/PreRestore: params records holding typed physics objects.
 void physenv_save(x86b_thread *t, IPhysicsEnvironment *env);
 void physenv_restore(x86b_thread *t, IPhysicsEnvironment *env);

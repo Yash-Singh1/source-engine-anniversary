@@ -1,6 +1,7 @@
 // See sdk_conv.h.
 #include "sdk_headers.h"
 #include "sdk_conv.h"
+#include "soundinfo.h"
 
 namespace xbsdk {
 namespace {
@@ -1158,5 +1159,86 @@ void physics_destroy_debug_mesh(x86b_thread *t, IPhysicsCollision *collision) {
     }
     collision->DestroyDebugMesh(count, verts);
     GuestWindow_Free(x86b_host(copy));
+}
+// i386 SpatializationInfo_t (soundinfo.h, pack(4)): type 0, SoundInfo_t info 4 (92 bytes:
+// pszName at +12 is a pointer), pOrigin 96, pAngles 100, pflRadius 104; 108 bytes.
+namespace {
+#pragma pack(push, 4)
+struct SoundInfo32 {
+    int32_t sequence, entity, channel;
+    uint32_t name;
+    Vector origin, direction;
+    float volume;
+    int32_t soundlevel;
+    bool looping;
+    int32_t pitch, special_dsp;
+    Vector listener_origin;
+    int32_t flags, sound_num;
+    float delay;
+    bool sentence, ambient;
+    int32_t speaker_entity;
+};
+struct Spatialization32 {
+    int32_t type;
+    SoundInfo32 info;
+    uint32_t origin, angles, radius;
+};
+#pragma pack(pop)
+static_assert(sizeof(SoundInfo32) == 92 && offsetof(SoundInfo32, pitch) == 52 && offsetof(SoundInfo32, speaker_entity) == 88,
+              "i386 SoundInfo_t layout");
+static_assert(sizeof(Spatialization32) == 108 && offsetof(Spatialization32, origin) == 96, "i386 SpatializationInfo_t layout");
+} // namespace
+
+bool entity_get_sound_spatialization(const xb::HostProxy *p, uint32_t off, uint32_t slot, const char *method,
+                                     SpatializationInfo_t &info) {
+    xb::Scratch scratch;
+    const x86b_gptr g = xb::Scratch::alloc(sizeof(Spatialization32), 4);
+    auto *s = static_cast<Spatialization32 *>(x86b_host(g));
+    memset(s, 0, sizeof(*s));
+    const SoundInfo_t &in = info.info;
+    s->type = int32_t(info.type);
+    s->info.sequence = in.nSequenceNumber;
+    s->info.entity = in.nEntityIndex;
+    s->info.channel = in.nChannel;
+    if (in.pszName) {
+        s->info.name = x86b_guest(in.pszName);
+        if (!s->info.name) {
+            const size_t n = strlen(in.pszName) + 1;
+            s->info.name = xb::Scratch::alloc(n, 1);
+            memcpy(x86b_host(s->info.name), in.pszName, n);
+        }
+    }
+    s->info.origin = in.vOrigin;
+    s->info.direction = in.vDirection;
+    s->info.volume = in.fVolume;
+    s->info.soundlevel = int32_t(in.Soundlevel);
+    s->info.looping = in.bLooping;
+    s->info.pitch = in.nPitch;
+    s->info.special_dsp = in.nSpecialDSP;
+    s->info.listener_origin = in.vListenerOrigin;
+    s->info.flags = in.nFlags;
+    s->info.sound_num = in.nSoundNum;
+    s->info.delay = in.fDelay;
+    s->info.sentence = in.bIsSentence;
+    s->info.ambient = in.bIsAmbient;
+    s->info.speaker_entity = in.nSpeakerEntity;
+    // Each requested output starts as the caller's value, as the mod may only adjust it.
+    auto out = [](const void *host, size_t n) -> x86b_gptr {
+        if (!host) return 0;
+        const x86b_gptr o = xb::Scratch::alloc(n, 4);
+        memcpy(x86b_host(o), host, n);
+        return o;
+    };
+    s->origin = out(info.pOrigin, sizeof(Vector));
+    s->angles = out(info.pAngles, sizeof(QAngle));
+    s->radius = out(info.pflRadius, sizeof(float));
+
+    xb::Call c(p, off, slot, method, false);
+    c.u32(g);
+    const bool r = (c.run(X86B_RET_U32).u32 & 0xff) != 0;
+    if (info.pOrigin) memcpy(info.pOrigin, x86b_host(s->origin), sizeof(Vector));
+    if (info.pAngles) memcpy(info.pAngles, x86b_host(s->angles), sizeof(QAngle));
+    if (info.pflRadius) memcpy(info.pflRadius, x86b_host(s->radius), sizeof(float));
+    return r;
 }
 } // namespace xbsdk

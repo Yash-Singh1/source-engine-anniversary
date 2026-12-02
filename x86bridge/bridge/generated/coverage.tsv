@@ -240,7 +240,7 @@ IClientEntity	h2g	Release()	annotated
 IClientEntity	h2g	GetAbsOrigin() const	auto	
 IClientEntity	h2g	GetAbsAngles() const	auto	
 IClientEntity	h2g	GetMouth()	auto	
-IClientEntity	h2g	GetSoundSpatialization(SpatializationInfo_t &)	auto	
+IClientEntity	h2g	GetSoundSpatialization(SpatializationInfo_t &)	annotated	
 IClientEntity	h2g	GetCollideable()	auto	
 IClientEntity	h2g	GetClientNetworkable()	auto	
 IClientEntity	h2g	GetClientRenderable()	auto	

@@ -36,6 +36,10 @@ def main():
     parser.add_argument("--lldb-cmd", action="append", default=[],
                         help="with --lldb: another command to run when the game stops (repeatable)")
     parser.add_argument("--size", default="1280x720", help="window size, WIDTHxHEIGHT")
+    parser.add_argument("--vid", action="store_true", help="play the startup videos (no -novid)")
+    parser.add_argument("--muted-sound", type=Path, metavar="LIBMUTE",
+                        help="run the sound system (no -nosound) with this library (x86bridge/build/host/libx86bridge_mute.dylib) keeping every audio "
+                             "output at volume 0, plus +volume 0")
     parser.add_argument("args", nargs="*")
     args = parser.parse_args()
     if not NOFOCUS.is_file():
@@ -50,14 +54,17 @@ def main():
         f'(deny file-write* (subpath "{os.path.realpath(p)}"))\n' for p in PROTECTED)
     with tempfile.NamedTemporaryFile("w", suffix=".sb", delete=False, dir=root.parent) as sb:
         sb.write(profile)
-    inserts = ":".join([str(NOFOCUS)] + [p for p in os.environ.get("X86B_EXTRA_INSERT", "").split(":") if p])
+    if args.muted_sound and not args.muted_sound.is_file():
+        sys.exit(f"missing {args.muted_sound}: refusing to play sound")
+    inserts = ":".join([str(NOFOCUS)] + ([str(args.muted_sound.resolve())] if args.muted_sound else [])
+                       + [p for p in os.environ.get("X86B_EXTRA_INSERT", "").split(":") if p])
     env = dict(os.environ, DYLD_INSERT_LIBRARIES=inserts, X86B_NO_DIALOG="1", SDL_AUDIODRIVER="dummy",
                SDL_AUDIO_DRIVER="dummy", SDL_MAC_BACKGROUND_APP="1", SDL_WINDOW_ACTIVATE_WHEN_RAISED="0",
                SDL_WINDOW_ACTIVATE_WHEN_SHOWN="0")
     width, height = args.size.split("x")
     command = ["sandbox-exec", "-f", sb.name, str(root / "hl2_osx"), "-game", args.game, "-windowed",
-               "-w", width, "-h", height, "-x", "1700", "-y", "1050", "-novid", "-nojoy", "-nosound",
-               "-condebug", *args.args]
+               "-w", width, "-h", height, "-x", "1700", "-y", "1050", *([] if args.vid else ["-novid"]), "-nojoy",
+               *(["+volume", "0"] if args.muted_sound else ["-nosound"]), "-condebug", *args.args]
     if args.lldb:
         # lldb runs inside the sandbox (sandbox-exec itself cannot be debugged); on a stop it
         # prints every thread.

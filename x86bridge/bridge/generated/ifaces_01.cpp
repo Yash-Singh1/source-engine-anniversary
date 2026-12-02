@@ -770,11 +770,7 @@ struct HP_IClientEntity final : public ::IClientEntity, public xb::HostProxy {
         return (CMouthInfo *)xb::opaque_to_host(r.u32, XB_TYPE("CMouthInfo"));
     }
     auto GetSoundSpatialization(SpatializationInfo_t & a0) -> bool override {
-        xb::Call c(this, 0, 12, "IClientEntity::GetSoundSpatialization", false);
-        c.u32(xb::opaque_to_guest((const void *)&a0, XB_TYPE("SpatializationInfo_t")));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
+        return xbsdk::entity_get_sound_spatialization(static_cast<const xb::HostProxy *>(this), 0, 12, "IClientEntity::GetSoundSpatialization", a0);
     }
     auto GetCollideable() -> ICollideable * override {
         xb::Call c(this, 0, 3, "IClientEntity::GetCollideable", false);
