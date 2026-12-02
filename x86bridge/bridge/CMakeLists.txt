@@ -1,5 +1,5 @@
 # Source interface bridge: generated call adapters + proxy runtime. See ../docs/native-abi-adapters.md.
-add_library(x86bridge_bridge_rt STATIC runtime/runtime.cpp)
+add_library(x86bridge_bridge_rt STATIC runtime/runtime.cpp runtime/abi_guard.cpp)
 target_compile_features(x86bridge_bridge_rt PUBLIC cxx_std_17)
 target_compile_options(x86bridge_bridge_rt PRIVATE -Wall -Wextra)
 target_include_directories(x86bridge_bridge_rt PUBLIC runtime "${PROJECT_SOURCE_DIR}/include")
@@ -68,6 +68,9 @@ if(X86B_BUILD_TESTS)
   add_dependencies(x86b_bridge_tests x86b_bt_guest)
   add_test(NAME x86bridge-bridge COMMAND x86b_bridge_tests "${bt_dir}")
   set_tests_properties(x86bridge-bridge PROPERTIES TIMEOUT 60)
+  add_test(NAME x86bridge-bridge-guard COMMAND x86b_bridge_tests "${bt_dir}")
+  set_tests_properties(x86bridge-bridge-guard PROPERTIES TIMEOUT 60
+                       ENVIRONMENT "X86B_ABI_GUARD=${CMAKE_CURRENT_BINARY_DIR}/abi-guard-test")
 
   # SDK smoke test: guest DLL compiled against the Mapbase v7.0 headers the mod uses.
   set(X86B_GUEST_SDK "/Volumes/Storage/sco/ref/mapbase-v7.0/sp/src" CACHE PATH "Guest SDK (Mapbase v7.0) source tree")
@@ -125,7 +128,7 @@ endif()
 # (engine/abi_module.cpp). It takes the core and loader from the host library, and
 # tier0, vstdlib, tier1 and mathlib from the native engine build.
 if(EXISTS "${X86B_ENGINE_BUILD}/tier1/libtier1.a")
-  add_library(x86bridge_abi_module SHARED engine/abi_module.cpp engine/datatables.cpp engine/materials.cpp engine/models.cpp engine/saverestore.cpp engine/speech.cpp runtime/runtime.cpp
+  add_library(x86bridge_abi_module SHARED engine/abi_module.cpp engine/datatables.cpp engine/materials.cpp engine/models.cpp engine/saverestore.cpp engine/speech.cpp runtime/runtime.cpp runtime/abi_guard.cpp
               runtime/sdk_conv.cpp runtime/mesh_conv.cpp runtime/datamap_conv.cpp runtime/sdk_weak.cpp "${X86B_SDK_ROOT}/public/dt_send.cpp"
               "${X86B_SDK_ROOT}/public/dt_recv.cpp" "${X86B_SDK_ROOT}/public/dt_utlvector_common.cpp" ${x86b_generated})
   target_compile_features(x86bridge_abi_module PRIVATE cxx_std_17)

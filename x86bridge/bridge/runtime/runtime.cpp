@@ -1,5 +1,6 @@
 // Bridge runtime: proxy registry, guest arenas, marshalling helpers, factories, logging.
 #include "xb.h"
+#include "abi_guard.h"
 
 #include <algorithm>
 #include <chrono>
@@ -536,7 +537,10 @@ void *host_of(x86b_gptr guest, const IfaceInfo *iface) {
     // An object that cannot even be read (a garbage pointer in an uninitialized out record)
     // gets no proxy.
     uint32_t vptr = 0;
-    if (!guest_read(guest, &vptr, 4) || !vptr) return nullptr;
+    if (!guest_read(guest, &vptr, 4) || !vptr) {
+        if (g_abi_guard) guard::nonobject(guest, iface, false);
+        return nullptr;
+    }
     if (g_all_ifaces) {
         uint32_t offset = 0;
         if (const IfaceInfo *derived = most_derived(guest, iface, &offset)) {
@@ -570,6 +574,7 @@ void *host_of(x86b_gptr guest, const IfaceInfo *iface) {
         return nullptr;
     }
     const bool typed = !guest_rtti_bases(guest).empty();
+    if (g_abi_guard && !typed) guard::nonobject(guest, iface, true);
     // Proxies of a dead object at this address that still hold the new proxy's base entries
     // are dropped first (the lookup checks them), so the new proxy gets every entry.
     for (uint32_t b = 0; b < iface->nbases; ++b)
@@ -805,6 +810,7 @@ static inline void count_crossing() {
 void *self_slow(x86b_thread *t, x86b_gptr g, uint32_t vfptr_offset, const char *method) {
     t_crossing = method;
     count_crossing();
+    if (g_abi_guard) guard::count(method, false);
     if (bool stack = false; traced(method, &stack)) {
         trace("g2h", method, guest_return_address(t), t);
         if (stack) log_host_stack();
@@ -893,8 +899,12 @@ thread_local ScratchArena t_scratch;
 constexpr size_t ScratchSize = 1 << 20;
 } // namespace
 
-Scratch::Scratch() : mark_(t_scratch.top) { t_scratch.big_marks.push_back(t_scratch.big.size()); }
+Scratch::Scratch() : mark_(t_scratch.top) {
+    t_scratch.big_marks.push_back(t_scratch.big.size());
+    if (g_abi_guard) guard::scratch_push();
+}
 Scratch::~Scratch() {
+    if (g_abi_guard) guard::scratch_pop();
     t_scratch.top = mark_;
     size_t keep = t_scratch.big_marks.back();
     t_scratch.big_marks.pop_back();
@@ -905,6 +915,9 @@ Scratch::~Scratch() {
 }
 
 x86b_gptr Scratch::alloc(size_t n, size_t align) {
+    // ABI guard: the copy ends against an inaccessible page.
+    if (g_abi_guard)
+        if (x86b_gptr g = guard::scratch_alloc(n, align)) return g;
     auto &s = t_scratch;
     if (!s.base) {
         s.base = x86b_map(0, ScratchSize, X86B_PROT_R | X86B_PROT_W);
@@ -926,6 +939,9 @@ x86b_gptr Scratch::alloc(size_t n, size_t align) {
         return g;
     }
     s.top = top + n;
+    // Zero filled: a converter that leaves a guest field alone (a field the host record does
+    // not have) gives the guest zero there, not what an earlier call left.
+    if (n <= 4096) memset(x86b_host(s.base + x86b_gptr(top)), 0, n);
     return s.base + x86b_gptr(top);
 }
 
@@ -1037,6 +1053,11 @@ const wchar_t *wstr_from_guest_ring(uint32_t guest) {
 }
 
 x86b_gptr ret_slot(const void *value, size_t size) {
+    if (g_abi_guard)
+        if (x86b_gptr g = guard::ret_slot(size)) {
+            memcpy(x86b_host(g), value, size);
+            return g;
+        }
     thread_local x86b_gptr ring = 0;
     thread_local size_t top = 0;
     constexpr size_t RingSize = 64 * 1024;
@@ -1117,6 +1138,7 @@ void *mirror_to_host(x86b_gptr g, TypeHooks *hooks) {
 }
 
 void *mirror_self(x86b_thread *t, uint32_t vfptr_offset, TypeHooks *hooks, const char *method, bool variadic) {
+    if (g_abi_guard) guard::count(method, false);
     x86b_gptr g = (variadic ? x86b_arg(t, 0) : x86b_get_reg(t, X86B_ECX)) - vfptr_offset;
     auto fn = hooks ? hooks->to_host.load(std::memory_order_acquire) : nullptr;
     void *native = fn ? fn(g) : nullptr;
@@ -1146,6 +1168,8 @@ x86b_gptr opaque_to_guest(const void *host, TypeHooks *hooks) {
         auto it = g_proxy_addresses.find(uint64_t(uintptr_t(host)));
         if (it != g_proxy_addresses.end()) return it->second;
     }
+    if (g_abi_guard)
+        if (x86b_gptr token = guard::token_of(host, hooks)) return token;
     std::lock_guard lock(g_opaque_mutex);
     auto it = g_opaque_tokens.find(host);
     if (it != g_opaque_tokens.end()) return it->second;
@@ -1173,6 +1197,8 @@ void *opaque_to_host(x86b_gptr guest, TypeHooks *hooks) {
     if (!guest) return nullptr;
     if (hooks)
         if (auto fn = hooks->to_host.load(std::memory_order_acquire)) return fn(guest);
+    if (g_abi_guard)
+        if (void *host = nullptr; guard::token_back(guest, &host)) return host;
     if (g_opaque_base && guest >= g_opaque_base && guest - g_opaque_base < OpaqueRegion) {
         std::lock_guard lock(g_opaque_mutex);
         size_t index = (guest - g_opaque_base) / 16;
@@ -1180,6 +1206,8 @@ void *opaque_to_host(x86b_gptr guest, TypeHooks *hooks) {
         log("unknown opaque token 0x%08x (%s) in or after %s", guest, hooks ? hooks->name : "void *", t_crossing);
         return nullptr;
     }
+    // ABI guard: the host sees an inaccessible alias of the address; a dereference is reported.
+    if (g_abi_guard) return guard::alias_of(guest, hooks);
     return x86b_host(guest);
 }
 
@@ -1373,6 +1401,7 @@ x86b_gptr fnptr_to_guest(void *f, std::atomic<x86b_gptr> *slots, void *const *ta
 Call::Call(x86b_gptr fn, bool stdcall, const char *what)
     : this_(0), target_(fn), method_(what), conv_(stdcall ? X86B_STDCALL : X86B_CDECL) {
     count_crossing();
+    if (g_abi_guard) guard::count(what, true);
     if (stats_period()) stats_count(what, "h2g");
     if (!fn) log("%s: null guest function", what);
 }
@@ -1380,6 +1409,7 @@ Call::Call(x86b_gptr fn, bool stdcall, const char *what)
 Call::Call(x86b_gptr this_ptr, uint32_t slot, const char *method)
     : this_(this_ptr), target_(0), method_(method), conv_(X86B_THISCALL) {
     count_crossing();
+    if (g_abi_guard) guard::count(method, true);
     if (stats_period()) stats_count(method, "h2g");
     x86b_gptr vptr = this_ptr ? *static_cast<uint32_t *>(x86b_host(this_ptr)) : 0;
     if (vptr) target_ = *static_cast<uint32_t *>(x86b_host(vptr + 4 * slot));
@@ -1402,6 +1432,7 @@ Call::Call(const HostProxy *p, uint32_t this_offset, uint32_t slot, const char *
     : this_(p->guest_ + this_offset), target_(0), method_(method), conv_(variadic ? X86B_CDECL : X86B_THISCALL) {
     t_crossing = method;
     count_crossing();
+    if (g_abi_guard) guard::count(method, true);
     if (bool stack = false; traced(method, &stack)) {
         trace("h2g", method, 0, nullptr, this_);
         if (stack) log_host_stack();
@@ -1434,6 +1465,7 @@ void Call::bytes(const void *p, size_t n) {
 x86b_gptr Call::in(const void *p, size_t n) {
     if (!p) return 0;
     if (x86b_gptr g = x86b_guest(p)) return g;
+    guard::t_alloc_kind = "in";
     x86b_gptr g = Scratch::alloc(n ? n : 1, 8);
     memcpy(x86b_host(g), p, n);
     return g;
@@ -1442,6 +1474,7 @@ x86b_gptr Call::in(const void *p, size_t n) {
 x86b_gptr Call::inout(void *p, size_t n) {
     if (!p) return 0;
     if (x86b_gptr g = x86b_guest(p)) return g;
+    guard::t_alloc_kind = "inout";
     x86b_gptr g = Scratch::alloc(n ? n : 1, 8);
     memcpy(x86b_host(g), p, n);
     if (nposts_ < 16) posts_[nposts_++] = {p, g, uint32_t(n), 0, nullptr};
@@ -1453,6 +1486,7 @@ x86b_gptr Call::str(const char *s) {
     if (!s) return 0;
     if (x86b_gptr g = x86b_guest(s)) return g;
     size_t n = strlen(s) + 1;
+    guard::t_alloc_kind = "string";
     x86b_gptr g = Scratch::alloc(n, 1);
     memcpy(x86b_host(g), s, n);
     return g;
@@ -1461,6 +1495,7 @@ x86b_gptr Call::str(const char *s) {
 x86b_gptr Call::wstr(const wchar_t *s) {
     if (!s) return 0;
     auto u = to_utf16(s);
+    guard::t_alloc_kind = "wide string";
     x86b_gptr g = Scratch::alloc((u.size() + 1) * 2, 2);
     memcpy(x86b_host(g), u.c_str(), (u.size() + 1) * 2);
     return g;
@@ -1468,6 +1503,7 @@ x86b_gptr Call::wstr(const wchar_t *s) {
 
 x86b_gptr Call::wbuf(wchar_t *p, size_t units, bool in) {
     if (!p) return 0;
+    guard::t_alloc_kind = "wide buffer";
     x86b_gptr g = Scratch::alloc((units + 1) * 2, 2);
     auto *dst = static_cast<uint16_t *>(x86b_host(g));
     dst[0] = 0;
@@ -1482,6 +1518,7 @@ x86b_gptr Call::wbuf(wchar_t *p, size_t units, bool in) {
 }
 
 x86b_gptr Call::sret(size_t n) {
+    guard::t_alloc_kind = "struct return";
     x86b_gptr g = Scratch::alloc(n ? n : 4, 8);
     push(g);
     return g;

@@ -47,6 +47,8 @@ std::atomic<x86b_thread_hook> thread_hook{};
 std::atomic<x86b_log_fn> log_hook{};
 std::atomic<x86b_symbolize_fn> symbolizer{};
 std::atomic<x86b_fault_hook> fault_hook{};
+std::atomic<x86b_fault_hook> guest_fault_filter{};
+std::atomic<uintptr_t> guest_alias{};
 
 bool env_enabled(const char *name) {
     const auto *value = std::getenv(name);
@@ -315,7 +317,8 @@ void apply_context(x86b_thread *thread, const x86b_cpu_context &context) {
 
 bool dispatch_fault(x86b_thread *thread) {
     const auto hook = fault_hook.load();
-    if (!hook) {
+    const auto filter = guest_fault_filter.load();
+    if (!hook && !filter) {
         return false;
     }
     const auto &native = thread->fault;
@@ -356,7 +359,8 @@ bool dispatch_fault(x86b_thread *thread) {
     x86b_get_context(thread, &context);
     const auto fault = thread->fault;
     const auto synchronous_fault = thread->frame().SynchronousFaultData;
-    const bool handled = hook(thread, code, parameters, count, &context) != 0;
+    bool handled = filter && filter(thread, code, parameters, count, &context) != 0;
+    if (!handled && hook) handled = hook(thread, code, parameters, count, &context) != 0;
     thread->fault = fault;
     thread->frame().SynchronousFaultData = synchronous_fault;
     if (handled) {
@@ -488,8 +492,14 @@ uint8_t *x86b_base() {
 x86b_gptr x86b_guest(const void *host) {
     const auto base = reinterpret_cast<uintptr_t>(x86b_base());
     const auto offset = reinterpret_cast<uintptr_t>(host) - base;
-    return base && offset < WindowSize ? static_cast<x86b_gptr>(offset) : 0;
+    if (base && offset < WindowSize) return static_cast<x86b_gptr>(offset);
+    // The ABI guard's host alias of the window (x86b_set_guest_alias).
+    const auto alias = guest_alias.load(std::memory_order_relaxed);
+    const auto alias_offset = reinterpret_cast<uintptr_t>(host) - alias;
+    return alias && alias_offset < WindowSize && alias_offset ? static_cast<x86b_gptr>(alias_offset) : 0;
 }
+
+void x86b_set_guest_alias(const void *base) { guest_alias.store(reinterpret_cast<uintptr_t>(base)); }
 
 x86b_gptr x86b_map(x86b_gptr address, size_t size, int prot) {
     return runtime ? runtime->map(address, size, prot) : 0;
@@ -800,6 +810,7 @@ int x86b_stack_bounds(x86b_thread *thread, x86b_gptr *low, x86b_gptr *high) {
 }
 
 void x86b_set_fault_hook(x86b_fault_hook hook) { fault_hook.store(hook); }
+void x86b_set_guest_fault_filter(x86b_fault_hook filter) { guest_fault_filter.store(filter); }
 
 void x86b_get_context(x86b_thread *thread, x86b_cpu_context *context) {
     for (size_t i = 0; i < std::size(context->reg); ++i) {

@@ -15,6 +15,7 @@ import fcntl
 import os
 from pathlib import Path
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -170,7 +171,7 @@ class Session:
         scripts.mkdir(parents=True, exist_ok=True)
         (scripts / "x86b_test.nut").write_text(NUT)
         (self.mod / "cfg/x86b_drive.cfg").write_text(
-            "con_timestamp 1\nengine_no_focus_sleep 0\ncon_drawnotify 0\ncl_showfps 0\n"
+            "con_timestamp 1\nengine_no_focus_sleep 0\nsnd_mute_losefocus 0\ncon_drawnotify 0\ncl_showfps 0\n"
             "fps_max 60\nmat_vsync 0\ndeveloper 1\ncontimes 0\n"
             'alias x86b_poll "exec x86b/c1; wait 10; x86b_poll"\nx86b_poll\n')
         env = os.environ.copy()
@@ -192,9 +193,11 @@ class Session:
                                  for x in ("--lldb-cmd", c)],
                      *[x for c in os.environ.get("MAPTEST_LLDB_PRE", "").split(";;") if c
                        for x in ("--lldb-pre", c)]] if os.environ.get("MAPTEST_LLDB") == "1" else []
+            # MAPTEST_RUN_NATIVE_OPTS: more run_native.py options ("--muted-sound <lib> --vid").
+            extra = shlex.split(os.environ.get("MAPTEST_RUN_NATIVE_OPTS", ""))
             command = [sys.executable, str(RUN_NATIVE), "--root", str(self.stage / "root"), "--game", "rtbr",
-                       "--timeout", str(self.timeout), *debug, "--", "-x86bridge_inprocess", "+exec", "x86b_drive",
-                       *self.args]
+                       "--timeout", str(self.timeout), *debug, *extra, "--", "-x86bridge_inprocess", "+exec",
+                       "x86b_drive", *self.args]
         else:
             command = [str(RUNNER_DIR / "run-rtbr.sh"), "+exec", "x86b_drive", *self.args]
         self.proc = subprocess.Popen(command, env=env, stdout=self.runlog, stderr=subprocess.STDOUT,

@@ -29,6 +29,29 @@ void set_log(void (*fn)(const char *line));
 void describe_guest(x86b_gptr address, char *out, size_t length);
 void describe_host(const void *address, char *out, size_t length);
 
+// ---- ABI guard (X86B_ABI_GUARD, ../../docs/abi-guard.md) -------------------------------------
+// Set once at start-up from the environment; every check is behind it.
+extern bool g_abi_guard;
+// A field-copied record (records.cpp): the guest byte ranges its converters copy, and the
+// guest's own fields for naming the bytes they leave alone.
+struct GuardField {
+    const char *name;
+    uint16_t offset, size;
+};
+struct RecordGuard {
+    const char *name;
+    uint32_t guest_size;
+    uint32_t ncopied;
+    const uint16_t (*copied)[2]; // {guest offset, bytes}
+    uint32_t nfields;
+    const GuardField *fields;
+};
+// The converters call these when g_abi_guard is set: fill before writing a guest copy, back
+// before reading one. A copy in this thread's scratch that the guest wrote outside the copied
+// ranges is reported (the converter drops what the guest wrote there).
+void guard_record_fill(x86b_gptr g, const RecordGuard *record);
+void guard_record_back(x86b_gptr g, const RecordGuard *record);
+
 // ---- interface descriptors (generated) -------------------------------------------------------
 struct IfaceInfo;
 

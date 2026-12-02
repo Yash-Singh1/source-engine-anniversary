@@ -10,6 +10,7 @@
 #include <FEXCore/Utils/ArchHelpers/Arm64.h>
 #include <FEXCore/Utils/LongJump.h>
 
+#include <atomic>
 #include <bit>
 #include <cstddef>
 #include <cstdint>
@@ -23,6 +24,7 @@ namespace x86b {
 namespace {
 
 DarwinSignals *signal_owner{};
+std::atomic<x86b_host_fault_filter> host_fault_filter{};
 thread_local x86b_thread *running{};
 constexpr size_t SignalStackSize = 256 * 1024;
 
@@ -260,7 +262,12 @@ void DarwinSignals::handle(int signal, siginfo_t *info, void *context) {
         }
     }
 
-    // Faults in ordinary host code belong to the handler that preceded x86bridge.
+    // The ABI guard's host filter (x86b_set_host_fault_filter) retries accesses through its
+    // own inaccessible regions; every other fault in ordinary host code belongs to the
+    // handler that preceded x86bridge.
+    if (const auto filter = host_fault_filter.load(); filter && filter(signal, info, context)) {
+        return;
+    }
     for (size_t i = 0; i < std::size(FaultSignals); ++i) {
         if (FaultSignals[i] != signal) {
             continue;
@@ -308,3 +315,5 @@ void DarwinSignals::handle(int signal, siginfo_t *info, void *context) {
 }
 
 } // namespace x86b
+
+extern "C" void x86b_set_host_fault_filter(x86b_host_fault_filter filter) { x86b::host_fault_filter.store(filter); }

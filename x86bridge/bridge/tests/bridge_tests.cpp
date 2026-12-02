@@ -224,6 +224,29 @@ int main(int argc, char **argv) {
     int fill[4] = {};
     cb->Fill(fill, 4);                                                      // annotated out array
     CHECK(fill[0] == 1 && fill[1] == 2 && fill[2] == 5 && fill[3] == 10);
+    if (xb::g_abi_guard) {
+        // ABI guard (ctest x86bridge-bridge-guard): a copy of one int where the guest writes four
+        // is reported and the call goes on; a host read through a guest address that crossed as
+        // opaque is reported and reads the real bytes; the alias maps back to the guest address.
+        auto *proxy = dynamic_cast<xb::HostProxy *>(cb);
+        CHECK(proxy != nullptr);
+        int one = 0;
+        if (proxy) {
+            xb::Call c(proxy, 0, 9, "IBtGuestCallback::Fill (guard test)", false);
+            c.ptr(c.inout(&one, sizeof(one)));
+            c.u32(4);
+            c.run(X86B_RET_NONE);
+        }
+        CHECK(one == 1);
+        CHECK(logged("copy-overrun"));
+        const x86b_gptr text = xb::intern("guarded text");
+        const char *alias = static_cast<const char *>(xb::opaque_to_host(text));
+        CHECK(alias != x86b_host(text));
+        CHECK(strcmp(alias, "guarded text") == 0);
+        CHECK(logged("host-deref-of-guest-opaque"));
+        CHECK(x86b_guest(alias) == text);
+        CHECK(xb::opaque_to_guest(alias) == text);
+    }
     char text[8];
     CHECK(cb->Format(text, sizeof(text)) == 7 && strcmp(text, "guest-f") == 0); // out buffer
     cb->Log("x=%d %s %.1f %llu", 5, "hi", 2.5, 1ULL << 33);                 // host varargs

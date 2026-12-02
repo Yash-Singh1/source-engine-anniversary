@@ -19,7 +19,11 @@ namespace xbgen {
 
 // CUtlVector<CUtlString>: template CUtlVector<CUtlString>
 // vrect_t: guest 20 bytes, host 24 bytes
+static const uint16_t rgc_vrect_t[][2] = {{0, 20}};
+static const xb::GuardField rgf_vrect_t[] = {{"x", 0, 4}, {"y", 4, 4}, {"width", 8, 4}, {"height", 12, 4}, {"pnext", 16, 4}};
+static const xb::RecordGuard RG_vrect_t = {"vrect_t", 20, 1, rgc_vrect_t, 5, rgf_vrect_t};
 void fc_vrect_t_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_vrect_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 4);
@@ -29,6 +33,7 @@ void fc_vrect_t_to_host(x86b_gptr g, void *h) {
     { uint32_t v; memcpy(&v, G + 16, 4); void *p = xb::opaque_to_host(v, XB_TYPE("vrect_t")); memcpy(H + 16, &p, sizeof(p)); }
 }
 void fc_vrect_t_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_vrect_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 4);
@@ -38,6 +43,7 @@ void fc_vrect_t_to_guest(const void *h, x86b_gptr g) {
     { const void *p; memcpy(&p, H + 16, sizeof(p)); uint32_t v = xb::opaque_to_guest(p, XB_TYPE("vrect_t")); memcpy(G + 16, &v, 4); }
 }
 void fc_vrect_t_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_vrect_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 4);
@@ -56,6 +62,7 @@ void fc_vrect_t_out_in_to_host(x86b_gptr g, void *h) {
     memset(H + 16, 0, sizeof(void *));
 }
 void fc_vrect_t_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_vrect_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 4);
@@ -74,7 +81,11 @@ void fc_vrect_t_out_to_guest(const void *h, x86b_gptr g) {
 //   note: FlashlightState_t::m_fOrthoLeft exists on one side only
 //   note: FlashlightState_t::m_fOrthoRight exists on one side only
 //   note: FlashlightState_t::m_fOrthoTop exists on one side only
+static const uint16_t rgc_FlashlightState_t[][2] = {{0, 82}, {84, 28}, {142, 1}, {144, 16}};
+static const xb::GuardField rgf_FlashlightState_t[] = {{"m_vecLightOrigin.x", 0, 4}, {"m_vecLightOrigin.y", 4, 4}, {"m_vecLightOrigin.z", 8, 4}, {"m_quatOrientation.x", 12, 4}, {"m_quatOrientation.y", 16, 4}, {"m_quatOrientation.z", 20, 4}, {"m_quatOrientation.w", 24, 4}, {"m_NearZ", 28, 4}, {"m_FarZ", 32, 4}, {"m_fHorizontalFOVDegrees", 36, 4}, {"m_fVerticalFOVDegrees", 40, 4}, {"m_fQuadraticAtten", 44, 4}, {"m_fLinearAtten", 48, 4}, {"m_fConstantAtten", 52, 4}, {"m_Color", 56, 16}, {"m_pSpotlightTexture", 72, 4}, {"m_nSpotlightTextureFrame", 76, 4}, {"m_bEnableShadows", 80, 1}, {"m_bDrawShadowFrustum", 81, 1}, {"m_flShadowMapResolution", 84, 4}, {"m_flShadowFilterSize", 88, 4}, {"m_flShadowSlopeScaleDepthBias", 92, 4}, {"m_flShadowDepthBias", 96, 4}, {"m_flShadowJitterSeed", 100, 4}, {"m_flShadowAtten", 104, 4}, {"m_nShadowQuality", 108, 4}, {"m_bOrtho", 112, 1}, {"m_fOrthoLeft", 116, 4}, {"m_fOrthoRight", 120, 4}, {"m_fOrthoTop", 124, 4}, {"m_fOrthoBottom", 128, 4}, {"m_FarZAtten", 132, 4}, {"m_fBrightnessScale", 136, 4}, {"m_bGlobalLight", 140, 1}, {"m_bAlwaysDraw", 141, 1}, {"m_bScissor", 142, 1}, {"m_nLeft", 144, 4}, {"m_nTop", 148, 4}, {"m_nRight", 152, 4}, {"m_nBottom", 156, 4}};
+static const xb::RecordGuard RG_FlashlightState_t = {"FlashlightState_t", 160, 4, rgc_FlashlightState_t, 40, rgf_FlashlightState_t};
 void fc_FlashlightState_t_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_FlashlightState_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 12);
@@ -105,6 +116,7 @@ void fc_FlashlightState_t_to_host(x86b_gptr g, void *h) {
     memcpy(H + 132, G + 156, 4);
 }
 void fc_FlashlightState_t_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_FlashlightState_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 12);
@@ -135,6 +147,7 @@ void fc_FlashlightState_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 156, H + 132, 4);
 }
 void fc_FlashlightState_t_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_FlashlightState_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 12);
@@ -195,6 +208,7 @@ void fc_FlashlightState_t_out_in_to_host(x86b_gptr g, void *h) {
     memcpy(H + 132, G + 156, 4);
 }
 void fc_FlashlightState_t_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_FlashlightState_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 12);
@@ -225,7 +239,11 @@ void fc_FlashlightState_t_out_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 156, H + 132, 4);
 }
 // CGameTrace: guest 84 bytes, host 104 bytes
+static const uint16_t rgc_CGameTrace[][2] = {{0, 74}, {76, 8}};
+static const xb::GuardField rgf_CGameTrace[] = {{"startpos.x", 0, 4}, {"startpos.y", 4, 4}, {"startpos.z", 8, 4}, {"endpos.x", 12, 4}, {"endpos.y", 16, 4}, {"endpos.z", 20, 4}, {"plane.normal.x", 24, 4}, {"plane.normal.y", 28, 4}, {"plane.normal.z", 32, 4}, {"plane.dist", 36, 4}, {"plane.type", 40, 1}, {"plane.signbits", 41, 1}, {"plane.pad", 42, 2}, {"fraction", 44, 4}, {"contents", 48, 4}, {"dispFlags", 52, 2}, {"allsolid", 54, 1}, {"startsolid", 55, 1}, {"fractionleftsolid", 56, 4}, {"surface.name", 60, 4}, {"surface.surfaceProps", 64, 2}, {"surface.flags", 66, 2}, {"hitgroup", 68, 4}, {"physicsbone", 72, 2}, {"m_pEnt", 76, 4}, {"hitbox", 80, 4}};
+static const xb::RecordGuard RG_CGameTrace = {"CGameTrace", 84, 2, rgc_CGameTrace, 26, rgf_CGameTrace};
 void fc_CGameTrace_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_CGameTrace);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 56);
@@ -239,6 +257,7 @@ void fc_CGameTrace_to_host(x86b_gptr g, void *h) {
     memcpy(H + 96, G + 80, 4);
 }
 void fc_CGameTrace_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_CGameTrace);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 56);
@@ -252,6 +271,7 @@ void fc_CGameTrace_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 80, H + 96, 4);
 }
 void fc_CGameTrace_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_CGameTrace);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 56);
@@ -278,6 +298,7 @@ void fc_CGameTrace_out_in_to_host(x86b_gptr g, void *h) {
     memcpy(H + 96, G + 80, 4);
 }
 void fc_CGameTrace_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_CGameTrace);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 56);
@@ -291,7 +312,11 @@ void fc_CGameTrace_out_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 80, H + 96, 4);
 }
 // DataCacheNotification_t: guest 20 bytes, host 40 bytes
+static const uint16_t rgc_DataCacheNotification_t[][2] = {{0, 20}};
+static const xb::GuardField rgf_DataCacheNotification_t[] = {{"type", 0, 4}, {"pszSectionName", 4, 4}, {"clientId", 8, 4}, {"pItemData", 12, 4}, {"nItemSize", 16, 4}};
+static const xb::RecordGuard RG_DataCacheNotification_t = {"DataCacheNotification_t", 20, 1, rgc_DataCacheNotification_t, 5, rgf_DataCacheNotification_t};
 void fc_DataCacheNotification_t_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_DataCacheNotification_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 4);
@@ -301,6 +326,7 @@ void fc_DataCacheNotification_t_to_host(x86b_gptr g, void *h) {
     memcpy(H + 32, G + 16, 4);
 }
 void fc_DataCacheNotification_t_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_DataCacheNotification_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 4);
@@ -310,6 +336,7 @@ void fc_DataCacheNotification_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 16, H + 32, 4);
 }
 void fc_DataCacheNotification_t_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_DataCacheNotification_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 4);
@@ -328,6 +355,7 @@ void fc_DataCacheNotification_t_out_in_to_host(x86b_gptr g, void *h) {
     memcpy(H + 32, G + 16, 4);
 }
 void fc_DataCacheNotification_t_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_DataCacheNotification_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 4);
@@ -340,7 +368,11 @@ void fc_DataCacheNotification_t_out_to_guest(const void *h, x86b_gptr g) {
 // CUtlVector<Vector4D>: template CUtlVector<Vector4D>
 // CUtlBuffer: template CUtlMemory<unsigned char>
 // _XSESSION_SEARCHRESULT: guest 60 bytes, host 72 bytes
+static const uint16_t rgc__XSESSION_SEARCHRESULT[][2] = {{0, 60}};
+static const xb::GuardField rgf__XSESSION_SEARCHRESULT[] = {{"info.sessionID.ab", 0, 8}, {"info.hostAddress", 8, 4}, {"info.keyExchangeKey.ab", 12, 16}, {"dwOpenPublicSlots", 28, 4}, {"dwOpenPrivateSlots", 32, 4}, {"dwFilledPublicSlots", 36, 4}, {"dwFilledPrivateSlots", 40, 4}, {"cProperties", 44, 4}, {"cContexts", 48, 4}, {"pProperties", 52, 4}, {"pContexts", 56, 4}};
+static const xb::RecordGuard RG__XSESSION_SEARCHRESULT = {"_XSESSION_SEARCHRESULT", 60, 1, rgc__XSESSION_SEARCHRESULT, 11, rgf__XSESSION_SEARCHRESULT};
 void fc__XSESSION_SEARCHRESULT_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG__XSESSION_SEARCHRESULT);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 28);
@@ -354,6 +386,7 @@ void fc__XSESSION_SEARCHRESULT_to_host(x86b_gptr g, void *h) {
     { uint32_t v; memcpy(&v, G + 56, 4); void *p = x86b_host(v); memcpy(H + 64, &p, sizeof(p)); }
 }
 void fc__XSESSION_SEARCHRESULT_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG__XSESSION_SEARCHRESULT);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 28);
@@ -367,6 +400,7 @@ void fc__XSESSION_SEARCHRESULT_to_guest(const void *h, x86b_gptr g) {
     { const void *p; memcpy(&p, H + 64, sizeof(p)); uint32_t v = (p ? (x86b_guest(p) ? x86b_guest(p) : xb::ret_slot(p, 8)) : 0); memcpy(G + 56, &v, 4); }
 }
 void fc__XSESSION_SEARCHRESULT_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG__XSESSION_SEARCHRESULT);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 28);
@@ -393,6 +427,7 @@ void fc__XSESSION_SEARCHRESULT_out_in_to_host(x86b_gptr g, void *h) {
     memset(H + 64, 0, sizeof(void *));
 }
 void fc__XSESSION_SEARCHRESULT_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG__XSESSION_SEARCHRESULT);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 28);
@@ -406,7 +441,11 @@ void fc__XSESSION_SEARCHRESULT_out_to_guest(const void *h, x86b_gptr g) {
     memset(G + 56, 0, 4);
 }
 // vgui::CharRenderInfo: guest 44 bytes, host 64 bytes
+static const uint16_t rgc_vgui__CharRenderInfo[][2] = {{0, 44}};
+static const xb::GuardField rgf_vgui__CharRenderInfo[] = {{"x", 0, 4}, {"y", 4, 4}, {"verts", 8, 4}, {"textureId", 12, 4}, {"abcA", 16, 4}, {"abcB", 20, 4}, {"abcC", 24, 4}, {"fontTall", 28, 4}, {"currentFont", 32, 4}, {"drawType", 36, 4}, {"ch", 40, 2}, {"valid", 42, 1}, {"shouldclip", 43, 1}};
+static const xb::RecordGuard RG_vgui__CharRenderInfo = {"vgui::CharRenderInfo", 44, 1, rgc_vgui__CharRenderInfo, 13, rgf_vgui__CharRenderInfo};
 void fc_vgui__CharRenderInfo_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_vgui__CharRenderInfo);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 4);
@@ -424,6 +463,7 @@ void fc_vgui__CharRenderInfo_to_host(x86b_gptr g, void *h) {
     memcpy(H + 57, G + 43, 1);
 }
 void fc_vgui__CharRenderInfo_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_vgui__CharRenderInfo);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 4);
@@ -441,6 +481,7 @@ void fc_vgui__CharRenderInfo_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 43, H + 57, 1);
 }
 void fc_vgui__CharRenderInfo_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_vgui__CharRenderInfo);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 4);
@@ -475,6 +516,7 @@ void fc_vgui__CharRenderInfo_out_in_to_host(x86b_gptr g, void *h) {
     memcpy(H + 57, G + 43, 1);
 }
 void fc_vgui__CharRenderInfo_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_vgui__CharRenderInfo);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 4);
@@ -492,19 +534,25 @@ void fc_vgui__CharRenderInfo_out_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 43, H + 57, 1);
 }
 // MaterialSystem_SortInfo_t: guest 8 bytes, host 16 bytes
+static const uint16_t rgc_MaterialSystem_SortInfo_t[][2] = {{0, 8}};
+static const xb::GuardField rgf_MaterialSystem_SortInfo_t[] = {{"material", 0, 4}, {"lightmapPageID", 4, 4}};
+static const xb::RecordGuard RG_MaterialSystem_SortInfo_t = {"MaterialSystem_SortInfo_t", 8, 1, rgc_MaterialSystem_SortInfo_t, 2, rgf_MaterialSystem_SortInfo_t};
 void fc_MaterialSystem_SortInfo_t_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_MaterialSystem_SortInfo_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     { uint32_t v; memcpy(&v, G + 0, 4); void *p = (void *)xb::to_host<::IMaterial>(v, IF_IMaterial); memcpy(H + 0, &p, sizeof(p)); }
     memcpy(H + 8, G + 4, 4);
 }
 void fc_MaterialSystem_SortInfo_t_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_MaterialSystem_SortInfo_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     { const void *p; memcpy(&p, H + 0, sizeof(p)); uint32_t v = xb::to_guest((::IMaterial *)p, IF_IMaterial); memcpy(G + 0, &v, 4); }
     memcpy(G + 4, H + 8, 4);
 }
 void fc_MaterialSystem_SortInfo_t_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_MaterialSystem_SortInfo_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     { uint32_t v; memcpy(&v, G + 0, 4); if (v) { void *p = (void *)xb::to_host<::IMaterial>(v, IF_IMaterial); memcpy(H + 0, &p, sizeof(p)); } }
@@ -517,13 +565,18 @@ void fc_MaterialSystem_SortInfo_t_out_in_to_host(x86b_gptr g, void *h) {
     memcpy(H + 8, G + 4, 4);
 }
 void fc_MaterialSystem_SortInfo_t_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_MaterialSystem_SortInfo_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memset(G + 0, 0, 4);
     memcpy(G + 4, H + 8, 4);
 }
 // convertconvexparams_t: guest 12 bytes, host 16 bytes
+static const uint16_t rgc_convertconvexparams_t[][2] = {{0, 3}, {4, 8}};
+static const xb::GuardField rgf_convertconvexparams_t[] = {{"buildOuterConvexHull", 0, 1}, {"buildDragAxisAreas", 1, 1}, {"buildOptimizedTraceTables", 2, 1}, {"dragAreaEpsilon", 4, 4}, {"pForcedOuterHull", 8, 4}};
+static const xb::RecordGuard RG_convertconvexparams_t = {"convertconvexparams_t", 12, 2, rgc_convertconvexparams_t, 5, rgf_convertconvexparams_t};
 void fc_convertconvexparams_t_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_convertconvexparams_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 1);
@@ -533,6 +586,7 @@ void fc_convertconvexparams_t_to_host(x86b_gptr g, void *h) {
     { uint32_t v; memcpy(&v, G + 8, 4); void *p = xb::opaque_to_host(v, XB_TYPE("CPhysConvex")); memcpy(H + 8, &p, sizeof(p)); }
 }
 void fc_convertconvexparams_t_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_convertconvexparams_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 1);
@@ -542,6 +596,7 @@ void fc_convertconvexparams_t_to_guest(const void *h, x86b_gptr g) {
     { const void *p; memcpy(&p, H + 8, sizeof(p)); uint32_t v = xb::opaque_to_guest(p, XB_TYPE("CPhysConvex")); memcpy(G + 8, &v, 4); }
 }
 void fc_convertconvexparams_t_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_convertconvexparams_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 1);
@@ -560,6 +615,7 @@ void fc_convertconvexparams_t_out_in_to_host(x86b_gptr g, void *h) {
     memset(H + 8, 0, sizeof(void *));
 }
 void fc_convertconvexparams_t_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_convertconvexparams_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 1);
@@ -569,7 +625,11 @@ void fc_convertconvexparams_t_out_to_guest(const void *h, x86b_gptr g) {
     memset(G + 8, 0, 4);
 }
 // vcollisionevent_t: guest 32 bytes, host 48 bytes
+static const uint16_t rgc_vcollisionevent_t[][2] = {{0, 18}, {20, 12}};
+static const xb::GuardField rgf_vcollisionevent_t[] = {{"pObjects", 0, 8}, {"surfaceProps", 8, 8}, {"isCollision", 16, 1}, {"isShadowCollision", 17, 1}, {"deltaCollisionTime", 20, 4}, {"collisionSpeed", 24, 4}, {"pInternalData", 28, 4}};
+static const xb::RecordGuard RG_vcollisionevent_t = {"vcollisionevent_t", 32, 2, rgc_vcollisionevent_t, 7, rgf_vcollisionevent_t};
 void fc_vcollisionevent_t_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_vcollisionevent_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     { uint32_t v; memcpy(&v, G + 0, 4); void *p = (void *)xb::to_host<::IPhysicsObject>(v, IF_IPhysicsObject); memcpy(H + 0, &p, sizeof(p)); }
@@ -582,6 +642,7 @@ void fc_vcollisionevent_t_to_host(x86b_gptr g, void *h) {
     { uint32_t v; memcpy(&v, G + 28, 4); void *p = (void *)xb::to_host<::IPhysicsCollisionData>(v, IF_IPhysicsCollisionData); memcpy(H + 40, &p, sizeof(p)); }
 }
 void fc_vcollisionevent_t_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_vcollisionevent_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     { const void *p; memcpy(&p, H + 0, sizeof(p)); uint32_t v = xb::to_guest((::IPhysicsObject *)p, IF_IPhysicsObject); memcpy(G + 0, &v, 4); }
@@ -594,6 +655,7 @@ void fc_vcollisionevent_t_to_guest(const void *h, x86b_gptr g) {
     { const void *p; memcpy(&p, H + 40, sizeof(p)); uint32_t v = xb::to_guest((::IPhysicsCollisionData *)p, IF_IPhysicsCollisionData); memcpy(G + 28, &v, 4); }
 }
 void fc_vcollisionevent_t_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_vcollisionevent_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     { uint32_t v; memcpy(&v, G + 0, 4); if (v) { void *p = (void *)xb::to_host<::IPhysicsObject>(v, IF_IPhysicsObject); memcpy(H + 0, &p, sizeof(p)); } }
@@ -618,6 +680,7 @@ void fc_vcollisionevent_t_out_in_to_host(x86b_gptr g, void *h) {
     memset(H + 40, 0, sizeof(void *));
 }
 void fc_vcollisionevent_t_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_vcollisionevent_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memset(G + 0, 0, 4);
@@ -630,7 +693,11 @@ void fc_vcollisionevent_t_out_to_guest(const void *h, x86b_gptr g) {
     memset(G + 28, 0, 4);
 }
 // objectparams_t: guest 44 bytes, host 64 bytes
+static const uint16_t rgc_objectparams_t[][2] = {{0, 41}};
+static const xb::GuardField rgf_objectparams_t[] = {{"massCenterOverride", 0, 4}, {"mass", 4, 4}, {"inertia", 8, 4}, {"damping", 12, 4}, {"rotdamping", 16, 4}, {"rotInertiaLimit", 20, 4}, {"pName", 24, 4}, {"pGameData", 28, 4}, {"volume", 32, 4}, {"dragCoefficient", 36, 4}, {"enableCollisions", 40, 1}};
+static const xb::RecordGuard RG_objectparams_t = {"objectparams_t", 44, 1, rgc_objectparams_t, 11, rgf_objectparams_t};
 void fc_objectparams_t_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_objectparams_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     { uint32_t v; memcpy(&v, G + 0, 4); void *p = x86b_host(v); memcpy(H + 0, &p, sizeof(p)); }
@@ -646,6 +713,7 @@ void fc_objectparams_t_to_host(x86b_gptr g, void *h) {
     memcpy(H + 56, G + 40, 1);
 }
 void fc_objectparams_t_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_objectparams_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     { const void *p; memcpy(&p, H + 0, sizeof(p)); uint32_t v = (p ? (x86b_guest(p) ? x86b_guest(p) : xb::ret_slot(p, 12)) : 0); memcpy(G + 0, &v, 4); }
@@ -661,6 +729,7 @@ void fc_objectparams_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 40, H + 56, 1);
 }
 void fc_objectparams_t_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_objectparams_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     { uint32_t v; memcpy(&v, G + 0, 4); if (v) { void *p = x86b_host(v); memcpy(H + 0, &p, sizeof(p)); } }
@@ -691,6 +760,7 @@ void fc_objectparams_t_out_in_to_host(x86b_gptr g, void *h) {
     memcpy(H + 56, G + 40, 1);
 }
 void fc_objectparams_t_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_objectparams_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memset(G + 0, 0, 4);
@@ -706,7 +776,11 @@ void fc_objectparams_t_out_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 40, H + 56, 1);
 }
 // fluidparams_t: guest 52 bytes, host 56 bytes
+static const uint16_t rgc_fluidparams_t[][2] = {{0, 45}, {48, 4}};
+static const xb::GuardField rgf_fluidparams_t[] = {{"surfacePlane.x", 0, 4}, {"surfacePlane.y", 4, 4}, {"surfacePlane.z", 8, 4}, {"surfacePlane.w", 12, 4}, {"currentVelocity.x", 16, 4}, {"currentVelocity.y", 20, 4}, {"currentVelocity.z", 24, 4}, {"damping", 28, 4}, {"torqueFactor", 32, 4}, {"viscosityFactor", 36, 4}, {"pGameData", 40, 4}, {"useAerodynamics", 44, 1}, {"contents", 48, 4}};
+static const xb::RecordGuard RG_fluidparams_t = {"fluidparams_t", 52, 2, rgc_fluidparams_t, 13, rgf_fluidparams_t};
 void fc_fluidparams_t_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_fluidparams_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 16);
@@ -719,6 +793,7 @@ void fc_fluidparams_t_to_host(x86b_gptr g, void *h) {
     memcpy(H + 52, G + 48, 4);
 }
 void fc_fluidparams_t_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_fluidparams_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 16);
@@ -731,6 +806,7 @@ void fc_fluidparams_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 48, H + 52, 4);
 }
 void fc_fluidparams_t_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_fluidparams_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 16);
@@ -755,6 +831,7 @@ void fc_fluidparams_t_out_in_to_host(x86b_gptr g, void *h) {
     memcpy(H + 52, G + 48, 4);
 }
 void fc_fluidparams_t_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_fluidparams_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 16);
@@ -767,7 +844,11 @@ void fc_fluidparams_t_out_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 48, H + 52, 4);
 }
 // physsaveparams_t: guest 12 bytes, host 24 bytes
+static const uint16_t rgc_physsaveparams_t[][2] = {{0, 12}};
+static const xb::GuardField rgf_physsaveparams_t[] = {{"pSave", 0, 4}, {"pObject", 4, 4}, {"type", 8, 4}};
+static const xb::RecordGuard RG_physsaveparams_t = {"physsaveparams_t", 12, 1, rgc_physsaveparams_t, 3, rgf_physsaveparams_t};
 void fc_physsaveparams_t_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_physsaveparams_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     { uint32_t v; memcpy(&v, G + 0, 4); void *p = (void *)xb::to_host<::ISave>(v, IF_ISave); memcpy(H + 0, &p, sizeof(p)); }
@@ -775,6 +856,7 @@ void fc_physsaveparams_t_to_host(x86b_gptr g, void *h) {
     memcpy(H + 16, G + 8, 4);
 }
 void fc_physsaveparams_t_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_physsaveparams_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     { const void *p; memcpy(&p, H + 0, sizeof(p)); uint32_t v = xb::to_guest((::ISave *)p, IF_ISave); memcpy(G + 0, &v, 4); }
@@ -782,6 +864,7 @@ void fc_physsaveparams_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 8, H + 16, 4);
 }
 void fc_physsaveparams_t_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_physsaveparams_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     { uint32_t v; memcpy(&v, G + 0, 4); if (v) { void *p = (void *)xb::to_host<::ISave>(v, IF_ISave); memcpy(H + 0, &p, sizeof(p)); } }
@@ -796,6 +879,7 @@ void fc_physsaveparams_t_out_in_to_host(x86b_gptr g, void *h) {
     memcpy(H + 16, G + 8, 4);
 }
 void fc_physsaveparams_t_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_physsaveparams_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memset(G + 0, 0, 4);
@@ -803,7 +887,11 @@ void fc_physsaveparams_t_out_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 8, H + 16, 4);
 }
 // physprerestoreparams_t: guest 12 bytes, host 24 bytes
+static const uint16_t rgc_physprerestoreparams_t[][2] = {{0, 12}};
+static const xb::GuardField rgf_physprerestoreparams_t[] = {{"recreatedObjectCount", 0, 4}, {"recreatedObjectList", 4, 8}};
+static const xb::RecordGuard RG_physprerestoreparams_t = {"physprerestoreparams_t", 12, 1, rgc_physprerestoreparams_t, 2, rgf_physprerestoreparams_t};
 void fc_physprerestoreparams_t_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_physprerestoreparams_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 4);
@@ -811,6 +899,7 @@ void fc_physprerestoreparams_t_to_host(x86b_gptr g, void *h) {
     { uint32_t v; memcpy(&v, G + 8, 4); void *p = xb::opaque_to_host(v, nullptr); memcpy(H + 16, &p, sizeof(p)); }
 }
 void fc_physprerestoreparams_t_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_physprerestoreparams_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 4);
@@ -818,6 +907,7 @@ void fc_physprerestoreparams_t_to_guest(const void *h, x86b_gptr g) {
     { const void *p; memcpy(&p, H + 16, sizeof(p)); uint32_t v = xb::opaque_to_guest(p, nullptr); memcpy(G + 8, &v, 4); }
 }
 void fc_physprerestoreparams_t_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_physprerestoreparams_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 4);
@@ -832,6 +922,7 @@ void fc_physprerestoreparams_t_out_in_to_host(x86b_gptr g, void *h) {
     memset(H + 16, 0, sizeof(void *));
 }
 void fc_physprerestoreparams_t_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_physprerestoreparams_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 4);
@@ -841,7 +932,11 @@ void fc_physprerestoreparams_t_out_to_guest(const void *h, x86b_gptr g) {
 // physrestoreparams_t: physrestoreparams_t::ppObject (void **) cannot be converted
 // CBotCmd: CBotCmd has virtual functions
 // LoaderJob_t: guest 40 bytes, host 64 bytes
+static const uint16_t rgc_LoaderJob_t[][2] = {{0, 37}};
+static const xb::GuardField rgf_LoaderJob_t[] = {{"m_pFilename", 0, 4}, {"m_pPathID", 4, 4}, {"m_pCallback", 8, 4}, {"m_pContext", 12, 4}, {"m_pContext2", 16, 4}, {"m_pTargetData", 20, 4}, {"m_nBytesToRead", 24, 4}, {"m_nStartOffset", 28, 4}, {"m_Priority", 32, 4}, {"m_bPersistTargetData", 36, 1}};
+static const xb::RecordGuard RG_LoaderJob_t = {"LoaderJob_t", 40, 1, rgc_LoaderJob_t, 10, rgf_LoaderJob_t};
 void fc_LoaderJob_t_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_LoaderJob_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     { uint32_t v; memcpy(&v, G + 0, 4); void *p = x86b_host(v); memcpy(H + 0, &p, sizeof(p)); }
@@ -856,6 +951,7 @@ void fc_LoaderJob_t_to_host(x86b_gptr g, void *h) {
     memcpy(H + 60, G + 36, 1);
 }
 void fc_LoaderJob_t_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_LoaderJob_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     { const void *p; memcpy(&p, H + 0, sizeof(p)); uint32_t v = (p ? (x86b_guest(p) ? x86b_guest(p) : xb::intern((const char *)p)) : 0); memcpy(G + 0, &v, 4); }
@@ -870,6 +966,7 @@ void fc_LoaderJob_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 36, H + 60, 1);
 }
 void fc_LoaderJob_t_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_LoaderJob_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     { uint32_t v; memcpy(&v, G + 0, 4); if (v) { void *p = x86b_host(v); memcpy(H + 0, &p, sizeof(p)); } }
@@ -898,6 +995,7 @@ void fc_LoaderJob_t_out_in_to_host(x86b_gptr g, void *h) {
     memcpy(H + 60, G + 36, 1);
 }
 void fc_LoaderJob_t_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_LoaderJob_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memset(G + 0, 0, 4);
@@ -912,17 +1010,23 @@ void fc_LoaderJob_t_out_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 36, H + 60, 1);
 }
 // string_t: guest 4 bytes, host 8 bytes
+static const uint16_t rgc_string_t[][2] = {{0, 4}};
+static const xb::GuardField rgf_string_t[] = {{"pszValue", 0, 4}};
+static const xb::RecordGuard RG_string_t = {"string_t", 4, 1, rgc_string_t, 1, rgf_string_t};
 void fc_string_t_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_string_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     { uint32_t v; memcpy(&v, G + 0, 4); void *p = x86b_host(v); memcpy(H + 0, &p, sizeof(p)); }
 }
 void fc_string_t_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_string_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     { const void *p; memcpy(&p, H + 0, sizeof(p)); uint32_t v = (p ? (x86b_guest(p) ? x86b_guest(p) : xb::intern((const char *)p)) : 0); memcpy(G + 0, &v, 4); }
 }
 void fc_string_t_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_string_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     { uint32_t v; memcpy(&v, G + 0, 4); if (v) { void *p = x86b_host(v); memcpy(H + 0, &p, sizeof(p)); } }
@@ -933,12 +1037,17 @@ void fc_string_t_out_in_to_host(x86b_gptr g, void *h) {
     memset(H + 0, 0, sizeof(void *));
 }
 void fc_string_t_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_string_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memset(G + 0, 0, 4);
 }
 // SaveRestoreFieldInfo_t: guest 12 bytes, host 24 bytes
+static const uint16_t rgc_SaveRestoreFieldInfo_t[][2] = {{0, 12}};
+static const xb::GuardField rgf_SaveRestoreFieldInfo_t[] = {{"pField", 0, 4}, {"pOwner", 4, 4}, {"pTypeDesc", 8, 4}};
+static const xb::RecordGuard RG_SaveRestoreFieldInfo_t = {"SaveRestoreFieldInfo_t", 12, 1, rgc_SaveRestoreFieldInfo_t, 3, rgf_SaveRestoreFieldInfo_t};
 void fc_SaveRestoreFieldInfo_t_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_SaveRestoreFieldInfo_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     { uint32_t v; memcpy(&v, G + 0, 4); void *p = xb::opaque_to_host(v, nullptr); memcpy(H + 0, &p, sizeof(p)); }
@@ -946,6 +1055,7 @@ void fc_SaveRestoreFieldInfo_t_to_host(x86b_gptr g, void *h) {
     { uint32_t v; memcpy(&v, G + 8, 4); void *p = xb::mirror_to_host(v, XB_TYPE("typedescription_t")); memcpy(H + 16, &p, sizeof(p)); }
 }
 void fc_SaveRestoreFieldInfo_t_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_SaveRestoreFieldInfo_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     { const void *p; memcpy(&p, H + 0, sizeof(p)); uint32_t v = xb::opaque_to_guest(p, nullptr); memcpy(G + 0, &v, 4); }
@@ -953,6 +1063,7 @@ void fc_SaveRestoreFieldInfo_t_to_guest(const void *h, x86b_gptr g) {
     { const void *p; memcpy(&p, H + 16, sizeof(p)); uint32_t v = xb::mirror_to_guest(p, XB_TYPE("typedescription_t")); memcpy(G + 8, &v, 4); }
 }
 void fc_SaveRestoreFieldInfo_t_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_SaveRestoreFieldInfo_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     { uint32_t v; memcpy(&v, G + 0, 4); if (v) { void *p = xb::opaque_to_host(v, nullptr); memcpy(H + 0, &p, sizeof(p)); } }
@@ -967,6 +1078,7 @@ void fc_SaveRestoreFieldInfo_t_out_in_to_host(x86b_gptr g, void *h) {
     memset(H + 16, 0, sizeof(void *));
 }
 void fc_SaveRestoreFieldInfo_t_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_SaveRestoreFieldInfo_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memset(G + 0, 0, 4);
@@ -975,7 +1087,11 @@ void fc_SaveRestoreFieldInfo_t_out_to_guest(const void *h, x86b_gptr g) {
 }
 // CSoundParametersInternal: template sound_interval_t<float16_with_assign>
 // studiohwdata_t: guest 16 bytes, host 24 bytes
+static const uint16_t rgc_studiohwdata_t[][2] = {{0, 16}};
+static const xb::GuardField rgf_studiohwdata_t[] = {{"m_RootLOD", 0, 4}, {"m_NumLODs", 4, 4}, {"m_pLODs", 8, 4}, {"m_NumStudioMeshes", 12, 4}};
+static const xb::RecordGuard RG_studiohwdata_t = {"studiohwdata_t", 16, 1, rgc_studiohwdata_t, 4, rgf_studiohwdata_t};
 void fc_studiohwdata_t_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_studiohwdata_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 4);
@@ -984,6 +1100,7 @@ void fc_studiohwdata_t_to_host(x86b_gptr g, void *h) {
     memcpy(H + 16, G + 12, 4);
 }
 void fc_studiohwdata_t_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_studiohwdata_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 4);
@@ -992,6 +1109,7 @@ void fc_studiohwdata_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 12, H + 16, 4);
 }
 void fc_studiohwdata_t_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_studiohwdata_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 4);
@@ -1008,6 +1126,7 @@ void fc_studiohwdata_t_out_in_to_host(x86b_gptr g, void *h) {
     memcpy(H + 16, G + 12, 4);
 }
 void fc_studiohwdata_t_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_studiohwdata_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 4);
@@ -1017,7 +1136,11 @@ void fc_studiohwdata_t_out_to_guest(const void *h, x86b_gptr g) {
 }
 // DrawModelResults_t: template CUtlVectorFixed<IMaterial *, 8>
 // DrawModelInfo_t: guest 468 bytes, host 496 bytes
+static const uint16_t rgc_DrawModelInfo_t[][2] = {{0, 37}, {40, 428}};
+static const xb::GuardField rgf_DrawModelInfo_t[] = {{"m_pStudioHdr", 0, 4}, {"m_pHardwareData", 4, 4}, {"m_Decals", 8, 4}, {"m_Skin", 12, 4}, {"m_Body", 16, 4}, {"m_HitboxSet", 20, 4}, {"m_pClientEntity", 24, 4}, {"m_Lod", 28, 4}, {"m_pColorMeshes", 32, 4}, {"m_bStaticLighting", 36, 1}, {"m_vecAmbientCube", 40, 72}, {"m_nLocalLightCount", 112, 4}, {"m_LocalLightDescs", 116, 352}};
+static const xb::RecordGuard RG_DrawModelInfo_t = {"DrawModelInfo_t", 468, 2, rgc_DrawModelInfo_t, 13, rgf_DrawModelInfo_t};
 void fc_DrawModelInfo_t_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_DrawModelInfo_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     { uint32_t v; memcpy(&v, G + 0, 4); void *p = xb::mirror_to_host(v, XB_TYPE("studiohdr_t")); memcpy(H + 0, &p, sizeof(p)); }
@@ -1035,6 +1158,7 @@ void fc_DrawModelInfo_t_to_host(x86b_gptr g, void *h) {
     memcpy(H + 144, G + 116, 352);
 }
 void fc_DrawModelInfo_t_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_DrawModelInfo_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     { const void *p; memcpy(&p, H + 0, sizeof(p)); uint32_t v = xb::mirror_to_guest(p, XB_TYPE("studiohdr_t")); memcpy(G + 0, &v, 4); }
@@ -1052,6 +1176,7 @@ void fc_DrawModelInfo_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 116, H + 144, 352);
 }
 void fc_DrawModelInfo_t_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_DrawModelInfo_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     { uint32_t v; memcpy(&v, G + 0, 4); if (v) { void *p = xb::mirror_to_host(v, XB_TYPE("studiohdr_t")); memcpy(H + 0, &p, sizeof(p)); } }
@@ -1086,6 +1211,7 @@ void fc_DrawModelInfo_t_out_in_to_host(x86b_gptr g, void *h) {
     memcpy(H + 144, G + 116, 352);
 }
 void fc_DrawModelInfo_t_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_DrawModelInfo_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memset(G + 0, 0, 4);
@@ -1104,7 +1230,11 @@ void fc_DrawModelInfo_t_out_to_guest(const void *h, x86b_gptr g) {
 }
 // GetTriangles_Output_t: template CUtlVector<GetTriangles_MaterialBatch_t>
 // SurfInfo: guest 216 bytes, host 224 bytes
+static const uint16_t rgc_SurfInfo[][2] = {{0, 216}};
+static const xb::GuardField rgf_SurfInfo[] = {{"m_Verts", 0, 192}, {"m_nVerts", 192, 4}, {"m_Plane.m_Normal.x", 196, 4}, {"m_Plane.m_Normal.y", 200, 4}, {"m_Plane.m_Normal.z", 204, 4}, {"m_Plane.m_Dist", 208, 4}, {"m_pEngineData", 212, 4}};
+static const xb::RecordGuard RG_SurfInfo = {"SurfInfo", 216, 1, rgc_SurfInfo, 7, rgf_SurfInfo};
 void fc_SurfInfo_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_SurfInfo);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 192);
@@ -1113,6 +1243,7 @@ void fc_SurfInfo_to_host(x86b_gptr g, void *h) {
     { uint32_t v; memcpy(&v, G + 212, 4); void *p = xb::opaque_to_host(v, nullptr); memcpy(H + 216, &p, sizeof(p)); }
 }
 void fc_SurfInfo_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_SurfInfo);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 192);
@@ -1121,6 +1252,7 @@ void fc_SurfInfo_to_guest(const void *h, x86b_gptr g) {
     { const void *p; memcpy(&p, H + 216, sizeof(p)); uint32_t v = xb::opaque_to_guest(p, nullptr); memcpy(G + 212, &v, 4); }
 }
 void fc_SurfInfo_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_SurfInfo);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 192);
@@ -1137,6 +1269,7 @@ void fc_SurfInfo_out_in_to_host(x86b_gptr g, void *h) {
     memset(H + 216, 0, sizeof(void *));
 }
 void fc_SurfInfo_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_SurfInfo);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 192);
@@ -1147,7 +1280,11 @@ void fc_SurfInfo_out_to_guest(const void *h, x86b_gptr g) {
 // CBitVec<255>: template CBitVec<255>
 // CStudioHdr: template CUtlVector<const studiohdr_t *>
 // ModelRenderInfo_t: guest 68 bytes, host 88 bytes
+static const uint16_t rgc_ModelRenderInfo_t[][2] = {{0, 66}};
+static const xb::GuardField rgf_ModelRenderInfo_t[] = {{"origin.x", 0, 4}, {"origin.y", 4, 4}, {"origin.z", 8, 4}, {"angles.x", 12, 4}, {"angles.y", 16, 4}, {"angles.z", 20, 4}, {"pRenderable", 24, 4}, {"pModel", 28, 4}, {"pModelToWorld", 32, 4}, {"pLightingOffset", 36, 4}, {"pLightingOrigin", 40, 4}, {"flags", 44, 4}, {"entity_index", 48, 4}, {"skin", 52, 4}, {"body", 56, 4}, {"hitboxset", 60, 4}, {"instance", 64, 2}};
+static const xb::RecordGuard RG_ModelRenderInfo_t = {"ModelRenderInfo_t", 68, 1, rgc_ModelRenderInfo_t, 17, rgf_ModelRenderInfo_t};
 void fc_ModelRenderInfo_t_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_ModelRenderInfo_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 12);
@@ -1165,6 +1302,7 @@ void fc_ModelRenderInfo_t_to_host(x86b_gptr g, void *h) {
     memcpy(H + 84, G + 64, 2);
 }
 void fc_ModelRenderInfo_t_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_ModelRenderInfo_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 12);
@@ -1182,6 +1320,7 @@ void fc_ModelRenderInfo_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 64, H + 84, 2);
 }
 void fc_ModelRenderInfo_t_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_ModelRenderInfo_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 12);
@@ -1216,6 +1355,7 @@ void fc_ModelRenderInfo_t_out_in_to_host(x86b_gptr g, void *h) {
     memcpy(H + 84, G + 64, 2);
 }
 void fc_ModelRenderInfo_t_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_ModelRenderInfo_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 12);
@@ -1233,7 +1373,11 @@ void fc_ModelRenderInfo_t_out_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 64, H + 84, 2);
 }
 // DrawModelState_t: guest 28 bytes, host 48 bytes
+static const uint16_t rgc_DrawModelState_t[][2] = {{0, 28}};
+static const xb::GuardField rgf_DrawModelState_t[] = {{"m_pStudioHdr", 0, 4}, {"m_pStudioHWData", 4, 4}, {"m_pRenderable", 8, 4}, {"m_pModelToWorld", 12, 4}, {"m_decals", 16, 4}, {"m_drawFlags", 20, 4}, {"m_lod", 24, 4}};
+static const xb::RecordGuard RG_DrawModelState_t = {"DrawModelState_t", 28, 1, rgc_DrawModelState_t, 7, rgf_DrawModelState_t};
 void fc_DrawModelState_t_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_DrawModelState_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     { uint32_t v; memcpy(&v, G + 0, 4); void *p = xb::mirror_to_host(v, XB_TYPE("studiohdr_t")); memcpy(H + 0, &p, sizeof(p)); }
@@ -1245,6 +1389,7 @@ void fc_DrawModelState_t_to_host(x86b_gptr g, void *h) {
     memcpy(H + 44, G + 24, 4);
 }
 void fc_DrawModelState_t_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_DrawModelState_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     { const void *p; memcpy(&p, H + 0, sizeof(p)); uint32_t v = xb::mirror_to_guest(p, XB_TYPE("studiohdr_t")); memcpy(G + 0, &v, 4); }
@@ -1256,6 +1401,7 @@ void fc_DrawModelState_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 24, H + 44, 4);
 }
 void fc_DrawModelState_t_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_DrawModelState_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     { uint32_t v; memcpy(&v, G + 0, 4); if (v) { void *p = xb::mirror_to_host(v, XB_TYPE("studiohdr_t")); memcpy(H + 0, &p, sizeof(p)); } }
@@ -1278,6 +1424,7 @@ void fc_DrawModelState_t_out_in_to_host(x86b_gptr g, void *h) {
     memcpy(H + 44, G + 24, 4);
 }
 void fc_DrawModelState_t_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_DrawModelState_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memset(G + 0, 0, 4);
@@ -1289,7 +1436,11 @@ void fc_DrawModelState_t_out_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 24, H + 44, 4);
 }
 // StaticPropRenderInfo_t: guest 20 bytes, host 40 bytes
+static const uint16_t rgc_StaticPropRenderInfo_t[][2] = {{0, 20}};
+static const xb::GuardField rgf_StaticPropRenderInfo_t[] = {{"pModelToWorld", 0, 4}, {"pModel", 4, 4}, {"pRenderable", 8, 4}, {"pLightingOrigin", 12, 4}, {"skin", 16, 2}, {"instance", 18, 2}};
+static const xb::RecordGuard RG_StaticPropRenderInfo_t = {"StaticPropRenderInfo_t", 20, 1, rgc_StaticPropRenderInfo_t, 6, rgf_StaticPropRenderInfo_t};
 void fc_StaticPropRenderInfo_t_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_StaticPropRenderInfo_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     { uint32_t v; memcpy(&v, G + 0, 4); void *p = x86b_host(v); memcpy(H + 0, &p, sizeof(p)); }
@@ -1300,6 +1451,7 @@ void fc_StaticPropRenderInfo_t_to_host(x86b_gptr g, void *h) {
     memcpy(H + 34, G + 18, 2);
 }
 void fc_StaticPropRenderInfo_t_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_StaticPropRenderInfo_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     { const void *p; memcpy(&p, H + 0, sizeof(p)); uint32_t v = (p ? (x86b_guest(p) ? x86b_guest(p) : xb::ret_slot(p, 48)) : 0); memcpy(G + 0, &v, 4); }
@@ -1310,6 +1462,7 @@ void fc_StaticPropRenderInfo_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 18, H + 34, 2);
 }
 void fc_StaticPropRenderInfo_t_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_StaticPropRenderInfo_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     { uint32_t v; memcpy(&v, G + 0, 4); if (v) { void *p = x86b_host(v); memcpy(H + 0, &p, sizeof(p)); } }
@@ -1330,6 +1483,7 @@ void fc_StaticPropRenderInfo_t_out_in_to_host(x86b_gptr g, void *h) {
     memcpy(H + 34, G + 18, 2);
 }
 void fc_StaticPropRenderInfo_t_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_StaticPropRenderInfo_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memset(G + 0, 0, 4);
@@ -1340,7 +1494,11 @@ void fc_StaticPropRenderInfo_t_out_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 18, H + 34, 2);
 }
 // solid_t: guest 1596 bytes, host 1616 bytes
+static const uint16_t rgc_solid_t[][2] = {{0, 1593}};
+static const xb::GuardField rgf_solid_t[] = {{"index", 0, 4}, {"name", 4, 512}, {"parent", 516, 512}, {"surfaceprop", 1028, 512}, {"massCenterOverride.x", 1540, 4}, {"massCenterOverride.y", 1544, 4}, {"massCenterOverride.z", 1548, 4}, {"params.massCenterOverride", 1552, 4}, {"params.mass", 1556, 4}, {"params.inertia", 1560, 4}, {"params.damping", 1564, 4}, {"params.rotdamping", 1568, 4}, {"params.rotInertiaLimit", 1572, 4}, {"params.pName", 1576, 4}, {"params.pGameData", 1580, 4}, {"params.volume", 1584, 4}, {"params.dragCoefficient", 1588, 4}, {"params.enableCollisions", 1592, 1}};
+static const xb::RecordGuard RG_solid_t = {"solid_t", 1596, 1, rgc_solid_t, 18, rgf_solid_t};
 void fc_solid_t_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_solid_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 4);
@@ -1361,6 +1519,7 @@ void fc_solid_t_to_host(x86b_gptr g, void *h) {
     memcpy(H + 1608, G + 1592, 1);
 }
 void fc_solid_t_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_solid_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 4);
@@ -1381,6 +1540,7 @@ void fc_solid_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 1592, H + 1608, 1);
 }
 void fc_solid_t_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_solid_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 4);
@@ -1421,6 +1581,7 @@ void fc_solid_t_out_in_to_host(x86b_gptr g, void *h) {
     memcpy(H + 1608, G + 1592, 1);
 }
 void fc_solid_t_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_solid_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 4);
@@ -1441,7 +1602,11 @@ void fc_solid_t_out_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 1592, H + 1608, 1);
 }
 // fluid_t: guest 568 bytes, host 576 bytes
+static const uint16_t rgc_fluid_t[][2] = {{0, 561}, {564, 4}};
+static const xb::GuardField rgf_fluid_t[] = {{"index", 0, 4}, {"surfaceprop", 4, 512}, {"params.surfacePlane.x", 516, 4}, {"params.surfacePlane.y", 520, 4}, {"params.surfacePlane.z", 524, 4}, {"params.surfacePlane.w", 528, 4}, {"params.currentVelocity.x", 532, 4}, {"params.currentVelocity.y", 536, 4}, {"params.currentVelocity.z", 540, 4}, {"params.damping", 544, 4}, {"params.torqueFactor", 548, 4}, {"params.viscosityFactor", 552, 4}, {"params.pGameData", 556, 4}, {"params.useAerodynamics", 560, 1}, {"params.contents", 564, 4}};
+static const xb::RecordGuard RG_fluid_t = {"fluid_t", 568, 2, rgc_fluid_t, 15, rgf_fluid_t};
 void fc_fluid_t_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_fluid_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 4);
@@ -1456,6 +1621,7 @@ void fc_fluid_t_to_host(x86b_gptr g, void *h) {
     memcpy(H + 572, G + 564, 4);
 }
 void fc_fluid_t_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_fluid_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 4);
@@ -1470,6 +1636,7 @@ void fc_fluid_t_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 564, H + 572, 4);
 }
 void fc_fluid_t_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_fluid_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 4);
@@ -1498,6 +1665,7 @@ void fc_fluid_t_out_in_to_host(x86b_gptr g, void *h) {
     memcpy(H + 572, G + 564, 4);
 }
 void fc_fluid_t_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_fluid_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 4);
@@ -1512,7 +1680,11 @@ void fc_fluid_t_out_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 564, H + 572, 4);
 }
 // VisibleFogVolumeInfo_t: guest 24 bytes, host 32 bytes
+static const uint16_t rgc_VisibleFogVolumeInfo_t[][2] = {{0, 9}, {12, 12}};
+static const xb::GuardField rgf_VisibleFogVolumeInfo_t[] = {{"m_nVisibleFogVolume", 0, 4}, {"m_nVisibleFogVolumeLeaf", 4, 4}, {"m_bEyeInFogVolume", 8, 1}, {"m_flDistanceToWater", 12, 4}, {"m_flWaterHeight", 16, 4}, {"m_pFogVolumeMaterial", 20, 4}};
+static const xb::RecordGuard RG_VisibleFogVolumeInfo_t = {"VisibleFogVolumeInfo_t", 24, 2, rgc_VisibleFogVolumeInfo_t, 6, rgf_VisibleFogVolumeInfo_t};
 void fc_VisibleFogVolumeInfo_t_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_VisibleFogVolumeInfo_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 4);
@@ -1523,6 +1695,7 @@ void fc_VisibleFogVolumeInfo_t_to_host(x86b_gptr g, void *h) {
     { uint32_t v; memcpy(&v, G + 20, 4); void *p = (void *)xb::to_host<::IMaterial>(v, IF_IMaterial); memcpy(H + 24, &p, sizeof(p)); }
 }
 void fc_VisibleFogVolumeInfo_t_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_VisibleFogVolumeInfo_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 4);
@@ -1533,6 +1706,7 @@ void fc_VisibleFogVolumeInfo_t_to_guest(const void *h, x86b_gptr g) {
     { const void *p; memcpy(&p, H + 24, sizeof(p)); uint32_t v = xb::to_guest((::IMaterial *)p, IF_IMaterial); memcpy(G + 20, &v, 4); }
 }
 void fc_VisibleFogVolumeInfo_t_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_VisibleFogVolumeInfo_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 4);
@@ -1553,6 +1727,7 @@ void fc_VisibleFogVolumeInfo_t_out_in_to_host(x86b_gptr g, void *h) {
     memset(H + 24, 0, sizeof(void *));
 }
 void fc_VisibleFogVolumeInfo_t_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_VisibleFogVolumeInfo_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 4);
@@ -1563,7 +1738,11 @@ void fc_VisibleFogVolumeInfo_t_out_to_guest(const void *h, x86b_gptr g) {
     memset(G + 20, 0, 4);
 }
 // WorldListInfo_t: guest 16 bytes, host 24 bytes
+static const uint16_t rgc_WorldListInfo_t[][2] = {{0, 16}};
+static const xb::GuardField rgf_WorldListInfo_t[] = {{"m_ViewFogVolume", 0, 4}, {"m_LeafCount", 4, 4}, {"m_pLeafList", 8, 4}, {"m_pLeafFogVolume", 12, 4}};
+static const xb::RecordGuard RG_WorldListInfo_t = {"WorldListInfo_t", 16, 1, rgc_WorldListInfo_t, 4, rgf_WorldListInfo_t};
 void fc_WorldListInfo_t_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_WorldListInfo_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 4);
@@ -1572,6 +1751,7 @@ void fc_WorldListInfo_t_to_host(x86b_gptr g, void *h) {
     { uint32_t v; memcpy(&v, G + 12, 4); void *p = x86b_host(v); memcpy(H + 16, &p, sizeof(p)); }
 }
 void fc_WorldListInfo_t_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_WorldListInfo_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 4);
@@ -1580,6 +1760,7 @@ void fc_WorldListInfo_t_to_guest(const void *h, x86b_gptr g) {
     { const void *p; memcpy(&p, H + 16, sizeof(p)); uint32_t v = (p ? (x86b_guest(p) ? x86b_guest(p) : xb::ret_slot(p, 2)) : 0); memcpy(G + 12, &v, 4); }
 }
 void fc_WorldListInfo_t_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_WorldListInfo_t);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     memcpy(H + 0, G + 0, 4);
@@ -1596,6 +1777,7 @@ void fc_WorldListInfo_t_out_in_to_host(x86b_gptr g, void *h) {
     memset(H + 16, 0, sizeof(void *));
 }
 void fc_WorldListInfo_t_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_WorldListInfo_t);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     memcpy(G + 0, H + 0, 4);
@@ -1604,7 +1786,11 @@ void fc_WorldListInfo_t_out_to_guest(const void *h, x86b_gptr g) {
     memset(G + 12, 0, 4);
 }
 // vgui::IInput::LanguageItem: guest 272 bytes, host 536 bytes
+static const uint16_t rgc_vgui__IInput__LanguageItem[][2] = {{0, 269}};
+static const xb::GuardField rgf_vgui__IInput__LanguageItem[] = {{"shortname", 0, 8}, {"menuname", 8, 256}, {"handleValue", 264, 4}, {"active", 268, 1}};
+static const xb::RecordGuard RG_vgui__IInput__LanguageItem = {"vgui::IInput::LanguageItem", 272, 1, rgc_vgui__IInput__LanguageItem, 4, rgf_vgui__IInput__LanguageItem};
 void fc_vgui__IInput__LanguageItem_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_vgui__IInput__LanguageItem);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     { uint16_t v; memcpy(&v, G + 0, 2); uint32_t w = (uint32_t)v; memcpy(H + 0, &w, 4); }
@@ -1743,6 +1929,7 @@ void fc_vgui__IInput__LanguageItem_to_host(x86b_gptr g, void *h) {
     memcpy(H + 532, G + 268, 1);
 }
 void fc_vgui__IInput__LanguageItem_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_vgui__IInput__LanguageItem);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     { uint32_t w; memcpy(&w, H + 0, 4); uint16_t v = (uint16_t)w; memcpy(G + 0, &v, 2); }
@@ -1881,6 +2068,7 @@ void fc_vgui__IInput__LanguageItem_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 268, H + 532, 1);
 }
 void fc_vgui__IInput__LanguageItem_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_vgui__IInput__LanguageItem);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     { uint16_t v; memcpy(&v, G + 0, 2); uint32_t w = (uint32_t)v; memcpy(H + 0, &w, 4); }
@@ -2157,6 +2345,7 @@ void fc_vgui__IInput__LanguageItem_out_in_to_host(x86b_gptr g, void *h) {
     memcpy(H + 532, G + 268, 1);
 }
 void fc_vgui__IInput__LanguageItem_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_vgui__IInput__LanguageItem);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     { uint32_t w; memcpy(&w, H + 0, 4); uint16_t v = (uint16_t)w; memcpy(G + 0, &v, 2); }
@@ -2295,7 +2484,11 @@ void fc_vgui__IInput__LanguageItem_out_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 268, H + 532, 1);
 }
 // vgui::IInput::ConversionModeItem: guest 264 bytes, host 520 bytes
+static const uint16_t rgc_vgui__IInput__ConversionModeItem[][2] = {{0, 261}};
+static const xb::GuardField rgf_vgui__IInput__ConversionModeItem[] = {{"menuname", 0, 256}, {"handleValue", 256, 4}, {"active", 260, 1}};
+static const xb::RecordGuard RG_vgui__IInput__ConversionModeItem = {"vgui::IInput::ConversionModeItem", 264, 1, rgc_vgui__IInput__ConversionModeItem, 3, rgf_vgui__IInput__ConversionModeItem};
 void fc_vgui__IInput__ConversionModeItem_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_vgui__IInput__ConversionModeItem);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     { uint16_t v; memcpy(&v, G + 0, 2); uint32_t w = (uint32_t)v; memcpy(H + 0, &w, 4); }
@@ -2430,6 +2623,7 @@ void fc_vgui__IInput__ConversionModeItem_to_host(x86b_gptr g, void *h) {
     memcpy(H + 516, G + 260, 1);
 }
 void fc_vgui__IInput__ConversionModeItem_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_vgui__IInput__ConversionModeItem);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     { uint32_t w; memcpy(&w, H + 0, 4); uint16_t v = (uint16_t)w; memcpy(G + 0, &v, 2); }
@@ -2564,6 +2758,7 @@ void fc_vgui__IInput__ConversionModeItem_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 260, H + 516, 1);
 }
 void fc_vgui__IInput__ConversionModeItem_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_vgui__IInput__ConversionModeItem);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     { uint16_t v; memcpy(&v, G + 0, 2); uint32_t w = (uint32_t)v; memcpy(H + 0, &w, 4); }
@@ -2832,6 +3027,7 @@ void fc_vgui__IInput__ConversionModeItem_out_in_to_host(x86b_gptr g, void *h) {
     memcpy(H + 516, G + 260, 1);
 }
 void fc_vgui__IInput__ConversionModeItem_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_vgui__IInput__ConversionModeItem);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     { uint32_t w; memcpy(&w, H + 0, 4); uint16_t v = (uint16_t)w; memcpy(G + 0, &v, 2); }
@@ -2966,7 +3162,11 @@ void fc_vgui__IInput__ConversionModeItem_out_to_guest(const void *h, x86b_gptr g
     memcpy(G + 260, H + 516, 1);
 }
 // vgui::IInput::SentenceModeItem: guest 264 bytes, host 520 bytes
+static const uint16_t rgc_vgui__IInput__SentenceModeItem[][2] = {{0, 261}};
+static const xb::GuardField rgf_vgui__IInput__SentenceModeItem[] = {{"menuname", 0, 256}, {"handleValue", 256, 4}, {"active", 260, 1}};
+static const xb::RecordGuard RG_vgui__IInput__SentenceModeItem = {"vgui::IInput::SentenceModeItem", 264, 1, rgc_vgui__IInput__SentenceModeItem, 3, rgf_vgui__IInput__SentenceModeItem};
 void fc_vgui__IInput__SentenceModeItem_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_vgui__IInput__SentenceModeItem);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     { uint16_t v; memcpy(&v, G + 0, 2); uint32_t w = (uint32_t)v; memcpy(H + 0, &w, 4); }
@@ -3101,6 +3301,7 @@ void fc_vgui__IInput__SentenceModeItem_to_host(x86b_gptr g, void *h) {
     memcpy(H + 516, G + 260, 1);
 }
 void fc_vgui__IInput__SentenceModeItem_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_vgui__IInput__SentenceModeItem);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     { uint32_t w; memcpy(&w, H + 0, 4); uint16_t v = (uint16_t)w; memcpy(G + 0, &v, 2); }
@@ -3235,6 +3436,7 @@ void fc_vgui__IInput__SentenceModeItem_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 260, H + 516, 1);
 }
 void fc_vgui__IInput__SentenceModeItem_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_vgui__IInput__SentenceModeItem);
     auto *G = static_cast<const char *>(x86b_host(g));
     auto *H = static_cast<char *>(h);
     { uint16_t v; memcpy(&v, G + 0, 2); uint32_t w = (uint32_t)v; memcpy(H + 0, &w, 4); }
@@ -3503,6 +3705,7 @@ void fc_vgui__IInput__SentenceModeItem_out_in_to_host(x86b_gptr g, void *h) {
     memcpy(H + 516, G + 260, 1);
 }
 void fc_vgui__IInput__SentenceModeItem_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_vgui__IInput__SentenceModeItem);
     auto *G = static_cast<char *>(x86b_host(g));
     auto *H = static_cast<const char *>(h);
     { uint32_t w; memcpy(&w, H + 0, 4); uint16_t v = (uint16_t)w; memcpy(G + 0, &v, 2); }

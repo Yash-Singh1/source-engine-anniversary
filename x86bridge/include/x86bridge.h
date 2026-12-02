@@ -114,6 +114,15 @@ typedef struct {
 typedef int (*x86b_fault_hook)(x86b_thread *t, uint32_t code, const uint32_t *parameters,
                                uint32_t count, x86b_cpu_context *context);
 void x86b_set_fault_hook(x86b_fault_hook hook);
+// ABI guard (bridge runtime, X86B_ABI_GUARD). The guest filter sees each guest fault before
+// the fault hook (same contract). The host filter sees faults in ordinary host code (not
+// translated code) before the handler that preceded x86bridge; nonzero means it edited the
+// ucontext so the access can be retried. The alias is a 4 GiB host reservation whose
+// addresses x86b_guest also maps to guest offsets (base + g <-> g).
+void x86b_set_guest_fault_filter(x86b_fault_hook filter);
+typedef int (*x86b_host_fault_filter)(int signal, void *siginfo, void *ucontext);
+void x86b_set_host_fault_filter(x86b_host_fault_filter filter);
+void x86b_set_guest_alias(const void *base);
 // Snapshot at the current guest instruction. Inside a host stub ESP points at
 // the caller's return address. Resume overrides the stub's normal return.
 void x86b_get_context(x86b_thread *t, x86b_cpu_context *context);
