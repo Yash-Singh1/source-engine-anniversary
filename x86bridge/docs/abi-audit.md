@@ -7,10 +7,11 @@ the generator uses. RTBR's two shipping DLLs and prior runs provide call evidenc
 
 The audit found 5,523 call entries and 12,844 parameter and result entries,
 including void returns and slots that have no implementation. It found 475
-record types and 1,944 fields or base subobjects. There are 182 generated
-interfaces. The inventory also includes 28 generated callback direction entries
-and 13 hand-written callback direction entries. A method inherited through
-two interfaces or exposed through two guest vfptrs can occur more than once.
+record types, 1,944 fields or base subobjects and 2,551 field-copy operations.
+There are 182 generated interfaces. The inventory also includes 28 generated
+callback direction entries and 13 hand-written callback direction entries. A
+method inherited through two interfaces or exposed through two guest vfptrs can
+occur more than once.
 
 ## Reproduce the inventory
 
@@ -57,9 +58,9 @@ external objects can execute without an import or a retained trace.
 
 ## Rule results
 
-A crossing can hit more than one rule. These are the post-fix counts with the SDK
-configuration above. A rule hit is a review candidate. For example, a widened
-enum with identical values needs neither a new converter nor a runtime probe.
+The post-fix inventory produced 3,450 rule hits. A crossing can hit more than
+one rule. A rule hit is a review candidate. For example, a widened enum with
+identical values needs neither a new converter nor a runtime probe.
 
 | Rule | Hits | What to inspect |
 | --- | ---: | --- |
@@ -178,7 +179,11 @@ that previously reached the unsupported stub. The third recorded guest
 prevents the native achievements dialog from reaching its callbacks, so the
 fixture covers that boundary instead.
 
-The native HL2 probes from the earlier install loaded the native client
-and server libraries. Two shorter runs expired during startup I/O. A longer
-run activated `d1_trainstation_01` and received SIGTRAP during map startup.
-The fresh Waf install has a separate muted verification run.
+The fresh Waf install ran `rtbr_d1_terminal` muted. The log records guest
+`FSAsyncCallbackFunc_t` calls and normal unload of both mod DLLs. The native
+HL2 run from the same install activated `d1_trainstation_01`, wrote both
+test captures and shut down with mute loaded. An earlier native HL2 probe
+from the copied install had received SIGTRAP after map activation. The fresh
+install run used `run_native.py --lldb` to capture a trace if it recurred.
+The logs are `rtbr-waf.log` and `hl2-waf.log` under
+`/Volumes/Storage/sco/scratch-native-abi/abi-audit/`.
