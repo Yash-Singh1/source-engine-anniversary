@@ -1682,7 +1682,11 @@ void Host_ReadConfiguration()
 		{
 			// config files are run through the exec command which got pretty complicated with all the splitscreen
 			// stuff. Steam UFS doens't support split screen well (2 users ?)
-			GetFileFromRemoteStorage( pRemoteStorage, "cfg/config.cfg", "cfg/config.cfg" );
+			// The HL2 collection saves its config as ROOT_MOD/cfg/config.cfg (Host_WriteConfiguration);
+			// cfg/config.cfg belongs to the standalone games and must not replace it.
+			const char *pszCloudGameDir = CommandLine()->ParmValue( "-game", CommandLine()->ParmValue( "-defaultgamedir", "hl2" ) );
+			if ( V_stricmp( pszCloudGameDir, "hl2_complete" ) )
+				GetFileFromRemoteStorage( pRemoteStorage, "cfg/config.cfg", "cfg/config.cfg" );
 		}
 	}
 
