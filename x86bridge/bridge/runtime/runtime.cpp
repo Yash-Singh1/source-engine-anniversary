@@ -1040,11 +1040,30 @@ x86b_gptr ret_slot(const void *value, size_t size) {
     thread_local x86b_gptr ring = 0;
     thread_local size_t top = 0;
     constexpr size_t RingSize = 64 * 1024;
+    if (size > RingSize) {
+        // One large snapshot per thread. Polling APIs can return an array larger
+        // than the ring and keep the snapshot until the next poll.
+        struct LargeReturn {
+            x86b_gptr guest = 0;
+            size_t capacity = 0;
+            ~LargeReturn() { if (guest) x86b_unmap(guest, capacity); }
+        };
+        thread_local LargeReturn large;
+        if (size > large.capacity) {
+            x86b_gptr guest = x86b_map(0, size, X86B_PROT_R | X86B_PROT_W);
+            if (!guest) return 0;
+            if (large.guest) x86b_unmap(large.guest, large.capacity);
+            large.guest = guest;
+            large.capacity = size;
+        }
+        memcpy(x86b_host(large.guest), value, size);
+        return large.guest;
+    }
     if (!ring) ring = arena_alloc(RingSize, 16);
-    size = (size + 15) & ~size_t(15);
-    if (top + size > RingSize) top = 0;
+    const size_t slotSize = std::max<size_t>(16, (size + 15) & ~size_t(15));
+    if (top + slotSize > RingSize) top = 0;
     x86b_gptr g = ring + x86b_gptr(top);
-    top += size;
+    top += slotSize;
     memcpy(x86b_host(g), value, size);
     return g;
 }
