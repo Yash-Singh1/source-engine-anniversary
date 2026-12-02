@@ -147,6 +147,14 @@ slot. That slot now has a converter. Use the inventory's evidence columns and
 the runtime guard's call coverage to track the remaining gaps.
 [Runtime guard](abi-guard.md)
 
+The guard smoke run reported accesses to `GetDataTableBasePtr`,
+`INetworkStringTable::AddString` userdata and `GetPlayerState`. Their observed
+receivers use guest field offsets, an explicit byte count, and the asserted
+52-byte i386 player-state view, respectively. Those accesses need the guest
+address and layout. The guard's opaque alias can change the native path's
+window-address test, so an alias-triggered fault alone does not establish an
+ABI bug in one of these three paths.
+
 ## Verification
 
 An isolated arm64 build compiled all 19 generated translation units and linked

@@ -194,7 +194,7 @@ class Audit:
         for rule in sorted(set(rules)):
             review = next((r for r in self.reviews if r['rule'] == rule and
                            fnmatchcase(row['interface'], r['interface']) and fnmatchcase(method, r['method']) and
-                           fnmatchcase(row.get('role', ''), r['role'])), {})
+                           fnmatchcase(row['call'], r['call']) and fnmatchcase(row.get('role', ''), r['role'])), {})
             if rule == 'alignment-differs' and row.get('policy') in ('iface', 'handle'):
                 review = {'status': 'safe-because', 'evidence':
                           'The adapter sends a proxy or handle, so the native object retains its own alignment.'}
