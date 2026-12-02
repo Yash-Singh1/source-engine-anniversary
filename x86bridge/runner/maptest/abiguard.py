@@ -26,6 +26,7 @@ import traceback
 from pathlib import Path
 
 os.environ.setdefault("MAPTEST_NATIVE", "1")
+os.environ.setdefault("MAPTEST_WAIT_OTHERS", "1800")
 
 import bsp  # noqa: E402
 import menu  # noqa: E402
@@ -169,7 +170,9 @@ def story(g, dest, result, lines):
 
 def vehicles(g, dest, result, lines):
     plans = [("rtbr_d2_outercanals01", "prop_vehicle_airboat", "ch_createairboat"),
-             ("rtbr_d3_wastelandjeep01", "prop_vehicle_jeep", "ch_createjeep"),
+             ("rtbr_d3_wastelandjeep01", "prop_vehicle_jeep",
+              # Mapbase's ch_createjeep names a class it does not have (prop_vehicle_hl2buggy).
+              "ent_create prop_vehicle_jeep model models/buggy.mdl vehiclescript scripts/vehicles/jeep_test.txt"),
              ("rtbr_d1_lab01", "prop_vehicle", None)]
     for m, cls, create in plans:
         if load(g, m, lines) is None:
@@ -376,12 +379,6 @@ def main():
         label = f"ag-{name}-{int(time.time())}"
         g = None
         try:
-            # Another lane's game run: wait for it (the session refuses to start beside one).
-            for _ in range(240):
-                if not subprocess.run(["pgrep", "-f", "x86bridge-run --background|/hl2_osx -game"],
-                                      capture_output=True, text=True).stdout.split():
-                    break
-                time.sleep(15)
             # The user's settings (config.cfg and videoconfig_mac.cfg beside it), before the game reads them.
             cfgdir = session.NATIVE_STAGE / "root/rtbr/cfg"
             for f in (args.user_cfg, args.user_cfg.with_name("videoconfig_mac.cfg")):

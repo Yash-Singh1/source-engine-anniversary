@@ -289,6 +289,9 @@ void close_slot(Pool &p, uint32_t i) {
 x86b_gptr place(Pool &p, uint32_t i, size_t n, size_t align, const char *kind) {
     Slot &s = p.slots[i];
     const x86b_gptr end = p.region + x86b_gptr((2 * i + 1) * Page);
+    // The copy ends exactly at the guard page: aligned only as far as its size allows (a
+    // 4-byte copy asked to be 8-aligned would leave the second element of an array readable).
+    while (align > 1 && n % align) align >>= 1;
     x86b_gptr start = x86b_gptr(end - n) & ~x86b_gptr(align - 1);
     memset(x86b_host(start), 0, end - start);
     s.start = start;
@@ -597,21 +600,23 @@ x86b_gptr ret_slot(size_t n) {
     if (n > Page - 64) return 0;
     const uint32_t i = t_ring.top++ % t_ring.nslots;
     close_slot(t_ring, i);
-    return place(t_ring, i, n, n % 16 == 0 ? 16 : 4, "by-reference return");
+    return place(t_ring, i, n, 16, "by-reference return");
 }
 
 // Opaque crossings the engine reads in the i386 layout on purpose: datatable base pointers
-// (the receive tables carry guest offsets), CPlayerState (PlayerState.h checks
+// and temp entity senders (the send and receive tables carry guest offsets), the fields
+// native save-restore ops get (window copies of native records, saverestore.cpp), CPlayerState (PlayerState.h checks
 // GuestWindow_Contains, which an alias fails), string table user data (a byte blob of the
 // given length). X86B_ABI_GUARD_NOALIAS=<type or crossing>[,...] adds more after triage
-// ("void" for void *; a crossing matches by its "::Method" suffix too);
+// ("void" for void *; "::Method" matches any interface's, "Iface::" any of its methods);
 // X86B_ABI_GUARD_ALIAS_ALL=1 drops these defaults.
 bool no_alias(TypeHooks *hooks) {
     static const std::vector<std::string> names = [] {
         std::vector<std::string> out;
         if (!getenv("X86B_ABI_GUARD_ALIAS_ALL"))
-            out = {"CPlayerState", "::GetDataTableBasePtr", "INetworkStringTable::AddString",
-                   "INetworkStringTable::SetStringUserData"};
+            out = {"CPlayerState", "::GetDataTableBasePtr", "IVEngineServer::PlaybackTempEntity",
+                   "INetworkStringTable::AddString", "INetworkStringTable::SetStringUserData",
+                   "ISaveRestoreOps::"};
         const char *v = getenv("X86B_ABI_GUARD_NOALIAS");
         for (std::string rest = v ? v : ""; !rest.empty();) {
             const size_t comma = rest.find(',');
@@ -624,6 +629,7 @@ bool no_alias(TypeHooks *hooks) {
     const std::string crossing = t_crossing ? t_crossing : "";
     for (const auto &n : names) {
         if (n == type || n == crossing) return true;
+        if (n.size() > 2 && n.compare(n.size() - 2, 2, "::") == 0 && crossing.rfind(n, 0) == 0) return true;
         if (n.rfind("::", 0) == 0 && crossing.size() >= n.size() &&
             crossing.compare(crossing.size() - n.size(), n.size(), n) == 0)
             return true;

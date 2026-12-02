@@ -850,8 +850,20 @@ void exception_in_host(x86b_thread *t, const char *method) {
     log("%s: native C++ exception stopped at the bridge (called from %s)", method, where);
 }
 
+// "Iface::method" for coverage, one string per unsupported slot (never freed).
+static const char *unsupported_name(const char *iface, const char *method) {
+    static std::mutex m;
+    static std::unordered_map<std::string, const char *> names;
+    std::string key = std::string(iface) + "::" + method;
+    std::lock_guard lock(m);
+    auto &slot = names[key];
+    if (!slot) slot = strdup(key.c_str());
+    return slot;
+}
+
 uint32_t g2h_unsupported(x86b_thread *t, void *ctx) {
     auto *info = static_cast<const UnsupportedInfo *>(ctx);
+    if (g_abi_guard) guard::count(unsupported_name(info->iface, info->method), false);
     uint32_t n = info->count ? info->count->fetch_add(1) : 0;
     if (n < 4 || (n & (n - 1)) == 0) {
         char where[128];
@@ -869,6 +881,7 @@ uint32_t g2h_unsupported(x86b_thread *t, void *ctx) {
 }
 
 void h2g_unsupported(const char *iface, const char *method, const char *reason, const void *caller) {
+    if (g_abi_guard) guard::count(unsupported_name(iface, method), true);
     static std::mutex m;
     static std::unordered_map<std::string, uint32_t> counts;
     uint32_t n;

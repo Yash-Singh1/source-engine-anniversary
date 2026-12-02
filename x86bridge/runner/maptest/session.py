@@ -158,8 +158,15 @@ class Session:
         return False
 
     def _start(self):
-        others = subprocess.run(["pgrep", "-f", "x86bridge-run --background|/hl2_osx -game"], capture_output=True,
-                                text=True).stdout.split()
+        # A game started without the lock (another lane's direct run) may still be ending:
+        # wait for it, holding the lock, up to MAPTEST_WAIT_OTHERS seconds (default 0).
+        deadline = time.monotonic() + float(os.environ.get("MAPTEST_WAIT_OTHERS", "0"))
+        while True:
+            others = subprocess.run(["pgrep", "-f", "x86bridge-run --background|/hl2_osx -game"],
+                                    capture_output=True, text=True).stdout.split()
+            if not others or time.monotonic() > deadline:
+                break
+            time.sleep(5)
         if others:
             raise RuntimeError(f"another game process holds no lock: {others}")
         console = self.mod / "console.log"
