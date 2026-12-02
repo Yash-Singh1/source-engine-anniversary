@@ -116,9 +116,11 @@ IMaterial::CallBindProxy #0 iface type=IClientRenderable
 IMaterial::CheckProxyReplacement #0 iface type=IClientRenderable
 IMatRenderContext::Bind #1 iface type=IClientRenderable
 IMatRenderContext::DrawScreenSpaceRectangle #11 iface type=IClientRenderable
-IShadowMgr::CreateShadow #2 iface type=IClientRenderable
-IShadowMgr::CreateShadowEx #2 iface type=IClientRenderable
-IShadowMgr::SetShadowMaterial #3 iface type=IClientRenderable
+# Shadow bind proxies are the client's shadow handle cast to void * (CClientShadowMgr), not a
+# renderable: a window address passes as is and comes back unchanged to the proxies' OnBind.
+IShadowMgr::CreateShadow #2 opaque
+IShadowMgr::CreateShadowEx #2 opaque
+IShadowMgr::SetShadowMaterial #3 opaque
 IStudioRender::AddShadow #1 iface type=IClientRenderable
 IVEngineClient::SetOverlayBindProxy #1 iface type=IClientRenderable
 IVModelInfo::RecomputeTranslucency #3 iface type=IClientRenderable

@@ -2340,7 +2340,7 @@ static uint32_t g2h_IShadowMgr_0_0(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "IShadowMgr::CreateShadow", 16, xb::RET_U32);
     auto *p0 = xb::to_host<::IMaterial>(xb::arg(t, 0), IF_IMaterial);
     auto *p1 = xb::to_host<::IMaterial>(xb::arg(t, 1), IF_IMaterial);
-    auto *p2 = xb::to_host<::IClientRenderable>(xb::arg(t, 2), IF_IClientRenderable);
+    auto p2 = (void *)xb::opaque_to_host(xb::arg(t, 2), nullptr);
     auto p3 = (int32_t)(xb::arg(t, 3));
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::IShadowMgr *>(self)->CreateShadow(p0, p1, p2, (int)p3)));
@@ -2362,7 +2362,7 @@ static uint32_t g2h_IShadowMgr_0_2(x86b_thread *t, void *) {
     auto p0 = (uint16_t)(xb::arg(t, 0));
     auto *p1 = xb::to_host<::IMaterial>(xb::arg(t, 1), IF_IMaterial);
     auto *p2 = xb::to_host<::IMaterial>(xb::arg(t, 2), IF_IMaterial);
-    auto *p3 = xb::to_host<::IClientRenderable>(xb::arg(t, 3), IF_IClientRenderable);
+    auto p3 = (void *)xb::opaque_to_host(xb::arg(t, 3), nullptr);
     XB_TRY
         static_cast<::IShadowMgr *>(self)->SetShadowMaterial((ShadowHandle_t)p0, p1, p2, p3);
     XB_CATCH(t, "IShadowMgr::SetShadowMaterial")
@@ -2546,7 +2546,7 @@ static uint32_t g2h_IShadowMgr_0_19(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "IShadowMgr::CreateShadowEx", 16, xb::RET_U32);
     auto *p0 = xb::to_host<::IMaterial>(xb::arg(t, 0), IF_IMaterial);
     auto *p1 = xb::to_host<::IMaterial>(xb::arg(t, 1), IF_IMaterial);
-    auto *p2 = xb::to_host<::IClientRenderable>(xb::arg(t, 2), IF_IClientRenderable);
+    auto p2 = (void *)xb::opaque_to_host(xb::arg(t, 2), nullptr);
     auto p3 = (int32_t)(xb::arg(t, 3));
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::IShadowMgr *>(self)->CreateShadowEx(p0, p1, p2, (int)p3)));
