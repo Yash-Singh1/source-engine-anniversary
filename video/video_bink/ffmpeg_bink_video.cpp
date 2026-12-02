@@ -233,8 +233,9 @@ public:
 	{
 		if ( !m_bClockRunning )
 			return;
-		m_ClockBase = Clock();
-		m_bClockRunning = false;
+		double clock = Clock();
+		m_bClockRunning = false;	// first, so the worker never adds the run time twice
+		m_ClockBase = clock;
 		if ( bPauseOnly && m_AudioQueue && m_bAudioRunning )
 		{
 			AudioQueuePause( m_AudioQueue );
@@ -250,7 +251,8 @@ public:
 
 	double Clock() const
 	{
-		return m_bClockRunning ? m_ClockBase + ( Plat_FloatTime() - m_ClockStart ) : m_ClockBase;
+		double base = m_ClockBase;
+		return m_bClockRunning ? base + ( Plat_FloatTime() - m_ClockStart ) : base;
 	}
 
 	bool Seek( double flTime )
@@ -377,6 +379,7 @@ private:
 	static const int kVideoTarget = 8;				// frames decoded ahead
 	static const int kVideoCap = 48;				// hard cap while audio still needs data
 	static constexpr double kAudioTarget = 0.25;	// seconds of PCM decoded ahead
+	static constexpr double kLateMargin = 0.1;		// seconds past due before the worker drops a frame
 
 	bool OpenCodec( int nStream, AVCodecContext **ppCtx )
 	{
@@ -470,7 +473,7 @@ private:
 			return m_bLooping;	// looping switched on after the end: go round again
 		int nFrames = (int)m_Frames.size();
 		if ( nFrames >= kVideoCap )
-			return false;
+			return HasLateFramesLocked();	// the main thread is stalled (a map load): keep the sound going
 		if ( nFrames < kVideoTarget )
 			return true;
 		if ( !m_pAudioCodec )
@@ -478,6 +481,22 @@ private:
 		int64_t fill = m_nRingWrite - MAX( m_nRingRead, m_nAudioOut );
 		int64_t space = (int64_t)( m_Ring.size() / 2 ) - ( m_nRingWrite - m_nRingRead );
 		return fill < (int64_t)( kAudioTarget * m_nSampleRate ) && space > m_nSampleRate / 4;
+	}
+
+	// The frame after the front one is well past due: the front one will never be shown.
+	bool HasLateFramesLocked() const
+	{
+		return m_Frames.size() > 1 && m_Frames[1].pts <= Clock() - kLateMargin;
+	}
+
+	void DropLateFramesLocked()
+	{
+		while ( HasLateFramesLocked() )
+		{
+			av_frame_free( &m_Frames.front().frame );
+			m_Frames.pop_front();
+			++m_nDropped;
+		}
 	}
 
 	void WorkerMain()
@@ -579,6 +598,7 @@ private:
 				AVFrame *pClone = av_frame_clone( frame );
 				if ( pClone )
 					m_Frames.push_back( { pts, pClone } );
+				DropLateFramesLocked();
 			}
 			av_frame_unref( frame );
 			m_ConsumerCV.notify_all();
@@ -792,12 +812,13 @@ private:
 	AVFrame *m_pShown = NULL;
 	double m_ShownPts = 0.0;
 	int m_nShown = 0;
-	int m_nDropped = 0;
+	std::atomic<int> m_nDropped { 0 };
 
 	// Clock
-	bool m_bClockRunning = false;
-	double m_ClockBase = 0.0;
-	double m_ClockStart = 0.0;
+	// Written by the main thread, read by the worker too (to drop frames that are already late).
+	std::atomic<bool> m_bClockRunning { false };
+	std::atomic<double> m_ClockBase { 0.0 };
+	std::atomic<double> m_ClockStart { 0.0 };
 	double m_ClockStartHost = 0.0;
 
 	// Audio output
