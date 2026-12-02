@@ -402,6 +402,14 @@ static bool SchemeUsesResolutionKeysOnPC()
 			}
 		}
 		pGameInfo->deleteThis();
+		// A mod that ships only a Windows client library (run through x86bridge) was
+		// built against an SDK Base, whatever app its gameinfo.txt names.
+		if ( s_nUse && g_pFullFileSystem->FileExists( "bin/client.dll", "MOD" ) &&
+			 !g_pFullFileSystem->FileExists( "bin/client" DLL_EXT_STRING, "MOD" ) &&
+			 !g_pFullFileSystem->FileExists( "bin/libclient" DLL_EXT_STRING, "MOD" ) )
+		{
+			s_nUse = 0;
+		}
 	}
 	return s_nUse != 0;
 }
