@@ -8,6 +8,9 @@
 #include <cstdio>
 #include <cstring>
 #include <dlfcn.h>
+#include <execinfo.h>
+#include <mach/mach.h>
+#include <mach/mach_vm.h>
 #include <shared_mutex>
 #include <thread>
 #include <unordered_map>
@@ -353,6 +356,53 @@ uint32_t logApi(x86b_thread *t, const Api &api) {
         fn("%s", text.c_str());
     else log(text);
     if (name == "Error") std::abort();
+    return 0;
+}
+
+// Game DLLs call WriteMiniDump from their own _purecall and invalid-parameter
+// handlers ("PureClass", "InvalidParameterHandler" in SDK 2013 code) and then
+// TerminateProcess(..., 0): no exception and a zero exit code. Say why and where.
+uint32_t miniDumpApi(x86b_thread *t, const Api &) {
+    const auto name = arg(t, 0) ? readA(arg(t, 0)) : std::string();
+    log("guest WriteMiniDump(\"" + name + "\"): the game DLL's crash handler is ending the process");
+    uint32_t stack[32];
+    const auto count = captureGuestStack(stack, 32);
+    for (unsigned i = 0; i < count; ++i) log("  guest stack " + describeAddress(stack[i]));
+    // The host frames show which engine call the guest code ran under.
+    void *frames[48];
+    const int depth = backtrace(frames, 48);
+    if (char **names = backtrace_symbols(frames, depth)) {
+        for (int i = 1; i < depth; ++i) log(std::string("  host ") + names[i]);
+        free(names);
+    }
+    // Callee-saved registers often still hold the object whose vftable sent a pure call
+    // here: name the class behind each one (MSVC RTTI: vftable[-1] -> locator -> type).
+    const auto read = [](x86b_gptr g, uint32_t &out) {
+        mach_vm_size_t got = 0;
+        return g && mach_vm_read_overwrite(mach_task_self(), mach_vm_address_t(uintptr_t(x86b_host(g))), 4,
+                                           mach_vm_address_t(uintptr_t(&out)), &got) == KERN_SUCCESS && got == 4;
+    };
+    static const char *const names[] = {"eax", "ecx", "edx", "ebx", "esp", "ebp", "esi", "edi"};
+    for (unsigned r = 0; r < 8; ++r) {
+        if (r == X86B_ESP || r == X86B_EBP) continue;
+        const uint32_t value = x86b_get_reg(t, x86b_reg(r));
+        uint32_t vtable = 0, locator = 0, type = 0;
+        if (!read(value, vtable) || !vtable) continue;
+        const auto where = describeAddress(vtable);
+        if (where.find(".dll") == std::string::npos) continue;
+        std::string name = "?";
+        if (read(vtable - 4, locator) && read(locator + 12, type) && type) {
+            char text[128] = {};
+            mach_vm_size_t got = 0;
+            if (mach_vm_read_overwrite(mach_task_self(), mach_vm_address_t(uintptr_t(x86b_host(type + 8))), sizeof(text) - 1,
+                                       mach_vm_address_t(uintptr_t(text)), &got) == KERN_SUCCESS)
+                name = text;
+        }
+        char line[256];
+        snprintf(line, sizeof(line), "  %s=0x%08x: vftable %s, class %s", names[r], value, where.c_str(), name.c_str());
+        log(line);
+        if (const auto heap = heapDescribe(value); !heap.empty()) log("    " + heap);
+    }
     return 0;
 }
 
@@ -758,7 +808,7 @@ constexpr Api tier[] = {
     {"ThreadSleep", 0, 1, X86B_CDECL, platformApi, 0, 0},
     {"ThreadWaitForObjects", 0, 4, X86B_CDECL, platformApi, 0, 0},
     {"Warning", 0, 1, X86B_CDECL, logApi, 0, 0},
-    {"WriteMiniDump", 0, 1, X86B_CDECL, nullptr, 0, 0},
+    {"WriteMiniDump", 0, 1, X86B_CDECL, miniDumpApi, 0, 0},
     {"_ExitOnFatalAssert", 0, 2, X86B_CDECL, nullptr, 0, 0},
     {"_SpewInfo", 0, 3, X86B_CDECL, logApi, 0, 0},
     {"_SpewMessage", 0, 1, X86B_CDECL, logApi, 0, 0},

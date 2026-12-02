@@ -175,7 +175,7 @@ client.dll	tier0.dll	ThreadInterlockedAssignIf64	resolved
 client.dll	tier0.dll	ThreadSleep	resolved
 client.dll	tier0.dll	ThreadWaitForObjects	resolved
 client.dll	tier0.dll	Warning	resolved
-client.dll	tier0.dll	WriteMiniDump	stubbed
+client.dll	tier0.dll	WriteMiniDump	resolved
 client.dll	tier0.dll	_ExitOnFatalAssert	stubbed
 client.dll	tier0.dll	_SpewInfo	resolved
 client.dll	tier0.dll	_SpewMessage	resolved
@@ -281,7 +281,7 @@ game_shader_dx6.dll	tier0.dll	?Lock@CThreadMutex@@QAEXXZ	resolved
 game_shader_dx6.dll	tier0.dll	GetCPUInformation	resolved
 game_shader_dx6.dll	tier0.dll	Plat_IsInDebugSession	stubbed
 game_shader_dx6.dll	tier0.dll	Warning	resolved
-game_shader_dx6.dll	tier0.dll	WriteMiniDump	stubbed
+game_shader_dx6.dll	tier0.dll	WriteMiniDump	resolved
 game_shader_dx6.dll	tier0.dll	g_pMemAlloc	resolved
 game_shader_dx6.dll	vstdlib.dll	KeyValuesSystem	resolved
 game_shader_dx6.dll	vstdlib.dll	RandomFloat	resolved
@@ -354,7 +354,7 @@ game_shader_dx9.dll	tier0.dll	GetCPUInformation	resolved
 game_shader_dx9.dll	tier0.dll	Plat_GetCommandLineA	resolved
 game_shader_dx9.dll	tier0.dll	Plat_IsInDebugSession	stubbed
 game_shader_dx9.dll	tier0.dll	Warning	resolved
-game_shader_dx9.dll	tier0.dll	WriteMiniDump	stubbed
+game_shader_dx9.dll	tier0.dll	WriteMiniDump	resolved
 game_shader_dx9.dll	tier0.dll	g_pMemAlloc	resolved
 gamepadui.dll	kernel32.dll	AcquireSRWLockExclusive	resolved
 gamepadui.dll	kernel32.dll	CloseHandle	resolved
@@ -451,7 +451,7 @@ gamepadui.dll	tier0.dll	Plat_IsInDebugSession	stubbed
 gamepadui.dll	tier0.dll	ReleaseThreadHandle	resolved
 gamepadui.dll	tier0.dll	ThreadWaitForObjects	resolved
 gamepadui.dll	tier0.dll	Warning	resolved
-gamepadui.dll	tier0.dll	WriteMiniDump	stubbed
+gamepadui.dll	tier0.dll	WriteMiniDump	resolved
 gamepadui.dll	tier0.dll	g_pMemAlloc	resolved
 gamepadui.dll	vstdlib.dll	KeyValuesSystem	resolved
 gamepadui.dll	vstdlib.dll	RandomFloat	resolved
@@ -620,7 +620,7 @@ server.dll	tier0.dll	ThreadInterlockedAssignIf64	resolved
 server.dll	tier0.dll	ThreadSleep	resolved
 server.dll	tier0.dll	ThreadWaitForObjects	resolved
 server.dll	tier0.dll	Warning	resolved
-server.dll	tier0.dll	WriteMiniDump	stubbed
+server.dll	tier0.dll	WriteMiniDump	resolved
 server.dll	tier0.dll	_ExitOnFatalAssert	stubbed
 server.dll	tier0.dll	_SpewInfo	resolved
 server.dll	tier0.dll	_SpewMessage	resolved
@@ -794,7 +794,7 @@ shadereditor_2013.dll	tier0.dll	Plat_IsInDebugSession	stubbed
 shadereditor_2013.dll	tier0.dll	ReleaseThreadHandle	resolved
 shadereditor_2013.dll	tier0.dll	ThreadWaitForObjects	resolved
 shadereditor_2013.dll	tier0.dll	Warning	resolved
-shadereditor_2013.dll	tier0.dll	WriteMiniDump	stubbed
+shadereditor_2013.dll	tier0.dll	WriteMiniDump	resolved
 shadereditor_2013.dll	tier0.dll	g_ClockSpeedSecondsMultiplier	resolved
 shadereditor_2013.dll	tier0.dll	g_pMemAlloc	resolved
 shadereditor_2013.dll	tier0.dll	g_pVCR	resolved

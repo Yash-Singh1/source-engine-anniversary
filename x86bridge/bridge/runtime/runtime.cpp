@@ -14,6 +14,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string>
+#include <execinfo.h>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -674,14 +675,42 @@ RegistryStats registry_stats() {
 }
 
 // ---- g2h stub support -----------------------------------------------------------------------
-// X86B_TRACE=<substring> logs every crossing whose method name contains it ("::" for all).
-static const char *trace_filter() {
-    static const char *filter = getenv("X86B_TRACE");
-    return filter && *filter ? filter : nullptr;
+// X86B_TRACE=<substring>[,<substring>...] logs every crossing whose method name contains one
+// of them ("::" for all).
+// A leading '+' also logs the host call stack of each matching crossing.
+static bool traced(const char *method, bool *host_stack = nullptr) {
+    static const std::vector<std::string> filters = [] {
+        std::vector<std::string> out;
+        const char *v = getenv("X86B_TRACE");
+        for (std::string_view rest = v ? v : ""; !rest.empty();) {
+            const size_t comma = rest.find(',');
+            if (comma) out.emplace_back(rest.substr(0, comma));
+            if (comma == std::string_view::npos) break;
+            rest.remove_prefix(comma + 1);
+        }
+        return out;
+    }();
+    if (filters.empty()) return false;
+    for (const auto &f : filters) {
+        const bool stack = f[0] == '+';
+        if (!strstr(method, f.c_str() + stack)) continue;
+        if (host_stack) *host_stack = stack;
+        return true;
+    }
+    return false;
 }
-static void trace(const char *dir, const char *method, x86b_gptr caller, x86b_thread *t = nullptr) {
+static void log_host_stack() {
+    void *frames[48];
+    const int count = backtrace(frames, 48);
+    char **names = backtrace_symbols(frames, count);
+    for (int i = 2; names && i < count; ++i) log("  host %s", names[i]);
+    free(names);
+}
+static void trace(const char *dir, const char *method, x86b_gptr caller, x86b_thread *t = nullptr,
+                  x86b_gptr object = 0) {
     char where[128];
-    describe_guest(caller, where, sizeof(where));
+    if (object) snprintf(where, sizeof(where), "guest object 0x%08x", object);
+    else describe_guest(caller, where, sizeof(where));
     if (t) {
         // Arguments, with the text of those that point at printable strings.
         char args[512];
@@ -776,7 +805,10 @@ static inline void count_crossing() {
 void *self_slow(x86b_thread *t, x86b_gptr g, uint32_t vfptr_offset, const char *method) {
     t_crossing = method;
     count_crossing();
-    if (const char *f = trace_filter(); f && strstr(method, f)) trace("g2h", method, guest_return_address(t), t);
+    if (bool stack = false; traced(method, &stack)) {
+        trace("g2h", method, guest_return_address(t), t);
+        if (stack) log_host_stack();
+    }
     if (stats_period()) stats_count(method, "g2h");
     ProxyRecord *rec = record_of(g - vfptr_offset);
     if (!rec || rec->dead || !rec->native) {
@@ -1351,7 +1383,10 @@ Call::Call(const HostProxy *p, uint32_t this_offset, uint32_t slot, const char *
     : this_(p->guest_ + this_offset), target_(0), method_(method), conv_(variadic ? X86B_CDECL : X86B_THISCALL) {
     t_crossing = method;
     count_crossing();
-    if (const char *f = trace_filter(); f && strstr(method, f)) trace("h2g", method, 0);
+    if (bool stack = false; traced(method, &stack)) {
+        trace("h2g", method, 0, nullptr, this_);
+        if (stack) log_host_stack();
+    }
     if (stats_period()) stats_count(method, "h2g");
     p->iface_->state->h2g_calls.fetch_add(1, std::memory_order_relaxed);
     x86b_gptr vptr = *static_cast<uint32_t *>(x86b_host(this_));

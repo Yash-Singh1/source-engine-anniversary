@@ -221,8 +221,13 @@ Other host pointers get tokens that fault when the guest dereferences them;
 `X86B_DEBUG_OPAQUE=1` logs each new token with its type and the crossing, and an
 unknown token is logged with both.
 
-**Debugging switches.** `X86B_TRACE=<substring>` logs matching crossings with
-their arguments; `X86B_CALL_STATS=<seconds>` (with `X86B_CALL_STATS_ROWS`) counts
+**Debugging switches.** `X86B_TRACE=<substring>[,<substring>...]` logs matching crossings with
+their arguments (calls into the mod with the guest object; a leading `+` on a substring also
+logs the host call stack). A game DLL's own `_purecall` and invalid-parameter handlers
+call tier0's `WriteMiniDump` and then end the process with code 0 and no exception: the PE
+layer logs the reason (`PureClass`, `InvalidParameterHandler`), the guest and host stacks and
+the RTTI class behind each register (with `X86B_HEAP_DEBUG=quarantine`, also where the block
+a register points into was allocated and freed). `X86B_CALL_STATS=<seconds>` (with `X86B_CALL_STATS_ROWS`) counts
 crossings per method; `X86B_FRAME_STATS=<seconds>` prints frame times and the
 bridge's crossings per frame from the native engine (`appframework/sdlmgr.cpp`),
 in the format `x86bridge-run` uses; `X86B_DEBUG_SAVE`, `X86B_DEBUG_MESH`,
