@@ -32,7 +32,12 @@ struct VModel32 {
     uint32_t lockOwner, lockDepth;
     Vec32 seq, anim, attachment, pose, group, node, iklock, autoplay;
 };
-static_assert(sizeof(VModel32) == 168, "i386 virtualmodel_t");
+static_assert(sizeof(VModel32) == 168 && offsetof(VModel32, seq) == 8 &&
+              offsetof(VModel32, group) == 88 && offsetof(VModel32, autoplay) == 148,
+              "i386 virtualmodel_t");
+static_assert(sizeof(studiohdr_t) == 408 && offsetof(studiohdr_t, numbones) == 156 &&
+              offsetof(studiohdr_t, boneindex) == 160, "shared i386 studiohdr_t");
+static_assert(sizeof(studiohdr2_t) == 256, "shared i386 studiohdr2_t");
 
 constexpr int32_t ExternalBuffer = -1; // CUtlMemory::EXTERNAL_BUFFER_MARKER: never grown or freed
 

@@ -38,7 +38,8 @@ struct Voice32 {
     uint32_t source;
     uint8_t ignorePhonemes, pad[3];
 };
-static_assert(sizeof(Voice32) == 12, "i386 CVoiceData");
+static_assert(sizeof(Voice32) == 12 && offsetof(Voice32, source) == 4 &&
+              offsetof(Voice32, ignorePhonemes) == 8, "i386 CVoiceData");
 struct Mouth32 {
     uint32_t vfptr;
     uint8_t mouthopen, sndcount, pad[2];
@@ -46,7 +47,9 @@ struct Mouth32 {
     int16_t voiceSources, needsEnvelope;
     Voice32 voices[4];
 };
-static_assert(sizeof(Mouth32) == 64, "i386 CMouthInfo");
+static_assert(sizeof(Mouth32) == 64 && offsetof(Mouth32, mouthopen) == 4 &&
+              offsetof(Mouth32, sndavg) == 8 && offsetof(Mouth32, voiceSources) == 12 &&
+              offsetof(Mouth32, voices) == 16, "i386 CMouthInfo");
 
 // The native layout, spelled out because the voice fields are private.
 #pragma pack(push, 4)
@@ -148,7 +151,9 @@ struct Sentence32 {
     uint32_t checksum;
     uint8_t isValid, storeChecksum, shouldVoiceDuck, isCached;
 };
-static_assert(sizeof(Sentence32) == 76, "i386 CSentence");
+static_assert(sizeof(Sentence32) == 76 && offsetof(Sentence32, phonemes) == 24 &&
+              offsetof(Sentence32, emphasis) == 48 && offsetof(Sentence32, checksum) == 68 &&
+              offsetof(Sentence32, isValid) == 72, "i386 CSentence");
 // CBasePhonemeTag and CEmphasisSample have no pointers: 12 bytes on both sides.
 struct Phoneme32 {
     float start, end;

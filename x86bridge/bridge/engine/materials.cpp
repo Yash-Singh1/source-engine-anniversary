@@ -23,7 +23,9 @@ struct MaterialVar32 {
     uint8_t tempIndex;
     uint16_t name;
 };
-static_assert(sizeof(MaterialVar32) == 32, "i386 IMaterialVar");
+static_assert(sizeof(MaterialVar32) == 32 && offsetof(MaterialVar32, stringVal) == 4 &&
+              offsetof(MaterialVar32, vecVal) == 12 && offsetof(MaterialVar32, bits) == 28 &&
+              offsetof(MaterialVar32, name) == 30, "i386 IMaterialVar");
 
 // The protected members, read through a derived view.
 struct MaterialVarView : IMaterialVar {
