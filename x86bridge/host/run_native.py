@@ -102,6 +102,17 @@ def main():
     with LOCK.open("a") as lock:
         if not held:
             fcntl.flock(lock, fcntl.LOCK_EX)
+        # Never compete with the user's own game for the disk and GPU: a game started from
+        # Steam reads the same Half-Life 2 content (a USB disk), and parallel test runs made
+        # its launch take minutes. Wait until it has quit.
+        waited = False
+        while subprocess.run(["pgrep", "-f", "steamapps/common/Half-Life 2/hl2_osx"],
+                             capture_output=True).returncode == 0:
+            if not waited:
+                print("waiting for the user's Half-Life 2 game to quit", flush=True)
+                waited = True
+            import time
+            time.sleep(30)
         try:
             result = subprocess.run(command, cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT if log else None,
                                     timeout=args.timeout)
