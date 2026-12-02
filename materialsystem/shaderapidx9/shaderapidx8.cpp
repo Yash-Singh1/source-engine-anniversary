@@ -4419,6 +4419,19 @@ void CShaderAPIDx8::ExportTextureList()
 //-----------------------------------------------------------------------------
 void CShaderAPIDx8::ReleaseShaderObjects()
 {
+#if defined( PLATFORM_64BITS )
+	// Put the back buffer and its depth buffer back on the device first. Nothing resets the
+	// device between here and AcquireInternalRenderTargets, which takes whatever is bound as
+	// the back buffer: a render target bound now (EndRenderTargetAllocation runs this when a
+	// client re-creates its shadow texture after r_shadowrendertotexture changes, possibly
+	// mid-frame on the render thread) left a 256x256 depth buffer on the back buffer, and
+	// every later frame was clipped to that corner until the next video mode change.
+	if ( m_pBackBufferSurface && m_pZBufferSurface )
+	{
+		Dx9Device()->SetRenderTarget( 0, m_pBackBufferSurface );
+		Dx9Device()->SetDepthStencilSurface( m_pZBufferSurface );
+	}
+#endif
 	ReleaseInternalRenderTargets();
 	EvictManagedResourcesInternal();	
 
