@@ -374,6 +374,39 @@ CScheme::CScheme()
 	m_nScreenTall = -1;
 }
 
+#if defined( PLATFORM_64BITS )
+//-----------------------------------------------------------------------------
+// Anniversary applies the "_hidef" (and "_lodef") scheme keys on PC too, at any
+// screen taller than 480 lines. Source SDK Base 2013 applied them on consoles only,
+// so the schemes of its mods carry console values there that were never seen on PC
+// (Raising the Bar: Redux sets Main.Title1.Y_hidef below its menu's top). Mods that
+// name an SDK Base app in gameinfo.txt keep the SDK 2013 behaviour.
+//-----------------------------------------------------------------------------
+static bool SchemeUsesResolutionKeysOnPC()
+{
+	static int s_nUse = -1;
+	if ( s_nUse < 0 && g_pFullFileSystem )
+	{
+		s_nUse = 1;
+		KeyValues *pGameInfo = new KeyValues( "GameInfo" );
+		if ( pGameInfo->LoadFromFile( g_pFullFileSystem, "gameinfo.txt", "MOD" ) )
+		{
+			switch ( pGameInfo->GetInt( "FileSystem/SteamAppId" ) )
+			{
+			case 215:		// Source SDK Base 2006
+			case 218:		// Source SDK Base 2007
+			case 243730:	// Source SDK Base 2013 Singleplayer
+			case 243750:	// Source SDK Base 2013 Multiplayer
+				s_nUse = 0;
+				break;
+			}
+		}
+		pGameInfo->deleteThis();
+	}
+	return s_nUse != 0;
+}
+#endif
+
 // first scheme loaded becomes the default scheme, and all subsequent loaded scheme are derivitives of that
 HScheme  CSchemeManager::LoadSchemeFromFileEx( VPANEL sizingPanel, const char *fileName, const char *tag)
 {
@@ -427,7 +460,12 @@ HScheme  CSchemeManager::LoadSchemeFromFileEx( VPANEL sizingPanel, const char *f
 			data->ProcessResolutionKeys( "_minmode" );
 		}
 	}
-	data->ProcessResolutionKeys( g_pSurface->GetResolutionKey() );
+#if defined( PLATFORM_64BITS )
+	if ( !IsPC() || SchemeUsesResolutionKeysOnPC() )
+#endif
+	{
+		data->ProcessResolutionKeys( g_pSurface->GetResolutionKey() );
+	}
 	if( g_pIVgui->GetVRMode() )
 	{
 		data->ProcessResolutionKeys( "_vrmode" );
