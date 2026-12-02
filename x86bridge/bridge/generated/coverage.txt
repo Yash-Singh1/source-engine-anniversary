@@ -1,5 +1,5 @@
 interfaces bridged: 182 (g2h 127, h2g 109)
-g2h: 3679 methods: auto 2795, heuristic 247, annotated 517, unsupported 72, dtor 48
+g2h: 3679 methods: auto 2795, heuristic 246, annotated 520, unsupported 70, dtor 48
 h2g: 1671 methods: auto 1345, heuristic 122, annotated 143, unsupported 56, host-only 5
 top unsupported reasons:
      37  mesh lock buffers need window storage
@@ -9,7 +9,6 @@ top unsupported reasons:
       5  pointer to size_t with different width
       4  host method is private
       4  CSteamID complete on one side only
-      3  async request outlives the call; needs window storage
       3  polymorphic CTraceListData is not bridged
       3  pointer to pointer char ** needs an annotation
       3  char * without a size parameter needs an annotation
@@ -27,4 +26,5 @@ top unsupported reasons:
       2  returns a pointer to CGameSaveRestoreInfo (different layout)
       2  returns a pointer to FlashlightState_t (different layout)
       2  DrawModelResults_t with different layout: template CUtlVectorFixed<IMaterial *, 8>
+      1  CUtlVector<CUtlString> with different layout: template CUtlVector<CUtlString>
 present on one side only: IHTMLChromeController, IReplaySystem

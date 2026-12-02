@@ -828,7 +828,7 @@ IFileSystem	g2h	FullPathToRelativePath(const char *, char *, int)	heuristic
 IFileSystem	g2h	GetCurrentDirectory(char *, int)	heuristic	
 IFileSystem	g2h	FindOrAddFileName(const char *)	heuristic	
 IFileSystem	g2h	String(const FileNameHandle_t &, char *, int)	heuristic	
-IFileSystem	g2h	AsyncReadMultiple(const FileAsyncRequest_t *, int, FSAsyncControl_t *)	unsupported	param 0 pRequests (const FileAsyncRequest_t *): async request outlives the call; needs window storage
+IFileSystem	g2h	AsyncReadMultiple(const FileAsyncRequest_t *, int, FSAsyncControl_t *)	annotated	
 IFileSystem	g2h	AsyncAppend(const char *, const void *, int, bool, FSAsyncControl_t *)	annotated	
 IFileSystem	g2h	AsyncAppendFile(const char *, const char *, FSAsyncControl_t *)	heuristic	
 IFileSystem	g2h	AsyncFinishAll(int)	auto	
@@ -838,7 +838,7 @@ IFileSystem	g2h	AsyncSuspend()	auto
 IFileSystem	g2h	AsyncResume()	auto	
 IFileSystem	g2h	AsyncAddFetcher(IAsyncFileFetch *)	auto	
 IFileSystem	g2h	AsyncRemoveFetcher(IAsyncFileFetch *)	auto	
-IFileSystem	g2h	AsyncBeginRead(const char *, FSAsyncFile_t *)	heuristic	
+IFileSystem	g2h	AsyncBeginRead(const char *, FSAsyncFile_t *)	annotated	
 IFileSystem	g2h	AsyncEndRead(FSAsyncFile_t)	auto	
 IFileSystem	g2h	AsyncFinish(FSAsyncControl_t, bool)	auto	
 IFileSystem	g2h	AsyncGetResult(FSAsyncControl_t, void **, int *)	annotated	
@@ -872,7 +872,7 @@ IFileSystem	g2h	LoadKeyValues(IFileSystem::KeyValuesPreloadType_t, const char *,
 IFileSystem	g2h	ExtractRootKeyName(IFileSystem::KeyValuesPreloadType_t, char *, size_t, const char *, const char *)	annotated	
 IFileSystem	g2h	AsyncWrite(const char *, const void *, int, bool, bool, FSAsyncControl_t *)	annotated	
 IFileSystem	g2h	AsyncWriteFile(const char *, const CUtlBuffer *, int, bool, bool, FSAsyncControl_t *)	unsupported	param 1 pSrc (const CUtlBuffer *): CUtlBuffer with different layout: template CUtlMemory<unsigned char>
-IFileSystem	g2h	AsyncReadMultipleCreditAlloc(const FileAsyncRequest_t *, int, const char *, int, FSAsyncControl_t *)	unsupported	param 0 pRequests (const FileAsyncRequest_t *): async request outlives the call; needs window storage
+IFileSystem	g2h	AsyncReadMultipleCreditAlloc(const FileAsyncRequest_t *, int, const char *, int, FSAsyncControl_t *)	annotated	
 IFileSystem	g2h	GetFileTypeForFullPath(const char *, wchar_t *, size_t)	annotated	
 IFileSystem	g2h	ReadToBuffer(FileHandle_t, CUtlBuffer &, int, FSAllocFunc_t)	annotated	
 IFileSystem	g2h	GetOptimalIOConstraints(FileHandle_t, unsigned int *, unsigned int *, unsigned int *)	annotated	

@@ -49,7 +49,7 @@ IEngineVGui	g2h	VEngineVGui001	root	3	1	0	1	0	0	1
 IEntityEnumerator	h2g	-	root	1	1	0	0	0	0	0
 IFileList	g2h	-	reached	2	2	0	0	0	0	0
 IFileList	h2g	-	reached	2	2	0	0	0	0	0
-IFileSystem	g2h	VFileSystem022	root	129	67	21	34	7	0	0
+IFileSystem	g2h	VFileSystem022	root	129	67	20	37	5	0	0
 IG15	g2h	G15_INTERFACE_VERSION001	root	12	6	6	0	0	0	0
 IGameClientExports	h2g	GameClientExports001	root	10	10	0	0	0	0	0
 IGameEvent	g2h	-	reached	13	12	0	0	0	0	1

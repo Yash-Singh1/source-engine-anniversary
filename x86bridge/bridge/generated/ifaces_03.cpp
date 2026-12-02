@@ -668,8 +668,14 @@ static uint32_t g2h_IFileSystem_0_36(x86b_thread *t, void *) {
     XB_CATCH(t, "IFileSystem::String")
     return 12;
 }
-static std::atomic<uint32_t> n_u_IFileSystem_0_37{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_37 = {"IFileSystem", "AsyncReadMultiple", "param 0 pRequests (const FileAsyncRequest_t *): async request outlives the call; needs window storage", 37, 12, xb::RET_U32, false, &n_u_IFileSystem_0_37};
+static uint32_t g2h_IFileSystem_0_37(x86b_thread *t, void *) {
+    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncReadMultiple", false);
+    if (!self) return xb::bad_this(t, "IFileSystem::AsyncReadMultiple", 12, xb::RET_U32);
+    XB_TRY
+        xbsdk::fs_async_read(t, static_cast<::IFileSystem *>(self));
+    XB_CATCH(t, "IFileSystem::AsyncReadMultiple")
+    return 12;
+}
 static uint32_t g2h_IFileSystem_0_38(x86b_thread *t, void *) {
     auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncAppend", false);
     if (!self) return xb::bad_this(t, "IFileSystem::AsyncAppend", 20, xb::RET_U32);
@@ -757,9 +763,9 @@ static uint32_t g2h_IFileSystem_0_47(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "IFileSystem::AsyncBeginRead", 8, xb::RET_U32);
     const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
     uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
-    size_t p1_n = p1_g ? (size_t)1 : 0;
+    size_t p1_n = p1_g ? (size_t)(1) : 0;
     xb::Temp<xb_id<FSAsyncFile_t>> p1(p1_n);
-    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = (xb_id<FSAsyncFile_t>)xb::opaque_to_host(p1_g[i_], XB_TYPE("FSAsyncFile_t__"));
+    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = nullptr;
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::IFileSystem *>(self)->AsyncBeginRead((const char *)p0, (p1_g ? p1.data() : nullptr))));
         for (size_t i_ = 0; i_ < p1_n; ++i_) p1_g[i_] = xb::opaque_to_guest((const void *)(p1[i_]), XB_TYPE("FSAsyncFile_t__"));
@@ -1062,8 +1068,14 @@ static uint32_t g2h_IFileSystem_0_79(x86b_thread *t, void *) {
 }
 static std::atomic<uint32_t> n_u_IFileSystem_0_80{0};
 static const xb::UnsupportedInfo u_IFileSystem_0_80 = {"IFileSystem", "AsyncWriteFile", "param 1 pSrc (const CUtlBuffer *): CUtlBuffer with different layout: template CUtlMemory<unsigned char>", 80, 24, xb::RET_U32, false, &n_u_IFileSystem_0_80};
-static std::atomic<uint32_t> n_u_IFileSystem_0_81{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_81 = {"IFileSystem", "AsyncReadMultipleCreditAlloc", "param 0 pRequests (const FileAsyncRequest_t *): async request outlives the call; needs window storage", 81, 20, xb::RET_U32, false, &n_u_IFileSystem_0_81};
+static uint32_t g2h_IFileSystem_0_81(x86b_thread *t, void *) {
+    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncReadMultipleCreditAlloc", false);
+    if (!self) return xb::bad_this(t, "IFileSystem::AsyncReadMultipleCreditAlloc", 20, xb::RET_U32);
+    XB_TRY
+        xbsdk::fs_async_read_credit(t, static_cast<::IFileSystem *>(self));
+    XB_CATCH(t, "IFileSystem::AsyncReadMultipleCreditAlloc")
+    return 20;
+}
 static uint32_t g2h_IFileSystem_0_82(x86b_thread *t, void *) {
     auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::GetFileTypeForFullPath", false);
     if (!self) return xb::bad_this(t, "IFileSystem::GetFileTypeForFullPath", 12, xb::RET_U32);
@@ -1554,7 +1566,7 @@ static const xb::GuestSlot kSlots_IFileSystem_0[] = {
     {g2h_IFileSystem_0_34, nullptr, "IFileSystem::GetCurrentDirectory"},
     {g2h_IFileSystem_0_35, nullptr, "IFileSystem::FindOrAddFileName"},
     {g2h_IFileSystem_0_36, nullptr, "IFileSystem::String"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_37, "IFileSystem::AsyncReadMultiple"},
+    {g2h_IFileSystem_0_37, nullptr, "IFileSystem::AsyncReadMultiple"},
     {g2h_IFileSystem_0_38, nullptr, "IFileSystem::AsyncAppend"},
     {g2h_IFileSystem_0_39, nullptr, "IFileSystem::AsyncAppendFile"},
     {g2h_IFileSystem_0_40, nullptr, "IFileSystem::AsyncFinishAll"},
@@ -1598,7 +1610,7 @@ static const xb::GuestSlot kSlots_IFileSystem_0[] = {
     {g2h_IFileSystem_0_78, nullptr, "IFileSystem::ExtractRootKeyName"},
     {g2h_IFileSystem_0_79, nullptr, "IFileSystem::AsyncWrite"},
     {xb::g2h_unsupported, &u_IFileSystem_0_80, "IFileSystem::AsyncWriteFile"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_81, "IFileSystem::AsyncReadMultipleCreditAlloc"},
+    {g2h_IFileSystem_0_81, nullptr, "IFileSystem::AsyncReadMultipleCreditAlloc"},
     {g2h_IFileSystem_0_82, nullptr, "IFileSystem::GetFileTypeForFullPath"},
     {g2h_IFileSystem_0_83, nullptr, "IFileSystem::ReadToBuffer"},
     {g2h_IFileSystem_0_84, nullptr, "IFileSystem::GetOptimalIOConstraints"},

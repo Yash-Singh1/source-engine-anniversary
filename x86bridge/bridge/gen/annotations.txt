@@ -79,6 +79,9 @@ IStudioRender::LockFlexWeights method custom name=studio_lock_flex_weights
 IVModelRender::DrawModelSetup method custom name=modelrender_draw_model_setup
 IVModelRender::DrawModelShadowSetup method custom name=modelrender_draw_model_shadow_setup
 IVModelRender::SetViewTarget method custom name=modelrender_set_view_target
+IFileSystem::AsyncReadMultiple method custom name=fs_async_read
+IFileSystem::AsyncReadMultipleCreditAlloc method custom name=fs_async_read_credit
+IFileSystem::AsyncBeginRead #1 ptrarray count=1 out=1
 IFileSystem::AsyncWrite method custom name=fs_async_write
 IMatRenderContext::GetCallQueue method custom name=render_no_call_queue
 IFileSystem::AsyncAppend method custom name=fs_async_append

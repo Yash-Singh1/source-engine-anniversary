@@ -122,6 +122,7 @@ x86b_gptr bfwrite_to_guest(xb::Call &c, bf_write *buf) {
 
 // ---- KeyValues --------------------------------------------------------------------------------
 #include "x86bridge_pe.h"
+#include <array>
 #include <map>
 #include <mutex>
 #include <string>
@@ -1120,7 +1121,7 @@ void install_textmessage_hooks() {
 }
 } // namespace xbsdk
 
-// ---- filesystem async writes ----------------------------------------------------------------
+// ---- filesystem async I/O ----------------------------------------------------------------
 namespace xbsdk {
 namespace {
 // With bFreeMemory the filesystem frees the source after writing; a mod heap block gets a
@@ -1137,6 +1138,114 @@ void writeControl(x86b_gptr out, FSAsyncControl_t control) {
     if (auto *p = static_cast<uint32_t *>(x86b_host(out))) *p = xb::opaque_to_guest(control, XB_TYPE("FSAsyncControl_t__"));
 }
 } // namespace
+
+namespace {
+struct AsyncRequest32 {
+    uint32_t filename, data;
+    int32_t offset, bytes;
+    uint32_t callback, context;
+    int32_t priority;
+    uint32_t flags, pathID, specificFile, allocator;
+};
+static_assert(sizeof(AsyncRequest32) == 44 && offsetof(AsyncRequest32, callback) == 16 &&
+              offsetof(AsyncRequest32, context) == 20 && offsetof(AsyncRequest32, pathID) == 32 &&
+              offsetof(AsyncRequest32, allocator) == 40, "i386 FileAsyncRequest_t");
+
+constexpr size_t AsyncCallbackSlots = 32;
+std::atomic<x86b_gptr> g_asyncReadCallbacks[AsyncCallbackSlots];
+
+uint32_t toAsyncFile(FSAsyncFile_t file) {
+    if (file == FS_INVALID_ASYNC_FILE) return uint32_t(uintptr_t(file));
+    return xb::opaque_to_guest(file, XB_TYPE("FSAsyncFile_t__"));
+}
+
+FSAsyncFile_t fromAsyncFile(uint32_t file) {
+    if (file == uint32_t(uintptr_t(FS_INVALID_ASYNC_FILE))) return FS_INVALID_ASYNC_FILE;
+    return static_cast<FSAsyncFile_t>(xb::opaque_to_host(file, XB_TYPE("FSAsyncFile_t__")));
+}
+
+template <size_t Index>
+void asyncReadComplete(const FileAsyncRequest_t &request, int nBytesRead, FSAsyncStatus_t status) {
+    // The request belongs to the filesystem job. The callback gets a fresh i386
+    // view and the same guest-owned input buffer and context it gave the job.
+    xb::Scratch scratch;
+    xb::Call c(g_asyncReadCallbacks[Index].load(), false, "FSAsyncCallbackFunc_t");
+    const x86b_gptr g = xb::Scratch::alloc(sizeof(AsyncRequest32), alignof(AsyncRequest32));
+    *xb::gptr<AsyncRequest32>(g) = {
+        c.str(request.pszFilename), x86b_guest(request.pData), request.nOffset, request.nBytes,
+        g_asyncReadCallbacks[Index].load(), x86b_guest(request.pContext), request.priority, request.flags,
+        c.str(request.pszPathID), toAsyncFile(request.hSpecificAsyncFile), 0,
+    };
+    c.ptr(g);
+    c.u32(uint32_t(nBytesRead));
+    c.u32(uint32_t(status));
+    c.run(X86B_RET_NONE);
+}
+
+template <size_t... Index>
+auto asyncReadTrampolines(std::index_sequence<Index...>) {
+    return std::array<void *, sizeof...(Index)>{reinterpret_cast<void *>(&asyncReadComplete<Index>)...};
+}
+
+FSAsyncCallbackFunc_t asyncReadCallback(x86b_gptr guest) {
+    static const auto table = asyncReadTrampolines(std::make_index_sequence<AsyncCallbackSlots>{});
+    return reinterpret_cast<FSAsyncCallbackFunc_t>(
+        xb::fnptr_to_host(guest, g_asyncReadCallbacks, table.data(), "FSAsyncCallbackFunc_t"));
+}
+
+FSAsyncStatus_t asyncRead(x86b_thread *t, IFileSystem *fs, bool credit) {
+    const auto *guest = xb::gptr<const AsyncRequest32>(x86b_arg(t, 0));
+    const int count = int(x86b_arg(t, 1));
+    if (count == 0) return FSASYNC_OK;
+    if (!guest || count < 0) return FSASYNC_ERR_FAILURE;
+
+    std::vector<FileAsyncRequest_t> native(size_t(count), FileAsyncRequest_t{});
+    for (int i = 0; i < count; ++i) {
+        const AsyncRequest32 &from = guest[i];
+        // RTBR captions read into their own buffer. Ownership transfer and
+        // allocator callbacks require a separate policy for native job cleanup.
+        constexpr unsigned ownershipFlags = FSASYNC_FLAGS_ALLOCNOFREE | FSASYNC_FLAGS_FREEDATAPTR;
+        if (!from.filename || (from.bytes >= 0 && !from.data) || from.allocator ||
+            (from.flags & ownershipFlags)) {
+            xb::log("IFileSystem async read: unsupported buffer ownership (request %d)", i);
+            return FSASYNC_ERR_FAILURE;
+        }
+        FileAsyncRequest_t &to = native[i];
+        to.pszFilename = xb::gptr<const char>(from.filename);
+        to.pData = x86b_host(from.data);
+        to.nOffset = from.offset;
+        to.nBytes = from.bytes;
+        to.pfnCallback = asyncReadCallback(from.callback);
+        if (from.callback && !to.pfnCallback) return FSASYNC_ERR_FAILURE;
+        to.pContext = x86b_host(from.context);
+        to.priority = from.priority;
+        to.flags = from.flags;
+        // The job duplicates the filename. It only retains the path ID pointer.
+        const auto *path = xb::gptr<const char>(from.pathID);
+        to.pszPathID = path ? xb::gptr<const char>(xb::intern(path)) : nullptr;
+        to.hSpecificAsyncFile = fromAsyncFile(from.specificFile);
+    }
+
+    const x86b_gptr controlG = x86b_arg(t, credit ? 4 : 2);
+    std::vector<FSAsyncControl_t> controls(controlG ? size_t(count) : 0);
+    const char *file = credit ? xb::gptr<const char>(x86b_arg(t, 2)) : nullptr;
+    if (file) file = xb::gptr<const char>(xb::intern(file));
+    const auto status = credit
+        ? fs->AsyncReadMultipleCreditAlloc(native.data(), count, file, int(x86b_arg(t, 3)), controls.data())
+        : fs->AsyncReadMultiple(native.data(), count, controls.data());
+    for (size_t i = 0; i < controls.size(); ++i)
+        writeControl(controlG + x86b_gptr(i * sizeof(uint32_t)), controls[i]);
+    return status;
+}
+} // namespace
+
+void fs_async_read(x86b_thread *t, IFileSystem *fs) {
+    xb::ret_u32(t, uint32_t(asyncRead(t, fs, false)));
+}
+
+void fs_async_read_credit(x86b_thread *t, IFileSystem *fs) {
+    xb::ret_u32(t, uint32_t(asyncRead(t, fs, true)));
+}
 
 void fs_async_write(x86b_thread *t, IFileSystem *fs) {
     const auto *name = static_cast<const char *>(x86b_host(x86b_arg(t, 0)));

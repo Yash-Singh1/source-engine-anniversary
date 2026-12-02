@@ -131,6 +131,8 @@ void install_textmessage_hooks();
 // OverlayText_t: window copies of the engine's debug text list.
 void install_overlay_hooks();
 // IFileSystem::AsyncWrite/AsyncAppend: with bFreeMemory, a host copy the filesystem may free.
+void fs_async_read(x86b_thread *t, IFileSystem *fs);
+void fs_async_read_credit(x86b_thread *t, IFileSystem *fs);
 void fs_async_write(x86b_thread *t, IFileSystem *fs);
 // IMatRenderContext::GetCallQueue: none for the mod (its functors are guest code).
 void render_no_call_queue(x86b_thread *t, IMatRenderContext *context);
