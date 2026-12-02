@@ -110,7 +110,9 @@ DECLARE_FIELD_SIZE( FIELD_POINTER,		sizeof(void*))
 #endif
 DECLARE_FIELD_SIZE( FIELD_MODELNAME,	sizeof(void*))
 DECLARE_FIELD_SIZE( FIELD_SOUNDNAME,	sizeof(void*))
-DECLARE_FIELD_SIZE( FIELD_EHANDLE,		sizeof(void*))
+// CBaseHandle::m_Index is 32 bits on every platform (basehandle.h), so an EHANDLE is 4
+// bytes on 64-bit builds too. Save/restore sizes and empties EHANDLE fields with this.
+DECLARE_FIELD_SIZE( FIELD_EHANDLE,		sizeof(uint32))
 DECLARE_FIELD_SIZE( FIELD_CLASSPTR,		sizeof(void*))
 DECLARE_FIELD_SIZE( FIELD_EDICT,		sizeof(void*))
 DECLARE_FIELD_SIZE( FIELD_POSITION_VECTOR, 	3 * sizeof(float))
