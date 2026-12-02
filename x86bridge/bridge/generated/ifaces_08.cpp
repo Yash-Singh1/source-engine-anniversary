@@ -14,6 +14,352 @@
 
 namespace xbgen {
 
+// ==== IPhysicsShadowController (g2h+h2g) ========================================
+static std::atomic<uint32_t> n_u_IPhysicsShadowController_0_0{0};
+static const xb::UnsupportedInfo u_IPhysicsShadowController_0_0 = {"IPhysicsShadowController", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IPhysicsShadowController_0_0};
+static uint32_t g2h_IPhysicsShadowController_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsShadowController>(t, 0, "IPhysicsShadowController::Update", false);
+    if (!self) return xb::bad_this(t, "IPhysicsShadowController::Update", 12, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const QAngle>(xb::arg(t, 1));
+    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
+    XB_TRY
+        static_cast<::IPhysicsShadowController *>(self)->Update(*p0, *p1, (float)p2);
+    XB_CATCH(t, "IPhysicsShadowController::Update")
+    return 12;
+}
+static uint32_t g2h_IPhysicsShadowController_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsShadowController>(t, 0, "IPhysicsShadowController::MaxSpeed", false);
+    if (!self) return xb::bad_this(t, "IPhysicsShadowController::MaxSpeed", 8, xb::RET_NONE);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
+    XB_TRY
+        static_cast<::IPhysicsShadowController *>(self)->MaxSpeed((float)p0, (float)p1);
+    XB_CATCH(t, "IPhysicsShadowController::MaxSpeed")
+    return 8;
+}
+static uint32_t g2h_IPhysicsShadowController_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsShadowController>(t, 0, "IPhysicsShadowController::StepUp", false);
+    if (!self) return xb::bad_this(t, "IPhysicsShadowController::StepUp", 4, xb::RET_NONE);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    XB_TRY
+        static_cast<::IPhysicsShadowController *>(self)->StepUp((float)p0);
+    XB_CATCH(t, "IPhysicsShadowController::StepUp")
+    return 4;
+}
+static uint32_t g2h_IPhysicsShadowController_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsShadowController>(t, 0, "IPhysicsShadowController::SetTeleportDistance", false);
+    if (!self) return xb::bad_this(t, "IPhysicsShadowController::SetTeleportDistance", 4, xb::RET_NONE);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    XB_TRY
+        static_cast<::IPhysicsShadowController *>(self)->SetTeleportDistance((float)p0);
+    XB_CATCH(t, "IPhysicsShadowController::SetTeleportDistance")
+    return 4;
+}
+static uint32_t g2h_IPhysicsShadowController_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsShadowController>(t, 0, "IPhysicsShadowController::AllowsTranslation", false);
+    if (!self) return xb::bad_this(t, "IPhysicsShadowController::AllowsTranslation", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IPhysicsShadowController *>(self)->AllowsTranslation()) ? 1u : 0u);
+    XB_CATCH(t, "IPhysicsShadowController::AllowsTranslation")
+    return 0;
+}
+static uint32_t g2h_IPhysicsShadowController_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsShadowController>(t, 0, "IPhysicsShadowController::AllowsRotation", false);
+    if (!self) return xb::bad_this(t, "IPhysicsShadowController::AllowsRotation", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IPhysicsShadowController *>(self)->AllowsRotation()) ? 1u : 0u);
+    XB_CATCH(t, "IPhysicsShadowController::AllowsRotation")
+    return 0;
+}
+static uint32_t g2h_IPhysicsShadowController_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsShadowController>(t, 0, "IPhysicsShadowController::SetPhysicallyControlled", false);
+    if (!self) return xb::bad_this(t, "IPhysicsShadowController::SetPhysicallyControlled", 4, xb::RET_NONE);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IPhysicsShadowController *>(self)->SetPhysicallyControlled((bool)p0);
+    XB_CATCH(t, "IPhysicsShadowController::SetPhysicallyControlled")
+    return 4;
+}
+static uint32_t g2h_IPhysicsShadowController_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsShadowController>(t, 0, "IPhysicsShadowController::IsPhysicallyControlled", false);
+    if (!self) return xb::bad_this(t, "IPhysicsShadowController::IsPhysicallyControlled", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IPhysicsShadowController *>(self)->IsPhysicallyControlled()) ? 1u : 0u);
+    XB_CATCH(t, "IPhysicsShadowController::IsPhysicallyControlled")
+    return 0;
+}
+static uint32_t g2h_IPhysicsShadowController_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsShadowController>(t, 0, "IPhysicsShadowController::GetLastImpulse", false);
+    if (!self) return xb::bad_this(t, "IPhysicsShadowController::GetLastImpulse", 4, xb::RET_NONE);
+    auto *p0 = xb::gptr<Vector>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IPhysicsShadowController *>(self)->GetLastImpulse(p0);
+    XB_CATCH(t, "IPhysicsShadowController::GetLastImpulse")
+    return 4;
+}
+static uint32_t g2h_IPhysicsShadowController_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsShadowController>(t, 0, "IPhysicsShadowController::UseShadowMaterial", false);
+    if (!self) return xb::bad_this(t, "IPhysicsShadowController::UseShadowMaterial", 4, xb::RET_NONE);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IPhysicsShadowController *>(self)->UseShadowMaterial((bool)p0);
+    XB_CATCH(t, "IPhysicsShadowController::UseShadowMaterial")
+    return 4;
+}
+static uint32_t g2h_IPhysicsShadowController_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsShadowController>(t, 0, "IPhysicsShadowController::ObjectMaterialChanged", false);
+    if (!self) return xb::bad_this(t, "IPhysicsShadowController::ObjectMaterialChanged", 4, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IPhysicsShadowController *>(self)->ObjectMaterialChanged((int)p0);
+    XB_CATCH(t, "IPhysicsShadowController::ObjectMaterialChanged")
+    return 4;
+}
+static uint32_t g2h_IPhysicsShadowController_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsShadowController>(t, 0, "IPhysicsShadowController::GetTargetPosition", false);
+    if (!self) return xb::bad_this(t, "IPhysicsShadowController::GetTargetPosition", 8, xb::RET_FLOAT);
+    auto *p0 = xb::gptr<Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<QAngle>(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::IPhysicsShadowController *>(self)->GetTargetPosition(p0, p1)));
+    XB_CATCH(t, "IPhysicsShadowController::GetTargetPosition")
+    return 8;
+}
+static uint32_t g2h_IPhysicsShadowController_0_13(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsShadowController>(t, 0, "IPhysicsShadowController::GetTeleportDistance", false);
+    if (!self) return xb::bad_this(t, "IPhysicsShadowController::GetTeleportDistance", 0, xb::RET_FLOAT);
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::IPhysicsShadowController *>(self)->GetTeleportDistance()));
+    XB_CATCH(t, "IPhysicsShadowController::GetTeleportDistance")
+    return 0;
+}
+static uint32_t g2h_IPhysicsShadowController_0_14(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsShadowController>(t, 0, "IPhysicsShadowController::GetMaxSpeed", false);
+    if (!self) return xb::bad_this(t, "IPhysicsShadowController::GetMaxSpeed", 8, xb::RET_NONE);
+    auto *p0 = xb::gptr<float>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<float>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IPhysicsShadowController *>(self)->GetMaxSpeed(p0, p1);
+    XB_CATCH(t, "IPhysicsShadowController::GetMaxSpeed")
+    return 8;
+}
+static const xb::GuestSlot kSlots_IPhysicsShadowController_0[] = {
+    {xb::g2h_unsupported, &u_IPhysicsShadowController_0_0, "IPhysicsShadowController::~"},
+    {g2h_IPhysicsShadowController_0_1, nullptr, "IPhysicsShadowController::Update"},
+    {g2h_IPhysicsShadowController_0_2, nullptr, "IPhysicsShadowController::MaxSpeed"},
+    {g2h_IPhysicsShadowController_0_3, nullptr, "IPhysicsShadowController::StepUp"},
+    {g2h_IPhysicsShadowController_0_4, nullptr, "IPhysicsShadowController::SetTeleportDistance"},
+    {g2h_IPhysicsShadowController_0_5, nullptr, "IPhysicsShadowController::AllowsTranslation"},
+    {g2h_IPhysicsShadowController_0_6, nullptr, "IPhysicsShadowController::AllowsRotation"},
+    {g2h_IPhysicsShadowController_0_7, nullptr, "IPhysicsShadowController::SetPhysicallyControlled"},
+    {g2h_IPhysicsShadowController_0_8, nullptr, "IPhysicsShadowController::IsPhysicallyControlled"},
+    {g2h_IPhysicsShadowController_0_9, nullptr, "IPhysicsShadowController::GetLastImpulse"},
+    {g2h_IPhysicsShadowController_0_10, nullptr, "IPhysicsShadowController::UseShadowMaterial"},
+    {g2h_IPhysicsShadowController_0_11, nullptr, "IPhysicsShadowController::ObjectMaterialChanged"},
+    {g2h_IPhysicsShadowController_0_12, nullptr, "IPhysicsShadowController::GetTargetPosition"},
+    {g2h_IPhysicsShadowController_0_13, nullptr, "IPhysicsShadowController::GetTeleportDistance"},
+    {g2h_IPhysicsShadowController_0_14, nullptr, "IPhysicsShadowController::GetMaxSpeed"},
+};
+static const xb::GuestVTable kVT_IPhysicsShadowController[] = {{0, 15, kSlots_IPhysicsShadowController_0}};
+struct HP_IPhysicsShadowController final : public ::IPhysicsShadowController, public xb::HostProxy {
+    explicit HP_IPhysicsShadowController(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsShadowController) {}
+    ~HP_IPhysicsShadowController() override { host_proxy_destroyed(this, 0, 0); }
+    auto Update(const Vector & a0, const QAngle & a1, float a2) -> void override {
+        xb::Call c(this, 0, 1, "IPhysicsShadowController::Update", false);
+        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
+        c.ptr(c.in((const void *)&a1, sizeof(const QAngle) * (size_t)(1)));
+        c.f32((float)a2);
+        c.run(X86B_RET_NONE);
+    }
+    auto MaxSpeed(float a0, float a1) -> void override {
+        xb::Call c(this, 0, 2, "IPhysicsShadowController::MaxSpeed", false);
+        c.f32((float)a0);
+        c.f32((float)a1);
+        c.run(X86B_RET_NONE);
+    }
+    auto StepUp(float a0) -> void override {
+        xb::Call c(this, 0, 3, "IPhysicsShadowController::StepUp", false);
+        c.f32((float)a0);
+        c.run(X86B_RET_NONE);
+    }
+    auto SetTeleportDistance(float a0) -> void override {
+        xb::Call c(this, 0, 4, "IPhysicsShadowController::SetTeleportDistance", false);
+        c.f32((float)a0);
+        c.run(X86B_RET_NONE);
+    }
+    auto AllowsTranslation() -> bool override {
+        xb::Call c(this, 0, 5, "IPhysicsShadowController::AllowsTranslation", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto AllowsRotation() -> bool override {
+        xb::Call c(this, 0, 6, "IPhysicsShadowController::AllowsRotation", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto SetPhysicallyControlled(bool a0) -> void override {
+        xb::Call c(this, 0, 7, "IPhysicsShadowController::SetPhysicallyControlled", false);
+        c.u32(a0 ? 1u : 0u);
+        c.run(X86B_RET_NONE);
+    }
+    auto IsPhysicallyControlled() -> bool override {
+        xb::Call c(this, 0, 8, "IPhysicsShadowController::IsPhysicallyControlled", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto GetLastImpulse(Vector * a0) -> void override {
+        xb::Call c(this, 0, 9, "IPhysicsShadowController::GetLastImpulse", false);
+        c.ptr(c.inout((void *)a0, sizeof(Vector) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto UseShadowMaterial(bool a0) -> void override {
+        xb::Call c(this, 0, 10, "IPhysicsShadowController::UseShadowMaterial", false);
+        c.u32(a0 ? 1u : 0u);
+        c.run(X86B_RET_NONE);
+    }
+    auto ObjectMaterialChanged(int a0) -> void override {
+        xb::Call c(this, 0, 11, "IPhysicsShadowController::ObjectMaterialChanged", false);
+        c.u32((uint32_t)a0);
+        c.run(X86B_RET_NONE);
+    }
+    auto GetTargetPosition(Vector * a0, QAngle * a1) -> float override {
+        xb::Call c(this, 0, 12, "IPhysicsShadowController::GetTargetPosition", false);
+        c.ptr(c.inout((void *)a0, sizeof(Vector) * (size_t)(1)));
+        c.ptr(c.inout((void *)a1, sizeof(QAngle) * (size_t)(1)));
+        x86b_value r = c.run(X86B_RET_FLOAT);
+        (void)r;
+        return (float)r.f;
+    }
+    auto GetTeleportDistance() -> float override {
+        xb::Call c(this, 0, 13, "IPhysicsShadowController::GetTeleportDistance", false);
+        x86b_value r = c.run(X86B_RET_FLOAT);
+        (void)r;
+        return (float)r.f;
+    }
+    auto GetMaxSpeed(float * a0, float * a1) -> void override {
+        xb::Call c(this, 0, 14, "IPhysicsShadowController::GetMaxSpeed", false);
+        c.ptr(c.inout((void *)a0, sizeof(float) * (size_t)(1)));
+        c.ptr(c.inout((void *)a1, sizeof(float) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+};
+static void *make_host_IPhysicsShadowController(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IPhysicsShadowController(g); *base = p; return static_cast<::IPhysicsShadowController *>(p); }
+static void destroy_host_IPhysicsShadowController(xb::HostProxy *base) { delete static_cast<HP_IPhysicsShadowController *>(base); }
+static xb::IfaceState kState_IPhysicsShadowController;
+const xb::IfaceInfo IF_IPhysicsShadowController = {"IPhysicsShadowController", 4, 1, kVT_IPhysicsShadowController, make_host_IPhysicsShadowController, destroy_host_IPhysicsShadowController, 0, nullptr, &kState_IPhysicsShadowController};
+
+// ==== IPhysicsSpring (g2h+h2g) ========================================
+static std::atomic<uint32_t> n_u_IPhysicsSpring_0_0{0};
+static const xb::UnsupportedInfo u_IPhysicsSpring_0_0 = {"IPhysicsSpring", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IPhysicsSpring_0_0};
+static uint32_t g2h_IPhysicsSpring_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsSpring>(t, 0, "IPhysicsSpring::GetEndpoints", false);
+    if (!self) return xb::bad_this(t, "IPhysicsSpring::GetEndpoints", 8, xb::RET_NONE);
+    auto *p0 = xb::gptr<Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<Vector>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IPhysicsSpring *>(self)->GetEndpoints(p0, p1);
+    XB_CATCH(t, "IPhysicsSpring::GetEndpoints")
+    return 8;
+}
+static uint32_t g2h_IPhysicsSpring_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsSpring>(t, 0, "IPhysicsSpring::SetSpringConstant", false);
+    if (!self) return xb::bad_this(t, "IPhysicsSpring::SetSpringConstant", 4, xb::RET_NONE);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    XB_TRY
+        static_cast<::IPhysicsSpring *>(self)->SetSpringConstant((float)p0);
+    XB_CATCH(t, "IPhysicsSpring::SetSpringConstant")
+    return 4;
+}
+static uint32_t g2h_IPhysicsSpring_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsSpring>(t, 0, "IPhysicsSpring::SetSpringDamping", false);
+    if (!self) return xb::bad_this(t, "IPhysicsSpring::SetSpringDamping", 4, xb::RET_NONE);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    XB_TRY
+        static_cast<::IPhysicsSpring *>(self)->SetSpringDamping((float)p0);
+    XB_CATCH(t, "IPhysicsSpring::SetSpringDamping")
+    return 4;
+}
+static uint32_t g2h_IPhysicsSpring_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsSpring>(t, 0, "IPhysicsSpring::SetSpringLength", false);
+    if (!self) return xb::bad_this(t, "IPhysicsSpring::SetSpringLength", 4, xb::RET_NONE);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    XB_TRY
+        static_cast<::IPhysicsSpring *>(self)->SetSpringLength((float)p0);
+    XB_CATCH(t, "IPhysicsSpring::SetSpringLength")
+    return 4;
+}
+static uint32_t g2h_IPhysicsSpring_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsSpring>(t, 0, "IPhysicsSpring::GetStartObject", false);
+    if (!self) return xb::bad_this(t, "IPhysicsSpring::GetStartObject", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IPhysicsObject *>(static_cast<const ::IPhysicsObject *>((static_cast<::IPhysicsSpring *>(self)->GetStartObject()))), IF_IPhysicsObject));
+    XB_CATCH(t, "IPhysicsSpring::GetStartObject")
+    return 0;
+}
+static uint32_t g2h_IPhysicsSpring_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsSpring>(t, 0, "IPhysicsSpring::GetEndObject", false);
+    if (!self) return xb::bad_this(t, "IPhysicsSpring::GetEndObject", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IPhysicsObject *>(static_cast<const ::IPhysicsObject *>((static_cast<::IPhysicsSpring *>(self)->GetEndObject()))), IF_IPhysicsObject));
+    XB_CATCH(t, "IPhysicsSpring::GetEndObject")
+    return 0;
+}
+static const xb::GuestSlot kSlots_IPhysicsSpring_0[] = {
+    {xb::g2h_unsupported, &u_IPhysicsSpring_0_0, "IPhysicsSpring::~"},
+    {g2h_IPhysicsSpring_0_1, nullptr, "IPhysicsSpring::GetEndpoints"},
+    {g2h_IPhysicsSpring_0_2, nullptr, "IPhysicsSpring::SetSpringConstant"},
+    {g2h_IPhysicsSpring_0_3, nullptr, "IPhysicsSpring::SetSpringDamping"},
+    {g2h_IPhysicsSpring_0_4, nullptr, "IPhysicsSpring::SetSpringLength"},
+    {g2h_IPhysicsSpring_0_5, nullptr, "IPhysicsSpring::GetStartObject"},
+    {g2h_IPhysicsSpring_0_6, nullptr, "IPhysicsSpring::GetEndObject"},
+};
+static const xb::GuestVTable kVT_IPhysicsSpring[] = {{0, 7, kSlots_IPhysicsSpring_0}};
+struct HP_IPhysicsSpring final : public ::IPhysicsSpring, public xb::HostProxy {
+    explicit HP_IPhysicsSpring(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsSpring) {}
+    ~HP_IPhysicsSpring() override { host_proxy_destroyed(this, 0, 0); }
+    auto GetEndpoints(Vector * a0, Vector * a1) -> void override {
+        xb::Call c(this, 0, 1, "IPhysicsSpring::GetEndpoints", false);
+        c.ptr(c.inout((void *)a0, sizeof(Vector) * (size_t)(1)));
+        c.ptr(c.inout((void *)a1, sizeof(Vector) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto SetSpringConstant(float a0) -> void override {
+        xb::Call c(this, 0, 2, "IPhysicsSpring::SetSpringConstant", false);
+        c.f32((float)a0);
+        c.run(X86B_RET_NONE);
+    }
+    auto SetSpringDamping(float a0) -> void override {
+        xb::Call c(this, 0, 3, "IPhysicsSpring::SetSpringDamping", false);
+        c.f32((float)a0);
+        c.run(X86B_RET_NONE);
+    }
+    auto SetSpringLength(float a0) -> void override {
+        xb::Call c(this, 0, 4, "IPhysicsSpring::SetSpringLength", false);
+        c.f32((float)a0);
+        c.run(X86B_RET_NONE);
+    }
+    auto GetStartObject() -> IPhysicsObject * override {
+        xb::Call c(this, 0, 5, "IPhysicsSpring::GetStartObject", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return xb::to_host<::IPhysicsObject>(r.u32, IF_IPhysicsObject);
+    }
+    auto GetEndObject() -> IPhysicsObject * override {
+        xb::Call c(this, 0, 6, "IPhysicsSpring::GetEndObject", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return xb::to_host<::IPhysicsObject>(r.u32, IF_IPhysicsObject);
+    }
+};
+static void *make_host_IPhysicsSpring(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IPhysicsSpring(g); *base = p; return static_cast<::IPhysicsSpring *>(p); }
+static void destroy_host_IPhysicsSpring(xb::HostProxy *base) { delete static_cast<HP_IPhysicsSpring *>(base); }
+static xb::IfaceState kState_IPhysicsSpring;
+const xb::IfaceInfo IF_IPhysicsSpring = {"IPhysicsSpring", 4, 1, kVT_IPhysicsSpring, make_host_IPhysicsSpring, destroy_host_IPhysicsSpring, 0, nullptr, &kState_IPhysicsSpring};
+
 // ==== IPhysicsSurfaceProps (g2h) ========================================
 static std::atomic<uint32_t> n_u_IPhysicsSurfaceProps_0_0{0};
 static const xb::UnsupportedInfo u_IPhysicsSurfaceProps_0_0 = {"IPhysicsSurfaceProps", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IPhysicsSurfaceProps_0_0};
@@ -1154,70 +1500,5 @@ static const xb::GuestSlot kSlots_IQueuedLoader_0[] = {
 static const xb::GuestVTable kVT_IQueuedLoader[] = {{0, 23, kSlots_IQueuedLoader_0}};
 static xb::IfaceState kState_IQueuedLoader;
 const xb::IfaceInfo IF_IQueuedLoader = {"IQueuedLoader", 4, 1, kVT_IQueuedLoader, nullptr, nullptr, 0, nullptr, &kState_IQueuedLoader};
-
-// ==== IRecipientFilter (h2g) ========================================
-struct HP_IRecipientFilter final : public ::IRecipientFilter, public xb::HostProxy {
-    explicit HP_IRecipientFilter(x86b_gptr g) : xb::HostProxy(g, &IF_IRecipientFilter) {}
-    ~HP_IRecipientFilter() override { host_proxy_destroyed(this, 0, 0); }
-    auto IsReliable() const -> bool override {
-        xb::Call c(this, 0, 1, "IRecipientFilter::IsReliable", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsInitMessage() const -> bool override {
-        xb::Call c(this, 0, 2, "IRecipientFilter::IsInitMessage", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetRecipientCount() const -> int override {
-        xb::Call c(this, 0, 3, "IRecipientFilter::GetRecipientCount", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetRecipientIndex(int a0) const -> int override {
-        xb::Call c(this, 0, 4, "IRecipientFilter::GetRecipientIndex", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-};
-static void *make_host_IRecipientFilter(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IRecipientFilter(g); *base = p; return static_cast<::IRecipientFilter *>(p); }
-static void destroy_host_IRecipientFilter(xb::HostProxy *base) { delete static_cast<HP_IRecipientFilter *>(base); }
-static xb::IfaceState kState_IRecipientFilter;
-const xb::IfaceInfo IF_IRecipientFilter = {"IRecipientFilter", 4, 0, nullptr, make_host_IRecipientFilter, destroy_host_IRecipientFilter, 0, nullptr, &kState_IRecipientFilter};
-
-// ==== IResourcePreload (h2g) ========================================
-struct HP_IResourcePreload final : public ::IResourcePreload, public xb::HostProxy {
-    explicit HP_IResourcePreload(x86b_gptr g) : xb::HostProxy(g, &IF_IResourcePreload) {}
-    ~HP_IResourcePreload() { host_proxy_destroyed(this, 0, -1); }
-    auto CreateResource(const char * a0) -> bool override {
-        xb::Call c(this, 0, 0, "IResourcePreload::CreateResource", false);
-        c.ptr(c.str(a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto PurgeUnreferencedResources() -> void override {
-        xb::Call c(this, 0, 1, "IResourcePreload::PurgeUnreferencedResources", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto OnEndMapLoading(bool a0) -> void override {
-        xb::Call c(this, 0, 2, "IResourcePreload::OnEndMapLoading", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto PurgeAll() -> void override {
-        xb::Call c(this, 0, 3, "IResourcePreload::PurgeAll", false);
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IResourcePreload(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IResourcePreload(g); *base = p; return static_cast<::IResourcePreload *>(p); }
-static void destroy_host_IResourcePreload(xb::HostProxy *base) { delete static_cast<HP_IResourcePreload *>(base); }
-static xb::IfaceState kState_IResourcePreload;
-const xb::IfaceInfo IF_IResourcePreload = {"IResourcePreload", 4, 0, nullptr, make_host_IResourcePreload, destroy_host_IResourcePreload, 0, nullptr, &kState_IResourcePreload};
 
 } // namespace xbgen

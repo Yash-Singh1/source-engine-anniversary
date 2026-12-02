@@ -425,6 +425,368 @@ static const xb::BaseInfo kBases_ConVar[] = {
 static xb::IfaceState kState_ConVar;
 const xb::IfaceInfo IF_ConVar = {"ConVar", 72, 2, kVT_ConVar, nullptr, nullptr, 1, kBases_ConVar, &kState_ConVar};
 
+// ==== IAchievement (g2h+h2g) ========================================
+static uint32_t g2h_IAchievement_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IAchievement>(t, 0, "IAchievement::GetAchievementID", false);
+    if (!self) return xb::bad_this(t, "IAchievement::GetAchievementID", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IAchievement *>(self)->GetAchievementID()));
+    XB_CATCH(t, "IAchievement::GetAchievementID")
+    return 0;
+}
+static uint32_t g2h_IAchievement_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IAchievement>(t, 0, "IAchievement::GetName", false);
+    if (!self) return xb::bad_this(t, "IAchievement::GetName", 0, xb::RET_U32);
+    XB_TRY
+        { const char *r_ = static_cast<::IAchievement *>(self)->GetName(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "IAchievement::GetName")
+    return 0;
+}
+static uint32_t g2h_IAchievement_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IAchievement>(t, 0, "IAchievement::GetFlags", false);
+    if (!self) return xb::bad_this(t, "IAchievement::GetFlags", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IAchievement *>(self)->GetFlags()));
+    XB_CATCH(t, "IAchievement::GetFlags")
+    return 0;
+}
+static uint32_t g2h_IAchievement_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IAchievement>(t, 0, "IAchievement::GetGoal", false);
+    if (!self) return xb::bad_this(t, "IAchievement::GetGoal", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IAchievement *>(self)->GetGoal()));
+    XB_CATCH(t, "IAchievement::GetGoal")
+    return 0;
+}
+static uint32_t g2h_IAchievement_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IAchievement>(t, 0, "IAchievement::GetCount", false);
+    if (!self) return xb::bad_this(t, "IAchievement::GetCount", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IAchievement *>(self)->GetCount()));
+    XB_CATCH(t, "IAchievement::GetCount")
+    return 0;
+}
+static uint32_t g2h_IAchievement_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IAchievement>(t, 0, "IAchievement::IsAchieved", false);
+    if (!self) return xb::bad_this(t, "IAchievement::IsAchieved", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IAchievement *>(self)->IsAchieved()) ? 1u : 0u);
+    XB_CATCH(t, "IAchievement::IsAchieved")
+    return 0;
+}
+static uint32_t g2h_IAchievement_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IAchievement>(t, 0, "IAchievement::GetPointValue", false);
+    if (!self) return xb::bad_this(t, "IAchievement::GetPointValue", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IAchievement *>(self)->GetPointValue()));
+    XB_CATCH(t, "IAchievement::GetPointValue")
+    return 0;
+}
+static uint32_t g2h_IAchievement_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IAchievement>(t, 0, "IAchievement::ShouldSaveWithGame", false);
+    if (!self) return xb::bad_this(t, "IAchievement::ShouldSaveWithGame", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IAchievement *>(self)->ShouldSaveWithGame()) ? 1u : 0u);
+    XB_CATCH(t, "IAchievement::ShouldSaveWithGame")
+    return 0;
+}
+static uint32_t g2h_IAchievement_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IAchievement>(t, 0, "IAchievement::ShouldHideUntilAchieved", false);
+    if (!self) return xb::bad_this(t, "IAchievement::ShouldHideUntilAchieved", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IAchievement *>(self)->ShouldHideUntilAchieved()) ? 1u : 0u);
+    XB_CATCH(t, "IAchievement::ShouldHideUntilAchieved")
+    return 0;
+}
+static uint32_t g2h_IAchievement_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IAchievement>(t, 0, "IAchievement::ShouldShowOnHUD", false);
+    if (!self) return xb::bad_this(t, "IAchievement::ShouldShowOnHUD", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IAchievement *>(self)->ShouldShowOnHUD()) ? 1u : 0u);
+    XB_CATCH(t, "IAchievement::ShouldShowOnHUD")
+    return 0;
+}
+static uint32_t g2h_IAchievement_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IAchievement>(t, 0, "IAchievement::SetShowOnHUD", false);
+    if (!self) return xb::bad_this(t, "IAchievement::SetShowOnHUD", 4, xb::RET_NONE);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IAchievement *>(self)->SetShowOnHUD((bool)p0);
+    XB_CATCH(t, "IAchievement::SetShowOnHUD")
+    return 4;
+}
+static const xb::GuestSlot kSlots_IAchievement_0[] = {
+    {g2h_IAchievement_0_0, nullptr, "IAchievement::GetAchievementID"},
+    {g2h_IAchievement_0_1, nullptr, "IAchievement::GetName"},
+    {g2h_IAchievement_0_2, nullptr, "IAchievement::GetFlags"},
+    {g2h_IAchievement_0_3, nullptr, "IAchievement::GetGoal"},
+    {g2h_IAchievement_0_4, nullptr, "IAchievement::GetCount"},
+    {g2h_IAchievement_0_5, nullptr, "IAchievement::IsAchieved"},
+    {g2h_IAchievement_0_6, nullptr, "IAchievement::GetPointValue"},
+    {g2h_IAchievement_0_7, nullptr, "IAchievement::ShouldSaveWithGame"},
+    {g2h_IAchievement_0_8, nullptr, "IAchievement::ShouldHideUntilAchieved"},
+    {g2h_IAchievement_0_9, nullptr, "IAchievement::ShouldShowOnHUD"},
+    {g2h_IAchievement_0_10, nullptr, "IAchievement::SetShowOnHUD"},
+};
+static const xb::GuestVTable kVT_IAchievement[] = {{0, 11, kSlots_IAchievement_0}};
+struct HP_IAchievement final : public ::IAchievement, public xb::HostProxy {
+    explicit HP_IAchievement(x86b_gptr g) : xb::HostProxy(g, &IF_IAchievement) {}
+    ~HP_IAchievement() { host_proxy_destroyed(this, 0, -1); }
+    auto GetAchievementID() -> int override {
+        xb::Call c(this, 0, 0, "IAchievement::GetAchievementID", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto GetName() -> const char * override {
+        xb::Call c(this, 0, 1, "IAchievement::GetName", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (const char *)xb::gptr<const char>(r.u32);
+    }
+    auto GetFlags() -> int override {
+        xb::Call c(this, 0, 2, "IAchievement::GetFlags", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto GetGoal() -> int override {
+        xb::Call c(this, 0, 3, "IAchievement::GetGoal", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto GetCount() -> int override {
+        xb::Call c(this, 0, 4, "IAchievement::GetCount", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto IsAchieved() -> bool override {
+        xb::Call c(this, 0, 5, "IAchievement::IsAchieved", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto GetPointValue() -> int override {
+        xb::Call c(this, 0, 6, "IAchievement::GetPointValue", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto ShouldSaveWithGame() -> bool override {
+        xb::Call c(this, 0, 7, "IAchievement::ShouldSaveWithGame", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto ShouldHideUntilAchieved() -> bool override {
+        xb::Call c(this, 0, 8, "IAchievement::ShouldHideUntilAchieved", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto ShouldShowOnHUD() -> bool override {
+        xb::Call c(this, 0, 9, "IAchievement::ShouldShowOnHUD", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto SetShowOnHUD(bool a0) -> void override {
+        xb::Call c(this, 0, 10, "IAchievement::SetShowOnHUD", false);
+        c.u32(a0 ? 1u : 0u);
+        c.run(X86B_RET_NONE);
+    }
+};
+static void *make_host_IAchievement(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IAchievement(g); *base = p; return static_cast<::IAchievement *>(p); }
+static void destroy_host_IAchievement(xb::HostProxy *base) { delete static_cast<HP_IAchievement *>(base); }
+static xb::IfaceState kState_IAchievement;
+const xb::IfaceInfo IF_IAchievement = {"IAchievement", 4, 1, kVT_IAchievement, make_host_IAchievement, destroy_host_IAchievement, 0, nullptr, &kState_IAchievement};
+
+// ==== IAchievementMgr (g2h+h2g) ========================================
+static uint32_t g2h_IAchievementMgr_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IAchievementMgr>(t, 0, "IAchievementMgr::GetAchievementByIndex", false);
+    if (!self) return xb::bad_this(t, "IAchievementMgr::GetAchievementByIndex", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IAchievement *>(static_cast<const ::IAchievement *>((static_cast<::IAchievementMgr *>(self)->GetAchievementByIndex((int)p0)))), IF_IAchievement));
+    XB_CATCH(t, "IAchievementMgr::GetAchievementByIndex")
+    return 4;
+}
+static uint32_t g2h_IAchievementMgr_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IAchievementMgr>(t, 0, "IAchievementMgr::GetAchievementByID", false);
+    if (!self) return xb::bad_this(t, "IAchievementMgr::GetAchievementByID", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IAchievementMgr *>(self)->GetAchievementByID((int)p0)), XB_TYPE("CBaseAchievement")));
+    XB_CATCH(t, "IAchievementMgr::GetAchievementByID")
+    return 4;
+}
+static uint32_t g2h_IAchievementMgr_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IAchievementMgr>(t, 0, "IAchievementMgr::GetAchievementCount", false);
+    if (!self) return xb::bad_this(t, "IAchievementMgr::GetAchievementCount", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IAchievementMgr *>(self)->GetAchievementCount()));
+    XB_CATCH(t, "IAchievementMgr::GetAchievementCount")
+    return 0;
+}
+static uint32_t g2h_IAchievementMgr_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IAchievementMgr>(t, 0, "IAchievementMgr::InitializeAchievements", false);
+    if (!self) return xb::bad_this(t, "IAchievementMgr::InitializeAchievements", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IAchievementMgr *>(self)->InitializeAchievements();
+    XB_CATCH(t, "IAchievementMgr::InitializeAchievements")
+    return 0;
+}
+static uint32_t g2h_IAchievementMgr_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IAchievementMgr>(t, 0, "IAchievementMgr::AwardAchievement", false);
+    if (!self) return xb::bad_this(t, "IAchievementMgr::AwardAchievement", 4, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IAchievementMgr *>(self)->AwardAchievement((int)p0);
+    XB_CATCH(t, "IAchievementMgr::AwardAchievement")
+    return 4;
+}
+static uint32_t g2h_IAchievementMgr_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IAchievementMgr>(t, 0, "IAchievementMgr::OnMapEvent", false);
+    if (!self) return xb::bad_this(t, "IAchievementMgr::OnMapEvent", 4, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IAchievementMgr *>(self)->OnMapEvent((const char *)p0);
+    XB_CATCH(t, "IAchievementMgr::OnMapEvent")
+    return 4;
+}
+static uint32_t g2h_IAchievementMgr_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IAchievementMgr>(t, 0, "IAchievementMgr::DownloadUserData", false);
+    if (!self) return xb::bad_this(t, "IAchievementMgr::DownloadUserData", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IAchievementMgr *>(self)->DownloadUserData();
+    XB_CATCH(t, "IAchievementMgr::DownloadUserData")
+    return 0;
+}
+static uint32_t g2h_IAchievementMgr_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IAchievementMgr>(t, 0, "IAchievementMgr::EnsureGlobalStateLoaded", false);
+    if (!self) return xb::bad_this(t, "IAchievementMgr::EnsureGlobalStateLoaded", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IAchievementMgr *>(self)->EnsureGlobalStateLoaded();
+    XB_CATCH(t, "IAchievementMgr::EnsureGlobalStateLoaded")
+    return 0;
+}
+static uint32_t g2h_IAchievementMgr_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IAchievementMgr>(t, 0, "IAchievementMgr::SaveGlobalStateIfDirty", false);
+    if (!self) return xb::bad_this(t, "IAchievementMgr::SaveGlobalStateIfDirty", 4, xb::RET_NONE);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IAchievementMgr *>(self)->SaveGlobalStateIfDirty((bool)p0);
+    XB_CATCH(t, "IAchievementMgr::SaveGlobalStateIfDirty")
+    return 4;
+}
+static uint32_t g2h_IAchievementMgr_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IAchievementMgr>(t, 0, "IAchievementMgr::HasAchieved", false);
+    if (!self) return xb::bad_this(t, "IAchievementMgr::HasAchieved", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IAchievementMgr *>(self)->HasAchieved((const char *)p0)) ? 1u : 0u);
+    XB_CATCH(t, "IAchievementMgr::HasAchieved")
+    return 4;
+}
+static uint32_t g2h_IAchievementMgr_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IAchievementMgr>(t, 0, "IAchievementMgr::WereCheatsEverOn", false);
+    if (!self) return xb::bad_this(t, "IAchievementMgr::WereCheatsEverOn", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IAchievementMgr *>(self)->WereCheatsEverOn()) ? 1u : 0u);
+    XB_CATCH(t, "IAchievementMgr::WereCheatsEverOn")
+    return 0;
+}
+static const xb::GuestSlot kSlots_IAchievementMgr_0[] = {
+    {g2h_IAchievementMgr_0_0, nullptr, "IAchievementMgr::GetAchievementByIndex"},
+    {g2h_IAchievementMgr_0_1, nullptr, "IAchievementMgr::GetAchievementByID"},
+    {g2h_IAchievementMgr_0_2, nullptr, "IAchievementMgr::GetAchievementCount"},
+    {g2h_IAchievementMgr_0_3, nullptr, "IAchievementMgr::InitializeAchievements"},
+    {g2h_IAchievementMgr_0_4, nullptr, "IAchievementMgr::AwardAchievement"},
+    {g2h_IAchievementMgr_0_5, nullptr, "IAchievementMgr::OnMapEvent"},
+    {g2h_IAchievementMgr_0_6, nullptr, "IAchievementMgr::DownloadUserData"},
+    {g2h_IAchievementMgr_0_7, nullptr, "IAchievementMgr::EnsureGlobalStateLoaded"},
+    {g2h_IAchievementMgr_0_8, nullptr, "IAchievementMgr::SaveGlobalStateIfDirty"},
+    {g2h_IAchievementMgr_0_9, nullptr, "IAchievementMgr::HasAchieved"},
+    {g2h_IAchievementMgr_0_10, nullptr, "IAchievementMgr::WereCheatsEverOn"},
+};
+static const xb::GuestVTable kVT_IAchievementMgr[] = {{0, 11, kSlots_IAchievementMgr_0}};
+struct HP_IAchievementMgr final : public ::IAchievementMgr, public xb::HostProxy {
+    explicit HP_IAchievementMgr(x86b_gptr g) : xb::HostProxy(g, &IF_IAchievementMgr) {}
+    ~HP_IAchievementMgr() { host_proxy_destroyed(this, 0, -1); }
+    auto GetAchievementByIndex(int a0) -> IAchievement * override {
+        xb::Call c(this, 0, 0, "IAchievementMgr::GetAchievementByIndex", false);
+        c.u32((uint32_t)a0);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return xb::to_host<::IAchievement>(r.u32, IF_IAchievement);
+    }
+    auto GetAchievementByID(int a0) -> CBaseAchievement * override {
+        xb::Call c(this, 0, 1, "IAchievementMgr::GetAchievementByID", false);
+        c.u32((uint32_t)a0);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (CBaseAchievement *)xb::opaque_to_host(r.u32, XB_TYPE("CBaseAchievement"));
+    }
+    auto GetAchievementCount() -> int override {
+        xb::Call c(this, 0, 2, "IAchievementMgr::GetAchievementCount", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto InitializeAchievements() -> void override {
+        xb::Call c(this, 0, 3, "IAchievementMgr::InitializeAchievements", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto AwardAchievement(int a0) -> void override {
+        xb::Call c(this, 0, 4, "IAchievementMgr::AwardAchievement", false);
+        c.u32((uint32_t)a0);
+        c.run(X86B_RET_NONE);
+    }
+    auto OnMapEvent(const char * a0) -> void override {
+        xb::Call c(this, 0, 5, "IAchievementMgr::OnMapEvent", false);
+        c.ptr(c.str(a0));
+        c.run(X86B_RET_NONE);
+    }
+    auto DownloadUserData() -> void override {
+        xb::Call c(this, 0, 6, "IAchievementMgr::DownloadUserData", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto EnsureGlobalStateLoaded() -> void override {
+        xb::Call c(this, 0, 7, "IAchievementMgr::EnsureGlobalStateLoaded", false);
+        c.run(X86B_RET_NONE);
+    }
+    auto SaveGlobalStateIfDirty(bool a0) -> void override {
+        xb::Call c(this, 0, 8, "IAchievementMgr::SaveGlobalStateIfDirty", false);
+        c.u32(a0 ? 1u : 0u);
+        c.run(X86B_RET_NONE);
+    }
+    auto HasAchieved(const char * a0) -> bool override {
+        xb::Call c(this, 0, 9, "IAchievementMgr::HasAchieved", false);
+        c.ptr(c.str(a0));
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto WereCheatsEverOn() -> bool override {
+        xb::Call c(this, 0, 10, "IAchievementMgr::WereCheatsEverOn", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto CanEarnForCurrentExpansion(int a0) -> bool override {
+        return true;
+    }
+    auto CanEarnForExpansion(int a0, const char * a1) -> bool override {
+        return true;
+    }
+};
+static void *make_host_IAchievementMgr(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IAchievementMgr(g); *base = p; return static_cast<::IAchievementMgr *>(p); }
+static void destroy_host_IAchievementMgr(xb::HostProxy *base) { delete static_cast<HP_IAchievementMgr *>(base); }
+static xb::IfaceState kState_IAchievementMgr;
+const xb::IfaceInfo IF_IAchievementMgr = {"IAchievementMgr", 4, 1, kVT_IAchievementMgr, make_host_IAchievementMgr, destroy_host_IAchievementMgr, 0, nullptr, &kState_IAchievementMgr};
+
 // ==== IAsyncFileFetch (h2g) ========================================
 struct HP_IAsyncFileFetch final : public ::IAsyncFileFetch, public xb::HostProxy {
     explicit HP_IAsyncFileFetch(x86b_gptr g) : xb::HostProxy(g, &IF_IAsyncFileFetch) {}
@@ -631,13 +993,13 @@ struct HP_IBaseClientDLL final : public ::IBaseClientDLL, public xb::HostProxy {
     }
     auto InitSprite(CEngineSprite * a0, const char * a1) -> void override {
         xb::Call c(this, 0, 30, "IBaseClientDLL::InitSprite", false);
-        c.u32(xb::opaque_to_guest((const void *)a0, XB_TYPE("CEngineSprite")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("CEngineSprite")));
         c.ptr(c.str(a1));
         c.run(X86B_RET_NONE);
     }
     auto ShutdownSprite(CEngineSprite * a0) -> void override {
         xb::Call c(this, 0, 31, "IBaseClientDLL::ShutdownSprite", false);
-        c.u32(xb::opaque_to_guest((const void *)a0, XB_TYPE("CEngineSprite")));
+        c.u32(c.mirror((const void *)a0, XB_TYPE("CEngineSprite")));
         c.run(X86B_RET_NONE);
     }
     auto GetSpriteSize() const -> int override {
@@ -1130,185 +1492,5 @@ static void *make_host_ICenterPrint(x86b_gptr g, xb::HostProxy **base) { auto *p
 static void destroy_host_ICenterPrint(xb::HostProxy *base) { delete static_cast<HP_ICenterPrint *>(base); }
 static xb::IfaceState kState_ICenterPrint;
 const xb::IfaceInfo IF_ICenterPrint = {"ICenterPrint", 4, 0, nullptr, make_host_ICenterPrint, destroy_host_ICenterPrint, 0, nullptr, &kState_ICenterPrint};
-
-// ==== IClientDLLSharedAppSystems (h2g) ========================================
-struct HP_IClientDLLSharedAppSystems final : public ::IClientDLLSharedAppSystems, public xb::HostProxy {
-    explicit HP_IClientDLLSharedAppSystems(x86b_gptr g) : xb::HostProxy(g, &IF_IClientDLLSharedAppSystems) {}
-    ~HP_IClientDLLSharedAppSystems() { host_proxy_destroyed(this, 0, -1); }
-    auto Count() -> int override {
-        xb::Call c(this, 0, 0, "IClientDLLSharedAppSystems::Count", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetDllName(int a0) -> const char * override {
-        xb::Call c(this, 0, 1, "IClientDLLSharedAppSystems::GetDllName", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto GetInterfaceName(int a0) -> const char * override {
-        xb::Call c(this, 0, 2, "IClientDLLSharedAppSystems::GetInterfaceName", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-};
-static void *make_host_IClientDLLSharedAppSystems(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IClientDLLSharedAppSystems(g); *base = p; return static_cast<::IClientDLLSharedAppSystems *>(p); }
-static void destroy_host_IClientDLLSharedAppSystems(xb::HostProxy *base) { delete static_cast<HP_IClientDLLSharedAppSystems *>(base); }
-static xb::IfaceState kState_IClientDLLSharedAppSystems;
-const xb::IfaceInfo IF_IClientDLLSharedAppSystems = {"IClientDLLSharedAppSystems", 4, 0, nullptr, make_host_IClientDLLSharedAppSystems, destroy_host_IClientDLLSharedAppSystems, 0, nullptr, &kState_IClientDLLSharedAppSystems};
-
-// ==== IClientEngineTools (g2h) ========================================
-static std::atomic<uint32_t> n_u_IClientEngineTools_0_0{0};
-static const xb::UnsupportedInfo u_IClientEngineTools_0_0 = {"IClientEngineTools", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IClientEngineTools_0_0};
-static uint32_t g2h_IClientEngineTools_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEngineTools>(t, 0, "IClientEngineTools::LevelInitPreEntityAllTools", false);
-    if (!self) return xb::bad_this(t, "IClientEngineTools::LevelInitPreEntityAllTools", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IClientEngineTools *>(self)->LevelInitPreEntityAllTools();
-    XB_CATCH(t, "IClientEngineTools::LevelInitPreEntityAllTools")
-    return 0;
-}
-static uint32_t g2h_IClientEngineTools_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEngineTools>(t, 0, "IClientEngineTools::LevelInitPostEntityAllTools", false);
-    if (!self) return xb::bad_this(t, "IClientEngineTools::LevelInitPostEntityAllTools", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IClientEngineTools *>(self)->LevelInitPostEntityAllTools();
-    XB_CATCH(t, "IClientEngineTools::LevelInitPostEntityAllTools")
-    return 0;
-}
-static uint32_t g2h_IClientEngineTools_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEngineTools>(t, 0, "IClientEngineTools::LevelShutdownPreEntityAllTools", false);
-    if (!self) return xb::bad_this(t, "IClientEngineTools::LevelShutdownPreEntityAllTools", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IClientEngineTools *>(self)->LevelShutdownPreEntityAllTools();
-    XB_CATCH(t, "IClientEngineTools::LevelShutdownPreEntityAllTools")
-    return 0;
-}
-static uint32_t g2h_IClientEngineTools_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEngineTools>(t, 0, "IClientEngineTools::LevelShutdownPostEntityAllTools", false);
-    if (!self) return xb::bad_this(t, "IClientEngineTools::LevelShutdownPostEntityAllTools", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IClientEngineTools *>(self)->LevelShutdownPostEntityAllTools();
-    XB_CATCH(t, "IClientEngineTools::LevelShutdownPostEntityAllTools")
-    return 0;
-}
-static uint32_t g2h_IClientEngineTools_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEngineTools>(t, 0, "IClientEngineTools::PreRenderAllTools", false);
-    if (!self) return xb::bad_this(t, "IClientEngineTools::PreRenderAllTools", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IClientEngineTools *>(self)->PreRenderAllTools();
-    XB_CATCH(t, "IClientEngineTools::PreRenderAllTools")
-    return 0;
-}
-static uint32_t g2h_IClientEngineTools_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEngineTools>(t, 0, "IClientEngineTools::PostRenderAllTools", false);
-    if (!self) return xb::bad_this(t, "IClientEngineTools::PostRenderAllTools", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IClientEngineTools *>(self)->PostRenderAllTools();
-    XB_CATCH(t, "IClientEngineTools::PostRenderAllTools")
-    return 0;
-}
-static uint32_t g2h_IClientEngineTools_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEngineTools>(t, 0, "IClientEngineTools::PostToolMessage", false);
-    if (!self) return xb::bad_this(t, "IClientEngineTools::PostToolMessage", 8, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
-    x86b_gptr p1_g = xb::arg(t, 1);
-    ::KeyValues *p1 = xbsdk::kv_to_host(p1_g);
-    XB_TRY
-        static_cast<::IClientEngineTools *>(self)->PostToolMessage((HTOOLHANDLE)p0, p1);
-        xbsdk::kv_free_host(p1);
-    XB_CATCH(t, "IClientEngineTools::PostToolMessage")
-    return 8;
-}
-static uint32_t g2h_IClientEngineTools_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEngineTools>(t, 0, "IClientEngineTools::AdjustEngineViewport", false);
-    if (!self) return xb::bad_this(t, "IClientEngineTools::AdjustEngineViewport", 16, xb::RET_NONE);
-    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<int>(xb::arg(t, 2));
-    auto *p3 = xb::gptr<int>(xb::arg(t, 3));
-    XB_TRY
-        static_cast<::IClientEngineTools *>(self)->AdjustEngineViewport(*p0, *p1, *p2, *p3);
-    XB_CATCH(t, "IClientEngineTools::AdjustEngineViewport")
-    return 16;
-}
-static uint32_t g2h_IClientEngineTools_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEngineTools>(t, 0, "IClientEngineTools::SetupEngineView", false);
-    if (!self) return xb::bad_this(t, "IClientEngineTools::SetupEngineView", 12, xb::RET_U32);
-    auto *p0 = xb::gptr<Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<QAngle>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<float>(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IClientEngineTools *>(self)->SetupEngineView(*p0, *p1, *p2)) ? 1u : 0u);
-    XB_CATCH(t, "IClientEngineTools::SetupEngineView")
-    return 12;
-}
-static uint32_t g2h_IClientEngineTools_0_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEngineTools>(t, 0, "IClientEngineTools::SetupAudioState", false);
-    if (!self) return xb::bad_this(t, "IClientEngineTools::SetupAudioState", 4, xb::RET_U32);
-    auto *p0 = xb::gptr<AudioState_t>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IClientEngineTools *>(self)->SetupAudioState(*p0)) ? 1u : 0u);
-    XB_CATCH(t, "IClientEngineTools::SetupAudioState")
-    return 4;
-}
-static uint32_t g2h_IClientEngineTools_0_11(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEngineTools>(t, 0, "IClientEngineTools::VGui_PreRenderAllTools", false);
-    if (!self) return xb::bad_this(t, "IClientEngineTools::VGui_PreRenderAllTools", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IClientEngineTools *>(self)->VGui_PreRenderAllTools((int)p0);
-    XB_CATCH(t, "IClientEngineTools::VGui_PreRenderAllTools")
-    return 4;
-}
-static uint32_t g2h_IClientEngineTools_0_12(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEngineTools>(t, 0, "IClientEngineTools::VGui_PostRenderAllTools", false);
-    if (!self) return xb::bad_this(t, "IClientEngineTools::VGui_PostRenderAllTools", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IClientEngineTools *>(self)->VGui_PostRenderAllTools((int)p0);
-    XB_CATCH(t, "IClientEngineTools::VGui_PostRenderAllTools")
-    return 4;
-}
-static uint32_t g2h_IClientEngineTools_0_13(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEngineTools>(t, 0, "IClientEngineTools::IsThirdPersonCamera", false);
-    if (!self) return xb::bad_this(t, "IClientEngineTools::IsThirdPersonCamera", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IClientEngineTools *>(self)->IsThirdPersonCamera()) ? 1u : 0u);
-    XB_CATCH(t, "IClientEngineTools::IsThirdPersonCamera")
-    return 0;
-}
-static uint32_t g2h_IClientEngineTools_0_14(x86b_thread *t, void *) {
-    auto *self = xb::self<::IClientEngineTools>(t, 0, "IClientEngineTools::InToolMode", false);
-    if (!self) return xb::bad_this(t, "IClientEngineTools::InToolMode", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IClientEngineTools *>(self)->InToolMode()) ? 1u : 0u);
-    XB_CATCH(t, "IClientEngineTools::InToolMode")
-    return 0;
-}
-static const xb::GuestSlot kSlots_IClientEngineTools_0[] = {
-    {xb::g2h_unsupported, &u_IClientEngineTools_0_0, "IClientEngineTools::~"},
-    {g2h_IClientEngineTools_0_1, nullptr, "IClientEngineTools::LevelInitPreEntityAllTools"},
-    {g2h_IClientEngineTools_0_2, nullptr, "IClientEngineTools::LevelInitPostEntityAllTools"},
-    {g2h_IClientEngineTools_0_3, nullptr, "IClientEngineTools::LevelShutdownPreEntityAllTools"},
-    {g2h_IClientEngineTools_0_4, nullptr, "IClientEngineTools::LevelShutdownPostEntityAllTools"},
-    {g2h_IClientEngineTools_0_5, nullptr, "IClientEngineTools::PreRenderAllTools"},
-    {g2h_IClientEngineTools_0_6, nullptr, "IClientEngineTools::PostRenderAllTools"},
-    {g2h_IClientEngineTools_0_7, nullptr, "IClientEngineTools::PostToolMessage"},
-    {g2h_IClientEngineTools_0_8, nullptr, "IClientEngineTools::AdjustEngineViewport"},
-    {g2h_IClientEngineTools_0_9, nullptr, "IClientEngineTools::SetupEngineView"},
-    {g2h_IClientEngineTools_0_10, nullptr, "IClientEngineTools::SetupAudioState"},
-    {g2h_IClientEngineTools_0_11, nullptr, "IClientEngineTools::VGui_PreRenderAllTools"},
-    {g2h_IClientEngineTools_0_12, nullptr, "IClientEngineTools::VGui_PostRenderAllTools"},
-    {g2h_IClientEngineTools_0_13, nullptr, "IClientEngineTools::IsThirdPersonCamera"},
-    {g2h_IClientEngineTools_0_14, nullptr, "IClientEngineTools::InToolMode"},
-};
-static const xb::GuestVTable kVT_IClientEngineTools[] = {{0, 15, kSlots_IClientEngineTools_0}};
-static xb::IfaceState kState_IClientEngineTools;
-const xb::IfaceInfo IF_IClientEngineTools = {"IClientEngineTools", 4, 1, kVT_IClientEngineTools, nullptr, nullptr, 0, nullptr, &kState_IClientEngineTools};
 
 } // namespace xbgen

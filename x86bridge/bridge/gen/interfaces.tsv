@@ -76,6 +76,7 @@ ICenterPrint                    h2g   VCENTERPRINT002                           
 IClientLeafSystemEngine         h2g   ClientLeafSystem002                               C
 IClientVirtualReality           h2g   ClientVirtualReality001                           C
 IClientDLLSharedAppSystems      h2g   VClientDllSharedAppSystems001                     C
+IAchievementMgr                 h2g   -                                                 C,S
 IGameClientExports              h2g   GameClientExports001                              C
 IClientTools                    h2g   VCLIENTTOOLS001                                   C
 IMaterialProxy                  h2g   *_IMaterialProxy003                               C

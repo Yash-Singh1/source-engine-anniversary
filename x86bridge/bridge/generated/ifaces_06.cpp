@@ -14,6 +14,515 @@
 
 namespace xbgen {
 
+// ==== INetworkStringTableContainer (g2h) ========================================
+static std::atomic<uint32_t> n_u_INetworkStringTableContainer_0_0{0};
+static const xb::UnsupportedInfo u_INetworkStringTableContainer_0_0 = {"INetworkStringTableContainer", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_INetworkStringTableContainer_0_0};
+static uint32_t g2h_INetworkStringTableContainer_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetworkStringTableContainer>(t, 0, "INetworkStringTableContainer::CreateStringTable", false);
+    if (!self) return xb::bad_this(t, "INetworkStringTableContainer::CreateStringTable", 16, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    auto p3 = (int32_t)(xb::arg(t, 3));
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::INetworkStringTable *>(static_cast<const ::INetworkStringTable *>((static_cast<::INetworkStringTableContainer *>(self)->CreateStringTable((const char *)p0, (int)p1, (int)p2, (int)p3)))), IF_INetworkStringTable));
+    XB_CATCH(t, "INetworkStringTableContainer::CreateStringTable")
+    return 16;
+}
+static uint32_t g2h_INetworkStringTableContainer_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetworkStringTableContainer>(t, 0, "INetworkStringTableContainer::RemoveAllTables", false);
+    if (!self) return xb::bad_this(t, "INetworkStringTableContainer::RemoveAllTables", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::INetworkStringTableContainer *>(self)->RemoveAllTables();
+    XB_CATCH(t, "INetworkStringTableContainer::RemoveAllTables")
+    return 0;
+}
+static uint32_t g2h_INetworkStringTableContainer_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetworkStringTableContainer>(t, 0, "INetworkStringTableContainer::FindTable", false);
+    if (!self) return xb::bad_this(t, "INetworkStringTableContainer::FindTable", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::INetworkStringTable *>(static_cast<const ::INetworkStringTable *>((static_cast<::INetworkStringTableContainer *>(self)->FindTable((const char *)p0)))), IF_INetworkStringTable));
+    XB_CATCH(t, "INetworkStringTableContainer::FindTable")
+    return 4;
+}
+static uint32_t g2h_INetworkStringTableContainer_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetworkStringTableContainer>(t, 0, "INetworkStringTableContainer::GetTable", false);
+    if (!self) return xb::bad_this(t, "INetworkStringTableContainer::GetTable", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::INetworkStringTable *>(static_cast<const ::INetworkStringTable *>((static_cast<::INetworkStringTableContainer *>(self)->GetTable((TABLEID)p0)))), IF_INetworkStringTable));
+    XB_CATCH(t, "INetworkStringTableContainer::GetTable")
+    return 4;
+}
+static uint32_t g2h_INetworkStringTableContainer_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetworkStringTableContainer>(t, 0, "INetworkStringTableContainer::GetNumTables", false);
+    if (!self) return xb::bad_this(t, "INetworkStringTableContainer::GetNumTables", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::INetworkStringTableContainer *>(self)->GetNumTables()));
+    XB_CATCH(t, "INetworkStringTableContainer::GetNumTables")
+    return 0;
+}
+static uint32_t g2h_INetworkStringTableContainer_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetworkStringTableContainer>(t, 0, "INetworkStringTableContainer::CreateStringTableEx", false);
+    if (!self) return xb::bad_this(t, "INetworkStringTableContainer::CreateStringTableEx", 20, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    auto p3 = (int32_t)(xb::arg(t, 3));
+    auto p4 = ((xb::arg(t, 4)) & 0xff) != 0;
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::INetworkStringTable *>(static_cast<const ::INetworkStringTable *>((static_cast<::INetworkStringTableContainer *>(self)->CreateStringTableEx((const char *)p0, (int)p1, (int)p2, (int)p3, (bool)p4)))), IF_INetworkStringTable));
+    XB_CATCH(t, "INetworkStringTableContainer::CreateStringTableEx")
+    return 20;
+}
+static uint32_t g2h_INetworkStringTableContainer_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetworkStringTableContainer>(t, 0, "INetworkStringTableContainer::SetAllowClientSideAddString", false);
+    if (!self) return xb::bad_this(t, "INetworkStringTableContainer::SetAllowClientSideAddString", 8, xb::RET_NONE);
+    auto *p0 = xb::to_host<::INetworkStringTable>(xb::arg(t, 0), IF_INetworkStringTable);
+    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::INetworkStringTableContainer *>(self)->SetAllowClientSideAddString(p0, (bool)p1);
+    XB_CATCH(t, "INetworkStringTableContainer::SetAllowClientSideAddString")
+    return 8;
+}
+static const xb::GuestSlot kSlots_INetworkStringTableContainer_0[] = {
+    {xb::g2h_unsupported, &u_INetworkStringTableContainer_0_0, "INetworkStringTableContainer::~"},
+    {g2h_INetworkStringTableContainer_0_1, nullptr, "INetworkStringTableContainer::CreateStringTable"},
+    {g2h_INetworkStringTableContainer_0_2, nullptr, "INetworkStringTableContainer::RemoveAllTables"},
+    {g2h_INetworkStringTableContainer_0_3, nullptr, "INetworkStringTableContainer::FindTable"},
+    {g2h_INetworkStringTableContainer_0_4, nullptr, "INetworkStringTableContainer::GetTable"},
+    {g2h_INetworkStringTableContainer_0_5, nullptr, "INetworkStringTableContainer::GetNumTables"},
+    {g2h_INetworkStringTableContainer_0_6, nullptr, "INetworkStringTableContainer::CreateStringTableEx"},
+    {g2h_INetworkStringTableContainer_0_7, nullptr, "INetworkStringTableContainer::SetAllowClientSideAddString"},
+};
+static const xb::GuestVTable kVT_INetworkStringTableContainer[] = {{0, 8, kSlots_INetworkStringTableContainer_0}};
+static xb::IfaceState kState_INetworkStringTableContainer;
+const xb::IfaceInfo IF_INetworkStringTableContainer = {"INetworkStringTableContainer", 4, 1, kVT_INetworkStringTableContainer, nullptr, nullptr, 0, nullptr, &kState_INetworkStringTableContainer};
+
+// ==== IP4 (g2h) ========================================
+static uint32_t g2h_IP4_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::Connect", false);
+    if (!self) return xb::bad_this(t, "IP4::Connect", 4, xb::RET_U32);
+    auto p0 = (CreateInterfaceFn)xb::factory_to_host(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IAppSystem *>(self)->Connect(p0)) ? 1u : 0u);
+    XB_CATCH(t, "IP4::Connect")
+    return 4;
+}
+static uint32_t g2h_IP4_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::Disconnect", false);
+    if (!self) return xb::bad_this(t, "IP4::Disconnect", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IAppSystem *>(self)->Disconnect();
+    XB_CATCH(t, "IP4::Disconnect")
+    return 0;
+}
+static uint32_t g2h_IP4_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::QueryInterface", false);
+    if (!self) return xb::bad_this(t, "IP4::QueryInterface", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::wrap_native_by_name(p0, (void *)(static_cast<::IAppSystem *>(self)->QueryInterface((const char *)p0))));
+    XB_CATCH(t, "IP4::QueryInterface")
+    return 4;
+}
+static uint32_t g2h_IP4_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::Init", false);
+    if (!self) return xb::bad_this(t, "IP4::Init", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IAppSystem *>(self)->Init()));
+    XB_CATCH(t, "IP4::Init")
+    return 0;
+}
+static uint32_t g2h_IP4_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::Shutdown", false);
+    if (!self) return xb::bad_this(t, "IP4::Shutdown", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IAppSystem *>(self)->Shutdown();
+    XB_CATCH(t, "IP4::Shutdown")
+    return 0;
+}
+static uint32_t g2h_IP4_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::GetActiveClient", false);
+    if (!self) return xb::bad_this(t, "IP4::GetActiveClient", 0, xb::RET_U32);
+    XB_TRY
+        { P4Client_t &r_ = static_cast<::IP4 *>(self)->GetActiveClient(); x86b_gptr g_ = x86b_guest(&r_); xb::ret_u32(t, g_ ? g_ : xb::ret_slot(&r_, sizeof(r_))); }
+    XB_CATCH(t, "IP4::GetActiveClient")
+    return 0;
+}
+static uint32_t g2h_IP4_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::SetActiveClient", false);
+    if (!self) return xb::bad_this(t, "IP4::SetActiveClient", 4, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IP4 *>(self)->SetActiveClient((const char *)p0);
+    XB_CATCH(t, "IP4::SetActiveClient")
+    return 4;
+}
+static uint32_t g2h_IP4_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::RefreshActiveClient", false);
+    if (!self) return xb::bad_this(t, "IP4::RefreshActiveClient", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IP4 *>(self)->RefreshActiveClient();
+    XB_CATCH(t, "IP4::RefreshActiveClient")
+    return 0;
+}
+static uint32_t g2h_IP4_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::GetDepotFilePath", false);
+    if (!self) return xb::bad_this(t, "IP4::GetDepotFilePath", 12, xb::RET_NONE);
+    auto *p0 = xb::gptr<char>(xb::arg(t, 0));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::IP4 *>(self)->GetDepotFilePath(p0, (const char *)p1, (int)p2);
+    XB_CATCH(t, "IP4::GetDepotFilePath")
+    return 12;
+}
+static uint32_t g2h_IP4_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::GetClientFilePath", false);
+    if (!self) return xb::bad_this(t, "IP4::GetClientFilePath", 12, xb::RET_NONE);
+    auto *p0 = xb::gptr<char>(xb::arg(t, 0));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::IP4 *>(self)->GetClientFilePath(p0, (const char *)p1, (int)p2);
+    XB_CATCH(t, "IP4::GetClientFilePath")
+    return 12;
+}
+static uint32_t g2h_IP4_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::GetLocalFilePath", false);
+    if (!self) return xb::bad_this(t, "IP4::GetLocalFilePath", 12, xb::RET_NONE);
+    auto *p0 = xb::gptr<char>(xb::arg(t, 0));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::IP4 *>(self)->GetLocalFilePath(p0, (const char *)p1, (int)p2);
+    XB_CATCH(t, "IP4::GetLocalFilePath")
+    return 12;
+}
+static std::atomic<uint32_t> n_u_IP4_0_11{0};
+static const xb::UnsupportedInfo u_IP4_0_11 = {"IP4", "GetFileList", "return CUtlVector<P4File_t> &: uninstantiated template CUtlVector<P4File_t>", 11, 4, xb::RET_U32, false, &n_u_IP4_0_11};
+static std::atomic<uint32_t> n_u_IP4_0_12{0};
+static const xb::UnsupportedInfo u_IP4_0_12 = {"IP4", "GetOpenedFileList", "param 1 fileList (CUtlVector<P4File_t> &): uninstantiated template CUtlVector<P4File_t>", 12, 8, xb::RET_NONE, false, &n_u_IP4_0_12};
+static std::atomic<uint32_t> n_u_IP4_0_13{0};
+static const xb::UnsupportedInfo u_IP4_0_13 = {"IP4", "GetOpenedFileList", "param 0 fileList (CUtlVector<P4File_t> &): uninstantiated template CUtlVector<P4File_t>", 13, 4, xb::RET_NONE, false, &n_u_IP4_0_13};
+static std::atomic<uint32_t> n_u_IP4_0_14{0};
+static const xb::UnsupportedInfo u_IP4_0_14 = {"IP4", "GetOpenedFileListInPath", "param 1 fileList (CUtlVector<P4File_t> &): uninstantiated template CUtlVector<P4File_t>", 14, 8, xb::RET_NONE, false, &n_u_IP4_0_14};
+static std::atomic<uint32_t> n_u_IP4_0_15{0};
+static const xb::UnsupportedInfo u_IP4_0_15 = {"IP4", "GetRevisionList", "return CUtlVector<P4Revision_t> &: uninstantiated template CUtlVector<P4Revision_t>", 15, 8, xb::RET_U32, false, &n_u_IP4_0_15};
+static std::atomic<uint32_t> n_u_IP4_0_16{0};
+static const xb::UnsupportedInfo u_IP4_0_16 = {"IP4", "GetClientList", "return CUtlVector<P4Client_t> &: uninstantiated template CUtlVector<P4Client_t>", 16, 0, xb::RET_U32, false, &n_u_IP4_0_16};
+static uint32_t g2h_IP4_0_17(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::RemovePathFromActiveClientspec", false);
+    if (!self) return xb::bad_this(t, "IP4::RemovePathFromActiveClientspec", 4, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IP4 *>(self)->RemovePathFromActiveClientspec((const char *)p0);
+    XB_CATCH(t, "IP4::RemovePathFromActiveClientspec")
+    return 4;
+}
+static uint32_t g2h_IP4_0_18(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::OpenFileForAdd", false);
+    if (!self) return xb::bad_this(t, "IP4::OpenFileForAdd", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IP4 *>(self)->OpenFileForAdd((const char *)p0)) ? 1u : 0u);
+    XB_CATCH(t, "IP4::OpenFileForAdd")
+    return 4;
+}
+static uint32_t g2h_IP4_0_19(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::OpenFileForEdit", false);
+    if (!self) return xb::bad_this(t, "IP4::OpenFileForEdit", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IP4 *>(self)->OpenFileForEdit((const char *)p0)) ? 1u : 0u);
+    XB_CATCH(t, "IP4::OpenFileForEdit")
+    return 4;
+}
+static uint32_t g2h_IP4_0_20(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::OpenFileForDelete", false);
+    if (!self) return xb::bad_this(t, "IP4::OpenFileForDelete", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IP4 *>(self)->OpenFileForDelete((const char *)p0)) ? 1u : 0u);
+    XB_CATCH(t, "IP4::OpenFileForDelete")
+    return 4;
+}
+static uint32_t g2h_IP4_0_21(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::SubmitFile", false);
+    if (!self) return xb::bad_this(t, "IP4::SubmitFile", 8, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IP4 *>(self)->SubmitFile((const char *)p0, (const char *)p1)) ? 1u : 0u);
+    XB_CATCH(t, "IP4::SubmitFile")
+    return 8;
+}
+static uint32_t g2h_IP4_0_22(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::RevertFile", false);
+    if (!self) return xb::bad_this(t, "IP4::RevertFile", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IP4 *>(self)->RevertFile((const char *)p0)) ? 1u : 0u);
+    XB_CATCH(t, "IP4::RevertFile")
+    return 4;
+}
+static uint32_t g2h_IP4_0_23(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::OpenFilesForAdd", false);
+    if (!self) return xb::bad_this(t, "IP4::OpenFilesForAdd", 8, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
+    size_t p1_n = p1_g ? (size_t)1 : 0;
+    xb::Temp<xb_id<const char *>> p1(p1_n);
+    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = (xb_id<const char *>)xb::gptr<const char>(p1_g[i_]);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IP4 *>(self)->OpenFilesForAdd((int)p0, (p1_g ? p1.data() : nullptr))) ? 1u : 0u);
+    XB_CATCH(t, "IP4::OpenFilesForAdd")
+    return 8;
+}
+static uint32_t g2h_IP4_0_24(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::OpenFilesForEdit", false);
+    if (!self) return xb::bad_this(t, "IP4::OpenFilesForEdit", 8, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
+    size_t p1_n = p1_g ? (size_t)1 : 0;
+    xb::Temp<xb_id<const char *>> p1(p1_n);
+    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = (xb_id<const char *>)xb::gptr<const char>(p1_g[i_]);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IP4 *>(self)->OpenFilesForEdit((int)p0, (p1_g ? p1.data() : nullptr))) ? 1u : 0u);
+    XB_CATCH(t, "IP4::OpenFilesForEdit")
+    return 8;
+}
+static uint32_t g2h_IP4_0_25(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::OpenFilesForDelete", false);
+    if (!self) return xb::bad_this(t, "IP4::OpenFilesForDelete", 8, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
+    size_t p1_n = p1_g ? (size_t)1 : 0;
+    xb::Temp<xb_id<const char *>> p1(p1_n);
+    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = (xb_id<const char *>)xb::gptr<const char>(p1_g[i_]);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IP4 *>(self)->OpenFilesForDelete((int)p0, (p1_g ? p1.data() : nullptr))) ? 1u : 0u);
+    XB_CATCH(t, "IP4::OpenFilesForDelete")
+    return 8;
+}
+static uint32_t g2h_IP4_0_26(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::SubmitFiles", false);
+    if (!self) return xb::bad_this(t, "IP4::SubmitFiles", 12, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
+    size_t p1_n = p1_g ? (size_t)1 : 0;
+    xb::Temp<xb_id<const char *>> p1(p1_n);
+    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = (xb_id<const char *>)xb::gptr<const char>(p1_g[i_]);
+    const char *p2 = xb::gptr<const char>(xb::arg(t, 2));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IP4 *>(self)->SubmitFiles((int)p0, (p1_g ? p1.data() : nullptr), (const char *)p2)) ? 1u : 0u);
+    XB_CATCH(t, "IP4::SubmitFiles")
+    return 12;
+}
+static uint32_t g2h_IP4_0_27(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::RevertFiles", false);
+    if (!self) return xb::bad_this(t, "IP4::RevertFiles", 8, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
+    size_t p1_n = p1_g ? (size_t)1 : 0;
+    xb::Temp<xb_id<const char *>> p1(p1_n);
+    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = (xb_id<const char *>)xb::gptr<const char>(p1_g[i_]);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IP4 *>(self)->RevertFiles((int)p0, (p1_g ? p1.data() : nullptr))) ? 1u : 0u);
+    XB_CATCH(t, "IP4::RevertFiles")
+    return 8;
+}
+static uint32_t g2h_IP4_0_28(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::IsFileInPerforce", false);
+    if (!self) return xb::bad_this(t, "IP4::IsFileInPerforce", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IP4 *>(self)->IsFileInPerforce((const char *)p0)) ? 1u : 0u);
+    XB_CATCH(t, "IP4::IsFileInPerforce")
+    return 4;
+}
+static uint32_t g2h_IP4_0_29(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::GetFileState", false);
+    if (!self) return xb::bad_this(t, "IP4::GetFileState", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IP4 *>(self)->GetFileState((const char *)p0)));
+    XB_CATCH(t, "IP4::GetFileState")
+    return 4;
+}
+static uint32_t g2h_IP4_0_30(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::GetDepotRoot", false);
+    if (!self) return xb::bad_this(t, "IP4::GetDepotRoot", 0, xb::RET_U32);
+    XB_TRY
+        { const char *r_ = static_cast<::IP4 *>(self)->GetDepotRoot(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "IP4::GetDepotRoot")
+    return 0;
+}
+static uint32_t g2h_IP4_0_31(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::GetDepotRootLength", false);
+    if (!self) return xb::bad_this(t, "IP4::GetDepotRootLength", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IP4 *>(self)->GetDepotRootLength()));
+    XB_CATCH(t, "IP4::GetDepotRootLength")
+    return 0;
+}
+static uint32_t g2h_IP4_0_32(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::GetLocalRoot", false);
+    if (!self) return xb::bad_this(t, "IP4::GetLocalRoot", 0, xb::RET_U32);
+    XB_TRY
+        { const char *r_ = static_cast<::IP4 *>(self)->GetLocalRoot(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "IP4::GetLocalRoot")
+    return 0;
+}
+static uint32_t g2h_IP4_0_33(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::GetLocalRootLength", false);
+    if (!self) return xb::bad_this(t, "IP4::GetLocalRootLength", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IP4 *>(self)->GetLocalRootLength()));
+    XB_CATCH(t, "IP4::GetLocalRootLength")
+    return 0;
+}
+static uint32_t g2h_IP4_0_34(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::String", false);
+    if (!self) return xb::bad_this(t, "IP4::String", 4, xb::RET_U32);
+    auto p0 = xb::load<CUtlSymbol>(xb::arg_addr(t, 0));
+    XB_TRY
+        { const char *r_ = static_cast<::IP4 *>(self)->String(p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "IP4::String")
+    return 4;
+}
+static uint32_t g2h_IP4_0_35(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::GetClientSpecForFile", false);
+    if (!self) return xb::bad_this(t, "IP4::GetClientSpecForFile", 12, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<char>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IP4 *>(self)->GetClientSpecForFile((const char *)p0, p1, (int)p2)) ? 1u : 0u);
+    XB_CATCH(t, "IP4::GetClientSpecForFile")
+    return 12;
+}
+static uint32_t g2h_IP4_0_36(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::GetClientSpecForDirectory", false);
+    if (!self) return xb::bad_this(t, "IP4::GetClientSpecForDirectory", 12, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<char>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IP4 *>(self)->GetClientSpecForDirectory((const char *)p0, p1, (int)p2)) ? 1u : 0u);
+    XB_CATCH(t, "IP4::GetClientSpecForDirectory")
+    return 12;
+}
+static uint32_t g2h_IP4_0_37(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::GetClientSpecForPath", false);
+    if (!self) return xb::bad_this(t, "IP4::GetClientSpecForPath", 12, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<char>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IP4 *>(self)->GetClientSpecForPath((const char *)p0, p1, (int)p2)) ? 1u : 0u);
+    XB_CATCH(t, "IP4::GetClientSpecForPath")
+    return 12;
+}
+static uint32_t g2h_IP4_0_38(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::OpenFileInP4Win", false);
+    if (!self) return xb::bad_this(t, "IP4::OpenFileInP4Win", 4, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IP4 *>(self)->OpenFileInP4Win((const char *)p0);
+    XB_CATCH(t, "IP4::OpenFileInP4Win")
+    return 4;
+}
+static uint32_t g2h_IP4_0_39(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::IsConnectedToServer", false);
+    if (!self) return xb::bad_this(t, "IP4::IsConnectedToServer", 4, xb::RET_U32);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IP4 *>(self)->IsConnectedToServer((bool)p0)) ? 1u : 0u);
+    XB_CATCH(t, "IP4::IsConnectedToServer")
+    return 4;
+}
+static uint32_t g2h_IP4_0_40(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::GetFileInfo", false);
+    if (!self) return xb::bad_this(t, "IP4::GetFileInfo", 8, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<P4File_t>(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IP4 *>(self)->GetFileInfo((const char *)p0, p1)) ? 1u : 0u);
+    XB_CATCH(t, "IP4::GetFileInfo")
+    return 8;
+}
+static std::atomic<uint32_t> n_u_IP4_0_41{0};
+static const xb::UnsupportedInfo u_IP4_0_41 = {"IP4", "GetFileListUsingClientSpec", "return CUtlVector<P4File_t> &: uninstantiated template CUtlVector<P4File_t>", 41, 8, xb::RET_U32, false, &n_u_IP4_0_41};
+static uint32_t g2h_IP4_0_42(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::GetLastError", false);
+    if (!self) return xb::bad_this(t, "IP4::GetLastError", 0, xb::RET_U32);
+    XB_TRY
+        { const char *r_ = static_cast<::IP4 *>(self)->GetLastError(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "IP4::GetLastError")
+    return 0;
+}
+static uint32_t g2h_IP4_0_43(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::SetOpenFileChangeList", false);
+    if (!self) return xb::bad_this(t, "IP4::SetOpenFileChangeList", 4, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IP4 *>(self)->SetOpenFileChangeList((const char *)p0);
+    XB_CATCH(t, "IP4::SetOpenFileChangeList")
+    return 4;
+}
+static const xb::GuestSlot kSlots_IP4_0[] = {
+    {g2h_IP4_0_0, nullptr, "IP4::Connect"},
+    {g2h_IP4_0_1, nullptr, "IP4::Disconnect"},
+    {g2h_IP4_0_2, nullptr, "IP4::QueryInterface"},
+    {g2h_IP4_0_3, nullptr, "IP4::Init"},
+    {g2h_IP4_0_4, nullptr, "IP4::Shutdown"},
+    {g2h_IP4_0_5, nullptr, "IP4::GetActiveClient"},
+    {g2h_IP4_0_6, nullptr, "IP4::SetActiveClient"},
+    {g2h_IP4_0_7, nullptr, "IP4::RefreshActiveClient"},
+    {g2h_IP4_0_8, nullptr, "IP4::GetDepotFilePath"},
+    {g2h_IP4_0_9, nullptr, "IP4::GetClientFilePath"},
+    {g2h_IP4_0_10, nullptr, "IP4::GetLocalFilePath"},
+    {xb::g2h_unsupported, &u_IP4_0_11, "IP4::GetFileList"},
+    {xb::g2h_unsupported, &u_IP4_0_12, "IP4::GetOpenedFileList"},
+    {xb::g2h_unsupported, &u_IP4_0_13, "IP4::GetOpenedFileList"},
+    {xb::g2h_unsupported, &u_IP4_0_14, "IP4::GetOpenedFileListInPath"},
+    {xb::g2h_unsupported, &u_IP4_0_15, "IP4::GetRevisionList"},
+    {xb::g2h_unsupported, &u_IP4_0_16, "IP4::GetClientList"},
+    {g2h_IP4_0_17, nullptr, "IP4::RemovePathFromActiveClientspec"},
+    {g2h_IP4_0_18, nullptr, "IP4::OpenFileForAdd"},
+    {g2h_IP4_0_19, nullptr, "IP4::OpenFileForEdit"},
+    {g2h_IP4_0_20, nullptr, "IP4::OpenFileForDelete"},
+    {g2h_IP4_0_21, nullptr, "IP4::SubmitFile"},
+    {g2h_IP4_0_22, nullptr, "IP4::RevertFile"},
+    {g2h_IP4_0_23, nullptr, "IP4::OpenFilesForAdd"},
+    {g2h_IP4_0_24, nullptr, "IP4::OpenFilesForEdit"},
+    {g2h_IP4_0_25, nullptr, "IP4::OpenFilesForDelete"},
+    {g2h_IP4_0_26, nullptr, "IP4::SubmitFiles"},
+    {g2h_IP4_0_27, nullptr, "IP4::RevertFiles"},
+    {g2h_IP4_0_28, nullptr, "IP4::IsFileInPerforce"},
+    {g2h_IP4_0_29, nullptr, "IP4::GetFileState"},
+    {g2h_IP4_0_30, nullptr, "IP4::GetDepotRoot"},
+    {g2h_IP4_0_31, nullptr, "IP4::GetDepotRootLength"},
+    {g2h_IP4_0_32, nullptr, "IP4::GetLocalRoot"},
+    {g2h_IP4_0_33, nullptr, "IP4::GetLocalRootLength"},
+    {g2h_IP4_0_34, nullptr, "IP4::String"},
+    {g2h_IP4_0_35, nullptr, "IP4::GetClientSpecForFile"},
+    {g2h_IP4_0_36, nullptr, "IP4::GetClientSpecForDirectory"},
+    {g2h_IP4_0_37, nullptr, "IP4::GetClientSpecForPath"},
+    {g2h_IP4_0_38, nullptr, "IP4::OpenFileInP4Win"},
+    {g2h_IP4_0_39, nullptr, "IP4::IsConnectedToServer"},
+    {g2h_IP4_0_40, nullptr, "IP4::GetFileInfo"},
+    {xb::g2h_unsupported, &u_IP4_0_41, "IP4::GetFileListUsingClientSpec"},
+    {g2h_IP4_0_42, nullptr, "IP4::GetLastError"},
+    {g2h_IP4_0_43, nullptr, "IP4::SetOpenFileChangeList"},
+};
+static const xb::GuestVTable kVT_IP4[] = {{0, 44, kSlots_IP4_0}};
+static xb::IfaceState kState_IP4;
+const xb::IfaceInfo IF_IP4 = {"IP4", 4, 1, kVT_IP4, nullptr, nullptr, 0, nullptr, &kState_IP4};
+
 // ==== IPVSNotify (g2h+h2g) ========================================
 static uint32_t g2h_IPVSNotify_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IPVSNotify>(t, 0, "IPVSNotify::OnPVSStatusChanged", false);
@@ -308,7 +817,7 @@ static uint32_t g2h_IPhysicsCollision_0_9(x86b_thread *t, void *) {
     auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
     auto p2 = (int32_t)(xb::arg(t, 2));
     uint32_t *p3_g = xb::gptr<uint32_t>(xb::arg(t, 3));
-    size_t p3_n = p3_g ? (size_t)1 : 0;
+    size_t p3_n = p3_g ? (size_t)(((int32_t)xb::arg(t, 2)) > 2 ? ((int32_t)xb::arg(t, 2)) - 2 : 0) : 0;
     xb::Temp<xb_id<CPhysConvex *>> p3(p3_n);
     for (size_t i_ = 0; i_ < p3_n; ++i_) p3[i_] = nullptr;
     XB_TRY
@@ -537,7 +1046,7 @@ static uint32_t g2h_IPhysicsCollision_0_30(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "IPhysicsCollision::GetConvexesUsedInCollideable", 12, xb::RET_U32);
     auto p0 = (const CPhysCollide *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("CPhysCollide"));
     uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
-    size_t p1_n = p1_g ? (size_t)1 : 0;
+    size_t p1_n = p1_g ? (size_t)((int32_t)xb::arg(t, 2)) : 0;
     xb::Temp<xb_id<CPhysConvex *>> p1(p1_n);
     for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = nullptr;
     auto p2 = (int32_t)(xb::arg(t, 2));
@@ -1454,137 +1963,5 @@ static void *make_host_IPhysicsConstraint(x86b_gptr g, xb::HostProxy **base) { a
 static void destroy_host_IPhysicsConstraint(xb::HostProxy *base) { delete static_cast<HP_IPhysicsConstraint *>(base); }
 static xb::IfaceState kState_IPhysicsConstraint;
 const xb::IfaceInfo IF_IPhysicsConstraint = {"IPhysicsConstraint", 4, 1, kVT_IPhysicsConstraint, make_host_IPhysicsConstraint, destroy_host_IPhysicsConstraint, 0, nullptr, &kState_IPhysicsConstraint};
-
-// ==== IPhysicsConstraintEvent (g2h+h2g) ========================================
-static uint32_t g2h_IPhysicsConstraintEvent_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsConstraintEvent>(t, 0, "IPhysicsConstraintEvent::ConstraintBroken", false);
-    if (!self) return xb::bad_this(t, "IPhysicsConstraintEvent::ConstraintBroken", 4, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IPhysicsConstraint>(xb::arg(t, 0), IF_IPhysicsConstraint);
-    XB_TRY
-        static_cast<::IPhysicsConstraintEvent *>(self)->ConstraintBroken(p0);
-    XB_CATCH(t, "IPhysicsConstraintEvent::ConstraintBroken")
-    return 4;
-}
-static const xb::GuestSlot kSlots_IPhysicsConstraintEvent_0[] = {
-    {g2h_IPhysicsConstraintEvent_0_0, nullptr, "IPhysicsConstraintEvent::ConstraintBroken"},
-};
-static const xb::GuestVTable kVT_IPhysicsConstraintEvent[] = {{0, 1, kSlots_IPhysicsConstraintEvent_0}};
-struct HP_IPhysicsConstraintEvent final : public ::IPhysicsConstraintEvent, public xb::HostProxy {
-    explicit HP_IPhysicsConstraintEvent(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsConstraintEvent) {}
-    ~HP_IPhysicsConstraintEvent() { host_proxy_destroyed(this, 0, -1); }
-    auto ConstraintBroken(IPhysicsConstraint * a0) -> void override {
-        xb::Call c(this, 0, 0, "IPhysicsConstraintEvent::ConstraintBroken", false);
-        c.u32(xb::to_guest(const_cast<::IPhysicsConstraint *>(static_cast<const ::IPhysicsConstraint *>(a0)), IF_IPhysicsConstraint));
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IPhysicsConstraintEvent(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IPhysicsConstraintEvent(g); *base = p; return static_cast<::IPhysicsConstraintEvent *>(p); }
-static void destroy_host_IPhysicsConstraintEvent(xb::HostProxy *base) { delete static_cast<HP_IPhysicsConstraintEvent *>(base); }
-static xb::IfaceState kState_IPhysicsConstraintEvent;
-const xb::IfaceInfo IF_IPhysicsConstraintEvent = {"IPhysicsConstraintEvent", 4, 1, kVT_IPhysicsConstraintEvent, make_host_IPhysicsConstraintEvent, destroy_host_IPhysicsConstraintEvent, 0, nullptr, &kState_IPhysicsConstraintEvent};
-
-// ==== IPhysicsConstraintGroup (g2h+h2g) ========================================
-static std::atomic<uint32_t> n_u_IPhysicsConstraintGroup_0_0{0};
-static const xb::UnsupportedInfo u_IPhysicsConstraintGroup_0_0 = {"IPhysicsConstraintGroup", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IPhysicsConstraintGroup_0_0};
-static uint32_t g2h_IPhysicsConstraintGroup_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsConstraintGroup>(t, 0, "IPhysicsConstraintGroup::Activate", false);
-    if (!self) return xb::bad_this(t, "IPhysicsConstraintGroup::Activate", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IPhysicsConstraintGroup *>(self)->Activate();
-    XB_CATCH(t, "IPhysicsConstraintGroup::Activate")
-    return 0;
-}
-static uint32_t g2h_IPhysicsConstraintGroup_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsConstraintGroup>(t, 0, "IPhysicsConstraintGroup::IsInErrorState", false);
-    if (!self) return xb::bad_this(t, "IPhysicsConstraintGroup::IsInErrorState", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IPhysicsConstraintGroup *>(self)->IsInErrorState()) ? 1u : 0u);
-    XB_CATCH(t, "IPhysicsConstraintGroup::IsInErrorState")
-    return 0;
-}
-static uint32_t g2h_IPhysicsConstraintGroup_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsConstraintGroup>(t, 0, "IPhysicsConstraintGroup::ClearErrorState", false);
-    if (!self) return xb::bad_this(t, "IPhysicsConstraintGroup::ClearErrorState", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IPhysicsConstraintGroup *>(self)->ClearErrorState();
-    XB_CATCH(t, "IPhysicsConstraintGroup::ClearErrorState")
-    return 0;
-}
-static uint32_t g2h_IPhysicsConstraintGroup_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsConstraintGroup>(t, 0, "IPhysicsConstraintGroup::GetErrorParams", false);
-    if (!self) return xb::bad_this(t, "IPhysicsConstraintGroup::GetErrorParams", 4, xb::RET_NONE);
-    auto *p0 = xb::gptr<constraint_groupparams_t>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IPhysicsConstraintGroup *>(self)->GetErrorParams(p0);
-    XB_CATCH(t, "IPhysicsConstraintGroup::GetErrorParams")
-    return 4;
-}
-static uint32_t g2h_IPhysicsConstraintGroup_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsConstraintGroup>(t, 0, "IPhysicsConstraintGroup::SetErrorParams", false);
-    if (!self) return xb::bad_this(t, "IPhysicsConstraintGroup::SetErrorParams", 4, xb::RET_NONE);
-    auto *p0 = xb::gptr<const constraint_groupparams_t>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IPhysicsConstraintGroup *>(self)->SetErrorParams(*p0);
-    XB_CATCH(t, "IPhysicsConstraintGroup::SetErrorParams")
-    return 4;
-}
-static uint32_t g2h_IPhysicsConstraintGroup_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsConstraintGroup>(t, 0, "IPhysicsConstraintGroup::SolvePenetration", false);
-    if (!self) return xb::bad_this(t, "IPhysicsConstraintGroup::SolvePenetration", 8, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IPhysicsObject>(xb::arg(t, 0), IF_IPhysicsObject);
-    auto *p1 = xb::to_host<::IPhysicsObject>(xb::arg(t, 1), IF_IPhysicsObject);
-    XB_TRY
-        static_cast<::IPhysicsConstraintGroup *>(self)->SolvePenetration(p0, p1);
-    XB_CATCH(t, "IPhysicsConstraintGroup::SolvePenetration")
-    return 8;
-}
-static const xb::GuestSlot kSlots_IPhysicsConstraintGroup_0[] = {
-    {xb::g2h_unsupported, &u_IPhysicsConstraintGroup_0_0, "IPhysicsConstraintGroup::~"},
-    {g2h_IPhysicsConstraintGroup_0_1, nullptr, "IPhysicsConstraintGroup::Activate"},
-    {g2h_IPhysicsConstraintGroup_0_2, nullptr, "IPhysicsConstraintGroup::IsInErrorState"},
-    {g2h_IPhysicsConstraintGroup_0_3, nullptr, "IPhysicsConstraintGroup::ClearErrorState"},
-    {g2h_IPhysicsConstraintGroup_0_4, nullptr, "IPhysicsConstraintGroup::GetErrorParams"},
-    {g2h_IPhysicsConstraintGroup_0_5, nullptr, "IPhysicsConstraintGroup::SetErrorParams"},
-    {g2h_IPhysicsConstraintGroup_0_6, nullptr, "IPhysicsConstraintGroup::SolvePenetration"},
-};
-static const xb::GuestVTable kVT_IPhysicsConstraintGroup[] = {{0, 7, kSlots_IPhysicsConstraintGroup_0}};
-struct HP_IPhysicsConstraintGroup final : public ::IPhysicsConstraintGroup, public xb::HostProxy {
-    explicit HP_IPhysicsConstraintGroup(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsConstraintGroup) {}
-    ~HP_IPhysicsConstraintGroup() override { host_proxy_destroyed(this, 0, 0); }
-    auto Activate() -> void override {
-        xb::Call c(this, 0, 1, "IPhysicsConstraintGroup::Activate", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto IsInErrorState() -> bool override {
-        xb::Call c(this, 0, 2, "IPhysicsConstraintGroup::IsInErrorState", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto ClearErrorState() -> void override {
-        xb::Call c(this, 0, 3, "IPhysicsConstraintGroup::ClearErrorState", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetErrorParams(constraint_groupparams_t * a0) -> void override {
-        xb::Call c(this, 0, 4, "IPhysicsConstraintGroup::GetErrorParams", false);
-        c.ptr(c.inout((void *)a0, sizeof(constraint_groupparams_t) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto SetErrorParams(const constraint_groupparams_t & a0) -> void override {
-        xb::Call c(this, 0, 5, "IPhysicsConstraintGroup::SetErrorParams", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const constraint_groupparams_t) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto SolvePenetration(IPhysicsObject * a0, IPhysicsObject * a1) -> void override {
-        xb::Call c(this, 0, 6, "IPhysicsConstraintGroup::SolvePenetration", false);
-        c.u32(xb::to_guest(const_cast<::IPhysicsObject *>(static_cast<const ::IPhysicsObject *>(a0)), IF_IPhysicsObject));
-        c.u32(xb::to_guest(const_cast<::IPhysicsObject *>(static_cast<const ::IPhysicsObject *>(a1)), IF_IPhysicsObject));
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IPhysicsConstraintGroup(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IPhysicsConstraintGroup(g); *base = p; return static_cast<::IPhysicsConstraintGroup *>(p); }
-static void destroy_host_IPhysicsConstraintGroup(xb::HostProxy *base) { delete static_cast<HP_IPhysicsConstraintGroup *>(base); }
-static xb::IfaceState kState_IPhysicsConstraintGroup;
-const xb::IfaceInfo IF_IPhysicsConstraintGroup = {"IPhysicsConstraintGroup", 4, 1, kVT_IPhysicsConstraintGroup, make_host_IPhysicsConstraintGroup, destroy_host_IPhysicsConstraintGroup, 0, nullptr, &kState_IPhysicsConstraintGroup};
 
 } // namespace xbgen

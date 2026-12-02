@@ -14,6 +14,236 @@
 
 namespace xbgen {
 
+// ==== IHLTVDirector (h2g) ========================================
+struct HP_IHLTVDirector final : public ::IHLTVDirector, public xb::HostProxy {
+    explicit HP_IHLTVDirector(x86b_gptr g) : xb::HostProxy(g, &IF_IHLTVDirector) {}
+    ~HP_IHLTVDirector() override { host_proxy_destroyed(this, 0, 0); }
+    auto IsActive() -> bool override {
+        xb::Call c(this, 0, 1, "IHLTVDirector::IsActive", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto SetHLTVServer(IHLTVServer * a0) -> void override {
+        xb::Call c(this, 0, 2, "IHLTVDirector::SetHLTVServer", false);
+        c.u32(xb::to_guest(const_cast<::IHLTVServer *>(static_cast<const ::IHLTVServer *>(a0)), IF_IHLTVServer));
+        c.run(X86B_RET_NONE);
+    }
+    auto GetHLTVServer() -> IHLTVServer * override {
+        xb::Call c(this, 0, 3, "IHLTVDirector::GetHLTVServer", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return xb::to_host<::IHLTVServer>(r.u32, IF_IHLTVServer);
+    }
+    auto GetDirectorTick() -> int override {
+        xb::Call c(this, 0, 4, "IHLTVDirector::GetDirectorTick", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto GetPVSEntity() -> int override {
+        xb::Call c(this, 0, 5, "IHLTVDirector::GetPVSEntity", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto GetPVSOrigin() -> Vector override {
+        xb::Call c(this, 0, 6, "IHLTVDirector::GetPVSOrigin", false);
+        x86b_gptr sret = c.sret(sizeof(Vector));
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return xb::load<Vector>(x86b_host(sret));
+    }
+    auto GetDelay() -> float override {
+        xb::Call c(this, 0, 7, "IHLTVDirector::GetDelay", false);
+        x86b_value r = c.run(X86B_RET_FLOAT);
+        (void)r;
+        return (float)r.f;
+    }
+    auto GetModEvents() -> const char ** override {
+        xb::h2g_unsupported("IHLTVDirector", "GetModEvents", "return const char **: returns a pointer to pointer const char **", __builtin_return_address(0));
+        return xb::Zero<const char **>::get();
+    }
+};
+static void *make_host_IHLTVDirector(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IHLTVDirector(g); *base = p; return static_cast<::IHLTVDirector *>(p); }
+static void destroy_host_IHLTVDirector(xb::HostProxy *base) { delete static_cast<HP_IHLTVDirector *>(base); }
+static xb::IfaceState kState_IHLTVDirector;
+const xb::IfaceInfo IF_IHLTVDirector = {"IHLTVDirector", 4, 0, nullptr, make_host_IHLTVDirector, destroy_host_IHLTVDirector, 0, nullptr, &kState_IHLTVDirector};
+
+// ==== IHLTVServer (g2h+h2g) ========================================
+static std::atomic<uint32_t> n_u_IHLTVServer_0_0{0};
+static const xb::UnsupportedInfo u_IHLTVServer_0_0 = {"IHLTVServer", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IHLTVServer_0_0};
+static uint32_t g2h_IHLTVServer_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::GetBaseServer", false);
+    if (!self) return xb::bad_this(t, "IHLTVServer::GetBaseServer", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IHLTVServer *>(self)->GetBaseServer()), XB_TYPE("IServer")));
+    XB_CATCH(t, "IHLTVServer::GetBaseServer")
+    return 0;
+}
+static uint32_t g2h_IHLTVServer_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::GetDirector", false);
+    if (!self) return xb::bad_this(t, "IHLTVServer::GetDirector", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IHLTVDirector *>(static_cast<const ::IHLTVDirector *>((static_cast<::IHLTVServer *>(self)->GetDirector()))), IF_IHLTVDirector));
+    XB_CATCH(t, "IHLTVServer::GetDirector")
+    return 0;
+}
+static uint32_t g2h_IHLTVServer_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::GetHLTVSlot", false);
+    if (!self) return xb::bad_this(t, "IHLTVServer::GetHLTVSlot", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IHLTVServer *>(self)->GetHLTVSlot()));
+    XB_CATCH(t, "IHLTVServer::GetHLTVSlot")
+    return 0;
+}
+static uint32_t g2h_IHLTVServer_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::GetOnlineTime", false);
+    if (!self) return xb::bad_this(t, "IHLTVServer::GetOnlineTime", 0, xb::RET_FLOAT);
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::IHLTVServer *>(self)->GetOnlineTime()));
+    XB_CATCH(t, "IHLTVServer::GetOnlineTime")
+    return 0;
+}
+static uint32_t g2h_IHLTVServer_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::GetLocalStats", false);
+    if (!self) return xb::bad_this(t, "IHLTVServer::GetLocalStats", 12, xb::RET_NONE);
+    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
+    auto *p2 = xb::gptr<int>(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::IHLTVServer *>(self)->GetLocalStats(*p0, *p1, *p2);
+    XB_CATCH(t, "IHLTVServer::GetLocalStats")
+    return 12;
+}
+static uint32_t g2h_IHLTVServer_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::GetGlobalStats", false);
+    if (!self) return xb::bad_this(t, "IHLTVServer::GetGlobalStats", 12, xb::RET_NONE);
+    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
+    auto *p2 = xb::gptr<int>(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::IHLTVServer *>(self)->GetGlobalStats(*p0, *p1, *p2);
+    XB_CATCH(t, "IHLTVServer::GetGlobalStats")
+    return 12;
+}
+static uint32_t g2h_IHLTVServer_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::GetRelayAddress", false);
+    if (!self) return xb::bad_this(t, "IHLTVServer::GetRelayAddress", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IHLTVServer *>(self)->GetRelayAddress()), XB_TYPE("netadr_s")));
+    XB_CATCH(t, "IHLTVServer::GetRelayAddress")
+    return 0;
+}
+static uint32_t g2h_IHLTVServer_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::IsMasterProxy", false);
+    if (!self) return xb::bad_this(t, "IHLTVServer::IsMasterProxy", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IHLTVServer *>(self)->IsMasterProxy()) ? 1u : 0u);
+    XB_CATCH(t, "IHLTVServer::IsMasterProxy")
+    return 0;
+}
+static uint32_t g2h_IHLTVServer_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::IsDemoPlayback", false);
+    if (!self) return xb::bad_this(t, "IHLTVServer::IsDemoPlayback", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IHLTVServer *>(self)->IsDemoPlayback()) ? 1u : 0u);
+    XB_CATCH(t, "IHLTVServer::IsDemoPlayback")
+    return 0;
+}
+static uint32_t g2h_IHLTVServer_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::BroadcastEvent", false);
+    if (!self) return xb::bad_this(t, "IHLTVServer::BroadcastEvent", 4, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IGameEvent>(xb::arg(t, 0), IF_IGameEvent);
+    XB_TRY
+        static_cast<::IHLTVServer *>(self)->BroadcastEvent(p0);
+    XB_CATCH(t, "IHLTVServer::BroadcastEvent")
+    return 4;
+}
+static const xb::GuestSlot kSlots_IHLTVServer_0[] = {
+    {xb::g2h_unsupported, &u_IHLTVServer_0_0, "IHLTVServer::~"},
+    {g2h_IHLTVServer_0_1, nullptr, "IHLTVServer::GetBaseServer"},
+    {g2h_IHLTVServer_0_2, nullptr, "IHLTVServer::GetDirector"},
+    {g2h_IHLTVServer_0_3, nullptr, "IHLTVServer::GetHLTVSlot"},
+    {g2h_IHLTVServer_0_4, nullptr, "IHLTVServer::GetOnlineTime"},
+    {g2h_IHLTVServer_0_5, nullptr, "IHLTVServer::GetLocalStats"},
+    {g2h_IHLTVServer_0_6, nullptr, "IHLTVServer::GetGlobalStats"},
+    {g2h_IHLTVServer_0_7, nullptr, "IHLTVServer::GetRelayAddress"},
+    {g2h_IHLTVServer_0_8, nullptr, "IHLTVServer::IsMasterProxy"},
+    {g2h_IHLTVServer_0_9, nullptr, "IHLTVServer::IsDemoPlayback"},
+    {g2h_IHLTVServer_0_10, nullptr, "IHLTVServer::BroadcastEvent"},
+};
+static const xb::GuestVTable kVT_IHLTVServer[] = {{0, 11, kSlots_IHLTVServer_0}};
+struct HP_IHLTVServer final : public ::IHLTVServer, public xb::HostProxy {
+    explicit HP_IHLTVServer(x86b_gptr g) : xb::HostProxy(g, &IF_IHLTVServer) {}
+    ~HP_IHLTVServer() override { host_proxy_destroyed(this, 0, 0); }
+    auto GetBaseServer() -> IServer * override {
+        xb::Call c(this, 0, 1, "IHLTVServer::GetBaseServer", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (IServer *)xb::opaque_to_host(r.u32, XB_TYPE("IServer"));
+    }
+    auto GetDirector() -> IHLTVDirector * override {
+        xb::Call c(this, 0, 2, "IHLTVServer::GetDirector", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return xb::to_host<::IHLTVDirector>(r.u32, IF_IHLTVDirector);
+    }
+    auto GetHLTVSlot() -> int override {
+        xb::Call c(this, 0, 3, "IHLTVServer::GetHLTVSlot", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto GetOnlineTime() -> float override {
+        xb::Call c(this, 0, 4, "IHLTVServer::GetOnlineTime", false);
+        x86b_value r = c.run(X86B_RET_FLOAT);
+        (void)r;
+        return (float)r.f;
+    }
+    auto GetLocalStats(int & a0, int & a1, int & a2) -> void override {
+        xb::Call c(this, 0, 5, "IHLTVServer::GetLocalStats", false);
+        c.ptr(c.inout((void *)&a0, sizeof(int) * (size_t)(1)));
+        c.ptr(c.inout((void *)&a1, sizeof(int) * (size_t)(1)));
+        c.ptr(c.inout((void *)&a2, sizeof(int) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto GetGlobalStats(int & a0, int & a1, int & a2) -> void override {
+        xb::Call c(this, 0, 6, "IHLTVServer::GetGlobalStats", false);
+        c.ptr(c.inout((void *)&a0, sizeof(int) * (size_t)(1)));
+        c.ptr(c.inout((void *)&a1, sizeof(int) * (size_t)(1)));
+        c.ptr(c.inout((void *)&a2, sizeof(int) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto GetRelayAddress() -> const netadr_s * override {
+        xb::Call c(this, 0, 7, "IHLTVServer::GetRelayAddress", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (const netadr_s *)xb::opaque_to_host(r.u32, XB_TYPE("netadr_s"));
+    }
+    auto IsMasterProxy() -> bool override {
+        xb::Call c(this, 0, 8, "IHLTVServer::IsMasterProxy", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto IsDemoPlayback() -> bool override {
+        xb::Call c(this, 0, 9, "IHLTVServer::IsDemoPlayback", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto BroadcastEvent(IGameEvent * a0) -> void override {
+        xb::Call c(this, 0, 10, "IHLTVServer::BroadcastEvent", false);
+        c.u32(xb::to_guest(const_cast<::IGameEvent *>(static_cast<const ::IGameEvent *>(a0)), IF_IGameEvent));
+        c.run(X86B_RET_NONE);
+    }
+};
+static void *make_host_IHLTVServer(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IHLTVServer(g); *base = p; return static_cast<::IHLTVServer *>(p); }
+static void destroy_host_IHLTVServer(xb::HostProxy *base) { delete static_cast<HP_IHLTVServer *>(base); }
+static xb::IfaceState kState_IHLTVServer;
+const xb::IfaceInfo IF_IHLTVServer = {"IHLTVServer", 4, 1, kVT_IHLTVServer, make_host_IHLTVServer, destroy_host_IHLTVServer, 0, nullptr, &kState_IHLTVServer};
+
 // ==== IHandleEntity (g2h+h2g) ========================================
 static std::atomic<uint32_t> n_u_IHandleEntity_0_0{0};
 static const xb::UnsupportedInfo u_IHandleEntity_0_0 = {"IHandleEntity", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IHandleEntity_0_0};
@@ -650,7 +880,7 @@ static uint32_t g2h_IInputSystem_0_17(x86b_thread *t, void *) {
     auto *self = xb::self<::IInputSystem>(t, 0, "IInputSystem::GetEventData", false);
     if (!self) return xb::bad_this(t, "IInputSystem::GetEventData", 0, xb::RET_U32);
     XB_TRY
-        { const InputEvent_t *r_ = static_cast<::IInputSystem *>(self)->GetEventData(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ || !r_ ? g_ : xb::ret_slot(r_, sizeof(*r_))); }
+        { const InputEvent_t *r_ = static_cast<::IInputSystem *>(self)->GetEventData(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ || !r_ ? g_ : xb::ret_slot(r_, sizeof(const InputEvent_t) * (size_t)((int)(self->GetEventCount())))); }
     XB_CATCH(t, "IInputSystem::GetEventData")
     return 0;
 }
@@ -5730,26 +5960,16 @@ static uint32_t g2h_IMatSystemSurface_0_105(x86b_thread *t, void *) {
 static uint32_t g2h_IMatSystemSurface_0_106(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::DrawGetUnicodeCharRenderInfo", false);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::DrawGetUnicodeCharRenderInfo", 8, xb::RET_U32);
-    auto p0 = (wchar_t)(uint16_t)(xb::arg(t, 0));
-    alignas(16) unsigned char p1_raw[sizeof(vgui::CharRenderInfo)] = {};
-    auto *p1_h = reinterpret_cast<vgui::CharRenderInfo *>(p1_raw);
-    x86b_gptr p1_g = xb::arg(t, 1);
-    if (p1_g) fc_vgui__CharRenderInfo_to_host(p1_g, p1_h);
     XB_TRY
-        xb::ret_u32(t, (static_cast<::vgui::ISurface *>(self)->DrawGetUnicodeCharRenderInfo((wchar_t)p0, *p1_h)) ? 1u : 0u);
-        if (p1_g) fc_vgui__CharRenderInfo_to_guest(p1_h, p1_g);
+        xbsdk::surface_get_glyph(t, static_cast<::vgui::ISurface *>(self));
     XB_CATCH(t, "IMatSystemSurface::DrawGetUnicodeCharRenderInfo")
     return 8;
 }
 static uint32_t g2h_IMatSystemSurface_0_107(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::DrawRenderCharFromInfo", false);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::DrawRenderCharFromInfo", 4, xb::RET_NONE);
-    alignas(16) unsigned char p0_raw[sizeof(vgui::CharRenderInfo)] = {};
-    auto *p0_h = reinterpret_cast<vgui::CharRenderInfo *>(p0_raw);
-    x86b_gptr p0_g = xb::arg(t, 0);
-    if (p0_g) fc_vgui__CharRenderInfo_to_host(p0_g, p0_h);
     XB_TRY
-        static_cast<::vgui::ISurface *>(self)->DrawRenderCharFromInfo(*p0_h);
+        xbsdk::surface_draw_glyph(t, static_cast<::vgui::ISurface *>(self));
     XB_CATCH(t, "IMatSystemSurface::DrawRenderCharFromInfo")
     return 4;
 }
@@ -7529,87 +7749,5 @@ static void *make_host_IMaterial(x86b_gptr g, xb::HostProxy **base) { auto *p = 
 static void destroy_host_IMaterial(xb::HostProxy *base) { delete static_cast<HP_IMaterial *>(base); }
 static xb::IfaceState kState_IMaterial;
 const xb::IfaceInfo IF_IMaterial = {"IMaterial", 4, 1, kVT_IMaterial, make_host_IMaterial, destroy_host_IMaterial, 0, nullptr, &kState_IMaterial};
-
-// ==== IMaterialProxy (h2g) ========================================
-struct HP_IMaterialProxy final : public ::IMaterialProxy, public xb::HostProxy {
-    explicit HP_IMaterialProxy(x86b_gptr g) : xb::HostProxy(g, &IF_IMaterialProxy) {}
-    ~HP_IMaterialProxy() override { host_proxy_destroyed(this, 0, 4); }
-    auto Init(IMaterial * a0, KeyValues * a1) -> bool override {
-        xb::Call c(this, 0, 0, "IMaterialProxy::Init", false);
-        c.u32(xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>(a0)), IF_IMaterial));
-        x86b_gptr a1_g = xbsdk::kv_to_guest(a1);
-        c.u32(a1_g);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        xbsdk::kv_free_guest(a1_g);
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto OnBind(void * a0) -> void override {
-        xb::Call c(this, 0, 1, "IMaterialProxy::OnBind", false);
-        c.u32(xb::to_guest(const_cast<::IClientRenderable *>(static_cast<const ::IClientRenderable *>(a0)), IF_IClientRenderable));
-        c.run(X86B_RET_NONE);
-    }
-    auto Release() -> void override {
-        xb::Call c(this, 0, 2, "IMaterialProxy::Release", false);
-        c.run(X86B_RET_NONE);
-        auto keep_ = 0; (void)keep_;
-        xb::retire_guest(guest_, &IF_IMaterialProxy);
-    }
-    auto GetMaterial() -> IMaterial * override {
-        xb::Call c(this, 0, 3, "IMaterialProxy::GetMaterial", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IMaterial>(r.u32, IF_IMaterial);
-    }
-};
-static void *make_host_IMaterialProxy(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IMaterialProxy(g); *base = p; return static_cast<::IMaterialProxy *>(p); }
-static void destroy_host_IMaterialProxy(xb::HostProxy *base) { delete static_cast<HP_IMaterialProxy *>(base); }
-static xb::IfaceState kState_IMaterialProxy;
-const xb::IfaceInfo IF_IMaterialProxy = {"IMaterialProxy", 4, 0, nullptr, make_host_IMaterialProxy, destroy_host_IMaterialProxy, 0, nullptr, &kState_IMaterialProxy};
-
-// ==== IMaterialProxyFactory (g2h+h2g) ========================================
-static uint32_t g2h_IMaterialProxyFactory_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialProxyFactory>(t, 0, "IMaterialProxyFactory::CreateProxy", false);
-    if (!self) return xb::bad_this(t, "IMaterialProxyFactory::CreateProxy", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::IMaterialProxy *>(static_cast<const ::IMaterialProxy *>((static_cast<::IMaterialProxyFactory *>(self)->CreateProxy((const char *)p0)))), IF_IMaterialProxy));
-    XB_CATCH(t, "IMaterialProxyFactory::CreateProxy")
-    return 4;
-}
-static uint32_t g2h_IMaterialProxyFactory_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMaterialProxyFactory>(t, 0, "IMaterialProxyFactory::DeleteProxy", false);
-    if (!self) return xb::bad_this(t, "IMaterialProxyFactory::DeleteProxy", 4, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IMaterialProxy>(xb::arg(t, 0), IF_IMaterialProxy);
-    XB_TRY
-        static_cast<::IMaterialProxyFactory *>(self)->DeleteProxy(p0);
-    XB_CATCH(t, "IMaterialProxyFactory::DeleteProxy")
-    return 4;
-}
-static const xb::GuestSlot kSlots_IMaterialProxyFactory_0[] = {
-    {g2h_IMaterialProxyFactory_0_0, nullptr, "IMaterialProxyFactory::CreateProxy"},
-    {g2h_IMaterialProxyFactory_0_1, nullptr, "IMaterialProxyFactory::DeleteProxy"},
-};
-static const xb::GuestVTable kVT_IMaterialProxyFactory[] = {{0, 2, kSlots_IMaterialProxyFactory_0}};
-struct HP_IMaterialProxyFactory final : public ::IMaterialProxyFactory, public xb::HostProxy {
-    explicit HP_IMaterialProxyFactory(x86b_gptr g) : xb::HostProxy(g, &IF_IMaterialProxyFactory) {}
-    ~HP_IMaterialProxyFactory() { host_proxy_destroyed(this, 0, -1); }
-    auto CreateProxy(const char * a0) -> IMaterialProxy * override {
-        xb::Call c(this, 0, 0, "IMaterialProxyFactory::CreateProxy", false);
-        c.ptr(c.str(a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IMaterialProxy>(r.u32, IF_IMaterialProxy);
-    }
-    auto DeleteProxy(IMaterialProxy * a0) -> void override {
-        xb::Call c(this, 0, 1, "IMaterialProxyFactory::DeleteProxy", false);
-        c.u32(xb::to_guest(const_cast<::IMaterialProxy *>(static_cast<const ::IMaterialProxy *>(a0)), IF_IMaterialProxy));
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IMaterialProxyFactory(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IMaterialProxyFactory(g); *base = p; return static_cast<::IMaterialProxyFactory *>(p); }
-static void destroy_host_IMaterialProxyFactory(xb::HostProxy *base) { delete static_cast<HP_IMaterialProxyFactory *>(base); }
-static xb::IfaceState kState_IMaterialProxyFactory;
-const xb::IfaceInfo IF_IMaterialProxyFactory = {"IMaterialProxyFactory", 4, 1, kVT_IMaterialProxyFactory, make_host_IMaterialProxyFactory, destroy_host_IMaterialProxyFactory, 0, nullptr, &kState_IMaterialProxyFactory};
 
 } // namespace xbgen

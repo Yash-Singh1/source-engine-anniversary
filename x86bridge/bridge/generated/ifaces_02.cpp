@@ -14,6 +14,446 @@
 
 namespace xbgen {
 
+// ==== ICollisionQuery (g2h+h2g) ========================================
+static std::atomic<uint32_t> n_u_ICollisionQuery_0_0{0};
+static const xb::UnsupportedInfo u_ICollisionQuery_0_0 = {"ICollisionQuery", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_ICollisionQuery_0_0};
+static uint32_t g2h_ICollisionQuery_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICollisionQuery>(t, 0, "ICollisionQuery::ConvexCount", false);
+    if (!self) return xb::bad_this(t, "ICollisionQuery::ConvexCount", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ICollisionQuery *>(self)->ConvexCount()));
+    XB_CATCH(t, "ICollisionQuery::ConvexCount")
+    return 0;
+}
+static uint32_t g2h_ICollisionQuery_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICollisionQuery>(t, 0, "ICollisionQuery::TriangleCount", false);
+    if (!self) return xb::bad_this(t, "ICollisionQuery::TriangleCount", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ICollisionQuery *>(self)->TriangleCount((int)p0)));
+    XB_CATCH(t, "ICollisionQuery::TriangleCount")
+    return 4;
+}
+static uint32_t g2h_ICollisionQuery_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICollisionQuery>(t, 0, "ICollisionQuery::GetGameData", false);
+    if (!self) return xb::bad_this(t, "ICollisionQuery::GetGameData", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ICollisionQuery *>(self)->GetGameData((int)p0)));
+    XB_CATCH(t, "ICollisionQuery::GetGameData")
+    return 4;
+}
+static uint32_t g2h_ICollisionQuery_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICollisionQuery>(t, 0, "ICollisionQuery::GetTriangleVerts", false);
+    if (!self) return xb::bad_this(t, "ICollisionQuery::GetTriangleVerts", 12, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto *p2 = xb::gptr<Vector>(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::ICollisionQuery *>(self)->GetTriangleVerts((int)p0, (int)p1, p2);
+    XB_CATCH(t, "ICollisionQuery::GetTriangleVerts")
+    return 12;
+}
+static uint32_t g2h_ICollisionQuery_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICollisionQuery>(t, 0, "ICollisionQuery::SetTriangleVerts", false);
+    if (!self) return xb::bad_this(t, "ICollisionQuery::SetTriangleVerts", 12, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::ICollisionQuery *>(self)->SetTriangleVerts((int)p0, (int)p1, p2);
+    XB_CATCH(t, "ICollisionQuery::SetTriangleVerts")
+    return 12;
+}
+static uint32_t g2h_ICollisionQuery_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICollisionQuery>(t, 0, "ICollisionQuery::GetTriangleMaterialIndex", false);
+    if (!self) return xb::bad_this(t, "ICollisionQuery::GetTriangleMaterialIndex", 8, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ICollisionQuery *>(self)->GetTriangleMaterialIndex((int)p0, (int)p1)));
+    XB_CATCH(t, "ICollisionQuery::GetTriangleMaterialIndex")
+    return 8;
+}
+static uint32_t g2h_ICollisionQuery_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICollisionQuery>(t, 0, "ICollisionQuery::SetTriangleMaterialIndex", false);
+    if (!self) return xb::bad_this(t, "ICollisionQuery::SetTriangleMaterialIndex", 12, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::ICollisionQuery *>(self)->SetTriangleMaterialIndex((int)p0, (int)p1, (int)p2);
+    XB_CATCH(t, "ICollisionQuery::SetTriangleMaterialIndex")
+    return 12;
+}
+static const xb::GuestSlot kSlots_ICollisionQuery_0[] = {
+    {xb::g2h_unsupported, &u_ICollisionQuery_0_0, "ICollisionQuery::~"},
+    {g2h_ICollisionQuery_0_1, nullptr, "ICollisionQuery::ConvexCount"},
+    {g2h_ICollisionQuery_0_2, nullptr, "ICollisionQuery::TriangleCount"},
+    {g2h_ICollisionQuery_0_3, nullptr, "ICollisionQuery::GetGameData"},
+    {g2h_ICollisionQuery_0_4, nullptr, "ICollisionQuery::GetTriangleVerts"},
+    {g2h_ICollisionQuery_0_5, nullptr, "ICollisionQuery::SetTriangleVerts"},
+    {g2h_ICollisionQuery_0_6, nullptr, "ICollisionQuery::GetTriangleMaterialIndex"},
+    {g2h_ICollisionQuery_0_7, nullptr, "ICollisionQuery::SetTriangleMaterialIndex"},
+};
+static const xb::GuestVTable kVT_ICollisionQuery[] = {{0, 8, kSlots_ICollisionQuery_0}};
+struct HP_ICollisionQuery final : public ::ICollisionQuery, public xb::HostProxy {
+    explicit HP_ICollisionQuery(x86b_gptr g) : xb::HostProxy(g, &IF_ICollisionQuery) {}
+    ~HP_ICollisionQuery() override { host_proxy_destroyed(this, 0, 0); }
+    auto ConvexCount() -> int override {
+        xb::Call c(this, 0, 1, "ICollisionQuery::ConvexCount", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto TriangleCount(int a0) -> int override {
+        xb::Call c(this, 0, 2, "ICollisionQuery::TriangleCount", false);
+        c.u32((uint32_t)a0);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto GetGameData(int a0) -> unsigned int override {
+        xb::Call c(this, 0, 3, "ICollisionQuery::GetGameData", false);
+        c.u32((uint32_t)a0);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (unsigned int)((uint32_t)(r.u32));
+    }
+    auto GetTriangleVerts(int a0, int a1, Vector * a2) -> void override {
+        xb::Call c(this, 0, 4, "ICollisionQuery::GetTriangleVerts", false);
+        c.u32((uint32_t)a0);
+        c.u32((uint32_t)a1);
+        c.ptr(c.inout((void *)a2, sizeof(Vector) * (size_t)(3)));
+        c.run(X86B_RET_NONE);
+    }
+    auto SetTriangleVerts(int a0, int a1, const Vector * a2) -> void override {
+        xb::Call c(this, 0, 5, "ICollisionQuery::SetTriangleVerts", false);
+        c.u32((uint32_t)a0);
+        c.u32((uint32_t)a1);
+        c.ptr(c.in((const void *)a2, sizeof(const Vector) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto GetTriangleMaterialIndex(int a0, int a1) -> int override {
+        xb::Call c(this, 0, 6, "ICollisionQuery::GetTriangleMaterialIndex", false);
+        c.u32((uint32_t)a0);
+        c.u32((uint32_t)a1);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto SetTriangleMaterialIndex(int a0, int a1, int a2) -> void override {
+        xb::Call c(this, 0, 7, "ICollisionQuery::SetTriangleMaterialIndex", false);
+        c.u32((uint32_t)a0);
+        c.u32((uint32_t)a1);
+        c.u32((uint32_t)a2);
+        c.run(X86B_RET_NONE);
+    }
+};
+static void *make_host_ICollisionQuery(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_ICollisionQuery(g); *base = p; return static_cast<::ICollisionQuery *>(p); }
+static void destroy_host_ICollisionQuery(xb::HostProxy *base) { delete static_cast<HP_ICollisionQuery *>(base); }
+static xb::IfaceState kState_ICollisionQuery;
+const xb::IfaceInfo IF_ICollisionQuery = {"ICollisionQuery", 4, 1, kVT_ICollisionQuery, make_host_ICollisionQuery, destroy_host_ICollisionQuery, 0, nullptr, &kState_ICollisionQuery};
+
+// ==== IColorCorrectionSystem (g2h) ========================================
+static uint32_t g2h_IColorCorrectionSystem_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::Init", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::Init", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->Init();
+    XB_CATCH(t, "IColorCorrectionSystem::Init")
+    return 0;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::Shutdown", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::Shutdown", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->Shutdown();
+    XB_CATCH(t, "IColorCorrectionSystem::Shutdown")
+    return 0;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::AddLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::AddLookup", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::narrow((uint64_t)(static_cast<::IColorCorrectionSystem *>(self)->AddLookup((const char *)p0)), false, "IColorCorrectionSystem::AddLookup"));
+    XB_CATCH(t, "IColorCorrectionSystem::AddLookup")
+    return 4;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::RemoveLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::RemoveLookup", 4, xb::RET_U32);
+    auto p0 = (uint32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IColorCorrectionSystem *>(self)->RemoveLookup((ColorCorrectionHandle_t)p0)) ? 1u : 0u);
+    XB_CATCH(t, "IColorCorrectionSystem::RemoveLookup")
+    return 4;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::SetLookupWeight", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::SetLookupWeight", 8, xb::RET_NONE);
+    auto p0 = (uint32_t)(xb::arg(t, 0));
+    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->SetLookupWeight((ColorCorrectionHandle_t)p0, (float)p1);
+    XB_CATCH(t, "IColorCorrectionSystem::SetLookupWeight")
+    return 8;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::GetLookupWeight", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::GetLookupWeight", 4, xb::RET_FLOAT);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::IColorCorrectionSystem *>(self)->GetLookupWeight((int)p0)));
+    XB_CATCH(t, "IColorCorrectionSystem::GetLookupWeight")
+    return 4;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::GetLookupWeight", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::GetLookupWeight", 4, xb::RET_FLOAT);
+    auto p0 = (uint32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::IColorCorrectionSystem *>(self)->GetLookupWeight((ColorCorrectionHandle_t)p0)));
+    XB_CATCH(t, "IColorCorrectionSystem::GetLookupWeight")
+    return 4;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::LockLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::LockLookup", 4, xb::RET_NONE);
+    auto p0 = (uint32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->LockLookup((ColorCorrectionHandle_t)p0);
+    XB_CATCH(t, "IColorCorrectionSystem::LockLookup")
+    return 4;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::LockLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::LockLookup", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->LockLookup();
+    XB_CATCH(t, "IColorCorrectionSystem::LockLookup")
+    return 0;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::UnlockLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::UnlockLookup", 4, xb::RET_NONE);
+    auto p0 = (uint32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->UnlockLookup((ColorCorrectionHandle_t)p0);
+    XB_CATCH(t, "IColorCorrectionSystem::UnlockLookup")
+    return 4;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::UnlockLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::UnlockLookup", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->UnlockLookup();
+    XB_CATCH(t, "IColorCorrectionSystem::UnlockLookup")
+    return 0;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::SetLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::SetLookup", 12, xb::RET_NONE);
+    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p1 = xb::load<RGBX5551_t>(xb::arg_addr(t, 1));
+    auto p2 = xb::load<color24>(xb::arg_addr(t, 2));
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->SetLookup((ColorCorrectionHandle_t)p0, p1, p2);
+    XB_CATCH(t, "IColorCorrectionSystem::SetLookup")
+    return 12;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::SetLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::SetLookup", 8, xb::RET_NONE);
+    auto p0 = xb::load<RGBX5551_t>(xb::arg_addr(t, 0));
+    auto p1 = xb::load<color24>(xb::arg_addr(t, 1));
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->SetLookup(p0, p1);
+    XB_CATCH(t, "IColorCorrectionSystem::SetLookup")
+    return 8;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_13(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::GetLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::GetLookup", 12, xb::RET_SRET);
+    x86b_gptr sret = xb::arg(t, 0);
+    auto p0 = (uint32_t)(xb::arg(t, 1));
+    auto p1 = xb::load<RGBX5551_t>(xb::arg_addr(t, 2));
+    XB_TRY
+        { color24 r_ = static_cast<::IColorCorrectionSystem *>(self)->GetLookup((ColorCorrectionHandle_t)p0, p1); memcpy(x86b_host(sret), &r_, sizeof(r_)); xb::ret_u32(t, sret); }
+    XB_CATCH(t, "IColorCorrectionSystem::GetLookup")
+    return 12;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_14(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::GetLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::GetLookup", 8, xb::RET_SRET);
+    x86b_gptr sret = xb::arg(t, 0);
+    auto p0 = xb::load<RGBX5551_t>(xb::arg_addr(t, 1));
+    XB_TRY
+        { color24 r_ = static_cast<::IColorCorrectionSystem *>(self)->GetLookup(p0); memcpy(x86b_host(sret), &r_, sizeof(r_)); xb::ret_u32(t, sret); }
+    XB_CATCH(t, "IColorCorrectionSystem::GetLookup")
+    return 8;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_15(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::LoadLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::LoadLookup", 8, xb::RET_NONE);
+    auto p0 = (uint32_t)(xb::arg(t, 0));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->LoadLookup((ColorCorrectionHandle_t)p0, (const char *)p1);
+    XB_CATCH(t, "IColorCorrectionSystem::LoadLookup")
+    return 8;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_16(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::LoadLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::LoadLookup", 4, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->LoadLookup((const char *)p0);
+    XB_CATCH(t, "IColorCorrectionSystem::LoadLookup")
+    return 4;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_17(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::CopyLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::CopyLookup", 8, xb::RET_NONE);
+    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const color24>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->CopyLookup((ColorCorrectionHandle_t)p0, p1);
+    XB_CATCH(t, "IColorCorrectionSystem::CopyLookup")
+    return 8;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_18(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::CopyLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::CopyLookup", 4, xb::RET_NONE);
+    auto *p0 = xb::gptr<const color24>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->CopyLookup(p0);
+    XB_CATCH(t, "IColorCorrectionSystem::CopyLookup")
+    return 4;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_19(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::ResetLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::ResetLookup", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->ResetLookup();
+    XB_CATCH(t, "IColorCorrectionSystem::ResetLookup")
+    return 0;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_20(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::ResetLookup", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::ResetLookup", 4, xb::RET_NONE);
+    auto p0 = (uint32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->ResetLookup((ColorCorrectionHandle_t)p0);
+    XB_CATCH(t, "IColorCorrectionSystem::ResetLookup")
+    return 4;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_21(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::ReleaseTextures", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::ReleaseTextures", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->ReleaseTextures();
+    XB_CATCH(t, "IColorCorrectionSystem::ReleaseTextures")
+    return 0;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_22(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::RestoreTextures", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::RestoreTextures", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->RestoreTextures();
+    XB_CATCH(t, "IColorCorrectionSystem::RestoreTextures")
+    return 0;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_23(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::ResetLookupWeights", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::ResetLookupWeights", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->ResetLookupWeights();
+    XB_CATCH(t, "IColorCorrectionSystem::ResetLookupWeights")
+    return 0;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_24(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::GetNumLookups", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::GetNumLookups", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IColorCorrectionSystem *>(self)->GetNumLookups()));
+    XB_CATCH(t, "IColorCorrectionSystem::GetNumLookups")
+    return 0;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_25(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::ConvertToColor24", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::ConvertToColor24", 8, xb::RET_SRET);
+    x86b_gptr sret = xb::arg(t, 0);
+    auto p0 = xb::load<RGBX5551_t>(xb::arg_addr(t, 1));
+    XB_TRY
+        { color24 r_ = static_cast<::IColorCorrectionSystem *>(self)->ConvertToColor24(p0); memcpy(x86b_host(sret), &r_, sizeof(r_)); xb::ret_u32(t, sret); }
+    XB_CATCH(t, "IColorCorrectionSystem::ConvertToColor24")
+    return 8;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_26(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::SetResetable", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::SetResetable", 8, xb::RET_NONE);
+    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->SetResetable((ColorCorrectionHandle_t)p0, (bool)p1);
+    XB_CATCH(t, "IColorCorrectionSystem::SetResetable")
+    return 8;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_27(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::EnableColorCorrection", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::EnableColorCorrection", 4, xb::RET_NONE);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->EnableColorCorrection((bool)p0);
+    XB_CATCH(t, "IColorCorrectionSystem::EnableColorCorrection")
+    return 4;
+}
+static uint32_t g2h_IColorCorrectionSystem_0_28(x86b_thread *t, void *) {
+    auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::GetCurrentColorCorrection", false);
+    if (!self) return xb::bad_this(t, "IColorCorrectionSystem::GetCurrentColorCorrection", 4, xb::RET_NONE);
+    auto *p0 = xb::gptr<ShaderColorCorrectionInfo_t>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IColorCorrectionSystem *>(self)->GetCurrentColorCorrection(p0);
+    XB_CATCH(t, "IColorCorrectionSystem::GetCurrentColorCorrection")
+    return 4;
+}
+static const xb::GuestSlot kSlots_IColorCorrectionSystem_0[] = {
+    {g2h_IColorCorrectionSystem_0_0, nullptr, "IColorCorrectionSystem::Init"},
+    {g2h_IColorCorrectionSystem_0_1, nullptr, "IColorCorrectionSystem::Shutdown"},
+    {g2h_IColorCorrectionSystem_0_2, nullptr, "IColorCorrectionSystem::AddLookup"},
+    {g2h_IColorCorrectionSystem_0_3, nullptr, "IColorCorrectionSystem::RemoveLookup"},
+    {g2h_IColorCorrectionSystem_0_4, nullptr, "IColorCorrectionSystem::SetLookupWeight"},
+    {g2h_IColorCorrectionSystem_0_5, nullptr, "IColorCorrectionSystem::GetLookupWeight"},
+    {g2h_IColorCorrectionSystem_0_6, nullptr, "IColorCorrectionSystem::GetLookupWeight"},
+    {g2h_IColorCorrectionSystem_0_7, nullptr, "IColorCorrectionSystem::LockLookup"},
+    {g2h_IColorCorrectionSystem_0_8, nullptr, "IColorCorrectionSystem::LockLookup"},
+    {g2h_IColorCorrectionSystem_0_9, nullptr, "IColorCorrectionSystem::UnlockLookup"},
+    {g2h_IColorCorrectionSystem_0_10, nullptr, "IColorCorrectionSystem::UnlockLookup"},
+    {g2h_IColorCorrectionSystem_0_11, nullptr, "IColorCorrectionSystem::SetLookup"},
+    {g2h_IColorCorrectionSystem_0_12, nullptr, "IColorCorrectionSystem::SetLookup"},
+    {g2h_IColorCorrectionSystem_0_13, nullptr, "IColorCorrectionSystem::GetLookup"},
+    {g2h_IColorCorrectionSystem_0_14, nullptr, "IColorCorrectionSystem::GetLookup"},
+    {g2h_IColorCorrectionSystem_0_15, nullptr, "IColorCorrectionSystem::LoadLookup"},
+    {g2h_IColorCorrectionSystem_0_16, nullptr, "IColorCorrectionSystem::LoadLookup"},
+    {g2h_IColorCorrectionSystem_0_17, nullptr, "IColorCorrectionSystem::CopyLookup"},
+    {g2h_IColorCorrectionSystem_0_18, nullptr, "IColorCorrectionSystem::CopyLookup"},
+    {g2h_IColorCorrectionSystem_0_19, nullptr, "IColorCorrectionSystem::ResetLookup"},
+    {g2h_IColorCorrectionSystem_0_20, nullptr, "IColorCorrectionSystem::ResetLookup"},
+    {g2h_IColorCorrectionSystem_0_21, nullptr, "IColorCorrectionSystem::ReleaseTextures"},
+    {g2h_IColorCorrectionSystem_0_22, nullptr, "IColorCorrectionSystem::RestoreTextures"},
+    {g2h_IColorCorrectionSystem_0_23, nullptr, "IColorCorrectionSystem::ResetLookupWeights"},
+    {g2h_IColorCorrectionSystem_0_24, nullptr, "IColorCorrectionSystem::GetNumLookups"},
+    {g2h_IColorCorrectionSystem_0_25, nullptr, "IColorCorrectionSystem::ConvertToColor24"},
+    {g2h_IColorCorrectionSystem_0_26, nullptr, "IColorCorrectionSystem::SetResetable"},
+    {g2h_IColorCorrectionSystem_0_27, nullptr, "IColorCorrectionSystem::EnableColorCorrection"},
+    {g2h_IColorCorrectionSystem_0_28, nullptr, "IColorCorrectionSystem::GetCurrentColorCorrection"},
+};
+static const xb::GuestVTable kVT_IColorCorrectionSystem[] = {{0, 29, kSlots_IColorCorrectionSystem_0}};
+static xb::IfaceState kState_IColorCorrectionSystem;
+const xb::IfaceInfo IF_IColorCorrectionSystem = {"IColorCorrectionSystem", 4, 1, kVT_IColorCorrectionSystem, nullptr, nullptr, 0, nullptr, &kState_IColorCorrectionSystem};
+
 // ==== IConCommandBaseAccessor (h2g) ========================================
 struct HP_IConCommandBaseAccessor final : public ::IConCommandBaseAccessor, public xb::HostProxy {
     explicit HP_IConCommandBaseAccessor(x86b_gptr g) : xb::HostProxy(g, &IF_IConCommandBaseAccessor) {}
@@ -726,9 +1166,9 @@ static uint32_t g2h_IDataCacheSection_0_6(x86b_thread *t, void *) {
     auto *p1 = xb::gptr<const void>(xb::arg(t, 1));
     auto p2 = (uint32_t)(xb::arg(t, 2));
     uint32_t *p3_g = xb::gptr<uint32_t>(xb::arg(t, 3));
-    size_t p3_n = p3_g ? (size_t)1 : 0;
+    size_t p3_n = p3_g ? (size_t)(1) : 0;
     xb::Temp<xb_id<DataCacheHandle_t>> p3(p3_n);
-    for (size_t i_ = 0; i_ < p3_n; ++i_) p3[i_] = (xb_id<DataCacheHandle_t>)xb::opaque_to_host(p3_g[i_], XB_TYPE("memhandle_t__"));
+    for (size_t i_ = 0; i_ < p3_n; ++i_) p3[i_] = nullptr;
     XB_TRY
         xb::ret_u32(t, (static_cast<::IDataCacheSection *>(self)->Add((DataCacheClientID_t)p0, p1, (unsigned int)p2, (p3_g ? p3.data() : nullptr))) ? 1u : 0u);
         for (size_t i_ = 0; i_ < p3_n; ++i_) p3_g[i_] = xb::opaque_to_guest((const void *)(p3[i_]), XB_TYPE("memhandle_t__"));
@@ -946,9 +1386,9 @@ static uint32_t g2h_IDataCacheSection_0_29(x86b_thread *t, void *) {
     auto p2 = (uint32_t)(xb::arg(t, 2));
     auto p3 = (uint32_t)(xb::arg(t, 3));
     uint32_t *p4_g = xb::gptr<uint32_t>(xb::arg(t, 4));
-    size_t p4_n = p4_g ? (size_t)1 : 0;
+    size_t p4_n = p4_g ? (size_t)(1) : 0;
     xb::Temp<xb_id<DataCacheHandle_t>> p4(p4_n);
-    for (size_t i_ = 0; i_ < p4_n; ++i_) p4[i_] = (xb_id<DataCacheHandle_t>)xb::opaque_to_host(p4_g[i_], XB_TYPE("memhandle_t__"));
+    for (size_t i_ = 0; i_ < p4_n; ++i_) p4[i_] = nullptr;
     XB_TRY
         xb::ret_u32(t, (static_cast<::IDataCacheSection *>(self)->AddEx((DataCacheClientID_t)p0, p1, (unsigned int)p2, (unsigned int)p3, (p4_g ? p4.data() : nullptr))) ? 1u : 0u);
         for (size_t i_ = 0; i_ < p4_n; ++i_) p4_g[i_] = xb::opaque_to_guest((const void *)(p4[i_]), XB_TYPE("memhandle_t__"));
@@ -1110,11 +1550,13 @@ static uint32_t g2h_IEngineSound_0_4(x86b_thread *t, void *) {
     auto p8 = (int32_t)(xb::arg(t, 8));
     auto *p9 = xb::gptr<const Vector>(xb::arg(t, 9));
     auto *p10 = xb::gptr<const Vector>(xb::arg(t, 10));
+    xbsdk::VectorAppend p11(xb::arg(t, 11));
     auto p12 = ((xb::arg(t, 12)) & 0xff) != 0;
     float p13; { uint32_t w = xb::arg(t, 13); memcpy(&p13, &w, 4); }
     auto p14 = (int32_t)(xb::arg(t, 14));
     XB_TRY
-        static_cast<::IEngineSound *>(self)->EmitSound(*p0, (int)p1, (int)p2, (const char *)p3, (float)p4, (soundlevel_t)p5, (int)p6, (int)p7, (int)p8, p9, p10, (CUtlVector<Vector> *)0, (bool)p12, (float)p13, (int)p14);
+        static_cast<::IEngineSound *>(self)->EmitSound(*p0, (int)p1, (int)p2, (const char *)p3, (float)p4, (soundlevel_t)p5, (int)p6, (int)p7, (int)p8, p9, p10, p11.get(), (bool)p12, (float)p13, (int)p14);
+        p11.copy_back();
     XB_CATCH(t, "IEngineSound::EmitSound")
     return 60;
 }
@@ -1132,11 +1574,13 @@ static uint32_t g2h_IEngineSound_0_5(x86b_thread *t, void *) {
     auto p8 = (int32_t)(xb::arg(t, 8));
     auto *p9 = xb::gptr<const Vector>(xb::arg(t, 9));
     auto *p10 = xb::gptr<const Vector>(xb::arg(t, 10));
+    xbsdk::VectorAppend p11(xb::arg(t, 11));
     auto p12 = ((xb::arg(t, 12)) & 0xff) != 0;
     float p13; { uint32_t w = xb::arg(t, 13); memcpy(&p13, &w, 4); }
     auto p14 = (int32_t)(xb::arg(t, 14));
     XB_TRY
-        static_cast<::IEngineSound *>(self)->EmitSound(*p0, (int)p1, (int)p2, (const char *)p3, (float)p4, (float)p5, (int)p6, (int)p7, (int)p8, p9, p10, (CUtlVector<Vector> *)0, (bool)p12, (float)p13, (int)p14);
+        static_cast<::IEngineSound *>(self)->EmitSound(*p0, (int)p1, (int)p2, (const char *)p3, (float)p4, (float)p5, (int)p6, (int)p7, (int)p8, p9, p10, p11.get(), (bool)p12, (float)p13, (int)p14);
+        p11.copy_back();
     XB_CATCH(t, "IEngineSound::EmitSound")
     return 60;
 }
@@ -1154,11 +1598,13 @@ static uint32_t g2h_IEngineSound_0_6(x86b_thread *t, void *) {
     auto p8 = (int32_t)(xb::arg(t, 8));
     auto *p9 = xb::gptr<const Vector>(xb::arg(t, 9));
     auto *p10 = xb::gptr<const Vector>(xb::arg(t, 10));
+    xbsdk::VectorAppend p11(xb::arg(t, 11));
     auto p12 = ((xb::arg(t, 12)) & 0xff) != 0;
     float p13; { uint32_t w = xb::arg(t, 13); memcpy(&p13, &w, 4); }
     auto p14 = (int32_t)(xb::arg(t, 14));
     XB_TRY
-        static_cast<::IEngineSound *>(self)->EmitSentenceByIndex(*p0, (int)p1, (int)p2, (int)p3, (float)p4, (soundlevel_t)p5, (int)p6, (int)p7, (int)p8, p9, p10, (CUtlVector<Vector> *)0, (bool)p12, (float)p13, (int)p14);
+        static_cast<::IEngineSound *>(self)->EmitSentenceByIndex(*p0, (int)p1, (int)p2, (int)p3, (float)p4, (soundlevel_t)p5, (int)p6, (int)p7, (int)p8, p9, p10, p11.get(), (bool)p12, (float)p13, (int)p14);
+        p11.copy_back();
     XB_CATCH(t, "IEngineSound::EmitSentenceByIndex")
     return 60;
 }
@@ -1315,229 +1761,5 @@ static const xb::GuestSlot kSlots_IEngineSound_0[] = {
 static const xb::GuestVTable kVT_IEngineSound[] = {{0, 21, kSlots_IEngineSound_0}};
 static xb::IfaceState kState_IEngineSound;
 const xb::IfaceInfo IF_IEngineSound = {"IEngineSound", 4, 1, kVT_IEngineSound, nullptr, nullptr, 0, nullptr, &kState_IEngineSound};
-
-// ==== IEngineTrace (g2h) ========================================
-static uint32_t g2h_IEngineTrace_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::GetPointContents", false);
-    if (!self) return xb::bad_this(t, "IEngineTrace::GetPointContents", 8, xb::RET_U32);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
-    size_t p1_n = p1_g ? (size_t)1 : 0;
-    xb::Temp<xb_id<IHandleEntity *>> p1(p1_n);
-    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = nullptr;
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IEngineTrace *>(self)->GetPointContents(*p0, (p1_g ? p1.data() : nullptr))));
-        for (size_t i_ = 0; i_ < p1_n; ++i_) p1_g[i_] = xb::to_guest(const_cast<::IHandleEntity *>(p1[i_]), IF_IHandleEntity);
-    XB_CATCH(t, "IEngineTrace::GetPointContents")
-    return 8;
-}
-static uint32_t g2h_IEngineTrace_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::GetPointContents_Collideable", false);
-    if (!self) return xb::bad_this(t, "IEngineTrace::GetPointContents_Collideable", 8, xb::RET_U32);
-    auto *p0 = xb::to_host<::ICollideable>(xb::arg(t, 0), IF_ICollideable);
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IEngineTrace *>(self)->GetPointContents_Collideable(p0, *p1)));
-    XB_CATCH(t, "IEngineTrace::GetPointContents_Collideable")
-    return 8;
-}
-static uint32_t g2h_IEngineTrace_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::ClipRayToEntity", false);
-    if (!self) return xb::bad_this(t, "IEngineTrace::ClipRayToEntity", 16, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
-    auto p1 = (uint32_t)(xb::arg(t, 1));
-    auto *p2 = xb::to_host<::IHandleEntity>(xb::arg(t, 2), IF_IHandleEntity);
-    alignas(16) unsigned char p3_raw[sizeof(trace_t)] = {};
-    auto *p3_h = reinterpret_cast<trace_t *>(p3_raw);
-    x86b_gptr p3_g = xb::arg(t, 3);
-    if (p3_g) fc_CGameTrace_out_in_to_host(p3_g, p3_h);
-    XB_TRY
-        static_cast<::IEngineTrace *>(self)->ClipRayToEntity(*p0, (unsigned int)p1, p2, (p3_g ? p3_h : nullptr));
-        if (p3_g) fc_CGameTrace_to_guest(p3_h, p3_g);
-    XB_CATCH(t, "IEngineTrace::ClipRayToEntity")
-    return 16;
-}
-static uint32_t g2h_IEngineTrace_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::ClipRayToCollideable", false);
-    if (!self) return xb::bad_this(t, "IEngineTrace::ClipRayToCollideable", 16, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
-    auto p1 = (uint32_t)(xb::arg(t, 1));
-    auto *p2 = xb::to_host<::ICollideable>(xb::arg(t, 2), IF_ICollideable);
-    alignas(16) unsigned char p3_raw[sizeof(trace_t)] = {};
-    auto *p3_h = reinterpret_cast<trace_t *>(p3_raw);
-    x86b_gptr p3_g = xb::arg(t, 3);
-    if (p3_g) fc_CGameTrace_out_in_to_host(p3_g, p3_h);
-    XB_TRY
-        static_cast<::IEngineTrace *>(self)->ClipRayToCollideable(*p0, (unsigned int)p1, p2, (p3_g ? p3_h : nullptr));
-        if (p3_g) fc_CGameTrace_to_guest(p3_h, p3_g);
-    XB_CATCH(t, "IEngineTrace::ClipRayToCollideable")
-    return 16;
-}
-static uint32_t g2h_IEngineTrace_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::TraceRay", false);
-    if (!self) return xb::bad_this(t, "IEngineTrace::TraceRay", 16, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
-    auto p1 = (uint32_t)(xb::arg(t, 1));
-    auto *p2 = xb::to_host<::ITraceFilter>(xb::arg(t, 2), IF_ITraceFilter);
-    alignas(16) unsigned char p3_raw[sizeof(trace_t)] = {};
-    auto *p3_h = reinterpret_cast<trace_t *>(p3_raw);
-    x86b_gptr p3_g = xb::arg(t, 3);
-    if (p3_g) fc_CGameTrace_out_in_to_host(p3_g, p3_h);
-    XB_TRY
-        static_cast<::IEngineTrace *>(self)->TraceRay(*p0, (unsigned int)p1, p2, (p3_g ? p3_h : nullptr));
-        if (p3_g) fc_CGameTrace_to_guest(p3_h, p3_g);
-    XB_CATCH(t, "IEngineTrace::TraceRay")
-    return 16;
-}
-static std::atomic<uint32_t> n_u_IEngineTrace_0_5{0};
-static const xb::UnsupportedInfo u_IEngineTrace_0_5 = {"IEngineTrace", "SetupLeafAndEntityListRay", "param 1 traceData (CTraceListData &): polymorphic CTraceListData is not bridged", 5, 8, xb::RET_NONE, false, &n_u_IEngineTrace_0_5};
-static std::atomic<uint32_t> n_u_IEngineTrace_0_6{0};
-static const xb::UnsupportedInfo u_IEngineTrace_0_6 = {"IEngineTrace", "SetupLeafAndEntityListBox", "param 2 traceData (CTraceListData &): polymorphic CTraceListData is not bridged", 6, 12, xb::RET_NONE, false, &n_u_IEngineTrace_0_6};
-static std::atomic<uint32_t> n_u_IEngineTrace_0_7{0};
-static const xb::UnsupportedInfo u_IEngineTrace_0_7 = {"IEngineTrace", "TraceRayAgainstLeafAndEntityList", "param 1 traceData (CTraceListData &): polymorphic CTraceListData is not bridged", 7, 20, xb::RET_NONE, false, &n_u_IEngineTrace_0_7};
-static uint32_t g2h_IEngineTrace_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::SweepCollideable", false);
-    if (!self) return xb::bad_this(t, "IEngineTrace::SweepCollideable", 28, xb::RET_NONE);
-    auto *p0 = xb::to_host<::ICollideable>(xb::arg(t, 0), IF_ICollideable);
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
-    auto *p3 = xb::gptr<const QAngle>(xb::arg(t, 3));
-    auto p4 = (uint32_t)(xb::arg(t, 4));
-    auto *p5 = xb::to_host<::ITraceFilter>(xb::arg(t, 5), IF_ITraceFilter);
-    alignas(16) unsigned char p6_raw[sizeof(trace_t)] = {};
-    auto *p6_h = reinterpret_cast<trace_t *>(p6_raw);
-    x86b_gptr p6_g = xb::arg(t, 6);
-    if (p6_g) fc_CGameTrace_out_in_to_host(p6_g, p6_h);
-    XB_TRY
-        static_cast<::IEngineTrace *>(self)->SweepCollideable(p0, *p1, *p2, *p3, (unsigned int)p4, p5, (p6_g ? p6_h : nullptr));
-        if (p6_g) fc_CGameTrace_to_guest(p6_h, p6_g);
-    XB_CATCH(t, "IEngineTrace::SweepCollideable")
-    return 28;
-}
-static uint32_t g2h_IEngineTrace_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::EnumerateEntities", false);
-    if (!self) return xb::bad_this(t, "IEngineTrace::EnumerateEntities", 12, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    auto *p2 = xb::to_host<::IEntityEnumerator>(xb::arg(t, 2), IF_IEntityEnumerator);
-    XB_TRY
-        static_cast<::IEngineTrace *>(self)->EnumerateEntities(*p0, *p1, p2);
-    XB_CATCH(t, "IEngineTrace::EnumerateEntities")
-    return 12;
-}
-static uint32_t g2h_IEngineTrace_0_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::EnumerateEntities", false);
-    if (!self) return xb::bad_this(t, "IEngineTrace::EnumerateEntities", 12, xb::RET_NONE);
-    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
-    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
-    auto *p2 = xb::to_host<::IEntityEnumerator>(xb::arg(t, 2), IF_IEntityEnumerator);
-    XB_TRY
-        static_cast<::IEngineTrace *>(self)->EnumerateEntities(*p0, (bool)p1, p2);
-    XB_CATCH(t, "IEngineTrace::EnumerateEntities")
-    return 12;
-}
-static uint32_t g2h_IEngineTrace_0_11(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::GetCollideable", false);
-    if (!self) return xb::bad_this(t, "IEngineTrace::GetCollideable", 4, xb::RET_U32);
-    auto *p0 = xb::to_host<::IHandleEntity>(xb::arg(t, 0), IF_IHandleEntity);
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::ICollideable *>(static_cast<const ::ICollideable *>((static_cast<::IEngineTrace *>(self)->GetCollideable(p0)))), IF_ICollideable));
-    XB_CATCH(t, "IEngineTrace::GetCollideable")
-    return 4;
-}
-static uint32_t g2h_IEngineTrace_0_12(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::GetStatByIndex", false);
-    if (!self) return xb::bad_this(t, "IEngineTrace::GetStatByIndex", 8, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IEngineTrace *>(self)->GetStatByIndex((int)p0, (bool)p1)));
-    XB_CATCH(t, "IEngineTrace::GetStatByIndex")
-    return 8;
-}
-static std::atomic<uint32_t> n_u_IEngineTrace_0_13{0};
-static const xb::UnsupportedInfo u_IEngineTrace_0_13 = {"IEngineTrace", "GetBrushesInAABB", "param 2 pOutput (CUtlVector<int> *): CUtlVector<int> with different layout: template CUtlVector<int>", 13, 16, xb::RET_NONE, false, &n_u_IEngineTrace_0_13};
-static uint32_t g2h_IEngineTrace_0_14(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::GetCollidableFromDisplacementsInAABB", false);
-    if (!self) return xb::bad_this(t, "IEngineTrace::GetCollidableFromDisplacementsInAABB", 8, xb::RET_U32);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IEngineTrace *>(self)->GetCollidableFromDisplacementsInAABB(*p0, *p1)), XB_TYPE("CPhysCollide")));
-    XB_CATCH(t, "IEngineTrace::GetCollidableFromDisplacementsInAABB")
-    return 8;
-}
-static std::atomic<uint32_t> n_u_IEngineTrace_0_15{0};
-static const xb::UnsupportedInfo u_IEngineTrace_0_15 = {"IEngineTrace", "GetBrushInfo", "param 1 pPlanesOut (CUtlVector<Vector4D> *): CUtlVector<Vector4D> with different layout: template CUtlVector<Vector4D>", 15, 12, xb::RET_U32, false, &n_u_IEngineTrace_0_15};
-static uint32_t g2h_IEngineTrace_0_16(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::PointOutsideWorld", false);
-    if (!self) return xb::bad_this(t, "IEngineTrace::PointOutsideWorld", 4, xb::RET_U32);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IEngineTrace *>(self)->PointOutsideWorld(*p0)) ? 1u : 0u);
-    XB_CATCH(t, "IEngineTrace::PointOutsideWorld")
-    return 4;
-}
-static uint32_t g2h_IEngineTrace_0_17(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::GetLeafContainingPoint", false);
-    if (!self) return xb::bad_this(t, "IEngineTrace::GetLeafContainingPoint", 4, xb::RET_U32);
-    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IEngineTrace *>(self)->GetLeafContainingPoint(*p0)));
-    XB_CATCH(t, "IEngineTrace::GetLeafContainingPoint")
-    return 4;
-}
-static const xb::GuestSlot kSlots_IEngineTrace_0[] = {
-    {g2h_IEngineTrace_0_0, nullptr, "IEngineTrace::GetPointContents"},
-    {g2h_IEngineTrace_0_1, nullptr, "IEngineTrace::GetPointContents_Collideable"},
-    {g2h_IEngineTrace_0_2, nullptr, "IEngineTrace::ClipRayToEntity"},
-    {g2h_IEngineTrace_0_3, nullptr, "IEngineTrace::ClipRayToCollideable"},
-    {g2h_IEngineTrace_0_4, nullptr, "IEngineTrace::TraceRay"},
-    {xb::g2h_unsupported, &u_IEngineTrace_0_5, "IEngineTrace::SetupLeafAndEntityListRay"},
-    {xb::g2h_unsupported, &u_IEngineTrace_0_6, "IEngineTrace::SetupLeafAndEntityListBox"},
-    {xb::g2h_unsupported, &u_IEngineTrace_0_7, "IEngineTrace::TraceRayAgainstLeafAndEntityList"},
-    {g2h_IEngineTrace_0_8, nullptr, "IEngineTrace::SweepCollideable"},
-    {g2h_IEngineTrace_0_9, nullptr, "IEngineTrace::EnumerateEntities"},
-    {g2h_IEngineTrace_0_10, nullptr, "IEngineTrace::EnumerateEntities"},
-    {g2h_IEngineTrace_0_11, nullptr, "IEngineTrace::GetCollideable"},
-    {g2h_IEngineTrace_0_12, nullptr, "IEngineTrace::GetStatByIndex"},
-    {xb::g2h_unsupported, &u_IEngineTrace_0_13, "IEngineTrace::GetBrushesInAABB"},
-    {g2h_IEngineTrace_0_14, nullptr, "IEngineTrace::GetCollidableFromDisplacementsInAABB"},
-    {xb::g2h_unsupported, &u_IEngineTrace_0_15, "IEngineTrace::GetBrushInfo"},
-    {g2h_IEngineTrace_0_16, nullptr, "IEngineTrace::PointOutsideWorld"},
-    {g2h_IEngineTrace_0_17, nullptr, "IEngineTrace::GetLeafContainingPoint"},
-};
-static const xb::GuestVTable kVT_IEngineTrace[] = {{0, 18, kSlots_IEngineTrace_0}};
-static xb::IfaceState kState_IEngineTrace;
-const xb::IfaceInfo IF_IEngineTrace = {"IEngineTrace", 4, 1, kVT_IEngineTrace, nullptr, nullptr, 0, nullptr, &kState_IEngineTrace};
-
-// ==== IEngineVGui (g2h) ========================================
-static std::atomic<uint32_t> n_u_IEngineVGui_0_0{0};
-static const xb::UnsupportedInfo u_IEngineVGui_0_0 = {"IEngineVGui", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IEngineVGui_0_0};
-static uint32_t g2h_IEngineVGui_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineVGui>(t, 0, "IEngineVGui::GetPanel", false);
-    if (!self) return xb::bad_this(t, "IEngineVGui::GetPanel", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::handle_to_guest((uint64_t)(static_cast<::IEngineVGui *>(self)->GetPanel((VGuiPanel_t)p0)), "vpanel"));
-    XB_CATCH(t, "IEngineVGui::GetPanel")
-    return 4;
-}
-static uint32_t g2h_IEngineVGui_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineVGui>(t, 0, "IEngineVGui::IsGameUIVisible", false);
-    if (!self) return xb::bad_this(t, "IEngineVGui::IsGameUIVisible", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IEngineVGui *>(self)->IsGameUIVisible()) ? 1u : 0u);
-    XB_CATCH(t, "IEngineVGui::IsGameUIVisible")
-    return 0;
-}
-static const xb::GuestSlot kSlots_IEngineVGui_0[] = {
-    {xb::g2h_unsupported, &u_IEngineVGui_0_0, "IEngineVGui::~"},
-    {g2h_IEngineVGui_0_1, nullptr, "IEngineVGui::GetPanel"},
-    {g2h_IEngineVGui_0_2, nullptr, "IEngineVGui::IsGameUIVisible"},
-};
-static const xb::GuestVTable kVT_IEngineVGui[] = {{0, 3, kSlots_IEngineVGui_0}};
-static xb::IfaceState kState_IEngineVGui;
-const xb::IfaceInfo IF_IEngineVGui = {"IEngineVGui", 4, 1, kVT_IEngineVGui, nullptr, nullptr, 0, nullptr, &kState_IEngineVGui};
 
 } // namespace xbgen

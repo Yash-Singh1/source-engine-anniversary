@@ -14,6 +14,230 @@
 
 namespace xbgen {
 
+// ==== IEngineTrace (g2h) ========================================
+static uint32_t g2h_IEngineTrace_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::GetPointContents", false);
+    if (!self) return xb::bad_this(t, "IEngineTrace::GetPointContents", 8, xb::RET_U32);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
+    size_t p1_n = p1_g ? (size_t)1 : 0;
+    xb::Temp<xb_id<IHandleEntity *>> p1(p1_n);
+    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = nullptr;
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IEngineTrace *>(self)->GetPointContents(*p0, (p1_g ? p1.data() : nullptr))));
+        for (size_t i_ = 0; i_ < p1_n; ++i_) p1_g[i_] = xb::to_guest(const_cast<::IHandleEntity *>(p1[i_]), IF_IHandleEntity);
+    XB_CATCH(t, "IEngineTrace::GetPointContents")
+    return 8;
+}
+static uint32_t g2h_IEngineTrace_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::GetPointContents_Collideable", false);
+    if (!self) return xb::bad_this(t, "IEngineTrace::GetPointContents_Collideable", 8, xb::RET_U32);
+    auto *p0 = xb::to_host<::ICollideable>(xb::arg(t, 0), IF_ICollideable);
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IEngineTrace *>(self)->GetPointContents_Collideable(p0, *p1)));
+    XB_CATCH(t, "IEngineTrace::GetPointContents_Collideable")
+    return 8;
+}
+static uint32_t g2h_IEngineTrace_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::ClipRayToEntity", false);
+    if (!self) return xb::bad_this(t, "IEngineTrace::ClipRayToEntity", 16, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
+    auto p1 = (uint32_t)(xb::arg(t, 1));
+    auto *p2 = xb::to_host<::IHandleEntity>(xb::arg(t, 2), IF_IHandleEntity);
+    alignas(16) unsigned char p3_raw[sizeof(trace_t)] = {};
+    auto *p3_h = reinterpret_cast<trace_t *>(p3_raw);
+    x86b_gptr p3_g = xb::arg(t, 3);
+    if (p3_g) fc_CGameTrace_out_in_to_host(p3_g, p3_h);
+    XB_TRY
+        static_cast<::IEngineTrace *>(self)->ClipRayToEntity(*p0, (unsigned int)p1, p2, (p3_g ? p3_h : nullptr));
+        if (p3_g) fc_CGameTrace_to_guest(p3_h, p3_g);
+    XB_CATCH(t, "IEngineTrace::ClipRayToEntity")
+    return 16;
+}
+static uint32_t g2h_IEngineTrace_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::ClipRayToCollideable", false);
+    if (!self) return xb::bad_this(t, "IEngineTrace::ClipRayToCollideable", 16, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
+    auto p1 = (uint32_t)(xb::arg(t, 1));
+    auto *p2 = xb::to_host<::ICollideable>(xb::arg(t, 2), IF_ICollideable);
+    alignas(16) unsigned char p3_raw[sizeof(trace_t)] = {};
+    auto *p3_h = reinterpret_cast<trace_t *>(p3_raw);
+    x86b_gptr p3_g = xb::arg(t, 3);
+    if (p3_g) fc_CGameTrace_out_in_to_host(p3_g, p3_h);
+    XB_TRY
+        static_cast<::IEngineTrace *>(self)->ClipRayToCollideable(*p0, (unsigned int)p1, p2, (p3_g ? p3_h : nullptr));
+        if (p3_g) fc_CGameTrace_to_guest(p3_h, p3_g);
+    XB_CATCH(t, "IEngineTrace::ClipRayToCollideable")
+    return 16;
+}
+static uint32_t g2h_IEngineTrace_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::TraceRay", false);
+    if (!self) return xb::bad_this(t, "IEngineTrace::TraceRay", 16, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
+    auto p1 = (uint32_t)(xb::arg(t, 1));
+    auto *p2 = xb::to_host<::ITraceFilter>(xb::arg(t, 2), IF_ITraceFilter);
+    alignas(16) unsigned char p3_raw[sizeof(trace_t)] = {};
+    auto *p3_h = reinterpret_cast<trace_t *>(p3_raw);
+    x86b_gptr p3_g = xb::arg(t, 3);
+    if (p3_g) fc_CGameTrace_out_in_to_host(p3_g, p3_h);
+    XB_TRY
+        static_cast<::IEngineTrace *>(self)->TraceRay(*p0, (unsigned int)p1, p2, (p3_g ? p3_h : nullptr));
+        if (p3_g) fc_CGameTrace_to_guest(p3_h, p3_g);
+    XB_CATCH(t, "IEngineTrace::TraceRay")
+    return 16;
+}
+static std::atomic<uint32_t> n_u_IEngineTrace_0_5{0};
+static const xb::UnsupportedInfo u_IEngineTrace_0_5 = {"IEngineTrace", "SetupLeafAndEntityListRay", "param 1 traceData (CTraceListData &): polymorphic CTraceListData is not bridged", 5, 8, xb::RET_NONE, false, &n_u_IEngineTrace_0_5};
+static std::atomic<uint32_t> n_u_IEngineTrace_0_6{0};
+static const xb::UnsupportedInfo u_IEngineTrace_0_6 = {"IEngineTrace", "SetupLeafAndEntityListBox", "param 2 traceData (CTraceListData &): polymorphic CTraceListData is not bridged", 6, 12, xb::RET_NONE, false, &n_u_IEngineTrace_0_6};
+static std::atomic<uint32_t> n_u_IEngineTrace_0_7{0};
+static const xb::UnsupportedInfo u_IEngineTrace_0_7 = {"IEngineTrace", "TraceRayAgainstLeafAndEntityList", "param 1 traceData (CTraceListData &): polymorphic CTraceListData is not bridged", 7, 20, xb::RET_NONE, false, &n_u_IEngineTrace_0_7};
+static uint32_t g2h_IEngineTrace_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::SweepCollideable", false);
+    if (!self) return xb::bad_this(t, "IEngineTrace::SweepCollideable", 28, xb::RET_NONE);
+    auto *p0 = xb::to_host<::ICollideable>(xb::arg(t, 0), IF_ICollideable);
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
+    auto *p3 = xb::gptr<const QAngle>(xb::arg(t, 3));
+    auto p4 = (uint32_t)(xb::arg(t, 4));
+    auto *p5 = xb::to_host<::ITraceFilter>(xb::arg(t, 5), IF_ITraceFilter);
+    alignas(16) unsigned char p6_raw[sizeof(trace_t)] = {};
+    auto *p6_h = reinterpret_cast<trace_t *>(p6_raw);
+    x86b_gptr p6_g = xb::arg(t, 6);
+    if (p6_g) fc_CGameTrace_out_in_to_host(p6_g, p6_h);
+    XB_TRY
+        static_cast<::IEngineTrace *>(self)->SweepCollideable(p0, *p1, *p2, *p3, (unsigned int)p4, p5, (p6_g ? p6_h : nullptr));
+        if (p6_g) fc_CGameTrace_to_guest(p6_h, p6_g);
+    XB_CATCH(t, "IEngineTrace::SweepCollideable")
+    return 28;
+}
+static uint32_t g2h_IEngineTrace_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::EnumerateEntities", false);
+    if (!self) return xb::bad_this(t, "IEngineTrace::EnumerateEntities", 12, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    auto *p2 = xb::to_host<::IEntityEnumerator>(xb::arg(t, 2), IF_IEntityEnumerator);
+    XB_TRY
+        static_cast<::IEngineTrace *>(self)->EnumerateEntities(*p0, *p1, p2);
+    XB_CATCH(t, "IEngineTrace::EnumerateEntities")
+    return 12;
+}
+static uint32_t g2h_IEngineTrace_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::EnumerateEntities", false);
+    if (!self) return xb::bad_this(t, "IEngineTrace::EnumerateEntities", 12, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
+    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
+    auto *p2 = xb::to_host<::IEntityEnumerator>(xb::arg(t, 2), IF_IEntityEnumerator);
+    XB_TRY
+        static_cast<::IEngineTrace *>(self)->EnumerateEntities(*p0, (bool)p1, p2);
+    XB_CATCH(t, "IEngineTrace::EnumerateEntities")
+    return 12;
+}
+static uint32_t g2h_IEngineTrace_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::GetCollideable", false);
+    if (!self) return xb::bad_this(t, "IEngineTrace::GetCollideable", 4, xb::RET_U32);
+    auto *p0 = xb::to_host<::IHandleEntity>(xb::arg(t, 0), IF_IHandleEntity);
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::ICollideable *>(static_cast<const ::ICollideable *>((static_cast<::IEngineTrace *>(self)->GetCollideable(p0)))), IF_ICollideable));
+    XB_CATCH(t, "IEngineTrace::GetCollideable")
+    return 4;
+}
+static uint32_t g2h_IEngineTrace_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::GetStatByIndex", false);
+    if (!self) return xb::bad_this(t, "IEngineTrace::GetStatByIndex", 8, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IEngineTrace *>(self)->GetStatByIndex((int)p0, (bool)p1)));
+    XB_CATCH(t, "IEngineTrace::GetStatByIndex")
+    return 8;
+}
+static std::atomic<uint32_t> n_u_IEngineTrace_0_13{0};
+static const xb::UnsupportedInfo u_IEngineTrace_0_13 = {"IEngineTrace", "GetBrushesInAABB", "param 2 pOutput (CUtlVector<int> *): CUtlVector<int> with different layout: template CUtlVector<int>", 13, 16, xb::RET_NONE, false, &n_u_IEngineTrace_0_13};
+static uint32_t g2h_IEngineTrace_0_14(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::GetCollidableFromDisplacementsInAABB", false);
+    if (!self) return xb::bad_this(t, "IEngineTrace::GetCollidableFromDisplacementsInAABB", 8, xb::RET_U32);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IEngineTrace *>(self)->GetCollidableFromDisplacementsInAABB(*p0, *p1)), XB_TYPE("CPhysCollide")));
+    XB_CATCH(t, "IEngineTrace::GetCollidableFromDisplacementsInAABB")
+    return 8;
+}
+static std::atomic<uint32_t> n_u_IEngineTrace_0_15{0};
+static const xb::UnsupportedInfo u_IEngineTrace_0_15 = {"IEngineTrace", "GetBrushInfo", "param 1 pPlanesOut (CUtlVector<Vector4D> *): CUtlVector<Vector4D> with different layout: template CUtlVector<Vector4D>", 15, 12, xb::RET_U32, false, &n_u_IEngineTrace_0_15};
+static uint32_t g2h_IEngineTrace_0_16(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::PointOutsideWorld", false);
+    if (!self) return xb::bad_this(t, "IEngineTrace::PointOutsideWorld", 4, xb::RET_U32);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IEngineTrace *>(self)->PointOutsideWorld(*p0)) ? 1u : 0u);
+    XB_CATCH(t, "IEngineTrace::PointOutsideWorld")
+    return 4;
+}
+static uint32_t g2h_IEngineTrace_0_17(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::GetLeafContainingPoint", false);
+    if (!self) return xb::bad_this(t, "IEngineTrace::GetLeafContainingPoint", 4, xb::RET_U32);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IEngineTrace *>(self)->GetLeafContainingPoint(*p0)));
+    XB_CATCH(t, "IEngineTrace::GetLeafContainingPoint")
+    return 4;
+}
+static const xb::GuestSlot kSlots_IEngineTrace_0[] = {
+    {g2h_IEngineTrace_0_0, nullptr, "IEngineTrace::GetPointContents"},
+    {g2h_IEngineTrace_0_1, nullptr, "IEngineTrace::GetPointContents_Collideable"},
+    {g2h_IEngineTrace_0_2, nullptr, "IEngineTrace::ClipRayToEntity"},
+    {g2h_IEngineTrace_0_3, nullptr, "IEngineTrace::ClipRayToCollideable"},
+    {g2h_IEngineTrace_0_4, nullptr, "IEngineTrace::TraceRay"},
+    {xb::g2h_unsupported, &u_IEngineTrace_0_5, "IEngineTrace::SetupLeafAndEntityListRay"},
+    {xb::g2h_unsupported, &u_IEngineTrace_0_6, "IEngineTrace::SetupLeafAndEntityListBox"},
+    {xb::g2h_unsupported, &u_IEngineTrace_0_7, "IEngineTrace::TraceRayAgainstLeafAndEntityList"},
+    {g2h_IEngineTrace_0_8, nullptr, "IEngineTrace::SweepCollideable"},
+    {g2h_IEngineTrace_0_9, nullptr, "IEngineTrace::EnumerateEntities"},
+    {g2h_IEngineTrace_0_10, nullptr, "IEngineTrace::EnumerateEntities"},
+    {g2h_IEngineTrace_0_11, nullptr, "IEngineTrace::GetCollideable"},
+    {g2h_IEngineTrace_0_12, nullptr, "IEngineTrace::GetStatByIndex"},
+    {xb::g2h_unsupported, &u_IEngineTrace_0_13, "IEngineTrace::GetBrushesInAABB"},
+    {g2h_IEngineTrace_0_14, nullptr, "IEngineTrace::GetCollidableFromDisplacementsInAABB"},
+    {xb::g2h_unsupported, &u_IEngineTrace_0_15, "IEngineTrace::GetBrushInfo"},
+    {g2h_IEngineTrace_0_16, nullptr, "IEngineTrace::PointOutsideWorld"},
+    {g2h_IEngineTrace_0_17, nullptr, "IEngineTrace::GetLeafContainingPoint"},
+};
+static const xb::GuestVTable kVT_IEngineTrace[] = {{0, 18, kSlots_IEngineTrace_0}};
+static xb::IfaceState kState_IEngineTrace;
+const xb::IfaceInfo IF_IEngineTrace = {"IEngineTrace", 4, 1, kVT_IEngineTrace, nullptr, nullptr, 0, nullptr, &kState_IEngineTrace};
+
+// ==== IEngineVGui (g2h) ========================================
+static std::atomic<uint32_t> n_u_IEngineVGui_0_0{0};
+static const xb::UnsupportedInfo u_IEngineVGui_0_0 = {"IEngineVGui", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IEngineVGui_0_0};
+static uint32_t g2h_IEngineVGui_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineVGui>(t, 0, "IEngineVGui::GetPanel", false);
+    if (!self) return xb::bad_this(t, "IEngineVGui::GetPanel", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::handle_to_guest((uint64_t)(static_cast<::IEngineVGui *>(self)->GetPanel((VGuiPanel_t)p0)), "vpanel"));
+    XB_CATCH(t, "IEngineVGui::GetPanel")
+    return 4;
+}
+static uint32_t g2h_IEngineVGui_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineVGui>(t, 0, "IEngineVGui::IsGameUIVisible", false);
+    if (!self) return xb::bad_this(t, "IEngineVGui::IsGameUIVisible", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IEngineVGui *>(self)->IsGameUIVisible()) ? 1u : 0u);
+    XB_CATCH(t, "IEngineVGui::IsGameUIVisible")
+    return 0;
+}
+static const xb::GuestSlot kSlots_IEngineVGui_0[] = {
+    {xb::g2h_unsupported, &u_IEngineVGui_0_0, "IEngineVGui::~"},
+    {g2h_IEngineVGui_0_1, nullptr, "IEngineVGui::GetPanel"},
+    {g2h_IEngineVGui_0_2, nullptr, "IEngineVGui::IsGameUIVisible"},
+};
+static const xb::GuestVTable kVT_IEngineVGui[] = {{0, 3, kSlots_IEngineVGui_0}};
+static xb::IfaceState kState_IEngineVGui;
+const xb::IfaceInfo IF_IEngineVGui = {"IEngineVGui", 4, 1, kVT_IEngineVGui, nullptr, nullptr, 0, nullptr, &kState_IEngineVGui};
+
 // ==== IEntityEnumerator (h2g) ========================================
 struct HP_IEntityEnumerator final : public ::IEntityEnumerator, public xb::HostProxy {
     explicit HP_IEntityEnumerator(x86b_gptr g) : xb::HostProxy(g, &IF_IEntityEnumerator) {}
@@ -2475,235 +2699,5 @@ static const xb::GuestSlot kSlots_IGameUIFuncs_0[] = {
 static const xb::GuestVTable kVT_IGameUIFuncs[] = {{0, 7, kSlots_IGameUIFuncs_0}};
 static xb::IfaceState kState_IGameUIFuncs;
 const xb::IfaceInfo IF_IGameUIFuncs = {"IGameUIFuncs", 4, 1, kVT_IGameUIFuncs, nullptr, nullptr, 0, nullptr, &kState_IGameUIFuncs};
-
-// ==== IHLTVDirector (h2g) ========================================
-struct HP_IHLTVDirector final : public ::IHLTVDirector, public xb::HostProxy {
-    explicit HP_IHLTVDirector(x86b_gptr g) : xb::HostProxy(g, &IF_IHLTVDirector) {}
-    ~HP_IHLTVDirector() override { host_proxy_destroyed(this, 0, 0); }
-    auto IsActive() -> bool override {
-        xb::Call c(this, 0, 1, "IHLTVDirector::IsActive", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SetHLTVServer(IHLTVServer * a0) -> void override {
-        xb::Call c(this, 0, 2, "IHLTVDirector::SetHLTVServer", false);
-        c.u32(xb::to_guest(const_cast<::IHLTVServer *>(static_cast<const ::IHLTVServer *>(a0)), IF_IHLTVServer));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetHLTVServer() -> IHLTVServer * override {
-        xb::Call c(this, 0, 3, "IHLTVDirector::GetHLTVServer", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IHLTVServer>(r.u32, IF_IHLTVServer);
-    }
-    auto GetDirectorTick() -> int override {
-        xb::Call c(this, 0, 4, "IHLTVDirector::GetDirectorTick", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetPVSEntity() -> int override {
-        xb::Call c(this, 0, 5, "IHLTVDirector::GetPVSEntity", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetPVSOrigin() -> Vector override {
-        xb::Call c(this, 0, 6, "IHLTVDirector::GetPVSOrigin", false);
-        x86b_gptr sret = c.sret(sizeof(Vector));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::load<Vector>(x86b_host(sret));
-    }
-    auto GetDelay() -> float override {
-        xb::Call c(this, 0, 7, "IHLTVDirector::GetDelay", false);
-        x86b_value r = c.run(X86B_RET_FLOAT);
-        (void)r;
-        return (float)r.f;
-    }
-    auto GetModEvents() -> const char ** override {
-        xb::h2g_unsupported("IHLTVDirector", "GetModEvents", "return const char **: returns a pointer to pointer const char **", __builtin_return_address(0));
-        return xb::Zero<const char **>::get();
-    }
-};
-static void *make_host_IHLTVDirector(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IHLTVDirector(g); *base = p; return static_cast<::IHLTVDirector *>(p); }
-static void destroy_host_IHLTVDirector(xb::HostProxy *base) { delete static_cast<HP_IHLTVDirector *>(base); }
-static xb::IfaceState kState_IHLTVDirector;
-const xb::IfaceInfo IF_IHLTVDirector = {"IHLTVDirector", 4, 0, nullptr, make_host_IHLTVDirector, destroy_host_IHLTVDirector, 0, nullptr, &kState_IHLTVDirector};
-
-// ==== IHLTVServer (g2h+h2g) ========================================
-static std::atomic<uint32_t> n_u_IHLTVServer_0_0{0};
-static const xb::UnsupportedInfo u_IHLTVServer_0_0 = {"IHLTVServer", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IHLTVServer_0_0};
-static uint32_t g2h_IHLTVServer_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::GetBaseServer", false);
-    if (!self) return xb::bad_this(t, "IHLTVServer::GetBaseServer", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IHLTVServer *>(self)->GetBaseServer()), XB_TYPE("IServer")));
-    XB_CATCH(t, "IHLTVServer::GetBaseServer")
-    return 0;
-}
-static uint32_t g2h_IHLTVServer_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::GetDirector", false);
-    if (!self) return xb::bad_this(t, "IHLTVServer::GetDirector", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::IHLTVDirector *>(static_cast<const ::IHLTVDirector *>((static_cast<::IHLTVServer *>(self)->GetDirector()))), IF_IHLTVDirector));
-    XB_CATCH(t, "IHLTVServer::GetDirector")
-    return 0;
-}
-static uint32_t g2h_IHLTVServer_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::GetHLTVSlot", false);
-    if (!self) return xb::bad_this(t, "IHLTVServer::GetHLTVSlot", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IHLTVServer *>(self)->GetHLTVSlot()));
-    XB_CATCH(t, "IHLTVServer::GetHLTVSlot")
-    return 0;
-}
-static uint32_t g2h_IHLTVServer_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::GetOnlineTime", false);
-    if (!self) return xb::bad_this(t, "IHLTVServer::GetOnlineTime", 0, xb::RET_FLOAT);
-    XB_TRY
-        xb::ret_fp(t, (double)(static_cast<::IHLTVServer *>(self)->GetOnlineTime()));
-    XB_CATCH(t, "IHLTVServer::GetOnlineTime")
-    return 0;
-}
-static uint32_t g2h_IHLTVServer_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::GetLocalStats", false);
-    if (!self) return xb::bad_this(t, "IHLTVServer::GetLocalStats", 12, xb::RET_NONE);
-    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<int>(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::IHLTVServer *>(self)->GetLocalStats(*p0, *p1, *p2);
-    XB_CATCH(t, "IHLTVServer::GetLocalStats")
-    return 12;
-}
-static uint32_t g2h_IHLTVServer_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::GetGlobalStats", false);
-    if (!self) return xb::bad_this(t, "IHLTVServer::GetGlobalStats", 12, xb::RET_NONE);
-    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
-    auto *p2 = xb::gptr<int>(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::IHLTVServer *>(self)->GetGlobalStats(*p0, *p1, *p2);
-    XB_CATCH(t, "IHLTVServer::GetGlobalStats")
-    return 12;
-}
-static uint32_t g2h_IHLTVServer_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::GetRelayAddress", false);
-    if (!self) return xb::bad_this(t, "IHLTVServer::GetRelayAddress", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IHLTVServer *>(self)->GetRelayAddress()), XB_TYPE("netadr_s")));
-    XB_CATCH(t, "IHLTVServer::GetRelayAddress")
-    return 0;
-}
-static uint32_t g2h_IHLTVServer_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::IsMasterProxy", false);
-    if (!self) return xb::bad_this(t, "IHLTVServer::IsMasterProxy", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IHLTVServer *>(self)->IsMasterProxy()) ? 1u : 0u);
-    XB_CATCH(t, "IHLTVServer::IsMasterProxy")
-    return 0;
-}
-static uint32_t g2h_IHLTVServer_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::IsDemoPlayback", false);
-    if (!self) return xb::bad_this(t, "IHLTVServer::IsDemoPlayback", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IHLTVServer *>(self)->IsDemoPlayback()) ? 1u : 0u);
-    XB_CATCH(t, "IHLTVServer::IsDemoPlayback")
-    return 0;
-}
-static uint32_t g2h_IHLTVServer_0_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::IHLTVServer>(t, 0, "IHLTVServer::BroadcastEvent", false);
-    if (!self) return xb::bad_this(t, "IHLTVServer::BroadcastEvent", 4, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IGameEvent>(xb::arg(t, 0), IF_IGameEvent);
-    XB_TRY
-        static_cast<::IHLTVServer *>(self)->BroadcastEvent(p0);
-    XB_CATCH(t, "IHLTVServer::BroadcastEvent")
-    return 4;
-}
-static const xb::GuestSlot kSlots_IHLTVServer_0[] = {
-    {xb::g2h_unsupported, &u_IHLTVServer_0_0, "IHLTVServer::~"},
-    {g2h_IHLTVServer_0_1, nullptr, "IHLTVServer::GetBaseServer"},
-    {g2h_IHLTVServer_0_2, nullptr, "IHLTVServer::GetDirector"},
-    {g2h_IHLTVServer_0_3, nullptr, "IHLTVServer::GetHLTVSlot"},
-    {g2h_IHLTVServer_0_4, nullptr, "IHLTVServer::GetOnlineTime"},
-    {g2h_IHLTVServer_0_5, nullptr, "IHLTVServer::GetLocalStats"},
-    {g2h_IHLTVServer_0_6, nullptr, "IHLTVServer::GetGlobalStats"},
-    {g2h_IHLTVServer_0_7, nullptr, "IHLTVServer::GetRelayAddress"},
-    {g2h_IHLTVServer_0_8, nullptr, "IHLTVServer::IsMasterProxy"},
-    {g2h_IHLTVServer_0_9, nullptr, "IHLTVServer::IsDemoPlayback"},
-    {g2h_IHLTVServer_0_10, nullptr, "IHLTVServer::BroadcastEvent"},
-};
-static const xb::GuestVTable kVT_IHLTVServer[] = {{0, 11, kSlots_IHLTVServer_0}};
-struct HP_IHLTVServer final : public ::IHLTVServer, public xb::HostProxy {
-    explicit HP_IHLTVServer(x86b_gptr g) : xb::HostProxy(g, &IF_IHLTVServer) {}
-    ~HP_IHLTVServer() override { host_proxy_destroyed(this, 0, 0); }
-    auto GetBaseServer() -> IServer * override {
-        xb::Call c(this, 0, 1, "IHLTVServer::GetBaseServer", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (IServer *)xb::opaque_to_host(r.u32, XB_TYPE("IServer"));
-    }
-    auto GetDirector() -> IHLTVDirector * override {
-        xb::Call c(this, 0, 2, "IHLTVServer::GetDirector", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IHLTVDirector>(r.u32, IF_IHLTVDirector);
-    }
-    auto GetHLTVSlot() -> int override {
-        xb::Call c(this, 0, 3, "IHLTVServer::GetHLTVSlot", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetOnlineTime() -> float override {
-        xb::Call c(this, 0, 4, "IHLTVServer::GetOnlineTime", false);
-        x86b_value r = c.run(X86B_RET_FLOAT);
-        (void)r;
-        return (float)r.f;
-    }
-    auto GetLocalStats(int & a0, int & a1, int & a2) -> void override {
-        xb::Call c(this, 0, 5, "IHLTVServer::GetLocalStats", false);
-        c.ptr(c.inout((void *)&a0, sizeof(int) * (size_t)(1)));
-        c.ptr(c.inout((void *)&a1, sizeof(int) * (size_t)(1)));
-        c.ptr(c.inout((void *)&a2, sizeof(int) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetGlobalStats(int & a0, int & a1, int & a2) -> void override {
-        xb::Call c(this, 0, 6, "IHLTVServer::GetGlobalStats", false);
-        c.ptr(c.inout((void *)&a0, sizeof(int) * (size_t)(1)));
-        c.ptr(c.inout((void *)&a1, sizeof(int) * (size_t)(1)));
-        c.ptr(c.inout((void *)&a2, sizeof(int) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetRelayAddress() -> const netadr_s * override {
-        xb::Call c(this, 0, 7, "IHLTVServer::GetRelayAddress", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const netadr_s *)xb::opaque_to_host(r.u32, XB_TYPE("netadr_s"));
-    }
-    auto IsMasterProxy() -> bool override {
-        xb::Call c(this, 0, 8, "IHLTVServer::IsMasterProxy", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsDemoPlayback() -> bool override {
-        xb::Call c(this, 0, 9, "IHLTVServer::IsDemoPlayback", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto BroadcastEvent(IGameEvent * a0) -> void override {
-        xb::Call c(this, 0, 10, "IHLTVServer::BroadcastEvent", false);
-        c.u32(xb::to_guest(const_cast<::IGameEvent *>(static_cast<const ::IGameEvent *>(a0)), IF_IGameEvent));
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IHLTVServer(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IHLTVServer(g); *base = p; return static_cast<::IHLTVServer *>(p); }
-static void destroy_host_IHLTVServer(xb::HostProxy *base) { delete static_cast<HP_IHLTVServer *>(base); }
-static xb::IfaceState kState_IHLTVServer;
-const xb::IfaceInfo IF_IHLTVServer = {"IHLTVServer", 4, 1, kVT_IHLTVServer, make_host_IHLTVServer, destroy_host_IHLTVServer, 0, nullptr, &kState_IHLTVServer};
 
 } // namespace xbgen

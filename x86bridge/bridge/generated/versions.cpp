@@ -7,6 +7,8 @@ static const xb::IfaceInfo *const kByName[] = {
     &IF_ConCommand,
     &IF_ConCommandBase,
     &IF_ConVar,
+    &IF_IAchievement,
+    &IF_IAchievementMgr,
     &IF_IAsyncFileFetch,
     &IF_IBaseClientDLL,
     &IF_IBotController,

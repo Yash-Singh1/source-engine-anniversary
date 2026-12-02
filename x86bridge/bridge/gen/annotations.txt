@@ -13,7 +13,7 @@
 # friends cross as their window body: install TypeHooks "ConVar" etc. (see the adapters doc).
 mirror CGlobalVars CGlobalVarsBase edict_t CBaseEdict CSharedEdictChangeInfo IChangeInfoAccessor
 mirror ConVar ConCommand ConCommandBase IConVar
-mirror PVSInfo_t client_textmessage_t
+mirror PVSInfo_t client_textmessage_t CEngineSprite
 mirror studiohdr_t studiohdr2_t virtualmodel_t vcollide_t surfacedata_t dlight_t
 mirror CSaveRestoreData datamap_t typedescription_t
 mirror SendTable SendProp ServerClass RecvTable RecvProp ClientClass
@@ -74,6 +74,7 @@ IMesh::ModifyBeginEx method custom name=mesh_modify_begin_ex
 "IIndexBuffer::ModifyBegin(bool, int, int, IndexDesc_t &)" method custom name=indexbuffer_modify_begin
 "IIndexBuffer::ModifyEnd(IndexDesc_t &)" method custom name=indexbuffer_modify_end
 vgui::IPanel::GetChildren method custom name=panel_get_children
+IStudioRender::LockBoneMatrices method custom name=studio_lock_bone_matrices
 IStudioRender::LockFlexWeights method custom name=studio_lock_flex_weights
 IVModelRender::DrawModelSetup method custom name=modelrender_draw_model_setup
 IVModelRender::DrawModelShadowSetup method custom name=modelrender_draw_model_shadow_setup
@@ -133,10 +134,9 @@ IPhysicsEnvironment::GetActiveObjects #0 ptrarray count=self.GetActiveObjectCoun
 IPhysicsCollision::ConvexFromVerts pVerts ptrarray count=vertCount
 IPhysicsCollision::CreateDebugMesh method custom name=physics_create_debug_mesh
 IPhysicsCollision::DestroyDebugMesh method custom name=physics_destroy_debug_mesh
-# The engine would append the sound's origins to the mod's CUtlVector<Vector>; the sound plays
-# without reporting them back.
-IEngineSound::EmitSound pUtlVecOrigins skip
-IEngineSound::EmitSentenceByIndex pUtlVecOrigins skip
+# The engine appends to the mod's CUtlVector<Vector>. Captions use the reported origins.
+IEngineSound::EmitSound pUtlVecOrigins vector-append
+IEngineSound::EmitSentenceByIndex pUtlVecOrigins vector-append
 # KeyValues trees are copied (the mod has its own symbol table); see KeyValuesConv.
 type KeyValues* kv mode=in
 vgui::IVGui::PostMessage #1 kv mode=own
@@ -258,9 +258,9 @@ IServerEntity::GetNetworkable method cache
 IFileSystem::RegisterFileWhitelist #1 ptrarray out=1
 IFileSystem::AsyncGetResult #1 ptrarray out=1
 IMatSystemSurface::GetFullscreenViewportAndRenderTarget #4 ptrarray out=1
-IMaterialSystem::GetShaders #2 ptrarray out=1
-IPhysicsCollision::ConvexesFromConvexPolygon #3 ptrarray out=1
-IPhysicsCollision::GetConvexesUsedInCollideable #1 ptrarray out=1
+IMaterialSystem::GetShaders #2 ptrarray count=nMaxCount out=1
+IPhysicsCollision::ConvexesFromConvexPolygon #3 ptrarray count=iPointCount count_sub=2 out=1
+IPhysicsCollision::GetConvexesUsedInCollideable #1 ptrarray count=iOutputArrayLimit out=1
 IPhysicsMotionController::GetObjects #0 ptrarray count=self.CountObjects() out=1
 IPhysicsObject::GetContactPoint #1 ptrarray out=1
 IPhysicsObjectPairHash::GetPairListForObject #2 ptrarray count=nMaxCount out=1
@@ -271,3 +271,21 @@ IVModelInfo::GetModelMaterials #2 ptrarray count=count out=1
 IDataCacheSection::Remove #1 ptrarray out=1
 IRestore::ReadEntityPtr #0 ptrarray count=count out=1
 vgui::IHTML::GetIDispatchPtr #0 ptrarray out=1
+
+# Array lengths taken from the receiver's contract, including returned arrays.
+IDataCacheSection::Add pHandle ptrarray count=1 out=1
+IDataCacheSection::AddEx pHandle ptrarray count=1 out=1
+IMaterialSystem::GetSortInfo #0 out count=self.GetNumSortIDs()
+ICollisionQuery::GetTriangleVerts verts podptr count=3
+IInputSystem::GetEventData ret podptr count=self.GetEventCount()
+IClientRenderable::GetRenderClipPlane ret podptr count=4
+"IMaterialVar::GetVecValueInternal() const" ret podptr count=4
+IStudioRender::GetAmbientLightDirections ret podptr count=self.GetNumAmbientLightSamples()
+
+# The engine owns both glyph vertices. The mod can crop them before submitting the glyph.
+vgui::ISurface::DrawGetUnicodeCharRenderInfo method custom name=surface_get_glyph
+vgui::ISurface::DrawRenderCharFromInfo method custom name=surface_draw_glyph
+
+# Mapbase has one achievement list, with no expansion filter.
+IAchievementMgr::CanEarnForCurrentExpansion method host-default return=true
+IAchievementMgr::CanEarnForExpansion method host-default return=true

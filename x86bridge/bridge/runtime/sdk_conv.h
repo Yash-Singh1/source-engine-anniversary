@@ -5,8 +5,10 @@
 // See docs/native-abi-layouts.md for the layouts.
 #pragma once
 #include "xb.h"
+#include "mathlib/vector.h"
+#include "tier1/utlvector.h"
 
-namespace vgui { class IPanel; }
+namespace vgui { class IPanel; class ISurface; }
 class CCommand;
 class bf_read;
 class bf_write;
@@ -33,6 +35,19 @@ struct datamap_t;
 struct typedescription_t;
 
 namespace xbsdk {
+// The sound system only appends to this vector. The mod owns its existing elements
+// and its backing storage, including any growth when the origins are copied back.
+class VectorAppend {
+public:
+    explicit VectorAppend(x86b_gptr guest) : guest_(guest) {}
+    CUtlVector<Vector> *get() { return guest_ ? &added_ : nullptr; }
+    void copy_back();
+
+private:
+    x86b_gptr guest_;
+    CUtlVector<Vector> added_;
+};
+
 x86b_gptr ccommand_to_guest(xb::Call &c, CCommand *cmd);
 x86b_gptr bfread_to_guest(xb::Call &c, bf_read *buf);
 x86b_gptr bfwrite_to_guest(xb::Call &c, bf_write *buf);
@@ -93,10 +108,13 @@ void texture_get_resource_data(x86b_thread *t, ITexture *texture);
 void render_get_area_bits(x86b_thread *t, IVRenderView *render);
 // LockFlexWeights(int, float **, float **) / UnlockFlexWeights(): the mod fills window buffers,
 // copied into studiorender's on unlock.
+void studio_lock_bone_matrices(x86b_thread *t, IStudioRender *studio);
 void studio_lock_flex_weights(x86b_thread *t, IStudioRender *studio);
 void studio_unlock_flex_weights(x86b_thread *t, IStudioRender *studio);
 // CUtlVector<VPANEL> &GetChildren(VPANEL): an i386 vector of guest panel handles per panel.
 void panel_get_children(x86b_thread *t, ::vgui::IPanel *panels);
+void surface_get_glyph(x86b_thread *t, vgui::ISurface *surface);
+void surface_draw_glyph(x86b_thread *t, vgui::ISurface *surface);
 // bool DrawModelSetup(ModelRenderInfo_t &, DrawModelState_t *, matrix3x4_t *, matrix3x4_t **):
 // the bone-to-world matrices the engine sets up come back as a window copy (a per-frame ring),
 // which the mod may scale and then hands to DrawModelExecute as its custom bones.

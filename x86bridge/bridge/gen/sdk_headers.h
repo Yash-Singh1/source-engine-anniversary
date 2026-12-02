@@ -23,6 +23,14 @@
 #include "tier1/KeyValues.h"
 #include "tier1/convar.h"
 #include "igameevents.h"
+// The achievement interfaces do not use Panel types. Keep its concrete layout
+// out of the adapter probe, where IPanel obtains same-module panels by VPANEL.
+#pragma push_macro("PANEL_H")
+#ifndef PANEL_H
+#define PANEL_H
+#endif
+#include "iachievementmgr.h"
+#pragma pop_macro("PANEL_H")
 #include "networkstringtabledefs.h"
 #include "imovehelper.h"
 #include "vgui/ISurface.h"

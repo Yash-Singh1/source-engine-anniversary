@@ -41,6 +41,52 @@ ConVar	mirror	Create(const char *, const char *, int, const char *, bool, float,
 ConVar	mirror	SetValue(int)	auto	
 ConVar	mirror	SetValue(float)	auto	
 ConVar	mirror	SetValue(const char *)	auto	
+IAchievement	g2h	GetAchievementID()	auto	
+IAchievement	g2h	GetName()	auto	
+IAchievement	g2h	GetFlags()	auto	
+IAchievement	g2h	GetGoal()	auto	
+IAchievement	g2h	GetCount()	auto	
+IAchievement	g2h	IsAchieved()	auto	
+IAchievement	g2h	GetPointValue()	auto	
+IAchievement	g2h	ShouldSaveWithGame()	auto	
+IAchievement	g2h	ShouldHideUntilAchieved()	auto	
+IAchievement	g2h	ShouldShowOnHUD()	auto	
+IAchievement	g2h	SetShowOnHUD(bool)	auto	
+IAchievement	h2g	GetAchievementID()	auto	
+IAchievement	h2g	GetName()	auto	
+IAchievement	h2g	GetFlags()	auto	
+IAchievement	h2g	GetGoal()	auto	
+IAchievement	h2g	GetCount()	auto	
+IAchievement	h2g	IsAchieved()	auto	
+IAchievement	h2g	GetPointValue()	auto	
+IAchievement	h2g	ShouldSaveWithGame()	auto	
+IAchievement	h2g	ShouldHideUntilAchieved()	auto	
+IAchievement	h2g	ShouldShowOnHUD()	auto	
+IAchievement	h2g	SetShowOnHUD(bool)	auto	
+IAchievementMgr	g2h	GetAchievementByIndex(int)	auto	
+IAchievementMgr	g2h	GetAchievementByID(int)	auto	
+IAchievementMgr	g2h	GetAchievementCount()	auto	
+IAchievementMgr	g2h	InitializeAchievements()	auto	
+IAchievementMgr	g2h	AwardAchievement(int)	auto	
+IAchievementMgr	g2h	OnMapEvent(const char *)	auto	
+IAchievementMgr	g2h	DownloadUserData()	auto	
+IAchievementMgr	g2h	EnsureGlobalStateLoaded()	auto	
+IAchievementMgr	g2h	SaveGlobalStateIfDirty(bool)	auto	
+IAchievementMgr	g2h	HasAchieved(const char *)	auto	
+IAchievementMgr	g2h	WereCheatsEverOn()	auto	
+IAchievementMgr	h2g	GetAchievementByIndex(int)	auto	
+IAchievementMgr	h2g	GetAchievementByID(int)	auto	
+IAchievementMgr	h2g	GetAchievementCount()	auto	
+IAchievementMgr	h2g	InitializeAchievements()	auto	
+IAchievementMgr	h2g	AwardAchievement(int)	auto	
+IAchievementMgr	h2g	OnMapEvent(const char *)	auto	
+IAchievementMgr	h2g	DownloadUserData()	auto	
+IAchievementMgr	h2g	EnsureGlobalStateLoaded()	auto	
+IAchievementMgr	h2g	SaveGlobalStateIfDirty(bool)	auto	
+IAchievementMgr	h2g	HasAchieved(const char *)	auto	
+IAchievementMgr	h2g	WereCheatsEverOn()	auto	
+IAchievementMgr	h2g	CanEarnForCurrentExpansion(int)	host-only	annotated bool fallback
+IAchievementMgr	h2g	CanEarnForExpansion(int, const char *)	host-only	annotated bool fallback
 IAsyncFileFetch	h2g	Start(const FileAsyncRequest_t &, IAsyncFileFetch::Handle *, IThreadPool *)	unsupported	param 0 request (const FileAsyncRequest_t &): async request outlives the call; needs window storage
 IAsyncFileFetch	h2g	FinishSynchronous(IAsyncFileFetch::Handle)	heuristic	
 IAsyncFileFetch	h2g	Abort(IAsyncFileFetch::Handle)	heuristic	
@@ -214,7 +260,7 @@ IClientEntity	g2h	RenderableToWorldTransform()	auto
 IClientEntity	g2h	LookupAttachment(const char *)	auto	
 IClientEntity	g2h	GetAttachment(int, matrix3x4_t &)	auto	
 IClientEntity	g2h	GetAttachment(int, Vector &, QAngle &)	auto	
-IClientEntity	g2h	GetRenderClipPlane()	auto	
+IClientEntity	g2h	GetRenderClipPlane()	annotated	
 IClientEntity	g2h	GetSkin()	auto	
 IClientEntity	g2h	IsTwoPass()	auto	
 IClientEntity	g2h	OnThreadedDrawSetup()	auto	
@@ -287,7 +333,7 @@ IClientEntity	h2g	RenderableToWorldTransform()	auto
 IClientEntity	h2g	LookupAttachment(const char *)	auto	
 IClientEntity	h2g	GetAttachment(int, Vector &, QAngle &)	auto	
 IClientEntity	h2g	GetAttachment(int, matrix3x4_t &)	auto	
-IClientEntity	h2g	GetRenderClipPlane()	auto	
+IClientEntity	h2g	GetRenderClipPlane()	annotated	
 IClientEntity	h2g	GetSkin()	auto	
 IClientEntity	h2g	IsTwoPass()	auto	
 IClientEntity	h2g	OnThreadedDrawSetup()	auto	
@@ -385,7 +431,7 @@ IClientRenderable	g2h	RenderableToWorldTransform()	auto
 IClientRenderable	g2h	LookupAttachment(const char *)	auto	
 IClientRenderable	g2h	GetAttachment(int, matrix3x4_t &)	auto	
 IClientRenderable	g2h	GetAttachment(int, Vector &, QAngle &)	auto	
-IClientRenderable	g2h	GetRenderClipPlane()	auto	
+IClientRenderable	g2h	GetRenderClipPlane()	annotated	
 IClientRenderable	g2h	GetSkin()	auto	
 IClientRenderable	g2h	IsTwoPass()	auto	
 IClientRenderable	g2h	OnThreadedDrawSetup()	auto	
@@ -430,7 +476,7 @@ IClientRenderable	h2g	RenderableToWorldTransform()	auto
 IClientRenderable	h2g	LookupAttachment(const char *)	auto	
 IClientRenderable	h2g	GetAttachment(int, Vector &, QAngle &)	auto	
 IClientRenderable	h2g	GetAttachment(int, matrix3x4_t &)	auto	
-IClientRenderable	h2g	GetRenderClipPlane()	auto	
+IClientRenderable	h2g	GetRenderClipPlane()	annotated	
 IClientRenderable	h2g	GetSkin()	auto	
 IClientRenderable	h2g	IsTwoPass()	auto	
 IClientRenderable	h2g	OnThreadedDrawSetup()	auto	
@@ -559,14 +605,14 @@ ICollisionQuery	g2h	~	dtor	guest destructor call is ignored
 ICollisionQuery	g2h	ConvexCount()	auto	
 ICollisionQuery	g2h	TriangleCount(int)	auto	
 ICollisionQuery	g2h	GetGameData(int)	auto	
-ICollisionQuery	g2h	GetTriangleVerts(int, int, Vector *)	auto	
+ICollisionQuery	g2h	GetTriangleVerts(int, int, Vector *)	annotated	
 ICollisionQuery	g2h	SetTriangleVerts(int, int, const Vector *)	auto	
 ICollisionQuery	g2h	GetTriangleMaterialIndex(int, int)	auto	
 ICollisionQuery	g2h	SetTriangleMaterialIndex(int, int, int)	auto	
 ICollisionQuery	h2g	ConvexCount()	auto	
 ICollisionQuery	h2g	TriangleCount(int)	auto	
 ICollisionQuery	h2g	GetGameData(int)	auto	
-ICollisionQuery	h2g	GetTriangleVerts(int, int, Vector *)	auto	
+ICollisionQuery	h2g	GetTriangleVerts(int, int, Vector *)	annotated	
 ICollisionQuery	h2g	SetTriangleVerts(int, int, const Vector *)	auto	
 ICollisionQuery	h2g	GetTriangleMaterialIndex(int, int)	auto	
 ICollisionQuery	h2g	SetTriangleMaterialIndex(int, int, int)	auto	
@@ -1082,7 +1128,7 @@ IInputSystem	g2h	GetButtonReleasedTick(ButtonCode_t) const	auto
 IInputSystem	g2h	GetAnalogValue(AnalogCode_t) const	auto	
 IInputSystem	g2h	GetAnalogDelta(AnalogCode_t) const	auto	
 IInputSystem	g2h	GetEventCount() const	auto	
-IInputSystem	g2h	GetEventData() const	auto	
+IInputSystem	g2h	GetEventData() const	annotated	
 IInputSystem	g2h	PostUserEvent(const InputEvent_t &)	auto	
 IInputSystem	g2h	GetJoystickCount() const	auto	
 IInputSystem	g2h	EnableJoystickInput(int, bool)	auto	
@@ -1656,8 +1702,8 @@ IMatSystemSurface	g2h	DrawTexturedPolygon(int, vgui::Vertex_t *, bool)	auto
 IMatSystemSurface	g2h	GetTitle(vgui::VPANEL)	annotated	
 IMatSystemSurface	g2h	IsCursorLocked() const	auto	
 IMatSystemSurface	g2h	SetWorkspaceInsets(int, int, int, int)	auto	
-IMatSystemSurface	g2h	DrawGetUnicodeCharRenderInfo(wchar_t, vgui::CharRenderInfo &)	heuristic	
-IMatSystemSurface	g2h	DrawRenderCharFromInfo(const vgui::CharRenderInfo &)	heuristic	
+IMatSystemSurface	g2h	DrawGetUnicodeCharRenderInfo(wchar_t, vgui::CharRenderInfo &)	annotated	
+IMatSystemSurface	g2h	DrawRenderCharFromInfo(const vgui::CharRenderInfo &)	annotated	
 IMatSystemSurface	g2h	DrawSetAlphaMultiplier(float)	auto	
 IMatSystemSurface	g2h	DrawGetAlphaMultiplier()	auto	
 IMatSystemSurface	g2h	SetAllowHTMLJavaScript(bool)	auto	
@@ -1940,7 +1986,7 @@ IMaterialSystem	g2h	AllocateLightmap(int, int, int *, IMaterial *)	auto
 IMaterialSystem	g2h	AllocateWhiteLightmap(IMaterial *)	auto	
 IMaterialSystem	g2h	UpdateLightmap(int, int *, int *, float *, float *, float *, float *)	auto	
 IMaterialSystem	g2h	GetNumSortIDs()	auto	
-IMaterialSystem	g2h	GetSortInfo(MaterialSystem_SortInfo_t *)	heuristic	
+IMaterialSystem	g2h	GetSortInfo(MaterialSystem_SortInfo_t *)	annotated	
 IMaterialSystem	g2h	GetLightmapPageSize(int, int *, int *) const	auto	
 IMaterialSystem	g2h	ResetMaterialLightmapPageInfo()	auto	
 IMaterialSystem	g2h	ClearBuffers(bool, bool, bool)	auto	
@@ -2138,7 +2184,7 @@ IMaterialSystemStub	g2h	AllocateLightmap(int, int, int *, IMaterial *)	auto
 IMaterialSystemStub	g2h	AllocateWhiteLightmap(IMaterial *)	auto	
 IMaterialSystemStub	g2h	UpdateLightmap(int, int *, int *, float *, float *, float *, float *)	auto	
 IMaterialSystemStub	g2h	GetNumSortIDs()	auto	
-IMaterialSystemStub	g2h	GetSortInfo(MaterialSystem_SortInfo_t *)	heuristic	
+IMaterialSystemStub	g2h	GetSortInfo(MaterialSystem_SortInfo_t *)	annotated	
 IMaterialSystemStub	g2h	GetLightmapPageSize(int, int *, int *) const	auto	
 IMaterialSystemStub	g2h	ResetMaterialLightmapPageInfo()	auto	
 IMaterialSystemStub	g2h	ClearBuffers(bool, bool, bool)	auto	
@@ -2199,7 +2245,7 @@ IMaterialVar	g2h	SetVecComponentValue(float, int)	auto
 IMaterialVar	g2h	GetIntValueInternal() const	auto	
 IMaterialVar	g2h	GetFloatValueInternal() const	auto	
 IMaterialVar	g2h	GetVecValueInternal(float *, int) const	heuristic	
-IMaterialVar	g2h	GetVecValueInternal() const	auto	
+IMaterialVar	g2h	GetVecValueInternal() const	annotated	
 IMaterialVar	g2h	VectorSizeInternal() const	auto	
 IMaterialVar	h2g	GetTextureValue()	auto	
 IMaterialVar	h2g	GetName() const	auto	
@@ -2229,7 +2275,7 @@ IMaterialVar	h2g	GetOwningMaterial()	auto
 IMaterialVar	h2g	SetVecComponentValue(float, int)	auto	
 IMaterialVar	h2g	GetIntValueInternal() const	auto	
 IMaterialVar	h2g	GetFloatValueInternal() const	auto	
-IMaterialVar	h2g	GetVecValueInternal() const	auto	
+IMaterialVar	h2g	GetVecValueInternal() const	annotated	
 IMaterialVar	h2g	GetVecValueInternal(float *, int) const	heuristic	
 IMaterialVar	h2g	VectorSizeInternal() const	auto	
 IMesh	g2h	~	dtor	guest destructor call is ignored
@@ -3770,14 +3816,14 @@ IStudioRender	g2h	UnloadModel(studiohwdata_t *)	heuristic
 IStudioRender	g2h	RefreshStudioHdr(studiohdr_t *, studiohwdata_t *)	heuristic	
 IStudioRender	g2h	SetEyeViewTarget(const studiohdr_t *, int, const Vector &)	auto	
 IStudioRender	g2h	GetNumAmbientLightSamples()	auto	
-IStudioRender	g2h	GetAmbientLightDirections()	auto	
+IStudioRender	g2h	GetAmbientLightDirections()	annotated	
 IStudioRender	g2h	SetAmbientLightColors(const Vector *)	auto	
 IStudioRender	g2h	SetAmbientLightColors(const Vector4D *)	auto	
 IStudioRender	g2h	SetLocalLights(int, const LightDesc_t *)	heuristic	
 IStudioRender	g2h	SetViewState(const Vector &, const Vector &, const Vector &, const Vector &)	auto	
 IStudioRender	g2h	LockFlexWeights(int, float **, float **)	annotated	
 IStudioRender	g2h	UnlockFlexWeights()	annotated	
-IStudioRender	g2h	LockBoneMatrices(int)	auto	
+IStudioRender	g2h	LockBoneMatrices(int)	annotated	
 IStudioRender	g2h	UnlockBoneMatrices()	auto	
 IStudioRender	g2h	GetNumLODs(const studiohwdata_t &) const	heuristic	
 IStudioRender	g2h	GetLODSwitchValue(const studiohwdata_t &, int) const	heuristic	
@@ -5234,8 +5280,8 @@ vgui::ISurface	g2h	DrawTexturedPolygon(int, vgui::Vertex_t *, bool)	auto
 vgui::ISurface	g2h	GetTitle(vgui::VPANEL)	annotated	
 vgui::ISurface	g2h	IsCursorLocked() const	auto	
 vgui::ISurface	g2h	SetWorkspaceInsets(int, int, int, int)	auto	
-vgui::ISurface	g2h	DrawGetUnicodeCharRenderInfo(wchar_t, vgui::CharRenderInfo &)	heuristic	
-vgui::ISurface	g2h	DrawRenderCharFromInfo(const vgui::CharRenderInfo &)	heuristic	
+vgui::ISurface	g2h	DrawGetUnicodeCharRenderInfo(wchar_t, vgui::CharRenderInfo &)	annotated	
+vgui::ISurface	g2h	DrawRenderCharFromInfo(const vgui::CharRenderInfo &)	annotated	
 vgui::ISurface	g2h	DrawSetAlphaMultiplier(float)	auto	
 vgui::ISurface	g2h	DrawGetAlphaMultiplier()	auto	
 vgui::ISurface	g2h	SetAllowHTMLJavaScript(bool)	auto	

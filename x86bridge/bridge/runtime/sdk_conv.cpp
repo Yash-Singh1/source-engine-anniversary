@@ -1,9 +1,19 @@
 // See sdk_conv.h.
 #include "sdk_headers.h"
 #include "sdk_conv.h"
+#include "tier1/utl_i386.h"
 #include "soundinfo.h"
 
 namespace xbsdk {
+
+void VectorAppend::copy_back() {
+    if (!guest_) return;
+    auto *dst = xb::gptr<CUtlVector_i386<Vector>>(guest_);
+    for (int i = 0; i < added_.Count(); ++i) {
+        if (dst->AddToTail(added_[i]) < 0) break;
+    }
+}
+
 namespace {
 // i386 CCommand: m_nArgc 0, m_nArgv0Size 4, m_pArgSBuffer[512] 8, m_pArgvBuffer[512] 520,
 // m_ppArgv[64] 1032 (pointers into the object's own buffers); 1288 bytes.
@@ -340,7 +350,6 @@ void fs_free_optimal_read_buffer(x86b_thread *t, IFileSystem *) {
 } // namespace xbsdk
 
 // ---- filesystem CUtlBuffer parameters -----------------------------------------------------------
-#include "tier1/utl_i386.h"
 #include "tier1/utlbuffer.h"
 
 namespace xbsdk {
@@ -443,7 +452,8 @@ struct VCollide32 {
     uint16_t count_packed, descSize;
     uint32_t solids, keyValues;
 };
-static_assert(sizeof(VCollide32) == 12, "i386 vcollide_t");
+static_assert(sizeof(VCollide32) == 12 && offsetof(VCollide32, solids) == 4 &&
+              offsetof(VCollide32, keyValues) == 8, "i386 vcollide_t");
 
 std::mutex g_vcollideLock;
 struct EngineCopy {
@@ -666,7 +676,10 @@ struct CheckTransmit32 {
     uint8_t areaFloodNums[256];
     int32_t mapAreas;
 };
-static_assert(sizeof(CheckTransmit32) == 8504, "i386 CCheckTransmitInfo");
+static_assert(sizeof(CheckTransmit32) == 8504 && offsetof(CheckTransmit32, pvsSize) == 8196 &&
+              offsetof(CheckTransmit32, transmitEdict) == 8200 && offsetof(CheckTransmit32, transmitAlways) == 8204 &&
+              offsetof(CheckTransmit32, areas) == 8212 && offsetof(CheckTransmit32, mapAreas) == 8500,
+              "i386 CCheckTransmitInfo");
 constexpr size_t BitVecBytes = sizeof(CBitVec<MAX_EDICTS>);
 
 void fillCheckTransmit(CheckTransmit32 *d, const CCheckTransmitInfo *s, uint8_t *bits, x86b_gptr gbits) {
@@ -864,6 +877,66 @@ void studio_unlock_flex_weights(x86b_thread *, IStudioRender *studio) {
 
 namespace xbsdk {
 namespace {
+struct CharRenderInfo32 {
+    int32_t x, y;
+    uint32_t verts;
+    int32_t textureId, abcA, abcB, abcC, fontTall;
+    uint32_t currentFont;
+    int32_t drawType;
+    uint16_t ch;
+    uint8_t valid, shouldclip;
+};
+static_assert(sizeof(CharRenderInfo32) == 44 && offsetof(CharRenderInfo32, verts) == 8 &&
+              offsetof(CharRenderInfo32, drawType) == 36 && offsetof(CharRenderInfo32, valid) == 42,
+              "i386 CharRenderInfo");
+static_assert(sizeof(vgui::Vertex_t) == 16, "i386 Vertex_t");
+
+// A render surface batches two vertices per character. They belong to the
+// surface between DrawGetUnicodeCharRenderInfo and DrawRenderCharFromInfo.
+struct GlyphVertices {
+    vgui::ISurface *surface;
+    vgui::Vertex_t *native;
+    x86b_gptr guest;
+};
+thread_local GlyphVertices t_glyph{};
+constexpr size_t GlyphBytes = 2 * sizeof(vgui::Vertex_t);
+} // namespace
+
+void surface_get_glyph(x86b_thread *t, vgui::ISurface *surface) {
+    const wchar_t ch = uint16_t(x86b_arg(t, 0));
+    const x86b_gptr g = x86b_arg(t, 1);
+    auto *guest = xb::gptr<CharRenderInfo32>(g);
+    vgui::CharRenderInfo info{};
+    info.drawType = vgui::FontDrawType_t(guest->drawType);
+    const bool ok = surface->DrawGetUnicodeCharRenderInfo(ch, info);
+    t_glyph = {};
+    if (ok) {
+        if (info.verts) t_glyph = {surface, info.verts, xb::ret_slot(info.verts, GlyphBytes)};
+        info.verts = nullptr;
+        xbgen::fc_vgui__CharRenderInfo_to_guest(&info, g);
+        guest->verts = t_glyph.guest;
+    } else {
+        guest->valid = 0;
+    }
+    xb::ret_u32(t, ok);
+}
+
+void surface_draw_glyph(x86b_thread *t, vgui::ISurface *surface) {
+    const x86b_gptr g = x86b_arg(t, 0);
+    const auto *guest = xb::gptr<const CharRenderInfo32>(g);
+    vgui::CharRenderInfo info{};
+    xbgen::fc_vgui__CharRenderInfo_to_host(g, &info);
+    if (info.valid && info.verts && t_glyph.surface == surface && t_glyph.guest == guest->verts) {
+        memcpy(t_glyph.native, info.verts, GlyphBytes);
+        info.verts = t_glyph.native;
+        t_glyph = {};
+    }
+    surface->DrawRenderCharFromInfo(info);
+}
+} // namespace xbsdk
+
+namespace xbsdk {
+namespace {
 struct ChildList {
     CUtlVector_i386<uint32_t> *vec = nullptr;
     uint32_t *items = nullptr;
@@ -907,17 +980,39 @@ std::atomic<size_t> g_boneHead{0};
 char *g_boneRing = nullptr;
 std::once_flag g_boneOnce;
 
-matrix3x4_t *boneCopy(const matrix3x4_t *bones, int count) {
+matrix3x4_t *allocBones(int count) {
+    static_assert(sizeof(matrix3x4_t) == 48 && sizeof(matrix3x4_t) % 16 == 0, "i386 bone matrix");
+    if (count <= 0 || size_t(count) > BoneRingBytes / sizeof(matrix3x4_t)) return nullptr;
     std::call_once(g_boneOnce, [] { g_boneRing = static_cast<char *>(GuestWindow_Alloc(BoneRingBytes)); });
-    const size_t bytes = (sizeof(matrix3x4_t) * size_t(count) + 15) & ~size_t(15);
-    if (!g_boneRing || bytes > BoneRingBytes) return nullptr;
-    size_t at = g_boneHead.fetch_add(bytes) % BoneRingBytes;
-    if (at + bytes > BoneRingBytes) at = 0; // wrapped: the start was used long ago
-    auto *out = reinterpret_cast<matrix3x4_t *>(g_boneRing + at);
-    memcpy(out, bones, sizeof(matrix3x4_t) * size_t(count));
+    if (!g_boneRing) return nullptr;
+    const size_t bytes = sizeof(matrix3x4_t) * size_t(count);
+    size_t head = g_boneHead.load();
+    size_t at;
+    size_t next;
+    do {
+        at = head % BoneRingBytes;
+        const size_t tail = BoneRingBytes - at;
+        if (bytes > tail) {
+            at = 0;
+            next = head + tail + bytes;
+        } else {
+            next = head + bytes;
+        }
+    } while (!g_boneHead.compare_exchange_weak(head, next));
+    return reinterpret_cast<matrix3x4_t *>(g_boneRing + at);
+}
+
+matrix3x4_t *boneCopy(const matrix3x4_t *bones, int count) {
+    auto *out = allocBones(count);
+    if (out) memcpy(out, bones, sizeof(matrix3x4_t) * size_t(count));
     return out;
 }
 } // namespace
+
+// The guest fills the returned matrices and passes the same array to DrawModel.
+void studio_lock_bone_matrices(x86b_thread *t, IStudioRender *) {
+    x86b_set_reg(t, X86B_EAX, x86b_guest(allocBones(int(x86b_arg(t, 0)))));
+}
 
 void modelrender_draw_model_setup(x86b_thread *t, IVModelRender *render) {
     const x86b_gptr infoG = x86b_arg(t, 0), stateG = x86b_arg(t, 1), outG = x86b_arg(t, 3);
@@ -944,17 +1039,19 @@ void modelrender_draw_model_shadow_setup(x86b_thread *t, IVModelRender *render) 
     const int body = int(x86b_arg(t, 1)), skin = int(x86b_arg(t, 2));
     const x86b_gptr infoG = x86b_arg(t, 3);
     auto *custom = static_cast<matrix3x4_t *>(x86b_host(x86b_arg(t, 4)));
-    alignas(16) unsigned char infoRaw[sizeof(DrawModelInfo_t)] = {};
-    auto *info = reinterpret_cast<DrawModelInfo_t *>(infoRaw);
-    if (infoG) xbgen::fc_DrawModelInfo_t_to_host(infoG, info);
-    matrix3x4_t *bones = render->DrawModelShadowSetup(renderable, body, skin, infoG ? info : nullptr, custom);
+    if (!infoG) {
+        x86b_set_reg(t, X86B_EAX, 0);
+        return;
+    }
+    DrawModelInfo_t info{};  // an output record, often uninitialized on the guest stack
+    matrix3x4_t *bones = render->DrawModelShadowSetup(renderable, body, skin, &info, custom);
     uint32_t bonesG = 0;
     if (bones) {
         if (x86b_gptr g = x86b_guest(bones)) bonesG = g;
-        else if (info->m_pStudioHdr)
-            bonesG = x86b_guest(boneCopy(bones, info->m_pStudioHdr->numbones));
+        else if (info.m_pStudioHdr)
+            bonesG = x86b_guest(boneCopy(bones, info.m_pStudioHdr->numbones));
     }
-    if (infoG) xbgen::fc_DrawModelInfo_t_to_guest(info, infoG);
+    xbgen::fc_DrawModelInfo_t_to_guest(&info, infoG);
     x86b_set_reg(t, X86B_EAX, bonesG);
 }
 } // namespace xbsdk

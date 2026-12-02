@@ -336,7 +336,8 @@ class PodPtrConv(PtrConv):
         ps = self.pointee_spelling()
         if self.is_ref:
             return [f'{{ {ps} &r_ = {call}; x86b_gptr g_ = x86b_guest(&r_); xb::ret_u32(t, g_ ? g_ : xb::ret_slot(&r_, sizeof(r_))); }}'], 'RET_U32'
-        return [f'{{ {ps} *r_ = {call}; x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ || !r_ ? g_ : xb::ret_slot(r_, sizeof(*r_))); }}'], 'RET_U32'
+        size = self.size_expr(ctx) if self.count else 'sizeof(*r_)'
+        return [f'{{ {ps} *r_ = {call}; x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ || !r_ ? g_ : xb::ret_slot(r_, {size})); }}'], 'RET_U32'
 
     def h2g_ret(self, ctx):
         ps = self.pointee_spelling()
@@ -497,6 +498,16 @@ class CustomConv(PtrConv):
 
     def hooks(self):
         return hooks_expr(self.h)
+
+
+class VectorAppendConv(PtrConv):
+    """An engine method appends Vector elements to the guest's CUtlVector<Vector>."""
+
+    def g2h_param(self, ctx, i, var):
+        return [f'xbsdk::VectorAppend {var}(xb::arg(t, {i}));'], f'{var}.get()', 1
+
+    def g2h_post(self, ctx, var):
+        return [f'{var}.copy_back();']
 
 
 class KeyValuesConv(PtrConv):
@@ -761,6 +772,7 @@ class PtrPtrConv(PtrConv):
         self.elem = elem      # ('iface', name) | ('opaque', hooks) | ('string', None)
         self.count = count
         self.inout = inout
+        self.count_sub = 0
         self.out = False  # ptrarray out=1: the callee fills the array; what the caller passes is garbage
         inner = h['pointee']
         self.inner = spell(inner)  # host element type, e.g. "IMaterial *"
@@ -786,7 +798,10 @@ class PtrPtrConv(PtrConv):
         return f'xb::opaque_to_guest((const void *)({hv}), {v})'
 
     def n(self, ctx):
-        return f'(size_t)({ctx.count_expr(self.count)})' if self.count else '(size_t)1'
+        n = ctx.count_expr(self.count)
+        if self.count_sub:
+            return f'(size_t)(({n}) > {self.count_sub} ? ({n}) - {self.count_sub} : 0)'
+        return f'(size_t)({n})' if self.count else '(size_t)1'
 
     def elem_type(self):
         return self.inner.replace('const *', '*') if self.inner.endswith('const *') else self.inner
@@ -1199,6 +1214,8 @@ class Classifier:
             return MirrorConv(g, h)
         if policy == 'custom':
             return CustomConv(g, h, args['name'])
+        if policy == 'vector-append':
+            return VectorAppendConv(g, h)
         if policy == 'kv':
             return KeyValuesConv(g, h, args.get('mode', 'in'))
         if policy == 'typed':
@@ -1221,6 +1238,7 @@ class Classifier:
             if 'pointee' not in g or 'pointee' not in h:
                 raise Unsupported(f"ptrarray on {h['spelling']}, not a pointer to pointers")
             conv = self.classify_ptrptr(g, h, ctx, False, count, annotated=True)
+            conv.count_sub = int(args.get('count_sub', '0'))
             if args.get('out') == '1':
                 if not conv.inout:
                     raise Unsupported(f"ptrarray out=1 on {h['spelling']}: the array is const")
@@ -2233,6 +2251,10 @@ class Generator:
             status, reason = None, ''
             if gm is None:
                 status, reason = 'host-only', 'not in the guest version of this interface'
+                for target, policy, args in self.ann.for_method(self.chain_names(name), hm):
+                    if target == 'method' and policy == 'host-default' and hm['ret']['kind'] == 'bool':
+                        body = [f'return {str(args["return"] == "true").lower()};']
+                        status, reason = 'host-only', 'annotated bool fallback'
             else:
                 try:
                     convs, ret, annotated, heuristic, mann = self.classify_method(name, gm, hm, 'h2g', self.cls)
