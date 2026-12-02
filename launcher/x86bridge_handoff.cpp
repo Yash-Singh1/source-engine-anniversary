@@ -1,8 +1,9 @@
 //===========================================================================//
 //
-// Purpose: Hand mods that ship only Windows game libraries to x86bridge-run,
-//			which runs them with a 32-bit Windows build of the engine
-//			(see x86bridge/runner/NOTES.md).
+// Purpose: With -x86bridge_guest, hand mods that ship only Windows game libraries
+//			to x86bridge-run, which runs them with a 32-bit Windows build of the
+//			engine (see x86bridge/runner/NOTES.md). Without it, this engine loads
+//			their DLLs in process.
 //
 //===========================================================================//
 
@@ -311,8 +312,9 @@ static const char *GetSetting( const char *pParm, const char *pVariable )
 int X86Bridge_Handoff( int argc, char **argv )
 {
 	const char *pGame = CommandLine()->ParmValue( "-game" );
-	// -x86bridge_inprocess runs the mod's DLLs inside this engine instead (in development).
-	if ( !pGame || CommandLine()->FindParm( "-nox86bridge" ) || CommandLine()->FindParm( "-x86bridge_inprocess" ) )
+	// By default this engine runs the mod's DLLs itself (libx86bridge_host, loaded by tier0).
+	// -x86bridge_guest hands the mod to the 32-bit Windows engine instead.
+	if ( !pGame || CommandLine()->FindParm( "-nox86bridge" ) || !CommandLine()->FindParm( "-x86bridge_guest" ) )
 		return -1;
 
 	// The engine opens -game relative to -basedir, or else the starting directory.
@@ -440,7 +442,7 @@ int X86Bridge_Handoff( int argc, char **argv )
 		{
 			++i;
 		}
-		else if ( V_stricmp( argv[i], "-steam" ) )
+		else if ( V_stricmp( argv[i], "-steam" ) && V_stricmp( argv[i], "-x86bridge_guest" ) )
 		{
 			args.AddToTail( argv[i] );
 		}

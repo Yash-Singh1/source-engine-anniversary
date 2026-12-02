@@ -24,7 +24,13 @@ target_compile_options(x86bridge_abi PRIVATE -fsigned-char -fms-extensions -Wno-
 target_link_libraries(x86bridge_abi PUBLIC x86bridge_bridge_rt)
 # Out-of-line SDK code the converters call (tier1 bit buffers, KeyValues, CUtlBuffer; tier0's
 # window and guest heap): the native engine build when there is one, else test stubs.
-set(X86B_ENGINE_BUILD "${X86B_SDK_ROOT}/build-arm64" CACHE PATH "Native arm64 engine waf build (tier1, mathlib, tier0, vstdlib)")
+# waf's default output directory is build; this tree has used build-arm64.
+if(EXISTS "${X86B_SDK_ROOT}/build/tier1/libtier1.a")
+  set(x86b_default_engine_build "${X86B_SDK_ROOT}/build")
+else()
+  set(x86b_default_engine_build "${X86B_SDK_ROOT}/build-arm64")
+endif()
+set(X86B_ENGINE_BUILD "${x86b_default_engine_build}" CACHE PATH "Native arm64 engine waf build (tier1, mathlib, tier0, vstdlib)")
 if(EXISTS "${X86B_ENGINE_BUILD}/tier1/libtier1.a")
   set(x86b_engine_libs "${X86B_ENGINE_BUILD}/tier1/libtier1.a" "${X86B_ENGINE_BUILD}/mathlib/libmathlib.a"
       "${X86B_ENGINE_BUILD}/tier0/libtier0.dylib" "${X86B_ENGINE_BUILD}/vstdlib/libvstdlib.dylib" iconv)

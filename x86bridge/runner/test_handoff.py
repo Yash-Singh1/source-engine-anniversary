@@ -116,7 +116,10 @@ def run(base, install, real):
             write(directory / path, data)
         return directory
 
-    def launch(*arguments, runner=fake, cwd=game, **extra):
+    def launch(*arguments, runner=fake, cwd=game, guest_engine=True, **extra):
+        # The hand-off to the guest engine happens only with -x86bridge_guest.
+        if guest_engine:
+            arguments = ("-x86bridge_guest", *arguments)
         env = {k: v for k, v in os.environ.items() if not k.startswith("X86B_")}
         env.update(DYLD_INSERT_LIBRARIES=str(base / "guard.dylib"), SteamGameId="220", HOME=str(base / "home"),
                    SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", SDL_MAC_BACKGROUND_APP="1",
@@ -179,6 +182,8 @@ def run(base, install, real):
     native("-game", mod("broken", {"bin/client.dll": pe()}, "{{{"))
     native("-game", mods / "absent")
     native("-game", windows, "-nox86bridge")
+    # By default the engine loads Windows-only mods in process.
+    native("-game", windows, guest_engine=False)
     native("-game", "hl2_complete")
     native("-game", "hl2")
     native()

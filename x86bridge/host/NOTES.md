@@ -6,9 +6,10 @@ inline live in the engine in their i386 layout inside the guest window
 ([../docs/native-abi-layouts.md](../docs/native-abi-layouts.md)). The adapter
 lane converts interface calls ([../docs/native-abi-adapters.md](../docs/native-abi-adapters.md)).
 
-This replaces the launcher hand-off to `x86bridge-run` once the adapters work.
-Until then the hand-off stays the default, and `-x86bridge_inprocess` selects
-this path.
+This is the default for mods that ship only Windows game libraries. The launcher
+hand-off to `x86bridge-run` (the 32-bit Windows engine) runs only with
+`-x86bridge_guest`. `-x86bridge_inprocess`, which used to select this path, is no
+longer needed.
 
 ## Pieces
 
@@ -20,7 +21,7 @@ this path.
 | `x86bridge/host/` | `libx86bridge_host.dylib`: core + PE loader. It exports `x86bh_*` ([x86bridge_host.h](x86bridge_host.h)) and the core and loader C APIs (`x86b_*`, `x86bp_*`) for the adapters; FEX and fmt stay private. tier0 `dlopen`s it from tier0's own directory on the first foreign load. |
 | `public/tier0/guestheap.h`, `public/tier1/utl_i386.h` | The mod's own heap (installed by the host library from `x86bp_heap_*`) and i386 views of `CUtlMemory`, `CUtlVector` and `CUtlBuffer` that grow mod-owned containers with it. |
 | `engine/foreign_game.cpp` | The probe used while no adapters exist (below). |
-| `launcher/x86bridge_handoff.cpp` | `-x86bridge_inprocess` skips the hand-off. `waf install` copies `x86bridge/build/libx86bridge_host.dylib` into `bin/` when it has been built. |
+| `launcher/x86bridge_handoff.cpp` | Hands off only with `-x86bridge_guest`. `waf install` copies `x86bridge/build/libx86bridge_host.dylib` and `libx86bridge_abi.dylib` into `bin/` when they have been built. |
 
 ## Start-up order
 

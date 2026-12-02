@@ -73,14 +73,18 @@ def install_x86bridge(bld):
 		return
 	source = bld.path.parent.make_node('x86bridge')
 	# The in-process bridge (x86bridge/host) sits beside tier0, which loads it.
+	# It loads the generated adapters, libx86bridge_abi, from its own directory.
 	host = source.find_node('build/libx86bridge_host.dylib')
-	if host:
-		bld.install_files(bld.env.LIBDIR, [host])
+	abi = source.find_node('build/libx86bridge_abi.dylib')
+	if host and abi:
+		bld.install_files(bld.env.LIBDIR, [host, abi])
+	else:
+		Logs.warn('x86bridge/build has no libx86bridge_host.dylib or libx86bridge_abi.dylib; '
+			'this install cannot run mods that ship only Windows DLLs (see README)')
 	runner = source.find_node('build/x86bridge-run')
 	guest = source.find_node('guest-build/out')
 	if not (runner and guest and guest.find_node('hl2.exe') and guest.find_node('bin/launcher.dll')):
-		Logs.info('x86bridge is not built; this install cannot run Windows-only mods')
-		return
+		return # the 32-bit guest engine for -x86bridge_guest is optional
 	destination = os.path.join(bld.env.LIBDIR, 'x86bridge')
 	bld.install_as(destination + '/x86bridge-run', runner, chmod=Utils.O755)
 	bld.install_files(destination + '/guest', [guest.find_node('hl2.exe')])

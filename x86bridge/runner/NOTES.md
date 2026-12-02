@@ -26,6 +26,7 @@ mod folder already holds are copied into a new stage.
 | --- | --- | --- |
 | `-x86bridge_hl2 <dir>` | `X86B_HL2_ROOT` | Half-Life 2 content. Default: where the native game reads it (`-basedir`, or the launcher's directory). |
 | `-x86bridge_stage <dir>` | `X86B_STAGE_ROOT` | The option names this mod's stage; the variable names the folder that holds all stages. |
+| `-x86bridge_guest` | | Hand the mod to `x86bridge-run`. Without it the native engine runs the mod's DLLs in process ([../host/NOTES.md](../host/NOTES.md)). |
 | `-nox86bridge` | | Load the mod natively. |
 | | `X86B_RUNNER`, `X86B_GUEST` | Another runner or guest engine build. |
 | | `X86B_TOGL=guest` | The guest renderer instead of the native one. |

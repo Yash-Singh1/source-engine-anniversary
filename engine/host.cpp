@@ -643,6 +643,17 @@ void CL_CheckToDisplayStartupMenus(); // in cl_main.cpp
 #endif
 
 
+//-----------------------------------------------------------------------------
+// Steam Cloud keeps one cfg/config.cfg per app. A mod started with -game <path>
+// (sourcemods, or a mod run through HL2) is not that app's game, so its config
+// stays local instead of replacing the game's cloud copy.
+//-----------------------------------------------------------------------------
+static bool Host_ConfigUsesSteamCloud()
+{
+	const char *pszGameDir = CommandLine()->ParmValue( "-game", CommandLine()->ParmValue( "-defaultgamedir", "hl2" ) );
+	return !strchr( pszGameDir, '/' ) && !strchr( pszGameDir, '\\' );
+}
+
 bool GetFileFromRemoteStorage( ISteamRemoteStorage *pRemoteStorage, const char *pszRemoteFileName, const char *pszLocalFileName )
 {
 	bool bSuccess = false;
@@ -1279,6 +1290,8 @@ void Host_WriteConfiguration( const char *filename )
 #else
 		ISteamRemoteStorage *pRemoteStorage = SteamClient()?(ISteamRemoteStorage *)SteamClient()->GetISteamGenericInterface(
 			SteamAPI_GetHSteamUser(), SteamAPI_GetHSteamPipe(), STEAMREMOTESTORAGE_INTERFACE_VERSION ):NULL;
+		if ( !Host_ConfigUsesSteamCloud() )
+			pRemoteStorage = NULL;
 
 		if ( pRemoteStorage )
 		{
@@ -1652,6 +1665,8 @@ void Host_ReadConfiguration()
 
 	ISteamRemoteStorage *pRemoteStorage = SteamClient()?(ISteamRemoteStorage *)SteamClient()->GetISteamGenericInterface(
 		SteamAPI_GetHSteamUser(), SteamAPI_GetHSteamPipe(), STEAMREMOTESTORAGE_INTERFACE_VERSION ):NULL;
+	if ( !Host_ConfigUsesSteamCloud() )
+		pRemoteStorage = NULL;
 	
 	if ( pRemoteStorage )
 	{
