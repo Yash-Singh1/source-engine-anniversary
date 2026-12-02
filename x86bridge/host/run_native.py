@@ -14,6 +14,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 LOCK = Path("/Volumes/Storage/sco/mods/rtbr-scratch/game.lock")
@@ -30,9 +31,10 @@ def main():
     parser.add_argument("--game", default="hl2")
     parser.add_argument("--timeout", type=int, default=300)
     parser.add_argument("--log", type=Path)
-    parser.add_argument("--lldb", action="store_true", help="run under lldb in batch mode; backtraces on a crash")
+    parser.add_argument("--lldb", action="store_true",
+                        help="attach lldb in batch mode as the game starts; backtraces on a crash")
     parser.add_argument("--lldb-pre", action="append", default=[],
-                        help="with --lldb: a command to run before the game starts (breakpoints; repeatable)")
+                        help="with --lldb: a command to run before the game goes on (breakpoints; repeatable)")
     parser.add_argument("--lldb-cmd", action="append", default=[],
                         help="with --lldb: another command to run when the game stops (repeatable)")
     parser.add_argument("--size", default="1280x720", help="window size, WIDTHxHEIGHT")
@@ -56,7 +58,10 @@ def main():
         sb.write(profile)
     if args.muted_sound and not args.muted_sound.is_file():
         sys.exit(f"missing {args.muted_sound}: refusing to play sound")
-    inserts = ":".join([str(NOFOCUS)] + ([str(args.muted_sound.resolve())] if args.muted_sound else [])
+    waiter = Path(__file__).resolve().parents[1] / "build" / "host" / "libx86bridge_waitdebugger.dylib"
+    if args.lldb and not waiter.is_file():
+        sys.exit(f"missing {waiter}: build the x86bridge_waitdebugger target")
+    inserts = ":".join(([str(waiter)] if args.lldb else []) + [str(NOFOCUS)] + ([str(args.muted_sound.resolve())] if args.muted_sound else [])
                        + [p for p in os.environ.get("X86B_EXTRA_INSERT", "").split(":") if p])
     env = dict(os.environ, DYLD_INSERT_LIBRARIES=inserts, X86B_NO_DIALOG="1", SDL_AUDIODRIVER="dummy",
                SDL_AUDIO_DRIVER="dummy", SDL_MAC_BACKGROUND_APP="1", SDL_WINDOW_ACTIVATE_WHEN_RAISED="0",
@@ -68,20 +73,14 @@ def main():
     # sandbox-exec (a platform binary) drops DYLD_* variables, so the game would start
     # without libnofocus or the mute library: /usr/bin/env sets them again inside the sandbox.
     inject = ["/usr/bin/env", f"DYLD_INSERT_LIBRARIES={inserts}"]
+    command = [*command[:3], *inject, *command[3:]]
     if args.lldb:
-        # lldb runs inside the sandbox (sandbox-exec itself cannot be debugged); on a stop it
-        # prints every thread.
-        command = [*command[:3], "lldb", "--batch",
-                   "-o", f"settings set target.env-vars DYLD_INSERT_LIBRARIES={inserts}",
-                   "-o", "settings set target.process.stop-on-exec false",
-                   # FEX takes faults in the guest window itself (code writes, guard pages).
-                   "-o", "settings set platform.plugin.darwin.ignored-exceptions EXC_BAD_ACCESS|EXC_BAD_INSTRUCTION",
-                   "-o", "process handle SIGUSR1 SIGUSR2 SIGPIPE SIGBUS SIGSEGV -n false -p true -s false",
-                   *[x for c in args.lldb_pre for x in ("-o", c)],
-                   "-o", "run", "-k", "thread backtrace all -c 40",
-                   *[x for c in args.lldb_cmd for x in ("-k", c)], "-k", "quit 1", "--", *command[3:]]
-    else:
-        command = [*command[:3], *inject, *command[3:]]
+        # lldb attaches to the game started as usual; libx86bridge_waitdebugger holds it before
+        # main() until then. A game lldb launches itself (through debugserver) is its own
+        # "responsible" process, so macOS checks the ad hoc signed game binary for access to the
+        # external volume (TCC Removable Volumes): dyld failed with "file system sandbox blocked
+        # open()" on the inserted libraries, or a permission prompt came up on screen.
+        env["X86B_WAIT_DEBUGGER"] = "60"
     # No run may reach the real Steam client (stage_native.py installs steam_offline.cpp's
     # stub); the engine writes steam_appid.txt itself, so it goes before every run.
     # Engine libraries find libsteam_api through @loader_path, which is their real directory
@@ -111,14 +110,56 @@ def main():
             if not waited:
                 print("waiting for the user's Half-Life 2 game to quit", flush=True)
                 waited = True
-            import time
             time.sleep(30)
-        try:
-            result = subprocess.run(command, cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT if log else None,
-                                    timeout=args.timeout)
-            code = result.returncode
-        except subprocess.TimeoutExpired:
-            code = "timeout"
+        game = subprocess.Popen(command, cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT if log else None)
+        debugger = None
+        if args.lldb:
+            # The game's pid is sandbox-exec's: it and /usr/bin/env exec into hl2_osx (system
+            # binaries cannot be debugged), so attach once the pid runs the game. On a stop lldb
+            # prints every thread, then kills the game.
+            for _ in range(1500):
+                name = subprocess.run(["ps", "-o", "comm=", "-p", str(game.pid)], capture_output=True, text=True).stdout
+                if name.strip().endswith("hl2_osx") or game.poll() is not None:
+                    break
+                time.sleep(0.02)
+            debugger = subprocess.Popen(
+                ["lldb", "--batch",
+                 # FEX takes faults in the guest window itself (code writes, guard pages).
+                 "-O", "settings set platform.plugin.darwin.ignored-exceptions EXC_BAD_ACCESS|EXC_BAD_INSTRUCTION",
+                 # The launcher execs itself once.
+                 "-O", "settings set target.process.stop-on-exec false",
+                 "-o", f"process attach --pid {game.pid}",
+                 "-o", "process handle SIGUSR1 SIGUSR2 SIGPIPE SIGBUS SIGSEGV -n false -p true -s false",
+                 *[x for c in args.lldb_pre for x in ("-o", c)],
+                 "-o", "continue", "-k", "thread backtrace all -c 40",
+                 *[x for c in args.lldb_cmd for x in ("-k", c)], "-k", "process kill", "-k", "quit 1"],
+                stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT if log else None)
+        if debugger:
+            # The attached game becomes the debugger's child (wait() here sees no child and
+            # reports 0), so follow lldb: it quits when the game exits, or after the stop
+            # commands with status 1.
+            try:
+                code = debugger.wait(timeout=args.timeout)
+            except subprocess.TimeoutExpired:
+                code = "timeout"
+                debugger.kill()
+            # A game left over (timeout, or lldb gone first) is killed.
+            for _ in range(100):
+                game.poll()  # reaps it when it came back to this process
+                try:
+                    os.kill(game.pid, 0 if game.returncode is not None else 9)
+                except ProcessLookupError:
+                    break
+                if game.returncode is not None:
+                    os.kill(game.pid, 9)  # wait() found no child, but the game still runs
+                time.sleep(0.1)
+        else:
+            try:
+                code = game.wait(timeout=args.timeout)
+            except subprocess.TimeoutExpired:
+                code = "timeout"
+                game.kill()
+                game.wait()
     os.unlink(sb.name)
     for appid in [root / "steam_appid.txt", *root.glob("*/steam_appid.txt")]:
         if appid.is_file() or appid.is_symlink():

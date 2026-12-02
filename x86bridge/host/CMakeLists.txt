@@ -28,6 +28,10 @@ add_library(x86bridge_mute SHARED mute.c)
 target_link_libraries(x86bridge_mute PRIVATE "-framework AudioToolbox" "-framework OpenAL")
 target_compile_options(x86bridge_mute PRIVATE -Wno-deprecated-declarations)
 
+# libx86bridge_waitdebugger.dylib (run_native.py --lldb): the game waits before main()
+# until lldb has attached (waitdebugger.c says why lldb attaches instead of launching).
+add_library(x86bridge_waitdebugger SHARED waitdebugger.c)
+
 # libx86bridge_inputtest.dylib (X86B_EXTRA_INSERT for run_native.py): keeps cursor changes in
 # the game process and injects SDL input on commands echoed to the console (inputtest.c).
 find_library(X86B_SDL2 NAMES SDL2-2.0.0 SDL2 PATHS /opt/homebrew/opt/sdl2-compat/lib NO_DEFAULT_PATH)

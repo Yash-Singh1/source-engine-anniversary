@@ -101,6 +101,26 @@ stage's. `run_native.py` holds `rtbr-scratch/game.lock`, injects
 engine under a sandbox profile that denies writes to the mod and Steam
 folders. Screenshots come from the engine's `jpeg` command.
 
+The stage also holds `hl2_complete` (the game dir Steam starts with `-game hl2_complete`:
+HL2, Episode One and Episode Two maps in one game), without the player's `config.cfg`,
+`videoconfig_mac.cfg` or saves: `run_native.py --game hl2_complete -- +map ep2_outland_01`.
+hl2_complete mounts one expansion at a time (hl2, episodic or ep2; the last one comes back at
+start-up) and keeps saves in that expansion's `save` folder, as the chapter menu does: start
+runs with `+launchmod <expansion>` before `+map` or `+load`. Stages never link the Steam `save`
+folders (the player's own saves); `stage.py` removes such links from older stages.
+After a `waf install` into the install directory, run `stage_native.py` again: the install
+brings back the Steam-loading `libsteam_api.dylib`, and `run_native.py` refuses to start.
+
+`run_native.py --lldb` starts the game as usual and attaches lldb to it;
+`libx86bridge_waitdebugger.dylib` (target `x86bridge_waitdebugger`, inserted first) holds the
+game before `main()` until lldb is there. lldb used to launch the game itself, and then dyld
+failed on the inserted libraries with "file system sandbox blocked open()". That was not the
+sandbox-exec profile but macOS privacy control: debugserver starts a launched process as its
+own "responsible" process, so TCC asked whether the ad hoc signed `hl2_osx` itself may read the
+external volume (Removable Volumes). Each rebuild is a new identity: the request was denied, or
+a permission prompt came up on the user's screen. A game started from the terminal app inherits
+its access. Never let lldb launch anything stored under `/Volumes` for the same reason.
+
 ## Steam: test runs never reach the Steam client
 
 The engine's own `libsteam_api` (`stub_steam/`) loads `steamclient` from the Steam

@@ -8,6 +8,10 @@ Content and the mod are staged as for x86bridge-run (../runner/stage.py): real
 directories with one link per Steam or mod file, so nothing the engine writes
 reaches those folders. The native launcher, engine and HL2 game libraries are
 linked from the install directory instead of the guest build.
+
+hl2_complete (the game dir Steam starts: `-game hl2_complete`, HL2 with both episodes) is
+staged as well, without the player's config.cfg and without saves, so a run can use
+`run_native.py --game hl2_complete`.
 """
 import argparse
 import shutil
@@ -19,6 +23,27 @@ sys.path.insert(0, str(HERE.parent / "runner"))
 import stage  # noqa: E402
 
 GAME_BINS = ("hl2", "episodic", "ep2", "hl2_complete", "lostcoast")
+# Content of these game dirs beyond stage.CONTENT; their bin comes from the install.
+EXTRA_CONTENT = ("hl2_complete",)
+# Never the player's own settings or saves.
+SKIPPED = {"bin", "save", "screenshots", "config.cfg", "videoconfig_mac.cfg"}
+
+
+def mirror_game(source, destination, top=True):
+    """stage.mirror for a whole game dir, minus SKIPPED."""
+    stage.real_directory(destination)
+    for entry in sorted(source.iterdir()):
+        if entry.name in SKIPPED:
+            continue
+        target = destination / entry.name
+        if entry.is_dir():
+            mirror_game(entry, target, False)
+        elif (entry.suffix.lower() in stage.COPY_SUFFIXES or entry.parent.name.lower() == "cfg"
+              or (entry.suffix.lower() == ".txt" and top and entry.stat().st_size < 65536)):
+            # Small top-level text files (gamestate.txt, stats.txt) are rewritten in place.
+            stage.copy(entry, target)
+        else:
+            stage.link(entry, target)
 
 
 def link_files(source, destination):
@@ -40,10 +65,16 @@ def main():
     parser.add_argument("--install", type=Path, required=True)
     parser.add_argument("--bridge", type=Path, required=True)
     parser.add_argument("--fresh", action="store_true")
+    parser.add_argument("--steam", type=Path,
+                        default=Path("/Volumes/Expansion/SteamLibrary/steamapps/common/Half-Life 2"))
     args, rest = parser.parse_known_args()
-    sys.argv = [sys.argv[0], "--stage", str(args.stage)] + (["--fresh"] if args.fresh else []) + rest
+    sys.argv = ([sys.argv[0], "--stage", str(args.stage), "--steam", str(args.steam)]
+                + (["--fresh"] if args.fresh else []) + rest)
     stage.main()
     root = args.stage.resolve() / "root"
+    for game in EXTRA_CONTENT:
+        if (args.steam / game / "gameinfo.txt").is_file():
+            mirror_game(args.steam.resolve() / game, root / game)
     install = args.install.resolve()
     for name in ("hl2.exe", "bin"):
         if (root / name).is_symlink():

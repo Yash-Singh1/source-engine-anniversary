@@ -54,6 +54,14 @@ def mirror(source, destination):
     real_directory(destination)
     for entry in sorted(source.iterdir()):
         target = destination / entry.name
+        if entry.is_dir() and entry.name.lower() == "save":
+            # The player's own saves (hl2/save holds HL2's and hl2_complete's): never linked,
+            # so a test run cannot load them; links from earlier stages are removed.
+            real_directory(target)
+            for item in target.iterdir():
+                if item.is_symlink() and os.readlink(item).startswith(str(entry) + os.sep):
+                    item.unlink()
+            continue
         if entry.is_dir():
             mirror(entry, target)
         elif entry.suffix.lower() in COPY_SUFFIXES or entry.parent.name.lower() == "cfg":
