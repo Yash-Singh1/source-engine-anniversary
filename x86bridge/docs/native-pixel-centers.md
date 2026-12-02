@@ -27,6 +27,10 @@ source included every pixel in each engine TGA screenshot.
 | VGUI `DrawTexturedRect` | 524,099 | 0 |
 | `ViewDrawFade` | 524,072 | 0 |
 
+The corrected rectangle also matched every pixel when split into 4 × 3
+tiles. A full-screen quad matched every texel in a 512 × 256 viewport at
+(97, 41) and left the clear color outside the viewport.
+
 All eight RTBR startup video captures matched the 1920 × 1080 FFmpeg decode
 byte for byte, one capture per second starting at zero. Both letterbox
 bars stayed black. At 2 seconds, the old capture matched at 39.75 dB directly
@@ -39,8 +43,9 @@ In HL2's `d1_trainstation_02`, the stairwell, weapon and HUD rendered
 normally. Bloom made the ceiling light glow, a test lookup inverted the
 world colors, and a scripted turn showed motion blur on the world while
 the HUD stayed sharp. The checks used `run_native.py --muted-sound`.
-The captures, fixture and comparison scripts are in
-`/Volumes/Storage/sco/scratch-native-abi/pixel-center/`. The test binaries
-were linked separately with Waf's existing objects while the shared build
-lock was occupied. The checker instrumentation lives in the scratch test
-client.
+The standard Waf build and install passed. The installed binaries repeated
+the eight exact Bink frame matches and the HL2 effects checks. The checker
+tests used a scratch client linked with Waf's existing objects.
+
+The captures, logs, fixture and comparison scripts are in
+`/Volumes/Storage/sco/scratch-native-abi/pixel-center/`.
