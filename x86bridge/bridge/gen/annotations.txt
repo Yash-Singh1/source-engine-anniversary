@@ -227,6 +227,10 @@ IPhysicsEnvironment::SweepCollideable #6 out
 "IPhysicsCollision::TraceBox(const Vector &, const Vector &, const Vector &, const Vector &, const CPhysCollide *, const Vector &, const QAngle &, trace_t *)" #7 out
 IPhysicsCollision::TraceCollide #7 out
 IStaticPropMgrClient::TraceRayAgainstStaticProp #2 out
+# The engine fills the trace when doTrace is set; the mod passes an uninitialized one (ABI guard:
+# AddDecalToStaticProp's m_pEnt was guest stack garbage made into an IHandleEntity proxy).
+IStaticPropMgrClient::AddDecalToStaticProp #5 out
+IStaticPropMgrClient::AddColorDecalToStaticProp #5 out
 IStaticPropMgrServer::TraceRayAgainstStaticProp #2 out
 IVRenderView::GetVisibleFogVolume #1 out
 # Out arrays of field-copied records: the engine fills up to the count it is given.

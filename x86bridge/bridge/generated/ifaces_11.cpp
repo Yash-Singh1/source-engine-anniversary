@@ -1514,7 +1514,7 @@ static uint32_t g2h_IStaticPropMgrClient_0_6(x86b_thread *t, void *) {
     alignas(16) unsigned char p5_raw[sizeof(trace_t)] = {};
     auto *p5_h = reinterpret_cast<trace_t *>(p5_raw);
     x86b_gptr p5_g = xb::arg(t, 5);
-    if (p5_g) fc_CGameTrace_to_host(p5_g, p5_h);
+    if (p5_g) fc_CGameTrace_out_in_to_host(p5_g, p5_h);
     XB_TRY
         static_cast<::IStaticPropMgrClient *>(self)->AddDecalToStaticProp(*p0, *p1, (int)p2, (int)p3, (bool)p4, *p5_h);
         if (p5_g) fc_CGameTrace_to_guest(p5_h, p5_g);
@@ -1589,7 +1589,7 @@ static uint32_t g2h_IStaticPropMgrClient_0_14(x86b_thread *t, void *) {
     alignas(16) unsigned char p5_raw[sizeof(trace_t)] = {};
     auto *p5_h = reinterpret_cast<trace_t *>(p5_raw);
     x86b_gptr p5_g = xb::arg(t, 5);
-    if (p5_g) fc_CGameTrace_to_host(p5_g, p5_h);
+    if (p5_g) fc_CGameTrace_out_in_to_host(p5_g, p5_h);
     auto p6 = ((xb::arg(t, 6)) & 0xff) != 0;
     auto p7 = xb::load<Color>(xb::arg_addr(t, 7));
     XB_TRY

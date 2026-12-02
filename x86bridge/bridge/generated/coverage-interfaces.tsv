@@ -180,7 +180,7 @@ ISourceVirtualReality	g2h	SourceVirtualReality001	root	26	23	0	2	0	0	1
 ISpatialLeafEnumerator	h2g	-	reached	1	0	0	1	0	0	0
 ISpatialPartition	g2h	SpatialPartition001	root	34	33	0	0	0	0	1
 ISpatialQuery	g2h	-	reached	5	1	0	4	0	0	0
-IStaticPropMgrClient	g2h	StaticPropMgrClient004	root	15	5	5	2	3	0	0
+IStaticPropMgrClient	g2h	StaticPropMgrClient004	root	15	5	3	4	3	0	0
 IStaticPropMgrServer	g2h	StaticPropMgrServer002	root	8	2	1	2	3	0	0
 IStudioRender	g2h	VStudioRender025	root	47	20	15	9	3	0	0
 ITexture	g2h	-	reached	30	29	0	1	0	0	0

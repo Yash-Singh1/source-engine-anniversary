@@ -3784,7 +3784,7 @@ IStaticPropMgrClient	g2h	IsStaticProp(CBaseHandle) const	annotated
 IStaticPropMgrClient	g2h	IsStaticProp(IHandleEntity *) const	auto	
 IStaticPropMgrClient	g2h	GetStaticPropByIndex(int)	auto	
 IStaticPropMgrClient	g2h	ComputePropOpacity(const Vector &, float)	auto	
-IStaticPropMgrClient	g2h	AddDecalToStaticProp(const Vector &, const Vector &, int, int, bool, trace_t &)	heuristic	
+IStaticPropMgrClient	g2h	AddDecalToStaticProp(const Vector &, const Vector &, int, int, bool, trace_t &)	annotated	
 IStaticPropMgrClient	g2h	AddShadowToStaticProp(unsigned short, IClientRenderable *)	auto	
 IStaticPropMgrClient	g2h	RemoveAllShadowsFromStaticProp(IClientRenderable *)	auto	
 IStaticPropMgrClient	g2h	GetStaticPropMaterialColorAndLighting(trace_t *, int, Vector &, Vector &)	heuristic	
@@ -3792,7 +3792,7 @@ IStaticPropMgrClient	g2h	GetAllStaticProps(CUtlVector<ICollideable *> *)	unsuppo
 IStaticPropMgrClient	g2h	GetAllStaticPropsInAABB(const Vector &, const Vector &, CUtlVector<ICollideable *> *)	unsupported	param 2 pOutput (CUtlVector<ICollideable *> *): uninstantiated template CUtlVector<ICollideable *>
 IStaticPropMgrClient	g2h	GetAllStaticPropsInOBB(const Vector &, const Vector &, const Vector &, const Vector &, CUtlVector<ICollideable *> *)	unsupported	param 4 pOutput (CUtlVector<ICollideable *> *): uninstantiated template CUtlVector<ICollideable *>
 IStaticPropMgrClient	g2h	DrawStaticProps(IClientRenderable **, int, bool, bool)	heuristic	
-IStaticPropMgrClient	g2h	AddColorDecalToStaticProp(const Vector &, const Vector &, int, int, bool, trace_t &, bool, Color)	heuristic	
+IStaticPropMgrClient	g2h	AddColorDecalToStaticProp(const Vector &, const Vector &, int, int, bool, trace_t &, bool, Color)	annotated	
 IStaticPropMgrServer	g2h	CreateVPhysicsRepresentations(IPhysicsEnvironment *, IVPhysicsKeyHandler *, void *)	heuristic	
 IStaticPropMgrServer	g2h	TraceRayAgainstStaticProp(const Ray_t &, int, trace_t &)	annotated	
 IStaticPropMgrServer	g2h	IsStaticProp(CBaseHandle) const	annotated	
