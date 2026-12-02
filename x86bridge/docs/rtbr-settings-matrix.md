@@ -106,8 +106,8 @@ restores the baseline. Contact sheets with size, mean and difference from the ba
 | baseline (user's config) | ok | ok, NPC shadows are silhouettes | ok | ok | ok |
 | `mat_hdr_level 0` / `1` (live) | ok | ok | ok | ok | ok; over-bright until the map reloads (expected) |
 | `mat_antialias 2` | ok | ok | ok | ok | ok |
-| `mat_antialias 4` | ok | ok | ok | **guest crash** (live switch) | **guest crash** (live switch) |
-| `mat_antialias 8` | ok | ok | **guest crash** (live switch) | not reached | not reached |
+| `mat_antialias 4` | ok | ok | ok (fixed: was a guest crash) | ok (fixed: was a guest crash) | ok (fixed: was a guest crash) |
+| `mat_antialias 8` | ok | ok | ok (fixed: was a guest crash) | ok | ok |
 | `r_shadowrendertotexture 0` | ok | ok (blob shadows) | not reached | not reached | not reached |
 | `r_flashlightdepthtexture 1` | ok | ok | not reached | not reached | not reached |
 | `r_rootlod 1` / `2` | ok | ok | not reached | not reached | not reached |
@@ -124,7 +124,10 @@ restores the baseline. Contact sheets with size, mean and difference from the ba
 | all high (AA 8) | ok | ok | not reached | not reached | not reached |
 | windowed 1280×800 | ok (user's spot) | | | | |
 
-"not reached": the process had ended at the MSAA crash before that variant. Other checks:
+"not reached": the process had ended at the MSAA crash (since fixed, below) before that variant;
+after the fix, `msaa/tools/mkverify.py` ran AA 2/4/8/0/4/0, 1280×800 and back, HDR 1 and 2,
+`r_shadowrendertotexture` 0/1, `r_flashlightdepthtexture` 1/0 and AA 8 on all three maps and
+trainstation01 without a crash (`/Volumes/Storage/sco/scratch-native-abi/msaa/shots/ver_*`). Other checks:
 `mat_antialias 4` set at startup on innercanals renders water correctly
 (`shots/w_aa4/`); before the `shaderapidx8.cpp` fix every variant after
 `r_shadowrendertotexture` was re-enabled rendered into a 256×256 corner
@@ -139,13 +142,16 @@ menu and the RTT toggle work (`shots/hl2_toggle2/`).
   props falling or entities removed. Both objects are physics props that receive
   render-to-texture shadows from other casters; the two shadow bridge bugs above fed exactly
   that pass, so it should be retested in the user's own setup (fullscreen) with this build.
-- **Live MSAA switch crashes the mod on some maps.** Changing `mat_antialias` to 4 (or 8)
-  in a running game on rtbr_d2_innercanals, rtbr_d1_underground and rtbr_d3_wasteland02a
-  (the second device reset in a session there) ends the process through the mod's own crash
-  handler (`tier0.dll!WriteMiniDump`, then `ExitProcess(0)`); `X86BP_TRACE_SEH` reports no
-  hardware exception, and the last crossings are the mod's vgui painting. Not seen on
-  trainstation01 or background_03; MSAA set before the map loads works. Repro:
-  `tools/matrix.py … --only base,aa2,aa4 --view "-110 57 164|18 180 0"` then
-  `run.sh aa_water vis_aa +map rtbr_d2_innercanals`. Workaround: set MSAA in the menu, then load.
+- **Live MSAA switch crashed the mod on some maps (fixed).** Applying video settings in a
+  running game re-sets `mat_hdr_level`, whose callback queues `save modeswitchsave; wait;
+  load modeswitchsave` on maps with HDR lighting (innercanals, underground, wasteland02a;
+  not trainstation01 or background_03). The MSAA change then resized the scaled game UI:
+  `CEngineVGui::UpdateStaticSizingPanelSize`, called from `CEngineVGui::Paint` inside the
+  client's `View_Render`, used `ExecuteClientCmd`, which ran the whole command buffer, so the
+  load disconnected in the middle of the client's frame. `LevelShutdown` freed every entity,
+  and `CViewRender::Render` then called the local player it had read at the start of the frame:
+  a pure virtual call, and the mod's `_purecall` handler (`WriteMiniDump("PureClass")`,
+  `TerminateProcess(0)`). The engine now dispatches only `refresh_gameui_dialogs_modeset`
+  there (`engine/vgui_baseui_interface.cpp`). Native HL2 had the same path.
 - Fullscreen was not tested (test runs must not take focus). HDR levels 0 and 1 were only
   tested as a live switch, which the engine completes on the next map load.
