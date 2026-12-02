@@ -1204,9 +1204,10 @@ FSAsyncStatus_t asyncRead(x86b_thread *t, IFileSystem *fs, bool credit) {
         const AsyncRequest32 &from = guest[i];
         // RTBR captions read into their own buffer. Ownership transfer and
         // allocator callbacks require a separate policy for native job cleanup.
-        constexpr unsigned ownershipFlags = FSASYNC_FLAGS_ALLOCNOFREE | FSASYNC_FLAGS_FREEDATAPTR;
+        constexpr unsigned bufferFlags = FSASYNC_FLAGS_ALLOCNOFREE | FSASYNC_FLAGS_FREEDATAPTR |
+                                         FSASYNC_FLAGS_NULLTERMINATE;
         if (!from.filename || (from.bytes >= 0 && !from.data) || from.allocator ||
-            (from.flags & ownershipFlags)) {
+            (from.flags & bufferFlags)) {
             xb::log("IFileSystem async read: unsupported buffer ownership (request %d)", i);
             return FSASYNC_ERR_FAILURE;
         }
@@ -1230,9 +1231,10 @@ FSAsyncStatus_t asyncRead(x86b_thread *t, IFileSystem *fs, bool credit) {
     std::vector<FSAsyncControl_t> controls(controlG ? size_t(count) : 0);
     const char *file = credit ? xb::gptr<const char>(x86b_arg(t, 2)) : nullptr;
     if (file) file = xb::gptr<const char>(xb::intern(file));
+    auto *out = controlG ? controls.data() : nullptr;
     const auto status = credit
-        ? fs->AsyncReadMultipleCreditAlloc(native.data(), count, file, int(x86b_arg(t, 3)), controls.data())
-        : fs->AsyncReadMultiple(native.data(), count, controls.data());
+        ? fs->AsyncReadMultipleCreditAlloc(native.data(), count, file, int(x86b_arg(t, 3)), out)
+        : fs->AsyncReadMultiple(native.data(), count, out);
     for (size_t i = 0; i < controls.size(); ++i)
         writeControl(controlG + x86b_gptr(i * sizeof(uint32_t)), controls[i]);
     return status;
