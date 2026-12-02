@@ -50,6 +50,8 @@
 #ifndef SWDS
 #include "Overlay.h"
 #endif
+#include <algorithm>
+#include <functional>
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/guestwindow.h"
@@ -58,7 +60,6 @@
 #define BACKFACE_EPSILON	-0.01f
 
 #define BRUSHMODEL_DECAL_SORT_GROUP		MAX_MAT_SORT_GROUPS
-const int MAX_VERTEX_FORMAT_CHANGES = 128;
 int g_MaxLeavesVisible = 512;
 
 //-----------------------------------------------------------------------------
@@ -838,11 +839,10 @@ void Shader_DrawChainsStatic( const CMSurfaceSortList &sortList, int nSortGroup,
 	tmZoneFiltered( TELEMETRY_LEVEL0, 50, TMZF_NONE, "%s", __FUNCTION__ );
 
 	//VPROF("DrawChainsStatic");
-	CUtlVectorFixed<vertexformatlist_t, MAX_VERTEX_FORMAT_CHANGES> meshList;
-	int meshMap[MAX_VERTEX_FORMAT_CHANGES];
+	// A mesh can recur in the material/lightmap traversal. Keep every run until the index buffer is drawn.
+	CUtlVectorFixedGrowable<vertexformatlist_t, 128> meshList;
 	CUtlVectorFixedGrowable<batchlist_t, 512> batchList;
 	CUtlVectorFixedGrowable<const surfacesortgroup_t *, 8> dynamicGroups;
-	bool bWarn = true;
 #ifdef NEWMESH
 	CIndexBufferBuilder indexBufferBuilder;
 #else
@@ -858,7 +858,7 @@ void Shader_DrawChainsStatic( const CMSurfaceSortList &sortList, int nSortGroup,
 	const CUtlVector<surfacesortgroup_t *> &groupList = sortList.GetSortList(nSortGroup);
 	int count = groupList.Count();
 	
-	int i, listIndex = 0;
+	int listIndex = 0;
 
 	CMatRenderContextPtr pRenderContext( materials );
 
@@ -919,30 +919,18 @@ void Shader_DrawChainsStatic( const CMSurfaceSortList &sortList, int nSortGroup,
 			if ( g_WorldStaticMeshes[sortID] != pLastMesh )
 #endif
 			{
-				if( meshList.Count() < MAX_VERTEX_FORMAT_CHANGES - 1 )
-				{
-					meshIndex = meshList.AddToTail();
-					meshList[meshIndex].numbatches = 0;
-					meshList[meshIndex].firstbatch = batchList.Count();
+				meshIndex = meshList.AddToTail();
+				meshList[meshIndex].numbatches = 0;
+				meshList[meshIndex].firstbatch = batchList.Count();
 #ifdef NEWMESH
-					pLastVertexBuffer = g_WorldStaticMeshes[sortID];
-					Assert( pLastVertexBuffer );
-					meshList[meshIndex].pVertexBuffer = pLastVertexBuffer;
+				pLastVertexBuffer = g_WorldStaticMeshes[sortID];
+				Assert( pLastVertexBuffer );
+				meshList[meshIndex].pVertexBuffer = pLastVertexBuffer;
 #else
-					pLastMesh = g_WorldStaticMeshes[sortID];
-					Assert( pLastMesh );
-					meshList[meshIndex].pMesh = pLastMesh;
+				pLastMesh = g_WorldStaticMeshes[sortID];
+				Assert( pLastMesh );
+				meshList[meshIndex].pMesh = pLastMesh;
 #endif
-				}
-				else
-				{
-					if ( bWarn )
-					{
-						Warning( "Too many vertex format changes in frame, whole world not rendered\n" );
-						bWarn = false;
-					}
-					continue;
-				}
 			}
 
 			int batchIndex = batchList.AddToTail();
@@ -978,40 +966,25 @@ void Shader_DrawChainsStatic( const CMSurfaceSortList &sortList, int nSortGroup,
 		int meshTotal = meshList.Count();
 		VPROF_INCREMENT_COUNTER( "vertex format changes", meshTotal );
 
-		// HACKHACK: Crappy little bubble sort
-		// UNDONE: Make the traversal happen so that they are already sorted when you get here.
-		// NOTE: Profiled in a fairly complex map.  This is not even costing 0.01ms / frame!
-		for ( i = 0; i < meshTotal; i++ )
+		// Draw each mesh's runs together, preserving their order within that mesh.
+		std::sort( meshList.Base(), meshList.Base() + meshTotal, []( const vertexformatlist_t &lhs, const vertexformatlist_t &rhs )
 		{
-			meshMap[i] = i;
-		}
-
-		bool swapped = true;
-		while ( swapped )
-		{
-			swapped = false;
-			for ( i = 1; i < meshTotal; i++ )
-			{
 #ifdef NEWMESH
-				if ( meshList[meshMap[i]].pVertexBuffer < meshList[meshMap[i-1]].pVertexBuffer )
+			if ( lhs.pVertexBuffer != rhs.pVertexBuffer )
+				return std::less<IVertexBuffer *>()( lhs.pVertexBuffer, rhs.pVertexBuffer );
 #else
-				if ( meshList[meshMap[i]].pMesh < meshList[meshMap[i-1]].pMesh )
+			if ( lhs.pMesh != rhs.pMesh )
+				return std::less<IMesh *>()( lhs.pMesh, rhs.pMesh );
 #endif
-				{
-					int tmp = meshMap[i-1];
-					meshMap[i-1] = meshMap[i];
-					meshMap[i] = tmp;
-					swapped = true;
-				}
-			}
-		}
+			return lhs.firstbatch < rhs.firstbatch;
+		} );
 
 #ifndef NEWMESH
 		pRenderContext->BeginBatch( pBuildMesh );
 #endif
 		for ( int m = 0; m < meshTotal; m++ )
 		{
-			vertexformatlist_t &mesh = meshList[meshMap[m]];
+			const vertexformatlist_t &mesh = meshList[m];
 			IMaterial *pBindMaterial = materialSortInfoArray[MSurf_MaterialSortID( batchList[mesh.firstbatch].surfID )].material;
 #ifdef NEWMESH
 			Assert( mesh.pVertexBuffer && pBuildIndexBuffer );
@@ -1121,7 +1094,7 @@ void Shader_DrawChainsStatic( const CMSurfaceSortList &sortList, int nSortGroup,
 		meshList.RemoveAll();
 		batchList.RemoveAll();
 	}
-	for ( i = 0; i < dynamicGroups.Count(); i++ )
+	for ( int i = 0; i < dynamicGroups.Count(); i++ )
 	{
 		Shader_DrawDynamicChain( sortList, *dynamicGroups[i], bShadowDepth );
 	}
@@ -4151,7 +4124,7 @@ CBrushBatchRender::brushrender_t *CBrushBatchRender::FindOrCreateRenderBatch( mo
 	IMesh *pLastMesh = NULL;
 #endif
 	brushrendermesh_t *pMesh = NULL;
-	brushrendermesh_t tmpMesh[MAX_VERTEX_FORMAT_CHANGES];
+	brushrendermesh_t tmpMesh[128];
 	brushrenderbatch_t *pBatch = NULL;
 	brushrenderbatch_t tmpBatch[128];
 
