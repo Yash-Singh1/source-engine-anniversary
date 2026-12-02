@@ -95,7 +95,6 @@ projects={
 		'vtf',
 		'utils/vtex',
 		'unicode',
-		'video',
 	],
 	'tests': [
 		'appframework',
