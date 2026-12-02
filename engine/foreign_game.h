@@ -33,6 +33,11 @@ void ForeignGame_SyncClassIDs();
 class bf_write;
 void ForeignGame_SyncBitWriter( bf_write *pWriter );
 
+// A bridged mod's entity mouth (CMouthInfo, i386 layout) reaches the engine as a native copy
+// (x86bridge/bridge/engine/speech.cpp); after writing it, the mixer hands it back.
+class CMouthInfo;
+void ForeignGame_StoreMouth( const CMouthInfo *pMouth );
+
 // Storage the engine allocates for a game library to construct its own object in
 // (CEngineSprite): the mod's heap when a bridged mod runs, else the C++ heap.
 void *ForeignGame_AllocGameObject( size_t nSize );
@@ -60,6 +65,7 @@ inline bool ForeignGame_ProbeInsteadOfRunning( CSysModule *, bool ) { return fal
 inline bool ForeignGame_Probed() { return false; }
 inline void ForeignGame_SyncClassIDs() {}
 inline void ForeignGame_SyncBitWriter( class bf_write * ) {}
+inline void ForeignGame_StoreMouth( const class CMouthInfo * ) {}
 inline void *ForeignGame_AllocGameObject( size_t nSize ) { return new byte[ nSize ]; }
 inline void ForeignGame_FreeGameObject( void *pObject ) { delete[] (byte *)pObject; }
 class CSaveRestoreData;

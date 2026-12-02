@@ -207,6 +207,15 @@ frees a `virtualmodel_t` at a level change and can build the next one at the sam
 with other MDL handles, and the MDL cache reloads a model's collision into the same
 `vcollide_t`.
 
+**Lip sync** (`engine/speech.cpp`). `CSentence` (`IVEngineClient::GetSentence`) gets an i386
+copy per engine sentence, with the runtime phonemes and emphasis samples
+`C_BaseFlex::ProcessVisemes` reads, rebuilt when the engine's sentence differs from it. The
+mod's `CMouthInfo` sits inside each of its entities in the i386 layout (64 bytes; 84
+natively): `IClientEntity::GetMouth` and `IBaseClientDLL::GetClientUIMouthInfo` give the
+engine a native copy loaded from the mod's record, and the mixer (`engine/audio/snd_mix.cpp`)
+hands it back through `x86babi_store_mouth` after writing it. Voice sources cross as the
+`CAudioSource` tokens `GetSentence` takes back.
+
 **Saved games.** The mod's save code writes native records (vphysics' save templates)
 through `ISave::WriteAll` from a window copy sized by the record's datamap; a field
 without a size (`DEFINE_CUSTOM_FIELD`, `DEFINE_VPHYSPTR`) reaches the next field in memory,

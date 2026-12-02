@@ -160,6 +160,20 @@ which the shader API searches first. Mapbase's own code reads `sdk_*` and
 The Shader Editor (`shadereditor_2013.dll`) is never loaded by RTBR's client. Inventory,
 details and the comparison with `x86bridge-run`: [../docs/rtbr-shaders.md](../docs/rtbr-shaders.md).
 
+## Lip sync
+
+Faces speak through two engine records the mod keeps in its own layout: the entity's
+`CMouthInfo`, which the mixer writes, and the `CSentence` phonemes it reads back through
+`IVEngineClient::GetSentence` (`bridge/engine/speech.cpp`, see
+[../docs/native-abi-adapters.md](../docs/native-abi-adapters.md)). `cfg/x86b_lipsync.cfg`
+(`+map rtbr_d1_terminal`) and `cfg/x86b_lipsync_hl2.cfg` (`--game hl2 +map d1_canals_01`)
+spawn a citizen who speaks HL2's `matt_survived.vcd` facing the camera and take 24 shots.
+Run them with `--muted-sound`, and with `X86B_DEBUG_SPEECH=1` for the bridge's side (each
+sentence copy with its phoneme count, and the mouth's voice sources and their elapsed time).
+The game window never has focus, and with `snd_mute_losefocus 1` (the default) the mixer
+drops every channel of an inactive game, so speech never advances and no mouth moves, in
+native HL2 as well; the cfgs set it to 0.
+
 ## Mouse and keyboard
 
 A client built for Windows reads mouse look (`m_rawinput 0`) as the hidden cursor's

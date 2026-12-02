@@ -7,6 +7,7 @@
 #include "audio_pch.h"
 
 #include "mouthinfo.h"
+#include "foreign_game.h"
 #include "cl_main.h"
 #include "icliententitylist.h"
 #include "icliententity.h"
@@ -4008,11 +4009,26 @@ static CMouthInfo *GetMouthInfoForChannel( channel_t *pChannel )
 	return pClientEntity->GetMouth();
 }
 
+// The mouth record of the channel's entity. A bridged mod's record is i386 layout; the engine
+// gets a native copy of it and hands it back when done (foreign_game.h).
+class CMouthRef
+{
+public:
+	explicit CMouthRef( channel_t *pChannel ) : m_pMouth( GetMouthInfoForChannel( pChannel ) ) {}
+	~CMouthRef() { if ( m_pMouth ) ForeignGame_StoreMouth( m_pMouth ); }
+	CMouthInfo *operator->() const { return m_pMouth; }
+	operator CMouthInfo *() const { return m_pMouth; }
+
+private:
+	CMouthRef( const CMouthRef & );
+	CMouthRef &operator=( const CMouthRef & );
+	CMouthInfo *m_pMouth;
+};
 void SND_InitMouth( channel_t *pChannel )
 {
 	if ( SND_IsMouth( pChannel ) )
 	{
-		CMouthInfo *pMouth = GetMouthInfoForChannel(pChannel);
+		CMouthRef pMouth( pChannel );
 		// init mouth movement vars
 		if ( pMouth )
 		{
@@ -4033,7 +4049,7 @@ void SND_CloseMouth(channel_t *pChannel)
 {
 	if ( SND_IsMouth( pChannel ) )
 	{
-		CMouthInfo *pMouth = GetMouthInfoForChannel(pChannel);
+		CMouthRef pMouth( pChannel );
 		if ( pMouth )
 		{
 			// shut mouth
@@ -4063,7 +4079,7 @@ void SND_MoveMouth8( channel_t *ch, CAudioSource *pSource, int count )
 	int		savg;
 	int		scount;
 
-	CMouthInfo *pMouth = GetMouthInfoForChannel( ch );
+	CMouthRef pMouth( ch );
 	
 	if ( !pMouth )
 		return;
@@ -4151,7 +4167,7 @@ void SND_MoveMouth8( channel_t *ch, CAudioSource *pSource, int count )
 
 void SND_UpdateMouth( channel_t *pChannel )
 {
-	CMouthInfo *m = GetMouthInfoForChannel( pChannel );
+	CMouthRef m( pChannel );
 	if ( !m )
 		return;
 
@@ -4164,7 +4180,7 @@ void SND_UpdateMouth( channel_t *pChannel )
 
 void SND_ClearMouth( channel_t *pChannel )
 {
-	CMouthInfo *m = GetMouthInfoForChannel( pChannel );
+	CMouthRef m( pChannel );
 	if ( !m )
 		return;
 

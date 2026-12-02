@@ -38,6 +38,21 @@ void ForeignGame_SyncBitWriter( bf_write *pWriter )
 		s_pSync( pWriter );
 }
 
+void ForeignGame_StoreMouth( const CMouthInfo *pMouth )
+{
+	// Looked up once the adapters are attached; a native game never has them.
+	static void ( *s_pStore )( const CMouthInfo * );
+	if ( !s_pStore )
+	{
+		if ( !pMouth || !Plat_ForeignFactoriesAdapted() )
+			return;
+		s_pStore = (void ( * )( const CMouthInfo * ))dlsym( RTLD_DEFAULT, "x86babi_store_mouth" );
+		if ( !s_pStore )
+			return;
+	}
+	s_pStore( pMouth );
+}
+
 void *ForeignGame_AllocGameObject( size_t nSize )
 {
 	if ( uint32 nGuest = GuestHeap_Alloc( nSize ) )
