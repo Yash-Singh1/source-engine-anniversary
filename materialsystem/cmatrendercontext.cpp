@@ -1995,6 +1995,22 @@ void CMatRenderContext::GetLightmapDimensions( int *w, int *h )
 
 void CMatRenderContext::DrawScreenSpaceQuad( IMaterial* pMaterial )
 {
+#if defined( OSX ) && defined( __aarch64__ )
+	int x, y, w, h;
+	GetViewport( x, y, w, h );
+	if ( w <= 0 || h <= 0 )
+		return;
+
+	// ToGL moves these D3D9 edges by half a pixel after flipping Y.
+	const float left = -1.0f - 1.0f / w;
+	const float right = 1.0f - 1.0f / w;
+	const float top = 1.0f + 1.0f / h;
+	const float bottom = -1.0f + 1.0f / h;
+	const float s0 = 0.0f, t0 = 0.0f, s1 = 1.0f, t1 = 1.0f;
+#else
+	const float left = -1.0f, right = 1.0f;
+	const float top = 1.0f, bottom = -1.0f;
+
 	// This is required because the texture coordinates for NVidia reading
 	// out of non-power-of-two textures is borked
 	int w, h;
@@ -2031,6 +2047,7 @@ void CMatRenderContext::DrawScreenSpaceQuad( IMaterial* pMaterial )
 	t0 = 0.5f * flOffsetT;
 	s1 = (w-0.5f) * flOffsetS;
 	t1 = (h-0.5f) * flOffsetT;
+#endif
 	
 	Bind( pMaterial );
 	IMesh* pMesh = GetDynamicMesh( true );
@@ -2046,28 +2063,28 @@ void CMatRenderContext::DrawScreenSpaceQuad( IMaterial* pMaterial )
 	CMeshBuilder meshBuilder;
 	meshBuilder.Begin( pMesh, MATERIAL_QUADS, 1 );
 
-	meshBuilder.Position3f( -1.0f, -1.0f, 0.0f );
+	meshBuilder.Position3f( left, bottom, 0.0f );
 	meshBuilder.TangentS3f( 0.0f, 1.0f, 0.0f );
 	meshBuilder.TangentT3f( 1.0f, 0.0f, 0.0f );
 	meshBuilder.Normal3f( 0.0f, 0.0f, 1.0f );
 	meshBuilder.TexCoord2f( 0, s0, t1 );
 	meshBuilder.AdvanceVertex();
 
-	meshBuilder.Position3f( -1.0f, 1, 0.0f );
+	meshBuilder.Position3f( left, top, 0.0f );
 	meshBuilder.TangentS3f( 0.0f, 1.0f, 0.0f );
 	meshBuilder.TangentT3f( 1.0f, 0.0f, 0.0f );
 	meshBuilder.Normal3f( 0.0f, 0.0f, 1.0f );
 	meshBuilder.TexCoord2f( 0, s0, t0 );
 	meshBuilder.AdvanceVertex();
 
-	meshBuilder.Position3f( 1, 1, 0.0f );
+	meshBuilder.Position3f( right, top, 0.0f );
 	meshBuilder.TangentS3f( 0.0f, 1.0f, 0.0f );
 	meshBuilder.TangentT3f( 1.0f, 0.0f, 0.0f );
 	meshBuilder.Normal3f( 0.0f, 0.0f, 1.0f );
 	meshBuilder.TexCoord2f( 0, s1, t0 );
 	meshBuilder.AdvanceVertex();
 
-	meshBuilder.Position3f( 1, -1.0f, 0.0f );
+	meshBuilder.Position3f( right, bottom, 0.0f );
 	meshBuilder.TangentS3f( 0.0f, 1.0f, 0.0f );
 	meshBuilder.TangentT3f( 1.0f, 0.0f, 0.0f );
 	meshBuilder.Normal3f( 0.0f, 0.0f, 1.0f );

@@ -939,11 +939,13 @@ void CRender::ViewDrawFade( byte *color, IMaterial* pFadeMaterial )
 	bool bOldIgnoreZ = pFadeMaterial->GetMaterialVarFlag( MATERIAL_VAR_IGNOREZ );
 	pFadeMaterial->SetMaterialVarFlag( MATERIAL_VAR_IGNOREZ, true );
 
+#if !( defined( OSX ) && defined( __aarch64__ ) )
 	int nTexWidth, nTexHeight;
 	nTexWidth = pFadeMaterial->GetMappingWidth();
 	nTexHeight = pFadeMaterial->GetMappingHeight();
 	float flUOffset = 0.5f / nTexWidth;
 	float flVOffset = 0.5f / nTexHeight;
+#endif
 
 	pRenderContext->MatrixMode( MATERIAL_PROJECTION );
 
@@ -965,7 +967,11 @@ void CRender::ViewDrawFade( byte *color, IMaterial* pFadeMaterial )
 	CMeshBuilder meshBuilder;
 	meshBuilder.Begin( pMesh, MATERIAL_QUADS, 1 );
 	
+#if !( defined( OSX ) && defined( __aarch64__ ) )
 	float flOffset = IsOSX() ? 0.0f : 0.5f;
+#else
+	float flOffset = 0.5f;
+#endif
 
 	// Note - the viewport has already adjusted the origin
 	float x1=0.0f - flOffset;
@@ -973,11 +979,17 @@ void CRender::ViewDrawFade( byte *color, IMaterial* pFadeMaterial )
 	float y1=0.0f - flOffset;
 	float y2=view.height - flOffset;
 
+#if defined( OSX ) && defined( __aarch64__ )
+	// ToGL moves the D3D9 edges to OpenGL edges. Map texture edge to edge.
+	const float u1 = 0.0f, u2 = 1.0f;
+	const float v1 = 0.0f, v2 = 1.0f;
+#else
 	// adjust nominal uvs to reflect adjusted xys
 	float u1=FLerp(flUOffset, 1-flUOffset,view.x,view.x+view.width,x1);
 	float u2=FLerp(flUOffset, 1-flUOffset,view.x,view.x+view.width,x2);
 	float v1=FLerp(flVOffset, 1-flVOffset,view.y,view.y+view.height,y1);
 	float v2=FLerp(flVOffset, 1-flVOffset,view.y,view.y+view.height,y2);
+#endif
 
 	for ( int corner=0; corner<4; corner++ )
 	{

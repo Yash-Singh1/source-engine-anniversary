@@ -2026,7 +2026,12 @@ static void DrawPyroPost( IMaterial *pMaterial,
 	int nScreenWidth, nScreenHeight;
 	pRenderContext->GetRenderTargetDimensions( nScreenWidth, nScreenHeight );
 
+#if defined( OSX ) && defined( __aarch64__ )
+	// Match DrawScreenSpaceRectangle's D3D9 pixel edges under ToGL.
+	float flOffset = 0.5f;
+#else
 	float flOffset = IsPosix() ? 0.0f : 0.5f;
+#endif
 
 	float flLeftX = nDestX - flOffset;
 	float flRightX = nDestX + nWidth - flOffset;

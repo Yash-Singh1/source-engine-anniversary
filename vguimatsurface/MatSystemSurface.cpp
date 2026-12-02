@@ -675,8 +675,14 @@ void CMatSystemSurface::StartDrawingIn3DSpace( const VMatrix &screenToWorld, int
 // so in theory we shouldn't need to do any adjustments for setting up the screen
 // HOWEVER, we must do the offset, else the driver will think the text is something that should
 // be antialiased, so the text will look broken if antialiasing is turned on (usually forced on in the driver)
+#if !( defined( OSX ) && defined( __aarch64__ ) )
 float g_flPixelOffsetX = 0.0f;
 float g_flPixelOffsetY = 0.0f;
+#else
+// Native macOS arm64 uses ToGL, so the ortho projection must use D3D9 pixel edges.
+float g_flPixelOffsetX = 0.5f;
+float g_flPixelOffsetY = 0.5f;
+#endif
 
 bool g_bCheckedCommandLine = false;
 

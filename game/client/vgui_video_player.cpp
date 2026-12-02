@@ -262,7 +262,13 @@ void VideoPlayerPanel::Paint( void )
 
 	// Draw the polys to draw this out
 	CMatRenderContextPtr pRenderContext( materials );
-	
+
+#if defined( OSX ) && defined( __aarch64__ )
+	int nVideoWidth, nVideoHeight;
+	m_VideoMaterial->GetVideoImageSize( &nVideoWidth, &nVideoHeight );
+	pRenderContext->DrawScreenSpaceRectangle( m_pMaterial, xpos, ypos, m_nPlaybackWidth, m_nPlaybackHeight,
+		0, 0, nVideoWidth - 1, nVideoHeight - 1, m_pMaterial->GetMappingWidth(), m_pMaterial->GetMappingHeight() );
+#else
 	pRenderContext->MatrixMode( MATERIAL_VIEW );
 	pRenderContext->PushMatrix();
 	pRenderContext->LoadIdentity();
@@ -323,6 +329,7 @@ void VideoPlayerPanel::Paint( void )
 
 	pRenderContext->MatrixMode( MATERIAL_PROJECTION );
 	pRenderContext->PopMatrix();
+#endif
 	
 }
 

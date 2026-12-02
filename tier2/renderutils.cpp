@@ -812,7 +812,12 @@ void DrawScreenSpaceRectangle( IMaterial *pMaterial,
 	int nScreenWidth, nScreenHeight;
 	pRenderContext->GetRenderTargetDimensions( nScreenWidth, nScreenHeight );
 
+#if !( defined( OSX ) && defined( __aarch64__ ) )
 	float flOffset = IsOSX() ? 0.0f : 0.5f;
+#else
+	// ToGL's translated vertex shaders move these D3D9 pixel edges to OpenGL edges.
+	float flOffset = 0.5f;
+#endif
 	
 	float flLeftX = nDestX - flOffset;
 	float flRightX = nDestX + nWidth - flOffset;
