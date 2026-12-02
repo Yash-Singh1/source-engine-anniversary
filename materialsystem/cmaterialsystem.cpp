@@ -1694,6 +1694,14 @@ static void mat_showmiplevels_Callback_f( IConVar *var, const char *pOldValue, f
 // Debugging textures
 static ConVar mat_showmiplevels(	"mat_showmiplevels", "0", FCVAR_CHEAT, "color-code miplevels 2: normalmaps, 1: everything else", mat_showmiplevels_Callback_f );
 
+#if defined( OSX ) && defined( __aarch64__ ) && defined( DX_TO_GL_ABSTRACTION )
+// ToGL passes the reciprocal to glPolygonOffset as depth units. Eight units
+// give nearly flat decals a constant offset even when their depth slope is zero.
+static const char *const s_pDecalDepthBiasDefault = "-0.125";
+#else
+static const char *const s_pDecalDepthBiasDefault = "-262144";
+#endif
+
 static ConVar mat_specular(			"mat_specular", "1", 0, "Enable/Disable specularity for perf testing.  Will cause a material reload upon change." );
 static ConVar mat_bumpmap(			"mat_bumpmap", "1" );
 static ConVar mat_phong(			"mat_phong", "1" );
@@ -1705,7 +1713,7 @@ static ConVar mat_picmip(			"mat_picmip", "0", 0, "", true, -1, true, 4 );
 static ConVar mat_slopescaledepthbias_normal( "mat_slopescaledepthbias_normal", "0.0f", FCVAR_CHEAT );
 static ConVar mat_depthbias_normal( "mat_depthbias_normal", "0.0f", FCVAR_CHEAT );
 static ConVar mat_slopescaledepthbias_decal( "mat_slopescaledepthbias_decal", "-0.5", FCVAR_CHEAT );		// Reciprocals of these biases sent to API
-static ConVar mat_depthbias_decal(	"mat_depthbias_decal", "-262144", FCVAR_CHEAT );						//
+static ConVar mat_depthbias_decal( "mat_depthbias_decal", s_pDecalDepthBiasDefault, FCVAR_CHEAT );
 
 static ConVar mat_slopescaledepthbias_shadowmap( "mat_slopescaledepthbias_shadowmap", "16", FCVAR_CHEAT );
 #ifdef OSX
