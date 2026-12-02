@@ -62,8 +62,14 @@ static OSStatus my_stop(AudioQueueRef q, Boolean immediate) {
     pthread_mutex_lock(&cap_lock);
     if (q == cap_queue && cap_file) {
         double n = now_s();
-        fprintf(stderr, "x86bridge_mute: %.3f queue stopped (%s), %.1f ms of queued audio %s\n", n,
-                immediate ? "immediate" : "deferred", (play_end - n) * 1000, immediate ? "discarded" : "left");
+        if (!queue_running)
+            fprintf(stderr, "x86bridge_mute: %.3f queue stopped while not running\n", n);
+        else if (play_end < n)
+            fprintf(stderr, "x86bridge_mute: %.3f queue stopped (%s) after running dry %.1f ms before\n", n,
+                    immediate ? "immediate" : "deferred", (n - play_end) * 1000);
+        else
+            fprintf(stderr, "x86bridge_mute: %.3f queue stopped (%s), %.1f ms of queued audio %s\n", n,
+                    immediate ? "immediate" : "deferred", (play_end - n) * 1000, immediate ? "discarded" : "left");
         queue_running = 0;
         play_end = 0;
     }
