@@ -4296,7 +4296,7 @@ IVModelRender	g2h	ChangeInstance(ModelInstanceHandle_t, IClientRenderable *)	aut
 IVModelRender	g2h	AddDecal(ModelInstanceHandle_t, const Ray_t &, const Vector &, int, int, bool, int)	auto	
 IVModelRender	g2h	RemoveAllDecals(ModelInstanceHandle_t)	auto	
 IVModelRender	g2h	RemoveAllDecalsFromAllModels()	auto	
-IVModelRender	g2h	DrawModelShadowSetup(IClientRenderable *, int, int, DrawModelInfo_t *, matrix3x4_t *)	heuristic	
+IVModelRender	g2h	DrawModelShadowSetup(IClientRenderable *, int, int, DrawModelInfo_t *, matrix3x4_t *)	annotated	
 IVModelRender	g2h	DrawModelShadow(IClientRenderable *, const DrawModelInfo_t &, matrix3x4_t *)	heuristic	
 IVModelRender	g2h	RecomputeStaticLighting(ModelInstanceHandle_t)	auto	
 IVModelRender	g2h	ReleaseAllStaticPropColorData()	auto	

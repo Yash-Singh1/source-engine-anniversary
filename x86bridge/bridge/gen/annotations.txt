@@ -74,6 +74,7 @@ IMesh::ModifyBeginEx method custom name=mesh_modify_begin_ex
 vgui::IPanel::GetChildren method custom name=panel_get_children
 IStudioRender::LockFlexWeights method custom name=studio_lock_flex_weights
 IVModelRender::DrawModelSetup method custom name=modelrender_draw_model_setup
+IVModelRender::DrawModelShadowSetup method custom name=modelrender_draw_model_shadow_setup
 IVModelRender::SetViewTarget method custom name=modelrender_set_view_target
 IFileSystem::AsyncWrite method custom name=fs_async_write
 IMatRenderContext::GetCallQueue method custom name=render_no_call_queue

@@ -4473,17 +4473,8 @@ static uint32_t g2h_IVModelRender_0_10(x86b_thread *t, void *) {
 static uint32_t g2h_IVModelRender_0_11(x86b_thread *t, void *) {
     auto *self = xb::self<::IVModelRender>(t, 0, "IVModelRender::DrawModelShadowSetup", false);
     if (!self) return xb::bad_this(t, "IVModelRender::DrawModelShadowSetup", 20, xb::RET_U32);
-    auto *p0 = xb::to_host<::IClientRenderable>(xb::arg(t, 0), IF_IClientRenderable);
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    alignas(16) unsigned char p3_raw[sizeof(DrawModelInfo_t)] = {};
-    auto *p3_h = reinterpret_cast<DrawModelInfo_t *>(p3_raw);
-    x86b_gptr p3_g = xb::arg(t, 3);
-    if (p3_g) fc_DrawModelInfo_t_to_host(p3_g, p3_h);
-    auto *p4 = xb::gptr<matrix3x4_t>(xb::arg(t, 4));
     XB_TRY
-        { matrix3x4_t *r_ = static_cast<::IVModelRender *>(self)->DrawModelShadowSetup(p0, (int)p1, (int)p2, (p3_g ? p3_h : nullptr), p4); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ || !r_ ? g_ : xb::ret_slot(r_, sizeof(*r_))); }
-        if (p3_g) fc_DrawModelInfo_t_to_guest(p3_h, p3_g);
+        xbsdk::modelrender_draw_model_shadow_setup(t, static_cast<::IVModelRender *>(self));
     XB_CATCH(t, "IVModelRender::DrawModelShadowSetup")
     return 20;
 }

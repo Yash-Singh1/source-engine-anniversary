@@ -938,6 +938,25 @@ void modelrender_draw_model_setup(x86b_thread *t, IVModelRender *render) {
     if (auto *out = static_cast<uint32_t *>(x86b_host(outG))) *out = bonesG;
     x86b_set_reg(t, X86B_EAX, ok ? 1u : 0u);
 }
+
+void modelrender_draw_model_shadow_setup(x86b_thread *t, IVModelRender *render) {
+    auto *renderable = xb::to_host<IClientRenderable>(x86b_arg(t, 0), xbgen::IF_IClientRenderable);
+    const int body = int(x86b_arg(t, 1)), skin = int(x86b_arg(t, 2));
+    const x86b_gptr infoG = x86b_arg(t, 3);
+    auto *custom = static_cast<matrix3x4_t *>(x86b_host(x86b_arg(t, 4)));
+    alignas(16) unsigned char infoRaw[sizeof(DrawModelInfo_t)] = {};
+    auto *info = reinterpret_cast<DrawModelInfo_t *>(infoRaw);
+    if (infoG) xbgen::fc_DrawModelInfo_t_to_host(infoG, info);
+    matrix3x4_t *bones = render->DrawModelShadowSetup(renderable, body, skin, infoG ? info : nullptr, custom);
+    uint32_t bonesG = 0;
+    if (bones) {
+        if (x86b_gptr g = x86b_guest(bones)) bonesG = g;
+        else if (info->m_pStudioHdr)
+            bonesG = x86b_guest(boneCopy(bones, info->m_pStudioHdr->numbones));
+    }
+    if (infoG) xbgen::fc_DrawModelInfo_t_to_guest(info, infoG);
+    x86b_set_reg(t, X86B_EAX, bonesG);
+}
 } // namespace xbsdk
 
 #include "client_textmessage.h"

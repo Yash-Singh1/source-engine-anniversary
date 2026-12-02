@@ -101,6 +101,10 @@ void panel_get_children(x86b_thread *t, ::vgui::IPanel *panels);
 // the bone-to-world matrices the engine sets up come back as a window copy (a per-frame ring),
 // which the mod may scale and then hands to DrawModelExecute as its custom bones.
 void modelrender_draw_model_setup(x86b_thread *t, IVModelRender *render);
+// matrix3x4_t *DrawModelShadowSetup(IClientRenderable *, int body, int skin, DrawModelInfo_t *,
+// matrix3x4_t *custom): the returned bone-to-world matrices are the whole skeleton, which the mod
+// hands back to DrawModelShadow; a window copy of every bone (the same ring), not of one matrix.
+void modelrender_draw_model_shadow_setup(x86b_thread *t, IVModelRender *render);
 // Save/restore of native records through the mod's save code (datamap_conv.cpp): i386
 // copies of native datamaps, the record in the window around the call.
 void install_datamap_hooks();
