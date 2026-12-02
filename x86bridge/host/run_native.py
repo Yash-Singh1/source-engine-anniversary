@@ -65,10 +65,14 @@ def main():
     command = ["sandbox-exec", "-f", sb.name, str(root / "hl2_osx"), "-game", args.game, "-windowed",
                "-w", width, "-h", height, "-x", "1700", "-y", "1050", *([] if args.vid else ["-novid"]), "-nojoy",
                *(["+volume", "0"] if args.muted_sound else ["-nosound"]), "-condebug", *args.args]
+    # sandbox-exec (a platform binary) drops DYLD_* variables, so the game would start
+    # without libnofocus or the mute library: /usr/bin/env sets them again inside the sandbox.
+    inject = ["/usr/bin/env", f"DYLD_INSERT_LIBRARIES={inserts}"]
     if args.lldb:
         # lldb runs inside the sandbox (sandbox-exec itself cannot be debugged); on a stop it
         # prints every thread.
         command = [*command[:3], "lldb", "--batch",
+                   "-o", f"settings set target.env-vars DYLD_INSERT_LIBRARIES={inserts}",
                    "-o", "settings set target.process.stop-on-exec false",
                    # FEX takes faults in the guest window itself (code writes, guard pages).
                    "-o", "settings set platform.plugin.darwin.ignored-exceptions EXC_BAD_ACCESS|EXC_BAD_INSTRUCTION",
@@ -76,6 +80,8 @@ def main():
                    *[x for c in args.lldb_pre for x in ("-o", c)],
                    "-o", "run", "-k", "thread backtrace all -c 40",
                    *[x for c in args.lldb_cmd for x in ("-k", c)], "-k", "quit 1", "--", *command[3:]]
+    else:
+        command = [*command[:3], *inject, *command[3:]]
     # No run may reach the real Steam client (stage_native.py installs steam_offline.cpp's
     # stub); the engine writes steam_appid.txt itself, so it goes before every run.
     # Engine libraries find libsteam_api through @loader_path, which is their real directory
@@ -106,6 +112,8 @@ def main():
     for appid in [root / "steam_appid.txt", *root.glob("*/steam_appid.txt")]:
         if appid.is_file() or appid.is_symlink():
             appid.unlink()
+    if args.muted_sound and args.log and b"x86bridge_mute: loaded" not in args.log.read_bytes():
+        print(f"warning: {args.muted_sound.name} did not load: the run was not muted")
     print(f"exit: {code}")
     sys.exit(0 if code == 0 else 1)
 
