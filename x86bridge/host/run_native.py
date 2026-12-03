@@ -21,6 +21,7 @@ LOCK = Path("/Volumes/Storage/sco/mods/rtbr-scratch/game.lock")
 NOFOCUS = Path(os.environ.get("NOFOCUS_DYLIB",
                               "/Volumes/Expansion/mac-ports/blackmesa-work/playtest/nofocus/libnofocus.dylib"))
 PROTECTED = ("/Volumes/Storage/sco/mods/rtbr/RaisingTheBarRedux_Release",
+             "/Volumes/Storage/sco/mods/ez2/EntropyZero2",
              "/Volumes/Expansion/SteamLibrary",
              str(Path.home() / "Library/Application Support/Steam"))
 

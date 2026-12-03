@@ -826,6 +826,31 @@ constexpr Api vstdlib[] = {
     {"RandomInt", 0, 2, X86B_CDECL, randomApi, 0, 0},
     {"RandomSeed", 0, 1, X86B_CDECL, randomApi, 0, 0},
 };
+// Steamworks 1.4x accessors (SteamUtils(), SteamInput()...) keep a CSteamAPIContext in a
+// static block { init function, call counter, context } and ask steam_api for it. No Steam
+// in the guest: the zero-initialised context is handed back as is, so every accessor
+// returns NULL, as it does when Steam is not running.
+uint32_t steamContextInit(x86b_thread *t, const Api &) {
+    const auto data = arg(t, 0);
+    return data ? data + 8 : 0;
+}
+
+uint32_t quiet(x86b_thread *, const Api &) { return 0; }
+
+// Discord Rich Presence (Entropy : Zero 2's client.dll): no Discord IPC from the guest.
+constexpr Api discord[] = {
+    {"Discord_ClearPresence", 0, 0, X86B_CDECL, quiet, 0, 0, X86B_RET_NONE},
+    {"Discord_Initialize", 0, 4, X86B_CDECL, quiet, 0, 0, X86B_RET_NONE},
+    {"Discord_Register", 0, 2, X86B_CDECL, quiet, 0, 0, X86B_RET_NONE},
+    {"Discord_RegisterSteamGame", 0, 2, X86B_CDECL, quiet, 0, 0, X86B_RET_NONE},
+    {"Discord_Respond", 0, 2, X86B_CDECL, quiet, 0, 0, X86B_RET_NONE},
+    {"Discord_RunCallbacks", 0, 0, X86B_CDECL, quiet, 0, 0, X86B_RET_NONE},
+    {"Discord_Shutdown", 0, 0, X86B_CDECL, quiet, 0, 0, X86B_RET_NONE},
+    {"Discord_UpdateConnection", 0, 0, X86B_CDECL, quiet, 0, 0, X86B_RET_NONE},
+    {"Discord_UpdateHandlers", 0, 1, X86B_CDECL, quiet, 0, 0, X86B_RET_NONE},
+    {"Discord_UpdatePresence", 0, 1, X86B_CDECL, quiet, 0, 0, X86B_RET_NONE},
+};
+
 constexpr Api steam[] = {
     {"SteamAPI_GetHSteamPipe", 0, 0, X86B_CDECL, nullptr, 0, 0},
     {"SteamAPI_GetHSteamUser", 0, 0, X86B_CDECL, nullptr, 0, 0},
@@ -841,6 +866,11 @@ constexpr Api steam[] = {
     {"SteamClient", 0, 0, X86B_CDECL, nullptr, 0, 0},
     {"SteamGameServer_GetHSteamPipe", 0, 0, X86B_CDECL, nullptr, 0, 0},
     {"SteamGameServer_GetHSteamUser", 0, 0, X86B_CDECL, nullptr, 0, 0},
+    {"SteamInternal_ContextInit", 0, 1, X86B_CDECL, steamContextInit, 0, 0},
+    {"SteamInternal_CreateInterface", 0, 1, X86B_CDECL, quiet, 0, 0},
+    {"SteamInternal_FindOrCreateGameServerInterface", 0, 2, X86B_CDECL, quiet, 0, 0},
+    {"SteamInternal_FindOrCreateUserInterface", 0, 2, X86B_CDECL, quiet, 0, 0},
+    {"SteamAPI_ReleaseCurrentThreadMemory", 0, 0, X86B_CDECL, quiet, 0, 0, X86B_RET_NONE},
 };
 
 uint32_t vcrApi(x86b_thread *t, const Api &api) {
@@ -911,6 +941,7 @@ ApiTable sourceTable(std::string_view dll) {
     if (dll == "tier0.dll") return {tier, std::size(tier)};
     if (dll == "vstdlib.dll") return {vstdlib, std::size(vstdlib)};
     if (dll == "steam_api.dll") return {steam, std::size(steam)};
+    if (dll == "discord-rpc.dll") return {discord, std::size(discord)};
     return {};
 }
 

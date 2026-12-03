@@ -716,8 +716,15 @@ bool bindDelay(Module &module, size_t index) {
 }
 } // namespace
 
+// The directory of the module whose imports are being bound: Source loads game DLLs with
+// LOAD_WITH_ALTERED_SEARCH_PATH, so Windows finds their own dependencies (Entropy : Zero 2's
+// discord-rpc.dll beside client.dll) in that directory first.
+static std::vector<std::filesystem::path> importerDirectories;
+
 bool bindImports(Module &module) {
     std::unordered_map<std::string, Module *> dependencies;
+    importerDirectories.push_back(std::filesystem::path(module.path).parent_path());
+    struct Pop { ~Pop() { importerDirectories.pop_back(); } } pop;
     for (size_t index = 0; index < module.imports.size(); ++index) {
         auto &import = module.imports[index];
         if (import.delayed && !inspectOnly) {
@@ -768,8 +775,13 @@ Module *acquire(std::string_view name) {
         return hostPath(windowsPath(directory / key));
     };
     std::error_code ec;
+    const bool system = key.starts_with("api-ms-win-") || key.starts_with("ext-ms-win-") ||
+                        (builtin(key) && !sourceShim);
     if (explicitPath) {
         m.path = hostPath(name);
+    } else if (!system && !sourceShim && !importerDirectories.empty() &&
+               std::filesystem::is_regular_file(search(importerDirectories.back()), ec)) {
+        m.path = search(importerDirectories.back());
     } else if (!guestBinDirectory.empty()) {
         m.path = search(guestBinDirectory);
         if (!std::filesystem::is_regular_file(m.path, ec))
@@ -777,8 +789,6 @@ Module *acquire(std::string_view name) {
     } else {
         m.path = search(binDirectory);
     }
-    const bool system = key.starts_with("api-ms-win-") || key.starts_with("ext-ms-win-") ||
-                        (builtin(key) && !sourceShim);
     const bool disk = !system && (!sourceShim || !guestBinDirectory.empty()) &&
                       std::filesystem::is_regular_file(m.path, ec);
     if (!disk) {

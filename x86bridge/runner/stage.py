@@ -23,6 +23,7 @@ CONTENT = ("hl2", "episodic", "ep2", "platform")
 COPY_SUFFIXES = {".cache", ".dt", ".cfg", ".vdf", ".db", ".lst"}
 # Mod directories whose own entries are linked one by one, so new files land in the stage.
 SHALLOW = ("bin", "resource", "scripts", "sound")
+ROOT_EXTRAS = ("mapbase",)
 SCRATCH = ("cfg", "custom", "save", "screenshots", "maps", "maps/graphs", "maps/soundcache")
 
 
@@ -132,6 +133,11 @@ def main():
     for name in CONTENT:
         mirror(steam / name, root / name)
     stage_mod(mod, root / args.mod_name)
+    # A standalone Steam mod (Entropy : Zero 2) ships Mapbase beside its game dir, and its
+    # gameinfo mounts it through |all_source_engine_paths|: staged at the root like content.
+    for name in ROOT_EXTRAS:
+        if (mod.parent / name).is_dir() and (mod.parent / "hl2.exe").is_file():
+            mirror(mod.parent / name, root / name)
     # Scripts for unattended runs (see NOTES.md).
     for script in (HERE / "cfg").glob("*.cfg"):
         shutil.copyfile(script, root / args.mod_name / "cfg" / script.name)
