@@ -140,8 +140,15 @@ conflicts on the user's real HL2 config. So:
   `AppID ... adding PID` line during a run, and nothing may appear under
   `userdata/<id>/<appid>/remote`. Never write anything under the Steam folder.
 
-The mod's own `steam_api.dll` imports are stubs in the PE layer (`pe/source.cpp`), and
+The mod's own `steam_api.dll` is the PE layer's guest Steam (`pe/steam.cpp`): Steam
+running with an offline user who owns nothing, with real interface objects whose vtables
+are generated from the Steamworks headers per interface version
+([../docs/guest-steam.md](../docs/guest-steam.md)). It never talks to the host's Steam, and
 `x86bridge-run` does not link Steam.
+
+`cfg/x86b_native_minute.cfg` (`+map <map> +exec x86b_native_minute`) stays about a minute in
+a map; waits count frames, so each shot also prints `status`, whose "connected" column is
+the time in the map.
 
 ## Running RTBR in process
 
