@@ -119,13 +119,13 @@ nothing to port.
 module, the engine reads the file: Mapbase's library registers the ConVar
 `mapbase_version_shaders`, and MSVC builds it as `push <help>; push <flags>; push
 <default>; push <name>`, so the version is the string pushed before the name. Version
-`7.0` loads `game_shader_dx9_mapbase` from the engine's `bin` in its place; any other
-version warns and keeps the stock shaders standing in. No mod or map names are checked.
-`-nonativemodshaders` turns it off.
+`7.0` loads `game_shader_dx9_mapbase` from the engine's `bin`. Version `7.3` loads
+`game_shader_dx9_mapbase_73`. Unrecognized versions produce a warning and use the
+stock fallback. `-nonativemodshaders` opts out of the native library selection.
 
 ### Shader file lookup
 
-The stock-first lookup (`NATIVE_SHADERS`, every `GAME` path outside the mod, searched
+The stock-first lookup (`NATIVE_SHADERS`, `GAME` mounts outside the `MOD` search path, searched
 before `GAME`) stays. The stock shader code still runs for stock-named materials, and
 Mapbase ships `.vcs` files under stock names that were built for its code
 (`engine_post_ps20b.vcs`, 8192 combos where the stock `Engine_Post` has 320; also
@@ -182,5 +182,5 @@ this runs.
 - `FlashlightState_t`: Mapbase's client builds it with `ASW_PROJECTED_TEXTURES` (ortho
   bounds, brightness scale after `m_nShadowQuality`). The shaders read only the fields
   both layouts share; the bridge's conversion decides what arrives.
-- Mapbase versions other than 7.0 keep the stock fallback; each needs its own combo
-  headers (`.inc`) from its tag.
+- Mapbase versions with different combos need the generated combo headers (`.inc`)
+  from their own tag.

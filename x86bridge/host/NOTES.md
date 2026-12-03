@@ -165,16 +165,16 @@ RTBR's materials use Mapbase's shaders, built as `SDK_<name>` in its
 `game_shader_dx9.dll`, an unmodified Mapbase v7.0 build. The engine reads that file,
 recognises Mapbase 7.0 by the default of its `mapbase_version_shaders` ConVar, and loads
 `libgame_shader_dx9_mapbase.dylib` (`materialsystem/stdshaders_mapbase`, Mapbase's
-open-source shader code built natively) from the engine's `bin` instead; another Mapbase
-version, or `-nonativemodshaders`, keeps the stock shaders standing in for the `SDK_`
-names as before. The mod's compiled `sdk_*.vcs` files match the port's combo headers.
-Bridging the shader DLL was never an option: shaders run per draw call.
+open-source shader code built natively) from the engine's `bin`. Mapbase 7.3, used
+by Entropy : Zero 2, loads `libgame_shader_dx9_mapbase_73.dylib`. The mod's compiled
+`sdk_*.vcs` files match the port's combo headers. Unrecognized versions and
+`-nonativemodshaders` use the stock fallback for `SDK_` shaders.
 
 Mapbase also ships `.vcs` files under stock names that override stock ones
 (`engine_post_ps20b.vcs` with 8192 combos where the stock `Engine_Post` has 320); with
 them the stock shaders drew garbage. So when a mod shader library is a 32-bit module,
-the material system still exposes every GAME path outside the mod as `NATIVE_SHADERS`,
-which the shader API searches first. Mapbase's own code reads `sdk_*` and
+the material system exposes `GAME` mounts outside the `MOD` search path as
+`NATIVE_SHADERS`, which the shader API searches first. Mapbase's own code reads `sdk_*` and
 `depth_of_field_*` files, which only the mod has.
 
 The Shader Editor (`shadereditor_2013.dll`) is never loaded by RTBR's client. Inventory,

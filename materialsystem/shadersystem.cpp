@@ -387,16 +387,16 @@ const char *COM_GetModDirectory()
 //   push <help>; push <flags>; push <default>; push <name>; mov ecx, <cvar>; call
 // so the version is the string pushed just before the name.
 //-----------------------------------------------------------------------------
-struct NativeModShaderDLL_t
+struct NativeMapbaseShaderDLL_t
 {
-	const char *m_pMarker;		// ConVar name the mod's library registers
-	const char *m_pVersion;		// the ConVar's default value
-	const char *m_pNativeDLL;	// native library built from the same source
+	const char *m_pVersion;
+	const char *m_pNativeDLL;
 };
 
-static const NativeModShaderDLL_t s_NativeModShaderDLLs[] =
+static const NativeMapbaseShaderDLL_t s_NativeMapbaseShaderDLLs[] =
 {
-	{ "mapbase_version_shaders", "7.0", "game_shader_dx9_mapbase" DLL_EXT_STRING },
+	{ "7.0", "game_shader_dx9_mapbase" DLL_EXT_STRING },
+	{ "7.3", "game_shader_dx9_mapbase_73" DLL_EXT_STRING },
 };
 
 // The image's section containing a file offset or virtual address; offsets as in the file.
@@ -519,17 +519,16 @@ static const char *NativeShaderDLLForForeignMod( const char *pBaseName, const ch
 			CUtlBuffer file;
 			if ( !g_pFullFileSystem->ReadFile( szFile, NULL, file ) )
 				return NULL;
-			for ( int i = 0; i < ARRAYSIZE( s_NativeModShaderDLLs ); ++i )
+			const char *pVersion = FindPE32ConVarDefault( file, "mapbase_version_shaders" );
+			if ( !pVersion )
+				return NULL;
+			for ( int i = 0; i < ARRAYSIZE( s_NativeMapbaseShaderDLLs ); ++i )
 			{
-				const NativeModShaderDLL_t &known = s_NativeModShaderDLLs[i];
-				const char *pVersion = FindPE32ConVarDefault( file, known.m_pMarker );
-				if ( !pVersion )
-					continue;
+				const NativeMapbaseShaderDLL_t &known = s_NativeMapbaseShaderDLLs[i];
 				if ( !V_strcmp( pVersion, known.m_pVersion ) )
 					return known.m_pNativeDLL;
-				Warning( "%s: %s \"%s\" has no native port (%s is built for \"%s\")\n",
-					szFile, known.m_pMarker, pVersion, known.m_pNativeDLL, known.m_pVersion );
 			}
+			Warning( "%s: mapbase_version_shaders \"%s\" has no native port\n", szFile, pVersion );
 			return NULL;
 		}
 		pPath = pNext;
@@ -667,16 +666,11 @@ void CShaderSystem::VerifyBaseShaderDLL( CSysModule *pModule )
 //-----------------------------------------------------------------------------
 // Methods related to reading in shader DLLs
 //-----------------------------------------------------------------------------
-// A mod whose shader library is a 32-bit Windows module (x86bridge) gets a native build
-// of the same library (NativeShaderDLLForForeignMod) or, failing that, the stock shaders
-// standing in for its SDK_ shaders (FindShader). Either way the stock shader code also
-// runs, and the mod may ship compiled shaders under stock names that were built for its
-// own code: Mapbase overrides engine_post_ps20b.vcs with 8192 combos where the stock
-// Engine_Post has 320, and the stock shader drew garbage with it. Every GAME path outside
-// the mod's own directory is exposed as NATIVE_SHADERS, which the shader API searches
-// before GAME. The mod's own shader code still finds its files: Mapbase's are named sdk_*,
-// and the unprefixed ones it reads (depth_of_field) exist only in the mod. Only
-// example_model is in both, and RTBR uses no Example_Model material.
+// Mapbase ships some compiled shaders under stock names. For example, its
+// engine_post_ps20b has 8192 combos, while stock Engine_Post expects 320.
+// Search base GAME mounts first. MOD also includes archives mounted beside the
+// mod directory, such as EZ2's shared Mapbase content. The ordinary GAME search
+// still finds the mod's own shader files, including sdk_engine_post_ps20b.
 //-----------------------------------------------------------------------------
 static void UseBaseGameShaderFiles()
 {
@@ -685,29 +679,19 @@ static void UseBaseGameShaderFiles()
 		return;
 	s_bDone = true;
 
-	char szMod[MAX_PATH];
-	g_pFullFileSystem->GetSearchPath( "MOD", false, szMod, sizeof( szMod ) );
-	if ( char *pSemi = strchr( szMod, ';' ) )
-		*pSemi = 0;
-	const int nModLen = V_strlen( szMod );
-	if ( !nModLen )
-		return;
+	CUtlVector< CUtlString > modPaths;
+	CUtlVector< CUtlString > gamePaths;
+	g_pFullFileSystem->GetSearchPaths2( "MOD", true, modPaths );
+	g_pFullFileSystem->GetSearchPaths2( "GAME", true, gamePaths );
 
-	const int nLen = g_pFullFileSystem->GetSearchPath( "GAME", true, NULL, 0 );
-	CUtlVector< char > paths;
-	paths.SetCount( nLen + 1 );
-	g_pFullFileSystem->GetSearchPath( "GAME", true, paths.Base(), nLen + 1 );
-	for ( char *pPath = paths.Base(); pPath && *pPath; )
+	FOR_EACH_VEC( gamePaths, i )
 	{
-		char *pNext = strchr( pPath, ';' );
-		if ( pNext )
-			*pNext++ = 0;
-		if ( V_strnicmp( pPath, szMod, nModLen ) )
-		{
-			g_pFullFileSystem->AddSearchPath( pPath, "NATIVE_SHADERS", PATH_ADD_TO_TAIL );
-			Msg( "Stock shader files from %s\n", pPath );
-		}
-		pPath = pNext;
+		if ( modPaths.HasElement( gamePaths[i] ) )
+			continue;
+
+		const char *pPath = gamePaths[i].String();
+		g_pFullFileSystem->AddSearchPath( pPath, "NATIVE_SHADERS", PATH_ADD_TO_TAIL );
+		Msg( "Stock shader files from %s\n", pPath );
 	}
 }
 

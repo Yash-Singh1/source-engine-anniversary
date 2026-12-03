@@ -1536,8 +1536,9 @@ void DrawLightmappedGeneric_DX9_Internal(CBaseVSShader *pShader, IMaterialVar** 
 			{
 				float envMapOrigin[4] = {0,0,0,0};
 				params[info.m_nEnvmapOrigin]->GetVecValue( envMapOrigin, 3 );
-#ifdef MAPBASE
-				envMapOrigin[4] = bEditorBlend ? 1.0f : 0.0f;
+				// Keep w at zero for 7.0 without its out-of-bounds write.
+#ifdef MAPBASE_ENVMAP_EDITOR_BLEND
+				envMapOrigin[3] = bEditorBlend ? 1.0f : 0.0f;
 #endif
 				pContextData->m_SemiStaticCmdsOut.SetPixelShaderConstant( 21, envMapOrigin );
 

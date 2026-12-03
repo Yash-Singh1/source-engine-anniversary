@@ -1,17 +1,11 @@
 #! /usr/bin/env python
 # encoding: utf-8
 #
-# Mapbase v7.0's game shader library (game_shader_dx9 with its SDK_ shaders), built
-# natively. The material system loads it in place of a Windows-only Mapbase mod's own
-# 32-bit game_shader_dx9.dll (materialsystem/shadersystem.cpp); the mod's compiled
-# shaders (shaders/fxc/sdk_*.vcs) are the ones these combo headers were generated for.
-# Sources: github.com/mapbase-source/source-sdk-2013, tag mapbase-v7.0, see README.md.
-
-from waflib import Utils
-import os
+# The material system replaces a Windows-only mod's game_shader_dx9.dll with
+# the matching native build. Mapbase 7.0 and 7.3 use the same combo headers.
+# Sources: github.com/mapbase-source/source-sdk-2013, see README.md.
 
 top = '.'
-PROJECT_NAME = 'game_shader_dx9_mapbase'
 
 def options(opt):
 	return
@@ -21,7 +15,6 @@ def configure(conf):
 		'STDSHADER_DX9_DLL_EXPORT',
 		'FAST_MATERIALVAR_ACCESS',
 		'MAPBASE',
-		'MAPBASE_VERSION="7.0"',
 		'PARALLAX_CORRECTED_CUBEMAPS',
 	])
 
@@ -83,15 +76,28 @@ def build(bld):
 
 	libs = ['tier0', 'shaderlib', 'tier1', 'tier2', 'mathlib']
 
-	bld.shlib(
-		source   = source,
-		target   = PROJECT_NAME,
-		name     = PROJECT_NAME,
-		features = 'c cxx',
-		includes = includes,
-		use      = libs,
-		cxxflags = ['-include', bld.path.find_node('mapbase_port.h').abspath(), '-Wno-c++11-narrowing'],
-		install_path = bld.env.LIBDIR,
-		subsystem = bld.env.MSVC_SUBSYSTEM,
-		idx      = bld.get_taskgen_count()
-	)
+	targets = [
+		('game_shader_dx9_mapbase', '7.0', []),
+		('game_shader_dx9_mapbase_73', '7.3', ['MAPBASE_ENVMAP_EDITOR_BLEND']),
+	]
+
+	# Trees configured with the old single target still define the 7.0 version.
+	base_defines = [define for define in bld.env.DEFINES if not define.startswith('MAPBASE_VERSION=')]
+
+	for target, version, defines in targets:
+		env = bld.env.derive()
+		env.DEFINES = base_defines[:]
+		bld.shlib(
+			env      = env,
+			source   = source,
+			target   = target,
+			name     = target,
+			features = 'c cxx',
+			includes = includes,
+			use      = libs,
+			defines  = ['MAPBASE_VERSION="%s"' % version] + defines,
+			cxxflags = ['-include', bld.path.find_node('mapbase_port.h').abspath(), '-Wno-c++11-narrowing'],
+			install_path = bld.env.LIBDIR,
+			subsystem = bld.env.MSVC_SUBSYSTEM,
+			idx      = bld.get_taskgen_count()
+		)

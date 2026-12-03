@@ -1,27 +1,33 @@
-# Mapbase v7.0 game shaders, native
+# Native Mapbase game shaders
 
-`libgame_shader_dx9_mapbase.dylib`: Mapbase's `game_shader_dx9` (the `SDK_` shaders) built
-for this engine. The material system loads it in place of a Windows-only Mapbase mod's
-32-bit `game_shader_dx9.dll`, which x86bridge does not run
-(`materialsystem/shadersystem.cpp`, `NativeShaderDLLForForeignMod`). The mod's own compiled
-shaders (`shaders/fxc/sdk_*.vcs`, shipped in Mapbase's `shared_content_v7_0.vpk`) are the
-ones the combo headers here were generated for; togl translates their D3D9 bytecode as it
-does for the stock shaders.
+The material system reads the `mapbase_version_shaders` ConVar default from the mod's
+32-bit `game_shader_dx9.dll` and loads the corresponding native library from the
+engine's `bin/` directory.
+
+| Mapbase version | Native library | Mod |
+| --- | --- | --- |
+| 7.0 | `libgame_shader_dx9_mapbase.dylib` | Raising the Bar Redux 3.1 |
+| 7.3 | `libgame_shader_dx9_mapbase_73.dylib` | Entropy : Zero 2 1.10.10 |
+
+The mod supplies the compiled `.vcs` files. togl translates their D3D9 bytecode.
 
 ## Source
 
-- github.com/mapbase-source/source-sdk-2013, tag `mapbase-v7.0`
-  (commit `4aeaaa46c7b304b260e044e1cfe6b3efe1ca93e8`), `sp/src/materialsystem/stdshaders`.
+- Both versions come from `sp/src/materialsystem/stdshaders`. The tags are
+  `mapbase-v7.0` (`4aeaaa46c7b304b260e044e1cfe6b3efe1ca93e8`) and
+  `mapbase-v7.3` (`ab6dbb860db0e0d254baef375ff87b99d0080e5d`).
+  [Mapbase Source SDK](https://github.com/mapbase-source/source-sdk-2013).
 - The files are those of `game_shader_dx9_base.vpc` and `game_shader_dx9_mapbase.vpc`
   (both kept here for reference), every header of that directory, and the generated
   combo headers `fxctmp9/*.inc` and `vshtmp9/*.inc`. The `.fxc` sources are not copied;
   nothing here compiles shaders.
-- Defines as Mapbase builds it: `MAPBASE`, `MAPBASE_VERSION="7.0"`,
-  `PARALLAX_CORRECTED_CUBEMAPS`, `STDSHADER_DX9_DLL_EXPORT`, `FAST_MATERIALVAR_ACCESS`.
-- Every `.inc` here matches the static and dynamic combo counts in the header of the
-  `.vcs` file RTBR 3.1 ships for it (checked 2026-12-01; see
-  `x86bridge/docs/rtbr-shaders.md`). A Mapbase version with other combos needs its own
-  headers, which is why the engine checks the version (below).
+- The upstream versions have identical shader manifests and generated combo headers.
+  7.3 fixes the decal flashlight assertion and passes the editor blend flag in the
+  fourth component of the parallax cubemap origin. The builds share the assertion fix.
+  The 7.0 build keeps that component zero and omits the out-of-bounds write.
+- All 152 compiled files corresponding to these headers in EZ2's mounted mod archives
+  match the headers' static and dynamic combo counts. See
+  [RTBR shader inventory](../../x86bridge/docs/rtbr-shaders.md) for the 7.0 check.
 
 ## License
 
