@@ -45,6 +45,7 @@ which are not in this directory.
 | `mapbase_port.h`, force-included | Mapbase's additions to `renderparm.h` (`VECTOR_RENDERPARM_WIND_DIRECTION`, `INT_FLASHLIGHT_DEPTHTEXTURE_FALLBACK_FIRST/LAST`, `FLOAT_RENDERPARM_MINIMUMLIGHTING`), with the same values: Mapbase appends them after the entries both headers share. |
 | `MapbaseFallbackFlashlightDepthTexture` (`mapbase_port.cpp`), used by `BaseVSShader.cpp` and `lightmappedgeneric_dx9_helper.cpp` | Mapbase's client stores extra projected-texture shadow depth textures as `ITexture *` cast to `int`. In 64 bits that cannot hold a pointer, and a 32-bit client under x86bridge stores its guest address. The helper resolves it through an optional `x86bridge_guest_object_to_host(guest, "ITexture")` export, else gives no texture (the light draws unshadowed). |
 | `lightmappedgeneric_dx9_helper.cpp`: `FLASHLIGHTSHADOWS` also needs a depth texture | Every other Mapbase shader already tests `pFlashlightDepthTexture != NULL`; this one sampled an unbound depth map when the fallback texture was missing. |
+| `vertexlitgeneric_dx9_helper.cpp` disables envmap-mask self-illumination in PC flashlight passes | The compiled shader skips flashlight combos that use an envmap mask. |
 | `-Wno-c++11-narrowing` | MSVC-era initialiser lists. |
 
 ## Build

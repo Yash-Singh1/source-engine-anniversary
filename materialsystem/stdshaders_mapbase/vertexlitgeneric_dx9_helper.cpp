@@ -478,7 +478,9 @@ static void DrawVertexLitGeneric_DX9_Internal( CBaseVSShader *pShader, IMaterial
 #endif
 
 		bool bHasSelfIllumMask = bHasSelfIllum && IsTextureSet( info.m_nSelfIllumMask, params );
+		// The PC shader bytecode skips envmap masks in the flashlight pass.
 		bool hasSelfIllumInEnvMapMask =
+			( !bHasFlashlight || IsX360() ) &&
 			( info.m_nSelfIllumEnvMapMask_Alpha != -1 ) &&
 			( params[info.m_nSelfIllumEnvMapMask_Alpha]->GetFloatValue() != 0.0 ) ;
 
