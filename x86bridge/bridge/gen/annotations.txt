@@ -44,8 +44,10 @@ ISoundEmitterSystemBase::InternalGetParametersForSound method custom name=sound_
 IPhysicsCollision::VCollideUnload method custom name=physics_vcollide_unload
 IMatRenderContext::UnlockRenderData method custom name=render_unlock_data
 # Records vphysics' key parser fills, passed to the mod's IVPhysicsKeyHandler as void *
-# (vphysics/vcollide_parse.cpp names them with GuestWindow_NoteRecord).
-IVPhysicsKeyHandler::SetDefaults #0 typed out=1 types=solid_t,fluid_t,constraint_ragdollparams_t,vehicleparams_t
+# (vphysics/vcollide_parse.cpp names them with GuestWindow_NoteRecord). SetDefaults is
+# in/out, not out=1: handlers set only some fields (CSolidSetDefaults: params; CSkipKeys,
+# used by PhysSolidOverride: none), and the rest must keep the caller's values.
+IVPhysicsKeyHandler::SetDefaults #0 typed types=solid_t,fluid_t,constraint_ragdollparams_t,vehicleparams_t
 IVPhysicsKeyHandler::ParseKeyValue #0 typed types=solid_t,fluid_t,constraint_ragdollparams_t,vehicleparams_t
 # virtualgroup_t::cache holds an MDL handle, not a pointer.
 "IVModelInfo::FindModel(void *) const" #0 int

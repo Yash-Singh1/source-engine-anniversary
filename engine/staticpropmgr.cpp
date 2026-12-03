@@ -1171,7 +1171,10 @@ void CStaticProp::CreateVPhysics( IPhysicsEnvironment *pPhysEnv, IVPhysicsKeyHan
 		return;
 
 	vcollide_t *pVCollide = NULL;
+	// Zeroed: ParseSolid hands it to the mod's key handler (SetDefaults), and for a
+	// 32-bit mod's handler the bridge converts what it holds, pointers included.
 	solid_t solid;
+	memset( &solid, 0, sizeof( solid ) );
 	CPhysCollide* pPhysCollide = NULL;
 
 	if ( m_pModel && m_nSolidType == SOLID_VPHYSICS )

@@ -240,7 +240,9 @@ logs the host call stack). A game DLL's own `_purecall` and invalid-parameter ha
 call tier0's `WriteMiniDump` and then end the process with code 0 and no exception: the PE
 layer logs the reason (`PureClass`, `InvalidParameterHandler`), the guest and host stacks and
 the RTTI class behind each register (with `X86B_HEAP_DEBUG=quarantine`, also where the block
-a register points into was allocated and freed). `X86B_CALL_STATS=<seconds>` (with `X86B_CALL_STATS_ROWS`) counts
+a register points into was allocated and freed). `X86B_STACK_ON_MSG=<text>` logs the guest
+stack, and what the callee-saved registers point at, under every message the mod prints
+through tier0 that contains `<text>` (which guest code printed a warning). `X86B_CALL_STATS=<seconds>` (with `X86B_CALL_STATS_ROWS`) counts
 crossings per method; `X86B_FRAME_STATS=<seconds>` prints frame times and the
 bridge's crossings per frame from the native engine (`appframework/sdlmgr.cpp`),
 in the format `x86bridge-run` uses; `X86B_DEBUG_SAVE`, `X86B_DEBUG_MESH`,
@@ -294,6 +296,19 @@ the guest call with `xb::Call` (`ISave::WriteAll`, `IRestore::ReadFields`, …).
 
 Pointer arrays (`ptrarray`) of plain records with identical layouts (`Vector **`)
 cross as window addresses.
+
+A `typed` `void *` is a record the engine names at run time (`GuestWindow_NoteRecord`):
+the guest gets a converted copy and the copy comes back after the call. Without `out=1`
+the copy starts from the engine's record, so fields the mod leaves alone keep their
+values, as they would on Windows. `out=1` starts it from zeros and is only right when the
+callee writes every field. `IVPhysicsKeyHandler::SetDefaults` is in/out: Valve's
+`CSolidSetDefaults` sets only `solid_t::params`, and `CSkipKeys` (used by
+`PhysSolidOverride` for a prop's override script) sets nothing. With `out=1` that wiped
+the prop's solid (game data, name, index, surface property): Entropy : Zero 2 props with
+an override script got physics objects without an entity, and the first NPC to touch one
+crashed `CCollisionEvent::ShouldSolvePenetration`. Engine callers therefore pass
+initialized records (`CStaticProp::CreateVPhysics` zeroes its `solid_t`), because
+pointer fields are converted on the way in.
 
 A method selector applies to the interface and to every interface deriving from
 it (`IAppSystem::QueryInterface ret iface_by_name name=pInterfaceName` covers

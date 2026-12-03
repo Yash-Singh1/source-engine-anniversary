@@ -5103,7 +5103,7 @@ struct HP_IVPhysicsKeyHandler final : public ::IVPhysicsKeyHandler, public xb::H
     auto SetDefaults(void * a0) -> void override {
         xb::Call c(this, 0, 1, "IVPhysicsKeyHandler::SetDefaults", false);
         static const xbsdk::TypedRecord a0_t[] = {{"solid_t", 1596, 1616, fc_solid_t_to_guest, fc_solid_t_to_host}, {"fluid_t", 568, 576, fc_fluid_t_to_guest, fc_fluid_t_to_host}, {"constraint_ragdollparams_t", 180, 180, nullptr, nullptr}, {"vehicleparams_t", 672, 672, nullptr, nullptr}, {nullptr, 0, 0, nullptr, nullptr}};
-        c.u32(xbsdk::typed_to_guest(c, (void *)a0, a0_t, true));
+        c.u32(xbsdk::typed_to_guest(c, (void *)a0, a0_t, false));
         c.run(X86B_RET_NONE);
     }
 };
