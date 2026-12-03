@@ -265,6 +265,18 @@ Windows prints them too:
   surrender schedule names a condition the SDK never registers (`ai_condition.cpp` has no
   `COND_HEAR_SPOOKY`). A `DevMsg`.
 
+### Entropy : Zero 2 bugs the bridge has to tolerate
+
+- Mapbase's `Mapbase_GetChapterMaps` (every `LevelInit`, through `UpdateChapterRestrictions`)
+  writes 4 bytes past its chapter vector (`sizeof(MODCHAPTER)` for a 64-byte name). Windows
+  heap blocks always have room after them; the guest heap now does too (`BlockSlack`,
+  [../pe/NOTES.md](../pe/NOTES.md)). Before, `ez2_bg_night_alpha` faulted at
+  server.dll+0x6a20c9 (`strncpy` padding) when the block ended a heap region.
+- `game_text` writes up to 512 bytes into the engine's `__NETMESSAGE__` text record
+  (`client_textmessage_t`, [../docs/native-abi-layouts.md](../docs/native-abi-layouts.md)).
+  `at05_coldsignal`'s intro text overwrote the arena and the exit aborted in
+  `GuestWindow_Free` from `ConVar::~ConVar` (`gl_batch_vis`); the text did not show either.
+
 ## Next
 
 - See the open list in [../docs/rtbr-native-map-status.md](../docs/rtbr-native-map-status.md).

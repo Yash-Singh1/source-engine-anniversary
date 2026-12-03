@@ -372,8 +372,14 @@ radius, colour, die and decay inline. Pointer-free and identical. Done:
 
 `IVEngineClient::TextMessageGet` returns an engine record whose
 `pVGuiSchemeFontName` (36), `pName` (40), `pMessage` (44) and `pClearMessage`
-(60) the HUD reads inline. Plan: `gstr` for the four strings and window
-allocation of the titles table.
+(60) the HUD reads inline. Done: an i386 copy per engine record (type hook in
+`bridge/runtime/sdk_conv.cpp`). The client also writes it: `CHudMessage::MsgFunc_HudMsg`
+fills the `__NETMESSAGE__n` records and reads the text into `pMessage` with a length of
+512 (the engine's `gNetworkTextMessageBuffer`), then gets the record again by name to draw
+it. So each copy has its own text buffer of at least 512 bytes, and a crossing takes only
+the fields the engine changed since the last one, keeping what the mod wrote. (An interned
+`gstr` for the text was the string pool's shared `""`: a `game_text` overwrote the arena
+after it, and the exit freed a `ConVar` string with a broken header.)
 
 ### MDL cache frame-unlock counters
 

@@ -1061,7 +1061,15 @@ void modelrender_draw_model_shadow_setup(x86b_thread *t, IVModelRender *render) 
 namespace xbsdk {
 namespace {
 // client_textmessage_t (IVEngineClient::TextMessageGet): engine-owned, read inline by the mod.
-// Each engine message gets an i386 copy in the window, refreshed on every crossing.
+// Each engine message gets an i386 copy in the window. The mod also writes it, as it writes
+// the engine's record on Windows: CHudMessage::MsgFunc_HudMsg fills the __NETMESSAGE__ records
+// (position, colours, times, font) and reads the text into pMessage with a length of 512, the
+// size of the engine's gNetworkTextMessageBuffer ("see tmessage.cpp why 512"), then
+// MessageAdd() gets the same record again by name and draws what it wrote. So a copy keeps
+// what the mod wrote and takes only what the engine changed since the last crossing, and its
+// text is a buffer of its own, at least 512 bytes. (The text used to be an interned window
+// string: the empty network buffer was the shared "" of the string pool, 16 bytes, and a
+// game_text overwrote the arena block after it, at05_coldsignal's gl_batch_vis value.)
 struct TextMessage32 {
     int32_t effect;
     uint8_t r1, g1, b1, a1, r2, g2, b2, a2;
@@ -1073,8 +1081,16 @@ struct TextMessage32 {
     uint32_t pClearMessage;
 };
 static_assert(sizeof(TextMessage32) == 64, "i386 client_textmessage_t");
+constexpr size_t TextMessageBuffer = 512;
+struct TextCopy {
+    TextMessage32 *guest = nullptr;
+    char *text = nullptr;          // the copy's own pMessage buffer, in the window
+    size_t textSize = 0;
+    client_textmessage_t last{};   // the engine record as of the last crossing
+    std::string lastText;
+};
 std::mutex g_textLock;
-std::unordered_map<const client_textmessage_t *, TextMessage32 *> g_texts;
+std::unordered_map<const client_textmessage_t *, TextCopy> g_texts;
 std::unordered_map<x86b_gptr, const client_textmessage_t *> g_textsBack;
 
 uint32_t textString(const char *s) {
@@ -1083,27 +1099,50 @@ uint32_t textString(const char *s) {
     return x86b_guest(GuestWindow_String(s));
 }
 
+void textMessageText(TextCopy &c, const char *s) {
+    const size_t length = s ? strlen(s) + 1 : 1;
+    if (length > c.textSize) {
+        // The old buffer may still be referenced by the mod (a drawn message); keep it.
+        c.textSize = length > TextMessageBuffer ? length : TextMessageBuffer;
+        c.text = static_cast<char *>(GuestWindow_Alloc(c.textSize));
+    }
+    memcpy(c.text, s ? s : "", length);
+    c.guest->pMessage = x86b_guest(c.text);
+}
+
 x86b_gptr textToGuest(const void *host) {
     auto *m = static_cast<const client_textmessage_t *>(host);
     if (x86b_gptr g = x86b_guest(m)) return g;
     std::lock_guard guard(g_textLock);
-    TextMessage32 *&out = g_texts[m];
-    if (!out) {
-        out = static_cast<TextMessage32 *>(GuestWindow_Alloc(sizeof(TextMessage32)));
-        g_textsBack[x86b_guest(out)] = m;
+    TextCopy &c = g_texts[m];
+    const bool fresh = !c.guest;
+    if (fresh) {
+        c.guest = static_cast<TextMessage32 *>(GuestWindow_Alloc(sizeof(TextMessage32)));
+        g_textsBack[x86b_guest(c.guest)] = m;
     }
-    out->effect = m->effect;
-    out->r1 = m->r1, out->g1 = m->g1, out->b1 = m->b1, out->a1 = m->a1;
-    out->r2 = m->r2, out->g2 = m->g2, out->b2 = m->b2, out->a2 = m->a2;
-    out->x = m->x, out->y = m->y, out->fadein = m->fadein, out->fadeout = m->fadeout;
-    out->holdtime = m->holdtime, out->fxtime = m->fxtime;
-    out->pVGuiSchemeFontName = textString(m->pVGuiSchemeFontName);
-    out->pName = textString(m->pName);
-    out->pMessage = textString(m->pMessage);
-    out->bRoundedRectBackdropBox = m->bRoundedRectBackdropBox;
-    out->flBoxSize = m->flBoxSize;
-    memcpy(out->boxcolor, m->boxcolor, 4);
-    out->pClearMessage = textString(m->pClearMessage);
+    TextMessage32 *out = c.guest;
+    const client_textmessage_t &last = c.last;
+#define XB_TEXT_FIELD(f, value) if (fresh || memcmp(&m->f, &last.f, sizeof(m->f))) out->f = value
+    XB_TEXT_FIELD(effect, m->effect);
+    XB_TEXT_FIELD(r1, m->r1); XB_TEXT_FIELD(g1, m->g1); XB_TEXT_FIELD(b1, m->b1); XB_TEXT_FIELD(a1, m->a1);
+    XB_TEXT_FIELD(r2, m->r2); XB_TEXT_FIELD(g2, m->g2); XB_TEXT_FIELD(b2, m->b2); XB_TEXT_FIELD(a2, m->a2);
+    XB_TEXT_FIELD(x, m->x); XB_TEXT_FIELD(y, m->y);
+    XB_TEXT_FIELD(fadein, m->fadein); XB_TEXT_FIELD(fadeout, m->fadeout);
+    XB_TEXT_FIELD(holdtime, m->holdtime); XB_TEXT_FIELD(fxtime, m->fxtime);
+    XB_TEXT_FIELD(pVGuiSchemeFontName, textString(m->pVGuiSchemeFontName));
+    XB_TEXT_FIELD(pName, textString(m->pName));
+    XB_TEXT_FIELD(bRoundedRectBackdropBox, m->bRoundedRectBackdropBox);
+    XB_TEXT_FIELD(flBoxSize, m->flBoxSize);
+    if (fresh || memcmp(m->boxcolor, last.boxcolor, 4)) memcpy(out->boxcolor, m->boxcolor, 4);
+    XB_TEXT_FIELD(pClearMessage, textString(m->pClearMessage));
+#undef XB_TEXT_FIELD
+    // The engine rewrites its buffers in place (the demo message), so compare the text too.
+    const char *text = m->pMessage ? m->pMessage : "";
+    if (fresh || m->pMessage != last.pMessage || c.lastText != text) {
+        textMessageText(c, m->pMessage);
+        c.lastText = text;
+    }
+    c.last = *m;
     return x86b_guest(out);
 }
 

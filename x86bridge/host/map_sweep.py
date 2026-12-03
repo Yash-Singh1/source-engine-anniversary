@@ -65,6 +65,8 @@ def run(args, line):
                "--size", args.size, "--timeout", str(args.timeout), "--log", str(log)]
     if args.muted_sound:
         command += ["--muted-sound", str(args.muted_sound)]
+    if args.lldb:
+        command += ["--lldb"]
     command += ["--", *args.engine_args, "+map", name, "+exec", "x86b_sweep"]
     result = subprocess.run(command, capture_output=True, text=True)
     (out / "run.out").write_text(result.stdout + result.stderr)
@@ -102,6 +104,7 @@ def main():
     parser.add_argument("--size", default="1920x1200")
     parser.add_argument("--timeout", type=int, default=420)
     parser.add_argument("--redo", action="store_true")
+    parser.add_argument("--lldb", action="store_true", help="attach lldb (run_native.py --lldb): stacks in run.log")
     parser.add_argument("--only", nargs="*", help="maps to run from the list")
     parser.add_argument("engine_args", nargs="*")
     args = parser.parse_args()
