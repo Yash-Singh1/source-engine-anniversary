@@ -244,6 +244,27 @@ not make it. Results: [../docs/rtbr-native-map-status.md](../docs/rtbr-native-ma
 `MAPTEST_LLDB=1` (with `MAPTEST_LLDB_PRE` breakpoints and `MAPTEST_LLDB_CMDS` for the stop)
 runs the game under lldb; a host fault prints registers and the vtable each one points at.
 
+`map_sweep.py` loads each map of a list in its own run (play, save, load, then
+`changelevel2` to the next map with its landmark) and writes `results.tsv`. The console
+command keeps the player's offset from the old landmark, wherever the player stands, so the
+shot after the transition can be black (outside the new map) without anything being wrong.
+
+### Entropy : Zero 2 messages that are the mod's own
+
+Checked against EZ2's source (github.com/entropy-zero/source-sdk-2013) and the save bytes;
+Windows prints them too:
+
+- `Expected CAI_BehaviorBase found (null) ( raw 'CAI_FollowBehavior' )! ... save file is
+  suspect` after a load or transition (six for the soldier in ez2_c1_1). Some EZ2 soldiers carry two
+  behaviors with the same datamap name (Standoff, Follow, FuncTank twice in one saved list).
+  `CAI_BehaviorBase::RestoreBehaviors` restores every behavior whose name matches an item, so
+  the second one reads past the item into the next item's header; `ReadFields` warns, rewinds,
+  and `EndBlock` puts the reader back. The guest stack under the message
+  (`X86B_STACK_ON_MSG`) is the plain `RestoreBehaviors` path, and the data is well formed.
+- `ERROR: LoadSchd (CAI_SurrenderBehavior): ... Unknown condition COND_HEAR_SPOOKY!`: EZ2's
+  surrender schedule names a condition the SDK never registers (`ai_condition.cpp` has no
+  `COND_HEAR_SPOOKY`). A `DevMsg`.
+
 ## Next
 
 - See the open list in [../docs/rtbr-native-map-status.md](../docs/rtbr-native-map-status.md).

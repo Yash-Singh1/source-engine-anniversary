@@ -79,7 +79,7 @@ def run(args, line):
     if log.exists():
         text += "\n" + "\n".join(l for l in log.read_text(errors="replace").splitlines() if "x86bridge" in l)
     reached = [marker for marker in ("PLAYED", "LOADED_PLAYED", "CHANGELEVEL", "NEXT_PLAYED", "END")
-               if re.search(rf"X86B_SWEEP_{marker}\s*$", text, re.M)]
+               if re.search(rf"X86B_SWEEP_{marker}(?=\s|$)", text)]
     faults = text.count("guest fault")
     host_errors = len(re.findall(r"Host_Error|Engine Error", text))
     errors = sum(1 for l in text.splitlines() if ERRORS.search(l))

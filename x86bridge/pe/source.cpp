@@ -344,6 +344,39 @@ uint32_t logApi(x86b_thread *t, const Api &api) {
     // ConColorMsg(level, color, ...) prints only at that developer level, as tier0's does.
     if (format == 2 && !spewActive("developer", int(arg(t, 0)))) return 0;
     const auto text = guestFormat(t, format);
+    // X86B_STACK_ON_MSG=<text>: log the guest stack under every message containing <text>
+    // (which guest code printed it).
+    static const char *const stackOn = getenv("X86B_STACK_ON_MSG");
+    if (stackOn && *stackOn && text.find(stackOn) != std::string::npos) {
+        uint32_t stack[24];
+        const auto count = captureGuestStack(stack, 24);
+        log("guest stack under: " + text.substr(0, text.find('\n')));
+        for (unsigned i = 0; i < count; ++i) log("  guest stack " + describeAddress(stack[i]));
+        // What the callee-saved registers point at, two levels deep (the caller's objects).
+        const auto words = [](x86b_gptr g, uint32_t *out, unsigned n) {
+            mach_vm_size_t got = 0;
+            return g >= 0x10000 && mach_vm_read_overwrite(mach_task_self(), mach_vm_address_t(uintptr_t(x86b_host(g))),
+                                                          4 * n, mach_vm_address_t(uintptr_t(out)), &got) == KERN_SUCCESS &&
+                   got == 4 * n;
+        };
+        const auto dump = [&](const char *label, x86b_gptr g) {
+            uint32_t w[8];
+            if (!words(g, w, 8)) return false;
+            char line[160];
+            std::snprintf(line, sizeof(line), "  %s 0x%08x: %08x %08x %08x %08x %08x %08x %08x %08x", label, g, w[0], w[1],
+                          w[2], w[3], w[4], w[5], w[6], w[7]);
+            log(line);
+            return true;
+        };
+        static const char *const regs[] = {"eax", "ecx", "edx", "ebx", "esp", "ebp", "esi", "edi"};
+        for (unsigned r = 0; r < 8; ++r) {
+            if (r == X86B_ESP) continue;
+            const uint32_t value = x86b_get_reg(t, x86b_reg(r));
+            uint32_t w[8];
+            if (!dump(regs[r], value) || !words(value, w, 8)) continue;
+            for (unsigned i = 0; i < 8; ++i) dump("    ->", w[i]);
+        }
+    }
     if (format == 1 && api.name[0] != '?' && (name == "DevMsg" || name == "DevWarning")) {
         if (auto fn = native<void (*)(int, const char *, ...)>(host)) {
             fn(arg(t, 0), "%s", text.c_str());
