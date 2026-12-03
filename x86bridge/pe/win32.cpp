@@ -149,6 +149,14 @@ std::unordered_map<x86b_gptr, HeapBlock> heapBlocks;
 // shortly after freeing it then sees stale data, as it does on Windows, rather
 // than a larger allocation that was carved over it.
 constexpr size_t SmallBlockLimit = 16384;
+// Every block keeps at least this many bytes after the requested size that no other
+// block uses. On Windows the next block's 8-byte header (or LFH bucket rounding) follows
+// each block, so a mod that writes a few bytes past an allocation corrupts heap metadata
+// or slack there and goes on. Packed back to back, the same write clobbered the next
+// block's data, or faulted when the block ended a heap region: Mapbase's
+// Mapbase_GetChapterMaps copies each chapter name with sizeof(MODCHAPTER) (68) into a
+// 64-byte field, 4 bytes past a full CUtlVector (ez2_bg_night_alpha, LevelInit).
+constexpr size_t BlockSlack = 8;
 constexpr size_t smallClass(size_t size) {
     // 16-byte steps to 1 KiB, then 16 steps per doubling.
     if (size <= 1024) return (size + 15) & ~size_t(15);
@@ -2666,7 +2674,7 @@ x86b_gptr heapAlloc(size_t bytes, bool clear) {
     // X86BP_HEAP_CLEAR=1: every block starts zeroed (diagnoses reads of uninitialized memory).
     static const bool clearAll = [] { const char *v = getenv("X86BP_HEAP_CLEAR"); return v && *v == '1'; }();
     clear = clear || clearAll;
-    auto size = (std::max<size_t>(1, bytes) + 15) & ~size_t(15);
+    auto size = (bytes + BlockSlack + 15) & ~size_t(15);
     std::lock_guard lock(heapLock);
     if (size <= SmallBlockLimit) {
         size = smallClass(size);
@@ -2813,7 +2821,7 @@ x86b_gptr heapRealloc(x86b_gptr pointer, size_t size, bool clear, bool inPlace) 
     if (it == heapBlocks.end()) return 0;
     auto &block = it->second;
     const auto old = block.requested;
-    if (size <= block.capacity) {
+    if (size + BlockSlack <= block.capacity) {
         if (clear && size > old) memset(guest<void>(pointer + old), 0, size - old);
         block.requested = size;
         return pointer;

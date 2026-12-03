@@ -235,6 +235,16 @@ underground→facility01 stress route, the old heap placed 32 KiB, 23 KiB,
 1 KiB and larger allocations over freed effects; with size classes only
 allocations of 6.9 to 7.2 KiB did.
 
+Every block also keeps at least 8 bytes past the requested size that no other
+block uses (`BlockSlack`), the room the next block's 8-byte header takes on
+Windows. Mods write a few bytes past allocations and Windows lets that pass:
+Mapbase's `Mapbase_GetChapterMaps` copies each chapter name of
+`scripts/chapters.txt` with `sizeof(MODCHAPTER)` (68) into its 64-byte field,
+4 bytes past the end of the `CUtlVector` whenever it is full (4 and 8 entries,
+blocks of 0x110 and 0x220 bytes). Packed back to back, those 4 zero bytes landed
+on the next block's first word, or faulted in `IServerGameDLL::LevelInit` when the
+block ended a heap region (Entropy : Zero 2's `ez2_bg_night_alpha`, by heap layout).
+
 `X86B_HEAP_DEBUG=quarantine[,poison][,fill][,nostacks][,<MiB>][,track=<bytes>]`
 is a diagnostic mode for heap misuse. It holds freed blocks back from reuse
 (512 MiB by default, `0` releases them at once) and records where each block
