@@ -1,4 +1,4 @@
-add_library(x86bridge_pe STATIC image.cpp loader.cpp seh.cpp win32.cpp source.cpp)
+add_library(x86bridge_pe STATIC image.cpp loader.cpp seh.cpp win32.cpp source.cpp steam.cpp)
 target_compile_features(x86bridge_pe PUBLIC cxx_std_20)
 target_include_directories(x86bridge_pe PUBLIC . ../include)
 target_link_libraries(x86bridge_pe PUBLIC "-framework CoreFoundation" iconv)

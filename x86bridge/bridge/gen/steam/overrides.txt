@@ -1,0 +1,13 @@
+# Values guest Steam methods return instead of the default (0, false, NULL, "" for a
+# const char *, a zeroed record, k_uAPICallInvalid; see ../../../docs/guest-steam.md).
+# The default models Steam running with an offline user who owns and subscribes to nothing.
+#   Class::Method  <integer> | "<string>"     (every version of the class)
+ISteamClient::CreateSteamPipe          1
+ISteamClient::BReleaseSteamPipe        1
+ISteamClient::ConnectToGlobalUser      1
+ISteamUser::GetHSteamUser              1
+ISteamUtils::GetConnectedUniverse      1          # k_EUniversePublic
+ISteamUtils::GetSteamUILanguage        "english"
+ISteamApps::GetCurrentGameLanguage     "english"
+ISteamApps::GetAvailableGameLanguages  "english"
+ISteamFriends::GetPersonaName          "Player"

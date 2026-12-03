@@ -11,7 +11,11 @@
 //   * on Microsoft targets, each method's vftable location (vfptr offset, slot) taken from
 //     clang's MicrosoftVTableContext, and every vftable's slot list;
 //   * the non-virtual base subobject offsets;
-//   * record layouts (fields, offsets, sizes) for records passed by value or by pointer.
+//   * record layouts (fields, offsets, sizes) for records passed by value or by pointer;
+//   * with --calls, each method's machine-level call facts as clang's own code generator
+//     classifies them for this target ("call": bytes of stack arguments the callee pops or
+//     the caller passes, and how the result comes back: void, eax, edx:eax, st0 or a hidden
+//     return pointer). The guest Steam tables (pe/steam_abi.inc) are built from these.
 #include "clang/AST/ASTConsumer.h"
 #include "clang/AST/ASTContext.h"
 #include "clang/AST/DeclCXX.h"
@@ -20,10 +24,15 @@
 #include "clang/AST/RecursiveASTVisitor.h"
 #include "clang/AST/VTableBuilder.h"
 #include "clang/Basic/TargetInfo.h"
+#include "clang/CodeGen/CGFunctionInfo.h"
+#include "clang/CodeGen/CodeGenABITypes.h"
+#include "clang/CodeGen/ModuleBuilder.h"
 #include "clang/Frontend/CompilerInstance.h"
 #include "clang/Frontend/FrontendAction.h"
 #include "clang/Tooling/CompilationDatabase.h"
 #include "clang/Tooling/Tooling.h"
+#include "llvm/IR/CallingConv.h"
+#include "llvm/IR/LLVMContext.h"
 #include "llvm/Support/FormatVariadic.h"
 #include "llvm/Support/JSON.h"
 #include "llvm/Support/MemoryBuffer.h"
@@ -48,6 +57,8 @@ bool g_canonical_layouts = false;
 std::set<std::string> g_stop;
 int g_depth = 3;
 std::string g_out;
+bool g_calls = false;
+clang::CodeGenerator *g_codegen = nullptr;
 
 std::vector<std::string> readLines(const std::string &path) {
     std::vector<std::string> lines;
@@ -400,6 +411,47 @@ private:
         }
     }
 
+    // How the target passes this method's arguments and result, from clang's code generator
+    // (the same classification clang uses to emit the call). Stack bytes count every argument
+    // word not passed in a register, including a hidden return pointer.
+    json::Object callFacts(const CXXMethodDecl *md) {
+        json::Object o;
+        auto &cgm = g_codegen->CGM();
+        auto *ftp = md->getType()->castAs<FunctionProtoType>();
+        auto &fi = CodeGen::arrangeCXXMethodType(cgm, md->getParent(), ftp, md);
+        auto slot = [&](QualType t) { return (Ctx.getTypeSizeInChars(t).getQuantity() + 3) & ~int64_t(3); };
+        auto &ri = fi.getReturnInfo();
+        auto rt = md->getReturnType();
+        int64_t stack = 0;
+        std::string ret;
+        if (ri.isIndirect() || ri.isInAlloca()) {
+            ret = "sret";
+            o["sret_size"] = int64_t(Ctx.getTypeSizeInChars(rt).getQuantity());
+            if (ri.isIndirect() && !ri.getInReg()) stack += 4;
+        } else if (ri.isIgnore() || rt->isVoidType()) {
+            ret = "void";
+        } else if (rt->isRealFloatingType()) {
+            ret = "st0";
+        } else {
+            ret = Ctx.getTypeSizeInChars(rt).getQuantity() > 4 ? "edx:eax" : "eax";
+        }
+        // thiscall: the backend's calling convention, not an inreg mark, puts `this` in ECX.
+        const bool thisInEcx = fi.getEffectiveCallingConvention() == llvm::CallingConv::X86_ThisCall;
+        unsigned index = 0;
+        for (auto &arg : fi.arguments()) {
+            auto &ai = arg.info;
+            const bool self = index++ == 0; // arrangeCXXMethodType puts `this` first
+            if (ai.isIgnore() || (self && thisInEcx)) continue;
+            if ((ai.isDirect() || ai.isExtend() || ai.isIndirect()) && ai.getInReg()) continue;
+            if (self || (ai.isIndirect() && !ai.getIndirectByVal())) stack += 4;
+            else stack += slot(md->getParamDecl(index - 2)->getType());
+        }
+        o["stack"] = stack;
+        o["ret"] = ret;
+        o["callee_pops"] = fi.getASTCallingConvention() != CC_C && !md->isVariadic();
+        return o;
+    }
+
     json::Object dumpInterface(const CXXRecordDecl *rd, std::vector<const CXXRecordDecl *> &refs) {
         json::Object o;
         o["name"] = qualName(rd);
@@ -470,6 +522,7 @@ private:
                 m["this_offset"] = c.baseOffset + loc.VFPtrOffset.getQuantity();
                 m["slot"] = int64_t(loc.Index);
             }
+            if (g_codegen && !isa<CXXDestructorDecl>(md)) m["call"] = callFacts(md);
             arr.push_back(std::move(m));
         }
         o["methods"] = std::move(arr);
@@ -543,7 +596,12 @@ private:
 
 class Consumer : public ASTConsumer {
 public:
+    explicit Consumer(std::unique_ptr<CodeGenerator> gen = nullptr) : Gen(std::move(gen)) {}
+    void Initialize(ASTContext &ctx) override {
+        if (Gen) Gen->Initialize(ctx);
+    }
     void HandleTranslationUnit(ASTContext &ctx) override {
+        g_codegen = Gen.get();
         Dumper d(ctx);
         d.run(ctx.getTranslationUnitDecl());
         std::error_code ec;
@@ -553,14 +611,22 @@ public:
             return;
         }
         os << llvm::formatv("{0:1}", d.result()) << "\n";
+        g_codegen = nullptr;
     }
+
+private:
+    std::unique_ptr<CodeGenerator> Gen;
 };
 
 class Action : public ASTFrontendAction {
 protected:
-    std::unique_ptr<ASTConsumer> CreateASTConsumer(CompilerInstance &, StringRef) override {
-        return std::make_unique<Consumer>();
+    std::unique_ptr<ASTConsumer> CreateASTConsumer(CompilerInstance &ci, StringRef) override {
+        if (!g_calls) return std::make_unique<Consumer>();
+        return std::make_unique<Consumer>(CreateLLVMCodeGen(ci, "abidump", LLVM));
     }
+
+private:
+    llvm::LLVMContext LLVM;
 };
 
 } // namespace
@@ -576,6 +642,7 @@ int main(int argc, const char **argv) {
         if (a == "--") { dashdash = i; break; }
         if (a == "--roots" && i + 1 < argc) g_roots = readLines(argv[++i]);
         else if (a == "--canonical-layouts") g_canonical_layouts = true;
+        else if (a == "--calls") g_calls = true;
         else if (a == "--layout-roots" && i + 1 < argc) g_layout_roots = readLines(argv[++i]);
         else if (a == "--stop" && i + 1 < argc) for (auto &s : readLines(argv[++i])) g_stop.insert(s);
         else if (a == "--depth" && i + 1 < argc) g_depth = atoi(argv[++i]);
@@ -583,7 +650,7 @@ int main(int argc, const char **argv) {
         else { llvm::errs() << "unknown option " << a << "\n"; return 2; }
     }
     if (dashdash < 0 || g_out.empty()) {
-        llvm::errs() << "usage: abidump --roots F [--stop F] [--depth N] --out F -- <clang args> tu.cpp\n";
+        llvm::errs() << "usage: abidump --roots F [--stop F] [--depth N] [--calls] --out F -- <clang args> tu.cpp\n";
         return 2;
     }
     std::vector<std::string> args(argv + dashdash + 1, argv + argc);

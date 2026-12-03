@@ -142,6 +142,9 @@ bool isDataImport(std::string_view name);
 bool createStubImage(Module &module);
 void clearShim();
 void clearSource();
+// steam.cpp: the guest's steam_api.dll (Steam running, offline user; docs/guest-steam.md).
+ApiTable steamTable();
+void clearSteam();
 uint32_t raiseException(x86b_thread *, const Api &);
 uint32_t rtlUnwind(x86b_thread *, const Api &);
 bool installSeh();
