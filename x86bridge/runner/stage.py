@@ -109,19 +109,25 @@ def stage_mod(source, destination):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--stage", type=Path, default=MODS / "rtbr-stage")
-    parser.add_argument("--mod", type=Path, default=MODS / "rtbr/RaisingTheBarRedux_Release")
+    mod_options = parser.add_mutually_exclusive_group()
+    mod_options.add_argument("--mod", type=Path, default=MODS / "rtbr/RaisingTheBarRedux_Release")
+    mod_options.add_argument("--no-mod", action="store_true", help="stage only the base game")
     parser.add_argument("--mod-name", default="rtbr", help="directory name of the staged mod")
     parser.add_argument("--steam", type=Path,
                         default=Path("/Volumes/Expansion/SteamLibrary/steamapps/common/Half-Life 2"))
     parser.add_argument("--engine", type=Path, default=HERE.parent / "guest-build/out")
     parser.add_argument("--fresh", action="store_true", help="remove the staged root first")
     args = parser.parse_args()
-    mod, steam, engine = (p.resolve() for p in (args.mod, args.steam, args.engine))
+    mod = None if args.no_mod else args.mod.resolve()
+    steam, engine = args.steam.resolve(), args.engine.resolve()
     stage = args.stage.resolve()
-    for protected in (mod, steam):
+    for protected in ((mod, steam) if mod else (steam,)):
         if stage == protected or protected in stage.parents or stage in protected.parents:
             parser.error(f"the stage must be separate from {protected}")
-    for required in (mod / "gameinfo.txt", steam / "hl2/hl2_misc_dir.vpk", engine / "hl2.exe"):
+    required_files = [steam / "hl2/hl2_misc_dir.vpk", engine / "hl2.exe"]
+    if mod:
+        required_files.append(mod / "gameinfo.txt")
+    for required in required_files:
         if not required.is_file():
             parser.error(f"missing {required}")
     root = stage / "root"
@@ -132,15 +138,16 @@ def main():
     link(engine / "bin", root / "bin")
     for name in CONTENT:
         mirror(steam / name, root / name)
-    stage_mod(mod, root / args.mod_name)
-    # A standalone Steam mod (Entropy : Zero 2) ships Mapbase beside its game dir, and its
-    # gameinfo mounts it through |all_source_engine_paths|: staged at the root like content.
-    for name in ROOT_EXTRAS:
-        if (mod.parent / name).is_dir() and (mod.parent / "hl2.exe").is_file():
-            mirror(mod.parent / name, root / name)
-    # Scripts for unattended runs (see NOTES.md).
-    for script in (HERE / "cfg").glob("*.cfg"):
-        shutil.copyfile(script, root / args.mod_name / "cfg" / script.name)
+    if mod:
+        stage_mod(mod, root / args.mod_name)
+        # A standalone Steam mod (Entropy : Zero 2) ships Mapbase beside its game dir, and its
+        # gameinfo mounts it through |all_source_engine_paths|: staged at the root like content.
+        for name in ROOT_EXTRAS:
+            if (mod.parent / name).is_dir() and (mod.parent / "hl2.exe").is_file():
+                mirror(mod.parent / name, root / name)
+        # Scripts for unattended runs (see NOTES.md).
+        for script in (HERE / "cfg").glob("*.cfg"):
+            shutil.copyfile(script, root / args.mod_name / "cfg" / script.name)
     print(root)
 
 

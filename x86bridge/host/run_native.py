@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Unattended run of the native engine in a stage from stage_native.py.
 
-    run_native.py [--root <stage root>] [--game hl2|rtbr] [--timeout s] [--log file] [-- engine args]
+    run_native.py [--root <stage root>] [--game <name or absolute path>] [--timeout s] [--log file] [-- engine args]
 
 Never takes focus or sound: libnofocus.dylib keeps the window invisible and
 inactive, SDL uses the dummy audio driver and the engine runs -nosound. It holds
@@ -48,11 +48,13 @@ def main():
     if not NOFOCUS.is_file():
         sys.exit(f"missing {NOFOCUS}: refusing to open a window")
     root = args.root.resolve()
-    # Test scripts (cfg/*.cfg) go into the staged game's cfg directory, never a linked one.
+    # The sandbox starts with the game. Only copy test cfgs inside the stage.
     cfg = root / args.game / "cfg"
-    if cfg.is_dir() and not cfg.is_symlink():
+    if cfg.is_dir() and not cfg.is_symlink() and cfg.resolve().is_relative_to(root):
         for script in (Path(__file__).resolve().parent / "cfg").glob("*.cfg"):
-            (cfg / script.name).write_bytes(script.read_bytes())
+            target = cfg / script.name
+            if not target.is_symlink():
+                target.write_bytes(script.read_bytes())
     profile = "(version 1)\n(allow default)\n" + "".join(
         f'(deny file-write* (subpath "{os.path.realpath(p)}"))\n' for p in PROTECTED)
     with tempfile.NamedTemporaryFile("w", suffix=".sb", delete=False, dir=root.parent) as sb:

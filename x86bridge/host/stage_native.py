@@ -2,7 +2,7 @@
 """Game root for the native engine with x86bridge in process, for unattended tests.
 
     stage_native.py --install <waf install --destdir> --bridge <dir with libx86bridge_host.dylib>
-                    [--stage <dir>] [--fresh]
+                    [--stage <dir>] [--mod <dir> | --no-mod] [--fresh]
 
 Content and the mod are staged as for x86bridge-run (../runner/stage.py): real
 directories with one link per Steam or mod file, so nothing the engine writes
@@ -24,7 +24,7 @@ import stage  # noqa: E402
 
 GAME_BINS = ("hl2", "episodic", "ep2", "hl2_complete", "lostcoast")
 # Content of these game dirs beyond stage.CONTENT; their bin comes from the install.
-EXTRA_CONTENT = ("hl2_complete",)
+EXTRA_CONTENT = ("hl2_complete", "lostcoast")
 # Never the player's own settings or saves.
 SKIPPED = {"bin", "save", "screenshots", "config.cfg", "videoconfig_mac.cfg"}
 

@@ -2233,12 +2233,154 @@ static int SortStricmp( char * const * sz1, char * const * sz2 )
 	return V_stricmp( *sz1, *sz2 );
 }
 
+static void ExpandGameInfoSearchPath( IFileSystem &fileSystem, const char *pAbsSearchPath, bool bHasWildcards, CUtlStringList &vecFullLocationPaths )
+{
+	// Don't bother doing any wildcard expansion unless it has wildcards.  This avoids the weird
+	// thing with xxx_dir.vpk files being referred to simply as xxx.vpk.
+	if ( !bHasWildcards )
+	{
+		vecFullLocationPaths.CopyAndAddToTail( pAbsSearchPath );
+	}
+	else
+	{
+		FileFindHandle_t findHandle = NULL;
+		const char *pszFoundShortName = fileSystem.FindFirst( pAbsSearchPath, &findHandle );
+		if ( pszFoundShortName )
+		{
+			do
+			{
+
+				// We only know how to mount VPK's and directories
+				if ( pszFoundShortName[0] != '.' && ( fileSystem.FindIsDirectory( findHandle ) || V_stristr( pszFoundShortName, ".vpk" ) ) )
+				{
+					char szAbsName[MAX_PATH];
+					V_ExtractFilePath( pAbsSearchPath, szAbsName, sizeof( szAbsName ) );
+					V_AppendSlash( szAbsName, sizeof(szAbsName) );
+					V_strcat_safe( szAbsName, pszFoundShortName );
+
+					vecFullLocationPaths.CopyAndAddToTail( szAbsName );
+
+					// Check for a common mistake
+					if (
+						!V_stricmp( pszFoundShortName, "materials" )
+						|| !V_stricmp( pszFoundShortName, "maps" )
+						|| !V_stricmp( pszFoundShortName, "resource" )
+						|| !V_stricmp( pszFoundShortName, "scripts" )
+						|| !V_stricmp( pszFoundShortName, "sound" )
+						|| !V_stricmp( pszFoundShortName, "models" ) )
+					{
+
+						char szReadme[MAX_PATH];
+						V_ExtractFilePath( pAbsSearchPath, szReadme, sizeof( szReadme ) );
+						V_AppendSlash( szReadme, sizeof(szReadme) );
+						V_strcat_safe( szReadme, "readme.txt" );
+
+						Error(
+							"Tried to add %s as a search path.\n"
+							"\nThis is probably not what you intended.\n"
+							"\nCheck %s for more info\n",
+							szAbsName, szReadme );
+					}
+
+				}
+				pszFoundShortName = fileSystem.FindNext( findHandle );
+			} while ( pszFoundShortName );
+			fileSystem.FindClose( findHandle );
+		}
+
+		// Sort alphabetically.  Also note that this will put
+		// all the xxx_000.vpk packs just before the corresponding
+		// xxx_dir.vpk
+		vecFullLocationPaths.Sort( SortStricmp );
+
+		// Now for any _dir.vpk files, remove the _nnn.vpk ones.
+		int idx = vecFullLocationPaths.Count()-1;
+		while ( idx > 0 )
+		{
+			char szTemp[ MAX_PATH ];
+			V_strcpy_safe( szTemp, vecFullLocationPaths[ idx ] );
+			--idx;
+
+			char *szDirVpk = V_stristr( szTemp, "_dir.vpk" );
+			if ( szDirVpk != NULL )
+			{
+				*szDirVpk = '\0';
+				while ( idx >= 0 )
+				{
+					char *pszPath = vecFullLocationPaths[ idx ];
+					if ( V_stristr( pszPath, szTemp ) != pszPath )
+						break;
+					delete pszPath;
+					vecFullLocationPaths.Remove( idx );
+					--idx;
+				}
+			}
+		}
+	}
+}
+
+static bool IsPathWithinDirectory( const char *pPath, const char *pDirectory )
+{
+	const size_t nLength = strlen( pDirectory );
+	return !V_strncmp( pPath, pDirectory, nLength ) &&
+		( pPath[nLength] == '\0' || pPath[nLength] == CORRECT_PATH_SEPARATOR ||
+		  ( nLength == 1 && pDirectory[0] == CORRECT_PATH_SEPARATOR ) );
+}
+
+static bool GetStandaloneGameRoot( const char *pGameInfoDir, const char *pBaseDir, char (&root)[MAX_PATH] )
+{
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	char szGameDir[PATH_MAX], szBaseDir[PATH_MAX];
+	if ( !realpath( pGameInfoDir, szGameDir ) || !realpath( pBaseDir, szBaseDir ) ||
+		 IsPathWithinDirectory( szGameDir, szBaseDir ) )
+		return false;
+
+	V_StripFilename( szGameDir );
+	if ( !szGameDir[0] || strlen( szGameDir ) >= sizeof( root ) )
+		return false;
+
+	char szMarker[PATH_MAX];
+	struct stat info;
+	V_ComposeFileName( szGameDir, "hl2.exe", szMarker, sizeof( szMarker ) );
+	if ( stat( szMarker, &info ) != 0 || !S_ISREG( info.st_mode ) )
+	{
+		V_ComposeFileName( szGameDir, "bin/engine.dll", szMarker, sizeof( szMarker ) );
+		if ( stat( szMarker, &info ) != 0 || !S_ISREG( info.st_mode ) )
+			return false;
+	}
+
+	V_strcpy_safe( root, szGameDir );
+	return true;
+#else
+	return false;
+#endif
+}
+
+static bool IsGameInfoWritePath( const char *pPathID )
+{
+	return !V_stricmp( pPathID, "game_write" ) || !V_stricmp( pPathID, "mod_write" ) ||
+		!V_stricmp( pPathID, "default_write_path" );
+}
+
+static bool IsNativeGameInfoPath( const char *pPathID, bool bAllSourcePaths )
+{
+	// A mod can name its own game libraries explicitly. Unprefixed GAMEBIN entries,
+	// such as episodic/bin, are native fallbacks.
+	return !V_stricmp( pPathID, "platform" ) || !V_stricmp( pPathID, "executable_path" ) ||
+		( !bAllSourcePaths && !V_stricmp( pPathID, "gamebin" ) );
+}
+
 void CBaseFileSystem::AddGameAndModSearchPathsFromGameInfo( const char *pszGameInfoDir, const char *pszBaseDir, KeyValues *pSearchPaths )
 {
 	const char *pszLanguage = m_sAudioLanguageOverride.Get();
 
 	#define GAMEINFOPATH_TOKEN		"|gameinfo_path|"
 	#define BASESOURCEPATHS_TOKEN	"|all_source_engine_paths|"
+
+	char szStandaloneRoot[MAX_PATH];
+	const bool bStandalone = GetStandaloneGameRoot( pszGameInfoDir, pszBaseDir, szStandaloneRoot );
+	if ( bStandalone )
+		Msg( "Standalone game root: %s\n", szStandaloneRoot );
 
 	const char *pszExtraSearchPath = CommandLine()->ParmValue( "-insert_search_path" );
 	if ( pszExtraSearchPath )
@@ -2263,6 +2405,7 @@ void CBaseFileSystem::AddGameAndModSearchPathsFromGameInfo( const char *pszGameI
 	{
 		const char *pLocation = pCur->GetString();
 		const char *pszLocationBaseDir = pszBaseDir;
+		bool bAllSourcePaths = false;
 
 		if ( Q_stristr( pLocation, GAMEINFOPATH_TOKEN ) == pLocation )
 		{
@@ -2280,9 +2423,9 @@ void CBaseFileSystem::AddGameAndModSearchPathsFromGameInfo( const char *pszGameI
 			// In the case of a game or a Steam-launched dedicated server, all the necessary prior engine content is mapped in with the Steam depots,
 			// so we can just use the path as-is.
 			pLocation += strlen( BASESOURCEPATHS_TOKEN );
+			bAllSourcePaths = true;
 		}
 
-		CUtlStringList vecFullLocationPaths;
 		char szAbsSearchPath[MAX_PATH];
 		V_MakeAbsolutePath( szAbsSearchPath, sizeof( szAbsSearchPath ), pLocation, pszLocationBaseDir );
 
@@ -2292,89 +2435,6 @@ void CBaseFileSystem::AddGameAndModSearchPathsFromGameInfo( const char *pszGameI
 			Error( "FileSystem_AddLoadedSearchPath - Can't resolve pathname for '%s'", szAbsSearchPath );
 		V_StripTrailingSlash( szAbsSearchPath );
 
-		// Don't bother doing any wildcard expansion unless it has wildcards.  This avoids the weird
-		// thing with xxx_dir.vpk files being referred to simply as xxx.vpk.
-		if ( V_stristr( pLocation, "?") == NULL && V_stristr( pLocation, "*") == NULL )
-		{
-			vecFullLocationPaths.CopyAndAddToTail( szAbsSearchPath );
-		}
-		else
-		{
-			FileFindHandle_t findHandle = NULL;
-			const char *pszFoundShortName = FindFirst( szAbsSearchPath, &findHandle );
-			if ( pszFoundShortName )
-			{
-				do 
-				{
-
-					// We only know how to mount VPK's and directories
-					if ( pszFoundShortName[0] != '.' && ( FindIsDirectory( findHandle ) || V_stristr( pszFoundShortName, ".vpk" ) ) )
-					{
-						char szAbsName[MAX_PATH];
-						V_ExtractFilePath( szAbsSearchPath, szAbsName, sizeof( szAbsName ) );
-						V_AppendSlash( szAbsName, sizeof(szAbsName) );
-						V_strcat_safe( szAbsName, pszFoundShortName );
-
-						vecFullLocationPaths.CopyAndAddToTail( szAbsName );
-
-						// Check for a common mistake
-						if (
-							!V_stricmp( pszFoundShortName, "materials" )
-							|| !V_stricmp( pszFoundShortName, "maps" )
-							|| !V_stricmp( pszFoundShortName, "resource" )
-							|| !V_stricmp( pszFoundShortName, "scripts" )
-							|| !V_stricmp( pszFoundShortName, "sound" )
-							|| !V_stricmp( pszFoundShortName, "models" ) )
-						{
-
-							char szReadme[MAX_PATH];
-							V_ExtractFilePath( szAbsSearchPath, szReadme, sizeof( szReadme ) );
-							V_AppendSlash( szReadme, sizeof(szReadme) );
-							V_strcat_safe( szReadme, "readme.txt" );
-
-							Error(
-								"Tried to add %s as a search path.\n"
-								"\nThis is probably not what you intended.\n"
-								"\nCheck %s for more info\n",
-								szAbsName, szReadme );
-						}
-
-					}
-					pszFoundShortName = FindNext( findHandle );
-				} while ( pszFoundShortName );
-				FindClose( findHandle );
-			}
-
-			// Sort alphabetically.  Also note that this will put
-			// all the xxx_000.vpk packs just before the corresponding
-			// xxx_dir.vpk
-			vecFullLocationPaths.Sort( SortStricmp );
-
-			// Now for any _dir.vpk files, remove the _nnn.vpk ones.
-			int idx = vecFullLocationPaths.Count()-1;
-			while ( idx > 0 )
-			{
-				char szTemp[ MAX_PATH ];
-				V_strcpy_safe( szTemp, vecFullLocationPaths[ idx ] );
-				--idx;
-
-				char *szDirVpk = V_stristr( szTemp, "_dir.vpk" );
-				if ( szDirVpk != NULL )
-				{
-					*szDirVpk = '\0';
-					while ( idx >= 0 )
-					{
-						char *pszPath = vecFullLocationPaths[ idx ];
-						if ( V_stristr( pszPath, szTemp ) != pszPath )
-							break;
-						delete pszPath;
-						vecFullLocationPaths.Remove( idx );
-						--idx;
-					}
-				}
-			}
-		}
-
 		// Parse Path ID list
 		CUtlStringList vecPathIDs;
 		V_SplitString( pCur->GetName(), "+", vecPathIDs );
@@ -2383,12 +2443,75 @@ void CBaseFileSystem::AddGameAndModSearchPathsFromGameInfo( const char *pszGameI
 			Q_StripPrecedingAndTrailingWhitespace( vecPathIDs[ idxPathID ] );
 		}
 
-		// Mount them.
+		const bool bHasWildcards = strpbrk( pLocation, "?*" ) != NULL;
+		CUtlStringList vecStandalonePaths;
+		if ( bStandalone && pszLocationBaseDir == pszBaseDir && !V_IsAbsolutePath( pLocation ) )
+		{
+			char szStandalonePath[MAX_PATH];
+			V_MakeAbsolutePath( szStandalonePath, sizeof( szStandalonePath ), pLocation, szStandaloneRoot );
+			V_StripTrailingSlash( szStandalonePath );
+
+			char szNativeBin[MAX_PATH], szNativePlatform[MAX_PATH];
+			V_ComposeFileName( szStandaloneRoot, "bin", szNativeBin, sizeof( szNativeBin ) );
+			V_ComposeFileName( szStandaloneRoot, "platform", szNativePlatform, sizeof( szNativePlatform ) );
+			if ( IsPathWithinDirectory( szStandalonePath, szStandaloneRoot ) &&
+				 !IsPathWithinDirectory( szStandalonePath, szNativeBin ) &&
+				 !IsPathWithinDirectory( szStandalonePath, szNativePlatform ) )
+			{
+				bool bMount = bHasWildcards || bAllSourcePaths;
+				if ( !bMount )
+				{
+					struct _stat info;
+					bMount = FS_stat( szStandalonePath, &info ) == 0;
+					const char *pExtension = V_GetFileExtension( szStandalonePath );
+					if ( !bMount && pExtension && !V_stricmp( pExtension, "vpk" ) )
+					{
+						// Gameinfo uses pak.vpk for both standalone and split archives.
+						char szDirVpk[MAX_PATH];
+						V_StripExtension( szStandalonePath, szDirVpk, sizeof( szDirVpk ) );
+						V_strcat_safe( szDirVpk, "_dir.vpk" );
+						bMount = FS_stat( szDirVpk, &info ) == 0;
+					}
+				}
+				if ( bMount )
+					ExpandGameInfoSearchPath( *this, szStandalonePath, bHasWildcards, vecStandalonePaths );
+			}
+		}
+
+		FOR_EACH_VEC( vecStandalonePaths, idxLocation )
+		{
+			FOR_EACH_VEC( vecPathIDs, idxPathID )
+			{
+				const char *pID = vecPathIDs[idxPathID];
+				if ( !IsGameInfoWritePath( pID ) && !IsNativeGameInfoPath( pID, bAllSourcePaths ) )
+					FileSystem_AddLoadedSearchPath( this, pID, vecStandalonePaths[idxLocation], pszLanguage, m_bUseLowViolencePaths, m_bUseHDMount );
+			}
+		}
+
+		if ( bStandalone )
+		{
+			FOR_EACH_VEC( vecPathIDs, idxPathID )
+			{
+				const char *pID = vecPathIDs[idxPathID];
+				// Keep writes inside the selected game, even when its stock gameinfo
+				// assigns GAME_WRITE to a sibling content directory.
+				if ( IsGameInfoWritePath( pID ) )
+					FileSystem_AddLoadedSearchPath( this, pID, pszGameInfoDir, pszLanguage, m_bUseLowViolencePaths, m_bUseHDMount );
+			}
+		}
+
+		CUtlStringList vecFullLocationPaths;
+		ExpandGameInfoSearchPath( *this, szAbsSearchPath, bHasWildcards, vecFullLocationPaths );
 		FOR_EACH_VEC( vecFullLocationPaths, idxLocation )
 		{
 			FOR_EACH_VEC( vecPathIDs, idxPathID )
 			{
-				FileSystem_AddLoadedSearchPath( this, vecPathIDs[ idxPathID ], vecFullLocationPaths[ idxLocation ], pszLanguage, m_bUseLowViolencePaths, m_bUseHDMount );
+				const char *pID = vecPathIDs[idxPathID];
+				if ( bStandalone && IsGameInfoWritePath( pID ) )
+					continue;
+				if ( vecStandalonePaths.Count() && !bAllSourcePaths && !IsNativeGameInfoPath( pID, bAllSourcePaths ) )
+					continue;
+				FileSystem_AddLoadedSearchPath( this, pID, vecFullLocationPaths[idxLocation], pszLanguage, m_bUseLowViolencePaths, m_bUseHDMount );
 			}
 		}
 	}
