@@ -668,9 +668,9 @@ void CShaderSystem::VerifyBaseShaderDLL( CSysModule *pModule )
 //-----------------------------------------------------------------------------
 // Mapbase ships some compiled shaders under stock names. For example, its
 // engine_post_ps20b has 8192 combos, while stock Engine_Post expects 320.
-// Search base GAME mounts first. MOD also includes archives mounted beside the
-// mod directory, such as EZ2's shared Mapbase content. The ordinary GAME search
-// still finds the mod's own shader files, including sdk_engine_post_ps20b.
+// Search GAME mounts under BASE_PATH first. Standalone mods can mount older
+// versions of stock shaders from sibling folders as GAME without MOD.
+// The ordinary GAME search still finds mod shaders such as sdk_engine_post_ps20b.
 //-----------------------------------------------------------------------------
 static void UseBaseGameShaderFiles()
 {
@@ -684,12 +684,20 @@ static void UseBaseGameShaderFiles()
 	g_pFullFileSystem->GetSearchPaths2( "MOD", true, modPaths );
 	g_pFullFileSystem->GetSearchPaths2( "GAME", true, gamePaths );
 
+	// The directory search path includes its trailing separator.
+	char szBasePath[MAX_PATH];
+	g_pFullFileSystem->GetSearchPath( "BASE_PATH", false, szBasePath, sizeof( szBasePath ) );
+	const int nBasePathLength = V_strlen( szBasePath );
+
 	FOR_EACH_VEC( gamePaths, i )
 	{
 		if ( modPaths.HasElement( gamePaths[i] ) )
 			continue;
 
 		const char *pPath = gamePaths[i].String();
+		if ( V_strncmp( pPath, szBasePath, nBasePathLength ) != 0 )
+			continue;
+
 		g_pFullFileSystem->AddSearchPath( pPath, "NATIVE_SHADERS", PATH_ADD_TO_TAIL );
 		Msg( "Stock shader files from %s\n", pPath );
 	}
