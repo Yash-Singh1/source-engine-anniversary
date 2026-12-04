@@ -5456,8 +5456,34 @@ void CBasePanel::RefreshDialogs()
 	bool bWasPlatformMenuInitialized = m_bPlatformMenuInitialized;
 	CUtlString strSavedCategory( m_pGameMenu && m_pGameMenu->GetMenuCategory() ? m_pGameMenu->GetMenuCategory() : "main" );
 
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	// The main menu override is the client DLL's panel (GamepadUI's base panel), parented
+	// here by SetMainMenuOverride. Retail deletes it with this panel and the new one has no
+	// override: the client keeps using its freed panels. Entropy : Zero 2's GamepadUI then
+	// crashed the game on its Options Apply (antialiasing "None" is mat_antialias 1, a mode
+	// change), in the font reload of a scheme sized by one of those panels. Keep the panel
+	// out of the deletion and hand it to the new base panel.
+	vgui::VPANEL hMainMenuOverride = m_hMainMenuOverridePanel;
+	if ( hMainMenuOverride )
+	{
+		ipanel()->SetParent( hMainMenuOverride, GetVParent() );
+	}
+#endif
+
 	DeletePanel();
 	MakeBasePanel();
+
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	if ( g_pBasePanel && hMainMenuOverride )
+	{
+		// MakeBasePanel leaves it 400x300 until CGameUI::RunFrame sizes it to the screen, and
+		// GamepadUI sizes its base panel to the parent when it is reparented.
+		int nWide, nTall;
+		engine->GetScreenSize( nWide, nTall );
+		g_pBasePanel->SetSize( nWide, nTall );
+		g_pBasePanel->SetMainMenuOverride( hMainMenuOverride );
+	}
+#endif
 
 	if ( g_pBasePanel )
 	{
