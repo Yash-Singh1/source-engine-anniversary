@@ -744,6 +744,7 @@ void install_checktransmit_hooks() {
 
 // ---- autoplay lists and flashlight states ------------------------------------------------------------
 #include "xbgen.h"
+#include "modes.h"
 namespace xbsdk {
 namespace {
 std::mutex g_copyLock;
@@ -776,6 +777,45 @@ void modelinfo_get_autoplay_list(x86b_thread *t, IVModelInfo *info) {
         *out = g;
     }
     x86b_set_reg(t, X86B_EAX, uint32_t(count));
+}
+
+namespace {
+// The mod reads the list after the call and may keep the pointer (legacy GameUI's video
+// options do not, GamepadUI's resolution list does not either): one window block, refreshed
+// on every call. A longer list gets a new block; the old one stays valid.
+x86b_gptr video_modes_copy(const vmode_s *modes, int count) {
+    static x86b_gptr copy;
+    static int capacity;
+    if (!modes || count <= 0) return 0;
+    std::lock_guard guard(g_copyLock);
+    if (count > capacity) {
+        copy = x86b_guest(GuestWindow_Alloc(sizeof(vmode_s) * size_t(count)));
+        capacity = copy ? count : 0;
+    }
+    if (!copy) return 0;
+    memcpy(x86b_host(copy), modes, sizeof(vmode_s) * size_t(count));
+    return copy;
+}
+} // namespace
+
+// void GetVideoModes(struct vmode_s **liststart, int *count)
+void gameuifuncs_get_video_modes(x86b_thread *t, IGameUIFuncs *funcs) {
+    vmode_s *modes = nullptr;
+    int count = 0;
+    funcs->GetVideoModes(&modes, &count);
+    const x86b_gptr copy = video_modes_copy(modes, count);
+    if (auto *out = static_cast<uint32_t *>(x86b_host(x86b_arg(t, 0)))) *out = copy;
+    if (auto *n = static_cast<int32_t *>(x86b_host(x86b_arg(t, 1)))) *n = copy ? count : 0;
+}
+
+// void GetVideoModes(int &nCount, vmode_s *&pModes)
+void engine_get_video_modes(x86b_thread *t, IVEngineClient013 *engine) {
+    vmode_s *modes = nullptr;
+    int count = 0;
+    engine->GetVideoModes(count, modes);
+    const x86b_gptr copy = video_modes_copy(modes, count);
+    if (auto *n = static_cast<int32_t *>(x86b_host(x86b_arg(t, 0)))) *n = copy ? count : 0;
+    if (auto *out = static_cast<uint32_t *>(x86b_host(x86b_arg(t, 1)))) *out = copy;
 }
 
 void shadow_get_flashlight_state(x86b_thread *t, IShadowMgr *shadows) {

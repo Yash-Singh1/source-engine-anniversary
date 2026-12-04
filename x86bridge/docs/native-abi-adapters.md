@@ -448,7 +448,7 @@ factory names. Per-method detail: `bridge/generated/coverage.tsv`.
 | ---: | --- | --- |
 | 58 | Mesh and vertex/index buffer locks (`MeshDesc_t`, `VertexDesc_t`, `IndexDesc_t`, `CMeshBuilder`) on `IMatRenderContext`, `IMesh`, `IVertexBuffer`, `IIndexBuffer` | Window-backed lock storage with copy-back on unlock ([boundary.md](boundary.md)). The mod's own particle, sprite and beam rendering goes through these. |
 | 36 | Containers by reference: `CUtlBuffer` (`IFileSystem::ReadFile`, `ReadToBuffer`, `WriteFile`, `IVModelInfo::GetModelKeyValue`), `CUtlVector<…>` outputs (`IEngineTrace::GetBrushesInAABB`, `IPanel::GetChildren`, `IEngineSound::GetActiveSounds`, P4) | The layouts lane's i386 container views (`CUtlBuffer_i386`); the adapter then fills the guest container through the guest allocator. |
-| 21 | Pointer-to-pointer outs and returns without a policy (`ReadFileEx`'s `void **`, `OpenEx`'s `char **`, `GetAutoplayList`, `GetVideoModes`, `LightCacheHandle_t *`, `IMaterialVar **` and `IPhysicsObject **` returns) | One annotation each once their lifetime is known. |
+| 21 | Pointer-to-pointer outs and returns without a policy (`ReadFileEx`'s `void **`, `OpenEx`'s `char **`, `GetAutoplayList`, `LightCacheHandle_t *`, `IMaterialVar **` and `IPhysicsObject **` returns) | One annotation each once their lifetime is known. |
 | 7 | Private host virtuals (`ConVar::Create`, `ConCommand::Create`) | Called only by constructors; the mod's own ConVars construct guest-side. |
 | 7 | Async file requests (`FileAsyncRequest_t`, `FSAsyncControl_t *`) | Window-backed request records and callback queuing on the owning thread. |
 | 6 | `size_t *` outs (`IFileSystem`, `IVTex`) | `podptr` with a narrowing copy (easy, not needed so far). |

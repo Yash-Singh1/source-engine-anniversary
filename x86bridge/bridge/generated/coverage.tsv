@@ -1022,7 +1022,7 @@ IGameUI	g2h	SendMainMenuCommand(const char *)	auto
 IGameUIFuncs	g2h	IsKeyDown(const char *, bool &)	auto	
 IGameUIFuncs	g2h	GetBindingForButtonCode(ButtonCode_t)	auto	
 IGameUIFuncs	g2h	GetButtonCodeForBind(const char *)	auto	
-IGameUIFuncs	g2h	GetVideoModes(struct vmode_s **, int *)	unsupported	param 0 liststart (struct vmode_s **): pointer to pointer struct vmode_s ** needs an annotation
+IGameUIFuncs	g2h	GetVideoModes(struct vmode_s **, int *)	annotated	
 IGameUIFuncs	g2h	SetFriendsID(uint, const char *)	auto	
 IGameUIFuncs	g2h	GetDesktopResolution(int &, int &)	auto	
 IGameUIFuncs	g2h	IsConnectedToVACSecureServer()	auto	
@@ -4045,7 +4045,7 @@ IVEngineClient	g2h	IsTakingScreenshot()	auto
 IVEngineClient	g2h	IsHLTV()	auto	
 IVEngineClient	g2h	IsLevelMainMenuBackground()	auto	
 IVEngineClient	g2h	GetMainMenuBackgroundName(char *, int)	heuristic	
-IVEngineClient	g2h	GetVideoModes(int &, vmode_s *&)	unsupported	param 1 pModes (vmode_s *&): pointer to pointer vmode_s *& needs an annotation
+IVEngineClient	g2h	GetVideoModes(int &, vmode_s *&)	annotated	
 IVEngineClient	g2h	SetOcclusionParameters(const OcclusionParams_t &)	auto	
 IVEngineClient	g2h	GetUILanguage(char *, int)	heuristic	
 IVEngineClient	g2h	IsSkyboxVisibleFromPoint(const Vector &)	auto	

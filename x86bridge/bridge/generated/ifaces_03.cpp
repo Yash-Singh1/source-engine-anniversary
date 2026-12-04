@@ -2669,8 +2669,14 @@ static uint32_t g2h_IGameUIFuncs_0_2(x86b_thread *t, void *) {
     XB_CATCH(t, "IGameUIFuncs::GetButtonCodeForBind")
     return 4;
 }
-static std::atomic<uint32_t> n_u_IGameUIFuncs_0_3{0};
-static const xb::UnsupportedInfo u_IGameUIFuncs_0_3 = {"IGameUIFuncs", "GetVideoModes", "param 0 liststart (struct vmode_s **): pointer to pointer struct vmode_s ** needs an annotation", 3, 8, xb::RET_NONE, false, &n_u_IGameUIFuncs_0_3};
+static uint32_t g2h_IGameUIFuncs_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IGameUIFuncs>(t, 0, "IGameUIFuncs::GetVideoModes", false);
+    if (!self) return xb::bad_this(t, "IGameUIFuncs::GetVideoModes", 8, xb::RET_NONE);
+    XB_TRY
+        xbsdk::gameuifuncs_get_video_modes(t, static_cast<::IGameUIFuncs *>(self));
+    XB_CATCH(t, "IGameUIFuncs::GetVideoModes")
+    return 8;
+}
 static uint32_t g2h_IGameUIFuncs_0_4(x86b_thread *t, void *) {
     auto *self = xb::self<::IGameUIFuncs>(t, 0, "IGameUIFuncs::SetFriendsID", false);
     if (!self) return xb::bad_this(t, "IGameUIFuncs::SetFriendsID", 8, xb::RET_NONE);
@@ -2703,7 +2709,7 @@ static const xb::GuestSlot kSlots_IGameUIFuncs_0[] = {
     {g2h_IGameUIFuncs_0_0, nullptr, "IGameUIFuncs::IsKeyDown"},
     {g2h_IGameUIFuncs_0_1, nullptr, "IGameUIFuncs::GetBindingForButtonCode"},
     {g2h_IGameUIFuncs_0_2, nullptr, "IGameUIFuncs::GetButtonCodeForBind"},
-    {xb::g2h_unsupported, &u_IGameUIFuncs_0_3, "IGameUIFuncs::GetVideoModes"},
+    {g2h_IGameUIFuncs_0_3, nullptr, "IGameUIFuncs::GetVideoModes"},
     {g2h_IGameUIFuncs_0_4, nullptr, "IGameUIFuncs::SetFriendsID"},
     {g2h_IGameUIFuncs_0_5, nullptr, "IGameUIFuncs::GetDesktopResolution"},
     {g2h_IGameUIFuncs_0_6, nullptr, "IGameUIFuncs::IsConnectedToVACSecureServer"},

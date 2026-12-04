@@ -1402,8 +1402,14 @@ static uint32_t g2h_IVEngineClient_0_88(x86b_thread *t, void *) {
     XB_CATCH(t, "IVEngineClient::GetMainMenuBackgroundName")
     return 8;
 }
-static std::atomic<uint32_t> n_u_IVEngineClient_0_89{0};
-static const xb::UnsupportedInfo u_IVEngineClient_0_89 = {"IVEngineClient", "GetVideoModes", "param 1 pModes (vmode_s *&): pointer to pointer vmode_s *& needs an annotation", 89, 8, xb::RET_NONE, false, &n_u_IVEngineClient_0_89};
+static uint32_t g2h_IVEngineClient_0_89(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVEngineClient>(t, 0, "IVEngineClient::GetVideoModes", false);
+    if (!self) return xb::bad_this(t, "IVEngineClient::GetVideoModes", 8, xb::RET_NONE);
+    XB_TRY
+        xbsdk::engine_get_video_modes(t, static_cast<::IVEngineClient013 *>(self));
+    XB_CATCH(t, "IVEngineClient::GetVideoModes")
+    return 8;
+}
 static uint32_t g2h_IVEngineClient_0_90(x86b_thread *t, void *) {
     auto *self = xb::self<::IVEngineClient>(t, 0, "IVEngineClient::SetOcclusionParameters", false);
     if (!self) return xb::bad_this(t, "IVEngineClient::SetOcclusionParameters", 4, xb::RET_NONE);
@@ -1917,7 +1923,7 @@ static const xb::GuestSlot kSlots_IVEngineClient_0[] = {
     {g2h_IVEngineClient_0_86, nullptr, "IVEngineClient::IsHLTV"},
     {g2h_IVEngineClient_0_87, nullptr, "IVEngineClient::IsLevelMainMenuBackground"},
     {g2h_IVEngineClient_0_88, nullptr, "IVEngineClient::GetMainMenuBackgroundName"},
-    {xb::g2h_unsupported, &u_IVEngineClient_0_89, "IVEngineClient::GetVideoModes"},
+    {g2h_IVEngineClient_0_89, nullptr, "IVEngineClient::GetVideoModes"},
     {g2h_IVEngineClient_0_90, nullptr, "IVEngineClient::SetOcclusionParameters"},
     {g2h_IVEngineClient_0_91, nullptr, "IVEngineClient::GetUILanguage"},
     {g2h_IVEngineClient_0_92, nullptr, "IVEngineClient::IsSkyboxVisibleFromPoint"},

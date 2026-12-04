@@ -18,6 +18,8 @@ class IFileSystem;
 class IBaseFileSystem;
 class IVEngineServer;
 class IVModelInfo;
+class IGameUIFuncs;
+class IVEngineClient013;
 class IMatRenderContext;
 class IPhysicsCollision;
 class ISoundEmitterSystemBase;
@@ -98,6 +100,10 @@ void sound_internal_parameters(x86b_thread *t, ISoundEmitterSystemBase *sounds);
 // int GetAutoplayList(const studiohdr_t *, unsigned short **): the engine's list, copied into
 // the window once per model.
 void modelinfo_get_autoplay_list(x86b_thread *t, IVModelInfo *info);
+// GetVideoModes of IGameUIFuncs (vmode_s **, int *) and IVEngineClient (int &, vmode_s *&):
+// a window copy of the engine's mode list (vmode_s is four ints in both ABIs).
+void gameuifuncs_get_video_modes(x86b_thread *t, IGameUIFuncs *funcs);
+void engine_get_video_modes(x86b_thread *t, IVEngineClient013 *engine);
 // const FlashlightState_t &GetFlashlightState(ShadowHandle_t): an i386 copy per shadow,
 // refreshed on every call.
 void shadow_get_flashlight_state(x86b_thread *t, IShadowMgr *shadows);
