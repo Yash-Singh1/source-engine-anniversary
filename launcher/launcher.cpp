@@ -37,6 +37,7 @@
 #include "tier0/memalloc.h"
 #include "filesystem.h"
 #include "tier1/utlrbtree.h"
+#include "tier1/utlvector.h"
 #include "materialsystem/imaterialsystem.h"
 #include "istudiorender.h"
 #include "vgui/IVGui.h"
@@ -1035,6 +1036,31 @@ void ReleaseSourceMutex()
 // This is for mods based off something other than Half-Life 2 (like HL2MP mods).
 // The Steam UI does 'steam -applaunch 320 -game c:\steam\steamapps\sourcemods\modname', but applaunch inserts
 // its own -game parameter, which would supercede the one we really want if we didn't intercede here.
+//-----------------------------------------------------------------------------
+// Purpose: Replaces every -game with one -game pszGame. Rebuilds the command line
+//			from the parsed parameters: RemoveParm edits the text and cuts a value
+//			at its first '-', so a path such as /a/b-c/d left "-c/d" behind.
+//-----------------------------------------------------------------------------
+void SetGameParameter( const char *pszGame )
+{
+	CUtlVector<char *> args;
+	const int nCount = CommandLine()->ParmCount();
+	for ( int i = 0; i < nCount; i++ )
+	{
+		const char *pszParm = CommandLine()->GetParm( i );
+		if ( i > 0 && !Q_stricmp( pszParm, "-game" ) )
+		{
+			++i;	// and its value
+			continue;
+		}
+		args.AddToTail( V_strdup( pszParm ) );
+	}
+	args.AddToTail( V_strdup( "-game" ) );
+	args.AddToTail( V_strdup( pszGame ) );
+	CommandLine()->CreateCmdLine( args.Count(), args.Base() );
+	args.PurgeAndDeleteElementsArray();
+}
+
 void RemoveSpuriousGameParameters()
 {
 	// Find the last -game parameter.
@@ -1044,7 +1070,7 @@ void RemoveSpuriousGameParameters()
 	{
 		if ( Q_stricmp( CommandLine()->GetParm( i ), "-game" ) == 0 )
 		{
-			Q_snprintf( lastGameArg, sizeof( lastGameArg ), "\"%s\"", CommandLine()->GetParm( i+1 ) );
+			Q_strncpy( lastGameArg, CommandLine()->GetParm( i+1 ), sizeof( lastGameArg ) );
 			++nGameArgs;
 			++i;
 		}
@@ -1053,8 +1079,7 @@ void RemoveSpuriousGameParameters()
 	// We only care if > 1 was specified.
 	if ( nGameArgs > 1 )
 	{
-		CommandLine()->RemoveParm( "-game" );
-		CommandLine()->AppendParm( "-game", lastGameArg );
+		SetGameParameter( lastGameArg );
 	}
 }
 
@@ -1371,8 +1396,7 @@ DLL_EXPORT int LauncherMain( int argc, char **argv )
 			struct stat st;
 			if ( stat( szCompleteGameInfo, &st ) == 0 )
 			{
-				CommandLine()->RemoveParm( "-game" );
-				CommandLine()->AppendParm( "-game", "hl2_complete" );
+				SetGameParameter( "hl2_complete" );
 				Plat_SetCommandLine( CommandLine()->GetCmdLine() );
 			}
 		}
@@ -1390,6 +1414,7 @@ DLL_EXPORT int LauncherMain( int argc, char **argv )
 	int nBridgeResult = X86Bridge_Handoff( argc, argv );
 	if ( nBridgeResult >= 0 )
 		return nBridgeResult;
+	Plat_SetCommandLine( CommandLine()->GetCmdLine() );
 #endif
 
 #ifdef WIN32

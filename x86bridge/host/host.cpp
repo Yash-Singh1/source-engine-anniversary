@@ -4,6 +4,7 @@
 
 #include <crt_externs.h>
 #include <dlfcn.h>
+#include <mach-o/dyld.h>
 #include <unistd.h>
 
 #include <array>
@@ -71,6 +72,48 @@ __attribute__((format(printf, 1, 2))) void logf(const char *format, ...) {
 [[noreturn]] void exitProcess(uint32_t code, void *) {
     fflush(nullptr);
     _exit(static_cast<int>(code & 0xff));
+}
+
+// The engine's command line after the launcher's changes (a linked -game directory,
+// -nogamepadui for mods), without the program name. tier0 keeps it for
+// Plat_GetCommandLine; the process arguments are the fallback.
+std::vector<std::string> engineArguments() {
+    std::vector<std::string> words;
+    using GetCommandLine = const char *(*)();
+    // tier0 is a dependency of the launcher, which hl2_osx opens RTLD_LOCAL: look the
+    // symbol up in the loaded image itself.
+    GetCommandLine get = nullptr;
+    for (uint32_t i = 0, count = _dyld_image_count(); i < count && !get; ++i) {
+        const char *image = _dyld_get_image_name(i);
+        const size_t length = image ? strlen(image) : 0;
+        if (length < 15 || strcmp(image + length - 15, "/libtier0.dylib") != 0) continue;
+        if (void *handle = dlopen(image, RTLD_LAZY | RTLD_NOLOAD)) {
+            get = reinterpret_cast<GetCommandLine>(dlsym(handle, "Plat_GetCommandLine"));
+            dlclose(handle);
+        }
+    }
+    const char *text = get ? get() : nullptr;
+    if (text && *text) {
+        std::string word;
+        bool quoted = false, any = false;
+        for (const char *c = text;; ++c) {
+            if (*c == '"') { quoted = !quoted; any = true; continue; }
+            if (!*c || (!quoted && (*c == ' ' || *c == '\t'))) {
+                if (any || !word.empty()) words.push_back(word);
+                word.clear();
+                any = false;
+                if (!*c) break;
+                continue;
+            }
+            word += *c;
+        }
+        if (!words.empty()) words.erase(words.begin());
+        return words;
+    }
+    const int argc = *_NSGetArgc();
+    char **argv = *_NSGetArgv();
+    for (int i = 1; i < argc; ++i) words.emplace_back(argv[i]);
+    return words;
 }
 
 // Quote one argument by the MSVC CRT's command-line rules.
@@ -168,9 +211,8 @@ bool start(const fs::path &dll) {
     const auto root = fs::current_path(ec);
     const auto executable = (ec ? bin.parent_path().parent_path() : root) / "hl2.exe";
     std::string commandLine = quote(windowsPath(executable));
-    const int argc = *_NSGetArgc();
-    char **argv = *_NSGetArgv();
-    for (int i = 1; i < argc; ++i) commandLine += ' ' + quote(argv[i]);
+    for (const auto &argument : engineArguments()) commandLine += ' ' + quote(argument);
+    logLine(("command line: " + commandLine).c_str());
     const std::string binString = bin.string(), exeString = executable.string(),
                       cwdString = (ec ? bin.parent_path() : root).string();
     x86bp_config config{};

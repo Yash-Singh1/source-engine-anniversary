@@ -11,6 +11,9 @@
 #pragma once
 #endif
 
+// launcher.cpp: replaces every -game on the command line with one -game pszGame.
+void SetGameParameter( const char *pszGame );
+
 #if defined( OSX ) && defined( __aarch64__ )
 // Call once CommandLine() holds the final -game and before leaving the starting
 // directory. Returns -1 when the game runs natively. A mod that needs the bridge

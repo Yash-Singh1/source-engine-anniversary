@@ -312,9 +312,7 @@ static const char *GetSetting( const char *pParm, const char *pVariable )
 int X86Bridge_Handoff( int argc, char **argv )
 {
 	const char *pGame = CommandLine()->ParmValue( "-game" );
-	// By default this engine runs the mod's DLLs itself (libx86bridge_host, loaded by tier0).
-	// -x86bridge_guest hands the mod to the 32-bit Windows engine instead.
-	if ( !pGame || CommandLine()->FindParm( "-nox86bridge" ) || !CommandLine()->FindParm( "-x86bridge_guest" ) )
+	if ( !pGame || CommandLine()->FindParm( "-nox86bridge" ) )
 		return -1;
 
 	// The engine opens -game relative to -basedir, or else the starting directory.
@@ -340,8 +338,25 @@ int X86Bridge_Handoff( int argc, char **argv )
 	V_StripFilename( szBaseDir );
 	V_RemoveDotSlashes( szBaseDir );
 
-	if ( IsStockGame( szModDir, szBaseDir ) || !IsWindowsOnlyMod( szModDir, szBaseDir ) )
+	const bool bStock = IsStockGame( szModDir, szBaseDir );
+	const bool bWindowsOnly = !bStock && IsWindowsOnlyMod( szModDir, szBaseDir );
+	fprintf( stderr, "x86bridge launcher: game %s (base %s): %s\n", szModDir, szBaseDir,
+		bStock ? "stock game" : bWindowsOnly ? "Windows-only mod" : "native" );
+	if ( !bWindowsOnly )
 		return -1;
+
+	// By default this engine runs the mod's DLLs itself (libx86bridge_host, loaded by tier0).
+	// -x86bridge_guest hands the mod to the 32-bit Windows engine instead.
+	if ( !CommandLine()->FindParm( "-x86bridge_guest" ) )
+	{
+		// Mods run with the legacy GameUI menu. Some (Entropy : Zero 2) turn GamepadUI on
+		// themselves; their client honours -nogamepadui. -gamepadui opts back in.
+		if ( !CommandLine()->FindParm( "-gamepadui" ) && !CommandLine()->FindParm( "-nogamepadui" ) )
+		{
+			CommandLine()->AppendParm( "-nogamepadui", NULL );
+		}
+		return -1;
+	}
 
 	char szReason[PATH_MAX + 512];
 
@@ -516,11 +531,24 @@ int X86Bridge_FollowGameLink()
 		return 1;
 	}
 
+	// Steam launched this entry as Half-Life 2 (SteamAppId 220). The linked directory is a
+	// Steam app of its own, which the player owns: report that app to Steam, so Steam shows
+	// the game itself as running.
+	KeyValues *pTargetInfo = LoadGameInfo( szTarget );
+	const int nAppId = pTargetInfo ? pTargetInfo->GetInt( "FileSystem/SteamAppId", 0 ) : 0;
+	if ( pTargetInfo )
+		pTargetInfo->deleteThis();
+	if ( nAppId > 0 )
+	{
+		char szAppId[32];
+		V_snprintf( szAppId, sizeof( szAppId ), "%d", nAppId );
+		setenv( "SteamAppId", szAppId, 1 );
+		setenv( "SteamGameId", szAppId, 1 );
+		fprintf( stderr, "%s: Steam app %s\n", szTarget, szAppId );
+	}
+
 	fprintf( stderr, "%s: linked game directory %s\n", szModDir, szTarget );
-	char szQuoted[PATH_MAX + 2];
-	V_snprintf( szQuoted, sizeof( szQuoted ), "\"%s\"", szTarget );
-	CommandLine()->RemoveParm( "-game" );
-	CommandLine()->AppendParm( "-game", szQuoted );
+	SetGameParameter( szTarget );
 	return -1;
 }
 
