@@ -283,6 +283,8 @@ int main(int argc, char **argv) {
     if (background) x86bridge::quietCrashes();
     if (x86b_init()) fail("cannot start the x86 core");
     x86b_set_log(logLine);
+    // Fault reports also go to ~/Library/Logs/x86bridge (a game started from Steam has no terminal).
+    x86b_set_crash_log_for(mod.filename().string().c_str());
     if (x86b_platform_init()) fail("cannot start the SDL platform layer");
     if (background) x86b_platform_set_background();
 

@@ -397,6 +397,7 @@ uint32_t logApi(x86b_thread *t, const Api &api) {
 // TerminateProcess(..., 0): no exception and a zero exit code. Say why and where.
 uint32_t miniDumpApi(x86b_thread *t, const Api &) {
     const auto name = arg(t, 0) ? readA(arg(t, 0)) : std::string();
+    x86b_crash_report();
     log("guest WriteMiniDump(\"" + name + "\"): the game DLL's crash handler is ending the process");
     uint32_t stack[32];
     const auto count = captureGuestStack(stack, 32);

@@ -200,6 +200,7 @@ bool addDependency(Module &module, Module &dependency) {
 void log(const std::string &value) {
     if (config.log) config.log(value.c_str());
     else fprintf(stderr, "x86bridge PE: %s\n", value.c_str());
+    x86b_crash_log_line(value.c_str());
 }
 
 void error(const std::string &value) { message = value; }
@@ -296,6 +297,7 @@ void logGuestStack() {
 }
 
 void exitProcess(uint32_t code) {
+    if (code) x86b_crash_report();
     log("guest ended the process with code " + std::to_string(code));
     if (code) logGuestStack();
     if (config.exit_process) config.exit_process(code, config.user);

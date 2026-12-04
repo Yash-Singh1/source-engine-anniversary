@@ -274,12 +274,18 @@ void DarwinSignals::handle(int signal, siginfo_t *info, void *context) {
         }
         const auto &old = self->previous[i];
         if (old.sa_handler == SIG_DFL || old.sa_handler == SIG_IGN) {
-            // The process ends here: say where (crash reports stop after a while on macOS).
+            // The process ends here: say where (crash reports stop after a while on macOS), on
+            // stderr and in the crash log (x86b_set_crash_log).
+            x86b_crash_report();
+            const auto report = [](const char *text, size_t size) {
+                write(2, text, size);
+                x86b_crash_log_text(text, size);
+            };
             auto *uc = static_cast<ucontext_t *>(context);
             char line[160];
             const int n = snprintf(line, sizeof(line), "x86bridge: host fault: signal %d at pc %p, address %p\n",
                                    signal, reinterpret_cast<void *>(uc->uc_mcontext->__ss.__pc), info->si_addr);
-            if (n > 0) write(2, line, size_t(n));
+            if (n > 0) report(line, size_t(n < int(sizeof(line)) ? n : int(sizeof(line)) - 1));
             // Registers, and what the word each points at names (a C++ object's vtable):
             // enough to tell which object a bad virtual call was made on.
             const auto &ss = uc->uc_mcontext->__ss;
@@ -296,14 +302,16 @@ void DarwinSignals::handle(int signal, siginfo_t *info, void *context) {
                                        static_cast<unsigned long long>(value), static_cast<unsigned long long>(word),
                                        named ? " -> " : "", named ? dl.dli_sname : "",
                                        named ? static_cast<unsigned long long>(word - uint64_t(uintptr_t(dl.dli_saddr))) : 0ull);
-                if (m > 0) write(2, line, size_t(m < int(sizeof(line)) ? m : int(sizeof(line)) - 1));
+                if (m > 0) report(line, size_t(m < int(sizeof(line)) ? m : int(sizeof(line)) - 1));
             }
             void *frames[64];
-            backtrace_symbols_fd(frames, backtrace(frames, 64), 2);
+            const int depth = backtrace(frames, 64);
+            backtrace_symbols_fd(frames, depth, 2);
+            if (const int fd = x86b_crash_log_fd(); fd >= 0) backtrace_symbols_fd(frames, depth, fd);
             // A fault in host code a guest called: which guest code made the call.
             if (auto *guest = thread) {
                 static constexpr char header[] = "x86bridge: guest stack of the calling thread:\n";
-                write(2, header, sizeof(header) - 1);
+                report(header, sizeof(header) - 1);
                 log_guest_stack(guest);
             }
             sigaction(signal, &old, nullptr);

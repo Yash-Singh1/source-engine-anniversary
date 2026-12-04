@@ -1,4 +1,4 @@
-add_library(x86bridge STATIC x86bridge.cpp darwin.cpp memory.cpp profile.cpp)
+add_library(x86bridge STATIC x86bridge.cpp darwin.cpp memory.cpp profile.cpp crashlog.cpp)
 add_dependencies(x86bridge x86b_fex)
 target_compile_features(x86bridge PRIVATE cxx_std_20)
 target_compile_options(x86bridge PRIVATE -Wall -Wextra -fno-strict-aliasing)

@@ -95,6 +95,20 @@ void x86b_set_symbolizer(x86b_symbolize_fn fn);
 // Returns nonzero on success.
 int  x86b_symbolize(x86b_gptr addr, char *out, size_t outlen);
 
+// Fault reports also go to a file, for games started without a terminal (from Steam).
+// x86b_set_crash_log names the file (NULL: none); x86b_set_crash_log_for picks
+// ~/Library/Logs/x86bridge/<game>-<date>-<time>-<pid>.log (X86B_CRASH_LOG_DIR: another
+// folder) and deletes all but the newest reports there. The file is created when the first
+// report starts: x86b_crash_report() opens it, and from then on every x86bridge log line
+// is also written there. Starting a report and writing to it are async-signal-safe.
+void x86b_set_crash_log(const char *path);
+int  x86b_set_crash_log_for(const char *game);
+const char *x86b_crash_log_path(void);
+void x86b_crash_report(void);
+int  x86b_crash_log_fd(void);                            // -1 until a report starts
+void x86b_crash_log_text(const char *text, size_t size);
+void x86b_crash_log_line(const char *line);              // as "x86bridge: <line>\n"
+
 // Sample every running thread each millisecond: the guest instruction for translated
 // code, the host address otherwise. x86b_profile_write() appends one line per sample,
 // "<ms> <main|thread id> <guest|jit|host> <address> <symbol>".

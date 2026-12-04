@@ -45,7 +45,9 @@ Libraries listed from other games (`episodic/bin`) do not count. Mods with nativ
 libraries, content mods and Half-Life 2's own games start natively. An x86-only
 Mac library does not count as native.
 
-A failure inside the guest engine after it starts is reported on stderr only.
+A failure inside the guest engine after it starts is reported on stderr and in
+`~/Library/Logs/x86bridge/<mod>-<date>-<time>-<pid>.log` (newest 10 kept;
+`X86B_CRASH_LOG_DIR` overrides the folder).
 
 ## Building and installing
 

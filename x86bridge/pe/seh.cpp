@@ -236,6 +236,7 @@ x86b_cpu_context callerContext(x86b_thread *thread, unsigned words) {
 }
 
 [[noreturn]] void unhandled(const char *source, uint32_t code, uint32_t address) {
+    x86b_crash_report();
     char text[160];
     std::unique_lock lock(loaderLock, std::try_to_lock);
     const auto *module = lock ? containing(address) : nullptr;

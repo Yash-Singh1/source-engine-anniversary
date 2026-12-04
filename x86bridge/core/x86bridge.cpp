@@ -61,6 +61,7 @@ void log(const char *message) {
     } else {
         std::fprintf(stderr, "%s\n", message);
     }
+    x86b_crash_log_line(message);
 }
 
 } // namespace
@@ -120,6 +121,7 @@ namespace {
 
 [[noreturn]] void fatal(x86b_thread *thread, const char *reason, int signal = 0,
                         std::optional<uintptr_t> host_address = {}) {
+    x86b_crash_report();
     if (!thread) {
         log(reason);
         std::abort();
@@ -172,7 +174,9 @@ namespace {
     {
         void *frames[48];
         log("  host stack:");
-        backtrace_symbols_fd(frames, backtrace(frames, 48), 2);
+        const int depth = backtrace(frames, 48);
+        backtrace_symbols_fd(frames, depth, 2);
+        if (const int fd = x86b_crash_log_fd(); fd >= 0) backtrace_symbols_fd(frames, depth, fd);
     }
     std::abort();
 }

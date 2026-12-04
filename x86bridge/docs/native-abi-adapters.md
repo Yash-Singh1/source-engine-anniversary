@@ -261,6 +261,12 @@ in the format `x86bridge-run` uses; `X86B_DEBUG_SAVE`, `X86B_DEBUG_MESH`,
 subsystems (`X86B_DEBUG_SAVE` also logs physics saves, save keys and restores). A host
 fault prints the registers and the symbol each one's first word names (a C++ object's
 vtable).
+Every fault report (host and guest faults, unhandled guest exceptions, a game DLL's
+`WriteMiniDump` and nonzero `ExitProcess`, with the guest and host stacks and the bridge
+lines logged after it) also goes to `~/Library/Logs/x86bridge/<game>-<date>-<time>-<pid>.log`,
+because a game started from Steam has no terminal for stderr; stderr names the file. The
+file is created only when there is a report, the folder keeps the newest 10, and
+`X86B_CRASH_LOG_DIR=<dir>` puts them elsewhere (tests).
 `host/run_native.py --lldb` runs the game under lldb, passing the faults FEX
 handles itself, and prints every thread's stack when it stops.
 

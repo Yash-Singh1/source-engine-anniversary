@@ -332,6 +332,10 @@ int symbolize(x86b_gptr eip, char *out, size_t length) {
 }
 
 void test_fatal_fault(const char *executable, const char *blob) {
+    // The report also goes to the crash log file, where the child is told to put it.
+    char crash_dir[] = "/tmp/x86b-crash-XXXXXX";
+    CHECK(mkdtemp(crash_dir) != nullptr);
+    CHECK(setenv("X86B_CRASH_LOG_DIR", crash_dir, 1) == 0);
     int fd[2];
     CHECK(pipe(fd) == 0);
     posix_spawn_file_actions_t actions;
@@ -366,6 +370,19 @@ void test_fatal_fault(const char *executable, const char *blob) {
     CHECK(report.find("guest address=0x00000000") != std::string::npos);
     CHECK(report.find("test.dll+0x1234") != std::string::npos);
     CHECK(report.find("ECX=12345678") != std::string::npos);
+    const std::string note = "x86bridge: this report is also in ";
+    const auto at = report.find(note);
+    CHECK(at != std::string::npos);
+    const auto path = report.substr(at + note.size(), report.find('\n', at) - at - note.size());
+    CHECK(path.rfind(std::string(crash_dir) + "/fault-child-", 0) == 0);
+    std::ifstream file(path);
+    const std::string logged{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+    CHECK(logged.rfind("x86bridge fault report\nprocess: ", 0) == 0);
+    CHECK(logged.find("guest address=0x00000000") != std::string::npos);
+    CHECK(logged.find("test.dll+0x1234") != std::string::npos);
+    CHECK(logged.find("ECX=12345678") != std::string::npos);
+    CHECK(std::remove(path.c_str()) == 0 && rmdir(crash_dir) == 0);
+    unsetenv("X86B_CRASH_LOG_DIR");
 }
 
 void benchmark() {
@@ -408,6 +425,7 @@ int main(int argc, char **argv) {
         const rlimit limit{0, 0};
         CHECK(setrlimit(RLIMIT_CORE, &limit) == 0);
         x86b_set_symbolizer(symbolize);
+        CHECK(x86b_set_crash_log_for(mode.c_str()) == 0);
         call(entry[Fault], X86B_RET_U32);
         CHECK(false);
     }

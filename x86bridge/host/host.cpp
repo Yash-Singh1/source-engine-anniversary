@@ -208,6 +208,10 @@ bool start(const fs::path &dll) {
     // working directory, as for the native engine.
     std::error_code ec;
     const auto bin = dll.parent_path();
+    // Fault reports also go to ~/Library/Logs/x86bridge/<mod folder>-<time>.log: a game
+    // started from Steam has no terminal for stderr.
+    if (x86b_set_crash_log_for(bin.parent_path().filename().string().c_str()) != 0)
+        logLine("no crash log folder: fault reports go to stderr only");
     const auto root = fs::current_path(ec);
     const auto executable = (ec ? bin.parent_path().parent_path() : root) / "hl2.exe";
     std::string commandLine = quote(windowsPath(executable));
