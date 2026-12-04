@@ -236,6 +236,87 @@ void *resolveGuest(uint32 guest, const char *type) {
     return xb::host_of(guest, info);
 }
 
+// ---- modules the mod loads --------------------------------------------------------------------
+// IFileSystem::LoadModule returns tier1's CSysModule *. For a Windows module (the mod's own
+// gamepadui.dll) that is the host library's handle, which the mod's statically linked tier1 then
+// hands to Win32 GetProcAddress and FreeLibrary (Sys_GetFactory, Sys_UnloadModule). The mod gets
+// the module's image base instead, its HMODULE as the PE loader knows it, and UnloadModule maps it
+// back. Native modules keep the default opaque token.
+std::mutex g_moduleLock;
+std::unordered_map<x86b_gptr, void *> g_moduleByBase;
+
+x86b_gptr sysModuleToGuest(const void *host) {
+    if (Plat_IsForeignModule(host)) {
+        if (x86b_gptr base = x86bh_module_base(const_cast<void *>(host))) {
+            std::lock_guard lock(g_moduleLock);
+            g_moduleByBase[base] = const_cast<void *>(host);
+            return base;
+        }
+    }
+    return xb::opaque_to_guest(host);
+}
+
+void *sysModuleToHost(x86b_gptr guest) {
+    if (!guest) return nullptr;
+    void *host = nullptr;
+    {
+        std::lock_guard lock(g_moduleLock);
+        auto it = g_moduleByBase.find(guest);
+        if (it != g_moduleByBase.end()) host = it->second;
+    }
+    // Checked outside g_moduleLock: the host library takes its own lock.
+    if (host && Plat_IsForeignModule(host) && x86bh_module_base(host) == guest) return host;
+    if (host) {
+        std::lock_guard lock(g_moduleLock);
+        auto it = g_moduleByBase.find(guest);
+        if (it != g_moduleByBase.end() && it->second == host)
+            g_moduleByBase.erase(it); // unloaded; the base may hold another module now
+    }
+    return xb::opaque_to_host(guest);
+}
+
+// Native engine libraries the mod loads with LoadLibrary. On Windows a game DLL can load one of
+// the engine's own DLLs from <game>/bin and take its factory: GamepadUI and the bonus maps
+// accessor find GameUI that way (CDllDemandLoader("GameUI")). The PE loader shows such a module
+// as a built-in stub (x86bp_config.has_module) whose CreateInterface is a guest stub of the
+// native factory; its results cross through the generated adapters by version name.
+struct NativeModule {
+    const char *dll;  // normalized PE name
+    const char *name; // tier1 module name
+    CSysModule *module;
+    x86b_gptr factory;
+    bool tried;
+};
+NativeModule g_nativeModules[] = {
+    {"gameui.dll", "GameUI", nullptr, 0, false},
+};
+
+bool isNativeModuleName(const char *dll) {
+    for (const auto &m : g_nativeModules)
+        if (strcmp(dll, m.dll) == 0) return true;
+    return false;
+}
+
+NativeModule *nativeModule(const char *dll) {
+    for (auto &m : g_nativeModules) {
+        if (strcmp(dll, m.dll) != 0) continue;
+        if (!m.tried) {
+            m.tried = true;
+            CSysModule *module = Sys_LoadModule(m.name);
+            if (module && !Plat_IsForeignModule(module)) {
+                m.module = module;
+                m.factory = xb::factory_to_guest(Sys_GetFactory(module));
+            } else if (module) {
+                Sys_UnloadModule(module);
+            }
+            xb::log("native %s for the mod's LoadLibrary(\"%s\"): %s", m.name, dll,
+                    m.factory ? "found" : "not found");
+        }
+        return m.factory ? &m : nullptr;
+    }
+    return nullptr;
+}
+
 bool g_attached;
 
 // The generated adapter, which also tells the datatable import about the game DLL objects.
@@ -264,9 +345,29 @@ XBABI_EXPORT int x86babi_attach(void) {
     xbsdk::install_textmessage_hooks();
     xbsdk::install_overlay_hooks();
     xb::type_hooks("bf_write")->to_guest.store(bfWriterToGuest);
+    auto *sysModule = xb::type_hooks("CSysModule");
+    sysModule->to_guest.store(sysModuleToGuest);
+    sysModule->to_host.store(sysModuleToHost);
     x86bh_set_factory_adapter(factoryAdapter, nullptr);
     xb::log("interface adapters attached");
     return 1;
+}
+
+// The PE loader's view of native engine libraries (libx86bridge_host.dylib passes these to
+// x86bp_config.has_module and resolve). Called with the loader's lock held.
+XBABI_EXPORT int x86babi_has_native_module(const char *dll) {
+    std::lock_guard lock(g_moduleLock);
+    return dll && nativeModule(dll) != nullptr;
+}
+
+XBABI_EXPORT x86b_gptr x86babi_native_module_export(const char *dll, const char *name, unsigned ordinal) {
+    if (!dll || !isNativeModuleName(dll)) return 0; // every import of every module asks
+    std::lock_guard lock(g_moduleLock);
+    NativeModule *m = nativeModule(dll);
+    if (!m) return 0;
+    // Source modules export CreateInterface by name (ordinal 1 in Valve's .def files).
+    if (name ? strcmp(name, CREATEINTERFACE_PROCNAME) == 0 : ordinal == 1) return m->factory;
+    return 0;
 }
 
 // Engine code that knows more about a type than the defaults (window address or token)

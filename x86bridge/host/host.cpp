@@ -48,6 +48,9 @@ std::array<ForeignModule *, Slots> slots{};
 std::vector<std::unique_ptr<ForeignModule>> modules;
 x86bh_factory_adapter adapter;
 void *adapterUser;
+// Native engine libraries the mod may LoadLibrary (GameUI), from the abi module.
+int (*hasNativeModule)(const char *dll);
+x86b_gptr (*nativeModuleExport)(const char *dll, const char *name, unsigned ordinal);
 
 void logLine(const char *line) {
     if (tier0.msg)
@@ -112,7 +115,19 @@ void attachAdapters() {
         return;
     }
     auto attach = reinterpret_cast<int (*)()>(dlsym(module, "x86babi_attach"));
-    if (!attach || !attach()) logf("%s did not attach", path.c_str());
+    if (!attach || !attach()) {
+        logf("%s did not attach", path.c_str());
+        return;
+    }
+    hasNativeModule = reinterpret_cast<int (*)(const char *)>(dlsym(module, "x86babi_has_native_module"));
+    nativeModuleExport = reinterpret_cast<x86b_gptr (*)(const char *, const char *, unsigned)>(
+        dlsym(module, "x86babi_native_module_export"));
+}
+
+int hasModule(const char *dll, void *) { return hasNativeModule && hasNativeModule(dll); }
+
+x86b_gptr resolveExport(const char *dll, const char *name, unsigned ordinal, void *) {
+    return nativeModuleExport ? nativeModuleExport(dll, name, ordinal) : 0;
 }
 
 bool start(const fs::path &dll) {
@@ -165,6 +180,8 @@ bool start(const fs::path &dll) {
     config.log = logLine;
     config.exit_process = exitProcess;
     config.current_directory = cwdString.c_str();
+    config.has_module = hasModule;
+    config.resolve = resolveExport;
     if (x86bp_init(&config) != 0) {
         logf("cannot start the PE loader: %s", x86bp_error());
         x86b_shutdown();

@@ -201,11 +201,22 @@ into the host object after an h2g call that passed it as a mirror
 (`xb::Call::mirror`); `CSaveRestoreData` uses it. Hooks installed by the abi module:
 `virtualmodel_t`, the datatable records, `CSaveRestoreData`, `datamap_t`,
 `typedescription_t`, `client_textmessage_t`, `OverlayText_t` (i386 copies of
-engine records the mod reads inline) and `vcollide_t`. Copies of engine records are
+engine records the mod reads inline), `vcollide_t` and `CSysModule` (below). Copies of engine records are
 checked against what they copied, not only the record's address and counts: the engine
 frees a `virtualmodel_t` at a level change and can build the next one at the same address
 with other MDL handles, and the MDL cache reloads a model's collision into the same
 `vcollide_t`.
+
+**Modules the mod loads** (`engine/abi_module.cpp`). `IFileSystem::LoadModule` gives the mod
+tier1's `CSysModule *`, which its own statically linked tier1 hands to Win32 `GetProcAddress`
+(`Sys_GetFactory`). For a Windows module (Entropy : Zero 2's `gamepadui.dll`) the `CSysModule`
+hook passes the module's image base, its HMODULE in the PE loader, and maps it back to the host
+handle for `UnloadModule`; native modules keep opaque tokens. The other way round, a game DLL
+may `LoadLibrary` one of the engine's own DLLs and take its factory (GamepadUI and the bonus maps
+accessor use `CDllDemandLoader("GameUI")`): the host library answers the PE loader's
+`has_module`/`resolve` with `x86babi_has_native_module`/`x86babi_native_module_export`, so
+`GameUI.dll` is a built-in stub whose `CreateInterface` is a guest stub of native GameUI's
+factory (results wrapped by version name, `GameUI011` → `IGameUI`). Only `GameUI.dll` is listed.
 
 **Lip sync** (`engine/speech.cpp`). `CSentence` (`IVEngineClient::GetSentence`) gets an i386
 copy per engine sentence, with the runtime phonemes and emphasis samples
@@ -450,8 +461,12 @@ factory names. Per-method detail: `bridge/generated/coverage.tsv`.
 
 - `VScriptManager009`: no host interface. Mapbase falls back to the vscript it
   links into the game DLLs (boundary.md).
-- `GamepadUI001`: the interface header is not in Mapbase v7.0; RTBR ships
-  `gamepadui.dll` (PE32) that the client loads itself.
+- `GamepadUI001`: the interface header is not in Mapbase v7.0, and none is needed:
+  the mod's client loads its own `gamepadui.dll` (PE32) and talks to it guest to guest.
+  Entropy : Zero 2 always does (its client appends `-gamepadui`; `-nogamepadui` gives the
+  old GameUI menu), RTBR only with `-gamepadui` or `SteamDeck=1`. GamepadUI reaches the
+  engine through the client's factory and native GameUI as above, then calls
+  `IGameUI::SetMainMenuOverride`.
 - `NetworkSystemVersion001`, `VDmeMakeFileUtils001`, `VMDLLIB001`: no host (or
   no) header; lookups get NULL, as the reference allows.
 - Older versions RTBR also exports (`ServerGameDLL008`, `ServerGameClients003`,
