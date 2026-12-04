@@ -54,6 +54,9 @@ private:
 
 FEXCore::HostFeatures host_features();
 
+// Frame-pointer chain and likely return addresses on a guest thread's stack (fault reports).
+void log_guest_stack(x86b_thread *thread);
+
 // A sample of the interrupted thread, taken in a signal handler.
 struct ProfileSample {
     uint32_t milliseconds;

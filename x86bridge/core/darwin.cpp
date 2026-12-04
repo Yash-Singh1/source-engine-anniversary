@@ -300,6 +300,12 @@ void DarwinSignals::handle(int signal, siginfo_t *info, void *context) {
             }
             void *frames[64];
             backtrace_symbols_fd(frames, backtrace(frames, 64), 2);
+            // A fault in host code a guest called: which guest code made the call.
+            if (auto *guest = thread) {
+                static constexpr char header[] = "x86bridge: guest stack of the calling thread:\n";
+                write(2, header, sizeof(header) - 1);
+                log_guest_stack(guest);
+            }
             sigaction(signal, &old, nullptr);
             if (old.sa_handler == SIG_IGN) {
                 _exit(128 + signal); // A synchronous fault cannot be ignored and retried.
