@@ -347,16 +347,10 @@ int X86Bridge_Handoff( int argc, char **argv )
 
 	// By default this engine runs the mod's DLLs itself (libx86bridge_host, loaded by tier0).
 	// -x86bridge_guest hands the mod to the 32-bit Windows engine instead.
+	// Each mod keeps its own menu choice: Entropy : Zero 2 turns GamepadUI on itself and
+	// offers its own switch to the legacy menu; -nogamepadui still forces the legacy one.
 	if ( !CommandLine()->FindParm( "-x86bridge_guest" ) )
-	{
-		// Mods run with the legacy GameUI menu. Some (Entropy : Zero 2) turn GamepadUI on
-		// themselves; their client honours -nogamepadui. -gamepadui opts back in.
-		if ( !CommandLine()->FindParm( "-gamepadui" ) && !CommandLine()->FindParm( "-nogamepadui" ) )
-		{
-			CommandLine()->AppendParm( "-nogamepadui", NULL );
-		}
 		return -1;
-	}
 
 	char szReason[PATH_MAX + 512];
 

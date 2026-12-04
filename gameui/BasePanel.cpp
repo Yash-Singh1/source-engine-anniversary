@@ -2075,7 +2075,8 @@ void CBasePanel::PerformLayout()
 		// place menu buttons above middle of screen
 		m_pGameMenuButtons[i]->SetPos(m_iGameTitlePos[i].x, m_iGameTitlePos[i].y + yDiff);
 		//m_pGameMenuButtons[i]->SetSize(textWide + 4, textTall + 4);
-		m_pGameMenuButtons[i]->SetVisible( true );
+		// GamepadUI draws its own title over a see-through background.
+		m_pGameMenuButtons[i]->SetVisible( !m_hMainMenuOverridePanel );
 	}
 
 	if ( m_pGameLogo )
