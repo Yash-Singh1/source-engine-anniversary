@@ -458,4 +458,70 @@ int X86Bridge_Handoff( int argc, char **argv )
 	return 1;
 }
 
+// A game that Steam on macOS cannot install or start itself (a Windows-only standalone
+// Source app, such as Entropy : Zero 2) is offered through a small folder in sourcemods:
+// its gameinfo.txt carries the name, icon and SteamAppId 220 Steam needs to list and
+// launch it, and "LinkedGameDir" names the real game directory. -game is pointed there,
+// so the game runs exactly as with -game <real dir>.
+int X86Bridge_FollowGameLink()
+{
+	const char *pGame = CommandLine()->ParmValue( "-game" );
+	if ( !pGame || !pGame[0] )
+		return -1;
+
+	char szStartDir[PATH_MAX];
+	if ( !getcwd( szStartDir, sizeof( szStartDir ) ) )
+		return -1;
+	const char *pBaseOverride = CommandLine()->ParmValue( "-basedir" );
+	char szWorkingDir[PATH_MAX];
+	V_MakeAbsolutePath( szWorkingDir, sizeof( szWorkingDir ), pBaseOverride ? pBaseOverride : ".", szStartDir );
+	char szModDir[PATH_MAX];
+	V_MakeAbsolutePath( szModDir, sizeof( szModDir ), pGame, szWorkingDir );
+	V_RemoveDotSlashes( szModDir );
+	V_StripTrailingSlash( szModDir );
+
+	KeyValues *pGameInfo = LoadGameInfo( szModDir );
+	if ( !pGameInfo )
+		return -1;
+	const char *pLinked = pGameInfo->GetString( "LinkedGameDir", "" );
+	if ( !pLinked[0] )
+	{
+		pGameInfo->deleteThis();
+		return -1;
+	}
+
+	char szTarget[PATH_MAX];
+	V_MakeAbsolutePath( szTarget, sizeof( szTarget ), pLinked, szModDir );
+	V_RemoveDotSlashes( szTarget );
+	V_StripTrailingSlash( szTarget );
+	char szName[256];
+	V_strcpy_safe( szName, pGameInfo->GetString( "game", V_UnqualifiedFileName( szModDir ) ) );
+	pGameInfo->deleteThis();
+
+	char szTargetInfo[PATH_MAX];
+	V_snprintf( szTargetInfo, sizeof( szTargetInfo ), "%s/gameinfo.txt", szTarget );
+	struct stat info;
+	if ( stat( szTargetInfo, &info ) != 0 || !S_ISREG( info.st_mode ) )
+	{
+		char szMessage[2 * PATH_MAX + 512];
+		V_snprintf( szMessage, sizeof( szMessage ),
+			"%s is installed at \"%s\", which cannot be found. If it is on an external disk, "
+			"connect the disk and try again.", szName, szTarget );
+		fprintf( stderr, "%s\n", szMessage );
+		fflush( stderr );
+		if ( !getenv( "X86B_NO_DIALOG" ) )
+		{
+			SDL_ShowSimpleMessageBox( SDL_MESSAGEBOX_ERROR, "Cannot start this game", szMessage, NULL );
+		}
+		return 1;
+	}
+
+	fprintf( stderr, "%s: linked game directory %s\n", szModDir, szTarget );
+	char szQuoted[PATH_MAX + 2];
+	V_snprintf( szQuoted, sizeof( szQuoted ), "\"%s\"", szTarget );
+	CommandLine()->RemoveParm( "-game" );
+	CommandLine()->AppendParm( "-game", szQuoted );
+	return -1;
+}
+
 #endif // OSX && __aarch64__

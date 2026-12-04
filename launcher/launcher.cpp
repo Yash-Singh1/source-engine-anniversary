@@ -1380,6 +1380,12 @@ DLL_EXPORT int LauncherMain( int argc, char **argv )
 #endif
 
 #if defined( OSX ) && defined( __aarch64__ )
+	// A sourcemods entry can stand in for a game Steam cannot start on macOS.
+	int nLinkResult = X86Bridge_FollowGameLink();
+	if ( nLinkResult >= 0 )
+		return nLinkResult;
+	Plat_SetCommandLine( CommandLine()->GetCmdLine() );
+
 	// Mods that ship only 32-bit Windows game libraries run under x86bridge.
 	int nBridgeResult = X86Bridge_Handoff( argc, argv );
 	if ( nBridgeResult >= 0 )
