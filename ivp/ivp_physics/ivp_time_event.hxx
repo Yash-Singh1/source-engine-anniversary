@@ -1,0 +1,25 @@
+// Copyright (C) Ipion Software GmbH 1999-2000. All rights reserved.
+
+
+// IVP_EXPORT_PUBLIC
+
+#ifndef IVP_TIME_EVENT_INCLUDED
+#define IVP_TIME_EVENT_INCLUDED
+
+class IVP_Environment;
+
+class IVP_Time_Event {
+public:
+    int index;    
+#ifdef BYTEMATCH_RETAIL
+    IVP_Time_Event(){;};
+#else
+    IVP_Time_Event() = default;
+#endif
+#ifdef BYTEMATCH_RETAIL
+#line 18
+#endif
+    virtual void simulate_time_event(IVP_Environment *){ CORE; }; // to be implemented by application
+};
+
+#endif
