@@ -664,6 +664,14 @@ public:
 					MenuItem *menuItem1 = GetMenuItem( iID1 );
 					MenuItem *menuItem2 = GetMenuItem( iID2 );
 
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+					// SetMainMenuOverride deletes the items, but the panels stay children until
+					// the deletion runs: right after RefreshDialogs hands a GamepadUI override to
+					// the new menu in a game, the counts include items that are gone.
+					if ( !menuItem1 || !menuItem2 )
+						continue;
+#endif
+
 					KeyValues *kv1 = menuItem1->GetUserData();
 					KeyValues *kv2 = menuItem2->GetUserData();
 
