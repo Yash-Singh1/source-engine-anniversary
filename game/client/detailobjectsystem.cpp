@@ -1491,11 +1491,7 @@ void CDetailObjectSystem::LevelInitPreEntity()
 	}
 
 	int detailPropLightingLump;
-#ifdef BYTEMATCH_RETAIL
 	if( g_pMaterialSystemHardwareConfig->GetHDRType() != HDR_TYPE_NONE )
-#else
-	if( g_pMaterialSystemHardwareConfig->GetHDREnabled() )
-#endif
 #line 1495
 	{
 		detailPropLightingLump = GAMELUMP_DETAIL_PROP_LIGHTING_HDR;

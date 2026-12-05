@@ -58,10 +58,8 @@ extern IVideoServices *g_pVideo;
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
-#ifdef BYTEMATCH_RETAIL
 // retail predates the bounded copies
 #define V_strcpy_safe( dest, src )	Q_strcpy( dest, src )
-#endif
 #line 61
 
 ///////////////////////////////////
@@ -430,10 +428,8 @@ bool CSfxTable::IsPrecachedSound()
 }
 
 float		g_DuckScale = 1.0f;
-#ifdef BYTEMATCH_RETAIL
 float		g_DuckScaleCommentary = 1.0f;
 float		g_DuckScaleVoice = 1.0f;
-#endif
 #line 430
 
 // Structure used for fading in and out client sound volume.
@@ -678,11 +674,7 @@ void VAudioInit()
 			g_pFileSystem->GetLocalCopy( "mss32.dll" );
 		}
 
-#ifdef BYTEMATCH_RETAIL
 		g_pVAudioModule = FileSystem_LoadModule( "vaudio_miles" );
-#else
-		g_pVAudioModule = FileSystem_LoadModule( "vaudio_minimp3" );
-#endif
 #line 674
 		if ( g_pVAudioModule )
 		{
@@ -786,9 +778,6 @@ void S_Shutdown(void)
 	// release DSP resources
 	FreeDsps( true );
 
-#ifndef BYTEMATCH_RETAIL
-	MXR_ReleaseMemory();
-#endif
 #line 775
 
 	// release sentences resources
@@ -906,17 +895,12 @@ CSfxTable *S_FindName( const char *szName, int *pfInCache )
 // If not, allocate cache space for wave data, load wave file into temporary heap
 // space, and dump/convert file data into cache.
 //-----------------------------------------------------------------------------
-#ifdef BYTEMATCH_RETAIL
 void _bm_dead_snd_dma_0() {}
-#endif
 #line 896
 
 double g_flAccumulatedSoundLoadTime = 0.0f;
 CAudioSource *S_LoadSound( CSfxTable *pSfx, channel_t *ch )
 {
-#ifndef BYTEMATCH_RETAIL
-	tmZone( TELEMETRY_LEVEL0, TMZF_NONE, "%s", __FUNCTION__ );
-#endif
 #line 896
 
 	VPROF("S_LoadSound");
@@ -1073,9 +1057,6 @@ CAudioSource *S_LoadSound( CSfxTable *pSfx, channel_t *ch )
 //-----------------------------------------------------------------------------
 CSfxTable *S_PrecacheSound( const char *name )
 {
-#ifndef BYTEMATCH_RETAIL
-	tmZone( TELEMETRY_LEVEL0, TMZF_NONE, "%s", __FUNCTION__ );
-#endif
 #line 1051
 
 	if ( !g_AudioDevice )
@@ -6091,10 +6072,8 @@ void S_UpdateSoundFade(void)
 // other mixer ducking, and ducks all other sounds except dialog.
 
 ConVar snd_ducktovolume( "snd_ducktovolume", "0.55", FCVAR_ARCHIVE );
-#ifdef BYTEMATCH_RETAIL
 ConVar snd_ducktovolume_commentary( "snd_ducktovolume_commentary", "0.10", FCVAR_ARCHIVE );
 ConVar snd_ducktovolume_commentary_othervoice( "snd_ducktovolume_commentary_othervoice", "0", FCVAR_ARCHIVE );
-#endif
 #line 6065
 ConVar snd_duckerattacktime( "snd_duckerattacktime", "0.5", FCVAR_ARCHIVE );
 ConVar snd_duckerreleasetime( "snd_duckerreleasetime", "2.5", FCVAR_ARCHIVE );
@@ -6122,7 +6101,6 @@ static void S_UpdateVoiceDuck( int voiceChannelCount, int voiceChannelMaxVolume,
 	g_DuckScale = Approach( duckTarget, g_DuckScale, frametime * ((1-volume_when_ducked) / rate) );
 }
 
-#ifdef BYTEMATCH_RETAIL
 // Commentary ducker - while a commentary node speaks, duck all other sounds and other voices.
 static void S_UpdateCommentaryDuck( int commentaryChannelCount, int commentaryChannelMaxVolume, float frametime )
 {
@@ -6149,7 +6127,6 @@ static void S_UpdateCommentaryDuck( int commentaryChannelCount, int commentaryCh
 	rate = ( voiceDuckTarget < g_DuckScaleVoice ) ? snd_duckerattacktime.GetFloat() : snd_duckerreleasetime.GetFloat();
 	g_DuckScaleVoice = Approach( voiceDuckTarget, g_DuckScaleVoice, frametime * ((1-voice_volume_when_ducked) / rate) );
 }
-#endif
 #line 6116
 
 // set 2d forward vector, given 3d right vector.
@@ -6238,10 +6215,8 @@ void S_Update( const AudioState_t *pAudioState )
 
 	int voiceChannelCount = 0;
 	int voiceChannelMaxVolume = 0;
-#ifdef BYTEMATCH_RETAIL
 	int commentaryChannelCount = 0;
 	int commentaryChannelMaxVolume = 0;
-#endif
 #line 6202
 
 	// reset traceline counter for this frame
@@ -6258,7 +6233,6 @@ void S_Update( const AudioState_t *pAudioState )
 	CChannelList list;
 	g_ActiveChannels.GetActiveChannels( list );
 
-#ifdef BYTEMATCH_RETAIL
 	for ( i = 0; i < list.Count(); i++ )
 	{
 		ch = list.GetChannel(i);
@@ -6268,7 +6242,6 @@ void S_Update( const AudioState_t *pAudioState )
 			commentaryChannelMaxVolume = max( commentaryChannelMaxVolume, ChannelGetMaxVol( ch ) );
 		}
 	}
-#endif
 #line 6228
 
 	if (snd_spatialize_roundrobin.GetInt() == 0)
@@ -6323,9 +6296,7 @@ void S_Update( const AudioState_t *pAudioState )
 	// set new target for voice ducking
 	float frametime = g_pSoundServices->GetHostFrametime();
 	S_UpdateVoiceDuck( voiceChannelCount, voiceChannelMaxVolume, frametime );
-#ifdef BYTEMATCH_RETAIL
 	S_UpdateCommentaryDuck( commentaryChannelCount, commentaryChannelMaxVolume, frametime );
-#endif
 #line 6282
 
 	// update x360 music volume

@@ -895,9 +895,6 @@ public:
 	virtual bool SupportsNormalMapCompression() const { return false; }
 	virtual bool SupportsBorderColor() const { return false; }
 	virtual bool SupportsFetch4() const { return false; }
-#ifndef BYTEMATCH_RETAIL
-	virtual bool CanStretchRectFromTextures( void ) const { return false; }
-#endif
 #line 899
 	virtual void EnableBuffer2FramesAhead( bool bEnable ) {}
 
@@ -1973,14 +1970,7 @@ bool CShaderAPIEmpty::SupportsShaderModel_3_0() const
 
 bool CShaderAPIEmpty::SupportsStaticControlFlow() const
 {
-#ifdef BYTEMATCH_RETAIL
 	return false;
-#else
-	if ( IsOpenGL() )
-		return false;
-
-	return SupportsVertexShaders_2_0();
-#endif
 }
 
 bool CShaderAPIEmpty::SupportsVertexShaders_2_0() const

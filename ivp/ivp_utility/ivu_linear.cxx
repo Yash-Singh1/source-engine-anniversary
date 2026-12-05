@@ -29,18 +29,7 @@ IVP_DOUBLE get_float(){
 	return p_atof(p_str_tok(NULL, IVP_WHITESPACE));
 }
 
-
-#ifndef BYTEMATCH_RETAIL
-IVP_FLOAT IVP_Inline_Math::isqrt_float(IVP_FLOAT quad){
-    return IVP_Fast_Math::isqrt(quad,2);
-
-}
-
-IVP_DOUBLE IVP_Inline_Math::isqrt_double(IVP_DOUBLE quad){
-    return IVP_Fast_Math::isqrt(quad,3);
-}
-#endif
-
+#line 44
 #if !defined(IVP_NO_DOUBLE)
 void IVP_U_Point::set_interpolate(const IVP_U_Point *p0,const IVP_U_Point *p1, IVP_DOUBLE s)
 {

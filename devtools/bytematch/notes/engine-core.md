@@ -673,7 +673,7 @@ matched at the start is lost. Native arm64 build passes.
 
 | object | start | end | total | cause |
 |---|---:|---:|---:|---|
-| textconsole, TextConsoleUnix | 0, 0 | 16, 8 | 16, 8 | OB-era console (base class keeps the input line and history, Unix child does termios I/O), retail-only under `BYTEMATCH_RETAIL` in dedicated/console |
+| textconsole, TextConsoleUnix | 0, 0 | 16, 8 | 16, 8 | OB-era console (base class keeps the input line and history, Unix child does termios I/O), in dedicated/console |
 | sys_engine | 11 | 15 | 15 | `CTextConsoleUnix` member at `CEngine+0x38` (Load inits, Unload shuts down, Frame feeds lines to `ClientCmd_Unrestricted`); no Sleep VPROF or CPU frequency report; PAUSE busy-wait |
 | mm_events, cdll_engine_int | 0, 163 | 10, 164 | 10, 164 | new engine/mm_events.cpp (`CMatchEventsSubscription`, from disassembly), public/matchmaking/imatchevents.h; `GetEventsSubscription` returns `g_pMatchEventsSubscription` |
 | sv_uploadgamestats | 3 | 9 | 9 | `CUploadGameStats` is a member-less stub; CSER uploader compiled out |

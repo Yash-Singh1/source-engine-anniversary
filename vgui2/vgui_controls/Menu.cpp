@@ -2284,10 +2284,8 @@ void Menu::OnCursorMoved(int x, int y)
 	
 	// chain up
 	CallParentFunction(new KeyValues("OnCursorMoved", "x", x, "y", y));
-#ifdef BYTEMATCH_RETAIL
 	RequestFocus();
 	InvalidateLayout();
-#endif
 }
 
 //-----------------------------------------------------------------------------
@@ -2422,21 +2420,9 @@ void Menu::OnCursorEnteredMenuItem(int VPanel)
 		MenuItem *item = static_cast<MenuItem *>(ipanel()->GetPanel(menuItem, GetModuleName()));
 		// arm the menu
 		item->ArmItem();
-#ifdef BYTEMATCH_RETAIL
 		// open the cascading menu if there is one.
 		item->OpenCascadeMenu();
 		SetCurrentlySelectedItem(item);
-#else
-		SetCurrentlySelectedItem(item);
-
-		// open the cascading menu if there is one.
-		if ( item->HasMenu() )
-		{
-			// open the cascading menu if there is one.
-			item->OpenCascadeMenu();
-			ActivateItem( m_iCurrentlySelectedItemID );
-		}
-#endif
 	}
 }
 
@@ -2772,41 +2758,3 @@ void Menu::Validate( CValidator &validator, char *pchName )
 	validator.Pop();
 }
 #endif // DBGFLAG_VALIDATE
-
-
-#ifndef BYTEMATCH_RETAIL
-MenuBuilder::MenuBuilder( Menu *pMenu, Panel *pActionTarget )
-	: m_pMenu( pMenu )
-	, m_pActionTarget( pActionTarget )
-	, m_pszLastCategory( NULL )
-{}
-
-MenuItem* MenuBuilder::AddMenuItem( const char *pszButtonText, const char *pszCommand, const char *pszCategoryName )
-{
-	AddSepratorIfNeeded( pszCategoryName );
-	return m_pMenu->GetMenuItem( m_pMenu->AddMenuItem( pszButtonText, pszCommand, m_pActionTarget ) );
-}
-
-MenuItem* MenuBuilder::AddMenuItem( const char *pszButtonText, KeyValues *kvUserData, const char *pszCategoryName )
-{
-	AddSepratorIfNeeded( pszCategoryName );
-	return m_pMenu->GetMenuItem( m_pMenu->AddMenuItem( pszButtonText, kvUserData, m_pActionTarget ) );
-}
-
-MenuItem* MenuBuilder::AddCascadingMenuItem( const char *pszButtonText, Menu *pSubMenu, const char *pszCategoryName )
-{
-	AddSepratorIfNeeded( pszCategoryName );
-	return m_pMenu->GetMenuItem( m_pMenu->AddCascadingMenuItem( pszButtonText, m_pActionTarget, pSubMenu ) );
-}
-
-void MenuBuilder::AddSepratorIfNeeded( const char *pszCategoryName )
-{
-	// Add a separator if the categories are different
-	if ( m_pszLastCategory && V_stricmp( pszCategoryName, m_pszLastCategory ) != 0 )
-	{
-		m_pMenu->AddSeparator();
-	}
-
-	m_pszLastCategory = pszCategoryName;
-}
-#endif

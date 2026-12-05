@@ -87,11 +87,7 @@ public:
 	// Unmasks the specified reference type across all models
 	virtual void		UnreferenceAllModels( REFERENCETYPE referencetype ) = 0;
 	// Set all models to last loaded on server count -1
-#ifdef BYTEMATCH_RETAIL
 	void				ResetModelServerCounts() {}
-#else
-	virtual void		ResetModelServerCounts() = 0;
-#endif
 #line 91
 
 	// For any models with referencetype blank, frees all memory associated with the model
@@ -113,12 +109,8 @@ public:
 	virtual void		Print( void ) = 0;
 
 	// Validate version/header of a .bsp file
-#ifdef BYTEMATCH_RETAIL
 	virtual bool		Map_IsValid( char const *mapname ) = 0;
 	bool				Map_IsValid( char const *mapname, bool bQuiet ) { return Map_IsValid( mapname ); }
-#else
-	virtual bool		Map_IsValid( char const *mapname, bool bQuiet = false ) = 0;
-#endif
 #line 113
 
 	// Recomputes surface flags

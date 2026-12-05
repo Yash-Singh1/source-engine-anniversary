@@ -677,13 +677,8 @@ void CMatSystemSurface::StartDrawingIn3DSpace( const VMatrix &screenToWorld, int
 // so in theory we shouldn't need to do any adjustments for setting up the screen
 // HOWEVER, we must do the offset, else the driver will think the text is something that should
 // be antialiased, so the text will look broken if antialiasing is turned on (usually forced on in the driver)
-#ifdef BYTEMATCH_RETAIL
 float g_flPixelOffsetX = 0.0f;
 float g_flPixelOffsetY = 0.0f;
-#else
-float g_flPixelOffsetX = 0.5f;
-float g_flPixelOffsetY = 0.5f;
-#endif
 #line 679
 
 bool g_bCheckedCommandLine = false;
@@ -1550,13 +1545,6 @@ int CMatSystemSurface::DrawGetTextureId( char const *filename )
 // Input  : *pTexture
 // Output : int
 //-----------------------------------------------------------------------------
-#ifndef BYTEMATCH_RETAIL
-int CMatSystemSurface::DrawGetTextureId( ITexture *pTexture )
-{
-	return TextureDictionary()->CreateTextureByTexture( pTexture );
-}
-#endif
-
 
 #line 1561
 //-----------------------------------------------------------------------------
@@ -1864,16 +1852,9 @@ bool CMatSystemSurface::AddCustomFontFile( const char *fontName, const char *fon
 	}
 	MAT_FUNC;
 
-#ifdef BYTEMATCH_RETAIL
 	// fonts packed in VPKs are extracted to a temp file
 	char fullPath[2048];
 	bool bFound = g_pFullFileSystem->GetFontTempFile( fontFileName, fullPath, sizeof( fullPath ) );
-#else
-	char fullPath[MAX_PATH];
-	bool bFound = false;
-	// windows needs an absolute path for ttf
-	bFound = g_pFullFileSystem->GetLocalPath( fontFileName, fullPath, sizeof( fullPath ) );
-#endif
 	if ( !bFound )
 	{
 		Warning( "Couldn't find custom font file '%s'\n", fontFileName );
@@ -1893,15 +1874,6 @@ bool CMatSystemSurface::AddCustomFontFile( const char *fontName, const char *fon
 	{
 	 	m_CustomFontFileNames.AddToTail( fullPath );
 
-#ifndef BYTEMATCH_RETAIL
-		if ( IsPC() )
-		{
-			// make sure it's on disk
-			// only do this once for each font since in steam it will overwrite the
-			// registered font file, causing windows to invalidate the font
-			g_pFullFileSystem->GetLocalCopy( fullPath );
-		}
-#endif
 	}
 
 	// try and use the optimal custom font loader, will makes sure fonts are unloaded properly
@@ -2309,14 +2281,12 @@ void CMatSystemSurface::DrawFlushText()
 		
 		IMaterial *pMaterial = TextureDictionary()->GetTextureMaterial(m_iBoundTexture);
 		InternalSetMaterial( pMaterial );
-#ifdef BYTEMATCH_RETAIL
 		if ( m_bBatchedColorGlyphs )
 		{
 			unsigned char color[4] = { 255, 255, 255, m_DrawTextColor[3] };
 			DrawQuadArray( m_nBatchedCharVertCount / 2, m_BatchedCharVerts, color );
 		}
 		else
-#endif
 		{
 			DrawQuadArray( m_nBatchedCharVertCount / 2, m_BatchedCharVerts, m_DrawTextColor );
 		}
@@ -2392,16 +2362,12 @@ void CMatSystemSurface::DrawUnicodeString( const wchar_t *pString, FontDrawType_
 		return;
 
 	//hushed MAT_FUNC;
-#if defined( POSIX ) && !defined( BYTEMATCH_RETAIL )
-	DrawPrintText( pString, V_wcslen( pString ) , drawType );
-#else
 	wchar_t	ch;
 
 	while ( ( ch = *pString++ ) )
 	{
 		DrawUnicodeChar( ch );	
 	}
-#endif
 }
 #pragma warning( default : 4706 )
 
@@ -2459,7 +2425,6 @@ bool CMatSystemSurface::DrawGetUnicodeCharRenderInfo( wchar_t ch, CharRenderInfo
 	// get the character texture from the cache
 	info.textureId = 0;
 	float *texCoords = NULL;
-#ifdef BYTEMATCH_RETAIL
 	int bColorGlyph = 0;
 	if (!g_FontTextureCache.GetTextureForChar(m_hCurrentFont, info.drawType, ch, &info.textureId, &texCoords, &bColorGlyph))
 	{
@@ -2476,15 +2441,6 @@ bool CMatSystemSurface::DrawGetUnicodeCharRenderInfo( wchar_t ch, CharRenderInfo
 
 	// glyphs are cached with a texel of padding on each side
 	int fontWide = info.abcB + 2;
-#else
-	if (!g_FontTextureCache.GetTextureForChar(m_hCurrentFont, info.drawType, ch, &info.textureId, &texCoords))
-	{
-		info.valid = false;
-		return info.valid;
-	}
-
-	int fontWide = info.abcB;
-#endif
 	if ( bUnderlined )
 	{
 		fontWide += ( info.abcA + info.abcC );
@@ -2501,11 +2457,7 @@ bool CMatSystemSurface::DrawGetUnicodeCharRenderInfo( wchar_t ch, CharRenderInfo
 	// This avoid copying the data in the nonclipped case!!! (X360)
 	info.verts = &m_BatchedCharVerts[ m_nBatchedCharVertCount ];
 	InitVertex( info.verts[0], info.x, info.y, texCoords[0], texCoords[1] );
-#ifdef BYTEMATCH_RETAIL
 	InitVertex( info.verts[1], info.x + fontWide, info.y + info.fontTall + 2, texCoords[2], texCoords[3] );
-#else
-	InitVertex( info.verts[1], info.x + fontWide, info.y + info.fontTall, texCoords[2], texCoords[3] );
-#endif
 
 	info.shouldclip = true;
 
@@ -2583,21 +2535,13 @@ void CMatSystemSurface::DrawPrintText(const wchar_t *text, int iTextLen, FontDra
 	int x = m_pDrawTextPos[0] + m_nTranslateX;
 	int y = m_pDrawTextPos[1] + m_nTranslateY;
 
-#ifdef BYTEMATCH_RETAIL
 	// glyphs are cached with a texel of padding on each side
 	int iTall = GetFontTall(m_hCurrentFont) + 2;
-#else
-	int iTall = GetFontTall(m_hCurrentFont);
-#endif
 	int iLastTexId = -1;
-#ifdef BYTEMATCH_RETAIL
 	int iLastColorGlyph = -1;
-#endif
 
 	int iCount = 0;
-#ifdef BYTEMATCH_RETAIL
 	int bColorGlyph = 0;
-#endif
 	vgui::Vertex_t *pQuads = (vgui::Vertex_t*)stackalloc((2 * iTextLen) * sizeof(vgui::Vertex_t) );
 	bool bUnderlined = FontManager().GetFontUnderlined( m_hCurrentFont );
 
@@ -2624,12 +2568,8 @@ void CMatSystemSurface::DrawPrintText(const wchar_t *text, int iTextLen, FontDra
 		// different to the amount we step ahead once rendered
 		GetCharABCwide(m_hCurrentFont, ch, abcA, abcB, abcC);
 		
-#ifdef BYTEMATCH_RETAIL
 		// glyphs are cached with a texel of padding on each side
 		int textureWide = abcB + 2;
-#else
-		int textureWide = abcB;
-#endif
 		if ( bUnderlined )
 		{
 			textureWide += ( abcA + abcC );
@@ -2638,11 +2578,7 @@ void CMatSystemSurface::DrawPrintText(const wchar_t *text, int iTextLen, FontDra
 #else
 		int abcA,abcB,abcC;
 		GetCharABCwide(m_hCurrentFont, ch, abcA, abcB, abcC);
-#ifdef BYTEMATCH_RETAIL
 		int textureWide = abcB + 2;
-#else
-		int textureWide = abcB;
-#endif
 		if ( bUnderlined )
 		{
 			textureWide += ( abcA + abcC );
@@ -2658,19 +2594,10 @@ void CMatSystemSurface::DrawPrintText(const wchar_t *text, int iTextLen, FontDra
 			// get the character texture from the cache
 			int iTexId = 0;
 			float *texCoords = NULL;
-#ifdef BYTEMATCH_RETAIL
 			if (!g_FontTextureCache.GetTextureForChar(m_hCurrentFont, drawType, ch, &iTexId, &texCoords, &bColorGlyph))
 				continue;
 
 			if (iTexId != iLastTexId || iLastColorGlyph != bColorGlyph)
-#else
-			if (!g_FontTextureCache.GetTextureForChar(m_hCurrentFont, drawType, ch, &iTexId, &texCoords))
-				continue;
-
-			Assert( texCoords );
-
-			if (iTexId != iLastTexId)
-#endif
 			{
 				// FIXME: At the moment, we just draw all the batched up
 				// text when the font changes. We Should batch up per material
@@ -2679,7 +2606,6 @@ void CMatSystemSurface::DrawPrintText(const wchar_t *text, int iTextLen, FontDra
 				{
 					IMaterial *pMaterial = TextureDictionary()->GetTextureMaterial(iLastTexId);
 					InternalSetMaterial( pMaterial );
-#ifdef BYTEMATCH_RETAIL
 					if ( iLastColorGlyph )
 					{
 						// colour glyphs are drawn untinted
@@ -2687,7 +2613,6 @@ void CMatSystemSurface::DrawPrintText(const wchar_t *text, int iTextLen, FontDra
 						DrawQuadArray( iCount, pQuads, color, IsPC() );
 					}
 					else
-#endif
 					{
 						DrawQuadArray( iCount, pQuads, m_DrawTextColor, IsPC() );
 					}
@@ -2695,9 +2620,7 @@ void CMatSystemSurface::DrawPrintText(const wchar_t *text, int iTextLen, FontDra
 				}
 
 				iLastTexId = iTexId;
-#ifdef BYTEMATCH_RETAIL
 				iLastColorGlyph = bColorGlyph;
-#endif
 			}
 
  			vgui::Vertex_t &ul = pQuads[2*iCount];
@@ -2736,14 +2659,12 @@ void CMatSystemSurface::DrawPrintText(const wchar_t *text, int iTextLen, FontDra
 	{
 		IMaterial *pMaterial = TextureDictionary()->GetTextureMaterial(iLastTexId);
 		InternalSetMaterial( pMaterial );
-#ifdef BYTEMATCH_RETAIL
 		if ( bColorGlyph )
 		{
 			unsigned char color[4] = { 255, 255, 255, m_DrawTextColor[3] };
 			DrawQuadArray( iCount, pQuads, color, IsPC() );
 		}
 		else
-#endif
 		{
 			DrawQuadArray( iCount, pQuads, m_DrawTextColor, IsPC() );
 		}
@@ -2828,10 +2749,8 @@ void CMatSystemSurface::OnScreenSizeChanged( int nOldWidth, int nOldHeight )
 	// update the root panel size
 	ipanel()->SetSize(m_pEmbeddedPanel, iNewWidth, iNewHeight);
 
-#ifdef BYTEMATCH_RETAIL
 	// clear font texture cache
 	ResetFontCaches();
-#endif
 
 	// notify every panel
 	VPANEL panel = GetEmbeddedPanel();
@@ -2840,10 +2759,6 @@ void CMatSystemSurface::OnScreenSizeChanged( int nOldWidth, int nOldHeight )
 	// Run a frame of the GUI to notify all subwindows of the message size change
 	ivgui()->RunFrame();
 
-#ifndef BYTEMATCH_RETAIL
-	// clear font texture cache
-	ResetFontCaches();
-#endif
 }
 
 // Causes fonts to get reloaded, etc.
@@ -3273,9 +3188,6 @@ void CMatSystemSurface::InternalSolveTraverse(VPANEL panel)
 {
 	VPanel * RESTRICT vp = (VPanel *)panel;
 
-#ifndef BYTEMATCH_RETAIL
-	tmZone( TELEMETRY_LEVEL1, TMZF_NONE, "%s - %s", __FUNCTION__, vp->GetName() );
-#endif
 #line 3154
 
 	// solve the parent
@@ -3285,12 +3197,8 @@ void CMatSystemSurface::InternalSolveTraverse(VPANEL panel)
 
 	// WARNING: Some of the think functions add/remove children, so make sure we
 	//  explicitly check for children.Count().
-#ifdef BYTEMATCH_RETAIL
 	int nChildCount = children.Count();
 	for ( int i = 0; i < nChildCount; ++i )
-#else
-	for ( int i = 0; i < children.Count(); ++i )
-#endif
 	{
 		VPanel *child = children[ i ];
 		if (child->IsVisible())
@@ -3310,9 +3218,6 @@ void CMatSystemSurface::InternalThinkTraverse(VPANEL panel)
 {
 	VPanel * RESTRICT vp = (VPanel *)panel;
 
-#ifndef BYTEMATCH_RETAIL
-	tmZone( TELEMETRY_LEVEL1, TMZF_NONE, "%s - %s", __FUNCTION__, vp->GetName() );
-#endif
 #line 3188
 
 	// think the parent
@@ -3322,12 +3227,8 @@ void CMatSystemSurface::InternalThinkTraverse(VPANEL panel)
 
 	// WARNING: Some of the think functions add/remove children, so make sure we
 	//  explicitly check for children.Count().
-#ifdef BYTEMATCH_RETAIL
 	int nChildCount = children.Count();
 	for ( int i = 0; i < nChildCount; ++i )
-#else
-	for ( int i = 0; i < children.Count(); ++i )
-#endif
 	{
 		VPanel *child = children[ i ];
 		if ( child->IsVisible() )
@@ -3345,20 +3246,15 @@ void CMatSystemSurface::InternalSchemeSettingsTraverse(VPANEL panel, bool forceA
 {
 	VPanel * RESTRICT vp = (VPanel *)panel;
 
-#ifndef BYTEMATCH_RETAIL
-	tmZone( TELEMETRY_LEVEL1, TMZF_NONE, "%s - %s", __FUNCTION__, vp->GetName() );
-#endif
 #line 3220
 
 	CUtlVector< VPanel * > &children = vp->GetChildren();
 
 	// apply to the children...
-#ifdef BYTEMATCH_RETAIL
+#line 3225
 	int nChildCount = children.Count();
 	for ( int i = 0; i < nChildCount; ++i )
-#else
-	for ( int i = 0; i < children.Count(); ++i )
-#endif
+#line 3230
 	{
 		VPanel *child = children[ i ];
 		if ( forceApplySchemeSettings || child->IsVisible() )
@@ -3378,27 +3274,18 @@ void CMatSystemSurface::SolveTraverse(VPANEL panel, bool forceApplySchemeSetting
 {
 	{
 		VPROF( "InternalSchemeSettingsTraverse" );
-#ifndef BYTEMATCH_RETAIL
-		tmZone( TELEMETRY_LEVEL1, TMZF_NONE, "%s - InternalSchemeSettingsTraverse", __FUNCTION__ );
-#endif
 #line 3250
 		InternalSchemeSettingsTraverse(panel, forceApplySchemeSettings);
 	}
 
 	{
 		VPROF( "InternalThinkTraverse" );
-#ifndef BYTEMATCH_RETAIL
-		tmZone( TELEMETRY_LEVEL1, TMZF_NONE, "%s - InternalThinkTraverse", __FUNCTION__ );
-#endif
 #line 3256
 		InternalThinkTraverse(panel);
 	}
 
 	{
 		VPROF( "InternalSolveTraverse" );
-#ifndef BYTEMATCH_RETAIL
-		tmZone( TELEMETRY_LEVEL1, TMZF_NONE, "%s - InternalSolveTraverse", __FUNCTION__ );
-#endif
 #line 3262
 		InternalSolveTraverse(panel);
 	}
@@ -3703,25 +3590,6 @@ void CMatSystemSurface::End3DPaint()
 	InternalSetMaterial( NULL );
 }
 
-
-#ifndef BYTEMATCH_RETAIL
-//-----------------------------------------------------------------------------
-// skin composition, force drawing
-//-----------------------------------------------------------------------------
-void CMatSystemSurface::BeginSkinCompositionPainting()
-{
-	g_bInDrawing = true;
-}
-
-
-//-----------------------------------------------------------------------------
-// end drawing when finish skin composition
-//-----------------------------------------------------------------------------
-void CMatSystemSurface::EndSkinCompositionPainting()
-{
-	g_bInDrawing = false;
-}
-#endif
 #line 3580
 
 

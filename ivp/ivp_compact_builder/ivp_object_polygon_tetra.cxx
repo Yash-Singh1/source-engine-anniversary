@@ -128,12 +128,7 @@ IVP_Tri_Edge *IVP_Tri_Edge::other_side()
     if(!this->triangle->other_side) return NULL;
     IVP_Tri_Edge *e = &this->triangle->other_side->three_edges[0];
     for(i=2; i>=0; i--){
-#ifdef BYTEMATCH_RETAIL
 	if(e->next->start_point == this->start_point) return e;
-#else
-    // MoeMod : prevent NPE
-	if(e->next && e->next->start_point == this->start_point) return e;
-#endif
 #line 132
 	e++;
     }
@@ -600,9 +595,8 @@ IVP_ERROR_STRING P_Sur_2D::calc_line_representation()
 	break;
     default:
 	td_k0 = td_k1 = 0; // compiler lullaby
-#ifdef BYTEMATCH_RETAIL
 #line 594
-#endif
+#line 595
 	CORE;
     }
     
@@ -809,9 +803,8 @@ IVP_ERROR_STRING P_Sur_2D::calc_triangle_representation()
 	    if(skip_this_point){
 		if(!ab_min_hash.find_min_elem()){
 		    printf("Couldn't find a matching point to baseline!\n");
-#ifdef BYTEMATCH_RETAIL
 #line 802
-#endif
+#line 803
 		    CORE;
 		}
 #ifdef SUR_DEBUG
@@ -839,9 +832,8 @@ IVP_ERROR_STRING P_Sur_2D::calc_triangle_representation()
 	    if(skip_this_point){
 		if(!td_point_line->next){
 		    printf("Couldn't find a matching point to baseline!\n");
-#ifdef BYTEMATCH_RETAIL
 #line 829
-#endif
+#line 830
 		    CORE;
 		}
 #ifdef SUR_DEBUG

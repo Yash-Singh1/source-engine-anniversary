@@ -1192,10 +1192,9 @@ void CAchievementMgr::AwardAchievement( int iAchievementID )
 				m_AchievementsAwarded.AddToTail( iAchievementID );
 			}
 		}
-#ifndef BYTEMATCH_RETAIL
-		m_AchievementsAwarded.AddToTail( iAchievementID );
+#line 1157
 #endif
-#endif
+#line 1158
 	}
 	else if ( IsX360() )
 	{
@@ -1265,10 +1264,8 @@ extern bool IsInCommentaryMode( void );
 //-----------------------------------------------------------------------------
 bool CAchievementMgr::CheckAchievementsEnabled()
 {
-#ifndef BYTEMATCH_RETAIL
-	return true;
-#endif
 
+#line 1231
 	// if PC, Steam must be running and user logged in
 #ifndef DISABLE_STEAM
 	if ( IsPC() && !LoggedIntoSteam() )

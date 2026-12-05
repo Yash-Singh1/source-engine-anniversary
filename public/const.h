@@ -47,11 +47,7 @@
 #endif
 
 // Max decorated map name, with things like workshop/cp_foo.ugc123456
-#ifdef BYTEMATCH_RETAIL
 #define MAX_MAP_NAME				32
-#else
-#define MAX_MAP_NAME				96
-#endif
 #line 51
 
 // Max name used in save files. Needs to be left at 32 for SourceSDK compatibility.
@@ -111,7 +107,7 @@
 // CBaseEntity::m_fFlags
 // PLAYER SPECIFIC FLAGS FIRST BECAUSE WE USE ONLY A FEW BITS OF NETWORK PRECISION
 // This top block is for singleplayer games only....no HL2:DM (which defines HL2_DLL)
-#if !defined( HL2MP ) && ( defined( PORTAL ) || ( defined( HL2_EPISODIC ) && !defined( BYTEMATCH_RETAIL ) ) || defined ( HL2_DLL ) || defined( HL2_LOSTCOAST ) )
+#if !defined( HL2MP ) && ( defined( PORTAL ) || defined ( HL2_DLL ) || defined( HL2_LOSTCOAST ) )
 #define	FL_ONGROUND				(1<<0)	// At rest / on the ground
 #define FL_DUCKING				(1<<1)	// Player flag -- Player is fully crouched
 #define	FL_WATERJUMP			(1<<2)	// player jumping out of water

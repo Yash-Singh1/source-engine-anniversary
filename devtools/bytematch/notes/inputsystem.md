@@ -41,7 +41,7 @@ those bytes are identical. Before: 113/192 (34% of bytes).
 | 0x2d94 | `m_appXKeys`, `m_XDevices`, `m_PrimaryUserId`, raw mouse, `m_hEvent`, XInput/RawInput modules |
 | 0x2f08 | last configuration device handle and major/minor revision, 0x2f18 next device check time, 0x2f1c `m_bConsoleTextMode`, `m_bOnDiscManifestLoaded` |
 
-Fork touch members sit after these under `#ifndef BYTEMATCH_RETAIL`.
+The fork's touch members are gone.
 
 ## Functions
 
@@ -64,7 +64,7 @@ Fork touch members sit after these under `#ifndef BYTEMATCH_RETAIL`.
 | CInputSystem::FindNewDevices | written new | virtual slot 58; every 5 s re-runs InitializeSteamControllers |
 | CInputSystem::SteamControllerSkipVideo | written new | was a stub; polls Steam Input, A/B/X/Y skip, Start/Select escape |
 | CCallbackImpl<32> (4), CCallbackInternal_OnSteamInputConfigurationLoaded (3) | written new | from `STEAM_CALLBACK` (Steamworks `steam_api_internal.h`) |
-| CInputSystem::InitializeJoysticks | edited | returns on Steam Deck unless `-forcejoy` (tier1 `IsSteamDeck`), under `#ifdef BYTEMATCH_RETAIL` because stub_steam has no Steam Input to replace SDL there; "no joysticks" is `DevMsg( 2, ... )` |
+| CInputSystem::InitializeJoysticks | edited | returns on Steam Deck unless `-forcejoy` (tier1 `IsSteamDeck`), which leaves the Deck's controls to Steam Input (stub_steam has none); "no joysticks" is `DevMsg( 2, ... )` |
 | JoystickHotplugAdded/Removed, JoystickAxisMotion, JoystickSDLWatcher, ShutdownJoysticks, SetXDeviceRumble, joy_gamecontroller_config_changed_f | edited | layout; the config callback moved after ShutdownJoysticks (retail function order) |
 | PollJoystick, SearchForDevice, SetJoyXControllerFound, joy_active_changed_f, `__GLOBAL__I_a` (joystick_sdl.o) | identical | |
 | ButtonCode_ButtonCodeToString | edited | Steam Controller codes look up the new `s_pSControllerButtonCodeNames` (one controller's names) |
@@ -93,9 +93,8 @@ member and `-nosteamcontroller`. Functions retail inlines everywhere
 ComputeSampleTick, JoystickButtonPress/Release, MapCocoaVirtualKeyToButtonCode,
 ButtonCode_SKeyToButtonCode...) stay; their out-of-line copies are dead-stripped.
 
-Fork-only: touch input (`touch_sdl.cpp`, members, Init call) and NULL-`SteamInput()`
-guards in SetSteamInputRumble/GetActionOriginForSlotAndCode for stub_steam are
-under `#ifndef BYTEMATCH_RETAIL` (padded).
+The fork's touch input (`touch_sdl.cpp`, members, Init call) and its NULL-`SteamInput()`
+guards in SetSteamInputRumble/GetActionOriginForSlotAndCode for stub_steam are gone.
 
 Shared-header shim: retail's `GameActionSet_t` is GameControls 0,
 VehicleControls 1, MenuControls 2. Until `public/inputsystem/InputEnums.h` has

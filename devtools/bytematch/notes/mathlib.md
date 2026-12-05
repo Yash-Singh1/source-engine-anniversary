@@ -1,7 +1,7 @@
 # mathlib (libtier1.a / libmathlib.a members, depot 223)
 
 Measured with devtools/bytematch/tools/tier1_measure.sh (macos-cc.sh, clang-600.0.57,
-BYTEMATCH_RETAIL, call targets checked) against the retail module that links each member:
+call targets checked) against the retail module that links each member:
 engine.dylib, or hl2 client.dylib (lightdesc, powsse, randsse, ssenoise, rangecheckedvar), hl2
 server.dylib (stringpool), scenefilecache.dylib (lzmaDecoder). "identical" means matched before
 this lane's edits too; "edited" means it matches after a source or header change.

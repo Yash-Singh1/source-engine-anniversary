@@ -68,51 +68,6 @@ extern void glBufferSubDataMaxSize( GLenum target, GLintptr offset, GLsizeiptr s
 
 //===========================================================================//
 
-#ifndef BYTEMATCH_RETAIL
-// Creates an immutable storage for a buffer object
-// https://www.opengl.org/registry/specs/ARB/buffer_storage.txt
-class CPersistentBuffer
-{
-public:
-
-	CPersistentBuffer();
-	~CPersistentBuffer();
-
-	void Init( EGLMBufferType type,uint nSize );
-	void Deinit();
-
-	void InsertFence();
-	void BlockUntilNotBusy();
-
-	void Append( uint nSize );
-
-	inline uint GetBytesRemaining() const { return m_nSize - m_nOffset; }
-	inline uint GetOffset() const { return m_nOffset; }
-	inline void *GetPtr() const { return m_pImmutablePersistentBuf; }
-	inline GLuint GetHandle() const { return m_nHandle; }
-
-private:
-
-	CPersistentBuffer( const CPersistentBuffer & );
-	CPersistentBuffer & operator= (const CPersistentBuffer &);
-
-	uint			m_nSize;
-
-	EGLMBufferType	m_type;
-	GLenum			m_buffGLTarget;			// GL_ARRAY_BUFFER_ARB / GL_ELEMENT_BUFFER_ARB	
-	GLuint			m_nHandle;				// handle of this program in the GL context
-
-	// Holds a pointer to the persistently mapped buffer
-	void*			m_pImmutablePersistentBuf;
-
-	uint			m_nOffset;
-
-#ifdef HAVE_GL_ARB_SYNC
-	GLsync			m_nSyncObj;
-#endif
-};
-#endif
-
 //===============================================================================
 
 #if GL_ENABLE_INDEX_VERIFICATION
@@ -190,10 +145,6 @@ public:
 	void Lock( GLMBuffLockParams *pParams, char **pAddressOut );
 	void Unlock( int nActualSize = -1, const void *pActualData = NULL );
 
-#ifndef BYTEMATCH_RETAIL
-	GLuint GetHandle() const;
-#endif
-		
 	friend class GLMContext;			// only GLMContext can make CGLMBuffer objects
 	friend class GLMTester;	
 	friend struct IDirect3D9;
@@ -233,11 +184,6 @@ public:
 
 	int						m_nPinnedMemoryOfs;
 
-#ifndef BYTEMATCH_RETAIL
-	uint					m_nPersistentBufferStartOffset;
-	bool					m_bUsingPersistentBuffer;
-#endif
-	
 	bool					m_bPseudo;				// true if the m_name is 0, and the backing is plain RAM
 			
 	// in pseudo mode, there is just one RAM buffer that acts as the backing.

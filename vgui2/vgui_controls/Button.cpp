@@ -138,13 +138,11 @@ void Button::SetSelected( bool state )
 		InvalidateLayout(false);
 	}
 
-#ifdef BYTEMATCH_RETAIL
 	if ( state && _buttonFlags.IsFlagSet( ARMED ) )
 	{
 		_buttonFlags.SetFlag( ARMED,  false );
 		InvalidateLayout(false);
 	}
-#endif
 }
 
 void Button::SetBlink( bool state )
@@ -892,17 +890,9 @@ void Button::ApplySettings( KeyValues *inResourceData )
 		SetReleasedSound(sound);
 	}
 
-#ifdef BYTEMATCH_RETAIL
 	_activationType = (ActivationType_t)inResourceData->GetInt( "button_activation_type",
 		VGUI_NOV2024_ONLY( this->IsToggleButton() ? ACTIVATE_ONRELEASED : ACTIVATE_ONPRESSEDANDRELEASED ) VGUI_OCT2024_ONLY( ACTIVATE_ONRELEASED )
 	);
-#else
-	int iButtonActivationType = inResourceData->GetInt( "button_activation_type", -1 );
-	if (iButtonActivationType != -1)
-	{
-		_activationType = (ActivationType_t)iButtonActivationType;
-	}
-#endif
 }
 
 

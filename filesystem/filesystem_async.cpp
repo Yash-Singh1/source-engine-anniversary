@@ -488,11 +488,9 @@ public:
 	{
 		if ( m_pData && m_bFreeMemory )
 		{
-#ifdef BYTEMATCH_RETAIL
+#line 492
 			free( (void*) m_pData );
-#else
-			delete[] (char*)m_pData;
-#endif
+#line 496
 		}
 	}
 
@@ -673,9 +671,9 @@ void CBaseFileSystem::InitAsync()
 		ThreadPoolStartParams_t params;
 		params.iThreadPriority = 0;
 		params.bIOThreads = true;
-#ifdef BYTEMATCH_RETAIL
+#line 677
 		params.nThreadsMax = 4; // Limit count of IO threads to a maximum of 4.
-#endif
+#line 679
 		if ( IsX360() )
 		{
 			// override defaults
@@ -685,21 +683,15 @@ void CBaseFileSystem::InitAsync()
 			params.bUseAffinityTable = true;
 			params.iAffinityTable[0] = XBOX_PROCESSOR_3;
 		}
-#ifdef BYTEMATCH_RETAIL
+#line 689
 		else if( IsPC() )
 		{
 			// override defaults
 			// maximum # of async I/O thread on PC is 2
 			params.nThreads = 1;
 		}
-#else
-		else
-		{
-			params.nThreadsMax = MIN(params.nThreads, 4); // Limit count of IO threads to a maximum of 4.
-			params.nStackSize = 256*1024;
-		}
-#endif
 
+#line 703
 		if ( !m_pThreadPool->Start( params ) )
 		{
 			SafeRelease( m_pThreadPool );

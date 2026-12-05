@@ -29,9 +29,6 @@
 
 typedef uint16 PackFileIndex_t;
 #define PACKFILEINDEX_END 0xffff
-#ifndef BYTEMATCH_RETAIL
-const uint16 packedfileindex_end = 0xffff;
-#endif
 
 #pragma pack(1)
 struct CFilePartDescr
@@ -123,18 +120,9 @@ static int SkipFile( char const * &pData )					// returns highest file index
 	pData += 1 + V_strlen( pData );
 	pData += sizeof( uint32 );
 
-#ifdef BYTEMATCH_RETAIL
 	int nMetaDataSize = *(reinterpret_cast<uint16 const *>( pData ) );
 	pData += sizeof( uint16 );
 	while ( *( ( PackFileIndex_t const *) pData ) != PACKFILEINDEX_END )
-#else
-	// unaligned reads
-	uint16 nMetaDataSize;
-	Q_memcpy( &nMetaDataSize, pData, sizeof( uint16 ) );
-
-	pData += sizeof( uint16 );
-	while ( Q_memcmp( pData, &packedfileindex_end, sizeof( packedfileindex_end ) ) != 0 )
-#endif
 	{
 		int nIdx = reinterpret_cast<CFilePartDescr const *>(pData)->m_nFileNumber;
 
@@ -482,19 +470,11 @@ CPackedStore::~CPackedStore( void )
 	}
 
 	// Free the FindFirst cache data
-#ifdef BYTEMATCH_RETAIL
 	m_directoryList.PurgeAndDeleteElements();
-#else
-	m_directoryList.PurgeAndDeleteElementsArray();
-#endif
 
 	FOR_EACH_MAP( m_dirContents, i )
 	{
-#ifdef BYTEMATCH_RETAIL
 		m_dirContents[i]->PurgeAndDeleteElements();
-#else
-		m_dirContents[i]->PurgeAndDeleteElementsArray();
-#endif
 		delete m_dirContents[i];
 	}
 }
@@ -519,11 +499,7 @@ void SplitFileComponents( char const *pFileName, char *pDirOut, char *pBaseOut, 
 
 	if ( !pDirOut[0] )
 		strcpy( pDirOut, " " );								// blank dir name
-#ifdef BYTEMATCH_RETAIL
 	V_strcpy( pBaseOut, V_UnqualifiedFileName( pFileName ) );
-#else
-	V_strncpy( pBaseOut, V_UnqualifiedFileName( pFileName ), MAX_PATH );
-#endif
 	char *pDot = strrchr( pBaseOut, '.' );
 	if ( pDot )
 	{
@@ -903,14 +879,7 @@ bool CPackedStoreReadCache::ReadCacheLine( FileHandleTracker_t &fHandle, CachedV
 	m_pFileSystem->Seek( fHandle.m_hFileHandle, fHandle.m_nCurOfs, FILESYSTEM_SEEK_HEAD );
 #endif
 	Assert( cachedVPKRead.m_hMD5RequestHandle == 0 );
-#ifdef BYTEMATCH_RETAIL
 	cachedVPKRead.m_hMD5RequestHandle = m_pFileTracker->SubmitThreadedMD5Request( cachedVPKRead.m_pubBuffer, cachedVPKRead.m_cubBuffer, m_pPackedStore->m_PackFileID, cachedVPKRead.m_nPackFileNumber, cachedVPKRead.m_nFileFraction );
-#else
-	if ( m_pFileTracker ) // file tracker doesn't exist in the VPK command line tool
-	{
-		cachedVPKRead.m_hMD5RequestHandle = m_pFileTracker->SubmitThreadedMD5Request( cachedVPKRead.m_pubBuffer, cachedVPKRead.m_cubBuffer, m_pPackedStore->m_PackFileID, cachedVPKRead.m_nPackFileNumber, cachedVPKRead.m_nFileFraction );
-	}
-#endif
 #line 910
 	return cachedVPKRead.m_cubBuffer > 0;
 }

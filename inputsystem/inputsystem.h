@@ -44,10 +44,6 @@
 
 #include "steam/steam_api.h"
 
-#ifndef BYTEMATCH_RETAIL
-#define TOUCH_FINGER_MAX_COUNT 10
-#endif
-
 //-----------------------------------------------------------------------------
 // Implementation of the input system
 //-----------------------------------------------------------------------------
@@ -105,9 +101,6 @@ public:
 	virtual void *GetHapticsInterfaceAddress() const { return NULL;}	
 #endif
 	bool GetRawMouseAccumulators( int& accumX, int& accumY );
-#ifndef BYTEMATCH_RETAIL
-	bool GetTouchAccumulators( int fingerId, float &dx, float &dy );
-#endif
 
 	virtual void SetConsoleTextMode( bool bConsoleTextMode );
 
@@ -275,14 +268,6 @@ public:
 	// Record button state and post the event
 	void JoystickButtonEvent( ButtonCode_t button, int sample );
 
-#ifndef BYTEMATCH_RETAIL
-	// Init touch
-	void InitializeTouch( void );
-	
-	// Shut down touch	
-	void ShutdownTouch( void );
-#endif
-
 #if defined( WIN32 ) && !defined ( _X360 )
 	// NVNT attaches window to novint devices
 	void AttachWindowToNovintDevices( void * hWnd );
@@ -372,10 +357,6 @@ public:
 	void JoystickButtonPress( int joystickId, int button ); // button is a SDL_CONTROLLER_BUTTON;
 	void JoystickButtonRelease( int joystickId, int button ); // same as above.
 	void JoystickAxisMotion( int joystickId, int axis, int value );
-
-#ifndef BYTEMATCH_RETAIL
-	void FingerEvent( int eventType, int fingerId, float x, float y, float dx, float dy );	
-#endif
 
 #if defined( USE_SDL )
 	void PollInputState_Platform();
@@ -483,10 +464,6 @@ public:
 	bool m_bConsoleTextMode;
 	bool m_bOnDiscManifestLoaded;
 
-#ifndef BYTEMATCH_RETAIL
-	bool m_bTouchInitialized;
-	float m_touchAccumX[TOUCH_FINGER_MAX_COUNT], m_touchAccumY[TOUCH_FINGER_MAX_COUNT];
-#endif
 };
 
 #endif // INPUTSYSTEM_H

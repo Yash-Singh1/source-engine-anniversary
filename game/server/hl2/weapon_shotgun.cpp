@@ -610,10 +610,6 @@ void CWeaponShotgun::ItemPostFrame( void )
 		return;
 	}
 	
-#ifndef BYTEMATCH_RETAIL
-	if ( !m_bLowered )
-	{
-#endif
 	// Shotgun uses same timing and ammo for secondary attack
 	if ((m_bDelayedFire2 || pOwner->m_nButtons & IN_ATTACK2)&&(m_flNextPrimaryAttack <= gpGlobals->curtime))
 	{
@@ -685,9 +681,6 @@ void CWeaponShotgun::ItemPostFrame( void )
 			PrimaryAttack();
 		}
 	}
-#ifndef BYTEMATCH_RETAIL
-	}
-#endif
 
 	if ( pOwner->m_nButtons & IN_RELOAD && UsesClipsForAmmo1() && !m_bInReload ) 
 	{

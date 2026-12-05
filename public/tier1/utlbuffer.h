@@ -134,11 +134,6 @@ public:
 	// This one isn't actually defined so that we catch contructors that are trying to pass a bool in as the third param.
 	CUtlBuffer( const void *pBuffer, int size, bool crap ) = delete;
 
-#ifndef BYTEMATCH_RETAIL
-	CUtlBuffer( const CUtlBuffer& );
-	CUtlBuffer& operator= ( const CUtlBuffer& );
-#endif
-
 	unsigned char	GetFlags() const;
 
 	// NOTE: This will assert if you attempt to recast it in a way that

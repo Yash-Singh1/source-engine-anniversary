@@ -597,11 +597,9 @@ void CPhysicsObject::SetMass( float mass )
 	}
 
 	Assert( mass > 0 );
-#ifndef BYTEMATCH_RETAIL
-	mass = clamp( mass, 1.f, VPHYSICS_MAX_MASS );
-#else
+#line 603
 	mass = clamp( mass, 0, VPHYSICS_MAX_MASS ); // NOTE: Allow zero procedurally, but not by initialization
-#endif
+#line 605
 	m_pObject->change_mass( mass );
 	SetVolume( m_volume );
 	RecomputeDragBases();
@@ -1045,12 +1043,10 @@ void CPhysicsObject::SetVelocityInstantaneous( const Vector *velocity, const Ang
 		return;
 	IVP_Core *core = m_pObject->get_core();
 
-#ifndef BYTEMATCH_RETAIL
-	WakeNow();
-#else
+#line 1051
 	Wake();
-#endif
 
+#line 1054
 	if ( velocity )
 	{
 		ConvertPositionToIVP( *velocity, core->speed );
@@ -1409,19 +1405,15 @@ void CPhysicsObject::RemoveHinged()
 void CPhysicsObject::OutputDebugInfo() const
 {
 	Msg("-----------------\nObject: %s\n", m_pObject->get_name());
-#ifndef BYTEMATCH_RETAIL
-	Msg("Mass: %.3e (inv %.3e)\n", GetMass(), GetInvMass() );
-#else
+#line 1415
 	Msg("Mass: %.1f (inv %.3f)\n", GetMass(), GetInvMass() );
-#endif
+#line 1417
 	Vector inertia = GetInertia();
 	Vector invInertia = GetInvInertia();
-#ifndef BYTEMATCH_RETAIL
-	Msg("Inertia: %.3e, %.3e, %.3e (inv %.3e, %.3e, %.3e)\n", inertia.x, inertia.y, inertia.z, invInertia.x, invInertia.y, invInertia.z );
-#else
+#line 1422
 	Msg("Inertia: %.2f, %.2f, %.2f (inv %.3f, %.3f, %.3f)\n", inertia.x, inertia.y, inertia.z, invInertia.x, invInertia.y, invInertia.z );
-#endif
 
+#line 1425
 	Vector speed, angSpeed;
 	GetVelocity( &speed, &angSpeed );
 	Msg("Velocity: %.2f, %.2f, %.2f \n", speed.x, speed.y, speed.z );
@@ -1429,12 +1421,10 @@ void CPhysicsObject::OutputDebugInfo() const
 
 	float damp, angDamp;
 	GetDamping( &damp, &angDamp );
-#ifndef BYTEMATCH_RETAIL
-	Msg("Damping %.3e linear, %.3e angular\n", damp, angDamp );
-#else
+#line 1435
 	Msg("Damping %.2f linear, %.2f angular\n", damp, angDamp );
-#endif
 
+#line 1438
 	Msg("Linear Drag: %.2f, %.2f, %.2f (factor %.2f)\n", m_dragBasis.x, m_dragBasis.y, m_dragBasis.z, m_dragCoefficient );
 	Msg("Angular Drag: %.2f, %.2f, %.2f (factor %.2f)\n", m_angDragBasis.x, m_angDragBasis.y, m_angDragBasis.z, m_angDragCoefficient );
 
@@ -1522,14 +1512,11 @@ static void InitObjectTemplate( IVP_Template_Real_Object &objectTemplate, int ma
 	if ( inertia <= 0 )
 		inertia = 1.0;
 
-#ifndef BYTEMATCH_RETAIL
-	if ( inertia > 1e14f )
-		inertia = 1e14f;
-#else
+#line 1529
 	if ( inertia > 1e18f )
 		inertia = 1e18f;
-#endif
 
+#line 1533
 	objectTemplate.rot_inertia.set(inertia, inertia, inertia);
 	objectTemplate.rot_speed_damp_factor.set(pParams->rotdamping, pParams->rotdamping, pParams->rotdamping);
 	objectTemplate.speed_damp_factor = pParams->damping;
@@ -1884,25 +1871,6 @@ void CPhysicsObject::InitFromTemplate( CPhysicsEnvironment *pEnvironment, void *
 		EnableCollisions( true );
 	}
 
-#ifndef BYTEMATCH_RETAIL
-	m_asleepSinceCreation = objectTemplate.asleepSinceCreation;
-
-	if ( objectTemplate.velocity.LengthSqr() != 0 || objectTemplate.angVelocity.LengthSqr() != 0 )
-	{
-		// will wake up the object
-		SetVelocityInstantaneous( &objectTemplate.velocity, &objectTemplate.angVelocity );
-	}
-	else if( !objectTemplate.isAsleep )
-	{
-		Assert( !objectTemplate.isStatic );
-		WakeNow();
-	}
-
-	if( objectTemplate.isAsleep )
-	{
-		Sleep();
-	}
-#else
 	// will wake up the object
 	if ( objectTemplate.velocity.LengthSqr() != 0 || objectTemplate.angVelocity.LengthSqr() != 0 )
 	{
@@ -1919,7 +1887,6 @@ void CPhysicsObject::InitFromTemplate( CPhysicsEnvironment *pEnvironment, void *
 		Assert( !objectTemplate.isStatic );
 		Wake();
 	}
-#endif
 
 	if ( objectTemplate.hingeAxis )
 	{
@@ -1955,7 +1922,6 @@ bool RestorePhysicsObject( const physrestoreparams_t &params, CPhysicsObject **p
 	vphysics_save_cphysicsobject_t objectTemplate;
 	memset( &objectTemplate, 0, sizeof(objectTemplate) );
 	params.pRestore->ReadAll( &objectTemplate );
-#ifdef BYTEMATCH_RETAIL
 	// a non-finite position is moved to the world's edge and put to sleep; non-finite angles are cleared
 	for ( int i = 0; i < 3; i++ )
 	{
@@ -1969,10 +1935,6 @@ bool RestorePhysicsObject( const physrestoreparams_t &params, CPhysicsObject **p
 			objectTemplate.angles[i] = 0;
 		}
 	}
-#else
-	Assert(objectTemplate.origin.IsValid());
-	Assert(objectTemplate.angles.IsValid());
-#endif
 #line 1960
 	objectTemplate.pCollide = params.pCollisionModel;
 	objectTemplate.pName = params.pName;

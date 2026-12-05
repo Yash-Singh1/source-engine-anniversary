@@ -10,11 +10,9 @@ __LINE__-using macro), groups consecutive pairs with the same offset, and
 writes `#line` directives at the start of the first function of each group;
 existing `#line` directives inside a group get the group's offset too.
 
-Lines are counted with BYTEMATCH_RETAIL defined (`#ifdef BYTEMATCH_RETAIL`
-blocks active, `#ifndef` blocks inactive); other conditionals are assumed not
-to contain `#line`. Re-measure each edited file: code between two pieces of
-evidence takes the earlier group's offset up to the function that holds the
-next piece.
+Conditionals are assumed not to contain `#line`. Re-measure each edited file:
+code between two pieces of evidence takes the earlier group's offset up to the
+function that holds the next piece.
 
 usage: linefix.py REPORT.json [...] [--file SRC ...] [--apply]
 """
@@ -26,34 +24,12 @@ MACRO = re.compile(r"\b(VPROF\w*|tmZone\w*|TM_ZONE\w*|tmEnter|tmMessage|TM_MESSA
                    r"Assert\w*|Verify\w*|Warning|COMPILE_TIME_ASSERT|DBG_\w+|ETW\w+|CETWScope|Error)\s*\(")
 
 def effective_lines(lines):
-    """Physical index -> effective line number, as the preprocessor numbers them in retail mode."""
+    """Physical index -> effective line number, as the preprocessor numbers them."""
     eff, n = [], 1
-    stack = []  # True when the enclosing block is active
     for raw in lines:
-        s = raw.strip()
-        active = all(stack)
-        m = re.match(r"#\s*(ifdef|ifndef|if|elif|else|endif)\b(.*)", s)
         eff.append(n)
-        if m:
-            kw, rest = m.group(1), m.group(2).strip()
-            if kw in ("ifdef", "ifndef", "if"):
-                val = True
-                cond = re.sub(r"\s+", "", rest)
-                if kw == "ifndef" and rest == "BYTEMATCH_RETAIL" or cond in ("!defined(BYTEMATCH_RETAIL)", "!defined BYTEMATCH_RETAIL"):
-                    val = False
-                stack.append(val)
-            elif kw in ("else", "elif"):
-                if stack:
-                    stack[-1] = not stack[-1] if kw == "else" else stack[-1]
-            elif kw == "endif" and stack:
-                stack.pop()
-            n += 1
-            continue
-        m = re.match(r"#\s*line\s+(\d+)", s)
-        if m and active:
-            n = int(m.group(1))
-            continue
-        n += 1
+        m = re.match(r"#\s*line\s+(\d+)", raw.strip())
+        n = int(m.group(1)) if m else n + 1
     return eff
 
 

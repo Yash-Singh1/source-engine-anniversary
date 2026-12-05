@@ -522,7 +522,7 @@ inline unsigned _rotr(unsigned x, unsigned n) {
 }
 #endif
 
-#if defined( BYTEMATCH_RETAIL ) && !defined( _WIN32 )
+#if !defined( _WIN32 )
 // SDK 2013's bit-at-a-time CSaveRestoreSegment::_rotr, which retail inlines into HashString
 inline unsigned SaveRestoreRotr( unsigned val, int shift )
 {

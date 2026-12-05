@@ -58,10 +58,8 @@ public:
 
 protected:
 
-#if !defined( GAME_DLL ) || defined( BYTEMATCH_RETAIL )
 	bool			m_bLowered;			// Whether the viewmodel is raised or lowered
 	float			m_flRaiseTime;		// If lowered, the time we should raise the viewmodel
-#endif
 	float			m_flHolsterTime;	// When the weapon was holstered
 };
 

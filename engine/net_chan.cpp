@@ -118,13 +118,6 @@ void CNetChan::Clear()
 		}
 	}
 
-#ifndef BYTEMATCH_RETAIL
-	if ( m_bProcessingMessages )
-	{
-		// ProcessMessages() needs to know we just nuked the receive list from under it or bad things ensue.
-		m_bClearedDuringProcessing = true;
-	}
-#endif
 #line 121
 
 	Reset();
@@ -168,10 +161,6 @@ void CNetChan::CompressFragments()
 
 		if ( data->buffer )	
 		{
-#ifndef BYTEMATCH_RETAIL
-			CFastTimer compressTimer;
-			compressTimer.Start();
-#endif
 #line 163
 
 			// fragments data is in memory
@@ -181,13 +170,7 @@ void CNetChan::CompressFragments()
 			if ( COM_BufferToBufferCompress_Snappy( compressedData, &compressedSize, data->buffer, data->bytes ) &&
 				( compressedSize < data->bytes ) )
 			{
-#ifdef BYTEMATCH_RETAIL
 				DevMsg("Compressing fragments (%d -> %d bytes)\n", data->bytes, compressedSize );
-#else
-				compressTimer.End(); 
-				DevMsg("Compressing fragments (%d -> %d bytes): %.2fms\n",
-						data->bytes, compressedSize, compressTimer.GetDuration().GetMillisecondsF() );
-#endif
 #line 174
 
 				// copy compressed data but dont reallocate memory
@@ -431,9 +414,6 @@ CNetChan::CNetChan()
 	m_nMaxRoutablePayloadSize = MAX_ROUTABLE_PAYLOAD;
 	m_bProcessingMessages = false;
 	m_bShouldDelete = false;
-#ifndef BYTEMATCH_RETAIL
-	m_bClearedDuringProcessing = false;
-#endif
 #line 416
 	m_bStreamContainsChallenge = false;
 	m_Socket = -1; // invalid
@@ -450,11 +430,7 @@ CNetChan::CNetChan()
 	m_StreamUnreliable.SetDebugName( "netchan_t::unreliabledata" );
 	m_StreamReliable.SetDebugName( "netchan_t::reliabledata" );
 
-#ifdef BYTEMATCH_RETAIL
 	m_Rate		= 10000;
-#else
-	m_Rate		= DEFAULT_RATE;
-#endif
 #line 432
 	m_Timeout	= SIGNON_TIME_OUT;
 
@@ -542,11 +518,7 @@ void CNetChan::Setup(int sock, netadr_t *adr, const char * name, INetChannelHand
 
 	SetMaxBufferSize( true, NET_MAX_PAYLOAD );
 
-#ifdef BYTEMATCH_RETAIL
 	m_Rate		= 10000;
-#else
-	m_Rate		= DEFAULT_RATE;
-#endif
 #line 519
 	m_Timeout	= SIGNON_TIME_OUT;
 
@@ -817,13 +789,7 @@ void CNetChan::FlowNewPacket(int flow, int seqnr, int acknr, int nChoked, int nD
 		// a malformed client packet pushing "seqnr" by 1,000,000 can cause this
 		// loop to watchdog.
 		//
-#ifdef BYTEMATCH_RETAIL
 		for ( int i = pflow->currentindex + 1; i <= seqnr; i++ )
-#else
-		for ( int i = pflow->currentindex + 1, numPacketFramesOverflow = 0;
-			( i <= seqnr ) && ( numPacketFramesOverflow < NET_FRAMES_BACKUP );
-			++ i, ++ numPacketFramesOverflow )
-#endif
 #line 789
 		{
 			int nBackTrack = seqnr - i;
@@ -1407,19 +1373,12 @@ bool CNetChan::ReadSubChannelData( bf_read &buf, int stream  )
 		{
 			// last transmission was aborted, free data
 			delete [] data->buffer;
-#ifdef BYTEMATCH_RETAIL
 			ConDMsg( "Fragment transmission aborted at %i/%i.\n", data->ackedFragments, data->numFragments );
-#else
-			data->buffer = NULL;
-			ConDMsg( "Fragment transmission aborted at %i/%i from %s.\n", data->ackedFragments, data->numFragments, GetAddress() );
-#endif
 #line 1362
 		}
 
 		data->bits = data->bytes * 8;
-#ifdef BYTEMATCH_RETAIL
 		data->buffer = new char[PAD_NUMBER(data->bytes, 4)];
-#endif
 #line 1365
 		data->asTCP = false;
 		data->numFragments = BYTES2FRAGMENTS(data->bytes);
@@ -1432,17 +1391,6 @@ bool CNetChan::ReadSubChannelData( bf_read &buf, int stream  )
 			length = numFragments * FRAGMENT_SIZE;
 		}
 
-#ifndef BYTEMATCH_RETAIL
-		if ( data->bytes > MAX_FILE_SIZE )
-		{
-			// This can happen with the compressed path above, which uses VarInt32 rather than MAX_FILE_SIZE_BITS
-			Warning( "Net message exceeds max size (%u / %u)\n", MAX_FILE_SIZE, data->bytes );
-			// Subsequent packets for this transfer will treated as invalid since we never setup a buffer.
-			return false;
-		}
-
-		data->buffer = new char[PAD_NUMBER(data->bytes, 4)];
-#endif
 #line 1385
 	}
 	else
@@ -1463,17 +1411,6 @@ bool CNetChan::ReadSubChannelData( bf_read &buf, int stream  )
 		if ( rest < FRAGMENT_SIZE )
 			length -= rest;
 	}
-#ifndef BYTEMATCH_RETAIL
-	else if ( ( startFragment + numFragments ) > data->numFragments )
-	{
-		// a malicious client can send a fragment beyond what was arranged in fragment#0 header
-		// old code will overrun the allocated buffer and likely cause a server crash
-		// it could also cause a client memory overrun because the offset can be anywhere from 0 to 16MB range
-		// drop the packet and wait for client to retry
-		ConDMsg( "Received fragment chunk out of bounds: %i+%i>%i from %s\n", startFragment, numFragments, data->numFragments, GetAddress() );
-		return false;
-	}
-#endif
 #line 1413
 
 	Assert ( (offset + length) <= data->bytes );
@@ -2013,14 +1950,6 @@ bool CNetChan::ProcessMessages( bf_read &buf  )
 				return false;
 			}
 
-#ifndef BYTEMATCH_RETAIL
-			if ( m_bClearedDuringProcessing )
-			{
-				// Clear() was called during processing, our buffer is no longer valid
-				m_bClearedDuringProcessing = false;
-				return false;
-			}
-#endif
 #line 1951
 
 			if ( !bRet )
@@ -2157,81 +2086,8 @@ bool CNetChan::TestUpload( const char *filename )
 
 #endif // STAGING_ONLY
 
-#ifndef BYTEMATCH_RETAIL
-bool CNetChan::HandleUpload( dataFragments_t *data, INetChannelHandler *MessageHandler )
-{
-	const char *szErrorStr = NULL;
-	static ConVar *s_pAllowUpload = g_pCVar->FindVar( "sv_allowupload" );
-
-	if ( !s_pAllowUpload || !s_pAllowUpload->GetBool() )
-	{
-		szErrorStr = "ignored. File uploads are disabled!";
-	}
-	else
-	{
-		// Make sure that this file is not being written to a location above the current directory, isn't in 
-		// writing to any locations we don't want, isn't an unsupported 
-		if ( !CNetChan::IsValidFileForTransfer( data->filename ) )
-		{
-			szErrorStr = "has invalid path or extension!";
-		}
-		else
-		{
-			// There's a special write path for this stuff
-			const char *pszPathID = "download";
-
-			// we received a file, write it to disk and notify host
-			if ( g_pFileSystem->FileExists( data->filename, pszPathID ) )
-			{
-				szErrorStr = "already exists!";
-			}
-			else
-			{
-				// Make sure path exists
-				char szParentDir[ MAX_PATH ];
-				if ( !V_ExtractFilePath( data->filename, szParentDir, sizeof( szParentDir ) ) )
-					szParentDir[0] = '\0';
-
-				g_pFileSystem->CreateDirHierarchy( szParentDir, pszPathID );
-
-				// Open new file for write binary.
-				data->file = g_pFileSystem->Open( data->filename, "wb", pszPathID );
-
-				if ( FILESYSTEM_INVALID_HANDLE == data->file )
-				{
-					szErrorStr = "failed to write!";
-				}
-				else
-				{
-					g_pFileSystem->Write( data->buffer, data->bytes, data->file );
-					g_pFileSystem->Close( data->file );
-
-					if ( net_showfragments.GetInt() == 2 )
-					{
-						DevMsg( "FileReceived: %s, %i bytes (ID %i)\n", data->filename, data->bytes, data->transferID );
-					}
-
-					if ( MessageHandler )
-					{
-						MessageHandler->FileReceived( data->filename, data->transferID );
-					}
-				}
-			}
-		}
-
-	}
-
-	if ( szErrorStr )
-	{
-		ConMsg( "Download file '%s' %s\n", data->filename, szErrorStr );
-	}
-
-	return true;
-}
-#endif
 #line 2086
 
-#ifdef BYTEMATCH_RETAIL
 bool CNetChan::CheckReceivingList(int nList)
 {
 	dataFragments_t * data = &m_ReceiveList[nList]; // get list
@@ -2340,58 +2196,6 @@ bool CNetChan::CheckReceivingList(int nList)
 
 	return true;
 }
-#else
-bool CNetChan::CheckReceivingList(int nList)
-{
-	dataFragments_t * data = &m_ReceiveList[nList]; // get list
-	
-	if ( data->buffer == NULL )
-		return true;
-
-	if ( data->ackedFragments < data->numFragments )
-		return true;
-
-	if ( data->ackedFragments > data->numFragments )
-	{
-		ConMsg( "Receiving failed: too many fragments %i/%i from %s\n", data->ackedFragments, data->numFragments, GetAddress() );
-		return false;
-	}
-
-	// Got all fragments.
-
-	if ( net_showfragments.GetBool() )
-		ConMsg("Receiving complete: %i fragments, %i bytes\n", data->numFragments, data->bytes );
-
-	if ( data->isCompressed )
-	{
-		UncompressFragments( data );
-	}
-
-	if ( !data->filename[0] )
-	{
-		bf_read buffer( data->buffer, data->bytes );
-
-		if ( !ProcessMessages( buffer ) ) // parse net message
-		{
-			return false; // stop reading any further
-		}
-	}
-	else
-	{
-		HandleUpload( data, m_MessageHandler );
-	}
-
-	// clear receiveList
-	if ( data->buffer )
-	{
-		delete [] data->buffer; 
-		data->buffer = NULL;
-	}
-
-	return true;
-
-}
-#endif
 #line 2195
 
 int CNetChan::ProcessPacketHeader( netpacket_t * packet )
@@ -3292,7 +3096,6 @@ int CNetChan::IncrementSplitPacketSequence()
 	return ++m_nSplitPacketSequence;
 }
 
-#ifdef BYTEMATCH_RETAIL
 bool CNetChan::IsValidFileForTransfer( const char *pszFilename )
 {
 	if ( !pszFilename || !pszFilename[ 0 ] )
@@ -3360,106 +3163,5 @@ bool CNetChan::IsValidFileForTransfer( const char *pszFilename )
 
 	return true;
 }
-#else
-bool CNetChan::IsValidFileForTransfer( const char *pszFilename )
-{
-	if ( !pszFilename || !pszFilename[ 0 ] )
-		return false;
-
-	// No absolute paths or weaseling up the tree with ".." allowed.
-	if ( !COM_IsValidPath( pszFilename ) || V_IsAbsolutePath( pszFilename ) )
-		return false;
-
-	int len = V_strlen( pszFilename );
-	if ( len >= MAX_PATH )
-		return false;
-
-	char szTemp[ MAX_PATH ];
-	V_strcpy_safe( szTemp, pszFilename );
-
-	// Convert so we've got all forward slashes in the path.
-	V_FixSlashes( szTemp, '/' );
-	V_FixDoubleSlashes( szTemp );
-	if ( szTemp[ len - 1 ] == '/' )
-		return false;
-
-	int slash_count = 0;
-	for ( const char *psz = szTemp; *psz; psz++ )
-	{
-		if ( *psz == '/' )
-			slash_count++;
-	}
-	// Really no reason to have deeper directory than this?
-	if ( slash_count >= 32 )
-		return false;
-
-	// Don't allow filenames with unicode whitespace in them.
-	if ( Q_RemoveAllEvilCharacters( szTemp ) )
-		return false;
-
-	if ( V_stristr( szTemp, "lua/" ) ||
-	     V_stristr( szTemp, "gamemodes/" ) ||
-	     V_stristr( szTemp, "addons/" ) ||
-	     V_stristr( szTemp, "~/" ) ||
-	     // V_stristr( szTemp, "//" ) || 		// Don't allow '//'. TODO: Is this check ok?
-	     V_stristr( szTemp, "./././" ) ||	// Don't allow folks to make crazy long paths with ././././ stuff.
-	     V_stristr( szTemp, "   " ) ||		// Don't allow multiple spaces or tab (was being used for an exploit).
-	     V_stristr( szTemp, "\t" ) )
-	{
-		return false;
-	}
-
-	// If .exe or .EXE or these other strings exist _anywhere_ in the filename, reject it.
-	if ( V_stristr( szTemp, ".cfg" ) ||
-	     V_stristr( szTemp, ".lst" ) ||
-	     V_stristr( szTemp, ".exe" ) ||
-	     V_stristr( szTemp, ".vbs" ) ||
-	     V_stristr( szTemp, ".com" ) ||
-	     V_stristr( szTemp, ".bat" ) ||
-	     V_stristr( szTemp, ".cmd" ) ||
-	     V_stristr( szTemp, ".dll" ) ||
-	     V_stristr( szTemp, ".so" ) ||
-	     V_stristr( szTemp, ".dylib" ) ||
-	     V_stristr( szTemp, ".ini" ) ||
-	     V_stristr( szTemp, ".log" ) ||
-	     V_stristr( szTemp, ".lua" ) ||
-	     V_stristr( szTemp, ".vdf" ) ||
-	     V_stristr( szTemp, ".smx" ) ||
-	     V_stristr( szTemp, ".gcf" ) ||
-	     V_stristr( szTemp, ".lmp" ) ||
-	     V_stristr( szTemp, ".sys" ) )
-	{
-		return false;
-	}
-
-	// Search for the first . in the base filename, and bail if not found.
-	// We don't want people passing in things like 'cfg/.wp.so'...
-	const char *basename = strrchr( szTemp, '/' );
-	if ( !basename )
-		basename = szTemp;
-	const char *extension = strchr( basename, '.' );
-	if ( !extension )
-		return false;
-
-	// If the extension is not exactly 3 or 4 characters, bail.
-	int extension_len = V_strlen( extension );
-	if ( ( extension_len != 3 ) &&
-	     ( extension_len != 4 ) &&
-	     V_stricmp( extension, ".bsp.bz2" ) &&
-	     V_stricmp( extension, ".xbox.vtx" ) &&
-	     V_stricmp( extension, ".dx80.vtx" ) &&
-	     V_stricmp( extension, ".dx90.vtx" ) &&
-	     V_stricmp( extension, ".sw.vtx" ) )
-	{
-		return false;
-	}
-
-	// If there are any spaces in the extension, bail. (Windows exploit).
-	if ( strchr( extension, ' ' ) )
-		return false;
-
-	return true;
-}
-#endif
 #line 3161
 

@@ -188,9 +188,7 @@ void CPhysicsMotionController::do_simulation_controller(IVP_Event_Sim *event,IVP
 				}
 				break;
 			}
-#ifdef BYTEMATCH_RETAIL
 			pCore->apply_velocity_limit();
-#endif
 		}
 	}
 }

@@ -162,7 +162,6 @@ public:
 
 		SetPaintBackgroundEnabled( false );
 
-#ifdef BYTEMATCH_RETAIL
 		// the image has the same name as the config file
 		char szMaterial[ MAX_PATH ];
 		if ( ModInfo().IsHL2Complete() && pszOverrideMod && V_strlen( pszOverrideMod ) > 0 )
@@ -179,7 +178,6 @@ public:
 			*ext = 0;
 		}
 		m_pLevelPic->SetImage( szMaterial );
-#endif
 
 		KeyValues *pKeys = NULL;
 		if ( GameUI().IsConsoleUI() )
@@ -187,21 +185,6 @@ public:
 			pKeys = BasePanel()->GetConsoleControlSettings()->FindKey( "NewGameChapterPanel.res" );
 		}
 		LoadControlSettings( "Resource/NewGameChapterPanel.res", NULL, pKeys );
-
-#ifndef BYTEMATCH_RETAIL
-		// the image has the same name as the config file
-		char szMaterial[MAX_PATH];
-		if ( ModInfo().IsHL2Complete() && pszOverrideMod && V_strlen( pszOverrideMod ) > 0 )
-			Q_snprintf( szMaterial, sizeof(szMaterial), "vgui/%s/chapters/%s", pszOverrideMod, chapterConfigFile );
-		else
-			Q_snprintf(szMaterial, sizeof(szMaterial), "chapters/%s", chapterConfigFile);
-		char* ext = strstr(szMaterial, ".");
-		if (ext)
-		{
-			*ext = 0;
-		}
-		m_pLevelPic->SetImage(szMaterial);
-#endif
 
 		int px, py;
 		m_pLevelPicBorder->GetPos( px, py );

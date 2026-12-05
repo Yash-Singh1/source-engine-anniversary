@@ -343,11 +343,8 @@ private:
 	int			m_iMachineGunRefAttachment;
 	int			m_iAttachmentTroopDeploy;
 	int			m_iAttachmentDeployStart;
-#ifndef BYTEMATCH_RETAIL
-	int 			m_poseWeapon_Pitch;
-	int 			m_poseWeapon_Yaw;
-#endif
 
+#line 351
 	// Sounds
 	CSoundPatch		*m_pCannonSound;
 	CSoundPatch		*m_pRotorOnGroundSound;
@@ -367,12 +364,10 @@ protected:
 	// Should the dropship end up having inheritors, their activate may
 	// stomp these numbers, in which case you should make these ordinary members
 	// again.
-#ifdef BYTEMATCH_RETAIL
+#line 371
 	static int m_poseBody_Accel, m_poseBody_Sway, m_poseCargo_Body_Accel, m_poseCargo_Body_Sway, 
 		m_poseWeapon_Pitch, m_poseWeapon_Yaw;
-#else
-	static int m_poseBody_Accel, m_poseBody_Sway, m_poseCargo_Body_Accel, m_poseCargo_Body_Sway;
-#endif
+#line 376
 	static bool m_sbStaticPoseParamsLoaded;
 	virtual void	PopulatePoseParameters( void );
 };
@@ -383,11 +378,11 @@ int CNPC_CombineDropship::m_poseBody_Accel = 0;
 int CNPC_CombineDropship::m_poseBody_Sway = 0;
 int CNPC_CombineDropship::m_poseCargo_Body_Accel = 0;
 int CNPC_CombineDropship::m_poseCargo_Body_Sway = 0;
-#ifdef BYTEMATCH_RETAIL
+#line 387
 int CNPC_CombineDropship::m_poseWeapon_Pitch = 0;
 int CNPC_CombineDropship::m_poseWeapon_Yaw = 0;
-#endif
 
+#line 391
 //-----------------------------------------------------------------------------
 // Purpose: Cache whatever pose parameters we intend to use
 //-----------------------------------------------------------------------------
@@ -399,22 +394,15 @@ void CNPC_CombineDropship::PopulatePoseParameters( void )
 		m_poseBody_Sway			= LookupPoseParameter( "body_sway" );
 		m_poseCargo_Body_Accel  = LookupPoseParameter( "cargo_body_accel" );
 		m_poseCargo_Body_Sway   = LookupPoseParameter( "cargo_body_sway" );
-#ifdef BYTEMATCH_RETAIL
+#line 403
 		m_poseWeapon_Pitch		= LookupPoseParameter( "weapon_pitch" );
 		m_poseWeapon_Yaw		= LookupPoseParameter( "weapon_yaw" );
-#endif
 
+#line 407
 		m_sbStaticPoseParamsLoaded = true;
 	}
 
-#ifndef BYTEMATCH_RETAIL
-	if( m_hContainer )
-	{
-		m_poseWeapon_Pitch = m_hContainer->LookupPoseParameter( "weapon_pitch" );
-		m_poseWeapon_Yaw = m_hContainer->LookupPoseParameter( "weapon_yaw" );
-	}
-#endif
-
+#line 418
 	BaseClass::PopulatePoseParameters();
 }
 
@@ -881,10 +869,6 @@ void CNPC_CombineDropship::Spawn( void )
 	m_iMachineGunRefAttachment = -1;
 	m_iAttachmentTroopDeploy = -1;
 	m_iAttachmentDeployStart = -1;
-#ifndef BYTEMATCH_RETAIL
-	m_poseWeapon_Pitch = -1;
-	m_poseWeapon_Yaw = -1;
-#endif
 
 	// create the correct bin for the ship to carry
 	switch ( m_iCrateType )
@@ -920,11 +904,6 @@ void CNPC_CombineDropship::Spawn( void )
 			m_iMachineGunBaseAttachment = m_hContainer->LookupAttachment( "gun_base" );
 			// NOTE: gun_ref must have the same position as gun_base, but rotates with the gun
 			m_iMachineGunRefAttachment = m_hContainer->LookupAttachment( "gun_ref" );
-#ifndef BYTEMATCH_RETAIL
-
-			m_poseWeapon_Pitch = m_hContainer->LookupPoseParameter( "weapon_pitch" );
-			m_poseWeapon_Yaw = m_hContainer->LookupPoseParameter( "weapon_yaw" );
-#endif
 		}
 		break;
 

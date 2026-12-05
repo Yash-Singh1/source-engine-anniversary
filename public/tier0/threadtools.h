@@ -660,50 +660,7 @@ private:
 #define MAX_THREADS_SUPPORTED 32
 #endif
 
-#if !( defined( OSX ) && !defined( PLATFORM_64BITS ) ) && !defined( BYTEMATCH_RETAIL )
-namespace ThreadIndexInternal
-{
-	inline CInterlockedInt *Slots()
-	{
-		static CInterlockedInt s_Slots[MAX_THREADS_SUPPORTED];
-		return s_Slots;
-	}
-
-	struct CThreadIndex
-	{
-		int m_nIndex;
-#if !( defined( _MSC_VER ) && _MSC_VER < 1900 )	// MSVC 2013: no thread_local; the static TLS below needs a POD, so slots are never released
-		CThreadIndex() : m_nIndex( -1 ) {} ~CThreadIndex() { if ( m_nIndex >= 0 ) Slots()[m_nIndex] = 0; }
-#endif
-		int Get()
-		{
-			if ( m_nIndex < 0 )
-			{
-				for ( int i = 0; i < MAX_THREADS_SUPPORTED; i++ )
-				{
-					if ( Slots()[i].AssignIf( 0, 1 ) ) { m_nIndex = i; break; }
-				}
-				if ( m_nIndex < 0 )
-					Error( "More than %d threads need a thread index\n", MAX_THREADS_SUPPORTED );
-			}
-			return m_nIndex;
-		}
-	};
-	inline int Current()
-	{
-#if defined( _MSC_VER ) && _MSC_VER < 1900
-		static __declspec( thread ) CThreadIndex s_Index = { -1 };
-#else
-		static thread_local CThreadIndex s_Index;
-#endif
-		return s_Index.Get();
-	}
-}
-
-#define g_nThreadID ( ThreadIndexInternal::Current() )
-#endif
-
-
+#line 707
 //-----------------------------------------------------------------------------
 //
 // Platform independent for critical sections management

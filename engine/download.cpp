@@ -52,7 +52,6 @@
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
-#ifdef BYTEMATCH_RETAIL
 // retail predates V_strdup
 static char *CloneString( const char *str )
 {
@@ -62,7 +61,6 @@ static char *CloneString( const char *str )
 	return cloneStr;
 }
 #define V_strdup( str ) CloneString( str )
-#endif
 #line 54
 
 extern IFileSystem *g_pFileSystem;
@@ -944,11 +942,7 @@ void CDownloadManager::StartNewDownload()
 #endif
 			DownloadThread, m_activeRequest, 0, &threadID );
 
-#ifdef BYTEMATCH_RETAIL
 		ThreadDetach( ( ThreadHandle_t )threadID );
-#else
-		ReleaseThreadHandle( ( ThreadHandle_t )threadID );
-#endif
 #line 935
 	}
 	else
@@ -1097,11 +1091,7 @@ public:
 #endif
 		 	DownloadThread, pContext, 0, &nThreadID );
 
-#ifdef BYTEMATCH_RETAIL
 		ThreadDetach( ( ThreadHandle_t )nThreadID );
-#else
-		ReleaseThreadHandle( ( ThreadHandle_t )nThreadID );
-#endif
 #line 1083
 		return nThreadID;
 	}

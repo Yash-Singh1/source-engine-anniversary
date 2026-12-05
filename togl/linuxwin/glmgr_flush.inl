@@ -188,24 +188,13 @@ FORCEINLINE void GLMContext::FlushDrawStates( uint nStartIndex, uint nEndIndex, 
 			tmZone( TELEMETRY_LEVEL2, TMZF_NONE, "NewProgram" );
 #endif
 
-#ifdef BYTEMATCH_RETAIL
+#line 192
 			if ( !pNewPair->m_valid )
 				goto flush_error_exit;
 
 			gGL->glUseProgram( (GLuint)pNewPair->m_program );
-#else
-			if ( !pNewPair->m_valid )
-			{
-				if ( !pNewPair->ValidateProgramPair() )
-				{
-					goto flush_error_exit;
-				}
-			}
-
-            gGL->glUseProgramObjectARB(pNewPair->m_program);
-			//gGL->glUseProgram( (GLuint)pNewPair->m_program );
-#endif
 			
+#line 209
 			GL_BATCH_PERF( m_FlushStats.m_nTotalProgramPairChanges++; )
 
 			if ( !m_pBoundPair )
@@ -241,24 +230,12 @@ FORCEINLINE void GLMContext::FlushDrawStates( uint nStartIndex, uint nEndIndex, 
 			// bool and int dirty levels get set to max, we don't have actual high water marks for them
 			// code which sends the values must clamp on these types.
 			m_programParamsB[kGLMVertexProgram].m_dirtySlotCount = kGLMProgramParamBoolLimit;
-#ifdef BYTEMATCH_RETAIL
+#line 245
 			m_programParamsB[kGLMFragmentProgram].m_dirtySlotCount = 0;
 
 			m_programParamsI[kGLMVertexProgram].m_dirtySlotCount = kGLMProgramParamInt4Limit;
 			m_programParamsI[kGLMFragmentProgram].m_dirtySlotCount = 0;
-#else
-			m_programParamsB[kGLMFragmentProgram].m_dirtySlotCount = kGLMProgramParamBoolLimit;
-
-			m_programParamsI[kGLMVertexProgram].m_dirtySlotCount = kGLMProgramParamInt4Limit;
-			m_programParamsI[kGLMFragmentProgram].m_dirtySlotCount = 0;
-
-			// check fragment buffers used (MRT)
-			if( pNewPair->m_fragmentProg->m_fragDataMask != m_fragDataMask )
-			{
-				gGL->glDrawBuffers( pNewPair->m_fragmentProg->m_numDrawBuffers, pNewPair->m_fragmentProg->m_drawBuffers );
-				m_fragDataMask = pNewPair->m_fragmentProg->m_fragDataMask;
-			}
-#endif
+#line 262
 		}
 	}
 
@@ -279,7 +256,7 @@ FORCEINLINE void GLMContext::FlushDrawStates( uint nStartIndex, uint nEndIndex, 
 
 			m_nDirtySamplerFlags[nSamplerIndex] = 1;
 
-#ifdef BYTEMATCH_RETAIL
+#line 283
 			GLMTexSamplingParams tempParams;
 			const GLMTexSamplingParams *pParams = &m_samplers[nSamplerIndex].m_samp;
 			if ( pParams->m_packed.m_mipFilter == D3DTEXF_LINEAR )
@@ -294,10 +271,8 @@ FORCEINLINE void GLMContext::FlushDrawStates( uint nStartIndex, uint nEndIndex, 
 			}
 
 			gGL->glBindSampler( nSamplerIndex, FindSamplerObject( *pParams ) );
-#else
-			gGL->glBindSampler( nSamplerIndex, FindSamplerObject( m_samplers[nSamplerIndex].m_samp ) );
-#endif
 
+#line 301
 			GL_BATCH_PERF( m_FlushStats.m_nNumSamplingParamsChanged++ );
 
 #if defined( OSX ) // valid for OSX only if using GL 3.3 context 
@@ -319,6 +294,7 @@ FORCEINLINE void GLMContext::FlushDrawStates( uint nStartIndex, uint nEndIndex, 
 	}
 	else
 #endif // if !defined( OSX )
+#line 322
 	{
 		while ( m_nNumDirtySamplers )
 		{
@@ -329,7 +305,7 @@ FORCEINLINE void GLMContext::FlushDrawStates( uint nStartIndex, uint nEndIndex, 
 
 			CGLMTex *pTex = m_samplers[nSamplerIndex].m_pBoundTex;
 
-#ifdef BYTEMATCH_RETAIL
+#line 333
 			if ( pTex )
 			{
 				if ( ( pTex->m_mipCount == 1 ) && ( m_samplers[nSamplerIndex].m_samp.m_packed.m_mipFilter == D3DTEXF_LINEAR ) )
@@ -347,35 +323,12 @@ FORCEINLINE void GLMContext::FlushDrawStates( uint nStartIndex, uint nEndIndex, 
 					pTex->m_SamplingParams = m_samplers[nSamplerIndex].m_samp;
 				}
 			}
-#else
-			if ( ( pTex ) && ( !( pTex->m_SamplingParams == m_samplers[nSamplerIndex].m_samp ) ) )
-			{
-				SelectTMU( nSamplerIndex );
-
-				m_samplers[nSamplerIndex].m_samp.DeltaSetToTarget( pTex->m_texGLTarget, pTex->m_SamplingParams );
-
-				pTex->m_SamplingParams = m_samplers[nSamplerIndex].m_samp;
-
-#if defined( OSX )
-				if( pTex && !( gGL->m_bHave_GL_EXT_texture_sRGB_decode ) )
-				{
-					// see if requested SRGB state differs from the known one
-					bool texSRGB = ( pTex->m_layout->m_key.m_texFlags & kGLMTexSRGB ) != 0;
-					bool glSampSRGB  = m_samplers[nSamplerIndex].m_samp.m_packed.m_srgb;
-
-					if ( texSRGB != glSampSRGB ) // mismatch
-					{
-						pTex->HandleSRGBMismatch( glSampSRGB, pTex->m_srgbFlipCount );
-					}	
-				}
-#endif
-			}
-#endif // !BYTEMATCH_RETAIL
+#line 374
 		}
 	}
 
 	// vertex stage --------------------------------------------------------------------
-#ifdef BYTEMATCH_RETAIL
+#line 379
 	if ( m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterNonBone )
 	{
 		const int nMaxUsedShaderSlots = m_drawingProgram[kGLMVertexProgram]->m_descs[kGLMGLSL].m_highWater;
@@ -414,119 +367,8 @@ FORCEINLINE void GLMContext::FlushDrawStates( uint nStartIndex, uint nEndIndex, 
 			m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterBone = 0;
 		}
 	}
-#else
-	if ( m_bUseBoneUniformBuffers )
-	{
-		// vertex stage --------------------------------------------------------------------
-		if ( m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterNonBone )
-		{
-			int firstDirtySlot = m_programParamsF[kGLMVertexProgram].m_firstDirtySlotNonBone;
-			int dirtySlotHighWater = MIN( m_drawingProgram[kGLMVertexProgram]->m_descs[kGLMGLSL].m_highWater, m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterNonBone );
 
-			GLint vconstLoc = m_pBoundPair->m_locVertexParams;
-			if ( ( vconstLoc >= 0 ) && ( dirtySlotHighWater > firstDirtySlot ) )
-			{
-#if GL_BATCH_TELEMETRY_ZONES
-				tmZone( TELEMETRY_LEVEL2, TMZF_NONE, "VSNonBoneUniformUpdate %u %u", firstDirtySlot, dirtySlotHighWater );
-#endif
-				int numSlots = dirtySlotHighWater - DXABSTRACT_VS_FIRST_BONE_SLOT;
-				
-				// consts after the bones (c217 onwards), since we use the concatenated destination array vc[], upload these consts starting from vc[58]
-				if( numSlots > 0 )
-				{
-					gGL->glUniform4fv( m_pBoundPair->m_UniformBufferParams[kGLMVertexProgram][DXABSTRACT_VS_FIRST_BONE_SLOT], numSlots, &m_programParamsF[kGLMVertexProgram].m_values[(DXABSTRACT_VS_LAST_BONE_SLOT+1)][0] );
-
-					dirtySlotHighWater = DXABSTRACT_VS_FIRST_BONE_SLOT;
-
-					GL_BATCH_PERF( m_nTotalVSUniformCalls++; )
-					GL_BATCH_PERF( m_nTotalVSUniformsSet += numSlots; )
-
-					GL_BATCH_PERF( m_FlushStats.m_nFirstVSConstant = DXABSTRACT_VS_FIRST_BONE_SLOT; )
-					GL_BATCH_PERF( m_FlushStats.m_nNumVSConstants += numSlots; )
-				}
-				
-				numSlots = dirtySlotHighWater - firstDirtySlot;
-
-				// consts before the bones (c0-c57)
-				if( numSlots > 0 )
-				{
-					gGL->glUniform4fv( m_pBoundPair->m_UniformBufferParams[kGLMVertexProgram][firstDirtySlot], dirtySlotHighWater - firstDirtySlot, &m_programParamsF[kGLMVertexProgram].m_values[firstDirtySlot][0] );
-
-					GL_BATCH_PERF( m_nTotalVSUniformCalls++; )
-					GL_BATCH_PERF( m_nTotalVSUniformsSet += dirtySlotHighWater - firstDirtySlot; )
-
-					GL_BATCH_PERF( m_FlushStats.m_nFirstVSConstant = firstDirtySlot; )
-					GL_BATCH_PERF( m_FlushStats.m_nNumVSConstants += (dirtySlotHighWater - firstDirtySlot); )
-				}
-			}
-
-			m_programParamsF[kGLMVertexProgram].m_firstDirtySlotNonBone = 256;
-			m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterNonBone = 0;
-		}
-
-		if ( m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterBone )
-		{
-			const GLint vconstBoneLoc = m_pBoundPair->m_locVertexBoneParams;
-			if ( vconstBoneLoc >= 0 )
-			{
-				int shaderSlotsBone = 0;
-				if ( ( m_drawingProgram[kGLMVertexProgram]->m_descs[kGLMGLSL].m_VSHighWaterBone > 0 ) && ( m_nMaxUsedVertexProgramConstantsHint > DXABSTRACT_VS_FIRST_BONE_SLOT ) )
-				{
-					shaderSlotsBone = MIN( m_drawingProgram[kGLMVertexProgram]->m_descs[kGLMGLSL].m_VSHighWaterBone, m_nMaxUsedVertexProgramConstantsHint - DXABSTRACT_VS_FIRST_BONE_SLOT );
-				}
-
-				int dirtySlotHighWaterBone = MIN( shaderSlotsBone, m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterBone );
-				if ( dirtySlotHighWaterBone )
-				{
-					uint nNumBoneRegs = dirtySlotHighWaterBone;
-
-#if GL_BATCH_TELEMETRY_ZONES								
-					tmZone( TELEMETRY_LEVEL2, TMZF_NONE, "VSBoneUniformUpdate %u", nNumBoneRegs );
-#endif
-
-					gGL->glUniform4fv( vconstBoneLoc, nNumBoneRegs, &m_programParamsF[kGLMVertexProgram].m_values[DXABSTRACT_VS_FIRST_BONE_SLOT][0] );
-
-					GL_BATCH_PERF( m_nTotalVSUniformBoneCalls++; )
-					GL_BATCH_PERF( m_nTotalVSUniformsBoneSet += nNumBoneRegs; )
-					GL_BATCH_PERF( m_FlushStats.m_nNumVSBoneConstants += nNumBoneRegs; )
-				}
-
-				m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterBone = 0;
-			}
-		}
-
-	}
-	else
-	{
-		if ( m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterNonBone )
-		{
-			const int nMaxUsedShaderSlots = m_drawingProgram[kGLMVertexProgram]->m_descs[kGLMGLSL].m_highWater;
-
-			int firstDirtySlot = m_programParamsF[kGLMVertexProgram].m_firstDirtySlotNonBone;
-			int dirtySlotHighWater = MIN( nMaxUsedShaderSlots, m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterNonBone );
-
-			GLint vconstLoc = m_pBoundPair->m_locVertexParams;
-			if ( ( vconstLoc >= 0 ) && ( dirtySlotHighWater > firstDirtySlot ) )
-			{
-	#if GL_BATCH_TELEMETRY_ZONES
-				tmZone( TELEMETRY_LEVEL2, TMZF_NONE, "VSNonBoneUniformUpdate %u %u", firstDirtySlot, dirtySlotHighWater );
-	#endif
-				gGL->glUniform4fv( m_pBoundPair->m_UniformBufferParams[kGLMVertexProgram][firstDirtySlot], dirtySlotHighWater - firstDirtySlot, &m_programParamsF[kGLMVertexProgram].m_values[firstDirtySlot][0] );
-
-				GL_BATCH_PERF( m_nTotalVSUniformCalls++; )
-				GL_BATCH_PERF( m_nTotalVSUniformsSet += dirtySlotHighWater - firstDirtySlot; )
-
-				GL_BATCH_PERF( m_FlushStats.m_nFirstVSConstant = firstDirtySlot; )
-				GL_BATCH_PERF( m_FlushStats.m_nNumVSConstants += (dirtySlotHighWater - firstDirtySlot); )
-			}
-
-			m_programParamsF[kGLMVertexProgram].m_firstDirtySlotNonBone = 256;
-			m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterNonBone = 0;
-		}
-	}
-#endif // !BYTEMATCH_RETAIL
-
-
+#line 530
 	// see if VS uses i0, b0, b1, b2, b3.
 	// use a glUniform1i to set any one of these if active.  skip all of them if no dirties reported.
 	// my kingdom for the UBO extension!
@@ -534,7 +376,7 @@ FORCEINLINE void GLMContext::FlushDrawStates( uint nStartIndex, uint nEndIndex, 
 	// ------- bools ---------- //
 	if ( m_pBoundPair->m_bHasBoolOrIntUniforms )
 	{
-#ifdef BYTEMATCH_RETAIL
+#line 538
 		if ( m_programParamsB[kGLMVertexProgram].m_dirtySlotCount )	// optimize this later after the float param pushes are proven out
 		{
 			GLint vconstBool0Loc = m_pBoundPair->m_locVertexBool0;
@@ -555,34 +397,8 @@ FORCEINLINE void GLMContext::FlushDrawStates( uint nStartIndex, uint nEndIndex, 
 
 			m_programParamsB[kGLMVertexProgram].m_dirtySlotCount = 0;
 		}
-#else
-		if ( m_programParamsB[kGLMVertexProgram].m_dirtySlotCount )	// optimize this later after the float param pushes are proven out
-		{
-			const uint nLimit = MIN( CGLMShaderPair::cMaxVertexShaderBoolUniforms, m_programParamsB[kGLMVertexProgram].m_dirtySlotCount );
-			for ( uint i = 0; i < nLimit; ++i )
-			{
-				GLint constBoolLoc = m_pBoundPair->m_locVertexBool[i];
-				if ( constBoolLoc >= 0 )
-					gGL->glUniform1i( constBoolLoc, m_programParamsB[kGLMVertexProgram].m_values[i] );
-			}
 
-			m_programParamsB[kGLMVertexProgram].m_dirtySlotCount = 0;
-		}
-
-		if ( m_programParamsB[kGLMFragmentProgram].m_dirtySlotCount )	// optimize this later after the float param pushes are proven out
-		{
-			const uint nLimit = MIN( CGLMShaderPair::cMaxFragmentShaderBoolUniforms, m_programParamsB[kGLMFragmentProgram].m_dirtySlotCount );
-			for ( uint i = 0; i < nLimit; ++i )
-			{
-				GLint constBoolLoc = m_pBoundPair->m_locFragmentBool[i];
-				if ( constBoolLoc >= 0 )
-					gGL->glUniform1i( constBoolLoc, m_programParamsB[kGLMFragmentProgram].m_values[i] );
-			}
-
-			m_programParamsB[kGLMFragmentProgram].m_dirtySlotCount = 0;
-		}
-#endif
-
+#line 586
 		if ( m_programParamsI[kGLMVertexProgram].m_dirtySlotCount )
 		{
 			GLint vconstInt0Loc = m_pBoundPair->m_locVertexInteger0;									//glGetUniformLocationARB( prog, "i0");
@@ -672,23 +488,13 @@ FORCEINLINE void GLMContext::FlushDrawStates( uint nStartIndex, uint nEndIndex, 
 			int nBufOffset = pDeclElem->m_gldecl.m_offset + pStream->m_offset;
 			Assert( nBufOffset >= 0 );
 			Assert( nBufOffset < (int)pBuf->m_nSize );
-#ifdef BYTEMATCH_RETAIL
+#line 676
 			SetBufAndVertexAttribPointer( nIndex, pBuf->m_nHandle, 
 				pStream->m_stride, pDeclElem->m_gldecl.m_datatype, pDeclElem->m_gldecl.m_normalized, pDeclElem->m_gldecl.m_nCompCount, 
 				reinterpret_cast< const GLvoid * >( reinterpret_cast< int >( pBuf->m_pPseudoBuf ) + nBufOffset ), 
 				pBuf->m_nRevision );
-#else
-			if ( pBuf->m_bUsingPersistentBuffer )
-			{
-				nBufOffset += pBuf->m_nPersistentBufferStartOffset;
-			}
 
-			SetBufAndVertexAttribPointer( nIndex, pBuf->GetHandle(), 
-				pStream->m_stride, pDeclElem->m_gldecl.m_datatype, pDeclElem->m_gldecl.m_normalized, pDeclElem->m_gldecl.m_nCompCount, 
-				reinterpret_cast< const GLvoid * >( reinterpret_cast< intp >( pBuf->m_pPseudoBuf ) + nBufOffset ),
-				pBuf->m_nRevision );
-#endif
-
+#line 692
 			if ( !( m_lastKnownVertexAttribMask & nMask ) )
 			{
 				m_lastKnownVertexAttribMask |= nMask;

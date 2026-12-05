@@ -80,7 +80,7 @@ ITexture *GetCameraTexture( void )
 	return s_pCameraTexture;
 }
 
-#if defined( HL2_EPISODIC ) || !defined( BYTEMATCH_RETAIL )	// HL2_ANNIVERSARY_NOV2024 (shareddefs.h isn't included here)
+#if defined( HL2_EPISODIC )	// HL2_ANNIVERSARY_NOV2024 (shareddefs.h isn't included here)
 static CTextureReference s_pCameraTextureHD;
 ITexture *GetCameraTextureHD( void )
 {

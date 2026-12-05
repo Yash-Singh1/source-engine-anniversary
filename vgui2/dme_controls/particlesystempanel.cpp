@@ -172,11 +172,9 @@ void CParticleSystemPanel::OnTick()
 
 	if ( !bIsInvalid )
 	{
-#ifdef BYTEMATCH_RETAIL
+#line 176
 		m_pParticleSystem->Simulate( flDt );
-#else
-		m_pParticleSystem->Simulate( flDt, false );
-#endif
+#line 180
 	}
 
 	if ( m_pParticleSystem->IsFinished() || bIsInvalid )

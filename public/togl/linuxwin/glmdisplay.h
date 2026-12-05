@@ -149,11 +149,7 @@ struct GLMRendererInfoFields
 	bool	m_intel;
 	bool	m_intel95x;
 	bool	m_intel3100;
-#ifdef BYTEMATCH_RETAIL
 	bool	m_intelNewer;
-#else
-	bool	m_intelHD4000;
-#endif
 
 	bool	m_nv;
 	bool	m_nvG7x;
@@ -197,9 +193,6 @@ struct GLMRendererInfoFields
 
 	//--------------------------- " bads " - known bad drivers
 	bool	m_badDriver1064NV;		// this is the bad NVIDIA driver on 10.6.4 - stutter, tex corruption, black screen issues
-#ifndef BYTEMATCH_RETAIL
-	bool    m_badDriver108Intel;	// this is the bad Intel HD4000 driver on 10.8 - intermittent crash on GLSL compilation.
-#endif
 };
 
 

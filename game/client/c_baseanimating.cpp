@@ -699,10 +699,8 @@ C_BaseAnimating::C_BaseAnimating() :
 	m_pRagdoll		= NULL;
 	m_builtRagdoll = false;
 	m_hitboxBoneCacheHandle = 0;
-#ifndef BYTEMATCH_RETAIL
-	m_nHitboxSet = 0;
-#endif
 
+#line 689
 	int i;
 	for ( i = 0; i < ARRAYSIZE( m_flEncodedController ); i++ )
 	{
@@ -720,11 +718,8 @@ C_BaseAnimating::C_BaseAnimating() :
 
 	m_bStoreRagdollInfo = false;
 	m_pRagdollInfo = NULL;
-#ifndef BYTEMATCH_RETAIL
-	m_pJiggleBones = NULL;
-	m_pBoneMergeCache = NULL;
-#endif
 
+#line 711
 	m_flPlaybackRate = 1.0f;
 
 	m_nEventSequence = -1;

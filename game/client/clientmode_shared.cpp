@@ -145,19 +145,6 @@ CON_COMMAND( hud_reloadscheme, "Reloads hud layout and animation scripts." )
 	mode->ReloadScheme();
 }
 
-#ifndef BYTEMATCH_RETAIL
-CON_COMMAND( messagemode, "Opens chat dialog" )
-{
-	ClientModeShared *mode = ( ClientModeShared * )GetClientModeNormal();
-	mode->StartMessageMode( MM_SAY );
-}
-
-CON_COMMAND( messagemode2, "Opens chat dialog" )
-{
-	ClientModeShared *mode = ( ClientModeShared * )GetClientModeNormal();
-	mode->StartMessageMode( MM_SAY_TEAM );
-}
-#endif
 #line 159
 
 #ifdef _DEBUG
@@ -648,7 +635,6 @@ int	ClientModeShared::KeyInput( int down, ButtonCode_t keynum, const char *pszCu
 	if ( engine->Con_IsVisible() )
 		return 1;
 	
-#ifdef BYTEMATCH_RETAIL
 	// Should we start typing a message?
 	if ( pszCurrentBinding &&
 		( Q_strcmp( pszCurrentBinding, "messagemode" ) == 0 ||
@@ -670,7 +656,6 @@ int	ClientModeShared::KeyInput( int down, ButtonCode_t keynum, const char *pszCu
 		}
 		return 0;
 	}
-#endif
 #line 648
 	// If we're voting...
 #ifdef VOTING_ENABLED

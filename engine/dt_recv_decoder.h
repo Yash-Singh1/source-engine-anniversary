@@ -50,11 +50,7 @@ private:
 class CClientSendTable
 {
 public:
-#ifdef BYTEMATCH_RETAIL
 								CClientSendTable();
-#else
-								CClientSendTable() = default;
-#endif
 #line 54
 								~CClientSendTable();
 	

@@ -117,11 +117,6 @@ void IVP_Object_Attach::detach_object( IVP_Real_Object *attached_object, IVP_Tem
 
 
     // reset object values
-#ifndef BYTEMATCH_RETAIL
-    if(t->get_nocoll_group_ident()[0]){
-	strncpy(attached_object->nocoll_group_ident, t->get_nocoll_group_ident(),IVP_NO_COLL_GROUP_STRING_LEN);
-    }
-#endif
     {  // get rid of old core
 		int n_objs = old_core->objects.len();
 			old_core->unlink_obj_from_core_and_maybe_destroy(attached_object);
@@ -228,11 +223,7 @@ IVP_RETURN_TYPE IVP_Object_Attach::reposition_object_Ros( IVP_Real_Object *paren
 	attached_object->recalc_exact_mindists_of_object();
 	attached_object->recalc_invalid_mindists_of_object();
 
-#ifdef BYTEMATCH_RETAIL
 	h_manager->check_hull_synapses(attached_object->get_environment());
-#else
-	h_manager->check_hull_synapses();
-#endif
 	h_manager->check_for_reset();
 
     return IVP_OK;

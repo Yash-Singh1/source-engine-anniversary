@@ -75,11 +75,7 @@ TraceInfo_t *BeginTrace()
 		pTraceInfo = new TraceInfo_t;
 	}
 #endif
-#ifdef BYTEMATCH_RETAIL
 	if ( pTraceInfo->m_BrushCounters[0].Count() != GetCollisionBSPData()->numbrushes + 1 || pTraceInfo->m_DispCounters[0].Count() != g_DispCollTreeCount )
-#else
-	if ( pTraceInfo->m_BrushCounters[0].Count() != GetCollisionBSPData()->numbrushes + 1 )
-#endif
 #line 79
 	{
 		memset( pTraceInfo->m_Count, 0, sizeof( pTraceInfo->m_Count ) );
@@ -1493,10 +1489,8 @@ void FASTCALL CM_TraceToLeaf( TraceInfo_t * RESTRICT pTraceInfo, int ndxLeaf, fl
 	{
 		// get the current brush
 		int ndxBrush = map_leafbrushes[ndxLeafBrush];
-#ifdef BYTEMATCH_RETAIL
 		if ( !pTraceInfo->m_BrushCounters[pTraceInfo->m_nCheckDepth].IsValidIndex( ndxBrush ) )
 			continue;
-#endif
 #line 1496
 
 		cbrush_t * RESTRICT pBrush = &map_brushes[ndxBrush];
@@ -1696,10 +1690,8 @@ static void FASTCALL CM_TestInLeaf( TraceInfo_t *pTraceInfo, int ndxLeaf )
 	{
 		// get the current brush
 		int ndxBrush = pTraceInfo->m_pBSPData->map_leafbrushes[pLeaf->firstleafbrush+ndxLeafBrush];
-#ifdef BYTEMATCH_RETAIL
 		if ( !pTraceInfo->m_BrushCounters[pTraceInfo->m_nCheckDepth].IsValidIndex( ndxBrush ) )
 			continue;
-#endif
 #line 1694
 
 		cbrush_t *pBrush = &pTraceInfo->m_pBSPData->map_brushes[ndxBrush];
@@ -2590,11 +2582,7 @@ int CM_WriteAreaBits ( byte *buffer, int buflen, int area )
 	{
 		if ( buflen < 32 )
 		{
-#ifdef BYTEMATCH_RETAIL
 			Sys_Error( "CM_WriteAreaBits with buffer % size < 32\n", buflen );
-#else
-			Sys_Error( "CM_WriteAreaBits with buffer size < 32\n" );
-#endif
 #line 2579
 		}
 
@@ -2699,14 +2687,7 @@ int	CM_BoxVisible( const Vector& mins, const Vector& maxs, const byte *visbits, 
 		int cluster = CM_LeafCluster( leafList[i] );
 		int offset = cluster>>3;
 
-#ifdef BYTEMATCH_RETAIL
 		if ( offset > vissize )
-#else
-		if ( offset == -1 )
-			return true;
-
-		if ( offset > vissize )
-#endif
 #line 2688
 		{
 			Sys_Error( "CM_BoxVisible:  cluster %i, offset %i out of bounds %i\n", cluster, offset, vissize );

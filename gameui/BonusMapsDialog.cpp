@@ -31,9 +31,7 @@
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
-#ifdef BYTEMATCH_RETAIL
 #define V_strcpy_safe( pDest, pSrc ) Q_strcpy( pDest, pSrc )
-#endif
 #line 34
 using namespace vgui;
 

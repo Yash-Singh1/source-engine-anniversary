@@ -32,11 +32,7 @@ extern INetworkStringTable *g_pStringTableInfoPanel;
 
 #define TEMP_HTML_FILE	"textwindow_temp.html"
 
-#ifdef BYTEMATCH_RETAIL
 ConVar cl_disablehtmlmotd( "cl_disablehtmlmotd", "0", FCVAR_ARCHIVE, "Disable HTML motds." );
-#else
-ConVar cl_disablehtmlmotd( "cl_disablehtmlmotd", "1", FCVAR_ARCHIVE, "Disable HTML motds." );
-#endif
 #line 36
 
 //=============================================================================
@@ -107,11 +103,7 @@ CTextWindow::CTextWindow(IViewPort *pViewPort) : Frame(NULL, PANEL_INFO	)
 	SetTitleBarVisible( false );
 
 	m_pTextMessage = new TextEntry( this, "TextMessage" );
-#ifdef BYTEMATCH_RETAIL
 	m_pHTMLMessage = NULL;
-#else
-	m_pHTMLMessage = new CMOTDHTML( this,"HTMLMessage" );
-#endif
 #line 106
 	m_pTitleLabel  = new Label( this, "MessageTitle", "Message Title" );
 	m_pOK		   = new Button(this, "ok", "#PropertyDialog_OK");
@@ -139,9 +131,6 @@ void CTextWindow::ApplySchemeSettings( IScheme *pScheme )
 CTextWindow::~CTextWindow()
 {
 	// remove temp file again
-#ifndef BYTEMATCH_RETAIL
-	if (g_pFullFileSystem->FileExists(TEMP_HTML_FILE))
-#endif
 #line 132
 		g_pFullFileSystem->RemoveFile( TEMP_HTML_FILE, "DEFAULT_WRITE_PATH" );
 }
@@ -175,38 +164,6 @@ void CTextWindow::ShowText( const char *text )
 
 void CTextWindow::ShowURL( const char *URL, bool bAllowUserToDisable )
 {
-#ifndef BYTEMATCH_RETAIL
-	#ifdef _DEBUG
-		Msg( "CTextWindow::ShowURL( %s )\n", URL );
-	#endif
-
-	ClientModeShared *mode = ( ClientModeShared * )GetClientModeNormal();
-	if ( ( bAllowUserToDisable && cl_disablehtmlmotd.GetBool() ) || !mode->IsHTMLInfoPanelAllowed() )
-	{
-		Warning( "Blocking HTML info panel '%s'; Using plaintext instead.\n", URL );
-
-		// User has disabled HTML TextWindows. Show the fallback as text only.
-		if ( g_pStringTableInfoPanel )
-		{
-			int index = g_pStringTableInfoPanel->FindStringIndex( "motd_text" );
-			if ( index != ::INVALID_STRING_INDEX )
-			{
-				int length = 0;
-				const char *data = (const char *)g_pStringTableInfoPanel->GetStringUserData( index, &length );
-				if ( data && data[0] )
-				{
-					m_pHTMLMessage->SetVisible( false );
-					ShowText( data );
-				}
-			}
-		}
-		return;
-	} 
-
-	m_pHTMLMessage->SetVisible( true );
-	m_pHTMLMessage->OpenURL( URL, NULL );
-	m_bShownURL = true;
-#endif
 #line 194
 }
 
@@ -296,10 +253,6 @@ void CTextWindow::Update( void )
 
 	m_pTitleLabel->SetText( m_szTitle );
 
-#ifndef BYTEMATCH_RETAIL
-	if ( m_pHTMLMessage )
-		m_pHTMLMessage->SetVisible( false );
-#endif
 #line 284
 	m_pTextMessage->SetVisible( false );
 
@@ -394,11 +347,7 @@ void CTextWindow::OnCommand( const char *command )
 
 void CTextWindow::OnKeyCodePressed( vgui::KeyCode code )
 {
-#ifdef BYTEMATCH_RETAIL
 	if ( code == KEY_XBUTTON_A || code == KEY_XBUTTON_B )
-#else
-	if ( code == KEY_XBUTTON_A || code == KEY_XBUTTON_B || code == STEAMCONTROLLER_A || code == STEAMCONTROLLER_B )
-#endif
 #line 378
 	{
 		OnCommand( "okay" );
@@ -444,13 +393,6 @@ void CTextWindow::ShowPanel( bool bShow )
 		SetVisible( false );
 		SetMouseInputEnabled( false );
 
-#ifndef BYTEMATCH_RETAIL
-		if ( m_bUnloadOnDismissal && m_bShownURL && m_pHTMLMessage )
-		{
-			m_pHTMLMessage->OpenURL( "about:blank", NULL );
-			m_bShownURL = false;
-		}
-#endif
 #line 427
 	}
 }

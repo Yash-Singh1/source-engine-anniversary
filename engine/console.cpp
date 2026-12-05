@@ -30,12 +30,7 @@ bool con_debuglog = false;
 bool con_initialized = false;
 bool con_debuglogmapprefixed = false;
 
-#ifdef BYTEMATCH_RETAIL
 #define NOTIFY_TEXT_LOCK()
-#else
-CThreadFastMutex g_AsyncNotifyTextMutex;
-#define NOTIFY_TEXT_LOCK()	AUTO_LOCK( g_AsyncNotifyTextMutex )
-#endif
 #line 34
 
 static ConVar con_timestamp( "con_timestamp", "0", 0, "Prefix console.log entries with timestamps" );
@@ -81,20 +76,11 @@ void ConsoleLogFileCallback( IConVar *var, const char *pOldValue, float flOldVal
 	GetConsoleLogManager().CloseFileIfOpen();
 
 	// validate the path and the .log/.txt extensions
-#ifdef BYTEMATCH_RETAIL
 	if ( !COM_IsValidPath( logFile ) )
 	{
 		con_logfile.SetValue( "console.log" );
 		return;
 	}
-#else
-	if ( !COM_IsValidPath( logFile ) || !COM_IsValidLogFilename( logFile ) )
-	{
-		ConMsg( "invalid log filename\n" );
-		con_logfile.SetValue( "console.log" );
-		return;
-	}
-#endif
 #line 83
 	else
 	{
@@ -175,11 +161,7 @@ public:
 	int				ProcessNotifyLines( int &left, int &top, int &right, int &bottom, bool bDraw );
 
 	// Draw helpers
-#ifdef BYTEMATCH_RETAIL
 	virtual int		DrawText( vgui::HFont font, int x, int y, wchar_t *data, ... );
-#else
-	virtual int		DrawText( vgui::HFont font, int x, int y, wchar_t *data );
-#endif
 #line 163
 
 	virtual bool	ShouldDraw( void );
@@ -202,11 +184,7 @@ private:
 		wchar_t		text[MAX_NOTIFY_TEXT_LINE];
 	};
 
-#ifdef BYTEMATCH_RETAIL
 	CUtlVector< CNotifyText >	m_NotifyText;
-#else
-	CCopyableUtlVector< CNotifyText >	m_NotifyText;
-#endif
 #line 185
 
 	enum
@@ -384,11 +362,7 @@ void ConsoleLogManager::CloseFileIfOpen()
 const char *ConsoleLogManager::GetConsoleLogFilename() const
 {
 	const char *logFile = con_logfile.GetString();
-#ifdef BYTEMATCH_RETAIL
 	if ( !COM_IsValidPath( logFile ) )
-#else
-	if ( !COM_IsValidPath( logFile ) || !COM_IsValidLogFilename( logFile ) )
-#endif
 #line 361
 	{
 		return "console.log";
@@ -515,9 +489,6 @@ extern CThreadLocalInt<> g_bInSpew;
 
 void Con_Printf( const char *fmt, ... );
 
-#ifndef BYTEMATCH_RETAIL
-extern ConVar spew_consolelog_to_debugstring;
-#endif
 #line 487
 
 void Con_ColorPrint( const Color& clr, char const *msg )
@@ -550,11 +521,7 @@ void Con_ColorPrint( const Color& clr, char const *msg )
 				if ( pszText && ( *pszText != '\0' ) && ( Q_stristr( msg, pszText ) == NULL ))
 				{
 					Color mycolor(200, 200, 200, 150 );
-#ifdef BYTEMATCH_RETAIL
 					g_pCVar->ConsoleColorPrintf( mycolor, msg );
-#else
-					g_pCVar->ConsoleColorPrintf( mycolor, "%s", msg );
-#endif
 #line 519
 					return;
 				}
@@ -569,11 +536,7 @@ void Con_ColorPrint( const Color& clr, char const *msg )
 		g_bInColorPrint = true;
 
 		// also echo to debugging console
-#ifdef BYTEMATCH_RETAIL
 		if ( Plat_IsInDebugSession() && !con_trace.GetInt() )
-#else
-		if ( Plat_IsInDebugSession() && !con_trace.GetInt() && !spew_consolelog_to_debugstring.GetBool() )
-#endif
 #line 533
 		{
 			Sys_OutputDebugString(msg);
@@ -761,11 +724,8 @@ void Con_ColorPrintf( const Color& clr, const char *fmt, ... )
 	Q_vsnprintf (msg,sizeof( msg ), fmt,argptr);
 	va_end (argptr);
 
-#ifdef BYTEMATCH_RETAIL
+#line 720
 	LOCAL_THREAD_LOCK();
-#else
-	NOTIFY_TEXT_LOCK();
-#endif
 #line 720
 	if ( !HandleRedirectAndDebugLog( msg ) )
 	{
@@ -915,9 +875,6 @@ CConPanel::CConPanel( vgui::Panel *parent ) : CBasePanel( parent, "CConPanel" )
 //-----------------------------------------------------------------------------
 CConPanel::~CConPanel( void )
 {
-#ifndef BYTEMATCH_RETAIL
-	g_pConPanel = NULL;
-#endif
 #line 869
 }
 
@@ -1085,7 +1042,6 @@ void CConPanel::ApplySchemeSettings( vgui::IScheme *pScheme )
 	m_hFontFixed = pScheme->GetFont( "DefaultFixedDropShadow", false );
 }
 
-#ifdef BYTEMATCH_RETAIL
 int CConPanel::DrawText( vgui::HFont font, int x, int y, wchar_t *data, ... )
 {
 	va_list argptr;
@@ -1106,21 +1062,6 @@ int CConPanel::DrawText( vgui::HFont font, int x, int y, wchar_t *data, ... )
 
 	return len;
 }
-#else
-int CConPanel::DrawText( vgui::HFont font, int x, int y, wchar_t *data )
-{
-	int len = DrawColoredText( font,
-	                           x,
-	                           y,
-	                           255,
-	                           255,
-	                           255,
-	                           255,
-	                           data );
-
-	return len;
-}
-#endif
 #line 1048
 
 
@@ -1197,23 +1138,10 @@ void CConPanel::DrawNotify( void )
 	// DEADLOCK WARNING: Cannot call DrawColoredText while holding g_AsyncNotifyTextMutex or
 	// deadlock can occur while MatQueue0 holds material system lock and attempts to add text
 	// to m_NotifyText.
-#ifdef BYTEMATCH_RETAIL
 	int c = m_NotifyText.Count();
 	for ( int i = 0; i < c; i++ )
 	{
 		CNotifyText *notify = &m_NotifyText[ i ];
-#else
-	CUtlVector< CNotifyText > textToDraw;
-	{
-		NOTIFY_TEXT_LOCK();
-		textToDraw = m_NotifyText;
-	}
-
-	int c = textToDraw.Count();
-	for ( int i = 0; i < c; i++ )
-	{
-		CNotifyText *notify = &textToDraw[ i ];
-#endif
 #line 1133
 
 		float timeleft = notify->liferemaining;
@@ -1305,11 +1233,7 @@ int CConPanel::ProcessNotifyLines( int &left, int &top, int &right, int &bottom,
 				return count;
 
 			count++;
-#ifdef BYTEMATCH_RETAIL
 			int y = 20 + 10 * i;
-#else
-			y = 20 + 10 * i;
-#endif
 #line 1224
 
 			if ( bDraw )

@@ -1802,7 +1802,6 @@ static void DoMatSysQueueMark( IMaterialSystem *pMaterialSystem, const char *psz
 extern IMaterialSystem *materials;
 extern IMaterialSystem *g_pMaterialSystem;
 
-#ifdef BYTEMATCH_RETAIL
 FORCEINLINE bool IsOpenGL( void )
 {
 #ifdef POSIX
@@ -1830,6 +1829,5 @@ FORCEINLINE RenderBackend_t GetCommandLineRenderBackend()
 	}
 	return eBackend;
 }
-#endif
 
 #endif // IMATERIALSYSTEM_H

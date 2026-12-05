@@ -50,19 +50,13 @@
 #include "cglmbuffer.h"
 #include "cglmquery.h"
 
-#ifndef BYTEMATCH_RETAIL
-#include "tier0/tslist.h"
-#endif
+#line 56
 #include "tier0/vprof_telemetry.h"
 #include "materialsystem/IShader.h"
 #include "dxabstract_types.h"
 #include "tier0/icommandline.h"
 
-#ifndef BYTEMATCH_RETAIL
-#undef FORCEINLINE
-#define FORCEINLINE inline
-#endif
-
+#line 66
 //===============================================================================
 
 #define GLM_OPENGL_VENDOR_ID 1
@@ -1101,12 +1095,10 @@ struct GLMVertexSetup
 #define	kGLMProgramParamInt4Limit	16
 
 #define	kGLMVertexProgramParamFloat4Limit	256
-#ifdef BYTEMATCH_RETAIL
+#line 1105
 #define	kGLMFragmentProgramParamFloat4Limit	32
-#else
-#define	kGLMFragmentProgramParamFloat4Limit	256
-#endif
 
+#line 1110
 struct GLMProgramParamsF
 {
 	float	m_values[kGLMProgramParamFloat4Limit][4];		// float4's 256 of them
@@ -1365,11 +1357,9 @@ class GLMContext
 
 		// textures
 		// Lock and Unlock reqs go directly to the tex object
-#ifdef BYTEMATCH_RETAIL
+#line 1369
 		CGLMTex	*NewTex( GLMTexLayoutKey *key, const char *debugLabel=NULL );
-#else
-		CGLMTex	*NewTex( GLMTexLayoutKey *key, uint levels=1, const char *debugLabel=NULL );
-#endif
+#line 1373
 		void	DelTex( CGLMTex	*tex );	
 
 			// options for Blit (replacement for ResolveTex and BlitTex)
@@ -1395,11 +1385,9 @@ class GLMContext
 		FORCEINLINE void SetSamplerAddressU( int sampler, GLenum Value );
 		FORCEINLINE void SetSamplerAddressV( int sampler, GLenum Value );
 		FORCEINLINE void SetSamplerAddressW( int sampler, GLenum Value );
-#ifdef BYTEMATCH_RETAIL
+#line 1399
 		FORCEINLINE void SetSamplerStates( int sampler, GLenum AddressU, GLenum AddressV, GLenum AddressW, GLenum minFilter, GLenum magFilter, GLenum mipFilter );
-#else
-		FORCEINLINE void SetSamplerStates( int sampler, GLenum AddressU, GLenum AddressV, GLenum AddressW, GLenum minFilter, GLenum magFilter, GLenum mipFilter, int minLod, float lodBias );
-#endif
+#line 1403
 		FORCEINLINE void SetSamplerBorderColor( int sampler, DWORD Value );
 		FORCEINLINE void SetSamplerMipMapLODBias( int sampler, DWORD Value );
 		FORCEINLINE void SetSamplerMaxMipLevel( int sampler, DWORD Value );
@@ -1423,9 +1411,7 @@ class GLMContext
 		void	SetDrawingLang( EGLMProgramLang lang, bool immediate=false );	// choose ARB or GLSL.  immediate=false defers lang change to top of frame
 		
 		void	LinkShaderPair( CGLMProgram *vp, CGLMProgram *fp );			// ensure this combo has been linked and is in the GLSL pair cache
-#ifndef BYTEMATCH_RETAIL
-		void	ValidateShaderPair( CGLMProgram *vp, CGLMProgram *fp );
-#endif
+#line 1429
 		void	ClearShaderPairCache( void );								// call this to shoot down all the linked pairs
 		void	QueryShaderPair( int index, GLMShaderPairInfo *infoOut );	// this lets you query the shader pair cache for saving its state
 		
@@ -1662,26 +1648,12 @@ class GLMContext
 		FORCEINLINE void BindIndexBufferToCtx( CGLMBuffer *buff );
 		FORCEINLINE void BindVertexBufferToCtx( CGLMBuffer *buff );
 		
-#ifndef BYTEMATCH_RETAIL
-		GLuint CreateTex( GLenum texBind, GLenum internalFormat );
-		void CleanupTex( GLenum texBind, GLMTexLayout* pLayout, GLuint tex );
-		void DestroyTex( GLenum texBind, GLMTexLayout* pLayout, GLuint tex );
-		GLuint FillTexCache( bool holdOne, int newTextures );
-		void PurgeTexCache( );
-
-		// debug font
-		void GenDebugFontTex( void );
-		void DrawDebugText( float x, float y, float z, float drawCharWidth, float drawCharHeight, char *string );
-#endif
-
+#line 1677
 #ifndef OSX
 		CPinnedMemoryBuffer *GetCurPinnedMemoryBuffer( ) { return &m_PinnedMemoryBuffers[m_nCurPinnedMemoryBuffer]; }
 #endif
 
-#ifndef BYTEMATCH_RETAIL
-		CPersistentBuffer* GetCurPersistentBuffer( EGLMBufferType type ) { return &( m_persistentBuffer[m_nCurPersistentBuffer][type] ); }
-#endif
-
+#line 1685
 		// members------------------------------------------
 						
 		// context
@@ -1689,12 +1661,10 @@ class GLMContext
 		uint							m_nThreadOwnershipReleaseCounter;
 
 		bool							m_bUseSamplerObjects;
-#ifdef BYTEMATCH_RETAIL
+#line 1693
 		bool							m_bPreferMapBufferRange;
-#else
-		bool							m_bTexClientStorage;
-#endif
 
+#line 1698
 		IDirect3DDevice9				*m_pDevice;
 		GLMRendererInfoFields			m_caps;
 	
@@ -1706,9 +1676,9 @@ class GLMContext
 		PseudoNSGLContextPtr			m_nsctx;
 		void *							m_ctx;
 #endif
-#ifdef BYTEMATCH_RETAIL
+#line 1710
 		bool							m_oneCtxEnable;			// true if we use the window's context directly instead of making a second one shared against it
-#endif
+#line 1712
 		bool							m_bUseBoneUniformBuffers; // if true, we use two uniform buffers for vertex shader constants vs. one
 
 		// texture form table
@@ -1803,10 +1773,7 @@ class GLMContext
 		
 		CUtlVector< CGLMFBO* >			m_fboTable;				// each live FBO goes in the table
 
-#ifndef BYTEMATCH_RETAIL
-		uint							m_fragDataMask;
-#endif
-		
+#line 1810
 		// program bindings
 		EGLMProgramLang					m_drawingLangAtFrameStart;	// selector for start of frame (spills into m_drawingLang)
 		EGLMProgramLang					m_drawingLang;				// selector for which language we desire to draw with on the next batch
@@ -1880,30 +1847,14 @@ class GLMContext
 		uint m_nCurFrame;
 		uint m_nBatchCounter;
 
-#ifndef BYTEMATCH_RETAIL
-		struct TextureEntry_t
-		{
-			GLenum m_nTexBind;
-			GLenum m_nInternalFormat;
-			GLuint m_nTexName;
-		};
-
-		GLuint							m_destroyPBO;
-		CUtlVector< TextureEntry_t >	m_availableTextures;
-#endif
-
+#line 1895
 #ifndef OSX
 		enum { cNumPinnedMemoryBuffers = 4 };
 		CPinnedMemoryBuffer m_PinnedMemoryBuffers[cNumPinnedMemoryBuffers];
 		uint m_nCurPinnedMemoryBuffer;
 #endif
 
-#ifndef BYTEMATCH_RETAIL
-		enum { cNumPersistentBuffers = 3 };
-		CPersistentBuffer	m_persistentBuffer[cNumPersistentBuffers][kGLMNumBufferTypes];
-		uint				m_nCurPersistentBuffer;
-#endif
-
+#line 1907
 		void SaveColorMaskAndSetToDefault();
 		void RestoreSavedColorMask();
 		GLColorMaskSingle_t				m_SavedColorMask;
@@ -1942,10 +1893,7 @@ class GLMContext
 		CFlushDrawStatesStats m_FlushStats;
 #endif
 
-#ifndef BYTEMATCH_RETAIL
-	void ProcessTextureDeletes();
-	CTSQueue<CGLMTex*> m_DeleteTextureQueue;
-#endif
+#line 1949
 };
 
 #if 1 //ifndef OSX
@@ -1973,13 +1921,8 @@ FORCEINLINE void GLMContext::DrawRangeElements(	GLenum mode, GLuint start, GLuin
 		// you have to pass actual address, not offset
 		indicesActual = (void*)( (intp)indicesActual + (intp)pIndexBuf->m_pPseudoBuf );
 	}
-#ifndef BYTEMATCH_RETAIL
-	if (pIndexBuf->m_bUsingPersistentBuffer)
-	{
-		indicesActual = (void*)( (intp)indicesActual + (intp)pIndexBuf->m_nPersistentBufferStartOffset );
-	}
-#endif
 
+#line 1983
 //#if GLMDEBUG
 #if 0
 	bool	hasVP = m_drawingProgram[ kGLMVertexProgram ] != NULL;
@@ -2061,9 +2004,11 @@ FORCEINLINE void GLMContext::DrawRangeElements(	GLenum mode, GLuint start, GLuin
 #endif
 
 #endif // GL_ENABLE_INDEX_VERIFICATION
+#line 2064
 }
 
 #endif // #ifndef OSX
+#line 2067
 
 FORCEINLINE void GLMContext::SetVertexProgram( CGLMProgram *pProg )
 {
@@ -2103,7 +2048,7 @@ FORCEINLINE void GLMContext::SetProgramParametersF( EGLMProgramType type, uint b
 
 	if ( ( type == kGLMVertexProgram ) && ( m_bUseBoneUniformBuffers ) )
 	{
-#ifdef BYTEMATCH_RETAIL
+#line 2107
 		if ( ( baseSlot + slotCount ) > DXABSTRACT_VS_FIRST_BONE_SLOT )
 		{
 			if ( baseSlot < DXABSTRACT_VS_FIRST_BONE_SLOT ) 
@@ -2122,56 +2067,7 @@ FORCEINLINE void GLMContext::SetProgramParametersF( EGLMProgramType type, uint b
 			m_programParamsF[kGLMVertexProgram].m_firstDirtySlotNonBone = MIN( m_programParamsF[kGLMVertexProgram].m_firstDirtySlotNonBone, (int)baseSlot );
 			m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterNonBone = MAX( m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterNonBone, (int)(baseSlot + slotCount) );
 		}
-#else
-		// changes here to handle vertex shaders which use constants before and after the bone array i.e. before c58 and after c216
-		// a better change may be to modify the shaders and place the bone consts at either start or end - would simplify this and the flush code
-		// the current supporting code (shader translator(dx9asmtogl2), param setting(here) and flushing(glmgr_flush.inl) should work unchanged, even if the const mapping is changed.
-		int firstDirty = (int)baseSlot;
-		int highWater  = (int)(baseSlot + slotCount);
-
-		if ( highWater <= DXABSTRACT_VS_FIRST_BONE_SLOT )
-		{
-			m_programParamsF[kGLMVertexProgram].m_firstDirtySlotNonBone = MIN( m_programParamsF[kGLMVertexProgram].m_firstDirtySlotNonBone, firstDirty );
-			m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterNonBone = MAX( m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterNonBone, highWater );
-		}
-		else if ( highWater <= (DXABSTRACT_VS_LAST_BONE_SLOT+1) )
-		{
-			if ( firstDirty < DXABSTRACT_VS_FIRST_BONE_SLOT )
-			{
-				m_programParamsF[kGLMVertexProgram].m_firstDirtySlotNonBone = MIN( m_programParamsF[kGLMVertexProgram].m_firstDirtySlotNonBone, firstDirty );
-				m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterNonBone = MAX( m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterNonBone, MIN( DXABSTRACT_VS_FIRST_BONE_SLOT, highWater ) );
-				firstDirty = DXABSTRACT_VS_FIRST_BONE_SLOT;
-			}
-
-			int nNumActualBones = ( firstDirty + slotCount ) - DXABSTRACT_VS_FIRST_BONE_SLOT;
-			m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterBone = MAX( m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterBone, nNumActualBones );
-		}
-		else
-		{
-			const int maxBoneSlots = ( DXABSTRACT_VS_LAST_BONE_SLOT + 1 ) - DXABSTRACT_VS_FIRST_BONE_SLOT;
-
-			if ( firstDirty > DXABSTRACT_VS_LAST_BONE_SLOT )
-			{
-				m_programParamsF[kGLMVertexProgram].m_firstDirtySlotNonBone = MIN( m_programParamsF[kGLMVertexProgram].m_firstDirtySlotNonBone, firstDirty - maxBoneSlots );
-				m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterNonBone = MAX( m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterNonBone, highWater - maxBoneSlots );
-			}
-			else if ( firstDirty >= DXABSTRACT_VS_FIRST_BONE_SLOT )
-			{
-				m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterBone = DXABSTRACT_VS_LAST_BONE_SLOT + 1;
-
-				m_programParamsF[kGLMVertexProgram].m_firstDirtySlotNonBone = MIN( m_programParamsF[kGLMVertexProgram].m_firstDirtySlotNonBone, DXABSTRACT_VS_FIRST_BONE_SLOT );
-				m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterNonBone = MAX( m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterNonBone, highWater - maxBoneSlots );
-			}
-			else
-			{
-				int nNumActualBones = ( DXABSTRACT_VS_LAST_BONE_SLOT + 1 ) - DXABSTRACT_VS_FIRST_BONE_SLOT;
-				m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterBone = MAX( m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterBone, nNumActualBones );
-
-				m_programParamsF[kGLMVertexProgram].m_firstDirtySlotNonBone = MIN( m_programParamsF[kGLMVertexProgram].m_firstDirtySlotNonBone, firstDirty );
-				m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterNonBone = MAX( m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterNonBone, highWater - maxBoneSlots );
-			}
-		}
-#endif
+#line 2175
 	}
 	else
 	{
@@ -2312,7 +2208,6 @@ FORCEINLINE void GLMContext::SetSamplerAddressW( int sampler, GLenum Value )
 	m_samplers[sampler].m_samp.m_packed.m_addressW = Value;
 }
 
-#ifdef BYTEMATCH_RETAIL
 FORCEINLINE void GLMContext::SetSamplerStates( int sampler, GLenum AddressU, GLenum AddressV, GLenum AddressW, GLenum minFilter, GLenum magFilter, GLenum mipFilter )
 {
 	Assert( AddressU < ( 1 << GLM_PACKED_SAMPLER_PARAMS_ADDRESS_BITS) );
@@ -2330,29 +2225,6 @@ FORCEINLINE void GLMContext::SetSamplerStates( int sampler, GLenum AddressU, GLe
 	params.m_packed.m_magFilter = magFilter;
 	params.m_packed.m_mipFilter = mipFilter;
 }
-#else
-FORCEINLINE void GLMContext::SetSamplerStates( int sampler, GLenum AddressU, GLenum AddressV, GLenum AddressW, GLenum minFilter, GLenum magFilter, GLenum mipFilter, int minLod, float lodBias )
-{
-	Assert( AddressU < ( 1 << GLM_PACKED_SAMPLER_PARAMS_ADDRESS_BITS) );
-	Assert( AddressV < ( 1 << GLM_PACKED_SAMPLER_PARAMS_ADDRESS_BITS) );
-	Assert( AddressW < ( 1 << GLM_PACKED_SAMPLER_PARAMS_ADDRESS_BITS) );
-	Assert( minFilter < ( 1 << GLM_PACKED_SAMPLER_PARAMS_MIN_FILTER_BITS ) );
-	Assert( magFilter < ( 1 << GLM_PACKED_SAMPLER_PARAMS_MAG_FILTER_BITS ) );
-	Assert( mipFilter < ( 1 << GLM_PACKED_SAMPLER_PARAMS_MIP_FILTER_BITS ) );
-	Assert( minLod < ( 1 << GLM_PACKED_SAMPLER_PARAMS_MIN_LOD_BITS ) );
-
-	GLMTexSamplingParams &params = m_samplers[sampler].m_samp;
-	params.m_packed.m_addressU = AddressU;
-	params.m_packed.m_addressV = AddressV;
-	params.m_packed.m_addressW = AddressW;
-	params.m_packed.m_minFilter = minFilter;
-	params.m_packed.m_magFilter = magFilter;
-	params.m_packed.m_mipFilter = mipFilter;
-	params.m_packed.m_minLOD = minLod;
-
-	params.m_lodBias = lodBias;
-}
-#endif
 
 FORCEINLINE void GLMContext::SetSamplerBorderColor( int sampler, DWORD Value )
 {
@@ -2361,19 +2233,7 @@ FORCEINLINE void GLMContext::SetSamplerBorderColor( int sampler, DWORD Value )
 
 FORCEINLINE void GLMContext::SetSamplerMipMapLODBias( int sampler, DWORD Value )
 {
-#ifdef BYTEMATCH_RETAIL
 	// not currently supported
-#else
-	typedef union {
-		DWORD asDword;
-		float asFloat;
-	} Convert_t;
-
-	Convert_t c;
-	c.asDword = Value;
-
-	m_samplers[sampler].m_samp.m_lodBias = c.asFloat;
-#endif
 }
 
 FORCEINLINE void GLMContext::SetSamplerMaxMipLevel( int sampler, DWORD Value )
@@ -2406,11 +2266,7 @@ FORCEINLINE void GLMContext::BindIndexBufferToCtx( CGLMBuffer *buff )
 		
 	Assert( !buff || ( buff->m_buffGLTarget == GL_ELEMENT_ARRAY_BUFFER_ARB ) );
 
-#ifdef BYTEMATCH_RETAIL
 	GLuint nGLName = buff ? buff->m_nHandle : 0;
-#else
-	GLuint nGLName = buff ? buff->GetHandle() : 0;
-#endif
 
 	if ( m_nBoundGLBuffer[ kGLMIndexBuffer] == nGLName )
 		return;
@@ -2425,11 +2281,7 @@ FORCEINLINE void GLMContext::BindVertexBufferToCtx( CGLMBuffer *buff )
 
 	Assert( !buff || ( buff->m_buffGLTarget == GL_ARRAY_BUFFER_ARB ) );
 
-#ifdef BYTEMATCH_RETAIL
 	GLuint nGLName = buff ? buff->m_nHandle : 0;
-#else
-	GLuint nGLName = buff ? buff->GetHandle() : 0;
-#endif
 
 	if ( m_nBoundGLBuffer[ kGLMVertexBuffer] == nGLName )
 		return;
@@ -2460,47 +2312,6 @@ struct GLMTestParams
 	
 	int			m_frameCount;			// how many frames to test.
 };
-
-#ifndef BYTEMATCH_RETAIL
-class GLMTester
-{
-	public:
-	
-	GLMTester(GLMTestParams *params);
-	~GLMTester();
-	
-
-	// optionally callable by test routines to get basic drawables wired up
-	void	StdSetup( void );
-	void	StdCleanup( void );
-	
-	// callable by test routines to clear the frame or present it
-	void	Clear( void );
-	void	Present( int seed );
-
-	// error reporting
-	void	CheckGLError( const char *comment );					// obey m_params setting for console / debugger response
-	void	InternalError( int errcode, char *comment );	// if errcode!=0, obey m_params setting for console / debugger response
-	
-	void	RunTests();
-
-	void	RunOneTest( int testindex );
-
-	// test routines themselves
-	void	Test0();
-	void	Test1();
-	void	Test2();
-	void	Test3();
-
-	GLMTestParams	m_params;		// copy of caller's params, do not mutate...
-	
-	// std-setup stuff
-	int				m_drawWidth, m_drawHeight;
-	CGLMFBO			*m_drawFBO;
-	CGLMTex			*m_drawColorTex;
-	CGLMTex			*m_drawDepthTex;
-};
-#endif
 
 class CShowPixelsParams
 {

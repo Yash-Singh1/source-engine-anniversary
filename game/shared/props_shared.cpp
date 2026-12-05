@@ -22,12 +22,10 @@
 #include "tier0/memdbgon.h"
 
 // The fork keeps these matrices static; retail (SDK 2013) has them on the stack.
-#ifdef BYTEMATCH_RETAIL
+#line 26
 #define PROPS_MATRIX_STORAGE
-#else
-#define PROPS_MATRIX_STORAGE static
-#endif
 
+#line 31
 ConVar sv_pushaway_clientside_size( "sv_pushaway_clientside_size", "15", FCVAR_REPLICATED | FCVAR_DEVELOPMENTONLY, "Minimum size of pushback objects" );
 ConVar props_break_max_pieces( "props_break_max_pieces", "-1", 0, "Maximum prop breakable piece count (-1 = model default)" );
 ConVar props_break_max_pieces_perframe( "props_break_max_pieces_perframe", "-1", FCVAR_REPLICATED, "Maximum prop breakable piece count per frame (-1 = model default)" );

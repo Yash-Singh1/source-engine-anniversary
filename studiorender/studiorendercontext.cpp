@@ -763,13 +763,7 @@ void CStudioRenderContext::R_StudioBuildMeshGroup( const char *pModelName, bool 
 
 	for (i = 0; i < pStripGroup->numIndices; ++i)
 	{
-#ifdef BYTEMATCH_RETAIL
 		meshBuilder.Index( *pStripGroup->pIndex(i) );
-#else
-		unsigned short index;
-		memcpy( &index, pStripGroup->pIndex(i), sizeof(index) );
-		meshBuilder.Index( index );
-#endif
 #line 769
 		meshBuilder.AdvanceIndex();
 	}
@@ -1957,17 +1951,6 @@ void CStudioRenderContext::ForcedMaterialOverride( IMaterial *newMaterial, Overr
 	m_RC.m_nForcedMaterialType = nOverrideType;
 }
 
-#ifndef BYTEMATCH_RETAIL
-//-----------------------------------------------------------------------------
-// Return the material overrides
-//-----------------------------------------------------------------------------
-void CStudioRenderContext::GetMaterialOverride( IMaterial** ppOutForcedMaterial, OverrideType_t* pOutOverrideType )
-{
-	Assert( ppOutForcedMaterial != NULL && pOutOverrideType != NULL );
-	*ppOutForcedMaterial = m_RC.m_pForcedMaterial;
-	*pOutOverrideType = m_RC.m_nForcedMaterialType;
-}
-#endif
 #line 1970
 
 //-----------------------------------------------------------------------------
@@ -2233,11 +2216,7 @@ void CStudioRenderContext::InvokeBindProxies( const DrawModelInfo_t &info )
 				continue;
 			pProxyCalled[ nMaterialIndex ] = true;
 			IMaterial* pMaterial = ppMaterials[ nMaterialIndex ]; 
-#ifdef BYTEMATCH_RETAIL
 			if ( pMaterial->HasProxy() )
-#else
-			if ( pMaterial && pMaterial->HasProxy() )
-#endif
 #line 2229
 			{
 				pMaterial->CallBindProxy( info.m_pClientEntity );

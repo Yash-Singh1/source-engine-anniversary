@@ -104,9 +104,6 @@ static IEngineAPI *g_pEngineAPI;
 static IHammer *g_pHammer;
 
 bool g_bTextMode = false;
-#ifndef BYTEMATCH_RETAIL
-bool g_MultiRun = false;
-#endif
 
 static char g_szBasedir[MAX_PATH];
 static char g_szGamedir[MAX_PATH];
@@ -920,10 +917,6 @@ char g_lockFilename[MAX_PATH];
 #endif
 bool GrabSourceMutex()
 {
-#ifndef BYTEMATCH_RETAIL
-	if( g_MultiRun )
-		return true;
-#endif
 
 #ifdef WIN32
 	if ( IsPC() )
@@ -1019,10 +1012,6 @@ bool GrabSourceMutex()
 
 void ReleaseSourceMutex()
 {
-#ifndef BYTEMATCH_RETAIL
-	if( g_MultiRun )
-		return;
-#endif
 
 #ifdef WIN32
 	if ( IsPC() && g_hMutex )
@@ -1227,12 +1216,6 @@ DLL_EXPORT int LauncherMain( int argc, char **argv )
 
 #endif // LINUX
 
-#if defined( USE_SDL ) && !defined( BYTEMATCH_RETAIL )
-	SDL_version ver;
-	SDL_GetVersion( &ver );
-	Msg("SDL version: %d.%d.%d rev: %s\n", (int)ver.major, (int)ver.minor, (int)ver.patch, SDL_GetRevision());
-#endif
-
 #if (defined LINUX || defined PLATFORM_BSD) && defined USE_SDL && defined TOGLES && !defined ANDROID
 	SDL_SetHint(SDL_HINT_VIDEO_X11_FORCE_EGL, "1");
 #endif
@@ -1277,12 +1260,6 @@ DLL_EXPORT int LauncherMain( int argc, char **argv )
 
 	// Figure out the directory the executable is running from
 	UTIL_ComputeBaseDir();
-
-#ifndef BYTEMATCH_RETAIL
-	// Allow the user to explicitly say they want to be able to run multiple instances of the source mutex.
-	// Useful for side-by-side comparisons of different renderers.
-	g_MultiRun = CommandLine()->CheckParm( "-multirun" ) != NULL;
-#endif
 
 #if defined( _X360 )
 	bool bSpewDllInfo = CommandLine()->CheckParm( "-dllinfo" );

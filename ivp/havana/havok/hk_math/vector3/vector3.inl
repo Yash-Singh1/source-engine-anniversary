@@ -4,12 +4,10 @@
 
 /* constructor / assignment */
 
-#ifdef BYTEMATCH_RETAIL
 inline hk_Vector3::hk_Vector3()
 {
 }
 
-#endif
 inline hk_Vector3::hk_Vector3(hk_real a, hk_real b, hk_real c)
 	: x(a), y(b), z(c)
 {
@@ -348,11 +346,7 @@ void hk_Vector3::normalize()
 hk_real hk_Vector3::normalize_with_length()
 {
 	hk_real len = this->length();
-#ifdef BYTEMATCH_RETAIL
 	*this *= (1.0f)/(len + 1e-18f);
-#else
-	*this *= (1.0f)/len;
-#endif
 	return len;
 }
 

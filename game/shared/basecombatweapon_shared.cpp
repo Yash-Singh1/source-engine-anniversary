@@ -93,11 +93,6 @@ CBaseCombatWeapon::CBaseCombatWeapon()
 
 	m_hWeaponFileInfo = GetInvalidWeaponInfoHandle();
 
-#if defined( GAME_DLL ) && !defined( BYTEMATCH_RETAIL )
-	m_bLowered = false;
-	m_flRaiseTime = gpGlobals->curtime;
-#endif
-
 #if defined( TF_DLL )
 	UseClientSideAnimation();
 #endif
@@ -1713,10 +1708,7 @@ void CBaseCombatWeapon::ItemPostFrame( void )
 
 	bool bFired = false;
 
-#if defined( GAME_DLL ) && !defined( BYTEMATCH_RETAIL )
-	if ( !m_bLowered )
-	{
-#endif
+#line 1719
 	// Secondary attack has priority
 	if ((pOwner->m_nButtons & IN_ATTACK2) && (m_flNextSecondaryAttack <= gpGlobals->curtime))
 	{
@@ -1804,10 +1796,8 @@ void CBaseCombatWeapon::ItemPostFrame( void )
 #endif
 		}
 	}
-#if defined( GAME_DLL ) && !defined( BYTEMATCH_RETAIL )
-	}
-#endif
 
+#line 1810
 	// -----------------------
 	//  Reload pressed / Clip Empty
 	// -----------------------
@@ -2631,11 +2621,6 @@ IMPLEMENT_NETWORKCLASS_ALIASED( BaseCombatWeapon, DT_BaseCombatWeapon )
 // Purpose: Save Data for Base Weapon object
 //-----------------------------------------------------------------------------// 
 BEGIN_DATADESC( CBaseCombatWeapon )
-
-#ifndef BYTEMATCH_RETAIL
-	DEFINE_FIELD( m_bLowered, FIELD_BOOLEAN ),
-	DEFINE_FIELD( m_flRaiseTime, FIELD_TIME ),
-#endif
 
 	DEFINE_FIELD( m_flNextPrimaryAttack, FIELD_TIME ),
 	DEFINE_FIELD( m_flNextSecondaryAttack, FIELD_TIME ),

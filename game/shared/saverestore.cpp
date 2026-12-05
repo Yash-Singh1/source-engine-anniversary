@@ -91,10 +91,7 @@ static int gSizes[] =
 	FIELD_SIZE( FIELD_MATERIALINDEX ),
 
 	FIELD_SIZE( FIELD_VECTOR2D ),
-#ifndef BYTEMATCH_RETAIL
-	FIELD_SIZE( FIELD_INTEGER64 ),
-	FIELD_SIZE( FIELD_POINTER ),
-#elif defined( HL2_ANNIVERSARY_NOV2024 )
+#if   defined( HL2_ANNIVERSARY_NOV2024 )
 	sizeof( int64 ),
 #endif
 };
@@ -118,11 +115,7 @@ static void Matrix3x4Offset( matrix3x4_t& dest, const matrix3x4_t& matrixIn, con
 
 // This does the necessary casting / extract to grab a pointer to a member function as a void *
 // UNDONE: Cast to BASEPTR or something else here?
-#ifdef BYTEMATCH_RETAIL
 #define EXTRACT_INPUTFUNC_FUNCTIONPTR(x)		(*(inputfunc_t **)(&(x)))
-#else
-//#define EXTRACT_INPUTFUNC_FUNCTIONPTR(x)		(*(inputfunc_t **)(&(x)))
-#endif
 #line 120
 
 //-----------------------------------------------------------------------------
@@ -131,11 +124,7 @@ static void Matrix3x4Offset( matrix3x4_t& dest, const matrix3x4_t& matrixIn, con
 // Input  : *function - pointer to member function
 // Output : const char * - function name
 //-----------------------------------------------------------------------------
-#ifdef BYTEMATCH_RETAIL
 const char *UTIL_FunctionToName( datamap_t *pMap, inputfunc_t *function )
-#else
-const char *UTIL_FunctionToName( datamap_t *pMap, inputfunc_t function )
-#endif
 #line 128
 {
 	while ( pMap )
@@ -151,11 +140,7 @@ const char *UTIL_FunctionToName( datamap_t *pMap, inputfunc_t function )
 #else
 #error
 #endif
-#ifdef BYTEMATCH_RETAIL
 				inputfunc_t *pTest = EXTRACT_INPUTFUNC_FUNCTIONPTR(pMap->dataDesc[i].inputFunc);
-#else
-				inputfunc_t pTest = pMap->dataDesc[i].inputFunc;
-#endif
 #line 143
 
 				if ( pTest == function )
@@ -173,11 +158,7 @@ const char *UTIL_FunctionToName( datamap_t *pMap, inputfunc_t function )
 //			This is used to save/restore function pointers (convert text back to pointer)
 // Input  : *pName - name of the member function
 //-----------------------------------------------------------------------------
-#ifdef BYTEMATCH_RETAIL
 inputfunc_t *UTIL_FunctionFromName( datamap_t *pMap, const char *pName )
-#else
-inputfunc_t UTIL_FunctionFromName( datamap_t *pMap, const char *pName )
-#endif
 #line 160
 {
 	while ( pMap )
@@ -196,11 +177,7 @@ inputfunc_t UTIL_FunctionFromName( datamap_t *pMap, const char *pName )
 			{
 				if ( FStrEq( pName, pMap->dataDesc[i].fieldName ) )
 				{
-#ifdef BYTEMATCH_RETAIL
 					return EXTRACT_INPUTFUNC_FUNCTIONPTR(pMap->dataDesc[i].inputFunc);
-#else
-					return pMap->dataDesc[i].inputFunc;
-#endif
 #line 178
 				}
 			}
@@ -246,11 +223,7 @@ inline int CSave::DataEmpty( const char *pdata, int size )
 		return 1;
 	}
 
-#ifdef BYTEMATCH_RETAIL
 	return ( *((int *)pdata) == 0 );
-#else
-	return memcmp(pdata, &void_data, sizeof(int)) == 0;
-#endif
 #line 223
 }
 
@@ -1177,11 +1150,7 @@ void CSave::WritePositionVector( const Vector *value, int count )
 void CSave::WriteFunction( datamap_t *pRootMap, const char *pname, inputfunc_t **data, int count )
 {
 	AssertMsg( count == 1, "Arrays of functions not presently supported" );
-#ifdef BYTEMATCH_RETAIL
 	const char *functionName = UTIL_FunctionToName( pRootMap, *data );
-#else
-	const char *functionName = UTIL_FunctionToName( pRootMap, *(inputfunc_t*)data );
-#endif
 #line 1149
 	if ( !functionName )
 	{
@@ -1353,12 +1322,6 @@ bool CSave::WriteGameField( const char *pname, void *pData, datamap_t *pRootMap,
 		case FIELD_INTERVAL:
 			WriteInterval( pField->fieldName, (interval_t *)pData, pField->fieldSize );
 			break;
-
-#ifndef BYTEMATCH_RETAIL
-		case FIELD_POINTER:
-			WriteData( pField->fieldName, sizeof(void*)*pField->fieldSize, (char *)pData );
-			break;
-#endif
 
 		default:
 			Warning( "Bad field type\n" );
@@ -2200,12 +2163,6 @@ void CRestore::ReadGameField( const SaveRestoreRecordHeader_t &header, void *pDe
 			ReadInterval( (interval_t *)pDest, pField->fieldSize, header.size );
 			break;
 
-#ifndef BYTEMATCH_RETAIL
-		case FIELD_POINTER:
-			ReadData( (char *)pDest, sizeof(void*)*pField->fieldSize, header.size );
-			break;
-#endif
-
 		default:
 			Warning( "Bad field type\n" );
 			Assert(0);
@@ -2294,18 +2251,7 @@ int CRestore::ReadFunction( datamap_t *pMap, inputfunc_t **pValue, int count, in
 	if ( *pszFunctionName == 0 )
 		*pValue = NULL;
 	else
-#ifdef BYTEMATCH_RETAIL
 		*pValue = UTIL_FunctionFromName( pMap, pszFunctionName );
-#else
-	{
-		inputfunc_t func = UTIL_FunctionFromName( pMap, pszFunctionName );
-#ifdef GNUC
-		Q_memcpy( (void*)pValue, &func, sizeof(void*)*2 );
-#else
-		Q_memcpy( (void*)pValue, &func, sizeof(void*) );
-#endif
-	}
-#endif
 #line 2268
 	return 0;
 }

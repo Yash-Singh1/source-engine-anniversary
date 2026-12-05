@@ -8280,11 +8280,7 @@ vgui::Panel* Panel::GetNavBack( Panel *first )
 	}
 
 	vgui::Panel* nextPanel = m_NavBack;
-#ifdef BYTEMATCH_RETAIL
 	if ( m_NavBack && m_NavBack != first && ( !m_NavBack->IsVisible() || !m_NavBack->IsVisible() ) )
-#else
-	if ( m_NavBack && m_NavBack != first && ( !m_NavBack->IsVisible() || !m_NavBack->IsEnabled() ) )
-#endif
 	{
 		Panel *firstPanel = first == NULL ? this : first;
 		nextPanel = nextPanel->GetNavBack( firstPanel );

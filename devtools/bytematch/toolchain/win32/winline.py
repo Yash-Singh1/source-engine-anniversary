@@ -18,15 +18,11 @@ The trailing `#line` is absolute, so it goes stale when lines above it are added
 --check verifies every such run in the given files (default: every tracked source with a #line):
 a `#line` after an ordinary line and before a Telemetry call or VPROF, followed by up to 60
 ordinary lines and then another `#line` before any conditional, is a run, and the second `#line`
-must equal the number its next line would have without the first one. Runs written by older
-versions of this script inside
-`#if defined( _MSC_VER ) && defined( BYTEMATCH_RETAIL )` blocks are checked as before: the `#else`
-branch's `#line` must be the `#if` line's number minus one. Exits 1 on a stale run."""
+must equal the number its next line would have without the first one. Exits 1 on a stale run."""
 import os, re, subprocess, sys
 
 LINE = re.compile(r'^\s*#\s*line\s+(\d+)')
 DIRECTIVE = re.compile(r'^\s*#')
-MSVC_IF = re.compile(r'^\s*#\s*if\s+defined\(\s*_MSC_VER\s*\)\s*&&\s*defined\(\s*BYTEMATCH_RETAIL\s*\)\s*$')
 COND = re.compile(r'^\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b')
 # Telemetry calls and VPROFs (a Telemetry zone in Windows and Linux retail builds) carry __LINE__
 ZONE = re.compile(r'^\s*(tm[A-Z]\w*|VPROF\w*)\s*\(')
@@ -42,21 +38,13 @@ def effective(lines):
     return out
 
 
-def other_numbers(lines):
-    """Per physical line, its number in non-MSVC builds (#line lines included), as gateline.py
-    counts: a #line in the MSVC branch of an MSVC_IF block is an ordinary line there."""
-    out, cur, branch = [], 1, None
+def numbers(lines):
+    """Per physical line, its __LINE__ (#line lines included)."""
+    out, cur = [], 1
     for l in lines:
-        s = l.rstrip('\r')
-        if branch is None and MSVC_IF.match(s):
-            branch = 'msvc'
-        elif branch == 'msvc' and re.match(r'^\s*#\s*else\b', s):
-            branch = 'other'
-        elif branch is not None and re.match(r'^\s*#\s*endif\b', s):
-            branch = None
         out.append(cur)
-        m = LINE.match(s)
-        cur = int(m.group(1)) if m and branch != 'msvc' else cur + 1
+        m = LINE.match(l.rstrip('\r'))
+        cur = int(m.group(1)) if m else cur + 1
     return out
 
 
@@ -73,26 +61,11 @@ def restore_after(lines, start):
 
 def check(path):
     lines = open(path, newline='').read().split('\n')
-    num = other_numbers(lines)
+    num = numbers(lines)
     s = [l.rstrip('\r') for l in lines]
     bad = 0
     i = 0
     while i < len(s) - 2:
-        # older form: an MSVC-only pair, the #else branch must keep the #if line's number
-        if MSVC_IF.match(s[i]) and i + 4 < len(s) and LINE.match(s[i + 1]) and re.match(r'^\s*#\s*else\s*$', s[i + 2]) \
-                and LINE.match(s[i + 3]) and re.match(r'^\s*#\s*endif\s*$', s[i + 4]):
-            end = restore_after(lines, i + 5)
-            if end is not None:
-                b = int(LINE.match(s[i + 3]).group(1))
-                if b != num[i] - 1:
-                    print('%s:%d: stale #line %d in the #else branch, want %d' % (path, i + 4, b, num[i] - 1))
-                    bad += 1
-                c = int(LINE.match(s[end]).group(1))
-                if c != num[end - 1] + 1:
-                    print('%s:%d: stale trailing #line %d, want %d' % (path, end + 1, c, num[end - 1] + 1))
-                    bad += 1
-            i += 5
-            continue
         # a run: <ordinary line> #line W <zone line> <ordinary lines> #line M
         if LINE.match(s[i]) and i > 0 and not DIRECTIVE.match(s[i - 1]) and ZONE.match(s[i + 1]):
             end = restore_after(lines, i + 1)

@@ -51,11 +51,9 @@ ConVar cl_thirdperson( "cl_thirdperson", "0", FCVAR_NOT_CONNECTED | FCVAR_USERIN
 
 #endif
 
-#ifdef BYTEMATCH_RETAIL
 CThirdPersonManager::CThirdPersonManager( void )
 {
 }
-#endif
 
 void CThirdPersonManager::Init( void )
 {

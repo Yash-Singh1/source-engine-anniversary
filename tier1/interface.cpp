@@ -267,48 +267,6 @@ HMODULE Sys_LoadLibrary( const char *pLibraryName, Sys_Flags flags )
 }
 static bool s_bRunningWithDebugModules = false;
 
-#if defined( POSIX ) && !defined( BYTEMATCH_RETAIL )
-
-#ifdef ANDROID
-#define DEFAULT_LIB_PATH ""
-#else
-#define DEFAULT_LIB_PATH "bin/"
-#endif
-
-bool foundLibraryWithPrefix( char *pModuleAbsolutePath, size_t AbsolutePathSize, const char *pPath, const char *pModuleName )
-{
-	char str[1024];
-	Q_strncpy( str, pModuleName, sizeof(str) );
-	V_SetExtension( str, DLL_EXT_STRING, sizeof(str) );
-	bool bFound = false;
-
-	struct stat statBuf;
-	Q_snprintf(pModuleAbsolutePath, AbsolutePathSize, "%s/" DEFAULT_LIB_PATH "lib%s", pPath, str);
-	bFound |= stat(pModuleAbsolutePath, &statBuf) == 0;
-
-	if( !bFound )
-	{
-		Q_snprintf(pModuleAbsolutePath, AbsolutePathSize, "%s/" DEFAULT_LIB_PATH "%s", pPath, str);
-		bFound |= stat(pModuleAbsolutePath, &statBuf) == 0;
-	}
-
-	if( !bFound )
-	{
-		Q_snprintf(pModuleAbsolutePath, AbsolutePathSize, "%s/lib%s", pPath, str);
-		bFound |= stat(pModuleAbsolutePath, &statBuf) == 0;
-	}
-
-	if( !bFound )
-	{
-		Q_snprintf(pModuleAbsolutePath, AbsolutePathSize, "%s/%s", pPath, str);
-		bFound |= stat(pModuleAbsolutePath, &statBuf) == 0;
-	}
-
-	return bFound;
-}
-
-#endif
-
 //-----------------------------------------------------------------------------
 // Purpose: Loads a DLL/component from disk and returns a handle to it
 // Input  : *pModuleName - filename of the component
@@ -320,9 +278,6 @@ CSysModule *Sys_LoadModule( const char *pModuleName, Sys_Flags flags /* = SYS_NO
 	// file in the depot (MFP) or a filesystem GetLocalCopy() call must be made
 	// prior to the call to this routine.
 	char szCwd[1024];
-#if defined( POSIX ) && !defined( BYTEMATCH_RETAIL )
-	char szModuleName[1024] = { 0 };
-#endif
 	HMODULE hDLL = NULL;
 
 	if ( !Q_IsAbsolutePath( pModuleName ) )
@@ -343,7 +298,6 @@ CSysModule *Sys_LoadModule( const char *pModuleName, Sys_Flags flags /* = SYS_NO
 			szCwd[strlen(szCwd) - 1] = 0;
 		}
 
-#ifdef BYTEMATCH_RETAIL
 		char szAbsoluteModuleName[1024];
 		size_t cCwd = strlen( szCwd );
 		if ( strstr( pModuleName, "bin/") == pModuleName || ( szCwd[ cCwd - 1 ] == 'n'  && szCwd[ cCwd - 2 ] == 'i' && szCwd[ cCwd - 3 ] == 'b' )  )
@@ -357,64 +311,6 @@ CSysModule *Sys_LoadModule( const char *pModuleName, Sys_Flags flags /* = SYS_NO
 		}
 		hDLL = Sys_LoadLibrary( szAbsoluteModuleName, flags );
 	}
-#else
-		char szAbsoluteModuleName[2048];
-#ifdef ANDROID
-		char *libPath = getenv("APP_LIB_PATH");
-		char *modLibPath = getenv("APP_MOD_LIB");
-		bool bFound;
-
-		if( modLibPath && *modLibPath ) // first load library from mod launcher
-		{
-			bFound = foundLibraryWithPrefix( szAbsoluteModuleName, sizeof(szAbsoluteModuleName), modLibPath, pModuleName );
-
-			if( bFound )
-				hDLL = Sys_LoadLibrary( szAbsoluteModuleName, flags );
-
-			if( !hDLL && bFound )
-				Error("Can't find mod library %s\n", szAbsoluteModuleName);
-		}
-
-		if( !foundLibraryWithPrefix( szAbsoluteModuleName, sizeof(szAbsoluteModuleName), libPath, pModuleName ) )
-		{
-			Warning("Can't find module - %s\n", pModuleName);
-			return reinterpret_cast<CSysModule *>(hDLL);
-		}
-
-#elif defined( POSIX )
-		if( !foundLibraryWithPrefix(szAbsoluteModuleName, sizeof(szAbsoluteModuleName), szCwd, pModuleName) )
-		{
-			Warning("Can't find module - %s\n", pModuleName);
-			return reinterpret_cast<CSysModule *>(hDLL);
-		}
-#else
-		Q_snprintf( szAbsoluteModuleName, sizeof(szAbsoluteModuleName), "%s/bin/%s", szCwd, pModuleName );
-#endif
-		Msg("LoadLibrary: pModule: %s, path: %s\n", pModuleName, szAbsoluteModuleName);
-
-		if( !hDLL )
-			hDLL = Sys_LoadLibrary( szAbsoluteModuleName, flags );
-	}
-	else
-	{
-#ifdef POSIX
-		Q_strncpy( szModuleName, pModuleName, sizeof(szModuleName) );
-		V_SetExtension( szModuleName, DLL_EXT_STRING, sizeof(szModuleName) );
-
-		struct stat statBuf;
-		bool bFound = stat(szModuleName, &statBuf) == 0;
-
-		if( !bFound )
-		{
-			Warning("Can't find module - %s\n", pModuleName);
-			return reinterpret_cast<CSysModule *>(hDLL);
-		}
-
-		Msg("LoadLibrary: path: %s\n", szModuleName);
-#endif
-	}
-#endif // BYTEMATCH_RETAIL
-
 
 	if ( !hDLL )
 	{

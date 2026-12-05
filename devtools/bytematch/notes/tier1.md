@@ -1,7 +1,7 @@
 # tier1 (libtier1.a / libmathlib.a members, depot 223)
 
 Measured with devtools/bytematch/tools/tier1_measure.sh (macos-cc.sh, clang-600.0.57,
-BYTEMATCH_RETAIL, call targets checked) against the retail module that links each member:
+call targets checked) against the retail module that links each member:
 engine.dylib, or hl2 client.dylib (lightdesc, powsse, randsse, ssenoise, rangecheckedvar), hl2
 server.dylib (stringpool), scenefilecache.dylib (lzmaDecoder). "identical" means matched before
 this lane's edits too; "edited" means it matches after a source or header change.
@@ -16,7 +16,7 @@ utlbinaryblock, LzmaDec.c) were removed.
 |---|---|---|---|
 | KeyValues | `CKeyValuesErrorStack::ReportError(char const*)` | edited | SDK 2013 KeyValues |
 | KeyValues | `CUtlSortVector<KeyValues*, CUtlSortVectorKeyValuesByName, CUtlVector<KeyValues*, CUtlMemory<KeyValues*, int>>>::CompareHelper(KeyValues* const*, KeyValues* const*)` | identical |  |
-| KeyValues | `EvaluateConditional(char const*)` | edited | $DECK added; fork $OSX/$LINUX behaviour only without BYTEMATCH_RETAIL |
+| KeyValues | `EvaluateConditional(char const*)` | edited | $DECK added; the fork's $OSX/$LINUX behaviour is gone |
 | KeyValues | `IsSteamDeck(bool)` | written new | written new from the retail disassembly (file-local in every module, not a tier0 export) |
 | KeyValues | `KeyValues::AddSubKey(KeyValues*)` | identical |  |
 | KeyValues | `KeyValues::Clear()` | identical |  |
@@ -298,9 +298,9 @@ utlbinaryblock, LzmaDec.c) were removed.
 | interface | `InterfaceReg::InterfaceReg(void* (*)(), char const*)` | identical |  |
 | interface | `Sys_GetFactory(CSysModule*)` | identical |  |
 | interface | `Sys_GetFactoryThis()` | identical |  |
-| interface | `Sys_IsDebuggerPresent()` | edited | ICommandLine vtable, BYTEMATCH_RETAIL |
+| interface | `Sys_IsDebuggerPresent()` | edited | ICommandLine vtable |
 | interface | `Sys_LoadLibrary(char const*, Sys_Flags)` | identical |  |
-| interface | `Sys_LoadModule(char const*, Sys_Flags)` | edited | SDK search under BYTEMATCH_RETAIL; fork lib*/bin/ search otherwise |
+| interface | `Sys_LoadModule(char const*, Sys_Flags)` | edited | SDK search; the fork's lib*/bin/ search is gone |
 | interface | `Sys_UnloadModule(CSysModule*)` | identical |  |
 | interface | `_CreateInterface` | identical |  |
 | lzmaDecoder | `CLZMA::GetActualSize(unsigned char*)` | edited | LZMA SDK 4.43 |

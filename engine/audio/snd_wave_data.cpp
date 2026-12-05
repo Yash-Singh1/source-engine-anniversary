@@ -41,7 +41,6 @@ extern double realtime;
 #define DEFAULT_XBOX_WAV_MEMORY_CACHE ( 16 * 1024 * 1024 )
 #define TF_XBOX_WAV_MEMORY_CACHE ( 24 * 1024 * 1024 ) // Team Fortress uses a larger cache
 
-#ifdef BYTEMATCH_RETAIL
 ConVar snd_async_spew_blocking( "snd_async_spew_blocking", "0", 0, "Spew message to console any time async sound loading blocks on file i/o." );
 ConVar snd_async_fullyasync( "snd_async_fullyasync", "0", 0, "All playback is fully async (sound doesn't play until data arrives)." );
 ConVar snd_async_stream_spew( "snd_async_stream_spew", "0", 0, "Spew streaming info ( 0=Off, 1=streams, 2=buffers" );
@@ -49,22 +48,6 @@ ConVar snd_async_stream_spew( "snd_async_stream_spew", "0", 0, "Spew streaming i
 #define SndAsyncSpewBlocking()	snd_async_spew_blocking.GetBool()
 #define SndAsyncSpew()			( snd_async_spew_blocking.GetInt() >= 2 )
 #define SndAsyncBlockingMsg		DevMsg
-#else
-// Dev builds will be missing soundcaches and hitch sometimes, we only care if its being properly launched from steam where sound caches should be complete.
-ConVar snd_async_spew_blocking( "snd_async_spew_blocking", "1", 0, "Spew message to console any time async sound loading blocks on file i/o. ( 0=Off, 1=With -steam only, 2=Always" );
-ConVar snd_async_spew( "snd_async_spew", "0", 0, "Spew all async sound reads, including success" );
-ConVar snd_async_fullyasync( "snd_async_fullyasync", "0", 0, "All playback is fully async (sound doesn't play until data arrives)." );
-ConVar snd_async_stream_spew( "snd_async_stream_spew", "0", 0, "Spew streaming info ( 0=Off, 1=streams, 2=buffers" );
-
-static bool SndAsyncSpewBlocking()
-{
-	int pref = snd_async_spew_blocking.GetInt();
-	return ( pref >= 2 ) || ( pref == 1 && CommandLine()->FindParm( "-steam" ) != 0 );
-}
-
-#define SndAsyncSpew()			snd_async_spew.GetBool()
-#define SndAsyncBlockingMsg		Warning
-#endif
 #line 55
 
 #define SndAlignReads() 1
@@ -1559,24 +1542,7 @@ bool CAsyncWavDataCache::GetDataPointer( memhandle_t& handle, char const *filena
 	// Cache entry exists, but if filesize == 0 then the file itself wasn't on disk...
 	if ( data->m_nDataSize != 0 )
 	{
-#ifdef BYTEMATCH_RETAIL
 		if ( copystartpos < data->m_nDataSize )
-#else
-		if ( datasize != data->m_nDataSize )
-		{
-			// We've had issues where we are called with datasize larger than what we read on disk.
-			//  Ie: datasize is 277,180, data->m_nDataSize is 263,168
-			// This can happen due to a corrupted audio cache, but it's more likely that somehow
-			//  we wound up reading the cache data from one language and the file from another.
-			DevMsg( "Cached datasize != sound datasize %d - %d.\n", datasize, data->m_nDataSize );
-#ifdef STAGING_ONLY
-			// Adding a STAGING_ONLY debugger break to try and help track this down. Hopefully we'll
-			//  get this crash internally with full debug information instead of just minidump files.
-			DebuggerBreak();
-#endif
-		}
-		else if ( copystartpos < data->m_nDataSize )
-#endif
 #line 1562
 		{
 			if ( data->BlockingGetDataPointer( pData ) )

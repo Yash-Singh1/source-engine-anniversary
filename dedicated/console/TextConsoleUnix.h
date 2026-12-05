@@ -17,7 +17,6 @@
 #include <stdio.h>
 #include "textconsole.h"
 
-#ifdef BYTEMATCH_RETAIL
 #include <termios.h>
 
 enum ESCAPE_STATE
@@ -48,30 +47,6 @@ private:
 	struct termios termStored;
 	FILE		*tty;
 };
-#else
-#line 20
-class CTextConsoleUnix : public CTextConsole
-{
-public:
-	virtual ~CTextConsoleUnix() { }
-
-	// CTextConsole
-	bool		Init();
-	void		ShutDown();
-	void		Print( char * pszMsg );
-
-	void		SetTitle( char *pszTitle );
-	void		SetStatusLine( char *pszStatus );
-	void		UpdateStatus();
-
-	char *		GetLine( int index, char *buf, int buflen );
-	int			GetWidth();
-
-private:
-	bool m_bConDebug;
-	FILE *m_tty;
-};
-#endif
 
 #endif // _ndef WIN32
 

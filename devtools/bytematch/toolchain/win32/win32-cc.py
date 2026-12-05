@@ -22,7 +22,7 @@ import versions as V  # noqa: E402
 DEPOTS = "/Volumes/Expansion/mac-ports/hl2-anniversary-depot/depots"
 MAPS = os.environ.get("BM_WIN32_MAPS", "/Volumes/Storage/sco/byte-match-survey/win32-maps:"
                       "/Volumes/Storage/sco/byte-match-survey/symbols/out").split(":")
-RETAIL_DEFINES = ["BYTEMATCH_RETAIL", "NO_X360_XDK"]  # as scripts/waifulib/retail_win32.py
+RETAIL_DEFINES = ["NO_X360_XDK"]  # as scripts/waifulib/retail_win32.py
 
 
 def main():

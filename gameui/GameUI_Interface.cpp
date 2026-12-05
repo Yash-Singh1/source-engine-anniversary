@@ -220,11 +220,7 @@ void CGameUI::Initialize( CreateInterfaceFn factory )
 	xboxsystem = (IXboxSystem *)factory( XBOXSYSTEM_INTERFACE_VERSION, NULL );
 	g_pEngineClientReplay = (IEngineClientReplay *)factory( ENGINE_REPLAY_CLIENT_INTERFACE_VERSION, NULL );
 
-#ifdef BYTEMATCH_RETAIL
 	if ( ModInfo().SupportsVR() )
-#else
-	if ( ModInfo().SupportsVR() && CommandLine()->CheckParm( "-vr" ) )
-#endif
 	{
 		g_pSourceVR = (ISourceVirtualReality *)factory( SOURCE_VIRTUAL_REALITY_INTERFACE_VERSION, NULL );
 	}
@@ -432,11 +428,7 @@ void CGameUI::PlayGameStartupSound()
 			pszHoliday = GameClientExports()->GetHolidayString();
 			if ( pszHoliday && pszHoliday[0] )
 			{
-#ifdef BYTEMATCH_RETAIL
 				Q_snprintf( path, sizeof( path ), "sound/ui/holiday/gamestartup_%s.mp3", pszHoliday );
-#else
-				Q_snprintf( path, sizeof( path ), "sound/ui/holiday/gamestartup_%s*.mp3", pszHoliday );
-#endif
 #line 428
 				Q_FixSlashes( path );
 

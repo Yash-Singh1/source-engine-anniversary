@@ -36,13 +36,8 @@
 extern CMatSystemSurface g_MatSystemSurface;
 static int g_FontRenderBoundingBoxes = -1;
 
-#ifdef BYTEMATCH_RETAIL
 #define TEXTURE_PAGE_WIDTH	1024
 #define TEXTURE_PAGE_HEIGHT	1024
-#else
-#define TEXTURE_PAGE_WIDTH	256
-#define TEXTURE_PAGE_HEIGHT	256
-#endif
 
 // row size
 int CFontTextureCache::s_pFontPageSize[FONT_PAGE_SIZE_COUNT] = 
@@ -52,20 +47,8 @@ int CFontTextureCache::s_pFontPageSize[FONT_PAGE_SIZE_COUNT] =
 	64,
 	128,
 	256,
-#ifdef BYTEMATCH_RETAIL
 	512,
-#endif
 };
-
-#ifndef BYTEMATCH_RETAIL
-static bool g_mat_texture_outline_fonts = false;
-CON_COMMAND( mat_texture_outline_fonts, "Outline fonts textures." )
-{
-	g_mat_texture_outline_fonts = !g_mat_texture_outline_fonts;
-	Msg( "mat_texture_outline_fonts: %d\n", g_mat_texture_outline_fonts );
-	g_MatSystemSurface.ResetFontCaches();
-}
-#endif
 
 //-----------------------------------------------------------------------------
 // Purpose: Constructor
@@ -242,14 +225,9 @@ bool CFontTextureCache::GetTextureForChars( vgui::HFont font, vgui::FontDrawType
 #else
 				winFont->GetCharABCWidths( wch[i], a, b, c );
 #endif
-#ifdef BYTEMATCH_RETAIL
 				// leave a texel of padding around each glyph
 				int fontWide = max( b, 1 ) + 2;
 				int fontTall = max( winFont->GetHeight(), 1 ) + 2;
-#else
-				int fontWide = max( b, 1 );
-				int fontTall = max( winFont->GetHeight(), 1 );
-#endif
 				if ( winFont->GetUnderlined() )
 				{
 					fontWide += ( a + c );
@@ -373,34 +351,6 @@ bool CFontTextureCache::GetTextureForChars( vgui::HFont font, vgui::FontDrawType
 					}
 
 					winFont->GetCharRGBA( newChar.wch, newChar.fontWide, newChar.fontTall, pRGBA );
-
-#ifndef BYTEMATCH_RETAIL
-					if ( g_mat_texture_outline_fonts )
-					{
-						int width = newChar.fontWide;
-						int height = newChar.fontTall;
-
-						CPixelWriter pixelWriter;
-						pixelWriter.SetPixelMemory( IMAGE_FORMAT_RGBA8888, pRGBA, width * sizeof( BGRA8888_t ) );
-						for( int x = 0; x < width; x++ )
-						{
-							pixelWriter.Seek( x, 0 );
-							pixelWriter.WritePixel( 255, 0, 255, 255 );
-							pixelWriter.Seek( x, height - 1 );
-							pixelWriter.WritePixel( 255, 0, 255, 255 );
-						}
-						for( int y = 0; y < height; y++ )
-						{
-							if ( y < 4 || y > height - 4 )
-							{
-								pixelWriter.Seek( 0, y );
-								pixelWriter.WritePixel( 255, 0, 255, 255 );
-								pixelWriter.Seek( width - 1, y );
-								pixelWriter.WritePixel( 255, 0, 255, 255 );
-							}
-						}
-					}
-#endif
 
 					// upload the new sub texture 
 					// NOTE: both textureIDs reference the same ITexture, so we're ok)

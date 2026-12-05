@@ -34,7 +34,7 @@ Smaller objects gained through the shared fixes (`CanCheat`, `IModelLoader`,
 vgui_budgetpanel now 100%; vgui_vprofpanel, cl_entityreport, gl_matsysiface, view,
 vgui_vprofgraphpanel and vgui_DebugSystemPanel +1 or +2.
 
-## Edited to retail (all retail-mode differences are under `BYTEMATCH_RETAIL`)
+## Edited to retail
 
 | function | status | note |
 |---|---|---|

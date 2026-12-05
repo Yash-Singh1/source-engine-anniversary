@@ -219,10 +219,6 @@ void IVP_Calc_Next_PSI_Solver::calc_psi_rotation_axis(const IVP_U_Quat *q_core_f
 	IVP_FLOAT abs_angle;			// absolute rotation angle interpolated movement
 	abs_angle  = IVP_Inline_Math::upper_limit_asin( qlen * ilen );
 	IVP_IF(1){
-#if defined(DEBUG) && 0
-	    IVP_DOUBLE ref_angle = asin( sqrt(qlen)) - 1E9f; //@@@ was P_DOUBLE_RES; difference between old and new (fast) calculation should not be too great;
-	    IVP_ASSERT( abs_angle >= ref_angle );
-#endif
 	}
 	core->abs_omega =  2.0f * abs_angle * core->i_delta_time;
 
@@ -320,11 +316,7 @@ void IVP_Calc_Next_PSI_Solver::set_transformation( const IVP_U_Quat *rotation, c
 			env->get_mindist_manager()->recheck_ov_element(r_obj);
 		}
 
-#ifdef BYTEMATCH_RETAIL
 		h_manager->check_hull_synapses(env);
-#else
-		h_manager->check_hull_synapses();
-#endif
 		h_manager->check_for_reset();
 	}
 	
@@ -374,11 +366,7 @@ void IVP_Calc_Next_PSI_Solver::commit_one_hull_manager( IVP_Environment *env, IV
     if (active_hull_managers->len()){
 	IVP_ASSERT( active_hull_managers->len() == 1 );
 	IVP_Hull_Manager *hm = (IVP_Hull_Manager*)active_hull_managers->element_at(0);
-#ifdef BYTEMATCH_RETAIL
 	hm->check_hull_synapses(env);
-#else
-	hm->check_hull_synapses();
-#endif
 	hm->check_for_reset();
     }
 }
@@ -395,30 +383,18 @@ void IVP_Calc_Next_PSI_Solver::commit_all_hull_managers( IVP_Environment *env, I
 	    hm1->prefetch1_hull();
 	}
 	IVP_Hull_Manager *hm = (IVP_Hull_Manager *)active_hull_managers->element_at(i);
-#ifdef BYTEMATCH_RETAIL
 	hm->check_hull_synapses(env);
-#else
-	hm->check_hull_synapses();
-#endif
 	hm->check_for_reset();
     }
     if (i == 1){
 	IVP_Hull_Manager *hm = (IVP_Hull_Manager*)active_hull_managers->element_at(1);
-#ifdef BYTEMATCH_RETAIL
 	hm->check_hull_synapses(env);
-#else
-	hm->check_hull_synapses();
-#endif
 	hm->check_for_reset();
 	i--;
     }
     if (i == 0){
 	IVP_Hull_Manager *hm = (IVP_Hull_Manager*)active_hull_managers->element_at(0);
-#ifdef BYTEMATCH_RETAIL
 	hm->check_hull_synapses(env);
-#else
-	hm->check_hull_synapses();
-#endif
 	hm->check_for_reset();
     }
 }

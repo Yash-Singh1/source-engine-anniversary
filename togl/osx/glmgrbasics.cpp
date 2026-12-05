@@ -48,21 +48,13 @@ GLMValueEntry_t g_d3d_formats[] =
 	VE( D3DFMT_A8R8G8B8 ),
 	VE( D3DFMT_A4R4G4B4 ),
 	VE( D3DFMT_X8R8G8B8 ),
-#ifdef BYTEMATCH_RETAIL
 	VE( D3DFMT_R5G6B5 ),
-#else
-	VE( D3DFMT_R5G6R5 ),
-#endif
 #line 48
 	VE( D3DFMT_X1R5G5B5 ),
 	VE( D3DFMT_A1R5G5B5 ),
 	VE( D3DFMT_L8 ),
 	VE( D3DFMT_A8L8 ),
-#ifdef BYTEMATCH_RETAIL
 	VE( D3DFMT_A8 ),
-#else
-	VE( D3DFMT_A ),
-#endif
 #line 53
 	VE( D3DFMT_DXT1 ),
 	VE( D3DFMT_DXT3 ),
@@ -2590,7 +2582,6 @@ void	GLMCheckError( bool noStop, bool noLog )
 	}
 }
 
-#ifdef BYTEMATCH_RETAIL
 // Dead-stripped CGLMEditableTextItem file mode literals ("rb"/"wb") coalesced here in retail
 void GLM_RetailDeadFileModes( const char *path )
 {
@@ -2599,7 +2590,6 @@ void GLM_RetailDeadFileModes( const char *path )
 	f = fopen( path, "wb" );
 	if ( f ) fclose( f );
 }
-#endif
 
 //===============================================================================
 // knob twiddling

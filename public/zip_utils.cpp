@@ -673,15 +673,6 @@ void CZipFile::ParseFromBuffer( void *buffer, int bufferlength )
 		Assert( zipFileHeader.compressionMethod == 0 );
 		
 		char tmpString[1024];
-#ifndef BYTEMATCH_RETAIL
-		if ( zipFileHeader.fileNameLength >= sizeof( tmpString ) )
-		{
-			buf.Get( tmpString, sizeof( tmpString ) - 1 );
-			buf.SeekGet( CUtlBuffer::SEEK_CURRENT, zipFileHeader.fileNameLength - ( sizeof( tmpString ) - 1 ) );
-			zipFileHeader.fileNameLength = sizeof( tmpString ) - 1;
-		}
-		else
-#endif
 		buf.Get( tmpString, zipFileHeader.fileNameLength );
 		tmpString[zipFileHeader.fileNameLength] = '\0';
 		Q_strlower( tmpString );
@@ -843,15 +834,6 @@ HANDLE CZipFile::ParseFromDisk( const char *pFilename )
 		}
 		
 		char fileName[1024];
-#ifndef BYTEMATCH_RETAIL
-		if ( zipFileHeader.fileNameLength >= sizeof( fileName ) )
-		{
-			zipDirBuff.Get( fileName, sizeof( fileName ) - 1 );
-			zipDirBuff.SeekGet( CUtlBuffer::SEEK_CURRENT, zipFileHeader.fileNameLength - ( sizeof( fileName ) - 1 ) );
-			zipFileHeader.fileNameLength = sizeof( fileName ) - 1;
-		}
-		else
-#endif
 		zipDirBuff.Get( fileName, zipFileHeader.fileNameLength );
 		fileName[zipFileHeader.fileNameLength] = '\0';
 		Q_strlower( fileName );

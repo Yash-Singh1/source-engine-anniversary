@@ -31,10 +31,8 @@ unsigned CFileTracker2::ThreadedProcessMD5Requests()
 
 		while ( m_PendingJobs.PopItem( &stuff ) )
 		{
-#ifndef BYTEMATCH_RETAIL
-			tmZone( TELEMETRY_LEVEL0, TMZF_NONE, "%s", __FUNCTION__ ); 
-#endif
 
+#line 38
 			MD5Context_t ctx;
 			memset( &ctx, 0, sizeof(MD5Context_t) );
 			MD5Init( &ctx );
@@ -70,10 +68,8 @@ unsigned CFileTracker2::ThreadedProcessMD5Requests()
 		}
 
 		{
-#ifndef BYTEMATCH_RETAIL
-			tmZone( TELEMETRY_LEVEL0, TMZF_IDLE, "m_threadEventWorkToDo" ); 
-#endif
 
+#line 77
 			m_threadEventWorkToDo.Wait( 1000 );
 		}
 	}
@@ -182,6 +178,7 @@ bool CFileTracker2::BlockUntilMD5RequestComplete( int iRequest, MD5Value_t *pMd5
 }
 
 #endif // SUPPORT_PACKED_STORE
+#line 185
 
 CFileTracker2::CFileTracker2( CBaseFileSystem *pFileSystem ):
 	m_treeAllOpenedFiles( TrackedFile_t::Less ),
@@ -513,11 +510,11 @@ struct FileListToUnloadForWhitelistChange : public IFileList
 	CUtlDict<int> m_dictFiles;
 };
 
-#ifdef BYTEMATCH_RETAIL
+#line 517
 // Dead-stripped alignment slot matching retail's function numbering before GetFilesToUnloadForWhitelistChange
 void CFileTracker2_RetailDeadSlot1() {}
-#endif
 
+#line 521
 IFileList *CFileTracker2::GetFilesToUnloadForWhitelistChange( IPureServerWhitelist *pNewWhiteList )
 {
 	FileListToUnloadForWhitelistChange *pResult = new FileListToUnloadForWhitelistChange;
@@ -789,9 +786,7 @@ void CFileTracker2::RecordFileRead( void *dest, size_t nBytesRead, size_t nBytes
 	}
 }
 
-#ifdef BYTEMATCH_RETAIL
 // Dead-stripped alignment slot (e.g. retail ListOpenedFiles) after RecordFileRead
 void CFileTracker2_RetailDeadSlot2() {}
-#endif
 
 #endif // !DEDICATED

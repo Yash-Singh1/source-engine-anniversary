@@ -135,13 +135,9 @@ void HostState_RunGameInit()
 //-----------------------------------------------------------------------------
 void HostState_NewGame( char const *pMapName, bool remember_location, bool background )
 {
-#ifdef BYTEMATCH_RETAIL
 	char szMapName[_MAX_PATH];
 	V_StripExtension( pMapName, szMapName, sizeof( szMapName ) );
 	Q_strncpy( g_HostState.m_levelName, szMapName, sizeof( g_HostState.m_levelName ) );
-#else
-	Q_strncpy( g_HostState.m_levelName, pMapName, sizeof( g_HostState.m_levelName ) );
-#endif
 #line 139
 
 	g_HostState.m_landmarkName[0] = 0;
@@ -273,12 +269,6 @@ void HostState_SetSpawnPoint(Vector &position, QAngle &angle)
 }
 
 //-----------------------------------------------------------------------------
-#ifndef BYTEMATCH_RETAIL
-static void WatchDogHandler()
-{
-	Host_Error( "WatchdogHandler called - server exiting.\n" );
-}
-#endif
 #line 273
 
 //-----------------------------------------------------------------------------
@@ -303,9 +293,6 @@ void CHostState::Init()
 
 	CCS_Init();
 
-#ifndef BYTEMATCH_RETAIL
-	Plat_SetWatchdogHandlerFunction( WatchDogHandler );
-#endif
 #line 297
 }
 
@@ -413,8 +400,6 @@ void CHostState::State_LoadGame()
 	}
 }
 
-
-#ifdef BYTEMATCH_RETAIL
 void CHostState::State_ChangeLevelMP()
 {
 	if ( Host_ValidGame() )
@@ -438,35 +423,6 @@ void CHostState::State_ChangeLevelMP()
 	ConMsg( "Unable to change level!\n" );
 	SetState( HS_RUN, true );
 }
-#else
-void CHostState::State_ChangeLevelMP()
-{
-	if ( Host_ValidGame() )
-	{
-		Steam3Server().NotifyOfLevelChange();
-
-#ifndef SWDS
-		// start progress bar immediately for multiplayer level transitions
-		EngineVGui()->EnabledProgressBarForNextLoad();
-#endif
-		if ( Host_Changelevel( false, m_levelName, m_landmarkName ) )
-		{
-			SetState( HS_RUN, true );
-			return;
-		}
-	}
-	// fail
-	ConMsg( "Unable to change level!\n" );
-	SetState( HS_RUN, true );
-
-	IGameEvent *event = g_GameEventManager.CreateEvent( "server_changelevel_failed" );
-	if ( event )
-	{
-		event->SetString( "levelname", m_levelName );
-		g_GameEventManager.FireEvent( event );
-	}
-}
-#endif
 #line 427
 
 
@@ -513,9 +469,6 @@ static bool IsClientConnected()
 
 void CHostState::State_Run( float frameTime )
 {
-#ifndef BYTEMATCH_RETAIL
-	static bool s_bFirstRunFrame = true;
-#endif
 #line 477
 
 	if ( m_flShortFrameTime > 0 )
@@ -531,31 +484,10 @@ void CHostState::State_Run( float frameTime )
 		}
 	}
 
-#ifndef BYTEMATCH_RETAIL
-	// Nice big timeout to play it safe while still ensuring that we don't get stuck in
-	// infinite loops.
-	int nTimerWaitSeconds = 60;
-	if ( s_bFirstRunFrame ) 
-	{
-		// The first frame can take a while especially during fork startup.
-		s_bFirstRunFrame = false;
-		nTimerWaitSeconds *= 2;
-	}
-	if ( sv.IsDedicated() )
-	{
-		Plat_BeginWatchdogTimer( nTimerWaitSeconds );
-	}
-#endif
 #line 504
 
 	Host_RunFrame( frameTime );
 
-#ifndef BYTEMATCH_RETAIL
-	if ( sv.IsDedicated() )
-	{
-		Plat_EndWatchdogTimer();
-	}
-#endif
 #line 511
 
 	switch( m_nextState )

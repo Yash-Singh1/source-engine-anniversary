@@ -431,7 +431,6 @@ IVP_BOOL IVP_Core::revive_simulation_core()
 
     }
     
-#ifdef BYTEMATCH_RETAIL
     // a core that was never simulated keeps the speeds it was given before its first wakeup
     IVP_U_Float_Point saved_speed, saved_rot_speed;
     saved_speed.set_to_zero();
@@ -440,16 +439,13 @@ IVP_BOOL IVP_Core::revive_simulation_core()
 	saved_speed = core->speed;
 	saved_rot_speed = core->rot_speed;
     }
-#endif
     core->init_core_for_simulation();
     IVP_Event_Sim es(environment, environment->get_next_PSI_time() - environment->get_current_time());
     core->calc_next_PSI_matrix_zero_speed(&es);
-#ifdef BYTEMATCH_RETAIL
     if ( bSaveSpeed ) {
 	core->speed = saved_speed;
 	core->rot_speed = saved_rot_speed;
     }
-#endif
 
     // @@@ hack, go back to last PSI at wakeup at PSI ( satisfy init_PSI )
     
@@ -655,9 +651,8 @@ IVP_BOOL IVP_Friction_System::dist_removed_update_pair_info(IVP_Contact_Point *o
 	my_pair_info=this->get_pair_info_for_objs(core0,core1);
 	if(!my_pair_info)
 	{
-#ifdef BYTEMATCH_RETAIL
 #line 656
-#endif
+#line 657
 	    CORE;
 	}
 

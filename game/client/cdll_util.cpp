@@ -33,7 +33,7 @@
 #include "physics_shared.h"
 #endif
 #include "tier0/icommandline.h"
-#if !defined( OSX ) && defined( BYTEMATCH_RETAIL )
+#if !defined( OSX )
 #include "iworkshop.h"
 #include "iclientmode.h"
 #include "game_controls/baseviewport.h"
@@ -85,7 +85,7 @@ void FlushClientContent( const CCommand &args )
 {
 	g_pFullFileSystem->PushNoFinishAllOnSearchPaths();
 	g_pFullFileSystem->UpdateSearchPathsForCurrentGameExpansion();
-#if !defined( OSX ) && defined( BYTEMATCH_RETAIL )
+#if !defined( OSX )
 	workshop->Unknown11( true );
 #endif
 #line 81
@@ -127,7 +127,7 @@ void FlushClientContent( const CCommand &args )
 	}
 #line 115
 
-#if !defined( OSX ) && defined( BYTEMATCH_RETAIL )
+#if !defined( OSX )
 	CUtlVector< PublishedFileId_t > items;
 	PublishedFileId_t nCampaignID = 0;
 	workshop->GetCurrentCampaign( items, nCampaignID );
@@ -223,7 +223,7 @@ void LaunchMod( const CCommand &args )
 		bChanged = true;
 	}
 
-#if !defined( OSX ) && defined( BYTEMATCH_RETAIL )
+#if !defined( OSX )
 	if ( !workshop->Unknown11( false ) && !bChanged )
 		return;
 #else

@@ -3181,16 +3181,7 @@ void	GLMContext::FlushDrawStates( bool shadersOn )	// shadersOn = true for draw 
 						#endif
 					}
 
-					#if GLMDEBUG && 0
-						if (GLMKnob("caps-key",NULL) > 0.0)
-						{
-							// spew
-							GLMPRINTF(("VP callsPushed=%d  ( paramsPushed=%d   paramsSkipped=%d )      callsSkipped=%d (paramsSkippedByCallSkip=%d)",
-								callsPushed, paramsPushed, paramsSkipped, callsSkipped, paramsSkippedByCallSkip
-							));
-						}
-					#endif
-					
+#line 3194
 					m_programParamsF[kGLMVertexProgram].m_dirtySlotCount = 0;	//ack
 				}
 
@@ -3397,16 +3388,7 @@ void	GLMContext::FlushDrawStates( bool shadersOn )	// shadersOn = true for draw 
 						#endif
 					}
 
-					#if GLMDEBUG && 0
-						if ( 0 && (GLMKnob("caps-key",NULL) > 0.0) )	// turn on as needed
-						{
-							// spew
-							GLMPRINTF(("FP callsPushed=%d  ( paramsPushed=%d   paramsSkipped=%d )      callsSkipped=%d (paramsSkippedByCallSkip=%d)",
-								callsPushed, paramsPushed, paramsSkipped, callsSkipped, paramsSkippedByCallSkip
-							));
-						}
-					#endif
-
+#line 3410
 					m_programParamsF[kGLMFragmentProgram].m_dirtySlotCount = 0;	//ack
 				}
 				
@@ -6817,12 +6799,8 @@ void	GLMTester::Test2( void )
 			ctx->DrawDebugText( posx, posy, 0.0f, charwidth, charheight, text );
 		}
 		gGL->glFinish();
-#ifdef BYTEMATCH_RETAIL
 		// Match retail's empty-string coalescing alignment (align=2 at end of dead GLMTester literals)
 		CheckGLError("test2 finish  ");
-#else
-		CheckGLError("test2 finish");
-#endif
 
 		this->Present( selftest2_seed );
 	}

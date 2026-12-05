@@ -52,18 +52,7 @@ public:
 	void Init( IDirect3DDevice9 *pD3D, uint16 *pIndexMemory, int count );
 #endif
 	
-#ifdef BYTEMATCH_RETAIL
 	~CIndexBuffer();
-#else
-	int AddRef() { return ++m_nReferenceCount; }
-	int Release() 
-	{
-		int retVal = --m_nReferenceCount;
-		if ( retVal == 0 )
-			delete this;
-		return retVal;
-	}
-#endif
 #line 56
 
 	LPDIRECT3DINDEXBUFFER GetInterface() const 
@@ -229,9 +218,6 @@ private :
 	int				m_Frame;
 #endif
 
-#ifndef BYTEMATCH_RETAIL
-	CInterlockedInt	m_nReferenceCount;
-#endif
 #line 219
 
 #ifdef _DEBUG
@@ -255,11 +241,6 @@ protected:
 	unsigned int m_LockedStartIndex;
 	unsigned int m_LockedNumIndices;
 
-#ifndef BYTEMATCH_RETAIL
-private:
-	// Must use reference counting functions above
-	~CIndexBuffer();
-#endif
 #line 241
 };
 
@@ -290,9 +271,6 @@ inline CIndexBuffer::CIndexBuffer( IDirect3DDevice9 *pD3D, int count,
 #endif
 #ifdef VPROF_ENABLED
 		,m_Frame( -1 )
-#endif
-#ifndef BYTEMATCH_RETAIL
-		, m_nReferenceCount( 0 ) 
 #endif
 #line 271
 {

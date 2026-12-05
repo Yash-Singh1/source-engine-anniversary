@@ -8,7 +8,6 @@
 #ifndef _IVP_ENVIRONMENT_INCLUDED
 #   include <ivp_environment.hxx>
 #endif
-#ifdef BYTEMATCH_RETAIL
 #define Error tier0_Error
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -17,7 +16,6 @@
 #undef Error
 #undef min
 #undef max
-#endif
 
 /**********************************************************************************************
  *	Name:	  	IVP_CONTROLLER_PRIORITY   	
@@ -149,12 +147,8 @@ class IVP_Controller_Dependent: public IVP_Controller {
 
 class IVP_Standard_Gravity_Controller : public IVP_Controller_Independent {
 public:
-#ifdef BYTEMATCH_RETAIL
     void *operator new(size_t size) { return MemAlloc_AllocAligned(size, 16); }
     void operator delete(void *p) { if (p) MemAlloc_FreeAligned(p); }
-#else
-    IVP_Standard_Gravity_Controller() { ; };
-#endif
     IVP_U_Float_Point grav_vec;
 
     void set_standard_gravity(IVP_U_Point *new_gravity);

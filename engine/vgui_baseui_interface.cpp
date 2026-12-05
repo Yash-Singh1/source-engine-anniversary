@@ -102,14 +102,12 @@
 #endif
 
 // memdbgon must be the last include file in a .cpp file!!!
-#ifdef BYTEMATCH_RETAIL
 #include "GameEventManager.h"
 #include "inputsystem/iinputsystem.h"
 #include "host.h"
 #include "modelloader.h"
 void CL_GetBackgroundLevelName( char *pszBackgroundName, int bufSize, bool bMapName );
 #undef CreateEvent
-#endif
 #line 107
 #include "tier0/memdbgon.h"
 
@@ -134,10 +132,8 @@ bool s_bWindowsInputEnabled = true;
 
 ConVar r_drawvgui( "r_drawvgui", "1", FCVAR_CHEAT, "Enable the rendering of vgui panels" );
 ConVar gameui_xbox( "gameui_xbox", "0", 0 );
-#ifdef BYTEMATCH_RETAIL
 // root of the panels that are laid out against the scaled UI size
 #define PANEL_STATIC_SIZING ( (VGuiPanel_t)( PANEL_CLIENTDLL_TOOLS + 1 ) )
-#endif
 #line 132
 
 void Con_CreateConsolePanel( vgui::Panel *parent );
@@ -385,9 +381,7 @@ public:
 
 private:
 	vgui::Panel *GetRootPanel( VGuiPanel_t type );
-#ifdef BYTEMATCH_RETAIL
 	void UpdateStaticSizingPanelSize( int nWidth, int nHeight );
-#endif
 #line 379
 	void SetEngineVisible( bool state );
 	void DrawMouseFocus( void );
@@ -422,9 +416,7 @@ private:
 	CEnginePanel *staticClientDLLToolsPanel;
 	CEnginePanel *staticGameUIPanel;
 	CEnginePanel *staticGameDLLPanel;
-#ifdef BYTEMATCH_RETAIL
 	CEnginePanel *staticSizingPanel;
-#endif
 #line 413
 
 	// Want engine tools to be on top of other engine panels
@@ -542,9 +534,7 @@ CEngineVGui::CEngineVGui()
 	staticClientDLLPanel = NULL;
 	staticGameDLLPanel = NULL;
 	staticGameUIPanel = NULL;
-#ifdef BYTEMATCH_RETAIL
 	staticSizingPanel = NULL;
-#endif
 #line 532
 	staticEngineToolsPanel = NULL;
 	staticDebugSystemPanel = NULL;
@@ -620,9 +610,6 @@ void CEngineVGui::Init()
 
 	// Get our langauge string
 	char lang[ 64 ];
-#ifndef BYTEMATCH_RETAIL
-	lang[0] = 0;
-#endif
 #line 607
 	engineClient->GetUILanguage( lang, sizeof( lang ) );
 	if ( Q_strlen( lang ) )
@@ -635,7 +622,6 @@ void CEngineVGui::Init()
 
 	COM_TimestampedLog( "Load Scheme File" );
 
-#ifdef BYTEMATCH_RETAIL
 	staticSizingPanel = new CEnginePanel( staticPanel, "staticSizingPanel" );
 	UpdateStaticSizingPanelSize( videomode->GetModeUIWidth(), videomode->GetModeUIHeight() );
 	staticSizingPanel->SetPaintBorderEnabled( false );
@@ -660,15 +646,6 @@ void CEngineVGui::Init()
 		Sys_Error( "Error loading file %s\n", pStr );
 		return;
 	}
-#else
-	// load scheme
-	const char *pStr = "Resource/SourceScheme.res";
-	if ( !vgui::scheme()->LoadSchemeFromFile( pStr, "Tracker" ))
-	{
-		Sys_Error( "Error loading file %s\n", pStr );
-		return;
-	}
-#endif
 #line 642
 
 	if ( IsX360() || IsSteamDeck() )
@@ -676,7 +653,6 @@ void CEngineVGui::Init()
 		CCommand ccommand;
 		if ( CL_ShouldLoadBackgroundLevel( ccommand ) )
 		{
-#ifdef BYTEMATCH_RETAIL
 			char szBackgroundName[_MAX_PATH];
 			CL_GetBackgroundLevelName( szBackgroundName, sizeof( szBackgroundName ), true );
 
@@ -695,12 +671,6 @@ void CEngineVGui::Init()
 				// that the game ui is not aware of until 1 frame later.
 				staticGameUIFuncs->SetProgressOnStart();
 			}
-#else
-			// Must be before the game ui base panel starts up
-			// This is a hint to avoid the menu pop due to the impending background map
-			// that the game ui is not aware of until 1 frame later.
-			staticGameUIFuncs->SetProgressOnStart();
-#endif
 #line 666
 		}
 	}
@@ -777,10 +747,6 @@ void CEngineVGui::Init()
 
 	staticGameUIPanel = new CEnginePanel( staticPanel, "GameUI Panel" );
 
-#ifndef BYTEMATCH_RETAIL
-	if(NeedProportional())
-		staticGameUIPanel->SetProportional(true);
-#endif
 #line 727
 
 	staticGameUIPanel->SetBounds( 0, 0, videomode->GetModeUIWidth(), videomode->GetModeUIHeight() );
@@ -790,10 +756,8 @@ void CEngineVGui::Init()
 	staticGameUIPanel->SetVisible( true );
 	staticGameUIPanel->SetCursor( vgui::dc_none );
 	staticGameUIPanel->SetZPos( 100 );
-#ifdef BYTEMATCH_RETAIL
 	staticGameUIPanel->SetScheme( hSizedScheme );
 	staticGameUIPanel->SetProportional( true );
-#endif
 #line 737
 
 	staticGameDLLPanel = new CEnginePanel( staticPanel, "staticGameDLLPanel" );
@@ -874,9 +838,7 @@ void CEngineVGui::Init()
 
 	// load the base localization file
 	g_pVGuiLocalize->AddFile( "Resource/valve_%language%.txt" );
-#ifdef BYTEMATCH_RETAIL
 	g_pVGuiLocalize->AddFile( "Resource/deck_%language%.txt" );
-#endif
 #line 817
 
 	COM_TimestampedLog( "staticGameUIFuncs->Initialize" );
@@ -886,7 +848,6 @@ void CEngineVGui::Init()
 	COM_TimestampedLog( "staticGameUIFuncs->Start" );
 	staticGameUIFuncs->Start();
 
-#ifdef BYTEMATCH_RETAIL
 	// the combined game carries every episode's strings
 	const char *pszGameDir = CommandLine()->ParmValue( "-game", CommandLine()->ParmValue( "-defaultgamedir", "hl2" ) );
 	if ( !V_stricmp( pszGameDir, "hl2_complete" ) )
@@ -903,15 +864,6 @@ void CEngineVGui::Init()
 		szFileName[ sizeof( szFileName ) - 1 ] = '\0';
 		g_pVGuiLocalize->AddFile( szFileName );
 	}
-#else
-	// don't need to load the "valve" localization file twice
-	// Each mod acn have its own language.txt in addition to the valve_%%langauge%%.txt file under defaultgamedir.
-	// load mod-specific localization file for kb_act.lst, user.scr, settings.scr, etc.
-	char szFileName[MAX_PATH];
-	Q_snprintf( szFileName, sizeof( szFileName ) - 1, "resource/%s_%%language%%.txt", GetCurrentMod() );
-	szFileName[ sizeof( szFileName ) - 1 ] = '\0';
-	g_pVGuiLocalize->AddFile( szFileName );
-#endif
 #line 840
 
 	// setup console
@@ -934,9 +886,7 @@ void CEngineVGui::Init()
 	if ( staticGameConsole && 
 		!CommandLine()->CheckParm( "-forcestartupmenu" ) && 
 		!CommandLine()->CheckParm( "-hideconsole" ) &&
-#ifdef BYTEMATCH_RETAIL
 		!IsSteamDeck() &&
-#endif
 #line 862
 		( CommandLine()->FindParm( "-toconsole" ) || CommandLine()->FindParm( "-console" ) || CommandLine()->FindParm( "-rpt" ) || CommandLine()->FindParm( "-allowdebug" ) ) )
 	{
@@ -1108,10 +1058,8 @@ inline vgui::Panel *CEngineVGui::GetRootPanel( VGuiPanel_t type )
 		return staticGameDLLPanel;
 	case PANEL_CLIENTDLL_TOOLS:
 		return staticClientDLLToolsPanel;
-#ifdef BYTEMATCH_RETAIL
 	case PANEL_STATIC_SIZING:
 		return staticSizingPanel;
-#endif
 #line 1034
 	}
 }
@@ -1173,12 +1121,10 @@ void CEngineVGui::ActivateGameUI()
 		return;
 #endif
 
-#ifdef BYTEMATCH_RETAIL
 	if ( g_pInputSystem )
 	{
 		g_pInputSystem->ActivateSteamControllerActionSetForSlot( 0xffffffffffffffffULL, GAME_ACTION_SET_MENUCONTROLS );
 	}
-#endif
 #line 1165
 
 	// clear any keys that might be stuck down
@@ -1199,13 +1145,11 @@ void CEngineVGui::ActivateGameUI()
 
 	staticGameUIFuncs->OnGameUIActivated();
 
-#ifdef BYTEMATCH_RETAIL
 	IGameEvent *event = g_GameEventManager.CreateEvent( "gameui_activate" );
 	if ( event )
 	{
 		g_GameEventManager.FireEventClientSide( event );
 	}
-#endif
 #line 1189
 }
 
@@ -1250,13 +1194,11 @@ bool CEngineVGui::HideGameUI()
 
 	VGui_MoveDrawTreePanelToFront();
 
-#ifdef BYTEMATCH_RETAIL
 	IGameEvent *event = g_GameEventManager.CreateEvent( "gameui_hide" );
 	if ( event )
 	{
 		g_GameEventManager.FireEventClientSide( event );
 	}
-#endif
 #line 1237
 
 	return true;
@@ -1456,14 +1398,12 @@ void CEngineVGui::OnLevelLoadingStarted()
 
 	m_bShowProgressDialog = false;
 
-#ifdef BYTEMATCH_RETAIL
 	IGameEvent *event = g_GameEventManager.CreateEvent( "loading_level" );
 	if ( event )
 	{
 		event->SetBool( "is_loading", true );
 		g_GameEventManager.FireEventClientSide( event );
 	}
-#endif
 #line 1441
 }
 
@@ -1543,14 +1483,12 @@ void CEngineVGui::OnLevelLoadingFinished()
 		}
 	}
 
-#ifdef BYTEMATCH_RETAIL
 	IGameEvent *event = g_GameEventManager.CreateEvent( "loading_level" );
 	if ( event )
 	{
 		event->SetBool( "is_loading", false );
 		g_GameEventManager.FireEventClientSide( event );
 	}
-#endif
 #line 1525
 }
 
@@ -1742,11 +1680,7 @@ bool CEngineVGui::Key_Event( const InputEvent_t &event )
 #endif
 			   
 	// ESCAPE toggles game ui
-#ifdef BYTEMATCH_RETAIL
 	if ( bDown && ( GetBaseButtonCode( code ) == KEY_ESCAPE || GetBaseButtonCode( code ) == STEAMCONTROLLER_START ) )
-#else
-	if ( bDown && ( code == KEY_ESCAPE || code == KEY_XBUTTON_START || code == STEAMCONTROLLER_START) && !g_ClientDLL->HandleUiToggle() )
-#endif
 #line 1716
 	{
 		if ( IsPC() )
@@ -1842,13 +1776,11 @@ void CEngineVGui::Simulate()
 
 		vgui::surface()->CalculateMouseVisible();
 		VGui_ActivateMouse();
-#ifdef BYTEMATCH_RETAIL
 
 		if ( IsGameUIVisible() )
 		{
 			g_pInputSystem->ActivateSteamControllerActionSetForSlot( 0xffffffffffffffffULL, GAME_ACTION_SET_MENUCONTROLS );
 		}
-#endif
 #line 1808
 	}
 
@@ -1858,7 +1790,6 @@ void CEngineVGui::Simulate()
 	toolframework->VGui_PostSimulateAllTools();
 }
 
-#ifdef BYTEMATCH_RETAIL
 static ConVar vgui_ui_scale_base_width( "vgui_ui_scale_width", "1920", 0 );
 static ConVar vgui_ui_scale_base_height( "vgui_ui_scale_height", "1080", 0 );
 static ConVar vgui_ui_scale_factor( "vgui_ui_scale_factor", "1", 0 );
@@ -1935,7 +1866,6 @@ void CEngineVGui::UpdateStaticSizingPanelSize( int nWidth, int nHeight )
 
 	engineClient->ExecuteClientCmd( "refresh_gameui_dialogs_modeset\n" );
 }
-#endif
 #line 1815
 
 void CEngineVGui::BackwardCompatibility_Paint()
@@ -1983,9 +1913,7 @@ void CEngineVGui::Paint( PaintMode_t mode )
 		CMatRenderContextPtr pRenderContext( materials );
 		pRenderContext->GetViewport( x, y, w, h );
 		panel->SetBounds(0, 0, w, h); // ignore x and y here because the viewport takes care of that
-#ifdef BYTEMATCH_RETAIL
 		UpdateStaticSizingPanelSize( w, h );
-#endif
 #line 1860
 	}
 

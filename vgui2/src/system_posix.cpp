@@ -276,7 +276,6 @@ long CSystem::GetTimeMillis()
 //-----------------------------------------------------------------------------
 void CSystem::ShellExecute(const char *command, const char *file)
 {
-#ifdef BYTEMATCH_RETAIL
 	char szCmd[1024];
 #ifdef OSX
 	V_snprintf( szCmd, sizeof( szCmd ), "open %s", file );
@@ -284,53 +283,6 @@ void CSystem::ShellExecute(const char *command, const char *file)
 	V_snprintf( szCmd, sizeof( szCmd ), "xdg-open '%s' &", file );
 #endif
 	system( szCmd );
-#else
-#ifdef OSX
-	char szCmd[1024];
-	V_snprintf( szCmd, sizeof( szCmd ), "open %s", file );
-	system( szCmd );
-#else
-	if ( V_strcmp( command, "open" ) != 0 )
-	{
-		// Nope
-		Assert( !"This legacy command is only supported in the form of open <foo>" );
-		return;
-	}
-
-#ifdef OSX
-	const char *szCommand = "open";
-#else
-	const char *szCommand = "xdg-open";
-#endif
-
-	pid_t pid = fork();
-	if ( pid == 0 )
-	{
-		// Child
-#if defined(LINUX) || defined(PLATFORM_BSD)
-		// Escape steam runtime if necessary
-		const char *szSteamRuntime = getenv( "STEAM_RUNTIME" );
-		if ( szSteamRuntime )
-		{
-			unsetenv( "STEAM_RUNTIME" );
-
-			const char *szSystemLibraryPath = getenv( "SYSTEM_LD_LIBRARY_PATH" );
-			const char *szSystemPath = getenv( "SYSTEM_PATH" );
-			if ( szSystemLibraryPath )
-			{
-				setenv( "LD_LIBRARY_PATH", szSystemLibraryPath, 1 );
-			}
-			if ( szSystemPath )
-			{
-				setenv( "PATH", szSystemPath, 1 );
-			}
-		}
-#endif
-		execlp( szCommand, szCommand, file, (char *)0 );
-		Assert( !"execlp failed" );
-	}
-#endif
-#endif
 }
 
 void CSystem::ShellExecuteEx( const char *command, const char *file, const char *pParams )

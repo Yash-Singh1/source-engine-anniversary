@@ -184,11 +184,7 @@ void SetUseHDContent( bool bUse )
 // borderless windows need the anniversary video config and mat_setvideomode
 static inline bool ConfigNoWindowBorder( const MaterialSystem_Config_t &config )
 {
-#ifdef BYTEMATCH_RETAIL
 	return config.NoWindowBorder();
-#else
-	return false;
-#endif
 }
 
 //-----------------------------------------------------------------------------
@@ -1268,12 +1264,7 @@ COptionsSubVideo::COptionsSubVideo(vgui::Panel *parent) : PropertyPage(parent, N
 	m_pBenchmark = new Button( this, "BenchmarkButton", "#GameUI_LaunchBenchmark" );
 	m_pBenchmark->SetCommand(new KeyValues("LaunchBenchmark"));
 	m_pThirdPartyCredits = new URLButton(this, "ThirdPartyVideoCredits", "#GameUI_ThirdPartyTechCredits");
-#ifdef BYTEMATCH_RETAIL
 	m_pThirdPartyCredits->SetCommand(new KeyValues("OpenThirdPartyVideoCreditsDialog"));
-#else
-//	m_pThirdPartyCredits->SetCommand(new KeyValues("OpenThirdPartyVideoCreditsDialog"));
-	m_pThirdPartyCredits->SetVisible(false);
-#endif
 	m_pHDContent = new CheckButton( this, "HDContentButton", "#GameUI_HDContent" );
 	m_pHDContent->SetEnabled( false );
 	m_pHDContent->SetVisible( false );
@@ -1874,11 +1865,7 @@ void COptionsSubVideo::OnApplyChanges()
 	{
 		// set mode
 		char szCmd[ 256 ];
-#ifdef BYTEMATCH_RETAIL
 		Q_snprintf( szCmd, sizeof( szCmd ), "mat_setvideomode %i %i %i %i\n", width, height, windowed ? 1 : 0, bNoWindowBorder ? 1 : 0 );
-#else
-		Q_snprintf( szCmd, sizeof( szCmd ), "mat_setvideomode %i %i %i\n", width, height, windowed ? 1 : 0 );
-#endif
 		engine->ClientCmd_Unrestricted( szCmd );
 	}
 
@@ -2066,23 +2053,9 @@ public:
 	COptionsSubVideoThirdPartyCreditsDlg(vgui::VPANEL hParent) : BaseClass(NULL, NULL)
 	{
 		// parent is ignored, since we want look like we're steal focus from the parent (we'll become modal below)
-#ifdef BYTEMATCH_RETAIL
 		SetParent( enginevguifuncs->GetPanel( PANEL_GAMEUIDLL ) );
 		SetTitle("#GameUI_ThirdPartyVideo_Title", true);
 		SetSize( QuickPropScale( 500 ), QuickPropScale( 210 ) );
-#else
-		int w = 500;
-		int h = 200;
-		if (ipanel()->IsProportional(hParent))
-		{
-			SetProportional(true);
-			w = scheme()->GetProportionalScaledValueEx(GetScheme(), w);
-			h = scheme()->GetProportionalScaledValueEx(GetScheme(), h);
-		}
-
-		SetTitle("#GameUI_ThirdPartyVideo_Title", true);
-		SetSize(w, h);
-#endif
 		LoadControlSettings("resource/OptionsSubVideoThirdPartyDlg.res");
 		MoveToCenterOfScreen();
 		SetSizeable(false);

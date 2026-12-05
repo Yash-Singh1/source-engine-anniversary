@@ -2,8 +2,8 @@
 
 Retail: depot 223 `bin/vphysics.dylib`, compared per debug-map object with
 `bytematch --data-check` (clang-600.0.57 `--retail-osx32` build). The ivp code
-lives in the `ivp` submodule; everything fork-only stays the native default and
-the retail forms are under `BYTEMATCH_RETAIL`. Lane reports:
+lives in `ivp/` (a submodule until the cleanup); the retail forms replaced the
+fork-only code. Lane reports:
 /Volumes/Storage/sco/byte-match-survey/lane-mod-ivp.md (round 1),
 /Volumes/Storage/sco/byte-match-survey/lane-ivp2.md (round 2) and
 /Volumes/Storage/sco/byte-match-survey/lane-ivp3.md (round 3). Scratch tools:

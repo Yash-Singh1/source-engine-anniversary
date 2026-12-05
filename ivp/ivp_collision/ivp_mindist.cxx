@@ -50,11 +50,9 @@
 
 IVP_Mindist_Settings ivp_mindist_settings;
 
-#ifdef BYTEMATCH_RETAIL
+#line 54
 void IVP_Mindist_Settings::set_collision_tolerance(IVP_DOUBLE t, IVP_DOUBLE gravity_length){
-#else
-void IVP_Mindist_Settings::set_collision_tolerance(IVP_DOUBLE t){
-#endif
+#line 58
     real_coll_dist =                         0.1f * t;
     
     min_coll_dists = real_coll_dist        + 0.9f * t;
@@ -67,11 +65,9 @@ void IVP_Mindist_Settings::set_collision_tolerance(IVP_DOUBLE t){
 
     keeper_dist = friction_dist + 0.3f * t;
 
-#ifdef BYTEMATCH_RETAIL
+#line 71
     speed_after_keeper_dist = IVP_Inline_Math::sqrtd( 2.0f * (keeper_dist - min_coll_dists) * gravity_length ); //speed when falling down from keeper dist to coll dist
-#else
-    speed_after_keeper_dist = IVP_Inline_Math::ivp_sqrtf( 2.0f * (keeper_dist - min_coll_dists) * 9.81f ); //speed when falling down from keeper dist to coll dist
-#endif
+#line 75
     distance_keepers_safety = 0.01f * t; 			//safety gap, when surpassed, mindist doesnt appear in complex
     max_distance_for_friction = friction_dist + 2.5f * t;
     max_distance_for_impact_system = friction_dist + 20.0f * t;
@@ -86,11 +82,9 @@ void IVP_Mindist_Settings::set_event_queue_min_delta_time_base(IVP_DOUBLE base){
 }
 
 IVP_Mindist_Settings::IVP_Mindist_Settings(){
-#ifdef BYTEMATCH_RETAIL
+#line 90
     set_collision_tolerance( 0.01f, 9.81f );
-#else
-    set_collision_tolerance( 0.01f );
-#endif
+#line 94
 	set_event_queue_min_delta_time_base(1.0f);
 	max_spawned_mindist_count = 1000;
 }
@@ -211,8 +205,7 @@ const IVP_Compact_Ledge *IVP_Synapse::get_ledge() const
     return edge->get_compact_ledge();
 }
 
-
-#if defined(DEBUG) || 1
+#line 216
 void IVP_Synapse_Real::print()
 {
     char *stat_text = NULL;
@@ -235,7 +228,6 @@ void IVP_Synapse_Real::print()
 	CORE;
     }
 }
-#endif
 
 void IVP_Mindist_Manager::print_mindists()
 {
@@ -270,9 +262,8 @@ void IVP_Mindist::init_mindist(IVP_Real_Object *pop0, IVP_Real_Object *pop1,cons
     syn1->init_synapse(this, pop1,  e1,IVP_ST_BALL);
     break;
   default:
-#ifdef BYTEMATCH_RETAIL
 #line 261
-#endif
+#line 262
     CORE;
   }
   switch (pop0->get_type()){
@@ -284,9 +275,8 @@ void IVP_Mindist::init_mindist(IVP_Real_Object *pop0, IVP_Real_Object *pop1,cons
     syn0->init_synapse(this, pop0,  e0, IVP_ST_BALL);
     break;
   default:
-#ifdef BYTEMATCH_RETAIL
 #line 272
-#endif
+#line 273
     CORE;
   }
 
@@ -1275,12 +1265,10 @@ void IVP_Mindist::create_cp_in_advance_pretension(IVP_Real_Object *robject,float
 			s2=new_cp->tmp_contact_info->span_friction_v[1].dot_product(&world_friction_vec);
 			new_cp->span_friction_s[0]= s1;
 			new_cp->span_friction_s[1]= s2;
-#ifdef BYTEMATCH_RETAIL
 			IVP_Real_Object *other_object = get_sorted_synapse(1)->get_object();
 			if ( other_object->get_movement_state() == IVP_MT_NOT_SIM ) {
 			    other_object->ensure_in_simulation_now();
 			}
-#endif
 	    }
 
         robject->environment->sim_unit_mem->end_memory_transaction();

@@ -26,9 +26,6 @@ class ITextureDictionary
 public:
 	// Create, destroy textures
 	virtual int	CreateTexture( bool procedural = false ) = 0;
-#ifndef BYTEMATCH_RETAIL
-	virtual int CreateTextureByTexture( ITexture *pTexture, bool procedural = true ) = 0;
-#endif
 	virtual void DestroyTexture( int id ) = 0;
 	virtual void DestroyAllTextures() = 0;
 

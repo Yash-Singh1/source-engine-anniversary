@@ -39,17 +39,6 @@ typedef int (*LauncherMain_t)( int argc, char **argv );
 #error
 #endif
 
-#if defined( WIN32 ) && !defined( BYTEMATCH_RETAIL )
-// hinting the nvidia driver to use the dedicated graphics card in an optimus configuration
-// for more info, see: http://developer.download.nvidia.com/devzone/devcenter/gamegraphics/files/OptimusRenderingPolicies.pdf
-extern "C" { _declspec( dllexport ) DWORD NvOptimusEnablement = 0x00000001; }
-
-// same thing for AMD GPUs using v13.35 or newer drivers
-extern "C" { __declspec( dllexport ) int AmdPowerXpressRequestHighPerformance = 1; }
-
-#endif
-
-
 //-----------------------------------------------------------------------------
 // Purpose: Return the directory where this .exe is running from
 // Output : char
@@ -216,46 +205,12 @@ static void WaitForDebuggerConnect( int argc, char *argv[], int time )
 
 int main( int argc, char *argv[] )
 {
-#ifdef BYTEMATCH_RETAIL
 	void *launcher = dlopen( "bin/launcher" DLL_EXT_STRING, RTLD_NOW );
 	if ( !launcher )
 	{
 		fprintf( stderr, "Failed to load the launcher\n" );
 		return 0;
 	}
-#else
-	char ld_path[4196];
-	char *path = "bin/";
-	char *ld_env;
-
-	if( (ld_env = getenv("LD_LIBRARY_PATH")) != NULL )
-	{
-		snprintf(ld_path, sizeof(ld_path), "%s:bin/", ld_env);
-		path = ld_path;
-	}
-
-	setenv("LD_LIBRARY_PATH", path, 1);
-
-	extern char** environ;
-	if( getenv("NO_EXECVE_AGAIN") == NULL )
-	{
-		setenv("NO_EXECVE_AGAIN", "1", 1);
-		execve(argv[0], argv, environ);
-	}
-
-	void *launcher = dlopen( "bin/liblauncher" DLL_EXT_STRING, RTLD_NOW );
-	if ( !launcher )
-		fprintf( stderr, "%s\nFailed to load the launcher\n", dlerror() );
-
-	if( !launcher )
-		launcher = dlopen( "bin/launcher" DLL_EXT_STRING, RTLD_NOW );
-
-	if ( !launcher )
-	{
-		fprintf( stderr, "%s\nFailed to load the launcher\n", dlerror() );
-		return 0;
-	}
-#endif
 
 	LauncherMain_t main = (LauncherMain_t)dlsym( launcher, "LauncherMain" );
 	if ( !main )

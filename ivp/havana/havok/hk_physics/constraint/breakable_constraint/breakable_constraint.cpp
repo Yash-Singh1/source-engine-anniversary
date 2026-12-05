@@ -79,8 +79,6 @@ int hk_Breakable_Constraint::get_vmq_storage_size()
 	return m_real_constraint->get_vmq_storage_size();
 }
 
-
-#ifdef BYTEMATCH_RETAIL
 static inline void ScaleHesse4( IVP_U_Float_Hesse &h, hk_real scale )
 {
 	h.mult( scale );
@@ -168,56 +166,7 @@ struct BreakableConstraintHelper
 	IVP_U_Float_Hesse m_saved_inertia;
 	IVP_U_Float_Hesse m_saved_inv_inertia;
 };
-#else
-struct BreakableConstraintHelper
-{
-	BreakableConstraintHelper( hk_Rigid_Body* b )
-		:	m_core(b->get_rigid_body_core()),
-			m_old_lin_vel(m_core->_get_linear_velocity()),
-			m_old_ang_vel(m_core->_get_spin())
-	{
-	}
-
-	bool breaks( hk_real linear_limit, hk_real angular_limit )
-	{
-		// reverse engineer the impulses and check their strength
-		hk_Vector3 linear = m_core->_get_linear_velocity() - m_old_lin_vel;
-
-		if( m_core->get_mass()*linear.length_squared() < linear_limit*linear_limit )
-		{
-			hk_Vector3 angular = m_core->_get_spin() - m_old_ang_vel;
-
-			hk_Vector3 spin;
-			spin.set_mul3( m_core->_get_body_inertia(), angular );
-
-			if( spin.length_squared() < angular_limit*angular_limit )
-			{
-				return false;
-			}
-		}
-
-		return true;
-	}
-
-	void UnapplyConstraint()
-	{
-		// restore old values on break
-		m_core->_get_linear_velocity() = m_old_lin_vel;
-		m_core->_get_spin() = m_old_ang_vel;
-	}
-
-	hk_Rigid_Body_Core* m_core;
-	hk_Vector3 m_old_lin_vel;
-	hk_Vector3 m_old_ang_vel;
-};
-#endif
-
-#ifdef BYTEMATCH_RETAIL
 #define BREAKABLE_HELPER( name, i ) BreakableConstraintHelper name( get_rigid_body(i), m_bodyMassScale[i] )
-#else
-#define BREAKABLE_HELPER( name, i ) BreakableConstraintHelper name( get_rigid_body(i) )
-#endif
-
 
 void hk_Breakable_Constraint::FireEventIfBroken()
 {

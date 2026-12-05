@@ -37,16 +37,9 @@ static inline bool CanCheat()
 	if ( bRespectCheatVars )
 		return sv_cheats.GetBool();
 	return true;
-#elif defined( BYTEMATCH_RETAIL )
+#else
 	extern bool Cmd_IsRptActive();
 	return ( sv_cheats.GetBool() || Cmd_IsRptActive() );
-#else
-	return sv_cheats.GetBool();
-	// johns 07/10/2015 - Disabled -- RPT's conditions for activating are not sufficient for this to be reasonable -
-	//                    though it requires the remote client have valve credentials to issue commands, it can be set
-	//                    to 'active' on demand by clients, and thus needs to be reworked before it can be allowed to
-	//                    bypass cheats.
-	// return ( sv_cheats.GetBool() || Cmd_IsRptActive() );
 #endif
 }
 

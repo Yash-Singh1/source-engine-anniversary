@@ -36,34 +36,7 @@
 #include "functors.h"
 
 // XXX remove this later. (henryg)
-#if 0 && defined(_DEBUG) && defined(_WIN32) && !defined(_X360)
-typedef struct LARGE_INTEGER { unsigned long long QuadPart; } LARGE_INTEGER;
-extern "C" void __stdcall OutputDebugStringA( const char *lpOutputString );
-extern "C" long __stdcall QueryPerformanceCounter( LARGE_INTEGER *lpPerformanceCount );
-extern "C" long __stdcall QueryPerformanceFrequency( LARGE_INTEGER *lpPerformanceCount );
-namespace {
-	class CDebugMicroTimer
-	{
-	public:
-		CDebugMicroTimer(const char* n) : name(n) { QueryPerformanceCounter(&start); }
-		~CDebugMicroTimer() {
-			LARGE_INTEGER end;
-			char outbuf[128];
-			QueryPerformanceCounter(&end);
-			if (!freq) QueryPerformanceFrequency((LARGE_INTEGER*)&freq);
-			V_snprintf(outbuf, 128, "%s %6d us\n", name, (int)((end.QuadPart - start.QuadPart) * 1000000 / freq));
-			OutputDebugStringA(outbuf);
-		}
-		LARGE_INTEGER start;
-		const char* name;
-		static long long freq;
-	};
-	long long CDebugMicroTimer::freq = 0;
-}
-#define DEBUG_SCOPE_TIMER(name) CDebugMicroTimer dbgLocalTimer(#name)
-#else
 #define DEBUG_SCOPE_TIMER(name) (void)0
-#endif
 
 #ifdef _RETAIL
 #define NO_LOG_MDLCACHE 1
@@ -185,15 +158,9 @@ private:
 //-----------------------------------------------------------------------------
 static ConVar r_rootlod( "r_rootlod", "0", FCVAR_ARCHIVE );
 static ConVar mod_forcedata( "mod_forcedata", ( AsyncMdlCache() ) ? "0" : "1",	0, "Forces all model file data into cache on model load." );
-#ifdef BYTEMATCH_RETAIL
 static ConVar mod_test_not_available( "mod_test_not_available", "0", 0 );
 static ConVar mod_test_mesh_not_available( "mod_test_mesh_not_available", "0", 0 );
 static ConVar mod_test_verts_not_available( "mod_test_verts_not_available", "0", 0 );
-#else
-static ConVar mod_test_not_available( "mod_test_not_available", "0", FCVAR_CHEAT );
-static ConVar mod_test_mesh_not_available( "mod_test_mesh_not_available", "0", FCVAR_CHEAT );
-static ConVar mod_test_verts_not_available( "mod_test_verts_not_available", "0", FCVAR_CHEAT );
-#endif
 #line 191
 static ConVar mod_load_mesh_async( "mod_load_mesh_async", ( AsyncMdlCache() ) ? "1" : "0" );
 static ConVar mod_load_anims_async( "mod_load_anims_async", ( IsX360() || AsyncMdlCache() ) ? "1" : "0" );
@@ -242,11 +209,7 @@ struct AsyncInfo_t
 	int					iAnimBlock;
 };
 
-#ifdef BYTEMATCH_RETAIL
 const int NO_ASYNC = CUtlLinkedList< AsyncInfo_t >::InvalidIndex();
-#else
-const intp NO_ASYNC = CUtlFixedLinkedList< AsyncInfo_t >::InvalidIndex();
-#endif
 #line 239
 
 //-------------------------------------
@@ -3278,11 +3241,7 @@ bool CMDLCache::SetAsyncLoad( MDLCacheDataType_t type, bool bAsync )
 //-----------------------------------------------------------------------------
 vertexFileHeader_t *CMDLCache::BuildAndCacheVertexData( studiohdr_t *pStudioHdr, vertexFileHeader_t *pRawVvdHdr  )
 {
-#ifdef BYTEMATCH_RETAIL
 	MDLHandle_t	handle = (MDLHandle_t)(int)pStudioHdr->VirtualModel()&0xffff;
-#else
-	MDLHandle_t	handle = VoidPtrToMDLHandle( pStudioHdr->VirtualModel() );
-#endif
 #line 3258
 	vertexFileHeader_t *pVvdHdr;
 

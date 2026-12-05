@@ -35,7 +35,7 @@
 #include "vgui_baseui_interface.h"
 #endif
 #include "tier0/etwprof.h"
-#if defined( BYTEMATCH_RETAIL ) && defined( POSIX )
+#if defined( POSIX )
 #include "../dedicated/console/TextConsoleUnix.h"
 #endif
 #line 38
@@ -76,11 +76,7 @@ static void fps_max_callback( IConVar *var, const char *pOldValue, float flOldVa
 		s_nDesiredFPSMax = ( (ConVar *)var)->GetInt();
 	}
 }
-#ifdef BYTEMATCH_RETAIL
 ConVar fps_max( "fps_max", DEFAULT_FPS_MAX_S, 0, "Frame rate limiter, cannot be set while connected to a server.", fps_max_callback );
-#else
-ConVar fps_max( "fps_max", DEFAULT_FPS_MAX_S, FCVAR_NOT_CONNECTED, "Frame rate limiter, cannot be set while connected to a server.", fps_max_callback );
-#endif
 #line 76
 
 // When set, this ConVar (typically driven from the advanced video settings) will drive fps_max (see above) to
@@ -112,15 +108,6 @@ static ConVar async_serialize( "async_serialize", "0", 0, "Force async reads to 
 extern ConVar host_timer_spin_ms;
 extern float host_nexttick;
 extern IVEngineClient *engineClient;
-
-#if defined( WIN32 ) && !defined( BYTEMATCH_RETAIL )
-static void cpu_frequency_monitoring_callback( IConVar *var, const char *pOldValue, float flOldValue )
-{
-	// Set the specified interval for CPU frequency monitoring
-	SetCPUMonitoringInterval( (unsigned)( ( (ConVar *)var)->GetFloat() * 1000 ) );
-}
-ConVar cpu_frequency_monitoring( "cpu_frequency_monitoring", "0", 0, "Set CPU frequency monitoring interval in seconds. Zero means disabled.", true, 0.0f, true, 10.0f, cpu_frequency_monitoring_callback );
-#endif
 
 //-----------------------------------------------------------------------------
 // Purpose: 
@@ -167,7 +154,7 @@ private:
 	float			m_flMinFrameTime; // Expected duration of a frame, or zero if it is unlimited.
 	float			m_flLastRemainder; // 'Unused' time on the last render loop.
 	bool			m_bCatchupTime;
-#if defined( BYTEMATCH_RETAIL ) && defined( POSIX )
+#if defined( POSIX )
 	CTextConsoleUnix m_TextConsole;
 #endif
 #line 161
@@ -214,7 +201,7 @@ void CEngine::Unload( void )
 
 	m_nDLLState			= DLL_INACTIVE;
 	m_nNextDLLState		= DLL_INACTIVE;
-#if defined( BYTEMATCH_RETAIL ) && defined( POSIX )
+#if defined( POSIX )
 	m_TextConsole.ShutDown();
 #endif
 #line 204
@@ -242,7 +229,7 @@ bool CEngine::Load( bool bDedicated, const char *rootdir )
 
 		UpdateMaterialSystemConfig();
 	}
-#if defined( BYTEMATCH_RETAIL ) && defined( POSIX )
+#if defined( POSIX )
 	m_TextConsole.Init();
 #endif
 #line 228
@@ -314,9 +301,6 @@ void CEngine::Frame( void )
 	// FIXME:  Move this to main windows message pump?
 	if ( IsPC() && !game->IsActiveApp() && !sv.IsDedicated() && engine_no_focus_sleep.GetInt() > 0 )
 	{
-#ifndef BYTEMATCH_RETAIL
-		VPROF_BUDGET( "Sleep", VPROF_BUDGETGROUP_SLEEPING );
-#endif
 #line 297
 #if defined( RAD_TELEMETRY_ENABLED )
 		if( !g_Telemetry.Level )
@@ -330,17 +314,6 @@ void CEngine::Frame( void )
 		m_flPreviousTime = Sys_FloatTime() - m_flMinFrameTime;
 	}
 
-#ifndef BYTEMATCH_RETAIL
-	// Watch for data from the CPU frequency monitoring system and print it to the console.
-	const CPUFrequencyResults frequency = GetCPUFrequencyResults();
-	static double s_lastFrequencyTimestamp;
-	if ( frequency.m_timeStamp > s_lastFrequencyTimestamp )
-	{
-		s_lastFrequencyTimestamp = frequency.m_timeStamp;
-		Msg( "~CPU Freq: %1.3f GHz    Percent of requested: %3.1f%%    Minimum percent seen: %3.1f%%\n",
-					frequency.m_GHz, frequency.m_percentage, frequency.m_lowestPercentage );
-	}
-#endif
 #line 318
 
 	// Loop until it is time for our frame. Don't return early because pumping messages
@@ -384,7 +357,6 @@ void CEngine::Frame( void )
 			// to avoid wasting power and to let other threads/processes run.
 			// Calculate how long we need to wait.
 			int nSleepMS = (int)( ( m_flMinFrameTime - m_flFrameTime ) * 1000 - fBusyWaitMS );
-#ifdef BYTEMATCH_RETAIL
 #line 360
 			if ( nSleepMS > 0 )
 			{
@@ -407,11 +379,6 @@ void CEngine::Frame( void )
 #line 372
 				}
 			}
-#else
-#line 360
-			if ( nSleepMS > 0 )
-				ThreadSleep( nSleepMS );
-#endif
 #line 362
 
 			// Go back to the top of the loop and see if it is time yet.
@@ -518,7 +485,7 @@ void CEngine::Frame( void )
 
 	// Remember old time
 	m_flPreviousTime = m_flCurrentTime;
-#if defined( BYTEMATCH_RETAIL ) && defined( POSIX )
+#if defined( POSIX )
 
 	// Process console input typed into the terminal we were launched from
 	char *pLine;

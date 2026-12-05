@@ -30,9 +30,9 @@ RETAIL_MODULES = ['tier0', 'vstdlib', 'scenefilecache', 'soundemittersystem', 'd
 	'stdshader_dx9', 'vgui2', 'vguimatsurface', 'GameUI', 'ServerBrowser', 'vphysics', 'replay',
 	'launcher', 'launcher_main', 'client_hl2', 'server_hl2', 'client_episodic', 'server_episodic']
 
-# Not Valve's. BYTEMATCH_RETAIL excludes this fork's runtime additions (as --retail-osx32);
-# NO_X360_XDK because Valve's tree had the Xbox 360 XDK's win32 headers (bitmap/imagebyteswap.cpp).
-RETAIL_DEFINES = ['BYTEMATCH_RETAIL', 'NO_X360_XDK']
+# Not Valve's: NO_X360_XDK because Valve's tree had the Xbox 360 XDK's win32 headers
+# (bitmap/imagebyteswap.cpp).
+RETAIL_DEFINES = ['NO_X360_XDK']
 
 # The PDB path retail's CodeView debug records name; its length sets the record's size in .rdata.
 VALVE_PDB = 'c:\\buildslave\\rel_singleplayer_win32\\build\\src\\%s\\Retail\\%s.pdb'

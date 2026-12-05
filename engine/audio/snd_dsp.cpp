@@ -2743,11 +2743,7 @@ void RVA_ConstructDelays( float *rgd, float *rgf, int m, int *D, int *a, int *b,
 		// D[i] = MSEC_TO_SAMPS(d + ((i/3) * RVA_MIN_SEPARATION));		// (i/3) counts 0,0,0 1,1,1 2,2,2 ... separate all reverbs by 5ms
 
 		// feedback - due to wall/floor/ceiling reflectivity
-#ifdef BYTEMATCH_RETAIL
 		a[i] = (int) min (0.999 * PMAX, PMAX * r);
-#else
-		a[i] = (int) min (0.999 * PMAX, (double)PMAX * r);
-#endif
 #line 2747
 
 		if (bpredelay)
@@ -2887,22 +2883,14 @@ rva_t * RVA_Params ( prc_t *pprc )
 			{
 				// set feedback for smallest delay
 
-#ifdef BYTEMATCH_RETAIL
 				a[i] = (int) min (0.999 * PMAX, PMAX * feedback );
-#else
-				a[i] = (int) min (0.999 * PMAX, (double)PMAX * feedback );
-#endif
 #line 2886
 			}
 			else
 			{
 				// adjust feedback down for larger delays so that decay time is constant
 
-#ifdef BYTEMATCH_RETAIL
 				a[i] = (int) min (0.999 * PMAX, PMAX * DLY_NormalizeFeedback( D[0], feedback, D[i] ) );
-#else
-				a[i] = (int) min (0.999 * PMAX, (double)PMAX * DLY_NormalizeFeedback( D[0], feedback, D[i] ) );
-#endif
 #line 2892
 			}
 			
@@ -8361,9 +8349,7 @@ inline void DSP_Process5To1(dsp_t *pdsp, portable_samplepair_t *pbfront, portabl
 // Helper: called only from DSP_Process
 // DSP_Process quad + center in to quad + center out
 
-#ifdef BYTEMATCH_RETAIL
 void _bm_dead_snd_dsp_0() {}
-#endif
 #line 8364
 
 inline void DSP_Process5To5(dsp_t *pdsp, portable_samplepair_t *pbfront, portable_samplepair_t *pbrear, portable_samplepair_t *pbcenter, int sampleCount, bool bcrossfading )

@@ -5525,9 +5525,7 @@ class CPhysicsPropMultiplayer : public CPhysicsProp, public IMultiplayerPhysics
 	{
 		m_iPhysicsMode = PHYSICS_MULTIPLAYER_AUTODETECT;
 		m_usingCustomCollisionBounds = false;
-#ifndef BYTEMATCH_RETAIL
-		m_fMass = 0.f;
-#endif
+#line 5531
 	}
 
 // IBreakableWithPropData:
@@ -5621,13 +5619,10 @@ class CPhysicsPropMultiplayer : public CPhysicsProp, public IMultiplayerPhysics
 			SetCollisionGroup( COLLISION_GROUP_DEBRIS );
 		}
 
-#ifdef BYTEMATCH_RETAIL
+#line 5625
 		m_fMass = VPhysicsGetObject()->GetMass();
-#else
-		if(VPhysicsGetObject())
-			m_fMass = VPhysicsGetObject()->GetMass();
-#endif
 
+#line 5631
 		// VPhysicsGetObject() is NULL on the client, which prevents the client from finding a decent
 		// AABB surrounding the collision bounds.  If we've got a VPhysicsGetObject()->GetCollide(), we'll
 		// grab it's unrotated bounds and use it to calculate our collision surrounding bounds.  This

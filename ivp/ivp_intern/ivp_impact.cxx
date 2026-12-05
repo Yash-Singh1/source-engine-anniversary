@@ -79,11 +79,7 @@ IVP_Contact_Point *IVP_Mindist::try_to_generate_managed_friction(IVP_Friction_Sy
 	if(gen_success!=IVP_TRUE) {
 	    *associated_fs=fr_info0->l_friction_system;
 	    *having_new=IVP_FALSE;
-#ifdef BYTEMATCH_RETAIL
 	    if(call_recalc_svals && friction_dist) {
-#else
-	    if(call_recalc_svals) {
-#endif
 		friction_dist->recalc_friction_s_vals();
 		friction_dist->read_materials_for_contact_situation(friction_dist->tmp_contact_info);		
 	    }
@@ -1079,10 +1075,6 @@ void IVP_Impact_Solver_Long_Term::do_impact_of_two_objects(IVP_Mindist *mindist,
 	// printf("impactt\n");
 	IVP_Core *impacteers[2];
 
-#ifndef BYTEMATCH_RETAIL
-	IVP_FLOAT rescue_val_addon = my_fr_dist->get_rescue_speed_impact(obj0->get_environment());
-#endif
-
 	///////////////////////////////////////////////////////////////////////////
 	//@@VALVE
 	///////////////////////////////////////////////////////////////////////////
@@ -1105,9 +1097,7 @@ void IVP_Impact_Solver_Long_Term::do_impact_of_two_objects(IVP_Mindist *mindist,
 		}
 	}
 
-#ifdef BYTEMATCH_RETAIL
 	IVP_FLOAT rescue_val_addon = my_fr_dist->get_rescue_speed_impact(obj0->get_environment());
-#endif
 	imp_solve->do_impact_long_term(impacteers,rescue_val_addon,my_fr_dist);
 
 	IVP_U_Float_Point speed_for_callback;
@@ -1171,11 +1161,7 @@ void IVP_Contact_Point::get_material_info(IVP_Material *mtl[2]) {
 	    mtl[k] = get_synapse(k)->get_object()->l_default_material;
 	}else{
 	    IVP_Environment *env = get_synapse(0)->get_object()->get_environment();
-#ifdef BYTEMATCH_RETAIL
 	  mtl[k] = env->get_material_manager()->get_material_by_index(get_synapse(k)->get_object(), 0,mat_index);  // @@@@@
-#else
-	  mtl[k] = env->get_material_manager()->get_material_by_index(0,mat_index);  // @@@@@
-#endif
 	}
 	IVP_ASSERT(mtl[k]);
     }
@@ -1517,11 +1503,7 @@ void IVP_Impact_System::add_pair_to_impact_system(IVP_Friction_Core_Pair *new_pa
 }
 
 void IVP_Impact_System::synchronize_core_for_impact_system(IVP_Core *new_core) {
-#ifdef BYTEMATCH_RETAIL
     if (IVP_MTIS_SIMULATED( new_core->movement_state ) && !new_core->pinned){
-#else
-    if (IVP_MTIS_SIMULATED( new_core->movement_state )){
-#endif
 	new_core->synchronize_with_rot_z();
     }
 }

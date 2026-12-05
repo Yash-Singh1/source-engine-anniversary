@@ -784,51 +784,6 @@ bool ResampleRGB323232F( const ResampleInfo_t& info )
 	return true;
 }
 
-#ifndef BYTEMATCH_RETAIL
-bool ResampleRGBA32323232F( const ResampleInfo_t& info )
-{
-	// HDRFIXME: This is some lame shit right here. (We need to get NICE working, etc, etc.)
-
-	// Make sure everything is power of two.
-	Assert( ( info.m_nSrcWidth & ( info.m_nSrcWidth - 1 ) ) == 0 );
-	Assert( ( info.m_nSrcHeight & ( info.m_nSrcHeight - 1 ) ) == 0 );
-	Assert( ( info.m_nDestWidth & ( info.m_nDestWidth - 1 ) ) == 0 );
-	Assert( ( info.m_nDestHeight & ( info.m_nDestHeight - 1 ) ) == 0 );
-
-	// Make sure that we aren't upscaling the image. . .we don't support that very well.
-	Assert( info.m_nSrcWidth >= info.m_nDestWidth );
-	Assert( info.m_nSrcHeight >= info.m_nDestHeight );
-
-	int nSampleWidth = info.m_nSrcWidth / info.m_nDestWidth;
-	int nSampleHeight = info.m_nSrcHeight / info.m_nDestHeight;
-
-	float *pSrc = ( float * )info.m_pSrc;
-	float *pDst = ( float * )info.m_pDest;
-	for( int y = 0; y < info.m_nDestHeight; y++ )
-	{
-		for( int x = 0; x < info.m_nDestWidth; x++ )
-		{
-			float accum[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
-			for( int nSampleY = 0; nSampleY < nSampleHeight; nSampleY++ )
-			{
-				for( int nSampleX = 0; nSampleX < nSampleWidth; nSampleX++ )
-				{
-					accum[0] += pSrc[((x*nSampleWidth+nSampleX)+(y*nSampleHeight+nSampleY)*info.m_nSrcWidth)*4+0];
-					accum[1] += pSrc[((x*nSampleWidth+nSampleX)+(y*nSampleHeight+nSampleY)*info.m_nSrcWidth)*4+1];
-					accum[2] += pSrc[((x*nSampleWidth+nSampleX)+(y*nSampleHeight+nSampleY)*info.m_nSrcWidth)*4+2];
-					accum[3] += pSrc[((x*nSampleWidth+nSampleX)+(y*nSampleHeight+nSampleY)*info.m_nSrcWidth)*4+3];
-				}
-			}
-			for( int i = 0; i < 4; i++ )
-			{
-				accum[i] /= ( nSampleWidth * nSampleHeight );
-				pDst[(x+y*info.m_nDestWidth)*4+i] = accum[i];
-			}
-		}
-	}
-	return true;
-}
-#endif
 #line 830
 
 //-----------------------------------------------------------------------------
@@ -890,77 +845,6 @@ void GenerateMipmapLevels( unsigned char* pSrc, unsigned char* pDst, int width,
 	}
 }
 
-#ifndef BYTEMATCH_RETAIL
-void GenerateMipmapLevelsLQ( unsigned char* pSrc, unsigned char* pDst, int width, int height,
-		                     ImageFormat imageFormat, int numLevels )
-{
-	CUtlMemory<unsigned char> tmpImage;
-
-	const unsigned char* pSrcLevel = pSrc;
-
-	int mipmap0Size = GetMemRequired( width, height, 1, IMAGE_FORMAT_RGBA8888, false );
-
-	// TODO: Could work with any 8888 format without conversion.
-	if ( imageFormat != IMAGE_FORMAT_RGBA8888 )
-	{
-		// Damn and blast, had to allocate memory.
-		tmpImage.EnsureCapacity( mipmap0Size );
-		ConvertImageFormat( tmpImage.Base(), IMAGE_FORMAT_RGBA8888, pSrc, imageFormat, width, height, 0, 0 );
-		pSrcLevel = tmpImage.Base();
-	}
-
-	// Copy the 0th level over.
-	memcpy( pDst, pSrcLevel, mipmap0Size );
-	
-	int dstWidth = width;
-	int dstHeight = height;
-	unsigned char* pDstLevel = pDst + mipmap0Size;
-
-	int srcWidth = width;
-	int srcHeight = height;
-
-	// Distance from one pixel to the next
-	const int cStride = 4;
-	
-	do 
-	{
-		dstWidth =  Max( 1, dstWidth  >> 1 );
-		dstHeight = Max( 1, dstHeight >> 1 );
-
-		// Distance from one row to the next. 
-		const int cSrcPitch = cStride * srcWidth * ( srcHeight > 1 ? 1 : 0);
-		const int cSrcStride = srcWidth > 1 ? cStride : 0;
-
-		const unsigned char* pSrcPixel = pSrcLevel;
-		unsigned char* pDstPixel = pDstLevel;
-
-		for ( int j = 0; j < dstHeight; ++j )
-		{
-			for ( int i = 0; i < dstWidth; ++i ) 
-			{
-				// This doesn't round. It's crappy. It's a simple bilerp. 
-				pDstPixel[ 0 ] = ( ( unsigned int ) pSrcPixel[ 0 ] + ( unsigned int ) pSrcPixel[ 0 + cSrcStride ] + ( unsigned int ) pSrcPixel[ 0 + cSrcPitch ] + ( unsigned int ) pSrcPixel[ 0 + cSrcPitch + cSrcStride ] ) >> 2;
-				pDstPixel[ 1 ] = ( ( unsigned int ) pSrcPixel[ 1 ] + ( unsigned int ) pSrcPixel[ 1 + cSrcStride ] + ( unsigned int ) pSrcPixel[ 1 + cSrcPitch ] + ( unsigned int ) pSrcPixel[ 1 + cSrcPitch + cSrcStride ] ) >> 2;
-				pDstPixel[ 2 ] = ( ( unsigned int ) pSrcPixel[ 2 ] + ( unsigned int ) pSrcPixel[ 2 + cSrcStride ] + ( unsigned int ) pSrcPixel[ 2 + cSrcPitch ] + ( unsigned int ) pSrcPixel[ 2 + cSrcPitch + cSrcStride ] ) >> 2;
-				pDstPixel[ 3 ] = ( ( unsigned int ) pSrcPixel[ 3 ] + ( unsigned int ) pSrcPixel[ 3 + cSrcStride ] + ( unsigned int ) pSrcPixel[ 3 + cSrcPitch ] + ( unsigned int ) pSrcPixel[ 3 + cSrcPitch + cSrcStride ] ) >> 2;
-				
-				pDstPixel += cStride;
-				pSrcPixel += cStride * 2; // We advance 2 source pixels for each pixel.
-			}
-
-			// Need to bump down a row. 
-			pSrcPixel += cSrcPitch;
-		}
-
-		// Update for the next go round!
-		pSrcLevel = pDstLevel;
-		pDstLevel += GetMemRequired( dstWidth, dstHeight, 1, IMAGE_FORMAT_RGBA8888, false );
-
-		srcWidth =  Max( 1, srcWidth  >> 1 );
-		srcHeight = Max( 1, srcHeight >> 1 );
-	} while ( srcWidth > 1 || srcHeight > 1 );
-}
-#endif
 #line 959
 
 

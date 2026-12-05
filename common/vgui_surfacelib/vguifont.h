@@ -24,7 +24,7 @@ struct newChar_t
 #undef GetCharABCWidths
 #endif
 
-#if ( defined( WIN32 ) && !defined( _X360 ) ) || ( defined( OSX ) && defined( BYTEMATCH_RETAIL ) ) || defined( LINUX )
+#if ( defined( WIN32 ) && !defined( _X360 ) ) || defined( OSX ) || defined( LINUX )
 //-----------------------------------------------------------------------------
 // Purpose: interface the font manager keeps its fonts behind.  On Windows both
 //			CWin32Font and CLinuxFont implement it; on OSX COSXFont does not,
@@ -66,7 +66,7 @@ typedef CWin32Font font_base_t;
 #include "Win32Font.h"
 typedef CWin32Font font_t;
 typedef CWin32Font font_base_t;
-#elif defined(OSX) && defined(BYTEMATCH_RETAIL)
+#elif defined(OSX)
 #include "osxfont.h"
 typedef IVGuiFontImpl font_t;
 typedef COSXFont font_base_t;

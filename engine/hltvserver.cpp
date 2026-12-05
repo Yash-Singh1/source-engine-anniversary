@@ -705,11 +705,7 @@ bool CHLTVServer::DispatchToRelay( CHLTVClient *pClient )
 	pClient->SendNetMsg( serverInfo, true );
 
 	// tell the client to connect to this new address
-#ifdef BYTEMATCH_RETAIL
 	NET_StringCmd cmdMsg( va("connect %s\n", pszRelayAddr ) ) ;
-#else
-	NET_StringCmd cmdMsg( va("redirect %s\n", pszRelayAddr ) ) ;
-#endif
 #line 709
 	pClient->SendNetMsg( cmdMsg, true );
 
@@ -1344,11 +1340,7 @@ CClientFrame *CHLTVServer::AddNewFrame( CClientFrame *clientFrame )
 
 			ConMsg("SourceTV relay active.\n" );
 
-#ifdef BYTEMATCH_RETAIL
 			Steam3Server().Activate();
-#else
-			Steam3Server().Activate( CSteam3Server::eServerTypeTVRelay );
-#endif
 #line 1341
 			Steam3Server().SendUpdatedServerDetails();
 		}
@@ -1931,7 +1923,6 @@ void CHLTVServer::ReadCompeleteDemoFile()
 			break;
 		case dem_stringtables:
 			{
-#ifdef BYTEMATCH_RETAIL
 				void *data = malloc( 512 * 1024 );
 				bf_read buf( "dem_stringtables", data, 512 * 1024 );
 				m_DemoFile.ReadStringTables( &buf );
@@ -1940,33 +1931,6 @@ void CHLTVServer::ReadCompeleteDemoFile()
 				{
 					Host_Error( "Error parsing string tables during demo playback." );
 				}
-#else
-				void *data = NULL;
-				int dataLen = 512 * 1024;
-				while ( dataLen <= DEMO_FILE_MAX_STRINGTABLE_SIZE )
-				{
-					data = realloc( data, dataLen );
-					bf_read buf( "dem_stringtables", data, dataLen );
-					// did we successfully read
-					if ( m_DemoFile.ReadStringTables( &buf ) > 0 )
-					{
-						buf.Seek( 0 );
-						if ( !networkStringTableContainerClient->ReadStringTables( buf ) )
-						{
-							Host_Error( "Error parsing string tables during demo playback." );
-						}
-						break;
-					}
-
-					// Didn't fit.  Try doubling the size of the buffer
-					dataLen *= 2;
-				}
-
-				if ( dataLen > DEMO_FILE_MAX_STRINGTABLE_SIZE )
-				{
-					Warning( "ReadCompleteDemoFile failed to read string tables. Trying to read string tables that's bigger than max string table size\n" );
-				}
-#endif
 #line 1947
 
 				free( data );
@@ -2100,11 +2064,7 @@ void CHLTVServer::ReplyInfo( const netadr_t &adr )
 	// Password?
 	buf.PutUnsignedChar( GetPassword() != NULL ? 1 : 0 );
 	buf.PutUnsignedChar( Steam3Server().BSecure() ? 1 : 0 );
-#ifdef BYTEMATCH_RETAIL
 	buf.PutString( gpszVersionString );
-#else
-	buf.PutString( GetSteamInfIDVersionInfo().szVersionString );
-#endif
 #line 2080
 
 	//

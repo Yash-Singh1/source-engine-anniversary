@@ -11,7 +11,6 @@
 
 #include "textconsole.h"
 
-#ifdef BYTEMATCH_RETAIL
 #include <string.h>
 #include "tier0/dbg.h"
 
@@ -299,15 +298,3 @@ void CTextConsole::ReceiveRightArrow( void )
 	Echo( m_szConsoleText + m_nCursorPosition, 1 );
 	m_nCursorPosition++;
 }
-#else
-#line 14
-//////////////////////////////////////////////////////////////////////
-// Construction/Destruction
-//////////////////////////////////////////////////////////////////////
-
-bool CTextConsole::Init()
-{
-	m_ConsoleVisible = true;
-	return true;
-}
-#endif

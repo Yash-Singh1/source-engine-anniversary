@@ -121,7 +121,6 @@ Not Valve's, and why:
 
 | item | reason |
 |---|---|
-| `BYTEMATCH_RETAIL` | excludes this fork's runtime additions, as `--retail-osx32` |
 | `NO_X360_XDK` | Valve's tree had the Xbox 360 XDK's win32 headers (`bitmap/imagebyteswap.cpp`) |
 | `/FI msvc2013_compat.h` | maps `alignas`/`alignof`, which this tree uses, to MSVC 2013 spellings; no code |
 | `/FS`, per-target `/Fd` | parallel `cl` runs share a PDB; debug info only |
@@ -158,8 +157,6 @@ system wine and `$WINEPREFIX`.
   Windows and Linux retail agree; macOS compiles Telemetry out) on every platform, without moving
   any other line. Its trailing `#line`s are absolute and go stale when lines above them move
   (a merge); `winline.py --check` verifies every run in the tree, and `identity/ci.sh` runs it
-- `gateline.py FILE LINE,...`: leave lines out of retail builds (`#ifndef BYTEMATCH_RETAIL`), or give retail
-  builds other text at a retail line number (`--retail-line N --retail-text TEXT`), without moving any other line
 - `report-modules.py`, `link-order.py`: match summary with macOS cross-check, link order check.
   Symbol-port maps for the 16 modules beyond the survey's eight are in
   /Volumes/Storage/sco/byte-match-survey/win32-maps (the survey's `symbols/` pipeline run with

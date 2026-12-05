@@ -100,11 +100,6 @@ IVP_Environment::IVP_Environment(IVP_Environment_Manager *manager,IVP_Applicatio
 	}
 	
 	collision_filter = appl_env->collision_filter;
-#ifndef BYTEMATCH_RETAIL
-	if (!collision_filter){
-	    collision_filter = new IVP_Collision_Filter_Coll_Group_Ident(IVP_TRUE);
-	}
-#endif
 
 	anomaly_manager = appl_env->anomaly_manager;
 	if (!anomaly_manager){
@@ -176,19 +171,9 @@ IVP_Environment::IVP_Environment(IVP_Environment_Manager *manager,IVP_Applicatio
 	this->delete_debug_information = IVP_TRUE;
     }
 
-#ifndef BYTEMATCH_RETAIL
-    integrated_energy_damp = IVP_Inline_Math::ivp_expf ( IVP_FLOAT(log(0.9f)) * get_delta_PSI_time() );
-#endif
-
     IVP_Mindist_Minimize_Solver::init_mms_function_table();
     IVP_Mindist_Event_Solver::init_mim_function_table();
 
-#ifndef BYTEMATCH_RETAIL
-    this->auth_costumer_name = p_strdup(company_name);
-    this->auth_costumer_code = auth_code;
-    this->pw_count = 10;
-#endif
-   
     { // create a static ball
 	IVP_Template_Ball b;
 	b.radius = 1.0f;
@@ -212,9 +197,7 @@ void IVP_Environment::set_delta_PSI_time(IVP_DOUBLE psi_time){
     IVP_ASSERT(psi_time <= IVP_MAX_DELTA_PSI_TIME);
     delta_PSI_time = psi_time;
     inv_delta_PSI_time = 1.0f / delta_PSI_time;
-#ifdef BYTEMATCH_RETAIL
     integrated_energy_damp = IVP_Inline_Math::ivp_expf ( IVP_FLOAT(log(0.9f)) * psi_time );
-#endif
 }
 
 IVP_Environment::~IVP_Environment(){
@@ -276,9 +259,6 @@ IVP_Environment::~IVP_Environment(){
     P_DELETE(short_term_mem);
     P_DELETE(sim_unit_mem);
     P_DELETE(cache_object_manager);
-#ifndef BYTEMATCH_RETAIL
-    P_FREE(auth_costumer_name);
-#endif
 
     environment_manager->environments.remove(this);
     this->delete_draw_vector_debug();
@@ -524,16 +504,7 @@ void IVP_Environment::delete_draw_vector_debug(){
 
 void IVP_Environment::force_psi_on_next_simulation()
 {
-#ifdef BYTEMATCH_RETAIL
     time_manager->update_event(time_manager->psi_event, current_time);
-#else
-    double now_seconds = current_time.get_seconds();
-    IVP_Time_Event_PSI *last_event = time_manager->psi_event;
-    double diff_seconds = now_seconds - time_manager->base_time.get_seconds();
-
-    time_manager->min_hash->remove_minlist_elem(last_event->index);
-    last_event->index = time_manager->min_hash->add(last_event, diff_seconds);
-#endif
 }
 
 IVP_Polygon *IVP_Environment::create_polygon(IVP_SurfaceManager *vic, const IVP_Template_Real_Object *templ,
@@ -1033,19 +1004,11 @@ void IVP_Environment::simulate_psi(IVP_Time /*psi_time*/){
 }
 
 void IVP_Environment::set_global_collision_tolerance( IVP_DOUBLE tolerance, IVP_DOUBLE gravity_length ){
-#ifdef BYTEMATCH_RETAIL
     ivp_mindist_settings.set_collision_tolerance( tolerance, gravity_length );
-#else
-    ivp_mindist_settings.set_collision_tolerance( tolerance );
-#endif
     // CRACK - lol. according to both IDA and Ghidra, nothing is done with gravity_length
 }
 
-#ifdef BYTEMATCH_RETAIL
 IVP_DOUBLE IVP_Environment::get_global_collision_tolerance()
-#else
-IVP_FLOAT IVP_Environment::get_global_collision_tolerance()
-#endif
 {
     //return ivp_mindist_settings.real_coll_dist;
     return ivp_mindist_settings.min_coll_dists;

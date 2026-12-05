@@ -14,11 +14,7 @@
 #include "tier1/utlstring.h"
 
 #include <time.h>
-#ifdef BYTEMATCH_RETAIL
 typedef unsigned int Ep2SaveFileTime_t;
-#else
-typedef time_t Ep2SaveFileTime_t;
-#endif
 #line 17
 
 // EP2 Game Stats

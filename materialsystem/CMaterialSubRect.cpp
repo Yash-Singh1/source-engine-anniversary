@@ -100,17 +100,7 @@ public:
 	ShaderRenderState_t *GetRenderState()								{ return m_pMaterialPage->GetRenderState(); }
 	int					GetNumAnimationFrames()							{ return m_pMaterialPage->GetNumAnimationFrames(); }
 
-#ifdef BYTEMATCH_RETAIL
 	void				GetLowResColorSample( float s, float t, float *color ) const { m_pMaterialPage->GetLowResColorSample( s, t, color ); }
-#else
-	void				GetLowResColorSample( float s, float t, float *color ) const
-	{
-		if ( m_pMaterialPage ) 
-			m_pMaterialPage->GetLowResColorSample( s, t, color );
-		else
-			color[ 0 ] = color[ 1 ] = color[ 2 ] = 0.0f;
-	}
-#endif
 #line 110
 
 	bool				UsesEnvCubemap( void )							{ return m_pMaterialPage->UsesEnvCubemap(); }
@@ -401,11 +391,7 @@ CMaterialSubRect::~CMaterialSubRect()
 		m_pVMTKeyValues = NULL;
 	}
 
-#ifdef BYTEMATCH_RETAIL
 	m_aMaterialVars.Purge();
-#else
-	// m_aMaterialVars is freed, purged, and lit on fire in Uncache() above.
-#endif
 #line 400
 
 #ifdef _DEBUG
@@ -645,10 +631,8 @@ precacheVarsDone:
 //-----------------------------------------------------------------------------
 // Purpose:
 //-----------------------------------------------------------------------------
-#ifdef BYTEMATCH_RETAIL
 #undef Q_stricmp
 #define Q_stricmp strcmp
-#endif
 #line 638
 void CMaterialSubRect::ParseMaterialVars( KeyValues &keyValues )
 {
@@ -701,10 +685,8 @@ void CMaterialSubRect::ParseMaterialVars( KeyValues &keyValues )
 		}
 	}
 }
-#ifdef BYTEMATCH_RETAIL
 #undef Q_stricmp
 #define Q_stricmp V_stricmp
-#endif
 #line 689
 
 //-----------------------------------------------------------------------------
@@ -826,7 +808,6 @@ void CMaterialSubRect::SetEnumerationID( int id )
 //-----------------------------------------------------------------------------
 // Purpose:
 //-----------------------------------------------------------------------------
-#ifdef BYTEMATCH_RETAIL
 void CMaterialSubRect::Uncache( bool bPreserveVars )
 {
 	// Don't bother if we're not cached
@@ -843,35 +824,6 @@ void CMaterialSubRect::Uncache( bool bPreserveVars )
 		}
 	}
 }
-#else
-#line 809
-void CMaterialSubRect::Uncache( bool bPreserveVars )
-{
-	MaterialLock_t hMaterialLock = MaterialSystem()->Lock();
-
-	// Don't bother if we're not cached
-	if ( IsPrecached() )
-	{
-		m_fLocal &= ~MATERIALSUBRECT_IS_PRECACHED;
-	}
-
-	if ( !bPreserveVars )
-	{
-		if ( IsPrecachedVars() )
-		{
-			for ( int i = 0; i < m_aMaterialVars.Count(); ++i )
-			{
-				IMaterialVar::Destroy( m_aMaterialVars[i] );
-			}
-			m_aMaterialVars.Purge();
-
-			m_fLocal &= ~MATERIALSUBRECT_VARS_IS_PRECACHED;
-		}
-	}
-
-	MaterialSystem()->Unlock( hMaterialLock );
-}
-#endif
 #line 835
 
 //-----------------------------------------------------------------------------

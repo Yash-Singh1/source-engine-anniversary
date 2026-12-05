@@ -73,8 +73,7 @@ build. Without `--build-games` only the static libraries are built.
   (`tmLoadTelemetryEx( 1, 1, 25, 0, 0 )`, as Windows tier0.dll), so the declarations are
   `--retail-win32`'s `toolchain/win32/telemetry/include/telemetry.h` (cdecl and
   `TMOF_NO_PDB_LOOKUP` default flags on Linux), copied under the build directory.
-- Mode define (not Valve's): `BYTEMATCH_RETAIL`, shared with the macOS and
-  Windows modes. Linux showed two retail forms that hold on every platform:
+- Linux showed two retail forms that hold on every platform:
   `public/vstdlib/random.h` has no `CDefaultUniformRandomStream` (its inline
   methods let gcc speculatively devirtualize every `random->` call) and
   `public/tier0/memalloc.h` takes SDK 2013's POSIX allocators, without the

@@ -387,16 +387,6 @@ void CInputSystem::SetSteamInputRumble( float fLeftMotor, float fRightMotor, int
 		return;
 	}
 
-#ifndef BYTEMATCH_RETAIL
-	// stub_steam has no Steam Input
-	if ( !SteamInput() )
-		return;
-#else
-
-
-
-#endif
-
 	// Only stop rumble on a controller the player isn't using
 	if ( m_eActiveInputType != ACTIVE_INPUT_TYPE_STEAM_INPUT && ( fLeftMotor != 0.0f || fRightMotor != 0.0f ) )
 	{
@@ -430,15 +420,6 @@ void CInputSystem::SetSteamInputRumble( float fLeftMotor, float fRightMotor, int
 //-----------------------------------------------------------------------------
 EControllerActionOrigin CInputSystem::GetActionOriginForSlotAndCode( int nSlot, ButtonCode_t code )
 {
-#ifndef BYTEMATCH_RETAIL
-	// stub_steam has no Steam Input
-	if ( !SteamInput() )
-		return k_EControllerActionOrigin_None;
-#else
-
-
-
-#endif
 
 	InputHandle_t hController;
 	if ( nSlot == -1 && m_hActiveSteamInput )

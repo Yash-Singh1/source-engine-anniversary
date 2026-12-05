@@ -7,7 +7,7 @@ their lanes. Measured with `bytematch diff` against `build-retail/materialsystem
 "At lane start" is bytematch b1debe16 (start of lane mod-matsys3; earlier lanes:
 lane-mod-matsys.md, lane-mod-matsys2.md).
 
-Changes in lane mod-matsys3 (see lane-mod-matsys3.md), all under `BYTEMATCH_RETAIL`:
+Changes in lane mod-matsys3 (see lane-mod-matsys3.md):
 - `HushAsserts()` is `CommandLine()->FindParm( "-hushasserts" )` (macro in
   materialsystem_global.h; retail tier0 exports no HushAsserts).
 - CMaterialSystem: constructor picks the render backend (`-noshaderapi`, `IsSteamDeck`,

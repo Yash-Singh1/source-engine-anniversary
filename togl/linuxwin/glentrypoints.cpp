@@ -375,11 +375,6 @@ COpenGLEntryPoints::COpenGLEntryPoints()
 	pszString = ( const char * )glGetString(GL_EXTENSIONS);
 	m_pGLDriverStrings[cGLExtensionsString] = strdup( pszString ? pszString : "" );
 
-#ifndef BYTEMATCH_RETAIL
-	printf( "OpenGL: %s %s (%d.%d.%d)\n", m_pGLDriverStrings[ cGLRendererString ], m_pGLDriverStrings[ cGLVersionString ],
-		m_nOpenGLVersionMajor, m_nOpenGLVersionMinor, m_nOpenGLVersionPatch );
-#endif
-
 	// !!! FIXME: Alfred says the original GL_APPLE_fence code only exists to
 	// !!! FIXME:  hint Apple's drivers and not because we rely on the
 	// !!! FIXME:  functionality. If so, just remove this check (and the
@@ -458,24 +453,9 @@ COpenGLEntryPoints::COpenGLEntryPoints()
 	}
 #endif // !OSX
 
-#ifdef BYTEMATCH_RETAIL
 	GLMDebugPrintf( "GL_NV_bindless_texture: %s\n", m_bHave_GL_NV_bindless_texture ? "ENABLED" : "DISABLED" );
 	GLMDebugPrintf( "GL_AMD_pinned_memory: %s\n", m_bHave_GL_AMD_pinned_memory ? "ENABLED" : "DISABLED" );
 	GLMDebugPrintf( "GL_EXT_texture_sRGB_decode: %s\n", m_bHave_GL_EXT_texture_sRGB_decode ? "AVAILABLE" : "NOT AVAILABLE" );
-#else
-	// Getting reports of black screens, etc. with ARB_buffer_storage and AMD drivers. This type of thing:
-	//  http://forums.steampowered.com/forums/showthread.php?t=3266806
-	// So disable it for now.
-	if ( ( m_nDriverProvider == cGLDriverProviderAMD ) || CommandLine()->CheckParm( "-gl_disable_arb_buffer_storage" ) )
-	{
-		m_bHave_GL_ARB_buffer_storage = false;
-	}
-
-	printf( "GL_NV_bindless_texture: %s\n", m_bHave_GL_NV_bindless_texture ? "ENABLED" : "DISABLED" );
-	printf( "GL_AMD_pinned_memory: %s\n", m_bHave_GL_AMD_pinned_memory ? "ENABLED" : "DISABLED" );
-	printf( "GL_ARB_buffer_storage: %s\n", m_bHave_GL_ARB_buffer_storage ? "AVAILABLE" : "NOT AVAILABLE" );
-	printf( "GL_EXT_texture_sRGB_decode: %s\n", m_bHave_GL_EXT_texture_sRGB_decode ? "AVAILABLE" : "NOT AVAILABLE" );
-#endif
 
 	bool bGLCanDecodeS3TCTextures = m_bHave_GL_EXT_texture_compression_s3tc || ( m_bHave_GL_EXT_texture_compression_dxt1 && m_bHave_GL_ANGLE_texture_compression_dxt3 && m_bHave_GL_ANGLE_texture_compression_dxt5 );
 	if ( !bGLCanDecodeS3TCTextures )
@@ -501,11 +481,7 @@ COpenGLEntryPoints::COpenGLEntryPoints()
 
 COpenGLEntryPoints::~COpenGLEntryPoints()
 {
-#ifdef BYTEMATCH_RETAIL
 	for ( uint i = 0; i < cGLTotalDriverStrings; ++i )
-#else
-	for ( uint i = 0; i < cGLTotalDriverProviders; ++i )
-#endif
 	{
 		free( m_pGLDriverStrings[i] );
 		m_pGLDriverStrings[i] = NULL;

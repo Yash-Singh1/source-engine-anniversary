@@ -138,20 +138,6 @@ void CCustomGames::UpdateDerivedLayouts( void )
 	const char *pPathID = "PLATFORM";
 
 	KeyValues *pConditions = NULL;
-#ifndef BYTEMATCH_RETAIL
-	if ( ServerBrowser().IsWorkshopEnabled() )
-	{
-		pConditions = new KeyValues( "conditions" );
-		if ( pConditions )
-		{
-			KeyValues *pNewKey = new KeyValues( "if_workshop_enabled" );
-			if ( pNewKey )
-			{
-				pConditions->AddSubKey( pNewKey );
-			}
-		}
-	}
-#endif
 
 	if ( m_pFilter->IsSelected() )
 	{
@@ -225,28 +211,6 @@ bool CCustomGames::CheckTagFilter( gameserveritem_t &server )
 
 	return bRetVal;
 }
-
-#ifndef BYTEMATCH_RETAIL
-//-----------------------------------------------------------------------------
-// Purpose: Checks the workshop filtering setting, taking into account workshop filtering might be disabled
-//-----------------------------------------------------------------------------
-bool CCustomGames::CheckWorkshopFilter( gameserveritem_t &server )
-{
-	eWorkshopMode workshopMode = WorkshopMode();
-	const char szWorkshopPrefix[] = "workshop/";
-	if ( workshopMode == eWorkshop_WorkshopOnly )
-	{
-		return V_strncasecmp( server.m_szMap, szWorkshopPrefix, sizeof( szWorkshopPrefix ) - 1 ) == 0;
-	}
-	else if ( workshopMode == eWorkshop_SubscribedOnly )
-	{
-		return ServerBrowser().IsWorkshopSubscribedMap( server.m_szMap );
-	}
-
-	Assert( workshopMode == eWorkshop_None );
-	return true;
-}
-#endif
 
 //-----------------------------------------------------------------------------
 // Purpose: gets filter settings from controls

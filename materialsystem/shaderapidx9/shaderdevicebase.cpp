@@ -606,10 +606,8 @@ void CShaderDeviceMgrBase::ReadDXSupportLevels( HardwareCaps_t &caps )
 			caps.m_nDXSupportLevel = caps.m_nMaxDXSupportLevel;
 		}
 	}
-#ifdef BYTEMATCH_RETAIL
 	if ( g_pMaterialSystem->GetRenderBackend() == RENDER_BACKEND_VULKAN )
 		caps.m_nMaxDXSupportLevel = 95;
-#endif
 #line 609
 }
 
@@ -635,10 +633,8 @@ void CShaderDeviceMgrBase::LoadHardwareCaps( KeyValues *pGroup, HardwareCaps_t &
 	}
 
 	caps.m_bNeedsATICentroidHack = ReadBool( pGroup, "CentroidHack", caps.m_bNeedsATICentroidHack );
-#ifdef BYTEMATCH_RETAIL
 	if ( g_pMaterialSystem->GetRenderBackend() == RENDER_BACKEND_VULKAN )
 		caps.m_bNeedsATICentroidHack = false;
-#endif
 #line 633
 	caps.m_bDisableShaderOptimizations = ReadBool( pGroup, "DisableShaderOptimizations", caps.m_bDisableShaderOptimizations );
 }
@@ -710,11 +706,7 @@ static unsigned long GetRam()
 	GlobalMemoryStatus( &stat );
 	
 	char buf[256];
-#ifdef BYTEMATCH_RETAIL
 	V_snprintf( buf, sizeof( buf ), "GlobalMemoryStatus: %u\n", stat.dwTotalPhys );
-#else
-	V_snprintf( buf, sizeof( buf ), "GlobalMemoryStatus: %llu\n", (uint64)(stat.dwTotalPhys) );
-#endif
 #line 704
 	Plat_DebugString( buf );
 
@@ -811,12 +803,10 @@ bool CShaderDeviceMgrBase::GetRecommendedConfigurationInfo( int nAdapter, int nD
 
 	// Hack to slam the mat_dxlevel ConVar to match the requested dxlevel
 	pConfiguration->SetInt( "ConVar.mat_dxlevel", nDXLevel );
-#ifdef BYTEMATCH_RETAIL
 	if ( nDXLevel >= 95 )
 		pConfiguration->SetInt( "ConVar.r_lightmap_bicubic", 1 );
 	else
 		pConfiguration->SetInt( "ConVar.r_lightmap_bicubic", 0 );
-#endif
 #line 799
 
 	if ( CommandLine()->FindParm( "-debugdxsupport" ) )
@@ -1261,10 +1251,8 @@ void CShaderDeviceBase::GetWindowSize( int& nWidth, int& nHeight ) const
 		RECT rect;
 #ifdef _WIN32
 		GetClientRect( ( HWND )m_ViewHWnd, &rect );
-#elif defined( TOGL_OSX ) || defined( BYTEMATCH_RETAIL )
-		nativeGetClientRect( m_ViewHWnd, &rect );
 #else
-		toglGetClientRect( (VD3DHWND)m_ViewHWnd, &rect );
+		nativeGetClientRect( m_ViewHWnd, &rect );
 #endif
 		nWidth = rect.right - rect.left;
 		nHeight = rect.bottom - rect.top;

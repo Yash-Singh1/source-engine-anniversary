@@ -66,10 +66,6 @@ WARN_FLAGS = ['-w', '-Wno-narrowing']
 UNDEFS = ['-Usprintf', '-Ustrncpy', '-UPROTECTED_THINGS_ENABLE']
 CXX_ONLY = ['-std=gnu++0x', '-fpermissive']
 
-# Not Valve's. BYTEMATCH_RETAIL: this fork's runtime additions stay out (shared with
-# the macOS and Windows modes).
-RETAIL_DEFINES = ['BYTEMATCH_RETAIL']
-
 # Defines from this tree's wscripts and global env that Valve's build doesn't have.
 TREE_ONLY_DEFINES = ['PLATFORM_POSIX', 'NO_MEMOVERRIDE_NEW_DELETE', 'GIT_COMMIT_HASH',
 	'DX_TO_GL_ABSTRACTION_DISABLED', 'NO_STEAM', 'DISABLE_STEAM', 'WAF_CFLAGS', 'WAF_LDFLAGS',
@@ -322,7 +318,7 @@ def retail_linux32_defines(self):
 	names = set(_name(d) for d in valve)
 	ours = [d for d in self.env.DEFINES if _name(d) not in TREE_ONLY_DEFINES and _name(d) not in names]
 	defs = []
-	for d in valve + RETAIL_DEFINES + list(self.env.RETAIL_LINUX32_DEFINES or []) + ours:
+	for d in valve + list(self.env.RETAIL_LINUX32_DEFINES or []) + ours:
 		if d not in defs:
 			defs.append(d)
 	self.env.DEFINES = defs

@@ -88,9 +88,6 @@ C_PropVehicleDriveable::C_PropVehicleDriveable() :
 	m_ViewSmoothingData.flRollCurveLinear = ROLL_CURVE_LINEAR;
 
 #ifdef HL2_ANNIVERSARY_NOV2024
-#ifndef BYTEMATCH_RETAIL
-	m_flFOV = default_fov.GetFloat();
-#endif
 	UpdateViewSmoothingFOV();
 #else
 	m_ViewSmoothingData.flFOV = m_flFOV = default_fov.GetFloat();

@@ -11,15 +11,15 @@
 
 #include <ivp_mindist_intern.hxx> // because of Mindist
 #include <ivp_friction.hxx>
-#ifdef BYTEMATCH_RETAIL
+#line 15
 #define IVP_FRICTION_SOLVER_DEFINE_ASYNC_APPLY_IMPULSE
-#endif
+#line 17
 #include <ivp_friction_solver.hxx>
 #include <ivp_debug_manager.hxx> // bvecause of debug psi_synchrone
-#ifdef BYTEMATCH_RETAIL
+#line 20
 #include <mathlib/mathlib.h>
-#endif
 
+#line 23
 #if !defined(WIN32) && !defined(PSXII) && !defined(GEKKO) && !defined(PLATFORM_BSD)
 #	include <alloca.h>
 #endif
@@ -928,9 +928,8 @@ int IVP_Friction_Solver::calc_solver_PSI(IVP_Friction_System *fs,int *active_is_
 	  k++, my_dist = fs->get_next_friction_dist(my_dist)){
 	if (my_dist->get_lt()->index_in_fs <0) continue;
 	if (my_dist->get_lt()->index_in_fs != k){
-#ifdef BYTEMATCH_RETAIL
 #line 930
-#endif
+#line 931
 	    CORE;
 	}
     }
@@ -1193,9 +1192,7 @@ void IVP_Friction_System::do_friction_system(const IVP_Event_Sim *es_in)
 #endif
 
     if((this->friction_dist_number - this->complex_not_necessary_number) > IVP_MAX_FRICTION_MATRIX
-#ifdef BYTEMATCH_RETAIL
        && l_environment->get_anomaly_manager()->max_contacts_exceeded_check_freezing( (IVP_Core **)cores_of_friction_system.elems, cores_of_friction_system.len() )
-#endif
        ) {
 	this->static_fr_oversized_matrix_panic();
 	my_mem->end_memory_transaction();
@@ -1261,20 +1258,14 @@ void IVP_Friction_System::undo_complex_pushes() {
 
 IVP_DOUBLE IVP_Friction_System::get_max_energy_gain() {
     IVP_DOUBLE sum_gain=0.0f;
-#ifdef BYTEMATCH_RETAIL
     IVP_FLOAT gravity = l_environment->gravity_scalar;
     IVP_FLOAT min_mass = l_environment->get_anomaly_limits()->min_friction_mass;
-#endif
     for (int k = cores_of_friction_system.len()-1; k>=0; k--){
 	IVP_Core *my_core = cores_of_friction_system.element_at(k);
 	if(my_core->physical_unmoveable==IVP_FALSE) {
-#ifdef BYTEMATCH_RETAIL
 	    // retail clamps the mass with min_friction_mass as both bounds
 	    IVP_FLOAT mass = clamp( my_core->get_mass(), min_mass, min_mass );
 	    IVP_DOUBLE force_gravity = mass * gravity;
-#else
-	    IVP_DOUBLE force_gravity=my_core->get_mass()*9.81f; //@@TL #+# oh oh 
-#endif
 	    // allow lift of 10cm
 	    sum_gain+=force_gravity*0.1f;
 	}

@@ -251,12 +251,10 @@ bool CFontManager::SetFontGlyphSet(HFont font, const char *windowsFontName, int 
 #ifdef LINUX
 	windowsFontName = RemapLinuxFontName( windowsFontName );
 #endif
-#ifdef BYTEMATCH_RETAIL
 	if ( !windowsFontName || !windowsFontName[0] )
 	{
 		windowsFontName = "";
 	}
-#endif
 	font_t *winFont = CreateOrFindWin32Font( windowsFontName, tall, weight, blur, scanlines, flags );
 
 
@@ -587,13 +585,6 @@ font_t *CFontManager::GetFontForChar(vgui::HFont font, wchar_t wch)
 //-----------------------------------------------------------------------------
 void CFontManager::GetCharABCwide(HFont font, int ch, int &a, int &b, int &c)
 {
-#ifndef BYTEMATCH_RETAIL
-	if ( !m_FontAmalgams.IsValidIndex( font ) )
-	{
-		a = b = c = 0;
-		return;
-	}
-#endif
 
 	font_t *winFont = m_FontAmalgams[font].GetFontForChar(ch);
 	if (winFont)

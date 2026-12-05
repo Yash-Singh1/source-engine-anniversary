@@ -19,12 +19,6 @@ CServerBrowser &ServerBrowser()
 }
 
 IRunGameEngine *g_pRunGameEngine = NULL;
-#ifndef BYTEMATCH_RETAIL
-IServersInfo *g_pServersInfo = NULL;
-#endif
-
-
-
 
 IEngineReplay *g_pEngineReplay = NULL;
 
@@ -82,18 +76,10 @@ bool CServerBrowser::Initialize(CreateInterfaceFn *factorylist, int factoryCount
 	for ( int i = 0; i < factoryCount; ++i )
 	{
 		if ( !g_pEngineReplay )
-#ifdef BYTEMATCH_RETAIL
 		{
-#endif
 			g_pEngineReplay = ( IEngineReplay * )factorylist[ i ]( ENGINE_REPLAY_INTERFACE_VERSION, NULL );
-#ifndef BYTEMATCH_RETAIL
-		if( !g_pServersInfo )
-			g_pServersInfo = ( IServersInfo * )factorylist[ i ]( SERVERLIST_INTERFACE_VERSION, NULL );
-#endif
 	}
-#ifdef BYTEMATCH_RETAIL
 	}
-#endif
 
 	SteamAPI_InitSafe();
 	SteamAPI_SetTryCatchCallbacks( false ); // We don't use exceptions, so tell steam not to use try/catch in callback handlers
@@ -149,52 +135,6 @@ bool CServerBrowser::IsVACBannedFromGame( int nAppID )
 {
 	return false;
 }
-
-#ifndef BYTEMATCH_RETAIL
-//-----------------------------------------------------------------------------
-// Purpose: Marks that the tool/game loading us intends to feed us workshop information
-//-----------------------------------------------------------------------------
-void CServerBrowser::SetWorkshopEnabled( bool bManaged )
-{
-	m_bWorkshopEnabled = bManaged;
-}
-
-//-----------------------------------------------------------------------------
-// Purpose: Add a mapname to our known user-subscribed workshop maps list
-//-----------------------------------------------------------------------------
-void CServerBrowser::AddWorkshopSubscribedMap( const char *pszMapName )
-{
-	CUtlString strMap( pszMapName );
-	if ( !IsWorkshopSubscribedMap( strMap ) )
-	{
-		m_vecWorkshopSubscribedMaps.AddToTail( strMap );
-	}
-}
-
-//-----------------------------------------------------------------------------
-// Purpose: remove a mapname to our known user-subscribed workshop maps list
-//-----------------------------------------------------------------------------
-void CServerBrowser::RemoveWorkshopSubscribedMap( const char *pszMapName )
-{
-	m_vecWorkshopSubscribedMaps.FindAndFastRemove( CUtlString( pszMapName ) );
-}
-
-//-----------------------------------------------------------------------------
-// Purpose: Well, is it?
-//-----------------------------------------------------------------------------
-bool CServerBrowser::IsWorkshopEnabled()
-{
-	return m_bWorkshopEnabled;
-}
-
-//-----------------------------------------------------------------------------
-// Purpose: Check if this map is in our subscribed list
-//-----------------------------------------------------------------------------
-bool CServerBrowser::IsWorkshopSubscribedMap( const char *pszMapName )
-{
-	return m_vecWorkshopSubscribedMaps.HasElement( CUtlString( pszMapName ) );
-}
-#endif
 
 //-----------------------------------------------------------------------------
 // Purpose: 
@@ -317,7 +257,7 @@ void CServerBrowser::Shutdown()
 //-----------------------------------------------------------------------------
 bool CServerBrowser::OpenGameInfoDialog( uint64 ulSteamIDFriend, const char *pszConnectCode )
 {
-#if defined( BYTEMATCH_RETAIL ) && ( !defined( _X360 ) )
+#if !defined( _X360 )
 	if ( m_hInternetDlg.Get() )
 	{
 		// activate an already-existing dialog
@@ -350,13 +290,11 @@ bool CServerBrowser::OpenGameInfoDialog( uint64 ulSteamIDFriend, const char *psz
 //-----------------------------------------------------------------------------
 bool CServerBrowser::JoinGame( uint64 ulSteamIDFriend, const char *pszConnectCode )
 {
-#ifdef BYTEMATCH_RETAIL
 	if ( OpenGameInfoDialog( ulSteamIDFriend, pszConnectCode ) )
 	{
 		CDialogGameInfo *pDialogGameInfo = m_hInternetDlg->GetDialogGameInfoForFriend( ulSteamIDFriend );
 		pDialogGameInfo->Connect();
 	}
-#endif
 
 	return false;
 }
@@ -377,13 +315,11 @@ bool CServerBrowser::JoinGame( uint32 unGameIP, uint16 usGamePort, const char *p
 //-----------------------------------------------------------------------------
 void CServerBrowser::CloseGameInfoDialog( uint64 ulSteamIDFriend )
 {
-#ifdef BYTEMATCH_RETAIL
 	CDialogGameInfo *pDialogGameInfo = m_hInternetDlg->GetDialogGameInfoForFriend( ulSteamIDFriend );
 	if ( pDialogGameInfo )
 	{
 		pDialogGameInfo->Close();
 	}
-#endif
 }
 
 

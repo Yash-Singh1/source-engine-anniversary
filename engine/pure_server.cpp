@@ -26,12 +26,10 @@ extern ConVar sv_pure_consensus;
 extern ConVar sv_pure_retiretime;
 extern ConVar sv_pure_trace;
 
-#ifdef BYTEMATCH_RETAIL
 CPureServerWhitelist::CCommand::CCommand()
 {
 }
 
-#endif
 #line 33
 CPureServerWhitelist::CCommand::~CCommand()
 {
@@ -233,11 +231,7 @@ bool CPureServerWhitelist::LoadCommandsFromKeyValues( KeyValues *kv )
 			else
 				Warning( "Unknown modifier in whitelist file: %s.\n", mods[i] );
 		}
-#ifdef BYTEMATCH_RETAIL
 		mods.PurgeAndDeleteElements();
-#else
-		mods.PurgeAndDeleteElementsArray();
-#endif
 #line 234
 		if (
 			( bFromTrustedSource && ( bAllowFromDisk || bCheckCRC || bAny ) )
@@ -266,9 +260,6 @@ void CPureServerWhitelist::AddHardcodedFileCommands()
 {
 	AddFileCommand( "materials/vgui/replay/thumbnails/...", ePureServerFileClass_Any, kLoadOrder_HardcodedOverride );
 	AddFileCommand( "sound/ui/hitsound.wav", ePureServerFileClass_Any, kLoadOrder_HardcodedOverride );
-#ifndef BYTEMATCH_RETAIL
-	AddFileCommand( "sound/ui/killsound.wav", ePureServerFileClass_Any, kLoadOrder_HardcodedOverride );
-#endif
 #line 262
 	AddFileCommand( "materials/vgui/logos/...", ePureServerFileClass_Any, kLoadOrder_HardcodedOverride );
 }
@@ -580,11 +571,7 @@ void CPureServerWhitelist::DecodeCommandList( CUtlDict<CPureServerWhitelist::CCo
 		}
 
 		char str[MAX_PATH];
-#ifdef BYTEMATCH_RETAIL
 		buf.GetString( str, sizeof( str ) - 1 );
-#else
-		buf.GetString( str );
-#endif
 #line 573
 		V_FixSlashes( str );
 		
@@ -798,7 +785,6 @@ void FileRenderHelper( USERID_t userID, const char *pchMessage, const char *pchP
 
 bool CPureFileTracker::DoesFileMatch( const char *pPathID, const char *pRelativeFilename, int nFileFraction, FileHash_t *pFileHash, USERID_t userID )
 {
-#ifdef BYTEMATCH_RETAIL
 #line 785
 	// if the server has been idle for more than 15 minutes, discard all this data
 	const float flRetireTime = sv_pure_retiretime.GetFloat();
@@ -956,7 +942,6 @@ bool CPureFileTracker::DoesFileMatch( const char *pPathID, const char *pRelative
 	}
 
 	AddUserReportedFileHash( idxFile, pFileHash, userID, true );
-#endif
 #line 785
 //	// if the server has been idle for more than 15 minutes, discard all this data
 //	const float flRetireTime = sv_pure_retiretime.GetFloat();

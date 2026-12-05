@@ -43,35 +43,35 @@ void InitializeStandardMaterials()
 	KeyValues *pVMTKeyValues = new KeyValues( "wireframe" );
 	pVMTKeyValues->SetInt( "$vertexcolor", 1 );
 	s_pWireframe = g_pMaterialSystem->CreateMaterial( "__utilWireframe", pVMTKeyValues );
-#ifdef BYTEMATCH_RETAIL
+#line 47
 	s_pWireframe->IncrementReferenceCount();
-#endif
 
+#line 50
 	pVMTKeyValues = new KeyValues( "wireframe" );
 	pVMTKeyValues->SetInt( "$vertexcolor", 1 );
 	pVMTKeyValues->SetInt( "$vertexalpha", 1 );
 	pVMTKeyValues->SetInt( "$ignorez", 1 );
 	s_pWireframeIgnoreZ = g_pMaterialSystem->CreateMaterial( "__utilWireframeIgnoreZ", pVMTKeyValues );
-#ifdef BYTEMATCH_RETAIL
+#line 56
 	s_pWireframeIgnoreZ->IncrementReferenceCount();
-#endif
 
+#line 59
 	pVMTKeyValues = new KeyValues( "unlitgeneric" );
 	pVMTKeyValues->SetInt( "$vertexcolor", 1 );
 	pVMTKeyValues->SetInt( "$vertexalpha", 1 );
 	s_pVertexColor = g_pMaterialSystem->CreateMaterial( "__utilVertexColor", pVMTKeyValues );
-#ifdef BYTEMATCH_RETAIL
+#line 64
 	s_pVertexColor->IncrementReferenceCount();
-#endif
 
+#line 67
 	pVMTKeyValues = new KeyValues( "unlitgeneric" );
 	pVMTKeyValues->SetInt( "$vertexcolor", 1 );
 	pVMTKeyValues->SetInt( "$vertexalpha", 1 );
 	pVMTKeyValues->SetInt( "$ignorez", 1 );
 	s_pVertexColorIgnoreZ = g_pMaterialSystem->CreateMaterial( "__utilVertexColorIgnoreZ", pVMTKeyValues );
-#ifdef BYTEMATCH_RETAIL
+#line 73
 	s_pVertexColorIgnoreZ->IncrementReferenceCount();
-#endif
+#line 75
 }
 
 void ShutdownStandardMaterials()
@@ -822,11 +822,7 @@ void DrawScreenSpaceRectangle( IMaterial *pMaterial,
 	int nScreenWidth, nScreenHeight;
 	pRenderContext->GetRenderTargetDimensions( nScreenWidth, nScreenHeight );
 
-#ifdef BYTEMATCH_RETAIL
 	float flOffset = IsOSX() ? 0.0f : 0.5f;
-#else
-	float flOffset = 0.5f;
-#endif
 	
 	float flLeftX = nDestX - flOffset;
 	float flRightX = nDestX + nWidth - flOffset;

@@ -103,28 +103,6 @@ void CUtlMemoryPool::Clear()
 	}
 	Init();
 }
-#ifndef BYTEMATCH_RETAIL
-//-----------------------------------------------------------------------------
-// Is an allocation within the pool? 
-//-----------------------------------------------------------------------------
-bool CUtlMemoryPool::IsAllocationWithinPool( void *pMem ) const
-{
-	for( CBlob *pCur = m_BlobHead.m_pNext; pCur != &m_BlobHead; pCur = pCur->m_pNext )
-	{
-		// Is the allocation within the blob?
-		if ( ( pMem < pCur->m_Data ) || ( pMem >= pCur->m_Data + pCur->m_NumBytes ) )
-			continue;
-
-		// Make sure the allocation is on a block boundary
-		intp pFirstAllocation = AlignValue( ( intp ) pCur->m_Data, m_nAlignment );
-
-		intp nOffset = (intp)pMem - pFirstAllocation;
-		return ( nOffset % m_BlockSize ) == 0;
-	}
-
-	return false;
-}
-#endif
 
 //-----------------------------------------------------------------------------
 // Purpose: Reports memory leaks 

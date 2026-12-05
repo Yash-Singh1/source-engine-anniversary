@@ -571,7 +571,6 @@ bool CCvarUtilities::IsValidToggleCommand( const char *cmd )
 // Purpose: 
 // Input  : *f - 
 //-----------------------------------------------------------------------------
-#ifdef BYTEMATCH_RETAIL
 void CCvarUtilities::WriteVariables( CUtlBuffer &buff )
 {
 	const ConCommandBase	*var;
@@ -588,29 +587,6 @@ void CCvarUtilities::WriteVariables( CUtlBuffer &buff )
 		}
 	}
 }
-#else
-void CCvarUtilities::WriteVariables( CUtlBuffer &buff, bool bAllVars )
-{
-	const ConCommandBase	*var;
-
-	for (var = g_pCVar->GetCommands() ; var ; var = var->GetNext())
-	{
-		if ( var->IsCommand() )
-			continue;
-
-		bool archive = var->IsFlagSet( IsX360() ? FCVAR_ARCHIVE_XBOX : FCVAR_ARCHIVE );
-		if ( archive )
-		{
-			const ConVar *pConvar = assert_cast<const ConVar *>( var );
-			// Only write out values that differ from the defaults.
-			if ( bAllVars || Q_strcmp( pConvar->GetString(), pConvar->GetDefault() ) != 0 )
-			{
-				buff.Printf( "%s \"%s\"\n", var->GetName(), ((ConVar *)var)->GetString() );
-			}
-		}
-	}
-}
-#endif
 #line 590
 
 static char *StripTabsAndReturns( const char *inbuffer, char *outbuffer, int outbufferSize )
@@ -758,11 +734,7 @@ static void PrintCvar( const ConVar *var, bool logging, FileHandle_t& fh )
 
 
 	char valstr[ 32 ];
-#ifdef BYTEMATCH_RETAIL
 	char tempbuff[128];
-#else
-	char tempbuff[512] = { 0 };
-#endif
 #line 737
 
 	// Clean up integers
@@ -786,11 +758,7 @@ static void PrintCvar( const ConVar *var, bool logging, FileHandle_t& fh )
 static void PrintCommand( const ConCommand *cmd, bool logging, FileHandle_t& f )
 {
 	// Print to console
-#ifdef BYTEMATCH_RETAIL
 	char tempbuff[128];
-#else
-	char tempbuff[512] = { 0 };
-#endif
 #line 760
 	ConMsg ("%-40s : %-8s : %-16s : %s\n",cmd->GetName(), "cmd", "", StripTabsAndReturns( cmd->GetHelpText(), tempbuff, sizeof(tempbuff) ) );
 	if ( logging )
@@ -813,9 +781,7 @@ static void PrintCommand( const ConCommand *cmd, bool logging, FileHandle_t& f )
 		{
 			Q_snprintf( name, sizeof( name ), "'%s'", cmd->GetName() );
 		}
-#ifdef BYTEMATCH_RETAIL
 		char tempbuff[128];
-#endif
 #line 780
 		g_pFileSystem->FPrintf( f, "\"%s\",\"%s\",%s,\"%s\"\n", name, "cmd", emptyflags, StripQuotes( cmd->GetHelpText(), tempbuff, sizeof(tempbuff) ) );
 	}

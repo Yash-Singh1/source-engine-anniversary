@@ -73,10 +73,8 @@ IVP_Contact_Point::IVP_Contact_Point( IVP_Mindist *md)
 #endif
     IVP_Synapse_Real *syn1 = md->get_sorted_synapse(1);
     synapse[1].init_synapse_friction(this, syn1->get_object(), syn1->edge, syn1->get_status());
-#ifdef BYTEMATCH_RETAIL
     syn0->get_object()->get_surface_manager()->add_reference_to_ledge(syn0->edge->get_compact_ledge());
     syn1->get_object()->get_surface_manager()->add_reference_to_ledge(syn1->edge->get_compact_ledge());
-#endif
 
     IVP_Environment *env = md->get_environment();
     this->last_time_of_recalc_friction_s_vals = env->get_current_time();
@@ -95,11 +93,7 @@ IVP_Contact_Point::IVP_Contact_Point( IVP_Mindist *md)
 	const IVP_Compact_Edge *e1 = syn1->edge;
 	IVP_U_Point wHesse_vecF_Fos;
 	IVP_CLS.calc_hesse_vec_object_not_normized(e1, e1->get_compact_ledge(), &wHesse_vecF_Fos);
-#ifdef BYTEMATCH_RETAIL
 	inv_triangle_det = 1.0f / ( wHesse_vecF_Fos.real_length() + 1e-18f );
-#else
-	inv_triangle_det = 1.0f / wHesse_vecF_Fos.real_length();
-#endif
     }
 
     this->old_energy_dynamic_fr=0.0f;
@@ -117,10 +111,8 @@ IVP_Contact_Point::IVP_Contact_Point( IVP_Mindist *md)
     slowly_turn_on_keeper = IVP_SLOWLY_TURN_ON_KEEPER;
     l_friction_system=NULL;
     two_friction_values=IVP_FALSE;
-#ifdef BYTEMATCH_RETAIL
     last_contact_point_ws.set_to_zero();
     last_contact_point_ws.hesse_val = 0.0f;
-#endif
     
 }
 
@@ -254,7 +246,6 @@ void IVP_Contact_Point::static_friction_single(const IVP_Event_Sim *es,IVP_FLOAT
 bool IVP_Contact_Point::friction_force_local_constraint_2d_wheel( IVP_Core *core_a, IVP_Impact_Solver_Long_Term *info,
 																  const IVP_Event_Sim *es, IVP_FLOAT &flEnergy )
 {
-#ifdef BYTEMATCH_RETAIL
 	// the ground material's damping slows the wheel down
 	IVP_Material *materials[2];
 	get_material_info( materials );
@@ -264,7 +255,6 @@ bool IVP_Contact_Point::friction_force_local_constraint_2d_wheel( IVP_Core *core
 		IVP_U_Float_Point no_rot_damping( 0.0f, 0.0f, 0.0f );
 		core_a->damp_object( es->delta_time, &no_rot_damping, damping );
 	}
-#endif
 	IVP_Constraint_Car_Object *wheel = core_a->car_wheel;
 	IVP_Constraint_Solver_Car *solver = wheel->solver_car;
 
@@ -687,12 +677,6 @@ void IVP_Friction_System::calc_friction_forces(const IVP_Event_Sim *es) {
     //printf("\n");
 }
 
-#ifndef BYTEMATCH_RETAIL
-IVP_FLOAT IVP_Contact_Point::get_friction_factor() {
-	return span_friction_s[0] * span_friction_s[1];
-}
-#endif
-
 void IVP_Contact_Point::set_friction_to_neutral(){
     span_friction_s[0] = 0.0f;
     span_friction_s[1] = 0.0f;    
@@ -1034,11 +1018,9 @@ IVP_Contact_Point::~IVP_Contact_Point(){
 	IVP_Contact_Situation contact_situation;
 	contact_situation.objects[0] = obj0;
 	contact_situation.objects[1] = obj1;
-#ifdef BYTEMATCH_RETAIL
 	contact_situation.speed.set_to_zero();
 	get_contact_normal( &contact_situation.surf_normal );
 	contact_situation.contact_point_ws.set( &last_contact_point_ws );
-#endif
 
 	contact_situation.compact_edges[0] = get_synapse(0)->edge;
 	contact_situation.compact_edges[1] = get_synapse(1)->edge;
@@ -1095,11 +1077,7 @@ IVP_FLOAT IVP_Contact_Point_API::get_vert_force(IVP_Contact_Point *friction_hand
 
 
 void IVP_Contact_Point_API::get_surface_normal_ws(IVP_Contact_Point* friction_handle, IVP_U_Float_Point* normal){
-#ifdef BYTEMATCH_RETAIL
 	friction_handle->get_contact_normal( normal );
-#else
-	*normal = friction_handle->tmp_contact_info->surf_normal;
-#endif
 }
 
 void IVP_Friction_Info_For_Core::friction_info_insert_friction_dist(IVP_Contact_Point *dist)
@@ -1507,9 +1485,8 @@ void IVP_Friction_System::split_friction_system(IVP_Core *split_father)
 		    if(!found_mine)
 		    {
 			IVP_IF(1) { printf("removing_dist that doesnt belong to sys\n"); }
-#ifdef BYTEMATCH_RETAIL
 #line 1519
-#endif
+#line 1520
 			CORE;
 		    }
 		    fr_sys->remove_dist_from_system(fr_dist);
@@ -1726,11 +1703,7 @@ IVP_DOUBLE IVP_Mutual_Energizer::calc_energy_potential(IVP_DOUBLE speed_pot,IVP_
 		tmp = 0;
 	}
 
-#ifdef BYTEMATCH_RETAIL
     return 0.5f*tmp;
-#else
-    return 0.5f*(energy_now-E0-E1);
-#endif
 }
 
 // rot moment in a direction
@@ -2004,18 +1977,10 @@ void IVP_Contact_Point::calc_virtual_mass_of_mindist() {
 	core[i] = get_synapse(i)->get_object()->get_core();
     }
     IVP_DOUBLE virt_mass_mindist_no_dir;
-#ifdef BYTEMATCH_RETAIL
     if(core[0]->physical_unmoveable || core[0]->pinned) {
-#else
-    if(core[0]->physical_unmoveable) {
-#endif
 	virt_mass_mindist_no_dir =  core[1]->calc_virt_mass_worst_case(&tmp_contact_info->contact_point_cs[1]);
     } else {
-#ifdef BYTEMATCH_RETAIL
 	if(core[1]->physical_unmoveable || core[1]->pinned) {
-#else
-	if(core[1]->physical_unmoveable) {
-#endif
 	    virt_mass_mindist_no_dir =  core[0]->calc_virt_mass_worst_case(&tmp_contact_info->contact_point_cs[0]);
 	} else {
 	    IVP_DOUBLE vmass_no_dir[2];
@@ -2266,9 +2231,8 @@ IVP_BOOL IVP_Synapse_Friction::is_same_as(const IVP_Synapse_Real *syn1) const
 	}
     }	    
         default:
-#ifdef BYTEMATCH_RETAIL
 #line 2303
-#endif
+#line 2304
 	    CORE;
     }
     return IVP_FALSE;

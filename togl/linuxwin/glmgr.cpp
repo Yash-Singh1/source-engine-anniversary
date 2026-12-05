@@ -54,13 +54,6 @@
 // behavior.
 ConVar gl_debug_output( "gl_debug_output", "1" );
 
-
-#ifndef BYTEMATCH_RETAIL
-// Whether or not we should batch up our creation and deletion behavior. 
-ConVar gl_batch_tex_creates( "gl_batch_tex_creates", "0" );
-ConVar gl_batch_tex_destroys( "gl_batch_tex_destroys", "0" ); 
-#endif
-
 //===============================================================================
 
 // g_nTotalDrawsOrClears is reset to 0 in Present()
@@ -68,14 +61,6 @@ uint g_nTotalDrawsOrClears, g_nTotalVBLockBytes, g_nTotalIBLockBytes;
 
 #if GL_TELEMETRY_GPU_ZONES
 TelemetryGPUStats_t g_TelemetryGPUStats;
-#endif
-
-#ifndef BYTEMATCH_RETAIL
-const int kGLMInitialTexCount = 4096;
-const int kGLMReUpTexCount = 1024;
-const int kGLMHighWaterUndeleted = 2048;
-const int kDeletedTextureDim = 4;
-const uint32 g_garbageTextureBits[ 4 * kDeletedTextureDim * kDeletedTextureDim ] = { 0 };
 #endif
 
 char g_nullFragmentProgramText [] =
@@ -215,14 +200,6 @@ void APIENTRY GL_Debug_Output_Callback(GLenum source, GLenum type, GLuint id, GL
 		       *sType = glTypeToString(type),
 			   *sSeverity = glSeverityToString(severity);
 	
-#ifndef BYTEMATCH_RETAIL
-	// According to NVidia, this error is a bug in the driver and not really an error (it's a warning in newer drivers): "Texture X is base level inconsistent. Check texture size"
-	if (  ( type == GL_DEBUG_TYPE_ERROR_ARB ) && strstr( message, "base level inconsistent" ) )
-	{
-		return;
-	}
-#endif
-	
 	if ( gl_debug_output.GetBool() || type == GL_DEBUG_TYPE_ERROR_ARB )
 	{
 		Msg( "GL: [%s][%s][%s][%d]: %s\n", sSource, sType, sSeverity, id, message );
@@ -232,11 +209,7 @@ void APIENTRY GL_Debug_Output_Callback(GLenum source, GLenum type, GLuint id, GL
 	OutputDebugStringA( message );
 #endif
 			
-#ifdef BYTEMATCH_RETAIL
 	if ( type == GL_DEBUG_TYPE_ERROR_ARB )
-#else
-	if ( ( type == GL_DEBUG_TYPE_ERROR_ARB ) && ( g_bDebugOutputBreakpoints ) )
-#endif
 	{
 		DebuggerBreak();
 	}
@@ -244,7 +217,6 @@ void APIENTRY GL_Debug_Output_Callback(GLenum source, GLenum type, GLuint id, GL
 
 void GLMDebugPrintf( const char *pMsg, ... )
 {
-#ifdef BYTEMATCH_RETAIL
 	char buf[1024];
 	char *pBuf = buf;
 	char *pHeapBuf = NULL;
@@ -276,15 +248,6 @@ void GLMDebugPrintf( const char *pMsg, ... )
 	{
 		delete[] pBuf;
 	}
-#else
-	//$ TODO: Should this call Warning()?
-	//$ TODO: Should replace call these calls with Warning() / Msg() / DevMsg()?
-
-	va_list args;
-	va_start( args, pMsg );
-	vprintf( pMsg, args );
-	va_end( args );
-#endif
 }
 
 //===============================================================================
@@ -538,9 +501,8 @@ GLMContext *GLMgr::GetCurrentContext( void )
 // GLMContext public methods
 void GLMContext::MakeCurrent( bool bRenderThread )
 {
-#ifdef BYTEMATCH_RETAIL
 #line 519
-#endif
+#line 520
 	tmZone( TELEMETRY_LEVEL0, 0, "GLMContext::MakeCurrent" );
 	Assert( m_nCurOwnerThreadId == 0 || m_nCurOwnerThreadId == ThreadGetCurrentId() );
 		
@@ -586,9 +548,8 @@ void GLMContext::MakeCurrent( bool bRenderThread )
 
 void GLMContext::ReleaseCurrent( bool bRenderThread )
 {
-#ifdef BYTEMATCH_RETAIL
 #line 569
-#endif
+#line 570
 	tmZone( TELEMETRY_LEVEL0, 0, "GLMContext::ReleaseCurrent" );
 	Assert( m_nCurOwnerThreadId == ThreadGetCurrentId() );
 		
@@ -720,11 +681,7 @@ void GLMContext::DumpCaps( void )
 	#define	dumpfield_hex( fff )	printf( "\n  %-30s : 0x%08x", #fff, (int) m_caps.fff )
 	#define	dumpfield_str( fff )	printf( "\n  %-30s : %s", #fff, m_caps.fff )
 
-#ifdef BYTEMATCH_RETAIL
 	printf("\n-------------------------------- context caps for context %08x", (uint)this);
-#else
-	printf("\n-------------------------------- context caps for context %p", this);
-#endif
 
 	dumpfield( m_fullscreen );
 	dumpfield( m_accelerated );
@@ -766,11 +723,7 @@ void GLMContext::DumpCaps( void )
 	{
 		dumpfield( m_intel95x );
 		dumpfield( m_intel3100 );
-#ifdef BYTEMATCH_RETAIL
 		dumpfield( m_intelNewer );
-#else
-		dumpfield( m_intelHD4000 );
-#endif
 	}
 
 	dumpfield( m_nv );
@@ -802,9 +755,6 @@ void GLMContext::DumpCaps( void )
 	dumpfield( m_cantResolveScaled );
 	dumpfield( m_costlyGammaFlips );
 	dumpfield( m_badDriver1064NV );
-#ifndef BYTEMATCH_RETAIL
-	dumpfield( m_badDriver108Intel );
-#endif
 
 	printf("\n--------------------------------");
 	
@@ -813,7 +763,6 @@ void GLMContext::DumpCaps( void )
 	#undef dumpfield_str
 }
 
-#ifdef BYTEMATCH_RETAIL
 CGLMTex	*GLMContext::NewTex( GLMTexLayoutKey *key, const char *debugLabel )
 {
 	// get a layout based on the key
@@ -843,65 +792,6 @@ void GLMContext::DelTex( CGLMTex * tex )
 		delete tex;
 	}
 }
-#else
-CGLMTex	*GLMContext::NewTex( GLMTexLayoutKey *key, uint levels, const char *debugLabel )
-{
-	// get a layout based on the key
-	GLMTexLayout *layout = m_texLayoutTable->NewLayoutRef( key );
-			
-	CGLMTex *tex = new CGLMTex( this, layout, levels, debugLabel );
-	
-	return tex;
-}
-
-void GLMContext::DelTex( CGLMTex * tex )
-{
-	//Queue the texture for deletion in ProcessTextureDeletes
-	//when we are sure we will hold the context.
-	m_DeleteTextureQueue.PushItem(tex);
-}
-
-void GLMContext::ProcessTextureDeletes()
-{
-#if GL_TELEMETRY_GPU_ZONES
-	CScopedGLMPIXEvent glmEvent( "GLMContext::ProcessTextureDeletes" );
-#endif
-
-	CGLMTex* tex = nullptr;
-	while ( m_DeleteTextureQueue.PopItem( &tex ) )
-	{
-		for( int i = 0; i < GLM_SAMPLER_COUNT; i++)
-		{
-			if ( m_samplers[i].m_pBoundTex == tex )
-			{
-				BindTexToTMU( NULL, i );
-			}
-		}
-			
-		if ( tex->m_rtAttachCount != 0 )
-		{
-			// RG - huh? wtf? TODO: fix this code which seems to be purposely leaking
-			// leak it and complain - we may have to implement a deferred-delete system for tex like these
-
-			GLMDebugPrintf("GLMContext::DelTex: Leaking tex %08x [ %s ] - was attached for drawing at time of delete",tex, tex->m_layout->m_layoutSummary );
-
-			#if 0
-				// can't actually do this yet as the draw calls will tank
-				FOR_EACH_VEC( m_fboTable, i )
-				{
-					CGLMFBO *fbo = m_fboTable[i];
-					fbo->TexScrub( tex );
-				}
-				tex->m_rtAttachCount = 0;
-			#endif
-		}
-		else
-		{	
-			delete tex;
-		}
-	}
-}
-#endif
 
 // push and pop attrib when blit has mixed srgb source and dest?		
 ConVar	gl_radar7954721_workaround_mixed ( "gl_radar7954721_workaround_mixed", "1" );
@@ -1016,11 +906,7 @@ void GLMContext::Blit2( CGLMTex *srcTex, GLMRect *srcRect, int srcFace, int srcM
 
 	switch( srcTex->m_layout->m_format->m_glDataFormat )
 	{
-#ifdef BYTEMATCH_RETAIL
 		case GL_BGRA:	case GL_RGB:	case GL_RGBA:	case GL_ALPHA:	case GL_LUMINANCE:	case GL_LUMINANCE_ALPHA:
-#else
-		case GL_RED: case GL_BGRA:	case GL_RGB:	case GL_RGBA:	case GL_ALPHA:	case GL_LUMINANCE:	case GL_LUMINANCE_ALPHA:
-#endif
 			formatClass = eColor;
 			blitMask = GL_COLOR_BUFFER_BIT;
 		break;
@@ -1833,20 +1719,7 @@ void GLMContext::PreloadTex( CGLMTex *tex, bool force )
 	if (!preloadPair)
 		return;
 
-#ifdef BYTEMATCH_RETAIL
 	gGL->glUseProgram( (GLuint)preloadPair->m_program );
-#else
-	if ( !preloadPair->m_valid )
-	{
-		if ( !preloadPair->ValidateProgramPair() )
-		{
-			return;
-		}
-	}
-
-	gGL->glUseProgramObjectARB( preloadPair->m_program );
-	//gGL->glUseProgram( (GLuint)preloadPair->m_program );
-#endif
 
 	m_pBoundPair = preloadPair;
 	m_bDirtyPrograms = true;
@@ -1869,7 +1742,6 @@ void GLMContext::PreloadTex( CGLMTex *tex, bool force )
 	}
 		
 	// bind texture and sampling params
-#ifdef BYTEMATCH_RETAIL
 	GLMTexSampler prevSampler = m_samplers[15];
 	GLMTexSamplingParams samp;
 	memset( &samp, 0, sizeof( samp ) );
@@ -1882,15 +1754,6 @@ void GLMContext::PreloadTex( CGLMTex *tex, bool force )
 	samp.m_packed.m_maxAniso = 1;
 	samp.m_packed.m_isValid = true;
 	gGL->glBindSampler( 15, FindSamplerObject( samp ) );
-#else
-	CGLMTex *pPrevTex = m_samplers[15].m_pBoundTex;
-#ifndef OSX // 10.6
-	if ( m_bUseSamplerObjects )
-	{
-		gGL->glBindSampler( 15, 0 );
-	}
-#endif // !OSX
-#endif
 
 	BindTexToTMU( tex, 15 );
 	
@@ -1903,7 +1766,6 @@ void GLMContext::PreloadTex( CGLMTex *tex, bool force )
 								0.0f, 0.0f, 0.0f,
 								0.0f, 0.0f, 0.0f };
 
-#ifdef BYTEMATCH_RETAIL
 	static int indices[] = { 0, 1, 2 };
 	
 
@@ -1912,26 +1774,11 @@ void GLMContext::PreloadTex( CGLMTex *tex, bool force )
 	gGL->glVertexAttribPointer( 0, 3, GL_FLOAT, 0, 0, posns );
 
 	gGL->glDrawRangeElements( GL_TRIANGLES, 0, 3, 3, GL_UNSIGNED_INT, indices);
-#else
-	static short indices[] = { 0, 1, 2 };
-	
-
-	gGL->glEnableVertexAttribArray( 0 );
-
-	gGL->glVertexAttribPointer( 0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), posns );
-
-	gGL->glDrawRangeElements( GL_TRIANGLES, 0, 2, 3, GL_UNSIGNED_SHORT, indices);
-#endif
 
 	gGL->glDisableVertexAttribArray( 0 );
 	
-#ifdef BYTEMATCH_RETAIL
 	gGL->glBindSampler( 15, FindSamplerObject( prevSampler.m_samp ) );
 	BindTexToTMU( prevSampler.m_pBoundTex, 15 );
-#else
-	SetSamplerDirty( 15 );
-	BindTexToTMU( pPrevTex, 15 );
-#endif
 		
 	tex->m_texPreloaded = true;
 }
@@ -1940,9 +1787,8 @@ void GLMContext::PreloadTex( CGLMTex *tex, bool force )
 
 CGLMFBO	*GLMContext::NewFBO( void )
 {
-#ifdef BYTEMATCH_RETAIL
 #line 1821
-#endif
+#line 1822
 	GLM_FUNC;
 
 	CGLMFBO *fbo = new CGLMFBO( this );
@@ -1954,9 +1800,8 @@ CGLMFBO	*GLMContext::NewFBO( void )
 
 void GLMContext::DelFBO( CGLMFBO *fbo )
 {
-#ifdef BYTEMATCH_RETAIL
 #line 1832
-#endif
+#line 1833
 	GLM_FUNC;
 
 	if (m_drawingFBO == fbo)
@@ -1996,7 +1841,6 @@ CGLMProgram	*GLMContext::NewProgram( EGLMProgramType type, char *progString, con
 	
 	prog->SetProgramText( progString );
 	prog->SetShaderName( pShaderName );
-#ifdef BYTEMATCH_RETAIL
 	bool compile_ok = prog->CompileActiveSources();
 	(void)compile_ok;
 	if ( !compile_ok )
@@ -2006,18 +1850,14 @@ CGLMProgram	*GLMContext::NewProgram( EGLMProgramType type, char *progString, con
 	}
 
 	AssertOnce( compile_ok );
-#else
-	prog->CompileActiveSources();
-#endif
 
 	return prog;
 }
 
 void GLMContext::DelProgram( CGLMProgram *pProg )
 {
-#ifdef BYTEMATCH_RETAIL
 #line 1886
-#endif
+#line 1887
 	GLM_FUNC;
 
 	if ( m_drawingProgram[ pProg->m_type ] == pProg )
@@ -2057,11 +1897,7 @@ void GLMContext::SetDrawingLang( EGLMProgramLang lang, bool immediate )
 
 void GLMContext::LinkShaderPair( CGLMProgram *vp, CGLMProgram *fp )
 {
-#ifdef BYTEMATCH_RETAIL
 	if ( (m_pairCache) && (m_drawingLang==kGLMGLSL) && (vp && vp->m_descs[kGLMGLSL].m_valid) && (fp && fp->m_descs[kGLMGLSL].m_valid) )
-#else
-	if ( (m_pairCache) && (m_drawingLang==kGLMGLSL) && (vp) && (fp) )
-#endif
 	{
 		CGLMShaderPair	*pair = m_pairCache->SelectShaderPair( vp, fp, 0 );
 		(void)pair;
@@ -2071,20 +1907,6 @@ void GLMContext::LinkShaderPair( CGLMProgram *vp, CGLMProgram *fp )
 		NullProgram();	// clear out any binds that were done - next draw will set it right
 	}
 }
-
-#ifndef BYTEMATCH_RETAIL
-void GLMContext::ValidateShaderPair( CGLMProgram *vp, CGLMProgram *fp )
-{
-	if ((m_pairCache) && (m_drawingLang == kGLMGLSL) && (vp) && (fp))
-	{
-		CGLMShaderPair	*pair = m_pairCache->SelectShaderPair( vp, fp, 0 );
-		Assert( pair != NULL );
-		pair->ValidateProgramPair();
-
-		NullProgram();	// clear out any binds that were done - next draw will set it right
-	}
-}
-#endif
 
 void GLMContext::ClearShaderPairCache( void )
 {
@@ -2120,9 +1942,8 @@ CGLMBuffer *GLMContext::NewBuffer( EGLMBufferType type, uint size, uint options 
 
 void GLMContext::DelBuffer( CGLMBuffer *buff )
 {
-#ifdef BYTEMATCH_RETAIL
 #line 1970
-#endif
+#line 1971
 	GLM_FUNC;
 
 	for( int index = 0; index < kGLMVertexAttributeIndexMax; index++ )
@@ -2143,9 +1964,8 @@ GLMVertexSetup g_blank_setup;
 
 void GLMContext::Clear( bool color, unsigned long colorValue, bool depth, float depthValue, bool stencil, unsigned int stencilValue, GLScissorBox_t *box )
 {
-#ifdef BYTEMATCH_RETAIL
 #line 1990
-#endif
+#line 1991
 	GLM_FUNC;
 		
 	++m_nBatchCounter;
@@ -2309,9 +2129,8 @@ static	ConVar gl_texlayoutstats ("gl_texlayoutstats", "0" );
 
 void GLMContext::BeginFrame( void )
 {
-#ifdef BYTEMATCH_RETAIL
 #line 2153
-#endif
+#line 2154
 	GLM_FUNC;
 
 	m_debugFrameIndex++;
@@ -2329,7 +2148,6 @@ void GLMContext::BeginFrame( void )
 	}
 
 	// scrub some critical shock absorbers
-#ifdef BYTEMATCH_RETAIL
 	for( int i=0; i< m_nNumSetVertexAttributes; i++)
 	{
 		gGL->glDisableVertexAttribArray( i );						// enable GLSL attribute- this is just client state - will be turned back off
@@ -2337,14 +2155,6 @@ void GLMContext::BeginFrame( void )
 	m_lastKnownVertexAttribMask = 0;
 	m_nNumSetVertexAttributes = 0;
 	ClearCurAttribs();
-#else
-	for( int i=0; i< 16; i++)
-	{
-		gGL->glDisableVertexAttribArray( i );						// enable GLSL attribute- this is just client state - will be turned back off
-	}
-	m_lastKnownVertexAttribMask = 0;
-	m_nNumSetVertexAttributes = 0;
-#endif
 	
 	//FIXME should we also zap the m_lastKnownAttribs array ? (worst case it just sets them all again on first batch)
 
@@ -2397,17 +2207,14 @@ void GLMContext::BeginFrame( void )
 
 void GLMContext::EndFrame( void )
 {
-#ifdef BYTEMATCH_RETAIL
 #line 2229
-#endif
+#line 2230
 	GLM_FUNC;
 
-#ifdef BYTEMATCH_RETAIL
 	if ( !m_oneCtxEnable )
 	{
 		gGL->glFlush();
 	}
-#endif
 
 #if GLMDEBUG
 	// init debug hook information
@@ -2437,25 +2244,18 @@ void GLMContext::DelQuery( CGLMQuery *query )
 	delete query;
 }
 
-#ifndef BYTEMATCH_RETAIL
-static ConVar mat_vsync( "mat_vsync", "0", 0, "Force sync to vertical retrace", true, 0.0, true, 1.0 );
-#endif
-
 //===============================================================================
 
 ConVar glm_nullrefresh_capslock( "glm_nullrefresh_capslock", "0" );
 ConVar glm_literefresh_capslock( "glm_literefresh_capslock", "0" );
-#ifdef BYTEMATCH_RETAIL
 ConVar gl_singlecontext( "gl_singlecontext", "1" );
-#endif
 
 extern ConVar gl_blitmode;
 
 void GLMContext::Present( CGLMTex *tex )
 {
-#ifdef BYTEMATCH_RETAIL
 #line 2274
-#endif
+#line 2275
 	GLM_FUNC;
 	
 	{
@@ -2464,10 +2264,7 @@ void GLMContext::Present( CGLMTex *tex )
 		g_TelemetryGPUStats.m_nTotalPresent++;
 #endif
 
-#ifndef BYTEMATCH_RETAIL
-		ProcessTextureDeletes();
-#endif
-
+#line 2287
 #ifdef HAVE_GL_ARB_SYNC
 
 		if ( gGL->m_bHave_GL_AMD_pinned_memory )
@@ -2481,24 +2278,9 @@ void GLMContext::Present( CGLMTex *tex )
 			gGL->glBindBufferARB( GL_EXTERNAL_VIRTUAL_MEMORY_BUFFER_AMD, m_PinnedMemoryBuffers[m_nCurPinnedMemoryBuffer].GetHandle() );
 		}
 
-#ifndef BYTEMATCH_RETAIL
-		if ( gGL->m_bHave_GL_ARB_buffer_storage )
-		{
-			for (uint lpType = 0; lpType < kGLMNumBufferTypes; ++lpType)
-			{
-				m_persistentBuffer[m_nCurPersistentBuffer][lpType].InsertFence();
-			}
-
-			m_nCurPersistentBuffer = ( m_nCurPersistentBuffer + 1 ) % cNumPersistentBuffers;
-
-			for (uint lpType = 0; lpType < kGLMNumBufferTypes; ++lpType)
-			{
-				m_persistentBuffer[m_nCurPersistentBuffer][lpType].BlockUntilNotBusy();
-			}
-		}
-#endif
-
+#line 2317
 #endif // HAVE_GL_ARB_SYNC
+#line 2318
 					
 		bool newRefreshMode = false;
 		// two ways to go:
@@ -2506,11 +2288,9 @@ void GLMContext::Present( CGLMTex *tex )
 		// old school, do the resolve, had the tex down to cocoamgr to actually blit.
 		// that way is required if you are not in one-context mode (10.5.8)
 	
-#ifdef BYTEMATCH_RETAIL
+#line 2326
 		if ( m_oneCtxEnable && (gl_blitmode.GetInt() != 0) )
-#else
-		if ( (gl_blitmode.GetInt() != 0) )
-#endif
+#line 2330
 		{
 			newRefreshMode = true;
 		}
@@ -2519,19 +2299,14 @@ void GLMContext::Present( CGLMTex *tex )
 		CShowPixelsParams showparams;
 		memset( &showparams, 0, sizeof(showparams) );
 
-#ifdef BYTEMATCH_RETAIL
+#line 2339
 		static ConVarRef mat_vsync( "mat_vsync" );
 		bool bVsync = mat_vsync.IsValid() ? mat_vsync.GetBool() : false;
 		showparams.m_srcTexName	= tex->m_texName;
 		showparams.m_width		= tex->m_layout->m_key.m_xSize;
 		showparams.m_height		= tex->m_layout->m_key.m_ySize;
 		showparams.m_vsyncEnable = m_displayParams.m_vsyncEnable = bVsync;
-#else
-		showparams.m_srcTexName	= tex->m_texName;
-		showparams.m_width		= tex->m_layout->m_key.m_xSize;
-		showparams.m_height		= tex->m_layout->m_key.m_ySize;
-		showparams.m_vsyncEnable = m_displayParams.m_vsyncEnable = mat_vsync.GetBool();
-#endif
+#line 2351
 		showparams.m_fsEnable	= m_displayParams.m_fsEnable;
 		showparams.m_useBlit	= m_caps.m_hasFramebufferBlit;
 
@@ -2589,20 +2364,18 @@ void GLMContext::Present( CGLMTex *tex )
 				// we set showparams.m_noBlit, and just let CocoaMgr handle the swap (flushbuffer / page flip)
 				showparams.m_noBlit = true;
 
-#ifdef BYTEMATCH_RETAIL
+#line 2409
 				if ( m_oneCtxEnable )
 				{
 					BindFBOToCtx( NULL, GL_FRAMEBUFFER_EXT );
 				}
-#else
-				BindFBOToCtx( NULL, GL_FRAMEBUFFER_EXT );
-#endif
+#line 2416
 			}
 			else
 			{
 				ResolveTex( tex, true );	// dxabstract used to do this unconditionally.we still do if new refresh mode doesn't engage.
 
-#ifdef BYTEMATCH_RETAIL
+#line 2422
 				if ( m_oneCtxEnable )
 				{
 					BindFBOToCtx( NULL, GL_FRAMEBUFFER_EXT );
@@ -2611,10 +2384,8 @@ void GLMContext::Present( CGLMTex *tex )
 				{
 					gGL->glFlush();
 				}
-#else
-				BindFBOToCtx( NULL, GL_FRAMEBUFFER_EXT );
-#endif
 
+#line 2434
 				// showparams.m_noBlit is left set to 0.  CocoaMgr does the blit.
 			}
 
@@ -2623,7 +2394,7 @@ void GLMContext::Present( CGLMTex *tex )
 
 		//	put the original FB back in place (both read and draw)
 		// this bind will hit both read and draw bindings
-#ifdef BYTEMATCH_RETAIL
+#line 2443
 		if ( m_oneCtxEnable )
 		{
 			BindFBOToCtx( m_drawingFBO, GL_FRAMEBUFFER_EXT );
@@ -2633,14 +2404,7 @@ void GLMContext::Present( CGLMTex *tex )
 			m_ScissorBox.Flush();
 			m_ViewportBox.Flush();		
 		}
-#else
-		BindFBOToCtx( m_drawingFBO, GL_FRAMEBUFFER_EXT );
-
-		// put em back !!
-		m_ScissorEnable.Flush();	
-		m_ScissorBox.Flush();
-		m_ViewportBox.Flush();		
-#endif
+#line 2460
 	}
 
 	m_nCurFrame++;
@@ -2684,19 +2448,10 @@ bool GLMContext::SetDisplayParams( GLMDisplayParams *params )
 
 ConVar gl_can_query_fast("gl_can_query_fast", "0");
 
-#ifndef BYTEMATCH_RETAIL
-static uint gPersistentBufferSize[kGLMNumBufferTypes] = 
-{
-	2 * 1024 * 1024,	// kGLMVertexBuffer
-	1 * 1024 * 1024,	// kGLMIndexBuffer
-	0,					// kGLMUniformBuffer
-	0,					// kGLMPixelBuffer
-};
-#endif
-
+#line 2513
 GLMContext::GLMContext( IDirect3DDevice9 *pDevice, GLMDisplayParams *params )
 {
-#ifdef BYTEMATCH_RETAIL
+#line 2516
 	m_bUseSamplerObjects = true;
 	if ( CommandLine()->CheckParm( "-gl_disablesamplerobjects" ) )
 	{
@@ -2717,37 +2472,8 @@ GLMContext::GLMContext( IDirect3DDevice9 *pDevice, GLMDisplayParams *params )
 		}
 	}
 	GLMDebugPrintf( "GL prefer MapBufferRange: %s\n", m_bPreferMapBufferRange ? "YES" : "NO" );
-#else
-	m_nNumDirtySamplers = 0;
-// 	m_bUseSamplerObjects = true;
-// 	
-// 	// On most AMD drivers (like the current latest, 12.10 Windows), the PCF depth comparison mode doesn't work on sampler objects, so just punt them.
-// 	if ( gGL->m_nDriverProvider == cGLDriverProviderAMD )
-// 	{
-// 		m_bUseSamplerObjects = false;
-// 	}
-	
-// 	if ( CommandLine()->CheckParm( "-gl_disablesamplerobjects" ) )
-// 	{
-	// Disable sampler object usage for now since ScaleForm isn't aware of them
-	// and doesn't know how to push/pop their binding state. It seems we don't
-	// really use them in this codebase anyhow, except to preload textures.
-	m_bUseSamplerObjects = false;
-	if ( CommandLine()->CheckParm( "-gl_enablesamplerobjects" ) )
-		m_bUseSamplerObjects = true;
 
-	// Try to get some more free memory by relying on driver host copies instead of ours.
-	//  In some cases the driver will be able to discard their own host copy and rely on GPU
-	//  memory, reducing memory usage.
-	// Sadly, we have to enable tex client storage for srgb decoding. This should only happen
-	//  on Macs w/ OSX 10.6.
-	m_bTexClientStorage = !gGL->m_bHave_GL_EXT_texture_sRGB_decode;
-	if ( CommandLine()->CheckParm( "-gl_texclientstorage" ) )
-		m_bTexClientStorage = true;
-
-	GLMDebugPrintf( "GL sampler object usage: %s\n", m_bUseSamplerObjects ? "ENABLED" : "DISABLED" );
-#endif
-
+#line 2567
 	m_nCurOwnerThreadId = ThreadGetCurrentId();
 	m_nThreadOwnershipReleaseCounter = 0;
 
@@ -2770,20 +2496,7 @@ GLMContext::GLMContext( IDirect3DDevice9 *pDevice, GLMDisplayParams *params )
 	}
 #endif // OSX
 
-#ifndef BYTEMATCH_RETAIL
-	m_nCurPersistentBuffer = 0;
-	if ( gGL->m_bHave_GL_ARB_buffer_storage )
-	{
-		for ( uint lpType = 0; lpType < kGLMNumBufferTypes; ++lpType )
-		{
-			for ( uint lpNum = 0; lpNum < cNumPersistentBuffers; ++lpNum )
-			{
-				m_persistentBuffer[lpNum][lpType].Init( (EGLMBufferType)lpType, gPersistentBufferSize[lpType] );
-			}
-		}
-	}
-#endif
-
+#line 2603
 	m_bUseBoneUniformBuffers = true;
 	if (CommandLine()->CheckParm("-disableboneuniformbuffers"))
 	{
@@ -2832,12 +2545,14 @@ GLMContext::GLMContext( IDirect3DDevice9 *pDevice, GLMDisplayParams *params )
 #if defined( USE_SDL )
 	m_ctx = (SDL_GLContext)GetGLContextForWindow( params ? (void*)params->m_focusWindow : NULL );
 	MakeCurrent( true );
-#ifdef BYTEMATCH_RETAIL
+#line 2652
 	m_oneCtxEnable = true;
-#endif
+#line 2654
 #else
+#line 2655
 #error
 #endif
+#line 2657
 	IncrementWindowRefCount();
 
 	// If we're using GL_ARB_debug_output, go ahead and setup the callback here.
@@ -2880,9 +2595,7 @@ GLMContext::GLMContext( IDirect3DDevice9 *pDevice, GLMDisplayParams *params )
 	m_texLayoutTable = new CGLMTexLayoutTable;
 
 #ifndef OSX
-#ifndef BYTEMATCH_RETAIL
-	if ( m_bUseSamplerObjects )
-#endif
+#line 2702
 	{
 		memset( m_samplerObjectHash, 0, sizeof( m_samplerObjectHash ) );
 		m_nSamplerObjectHashNumEntries = 0;
@@ -2893,6 +2606,7 @@ GLMContext::GLMContext( IDirect3DDevice9 *pDevice, GLMDisplayParams *params )
 		}
 	}
 #endif // !OSX
+#line 2712
 
 	memset( m_samplers, 0, sizeof( m_samplers ) );
 	for( int i=0; i< GLM_SAMPLER_COUNT; i++)
@@ -2906,9 +2620,7 @@ GLMContext::GLMContext( IDirect3DDevice9 *pDevice, GLMDisplayParams *params )
 		params.m_packed.m_mipFilter = D3DTEXF_NONE;
 		params.m_packed.m_maxAniso = 1;
 		params.m_packed.m_isValid = true;
-#ifndef BYTEMATCH_RETAIL
-		params.m_packed.m_compareMode = 0;
-#endif
+#line 2728
 	}
 	
 	MarkAllSamplersDirty();
@@ -2952,10 +2664,7 @@ GLMContext::GLMContext( IDirect3DDevice9 *pDevice, GLMDisplayParams *params )
 	m_pairCache	= new CGLMShaderPairCache( this );
 	m_pBoundPair = NULL;
 
-#ifndef BYTEMATCH_RETAIL
-	m_fragDataMask = 0;
-#endif
-			
+#line 2775
 	memset( m_nBoundGLBuffer, 0xFF, sizeof( m_nBoundGLBuffer ) );
 
 	memset( m_boundVertexAttribs, 0xFF, sizeof(m_boundVertexAttribs) );
@@ -3020,19 +2729,7 @@ GLMContext::GLMContext( IDirect3DDevice9 *pDevice, GLMDisplayParams *params )
 		m_scratchFBO[i] = NewFBO();
 	}
 
-#ifndef BYTEMATCH_RETAIL
-	// Create a PBO that we can use to fill textures with bogus data asyncronously.
-	m_nBoundGLBuffer[ kGLMPixelBuffer ] = 0;
-
-	gGL->glGenBuffersARB( 1, &m_destroyPBO );
-	gGL->glBindBufferARB( GL_PIXEL_UNPACK_BUFFER_ARB, m_destroyPBO );
-	gGL->glBufferDataARB( GL_PIXEL_UNPACK_BUFFER_ARB, sizeof( g_garbageTextureBits ), g_garbageTextureBits, GL_STATIC_DRAW );
-	gGL->glBindBufferARB( GL_PIXEL_UNPACK_BUFFER_ARB, m_nBoundGLBuffer[ kGLMPixelBuffer ] );
-
-	// Create a bunch of texture names for us to use forever and ever ramen.
-	FillTexCache( false, kGLMInitialTexCount );
-#endif
-
+#line 2852
 #ifdef OSX
 	bool new_mtgl = m_caps.m_hasPerfPackage1;	// i.e. 10.6.4 plus new driver
 	
@@ -3115,13 +2812,7 @@ GLMContext::GLMContext( IDirect3DDevice9 *pDevice, GLMDisplayParams *params )
 	m_nTotalPSUniformsSet = 0;
 #endif
 
-#ifndef BYTEMATCH_RETAIL
-	// See g_D3DRS_INFO_packed in dxabstract.cpp; dithering is a non-managed
-	// piece of state that we consider off by default. However it is actually
-	// enabled by default in the GL spec, so account for that here.
-	// See: https://bugs.freedesktop.org/show_bug.cgi?id=74700
-	gGL->glDisable( GL_DITHER );
-#endif
+#line 2941
 }
 
 void GLMContext::Reset()
@@ -3138,19 +2829,7 @@ GLMContext::~GLMContext	()
 		m_PinnedMemoryBuffers[t].Deinit();
 	}
 
-#ifndef BYTEMATCH_RETAIL
-	if (gGL->m_bHave_GL_ARB_buffer_storage)
-	{
-		for (uint lpType = 0; lpType < kGLMNumBufferTypes; ++lpType)
-		{
-			for (uint lpNum = 0; lpNum < cNumPersistentBuffers; ++lpNum)
-			{
-				m_persistentBuffer[lpNum][lpType].Deinit();
-			}
-		}
-	}
-#endif
-
+#line 2970
 	if ( m_bUseSamplerObjects )
 	{
 		for( int i=0; i< GLM_SAMPLER_COUNT; i++)
@@ -3158,22 +2837,17 @@ GLMContext::~GLMContext	()
 			gGL->glBindSampler( i, 0 );
 		}
 
-#ifndef BYTEMATCH_RETAIL
-		for( int i=0; i< cSamplerObjectHashSize; i++)
-		{
-			gGL->glDeleteSamplers( 1, &m_samplerObjectHash[i].m_samplerObject );
-			m_samplerObjectHash[i].m_samplerObject = 0;
-		}
-#endif
+#line 2984
 	}
-#ifdef BYTEMATCH_RETAIL
+#line 2986
 	for( int i=0; i< cSamplerObjectHashSize; i++)
 	{
 		gGL->glDeleteSamplers( 1, &m_samplerObjectHash[i].m_samplerObject );
 		m_samplerObjectHash[i].m_samplerObject = 0;
 	}
-#endif
+#line 2992
 #endif // !OSX
+#line 2993
 
 	if (m_debugFontTex)
 	{
@@ -3181,10 +2855,7 @@ GLMContext::~GLMContext	()
 		m_debugFontTex = NULL;
 	}
 
-#ifndef BYTEMATCH_RETAIL
-	ProcessTextureDeletes();
-#endif
-
+#line 3004
 	if ( m_pNullFragmentProgram )
 	{
 		DelProgram( m_pNullFragmentProgram );
@@ -3209,12 +2880,7 @@ GLMContext::~GLMContext	()
 
 	// m_texLayoutTable can be scrubbed once we know that all the tex are freed
 
-#ifndef BYTEMATCH_RETAIL
-	gGL->glDeleteBuffersARB( 1, &m_destroyPBO );
-
-	PurgeTexCache();
-#endif
-
+#line 3034
 	DecrementWindowRefCount();
 }
 
@@ -3316,11 +2982,7 @@ void GLMContext::BindBufferToCtx( EGLMBufferType type, CGLMBuffer *pBuff, bool b
 
 	CheckCurrent();
 
-#ifdef BYTEMATCH_RETAIL
 	GLuint nGLName = pBuff ? pBuff->m_nHandle : 0;
-#else
-	GLuint nGLName = pBuff ? pBuff->GetHandle() : 0;
-#endif
 	if ( !bForce ) 
 	{
 		if ( m_nBoundGLBuffer[type] == nGLName )
@@ -3342,159 +3004,6 @@ void GLMContext::BindBufferToCtx( EGLMBufferType type, CGLMBuffer *pBuff, bool b
 	m_nBoundGLBuffer[type] = nGLName;
 	gGL->glBindBufferARB( target, nGLName );
 }
-
-
-#ifndef BYTEMATCH_RETAIL
-GLuint GLMContext::CreateTex( GLenum texBind, GLenum internalFormat )
-{
-	GLM_FUNC;
-
-	// If we're not doing batch create, just return one here.
-	if ( !gl_batch_tex_creates.GetBool() )
-	{
-		GLuint tex = 0;
-		gGL->glGenTextures( 1, &tex );
-		return tex;
-	}
-
-	FOR_EACH_VEC( m_availableTextures, i )
-	{
-		TextureEntry_t& tex = m_availableTextures[ i ];
-		if (    ( tex.m_nTexBind == GL_NONE || tex.m_nTexBind == texBind  )
-			 && ( tex.m_nInternalFormat == GL_NONE || tex.m_nInternalFormat == internalFormat ) )
-		{
-			// Hit!
-			GLuint retVal = tex.m_nTexName;
-			m_availableTextures.Remove( i );
-			return retVal;
-		}
-	}
-
-	if ( m_availableTextures.Count() >= kGLMHighWaterUndeleted )
-	{
-		PurgeTexCache();
-	}
-
-	return FillTexCache( true, kGLMReUpTexCount );
-}
-
-void GLMContext::CleanupTex( GLenum texBind, GLMTexLayout* pLayout, GLuint tex )
-{
-	// If the total 
-	if ( pLayout->m_storageTotalSize <= ( kDeletedTextureDim * kDeletedTextureDim * sizeof( uint32 ) ) )
-		return;
-
-	const GLuint oldPBO = m_nBoundGLBuffer[ kGLMPixelBuffer ];
-	const GLuint oldTex = ( m_samplers[ m_activeTexture ].m_pBoundTex != NULL ) ? m_samplers[ m_activeTexture ].m_pBoundTex->GetTexName() : 0;
-
-	gGL->glBindBufferARB( GL_PIXEL_UNPACK_BUFFER_ARB, m_destroyPBO );
-	gGL->glBindTexture( texBind, tex );
-
-	// Clear out old data.
-	for ( int i = 0; i < pLayout->m_mipCount; ++i )
-	{
-		int mipDim = ( i == 0 ) ? kDeletedTextureDim : 0;
-		if ( pLayout->m_format->m_chunkSize != 1 )
-		{
-			const int chunks = ( mipDim + ( pLayout->m_format->m_chunkSize - 1 ) ) / pLayout->m_format->m_chunkSize;
-			const int dataSize = ( chunks * chunks ) * pLayout->m_format->m_bytesPerSquareChunk;
-			Assert( dataSize <= ( sizeof( uint32) * ARRAYSIZE( g_garbageTextureBits ) ) );
-
-			gGL->glCompressedTexImage2D( texBind, i, pLayout->m_format->m_glIntFormat, mipDim, mipDim, 0, dataSize, 0 );
-		}
-		else
-		{
-			gGL->glTexImage2D( texBind, i, pLayout->m_format->m_glIntFormat, mipDim, mipDim, 0, pLayout->m_format->m_glDataFormat, pLayout->m_format->m_glDataType, 0 );
-		}
-	}
-
-	gGL->glBindTexture( texBind, oldTex );
-	gGL->glBindBufferARB( GL_PIXEL_UNPACK_BUFFER_ARB, oldPBO );
-}
-
-void GLMContext::DestroyTex( GLenum texBind, GLMTexLayout* pLayout, GLuint tex )
-{
-	GLM_FUNC;
-
-	// Code only handles 2D for now.
-	if ( texBind != GL_TEXTURE_2D || !gl_batch_tex_destroys.GetBool() )
-	{
-		gGL->glDeleteTextures( 1, &tex );
-		return;
-	}
-	
-	CleanupTex( texBind, pLayout, tex );
-
-	TextureEntry_t entry;
-	entry.m_nTexBind = texBind;
-	entry.m_nInternalFormat = pLayout->m_format->m_glIntFormat;
-	entry.m_nTexName = tex;
-
-	m_availableTextures.AddToTail( entry );
-}
-
-GLuint GLMContext::FillTexCache( bool holdOne, int newTextures )
-{
-	// If we aren't doing batch creates, then don't fill the cache. 
-	if ( !gl_batch_tex_creates.GetBool() )
-		return 0;
-	
-	// If we have to hit the name table, might as well hit it a bunch because this causes 
-	// serialization either way--at least we can do it less often.
-	GLuint* textures = (GLuint*) stackalloc( newTextures * sizeof( GLuint ) );
-	gGL->glGenTextures( newTextures, textures );
-
-	Assert( textures[ 0 ] );
-
-	TextureEntry_t entry;
-	entry.m_nTexBind = GL_NONE;
-	entry.m_nInternalFormat = GL_NONE;
-
-	// We may return 0, so skip adding it here.
-	for ( int i = 1; i < newTextures; ++i )
-	{
-		Assert( textures[ i ] );
-		if ( textures[ i ] )
-		{
-			// We still add these to the tail because we'd prefer to reuse old textures (rather 
-			// than these new ones).
-			entry.m_nTexName = textures[ i ];
-			m_availableTextures.AddToTail( entry );
-		}
-	}
-
-	if ( holdOne )
-		return textures[ 0 ];
-	
-	// If not, stick that last one in the list and return 0.
-	entry.m_nTexName = textures[ 0 ];
-	m_availableTextures.AddToTail( entry );
-
-	return 0;
-}
-
-void GLMContext::PurgeTexCache()
-{
-	GLM_FUNC;
-
-	int textureCount = m_availableTextures.Count();
-
-	if ( textureCount == 0 )
-		return;
-
-	GLuint* textures = (GLuint*) stackalloc( textureCount * sizeof( GLuint ) );
-	
-	FOR_EACH_VEC( m_availableTextures, i )
-	{
-		TextureEntry_t& tex = m_availableTextures[ i ];
-		textures[ i ] = tex.m_nTexName;
-	}
-
-	gGL->glDeleteTextures( textureCount, textures );
-	
-	m_availableTextures.RemoveAll();
-}
-#endif // !BYTEMATCH_RETAIL
 
 #ifdef OSX
 // As far as I can tell this stuff is only useful under OSX.
@@ -3518,9 +3027,8 @@ void GLMContext::FlushDrawStatesNoShaders( )
 {
 	Assert( ( m_drawingFBO == m_boundDrawFBO ) && ( m_drawingFBO == m_boundReadFBO ) ); // this check MUST succeed
 
-#ifdef BYTEMATCH_RETAIL
 #line 3050
-#endif
+#line 3051
 	GLM_FUNC;
 
 	GL_BATCH_PERF( m_FlushStats.m_nTotalBatchFlushes++; )
@@ -4900,379 +4408,20 @@ void GLMContext::CheckNative( void )
 		{
 			const char	*decodedStr = GLMDecode( eGL_ERROR, errorcode );
 
-#ifdef BYTEMATCH_RETAIL
 			GLMDebugPrintf( "\nGL ERROR! %08x = '%s'\n", errorcode, decodedStr );
-#else
-			char buf[512];
-			V_snprintf( buf, sizeof( buf), "\nGL ERROR! %08x = '%s'\n", errorcode, decodedStr );
-
-			// Make sure the dev sees something, because these errors can happen early enough that DevMsg() does nothing.
-#ifdef WIN32
-			OutputDebugStringA( buf );
-#else
-			printf( "%s", buf );
-#endif
-#endif
 		}
 	}
 
 #endif
 
 }
-
-
-
-#ifndef BYTEMATCH_RETAIL
-// debug font
-void GLMContext::GenDebugFontTex( void )
-{
-	if(!m_debugFontTex)
-	{
-		// make a 128x128 RGBA texture
-		GLMTexLayoutKey key;
-		memset( &key, 0, sizeof(key) );
-		
-		key.m_texGLTarget	= GL_TEXTURE_2D;
-		key.m_xSize			= 128;
-		key.m_ySize			= 128;
-		key.m_zSize			= 1;
-		key.m_texFormat		= D3DFMT_A8R8G8B8;
-		key.m_texFlags		= 0;
-
-		m_debugFontTex = NewTex( &key, 1, "GLM debug font" );
-		
-
-		//-----------------------------------------------------
-		GLMTexLockParams lockreq;
-		
-		lockreq.m_tex = m_debugFontTex;
-		lockreq.m_face = 0;
-		lockreq.m_mip = 0;
-
-		GLMTexLayoutSlice *slice = &m_debugFontTex->m_layout->m_slices[ lockreq.m_tex->CalcSliceIndex( lockreq.m_face, lockreq.m_mip ) ];
-		
-		lockreq.m_region.xmin = lockreq.m_region.ymin = lockreq.m_region.zmin = 0;
-		lockreq.m_region.xmax = slice->m_xSize;
-		lockreq.m_region.ymax = slice->m_ySize;
-		lockreq.m_region.zmax = slice->m_zSize;
-
-		lockreq.m_readback = false;
-		
-		char	*lockAddress;
-		int		yStride;
-		int		zStride;
-		
-		m_debugFontTex->Lock( &lockreq, &lockAddress, &yStride, &zStride );
-		
-		//-----------------------------------------------------
-		// fetch elements of font data and make texels... we're doing the whole slab so we don't really need the stride info
-		uint32 *destTexelPtr = (uint32 *)lockAddress;
-
-		for( int index = 0; index < 16384; index++ )
-		{
-			if (g_glmDebugFontMap[index] == ' ')
-			{
-				// clear
-				*destTexelPtr = 0;
-			}
-			else
-			{
-				// opaque white (drawing code can modulate if desired)
-				*destTexelPtr = 0xFFFFFFFF;
-			}
-			destTexelPtr++;
-		}
-		
-		//-----------------------------------------------------
-		GLMTexLockParams unlockreq;
-		
-		unlockreq.m_tex = m_debugFontTex;
-		unlockreq.m_face = 0;
-		unlockreq.m_mip = 0;
-
-		// region need not matter for unlocks
-		unlockreq.m_region.xmin = unlockreq.m_region.ymin = unlockreq.m_region.zmin = 0;
-		unlockreq.m_region.xmax = unlockreq.m_region.ymax = unlockreq.m_region.zmax = 0;
-
-		unlockreq.m_readback = false;
-
-		m_debugFontTex->Unlock( &unlockreq );
-
-		//-----------------------------------------------------
-			// change up the tex sampling on this texture to be "nearest" not linear
-			
-		//-----------------------------------------------------
-
-		// don't leave texture bound on the TMU
-		BindTexToTMU( NULL, 0 );
-		
-		// also make the index and vertex buffers for use - up to 1K indices and 1K verts
-		
-		uint indexBufferSize = 1024*2;
-		
-		m_debugFontIndices = NewBuffer(kGLMIndexBuffer, indexBufferSize, 0);	// two byte indices
-		
-		// we go ahead and lock it now, and fill it with indices 0-1023.
-		char *indices = NULL;
-		GLMBuffLockParams		idxLock;
-		idxLock.m_nOffset		= 0;
-		idxLock.m_nSize			= indexBufferSize;
-		idxLock.m_bNoOverwrite	= false;
-		idxLock.m_bDiscard		= true;
-		m_debugFontIndices->Lock( &idxLock, &indices );
-		for( int i=0; i<1024; i++)
-		{
-			unsigned short *idxPtr = &((unsigned short*)indices)[i];
-			*idxPtr = i;
-		}
-		m_debugFontIndices->Unlock();
-		
-		m_debugFontVertices = NewBuffer(kGLMVertexBuffer, 1024 * 128, 0);	// up to 128 bytes per vert
-	}
-}
-
-#define MAX_DEBUG_CHARS 256
-struct GLMDebugTextVertex
-{
-	float	x,y,z;
-	float	u,v;
-	char	rgba[4];
-};
-
-void GLMContext::DrawDebugText( float x, float y, float z, float drawCharWidth, float drawCharHeight, char *string )
-{
-	if (!m_debugFontTex)
-	{
-		GenDebugFontTex();
-	}
-	
-	// setup needed to draw text
-	
-	// we're assuming that +x goes left to right on screen, no billboarding math in here
-	// and that +y goes bottom up
-	// caller knows projection / rectangle so it gets to decide vertex spacing
-	
-	// debug font must be bound to TMU 0
-	// texturing enabled
-	// alpha blending enabled
-	// generate a quad per character
-	//  characters are 6px wide by 11 px high.
-	//	upper left character in tex is 0x20
-	// y axis will need to be flipped for display
-	
-	// for any character in 0x20 - 0x7F - here are the needed UV's
-	
-	// leftU = ((character % 16) * 6.0f / 128.0f)
-	// rightU = lowU + (6.0 / 128.0);
-	// topV = ((character - 0x20) * 11.0f / 128.0f)
-	// bottomV = lowV + (11.0f / 128.0f)
-	
-	int stringlen = strlen( string );
-	if (stringlen > MAX_DEBUG_CHARS)
-	{
-		stringlen = MAX_DEBUG_CHARS;
-	}
-
-	// lock
-	char					*vertices = NULL;
-	GLMBuffLockParams		vtxLock;
-	vtxLock.m_nOffset		= 0;
-	vtxLock.m_nSize			= 1024 * stringlen;
-	vtxLock.m_bNoOverwrite	= false;
-	vtxLock.m_bDiscard		= false;
-	m_debugFontVertices->Lock( &vtxLock, &vertices );
-			
-	GLMDebugTextVertex	*vtx =  (GLMDebugTextVertex*)vertices;
-	GLMDebugTextVertex *vtxOutPtr = vtx;
-	
-	for( int charindex = 0; charindex < stringlen; charindex++ )
-	{
-		float	leftU,rightU,topV,bottomV;
-		
-		int character = (int)string[charindex];
-		character -= 0x20;
-		if ( (character<0) || (character > 0x7F) )
-		{
-			character = '*' - 0x20;
-		}
-		
-		leftU	= ((character & 0x0F) * 6.0f ) / 128.0f;
-		rightU	= leftU + (6.0f / 128.0f);
-
-		topV	= ((character >> 4) * 11.0f ) / 128.0f;
-		bottomV	= topV + (11.0f / 128.0f);
-		
-		float posx,posy,posz;
-		
-		posx = x + (drawCharWidth * (float)charindex);
-		posy = y;
-		posz = z;
-		
-		// generate four verts
-		// first vert will be upper left of displayed quad (low X, high Y) then we go clockwise
-		for( int quadvert = 0; quadvert < 4; quadvert++ )
-		{
-			bool isTop	= (quadvert <2);						// verts 0 and 1
-			bool isLeft	= (quadvert & 1) == (quadvert >> 1);	// verts 0 and 3
-			
-			vtxOutPtr->x = posx + (isLeft ? 0.0f : drawCharWidth);
-			vtxOutPtr->y = posy + (isTop ? drawCharHeight : 0.0f);
-			vtxOutPtr->z = posz;
-			
-			vtxOutPtr->u = isLeft ? leftU : rightU;
-			vtxOutPtr->v = isTop ? topV : bottomV;
-			
-			vtxOutPtr++;
-		}
-	}
-	
-	// verts are done.
-	// unlock...
-	
-	m_debugFontVertices->Unlock();
-	
-	// make a vertex setup
-	GLMVertexSetup vertSetup;
-	
-		// position, color, tc = 0, 3, 8
-	vertSetup.m_attrMask = (1<<kGLMGenericAttr00) |  (1<<kGLMGenericAttr03) |  (1<<kGLMGenericAttr08);
-	
-	vertSetup.m_attrs[kGLMGenericAttr00].m_pBuffer = m_debugFontVertices;
-	vertSetup.m_attrs[kGLMGenericAttr00].m_nCompCount	= 3;			// 3 floats
-	vertSetup.m_attrs[kGLMGenericAttr00].m_datatype	= GL_FLOAT;
-	vertSetup.m_attrs[kGLMGenericAttr00].m_stride	= sizeof(GLMDebugTextVertex);
-	vertSetup.m_attrs[kGLMGenericAttr00].m_offset	= offsetof(GLMDebugTextVertex, x);
-	vertSetup.m_attrs[kGLMGenericAttr00].m_normalized= false;
-
-	vertSetup.m_attrs[kGLMGenericAttr03].m_pBuffer = m_debugFontVertices;
-	vertSetup.m_attrs[kGLMGenericAttr03].m_nCompCount	= 4;			// four bytes
-	vertSetup.m_attrs[kGLMGenericAttr03].m_datatype	= GL_UNSIGNED_BYTE;
-	vertSetup.m_attrs[kGLMGenericAttr03].m_stride	= sizeof(GLMDebugTextVertex);
-	vertSetup.m_attrs[kGLMGenericAttr03].m_offset	= offsetof(GLMDebugTextVertex, rgba);
-	vertSetup.m_attrs[kGLMGenericAttr03].m_normalized= true;
-
-	vertSetup.m_attrs[kGLMGenericAttr08].m_pBuffer = m_debugFontVertices;
-	vertSetup.m_attrs[kGLMGenericAttr08].m_nCompCount	= 2;			// 2 floats
-	vertSetup.m_attrs[kGLMGenericAttr08].m_datatype	= GL_FLOAT;
-	vertSetup.m_attrs[kGLMGenericAttr08].m_stride	= sizeof(GLMDebugTextVertex);
-	vertSetup.m_attrs[kGLMGenericAttr08].m_offset	= offsetof(GLMDebugTextVertex, u);
-	vertSetup.m_attrs[kGLMGenericAttr03].m_normalized= false;
-
-		
-	// bind texture and draw it..
-	CGLMTex *pPrevTex = m_samplers[0].m_pBoundTex;
-	BindTexToTMU( m_debugFontTex, 0 );
-	
-	SelectTMU(0);	// somewhat redundant
-	
-	gGL->glDisable( GL_DEPTH_TEST );
-	
-	gGL->glEnable(GL_TEXTURE_2D);
-
-	if (0)
-	{
-		gGL->glEnableClientState(GL_VERTEX_ARRAY);
-
-		gGL->glEnableClientState(GL_TEXTURE_COORD_ARRAY);
-		
-		gGL->glVertexPointer( 3, GL_FLOAT, sizeof( vtx[0] ), &vtx[0].x );
-		
-		gGL->glClientActiveTexture(GL_TEXTURE0);
-
-		gGL->glTexCoordPointer( 2, GL_FLOAT, sizeof( vtx[0] ), &vtx[0].u );
-	}
-	else
-	{
-		SetVertexAttributes( &vertSetup );
-	}
-
-	gGL->glDrawArrays( GL_QUADS, 0, stringlen * 4 );
-
-	// disable all the input streams
-	if (0)
-	{
-		gGL->glDisableClientState(GL_VERTEX_ARRAY);
-
-		gGL->glDisableClientState(GL_TEXTURE_COORD_ARRAY);
-	}
-	else
-	{
-		SetVertexAttributes( NULL );
-	}
-
-	gGL->glDisable(GL_TEXTURE_2D);
-
-	BindTexToTMU( pPrevTex, 0 );
-}
-#endif // !BYTEMATCH_RETAIL
 
 //===============================================================================
 
-#ifndef BYTEMATCH_RETAIL
-void GLMgrSelfTests( void )	
-{
-	return;	// until such time as the tests are revised or axed
-	
-	GLMDisplayParams	glmParams;	
-	glmParams.m_fsEnable					=	false;
-
-	glmParams.m_vsyncEnable				=	false;	// "The runtime updates the window client area immediately and might do so more 
-	glmParams.m_backBufferWidth				=	1024;
-	glmParams.m_backBufferHeight			=	768;
-	glmParams.m_backBufferFormat			=	D3DFMT_A8R8G8B8;
-	glmParams.m_multiSampleCount			=	2;
-
-	glmParams.m_enableAutoDepthStencil		=	true;
-	glmParams.m_autoDepthStencilFormat		=	D3DFMT_D24S8;
-
-	glmParams.m_fsRefreshHz					=	60;
-
-	glmParams.m_mtgl						=	true;
-	glmParams.m_focusWindow					=	0;
-
-	// make a new context on renderer 0.
-	GLMContext *ctx = GLMgr::aGLMgr()->NewContext( NULL, &glmParams );	////FIXME you can't make contexts this way any more.
-	if (!ctx)
-	{
-		DebuggerBreak();		// no go
-		return;
-	}
-
-	// make a test object based on that context.
-	//int alltests[] = {0,1,2,3,   -1};
-	//int newtests[] = {3, -1};
-	int twotests[] = {2, -1};
-	//int notests[] = {-1};
-	
-	int *testlist = twotests;
-
-	GLMTestParams	params;
-	memset( &params, 0, sizeof(params) );
-
-	params.m_ctx = ctx;
-	params.m_testList = testlist;
-
-	params.m_glErrToDebugger = true;
-	params.m_glErrToConsole = true;
-	
-	params.m_intlErrToDebugger = true;
-	params.m_intlErrToConsole = true;
-	
-	params.m_frameCount = 1000;
-
-	GLMTester testobj( &params );
-
-	testobj.RunTests( );
-	
-	GLMgr::aGLMgr()->DelContext( ctx );
-}
-#endif // !BYTEMATCH_RETAIL
-
 void GLMContext::SetDefaultStates( void )
 {
-#ifdef BYTEMATCH_RETAIL
 #line 4439
-#endif
+#line 4440
 	GLM_FUNC;
 	CheckCurrent();
 
@@ -5321,9 +4470,8 @@ void GLMContext::SetDefaultStates( void )
 
 void GLMContext::VerifyStates		( void )
 {
-#ifdef BYTEMATCH_RETAIL
 #line 4487
-#endif
+#line 4488
 	GLM_FUNC;
 	CheckCurrent();
 
@@ -5421,13 +4569,8 @@ void GLMContext::DrawRangeElementsNonInline( GLenum mode, GLuint start, GLuint e
 		// you have to pass actual address, not offset
 		indicesActual = (void*)( (intp)indicesActual + (intp)pIndexBuf->m_pPseudoBuf );
 	}
-#ifndef BYTEMATCH_RETAIL
-	if (pIndexBuf->m_bUsingPersistentBuffer)
-	{
-		indicesActual = (void*)( (intp)indicesActual + (intp)pIndexBuf->m_nPersistentBufferStartOffset );
-	}
-#endif
 
+#line 4592
 #if GL_ENABLE_INDEX_VERIFICATION
 	// Obviously only for debugging.
 	if ( !pIndexBuf->IsSpanValid( (uint)indices, count * GetDataTypeSizeInBytes( type ) ) )
@@ -5516,6 +4659,7 @@ void GLMContext::DrawRangeElementsNonInline( GLenum mode, GLuint start, GLuint e
 }
 
 #else
+#line 4680
 
 // support for OSX 10.6 (no support for glDrawRangeElementsBaseVertex)
 void GLMContext::DrawRangeElements(GLenum mode, GLuint start, GLuint end, GLsizei count, GLenum type, const GLvoid *indices, CGLMBuffer *pIndexBuf)
@@ -5641,784 +4785,6 @@ void glGetEnumv( GLenum which, GLenum *dst )
 #endif
 
 //===============================================================================
-
-
-#ifndef BYTEMATCH_RETAIL
-GLMTester::GLMTester(GLMTestParams *params)
-{
-	m_params = *params;
-	
-	m_drawFBO = NULL;
-	m_drawColorTex = NULL;
-	m_drawDepthTex = NULL;
-}
-
-GLMTester::~GLMTester()
-{
-}
-
-void GLMTester::StdSetup( void )
-{
-	GLMContext *ctx = m_params.m_ctx;	
-
-	m_drawWidth = 1024;
-	m_drawHeight = 768;
-	
-	// make an FBO to draw into and activate it. no depth buffer yet	
-	m_drawFBO = ctx->NewFBO();					
-
-	// make color buffer texture
-
-	GLMTexLayoutKey colorkey;
-	//CGLMTex			*colortex;
-	memset( &colorkey, 0, sizeof(colorkey) );
-	
-	colorkey.m_texGLTarget = GL_TEXTURE_2D;
-	colorkey.m_xSize =	m_drawWidth;
-	colorkey.m_ySize =	m_drawHeight;
-	colorkey.m_zSize =	1;
-
-	colorkey.m_texFormat	= D3DFMT_A8R8G8B8;
-	colorkey.m_texFlags		= kGLMTexRenderable;
-
-	m_drawColorTex = ctx->NewTex( &colorkey );
-
-	// do not leave that texture bound on the TMU
-	ctx->BindTexToTMU(NULL, 0 );
-	
-	
-	// attach color to FBO
-	GLMFBOTexAttachParams	colorParams;
-	memset( &colorParams, 0, sizeof(colorParams) );
-	
-	colorParams.m_tex	= m_drawColorTex;
-	colorParams.m_face	= 0;
-	colorParams.m_mip	= 0;
-	colorParams.m_zslice= 0;	// for clarity..
-	
-	m_drawFBO->TexAttach( &colorParams, kAttColor0 );
-	
-	// check it.
-	bool ready = m_drawFBO->IsReady();
-	InternalError( !ready, "drawing FBO no go");
-
-	// bind it
-	ctx->BindFBOToCtx( m_drawFBO, GL_FRAMEBUFFER_EXT );
-	
-	gGL->glViewport(0, 0, (GLsizei) m_drawWidth, (GLsizei) m_drawHeight );
-	CheckGLError("stdsetup viewport");
-	
-	gGL->glScissor( 0,0,  (GLsizei) m_drawWidth, (GLsizei) m_drawHeight );
-	CheckGLError("stdsetup scissor");
-
-	gGL->glOrtho( -1,1, -1,1, -1,1 );
-	CheckGLError("stdsetup ortho");
-	
-	// activate debug font
-	ctx->GenDebugFontTex();
-}
-
-void GLMTester::StdCleanup( void )
-{
-	GLMContext *ctx = m_params.m_ctx;	
-
-	// unbind
-	ctx->BindFBOToCtx( NULL, GL_FRAMEBUFFER_EXT );
-	
-	// del FBO
-	if (m_drawFBO)
-	{
-		ctx->DelFBO( m_drawFBO );
-		m_drawFBO = NULL;
-	}
-	
-	// del tex
-	if (m_drawColorTex)
-	{
-		ctx->DelTex( m_drawColorTex );
-		m_drawColorTex = NULL;
-	}
-
-	if (m_drawDepthTex)
-	{
-		ctx->DelTex( m_drawDepthTex );
-		m_drawDepthTex = NULL;
-	}
-}
-
-
-void GLMTester::Clear( void )
-{
-	GLMContext *ctx = m_params.m_ctx;	
-	ctx->MakeCurrent();
-	
-	gGL->glViewport(0, 0, (GLsizei) m_drawWidth, (GLsizei) m_drawHeight );
-	gGL->glScissor( 0,0,  (GLsizei) m_drawWidth, (GLsizei) m_drawHeight );
-	gGL->glOrtho( -1,1, -1,1, -1,1 );
-	CheckGLError("clearing viewport");
-
-	// clear to black
-	gGL->glClearColor(0.0f, 0.0f, 0.0, 1.0f);
-	CheckGLError("clearing color");
-
-	gGL->glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
-	CheckGLError("clearing");
-
-	//glFinish();
-	//CheckGLError("clear finish");
-}
-
-void GLMTester::Present( int seed )
-{
-	GLMContext *ctx = m_params.m_ctx;	
-	ctx->Present( m_drawColorTex );
-}
-
-void GLMTester::CheckGLError( const char *comment )
-{
-return;
-	char errbuf[1024];
-
-	//borrowed from GLMCheckError.. slightly different
-	
-	if (!comment)
-	{
-		comment = "";
-	}
-	
-	GLenum errorcode = (GLenum)gGL->glGetError();
-	GLenum errorcode2 = 0;
-	if ( errorcode != GL_NO_ERROR )
-	{
-		const char	*decodedStr = GLMDecode( eGL_ERROR, errorcode );
-		const char	*decodedStr2 = "";
-				
-		if ( errorcode == GL_INVALID_FRAMEBUFFER_OPERATION_EXT )
-		{
-			// dig up the more detailed FBO status
-			errorcode2 = gGL->glCheckFramebufferStatusEXT( GL_FRAMEBUFFER_EXT );
-			
-			decodedStr2 = GLMDecode( eGL_ERROR, errorcode2 );
-
-			sprintf( errbuf, "\n%s - GL Error %08x/%08x = '%s / %s'\n", comment, errorcode, errorcode2, decodedStr, decodedStr2 );
-		}
-		else
-		{
-			sprintf( errbuf, "\n%s - GL Error %08x = '%s'\n", comment, errorcode, decodedStr );
-		}
-
-		if ( m_params.m_glErrToConsole )
-		{
-			printf("%s", errbuf );
-		}
-		
-		if ( m_params.m_glErrToDebugger )
-		{
-			DebuggerBreak();
-		}
-	}
-}
-
-void GLMTester::InternalError( int errcode, char *comment )
-{
-	if (errcode)
-	{
-		if (m_params.m_intlErrToConsole)
-		{	
-			printf("%s - error %d\n", comment, errcode );
-		}
-
-		if (m_params.m_intlErrToDebugger)
-		{
-			DebuggerBreak();
-		}
-	}
-}
-
-
-void GLMTester::RunTests( void )
-{
-	int *testList = m_params.m_testList;
-	
-	while( (*testList >=0) && (*testList < 20) )
-	{
-		RunOneTest( *testList++ );
-	}
-}
-
-void GLMTester::RunOneTest( int testindex )
-{
-	// this might be better with 'ptmf' style
-	switch(testindex)
-	{
-		case 0:	Test0();	break;
-		case 1:	Test1();	break;
-		case 2:	Test2();	break;
-		case 3:	Test3();	break;
-
-		default:
-			DebuggerBreak();	// unrecognized
-	}
-}
-
-// #####################################################################################################################
-
-// some fixed lists which may be useful to all tests
-
-D3DFORMAT g_drawTexFormatsGLMT[] =		// -1 terminated
-{
-	D3DFMT_A8R8G8B8,
-	D3DFMT_A4R4G4B4,
-	D3DFMT_X8R8G8B8,
-	D3DFMT_X1R5G5B5,
-	D3DFMT_A1R5G5B5,
-	D3DFMT_L8,
-	D3DFMT_A8L8,	
-	D3DFMT_R8G8B8,	
-	D3DFMT_A8,
-	D3DFMT_R5G6B5,
-	D3DFMT_DXT1,
-	D3DFMT_DXT3,
-	D3DFMT_DXT5,
-	D3DFMT_A32B32G32R32F,
-	D3DFMT_A16B16G16R16,
-
-	(D3DFORMAT)-1
-};
-
-D3DFORMAT g_fboColorTexFormatsGLMT[] =		// -1 terminated
-{
-	D3DFMT_A8R8G8B8,
-	//D3DFMT_A4R4G4B4,			//unsupported
-	D3DFMT_X8R8G8B8,
-	D3DFMT_X1R5G5B5,
-	//D3DFMT_A1R5G5B5,			//unsupported
-	D3DFMT_A16B16G16R16F,
-	D3DFMT_A32B32G32R32F,
-	D3DFMT_R5G6B5,
-
-	(D3DFORMAT)-1			
-};
-
-D3DFORMAT g_fboDepthTexFormatsGLMT[] =		// -1 terminated, but note 0 for "no depth" mode
-{
-	(D3DFORMAT)0,
-	D3DFMT_D16,
-	D3DFMT_D24X8,
-	D3DFMT_D24S8,
-	
-	(D3DFORMAT)-1	
-};
-
-
-// #####################################################################################################################
-
-void GLMTester::Test0( void )
-{
-	// make and delete a bunch of textures.
-	// lock and unlock them.
-	// use various combos of - 
-
-	//	âˆštexel format
-	//	âˆš2D | 3D | cube map
-	//	âˆšmipped / not
-	//	âˆšPOT / NPOT
-	//	large / small / square / rect
-	//	square / rect
-	
-	GLMContext *ctx = m_params.m_ctx;	
-	ctx->MakeCurrent();
-	
-	CUtlVector< CGLMTex* >	testTextures;		// will hold all the built textures
-	
-	// test stage loop
-	// 0 is creation
-	// 1 is lock/unlock
-	// 2 is deletion
-	
-	for( int teststage = 0; teststage < 3; teststage++)
-	{
-		int innerindex = 0;	// increment at stage switch
-		// format loop
-		for( D3DFORMAT *fmtPtr = g_drawTexFormatsGLMT; *fmtPtr != ((D3DFORMAT)-1); fmtPtr++ )
-		{
-			// form loop
-			GLenum	forms[] = { GL_TEXTURE_2D, GL_TEXTURE_3D, GL_TEXTURE_CUBE_MAP, (GLenum)-1 };
-
-			for( GLenum *formPtr = forms; *formPtr != ((GLenum)-1); formPtr++ )
-			{
-				// mip loop
-				for( int mipped = 0; mipped < 2; mipped++ )
-				{
-					// large / square / pot loop
-					// &4 == large		&2 == square		&1 == POT
-					// NOTE you *have to be square* for cube maps.
-					
-					for( int aspect = 0; aspect < 8; aspect++ )
-					{
-						switch( teststage )
-						{
-							case 0:
-							{
-								GLMTexLayoutKey key;
-								memset( &key, 0, sizeof(key) );
-								
-								key.m_texGLTarget	= *formPtr;
-								key.m_texFormat		= *fmtPtr;
-								if (mipped)
-									key.m_texFlags |= kGLMTexMipped;
-								
-								// assume big, square, POT, and 3D, then adjust as needed
-								key.m_xSize = key.m_ySize = key.m_zSize = 256;
-								
-								if ( !(aspect&4) )		// big or little ?
-								{
-									// little
-									key.m_xSize >>= 2;
-									key.m_ySize >>= 2;
-									key.m_zSize >>= 2;
-								}
-								
-								if ( key.m_texGLTarget != GL_TEXTURE_CUBE_MAP )
-								{
-									if ( !(aspect & 2) )	// square or rect?
-									{
-										// rect
-										key.m_ySize >>= 1;
-										key.m_zSize >>= 2;
-									}
-								}
-								
-								if ( !(aspect&1) )		// POT or NPOT?
-								{
-									// NPOT
-									key.m_xSize += 56;
-									key.m_ySize += 56;
-									key.m_zSize += 56;
-								}
-								
-								// 2D, 3D, cube map ?
-								if (key.m_texGLTarget!=GL_TEXTURE_3D)
-								{
-									// 2D or cube map: flatten Z extent to one texel
-									key.m_zSize = 1;
-								}
-								else
-								{
-									// 3D: knock down Z quite a bit so our test case does not run out of RAM
-									key.m_zSize >>= 3;
-									if (!key.m_zSize)
-									{
-										key.m_zSize = 1;
-									}
-								}
-
-								CGLMTex *newtex = ctx->NewTex( &key );
-								CheckGLError( "tex create test");
-								InternalError( newtex==NULL, "tex create test" );
-								
-								testTextures.AddToTail( newtex );
-								printf("\n[%5d] created tex %s",innerindex,newtex->m_layout->m_layoutSummary );
-							}
-							break;
-
-							case 1:
-							{
-								CGLMTex	*ptex = testTextures[innerindex];
-
-								for( int face=0; face <ptex->m_layout->m_faceCount; face++)
-								{
-									for( int mip=0; mip <ptex->m_layout->m_mipCount; mip++)
-									{
-										GLMTexLockParams lockreq;
-										
-										lockreq.m_tex = ptex;
-										lockreq.m_face = face;
-										lockreq.m_mip = mip;
-
-										GLMTexLayoutSlice *slice = &ptex->m_layout->m_slices[ ptex->CalcSliceIndex( face, mip ) ];
-										
-										lockreq.m_region.xmin = lockreq.m_region.ymin = lockreq.m_region.zmin = 0;
-										lockreq.m_region.xmax = slice->m_xSize;
-										lockreq.m_region.ymax = slice->m_ySize;
-										lockreq.m_region.zmax = slice->m_zSize;
-										
-										char	*lockAddress;
-										int		yStride;
-										int		zStride;
-										
-										ptex->Lock( &lockreq, &lockAddress, &yStride, &zStride );
-										CheckGLError( "tex lock test");
-										InternalError( lockAddress==NULL, "null lock address");
-
-										// write some texels of this flavor:
-										//	red 75%  green 40%  blue 15%  alpha 80%
-										
-										GLMGenTexelParams gtp;
-
-										gtp.m_format			=	ptex->m_layout->m_format->m_d3dFormat;
-										gtp.m_dest				=	lockAddress;
-										gtp.m_chunkCount		=	(slice->m_xSize * slice->m_ySize * slice->m_zSize) / (ptex->m_layout->m_format->m_chunkSize * ptex->m_layout->m_format->m_chunkSize);
-										gtp.m_byteCountLimit	=	slice->m_storageSize;
-										gtp.r = 0.75;
-										gtp.g = 0.40;
-										gtp.b = 0.15;
-										gtp.a = 0.80;
-
-										GLMGenTexels( &gtp );
-										
-										InternalError( gtp.m_bytesWritten != gtp.m_byteCountLimit, "byte count mismatch from GLMGenTexels" );
-									}
-								}
-
-								for( int face=0; face <ptex->m_layout->m_faceCount; face++)
-								{
-									for( int mip=0; mip <ptex->m_layout->m_mipCount; mip++)
-									{
-										GLMTexLockParams unlockreq;
-										
-										unlockreq.m_tex = ptex;
-										unlockreq.m_face = face;
-										unlockreq.m_mip = mip;
-
-										// region need not matter for unlocks
-										unlockreq.m_region.xmin = unlockreq.m_region.ymin = unlockreq.m_region.zmin = 0;
-										unlockreq.m_region.xmax = unlockreq.m_region.ymax = unlockreq.m_region.zmax = 0;
-
-										//char	*lockAddress;
-										//int		yStride;
-										//int		zStride;
-										
-										ptex->Unlock( &unlockreq );
-
-										CheckGLError( "tex unlock test");
-									}
-								}
-								printf("\n[%5d] locked/wrote/unlocked tex %s",innerindex, ptex->m_layout->m_layoutSummary );
-							}
-							break;
-
-							case 2:
-							{
-								CGLMTex	*dtex = testTextures[innerindex];
-
-								printf("\n[%5d] deleting tex %s",innerindex, dtex->m_layout->m_layoutSummary );								
-								ctx->DelTex( dtex );
-								CheckGLError( "tex delete test");
-							}
-							break;
-						}	// end stage switch
-						innerindex++;
-					}	// end aspect loop
-				}	// end mip loop
-			}	// end form loop
-		}	// end format loop
-	}	// end stage loop
-}
-
-// #####################################################################################################################
-void GLMTester::Test1( void )
-{
-	// FBO exercises
-	GLMContext *ctx = m_params.m_ctx;	
-	ctx->MakeCurrent();
-
-	// FBO color format loop
-	for( D3DFORMAT *colorFmtPtr = g_fboColorTexFormatsGLMT; *colorFmtPtr != ((D3DFORMAT)-1); colorFmtPtr++ )
-	{
-		// FBO depth format loop
-		for( D3DFORMAT *depthFmtPtr = g_fboDepthTexFormatsGLMT; *depthFmtPtr != ((D3DFORMAT)-1); depthFmtPtr++ )
-		{
-			// mip loop
-			for( int mipped = 0; mipped < 2; mipped++ )
-			{
-				GLenum	forms[] = { GL_TEXTURE_2D, GL_TEXTURE_3D, GL_TEXTURE_CUBE_MAP, (GLenum)-1 };
-
-				// form loop
-				for( GLenum *formPtr = forms; *formPtr != ((GLenum)-1); formPtr++ )
-				{
-					//=============================================== make an FBO
-					CGLMFBO *fbo = ctx->NewFBO();					
-
-					//=============================================== make a color texture
-					GLMTexLayoutKey colorkey;
-					memset( &colorkey, 0, sizeof(colorkey) );
-					
-					switch(*formPtr)
-					{
-						case GL_TEXTURE_2D:
-							colorkey.m_texGLTarget = GL_TEXTURE_2D;
-							colorkey.m_xSize =	800;
-							colorkey.m_ySize =	600;
-							colorkey.m_zSize =	1;
-						break;
-						
-						case GL_TEXTURE_3D:
-							colorkey.m_texGLTarget = GL_TEXTURE_3D;
-							colorkey.m_xSize =	800;
-							colorkey.m_ySize =	600;
-							colorkey.m_zSize =	32;
-						break;
-						
-						case GL_TEXTURE_CUBE_MAP:
-							colorkey.m_texGLTarget = GL_TEXTURE_CUBE_MAP;
-							colorkey.m_xSize =	800;
-							colorkey.m_ySize =	800;	// heh, cube maps have to have square sides...
-							colorkey.m_zSize =	1;
-						break;
-					}
-
-					colorkey.m_texFormat	= *colorFmtPtr;
-					colorkey.m_texFlags		= kGLMTexRenderable;
-					// decide if we want mips
-					if (mipped)
-					{
-						colorkey.m_texFlags		|= kGLMTexMipped;
-					}
-
-					CGLMTex	*colorTex = ctx->NewTex( &colorkey );
-					// Note that GLM will notice the renderable flag, and force texels to be written
-					// so the FBO will be complete
-
-					//=============================================== attach color
-					GLMFBOTexAttachParams	colorParams;
-					memset( &colorParams, 0, sizeof(colorParams) );
-					
-					colorParams.m_tex	= colorTex;
-					colorParams.m_face	= (colorkey.m_texGLTarget == GL_TEXTURE_CUBE_MAP) ? 2 : 0;	// just steer to an alternate face as a test
-
-					colorParams.m_mip	= (colorkey.m_texFlags & kGLMTexMipped) ? 2 : 0;	// pick non-base mip slice
-
-					colorParams.m_zslice= (colorkey.m_texGLTarget == GL_TEXTURE_3D) ? 3 : 0;		// just steer to an alternate slice as a test;
-					
-					fbo->TexAttach( &colorParams, kAttColor0 );
-					
-
-					//=============================================== optional depth tex
-					CGLMTex *depthTex = NULL;
-					
-					if (*depthFmtPtr > 0 )
-					{
-						GLMTexLayoutKey depthkey;
-						memset( &depthkey, 0, sizeof(depthkey) );
-						
-						depthkey.m_texGLTarget		= GL_TEXTURE_2D;
-						depthkey.m_xSize			= colorkey.m_xSize >> colorParams.m_mip;	// scale depth tex to match color tex
-						depthkey.m_ySize			= colorkey.m_ySize >> colorParams.m_mip;
-						depthkey.m_zSize			= 1;
-
-						depthkey.m_texFormat		= *depthFmtPtr;
-						depthkey.m_texFlags			= kGLMTexRenderable | kGLMTexIsDepth;		// no mips.
-						if (depthkey.m_texFormat==D3DFMT_D24S8)
-						{
-							depthkey.m_texFlags |= kGLMTexIsStencil;
-						}
-
-						depthTex = ctx->NewTex( &depthkey );
-
-
-						//=============================================== attach depth
-						GLMFBOTexAttachParams	depthParams;
-						memset( &depthParams, 0, sizeof(depthParams) );
-						
-						depthParams.m_tex	= depthTex;
-						depthParams.m_face	= 0;
-						depthParams.m_mip	= 0;
-						depthParams.m_zslice= 0;
-						
-						EGLMFBOAttachment depthAttachIndex = (depthkey.m_texFlags & kGLMTexIsStencil) ? kAttDepthStencil : kAttDepth;
-						fbo->TexAttach( &depthParams, depthAttachIndex );
-					}
-
-					printf("\n FBO:\n   color tex %s\n   depth tex %s",
-						colorTex->m_layout->m_layoutSummary,
-						depthTex ? depthTex->m_layout->m_layoutSummary : "none"
-						);
-					
-					// see if FBO is happy
-					bool ready = fbo->IsReady();
-
-					printf("\n   -> %s\n", ready ? "pass" : "fail" );
-					
-					// unbind
-					ctx->BindFBOToCtx( NULL, GL_FRAMEBUFFER_EXT );
-					
-					// del FBO
-					ctx->DelFBO(fbo);
-					
-					// del texes
-					ctx->DelTex( colorTex );
-					if (depthTex) ctx->DelTex( depthTex );
-				} // end form loop
-			} // end mip loop
-		} // end depth loop
-	} // end color loop
-}
-
-// #####################################################################################################################
-
-static int selftest2_seed = 0;	// inc this every run to force main thread to teardown/reset display view
-void GLMTester::Test2( void )
-{
-	GLMContext *ctx = m_params.m_ctx;	
-	ctx->MakeCurrent();
-
-	StdSetup();	// default test case drawing setup
-
-	// draw stuff (loop...)
-	for( int i=0; i<m_params.m_frameCount; i++)
-	{
-		// ramping shades of blue...
-		GLfloat clear_color[4] = { 0.50f, 0.05f, ((float)(i%100)) / 100.0f, 1.0f };		
-		gGL->glClearColor(clear_color[0], clear_color[1], clear_color[2], clear_color[3]);
-		CheckGLError("test2 clear color");
-
-		gGL->glClear(GL_COLOR_BUFFER_BIT+GL_DEPTH_BUFFER_BIT+GL_STENCIL_BUFFER_BIT);
-		CheckGLError("test2 clearing");
-
-		// try out debug text
-		for( int j=0; j<16; j++)
-		{
-			char text[256];
-			sprintf(text, "The quick brown fox jumped over the lazy dog %d times", i );
-			
-			float theta = ( (i*0.10f) + (j * 6.28f) ) / 16.0f;
-			
-			float posx = cos(theta) * 0.5;
-			float posy = sin(theta) * 0.5;
-			
-			float charwidth = 6.0 * (2.0 / 1024.0);
-			float charheight = 11.0 * (2.0 / 768.0);
-			
-			ctx->DrawDebugText( posx, posy, 0.0f, charwidth, charheight, text );
-		}
-		gGL->glFinish();
-		CheckGLError("test2 finish");
-
-		Present( selftest2_seed );
-	}
-	
-	StdCleanup();
-	
-	selftest2_seed++;
-}
-
-// #####################################################################################################################
-
-static char g_testVertexProgram01 [] = 
-{
-	"!!ARBvp1.0  \n"
-	"TEMP vertexClip;  \n"
-	"DP4 vertexClip.x, state.matrix.mvp.row[0], vertex.position;  \n"
-	"DP4 vertexClip.y, state.matrix.mvp.row[1], vertex.position;  \n"
-	"DP4 vertexClip.z, state.matrix.mvp.row[2], vertex.position;  \n"
-	"DP4 vertexClip.w, state.matrix.mvp.row[3], vertex.position;  \n"
-	"ADD vertexClip.y, vertexClip.x, vertexClip.y;  \n"
-	"MOV result.position, vertexClip;  \n"
-	"MOV result.color, vertex.color;  \n"
-	"MOV result.texcoord[0], vertex.texcoord;  \n"
-	"END  \n"
-};
-
-static char g_testFragmentProgram01 [] =
-{
-	"!!ARBfp1.0  \n"
-	"TEMP color;  \n"
-	"MUL color, fragment.texcoord[0].y, 2.0;  \n"
-	"ADD color, 1.0, -color;  \n"
-	"ABS color, color;  \n"
-	"ADD result.color, 1.0, -color;  \n"
-	"MOV result.color.a, 1.0;  \n"
-	"END  \n"
-};
-
-
-// generic attrib versions..
-
-static char g_testVertexProgram01_GA [] = 
-{
-	"!!ARBvp1.0  \n"
-	"TEMP vertexClip;  \n"
-	"DP4 vertexClip.x, state.matrix.mvp.row[0], vertex.attrib[0];  \n"
-	"DP4 vertexClip.y, state.matrix.mvp.row[1], vertex.attrib[0];  \n"
-	"DP4 vertexClip.z, state.matrix.mvp.row[2], vertex.attrib[0];  \n"
-	"DP4 vertexClip.w, state.matrix.mvp.row[3], vertex.attrib[0];  \n"
-	"ADD vertexClip.y, vertexClip.x, vertexClip.y;  \n"
-	"MOV result.position, vertexClip;  \n"
-	"MOV result.color, vertex.attrib[3];  \n"
-	"MOV result.texcoord[0], vertex.attrib[8];  \n"
-	"END  \n"
-};
-
-static char g_testFragmentProgram01_GA [] =
-{
-	"!!ARBfp1.0  \n"
-	"TEMP color;  \n"
-	"TEX color, fragment.texcoord[0], texture[0], 2D;"
-	//"MUL color, fragment.texcoord[0].y, 2.0;  \n"
-	//"ADD color, 1.0, -color;  \n"
-	//"ABS color, color;  \n"
-	//"ADD result.color, 1.0, -color;  \n"
-	//"MOV result.color.a, 1.0;  \n"
-	"MOV result.color, color;  \n"
-	"END  \n"
-};
-
-
-void GLMTester::Test3( void )
-{
-	/**************************
-	XXXXXXXXXXXXXXXXXXXXXX	stale test code until we revise the program interface
-		
-	GLMContext *ctx = m_params.m_ctx;	
-	ctx->MakeCurrent();
-
-	StdSetup();	// default test case drawing setup
-
-	// make vertex&pixel shader
-	CGLMProgram *vprog = ctx->NewProgram( kGLMVertexProgram, g_testVertexProgram01_GA );
-	ctx->BindProgramToCtx( kGLMVertexProgram, vprog );
-	
-	CGLMProgram *fprog = ctx->NewProgram( kGLMFragmentProgram, g_testFragmentProgram01_GA );
-	ctx->BindProgramToCtx( kGLMFragmentProgram, fprog );
-	
-	// draw stuff (loop...)
-	for( int i=0; i<m_params.m_frameCount; i++)
-	{
-		// ramping shades of blue...
-		GLfloat clear_color[4] = { 0.50f, 0.05f, ((float)(i%100)) / 100.0, 1.0f };		
-		glClearColor(clear_color[0], clear_color[1], clear_color[2], clear_color[3]);
-		CheckGLError("test3 clear color");
-
-		glClear(GL_COLOR_BUFFER_BIT+GL_DEPTH_BUFFER_BIT+GL_STENCIL_BUFFER_BIT);
-		CheckGLError("test3 clearing");
-
-		// try out debug text
-		for( int j=0; j<16; j++)
-		{
-			char text[256];
-			sprintf(text, "This here is running through a trivial vertex shader");
-			
-			float theta = ( (i*0.10f) + (j * 6.28f) ) / 16.0f;
-			
-			float posx = cos(theta) * 0.5;
-			float posy = sin(theta) * 0.5;
-			
-			float charwidth = 6.0 * (2.0 / 800.0);
-			float charheight = 11.0 * (2.0 / 640.0);
-			
-			ctx->DrawDebugText( posx, posy, 0.0f, charwidth, charheight, text );
-		}
-		glFinish();
-		CheckGLError("test3 finish");
-
-		Present( 3333 );
-	}
-	
-	StdCleanup();
-	*****************************/
-}
-#endif // !BYTEMATCH_RETAIL
 
 #if GLMDEBUG
 void GLMTriggerDebuggerBreak()

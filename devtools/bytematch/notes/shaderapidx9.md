@@ -8,7 +8,7 @@ Earlier lanes: D3DX helpers inlined from `public/togl/d3dx_impl.h`, `nativeGetCl
 retail `DynamicState_t`/`SamplerState_t`/`Texture_t`/`HardwareCaps_t` layouts, no streaming,
 `IsOpenGL()` as a render backend query, D3D9 `D3DFORMAT` values, retail `ImageFormat`.
 
-Lane mod-matsys3 (under `BYTEMATCH_RETAIL`):
+Lane mod-matsys3:
 - meshdx8: `CIndexBuffer` is not refcounted (no `m_nReferenceCount`, public destructor);
   meshes delete their own index buffers and the manager deletes the dynamic IB (SDK 2012
   lifetime). meshdx8.o went from 225 to 247 of 250.
@@ -96,7 +96,7 @@ Status column: matched = exact or matches-after-masking; "fixed" = differed or w
 
 ## Lane residuals3 (1592/1592 with `--data-check`)
 
-All under `BYTEMATCH_RETAIL` unless noted. The anniversary code asks for the render
+The anniversary code asks for the render
 backend at runtime: `ReadDXSupportLevels` caps the max dxlevel at 95 on Vulkan,
 `LoadHardwareCaps` drops the ATI centroid hack on Vulkan, `SetupHardwareCaps` skips the
 dxlevel fallbacks on Vulkan, `CreateTextures` marks textures lockable on ToGL (not

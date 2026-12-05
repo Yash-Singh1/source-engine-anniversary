@@ -58,9 +58,6 @@
 
 void SV_DetermineMulticastRecipients( bool usepas, const Vector& origin, CBitVec< ABSOLUTE_PLAYER_LIMIT >& playerbits );
 
-#ifndef BYTEMATCH_RETAIL
-int MapList_ListMaps( const char *pszSubString, bool listobsolete, bool verbose, int maxcount, int maxitemlength, char maplist[][ 64 ] );
-#endif
 #line 62
 
 extern CNetworkStringTableContainer *networkStringTableContainerServer;
@@ -278,7 +275,6 @@ public:
 
 	virtual void ChangeLevel( const char* s1, const char* s2)
 	{
-#ifdef BYTEMATCH_RETAIL
 		static int	last_spawncount;
 		char		cmd[ 256 ];
 
@@ -304,53 +300,11 @@ public:
 
 		Cbuf_AddText( cmd );
 	}
-#else
-		if ( !s1 )
-		{
-			Sys_Error( "CVEngineServer::Changelevel with NULL s1\n" );
-		}
-
-		char cmd[ 256 ];
-		char s1Escaped[ sizeof( cmd ) ];
-		char s2Escaped[ sizeof( cmd ) ];
-		if ( !Cbuf_EscapeCommandArg( s1, s1Escaped, sizeof( s1Escaped ) ) ||
-		     ( s2 && !Cbuf_EscapeCommandArg( s2, s2Escaped, sizeof( s2Escaped ) )))
-		{
-			Warning( "Illegal map name in ChangeLevel\n" );
-			return;
-		}
-
-		int cmdLen = 0;
-		if ( !s2 ) // no indication of where they are coming from;  so just do a standard old changelevel
-		{
-			cmdLen = Q_snprintf( cmd, sizeof( cmd ), "changelevel %s\n", s1Escaped );
-		}
-		else
-		{
-			cmdLen = Q_snprintf( cmd, sizeof( cmd ), "changelevel2 %s %s\n", s1Escaped, s2Escaped );
-		}
-
-		if ( !cmdLen || cmdLen >= sizeof( cmd ) )
-		{
-			Warning( "Paramter overflow in ChangeLevel\n" );
-			return;
-		}
-
-		Cbuf_AddText( cmd );
-	}
-#endif
 #line 311
 
 	virtual int	IsMapValid( const char *filename )
 	{
-#ifdef BYTEMATCH_RETAIL
 		return modelloader->Map_IsValid( filename );
-#else
-		char szWrappedName[MAX_PATH] = { 0 };
-		V_snprintf( szWrappedName, sizeof( szWrappedName ), "maps/%s.bsp", filename );
-
-		return modelloader->Map_IsValid( szWrappedName );
-#endif
 #line 318
 	}
 
@@ -608,72 +562,8 @@ public:
 
 	}
 	
-#ifndef BYTEMATCH_RETAIL
-	bool IsPlayerNameLocked( const edict_t *pEdict )
-	{
-		if ( !sv.IsActive() || !pEdict )
-			return false;
-
-		for ( int i = 0; i < sv.GetClientCount(); i++ )
-		{
-			CGameClient *pClient = sv.Client( i );
-
-			if ( pClient->edict == pEdict )
-			{
-				return pClient->IsPlayerNameLocked();
-			}
-		}
-
-		return false;
-	}
-
-	bool CanPlayerChangeName( const edict_t *pEdict )
-	{
-		if ( !sv.IsActive() || !pEdict )
-			return false;
-
-		for ( int i = 0; i < sv.GetClientCount(); i++ )
-		{
-			CGameClient *pClient = sv.Client( i );
-
-			if ( pClient->edict == pEdict )
-			{
-				return ( !pClient->IsPlayerNameLocked() && !pClient->IsNameChangeOnCooldown() );
-			}
-		}
-
-		return false;
-	}
-#endif
 #line 574
 
-#ifndef BYTEMATCH_RETAIL
-	// The canonical map lookup spot (see VEngineServer_FindMap)
-	eFindMapResult FindMap( /* in/out */ char *pMapName, int nMapNameMax )
-	{
-		char szDiskName[MAX_PATH] = { 0 };
-		// Check if we can directly use this as a map
-		Host_DefaultMapFileName( pMapName, szDiskName, sizeof( szDiskName ) );
-		if ( *szDiskName && modelloader->Map_IsValid( szDiskName, true ) )
-		{
-			return eFindMap_Found;
-		}
-
-		// Fuzzy match in map list and check file
-		char match[1][64] = { {0} };
-		if ( MapList_ListMaps( pMapName, false, false, 1, sizeof( match[0] ), match ) && *(match[0]) )
-		{
-			Host_DefaultMapFileName( match[0], szDiskName, sizeof( szDiskName ) );
-			if ( modelloader->Map_IsValid( szDiskName, true ) )
-			{
-				V_strncpy( pMapName, match[0], nMapNameMax );
-				return eFindMap_FuzzyMatch;
-			}
-		}
-
-		return eFindMap_NotFound;
-	}
-#endif
 #line 600
 
 	virtual int IndexOfEdict(const edict_t *pEdict)
@@ -712,11 +602,7 @@ public:
 	
 	virtual int	GetEntityCount( void )
 	{
-#ifdef BYTEMATCH_RETAIL
 		return sv.num_edicts;
-#else
-		return sv.num_edicts - sv.free_edicts;
-#endif
 #line 638
 	}
 	
@@ -843,11 +729,7 @@ public:
 			sound.nSoundNum = SV_SoundIndex( samp );
 			if (sound.nSoundNum <= 0)
 			{
-#ifdef BYTEMATCH_RETAIL
 				ConMsg ("EmitAmbientSound:  sound note precached: %s\n", samp);
-#else
-				ConMsg ("EmitAmbientSound:  sound not precached: %s\n", samp);
-#endif
 #line 764
 				return;
 			}
@@ -1745,11 +1627,7 @@ public:
 
 	virtual int GetServerVersion() const OVERRIDE
 	{
-#ifdef BYTEMATCH_RETAIL
 		return ::GetServerVersion();
-#else
-		return GetSteamInfIDVersionInfo().ServerVersion;
-#endif
 #line 1661
 	}
 
@@ -1795,12 +1673,6 @@ EXPOSE_SINGLE_INTERFACE_GLOBALVAR( CVEngineServer, IVEngineServer, INTERFACEVERS
 //-----------------------------------------------------------------------------
 IVEngineServer *g_pVEngineServer = &g_VEngineServer;
 
-#ifndef BYTEMATCH_RETAIL
-IVEngineServer::eFindMapResult VEngineServer_FindMap( char *pMapName, int nMapNameMax )
-{
-	return g_VEngineServer.FindMap( pMapName, nMapNameMax );
-}
-#endif
 #line 1709
 
 
@@ -1858,11 +1730,7 @@ void CVEngineServer::PlaybackTempEntity( IRecipientFilter& filter, float delay, 
 
 	newEvent->bits = buffer.GetNumBitsWritten();
 	int size = Bits2Bytes( buffer.GetNumBitsWritten() );
-#ifdef BYTEMATCH_RETAIL
 	newEvent->pData = new byte[size];
-#else
-	newEvent->pData = new byte[ALIGN_VALUE(size,4)];
-#endif
 #line 1766
 	Q_memcpy( newEvent->pData, data, size );
 

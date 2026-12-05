@@ -412,7 +412,6 @@ void CDemoRecorder::RecordStringTables()
 {
 	MEM_ALLOC_CREDIT();
 
-#ifdef BYTEMATCH_RETAIL
 	// !KLUDGE! It would be nice if the bit buffer could write into a stream
 	// with the power to grow itself.  But it can't.  Hence this really bad
 	// kludge
@@ -424,39 +423,6 @@ void CDemoRecorder::RecordStringTables()
 
 	// Now write the buffer into the demo file
 	m_DemoFile.WriteStringTables( &buf, GetRecordingTick() );
-#else
-	// !KLUDGE! It would be nice if the bit buffer could write into a stream
-	// with the power to grow itself.  But it can't.  Hence this really bad
-	// kludge
-	void *data = NULL;
-	int dataLen = 512 * 1024;
-	while ( dataLen <= DEMO_FILE_MAX_STRINGTABLE_SIZE )
-	{
-		data = realloc( data, dataLen );
-		bf_write buf( data, dataLen );
-		buf.SetDebugName("CDemoRecorder::RecordStringTables");
-		buf.SetAssertOnOverflow( false ); // Doesn't turn off all the spew / asserts, but turns off one
-		networkStringTableContainerClient->WriteStringTables( buf );
-
-		// Did we fit?
-		if ( !buf.IsOverflowed() )
-		{
-			// Now write the buffer into the demo file
-			m_DemoFile.WriteStringTables( &buf, GetRecordingTick() );
-			break;
-		}
-
-		// Didn't fit.  Try doubling the size of the buffer
-		dataLen *= 2;
-	}
-
-	if ( dataLen > DEMO_FILE_MAX_STRINGTABLE_SIZE )
-	{
-		Warning( "Failed to RecordStringTables. Trying to record string table that's bigger than max string table size\n" );
-	}
-
-	free(data);
-#endif
 #line 426
 }
 
@@ -559,7 +525,6 @@ void CDemoRecorder::StartupDemoFile( void )
 
 	char demoFileName[MAX_OSPATH];
 
-#ifdef BYTEMATCH_RETAIL
 	if ( m_nDemoNumber <= 1 )
 	{
 		Q_snprintf( demoFileName, sizeof( demoFileName ), "%s.dem", m_szDemoBaseName );
@@ -568,28 +533,6 @@ void CDemoRecorder::StartupDemoFile( void )
 	{
 		Q_snprintf( demoFileName, sizeof( demoFileName ), "%s_%i.dem", m_szDemoBaseName, m_nDemoNumber );
 	}
-#else
-	if ( m_nDemoNumber <= 1 )
-	{
-		V_sprintf_safe( demoFileName, "%s.dem", m_szDemoBaseName );
-	}
-	else
-	{
-		V_sprintf_safe( demoFileName, "%s_%i.dem", m_szDemoBaseName, m_nDemoNumber );
-	}
-
-	// strip any trailing whitespace
-	Q_StripPrecedingAndTrailingWhitespace( demoFileName );
-
-	// make sure the .dem extension is still present
-	char ext[10];
-	Q_ExtractFileExtension( demoFileName, ext, sizeof( ext ) );
-	if ( Q_strcasecmp( ext, "dem" ) )
-	{
-		ConMsg( "StartupDemoFile: invalid filename.\n" );
-		return;
-	}
-#endif
 #line 535
 
 	if ( !m_DemoFile.Open( demoFileName, false ) )
@@ -661,18 +604,13 @@ void CDemoRecorder::StartupDemoFile( void )
 
 	ConMsg ("Recording to %s...\n", demoFileName);
 
-#ifndef BYTEMATCH_RETAIL
-	g_ClientDLL->OnDemoRecordStart( m_szDemoBaseName );
-#endif
 #line 605
 }
 
-#ifdef BYTEMATCH_RETAIL
 CDemoRecorder::CDemoRecorder()
 {
 }
 
-#endif
 #line 611
 CDemoRecorder::~CDemoRecorder()
 {
@@ -723,9 +661,6 @@ void CDemoRecorder::CloseDemoFile()
 
 		m_DemoFile.Close();
 
-#ifndef BYTEMATCH_RETAIL
-		if( g_ClientDLL ) g_ClientDLL->OnDemoRecordStop();
-#endif
 #line 660
 	}
 
@@ -972,9 +907,6 @@ void CDemoPlayer::SkipToTick( int tick, bool bRelative, bool bPause )
 		Q_strncpy( fileName, m_DemoFile.m_szFileName, sizeof(fileName) );
 
 		// reload current demo file
-#ifndef BYTEMATCH_RETAIL
-		ETWMarkPrintf( "DemoPlayer: Reloading demo file '%s'", fileName );
-#endif
 #line 906
 		StartPlayback( fileName, m_bTimeDemo );
 
@@ -1144,24 +1076,6 @@ netpacket_t *CDemoPlayer::ReadPacket( void )
 
 	Assert( IsPlayingBack() );
 
-#ifndef BYTEMATCH_RETAIL
-	if ( IsSkipping() )
-	{
-		// Every nMaxConsecutiveSkipPackets frames return NULL so that we don't build up an
-		// endless supply of unprocessed packets. This avoids causing overflows and excessive
-		// "highwater marks" in various Dota subsystems.
-		++m_nSkipPacketsPlayed;
-		if ( m_nSkipPacketsPlayed >= nMaxConsecutiveSkipPackets )
-		{
-			m_nSkipPacketsPlayed = 0;
-			return NULL;
-		}
-	}
-	else
-	{
-		m_nSkipPacketsPlayed = 0;
-	}
-#endif
 #line 1074
 
 	// External editor has paused playback
@@ -1288,7 +1202,6 @@ netpacket_t *CDemoPlayer::ReadPacket( void )
 				free( data );
 			}
 			break;
-#ifdef BYTEMATCH_RETAIL
 		case dem_stringtables:
 			{
 				void *data = malloc( 512*1024 ); // X360TBD: How much memory is really needed here?
@@ -1302,39 +1215,6 @@ netpacket_t *CDemoPlayer::ReadPacket( void )
 				free( data );
 			}
 			break;
-#else
-		case dem_stringtables:
-			{
-				void *data = NULL;
-				int dataLen = 512 * 1024;
-				while ( dataLen <= DEMO_FILE_MAX_STRINGTABLE_SIZE )
-				{
-					data = realloc( data, dataLen );
-					bf_read buf( "dem_stringtables", data, dataLen );
-					// did we successfully read
-					if ( m_DemoFile.ReadStringTables( &buf ) > 0 )
-					{
-						buf.Seek( 0 );
-						if ( !networkStringTableContainerClient->ReadStringTables( buf ) )
-						{
-							Host_Error( "Error parsing string tables during demo playback." );
-						}
-						break;
-					}
-
-					// Didn't fit.  Try doubling the size of the buffer
-					dataLen *= 2;
-				}
-
-				if ( dataLen > DEMO_FILE_MAX_STRINGTABLE_SIZE )
-				{
-					Warning( "ReadPacket failed to read string tables. Trying to read string tables that's bigger than max string table size\n" );
-				}
-
-				free( data );
-			}
-			break;
-#endif
 #line 1212
 		case dem_usercmd:
 			{
@@ -1683,9 +1563,6 @@ CDemoPlayer::CDemoPlayer()
 	m_bLoading = false;
 	m_bPlaybackPaused = false;
 	m_nSkipToTick = -1;
-#ifndef BYTEMATCH_RETAIL
-	m_nSkipPacketsPlayed = 0;
-#endif
 #line 1559
 	m_nSnapshotTick = 0;
 	m_SnapshotFilename[0] = 0;

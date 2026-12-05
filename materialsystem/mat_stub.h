@@ -35,11 +35,7 @@ public:
 	virtual void OnRestore() {};
 
 	// Resets the texture's filtering and clamping mode
-#ifdef BYTEMATCH_RETAIL
 	virtual void SetFilteringAndClampingMode() {};
-#else
-	virtual void SetFilteringAndClampingMode( bool bOnlyLodValues = false ) {};
-#endif
 
 	// Used by tools.... loads up the non-fallback information about the texture 
 	virtual void Precache() {};
@@ -69,21 +65,6 @@ public:
 
 	// Reload any files the texture is responsible for.
 	virtual void ReloadFilesInList( IFileList *pFilesToReload ) { };
-
-#ifndef BYTEMATCH_RETAIL
-	virtual bool AsyncReadTextureFromFile( IVTFTexture* pVTFTexture, unsigned int nAdditionalCreationFlags ) { return false; };
-	virtual void AsyncCancelReadTexture() {};
-
-	// Map and unmap. These can fail. And can cause a very significant perf penalty. Be very careful with them.
-	virtual void Map( void** pOutDst, int* pOutPitch ) {};
-	virtual void Unmap() {};
-
-	// Texture streaming!
-	virtual ResidencyType_t GetCurrentResidence() const { return RESIDENT_NONE; };
-	virtual ResidencyType_t GetTargetResidence() const { return RESIDENT_NONE; };
-	virtual bool MakeResident( ResidencyType_t newResidence ) { return false; };
-	virtual void UpdateLodBias() {};
-#endif
 
 	// Various texture polling methods
 	virtual const char *GetName( void ) const { return m_szTextureName; }

@@ -49,22 +49,14 @@ void CBSPPack::AddFileToPack( const char *relativename, const char *fullpath )
 {
 	// Compressing at this point would work, but the usual usage is creating a BSP and using RepackBSP() to apply lump
 	// and pack compression as a final pass
-#ifndef BYTEMATCH_RETAIL
-	::AddFileToPak( GetPakFile(), relativename, fullpath, IZip::eCompressionType_None );
-#else
 	::AddFileToPak( GetPakFile(), relativename, fullpath );
-#endif
 }
 
 void CBSPPack::AddBufferToPack( const char *relativename, void *data, int length, bool bTextMode )
 {
 	// Compressing at this point would work, but the usual usage is creating a BSP and using RepackBSP() to apply lump
 	// and pack compression as a final pass
-#ifndef BYTEMATCH_RETAIL
-	::AddBufferToPak( GetPakFile(), relativename, data, length, bTextMode, IZip::eCompressionType_None );
-#else
 	::AddBufferToPak( GetPakFile(), relativename, data, length, bTextMode );
-#endif
 }
 
 void CBSPPack::SetHDRMode( bool bHDR )

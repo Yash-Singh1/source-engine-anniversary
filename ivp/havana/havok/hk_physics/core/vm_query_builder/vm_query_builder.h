@@ -19,11 +19,9 @@ class hk_VMQ_Storage
 {
 	public:
 
-#ifdef BYTEMATCH_RETAIL
+#line 23
 		inline hk_VMQ_Storage() { }
-#else
-		inline hk_VMQ_Storage() = default;
-#endif
+#line 27
 		inline ~hk_VMQ_Storage(){ }
 
 		inline void initialize()
@@ -91,12 +89,10 @@ class hk_VM_Query_Builder
 {
 	public:
 
-#ifdef BYTEMATCH_RETAIL
+#line 95
 		inline hk_VM_Query_Builder(){}
-#else
-		inline hk_VM_Query_Builder() = default;
-#endif
 
+#line 100
 		void begin(int size)
 		{
 			m_input[0].m_buffer = m_vmq_storage.get_cfad_buffer_0();

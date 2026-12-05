@@ -155,11 +155,7 @@ public:
 
 	void	ForceRecheckDiskInfo();
 	// Iterates all entries and gets filesystem info and optionally causes rebuild on any existing items which are out of date
-#ifdef BYTEMATCH_RETAIL
 	void	CheckDiskInfo( bool force_rebuild, long cacheFileTime = 0L );
-#else
-	void	CheckDiskInfo( bool force_rebuild, long cacheFileTime = 0L );
-#endif
 #line 159
 
 	void	SaveManifest();
@@ -234,13 +230,8 @@ private:
 		}
 
 		FileNameHandle_t	handle;
-#ifdef BYTEMATCH_RETAIL
 		long				fileinfo;
 		long				diskfileinfo;
-#else
-		long long			fileinfo;
-		long long			diskfileinfo;
-#endif
 #line 234
 		int					dataIndex;
 	};
@@ -647,11 +638,7 @@ bool CUtlCachedFileData<T>::Init()
 		SetDirty( true );
 		return true;
 	}
-#ifdef BYTEMATCH_RETAIL
 	long fileTime = g_pFullFileSystem->GetFileTime( m_sRepositoryFileName, "MOD" );
-#else
-	long fileTime = g_pFullFileSystem->GetFileTime( m_sRepositoryFileName, "MOD" );
-#endif
 #line 640
 	int size = g_pFullFileSystem->Size( fh );
 
@@ -699,11 +686,7 @@ void CUtlCachedFileData<T>::Save()
 	fh = g_pFullFileSystem->Open( m_sRepositoryFileName, "wb" );
 	if ( FILESYSTEM_INVALID_HANDLE == fh )
 	{
-#ifdef BYTEMATCH_RETAIL
 		Warning( "Unable to persist cache '%s', check file permissions\n", m_sRepositoryFileName.String() );
-#else
-		ExecuteNTimes( 25, Warning( "Unable to persist cache '%s', check file permissions\n", m_sRepositoryFileName.String() ) );
-#endif
 #line 687
 	}
 	else
@@ -929,11 +912,7 @@ public:
 
 // Iterates all entries and causes rebuild on any existing items which are out of date
 template <class T>
-#ifdef BYTEMATCH_RETAIL
 void	CUtlCachedFileData<T>::CheckDiskInfo( bool forcerebuild, long cacheFileTime )
-#else
-void	CUtlCachedFileData<T>::CheckDiskInfo( bool forcerebuild, long cacheFileTime )
-#endif
 #line 912
 {
 	char fn[ 512 ];
@@ -984,11 +963,7 @@ void	CUtlCachedFileData<T>::CheckDiskInfo( bool forcerebuild, long cacheFileTime
 		}
 		else 
 		{
-#ifdef BYTEMATCH_RETAIL
 			long pathTime = g_pFullFileSystem->GetPathTime( fn, "GAME" );
-#else
-			long pathTime = g_pFullFileSystem->GetPathTime( fn, "GAME" );
-#endif
 #line 962
 			bCheck = (pathTime > cacheFileTime) ? true : false;
 		}

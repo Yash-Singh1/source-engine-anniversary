@@ -712,32 +712,6 @@ CON_COMMAND( plugin_unpause_all, "unpauses all disabled plugins" )
 
 CON_COMMAND( plugin_load, "plugin_load <filename> : loads a plugin" )
 {
-#ifndef BYTEMATCH_RETAIL // retail ignores plugin_load
-	if ( sv.IsDedicated() && sv.IsActive() )
-	{
-		ConMsg( "plugin_load : cannot load a plugin while running a map\n" );
-	}
-	else if ( !sv.IsDedicated() && cl.IsConnected() )
-	{
-		ConMsg( "plugin_load : cannot load a plugin while connected to a server\n" );
-	}
-	else
-	{
-		if ( args.ArgC() < 2 )
-		{
-			Warning( "plugin_load <filename>\n" );
-		}
-		else
-		{
-			if ( !g_pServerPluginHandler->LoadPlugin( args[1] ) )
-			{
-				Warning( "Unable to load plugin \"%s\"\n", args[1] );
-				return;
-			}
-			ConMsg( "Loaded plugin \"%s\"\n", args[1] );
-		}
-	}
-#endif
 #line 739
 }
 

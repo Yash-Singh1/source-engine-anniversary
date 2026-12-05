@@ -501,7 +501,6 @@ Only used for CopyFile
 */
 void COM_CreatePath (const char *path)
 {
-#ifdef BYTEMATCH_RETAIL
 	char temppath[512];
 	Q_strncpy( temppath, path, sizeof(temppath) );
 
@@ -515,13 +514,6 @@ void COM_CreatePath (const char *path)
 			*ofs = old;
 		}
 	}
-#else
-	char temppath[1024];
-	Q_strncpy(temppath, path, sizeof(temppath));
-	Q_StripFilename( temppath );
-
-	Sys_mkdir( temppath );
-#endif
 #line 509
 }
 
@@ -848,11 +840,9 @@ const char *COM_GetModDirectory()
 	if ( Q_strlen( modDir ) == 0 )
 	{
 		const char *gamedir = CommandLine()->ParmValue("-game", CommandLine()->ParmValue( "-defaultgamedir", "hl2" ) );
-#ifdef BYTEMATCH_RETAIL
 		char szExpansionId[16];
 		if ( g_pFullFileSystem->GetCurrentGameExpansionId( szExpansionId, sizeof( szExpansionId ) ) )
 			gamedir = szExpansionId;
-#endif
 #line 834
 		Q_strncpy( modDir, gamedir, sizeof(modDir) );
 		if ( strchr( modDir, '/' ) || strchr( modDir, '\\' ) )
@@ -923,9 +913,6 @@ void COM_InitFilesystem( const char *pFullModPath )
 		}
 		else
 		{
-#ifndef BYTEMATCH_RETAIL
-			char *szLang = getenv("LANG");
-#endif
 #line 903
 
 			// still allow command line override even when not running steam
@@ -933,15 +920,6 @@ void COM_InitFilesystem( const char *pFullModPath )
 			{
 				Q_strncpy(language, CommandLine()->ParmValue("-audiolanguage", "english"), sizeof( language ) - 1);
 			}
-#ifndef BYTEMATCH_RETAIL
-			else if( szLang )
-			{
-				ELanguage lang = PchLanguageICUCodeToELanguage(szLang, k_Lang_English);
-				const char *szShortLang = GetLanguageShortName(lang);
-				if( Q_strncmp(szShortLang, "none", 4) != 0 )
-					Q_strncpy(language, szShortLang, sizeof( language ) - 1);
-			}
-#endif
 #line 909
 		}
 
@@ -962,9 +940,6 @@ void COM_InitFilesystem( const char *pFullModPath )
 	Host_CheckGore();
 
 	initInfo.m_bLowViolence = g_bLowViolence;
-#ifndef BYTEMATCH_RETAIL
-	initInfo.m_bMountHDContent = BLoadHDContent( initInfo.m_pDirectoryName, GetBaseDirectory() );
-#endif
 #line 929
 
 	// Load gameinfo.txt and setup all the search paths, just like the tools do.
@@ -1237,28 +1212,6 @@ bool COM_IsValidPath( const char *pszFilename )
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-#ifndef BYTEMATCH_RETAIL
-bool COM_IsValidLogFilename( const char *pszFilename )
-{
-	if ( !pszFilename || !pszFilename[0] )
-		return false;
-
-	if ( V_stristr( pszFilename, "   " ) || V_stristr( pszFilename, "\t" ) ) // don't multiple spaces or tab
-		return false;
-
-	const char *extension = V_strrchr( pszFilename, '.' );
-	if ( extension )
-	{
-		if ( Q_stricmp( extension, ".log" ) && Q_stricmp( extension, ".txt" ) ) // must use .log or .txt if an extension is specified
-			return false;
-
-		if ( extension == pszFilename ) // bad filename (just an extension)
-			return false;
-	}
-
-	return true;
-}
-#endif
 #line 1259
 
 //-----------------------------------------------------------------------------
@@ -1420,11 +1373,7 @@ bool COM_BufferToBufferDecompress( void *dest, unsigned int *destLen, const void
 		if ( pHeader->id == LZSS_ID )
 		{
 			CLZSS s;
-#ifdef BYTEMATCH_RETAIL
 			int nActualDecompressedSize = s.SafeUncompress( (byte *)source, (byte *)dest, *destLen );
-#else
-			int nActualDecompressedSize = s.SafeUncompress( (byte *)source, sourceLen, (byte *)dest, *destLen );
-#endif
 #line 1381
 			if ( nActualDecompressedSize != nDecompressedSize )
 			{

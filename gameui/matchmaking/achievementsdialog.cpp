@@ -515,12 +515,8 @@ public:
 // Game DLLs built against the older IAchievementMgr lack the expansion filters
 static inline bool IsAchievementInGame( int iAchievementID, CUtlString &strOverrideMod )
 {
-#ifdef BYTEMATCH_RETAIL
 	return strOverrideMod.IsEmpty() ? achievementmgr->CanEarnForCurrentExpansion( iAchievementID )
 									: achievementmgr->CanEarnForExpansion( iAchievementID, strOverrideMod.Get() );
-#else
-	return true;
-#endif
 }
 
 //----------------------------------------------------------
@@ -565,11 +561,9 @@ void CAchievementsDialog::UpdateAchievementList()
 				int iAchievementID = pCur->GetAchievementID();
 
 				// only list the achievements of the current game, or of the override mod
-#ifdef BYTEMATCH_RETAIL
 				if ( !( m_strOverrideMod.IsEmpty() ? achievementmgr->CanEarnForCurrentExpansion( iAchievementID )
 												   : achievementmgr->CanEarnForExpansion( iAchievementID, m_strOverrideMod.Get() ) ) )
 					continue;
-#endif
 
 				if ( iAchievementID > iHighestAchievementIDSeen )
 				{

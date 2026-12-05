@@ -49,12 +49,9 @@
 
 #pragma warning( disable : 4355 )  // warning C4355: 'this' : used in base member initializer list
 
-
-#ifdef BYTEMATCH_RETAIL
+#line 54
 ConVar fs_report_sync_opens( "fs_report_sync_opens", "0", 0, "0:Off, 1:Always, 2:Not during load" );
-#else
-ConVar fs_report_sync_opens( "fs_report_sync_opens", "0", 0, "0:Off, 1:Blocking only, 2:All" );
-#endif
+#line 58
 ConVar fs_warning_mode( "fs_warning_mode", "0", 0, "0:Off, 1:Warn main thread, 2:Warn other threads"  );
 ConVar fs_monitor_read_from_pack( "fs_monitor_read_from_pack", "0", 0, "0:Off, 1:Any, 2:Sync only" );
 
@@ -861,39 +858,7 @@ void CBaseFileSystem::AddVPKFile( char const *pPath, const char *pPathID, Search
 #endif // SUPPORT_PACKED_STORE
 }
 
-
-#ifndef BYTEMATCH_RETAIL
-bool CBaseFileSystem::RemoveVPKFile( const char *pPath, const char *pPathID )
-{
-#if defined( SUPPORT_PACKED_STORE )
-	char nameBuf[MAX_PATH];
-
-	Q_MakeAbsolutePath( nameBuf, sizeof( nameBuf ), pPath );
-	Q_FixSlashes( nameBuf );
-
-	CUtlSymbol pathIDSym = g_PathIDTable.AddString( pPathID );
-
-	// See if we already have this vpk file as a search path
-	for ( int i = 0; i < m_SearchPaths.Count(); i++ )
-	{
-		CPackedStoreRefCount *p = m_SearchPaths[i].GetPackedStore();
-		if ( p && V_stricmp( p->FullPathName(), nameBuf ) == 0 )
-		{
-			// remove if we find one
-			if ( m_SearchPaths[i].GetPath() == pathIDSym )
-			{
-				m_SearchPaths.Remove( i );
-				return true;
-			}
-		}
-	}
-#endif // SUPPORT_PACKED_STORE
-
-	return false;
-}
-#endif
-
-
+#line 897
 //-----------------------------------------------------------------------------
 // Purpose: Adds the specified pack file to the list
 // Output : Returns true on success, false on failure.
@@ -957,12 +922,12 @@ bool CBaseFileSystem::AddPackFileFromPath( const char *pPath, const char *pakfil
 	return true;
 }
 
-#ifdef BYTEMATCH_RETAIL
+#line 961
 // Dead-stripped alignment slots matching retail's 2 dead-stripped functions before CPackFile::OpenFile
 void CBaseFileSystem_RetailDeadSlot1() {}
 void CBaseFileSystem_RetailDeadSlot2() {}
-#endif
 
+#line 966
 //-----------------------------------------------------------------------------
 // Read a bit of the file from the pack file:
 //-----------------------------------------------------------------------------
@@ -2687,12 +2652,7 @@ bool CBaseFileSystem::RemoveSearchPath( const char *pPath, const char *pathID )
 		{
 			Q_FixSlashes( newPath );
 		}
-#ifndef BYTEMATCH_RETAIL
-		else if ( V_stristr( newPath, ".vpk" ) )
-		{
-			return RemoveVPKFile( newPath, pathID );
-		}
-#endif
+#line 2696
 		else
 		{
 			AddSeperatorAndFixPath( newPath );
@@ -2709,11 +2669,9 @@ bool CBaseFileSystem::RemoveSearchPath( const char *pPath, const char *pathID )
 	int c = m_SearchPaths.Count();
 	for( i = c - 1; i >= 0; i-- )
 	{
-#ifdef BYTEMATCH_RETAIL
+#line 2713
 		if ( m_SearchPaths[i].GetPath() != lookup )
-#else
-		if ( newPath[0] && m_SearchPaths[i].GetPath() != lookup )
-#endif
+#line 2717
 			continue;
 
 		if ( FilterByPathID( &m_SearchPaths[i], id ) )
@@ -3453,12 +3411,6 @@ FileHandle_t CBaseFileSystem::OpenForRead( const char *pFileNameT, const char *p
 				return ( FileHandle_t )NULL;
 			}
 		}
-#ifndef BYTEMATCH_RETAIL
-		else if ( ThreadInMainThread() && fs_report_sync_opens.GetInt() > 0 )
-		{
-			DevWarning("blocking load %s\n", pFileName);
-		}
-#endif
 	}
 
 	CFileOpenInfo openInfo( this, pFileName, NULL, pOptions, flags, ppszResolvedFilename );
@@ -3604,13 +3556,6 @@ FileHandle_t CBaseFileSystem::OpenForWrite( const char *pFileName, const char *p
 	char tempPathID[MAX_PATH];
 	ParsePathID( pFileName, pathID, tempPathID );
 
-#ifndef BYTEMATCH_RETAIL
-	if ( ThreadInMainThread() && fs_report_sync_opens.GetInt() )
-	{
-		DevWarning("blocking write %s\n", pFileName);
-	}
-#endif
-
 	// Opening for write or append uses the write path
 	// Unless an absolute path is specified...
 	const char *pTmpFileName;
@@ -3706,9 +3651,6 @@ FileHandle_t CBaseFileSystem::Open( const char *pFileName, const char *pOptions,
 //-----------------------------------------------------------------------------
 FileHandle_t CBaseFileSystem::OpenEx( const char *pFileName, const char *pOptions, unsigned flags, const char *pathID, char **ppszResolvedFilename )
 {
-#ifndef BYTEMATCH_RETAIL
-	tmZone( TELEMETRY_LEVEL0, TMZF_NONE, "%s(%s, %s, %u %s )", __FUNCTION__, tmDynamicString( TELEMETRY_LEVEL0, pFileName ), tmDynamicString( TELEMETRY_LEVEL0, pOptions ), flags, tmDynamicString( TELEMETRY_LEVEL0, pathID ) );
-#endif
 #line 3315
 
 #line 3671
@@ -3720,11 +3662,7 @@ FileHandle_t CBaseFileSystem::OpenEx( const char *pFileName, const char *pOption
 		
 	CHECK_DOUBLE_SLASHES( pFileName );
 
-#ifdef BYTEMATCH_RETAIL
 	if ( ThreadInMainThread() && fs_report_sync_opens.GetInt() > 0 )
-#else
-	if ( ThreadInMainThread() && fs_report_sync_opens.GetInt() > 1 )
-#endif
 	{
 		::Warning( "Open( %s )\n", pFileName );
 	}
@@ -3766,9 +3704,6 @@ void CBaseFileSystem::Close( FileHandle_t file )
 //-----------------------------------------------------------------------------
 void CBaseFileSystem::Seek( FileHandle_t file, int pos, FileSystemSeek_t whence )
 {
-#ifndef BYTEMATCH_RETAIL
-	tmZone( TELEMETRY_LEVEL0, TMZF_NONE, "%s (pos=%d, whence=%d)", __FUNCTION__, pos, whence );
-#endif
 #line 3720
 
 #line 3719
@@ -3812,9 +3747,6 @@ unsigned int CBaseFileSystem::Tell( FileHandle_t file )
 //-----------------------------------------------------------------------------
 unsigned int CBaseFileSystem::Size( FileHandle_t file )
 {
-#ifndef BYTEMATCH_RETAIL
-	tmZone( TELEMETRY_LEVEL0, TMZF_NONE, "%s", __FUNCTION__ );
-#endif
 #line 3758
 
 #line 3757
@@ -3950,9 +3882,6 @@ int CBaseFileSystem::Read( void *pOutput, int size, FileHandle_t file )
 //-----------------------------------------------------------------------------
 int CBaseFileSystem::ReadEx( void *pOutput, int destSize, int size, FileHandle_t file )
 {
-#ifndef BYTEMATCH_RETAIL
-	tmZone( TELEMETRY_LEVEL0, TMZF_NONE, "%s (%d bytes)", __FUNCTION__, size );
-#endif
 #line 3889
 
 #line 3888
@@ -4695,10 +4624,6 @@ void CBaseFileSystem::NotifyFileUnloaded( const char *pszFilename, const char *p
 
 void CBaseFileSystem::SetSearchPathIsTrustedSource( CSearchPath *pSearchPath )
 {
-#ifndef BYTEMATCH_RETAIL
-	// VPK signatures are not checked in this build
-	pSearchPath->m_bIsTrustedForPureServer = true;
-#else
 	// Most paths are not considered trusted
 	pSearchPath->m_bIsTrustedForPureServer = false;
 
@@ -4755,7 +4680,6 @@ void CBaseFileSystem::SetSearchPathIsTrustedSource( CSearchPath *pSearchPath )
 			Msg( "Setting %s as untrusted.  (Key not in trusted key list)\n", pSearchPath->GetDebugString() );
 		#endif
 	#endif
-#endif
 }
 
 
@@ -5001,14 +4925,7 @@ void CBaseFileSystem::CreateDirHierarchy( const char *pRelativePathT, const char
 	char tempPathID[MAX_PATH];
 	ParsePathID(pRelativePathT, pathID, tempPathID); // use the original path param to preserve "//"
 
-#ifdef BYTEMATCH_RETAIL
 	const char *pRelativePath = pRelativePathT;
-#else
-	char pRelativePathBuff[ MAX_PATH ];
-	const char *pRelativePath = pRelativePathBuff;
-
-	FixUpPath ( pRelativePathT, pRelativePathBuff, sizeof( pRelativePathBuff ) );
-#endif
 		
 	CHECK_DOUBLE_SLASHES( pRelativePath );
 
@@ -5025,9 +4942,7 @@ void CBaseFileSystem::CreateDirHierarchy( const char *pRelativePathT, const char
 		Q_strncpy( szScratchFileName, pRelativePath, sizeof(szScratchFileName) );
 	}
 
-#ifdef BYTEMATCH_RETAIL
 	Q_FixSlashes( szScratchFileName );
-#endif
 
 	int len = (int)strlen( szScratchFileName ) + 1;
 	char *end = szScratchFileName + len;
@@ -5256,11 +5171,7 @@ bool CBaseFileSystem::FindNextFileInVPKHelper( FindData_t *pFindData )
 	{
 		V_strncpy( pFindData->findData.cFileName, V_UnqualifiedFileName( pFindData->m_fileMatchesFromVPK[0] ), sizeof( pFindData->findData.cFileName ) );
 		pFindData->findData.dwFileAttributes = 0;
-#ifdef BYTEMATCH_RETAIL
 		delete pFindData->m_fileMatchesFromVPK.Head();
-#else
-		delete[] pFindData->m_fileMatchesFromVPK.Head();
-#endif
 		pFindData->m_fileMatchesFromVPK.RemoveMultipleFromHead( 1 );
 
 		return true;
@@ -6172,14 +6083,10 @@ CSysModule *CBaseFileSystem::LoadModule( const char *pFileName, const char *pPat
 			return pModule;
 		}
 
-#if defined( POSIX ) && !defined( BYTEMATCH_RETAIL )
-		Q_snprintf( tempPathID, sizeof(tempPathID), "%slib%s", m_SearchPaths[i].GetPathString(), pFileName ); // append the path to this dir.
-		pModule = Sys_LoadModule( tempPathID );
-		if ( pModule )
-			return pModule;
-#endif
+#line 6303
 	}
 #endif
+#line 6305
 
 	// couldn't load it from any of the search paths, let LoadLibrary try
 	return Sys_LoadModule( pFileName );

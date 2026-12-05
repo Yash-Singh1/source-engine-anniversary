@@ -11,44 +11,9 @@
 #include <ivp_collision_filter.hxx>
 
 IVP_Collision_Filter::~IVP_Collision_Filter() {
-#ifndef BYTEMATCH_RETAIL
-    return;
-#endif
 }
 
 // ***************************************************************************
-
-#ifndef BYTEMATCH_RETAIL
-IVP_BOOL IVP_Collision_Filter_Coll_Group_Ident::check_objects_for_collision_detection(IVP_Real_Object *object0, IVP_Real_Object *object1) {
-    char *id0 = object0->nocoll_group_ident;
-    char *id1 = object1->nocoll_group_ident;
-    if (id0[0] == 0 || id1[0] == 0){
-	return IVP_TRUE;
-    }
-    
-    if ( strncmp(id0, id1,IVP_NO_COLL_GROUP_STRING_LEN) == 0 ) {
-	return(IVP_FALSE);
-    }
-    
-    return(IVP_TRUE);
-}
-
-IVP_Collision_Filter_Coll_Group_Ident::~IVP_Collision_Filter_Coll_Group_Ident() {
-    return;
-}
-
-IVP_Collision_Filter_Coll_Group_Ident::IVP_Collision_Filter_Coll_Group_Ident(IVP_BOOL delete_on_env_delete_in) {
-    this->delete_on_env_delete = delete_on_env_delete_in;
-    return;
-}
-
-void IVP_Collision_Filter_Coll_Group_Ident::environment_will_be_deleted(IVP_Environment *) {
-    if ( this->delete_on_env_delete ) {
-	P_DELETE_THIS(this);
-    }
-    return;
-}
-#endif
 
 // ------------------------------------------------------------------------------
 
@@ -155,18 +120,12 @@ void IVP_Collision_Filter_Exclusive_Pair::disable_collision_between_objects(IVP_
 
     generate_hash_entry(obj0, obj1, new_pair);
 
-#ifdef BYTEMATCH_RETAIL
     if ( this->hash_table->find(new_pair) ) { // pair already stored?
 	delete new_pair;
     }
     else {
 	this->hash_table->add(new_pair);       // no, then store now...
     }
-#else
-    if ( !this->hash_table->find(new_pair) ) { // pair already stored?
-	this->hash_table->add(new_pair);       // no, then store now...
-    }
-#endif
 
     return;
 }

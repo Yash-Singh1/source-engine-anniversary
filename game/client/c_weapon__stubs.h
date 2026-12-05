@@ -15,12 +15,10 @@
 
 // This is an ugly hack to link client classes to weapons for now
 //  these will be removed once we predict all weapons, especially TF2 weapons
-#ifdef BYTEMATCH_RETAIL
+#line 19
 #define STUB_WEAPON_CTOR_BODY {};
-#else
-#define STUB_WEAPON_CTOR_BODY = default;
-#endif
 
+#line 24
 #define STUB_WEAPON_CLASS_IMPLEMENT( entityName, className )		\
 	BEGIN_PREDICTION_DATA( className )								\
 	END_PREDICTION_DATA()											\

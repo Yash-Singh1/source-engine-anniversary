@@ -500,9 +500,6 @@ PropertySheet::PropertySheet(
 	m_pTabKV = NULL;
 	m_iTabHeight = 0;
     m_iTabHeightSmall = 0;
-#ifndef BYTEMATCH_RETAIL
-	m_bContextButton = false;
-#endif
 
 	if ( m_bDraggableTabs )
 	{
@@ -1431,9 +1428,6 @@ void PropertySheet::OnKeyCodePressed(KeyCode code)
 		case KEY_XBUTTON_RIGHT:
 		case KEY_XSTICK1_RIGHT:
 		case KEY_XSTICK2_RIGHT:
-#ifndef BYTEMATCH_RETAIL
-		case STEAMCONTROLLER_DPAD_RIGHT:
-#endif
 			{
 				ChangeActiveTab(_activeTabIndex+1);
 				break;
@@ -1442,9 +1436,6 @@ void PropertySheet::OnKeyCodePressed(KeyCode code)
 		case KEY_XBUTTON_LEFT:
 		case KEY_XSTICK1_LEFT:
 		case KEY_XSTICK2_LEFT:
-#ifndef BYTEMATCH_RETAIL
-		case STEAMCONTROLLER_DPAD_LEFT:
-#endif
 			{
 				ChangeActiveTab(_activeTabIndex-1);
 				break;

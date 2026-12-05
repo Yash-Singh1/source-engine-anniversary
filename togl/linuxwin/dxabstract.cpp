@@ -134,129 +134,6 @@ D3DMATRIX::operator void* ()
 
 #endif
 
-#ifndef BYTEMATCH_RETAIL
-D3DXMATRIX D3DXMATRIX::operator*( const D3DXMATRIX &o ) const
-{
-	D3DXMATRIX result;
-	
-	D3DXMatrixMultiply( &result, this, &o );	// this = lhs    o = rhs    result = this * o
-
-	return result;
-}
-
-D3DXMATRIX::operator FLOAT* ()
-{
-	return (float*)this;
-}
-
-float& D3DXMATRIX::operator()( int row, int column )
-{
-	return m[row][column];
-}
-
-const float& D3DXMATRIX::operator()( int row, int column ) const
-{
-	return m[row][column];
-}
-
-bool D3DXMATRIX::operator != ( CONST D3DXMATRIX& src ) const 
-{
-	return V_memcmp( (void*)this, (void*)&src, sizeof(this) ) != 0;
-}
-
-// ------------------------------------------------------------------------------------------------------------------------------ //
-
-#ifdef OSX
-
-#pragma mark ----- D3DXPLANE operators
-
-#endif
-
-float& D3DXPLANE::operator[]( int i )
-{
-	return ((float*)this)[i];
-}
-
-bool D3DXPLANE::operator==( const D3DXPLANE &o )
-{
-	return a == o.a && b == o.b && c == o.c && d == o.d;
-}
-
-bool D3DXPLANE::operator!=( const D3DXPLANE &o )
-{
-	return !( *this == o );
-}
-
-D3DXPLANE::operator float*()
-{
-	return (float*)this;
-}
-
-D3DXPLANE::operator const float*() const
-{
-	return (const float*)this;
-}
-
-// ------------------------------------------------------------------------------------------------------------------------------ //
-
-#ifdef OSX
-
-#pragma mark ----- D3DXVECTOR2 operators
-
-#endif
-
-D3DXVECTOR2::operator FLOAT* ()
-{
-	return (float*)this;
-}
-
-D3DXVECTOR2::operator CONST FLOAT* () const
-{
-	return (const float*)this;
-}
-
-// ------------------------------------------------------------------------------------------------------------------------------ //
-
-#ifdef OSX
-
-#pragma mark ----- D3DXVECTOR3 operators
-
-#endif
-
-D3DXVECTOR3::D3DXVECTOR3( float a, float b, float c )
-{
-	x = a;
-	y = b;
-	z = c;
-}
-
-D3DXVECTOR3::operator FLOAT* ()
-{
-	return (float*)this;
-}
-
-D3DXVECTOR3::operator CONST FLOAT* () const
-{
-	return (const float*)this;
-}
-
-// ------------------------------------------------------------------------------------------------------------------------------ //
-
-#ifdef OSX
-
-#pragma mark ----- D3DXVECTOR4 operators
-
-#endif
-
-D3DXVECTOR4::D3DXVECTOR4( float a, float b, float c, float d )
-{
-	x = a;
-	y = b;
-	z = c;
-	w = d;
-}
-#endif // !BYTEMATCH_RETAIL
-
 // ------------------------------------------------------------------------------------------------------------------------------ //
 
 DWORD IDirect3DResource9::SetPriority(DWORD PriorityNew)
@@ -422,15 +299,7 @@ HRESULT IDirect3DDevice9::CreateTexture(UINT Width,UINT Height,UINT Levels,DWORD
 						
 		key.m_texFlags |= kGLMTexRenderable;
 		
-#ifdef BYTEMATCH_RETAIL
 		key.m_texFlags |= kGLMTexSRGB;
-#else
-		const GLMTexFormatDesc *pFmtDesc = GetFormatDesc( key.m_texFormat );
-		if ( pFmtDesc->m_glIntFormatSRGB != 0 )
-		{
-			key.m_texFlags |= kGLMTexSRGB;			// this catches callers of CreateTexture who set the "renderable" option - they get an SRGB tex
-		}
-#endif
 		
 		if (m_ctx->Caps().m_cantAttachSRGB)
 		{
@@ -452,7 +321,6 @@ HRESULT IDirect3DDevice9::CreateTexture(UINT Width,UINT Height,UINT Levels,DWORD
 	key.m_ySize = Height;
 	key.m_zSize = 1;
 	
-#ifdef BYTEMATCH_RETAIL
 	CGLMTex *tex = m_ctx->NewTex( &key, pDebugLabel );
 	if (!tex)
 	{
@@ -461,16 +329,6 @@ HRESULT IDirect3DDevice9::CreateTexture(UINT Width,UINT Height,UINT Levels,DWORD
 	dxtex->m_tex = tex;
 
 	dxtex->m_srgbFlipCount = 0;
-#else
-	CGLMTex *tex = m_ctx->NewTex( &key, Levels, pDebugLabel );
-	if (!tex)
-	{
-		DXABSTRACT_BREAK_ON_ERROR();
-	}
-	dxtex->m_tex = tex;
-
-	dxtex->m_tex->m_srgbFlipCount = 0;
-#endif
 
 	m_ObjectStats.m_nTotalSurfaces++;
 
@@ -646,7 +504,6 @@ HRESULT IDirect3DDevice9::CreateCubeTexture(UINT EdgeLength,UINT Levels,DWORD Us
 	key.m_ySize = EdgeLength;
 	key.m_zSize = 1;
 	
-#ifdef BYTEMATCH_RETAIL
 	CGLMTex *tex = m_ctx->NewTex( &key, pDebugLabel );
 	if (!tex)
 	{
@@ -655,16 +512,6 @@ HRESULT IDirect3DDevice9::CreateCubeTexture(UINT EdgeLength,UINT Levels,DWORD Us
 	dxtex->m_tex = tex;
 	
 	dxtex->m_srgbFlipCount = 0;
-#else
-	CGLMTex *tex = m_ctx->NewTex( &key, Levels, pDebugLabel );
-	if (!tex)
-	{
-		DXABSTRACT_BREAK_ON_ERROR();
-	}
-	dxtex->m_tex = tex;
-	
-	dxtex->m_tex->m_srgbFlipCount = 0;
-#endif
 
 	for( int face = 0; face < 6; face ++)
 	{
@@ -863,7 +710,6 @@ HRESULT IDirect3DDevice9::CreateVolumeTexture(UINT Width,UINT Height,UINT Depth,
 	key.m_ySize = Height;
 	key.m_zSize = Depth;
 	
-#ifdef BYTEMATCH_RETAIL
 	CGLMTex *tex = m_ctx->NewTex( &key, pDebugLabel );
 	if (!tex)
 	{
@@ -872,16 +718,6 @@ HRESULT IDirect3DDevice9::CreateVolumeTexture(UINT Width,UINT Height,UINT Depth,
 	dxtex->m_tex = tex;
 	
 	dxtex->m_srgbFlipCount = 0;
-#else
-	CGLMTex *tex = m_ctx->NewTex( &key, Levels, pDebugLabel );
-	if (!tex)
-	{
-		DXABSTRACT_BREAK_ON_ERROR();
-	}
-	dxtex->m_tex = tex;
-	
-	dxtex->m_tex->m_srgbFlipCount = 0;
-#endif
 
 	m_ObjectStats.m_nTotalSurfaces++;
 
@@ -1074,11 +910,7 @@ HRESULT IDirect3DSurface9::LockRect(D3DLOCKED_RECT* pLockedRect,CONST RECT* pRec
 	lockreq.m_region.ymax = pRect->bottom;
 	lockreq.m_region.zmax = 1;
 	
-#ifdef BYTEMATCH_RETAIL
 	if ( Flags & D3DLOCK_READONLY )
-#else
-	if ((Flags & (D3DLOCK_READONLY | D3DLOCK_NOSYSLOCK)) == (D3DLOCK_READONLY | D3DLOCK_NOSYSLOCK) )
-#endif
 	{
 		// smells like readback, force texel readout
 		lockreq.m_readback = true;
@@ -1982,29 +1814,13 @@ HRESULT IDirect3DQuery9::GetData(void* pData,DWORD dwSize,DWORD dwGetDataFlags)
 			if ( flush )
 				{
 				uint oqValue = 0;
-#ifndef BYTEMATCH_RETAIL
-					CFastTimer tm;
-					tm.Start();
-#endif
 										
-
 						// Is this flush actually necessary? According to the extension it's not.
 						// It doesn't seem to matter if this is a glFlush() or glFinish() with NVidia's driver (tested in MT mode - not sure if it matters), it still can take several calls to IsDone() before we can stop waiting for the query results.
 						// On AMD, this flush logic fails during shutdown (the query results never become available) - tried a bunch of experiments and checks with no luck.
 																						
 				m_query->Complete(&oqValue);
 
-#ifndef BYTEMATCH_RETAIL
-				double flTotalTime = tm.GetDurationInProgress().GetSeconds() * 1000.0f;
-				if ( flTotalTime > .5f )
-						{
-							// Give up - something silly has obviously gone wrong in the driver, lying is better than stalling potentially forever.
-							// This occurs on AMD (single threaded driver) during shutdown, not sure why yet. It has nothing to do with threading. It may have to do with releasing queries or other objects.
-							// We must return a result otherwise the app itself could hang, waiting infinitely.
-							//Assert( 0 );
-					Warning( "IDirect3DQuery9::GetData(): Occlusion query flush took %3.3fms!\n", flTotalTime );
-						}
-#endif
 				if (pData)
 				{
 					*(uint*)pData = oqValue;
@@ -2125,9 +1941,8 @@ HRESULT IDirect3DVertexBuffer9::Lock(UINT OffsetToLock,UINT SizeToLock,void** pp
 {
 	GL_BATCH_PERF_CALL_TIMER;
 	GL_PUBLIC_ENTRYPOINT_CHECKS( m_device );
-#ifdef BYTEMATCH_RETAIL
 #line 1890
-#endif
+#line 1891
 	tmZoneFiltered( TELEMETRY_LEVEL2, 25, TMZF_NONE, "VB Lock" );
 
 	// FIXME would be good to have "can't lock twice" logic
@@ -2152,9 +1967,8 @@ HRESULT IDirect3DVertexBuffer9::Unlock()
 	GL_BATCH_PERF_CALL_TIMER;
 	GL_PUBLIC_ENTRYPOINT_CHECKS( m_device );
 	
-#ifdef BYTEMATCH_RETAIL
 #line 1914
-#endif
+#line 1915
 	tmZoneFiltered( TELEMETRY_LEVEL2, 25, TMZF_NONE, "VB Unlock" );
 
 	m_vtxBuffer->Unlock();
@@ -2165,9 +1979,8 @@ void IDirect3DVertexBuffer9::UnlockActualSize( uint nActualSize, const void *pAc
 {
 	GL_BATCH_PERF_CALL_TIMER;
 	GL_PUBLIC_ENTRYPOINT_CHECKS( m_device );
-#ifdef BYTEMATCH_RETAIL
 #line 1924
-#endif
+#line 1925
 	tmZoneFiltered( TELEMETRY_LEVEL2, 25, TMZF_NONE, "VB UnlockActualSize" );
 
 	m_vtxBuffer->Unlock( nActualSize, pActualData );
@@ -2255,9 +2068,8 @@ HRESULT IDirect3DIndexBuffer9::Lock(UINT OffsetToLock,UINT SizeToLock,void** ppb
 	GL_PUBLIC_ENTRYPOINT_CHECKS( m_device );
 	// FIXME would be good to have "can't lock twice" logic
 
-#ifdef BYTEMATCH_RETAIL
 #line 2011
-#endif
+#line 2012
 	tmZoneFiltered( TELEMETRY_LEVEL2, 25, TMZF_NONE, "IB Lock" );
 	
 	GLMBuffLockParams lockreq;
@@ -2276,9 +2088,8 @@ HRESULT IDirect3DIndexBuffer9::Unlock()
 	GL_BATCH_PERF_CALL_TIMER;
 	GL_PUBLIC_ENTRYPOINT_CHECKS( m_device );
 
-#ifdef BYTEMATCH_RETAIL
 #line 2029
-#endif
+#line 2030
 	tmZoneFiltered( TELEMETRY_LEVEL2, 25, TMZF_NONE, "IB Unlock" );
 
 	m_idxBuffer->Unlock();
@@ -2290,9 +2101,8 @@ void IDirect3DIndexBuffer9::UnlockActualSize( uint nActualSize, const void *pAct
 { 
 	GL_BATCH_PERF_CALL_TIMER;
 	GL_PUBLIC_ENTRYPOINT_CHECKS( m_device );
-#ifdef BYTEMATCH_RETAIL
 #line 2040
-#endif
+#line 2041
 	tmZoneFiltered( TELEMETRY_LEVEL2, 25, TMZF_NONE, "IB UnlockActualSize" );
 
 	m_idxBuffer->Unlock( nActualSize, pActualData );
@@ -2398,9 +2208,7 @@ HRESULT	IDirect3DDevice9::Create( IDirect3DDevice9Params *params )
 	memset( m_streams, 0, sizeof(m_streams) );
 	memset( m_vtx_buffers, 0, sizeof( m_vtx_buffers ) );
 	memset( m_textures, 0, sizeof(m_textures) );
-#ifdef BYTEMATCH_RETAIL
 	memset( m_samplers, 0, sizeof(m_samplers) );
-#endif
 
 	m_indices.m_idxBuffer = NULL;
 
@@ -2531,11 +2339,6 @@ HRESULT	IDirect3DDevice9::Create( IDirect3DDevice9Params *params )
 		return (HRESULT)-1;
 	}
 
-#ifndef BYTEMATCH_RETAIL
-	// this next part really needs to be inside GLMContext.. or replaced with D3D style viewport setup calls.
-	m_ctx->GenDebugFontTex();
-#endif
-	
 	// blast the gl state mirror...
 	memset( &this->gl, 0, sizeof( this->gl ) );
 
@@ -2615,10 +2418,8 @@ IDirect3DDevice9::~IDirect3DDevice9()
 	if ( m_pFBOs )
 	{
 	ResetFBOMap();
-#ifdef BYTEMATCH_RETAIL
 	delete m_pFBOs;
 	m_pFBOs = NULL;
-#endif
 	}
 
 	GLMPRINTF(( "-D- IDirect3DDevice9::~IDirect3DDevice9 signpost" ));	// want to know when this is called, if ever
@@ -2829,27 +2630,6 @@ HRESULT IDirect3DDevice9::SetViewport(CONST D3DVIEWPORT9* pViewport)
 
 	return S_OK;
 }
-
-#ifndef BYTEMATCH_RETAIL
-HRESULT IDirect3DDevice9::GetViewport( D3DVIEWPORT9* pViewport )
-{
-	// 7LS - unfinished, used in scaleformuirenderimpl.cpp (only width and height required)
-	GL_BATCH_PERF_CALL_TIMER;
-	Assert( GetCurrentOwnerThreadId() == ThreadGetCurrentId() );
-	GLMPRINTF(("-X- IDirect3DDevice9::GetViewport " ));
-
-	pViewport->X = gl.m_ViewportBox.x;
-	pViewport->Width = gl.m_ViewportBox.width;
-
-	pViewport->Y = gl.m_ViewportBox.y;
-	pViewport->Height = gl.m_ViewportBox.height;	
-
-	pViewport->MinZ = gl.m_ViewportDepthRange.flNear;
-	pViewport->MaxZ = gl.m_ViewportDepthRange.flFar;
-
-	return S_OK;
-}
-#endif
 
 HRESULT IDirect3DDevice9::BeginScene()
 {
@@ -3218,11 +2998,7 @@ HRESULT IDirect3DDevice9::CreateRenderTarget(UINT Width,UINT Height,D3DFORMAT Fo
 		// FIXME no support for "MS quality" yet
 	}
 
-#ifdef BYTEMATCH_RETAIL
 	surf->m_tex			= m_ctx->NewTex( &rtkey, pDebugLabel );
-#else
-	surf->m_tex			= m_ctx->NewTex( &rtkey, 1, pDebugLabel );
-#endif
 	surf->m_face		= 0;
 	surf->m_mip			= 0;
 	
@@ -3383,9 +3159,8 @@ HRESULT IDirect3DDevice9::SetRenderTarget(DWORD RenderTargetIndex,IDirect3DSurfa
 {
 	GL_BATCH_PERF_CALL_TIMER;
 	GL_PUBLIC_ENTRYPOINT_CHECKS( this );
-#ifdef BYTEMATCH_RETAIL
 #line 3128
-#endif
+#line 3129
 	tmZone( TELEMETRY_LEVEL2, TMZF_NONE, "%s", __FUNCTION__ );
 	
 	Assert( RenderTargetIndex < 4 );
@@ -3522,11 +3297,7 @@ HRESULT IDirect3DDevice9::CreateOffscreenPlainSurface( UINT Width,UINT Height,D3
 	rtkey.m_texFormat	=	Format;
 	rtkey.m_texFlags	=	kGLMTexRenderable;
 
-#ifdef BYTEMATCH_RETAIL
 	surf->m_tex			=	m_ctx->NewTex( &rtkey, "offscreen plain surface" );
-#else
-	surf->m_tex			=	m_ctx->NewTex( &rtkey, 1, "offscreen plain surface" );
-#endif
 	surf->m_face		=	0;
 	surf->m_mip			=	0;
 	
@@ -3583,11 +3354,7 @@ HRESULT IDirect3DDevice9::CreateDepthStencilSurface(UINT Width,UINT Height,D3DFO
 		// FIXME no support for "MS quality" yet
 	}
 
-#ifdef BYTEMATCH_RETAIL
 	surf->m_tex				= m_ctx->NewTex( &depthkey, "depth-stencil surface" );
-#else
-	surf->m_tex				= m_ctx->NewTex( &depthkey, 1, "depth-stencil surface" );
-#endif
 	surf->m_face			= 0;
 	surf->m_mip				= 0;
 
@@ -3848,7 +3615,6 @@ static uint32 CentroidMaskFromName( bool bPixelShader, const char *pName )
 
 // This totally sucks, but this information can't be gleaned any
 // other way when translating from D3D to GL at this level
-#ifdef BYTEMATCH_RETAIL
 static int ShadowDepthSamplerMaskFromName( const char *pName )
 {
 	if ( !pName )
@@ -3902,91 +3668,6 @@ static int ShadowDepthSamplerMaskFromName( const char *pName )
 	// This shader doesn't have a shadow depth map sampler
 	return -1;
 }
-#else
-static int ShadowDepthSamplerMaskFromName( const char *pName )
-{
-	if ( !pName )
-		return 0;
-
-	if ( V_stristr( pName, "water_ps" ) )
-	{
-		return (1<<7);
-	}
-	else if ( V_stristr( pName, "skin_ps" ) )
-	{
-		return (1<<4);
-	}
-	else if ( V_stristr( pName, "infected_ps" ) )
-	{
-		return (1<<1);
-	}
-	else if ( V_stristr( pName, "phong_ps" ) )
-	{
-		return (1<<4) | (1<<15);
-	}
-	else if ( V_stristr( pName, "vertexlit_and_unlit_generic_bump_ps" ) )
-	{
-		return (1<<8) | (1<<15);
-	}
-	else if ( V_stristr( pName, "vertexlit_and_unlit_generic_ps" ) )
-	{
-		return (1<<8) | (1<<15);
-	}
-	else if ( V_stristr( pName, "eye_refract_ps" ) )
-	{
-		return (1<<6);
-	}
-	else if ( V_stristr( pName, "eyes_flashlight_ps" ) )
-	{
-		return (1<<4);
-	}
-	else if ( V_stristr( pName, "worldtwotextureblend_ps" ) ) 
-	{
-		return (1<<2);
-	}
-	else if ( V_stristr( pName, "teeth_flashlight_ps" ) ) 
-	{
-		return (1<<2);
-	}
-	else if ( V_stristr( pName, "flashlight_ps" ) ) // substring of above, make sure this comes last!!
-	{
-		return (1<<7);
-	}
-	else if ( V_stristr( pName, "lightmappedgeneric_ps" ) )
-	{
-		return (1<<15);
-	}
-#ifndef BYTEMATCH_RETAIL
-	else if ( V_stristr( pName, "deferred_global_light_ps" ) )
-	{
-		return (1<<14);
-	}
-	else if ( V_stristr( pName, "global_lit_simple_ps" ) )
-	{
-		return (1<<14);
-	}
-	else if ( V_stristr( pName, "lightshafts_ps" ) )
-	{
-		return (1<<1);
-	}
-	else if ( V_stristr( pName, "multiblend_combined_ps" ) )
-	{
-		return (1<<14);
-	}
-	else if ( V_stristr( pName, "multiblend_ps" ) )
-	{
-		return (1<<14);
-	}
-	else if ( V_stristr( pName, "customhero_ps" ) )
-	{
-		return (1<<14);
-	}
-#endif
-
-	// This shader doesn't have a shadow depth map sampler
-	return 0;
-}
-#endif
 
 #ifdef OSX
 
@@ -4008,13 +3689,9 @@ HRESULT IDirect3DDevice9::CreatePixelShader(CONST DWORD* pFunction,IDirect3DPixe
 	{
 		if ( *pCentroidMask != nCentroidMask )
 		{
-#ifdef BYTEMATCH_RETAIL
 			char buf[256];
 			V_snprintf( buf, sizeof( buf ), "IDirect3DDevice9::CreatePixelShader: shaderapi's centroid mask (0x%08X) differs from mask derived from shader name (0x%08X) for shader %s\n", *pCentroidMask, nCentroidMask, pDebugLabel );
 			Plat_DebugString( buf );
-#else
-			GLMDebugPrintf( "IDirect3DDevice9::CreatePixelShader: shaderapi's centroid mask (0x%08X) differs from mask derived from shader name (0x%08X) for shader %s\n", *pCentroidMask, nCentroidMask, pDebugLabel );
-#endif
 		}
 		// It would be great if we could use these centroid masks passed in from shaderapi - but unfortunately they're only available for pixel shaders, and we also need to compute matching masks for vertex shaders!
 		//nCentroidMask = *pCentroidMask;
@@ -4038,13 +3715,8 @@ HRESULT IDirect3DDevice9::CreatePixelShader(CONST DWORD* pFunction,IDirect3DPixe
 		// note the GLSL translator wants its own buffer
 		tempbuf.EnsureCapacity( maxTranslationSize );
 			
-#ifdef BYTEMATCH_RETAIL
 		uint glslPixelShaderOptions = D3DToGL_OptionUseEnvParams | D3DToGL_OptionGLSL | D3DToGL_OptionAllowStaticControlFlow;
-#else
-		uint glslPixelShaderOptions = D3DToGL_OptionUseEnvParams;// | D3DToGL_OptionAllowStaticControlFlow;
-#endif
 			
-
 		// Fake SRGB mode - needed on R500, probably indefinitely.
 		// Do this stuff if caps show m_needsFakeSRGB=true and the sRGBWrite state is true
 		// (but not if it's engine_post which is special)
@@ -4083,11 +3755,7 @@ HRESULT IDirect3DDevice9::CreatePixelShader(CONST DWORD* pFunction,IDirect3DPixe
 					
 			newprog->m_pixProgram = m_ctx->NewProgram( kGLMFragmentProgram, (char *)transbuf.Base(), pShaderName ? pShaderName : "?" ) ;
 			newprog->m_pixProgram->m_nCentroidMask = nCentroidMask;
-#ifdef BYTEMATCH_RETAIL
 			newprog->m_pixProgram->m_nShadowDepthSamplerMask = ( nShadowDepthSamplerMask != -1 ) ? ( 1 << nShadowDepthSamplerMask ) : 0;
-#else
-			newprog->m_pixProgram->m_nShadowDepthSamplerMask = nShadowDepthSamplerMask;
-#endif
 			
 			newprog->m_pixProgram->m_bTranslatedProgram = true;
 			newprog->m_pixProgram->m_maxVertexAttrs = 0;
@@ -4172,50 +3840,6 @@ HRESULT IDirect3DDevice9::CreatePixelShader(CONST DWORD* pFunction,IDirect3DPixe
 				}
 			}
 
-#ifndef BYTEMATCH_RETAIL
-			{
-				// find the fb outputs used by this shader/combo
-				const GLenum buffers[] = { GL_COLOR_ATTACHMENT0_EXT, GL_COLOR_ATTACHMENT1_EXT, GL_COLOR_ATTACHMENT2_EXT, GL_COLOR_ATTACHMENT3_EXT };
-
-				char *fragDataMaskPrefix = "//FRAGDATAMASK-";		
-
-				char *fragDataMaskStr = strstr( (char *)transbuf.Base(), fragDataMaskPrefix );
-				if ( fragDataMaskStr )
-				{
-					char *fragDataActualData = fragDataMaskStr + strlen( fragDataMaskPrefix );
-
-					int value = -1;
-					sscanf( fragDataActualData, "%04x", &value );
-
-					newprog->m_pixFragDataMask = value;
-					newprog->m_pixProgram->m_fragDataMask = value;
-
-					newprog->m_pixProgram->m_numDrawBuffers = 0;
-					for( int i = 0; i < 4; i++ )
-					{
-						if( newprog->m_pixProgram->m_fragDataMask & ( 1 << i ) )
-						{
-							newprog->m_pixProgram->m_drawBuffers[ newprog->m_pixProgram->m_numDrawBuffers ] = buffers[ i ];
-							newprog->m_pixProgram->m_numDrawBuffers++;
-						}
-					}
-
-					if( newprog->m_pixProgram->m_numDrawBuffers ==  0 )
-					{
-						Assert(!"couldn't find fragment output in pixel shader");
-						newprog->m_pixProgram->m_drawBuffers[ 0 ] = buffers[ 0 ];
-						newprog->m_pixProgram->m_numDrawBuffers = 1;
-					}
-				}
-				else
-				{
-					newprog->m_pixFragDataMask = 0;
-					newprog->m_pixProgram->m_fragDataMask = 0;
-				}
-
-			}
-#endif
-									
 			*ppShader = newprog;
 			
 			result = S_OK;
@@ -4280,9 +3904,6 @@ HRESULT IDirect3DDevice9::SetPixelShaderConstantB(UINT StartRegister,CONST BOOL*
 	GL_BATCH_PERF_CALL_TIMER;
 	GL_PUBLIC_ENTRYPOINT_CHECKS( this );
 	TOGL_NULL_DEVICE_CHECK;
-#ifndef BYTEMATCH_RETAIL
-	m_ctx->SetProgramParametersB( kGLMFragmentProgram, StartRegister, (int *)pConstantData, BoolCount );
-#endif
 	return S_OK;
 }
 
@@ -4330,11 +3951,7 @@ HRESULT IDirect3DDevice9::CreateVertexShader(CONST DWORD* pFunction, IDirect3DVe
 		// note the GLSL translator wants its own buffer
 		tempbuf.EnsureCapacity( maxTranslationSize );
 			
-#ifdef BYTEMATCH_RETAIL
 		uint glslVertexShaderOptions = D3DToGL_OptionUseEnvParams | D3DToGL_OptionDoFixupZ | D3DToGL_OptionDoFixupY | D3DToGL_OptionGLSL | D3DToGL_OptionAllowStaticControlFlow;
-#else
-		uint glslVertexShaderOptions = D3DToGL_OptionUseEnvParams | D3DToGL_OptionDoFixupZ | D3DToGL_OptionDoFixupY;
-#endif
 
 		if ( m_ctx->Caps().m_hasNativeClipVertexMode )
 		{
@@ -4555,19 +4172,6 @@ HRESULT IDirect3DDevice9::LinkShaderPair( IDirect3DVertexShader9* vs, IDirect3DP
 	return S_OK;
 }
 
-#ifndef BYTEMATCH_RETAIL
-HRESULT IDirect3DDevice9::ValidateShaderPair( IDirect3DVertexShader9* vs, IDirect3DPixelShader9* ps )
-{
-	GL_BATCH_PERF_CALL_TIMER;
-	// these are really GLSL "shaders" not "programs" but the old reference to "program" persists due to the assembler heritage
-	if (vs->m_vtxProgram && ps->m_pixProgram)
-	{
-		m_ctx->ValidateShaderPair( vs->m_vtxProgram, ps->m_pixProgram );
-	}
-	return S_OK;
-}
-#endif
-
 // callers need to ifdef POSIX this, because this method does not exist on real DX9
 // 
 HRESULT IDirect3DDevice9::QueryShaderPair( int index, GLMShaderPairInfo *infoOut )
@@ -4648,11 +4252,6 @@ HRESULT IDirect3DDevice9::CreateVertexDeclaration(CONST D3DVERTEXELEMENT9* pVert
 			// case D3DVSDT_UBYTE4:		
 			case D3DDECLTYPE_D3DCOLOR:
 			case D3DDECLTYPE_UBYTE4:
-#ifndef BYTEMATCH_RETAIL
-			case D3DDECLTYPE_UBYTE4N:
-#endif
-				
-#ifdef BYTEMATCH_RETAIL
 				if ( elem->m_dxdecl.Type == D3DDECLTYPE_UBYTE4 )
 				{
 					elem->m_gldecl.m_nCompCount = 4; elem->m_gldecl.m_datatype = GL_UNSIGNED_BYTE;
@@ -4663,33 +4262,13 @@ HRESULT IDirect3DDevice9::CreateVertexDeclaration(CONST D3DVERTEXELEMENT9* pVert
 				}
 
 				elem->m_gldecl.m_normalized = ( elem->m_dxdecl.Type == D3DDECLTYPE_D3DCOLOR );
-#else
-				// Force this path since we're on 10.6.2 and can't rely on EXT_vertex_array_bgra
-				if ( 1 )
-				{
-					// pass 4 UB's but we know this is out of order compared to D3DCOLOR data
-					elem->m_gldecl.m_nCompCount = 4; elem->m_gldecl.m_datatype = GL_UNSIGNED_BYTE;
-				}
-				else
-				{
-					// pass a GL BGRA color courtesy of http://www.opengl.org/registry/specs/ARB/vertex_array_bgra.txt
-					elem->m_gldecl.m_nCompCount = GL_BGRA; elem->m_gldecl.m_datatype = GL_UNSIGNED_BYTE;
-				}
-
-				elem->m_gldecl.m_normalized = ( (elem->m_dxdecl.Type == D3DDECLTYPE_D3DCOLOR) ||
-												(elem->m_dxdecl.Type == D3DDECLTYPE_UBYTE4N) );
-#endif
 				
 				bytes = 4;
 			break;
 			
 			case D3DDECLTYPE_SHORT2:
 				// pass 2 US's but we know this is out of order compared to D3DCOLOR data
-#ifdef BYTEMATCH_RETAIL
 				elem->m_gldecl.m_nCompCount = 2; elem->m_gldecl.m_datatype = GL_UNSIGNED_SHORT;
-#else
-				elem->m_gldecl.m_nCompCount = 2; elem->m_gldecl.m_datatype = GL_SHORT;
-#endif
 
 				elem->m_gldecl.m_normalized = 0;
 				bytes = 4;
@@ -5521,9 +5100,8 @@ HRESULT IDirect3DDevice9::DrawPrimitiveUP(D3DPRIMITIVETYPE PrimitiveType,UINT Pr
 
 HRESULT IDirect3DDevice9::DrawIndexedPrimitive( D3DPRIMITIVETYPE Type, INT BaseVertexIndex, UINT MinVertexIndex, UINT NumVertices, UINT startIndex, UINT primCount )
 {
-#ifdef BYTEMATCH_RETAIL
 #line 5027
-#endif
+#line 5028
 	tmZone( TELEMETRY_LEVEL2, TMZF_NONE, "%s", __FUNCTION__ );
 	Assert( m_ctx->m_nCurOwnerThreadId == ThreadGetCurrentId() );
 		
@@ -6090,18 +5668,14 @@ void IDirect3DDevice9::SetGammaRamp(UINT iSwapChain,DWORD Flags,CONST D3DGAMMARA
 
 void TOGLMETHODCALLTYPE IDirect3DDevice9::SaveGLState()
 {
-#ifdef BYTEMATCH_RETAIL
 	gGL->glPushAttrib( GL_ALL_ATTRIB_BITS );
 	gGL->glPushClientAttrib( GL_CLIENT_ALL_ATTRIB_BITS );
-#endif
 }
 
 void TOGLMETHODCALLTYPE IDirect3DDevice9::RestoreGLState()
 {
-#ifdef BYTEMATCH_RETAIL
 	gGL->glPopClientAttrib();
 	gGL->glPopAttrib();
-#endif
 	m_ctx->ForceFlushStates();
 
 	m_bFBODirty = true;
@@ -6557,9 +6131,7 @@ HRESULT IDirect3DDevice9::SetSamplerStateNonInline( DWORD Sampler, D3DSAMPLERSTA
 		m_ctx->SetSamplerMaxAnisotropy( Sampler, Value);
 		break;
 	case D3DSAMP_SRGBTEXTURE: 
-#ifdef BYTEMATCH_RETAIL
 		m_samplers[ Sampler ].m_srgb = Value;
-#endif
 		m_ctx->SetSamplerSRGBTexture(Sampler, Value);
 		break;
 	case D3DSAMP_SHADOWFILTER: 
@@ -6572,7 +6144,6 @@ HRESULT IDirect3DDevice9::SetSamplerStateNonInline( DWORD Sampler, D3DSAMPLERSTA
 	return S_OK;
 }
 
-#ifdef BYTEMATCH_RETAIL
 void IDirect3DDevice9::SetSamplerStatesNonInline(
 	DWORD Sampler, DWORD AddressU, DWORD AddressV, DWORD AddressW,
 	DWORD MinFilter, DWORD MagFilter, DWORD MipFilter )
@@ -6586,22 +6157,6 @@ void IDirect3DDevice9::SetSamplerStatesNonInline(
 
 	m_ctx->SetSamplerStates( Sampler, AddressU, AddressV, AddressW, MinFilter, MagFilter, MipFilter );
 }
-#else
-void IDirect3DDevice9::SetSamplerStatesNonInline(
-	DWORD Sampler, DWORD AddressU, DWORD AddressV, DWORD AddressW,
-	DWORD MinFilter, DWORD MagFilter, DWORD MipFilter, 
-	DWORD MinLod, float LodBias)
-{
-	GL_BATCH_PERF_CALL_TIMER;
-	GL_PUBLIC_ENTRYPOINT_CHECKS( this );
-		
-	Assert( Sampler < GLM_SAMPLER_COUNT);
-
-	m_ctx->SetSamplerDirty( Sampler );
-
-	m_ctx->SetSamplerStates( Sampler, AddressU, AddressV, AddressW, MinFilter, MagFilter, MipFilter, MinLod, LodBias );
-}
-#endif
 
 HRESULT IDirect3DDevice9::SetTextureNonInline(DWORD Stage,IDirect3DBaseTexture9* pTexture)
 {
@@ -6612,405 +6167,6 @@ HRESULT IDirect3DDevice9::SetTextureNonInline(DWORD Stage,IDirect3DBaseTexture9*
 	m_ctx->SetSamplerTex( Stage, pTexture ? pTexture->m_tex : NULL );
 	return S_OK;
 }
-
-#ifndef BYTEMATCH_RETAIL
-// ------------------------------------------------------------------------------------------------------------------------------ //
-
-void* ID3DXBuffer::GetBufferPointer()
-{
-	GL_BATCH_PERF_CALL_TIMER;
-	DXABSTRACT_BREAK_ON_ERROR();
-	return NULL;
-}
-
-DWORD ID3DXBuffer::GetBufferSize()
-{
-	GL_BATCH_PERF_CALL_TIMER;
-	DXABSTRACT_BREAK_ON_ERROR();
-	return 0;
-}
-
-
-
-#ifndef _MSC_VER
-#pragma mark ----- More D3DX stuff
-#endif
-
-// ------------------------------------------------------------------------------------------------------------------------------ //
-// D3DX stuff.
-// ------------------------------------------------------------------------------------------------------------------------------ //
-
-// matrix stack...
-
-HRESULT D3DXCreateMatrixStack( DWORD Flags, LPD3DXMATRIXSTACK* ppStack)
-{
-	
-	*ppStack = new ID3DXMatrixStack;
-	
-	(*ppStack)->Create();
-	
-	return S_OK;
-}
-
-ID3DXMatrixStack::ID3DXMatrixStack( void )
-{
-	m_refcount[0] = 1;
-	m_refcount[1] = 0;
-};
-		
-void ID3DXMatrixStack::AddRef( int which, char *comment )
-{
-	Assert( which >= 0 );
-	Assert( which < 2 );
-	m_refcount[which]++;
-};
-		
-ULONG ID3DXMatrixStack::Release( int which, char *comment )
-{
-	Assert( which >= 0 );
-	Assert( which < 2 );
-			
-	bool deleting = false;
-			
-	m_refcount[which]--;
-	if ( (!m_refcount[0]) && (!m_refcount[1]) )
-	{
-		deleting = true;
-	}
-			
-	if (deleting)
-	{
-		if (m_mark)
-		{
-			GLMPRINTF((""))	;		// place to hang a breakpoint
-		}
-		delete this;
-		return 0;
-	}
-	else
-	{
-		return m_refcount[0];
-	}
-};
-
-
-HRESULT	ID3DXMatrixStack::Create()
-{
-	m_stack.EnsureCapacity( 16 );	// 1KB ish
-	m_stack.AddToTail();
-	m_stackTop = 0;				// top of stack is at index 0 currently
-	m_mark = false;
-
-	LoadIdentity();
-	
-	return S_OK;
-}
-
-D3DXMATRIX* ID3DXMatrixStack::GetTop()
-{
-	return (D3DXMATRIX*)&m_stack[ m_stackTop ];
-}
-
-void ID3DXMatrixStack::Push()
-{
-	D3DMATRIX temp = m_stack[ m_stackTop ];
-	m_stack.AddToTail( temp );
-	m_stackTop ++;
-}
-
-void ID3DXMatrixStack::Pop()
-{
-	int elem = m_stackTop--;
-	m_stack.Remove( elem );
-}
-
-void ID3DXMatrixStack::LoadIdentity()
-{
-	D3DXMATRIX *mat = GetTop();
-
-	D3DXMatrixIdentity( mat );
-}
-
-void ID3DXMatrixStack::LoadMatrix( const D3DXMATRIX *pMat )
-{
-	*(GetTop()) = *pMat;
-}
-
-
-void ID3DXMatrixStack::MultMatrix( const D3DXMATRIX *pMat )
-{
-
-	// http://msdn.microsoft.com/en-us/library/bb174057(VS.85).aspx
-	//	This method right-multiplies the given matrix to the current matrix
-	//	(transformation is about the current world origin).
-	//		m_pstack[m_currentPos] = m_pstack[m_currentPos] * (*pMat);
-	//	This method does not add an item to the stack, it replaces the current
-	//  matrix with the product of the current matrix and the given matrix.
-
-
-	DXABSTRACT_BREAK_ON_ERROR();
-}
-
-void ID3DXMatrixStack::MultMatrixLocal( const D3DXMATRIX *pMat )
-{
-	//	http://msdn.microsoft.com/en-us/library/bb174058(VS.85).aspx
-	//	This method left-multiplies the given matrix to the current matrix
-	//	(transformation is about the local origin of the object).
-	//		m_pstack[m_currentPos] = (*pMat) * m_pstack[m_currentPos];
-	//	This method does not add an item to the stack, it replaces the current
-	//	matrix with the product of the given matrix and the current matrix.
-
-
-	DXABSTRACT_BREAK_ON_ERROR();
-}
-
-HRESULT ID3DXMatrixStack::ScaleLocal(FLOAT x, FLOAT y, FLOAT z)
-{
-	//	http://msdn.microsoft.com/en-us/library/bb174066(VS.85).aspx
-	//	Scale the current matrix about the object origin.
-	//	This method left-multiplies the current matrix with the computed
-	//	scale matrix. The transformation is about the local origin of the object.
-	//
-	//	D3DXMATRIX tmp;
-	//	D3DXMatrixScaling(&tmp, x, y, z);
-	//	m_stack[m_currentPos] = tmp * m_stack[m_currentPos];
-
-	DXABSTRACT_BREAK_ON_ERROR();
-	return S_OK;
-}
-
-
-HRESULT ID3DXMatrixStack::RotateAxisLocal(CONST D3DXVECTOR3* pV, FLOAT Angle)
-{
-	//	http://msdn.microsoft.com/en-us/library/bb174062(VS.85).aspx
-	//	Left multiply the current matrix with the computed rotation
-	//	matrix, counterclockwise about the given axis with the given angle.
-	//	(rotation is about the local origin of the object)
-
-	//	D3DXMATRIX tmp;
-	//	D3DXMatrixRotationAxis( &tmp, pV, angle );
-	//	m_stack[m_currentPos] = tmp * m_stack[m_currentPos];
-	//	Because the rotation is left-multiplied to the matrix stack, the rotation
-	//	is relative to the object's local coordinate space.
-	
-	DXABSTRACT_BREAK_ON_ERROR();
-	return S_OK;
-}
-
-HRESULT ID3DXMatrixStack::TranslateLocal(FLOAT x, FLOAT y, FLOAT z)
-{
-	//	http://msdn.microsoft.com/en-us/library/bb174068(VS.85).aspx
-	//	Left multiply the current matrix with the computed translation
-	//	matrix. (transformation is about the local origin of the object)
-
-	//	D3DXMATRIX tmp;
-	//	D3DXMatrixTranslation( &tmp, x, y, z );
-	//	m_stack[m_currentPos] = tmp * m_stack[m_currentPos];
-
-	DXABSTRACT_BREAK_ON_ERROR();
-	return S_OK;
-}
-
-
-
-
-const char* D3DXGetPixelShaderProfile( IDirect3DDevice9 *pDevice )
-{
-	DXABSTRACT_BREAK_ON_ERROR();
-	return "";
-}
-
-#ifdef _MSC_VER
-#pragma warning (push)
-#pragma warning (disable:4701) // potentially uninitialized local variable 'temp' used
-#endif
-D3DXMATRIX* D3DXMatrixMultiply( D3DXMATRIX *pOut, CONST D3DXMATRIX *pM1, CONST D3DXMATRIX *pM2 )
-{
-	D3DXMATRIX temp;
-	
-	for( int i=0; i<4; i++)
-	{
-		for( int j=0; j<4; j++)
-		{
-			temp.m[i][j]	=	(pM1->m[ i ][ 0 ] * pM2->m[ 0 ][ j ])
-							+	(pM1->m[ i ][ 1 ] * pM2->m[ 1 ][ j ])
-							+	(pM1->m[ i ][ 2 ] * pM2->m[ 2 ][ j ])
-							+	(pM1->m[ i ][ 3 ] * pM2->m[ 3 ][ j ]);
-		}
-	}
-	*pOut = temp;
-	return pOut;
-}
-#ifdef _MSC_VER
-#pragma warning(pop)
-#endif
-
-// Transform a 3D vector by a given matrix, projecting the result back into w = 1
-// http://msdn.microsoft.com/en-us/library/ee417622(VS.85).aspx
-D3DXVECTOR3* D3DXVec3TransformCoord(D3DXVECTOR3 *pOut, CONST D3DXVECTOR3 *pV, CONST D3DXMATRIX *pM)
-{
-	D3DXVECTOR3 vOut;
-
-	float norm = (pM->m[0][3] * pV->x) + (pM->m[1][3] * pV->y) + (pM->m[2][3] *pV->z) + pM->m[3][3];
-	if ( norm )
-	{
-		float norm_inv = 1.0f / norm;
-		vOut.x = (pM->m[0][0] * pV->x + pM->m[1][0] * pV->y + pM->m[2][0] * pV->z + pM->m[3][0]) * norm_inv;
-		vOut.y = (pM->m[0][1] * pV->x + pM->m[1][1] * pV->y + pM->m[2][1] * pV->z + pM->m[3][1]) * norm_inv;
-		vOut.z = (pM->m[0][2] * pV->x + pM->m[1][2] * pV->y + pM->m[2][2] * pV->z + pM->m[3][2]) * norm_inv;
-	}
-	else
-	{
-		vOut.x = vOut.y = vOut.z = 0.0f;
-	}
-
-	*pOut = vOut;
-
-	return pOut;
-}
-
-
-void D3DXMatrixIdentity( D3DXMATRIX *mat )
-{
-	for( int i=0; i<4; i++)
-	{
-		for( int j=0; j<4; j++)
-		{
-			mat->m[i][j] = (i==j) ? 1.0f : 0.0f;	// 1's on the diagonal.
-		}
-	}
-}
-
-D3DXMATRIX* D3DXMatrixTranslation( D3DXMATRIX *pOut, FLOAT x, FLOAT y, FLOAT z )
-{
-	D3DXMatrixIdentity( pOut );
-	pOut->m[3][0] = x;
-	pOut->m[3][1] = y;
-	pOut->m[3][2] = z;
-	return pOut;
-}
-
-D3DXMATRIX* D3DXMatrixInverse( D3DXMATRIX *pOut, FLOAT *pDeterminant, CONST D3DXMATRIX *pM )
-{
-	Assert( sizeof( D3DXMATRIX ) == (16 * sizeof(float) ) );
-	Assert( sizeof( VMatrix ) == (16 * sizeof(float) ) );
-	Assert( pDeterminant == NULL );	// homey don't play that
-
-	VMatrix *origM = (VMatrix*)pM;
-	VMatrix *destM = (VMatrix*)pOut;
-
-	bool success = MatrixInverseGeneral( *origM, *destM ); (void)success;
-	Assert( success );
-
-	return pOut;
-}
-
-
-D3DXMATRIX* D3DXMatrixTranspose( D3DXMATRIX *pOut, CONST D3DXMATRIX *pM )
-{
-	if (pOut != pM)
-	{
-		for( int i=0; i<4; i++)
-		{
-			for( int j=0; j<4; j++)
-			{
-				pOut->m[i][j] = pM->m[j][i];
-			}
-		}
-	}
-	else
-	{
-		D3DXMATRIX temp = *pM;
-		D3DXMatrixTranspose( pOut, &temp );
-	}
-
-	return NULL;
-}
-
-
-D3DXPLANE* D3DXPlaneNormalize( D3DXPLANE *pOut, CONST D3DXPLANE *pP)
-{
-	// not very different from normalizing a vector.
-	// figure out the square root of the sum-of-squares of the x,y,z components
-	// make sure that's non zero
-	// then divide all four components by that value
-	// or return some dummy plane like 0,0,1,0 if it fails
-	
-	float	len = sqrt( (pP->a * pP->a) + (pP->b * pP->b) + (pP->c * pP->c) );
-	if (len > 1e-10)	//FIXME need a real epsilon here ?
-	{
-		pOut->a = pP->a / len;		pOut->b = pP->b / len;		pOut->c = pP->c / len;		pOut->d = pP->d / len;
-	}
-	else
-	{
-		pOut->a = 0.0f;				pOut->b = 0.0f;				pOut->c = 1.0f;				pOut->d = 0.0f;
-	}
-	return pOut;
-}
-
-
-D3DXVECTOR4* D3DXVec4Transform( D3DXVECTOR4 *pOut, CONST D3DXVECTOR4 *pV, CONST D3DXMATRIX *pM )
-{
-	VMatrix *mat = (VMatrix*)pM;
-	Vector4D *vIn = (Vector4D*)pV;
-	Vector4D *vOut = (Vector4D*)pOut;
-
-	Vector4DMultiplyTranspose( *mat, *vIn, *vOut );
-
-	return pOut;
-}
-
-
-
-D3DXVECTOR4* D3DXVec4Normalize( D3DXVECTOR4 *pOut, CONST D3DXVECTOR4 *pV )
-{
-	Vector4D *vIn = (Vector4D*) pV;
-	Vector4D *vOut = (Vector4D*) pOut;
-
-	*vOut = *vIn;
-	Vector4DNormalize( *vOut );
-	
-	return pOut;
-}
-
-
-D3DXMATRIX* D3DXMatrixOrthoOffCenterRH( D3DXMATRIX *pOut, FLOAT l, FLOAT r, FLOAT b, FLOAT t, FLOAT zn,FLOAT zf )
-{
-	DXABSTRACT_BREAK_ON_ERROR();
-	return NULL;
-}
-
-
-D3DXMATRIX* D3DXMatrixPerspectiveRH( D3DXMATRIX *pOut, FLOAT w, FLOAT h, FLOAT zn, FLOAT zf )
-{
-	DXABSTRACT_BREAK_ON_ERROR();
-	return NULL;
-}
-
-
-D3DXMATRIX* D3DXMatrixPerspectiveOffCenterRH( D3DXMATRIX *pOut, FLOAT l, FLOAT r, FLOAT b, FLOAT t, FLOAT zn, FLOAT zf )
-{
-	DXABSTRACT_BREAK_ON_ERROR();
-	return NULL;
-}
-
-
-D3DXPLANE* D3DXPlaneTransform( D3DXPLANE *pOut, CONST D3DXPLANE *pP, CONST D3DXMATRIX *pM )
-{
-	float *out = &pOut->a;
-
-	// dot dot dot
-	for( int x=0; x<4; x++ )
-	{
-		out[x] =	(pM->m[0][x] * pP->a)
-				+	(pM->m[1][x] * pP->b)
-				+	(pM->m[2][x] * pP->c)
-				+	(pM->m[3][x] * pP->d);
-	}
-	
-	return pOut;
-}
-#endif // !BYTEMATCH_RETAIL
 
 // ------------------------------------------------------------------------------------------------------------------------------ //
 
@@ -7026,47 +6182,5 @@ IDirect3D9 *Direct3DCreate9(UINT SDKVersion)
 void D3DPERF_SetOptions( DWORD dwOptions )
 {
 }
-
-#ifndef BYTEMATCH_RETAIL
-HRESULT D3DXCompileShader(
-        LPCSTR                          pSrcData,
-        UINT                            SrcDataLen,
-        CONST D3DXMACRO*                pDefines,
-        LPD3DXINCLUDE                   pInclude,
-        LPCSTR                          pFunctionName,
-        LPCSTR                          pProfile,
-        DWORD                           Flags,
-        LPD3DXBUFFER*                   ppShader,
-        LPD3DXBUFFER*                   ppErrorMsgs,
-        LPD3DXCONSTANTTABLE*            ppConstantTable)
-{
-	DXABSTRACT_BREAK_ON_ERROR();	// is anyone calling this ?
-	return S_OK;
-}
-
-#if defined(DX_TO_GL_ABSTRACTION)
-void toglGetClientRect( void *hWnd, RECT *destRect )
-{
-	// the only useful answer this call can offer, is the size of the canvas.
-	// actually getting the window bounds is not useful.
-	// so, see if a D3D device is up and running, and if so,
-	// dig in and find out its backbuffer size and use that.
-
-	uint width, height;	
-	g_pLauncherMgr->RenderedSize( width, height, false );	// false = get them, don't set them
-	Assert( width!=0 && height!=0 );
-
-	destRect->left = 0;
-	destRect->top = 0;
-	destRect->right = width;
-	destRect->bottom = height;		
-	
-	//GLMPRINTF(( "-D- GetClientRect returning rect of (0,0, %d,%d)",width,height ));
-	
-	return;	
-}
-
-#endif
-#endif // !BYTEMATCH_RETAIL
 
 #endif

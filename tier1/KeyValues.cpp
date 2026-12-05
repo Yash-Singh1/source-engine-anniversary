@@ -1866,29 +1866,6 @@ KeyValues *KeyValues::MakeCopy( void ) const
 	return newKeyValue;
 }
 
-
-#ifndef BYTEMATCH_RETAIL
-//-----------------------------------------------------------------------------
-// Purpose: 
-//-----------------------------------------------------------------------------
-KeyValues *KeyValues::MakeCopy( bool copySiblings ) const
-{
-	KeyValues* rootDest = MakeCopy();
-	if ( !copySiblings )
-		return rootDest;
-
-	const KeyValues* curSrc = GetNextKey();
-	KeyValues* curDest = rootDest;
-	while (curSrc) {
-		curDest->SetNextKey( curSrc->MakeCopy() );
-		curDest = curDest->GetNextKey();
-		curSrc = curSrc->GetNextKey();
-	}
-
-	return rootDest;
-}
-
-#endif
 #line 1890
 //-----------------------------------------------------------------------------
 // Purpose: Check if a keyName has no value assigned to it.
@@ -2168,20 +2145,11 @@ bool EvaluateConditional( const char *str )
 	if ( Q_stristr( str, "$WINDOWS" ) )
 		return IsWindows() ^ bNot;
 	
-#ifdef BYTEMATCH_RETAIL
 	if ( Q_stristr( str, "$OSX" ) )
 		return IsOSX() ^ bNot;
 	
 	if ( Q_stristr( str, "$LINUX" ) )
 		return IsLinux() ^ bNot;
-#else
-	// This port uses the Linux resource variants on macOS and the BSDs.
-	if ( Q_stristr( str, "$OSX" ) )
-		return bNot;
-
-	if ( Q_stristr( str, "$LINUX" ) )
-		return ( IsLinux() || IsBSD() || IsOSX() ) ^ bNot;
-#endif
 
 	if ( Q_stristr( str, "$POSIX" ) )
 		return IsPosix() ^ bNot;

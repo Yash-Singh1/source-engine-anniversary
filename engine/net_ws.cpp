@@ -13,9 +13,6 @@
 #include "net_ws_headers.h"
 #include "net_ws_queued_packet_sender.h"
 #include "fmtstr.h"
-#ifndef BYTEMATCH_RETAIL
-#include "master.h"
-#endif
 #line 16
 
 // memdbgon must be the last include file in a .cpp file!!!
@@ -154,11 +151,7 @@ typedef struct
 
 // For metering out splitpackets, don't do them too fast as remote UDP socket will drop some payloads causing them to always fail to be reconstituted
 // This problem is largely solved by increasing the buffer sizes for UDP sockets on Windows
-#ifdef BYTEMATCH_RETAIL
 #define SPLITPACKET_MAX_DATA_BYTES_PER_SECOND "15000"
-#else
-#define SPLITPACKET_MAX_DATA_BYTES_PER_SECOND V_STRINGIFY(DEFAULT_RATE)
-#endif
 #line 154
 
 static ConVar sv_maxroutable
@@ -599,16 +592,6 @@ int NET_OpenSocket ( const char *net_interface, int& port, int protocol )
 		return 0;
 	}
 
-#ifndef BYTEMATCH_RETAIL
-	opt = net_udp_rcvbuf.GetInt(); // set UDP send buffer size
-	VCR_NONPLAYBACKFN( setsockopt(newsocket, SOL_SOCKET, SO_SNDBUF, (char *)&opt, sizeof(opt)), ret, "setsockopt" );
-	if (ret == -1)
-	{
-		NET_GetLastError();		
-		Msg ("WARNING: NET_OpenSocket: setsockopt SO_SNDBUF: %s\n", NET_ErrorString(net_error));
-		return 0;
-	}
-#endif
 #line 601
 
 
@@ -697,11 +680,7 @@ int NET_OpenSocket ( const char *net_interface, int& port, int protocol )
 		if ( bStrictBind )
 		{
 			// The server op wants to exit if the desired port was not avialable.
-#ifdef BYTEMATCH_RETAIL
 			Sys_Exit( "ERROR: Port %i was unavailable - quitting due to \"-strictportbind\" command-line flag!\n", port - port_offset, port );
-#else
-			Sys_Exit( "ERROR: Port %i was unavailable - quitting due to \"-strictportbind\" command-line flag!\n", port - port_offset );
-#endif
 #line 689
 		}
 		else
@@ -1228,10 +1207,6 @@ static char const *DescribeSocket( int sock )
 		return "mat";
 	case NS_SYSTEMLINK:
 		return "lnk";
-#if defined( LINUX ) && !defined( BYTEMATCH_RETAIL )
-	case NS_SVLAN:
-		return "lan";
-#endif
 	}
 
 	return "??";
@@ -1269,7 +1244,6 @@ bool NET_GetLong( const int sock, netpacket_t *packet )
 	if ( nSplitSizeMinusHeader < MIN_SPLIT_SIZE ||
 		 nSplitSizeMinusHeader > MAX_SPLIT_SIZE )
 	{
-#ifdef BYTEMATCH_RETAIL
 		Msg( "NET_GetLong:  Split packet from %s with invalid split size (number %i/ count %i) where size %i is out of valid range [%d - %d ]\n", 
 			packet->from.ToString(), 
 			packetNumber, 
@@ -1277,15 +1251,6 @@ bool NET_GetLong( const int sock, netpacket_t *packet )
 			nSplitSizeMinusHeader,
 			MIN_SPLIT_SIZE,
 			MAX_SPLIT_SIZE );
-#else
-		Msg( "NET_GetLong:  Split packet from %s with invalid split size (number %i/ count %i) where size %i is out of valid range [%llu - %llu]\n", 
-			packet->from.ToString(), 
-			packetNumber, 
-			packetCount, 
-			nSplitSizeMinusHeader,
-			(uint64)MIN_SPLIT_SIZE,
-			(uint64)MAX_SPLIT_SIZE );
-#endif
 #line 1262
 		return false;
 	}
@@ -1293,19 +1258,11 @@ bool NET_GetLong( const int sock, netpacket_t *packet )
 	if ( packetNumber >= MAX_SPLITPACKET_SPLITS ||
 		 packetCount > MAX_SPLITPACKET_SPLITS )
 	{
-#ifdef BYTEMATCH_RETAIL
 		Msg( "NET_GetLong:  Split packet from %s with too many split parts (number %i/ count %i) where %i is max count allowed\n", 
 			packet->from.ToString(), 
 			packetNumber, 
 			packetCount, 
 			MAX_SPLITPACKET_SPLITS );
-#else
-		Msg( "NET_GetLong:  Split packet from %s with too many split parts (number %i/ count %i) where %llu is max count allowed\n", 
-			packet->from.ToString(), 
-			packetNumber, 
-			packetCount, 
-			(uint64)MAX_SPLITPACKET_SPLITS );
-#endif
 #line 1273
 		return false;
 	}
@@ -1355,7 +1312,6 @@ bool NET_GetLong( const int sock, netpacket_t *packet )
 
 		if ( net_showsplits.GetInt() && net_showsplits.GetInt() != 3 )
 		{
-#ifdef BYTEMATCH_RETAIL
 			Msg( "<-- [%s] Split packet %4i/%4i seq %5i size %4i mtu %4i from %s\n", 
 				DescribeSocket( sock ),
 				packetNumber + 1, 
@@ -1364,16 +1320,6 @@ bool NET_GetLong( const int sock, netpacket_t *packet )
 				size, 
 				nSplitSizeMinusHeader + sizeof( SPLITPACKET ), 
 				packet->from.ToString() );
-#else
-			Msg( "<-- [%s] Split packet %4i/%4i seq %5i size %4i mtu %4llu from %s\n", 
-				DescribeSocket( sock ),
-				packetNumber + 1, 
-				packetCount, 
-				sequenceNumber,
-				size, 
-				(uint64)(nSplitSizeMinusHeader + sizeof( SPLITPACKET )), 
-				packet->from.ToString() );
-#endif
 #line 1329
 		}
 	}
@@ -1438,11 +1384,7 @@ bool NET_GetLoopPacket ( netpacket_t * packet )
 
 	if ( loop->data != loop->defbuffer )
 	{
-#ifdef BYTEMATCH_RETAIL
 		delete loop->data;
-#else
-		delete[] loop->data;
-#endif
 #line 1393
 		loop->data = loop->defbuffer;
 	}
@@ -1699,11 +1641,7 @@ netpacket_t *NET_GetPacket (int sock, byte *scratch )
 	// Check loopback first
 	if ( !NET_GetLoopPacket( &inpacket ) )
 	{
-#ifdef BYTEMATCH_RETAIL
 		if ( !NET_IsMultiplayer() )
-#else
-		if ( !NET_IsMultiplayer() && sock != NS_CLIENT )
-#endif
 #line 1634
 		{
 			return NULL;
@@ -2412,11 +2350,7 @@ int NET_SendPacket ( INetChannel *chan, int sock,  const netadr_t &to, const uns
 		Msg("UDP -> %s: sz=%i OOB '%c'\n", to.ToString(), length, data[4] );
 	}
 
-#ifdef BYTEMATCH_RETAIL
 	if ( !NET_IsMultiplayer() || to.type == NA_LOOPBACK || ( to.IsLocalhost() && !net_usesocketsforloopback.GetBool() ) )
-#else
-	if ( (!NET_IsMultiplayer() && sock != NS_CLIENT) || to.type == NA_LOOPBACK || ( to.IsLocalhost() && !net_usesocketsforloopback.GetBool() ) )
-#endif
 #line 2338
 	{
 		Assert( !pVoicePayload );
@@ -2661,12 +2595,7 @@ enum
 	OSOCKET_FLAG_FAIL        = 0x00000002, // Call Sys_exit on error.
 };
 
-#ifdef BYTEMATCH_RETAIL
 static void OpenSocketInternal( int nModule, int nSetPort, int nDefaultPort, const char *pName, int nProtocol, bool bTryAny )
-#else
-static bool OpenSocketInternal( int nModule, int nSetPort, int nDefaultPort, const char *pName, int nProtocol, bool bTryAny,
-								int flags = ( OSOCKET_FLAG_USE_IPNAME | OSOCKET_FLAG_FAIL ) )
-#endif
 #line 2583
 {
 	int port = nSetPort ? nSetPort : nDefaultPort;
@@ -2683,46 +2612,24 @@ static bool OpenSocketInternal( int nModule, int nSetPort, int nDefaultPort, con
 	else
 	{
 		Sys_Error( "Unrecognized protocol type %d", nProtocol );
-#ifdef BYTEMATCH_RETAIL
 		return;
-#else
-		return false;
-#endif
 	}
 
 	if ( !net_sockets[nModule].nPort )
 	{
-#ifdef BYTEMATCH_RETAIL
 		*handle = NET_OpenSocket ( ipname.GetString(), port, nProtocol );
 		if ( !*handle && bTryAny )
 		{
 			port = PORT_ANY;	// try again with PORT_ANY
 			*handle = NET_OpenSocket ( ipname.GetString(), port, nProtocol );
 		}
-#else
-		const char *netinterface = ( flags & OSOCKET_FLAG_USE_IPNAME ) ? ipname.GetString() : NULL;
-
-		*handle = NET_OpenSocket (netinterface, port, nProtocol );
-		if ( !*handle && bTryAny )
-		{
-			port = PORT_ANY;	// try again with PORT_ANY
-			*handle = NET_OpenSocket ( netinterface, port, nProtocol );
-		}
-#endif
 #line 2611
 
 		if ( !*handle )
 		{
-#ifndef BYTEMATCH_RETAIL
-			if ( flags & OSOCKET_FLAG_FAIL )
-#endif
 #line 2615
 				Sys_Exit( "Couldn't allocate any %s IP port", pName );
-#ifdef BYTEMATCH_RETAIL
 			return;
-#else
-			return false;
-#endif
 		}
 
 		net_sockets[nModule].nPort = port;
@@ -2730,16 +2637,9 @@ static bool OpenSocketInternal( int nModule, int nSetPort, int nDefaultPort, con
 	else
 	{
 		Msg( "WARNING: NET_OpenSockets: %s port %i already open.\n", pName, net_sockets[nModule].nPort );
-#ifdef BYTEMATCH_RETAIL
 		return;
-#else
-		return false;
-#endif
 	}
 
-#ifndef BYTEMATCH_RETAIL
-	return ( net_sockets[nModule].nPort != 0 );
-#endif
 #line 2630
 }
 
@@ -2767,55 +2667,6 @@ void NET_OpenSockets (void)
 		OpenSocketInternal( NS_SYSTEMLINK, systemlinkport.GetInt(), PORT_SYSTEMLINK, "systemlink", IPPROTO_UDP, false );
 	}
 
-#if defined( LINUX ) && !defined( BYTEMATCH_RETAIL )
-	// On Linux, if you bind to a specific address then you will NOT receive broadcast messages.
-	// This means that if you do a +ip X.X.X.X, your game will not show up on the LAN server browser page.
-	// To workaround this, if the user has specified sv_lan and an IP address, we open an INADDR_ANY port.
-	// See http://developerweb.net/viewtopic.php?id=5722 for more information.
-	extern ConVar sv_lan;
-	if ( sv_lan.GetBool() )
-	{
-		const char *net_interface = ipname.GetString();
-		// If net_interface was specified and it's not localhost...
-		if ( net_interface[ 0 ] && ( Q_strcmp( net_interface, "localhost" ) != 0 ) )
-		{
-			// From clientdll/matchmaking/ServerList.cpp, the ports queried are:
-			//   27015 - 27020, 26900 - 26905
-			//   4242: RDKF, 27215: Lost Planet
-			static int s_ports[] =
-			{
-				26900, 26901, 26902, 26903, 26904, 26905,
-				27015, 27016, 27017, 27018, 27019, 27020
-			};
-
-			for ( size_t iport = 0; iport < ARRAYSIZE( s_ports ); iport++ )
-			{
-				bool bPortUsed = false;
-				for ( int i = NS_CLIENT; i < NS_SVLAN; i++ )
-				{
-					// Move along if this port is already used.
-					if ( net_sockets[ i ].nPort == s_ports[ iport ] )
-					{
-						bPortUsed = true;
-						break;
-					}
-				}
-
-				if ( !bPortUsed )
-				{
-					// Try to open the socket and break if we succeeded.
-					if ( OpenSocketInternal( NS_SVLAN, s_ports[ iport ], PORT_SERVER, "lan", nProtocol, false, 0 ) )
-						break;
-				}
-			}
-
-			if ( net_sockets[ NS_SVLAN ].nPort )
-				Msg( "Opened sv_lan port %d\n", net_sockets[ NS_SVLAN ].nPort );
-			else
-				Warning( "%s, Failed to open sv_lan port.\n", __FUNCTION__ );
-		}
-	}
-#endif // LINUX
 }
 
 int NET_AddExtraSocket( int port )
@@ -3087,9 +2938,6 @@ void NET_RunFrame( double flRealtime )
 
 #endif // SWDS
 
-#ifndef BYTEMATCH_RETAIL
-	master->RunFrame();
-#endif
 #line 2974
 
 #ifdef _X360
@@ -3214,11 +3062,7 @@ void NET_ListenSocket( int sock, bool bListen )
 		NET_CloseSocket( netsock->hTCP, sock );
 	}
 
-#ifdef BYTEMATCH_RETAIL
 	if ( !NET_IsMultiplayer() || net_notcp )
-#else
-	if ( (!NET_IsMultiplayer() && sock != NS_CLIENT) || net_notcp )
-#endif
 #line 3098
 		return;
 
@@ -3405,12 +3249,6 @@ void NET_Init( bool bIsDedicated )
 		ipname.SetValue( ip );  // update the cvar right now, this will get overwritten by "stuffcmds" later
 	}
 
-#ifndef BYTEMATCH_RETAIL
-	const int nProtocol = X360SecureNetwork() ? IPPROTO_VDP : IPPROTO_UDP;
-
-	// open client socket for masterserver
-	OpenSocketInternal( NS_CLIENT, clientport.GetInt(), PORT_SERVER, "client", nProtocol, true );
-#endif
 #line 3283
 
 	if ( bIsDedicated )
@@ -3519,27 +3357,12 @@ CON_COMMAND( net_status, "Shows current network status" )
 		net_dedicated?"dedicated":"listen",
 		numChannels	);
 
-#ifdef BYTEMATCH_RETAIL
 	ConMsg("- Ports: Client %u, Server %u, HLTV %u, Matchmaking %u, Systemlink %u\n",
 		net_sockets[NS_CLIENT].nPort,
 		net_sockets[NS_SERVER].nPort, 
 		net_sockets[NS_HLTV].nPort, 
 		net_sockets[NS_MATCHMAKING].nPort, 
 		net_sockets[NS_SYSTEMLINK].nPort );
-#else
-	CFmtStrN<128> lan_str;
-#ifdef LINUX
-	lan_str.sprintf( ", Lan %u", net_sockets[NS_SVLAN].nPort );
-#endif
-
-	ConMsg("- Ports: Client %u, Server %u, HLTV %u, Matchmaking %u, Systemlink %u%s\n",
-		net_sockets[NS_CLIENT].nPort,
-		net_sockets[NS_SERVER].nPort, 
-		net_sockets[NS_HLTV].nPort, 
-		net_sockets[NS_MATCHMAKING].nPort, 
-		net_sockets[NS_SYSTEMLINK].nPort,
-		lan_str.Get() );
-#endif
 #line 3402
 
 	if ( numChannels <= 0 )

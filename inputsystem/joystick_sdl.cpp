@@ -156,10 +156,8 @@ void CInputSystem::InitializeJoysticks( void )
 	// abort startup if user requests no joystick
 	if ( CommandLine()->FindParm("-nojoy") ) return;
 
-#ifdef BYTEMATCH_RETAIL
 	// Steam Input handles the Steam Deck's built-in controls (stub_steam has none, so native builds keep SDL)
 	if ( !CommandLine()->FindParm("-forcejoy") && IsSteamDeck() ) return;
-#endif
 
 	const char *controllerConfig = joy_gamecontroller_config.GetString();
 	if ( strlen(controllerConfig) > 0 )

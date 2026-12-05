@@ -120,11 +120,9 @@ public:
     IVP_RETURN_TYPE fast_normize();	// normize vector (0.1f% error)
     void print(const char *comment = 0) const;
 
-#ifdef BYTEMATCH_RETAIL
+#line 124
     IVP_U_Float_Point(){;};
-#else
-    IVP_U_Float_Point() = default;
-#endif
+#line 128
     IVP_U_Float_Point(IVP_DOUBLE x, IVP_DOUBLE y,IVP_DOUBLE z){ k[0] = (IVP_FLOAT)x; k[1] = (IVP_FLOAT)y; k[2] = (IVP_FLOAT)z;};
     IVP_U_Float_Point(const IVP_U_Float_Point *p);
 
@@ -263,11 +261,9 @@ public:
     
     void print(const char *comment = 0);
 
-#ifdef BYTEMATCH_RETAIL
+#line 267
     IVP_U_Point(){;};
-#else
-    IVP_U_Point() = default;
-#endif
+#line 271
     inline IVP_U_Point(const IVP_U_Float_Point &p);
     IVP_U_Point(IVP_DOUBLE x, IVP_DOUBLE y,IVP_DOUBLE z){ k[0] = x; k[1] = y; k[2] = z;};
 
@@ -299,13 +295,8 @@ public:
     static inline IVP_FLOAT fast_approx_asin(IVP_FLOAT angle);   //   "
     static inline IVP_FLOAT fast_anywhere_asin(IVP_FLOAT angle); //   "
 
-#ifdef BYTEMATCH_RETAIL
     static inline IVP_FLOAT isqrt_float(IVP_FLOAT quad){ return 1.0f / ::sqrtf(quad); }
     static inline IVP_DOUBLE isqrt_double(IVP_DOUBLE quad){ return 1.0 / ::sqrt(quad); }
-#else
-    static IVP_FLOAT isqrt_float(IVP_FLOAT quad); //   "
-    static IVP_DOUBLE isqrt_double(IVP_DOUBLE quad); //   "
-#endif
 #line 304
 
     static inline int int_div_2(int a); //workaround for compiler bug in CodeWarrior1.6
@@ -400,11 +391,7 @@ public:
     // get the distance between a point and the plane
     inline IVP_DOUBLE get_dist(const IVP_U_Float_Point *p) const;				// get the distance between a point and the plane
 
-#ifdef BYTEMATCH_RETAIL
     IVP_U_Float_Hesse(){;};
-#else
-    IVP_U_Float_Hesse() = default;
-#endif
     IVP_U_Float_Hesse(IVP_DOUBLE xi, IVP_DOUBLE yi, IVP_DOUBLE zi, IVP_DOUBLE val) { k[0]=(IVP_FLOAT)xi; k[1]=(IVP_FLOAT)yi; k[2]=(IVP_FLOAT)zi; hesse_val=val; }
 
 	void byte_swap() { ivp_byte_swap4( (uint&) hesse_val ); IVP_U_Float_Point::byte_swap(); }
@@ -622,11 +609,7 @@ public:
 
     inline IVP_DOUBLE inline_estimate_q_diff_to(const IVP_U_Float_Quat *reference) const;	// roughly estimate the quad alpha
 
-#ifdef BYTEMATCH_RETAIL
     IVP_U_Quat(){};  // not initialized quat
-#else
-    IVP_U_Quat() = default;  // not initialized quat
-#endif
     IVP_U_Quat(const IVP_U_Point &p){ this->set_fast_multiple(&p,1.0f); }; // init by a rotation
     IVP_U_Quat( const IVP_U_Matrix3 *m) { this->set_quaternion(m); }
     // INTERN_START

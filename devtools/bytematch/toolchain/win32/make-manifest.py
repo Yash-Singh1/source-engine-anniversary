@@ -72,7 +72,7 @@ TREE_VPC_FILES = {
 
 # Files the 2018 VPCs list that the retail build doesn't have: no texture
 # compositor in retail MaterialSystem.dll or stdshader_dx9.dll (no strings, no
-# macOS object), and this tree drops it from the BYTEMATCH_RETAIL interfaces.
+# macOS object), and this tree's retail interfaces don't have it.
 # Retail tier0.dll has no stack tools or CPU frequency monitor either (none of
 # their exports or strings, no macOS object).
 RETAIL_EXCLUDE = {"materialsystem": ["materialsystem/ctexturecompositor.cpp"],

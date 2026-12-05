@@ -134,12 +134,10 @@ public:
 	hk_Diagonal_Matrix &_get_body_inertia(){
 		return *(hk_Diagonal_Matrix *)get_rot_inertia();
 	}
-#ifdef BYTEMATCH_RETAIL
 	// rotation inertia with the mass as 4th value, and its inverse
 	IVP_U_Float_Hesse &_get_inertia_and_mass(){ return rot_inertia; }
 	IVP_U_Float_Hesse &_get_inv_inertia_and_mass(){ return *(IVP_U_Float_Hesse *)get_inv_rot_inertia(); }
 	IVP_BOOL _is_fixed(){ return (IVP_BOOL)( physical_unmoveable || pinned ); }
-#endif
 
 	void add_to_mass_matrix_inv(	hk_Core_VMQ_Input &input,	hk_Dense_Matrix& matrix_out,	hk_real velocities_out[]);
 
@@ -207,11 +205,7 @@ public:
     //Controller Section
     IVP_U_Vector<IVP_Core> actuator_controlled_cores;
     IVP_U_Vector<IVP_Core> *get_associated_controlled_cores() { return &actuator_controlled_cores; };
-#ifdef BYTEMATCH_RETAIL
     IVP_CONTROLLER_PRIORITY get_controller_priority() { return IVP_CP_CONSTRAINTS; };
-#else
-    IVP_CONTROLLER_PRIORITY get_controller_priority() { return IVP_CP_CONSTRAINTS_MIN; };
-#endif
     virtual const char *get_controller_name() { return "sys:constraint"; }
 
 	virtual void apply_effector_PSI(	class hk_PSI_Info& pi, hk_Array<hk_Entity*>* ) = 0;
