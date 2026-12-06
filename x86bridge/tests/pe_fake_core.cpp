@@ -121,3 +121,5 @@ void x86b_set_log(x86b_log_fn) {}
 void x86b_set_fault_hook(x86b_fault_hook) {}
 void x86b_get_context(x86b_thread *, x86b_cpu_context *) { std::abort(); }
 void x86b_resume(x86b_thread *, const x86b_cpu_context *) { std::abort(); }
+void x86b_crash_report(void) {}
+void x86b_crash_log_line(const char *) {}

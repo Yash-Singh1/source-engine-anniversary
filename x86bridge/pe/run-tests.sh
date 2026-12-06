@@ -8,7 +8,7 @@ binary=$(mktemp "${TMPDIR:-/tmp}/x86bridge-pe-test.XXXXXXXX")
 trap 'rm -f "$binary"' EXIT
 
 args=(-std=c++20 -g -O1 -Wall -Wextra -Werror -I"$root/include" -I"$pe"
-      "${X86BP_TEST_SOURCE:-$test_sources/pe_mod_tests.cpp}" "$pe"/{image,loader,seh,source,win32}.cpp
+      "${X86BP_TEST_SOURCE:-$test_sources/pe_mod_tests.cpp}" "$pe"/{image,loader,seh,source,steam,win32}.cpp
       -framework CoreFoundation -liconv)
 
 if [[ "${1:-}" == --real ]]; then
