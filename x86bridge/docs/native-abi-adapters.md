@@ -168,7 +168,25 @@ have taken one); a new proxy first checks the dead proxies holding its base keys
 derived proxy that lacks a base key is given it rather than a proxy of the base alone
 (which engine code would downcast, IHandleEntity -> IServerUnknown). The replaced host
 proxies are buried and deleted 10 s later without the guest destructor
-(`X86B_KEEP_BURIED=1` keeps them).
+(`X86B_KEEP_BURIED=1` keeps them; `X86B_GRAVEYARD_MS=<ms>` changes the grace period).
+
+**Proxy guard** (`runtime/proxy_guard.cpp`, on by default, `X86B_PROXY_GUARD=0` turns it
+off). A native pointer that outlives its host proxy (an engine cache, a stale list entry)
+must not call through freed memory, so every buried or retired proxy gets a trap vtable:
+its primary vptr and every base subobject's (via `host_cast`) point at 512 two-instruction
+thunks that pass the slot to `xb_trap_dispatch`. A buried proxy still in its grace period
+forwards each call to its own method (the first call is logged). A proxy that was retired,
+deleted by the engine, or buried past its grace period is not returned to malloc: its memory
+stays in a quarantine of `X86B_PROXY_QUARANTINE` proxies (default 16384, oldest freed
+first), and a call through it opens the fault report (`~/Library/Logs/x86bridge/...`) with
+the vtable slot, the interface, the guest address, why and when the proxy was retired, what
+the guest address holds now and the host caller, then faults at `0xdead0000 + 8 * slot`
+with the caller's registers. The registers of every host fault report are classified: a live
+host proxy (interface, guest, the guest object's class), a buried or quarantined proxy (with
+its retirement), a recently freed one (a ring of the last 1024 that left the quarantine), or
+a guest address with its MSVC RTTI class. The cost is a lock and a map lookup per proxy
+retirement and deletion and about 0.6 KiB per quarantined proxy (10 MiB at most by default); calls on live proxies are
+unchanged.
 
 **Threads.** Any host thread may call either way: each gets its own guest stack
 (core), scratch arena and return ring. Registry reads take a shared lock; the

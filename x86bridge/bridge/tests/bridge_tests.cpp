@@ -18,7 +18,10 @@
 #include <mutex>
 #include <string>
 #include <thread>
+#include <fcntl.h>
+#include <signal.h>
 #include <sys/mman.h>
+#include <sys/wait.h>
 #include <unistd.h>
 #include <vector>
 
@@ -360,6 +363,71 @@ int main(int argc, char **argv) {
         IBtGuestCallback *p3 = cb->Partner();
         CHECK(p3 != nullptr && p3 != p2 && xb::find_host(partner_guest, &xbtest::IF_IBtGuestCallback) == p3);
         CHECK(p3 && p3->Over(3) == 1003);
+
+        // Proxy guard: the buried proxy (p2) is still allocated for its grace period; its trap
+        // vtable forwards and logs the first call. The retired one (p1) is quarantined, and a
+        // call through it reports the proxy and its retirement in the fault report.
+        // (X86B_GRAVEYARD_MS ends the grace period at once: then p2 traps like p1.)
+        if (xb::pguard::enabled() && !getenv("X86B_GRAVEYARD_MS")) {
+            CHECK(p2->Over(4) == 1004);
+            CHECK(logged("proxy guard: call on a buried host proxy"));
+            char what[400] = "";
+            CHECK(xb::pguard::describe(uint64_t(uintptr_t(p2)), what, sizeof(what)));
+            CHECK(strstr(what, "a buried (still allocated) host proxy of IBtGuestCallback") != nullptr);
+            CHECK(xb::pguard::describe(uint64_t(uintptr_t(p1)), what, sizeof(what)));
+            CHECK(strstr(what, "a freed host proxy (quarantined) of IBtGuestCallback") != nullptr);
+            char guest_text[32];
+            snprintf(guest_text, sizeof(guest_text), "for guest 0x%08x", partner_guest);
+            CHECK(strstr(what, guest_text) != nullptr && strstr(what, "retired (the mod released its object)"));
+            CHECK(!xb::pguard::describe(uint64_t(uintptr_t(p3)), what, sizeof(what))); // live: not the guard's
+            CHECK(xb::describe_guest_object(partner_guest, what, sizeof(what)));
+            const auto before_guard = xb::pguard::stats();
+            CHECK(before_guard.quarantined_now >= 1 && before_guard.buried >= 1);
+
+            // The vtable slot of Over(int). A virtual member pointer holds its byte offset in the
+            // vtable (the ARM C++ ABI flags virtual in the adjustment; generic Itanium adds 1).
+            int (IBtGuestCallback::*over)(int) = &IBtGuestCallback::Over;
+            uintptr_t over_ptr = 0;
+            memcpy(&over_ptr, &over, sizeof(over_ptr));
+#if defined(__aarch64__)
+            const unsigned over_slot = unsigned(over_ptr / sizeof(void *));
+#else
+            const unsigned over_slot = unsigned((over_ptr - 1) / sizeof(void *));
+#endif
+            char crash_log[1024];
+            snprintf(crash_log, sizeof(crash_log), "%s/proxy-guard-trap-%d.log", argv[1], int(getpid()));
+            unlink(crash_log);
+            fflush(nullptr);
+            const pid_t child = fork();
+            if (child == 0) {
+                alarm(20);
+                const int null = open("/dev/null", O_WRONLY);
+                dup2(null, 2);
+                x86b_set_crash_log(crash_log);
+                const int answer = p1->Over(5); // through the trap: never returns
+                _exit(answer == 1005 ? 3 : 4);
+            }
+            int status = 0;
+            CHECK(child > 0 && waitpid(child, &status, 0) == child);
+            CHECK(WIFEXITED(status) && WEXITSTATUS(status) == 128 + SIGSEGV);
+            std::string report;
+            if (FILE *f = fopen(crash_log, "r")) {
+                char buf[4096];
+                for (size_t n; (n = fread(buf, 1, sizeof(buf), f)) > 0;) report.append(buf, n);
+                fclose(f);
+            }
+            char expect[200];
+            snprintf(expect, sizeof(expect), "proxy guard: call through a freed host proxy: vtable slot %u of IBtGuestCallback",
+                     over_slot);
+            CHECK(report.find(expect) != std::string::npos);
+            snprintf(expect, sizeof(expect), "for guest 0x%08x)", partner_guest);
+            CHECK(report.find(expect) != std::string::npos);
+            CHECK(report.find("the proxy was retired (the mod released its object)") != std::string::npos);
+            snprintf(expect, sizeof(expect), "proxy guard: guest 0x%08x now holds ", partner_guest);
+            CHECK(report.find(expect) != std::string::npos);
+            if (failures) fprintf(stderr, "trap report (%s):\n%s\n", crash_log, report.c_str());
+            unlink(crash_log);
+        }
     }
 
     // Call overhead (printed only).

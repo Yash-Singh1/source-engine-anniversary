@@ -136,6 +136,11 @@ void x86b_set_fault_hook(x86b_fault_hook hook);
 void x86b_set_guest_fault_filter(x86b_fault_hook filter);
 typedef int (*x86b_host_fault_filter)(int signal, void *siginfo, void *ucontext);
 void x86b_set_host_fault_filter(x86b_host_fault_filter filter);
+// Host fault reports name what each register value is through this (the bridge runtime: host
+// proxies live, buried or freed, guest objects and their class). Returns nonzero when it wrote
+// a description. Runs in the signal handler: it must not block.
+typedef int (*x86b_fault_describer)(uint64_t value, char *out, size_t outlen);
+void x86b_set_fault_describer(x86b_fault_describer fn);
 void x86b_set_guest_alias(const void *base);
 // Snapshot at the current guest instruction. Inside a host stub ESP points at
 // the caller's return address. Resume overrides the stub's normal return.

@@ -182,6 +182,30 @@ struct ProxyRecord {
 };
 ProxyRecord *record_of(x86b_gptr complete_object);
 
+struct HostProxy;
+// ---- proxy guard (proxy_guard.cpp) ------------------------------------------------------------
+// Buried and retired host proxies get a trap vtable; freed ones stay quarantined, so a native
+// pointer that outlived its proxy reports instead of calling through freed memory.
+namespace pguard {
+bool enabled(); // X86B_PROXY_GUARD=0 turns it off
+// A buried proxy (still allocated for the grace period): calls are logged and forwarded.
+void buried(HostProxy *p, const char *why);
+// A proxy about to be deleted (retired, or deleted by the engine): its memory is kept and
+// every call through it is fatal, with a report.
+void destroying(HostProxy *p, const char *why);
+// The grace period of a buried proxy is over: true when the guard keeps it (do not delete it).
+bool keep_buried(HostProxy *p);
+void release(void *object); // HostProxy::operator delete
+struct Stats {
+    size_t buried, quarantined, quarantined_now, quarantined_bytes, evicted, fired;
+};
+Stats stats();
+// For fault reports: what a host value is, if a proxy the guard knows. Never blocks.
+bool describe(uint64_t value, char *out, size_t length);
+} // namespace pguard
+// "class CBaseEntity" (its RTTI) or the module symbol for a guest address; false when unreadable.
+bool describe_guest_object(x86b_gptr object, char *out, size_t length);
+
 // Base class of every generated host proxy.
 struct HostProxy {
     x86b_gptr guest_;          // guest address of the wrapped interface subobject
@@ -190,6 +214,8 @@ struct HostProxy {
     bool retired_ = false;
     std::atomic<bool> in_slot_{false}; // handed to a native slot cache (host_of_for_slot)
     HostProxy(x86b_gptr guest, const IfaceInfo *iface) : guest_(guest), iface_(iface) {}
+    // Deleted proxies go through the proxy guard (quarantine) instead of straight to free.
+    static void operator delete(void *p) noexcept;
     // Called from the generated destructor: when the host deletes the proxy (not a retire),
     // run the guest's deleting destructor if it has one, then drop registry entries.
     void host_proxy_destroyed(void *self, int dtor_this_offset, int dtor_slot);

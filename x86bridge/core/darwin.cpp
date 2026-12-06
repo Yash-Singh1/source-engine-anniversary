@@ -25,6 +25,7 @@ namespace {
 
 DarwinSignals *signal_owner{};
 std::atomic<x86b_host_fault_filter> host_fault_filter{};
+std::atomic<x86b_fault_describer> fault_describer{};
 thread_local x86b_thread *running{};
 constexpr size_t SignalStackSize = 256 * 1024;
 
@@ -282,10 +283,18 @@ void DarwinSignals::handle(int signal, siginfo_t *info, void *context) {
                 x86b_crash_log_text(text, size);
             };
             auto *uc = static_cast<ucontext_t *>(context);
-            char line[160];
+            char line[512];
             const int n = snprintf(line, sizeof(line), "x86bridge: host fault: signal %d at pc %p, address %p\n",
                                    signal, reinterpret_cast<void *>(uc->uc_mcontext->__ss.__pc), info->si_addr);
             if (n > 0) report(line, size_t(n < int(sizeof(line)) ? n : int(sizeof(line)) - 1));
+            const auto describer = fault_describer.load();
+            char what[320];
+            const auto describe = [&](const char *name, uint64_t value) {
+                if (!describer || !describer(value, what, sizeof(what))) return;
+                const int m = snprintf(line, sizeof(line), "      %s is %s\n", name, what);
+                if (m > 0) report(line, size_t(m < int(sizeof(line)) ? m : int(sizeof(line)) - 1));
+            };
+            describe("the fault address", uint64_t(uintptr_t(info->si_addr)));
             // Registers, and what the word each points at names (a C++ object's vtable):
             // enough to tell which object a bad virtual call was made on.
             const auto &ss = uc->uc_mcontext->__ss;
@@ -303,7 +312,11 @@ void DarwinSignals::handle(int signal, siginfo_t *info, void *context) {
                                        named ? " -> " : "", named ? dl.dli_sname : "",
                                        named ? static_cast<unsigned long long>(word - uint64_t(uintptr_t(dl.dli_saddr))) : 0ull);
                 if (m > 0) report(line, size_t(m < int(sizeof(line)) ? m : int(sizeof(line)) - 1));
+                char name[8];
+                snprintf(name, sizeof(name), "x%d", r);
+                describe(name, value);
             }
+            describe("lr", ss.__lr);
             void *frames[64];
             const int depth = backtrace(frames, 64);
             backtrace_symbols_fd(frames, depth, 2);
@@ -331,3 +344,4 @@ void DarwinSignals::handle(int signal, siginfo_t *info, void *context) {
 } // namespace x86b
 
 extern "C" void x86b_set_host_fault_filter(x86b_host_fault_filter filter) { x86b::host_fault_filter.store(filter); }
+extern "C" void x86b_set_fault_describer(x86b_fault_describer fn) { x86b::fault_describer.store(fn); }

@@ -450,9 +450,109 @@ static x86b_gptr guest_of_impl(void *host, const IfaceInfo *iface, const char *v
 // Every generated interface, for choosing the most derived host proxy of a guest object.
 static const IfaceInfo *const *g_all_ifaces;
 static size_t g_all_iface_count;
+static int describe_fault_value(uint64_t value, char *out, size_t length);
 void register_ifaces(const IfaceInfo *const *list, size_t count) {
     g_all_ifaces = list;
     g_all_iface_count = count;
+    x86b_set_fault_describer(describe_fault_value);
+}
+
+// ---- fault reports ------------------------------------------------------------------------
+// Signal handler context: nothing here blocks or allocates.
+
+// ".?AVPanel@vgui@@" -> "vgui::Panel".
+static void rtti_pretty(const char *mangled, char *out, size_t length) {
+    const char *p = mangled;
+    if (!strncmp(p, ".?AV", 4) || !strncmp(p, ".?AU", 4)) p += 4;
+    const char *parts[8];
+    size_t lens[8], n = 0;
+    while (*p && *p != '@' && n < 8) {
+        const char *q = strchr(p, '@');
+        if (!q) q = p + strlen(p);
+        parts[n] = p;
+        lens[n++] = size_t(q - p);
+        p = *q ? q + 1 : q;
+    }
+    size_t used = 0;
+    out[0] = 0;
+    for (size_t i = n; i-- > 0 && used + lens[i] + 3 < length;) {
+        memcpy(out + used, parts[i], lens[i]);
+        used += lens[i];
+        if (i) {
+            memcpy(out + used, "::", 2);
+            used += 2;
+        }
+        out[used] = 0;
+    }
+    if (!used) snprintf(out, length, "%s", mangled);
+}
+
+// The class of a guest object from its MSVC RTTI (complete object locator -> type descriptor).
+static bool guest_class_of(x86b_gptr object, char *out, size_t length) {
+    uint32_t vtable = 0, locator = 0, type = 0;
+    char where[8];
+    if (!guest_read(object, &vtable, 4) || !vtable || !x86b_symbolize(vtable, where, sizeof(where))) return false;
+    if (!guest_read(vtable - 4, &locator, 4) || !locator || !guest_read(locator + 12, &type, 4) || !type) return false;
+    char name[128] = {};
+    for (size_t n = sizeof(name) - 1; n >= 16; n /= 2)
+        if (guest_read(type + 8, name, n)) break;
+    if (strncmp(name, ".?A", 3) != 0) return false;
+    rtti_pretty(name, out, length);
+    return true;
+}
+
+bool describe_guest_object(x86b_gptr object, char *out, size_t length) {
+    if (!object) return false;
+    char cls[128];
+    if (guest_class_of(object, cls, sizeof(cls))) {
+        snprintf(out, length, "an object of class %s", cls);
+        return true;
+    }
+    char sym[160];
+    if (x86b_symbolize(object, sym, sizeof(sym))) {
+        snprintf(out, length, "%s", sym);
+        return true;
+    }
+    if (in_arena(object)) {
+        snprintf(out, length, "bridge arena memory (guest proxies of native objects, interned data)");
+        return true;
+    }
+    uint32_t first = 0;
+    if (!guest_read(object, &first, 4)) return false;
+    snprintf(out, length, "no object with RTTI (first dword 0x%08x)", first);
+    return true;
+}
+
+static int describe_fault_value(uint64_t value, char *out, size_t length) {
+    if (value < 0x10000) return 0;
+    if (pguard::describe(value, out, length)) return 1;
+    {
+        std::shared_lock lock(g_registry, std::try_to_lock);
+        if (lock) {
+            auto it = g_proxy_addresses.find(value);
+            if (it != g_proxy_addresses.end()) {
+                const x86b_gptr g = it->second;
+                const char *name = "?";
+                for (size_t i = 0; i < g_all_iface_count; ++i) {
+                    auto hit = g_guest_to_host.find({g, g_all_ifaces[i]});
+                    if (hit != g_guest_to_host.end() && hit->second == value) name = g_all_ifaces[i]->name;
+                }
+                char what[200] = "nothing readable";
+                describe_guest_object(g, what, sizeof(what));
+                snprintf(out, length, "a live host proxy of %s for guest 0x%08x (%s)", name, g, what);
+                return 1;
+            }
+        }
+    }
+    if (const x86b_gptr g = x86b_guest(reinterpret_cast<const void *>(uintptr_t(value)))) {
+        char what[200];
+        if (describe_guest_object(g, what, sizeof(what)))
+            snprintf(out, length, "guest address 0x%08x: %s", g, what);
+        else
+            snprintf(out, length, "guest address 0x%08x (unmapped)", g);
+        return 1;
+    }
+    return 0;
 }
 
 // MSVC RTTI type name of a qualified C++ class name: "vgui::Panel" -> ".?AVPanel@vgui@@".
@@ -649,18 +749,19 @@ static void sweep_graveyard() {
     }
     for (HostProxy *victim : victims) {
         victim->retired_ = true;
-        victim->iface_->destroy_host(victim);
+        if (!pguard::keep_buried(victim)) victim->iface_->destroy_host(victim);
     }
 }
 
 // Takes a host proxy out of the registry into the graveyard. Under g_registry (unique).
-static bool bury_locked(HostProxy *base) {
+static bool bury_locked(HostProxy *base, const char *why) {
     auto pit = g_host_proxies.find(base);
     if (pit == g_host_proxies.end()) return false;
     drop_owner_locked(pit->second);
     g_host_proxies.erase(pit);
     ++g_retired;
     g_graveyard.push_back({base, std::chrono::steady_clock::now()});
+    pguard::buried(base, why);
     return true;
 }
 
@@ -695,7 +796,10 @@ static void *find_live_host(x86b_gptr guest, const IfaceInfo *iface) {
         if (mit != g_proxy_made.end()) mit->second.vfptr = vfptr;
         return h;
     }
-    const bool buried = bury_locked(made.base);
+    char why[160];
+    snprintf(why, sizeof(why), "buried: its guest object became %s (in or after %s)",
+             bases.empty() ? "?" : bases[0].c_str(), t_crossing ? t_crossing : "-");
+    const bool buried = bury_locked(made.base, why);
     lock.unlock();
     if (buried) note_retired(made.base, "buried (its object changed class)");
     static std::atomic<int> reported{0};
@@ -713,7 +817,7 @@ bool bury_host(x86b_gptr guest, const IfaceInfo *iface, const char *why) {
         auto mit = g_proxy_made.find({guest, iface});
         if (mit == g_proxy_made.end()) return false;
         base = mit->second.base; // bury_locked erases the entry
-        if (!bury_locked(base)) return false;
+        if (!bury_locked(base, why)) return false;
     }
     note_retired(base, why);
     sweep_graveyard();
@@ -844,6 +948,7 @@ void retire_guest(x86b_gptr guest, const IfaceInfo *iface) {
     if (victim) {
         note_retired(victim, "retired");
         victim->retired_ = true;
+        pguard::destroying(victim, "retired (the mod released its object)");
         victim->iface_->destroy_host(victim);
     }
 }
@@ -877,6 +982,8 @@ void HostProxy::host_proxy_destroyed(void *, int dtor_this_offset, int dtor_slot
             if (bit->proxy != this) continue;
             g_graveyard.erase(bit);
             retired_ = true;
+            lock.unlock();
+            pguard::destroying(this, "deleted by the engine");
             return;
         }
         auto it = g_host_proxies.find(this);
@@ -887,6 +994,7 @@ void HostProxy::host_proxy_destroyed(void *, int dtor_this_offset, int dtor_slot
         }
     }
     note_retired(this, "deleted by the engine");
+    pguard::destroying(this, "deleted by the engine");
     if (dtor_slot >= 0) {
         Call c(this, uint32_t(dtor_this_offset), uint32_t(dtor_slot), "~");
         c.u32(1); // MSVC deleting destructor: flags = delete
