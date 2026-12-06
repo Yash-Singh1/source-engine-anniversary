@@ -27,8 +27,6 @@ X86BH_EXPORT x86b_gptr x86bh_export(void *module, const char *name, unsigned ord
 // adapter. Without an adapter it logs the raw pointer and fails the lookup.
 typedef void *(*x86bh_create_interface_fn)(const char *name, int *return_code);
 X86BH_EXPORT x86bh_create_interface_fn x86bh_factory(void *module);
-// Call the guest CreateInterface directly; returns the raw guest pointer or 0.
-X86BH_EXPORT x86b_gptr x86bh_create_interface_raw(void *module, const char *name, int *return_code);
 
 // The adapter lane's hook: turn a guest interface object into a native one.
 // module is the DLL's file name ("client.dll"), interface_name the requested
@@ -37,9 +35,6 @@ typedef void *(*x86bh_factory_adapter)(const char *module, const char *interface
                                        x86b_gptr guest_object, void *user);
 X86BH_EXPORT void x86bh_set_factory_adapter(x86bh_factory_adapter adapter, void *user);
 X86BH_EXPORT int x86bh_factories_adapted(void);
-
-// Unload every module and stop the bridge. No guest code may be running.
-X86BH_EXPORT void x86bh_shutdown(void);
 
 #ifdef __cplusplus
 }

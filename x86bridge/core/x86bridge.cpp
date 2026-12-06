@@ -50,11 +50,6 @@ std::atomic<x86b_fault_hook> fault_hook{};
 std::atomic<x86b_fault_hook> guest_fault_filter{};
 std::atomic<uintptr_t> guest_alias{};
 
-bool env_enabled(const char *name) {
-    const auto *value = std::getenv(name);
-    return value && std::strcmp(value, "1") == 0;
-}
-
 void log(const char *message) {
     if (auto hook = log_hook.load()) {
         hook(message);
@@ -396,18 +391,11 @@ softfloat_state float_conversion() {
 }
 
 // With reduced x87 precision the JIT keeps a double in each x87 register.
-bool x87_doubles;
-
 extFloat80_t pop_st0(x86b_thread *thread) {
     auto &cpu = thread->cpu();
     auto &top = cpu.flags[X87FLAG_TOP_LOC];
-    extFloat80_t value{};
-    value.signif = cpu.mm[top][0];
-    value.signExp = cpu.mm[top][1];
-    if (x87_doubles) {
-        auto conversion = float_conversion();
-        value = f64_to_extF80(&conversion, {cpu.mm[top][0]});
-    }
+    auto conversion = float_conversion();
+    const extFloat80_t value = f64_to_extF80(&conversion, {cpu.mm[top][0]});
     cpu.AbridgedFTW &= ~(1u << top);
     top = (top + 1) & 7;
     return value;
@@ -450,17 +438,10 @@ int x86b_init() {
     FEXCore::Config::Initialize();
     FEXCore::Config::Load();
     FEXCore::Config::Set(FEXCore::Config::CONFIG_IS64BIT_MODE, "0");
-    const auto smc = env_enabled("X86B_FULL_SMC") ? FEXCore::Config::CONFIG_SMC_FULL
-                                                 : FEXCore::Config::CONFIG_SMC_MTRACK;
-    FEXCore::Config::Set(FEXCore::Config::CONFIG_SMCCHECKS, std::to_string(smc));
-    if (env_enabled("X86B_STRICT_TSO")) {
-        FEXCore::Config::Set(FEXCore::Config::CONFIG_VECTORTSOENABLED, "1");
-        FEXCore::Config::Set(FEXCore::Config::CONFIG_MEMCPYSETTSOENABLED, "1");
-    }
+    FEXCore::Config::Set(FEXCore::Config::CONFIG_SMCCHECKS, std::to_string(FEXCore::Config::CONFIG_SMC_MTRACK));
     // Windows runs x87 at 53-bit precision, which native doubles provide. Emulating
     // 80-bit registers in software is much slower.
-    x87_doubles = !env_enabled("X86B_X87_FULL");
-    FEXCore::Config::Set(FEXCore::Config::CONFIG_X87REDUCEDPRECISION, x87_doubles ? "1" : "0");
+    FEXCore::Config::Set(FEXCore::Config::CONFIG_X87REDUCEDPRECISION, "1");
     bridge->fex = FEXCore::Context::Context::CreateNewContext(host_features());
     bridge->fex->SetSignalDelegator(&bridge->signals);
     bridge->fex->SetSyscallHandler(bridge.get());
@@ -641,13 +622,11 @@ uint32_t x86b_get_reg(x86b_thread *thread, x86b_reg reg) { return thread->cpu().
 void x86b_set_reg(x86b_thread *thread, x86b_reg reg, uint32_t value) { thread->cpu().gregs[reg] = value; }
 
 void x86b_set_st0(x86b_thread *thread, double number) {
-    auto conversion = float_conversion();
-    const auto value = f64_to_extF80(&conversion, {std::bit_cast<uint64_t>(number)});
     auto &cpu = thread->cpu();
     auto &top = cpu.flags[X87FLAG_TOP_LOC];
     top = (top + 7) & 7;
-    cpu.mm[top][0] = x87_doubles ? std::bit_cast<uint64_t>(number) : value.signif;
-    cpu.mm[top][1] = x87_doubles ? 0 : value.signExp;
+    cpu.mm[top][0] = std::bit_cast<uint64_t>(number);
+    cpu.mm[top][1] = 0;
     cpu.AbridgedFTW |= 1u << top;
 }
 

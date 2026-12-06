@@ -368,7 +368,7 @@ int main(int argc, char **argv) {
         // vtable forwards and logs the first call. The retired one (p1) is quarantined, and a
         // call through it reports the proxy and its retirement in the fault report.
         // (X86B_GRAVEYARD_MS ends the grace period at once: then p2 traps like p1.)
-        if (xb::pguard::enabled() && !getenv("X86B_GRAVEYARD_MS")) {
+        if (!getenv("X86B_GRAVEYARD_MS")) {
             CHECK(p2->Over(4) == 1004);
             CHECK(logged("proxy guard: call on a buried host proxy"));
             char what[400] = "";

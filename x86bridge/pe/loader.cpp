@@ -144,7 +144,6 @@ void threadHook(x86b_thread *core, int attach) {
     release(thread->staticTls);
     release(thread->tlsExpansion);
     release(thread->socketScratch);
-    heapFree(thread->crtScratch);
     if (core == initialThread) initialThread = nullptr;
     delete thread;
 }

@@ -15,16 +15,6 @@ class CSysModule;
 
 #ifdef GUESTWINDOW_REFS
 
-// Called after the client or server library loads. When it is a 32-bit Windows
-// DLL and no interface adapters are attached yet, this loads the other game
-// library too, asks both for their main interfaces, logs the raw guest pointers,
-// unloads them and returns true: the engine then stops starting the mod and
-// shuts down normally. Returns false otherwise.
-bool ForeignGame_ProbeInsteadOfRunning( CSysModule *pLoaded, bool bClient );
-
-// True after the probe ran; the engine exits with success.
-bool ForeignGame_Probed();
-
 // The engine assigned class IDs to the native copies of a bridged mod's client or
 // server classes; copy them into the mod's own records.
 void ForeignGame_SyncClassIDs();
@@ -61,8 +51,6 @@ typedescription_t *ForeignGame_GuestFields( const datamap_t &map, const int *pOf
 
 #else // a 32-bit engine loads Windows game DLLs itself
 
-inline bool ForeignGame_ProbeInsteadOfRunning( CSysModule *, bool ) { return false; }
-inline bool ForeignGame_Probed() { return false; }
 inline void ForeignGame_SyncClassIDs() {}
 inline void ForeignGame_SyncBitWriter( class bf_write * ) {}
 inline void ForeignGame_StoreMouth( const class CMouthInfo * ) {}

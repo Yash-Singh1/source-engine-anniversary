@@ -1993,12 +1993,6 @@ uint32_t mappingApi(x86b_thread *t, const Api &api) {
     return addObject(std::move(section));
 }
 
-// There is no GDI font table: the guest rasterises with FreeType. Registration
-// succeeds so that the engine treats game fonts as loaded.
-uint32_t fontResource(x86b_thread *t, const Api &) {
-    return arg(t, 0) && !readA(arg(t, 0)).empty();
-}
-
 uint32_t debugApi(x86b_thread *t, const Api &api) {
     const std::string_view name(api.name);
     if (name.starts_with("OutputDebugString")) {
@@ -2305,18 +2299,10 @@ uint32_t registryApi(x86b_thread *t, const Api &api) {
     const auto found = registryHandles.find(handle);
     if (!predefined && found == registryHandles.end()) return InvalidHandle;
     auto key = predefined ? std::to_string(handle) : found->second;
-    if (name == "RegCreateKeyExA" || name == "RegOpenKeyExA" || name == "RegOpenKeyA" || name == "SHDeleteKeyA") {
+    if (name == "RegCreateKeyExA" || name == "RegOpenKeyExA" || name == "RegOpenKeyA") {
         const bool create = name == "RegCreateKeyExA";
         const auto subkey = lower(readA(arg(t, 1)));
         if (!subkey.empty()) key += "\\" + subkey;
-        if (name == "SHDeleteKeyA") {
-            if (!registry.erase(key)) return 2;
-            const auto prefix = key + "\\";
-            auto entry = registry.lower_bound(prefix);
-            while (entry != registry.end() && entry->first.starts_with(prefix))
-                entry = registry.erase(entry);
-            return 0;
-        }
         const auto output = arg(t, create ? 7 : api.words - 1);
         if (!output) return InvalidParam;
         at<uint32_t>(output, 0) = 0;
@@ -2420,8 +2406,6 @@ uint32_t securityApi(x86b_thread *t, const Api &api) {
     if (b) arc4random_buf(guest<void>(buffer), b);
     return 1;
 }
-
-#include "win32_crt.inl"
 
 bool clipboardOpen;
 std::thread::id clipboardOwner;
@@ -2551,7 +2535,7 @@ uint32_t comApi(x86b_thread *t, const Api &api) {
         uuidConvert(guest<uint8_t>(output), id);
         return 0;
     }
-    if (name == "VariantClear" || name == "PropVariantClear") {
+    if (name == "PropVariantClear") {
         if (!a) return 0x80070057;
         const auto type = at<uint16_t>(a, 0);
         const auto pointer = at<x86b_gptr>(a, 8);
@@ -3039,11 +3023,6 @@ void clearShim() {
     environment.clear(); environmentBlocks.clear();
     registry.clear(); registryHandles.clear();
     cryptProviders.clear();
-    for (const auto &[address, file] : crtStreams)
-        if (file.descriptor > 2) fclose(file.stream);
-    crtStreams.clear();
-    crtDescriptors.clear();
-    crtIob = crtMbCurMax = 0;
     errorMode = 0;
     socketUsers = 0;
     socketError = 0;
@@ -3863,48 +3842,6 @@ constexpr Api advapi32[] = {
     {"RegSetValueExA", 0, 6, X86B_STDCALL, registryApi},
     {"RegOpenKeyA", 0, 3, X86B_STDCALL, registryApi},
 };
-constexpr Api gdi32[] = {
-    {"AddFontResourceA", 0, 1, X86B_STDCALL, fontResource},
-    {"BitBlt", 0, 9, X86B_STDCALL, nullptr, 0, 6},
-    {"CreateBitmap", 0, 5, X86B_STDCALL, nullptr, 0, 6},
-    {"CreateCompatibleBitmap", 0, 3, X86B_STDCALL, nullptr, 0, 6},
-    {"CreateCompatibleDC", 0, 1, X86B_STDCALL, nullptr, 0, 6},
-    {"CreateDIBSection", 0, 6, X86B_STDCALL, nullptr, 0, 6},
-    {"CreateFontA", 0, 14, X86B_STDCALL, nullptr, 0, 6},
-    {"CreatePen", 0, 3, X86B_STDCALL, nullptr, 0, 6},
-    {"CreateRectRgn", 0, 4, X86B_STDCALL, nullptr, 0, 6},
-    {"CreateSolidBrush", 0, 1, X86B_STDCALL, nullptr, 0, 6},
-    {"DeleteDC", 0, 1, X86B_STDCALL, nullptr, 0, 6},
-    {"DeleteObject", 0, 1, X86B_STDCALL, nullptr, 0, 6},
-    {"EnumFontFamiliesExA", 0, 5, X86B_STDCALL, nullptr, 0, 6},
-    {"ExtTextOutA", 0, 8, X86B_STDCALL, nullptr, 0, 6},
-    {"ExtTextOutW", 0, 8, X86B_STDCALL, nullptr, 0, 6},
-    {"GetBkColor", 0, 1, X86B_STDCALL, nullptr, Invalid, 6},
-    {"GetCharABCWidthsA", 0, 4, X86B_STDCALL, nullptr, 0, 6},
-    {"GetCharABCWidthsW", 0, 4, X86B_STDCALL, nullptr, 0, 6},
-    {"GetDIBits", 0, 7, X86B_STDCALL, nullptr, 0, 6},
-    {"GetDeviceCaps", 0, 2, X86B_STDCALL, nullptr, 0, 6},
-    {"GetGlyphOutlineA", 0, 7, X86B_STDCALL, nullptr, Invalid, 6},
-    {"GetObjectA", 0, 3, X86B_STDCALL, nullptr, 0, 6},
-    {"GetTextColor", 0, 1, X86B_STDCALL, nullptr, Invalid, 6},
-    {"GetTextExtentPoint32A", 0, 4, X86B_STDCALL, nullptr, 0, 6},
-    {"GetTextMetricsA", 0, 2, X86B_STDCALL, nullptr, 0, 6},
-    {"MoveToEx", 0, 4, X86B_STDCALL, nullptr, 0, 6},
-    {"Polygon", 0, 3, X86B_STDCALL, nullptr, 0, 6},
-    {"Polyline", 0, 3, X86B_STDCALL, nullptr, 0, 6},
-    {"Rectangle", 0, 5, X86B_STDCALL, nullptr, 0, 6},
-    // Nothing stays registered, so removal reports that none was left.
-    {"RemoveFontResourceA", 0, 1, X86B_STDCALL, nullptr, 0, 2},
-    {"SelectObject", 0, 2, X86B_STDCALL, nullptr, 0, 6},
-    {"SetBkColor", 0, 2, X86B_STDCALL, nullptr, Invalid, 6},
-    {"SetBkMode", 0, 2, X86B_STDCALL, nullptr, 0, 6},
-    {"SetMapMode", 0, 2, X86B_STDCALL, nullptr, 0, 6},
-    {"SetRectRgn", 0, 5, X86B_STDCALL, nullptr, 0, 6},
-    {"SetTextAlign", 0, 2, X86B_STDCALL, nullptr, Invalid, 6},
-    {"SetTextColor", 0, 2, X86B_STDCALL, nullptr, Invalid, 6},
-    {"SetViewportOrgEx", 0, 4, X86B_STDCALL, nullptr, 0, 6},
-    {"StretchBlt", 0, 11, X86B_STDCALL, nullptr, 0, 6},
-};
 constexpr Api msacm32[] = {
     {"acmFormatSuggest", 0, 5, X86B_STDCALL, nullptr, 512, 0},
     {"acmStreamConvert", 0, 3, X86B_STDCALL, nullptr, 5, 0},
@@ -3926,21 +3863,6 @@ constexpr Api ole32[] = {
     {"RegisterDragDrop", 0, 2, X86B_STDCALL, nullptr, 0x80004001, 0},
     {"ReleaseStgMedium", 0, 1, X86B_STDCALL, comApi},
     {"RevokeDragDrop", 0, 1, X86B_STDCALL, nullptr, 0x80004001, 0},
-};
-constexpr Api oleaut32[] = {
-    {"VariantClear", 9, 1, X86B_STDCALL, comApi},
-};
-constexpr Api shlwapi[] = {
-    {"SHDeleteKeyA", 0, 2, X86B_STDCALL, registryApi},
-};
-constexpr Api wininet[] = {
-    {"HttpQueryInfoA", 0, 5, X86B_STDCALL, nullptr, 0, 120},
-    {"InternetCloseHandle", 0, 1, X86B_STDCALL, nullptr, 0, 120},
-    {"InternetCrackUrlA", 0, 4, X86B_STDCALL, nullptr, 0, 120},
-    {"InternetOpenA", 0, 5, X86B_STDCALL, nullptr, 0, 120},
-    {"InternetOpenUrlA", 0, 6, X86B_STDCALL, nullptr, 0, 12029},
-    {"InternetReadFile", 0, 4, X86B_STDCALL, nullptr, 0, 120},
-    {"InternetSetStatusCallback", 0, 2, X86B_STDCALL, nullptr, Invalid, 6},
 };
 constexpr Api winmm[] = {
     {"PlaySoundA", 0, 3, X86B_STDCALL, nullptr, 0, 0},
@@ -3966,123 +3888,13 @@ constexpr Api winmm[] = {
     {"waveOutWrite", 0, 3, X86B_STDCALL, nullptr, 5, 0},
     {"timeEndPeriod", 0, 1, X86B_STDCALL, winmmApi},
 };
-constexpr Api msvcrt[] = {
-    {"__setusermatherr", 0, 1, X86B_CDECL, crtFunctions},
-    {"_access", 0, 2, X86B_CDECL, crtPaths},
-    {"_amsg_exit", 0, 1, X86B_CDECL, crtFunctions},
-    {"_assert", 0, 3, X86B_CDECL, crtFunctions},
-    {"_beginthreadex", 0, 6, X86B_CDECL, crtFunctions},
-    {"_chmod", 0, 2, X86B_CDECL, crtPaths},
-    {"_close", 0, 1, X86B_CDECL, crtDescriptorsApi},
-    {"_dup", 0, 1, X86B_CDECL, crtDescriptorsApi},
-    {"_endthreadex", 0, 1, X86B_CDECL, crtFunctions},
-    {"_errno", 0, 0, X86B_CDECL, crtFunctions},
-    {"_fdopen", 0, 2, X86B_CDECL, crtStdio},
-    {"_fileno", 0, 1, X86B_CDECL, crtStdio},
-    {"_findclose", 0, 1, X86B_CDECL, crtFind},
-    {"_findfirst", 0, 2, X86B_CDECL, crtFind},
-    {"_findnext", 0, 2, X86B_CDECL, crtFind},
-    {"_fullpath", 0, 3, X86B_CDECL, crtPaths},
-    {"_get_osfhandle", 0, 1, X86B_CDECL, crtDescriptorsApi},
-    {"_getcwd", 0, 2, X86B_CDECL, crtPaths},
-    {"_hypot", 0, 4, X86B_CDECL, crtFunctions},
-    {"_initterm", 0, 2, X86B_CDECL, crtFunctions},
-    {"_lock", 0, 1, X86B_CDECL, crtFunctions},
-    {"_locking", 0, 3, X86B_CDECL, crtDescriptorsApi},
-    {"_lseeki64", 0, 4, X86B_CDECL, crtDescriptorsApi},
-    {"_mbsrchr", 0, 2, X86B_CDECL, crtString},
-    {"_mkdir", 0, 1, X86B_CDECL, crtPaths},
-    {"_open", 0, 2, X86B_CDECL, crtDescriptorsApi},
-    {"_read", 0, 3, X86B_CDECL, crtDescriptorsApi},
-    {"_rmdir", 0, 1, X86B_CDECL, crtPaths},
-    {"_setjmp3", 0, 2, X86B_CDECL, crtJump},
-    {"_sopen", 0, 3, X86B_CDECL, crtDescriptorsApi},
-    {"_stat", 0, 2, X86B_CDECL, crtPaths},
-    {"_stati64", 0, 2, X86B_CDECL, crtPaths},
-    {"_strdup", 0, 1, X86B_CDECL, crtFunctions},
-    {"_strtoi64", 0, 3, X86B_CDECL, crtString},
-    {"_strtoui64", 0, 3, X86B_CDECL, crtString},
-    {"_ultoa", 0, 3, X86B_CDECL, crtString},
-    {"_unlink", 0, 1, X86B_CDECL, crtPaths},
-    {"_unlock", 0, 1, X86B_CDECL, crtFunctions},
-    {"_wfopen", 0, 2, X86B_CDECL, crtStdio},
-    {"_wopen", 0, 2, X86B_CDECL, crtDescriptorsApi},
-    {"_write", 0, 3, X86B_CDECL, crtDescriptorsApi},
-    {"_wstat", 0, 2, X86B_CDECL, crtPaths},
-    {"abort", 0, 0, X86B_CDECL, crtFunctions},
-    {"atof", 0, 1, X86B_CDECL, crtFunctions},
-    {"atoi", 0, 1, X86B_CDECL, crtFunctions},
-    {"bsearch", 0, 5, X86B_CDECL, crtFunctions},
-    {"calloc", 0, 2, X86B_CDECL, crtFunctions},
-    {"exit", 0, 1, X86B_CDECL, crtFunctions},
-    {"fclose", 0, 1, X86B_CDECL, crtStdio},
-    {"feof", 0, 1, X86B_CDECL, crtStdio},
-    {"ferror", 0, 1, X86B_CDECL, crtStdio},
-    {"fflush", 0, 1, X86B_CDECL, crtStdio},
-    {"fopen", 0, 2, X86B_CDECL, crtStdio},
-    {"fprintf", 0, 2, X86B_CDECL, crtStdio},
-    {"fputc", 0, 2, X86B_CDECL, crtStdio},
-    {"fread", 0, 4, X86B_CDECL, crtStdio},
-    {"free", 0, 1, X86B_CDECL, crtFunctions},
-    {"fwrite", 0, 4, X86B_CDECL, crtStdio},
-    {"getc", 0, 1, X86B_CDECL, crtStdio},
-    {"getenv", 0, 1, X86B_CDECL, crtFunctions},
-    {"gmtime", 0, 1, X86B_CDECL, crtFunctions},
-    {"isalpha", 0, 1, X86B_CDECL, crtFunctions},
-    {"isspace", 0, 1, X86B_CDECL, crtFunctions},
-    {"isxdigit", 0, 1, X86B_CDECL, crtFunctions},
-    {"localeconv", 0, 0, X86B_CDECL, crtFunctions},
-    {"log10", 0, 2, X86B_CDECL, crtFunctions},
-    {"longjmp", 0, 2, X86B_CDECL, crtJump},
-    {"malloc", 0, 1, X86B_CDECL, crtFunctions},
-    {"mbstowcs", 0, 3, X86B_CDECL, crtFunctions},
-    {"memchr", 0, 3, X86B_CDECL, crtString},
-    {"memcmp", 0, 3, X86B_CDECL, crtString},
-    {"memcpy", 0, 3, X86B_CDECL, crtString},
-    {"memmove", 0, 3, X86B_CDECL, crtString},
-    {"memset", 0, 3, X86B_CDECL, crtString},
-    {"perror", 0, 1, X86B_CDECL, crtStdio},
-    {"printf", 0, 1, X86B_CDECL, crtStdio},
-    {"qsort", 0, 4, X86B_CDECL, crtFunctions},
-    {"rand", 0, 0, X86B_CDECL, crtFunctions},
-    {"realloc", 0, 2, X86B_CDECL, crtFunctions},
-    {"remove", 0, 1, X86B_CDECL, crtPaths},
-    {"rename", 0, 2, X86B_CDECL, crtPaths},
-    {"setlocale", 0, 2, X86B_CDECL, crtFunctions},
-    {"sprintf", 0, 2, X86B_CDECL, crtStdio},
-    {"srand", 0, 1, X86B_CDECL, crtFunctions},
-    {"strcat", 0, 2, X86B_CDECL, crtString},
-    {"strchr", 0, 2, X86B_CDECL, crtString},
-    {"strcmp", 0, 2, X86B_CDECL, crtString},
-    {"strcpy", 0, 2, X86B_CDECL, crtString},
-    {"strerror", 0, 1, X86B_CDECL, crtFunctions},
-    {"strlen", 0, 1, X86B_CDECL, crtString},
-    {"strncat", 0, 3, X86B_CDECL, crtString},
-    {"strncmp", 0, 3, X86B_CDECL, crtString},
-    {"strncpy", 0, 3, X86B_CDECL, crtString},
-    {"strpbrk", 0, 2, X86B_CDECL, crtString},
-    {"strrchr", 0, 2, X86B_CDECL, crtString},
-    {"strstr", 0, 2, X86B_CDECL, crtString},
-    {"strtol", 0, 3, X86B_CDECL, crtString},
-    {"strtoul", 0, 3, X86B_CDECL, crtString},
-    {"tan", 0, 2, X86B_CDECL, crtFunctions},
-    {"time", 0, 1, X86B_CDECL, crtFunctions},
-    {"tolower", 0, 1, X86B_CDECL, crtFunctions},
-    {"toupper", 0, 1, X86B_CDECL, crtFunctions},
-    {"ungetc", 0, 2, X86B_CDECL, crtStdio},
-    {"vfprintf", 0, 3, X86B_CDECL, crtStdio},
-    {"wcslen", 0, 1, X86B_CDECL, crtString},
-    {"wcstombs", 0, 3, X86B_CDECL, crtFunctions},
-};
 constexpr Api ntdll[] = {
     {"RtlUnwind", 0, 4, X86B_STDCALL, rtlUnwind},
 };
 } // namespace
 
 x86b_gptr win32Data(std::string_view dll, std::string_view name) {
-    if (win32Table(dll).data == kernel)
-        if (const auto address = fastExport(name)) return address;
-    return crtData(dll, name);
+    return win32Table(dll).data == kernel ? fastExport(name) : 0;
 }
 
 ApiTable win32Table(std::string_view dll) {
@@ -4094,14 +3906,9 @@ ApiTable win32Table(std::string_view dll) {
     if (dll == "shell32.dll") return {shell, std::size(shell)};
     if (dll == "ws2_32.dll" || dll == "wsock32.dll") return {sockets, std::size(sockets)};
     if (dll == "advapi32.dll") return {advapi32, std::size(advapi32)};
-    if (dll == "gdi32.dll") return {gdi32, std::size(gdi32)};
     if (dll == "msacm32.dll") return {msacm32, std::size(msacm32)};
     if (dll == "ole32.dll") return {ole32, std::size(ole32)};
-    if (dll == "oleaut32.dll") return {oleaut32, std::size(oleaut32)};
-    if (dll == "shlwapi.dll") return {shlwapi, std::size(shlwapi)};
-    if (dll == "wininet.dll") return {wininet, std::size(wininet)};
     if (dll == "winmm.dll") return {winmm, std::size(winmm)};
-    if (dll == "msvcrt.dll") return {msvcrt, std::size(msvcrt)};
     if (dll == "ntdll.dll") return {ntdll, std::size(ntdll)};
     return {};
 }

@@ -73,8 +73,6 @@
 #include "xbox/xbox_win32stubs.h"
 #endif
 
-#include "foreign_game.h"
-
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
@@ -1166,8 +1164,6 @@ static bool LoadThisDll( char *szDllFilename, bool bIsServerOnly )
 		ConMsg("Failed to load %s\n", szDllFilename);
 		goto IgnoreThisDLL;
 	}
-	if ( ForeignGame_ProbeInsteadOfRunning( pDLL, false ) )
-		return false;
 
 	// Load interface factory and any interfaces exported by the game .dll
 	g_iServerGameDLLVersion = 0;

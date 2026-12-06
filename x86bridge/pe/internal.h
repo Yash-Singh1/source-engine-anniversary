@@ -32,7 +32,6 @@ struct Thread {
     x86b_gptr staticTls = 0;
     x86b_gptr tlsExpansion = 0;
     x86b_gptr socketScratch = 0;
-    x86b_gptr crtScratch = 0;
     std::array<x86b_gptr, SlotCount> fls{};
 };
 struct Symbol {

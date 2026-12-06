@@ -156,14 +156,9 @@ PLATFORM_INTERFACE bool Plat_IsForeignModule( const void *hModule );
 PLATFORM_INTERFACE void Plat_UnloadForeignModule( void *hModule );
 // A host-callable CreateInterface for the module, or NULL.
 PLATFORM_INTERFACE ForeignCreateInterfaceFn Plat_GetForeignFactory( void *hModule );
-// Call the module's CreateInterface and return the raw 32-bit guest pointer,
-// without any interface adapter. 0 on failure.
-PLATFORM_INTERFACE uint32 Plat_ForeignCreateInterfaceRaw( void *hModule, const char *pName, int *pReturnCode );
 // True once an interface adapter is attached, so the foreign factories return
 // usable native interfaces.
 PLATFORM_INTERFACE bool Plat_ForeignFactoriesAdapted();
-// Unload every foreign module and stop the bridge. Call with no guest code running.
-PLATFORM_INTERFACE void Plat_ShutdownForeignModules();
 
 #else
 

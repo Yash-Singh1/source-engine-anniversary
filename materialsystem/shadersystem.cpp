@@ -486,10 +486,6 @@ static const char *FindPE32ConVarDefault( const CUtlBuffer &file, const char *pN
 //-----------------------------------------------------------------------------
 static const char *NativeShaderDLLForForeignMod( const char *pBaseName, const char *pPathID )
 {
-	// -nonativemodshaders keeps the stock shaders standing in, as before the port.
-	if ( CommandLine()->FindParm( "-nonativemodshaders" ) )
-		return NULL;
-
 	const int nLen = g_pFullFileSystem->GetSearchPath( pPathID, false, NULL, 0 );
 	if ( nLen <= 1 )
 		return NULL;

@@ -424,9 +424,7 @@ struct HostLibrary
 	void *( *pLoad )( const char *pPath );
 	int ( *pUnload )( void *hModule ); // returns the references left
 	ForeignCreateInterfaceFn ( *pFactory )( void *hModule );
-	uint32 ( *pCreateRaw )( void *hModule, const char *pName, int *pReturnCode );
 	int ( *pAdapted )( void );
-	void ( *pShutdown )( void );
 	bool bTried;
 	bool bLoaded;
 };
@@ -459,11 +457,8 @@ bool LoadHostLibrary()
 			s_Host.pLoad = (void *( * )( const char * ))dlsym( hLibrary, "x86bh_load" );
 			s_Host.pUnload = (int ( * )( void * ))dlsym( hLibrary, "x86bh_unload" );
 			s_Host.pFactory = (ForeignCreateInterfaceFn( * )( void * ))dlsym( hLibrary, "x86bh_factory" );
-			s_Host.pCreateRaw = (uint32( * )( void *, const char *, int * ))dlsym( hLibrary, "x86bh_create_interface_raw" );
 			s_Host.pAdapted = (int ( * )( void ))dlsym( hLibrary, "x86bh_factories_adapted" );
-			s_Host.pShutdown = (void ( * )( void ))dlsym( hLibrary, "x86bh_shutdown" );
-			s_Host.bLoaded = s_Host.pLoad && s_Host.pUnload && s_Host.pFactory && s_Host.pCreateRaw &&
-							 s_Host.pAdapted && s_Host.pShutdown;
+			s_Host.bLoaded = s_Host.pLoad && s_Host.pUnload && s_Host.pFactory && s_Host.pAdapted;
 			if ( !s_Host.bLoaded )
 				Warning( "%s lacks the x86bh_* entry points\n", szPath );
 		}
@@ -536,31 +531,9 @@ ForeignCreateInterfaceFn Plat_GetForeignFactory( void *hModule )
 	return Plat_IsForeignModule( hModule ) ? s_Host.pFactory( hModule ) : NULL;
 }
 
-uint32 Plat_ForeignCreateInterfaceRaw( void *hModule, const char *pName, int *pReturnCode )
-{
-	if ( !Plat_IsForeignModule( hModule ) )
-	{
-		if ( pReturnCode )
-			*pReturnCode = 1; // IFACE_FAILED
-		return 0;
-	}
-	return s_Host.pCreateRaw( hModule, pName, pReturnCode );
-}
-
 bool Plat_ForeignFactoriesAdapted()
 {
 	return s_Host.bLoaded && s_Host.pAdapted();
-}
-
-void Plat_ShutdownForeignModules()
-{
-	if ( !s_Host.bLoaded )
-		return;
-	s_Host.pShutdown();
-	pthread_mutex_lock( &s_HostLock );
-	if ( s_pForeignModules )
-		s_pForeignModules->clear();
-	pthread_mutex_unlock( &s_HostLock );
 }
 
 #endif // GUESTWINDOW_REFS

@@ -273,7 +273,6 @@ void *physSaveKey(void *host) {
 void usePhysSaveKeys() {
     static std::once_flag once;
     std::call_once(once, [] {
-        if (getenv("X86B_NO_PHYS_SAVE_KEYS")) return; // native pointers as keys (comparison runs)
         using SetFn = void (*)(void *(*)(void *));
         if (auto set = reinterpret_cast<SetFn>(dlsym(RTLD_DEFAULT, "VPhysics_SetSaveKeyFunc")))
             set(physSaveKey);

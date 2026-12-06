@@ -100,7 +100,7 @@ const wchar_t *CModInfo::GetGameTitle()
 		// the '²' character in 'HALF-LIFE²' - so just do a straight upconvert to unicode
 		const char *title = m_pModData->GetString("title", "");
 		// Mods that moved their title to GamepadUI (Entropy : Zero 2 1.10) still style
-		// the legacy one in ClientScheme; mods run through x86bridge use this menu.
+		// the legacy one in ClientScheme and offer this menu as an alternative.
 		if ( !title[0] )
 			title = m_pModData->GetString("gamepadui_title", "");
 		int i = 0;

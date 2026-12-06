@@ -9,6 +9,9 @@ PROJECT_NAME = 'video_services'
 
 # video_bink (native macOS) decodes Bink with FFmpeg. It is built only when these
 # are found with pkg-config; without them the build goes on without video_bink.
+# Homebrew's FFmpeg is GPLv3 (--enable-gpl), which conflicts with the SDK licence: to
+# distribute video_bink, link an LGPL build configured with only the bink demuxer and
+# the bink, binkaudio_dct and binkaudio_rdft decoders.
 FFMPEG_PACKAGES = 'libavformat libavcodec libavutil libswscale libswresample'
 FFMPEG_MIN_AVCODEC = '59.37.100'	# FFmpeg 5.1: AVChannelLayout, swr_alloc_set_opts2
 
@@ -22,25 +25,12 @@ def wants_ffmpeg(env):
 def configure(conf):
 	if not wants_ffmpeg(conf.env):
 		return
-	conf.env.FFMPEG_CHECKED = True
 	conf.env.HAVE_FFMPEG = bool(conf.check_cfg(package=FFMPEG_PACKAGES, args='--cflags --libs',
 		uselib_store='FFMPEG', msg='Checking for FFmpeg (video_bink)', global_define=False, mandatory=False) and
 		conf.check_cfg(package='libavcodec', atleast_version=FFMPEG_MIN_AVCODEC, uselib_store='FFMPEG_VERSION',
 		msg='Checking for libavcodec >= ' + FFMPEG_MIN_AVCODEC, global_define=False, mandatory=False))
 	if not conf.env.HAVE_FFMPEG:
 		Logs.warn('FFmpeg not found: building without video_bink (.bik videos will not play)')
-
-def find_ffmpeg_at_build(bld):
-	# Build directories configured before video_bink existed have no FFmpeg check
-	# in their environment: ask pkg-config now rather than forcing a reconfigure.
-	pkgconfig = bld.env.PKGCONFIG or ['pkg-config']
-	try:
-		Utils.subprocess.check_output(pkgconfig + ['--atleast-version=' + FFMPEG_MIN_AVCODEC, 'libavcodec'])
-		flags = Utils.subprocess.check_output(pkgconfig + ['--cflags', '--libs'] + FFMPEG_PACKAGES.split())
-	except Exception:
-		return False
-	bld.parse_flags(flags.decode(), 'FFMPEG')
-	return True
 
 def build(bld):
 	source = [
@@ -99,8 +89,7 @@ def build(bld):
 
 
 	if wants_ffmpeg(bld.env):
-		have_ffmpeg = bld.env.HAVE_FFMPEG if bld.env.FFMPEG_CHECKED else find_ffmpeg_at_build(bld)
-		if have_ffmpeg:
+		if bld.env.HAVE_FFMPEG:
 			bld.shlib(
 				source   = [
 					'video_bink/ffmpeg_bink_video.cpp',

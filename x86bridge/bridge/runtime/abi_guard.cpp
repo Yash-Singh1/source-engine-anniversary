@@ -618,15 +618,12 @@ x86b_gptr ret_slot(size_t n) {
 // native save-restore ops get (window copies of native records, saverestore.cpp), CPlayerState (PlayerState.h checks
 // GuestWindow_Contains, which an alias fails), string table user data (a byte blob of the
 // given length). X86B_ABI_GUARD_NOALIAS=<type or crossing>[,...] adds more after triage
-// ("void" for void *; "::Method" matches any interface's, "Iface::" any of its methods);
-// X86B_ABI_GUARD_ALIAS_ALL=1 drops these defaults.
+// ("void" for void *; "::Method" matches any interface's, "Iface::" any of its methods).
 bool no_alias(TypeHooks *hooks) {
     static const std::vector<std::string> names = [] {
-        std::vector<std::string> out;
-        if (!getenv("X86B_ABI_GUARD_ALIAS_ALL"))
-            out = {"CPlayerState", "::GetDataTableBasePtr", "IVEngineServer::PlaybackTempEntity",
-                   "INetworkStringTable::AddString", "INetworkStringTable::SetStringUserData",
-                   "ISaveRestoreOps::"};
+        std::vector<std::string> out = {"CPlayerState", "::GetDataTableBasePtr", "IVEngineServer::PlaybackTempEntity",
+                                        "INetworkStringTable::AddString", "INetworkStringTable::SetStringUserData",
+                                        "ISaveRestoreOps::"};
         const char *v = getenv("X86B_ABI_GUARD_NOALIAS");
         for (std::string rest = v ? v : ""; !rest.empty();) {
             const size_t comma = rest.find(',');

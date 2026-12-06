@@ -74,8 +74,8 @@ __attribute__((format(printf, 1, 2))) void logf(const char *format, ...) {
     _exit(static_cast<int>(code & 0xff));
 }
 
-// The engine's command line after the launcher's changes (a linked -game directory,
-// -nogamepadui for mods), without the program name. tier0 keeps it for
+// The engine's command line after the launcher's changes (a linked -game directory),
+// without the program name. tier0 keeps it for
 // Plat_GetCommandLine; the process arguments are the fallback.
 std::vector<std::string> engineArguments() {
     std::vector<std::string> words;
@@ -142,13 +142,8 @@ std::string windowsPath(const fs::path &path) {
 }
 
 // The generated interface adapters live in libx86bridge_abi.dylib next to this library
-// (bridge/engine/abi_module.cpp). Without it, or with X86B_NO_ADAPTERS=1, factories return
-// raw guest pointers only and the engine probes the mod instead of running it.
+// (bridge/engine/abi_module.cpp). Without them every factory lookup fails.
 void attachAdapters() {
-    if (const char *off = getenv("X86B_NO_ADAPTERS"); off && *off == '1') {
-        logLine("interface adapters disabled (X86B_NO_ADAPTERS)");
-        return;
-    }
     Dl_info self{};
     if (!dladdr(reinterpret_cast<void *>(&attachAdapters), &self) || !self.dli_fname) return;
     const auto path = fs::path(self.dli_fname).parent_path() / "libx86bridge_abi.dylib";
@@ -407,19 +402,6 @@ x86bh_create_interface_fn x86bh_factory(void *handle) {
     return module && module->factory ? thunks[module->slot] : nullptr;
 }
 
-x86b_gptr x86bh_create_interface_raw(void *handle, const char *name, int *returnCode) {
-    ForeignModule *module;
-    {
-        std::lock_guard guard(lock);
-        module = find(handle);
-    }
-    if (!module) {
-        if (returnCode) *returnCode = 1;
-        return 0;
-    }
-    return createRaw(*module, name, returnCode);
-}
-
 void x86bh_set_factory_adapter(x86bh_factory_adapter fn, void *user) {
     std::lock_guard guard(lock);
     adapter = fn;
@@ -429,22 +411,6 @@ void x86bh_set_factory_adapter(x86bh_factory_adapter fn, void *user) {
 int x86bh_factories_adapted(void) {
     std::lock_guard guard(lock);
     return adapter != nullptr;
-}
-
-void x86bh_shutdown(void) {
-    std::lock_guard guard(lock);
-    if (!started) return;
-    while (!modules.empty()) {
-        auto *module = modules.back().get();
-        module->refs = 1;
-        x86bh_unload(module);
-    }
-    if (auto install = reinterpret_cast<void (*)(const void *)>(dlsym(RTLD_DEFAULT, "GuestHeap_Install")))
-        install(nullptr);
-    x86bp_shutdown();
-    x86b_shutdown();
-    started = false;
-    logLine("stopped");
 }
 
 } // extern "C"

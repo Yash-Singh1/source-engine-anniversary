@@ -45,16 +45,6 @@ void write_fpcr(uint64_t value) {
     asm volatile("msr fpcr, %0" :: "r"(value));
 }
 
-uint64_t read_fpsr() {
-    uint64_t value;
-    asm volatile("mrs %0, fpsr" : "=r"(value));
-    return value;
-}
-
-void write_fpsr(uint64_t value) {
-    asm volatile("msr fpsr, %0" :: "r"(value));
-}
-
 } // namespace
 
 FEXCore::HostFeatures host_features() {

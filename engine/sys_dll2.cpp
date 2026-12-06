@@ -99,8 +99,6 @@
 #include "xbox/xboxstubs.h"
 #endif
 
-#include "foreign_game.h"
-
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 #include "tier0/memalloc.h"
@@ -1768,8 +1766,6 @@ int CEngineAPI::RunListenServer()
 		g_AppSystemFactory = modAppSystemGroup.GetFactory();
 
 		nRunResult = modAppSystemGroup.Run();
-		if ( ForeignGame_Probed() )
-			nRunResult = RUN_OK;
 
 		g_AppSystemFactory = NULL;
 

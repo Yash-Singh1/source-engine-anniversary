@@ -674,10 +674,6 @@ static std::atomic<void (*)()> g_slot_retire_hook{nullptr};
 void set_slot_retire_hook(void (*hook)()) { g_slot_retire_hook.store(hook, std::memory_order_release); }
 
 static void slot_proxy_gone(x86b_gptr guest, const char *what) {
-    // X86B_NO_SLOT_RETIRE=1 leaves the slot caches alone (the behaviour before the hook), to
-    // reproduce engine faults on proxies those caches kept.
-    static const bool off = getenv("X86B_NO_SLOT_RETIRE") != nullptr;
-    if (off) return;
     if (auto hook = g_slot_retire_hook.load(std::memory_order_acquire)) hook();
     static std::atomic<int> reported{0};
     if (reported.fetch_add(1) < 16)
@@ -735,9 +731,6 @@ static std::chrono::steady_clock::duration graveyard_grace() {
 }
 
 static void sweep_graveyard() {
-    // X86B_KEEP_BURIED=1 never frees them (to tell a use after the grace period from other faults).
-    static const bool keep = getenv("X86B_KEEP_BURIED") != nullptr;
-    if (keep) return;
     std::vector<HostProxy *> victims;
     {
         std::unique_lock lock(g_registry);
@@ -1081,7 +1074,6 @@ struct StatSlot {
     const char *dir;
 };
 StatSlot g_stats[StatSlots];
-std::atomic<uint64_t> g_statsTotal{0};
 int stats_period() {
     static const int period = [] { const char *v = getenv("X86B_CALL_STATS"); return v ? atoi(v) : 0; }();
     return period;

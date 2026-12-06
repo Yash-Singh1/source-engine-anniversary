@@ -187,7 +187,6 @@ struct HostProxy;
 // Buried and retired host proxies get a trap vtable; freed ones stay quarantined, so a native
 // pointer that outlived its proxy reports instead of calling through freed memory.
 namespace pguard {
-bool enabled(); // X86B_PROXY_GUARD=0 turns it off
 // A buried proxy (still allocated for the grace period): calls are logged and forwarded.
 void buried(HostProxy *p, const char *why);
 // A proxy about to be deleted (retired, or deleted by the engine): its memory is kept and

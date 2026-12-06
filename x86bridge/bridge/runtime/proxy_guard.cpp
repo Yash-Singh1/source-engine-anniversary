@@ -10,9 +10,6 @@
 // and every call through them is fatal, with a report. The oldest quarantined proxies are
 // freed for real past X86B_PROXY_QUARANTINE proxies (default 16384, about 10 MiB); a ring of those keeps
 // fault reports able to name them.
-//
-// X86B_PROXY_GUARD=0 turns the guard off (buried proxies are then deleted after the grace
-// period and retired ones at once, as before).
 #include "xb.h"
 
 #include <chrono>
@@ -274,16 +271,8 @@ double ago(uint64_t when_ns) { return double(now_ns() - when_ns) / 1e9; }
 
 } // namespace
 
-bool enabled() {
-    static const bool on = [] {
-        const char *v = getenv("X86B_PROXY_GUARD");
-        return !(v && (!strcmp(v, "0") || !strcasecmp(v, "off")));
-    }();
-    return on;
-}
-
 void buried(HostProxy *p, const char *why) {
-    if (!enabled() || !p || !p->host_) return;
+    if (!p || !p->host_) return;
     init_vtable();
     std::lock_guard lock(g_lock);
     if (g_by_object.count(p->host_)) return;
@@ -294,7 +283,7 @@ void buried(HostProxy *p, const char *why) {
 }
 
 void destroying(HostProxy *p, const char *why) {
-    if (!enabled() || !p || !p->host_) return;
+    if (!p || !p->host_) return;
     init_vtable();
     std::lock_guard lock(g_lock);
     auto it = g_by_object.find(p->host_);
@@ -312,7 +301,7 @@ void destroying(HostProxy *p, const char *why) {
 }
 
 bool keep_buried(HostProxy *p) {
-    if (!enabled() || !p || !p->host_) return false;
+    if (!p || !p->host_) return false;
     std::vector<Trap *> evicted;
     {
         std::lock_guard lock(g_lock);
@@ -329,10 +318,6 @@ bool keep_buried(HostProxy *p) {
 
 void release(void *object) {
     if (!object) return;
-    if (!enabled()) {
-        ::operator delete(object);
-        return;
-    }
     std::vector<Trap *> evicted;
     {
         std::lock_guard lock(g_lock);
