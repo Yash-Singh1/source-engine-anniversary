@@ -133,7 +133,7 @@ CUtlString::CUtlString( const char *pString )
 {
 	Set( pString );
 }
-#if !defined( BYTEMATCH_RETAIL ) || defined( PLATFORM_64BITS )
+#if defined( PLATFORM_64BITS )
 CUtlString::CUtlString( const char *pString, int length )
 {
 	SetDirect( pString, length );
@@ -188,7 +188,7 @@ void CUtlString::SetLength( int nLen )
 
 	// Add 1 to account for the NULL
 	m_Storage.SetLength( nLen > 0 ? nLen + 1 : 0 );
-#if !defined( BYTEMATCH_RETAIL ) || defined( PLATFORM_64BITS )
+#if defined( PLATFORM_64BITS )
 	if ( nLen > 0 )
 		m_Storage[ nLen ] = '\0';
 #endif
@@ -469,7 +469,6 @@ void CUtlString::StripTrailingSlash()
 
 CUtlString CUtlString::Slice( int32 nStart, int32 nEnd ) const
 {
-#ifdef BYTEMATCH_RETAIL
 	if ( nStart < 0 )
 		nStart = Length() - (-nStart % Length());
 	else if ( nStart >= Length() )
@@ -495,35 +494,6 @@ CUtlString CUtlString::Slice( int32 nStart, int32 nEnd ) const
 	pOut[nEnd - nStart] = 0;
 
 	return ret;
-#else
-	int length = Length();
-	if ( length == 0 )
-	{
-		return CUtlString();
-	}
-
-	if ( nStart < 0 )
-		nStart = length - (-nStart % length);
-	else if ( nStart >= length )
-		nStart = length;
-
-	if ( nEnd == INT_MAX )
-		nEnd = length;
-	else if ( nEnd < 0 )
-		nEnd = length - (-nEnd % length);
-	else if ( nEnd >= length )
-		nEnd = length;
-	
-	if ( nStart >= nEnd )
-		return CUtlString();
-
-	const char *pIn = String();
-
-	CUtlString ret;
-	ret.SetDirect( pIn + nStart, nEnd - nStart );
-	return ret;
-#endif
-#line 494
 }
 
 // Grab a substring starting from the left or the right side.
@@ -585,7 +555,7 @@ void CUtlString::Append( const char *pchAddition )
 {
 	*this += pchAddition;
 }
-#if !defined( BYTEMATCH_RETAIL ) || defined( PLATFORM_64BITS )
+#if defined( PLATFORM_64BITS )
 void CUtlString::Append( const char *pchAddition, int nChars )
 {
 	Assert( !m_Storage.IsReadOnly() );
@@ -873,7 +843,7 @@ CUtlString CUtlString::operator+( int rhs ) const
 	return ret;
 }
 #endif
-#if !defined( BYTEMATCH_RETAIL ) || defined( PLATFORM_64BITS )
+#if defined( PLATFORM_64BITS )
 // Shared static empty string.
 const CUtlString &CUtlString::GetEmptyString()
 {

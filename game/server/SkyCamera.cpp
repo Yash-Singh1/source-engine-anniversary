@@ -56,7 +56,6 @@ BEGIN_DATADESC( CSkyCamera )
 	DEFINE_KEYFIELD( m_skyboxData.fog.colorPrimaryHDR,	FIELD_COLOR32, "fogcolor_hdr" ),
 	DEFINE_KEYFIELD( m_skyboxData.fog.colorSecondaryHDR,	FIELD_COLOR32, "fogcolor2_hdr" ),
 #endif
-#line 57
 	DEFINE_KEYFIELD( m_skyboxData.fog.start,			FIELD_FLOAT, "fogstart" ),
 	DEFINE_KEYFIELD( m_skyboxData.fog.end,				FIELD_FLOAT, "fogend" ),
 	DEFINE_KEYFIELD( m_skyboxData.fog.maxdensity,		FIELD_FLOAT, "fogmaxdensity" ),

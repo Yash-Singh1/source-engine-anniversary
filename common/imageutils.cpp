@@ -107,10 +107,7 @@ extern void longjmp( jmp_buf, int ) __attribute__((noreturn));
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include <tier0/memdbgon.h>
-#ifdef BYTEMATCH_RETAIL
 #define V_strcpy_safe( pDest, pSrc ) Q_strcpy( pDest, pSrc )
-#endif
-#line 110
 
 //-----------------------------------------------------------------------------
 // Purpose: 
@@ -782,7 +779,6 @@ ConversionErrorType ImgUtl_ReadJPEGAsRGBAFromBuffer( CUtlBuffer &srcBuffer, CUtl
 	return CE_SUCCESS;
 }
 #endif
-#line 658
 
 #if HAVE_PNG
 static void ReadPNGData( png_structp png_ptr, png_bytep outBytes, png_size_t byteCountToRead )
@@ -1637,12 +1633,7 @@ ConversionErrorType ImgUtl_ConvertTGAToVTF(const char *tgaPath, int nMaxWidth/*=
 	inbuf.SeekPut( CUtlBuffer::SEEK_HEAD, nBytesRead );
 
 	// load vtex_dll.dll and get the interface to it.
-#ifdef BYTEMATCH_RETAIL
 	CSysModule *vtexmod = Sys_LoadModule("vtex_dll");
-#else
-	CSysModule *vtexmod = Sys_LoadModule("vtex_dll" DLL_EXT_STRING);
-#endif
-#line 1513
 	if (vtexmod == NULL)
 	{
 		Msg( "Failed to open TGA conversion module vtex_dll: %s\n", tgaPath);
@@ -1995,12 +1986,7 @@ ConversionErrorType ImgUtl_WriteGenericVMT( const char *vtfPath, const char *pMa
 
 	// make a copy of the subdir and remove any trailing slash
 	char szMaterialsSubDir[ MAX_PATH*2 ];
-#ifdef BYTEMATCH_RETAIL
 	V_strcpy( szMaterialsSubDir, pMaterialsSubDir );
-#else
-	V_strcpy_safe( szMaterialsSubDir, pMaterialsSubDir );
-#endif
-#line 1866
 	V_StripTrailingSlash( szMaterialsSubDir );
 
 	// fix slashes

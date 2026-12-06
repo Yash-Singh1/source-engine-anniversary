@@ -91,7 +91,7 @@ static int gSizes[] =
 	FIELD_SIZE( FIELD_MATERIALINDEX ),
 
 	FIELD_SIZE( FIELD_VECTOR2D ),
-#if !defined( BYTEMATCH_RETAIL ) || defined( PLATFORM_64BITS )
+#if defined( PLATFORM_64BITS )
 	FIELD_SIZE( FIELD_INTEGER64 ),
 	FIELD_SIZE( FIELD_POINTER ),
 #elif defined( HL2_ANNIVERSARY_NOV2024 )
@@ -118,12 +118,11 @@ static void Matrix3x4Offset( matrix3x4_t& dest, const matrix3x4_t& matrixIn, con
 
 // This does the necessary casting / extract to grab a pointer to a member function as a void *
 // UNDONE: Cast to BASEPTR or something else here?
-#if defined( BYTEMATCH_RETAIL ) && !defined( PLATFORM_64BITS )
+#if !defined( PLATFORM_64BITS )
 #define EXTRACT_INPUTFUNC_FUNCTIONPTR(x)		(*(inputfunc_t **)(&(x)))
 #else
 //#define EXTRACT_INPUTFUNC_FUNCTIONPTR(x)		(*(inputfunc_t **)(&(x)))
 #endif
-#line 120
 
 //-----------------------------------------------------------------------------
 // Purpose: Search this datamap for the name of this member function
@@ -131,12 +130,11 @@ static void Matrix3x4Offset( matrix3x4_t& dest, const matrix3x4_t& matrixIn, con
 // Input  : *function - pointer to member function
 // Output : const char * - function name
 //-----------------------------------------------------------------------------
-#if defined( BYTEMATCH_RETAIL ) && !defined( PLATFORM_64BITS )
+#if !defined( PLATFORM_64BITS )
 const char *UTIL_FunctionToName( datamap_t *pMap, inputfunc_t *function )
 #else
 const char *UTIL_FunctionToName( datamap_t *pMap, inputfunc_t function )
 #endif
-#line 128
 {
 	while ( pMap )
 	{
@@ -151,12 +149,11 @@ const char *UTIL_FunctionToName( datamap_t *pMap, inputfunc_t function )
 #else
 #error
 #endif
-#if defined( BYTEMATCH_RETAIL ) && !defined( PLATFORM_64BITS )
+#if !defined( PLATFORM_64BITS )
 				inputfunc_t *pTest = EXTRACT_INPUTFUNC_FUNCTIONPTR(pMap->dataDesc[i].inputFunc);
 #else
 				inputfunc_t pTest = pMap->dataDesc[i].inputFunc;
 #endif
-#line 143
 
 				if ( pTest == function )
 					return pMap->dataDesc[i].fieldName;
@@ -173,12 +170,11 @@ const char *UTIL_FunctionToName( datamap_t *pMap, inputfunc_t function )
 //			This is used to save/restore function pointers (convert text back to pointer)
 // Input  : *pName - name of the member function
 //-----------------------------------------------------------------------------
-#if defined( BYTEMATCH_RETAIL ) && !defined( PLATFORM_64BITS )
+#if !defined( PLATFORM_64BITS )
 inputfunc_t *UTIL_FunctionFromName( datamap_t *pMap, const char *pName )
 #else
 inputfunc_t UTIL_FunctionFromName( datamap_t *pMap, const char *pName )
 #endif
-#line 160
 {
 	while ( pMap )
 	{
@@ -196,12 +192,11 @@ inputfunc_t UTIL_FunctionFromName( datamap_t *pMap, const char *pName )
 			{
 				if ( FStrEq( pName, pMap->dataDesc[i].fieldName ) )
 				{
-#if defined( BYTEMATCH_RETAIL ) && !defined( PLATFORM_64BITS )
+#if !defined( PLATFORM_64BITS )
 					return EXTRACT_INPUTFUNC_FUNCTIONPTR(pMap->dataDesc[i].inputFunc);
 #else
 					return pMap->dataDesc[i].inputFunc;
 #endif
-#line 178
 				}
 			}
 		}
@@ -246,12 +241,7 @@ inline int CSave::DataEmpty( const char *pdata, int size )
 		return 1;
 	}
 
-#ifdef BYTEMATCH_RETAIL
 	return ( *((int *)pdata) == 0 );
-#else
-	return memcmp(pdata, &void_data, sizeof(int)) == 0;
-#endif
-#line 223
 }
 
 //-----------------------------------------------------------------------------
@@ -1177,12 +1167,11 @@ void CSave::WritePositionVector( const Vector *value, int count )
 void CSave::WriteFunction( datamap_t *pRootMap, const char *pname, inputfunc_t **data, int count )
 {
 	AssertMsg( count == 1, "Arrays of functions not presently supported" );
-#if defined( BYTEMATCH_RETAIL ) && !defined( PLATFORM_64BITS )
+#if !defined( PLATFORM_64BITS )
 	const char *functionName = UTIL_FunctionToName( pRootMap, *data );
 #else
 	const char *functionName = UTIL_FunctionToName( pRootMap, *(inputfunc_t*)data );
 #endif
-#line 1149
 	if ( !functionName )
 	{
 		Warning( "Invalid function pointer in entity!\n" );
@@ -1354,7 +1343,7 @@ bool CSave::WriteGameField( const char *pname, void *pData, datamap_t *pRootMap,
 			WriteInterval( pField->fieldName, (interval_t *)pData, pField->fieldSize );
 			break;
 
-#if !defined( BYTEMATCH_RETAIL ) || defined( PLATFORM_64BITS )
+#if defined( PLATFORM_64BITS )
 		case FIELD_POINTER:
 			WriteData( pField->fieldName, sizeof(void*)*pField->fieldSize, (char *)pData );
 			break;
@@ -2200,7 +2189,7 @@ void CRestore::ReadGameField( const SaveRestoreRecordHeader_t &header, void *pDe
 			ReadInterval( (interval_t *)pDest, pField->fieldSize, header.size );
 			break;
 
-#if !defined( BYTEMATCH_RETAIL ) || defined( PLATFORM_64BITS )
+#if defined( PLATFORM_64BITS )
 		case FIELD_POINTER:
 			ReadData( (char *)pDest, sizeof(void*)*pField->fieldSize, header.size );
 			break;
@@ -2294,7 +2283,7 @@ int CRestore::ReadFunction( datamap_t *pMap, inputfunc_t **pValue, int count, in
 	if ( *pszFunctionName == 0 )
 		*pValue = NULL;
 	else
-#if defined( BYTEMATCH_RETAIL ) && !defined( PLATFORM_64BITS )
+#if !defined( PLATFORM_64BITS )
 		*pValue = UTIL_FunctionFromName( pMap, pszFunctionName );
 #else
 	{
@@ -2306,7 +2295,6 @@ int CRestore::ReadFunction( datamap_t *pMap, inputfunc_t **pValue, int count, in
 #endif
 	}
 #endif
-#line 2268
 	return 0;
 }
 	

@@ -123,12 +123,7 @@ static ConVar r_drawleaf( "r_drawleaf", "-1", FCVAR_CHEAT, "Draw the specified l
 static ConVar r_drawworld( "r_drawworld", "1", FCVAR_CHEAT, "Render the world." );
 static ConVar r_drawfuncdetail( "r_drawfuncdetail", "1", FCVAR_CHEAT, "Render func_detail" );
 static ConVar fog_enable_water_fog( "fog_enable_water_fog", "1", FCVAR_CHEAT );
-#ifdef BYTEMATCH_RETAIL
 static ConVar r_fastzreject( "r_fastzreject", "0", 0, "Activate/deactivates a fast z-setting algorithm to take advantage of hardware with fast z reject. Use -1 to default to hardware settings" );
-#else
-static ConVar r_fastzreject( "r_fastzreject", "0", FCVAR_ALLOWED_IN_COMPETITIVE, "Activate/deactivates a fast z-setting algorithm to take advantage of hardware with fast z reject. Use -1 to default to hardware settings" );
-#endif
-#line 127
 static ConVar r_fastzrejectdisp( "r_fastzrejectdisp", "0", 0, "Activates/deactivates fast z rejection on displacements (360 only). Only active when r_fastzreject is on." );
 
 
@@ -1518,7 +1513,6 @@ void AddProjectedTextureDecalsToList( CWorldRenderList *pRenderList, int nSortGr
 //-----------------------------------------------------------------------------
 // Draws all of the opaque non-displacement surfaces queued up previously
 //-----------------------------------------------------------------------------
-#line 1517
 void Shader_DrawChains( const CWorldRenderList *pRenderList, int nSortGroup, bool bShadowDepth )
 {
 	tmZoneFiltered( TELEMETRY_LEVEL0, 50, TMZF_NONE, "%s", __FUNCTION__ );
@@ -4105,10 +4099,6 @@ CBrushBatchRender::brushrender_t *CBrushBatchRender::FindOrCreateRenderBatch( mo
 	surfaceList.Sort( SurfaceCmp );
 	renderT.pPlanes = new cplane_t *[planeList.Count()];
 	renderT.planeCount = planeList.Count();
-#ifndef BYTEMATCH_RETAIL
-	if( planeList.Base() )
-#endif
-#line 4103
 		memcpy( renderT.pPlanes, planeList.Base(), sizeof(cplane_t *)*planeList.Count() );
 	renderT.pSurfaces = new brushrendersurface_t[surfaceList.Count()];
 	renderT.surfaceCount = surfaceList.Count();

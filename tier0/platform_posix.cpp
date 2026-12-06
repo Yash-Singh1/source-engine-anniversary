@@ -330,34 +330,6 @@ unsigned int Plat_MSTime()
 	}
 }
 
-#ifndef BYTEMATCH_RETAIL
-uint64 Plat_USTime()
-{
-	if ( g_bBenchmarkMode )
-	{
-		g_FakeBenchmarkTime += g_FakeBenchmarkTimeInc;
-		return (unsigned int)(g_FakeBenchmarkTime * 1000000.0);
-	}
-
-#ifdef USE_RDTSC_FOR_FLOATTIME
-	if ( ! s_bTimeInitted )
-	{
-		InitTimeSystem();
-		TestTimeSystem();
-	}
-	if ( s_bUseRDTSC )
-	{
-		uint64 nTicks = Plat_Rdtsc() - s_nRDTSCBase;
-		return 1000000.0 * nTicks * s_flRDTSCScale;
-	}
-	else
-#endif // USE_RDTSC_FOR_FLOATTIME
-	{
-		return ( uint64 )( Plat_FloatTime() * 1000000 );
-	}
-}
-#endif
-#line 358
 
 // Wraps the thread-safe versions of ctime. buf must be at least 26 bytes 
 char *Plat_ctime( const time_t *timep, char *buf, size_t bufsize )
@@ -518,7 +490,6 @@ bool Plat_IsInDebugSession( bool bForceRecheck )
 }
 
 #endif // defined( LINUX )
-#line 522
 
 void Plat_DebugString( const char * psz )
 {
@@ -573,17 +544,6 @@ PLATFORM_INTERFACE const char *Plat_GetCommandLineA()
 	return Plat_GetCommandLine();
 }
 
-#ifndef BYTEMATCH_RETAIL
-PLATFORM_INTERFACE bool GetMemoryInformation( MemoryInformation *pOutMemoryInfo )
-{
-	#if defined( LINUX ) || defined( OSX ) || defined(PLATFORM_BSD)
-		return false;
-	#else
-		#error "Need to fill out GetMemoryInformation or at least return false for this platform"
-	#endif
-}
-#endif
-#line 584
 
 
 PLATFORM_INTERFACE bool Is64BitOS()
@@ -612,80 +572,6 @@ PLATFORM_INTERFACE void Plat_ExitProcess( int nCode )
 }
 
 
-#ifndef BYTEMATCH_RETAIL
-static int s_nWatchDogTimerTimeScale = 0;
-static bool s_bInittedWD = false;
-static int s_WatchdogTime = 0;
-static Plat_WatchDogHandlerFunction_t s_pWatchDogHandlerFunction;
-
-static void InitWatchDogTimer( void )
-{
-	if( !strstr( g_CmdLine, "-nowatchdog" ) )
-	{
-#ifdef _DEBUG
-		s_nWatchDogTimerTimeScale = 10;						// debug is slow
-#else
-		s_nWatchDogTimerTimeScale = 1;
-#endif
-
-	}
-
-}
-
-// SIGALRM handler. Used by Watchdog timer code.
-static void WatchDogHandler( int s )
-{
-	Plat_DebugString( "WatchDog! Server took too long to process (probably infinite loop).\n" );
-
-	DebuggerBreakIfDebugging();
-
-	if ( s_pWatchDogHandlerFunction )
-	{
-		s_pWatchDogHandlerFunction();
-	}
-	else
-	{
-		// force a crash
-		abort();
-	}
-}
-
-// watchdog timer support
-PLATFORM_INTERFACE void Plat_BeginWatchdogTimer( int nSecs )
-{
-	if ( !s_bInittedWD )
-	{
-		s_bInittedWD = true;
-		InitWatchDogTimer();
-	}
-
-	nSecs *= s_nWatchDogTimerTimeScale;
-	nSecs = MIN( nSecs, 5 * 60 );							// no more than 5 minutes no matter what
-	if ( nSecs )
-	{
-		s_WatchdogTime = nSecs;
-		signal( SIGALRM, WatchDogHandler );
-		alarm( nSecs );
-	}
-}
-
-PLATFORM_INTERFACE void Plat_EndWatchdogTimer( void )
-{
-	alarm( 0 );
-	signal( SIGALRM, SIG_DFL );
-	s_WatchdogTime = 0;
-}
-
-PLATFORM_INTERFACE int Plat_GetWatchdogTime( void )
-{
-	return s_WatchdogTime;
-}
-
-PLATFORM_INTERFACE void Plat_SetWatchdogHandlerFunction( Plat_WatchDogHandlerFunction_t function )
-{
-	s_pWatchDogHandlerFunction = function;
-}
-#else
 // Retail's watchdog has no SIGALRM handler and is not exported (Linux retail
 // libtier0.so keeps both functions, unexported; OS X dead-strips them).
 static int s_nWatchDogTimerTimeScale = 0;
@@ -719,8 +605,6 @@ void Plat_EndWatchdogTimer( void )
 {
 	alarm( 0 );
 }
-#endif
-#line 684
 
 #ifndef NO_HOOK_MALLOC
 

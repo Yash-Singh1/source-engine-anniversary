@@ -11,7 +11,7 @@
 
 #include "textconsole.h"
 
-#if defined( BYTEMATCH_RETAIL ) && !defined( PLATFORM_64BITS )
+#if !defined( PLATFORM_64BITS )
 #include <string.h>
 #include "tier0/dbg.h"
 
@@ -300,7 +300,6 @@ void CTextConsole::ReceiveRightArrow( void )
 	m_nCursorPosition++;
 }
 #else
-#line 14
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////

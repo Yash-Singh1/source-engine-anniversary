@@ -144,7 +144,6 @@ inline const char* CUtlSymbolTable::StringFromIndex( const CStringPoolIndex &ind
 #else
 CThreadLocalPtr<char> g_pSymbolTableUserSearchString;
 #endif
-#line 143
 
 bool CUtlSymbolTable::CLess::operator()( const CStringPoolIndex &i1, const CStringPoolIndex &i2 ) const
 {
@@ -197,7 +196,6 @@ CUtlSymbol CUtlSymbolTable::Find( const char* pString ) const
 #else
 	g_pSymbolTableUserSearchString = (char *)pString;
 #endif
-#line 191
 	
 	// Passing this special invalid symbol makes the comparison function
 	// use the string passed in the context
@@ -206,7 +204,6 @@ CUtlSymbol CUtlSymbolTable::Find( const char* pString ) const
 #ifndef HL2_LOSTCOAST
 	g_pSymbolTableUserSearchString = 0;
 #endif
-#line 197
 
 	return CUtlSymbol( idx );
 }

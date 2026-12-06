@@ -65,7 +65,6 @@ public:
 #else
 	virtual bool LocalPlayerCanEarn( void ) { return true; }
 #endif
-#line 64
 	void SetAchieved( bool bAchieved ) { m_bAchieved = bAchieved; }
 	virtual bool IsMetaAchievement() { return false; }
 	virtual bool AlwaysListen() { return false; }

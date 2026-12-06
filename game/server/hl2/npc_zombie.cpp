@@ -109,7 +109,6 @@ public:
 #elif !defined( HL2_EPISODIC )
 	void CheckFlinches() {} // Zombie has custom flinch code
 #endif // HL2_EPISODIC
-#line 110
 
 	Activity NPC_TranslateActivity( Activity newActivity );
 

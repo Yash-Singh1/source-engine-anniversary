@@ -2005,11 +2005,7 @@ void CNPC_Barnacle::OnTongueTipUpdated()
 //-----------------------------------------------------------------------------
 void CNPC_Barnacle::UpdateTongue( void )
 {
-#ifdef BYTEMATCH_RETAIL
 	if ( m_hTongueTip == NULL )
-#else
-	if ( m_hTongueTip == NULL || m_hTongueTip->m_pSpring == NULL )
-#endif
 		return;
 
 	// Set the spring's length to that of the tongue's extension

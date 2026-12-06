@@ -93,7 +93,6 @@ float GetSCAutoAimDampening( float flValue )
 	return 1.0f;
 }
 #endif
-#line 97
 
 CON_COMMAND( sc_flashlight, "Toggles the flashlight." )
 {
@@ -304,7 +303,6 @@ void CInput::SteamControllerMove( float flFrametime, CUserCmd *cmd )
 					::input->ClearInputButton( bits );
 				}
 #endif
-#line 280
 				state.bState = data.bState;
 			}
 			else if ( data.bState != state.bState )
@@ -433,7 +431,6 @@ void CInput::SteamControllerMove( float flFrametime, CUserCmd *cmd )
 		angDelta[YAW] = UpdateAndGetQuickTurnYaw( flFrametime, angDelta[YAW] );
 		angDelta[PITCH] = UpdateAndGetCameraReset( viewangles, flFrametime, angDelta[PITCH] );
 #endif
-#line 407
 
 		cmd->mousedx += angDelta[YAW];
 		cmd->mousedy += angDelta[PITCH];
@@ -446,7 +443,6 @@ void CInput::SteamControllerMove( float flFrametime, CUserCmd *cmd )
 			viewangles = DoAutoAimMagnetism( viewangles, sc_autoaim_mode.GetInt(), sc_autoaim_magnetism.GetFloat(), sc_autoaim_scale.GetFloat() );
 		}
 #endif
-#line 417
 
 		viewangles[PITCH] = clamp( viewangles[PITCH], -cl_pitchdown.GetFloat(), cl_pitchup.GetFloat() );
 
@@ -523,7 +519,6 @@ void CInput::UpdateSteamInputCameraAngles( uint64 controller, QAngle &angles )
 	angles[PITCH] += vecDelta.y;
 }
 #endif
-#line 479
 
 //-----------------------------------------------------------------------------
 // Purpose: Advanced Steam Input frame time accumulator

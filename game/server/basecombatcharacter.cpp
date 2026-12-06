@@ -731,9 +731,7 @@ CBaseCombatCharacter::CBaseCombatCharacter( void )
 	}
 
 	// not standing on a nav area yet
-#if defined( NEXT_BOT ) || defined( BYTEMATCH_RETAIL )
 	m_lastNavArea = NULL;
-#endif
 
 	m_registeredNavTeam = TEAM_INVALID;
 
@@ -2183,7 +2181,6 @@ void CBaseCombatCharacter::Weapon_Equip( CBaseCombatWeapon *pWeapon )
 		}
 	}
 }
-#line 2174
 
 //-----------------------------------------------------------------------------
 // Purpose:	Leaves weapon, giving only ammo to the character
@@ -3025,7 +3022,6 @@ int CBaseCombatCharacter::GiveAmmo( int iCount, int iAmmoIndex, bool bSuppressSo
 
 	return iAdd;
 }
-#line 3003
 
 //-----------------------------------------------------------------------------
 // Purpose: Give the player some ammo.
@@ -3513,9 +3509,7 @@ void CBaseCombatCharacter::UpdateLastKnownArea( void )
 //-----------------------------------------------------------------------------
 bool CBaseCombatCharacter::IsAreaTraversable( const CNavArea *area ) const
 {
-#if defined( NEXT_BOT ) || defined( BYTEMATCH_RETAIL )
 	return area ? !area->IsBlocked( GetTeamNumber() ) : false;
-#endif
 	return false;
 }
 
@@ -3524,7 +3518,6 @@ bool CBaseCombatCharacter::IsAreaTraversable( const CNavArea *area ) const
 //-----------------------------------------------------------------------------
 void CBaseCombatCharacter::ClearLastKnownArea( void )
 {
-#if defined( NEXT_BOT ) || defined( BYTEMATCH_RETAIL )
 	OnNavAreaChanged( NULL, m_lastNavArea );
 
 	if ( m_lastNavArea )
@@ -3534,7 +3527,6 @@ void CBaseCombatCharacter::ClearLastKnownArea( void )
 		m_lastNavArea = NULL;
 		m_registeredNavTeam = TEAM_INVALID;
 	}
-#endif
 }
 
 //-----------------------------------------------------------------------------
@@ -3542,12 +3534,10 @@ void CBaseCombatCharacter::ClearLastKnownArea( void )
 //-----------------------------------------------------------------------------
 void CBaseCombatCharacter::OnNavAreaRemoved( CNavArea *removedArea )
 {
-#if defined( NEXT_BOT ) || defined( BYTEMATCH_RETAIL )
 	if ( m_lastNavArea == removedArea )
 	{
 		ClearLastKnownArea();
 	}
-#endif
 }
 
 //-----------------------------------------------------------------------------

@@ -26,11 +26,7 @@
 #include "mathlib/compressed_vector.h"
 #include "mathlib/ssemath.h"
 
-#ifdef BYTEMATCH_RETAIL
 #define PIXELWRITER_RESTRICT
-#else
-#define PIXELWRITER_RESTRICT RESTRICT
-#endif
 
 //-----------------------------------------------------------------------------
 // Color writing class 
@@ -327,19 +323,6 @@ FORCEINLINE_PIXEL void CPixelWriter::SetPixelMemory( ImageFormat format, void* p
 		m_AMask = 0x00;
 		break;
 
-#ifndef BYTEMATCH_RETAIL
-	case IMAGE_FORMAT_RGB888:
-		m_Size = 3;
-		m_RShift = 0;
-		m_GShift = 8;
-		m_BShift = 16;
-		m_AShift = 0;
-		m_RMask = 0xFF;
-		m_GMask = 0xFF;
-		m_BMask = 0xFF;
-		m_AMask = 0x0;
-		break;
-#endif
 	// FIXME: Add more color formats as need arises
 	default:
 		{
@@ -351,16 +334,6 @@ FORCEINLINE_PIXEL void CPixelWriter::SetPixelMemory( ImageFormat format, void* p
 				format_error_printed[format] = true;
 			}
 			m_Size = 0; // set to zero so that we don't stomp memory for formats that we don't understand.
-#ifndef BYTEMATCH_RETAIL
-			m_RShift = 0;
-			m_GShift = 0;
-			m_BShift = 0;
-			m_AShift = 0;
-			m_RMask = 0x00;
-			m_GMask = 0x00;
-			m_BMask = 0x00;
-			m_AMask = 0x00;
-#endif
 		}
 		break;
 	}
@@ -529,11 +502,7 @@ FORCEINLINE_PIXEL void CPixelWriter::WritePixelNoAdvance( int r, int g, int b, i
 			{
 				if ( IsPC() || !IsX360() )
 				{
-#ifdef BYTEMATCH_RETAIL
 					((unsigned short *)m_pBits)[0] = (unsigned short)((val & 0xffff));
-#else
-					((unsigned char *)m_pBits)[0] = (unsigned char)((val & 0xffff));
-#endif
 					m_pBits[2] = (unsigned char)((val >> 16) & 0xff);
 				}
 				else

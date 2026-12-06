@@ -18,12 +18,7 @@
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
-#ifndef BYTEMATCH_RETAIL
-#define TRACE_FAR_DIST 1e16f
-#else
 #define TRACE_FAR_DIST 1e24f
-#endif
-#line 20
 
 // this skips the sphere tree stuff for tracing
 #define DEBUG_TEST_ALL_LEDGES 0
@@ -2264,10 +2259,6 @@ float simplex_t::ClipRayToTriangle( const Vector &dir, float epsilon )
 		dmin = dists[2];
 	}
 	float dot = DotProduct( dir, *normals[best] );
-#ifndef BYTEMATCH_RETAIL
-	if ( dot <= 0 )
-		return TRACE_FAR_DIST;
-#endif
 	dmin += epsilon/dot;
 
 	return dmin;

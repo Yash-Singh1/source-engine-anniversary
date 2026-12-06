@@ -28,14 +28,6 @@ games = {
 	]
 }
 
-# --retail-osx32: retail hl2 is the episodic build (same objects and code),
-# Lost Coast is the hl2 project. Sources come from the retail manifest.
-retail_games = {
-	'hl2': games['episodic'],
-	'episodic': games['episodic'],
-	'lostcoast': games['hl2'],
-}
-
 def options(opt):
 	return
 
@@ -43,19 +35,13 @@ def configure(conf):
 	game = conf.options.GAMES
 	conf.env.GAMES = game
 
-	if conf.env.RETAIL_OSX32 or conf.env.RETAIL_LINUX32:
-		if game not in retail_games:
-			conf.fatal("retail modes build only %s" % ', '.join(retail_games))
-		return
-
 	conf.env.append_unique('DEFINES', ['DISABLE_STEAM=1'])
 
 	if game not in games.keys():
 		conf.fatal("Couldn't find game: ", game)
 
 def build(bld):
-	retail = bld.env.RETAIL_OSX32 or bld.env.RETAIL_LINUX32
-	game = vpc_parser.parse_vpcs( bld.env, (retail_games if retail else games)[bld.env.GAMES], '../..' )
+	game = vpc_parser.parse_vpcs( bld.env, games[bld.env.GAMES], '../..' )
 
 	includes = [
 		'.',
@@ -79,36 +65,17 @@ def build(bld):
 	if bld.env.DEST_OS != 'android':
 		install_path += '/'+bld.env.GAMES+'/bin'
 
-	# In retail mode the manifest (RETAIL_SELECT) replaces these with retail's file set.
 	source = game["sources"] + ['../../public/tier0/memoverride.cpp']
 	if bld.env.GAMES in ('hl2_complete', 'episodic'):
 		for extra in ('hl2/npc_alyx.cpp', 'episodic/weapon_oldmanharpoon.cpp', '../shared/hl2/achievements_hl2.cpp'):
 			if extra not in source:
 				source.append(extra)
-	retail_module = '%s/%s' % (bld.env.GAMES, PROJECT_NAME) if retail else None
 	includes += game["includes"]
 	defines = game["defines"]
 
 	defines.remove('PROTECTED_THINGS_ENABLE')
-	archives = {}
 	if bld.env.GAMES == 'lostcoast':
 		defines.append('HL2_LOSTCOAST')
-	if retail and bld.env.GAMES == 'lostcoast':
-		# Lost Coast links its own October 2024 builds of the static libraries
-		for lib in ('tier1', 'tier2', 'tier3', 'mathlib', 'particles', 'dmxloader', 'choreoobjects'):
-			archives['lib%s.a' % lib] = bld.retail_stlib_variant(lib, '_lc', ['-DHL2_LOSTCOAST'])
-		libs = [archives.get('lib%s.a' % u, u) for u in libs]
-
-	if retail and retail_module:
-		import retail_manifest
-		retail_manifest.RETAIL_DEAD.setdefault(retail_module, [
-			('common/language.cpp', 'game/server/serverbenchmark_base.cpp'),
-			('game/shared/ehandle.cpp', 'game/shared/entitylist_base.cpp'),
-			('game/shared/SceneCache.cpp', 'game/shared/sceneentity_shared.cpp'),
-			('game/shared/sheetsimulator.cpp', 'game/shared/singleplay_gamerules.cpp'),
-			('public/ScratchPadUtils.cpp', 'public/server_class.cpp'),
-		])
-
 	bld.shlib(
 		source   = source,
 		target   = PROJECT_NAME,
@@ -118,13 +85,11 @@ def build(bld):
 		defines  = defines,
 		install_path = install_path,
 		use      = libs,
-		retail_module = retail_module,
-		retail_archives = archives,
 		subsystem = bld.env.MSVC_SUBSYSTEM,
 		idx      = bld.get_taskgen_count()
 	)
 
-	if bld.env.GAMES == 'hl2_complete' and bld.env.DEST_OS != 'android' and not retail:
+	if bld.env.GAMES == 'hl2_complete' and bld.env.DEST_OS != 'android':
 		out_node = bld.path.find_or_declare(bld.env.cxxshlib_PATTERN % PROJECT_NAME)
 		for extra_mod in ('hl2', 'episodic', 'lostcoast'):
 			bld.install_files(bld.env.PREFIX + '/' + extra_mod + '/bin', [out_node])

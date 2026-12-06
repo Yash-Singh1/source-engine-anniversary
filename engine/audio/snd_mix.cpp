@@ -537,12 +537,7 @@ void MIX_MixChannelsToPaintbuffer( CChannelList &list, int endtime, int flags, i
 		//  for the "soundsource" but we still need the lipsync to pause if the game is paused.  Therefore
 		//  I changed SND_IsMouth to look for any .wav on any channels which has sentence data
 		bool bIsMouth = SND_IsMouth(ch);
-#ifdef BYTEMATCH_RETAIL
 		bool bShouldPause = !ch->sfx->m_bIsUISound;
-#else
-		bool bShouldPause = IsX360() ? !ch->sfx->m_bIsUISound : bIsMouth; 
-#endif
-#line 545
 
 		// Tracker 14637:  Pausing the game pauses voice sounds, but not other sounds...
 		if ( bShouldPause && g_pSoundServices->IsGamePaused() )
@@ -595,7 +590,6 @@ void MIX_MixChannelsToPaintbuffer( CChannelList &list, int endtime, int flags, i
 		}
 	}
 }
-#line 597
 
 // pass in index -1...count+2, return pointer to source sample in either paintbuffer or delay buffer
 inline portable_samplepair_t * S_GetNextpFilter(int i, portable_samplepair_t *pbuffer, portable_samplepair_t *pfiltermem)
@@ -2073,10 +2067,6 @@ void MIX_BuildChannelList( CChannelList &list )
 	bool bPaused = g_pSoundServices->IsGamePaused();
 #ifdef POSIX
 	bool bActive = g_pSoundServices->IsGameActive();
-#ifndef BYTEMATCH_RETAIL
-	bool bStopOnFocusLoss = !bActive && snd_mute_losefocus.GetBool();
-#endif
-#line 2075
 #endif
 
 	CChannelCullList cullList;
@@ -2127,22 +2117,16 @@ void MIX_BuildChannelList( CChannelList &list )
 #ifdef POSIX
 			// If we aren't the active app and the option for background audio isn't on, mute the audio
 			// Windows has it's own system for background muting
-#ifdef BYTEMATCH_RETAIL
 			if ( !bRemove && !bActive && snd_mute_losefocus.GetBool() )
-#else
-			if ( !bRemove && bStopOnFocusLoss )
-#endif
-#line 2126
 			{
 				bRemove = true;
 
 				// Free up the sound channels otherwise they start filling up
-#if defined( BYTEMATCH_RETAIL ) && !defined( PLATFORM_64BITS )
+#if !defined( PLATFORM_64BITS )
 				if ( pSource && !pSource->IsLooped() )
 #else
 				if ( pSource && ( !pSource->IsLooped() && !pSource->IsStreaming() ) )
 #endif
-#line 2131
 				{
 					S_FreeChannel( ch );
 				}
@@ -2281,7 +2265,6 @@ extern ConVar dsp_vol_2ch;
 extern void MXR_SetCurrentSoundMixer( const char *szsoundmixer );
 extern ConVar snd_soundmixer;
 
-#line 2268
 void MIX_PaintChannels( int endtime, bool bIsUnderwater )
 {
 	VPROF("MIX_PaintChannels");
@@ -2545,7 +2528,6 @@ bool MIX_ScaleChannelVolume( paintbuffer_t *ppaint, channel_t *pChannel, int vol
 	if ( g_bDspOff || DSP_RoomDSPIsOff() )
 		dspmix = 0.0;
 	
-#ifdef BYTEMATCH_RETAIL
 	// duck everything but commentary and voice while commentary plays
 	int duckScale = (int)(g_DuckScaleCommentary * 256);
 	if( duckScale < 256 )
@@ -2585,22 +2567,6 @@ bool MIX_ScaleChannelVolume( paintbuffer_t *ppaint, channel_t *pChannel, int vol
 			CAudioSource *pSource = pChannel->pMixer->GetSource();
 			if( !pSource->IsVoiceSource() && !pSource->IsCommentarySource() )
 			{
-#else
-	// duck all sound volumes except speaker's voice
-#if !defined( NO_VOICE )
-	int duckScale = min((int)(g_DuckScale * 256), g_SND_VoiceOverdriveInt);
-#else
-	int duckScale = (int)(g_DuckScale * 256);
-#endif
-	if( duckScale < 256 )
-	{
-		if( pChannel->pMixer )
-		{
-			CAudioSource *pSource = pChannel->pMixer->GetSource();
-			if( !pSource->IsVoiceSource() )
-			{
-#endif
-#line 2570
 				// Apply voice overdrive..
 				for (i = 0; i < CCHANVOLUMES; i++)
 					volume[i] = (volume[i] * duckScale) >> 8;

@@ -172,10 +172,8 @@ void MakeBasePanel()
 }
 
 #if !defined( OSX ) || defined( PLATFORM_64BITS )
-#line 157
 class IWorkshop; IWorkshop *g_pWorkshop = NULL;
 #endif
-#line 158
 //-----------------------------------------------------------------------------
 // Purpose: Initialization
 //-----------------------------------------------------------------------------
@@ -189,10 +187,8 @@ void CGameUI::Initialize( CreateInterfaceFn factory )
 	enginesound = (IEngineSound *)factory(IENGINESOUND_CLIENT_INTERFACE_VERSION, NULL);
 	engine = (IVEngineClient *)factory( VENGINE_CLIENT_INTERFACE_VERSION, NULL );
 #if !defined( OSX ) || defined( PLATFORM_64BITS )
-#line 170
 	workshop = g_pWorkshop = (IWorkshop *)factory( "VWorkshop001", NULL );
 #endif
-#line 171
 
 
 	ConVarRef var( "gameui_xbox" );
@@ -220,11 +216,7 @@ void CGameUI::Initialize( CreateInterfaceFn factory )
 	xboxsystem = (IXboxSystem *)factory( XBOXSYSTEM_INTERFACE_VERSION, NULL );
 	g_pEngineClientReplay = (IEngineClientReplay *)factory( ENGINE_REPLAY_CLIENT_INTERFACE_VERSION, NULL );
 
-#ifdef BYTEMATCH_RETAIL
 	if ( ModInfo().SupportsVR() )
-#else
-	if ( ModInfo().SupportsVR() && CommandLine()->CheckParm( "-vr" ) )
-#endif
 	{
 		g_pSourceVR = (ISourceVirtualReality *)factory( SOURCE_VIRTUAL_REALITY_INTERFACE_VERSION, NULL );
 	}
@@ -432,12 +424,7 @@ void CGameUI::PlayGameStartupSound()
 			pszHoliday = GameClientExports()->GetHolidayString();
 			if ( pszHoliday && pszHoliday[0] )
 			{
-#ifdef BYTEMATCH_RETAIL
 				Q_snprintf( path, sizeof( path ), "sound/ui/holiday/gamestartup_%s.mp3", pszHoliday );
-#else
-				Q_snprintf( path, sizeof( path ), "sound/ui/holiday/gamestartup_%s*.mp3", pszHoliday );
-#endif
-#line 428
 				Q_FixSlashes( path );
 
 				char const *fn = g_pFullFileSystem->FindFirstEx( path, "MOD", &fh );
@@ -837,7 +824,6 @@ void CGameUI::RunFrame()
 	// The surface reports the current viewport, which is not always the full window here.
 	engine->GetScreenSize( wide, tall );
 #endif
-#line 825
 	staticPanel->SetSize(wide,tall);
 
 	// Run frames

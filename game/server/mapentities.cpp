@@ -45,7 +45,6 @@ CBaseEntity *CreateEntityByName( const char *className, int iForceEdictIndex NOV
 			className = "prop_vehicle_jalopy";
 	}
 #endif
-#line 46
 
 	if ( iForceEdictIndex != -1 )
 	{

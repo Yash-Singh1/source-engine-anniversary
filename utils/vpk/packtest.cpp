@@ -1946,9 +1946,6 @@ int main(int argc, char **argv)
 				if ( nCurArg >= argc )
 				{
 					fprintf( stderr, "Expected argument after %s\n", argv[nCurArg-1] );
-#ifndef BYTEMATCH_RETAIL
-					exit( 1 );
-#endif
 				}
 				s_OutputDirOverride = argv[nCurArg];
 			}
@@ -2120,13 +2117,6 @@ int main(int argc, char **argv)
 			{
 				printf( "extracting %s\n", argv[i] );
 				COutputFile outF( argv[i] );
-#ifndef BYTEMATCH_RETAIL
-				if ( !outF.IsOk() )
-				{
-					fprintf( stderr, "Unable to create '%s'.\n", argv[i] );
-					exit(1);
-				}
-#endif
 				int nBytes = pData.m_nFileSize;
 				while( nBytes )
 				{

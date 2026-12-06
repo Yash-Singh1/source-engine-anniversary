@@ -95,9 +95,6 @@ TextEntry::TextEntry(Panel *parent, const char *panelName) : BaseClass(parent, p
 	
 	SetEditable(true);
 	
-#ifndef BYTEMATCH_RETAIL
-	_dataChanged = false;
-#endif
 
 	// initialize the line break array
 	m_LineBreaks.AddToTail(BUFFER_SIZE);

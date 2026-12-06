@@ -54,7 +54,7 @@ class GLMDisplayInfo
 public:
 	GLMDisplayInfoFields			m_info;
 	CUtlVector< GLMDisplayMode* >	*m_modes;				// starts out NULL, set by PopulateModes
-#if !defined( BYTEMATCH_RETAIL ) || defined( OSX )
+#if defined( OSX )
 	GLMDisplayMode					m_DesktopMode;
 #endif
 

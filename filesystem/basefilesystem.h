@@ -921,9 +921,6 @@ protected:
 	CPackedStoreFileHandle		FindFileInVPKs( const char *pFileName, const char *pPathID = NULL );
 #endif
 	void						AddVPKFile( const char *pPath, const char *pPathID, SearchPathAdd_t addType );
-#ifndef BYTEMATCH_RETAIL
-	bool						RemoveVPKFile( const char *pPath, const char *pPathID );
-#endif
 
 	void						HandleOpenRegularFile( CFileOpenInfo &openInfo, bool bIsAbsolutePath );
 

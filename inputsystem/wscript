@@ -23,8 +23,6 @@ def build(bld):
 		'steamcontroller.cpp',
 		'../public/tier0/memoverride.cpp'
 	]
-	if 'BYTEMATCH_RETAIL=1' not in bld.env.DEFINES:
-		source.insert(2, 'touch_sdl.cpp')
 
 	if bld.env.DEST_OS == 'win32':
 		source += [

@@ -155,7 +155,6 @@ void Label::GetTextImageSize( int &wide, int &tall )
 	_textImage->GetSize( wide, tall );
 }
 #endif
-#line 156
 
 //-----------------------------------------------------------------------------
 // Purpose: Calculate the keyboard key that is a hotkey 
@@ -1270,7 +1269,6 @@ void Label::ApplySettings( KeyValues *inResourceData )
 		inset_y = int( ceilf( ( flInsetY * nScale ) / 1000.0f ) );
 	}
 #endif
-#line 1268
 
 	SetTextInset( inset_x, inset_y );
 

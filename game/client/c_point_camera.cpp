@@ -23,7 +23,6 @@ IMPLEMENT_CLIENTCLASS_DT( C_PointCamera, DT_PointCamera, CPointCamera )
 #ifdef HL2_ANNIVERSARY_NOV2024
 	RecvPropInt( RECVINFO( m_FogColor_HDR ) ),
 #endif
-#line 24
 	RecvPropFloat( RECVINFO( m_flFogStart ) ), 
 	RecvPropFloat( RECVINFO( m_flFogEnd ) ), 
 	RecvPropFloat( RECVINFO( m_flFogMaxDensity ) ), 
@@ -33,7 +32,6 @@ IMPLEMENT_CLIENTCLASS_DT( C_PointCamera, DT_PointCamera, CPointCamera )
 #ifdef HL2_ANNIVERSARY_NOV2024
 	RecvPropInt( RECVINFO( m_bUseHDCamera ) ),
 #endif
-#line 31
 END_RECV_TABLE()
 
 C_EntityClassList<C_PointCamera> g_PointCameraList;
@@ -84,7 +82,6 @@ bool C_PointCamera::IsFogEnabled()
 #ifdef HL2_ANNIVERSARY_NOV2024
 bool Fog_HDREnabled();
 #endif
-#line 74
 void C_PointCamera::GetFogColor( unsigned char &r, unsigned char &g, unsigned char &b )
 {
 #ifdef HL2_ANNIVERSARY_NOV2024
@@ -96,7 +93,6 @@ void C_PointCamera::GetFogColor( unsigned char &r, unsigned char &g, unsigned ch
 		return;
 	}
 #endif
-#line 76
 	r = m_FogColor.r;
 	g = m_FogColor.g;
 	b = m_FogColor.b;

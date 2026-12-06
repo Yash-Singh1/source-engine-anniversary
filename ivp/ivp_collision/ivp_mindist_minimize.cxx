@@ -24,12 +24,9 @@
 #include <ivp_cache_object.hxx>
 #include <ivp_cache_ledge_point.hxx>
 #include <ivp_compact_ledge_solver.hxx>
-#ifdef BYTEMATCH_RETAIL
 #define Error tier0_Error	// ivu_types.hxx declares Error without tier0's dllimport
 #include "tier1/fmtstr.h"
 #undef Error
-#endif
-#line 36
 
 
 // for english speakers:
@@ -105,13 +102,8 @@ IVP_BOOL IVP_Mindist_Minimize_Solver::check_loop_hash(IVP_SYNAPSE_POLYGON_STATUS
 	int h = x0; x0 = x1; x1 = h;
     }
 
-#ifdef BYTEMATCH_RETAIL
     IVP_MM_Loop_Hash_Struct *s = & loop_hash[loop_hash_size-1];
     for(int i = loop_hash_size-1; i>=0; i--){
-#else
-    IVP_MM_Loop_Hash_Struct *s = & loop_hash[loop_hash_size];
-    for(int i = loop_hash_size; i>=0; i--){
-#endif
 	if ( s->a == x0 && s->b == x1){
 	    return IVP_TRUE;
 	}
@@ -138,13 +130,8 @@ void IVP_Mindist::mindist_rescue_push(){
     
     IVP_Real_Object *obj0 = get_synapse(0)->get_object();
     IVP_Real_Object *obj1 = get_synapse(1)->get_object();
-#ifdef BYTEMATCH_RETAIL
     IVP_Anomaly_Manager *am = obj0->get_environment()->get_anomaly_manager();
     am->inter_penetration( this, obj0, obj1, am->get_push_speed_penetration( obj0, obj1 ) );
-#else
-	// todo(crack); should a delta speed be calculated here?
-    obj0->get_environment()->get_anomaly_manager()->inter_penetration( this, obj0, obj1 , 0);
-#endif
 }
 
 
@@ -220,9 +207,6 @@ IVP_MRC_TYPE IVP_Mindist::recalc_invalid_mindist()
 	  return res;
 	}
 	default:
-#ifdef BYTEMATCH_RETAIL
-#line 227
-#endif
 	    CORE;
 	    break;
 	}
@@ -298,26 +282,14 @@ IVP_MRC_TYPE IVP_Mindist::recalc_mindist()
 	    return res;
 	}
 	default:
-#ifdef BYTEMATCH_RETAIL
-#line 304
 	    CORE;
 	    break;
 	}
 	CORE;	
     }	// while
     CORE;
-#else
-//	    CORE;
-	    break;
-	}
-//	CORE;	
-    }	// while
-//    CORE;
-// TODO(nillerusr): add warnings here instead of using CORE;
-#endif
 }
 
-#ifdef BYTEMATCH_RETAIL
 void IVP_FF_DescribeSynapse( IVP_Synapse_Real *syn, CFmtStr &str )
 {
     IVP_Real_Object *obj = syn->get_object();
@@ -325,7 +297,6 @@ void IVP_FF_DescribeSynapse( IVP_Synapse_Real *syn, CFmtStr &str )
     str.sprintf( "%s (%d) at %.1f %.1f %.1f", obj->get_name(), syn->get_status(),
 	(float)pos->k[0], (float)pos->k[1], (float)pos->k[2] );
 }
-#endif
 
 IVP_MRC_TYPE IVP_Mindist_Minimize_Solver::p_minimize_FF( const IVP_Compact_Edge *A,const IVP_Compact_Edge *B, IVP_Cache_Ledge_Point *m_cache_A, IVP_Cache_Ledge_Point *m_cache_B)
 {
@@ -333,9 +304,7 @@ IVP_MRC_TYPE IVP_Mindist_Minimize_Solver::p_minimize_FF( const IVP_Compact_Edge 
     // Case: Surface - Surface
     
     IVP_DOUBLE min_qdist = P_DOUBLE_MAX;
-#ifdef BYTEMATCH_RETAIL
     int min_type = -1;
-#endif
 
     // check all 9 point point combinations first:
     {
@@ -350,9 +319,7 @@ IVP_MRC_TYPE IVP_Mindist_Minimize_Solver::p_minimize_FF( const IVP_Compact_Edge 
 		if (qdist < min_qdist){
 		    m_cache_A->tmp.synapse->update_synapse(pA, IVP_ST_POINT);
 		    m_cache_B->tmp.synapse->update_synapse(pB, IVP_ST_POINT);
-#ifdef BYTEMATCH_RETAIL
 		    min_type = 0;
-#endif
 		    min_qdist = qdist;
 		}
 	    }
@@ -382,9 +349,7 @@ IVP_MRC_TYPE IVP_Mindist_Minimize_Solver::p_minimize_FF( const IVP_Compact_Edge 
 		if ( qdist * (1+P_DOUBLE_RES) < min_qdist){
 		  cc_A[i]->tmp.synapse->update_synapse(pA, IVP_ST_POINT);
 		  cc_B[i]->tmp.synapse->update_synapse(pB, IVP_ST_TRIANGLE);
-#ifdef BYTEMATCH_RETAIL
 		  min_type = 1;
-#endif
 		  min_qdist = qdist;
 		}
 	      }
@@ -410,9 +375,7 @@ IVP_MRC_TYPE IVP_Mindist_Minimize_Solver::p_minimize_FF( const IVP_Compact_Edge 
 		if ( qdist * (1+P_DOUBLE_RES) < min_qdist){
 		  cc_A[i]->tmp.synapse->update_synapse(pA, IVP_ST_EDGE);
 		  cc_B[i]->tmp.synapse->update_synapse(pB, IVP_ST_POINT);
-#ifdef BYTEMATCH_RETAIL
 		  min_type = 2;
-#endif
 		  min_qdist = qdist;
 		}
 	      }
@@ -435,9 +398,7 @@ IVP_MRC_TYPE IVP_Mindist_Minimize_Solver::p_minimize_FF( const IVP_Compact_Edge 
 		if (qdist * (1+P_DOUBLE_RES) < min_qdist){
 		    m_cache_A->tmp.synapse->update_synapse(pA, IVP_ST_EDGE);
 		    m_cache_B->tmp.synapse->update_synapse(pB, IVP_ST_EDGE);
-#ifdef BYTEMATCH_RETAIL
 		    min_type = 3;
-#endif
 		    min_qdist = qdist;
 		}
 	    }
@@ -473,7 +434,6 @@ IVP_MRC_TYPE IVP_Mindist_Minimize_Solver::p_minimize_FF( const IVP_Compact_Edge 
 
     IVP_MRC_TYPE ret_val = IVP_MRC_UNINITIALIZED; // (un)initialize
 
-#ifdef BYTEMATCH_RETAIL
 #define IVP_FF_CRASH() { \
 	CFmtStr str0, str1; \
 	IVP_FF_DescribeSynapse( syn0, str0 ); \
@@ -495,7 +455,6 @@ IVP_MRC_TYPE IVP_Mindist_Minimize_Solver::p_minimize_FF( const IVP_Compact_Edge 
 	      break;
 	    }
 	    default:
-#line 464
 		CORE;
 	  }
 	  break;
@@ -508,7 +467,6 @@ IVP_MRC_TYPE IVP_Mindist_Minimize_Solver::p_minimize_FF( const IVP_Compact_Edge 
 	    }
 	  default:
 	      IVP_FF_CRASH();
-#line 481
 	      CORE;
 	      break;
 	  }
@@ -516,56 +474,16 @@ IVP_MRC_TYPE IVP_Mindist_Minimize_Solver::p_minimize_FF( const IVP_Compact_Edge 
       }
       case IVP_ST_TRIANGLE:
 	  IVP_FF_CRASH();
-#line 494
 	  CORE;
 	  break;
       case IVP_ST_BALL:
 	  IVP_FF_CRASH();
-#line 504
 	  CORE;
 	  break;
       default:
 	  IVP_FF_CRASH();
-#line 514
 	  CORE;
     }
-#else
-    switch(syn0->get_status()){
-      case IVP_ST_POINT:{
-	  switch(syn1->get_status()){  
-	    case IVP_ST_POINT:{
-		ret_val = p_minimize_PP(e0, e1, m_cache_0, m_cache_1);
-		break;
-	    }
-	    case IVP_ST_EDGE:{
-		ret_val =  p_minimize_PK(e0, e1, m_cache_0, m_cache_1);
-		break;
-	    }
-	    case IVP_ST_TRIANGLE:{
-	      ret_val = p_minimize_PF(e0, e1, m_cache_0, m_cache_1);
-	      break;
-	    }
-	    default:
-                printf("IVP_Mindist_Minimize_Solver::p_minimize_FF failed(%s:%d)\n", __FILE__, __LINE__);
-	  }
-	  break;
-      };
-      case IVP_ST_EDGE:{
-	  switch(syn1->get_status()){
-	    case IVP_ST_EDGE:{
-		ret_val = p_minimize_KK(e0, e1, m_cache_0, m_cache_1);
-		break;
-	    }
-	  default:
-              printf("IVP_Mindist_Minimize_Solver::p_minimize_FF failed(%s:%d)\n", __FILE__, __LINE__);
-	      break;
-	  }
-	  break;
-      }
-      default:
-          printf("IVP_Mindist_Minimize_Solver::p_minimize_FF failed(%s:%d)\n", __FILE__, __LINE__);
-    }
-#endif
     
     return ret_val;
 }
@@ -635,9 +553,6 @@ IVP_MRC_TYPE IVP_Mindist_Minimize_Solver::minimize_default_poly_poly(IVP_Mindist
 }
 
 IVP_MRC_TYPE IVP_Mindist_Minimize_Solver::minimize_PB(IVP_Mindist_Minimize_Solver *mms){
-#ifdef BYTEMATCH_RETAIL
-#line 663
-#endif
     CORE;
     mms->swap_synapses();
     return minimize_B_POLY(mms);
@@ -686,18 +601,12 @@ IVP_MRC_TYPE IVP_Mindist_Minimize_Solver::minimize_B_POLY(IVP_Mindist_Minimize_S
 
 
 IVP_MRC_TYPE IVP_Mindist_Minimize_Solver::minimize_KB(IVP_Mindist_Minimize_Solver *mms){
-#ifdef BYTEMATCH_RETAIL
-#line 711
-#endif
     CORE;
     mms->swap_synapses();
     return minimize_B_POLY(mms);
 }
 
 IVP_MRC_TYPE IVP_Mindist_Minimize_Solver::minimize_FB(IVP_Mindist_Minimize_Solver *mms){
-#ifdef BYTEMATCH_RETAIL
-#line 717
-#endif
     CORE;
     mms->swap_synapses();
     return minimize_B_POLY(mms);
@@ -803,9 +712,6 @@ const IVP_Compact_Edge *IVP_Compact_Ledge_Solver::minimize_on_other_side(
 
 
 IVP_MRC_TYPE IVP_Mindist_Minimize_Solver::minimize_illegal(IVP_Mindist_Minimize_Solver *){
-#ifdef BYTEMATCH_RETAIL
-#line 822
-#endif
     CORE;
     return IVP_MRC_ILLEGAL;
 }

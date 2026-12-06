@@ -30,7 +30,6 @@ bool BIsCurrentBloodTypeClassic()
 	int nClassicBlood = r_classic_blood.GetInt();
 	return ( nClassicBlood == 2 ) ? !IsHL2Episodic() : ( nClassicBlood == 1 );
 }
-#line 28
 CLIENTEFFECT_REGISTER_BEGIN( PrecacheEffectBloodSpray )
 CLIENTEFFECT_MATERIAL( "effects/blood_core" )
 CLIENTEFFECT_MATERIAL( "effects/blood_gore" )
@@ -509,7 +508,6 @@ void BloodImpactCallback( const CEffectData & data )
 {
 	bool bFoundBlood = false;
 	if ( !BIsCurrentBloodTypeClassic() ) // Find which sort of blood we are
-#line 507
 	for ( int i = 0; i < ARRAYSIZE( bloodCallbacks ); i++ )
 	{
 		if ( bloodCallbacks[i].nColor == data.m_nColor )

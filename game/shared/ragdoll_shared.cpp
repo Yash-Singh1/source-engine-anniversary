@@ -940,7 +940,6 @@ void CRagdollLRURetirement::Update( float frametime ) // EPISODIC VERSION
 #else
 void CRagdollLRURetirement::Update( float frametime ) // Non-episodic version
 #endif
-#line 940
 	{
 	VPROF( "CRagdollLRURetirement::Update" );
 	// Compress out dead items
@@ -1026,7 +1025,6 @@ void CRagdollLRURetirement::Update( float frametime ) // Non-episodic version
 #endif
 }
 
-#line 1024
 
 //This is pretty hacky, it's only called on the server so it just calls the update method.
 void CRagdollLRURetirement::FrameUpdatePostEntityThink( void )
@@ -1154,7 +1152,6 @@ C_EntityFlame *FireEffect( C_BaseAnimating *pTarget, C_BaseEntity *pServerFire, 
 		pFire->OnDataChanged( DATA_UPDATE_CREATED );
 		pFire->SetAbsOrigin( pTarget->GetAbsOrigin() );
 
-#if defined( HL2_EPISODIC ) || defined( BYTEMATCH_RETAIL )
 		if ( pServerFire )
 		{
 			if ( pServerFire->IsEffectActive(EF_DIMLIGHT) )
@@ -1166,7 +1163,6 @@ C_EntityFlame *FireEffect( C_BaseAnimating *pTarget, C_BaseEntity *pServerFire, 
 				pFire->AddEffects( EF_BRIGHTLIGHT );
 			}
 		}
-#endif
 
 		//Play a sound
 		CPASAttenuationFilter filter( pTarget );

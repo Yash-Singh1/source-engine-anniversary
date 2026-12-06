@@ -260,7 +260,6 @@ float GetJoyAutoAimScale()
 	return 1.0f;
 }
 #endif
-#line 251
 float AutoAimDampening( float x, int axis, float dist )
 {
 	// FIXME: Autoaim support needs to be moved from HL2_DLL to the client dll, so all games can use it.
@@ -301,7 +300,6 @@ float AutoAimDampening( float x, int axis, float dist )
 		}
 	}
 #endif
-#line 286
 #endif
 	return 1.0f;// No dampening.
 }
@@ -602,7 +600,6 @@ void CInput::Joystick_Advanced(void)
 #else
 		if ( !joy_steamcontroller_cfg_loaded.GetBool() )
 #endif
-#line 574
 		{
 			engine->ClientCmd( "exec joy_configuration_sc.cfg" );
 
@@ -622,7 +619,6 @@ void CInput::Joystick_Advanced(void)
 			joy_steamcontroller_cfg_loaded.SetValue( 0 );
 		}
 #endif
-#line 588
 	}
 	else if ( var.IsValid() && var.GetBool() && in_joystick.GetBool() )
 	{
@@ -891,7 +887,6 @@ float CInput::UpdateAndGetCameraReset( QAngle viewangles, float frametime, float
 	return flResult;
 }
 #endif
-#line 776
 
 //-----------------------------------------------------------------------------
 // Purpose: Apply joystick to CUserCmd creation

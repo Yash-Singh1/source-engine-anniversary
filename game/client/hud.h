@@ -107,7 +107,7 @@ public:
 	void						VidInit( void );
 	// Shutdown's called when the engine's shutting down
 	void						Shutdown( void );
-#if !defined( BYTEMATCH_RETAIL ) || defined( PLATFORM_64BITS )
+#if defined( PLATFORM_64BITS )
 	// Final DLL unload cleanup: frees m_Icons while vgui::surface() is still loaded.
 	// Must NOT run during mid-session FlushClientContent() -> gHUD.Shutdown(), because
 	// FileWeaponInfo_t entries still hold CHudTexture* pointers into g_HudTextureMemoryPool.

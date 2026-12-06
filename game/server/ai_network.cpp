@@ -121,9 +121,6 @@ CAI_Network::CAI_Network()
 	m_pNodeTree = NULL;
 #endif
 
-#ifndef BYTEMATCH_RETAIL
-	gEntList.AddListenerEntity( this );
-#endif
 }
 
 //-----------------------------------------------------------------------------
@@ -138,9 +135,6 @@ CAI_Network::~CAI_Network()
 	}
 #endif
 
-#ifndef BYTEMATCH_RETAIL
-	gEntList.RemoveListenerEntity( this );
-#endif
 
 	if ( m_pAInode )
 	{
@@ -652,23 +646,3 @@ IterationRetval_t CAI_Network::EnumElement( IHandleEntity *pHandleEntity )
 
 //=============================================================================
 
-#ifndef BYTEMATCH_RETAIL
-void CAI_Network::OnEntityDeleted( CBaseEntity *pEntity )
-{
-	if( pEntity->IsNPC() )
-		return;
-
-	const char *classname = pEntity->GetClassname();
-	if( !classname || strcmp(classname, "ai_hint") != 0 )
-		return;
-
-	for( int i = 0; i < m_iNumNodes; i++)
-	{
-		if(  m_pAInode[i]->GetHint() == (CAI_Hint*)pEntity )
-		{
-			m_pAInode[i]->SetHint( NULL );
-			break;
-		}
-	}
-}
-#endif

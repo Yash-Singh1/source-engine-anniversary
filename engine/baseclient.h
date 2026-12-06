@@ -179,16 +179,7 @@ public:
 	bool			IsFullyAuthenticated( void ) { return m_bFullyAuthenticated; }
 	void			SetFullyAuthenticated( void ) { m_bFullyAuthenticated = true; }
 
-#ifdef BYTEMATCH_RETAIL
 	void			CheckFlushNameChange();
-#else
-	void			CheckFlushNameChange( bool bShowStatusMessage = false );
-	bool			IsNameChangeOnCooldown( bool bShowStatusMessage = false );
-
-	void			SetPlayerNameLocked( bool bValue ) { m_bPlayerNameLocked = bValue; }
-	bool			IsPlayerNameLocked( void ) { return m_bPlayerNameLocked; }
-#endif
-#line 183
 
 private:	
 
@@ -213,10 +204,6 @@ public:
 
 	KeyValues		*m_ConVars;			// stores all client side convars
 	bool			m_bConVarsChanged;	// true if convars updated and not changes process yet
-#ifndef BYTEMATCH_RETAIL
-	bool			m_bInitialConVarsSet; // Has the client sent their initial set of convars
-#endif
-#line 207
 	bool			m_bSendServerInfo;	// true if we need to send server info packet to start connect
 	CBaseServer		*m_Server;			// pointer to server object
 	bool			m_bIsHLTV;			// if this a HLTV proxy ?
@@ -266,10 +253,6 @@ public:
 
 	// Time when last name change was applied
 	double			m_fTimeLastNameChange;
-#ifndef BYTEMATCH_RETAIL
-	bool			m_bPlayerNameLocked;
-#endif
-#line 256
 
 	// Does this client have a name change that is pending?
 	// (Their 'name' convar differs from our value for their client name.)

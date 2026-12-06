@@ -323,7 +323,7 @@ CRopeManager::CRopeManager()
 //-----------------------------------------------------------------------------
 CRopeManager::~CRopeManager()
 {
-#if !defined( BYTEMATCH_RETAIL ) || defined( PLATFORM_64BITS )
+#if defined( PLATFORM_64BITS )
 	if ( materials )
 #endif
 	{

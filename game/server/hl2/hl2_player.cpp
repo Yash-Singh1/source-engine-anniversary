@@ -179,7 +179,6 @@ bool Flashlight_UseLegacyVersion( void )
 		if ( UTIL_GetModDir( modDir, sizeof(modDir) ) == false )
 			return false;
 #endif
-#line 176
 
 		g_bUseLegacyFlashlight = ( !Q_strcmp( modDir, "hl2" ) ||
 					   !Q_strcmp( modDir, "episodic" ) ||
@@ -308,7 +307,6 @@ static ConCommand toggle_duck("toggle_duck", CC_ToggleDuck, "Toggles duck." );
 #else
 static ConCommand toggle_duck("toggle_duck", CC_ToggleDuck, "Toggles duck" );
 #endif
-#line 300
 
 #ifdef HL2_ANNIVERSARY_NOV2024
 void CC_CancelDuckToggle( const CCommand &args )
@@ -330,7 +328,6 @@ void CC_CancelDuckToggle( const CCommand &args )
 
 static ConCommand cancel_duck_toggle( "cancel_duck_toggle", CC_CancelDuckToggle, "Forces the duck toggle off. Add a value for the minimum lateral player wish speed required to also cancel (i.e. stick deflection)." );
 #endif
-#line 320
 
 #ifndef HL2MP
 #ifndef PORTAL
@@ -531,7 +528,6 @@ bool CHL2_Player::BCanStand()
 	return !tr.startsolid && !tr.allsolid;
 }
 #endif
-#line 519
 void CHL2_Player::HandleSpeedChanges( void )
 {
 	int buttonsChanged = m_afButtonPressed | m_afButtonReleased;
@@ -583,7 +579,6 @@ void CHL2_Player::HandleSpeedChanges( void )
 			}
 		}
 #endif
-#line 536
 		else
 		{
 			if ( !sv_stickysprint.GetBool() )
@@ -1021,7 +1016,6 @@ void CHL2_Player::PostThink( void )
 		}
 	}
 #endif
-#line 971
 }
 
 void CHL2_Player::StartAdmireGlovesAnimation( void )
@@ -1287,7 +1281,6 @@ void CHL2_Player::InitSprinting( void )
 //-----------------------------------------------------------------------------
 // Purpose: Returns whether or not we are allowed to sprint now.
 //-----------------------------------------------------------------------------
-#line 1249
 
 bool CHL2_Player::CanSprint()
 {
@@ -1298,7 +1291,6 @@ bool CHL2_Player::CanSprint()
 			!IsWalking() &&												// Not if we're walking
 			!( m_Local.m_bDucked && !m_Local.m_bDucking ) &&			// Nor if we're ducking
 #endif
-#line 1254
 			(GetWaterLevel() != 3) &&									// Certainly not underwater
 			(GlobalEntity_GetState("suit_no_sprint") != GLOBAL_ON) );	// Out of the question without the sprint module
 }
@@ -1846,7 +1838,6 @@ void CHL2_Player::CheatImpulseCommands( int iImpulse )
 	if ( !sv_cheats->GetBool() )
 		return;
 #endif
-#line 1787
 	switch( iImpulse )
 	{
 #ifndef HL2_ANNIVERSARY_NOV2024
@@ -1856,7 +1847,6 @@ void CHL2_Player::CheatImpulseCommands( int iImpulse )
 		break;
 	}
 #endif
-#line 1794
 
 	case 51:
 	{
@@ -2825,7 +2815,6 @@ bool CHL2_Player::Weapon_CanUse( CBaseCombatWeapon *pWeapon )
 			}
 		}
 #endif
-#line 2760
 
 		if ( ApplyBattery( 0.5 ) )
 			UTIL_Remove( pWeapon );
@@ -3114,7 +3103,6 @@ ConVar	sv_show_crosshair_target( "sv_show_crosshair_target", "0" );
 //-----------------------------------------------------------------------------
 // Purpose: Updates the posture of the weapon from lowered to ready
 //-----------------------------------------------------------------------------
-#line 3054
 void CHL2_Player::UpdateWeaponPosture( void )
 {
 	CBaseCombatWeapon *pWeapon = dynamic_cast<CBaseCombatWeapon *>(GetActiveWeapon());

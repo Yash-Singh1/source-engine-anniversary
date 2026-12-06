@@ -2517,10 +2517,6 @@ LINK_ENTITY_TO_CLASS( trigger_autosave, CTriggerSave );
 //-----------------------------------------------------------------------------
 void CTriggerSave::Spawn( void )
 {
-#ifndef BYTEMATCH_RETAIL
-	m_minHitPoints = 1;
-#endif
-#line 2521
 
 	if ( g_pGameRules->IsDeathmatch() )
 	{
@@ -2539,12 +2535,7 @@ void CTriggerSave::Spawn( void )
 void CTriggerSave::Touch( CBaseEntity *pOther )
 {
 	// Only save on clients
-#ifdef BYTEMATCH_RETAIL
 	if ( !pOther->IsPlayer() )
-#else
-	if ( !pOther->IsPlayer() || !pOther->IsAlive() )
-#endif
-#line 2540
 		return;
 
 	if ( m_fDangerousTimer != 0.0f )
@@ -4634,12 +4625,7 @@ void CTriggerVPhysicsMotion::StartTouch( CBaseEntity *pOther )
 #ifndef _XBOX
 	if ( m_ParticleTrail.m_strMaterialName != NULL_STRING )
 	{
-#ifdef BYTEMATCH_RETAIL
 		CEntityParticleTrail::Create( pOther, m_ParticleTrail, this ); 
-#else
-		CEntityParticleTrail *pTrail = CEntityParticleTrail::Create( pOther, m_ParticleTrail, this ); 
-		pTrail->SetShouldDeletedOnChangelevel( true );
-#endif
 	}
 #endif
 

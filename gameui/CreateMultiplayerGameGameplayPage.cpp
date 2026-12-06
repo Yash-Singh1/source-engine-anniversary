@@ -240,20 +240,12 @@ void CCreateMultiplayerGameGameplayPage::LoadGameOptionsList()
 		{
 			pCtrl->pPrompt = new vgui::Label( pCtrl, "DescLabel", "" );
 			pCtrl->pPrompt->SetContentAlignment( vgui::Label::a_west );
-#ifdef BYTEMATCH_RETAIL
 			pCtrl->pPrompt->SetTextInset( QuickPropScale( 5 ), 0 );
-#else
-			pCtrl->pPrompt->SetTextInset( 5, 0 );
-#endif
 			pCtrl->pPrompt->SetText( pObj->prompt );
 		}
 
 		pCtrl->pScrObj = pObj;
-#ifdef BYTEMATCH_RETAIL
 		pCtrl->SetSize( QuickPropScale( 100 ), QuickPropScale( 28 ) );
-#else
-		pCtrl->SetSize( 100, scheme()->GetProportionalScaledValue(28) );
-#endif
 		//pCtrl->SetBorder( scheme()->GetBorder(1, "DepressedButtonBorder") );
 		m_pOptionsList->AddItem( pCtrl );
 

@@ -660,7 +660,7 @@ private:
 #define MAX_THREADS_SUPPORTED 32
 #endif
 
-#if !( defined( OSX ) && !defined( PLATFORM_64BITS ) ) && ( !defined( BYTEMATCH_RETAIL ) || defined( PLATFORM_64BITS ) )
+#if !( defined( OSX ) && !defined( PLATFORM_64BITS ) ) && defined( PLATFORM_64BITS )
 namespace ThreadIndexInternal
 {
 	inline CInterlockedInt *Slots()
@@ -1090,7 +1090,6 @@ protected:
 #ifndef HL2_LOSTCOAST
 	int m_nWakeGeneration;
 #endif
-#line 1091
 #else
 #error "Implement me"
 #endif

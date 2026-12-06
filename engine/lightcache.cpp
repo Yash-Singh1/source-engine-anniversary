@@ -37,10 +37,7 @@
 #include "gl_matsysiface.h"
 #include "materialsystem/materialsystem_config.h"
 #include "tier2/tier2.h"
-#ifdef BYTEMATCH_RETAIL
 #include "modelloader.h"
-#endif
-#line 40
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -2610,7 +2607,6 @@ lightcache_t *FindNearestCache( int x, int y, int z, int leafIndex )
 }
 
 
-#line 2610
 ITexture *LightcacheGetDynamic( const Vector& origin, LightingState_t& lightingState, 
 							   LightcacheGetDynamic_Stats &stats, unsigned int flags, bool bDebugModel )
 {
@@ -2995,7 +2991,6 @@ void MarkDLightsOnStaticProps( void )
 
 float g_flMinLightingValue = 1.0f;
 
-#ifdef BYTEMATCH_RETAIL
 // Anniversary LUMP_MAP_FLAGS bits choosing the light level treated as black
 #define LVLFLAGS_MINLIGHT_LEGACY	0x00000100	// HL2's 20/256
 #define LVLFLAGS_MINLIGHT_LOW		0x00000200	// 5/256
@@ -3030,23 +3025,3 @@ void InitDLightGlobals( int nMapVersion )
 		}
 	}
 }
-#else
-void InitDLightGlobals( int nMapVersion )
-{
-	if( nMapVersion >= 20 )
-	{
-		// The light level at which we are close enough to black to treat as black for 
-		// culling purposes.
-		g_flMinLightingValue = 1.0f / 256.0f;
-	}
-	else
-	{
-		// This is the broken value from HL2.  It is supposed to be
-		// the light level at which we are close enough to black to treat as black for 
-		// culling purposes.  We leave it at the broken value here for old bsp files
-		// Since HL2 maps were compiled with this bsp version.
-		g_flMinLightingValue = 20.0f / 256.0f;
-	}
-}
-#endif
-#line 3011

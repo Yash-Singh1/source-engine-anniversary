@@ -69,7 +69,6 @@ ConVar r_sequence_debug( "r_sequence_debug", "" );
 CLIENTEFFECT_REGISTER_BEGIN( PrecacheBaseAnimating )
 CLIENTEFFECT_MATERIAL( "sprites/fire" )
 CLIENTEFFECT_REGISTER_END()
-#line 68
 
 // If an NPC is moving faster than this, he should play the running footstep sound
 const float RUN_SPEED_ESTIMATE_SQR = 150.0f * 150.0f;
@@ -318,7 +317,6 @@ void C_ClientRagdoll::OnSave( void )
 		}
 	}
 }
-#line 307
 
 void C_ClientRagdoll::OnRestore( void )
 {
@@ -398,9 +396,7 @@ void C_ClientRagdoll::OnRestore( void )
 
 void C_ClientRagdoll::ImpactTrace( trace_t *pTrace, int iDamageType, const char *pCustomImpactName )
 {
-#line 399
 	VPROF( "C_ClientRagdoll::ImpactTrace" );
-#line 387
 
 	IPhysicsObject *pPhysicsObject = VPhysicsGetObject();
 
@@ -699,9 +695,6 @@ C_BaseAnimating::C_BaseAnimating() :
 	m_pRagdoll		= NULL;
 	m_builtRagdoll = false;
 	m_hitboxBoneCacheHandle = 0;
-#ifndef BYTEMATCH_RETAIL
-	m_nHitboxSet = 0;
-#endif
 
 	int i;
 	for ( i = 0; i < ARRAYSIZE( m_flEncodedController ); i++ )
@@ -720,10 +713,6 @@ C_BaseAnimating::C_BaseAnimating() :
 
 	m_bStoreRagdollInfo = false;
 	m_pRagdollInfo = NULL;
-#ifndef BYTEMATCH_RETAIL
-	m_pJiggleBones = NULL;
-	m_pBoneMergeCache = NULL;
-#endif
 
 	m_flPlaybackRate = 1.0f;
 
@@ -1440,7 +1429,6 @@ void C_BaseAnimating::GetCachedBoneMatrix( int boneIndex, matrix3x4_t &out )
 //-----------------------------------------------------------------------------
 // Purpose:	move position and rotation transforms into global matrices
 //-----------------------------------------------------------------------------
-#line 1431
 void C_BaseAnimating::BuildTransformations( CStudioHdr *hdr, Vector *pos, Quaternion *q, const matrix3x4_t &cameraTransform, int boneMask, CBoneBitList &boneComputed )
 {
 	VPROF_BUDGET( "C_BaseAnimating::BuildTransformations", VPROF_BUDGETGROUP_CLIENT_ANIMATION );
@@ -1579,7 +1567,6 @@ void C_BaseAnimating::BuildTransformations( CStudioHdr *hdr, Vector *pos, Quater
 	
 	
 }
-#line 1559
 
 //-----------------------------------------------------------------------------
 // Purpose: Special effects
@@ -1789,9 +1776,7 @@ CollideType_t C_BaseAnimating::GetCollideType( void )
 //-----------------------------------------------------------------------------
 void C_BaseAnimating::MaintainSequenceTransitions( IBoneSetup &boneSetup, float flCycle, Vector pos[], Quaternion q[] )
 {
-#line 1778
 	VPROF( "C_BaseAnimating::MaintainSequenceTransitions" );
-#line 1769
 
 	if ( !boneSetup.GetStudioHdr() )
 		return;
@@ -1927,7 +1912,6 @@ void C_BaseAnimating::ChildLayerBlend( Vector pos[], Quaternion q[], float curre
 //-----------------------------------------------------------------------------
 // Purpose: Do the default sequence blending rules as done in HL1
 //-----------------------------------------------------------------------------
-#line 1914
 void C_BaseAnimating::StandardBlendingRules( CStudioHdr *hdr, Vector pos[], Quaternion q[], float currentTime, int boneMask )
 {
 	VPROF( "C_BaseAnimating::StandardBlendingRules" );
@@ -2730,7 +2714,6 @@ void C_BaseAnimating::ThreadedBoneSetup()
 	g_PreviousBoneSetups.RemoveAll();
 }
 
-#line 2716
 bool C_BaseAnimating::SetupBones( matrix3x4_t *pBoneToWorldOut, int nMaxBones, int boneMask, float currentTime )
 {
 	VPROF_BUDGET( "C_BaseAnimating::SetupBones", VPROF_BUDGETGROUP_CLIENT_ANIMATION );
@@ -4249,7 +4232,6 @@ void C_BaseAnimating::ResetLatched( void )
 // Output : Returns true on success, false on failure.
 //-----------------------------------------------------------------------------
 
-#line 4236
 bool C_BaseAnimating::Interpolate( float flCurrentTime )
 {
 	// ragdolls don't need interpolation
@@ -6110,7 +6092,6 @@ void C_BaseAnimating::RemoveFromClientSideAnimationList()
 
 
 // static method
-#line 6096
 void C_BaseAnimating::UpdateClientSideAnimations()
 {
 	VPROF_BUDGET( "UpdateClientSideAnimations", VPROF_BUDGETGROUP_CLIENT_ANIMATION );

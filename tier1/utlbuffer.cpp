@@ -238,64 +238,6 @@ CUtlBuffer::CUtlBuffer( const void *pBuffer, int nSize, int nFlags ) :
 	SetOverflowFuncs( &CUtlBuffer::GetOverflow, &CUtlBuffer::PutOverflow );
 }
 
-#ifndef BYTEMATCH_RETAIL
-CUtlBuffer::CUtlBuffer( const CUtlBuffer& copyFrom )
-: m_Get( copyFrom.m_Get )
-, m_Put( copyFrom.m_Put )
-, m_Error( copyFrom.m_Error )
-, m_Flags( copyFrom.m_Flags )
-, m_Reserved( copyFrom.m_Reserved )
-#if defined( _GAMECONSOLE )
-, pad( copyFrom.pad )
-#endif
-, m_nTab( copyFrom.m_nTab )
-, m_nMaxPut( copyFrom.m_nMaxPut )
-, m_nOffset( copyFrom.m_nOffset )
-, m_GetOverflowFunc( copyFrom.m_GetOverflowFunc )
-, m_PutOverflowFunc( copyFrom.m_PutOverflowFunc )
-, m_Byteswap( copyFrom.m_Byteswap )
-{
-	if(copyFrom.m_Memory.Count() > 0)
-	{
-		Assert( false ); // This is a slow path, don't do this.
-
-		// copy memory
-		m_Memory.EnsureCapacity( copyFrom.m_Memory.Count() );
-		memcpy( m_Memory.Base(), copyFrom.m_Memory.Base(), copyFrom.m_Memory.Count() );
-	}
-}
-
-
-CUtlBuffer& CUtlBuffer::operator=( const CUtlBuffer& copyFrom )
-{
-	if ( copyFrom.m_Memory.Count() > 0 )
-	{
-		Assert( false ); // This is a slow path, don't do this.
-		if(this != &copyFrom)
-		{
-			m_Memory.Purge();
-			m_Memory.EnsureCapacity( copyFrom.m_Memory.Count() );
-			memcpy( m_Memory.Base(), copyFrom.m_Memory.Base(), copyFrom.m_Memory.Count() );
-		}
-	}
-	m_Get = copyFrom.m_Get;
-	m_Put = copyFrom.m_Put;
-	m_Error = copyFrom.m_Error;
-	m_Flags = copyFrom.m_Flags;
-	m_Reserved = copyFrom.m_Reserved;
-#if defined( _GAMECONSOLE )
-	pad = copyFrom.pad;
-#endif
-	m_nTab = copyFrom.m_nTab;
-	m_nMaxPut = copyFrom.m_nMaxPut;
-	m_nOffset = copyFrom.m_nOffset;
-	m_GetOverflowFunc = copyFrom.m_GetOverflowFunc;
-	m_PutOverflowFunc = copyFrom.m_PutOverflowFunc;
-	m_Byteswap = copyFrom.m_Byteswap;
-
-	return *this;
-}
-#endif
 //-----------------------------------------------------------------------------
 // Modifies the buffer to be binary or text; Blows away the buffer and the CONTAINS_CRLF value. 
 //-----------------------------------------------------------------------------
@@ -380,21 +322,6 @@ void CUtlBuffer::AssumeMemory( void *pMemory, int nSize, int nInitialPut, int nF
 	m_nMaxPut = -1;
 	AddNullTermination();
 }
-#ifndef BYTEMATCH_RETAIL
-//-----------------------------------------------------------------------------
-// Allows the caller to control memory
-//-----------------------------------------------------------------------------
-void* CUtlBuffer::DetachMemory()
-{
-	// Reset all indices; we just changed memory
-	m_Get = 0;
-	m_Put = 0;
-	m_nTab = 0;
-	m_Error = 0;
-	m_nOffset = 0;
-	return m_Memory.DetachMemory( );
-}
-#endif
 
 //-----------------------------------------------------------------------------
 // Makes sure we've got at least this much memory

@@ -26,10 +26,9 @@ abstract_class IClientVehicle : public IVehicle
 {
 public:
 	// When a player is in a vehicle, here's where the camera will be
-#if !defined( BYTEMATCH_RETAIL ) || !defined( HL2_ANNIVERSARY_NOV2024 )
+#if !defined( HL2_ANNIVERSARY_NOV2024 )
 	virtual void GetVehicleFOV( float &flFOV ) = 0;
 #endif
-#line 30
 
 	// Allows the vehicle to restrict view angles, blend, etc.
 	virtual void UpdateViewAngles( C_BasePlayer *pLocalPlayer, CUserCmd *pCmd ) = 0;

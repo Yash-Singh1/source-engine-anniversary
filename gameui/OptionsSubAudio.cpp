@@ -387,23 +387,9 @@ public:
 	COptionsSubAudioThirdPartyCreditsDlg(vgui::VPANEL hParent) : BaseClass(NULL, NULL)
 	{
 		// parent is ignored, since we want look like we're steal focus from the parent (we'll become modal below)
-#ifdef BYTEMATCH_RETAIL
 		SetParent( enginevguifuncs->GetPanel( PANEL_GAMEUIDLL ) );
 		SetTitle("#GameUI_ThirdPartyAudio_Title", true);
 		SetSize( QuickPropScale( 500 ), QuickPropScale( 210 ) );
-#else
-		int w = 500;
-		int h = 200;
-		if (ipanel()->IsProportional(hParent))
-		{
-			SetProportional(true);
-			w = scheme()->GetProportionalScaledValueEx(GetScheme(), w);
-			h = scheme()->GetProportionalScaledValueEx(GetScheme(), h);
-		}
-
-		SetTitle("#GameUI_ThirdPartyAudio_Title", true);
-		SetSize(w, h);
-#endif
 		LoadControlSettings("resource/OptionsSubAudioThirdPartyDlg.res");
 		MoveToCenterOfScreen();
 		SetSizeable(false);

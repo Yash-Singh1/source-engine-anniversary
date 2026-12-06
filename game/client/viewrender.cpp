@@ -223,7 +223,6 @@ CON_COMMAND( r_cheapwaterend,  "" )
 	}
 }
 
-#line 223
 
 
 
@@ -378,7 +377,6 @@ bool Fog_HDREnabled()
 	return g_pMaterialSystemHardwareConfig->GetHDRType() != HDR_TYPE_NONE;
 }
 #endif
-#line 371
 
 //-----------------------------------------------------------------------------
 // Standard 3d skybox view
@@ -872,7 +870,6 @@ bool IsCurrentViewAccessAllowed()
 	return s_bCanAccessCurrentView;
 }
 
-#line 873
 void SetupCurrentView( const Vector &vecOrigin, const QAngle &angles, view_id_t viewID )
 {
 	tmZone( TELEMETRY_LEVEL0, TMZF_NONE, "%s", __FUNCTION__ );
@@ -1168,7 +1165,6 @@ bool CViewRender::ShouldDrawBrushModels( void )
 //-----------------------------------------------------------------------------
 // Purpose: Performs screen space effects, if any
 //-----------------------------------------------------------------------------
-#line 1169
 void CViewRender::PerformScreenSpaceEffects( int x, int y, int w, int h )
 {
 	VPROF("CViewRender::PerformScreenSpaceEffects()");
@@ -1326,7 +1322,6 @@ bool CViewRender::UpdateShadowDepthTexture( ITexture *pRenderTarget, ITexture *p
 //-----------------------------------------------------------------------------
 // Purpose: Renders world and all entities, etc.
 //-----------------------------------------------------------------------------
-#line 1326
 void CViewRender::ViewDrawScene( bool bDrew3dSkybox, SkyboxVisibility_t nSkyboxVisible, const CViewSetup &view, 
 								int nClearFlags, view_id_t viewID, bool bDrawViewModel, int baseDrawFlags, ViewCustomVisibility_t *pCustomVisibility )
 {
@@ -1870,7 +1865,6 @@ static bool GetSkyboxFogRadial()
 }
 
 
-#line 1864
 void CViewRender::DisableFog( void )
 {
 	VPROF("CViewRander::DisableFog()");
@@ -1882,7 +1876,6 @@ void CViewRender::DisableFog( void )
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-#line 1875
 void CViewRender::SetupVis( const CViewSetup& view, unsigned int &visFlags, ViewCustomVisibility_t *pCustomVisibility )
 {
 	VPROF( "CViewRender::SetupVis" );
@@ -2936,7 +2929,6 @@ void CViewRender::GetWaterLODParams( float &flCheapWaterStartDistance, float &fl
 // Input  : &view - 
 //			&introData - 
 //-----------------------------------------------------------------------------
-#line 2957
 void CViewRender::ViewDrawScene_Intro( const CViewSetup &view, int nClearFlags, const IntroData_t &introData )
 {
 	VPROF( "CViewRender::ViewDrawScene" );
@@ -3213,7 +3205,6 @@ void CViewRender::DrawMonitors( const CViewSetup &cameraView )
 		return;
 
 	tmZone( TELEMETRY_LEVEL0, TMZF_NONE, "%s", __FUNCTION__ );
-#line 3203
 
 #ifdef _DEBUG
 	g_bRenderingCameraView = true;
@@ -3229,7 +3220,6 @@ void CViewRender::DrawMonitors( const CViewSetup &cameraView )
 	int widthHD = pCameraTargetHD->GetActualWidth();
 	int heightHD = pCameraTargetHD->GetActualHeight();
 #endif
-#line 3213
 
 	C_BasePlayer *player = C_BasePlayer::GetLocalPlayer();
 	
@@ -3249,7 +3239,6 @@ void CViewRender::DrawMonitors( const CViewSetup &cameraView )
 #endif
 		if ( !DrawOneMonitor( pCameraTarget, cameraNum, pCameraEnt, cameraView, player, 0, 0, width, height ) )
 			continue;
-#line 3224
 
 		++cameraNum;
 	}
@@ -3385,7 +3374,6 @@ void CRendering3dView::ReleaseLists()
 //-----------------------------------------------------------------------------
 //
 //-----------------------------------------------------------------------------
-#line 3403
 void CRendering3dView::SetupRenderablesList( int viewID )
 {
 	VPROF( "CViewRender::SetupRenderablesList" );
@@ -3453,7 +3441,6 @@ void CRendering3dView::UpdateRenderablesOpacity()
 //
 //-----------------------------------------------------------------------------
 // Kinda awkward...three optional parameters at the end...
-#line 3470
 void CRendering3dView::BuildWorldRenderLists( bool bDrawEntities, int iForceViewLeaf /* = -1 */, 
 	bool bUseCacheIfEnabled /* = true */, bool bShadowDepth /* = false */, float *pReflectionWaterHeight /*= NULL*/ )
 {
@@ -4137,16 +4124,11 @@ void CRendering3dView::DrawOpaqueRenderables( ERenderDepthMode DepthMode )
 		}
 	}
 
-#ifdef BYTEMATCH_RETAIL
 	if ( 0 && r_threaded_renderables.GetBool() )
-#else
-	if ( r_threaded_renderables.GetBool() )
-#endif
 	{
 		ParallelProcess( "BoneSetupNpcsLast", arrBoneSetupNpcsLast.Base() + numOpaqueEnts - numNpcs, numNpcs, &SetupBonesOnBaseAnimating );
 		ParallelProcess( "BoneSetupNpcsLast NonNPCs", arrBoneSetupNpcsLast.Base(), numNonNpcsAnimating, &SetupBonesOnBaseAnimating );
 	}
-#line 4158
 
 
 	//
@@ -4955,7 +4937,6 @@ bool CSkyboxView::Setup( const CViewSetup &view, int *pClearFlags, SkyboxVisibil
 //-----------------------------------------------------------------------------
 // 
 //-----------------------------------------------------------------------------
-#line 4966
 void CSkyboxView::Draw()
 {
 	VPROF_BUDGET( "CViewRender::Draw3dSkyboxworld", "3D Skybox" );

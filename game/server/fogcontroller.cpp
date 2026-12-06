@@ -41,7 +41,6 @@ BEGIN_DATADESC( CFogController )
 	DEFINE_INPUTFUNC( FIELD_COLOR32,	"SetColorHDR",		InputSetColorHDR ),
 	DEFINE_INPUTFUNC( FIELD_COLOR32,	"SetColorSecondaryHDR",	InputSetColorSecondaryHDR ),
 #endif
-#line 42
 	DEFINE_INPUTFUNC( FIELD_INTEGER,	"SetFarZ",		InputSetFarZ ),
 	DEFINE_INPUTFUNC( FIELD_STRING,		"SetAngles",	InputSetAngles ),
 	DEFINE_INPUTFUNC( FIELD_BOOLEAN,	"SetRadial",	InputSetRadial ),
@@ -62,7 +61,6 @@ BEGIN_DATADESC( CFogController )
 	DEFINE_KEYFIELD( m_fog.colorPrimaryHDR,	FIELD_COLOR32,	"fogcolor_hdr" ),
 	DEFINE_KEYFIELD( m_fog.colorSecondaryHDR,	FIELD_COLOR32,	"fogcolor2_hdr" ),
 #endif
-#line 60
 	DEFINE_KEYFIELD( m_fog.dirPrimary,		FIELD_VECTOR,	"fogdir" ),
 	DEFINE_KEYFIELD( m_fog.enable,			FIELD_BOOLEAN,	"fogenable" ),
 	DEFINE_KEYFIELD( m_fog.blend,			FIELD_BOOLEAN,	"fogblend" ),
@@ -97,7 +95,6 @@ IMPLEMENT_SERVERCLASS_ST_NOBASE( CFogController, DT_FogController )
 	SendPropInt( SENDINFO_STRUCTELEM( m_fog.colorPrimaryHDR ), 32, SPROP_UNSIGNED ),
 	SendPropInt( SENDINFO_STRUCTELEM( m_fog.colorSecondaryHDR ), 32, SPROP_UNSIGNED ),
 #endif
-#line 92
 	SendPropFloat( SENDINFO_STRUCTELEM( m_fog.start ), 0, SPROP_NOSCALE ),
 	SendPropFloat( SENDINFO_STRUCTELEM( m_fog.end ), 0, SPROP_NOSCALE ),
 	SendPropFloat( SENDINFO_STRUCTELEM( m_fog.maxdensity ), 0, SPROP_NOSCALE ),
@@ -234,7 +231,6 @@ void CFogController::InputSetColorSecondaryHDR(inputdata_t &inputdata)
 	m_fog.colorSecondaryHDR = inputdata.value.Color32();
 }
 #endif
-#line 226
 
 void CFogController::InputSetFarZ(inputdata_t &inputdata)
 {

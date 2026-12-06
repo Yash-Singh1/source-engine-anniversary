@@ -86,11 +86,7 @@ public:
   // *******************    
     void init_tmp_contact_info() { impacts_while_system=0; coll_time_is_valid=IVP_FALSE; friction_is_broken = IVP_FALSE; };
   
-#ifdef BYTEMATCH_RETAIL
     IVP_Impact_Solver_Long_Term() { surf_normal.set_to_zero(); init_tmp_contact_info(); };
-#else
-    IVP_Impact_Solver_Long_Term() { init_tmp_contact_info(); };
-#endif
 
     inline IVP_DOUBLE get_closing_speed() const ;  // based on current core speed
     
@@ -109,11 +105,7 @@ public:
   IVP_Real_Object  *l_obj;				// back link to object
 protected:
   short contact_point_offset;               // back link to my controlling mindist
-#ifdef BYTEMATCH_RETAIL
   short status;
-#else
-  short status:8;			    // type IVP_SYNAPSE_POLYGON_STATUS  point, edge, tri, ball ....
-#endif
 public:
     
   const IVP_Compact_Edge 	*edge;		// Note: all balls share one dummy edge
@@ -189,22 +181,13 @@ protected:
     
     IVP_FLOAT get_gap_length() { return last_gap_len; };
     
-#ifdef BYTEMATCH_RETAIL	// retail has these in one 4-byte unit before an 8-aligned double (one int unit for MSVC too)
     int slowly_turn_on_keeper:8;     // is initialized with IVP_SLOWLY_TURN_ON_KEEPER
     unsigned int  cp_status:8;
     int has_negative_pull_since:16;   //0 means inactive, n>1 means negative since n-1 PSIs, -n>0 means has positive value since n PSIs
-#line 192
-#else
-    short slowly_turn_on_keeper;     // is initialized with IVP_SLOWLY_TURN_ON_KEEPER
-    IVP_CONTACT_POINT_BREAK_STATUS  cp_status:8;
-    int has_negative_pull_since;   //0 means inactive, n>1 means negative since n-1 PSIs, -n>0 means has positive value since n PSIs
-#endif
     IVP_Time last_time_of_recalc_friction_s_vals; // move to friction system
     IVP_U_Float_Point last_contact_point_ws;
-#ifdef BYTEMATCH_RETAIL
     IVP_FLOAT last_contact_normal_ws_x;   // the z component lives in last_contact_point_ws.hesse_val
     IVP_FLOAT last_contact_normal_ws_y;
-#endif
 };
 
 class IVP_Contact_Point: public IVP_Contact_Point_Fast {
@@ -277,12 +260,8 @@ public:
     const IVP_Synapse_Friction *get_synapse(int i) const { return &synapse[i];};
     void recalc_friction_s_vals(); // move on surfaces but keep topologie
     IVP_Contact_Point(IVP_Mindist *mindist);
-#ifdef BYTEMATCH_RETAIL
     IVP_FLOAT get_friction_factor() { return real_friction_factor; }
     void get_contact_normal(IVP_U_Float_Point *normal_out);
-#else
-    IVP_FLOAT get_friction_factor();
-#endif
     void set_friction_to_neutral();
     void get_material_info(IVP_Material *mtl[2]);
     void recompute_friction();

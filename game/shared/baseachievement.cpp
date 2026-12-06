@@ -551,7 +551,6 @@ bool CBaseAchievement::ShouldSaveGlobal()
 	return ( ( ( m_iFlags & ACH_SAVE_GLOBAL ) > 0 && ( GetCount() > 0 ) ) || IsAchieved() || ( m_iProgressShown > 0 ) || ShouldShowOnHUD() NOV2024_ONLY( || ( m_iComponentBits > 0 ) ) );
 }
 
-#line 554
 
 //-----------------------------------------------------------------------------
 // Purpose: returns whether this achievement is active

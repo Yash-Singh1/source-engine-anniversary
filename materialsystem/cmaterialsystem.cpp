@@ -41,27 +41,9 @@
 // this is hooked into the engines convar
 ConVar mat_debugalttab( "mat_debugalttab", "0", FCVAR_CHEAT );
 
-#ifdef BYTEMATCH_RETAIL
 ConVar mat_forcemanagedtextureintohardware( "mat_forcemanagedtextureintohardware", "1" );
 
 ConVar mat_supportflashlight( "mat_supportflashlight", "-1", 0, "0 - do not support flashlight (don't load flashlight shader combos), 1 - flashlight is supported" );
-#else
-ConVar mat_forcemanagedtextureintohardware( "mat_forcemanagedtextureintohardware", "1", FCVAR_HIDDEN | FCVAR_ALLOWED_IN_COMPETITIVE );
-
-ConVar mat_supportflashlight( "mat_supportflashlight", "-1", FCVAR_HIDDEN, "0 - do not support flashlight (don't load flashlight shader combos), 1 - flashlight is supported" );
-#ifdef OSX
-#define CV_FRAME_SWAP_WORKAROUND_DEFAULT "1"
-#else
-#define CV_FRAME_SWAP_WORKAROUND_DEFAULT "0"
-#endif
-ConVar mat_texture_reload_frame_swap_workaround( "mat_texture_reload_frame_swap_workaround", CV_FRAME_SWAP_WORKAROUND_DEFAULT, FCVAR_INTERNAL_USE,
-                                                 "Workaround certain GL drivers holding unnecessary amounts of data when loading many materials by forcing synthetic frame swaps" );
-
-// This ConVar allows us to skip ~40% of our map load time, but it doesn't work on GPUs older
-// than ~2005. We set it automatically and don't expose it to players. 
-ConVar mat_requires_rt_alloc_first( "mat_requires_rt_alloc_first", "0", FCVAR_HIDDEN );
-#endif
-#line 58
 
 // Make sure this convar gets created before videocfg.lib is initialized, so it can be driven by dxsupport.cfg
 static ConVar mat_tonemapping_occlusion_use_stencil( "mat_tonemapping_occlusion_use_stencil", "0" );
@@ -438,48 +420,6 @@ void CMaterialSystem::CreateDebugMaterials()
 	}
 }
 
-#ifndef BYTEMATCH_RETAIL
-//-----------------------------------------------------------------------------
-// Creates compositor materials
-//-----------------------------------------------------------------------------
-void CMaterialSystem::CreateCompositorMaterials()
-{
-	// precache composite materials
-	for ( int i = ECO_FirstPrecacheMaterial; i < ECO_LastPrecacheMaterial; i++ )
-	{
-		const char *pszMaterial = GetCombinedMaterialName( ( ECombineOperation ) i );
-		if ( pszMaterial[ 0 ] == '\0' )
-			continue;
-
-		IMaterialInternal *pMatqf = assert_cast< IMaterialInternal* >( FindMaterial( pszMaterial, TEXTURE_GROUP_RUNTIME_COMPOSITE ) );
-		Assert( pMatqf );
-		//Assert( !pMatqf->IsErrorMaterial() );
-		IMaterialInternal *pMatrt = pMatqf->GetRealTimeVersion();
-		Assert( pMatrt );
-		pMatrt->IncrementReferenceCount(); // Hold a ref.
-
-		m_pCompositorMaterials.AddToTail( pMatrt );
-	}
-
-}
-
-//-----------------------------------------------------------------------------
-// Cleanup compositor materials
-//-----------------------------------------------------------------------------
-void CMaterialSystem::CleanUpCompositorMaterials()
-{
-	FOR_EACH_VEC( m_pCompositorMaterials, i )
-	{
-		if ( m_pCompositorMaterials[ i ] == NULL )
-			continue;
-
-		m_pCompositorMaterials[ i ]->DecrementReferenceCount();
-		RemoveMaterial( m_pCompositorMaterials[ i ] );
-	}
-
-	m_pCompositorMaterials.RemoveAll();
-}
-#endif
 
 //-----------------------------------------------------------------------------
 // Creates the debugging materials
@@ -488,19 +428,12 @@ void CMaterialSystem::CleanUpDebugMaterials()
 {
 	if ( m_pDrawFlatMaterial )
 	{
-#ifdef BYTEMATCH_RETAIL
 		g_pErrorMaterial->DecrementReferenceCount();
 		m_pDrawFlatMaterial->DecrementReferenceCount();
 		RemoveMaterial( g_pErrorMaterial );
 		RemoveMaterial( m_pDrawFlatMaterial );
 		g_pErrorMaterial = NULL;
 		m_pDrawFlatMaterial = NULL;
-#else
-		m_pDrawFlatMaterial->DecrementReferenceCount();
-		RemoveMaterial( m_pDrawFlatMaterial );
-		m_pDrawFlatMaterial = NULL;
-#endif
-#line 487
 
 		for ( int i = BUFFER_CLEAR_NONE; i < BUFFER_CLEAR_TYPE_COUNT; ++i )
 		{
@@ -521,19 +454,6 @@ void CMaterialSystem::CleanUpDebugMaterials()
 }
 
 
-#ifndef BYTEMATCH_RETAIL
-void CMaterialSystem::CleanUpErrorMaterial()
-{
-	// Destruction of g_pErrorMaterial is deferred until after CMaterialDict::Shutdown.
-	// The global g_pErrorMaterial is set to NULL so that IsErrorMaterial() will return false and
-	//  RemoveMaterial() / DestroyMaterial() will delete it.
-	IMaterialInternal *pErrorMaterial = g_pErrorMaterial;
-	g_pErrorMaterial = NULL;
-	pErrorMaterial->DecrementReferenceCount();
-	RemoveMaterial( pErrorMaterial );
-}
-#endif
-#line 517
 
 //-----------------------------------------------------------------------------
 // Constructor
@@ -548,18 +468,10 @@ CMaterialSystem::CMaterialSystem()
 	m_nAdapterFlags = 0;
 	m_bRequestedEditorMaterials = false;
 	m_bCanUseEditorMaterials = false;
-#ifndef BYTEMATCH_RETAIL
-	m_StandardTexturesAllocated = false;
-#endif
-#line 532
 	m_bInFrame = false;
 	m_bThreadHasOwnership = false;
 	m_ThreadOwnershipID = 0;
 	m_pShaderDLL = NULL;
-#ifndef BYTEMATCH_RETAIL
-	m_eRenderBackend = RENDER_BACKEND_UNKNOWN;
-#endif
-#line 537
 	m_FullbrightLightmapTextureHandle = INVALID_SHADERAPI_TEXTURE_HANDLE;
 	m_FullbrightBumpedLightmapTextureHandle = INVALID_SHADERAPI_TEXTURE_HANDLE;
 	m_BlackTextureHandle = INVALID_SHADERAPI_TEXTURE_HANDLE;
@@ -574,12 +486,8 @@ CMaterialSystem::CMaterialSystem()
 	m_bInStubMode = false;
 	m_pForcedTextureLoadPathID = NULL;
 	m_bAllocatingRenderTargets = false;
-#ifdef BYTEMATCH_RETAIL
 	m_StandardTexturesAllocated = false;
-#endif
-#line 551
 	m_pRenderContext.Set( &m_HardwareRenderContext );
-#ifdef BYTEMATCH_RETAIL
 	m_bGeneratedConfig = false;
 	m_pActiveAsyncJob = NULL;
 	m_pMatQueueThreadPool = NULL;
@@ -590,31 +498,7 @@ CMaterialSystem::CMaterialSystem()
 	m_iCurQueuedContext = 0;
 	m_bThreadingNotAvailable = false;
 	m_IdealThreadMode = MATERIAL_SINGLE_THREADED;
-#else
-	m_iCurQueuedContext = 0;
-#if defined(DEDICATED)
-	m_bThreadingNotAvailable = true;
-	m_bForcedSingleThreaded = true;
-	m_bAllowQueuedRendering = false;
-#else
-	m_bThreadingNotAvailable =  false;
-	m_bForcedSingleThreaded = false;
-	m_bAllowQueuedRendering = true;
-#endif
-	m_bGeneratedConfig = false;
-	m_pActiveAsyncJob = NULL;
-	m_pMatQueueThreadPool = NULL;
-	m_IdealThreadMode = m_ThreadMode = MATERIAL_SINGLE_THREADED;
-	m_nServiceThread = 0;
-	m_nRenderTargetFrameBufferHeightOverride = m_nRenderTargetFrameBufferWidthOverride = 0;
-
-	m_bReplacementFilesValid = false;
-#endif
-#line 580
-#ifdef BYTEMATCH_RETAIL
 	m_eRenderBackend = GetCommandLineRenderBackend();
-#endif
-#line 570
 }
 
 CMaterialSystem::~CMaterialSystem()
@@ -655,10 +539,6 @@ void CMaterialSystem::DestroyShaderAPI()
 		// NOTE: By unloading the library, this will destroy m_pShaderAPI
 		Sys_UnloadModule( m_ShaderHInst );
 		g_pShaderAPI = 0;
-#ifndef BYTEMATCH_RETAIL
-		g_pShaderAPIStreaming = 0;
-#endif
-#line 611
 		g_pHWConfig = 0;
 		g_pShaderShadow = 0;
 		m_ShaderHInst = 0;
@@ -691,19 +571,11 @@ void CMaterialSystem::SetShaderAPI( char const *pShaderAPIDLL )
 		Error( "Cannot set the shader API twice!\n" );
 	}
 
-#ifdef BYTEMATCH_RETAIL
 	if ( !pShaderAPIDLL )
 	{
 		pShaderAPIDLL = GetShaderAPIDLLForBackend( GetRenderBackend() );
 	}
 	Msg( "Using shader api: %s\n", pShaderAPIDLL );
-#else
-	if ( !pShaderAPIDLL )
-	{
-		pShaderAPIDLL = "shaderapidx9";
-	}
-#endif
-#line 637
 
 	// m_pShaderDLL is needed to spew driver info
 	Assert( pShaderAPIDLL );
@@ -711,17 +583,6 @@ void CMaterialSystem::SetShaderAPI( char const *pShaderAPIDLL )
 	m_pShaderDLL = new char[len];
 	memcpy( m_pShaderDLL, pShaderAPIDLL, len );
 
-#ifndef BYTEMATCH_RETAIL
-	if ( V_stristr( pShaderAPIDLL, "shaderapiempty" ) )
-		m_eRenderBackend = RENDER_BACKEND_NULL;
-	else if ( V_stristr( pShaderAPIDLL, "shaderapivk" ) )
-		m_eRenderBackend = RENDER_BACKEND_VULKAN;
-	else if ( IsPlatformOpenGL() )
-		m_eRenderBackend = RENDER_BACKEND_TOGL;
-	else
-		m_eRenderBackend = RENDER_BACKEND_D3D9;
-#endif
-#line 652
 
 	m_ShaderAPIFactory = CreateShaderAPI( pShaderAPIDLL );
 	if ( !m_ShaderAPIFactory )
@@ -735,7 +596,6 @@ void CMaterialSystem::SetShaderAPI( char const *pShaderAPIDLL )
 // Connect/disconnect
 //-----------------------------------------------------------------------------
 
-#ifdef BYTEMATCH_RETAIL
 bool CMaterialSystem::Connect( CreateInterfaceFn factory )
 {
 //	__stop__();
@@ -787,60 +647,6 @@ bool CMaterialSystem::Connect( CreateInterfaceFn factory )
 
 	return g_pShaderDeviceMgr->Connect( ShaderFactory );	
 }
-#else
-bool CMaterialSystem::Connect( CreateInterfaceFn factory )
-{
-//	__stop__();
-	
-	if ( !factory )
-		return false;
-
-	if ( !BaseClass::Connect( factory ) )
-		return false;
-
-	if ( !g_pFullFileSystem )
-	{
-		Warning( "The material system requires the filesystem to run!\n" );
-		return false;
-	}
-
-	// Get at the interfaces exported by the shader DLL
-	g_pShaderDeviceMgr = (IShaderDeviceMgr*)m_ShaderAPIFactory( SHADER_DEVICE_MGR_INTERFACE_VERSION, 0 );
-	if ( !g_pShaderDeviceMgr )
-		return false;
-	g_pHWConfig = (IHardwareConfigInternal*)m_ShaderAPIFactory( MATERIALSYSTEM_HARDWARECONFIG_INTERFACE_VERSION, 0 );
-	if ( !g_pHWConfig )
-		return false;
-	
-#if !defined(DEDICATED)
-#if defined( USE_SDL )
-	g_pLauncherMgr = (ILauncherMgr *)factory( "SDLMgrInterface001" /*SDL_MGR_INTERFACE_VERSION*/, NULL );		
-	if ( !g_pLauncherMgr )
-	{
-		return false;
-	}
-#endif // USE_SDL
-#endif // !DEDICATED
-
-
-	// FIXME: ShaderAPI, ShaderDevice, and ShaderShadow should only come in after setting mode
-	g_pShaderAPI = (IShaderAPI*)m_ShaderAPIFactory( SHADERAPI_INTERFACE_VERSION, 0 );
-	if ( !g_pShaderAPI )
-		return false;
-	g_pShaderAPIStreaming = (IShaderAPIStreaming*)m_ShaderAPIFactory( SHADERAPI_STREAMING_INTERFACE_VERSION, 0 );
-	g_pShaderDevice = (IShaderDevice*)m_ShaderAPIFactory( SHADER_DEVICE_INTERFACE_VERSION, 0 );
-	if ( !g_pShaderDevice )
-		return false;
-	g_pShaderShadow = (IShaderShadow*)m_ShaderAPIFactory( SHADERSHADOW_INTERFACE_VERSION, 0 );
-	if ( !g_pShaderShadow )
-		return false;
-
-	// Remember the factory for connect
-	g_fnMatSystemConnectCreateInterface = factory;
-
-	return g_pShaderDeviceMgr->Connect( ShaderFactory );	
-}
-#endif
 
 void CMaterialSystem::Disconnect()
 {
@@ -856,10 +662,6 @@ void CMaterialSystem::Disconnect()
 		DestroyShaderAPI();
 	}
 	g_pShaderAPI = NULL;
-#ifndef BYTEMATCH_RETAIL
-	g_pShaderAPIStreaming = NULL;
-#endif
-#line 787
 	g_pHWConfig = NULL;
 	g_pShaderShadow = NULL;
 	g_pShaderDevice = NULL;
@@ -976,11 +778,6 @@ InitReturnVal_t CMaterialSystem::Init()
 	// Set up debug materials...
 	CreateDebugMaterials();	
 
-#ifndef BYTEMATCH_RETAIL
-#if !defined(DEDICATED)
-	CreateCompositorMaterials();
-#endif
-#endif
 
 	if ( IsX360() )
 	{
@@ -1077,9 +874,6 @@ void CMaterialSystem::Shutdown( )
 	// Clean up standard textures
 	ReleaseStandardTextures();
 
-#ifndef BYTEMATCH_RETAIL
-	CleanUpCompositorMaterials();
-#endif
 
 	// Clean up the debug materials
 	CleanUpDebugMaterials();
@@ -1090,10 +884,6 @@ void CMaterialSystem::Shutdown( )
 	GetLightmaps()->Shutdown();
 	m_MaterialDict.Shutdown();
 
-#ifndef BYTEMATCH_RETAIL
-	CleanUpErrorMaterial();
-#endif
-#line 1018
 
 	// Shader system!
 	ShaderSystem()->Shutdown();
@@ -1124,11 +914,6 @@ void CMaterialSystem::ModShutdown()
 	// Shader system!
 	ShaderSystem()->ModShutdown();
 
-#ifndef BYTEMATCH_RETAIL
-	// HACK - this is here to unhook ourselves from the client interface, since we're not actually notified when it happens
-	m_pMaterialProxyFactory = NULL;
-#endif
-#line 1050
 }
 
 //-----------------------------------------------------------------------------
@@ -1185,20 +970,10 @@ bool CMaterialSystem::AllowThreading( bool bAllow, int nServiceThread )
 #if defined(DEDICATED)
 	return false;
 #else
-#ifndef BYTEMATCH_RETAIL
-	if ( CommandLine()->ParmValue( "-threads", 2 ) < 2 ) // if -threads specified on command line to restrict all the pools then obey and not turn on QMS
-		bAllow = false;
-#endif
-#line 1108
 
 	bool bOldAllow = m_bAllowQueuedRendering;
 
-#ifdef BYTEMATCH_RETAIL
 	if ( GetCPUInformation()->m_nPhysicalProcessors >= 2 )
-#else
-	if ( GetCPUInformation()->m_nLogicalProcessors >= 2 )
-#endif
-#line 1112
 	{
 		m_bAllowQueuedRendering = bAllow;
 		bool bQueued = m_IdealThreadMode != MATERIAL_SINGLE_THREADED;
@@ -1267,10 +1042,6 @@ IMatRenderContext *CMaterialSystem::CreateRenderContext( MaterialContextType_t t
 	case MATERIAL_NULL_CONTEXT:
 		{
 			CMatRenderContextBase *pNullContext = CreateNullRenderContext();
-#ifndef BYTEMATCH_RETAIL
-			pNullContext->Init();
-#endif
-#line 1181
 			pNullContext->InitializeFrom( &m_HardwareRenderContext );
 			return pNullContext;
 		}
@@ -1490,17 +1261,9 @@ bool CMaterialSystem::SetMode( void* hwnd, const MaterialSystem_Config_t &config
 				// HACK!
 				// NOTE! : Overbright is 1.0 so that Hammer will work properly with the white bumped and unbumped lightmaps.
 				MathLib_Init( 2.2f, 2.2f, 0.0f, OVERBRIGHT );
-#ifdef BYTEMATCH_RETAIL
 				AllocateStandardTextures();
-#endif
-#line 1400
 			}
 
-#ifndef BYTEMATCH_RETAIL
-			AllocateStandardTextures();
-			TextureManager()->WarmTextureCache();
-#endif
-#line 1406
 		}
 
 		if ( IsX360() )
@@ -1603,7 +1366,6 @@ void CMaterialSystem::ReleaseShaderObjects()
 	}
 }
 
-#ifdef BYTEMATCH_RETAIL
 void CMaterialSystem::RestoreShaderObjects( CreateInterfaceFn shaderFactory, int nChangeFlags )
 {
 	if ( shaderFactory )
@@ -1642,47 +1404,6 @@ void CMaterialSystem::RestoreShaderObjects( CreateInterfaceFn shaderFactory, int
 	}
 	TextureManager()->RestoreNonRenderTargetTextures( );
 }
-#else
-void CMaterialSystem::RestoreShaderObjects( CreateInterfaceFn shaderFactory, int nChangeFlags )
-{
-	if ( shaderFactory )
-	{
-		g_pShaderAPI = (IShaderAPI*)shaderFactory( SHADERAPI_INTERFACE_VERSION, NULL );
-		g_pShaderAPIStreaming = (IShaderAPIStreaming*)shaderFactory( SHADERAPI_STREAMING_INTERFACE_VERSION, NULL );
-		g_pShaderDevice = (IShaderDevice*)shaderFactory( SHADER_DEVICE_INTERFACE_VERSION, NULL );
-		g_pShaderShadow = (IShaderShadow*)shaderFactory( SHADERSHADOW_INTERFACE_VERSION, NULL );
-	}
-
-	for( MaterialHandle_t i = m_MaterialDict.FirstMaterial(); i != m_MaterialDict.InvalidMaterial(); i = m_MaterialDict.NextMaterial( i ) )
-	{
-		IMaterialInternal *pMat = m_MaterialDict.GetMaterialInternal( i );
-		if ( pMat )
-			pMat->ReportVarChanged( NULL );
-	}
-
-
-	if ( mat_debugalttab.GetBool() )
-	{
-		Warning( "mat_debugalttab: CMaterialSystem::RestoreShaderObjects\n" );
-	}
-	// Shader API sets this to the max value the card supports when it resets
-	// the state, so restore this value.
-	g_pShaderAPI->SetAnisotropicLevel( GetCurrentConfigForVideoCard().m_nForceAnisotropicLevel );
-
-	// NOTE: render targets must be restored first, then vb/ibs, then managed textures
-	// FIXME: Gotta restore lightmap pages + standard textures before restore funcs are called
-	// because they use them both.
-	TextureManager()->RestoreRenderTargets();
-	AllocateStandardTextures();
-	GetLightmaps()->RestoreLightmapPages();
-	g_pOcclusionQueryMgr->AllocOcclusionQueryObjects();
-	for (int i = 0; i < m_RestoreFunc.Count(); ++i)
-	{
-		m_RestoreFunc[i]( nChangeFlags );
-	}
-	TextureManager()->RestoreNonRenderTargetTextures( );
-}
-#endif
 
 
 //-----------------------------------------------------------------------------
@@ -1877,25 +1598,11 @@ void CMaterialSystem::GenerateConfigFromConfigKeyValues( MaterialSystem_Config_t
 
 #else
 
-#ifdef BYTEMATCH_RETAIL
 	// Get the desktop resolution and aspect ratio; the desktop resolution is the recommended one
 	ShaderDisplayMode_t displayMode;
 	g_pShaderDeviceMgr->GetCurrentModeInfo( &displayMode, 0 );
 	int nCurrentScreenAspect = GetScreenAspectMode( displayMode.m_nWidth, displayMode.m_nHeight );
 	int nRecommendedPixels = displayMode.m_nWidth * displayMode.m_nHeight;
-#else
-	// Get the recommended resolution from dxsupport.cfg, this assumes a 4:3 aspect ratio
-	int nRecommendedWidth, nRecommendedHeight;
-	ReadInt( pKeyValues, "DefaultRes", 640, -1, &nRecommendedWidth );
-	nRecommendedHeight = ( nRecommendedWidth * 3 ) / 4;
-	int nRecommendedPixels = nRecommendedHeight * nRecommendedWidth;
-
-	// Get the desktop resolution and aspect ratio
-	ShaderDisplayMode_t displayMode;
-	g_pShaderDeviceMgr->GetCurrentModeInfo( &displayMode, 0 );
-	int nCurrentScreenAspect = GetScreenAspectMode( displayMode.m_nWidth, displayMode.m_nHeight );
-#endif
-#line 1792
 
 	// Let's see what the device supports and pick the most appropriate mode
 	g_pShaderDeviceMgr->GetModeInfo( &displayMode, 0, 0 );
@@ -1931,20 +1638,11 @@ void CMaterialSystem::GenerateConfigFromConfigKeyValues( MaterialSystem_Config_t
 		pConfig->m_VideoMode.m_Width = nBestWidth;
 		pConfig->m_VideoMode.m_Height = nBestHeight;
 	}
-#ifdef BYTEMATCH_RETAIL
 	else // This should never happen
 	{
 		pConfig->m_VideoMode.m_Width = displayMode.m_nWidth;
 		pConfig->m_VideoMode.m_Height = displayMode.m_nHeight;
 	}
-#else
-	else // Fall back to 4:3 mode from the cfg file.  This should never happen
-	{
-		pConfig->m_VideoMode.m_Width = nRecommendedWidth;
-		pConfig->m_VideoMode.m_Height = nRecommendedHeight;
-	}
-#endif
-#line 1832
 
 #if defined( _X360 )
 	pConfig->m_VideoMode.m_Width = GetSystemMetrics( SM_CXSCREEN );
@@ -1977,28 +1675,12 @@ static void MatProxyCallback( IConVar *pConVar, const char *old, float flOldValu
 //-----------------------------------------------------------------------------
 // Convars that control the config record
 //-----------------------------------------------------------------------------
-#ifdef BYTEMATCH_RETAIL
 static ConVar mat_vsync(			"mat_vsync", "0", 0, "Force sync to vertical retrace", true, 0.0, true, 1.0 );
 static ConVar mat_forcehardwaresync( "mat_forcehardwaresync", IsPC() ? "1" : "0" );
 
 // Texture-related
 static ConVar mat_trilinear(		"mat_trilinear", "0" );
 static ConVar mat_forceaniso( "mat_forceaniso", "1", 0, "Filtering level", true, 0, true, 8 ); // 0 = Bilinear, 1 = Trilinear, 2+ = Aniso
-#else
-static ConVar mat_vsync(			"mat_vsync", "0", FCVAR_ALLOWED_IN_COMPETITIVE, "Force sync to vertical retrace", true, 0.0, true, 1.0 );
-static ConVar mat_forcehardwaresync( "mat_forcehardwaresync", IsPC() ? "1" : "0", FCVAR_ALLOWED_IN_COMPETITIVE );
-
-// Texture-related
-static ConVar mat_trilinear(		"mat_trilinear", "0", FCVAR_ALLOWED_IN_COMPETITIVE );
-#ifdef _X360 // The code that reads this out of moddefaults.txt is #if'd out for the 360, so force aniso to 2 here.
-	static ConVar mat_forceaniso( "mat_forceaniso", "2", FCVAR_ARCHIVE ); // 0 = Bilinear, 1 = Trilinear, 2+ = Aniso
-#elif defined ( OSX )
-	static ConVar mat_forceaniso( "mat_forceaniso", "1", FCVAR_ARCHIVE, "Filtering level", true, 0, true, 8 ); // 0 = Bilinear, 1 = Trilinear, 2+ = Aniso
-#else
-	static ConVar mat_forceaniso( "mat_forceaniso", "1", FCVAR_ARCHIVE ); // 0 = Bilinear, 1 = Trilinear, 2+ = Aniso
-#endif
-#endif
-#line 1876
 static ConVar mat_filterlightmaps(	"mat_filterlightmaps", "1" );
 static ConVar mat_filtertextures(	"mat_filtertextures", "1" );
 static ConVar mat_mipmaptextures(	"mat_mipmaptextures", "1" );
@@ -2012,7 +1694,6 @@ static void mat_showmiplevels_Callback_f( IConVar *var, const char *pOldValue, f
 // Debugging textures
 static ConVar mat_showmiplevels(	"mat_showmiplevels", "0", FCVAR_CHEAT, "color-code miplevels 2: normalmaps, 1: everything else", mat_showmiplevels_Callback_f );
 
-#ifdef BYTEMATCH_RETAIL
 static ConVar mat_specular(			"mat_specular", "1", 0, "Enable/Disable specularity for perf testing.  Will cause a material reload upon change." );
 static ConVar mat_bumpmap(			"mat_bumpmap", "1" );
 static ConVar mat_phong(			"mat_phong", "1" );
@@ -2064,73 +1745,6 @@ static ConVar r_flashlightdepthtexture(		"r_flashlightdepthtexture", "1" );
 static ConVar r_waterforceexpensive(		"r_waterforceexpensive", "0", FCVAR_ARCHIVE );
 static ConVar r_waterforcereflectentities(	"r_waterforcereflectentities", "0" );
 static ConVar mat_motion_blur_enabled( "mat_motion_blur_enabled", "1" );
-#else
-static ConVar mat_specular(			"mat_specular", "1", FCVAR_ALLOWED_IN_COMPETITIVE, "Enable/Disable specularity for perf testing.  Will cause a material reload upon change." );
-static ConVar mat_bumpmap(			"mat_bumpmap", "1", FCVAR_ALLOWED_IN_COMPETITIVE );
-static ConVar mat_phong(			"mat_phong", "1" );
-static ConVar mat_parallaxmap(		"mat_parallaxmap", "1", FCVAR_HIDDEN | FCVAR_ALLOWED_IN_COMPETITIVE );
-static ConVar mat_reducefillrate(	"mat_reducefillrate", "0", FCVAR_ALLOWED_IN_COMPETITIVE );
-
-static ConVar mat_picmip(			"mat_picmip", "0", FCVAR_ARCHIVE, "", true, -32, true, 8 );
-static ConVar mat_slopescaledepthbias_normal( "mat_slopescaledepthbias_normal", "0.0f", FCVAR_CHEAT );
-static ConVar mat_depthbias_normal( "mat_depthbias_normal", "0.0f", FCVAR_CHEAT | FCVAR_ALLOWED_IN_COMPETITIVE );
-static ConVar mat_slopescaledepthbias_decal( "mat_slopescaledepthbias_decal", "-0.5", FCVAR_CHEAT );		// Reciprocals of these biases sent to API
-static ConVar mat_depthbias_decal(	"mat_depthbias_decal", "-262144", FCVAR_CHEAT | FCVAR_ALLOWED_IN_COMPETITIVE );						//
-
-static ConVar mat_slopescaledepthbias_shadowmap( "mat_slopescaledepthbias_shadowmap", "16", FCVAR_CHEAT );
-#ifdef OSX
-static ConVar mat_depthbias_shadowmap(	"mat_depthbias_shadowmap", "20", FCVAR_CHEAT  );
-#else
-static ConVar mat_depthbias_shadowmap(	"mat_depthbias_shadowmap", "0.0005", FCVAR_CHEAT  );
-#endif
-
-static ConVar mat_monitorgamma(		"mat_monitorgamma", "2.2", FCVAR_ARCHIVE, "monitor gamma (typically 2.2 for CRT and 1.7 for LCD)", true, 1.6f, true, 2.6f  );
-static ConVar mat_monitorgamma_tv_range_min( "mat_monitorgamma_tv_range_min", "16" );
-static ConVar mat_monitorgamma_tv_range_max( "mat_monitorgamma_tv_range_max", "255" );
-// TV's generally have a 2.5 gamma, so we need to convert our 2.2 frame buffer into a 2.5 frame buffer for display on a TV
-static ConVar mat_monitorgamma_tv_exp( "mat_monitorgamma_tv_exp", "2.5", 0, "", true, 1.0f, true, 4.0f );
-#ifdef _X360
-static ConVar mat_monitorgamma_tv_enabled( "mat_monitorgamma_tv_enabled", "1", FCVAR_ARCHIVE, "" );
-#else
-static ConVar mat_monitorgamma_tv_enabled( "mat_monitorgamma_tv_enabled", "0", FCVAR_ARCHIVE, "" );
-#endif
-
-static ConVar mat_antialias(		"mat_antialias", "0", FCVAR_ARCHIVE );
-static ConVar mat_aaquality(		"mat_aaquality", "0", FCVAR_ARCHIVE );
-static ConVar mat_diffuse(			"mat_diffuse", "1", FCVAR_CHEAT );
-//=============================================================================
-// HPE_BEGIN:
-// [Forrest] Make this a cheat variable because low res textures makes enemy
-// players and bullet impacts stand out more.
-//=============================================================================
-static ConVar mat_showlowresimage(	"mat_showlowresimage", "0", FCVAR_CHEAT );
-//=============================================================================
-// HPE_END
-//=============================================================================
-static ConVar mat_fullbright(		"mat_fullbright","0", FCVAR_CHEAT );
-static ConVar mat_normalmaps(		"mat_normalmaps", "0", FCVAR_CHEAT );
-static ConVar mat_measurefillrate(	"mat_measurefillrate", "0", FCVAR_CHEAT );
-static ConVar mat_fillrate(			"mat_fillrate", "0", FCVAR_CHEAT );
-static ConVar mat_reversedepth(		"mat_reversedepth", "0", FCVAR_CHEAT );
-static ConVar mat_bufferprimitives( "mat_bufferprimitives", "1" );
-static ConVar mat_drawflat(			"mat_drawflat","0", FCVAR_CHEAT );
-static ConVar mat_softwarelighting( "mat_softwarelighting", "0", FCVAR_ALLOWED_IN_COMPETITIVE );
-static ConVar mat_proxy(			"mat_proxy", "0", FCVAR_CHEAT, "", MatProxyCallback );
-static ConVar mat_norendering(		"mat_norendering", "0", FCVAR_CHEAT );
-static ConVar mat_compressedtextures(  "mat_compressedtextures", "1" );
-static ConVar mat_fastspecular(		"mat_fastspecular", "1", 0, "Enable/Disable specularity for visual testing.  Will not reload materials and will not affect perf." );
-static ConVar mat_fastnobump(		"mat_fastnobump", "0", FCVAR_CHEAT ); // Binds 1-texel normal map for quick internal testing
-
-// These are not controlled by the material system, but are limited by settings in the material system
-static ConVar r_shadowrendertotexture(		"r_shadowrendertotexture", "0", FCVAR_ARCHIVE );
-static ConVar r_flashlightdepthtexture(		"r_flashlightdepthtexture", "1" );
-#ifndef _X360
-static ConVar r_waterforceexpensive(		"r_waterforceexpensive", "0", FCVAR_ARCHIVE );
-#endif
-static ConVar r_waterforcereflectentities(	"r_waterforcereflectentities", "0", FCVAR_ALLOWED_IN_COMPETITIVE );
-static ConVar mat_motion_blur_enabled( "mat_motion_blur_enabled", "0", FCVAR_ARCHIVE );
-#endif
-#line 1949
 
 
 uint32 g_nDebugVarsSignature = 0;
@@ -2154,10 +1768,7 @@ void CMaterialSystem::ReadConfigFromConVars( MaterialSystem_Config_t *pConfig )
 	pConfig->SetFlag( MATSYS_VIDCFG_FLAGS_DISABLE_PHONG, !mat_phong.GetBool() );
 	pConfig->SetFlag( MATSYS_VIDCFG_FLAGS_ENABLE_PARALLAX_MAPPING, mat_parallaxmap.GetBool() );
 	pConfig->SetFlag( MATSYS_VIDCFG_FLAGS_REDUCE_FILLRATE, mat_reducefillrate.GetBool() );
-#ifdef BYTEMATCH_RETAIL
 	pConfig->SetFlag( MATSYS_VIDCFG_FLAGS_LIGHTMAP_BICUBIC, r_lightmap_bicubic.GetBool() );
-#endif
-#line 1972
 	pConfig->m_nForceAnisotropicLevel = max( mat_forceaniso.GetInt(), 1 );
 	pConfig->dxSupportLevel = MAX( ABSOLUTE_MINIMUM_DXLEVEL, mat_dxlevel.GetInt() );
 	pConfig->skipMipLevels = mat_picmip.GetInt();
@@ -2195,12 +1806,7 @@ void CMaterialSystem::ReadConfigFromConVars( MaterialSystem_Config_t *pConfig )
 	pConfig->bReverseDepth = mat_reversedepth.GetInt() ? true : false;
 
 #ifdef DX_TO_GL_ABSTRACTION
-#ifdef BYTEMATCH_RETAIL
 	pConfig->bBufferPrimitives = mat_bufferprimitives.GetInt() ? true : false;
-#else
-	pConfig->bBufferPrimitives = false; // nillerusr: causes rendering bugs and sefaults with nvidia driver
-#endif
-#line 2010
 #else
 	pConfig->bBufferPrimitives = mat_bufferprimitives.GetInt() ? true : false;
 #endif
@@ -2230,10 +1836,6 @@ void CMaterialSystem::ReadConfigFromConVars( MaterialSystem_Config_t *pConfig )
 	}
 	if ( pConfig->dxSupportLevel < 90 )
 	{
-#ifndef BYTEMATCH_RETAIL
-		mat_requires_rt_alloc_first.SetValue( 1 );
-#endif
-#line 2040
 		r_flashlightdepthtexture.SetValue( 0 );
 		mat_motion_blur_enabled.SetValue( 0 );
 		pConfig->m_bShadowDepthTexture = false;
@@ -2287,10 +1889,7 @@ static const char *pConvarsAllowedInDXSupport[]={
 	"mat_parallaxmap",
 	"mat_picmip",
 	"mat_reducefillrate",
-#ifdef BYTEMATCH_RETAIL
 	"r_lightmap_bicubic",
-#endif
-#line 2093
 	"mat_reduceparticles",
 	"mat_slopescaledepthbias_decal",
 	"mat_slopescaledepthbias_normal",
@@ -2341,13 +1940,8 @@ static const char *pConvarsAllowedInDXSupport[]={
 	"snd_spatialize_roundrobin",
 	"snd_cull_duplicates",
 	"cl_particle_retire_cost",
-#ifdef BYTEMATCH_RETAIL
 	"mat_phong",
 	"mat_specular_scalar"
-#else
-	"mat_phong"
-#endif
-#line 2144
 };
 
 //-----------------------------------------------------------------------------
@@ -2432,10 +2026,7 @@ void CMaterialSystem::WriteConfigIntoConVars( const MaterialSystem_Config_t &con
 	mat_phong.SetValue( config.UsePhong() );
 	mat_parallaxmap.SetValue( config.UseParallaxMapping() );
 	mat_reducefillrate.SetValue( config.ReduceFillrate() );
-#ifdef BYTEMATCH_RETAIL
 	r_lightmap_bicubic.SetValue( config.LightmapBicubic() );
-#endif
-#line 2228
 	mat_forceaniso.SetValue( config.m_nForceAnisotropicLevel );
 	mat_dxlevel.SetValue( MAX( ABSOLUTE_MINIMUM_DXLEVEL, config.dxSupportLevel ) );
 	mat_picmip.SetValue( config.skipMipLevels );
@@ -2779,10 +2370,7 @@ bool CMaterialSystem::OverrideConfig( const MaterialSystem_Config_t &_config, bo
 		config.m_nAASamples != g_config.m_nAASamples ||
 		config.m_nAAQuality != g_config.m_nAAQuality ||
 		config.Windowed() != g_config.Windowed() ||
-#ifdef BYTEMATCH_RETAIL
 		config.NoWindowBorder() != g_config.NoWindowBorder() ||
-#endif
-#line 2571
 		config.Stencil() != g_config.Stencil() )
 	{
 		if( mat_debugalttab.GetBool() )
@@ -2865,10 +2453,6 @@ bool CMaterialSystem::OverrideConfig( const MaterialSystem_Config_t &_config, bo
 			Warning( "mat_debugalttab: redownloading textures\n" );
 		}
 
-#ifndef BYTEMATCH_RETAIL
-		if ( g_pShaderAPI->CanDownloadTextures() )
-#endif
-#line 2654
 		{
 			TextureManager()->RestoreRenderTargets();
 			TextureManager()->RestoreNonRenderTargetTextures();
@@ -3252,13 +2836,7 @@ ITexture *CMaterialSystem::FindTexture( char const *pTextureName, const char *pT
 		{
 			const char* pPathID = "GAME";
 			char buf[MAX_PATH];
-#ifdef BYTEMATCH_RETAIL
 			V_snprintf( buf, MAX_PATH, "materials/%s.vtf", pTextureName );
-#else
-			V_snprintf( buf, MAX_PATH, "materials/%s", pTextureName );
-			V_SetExtension( buf, ".vtf", sizeof( buf ) );
-#endif
-#line 3039
 			
 			const char *pbuf = buf;
 			g_pFullFileSystem->AddFilesToFileCache( m_hAsyncLoadFileCache, &pbuf, 1, pPathID );
@@ -3333,23 +2911,6 @@ void CMaterialSystem::RecomputeAllStateSnapshots()
 	g_pShaderAPI->ResetRenderState();
 }
 
-#ifndef BYTEMATCH_RETAIL
-//-----------------------------------------------------------------------------
-// Suspend texture streaming operations, for abormal periods such as loading
-//-----------------------------------------------------------------------------
-void CMaterialSystem::SuspendTextureStreaming()
-{
-	TextureManager()->SuspendTextureStreaming();
-}
-
-//-----------------------------------------------------------------------------
-// Inverse of SuspendTextureStreaming
-//-----------------------------------------------------------------------------
-void CMaterialSystem::ResumeTextureStreaming()
-{
-	TextureManager()->ResumeTextureStreaming();
-}
-#endif
 
 //-----------------------------------------------------------------------------
 // Uncache all materials
@@ -3376,10 +2937,6 @@ void CMaterialSystem::UncacheAllMaterials()
 //-----------------------------------------------------------------------------
 void CMaterialSystem::UncacheUnusedMaterials( bool bRecomputeStateSnapshots )
 {
-#ifndef BYTEMATCH_RETAIL
-	tmZone( TELEMETRY_LEVEL0, TMZF_NONE, "%s", __FUNCTION__ );
-#endif
-#line 3157
 
 	MaterialLock_t hLock = Lock();
 	Flush( true );
@@ -3459,30 +3016,16 @@ RenderBackend_t CMaterialSystem::GetRenderBackend() const
 //-----------------------------------------------------------------------------
 void CMaterialSystem::CacheUsedMaterials( )
 {
-#ifndef BYTEMATCH_RETAIL
-	printf("Cache materials\n");
-#endif
-#line 3231
 
 	g_pShaderAPI->EvictManagedResources();
 
 	for (MaterialHandle_t i = FirstMaterial(); i != InvalidMaterial(); i = NextMaterial(i) )
 	{
-#ifdef BYTEMATCH_RETAIL
 		Assert( GetMaterialInternal(i)->GetReferenceCount() >= 0 );
 		if( GetMaterialInternal(i)->GetReferenceCount() > 0 )
 		{
 			GetMaterialInternal(i)->Precache();
 		}
-#else
-		IMaterialInternal* pMat = GetMaterialInternal(i);
-		Assert( pMat->GetReferenceCount() >= 0 );
-		if( pMat->GetReferenceCount() > 0 )
-		{
-			pMat->Precache();
-		}
-#endif
-#line 3242
 	}
 	if ( mat_forcemanagedtextureintohardware.GetBool() )
 	{
@@ -3495,11 +3038,6 @@ void CMaterialSystem::CacheUsedMaterials( )
 //-----------------------------------------------------------------------------
 void CMaterialSystem::ReloadTextures( void )
 {
-#ifndef BYTEMATCH_RETAIL
-	// Add by jay in changelist 621420.
-	ForceSingleThreaded();
-#endif
-#line 3256
 
 	// 360 should not have gotten here
 	Assert( !IsX360() );
@@ -3510,24 +3048,8 @@ void CMaterialSystem::ReloadTextures( void )
 
 void CMaterialSystem::ReloadMaterials( const char *pSubString )
 {
-#ifdef BYTEMATCH_RETAIL
 	const bool bDeviceReady = true;
-#else
-	bool bDeviceReady = g_pShaderAPI->CanDownloadTextures();
-#endif
-#line 3267
 
-#ifndef BYTEMATCH_RETAIL
-	if ( !bDeviceReady )
-	{
-		//$ TODO: Merge m_bDeferredMaterialReload from cs:go?
-		Msg( "%s bDeviceReady false\n", __FUNCTION__ );
-	}
-
-	// Add by jay in changelist 621420.
-	ForceSingleThreaded();
-#endif
-#line 3276
 
 	bool bVertexFormatChanged = false;
 	if( pSubString == NULL )
@@ -3538,10 +3060,6 @@ void CMaterialSystem::ReloadMaterials( const char *pSubString )
 	}
 	else
 	{
-#ifndef BYTEMATCH_RETAIL
-		Flush( false );
-#endif
-#line 3287
 
 		char const chMultiDelim = '*';
 		CUtlVector< char > arrSearchSubString;
@@ -3856,7 +3374,6 @@ void CMaterialSystem::BeginFrame( float frameTime )
 	
 	Assert( m_bGeneratedConfig );
 
-#line 3348
 	VPROF_BUDGET( "CMaterialSystem::BeginFrame", VPROF_BUDGETGROUP_SWAP_BUFFERS );
 	tmZoneFiltered( TELEMETRY_LEVEL0, 50, TMZF_NONE, "%s", __FUNCTION__ );
 
@@ -3864,7 +3381,6 @@ void CMaterialSystem::BeginFrame( float frameTime )
 	if ( g_config.ForceHWSync() && (IsPC() || m_ThreadMode != MATERIAL_QUEUED_THREADED) )
 	{
 		tmZoneFiltered( TELEMETRY_LEVEL0, 50, TMZF_NONE, "ForceHardwareSync" );
-#line 3608
 		pRenderContext->ForceHardwareSync();
 	}
 
@@ -3903,7 +3419,6 @@ ConVar mat_queue_mode( "mat_queue_mode", "-1", FCVAR_ARCHIVE, "The queue/thread 
 
 ConVar mat_queue_report( "mat_queue_report", "0", FCVAR_ARCHIVE, "Report thread stalls.  Positive number will filter by stalls >= time in ms.  -1 reports all locks." );
 
-#line 3393
 void CMaterialSystem::ThreadExecuteQueuedContext( CMatQueuedRenderContext *pContext )
 {
 #ifdef RAD_TELEMETRY_ENABLED
@@ -3914,17 +3429,9 @@ void CMaterialSystem::ThreadExecuteQueuedContext( CMatQueuedRenderContext *pCont
 	Assert( m_bThreadHasOwnership );
 
 	m_nRenderThreadID = ThreadGetCurrentId(); 
-#ifdef BYTEMATCH_RETAIL
 	m_pRenderContext.Set( &m_HardwareRenderContext );
 	pContext->EndQueue( true );
 	m_pRenderContext.Set( NULL );
-#else
-	IMatRenderContextInternal* pSavedRenderContext = m_pRenderContext.Get();
-	m_pRenderContext.Set( &m_HardwareRenderContext );
-	pContext->EndQueue( true );
-	m_pRenderContext.Set( pSavedRenderContext );
-#endif
-#line 3407
 	m_nRenderThreadID = (uintp)-1;
 }
 
@@ -3985,63 +3492,11 @@ void CMaterialSystem::EndFrame( void )
 		return;
 
 	Assert( m_bGeneratedConfig );
-#line 3465
 	VPROF_BUDGET( "CMaterialSystem::EndFrame", VPROF_BUDGETGROUP_SWAP_BUFFERS );
-#line 3468
 
 	GetRenderContextInternal()->EndFrame();
 	   
-#ifndef BYTEMATCH_RETAIL
-	TextureManager()->Update();
-#endif
 
-#ifndef BYTEMATCH_RETAIL
-	while ( !m_scheduledComposites.IsEmpty() )
-	{
-		// We hold a ref, so if there's only one count left, it's us. Let it go and move on.
-		if ( m_scheduledComposites[ 0 ]->GetRefCount() == 1 )
-		{
-			m_scheduledComposites[ 0 ]->Release();
-			m_scheduledComposites.Remove( 0 );
-			continue;
-		}
-
-		m_scheduledComposites[ 0 ]->Resolve();
-		m_pendingComposites.AddToTail( m_scheduledComposites[ 0 ] );
-
-		m_scheduledComposites.Remove( 0 );
-
-		// Only do one per frame, because these can actually be fairly expensive.
-		break;
-	}
-
-	FOR_EACH_VEC( m_pendingComposites, i )
-	{
-		CTextureCompositor* comp = m_pendingComposites[ i ];
-
-		// We hold a ref, so if there's only one count left, it's us. Let it go and move on.
-		if ( comp->GetRefCount() == 1 )
-		{
-			comp->Release();
-			m_pendingComposites.Remove( i );
-			// Back up one
-			--i;
-			continue;
-		}
-
-		comp->Update();
-
-		if ( comp->GetResolveStatus() == ECRS_Complete || comp->GetResolveStatus() == ECRS_Error )
-		{
-			comp->Release();
-			m_pendingComposites.Remove( i );
-
-			// Stop after the first one reports that it was completed, these can take awhile and 
-			// we don't want to hammer anyone's framerate.
-			break;
-		}
-	}
-#endif
 
 	//-------------------------------------------------------------
 
@@ -4078,23 +3533,17 @@ void CMaterialSystem::EndFrame( void )
 	switch ( m_ThreadMode )
 	{
 	case MATERIAL_SINGLE_THREADED:
-#ifndef BYTEMATCH_RETAIL
-		OnRenderingAsyncComplete();
-#endif
-#line 3559
 		break;
 
 	case MATERIAL_QUEUED_THREADED:
 		{
-#line 3508
 			VPROF_BUDGET( "Mat_ThreadedEndframe", "Mat_ThreadedEndframe" );
-#line 3564
 			if ( !m_bThreadHasOwnership )
 			{
 				ThreadAcquire( true );
 			}
 
-#if defined( BYTEMATCH_RETAIL ) && !defined( PLATFORM_64BITS )
+#if !defined( PLATFORM_64BITS )
 			if ( m_pActiveAsyncJob && !m_pActiveAsyncJob->IsFinished() )
 			{
 				m_pActiveAsyncJob->WaitForFinish();
@@ -4105,10 +3554,6 @@ void CMaterialSystem::EndFrame( void )
 			}
 			SafeRelease( m_pActiveAsyncJob );
 
-#ifndef BYTEMATCH_RETAIL
-			OnRenderingAsyncComplete();
-#endif
-#line 3581
 
 			CMatQueuedRenderContext *pPrevContext = &m_QueuedRenderContexts[m_iCurQueuedContext];
 
@@ -4142,10 +3587,6 @@ void CMaterialSystem::EndFrame( void )
 			}
 			SafeRelease( m_pActiveAsyncJob );
 
-#ifndef BYTEMATCH_RETAIL
-			OnRenderingAsyncComplete();
-#endif
-#line 3615
 
 			CMatQueuedRenderContext *pPrevContext = &m_QueuedRenderContexts[m_iCurQueuedContext];
 
@@ -4164,15 +3605,10 @@ void CMaterialSystem::EndFrame( void )
 
 			pThreadPool->AddJob( m_pActiveAsyncJob );
 #endif
-#line 3703
 			break;
 		}
 
 	case MATERIAL_QUEUED_SINGLE_THREADED:
-#ifndef BYTEMATCH_RETAIL
-		OnRenderingAsyncComplete();
-#endif
-#line 3708
 		break;
 
 #ifdef MAT_QUEUE_MODE_PROFILE
@@ -4644,9 +4080,7 @@ void	CMaterialSystem::DoStartupShaderPreloading( void )
 
 void CMaterialSystem::SwapBuffers( void )
 {
-#line 4013
 	VPROF_BUDGET( "CMaterialSystem::SwapBuffers", VPROF_BUDGETGROUP_SWAP_BUFFERS );
-#line 4180
 	GetRenderContextInternal()->SwapBuffers();
 	g_FrameNum++;
 }
@@ -4856,12 +4290,7 @@ ITexture* CMaterialSystem::CreateNamedRenderTargetTextureEx(
 	bool gl_canMixTargetSizes = (HardwareConfig() && HardwareConfig()->SupportsGLMixedSizeTargets());
 	
 	// On GL, the depth buffer for a render target must be the same size (until we pick up mixed-sized attachments in 10.6.3)
-#ifdef BYTEMATCH_RETAIL
 	if ( (!gl_canMixTargetSizes && IsOpenGL()) || IsEmulatingGL() )
-#else
-	if ( (!gl_canMixTargetSizes && IsPosix()) || IsEmulatingGL() )
-#endif
-#line 4390
 	{
 		if ( depth != MATERIAL_RT_DEPTH_SEPARATE && depth != MATERIAL_RT_DEPTH_NONE )
 		{
@@ -4948,157 +4377,6 @@ ITexture *CMaterialSystem::CreateNamedRenderTargetTextureEx2(
 	return pTexture;
 }
 
-#ifndef BYTEMATCH_RETAIL
-class CTextureBitsRegenerator : public ITextureRegenerator
-{
-public:
-	CTextureBitsRegenerator( int w, int h, int mips, ImageFormat fmt, int srcBufferSize, byte* srcBits )
-		: m_nWidth( w )
-		, m_nHeight( h )
-		, m_nMipmaps( mips )
-		, m_ImageFormat( fmt )
-	{
-		Assert( srcBits );
-		Assert( srcBufferSize > 0 );
-		Assert( m_nMipmaps != 0 );
-
-		// If these fail, we'll crash later, so look to before here for the problem.
-		Assert( ImageLoader::GetMemRequired( w, h, 1, fmt, m_nMipmaps > 1 ? true : false ) <= srcBufferSize );
-		Assert( m_nMipmaps == 1 || m_nMipmaps == ImageLoader::GetNumMipMapLevels( m_nWidth, m_nHeight, 1 ) );
-
-
-		m_ImageData.EnsureCapacity( srcBufferSize );
-		Q_memcpy( m_ImageData.Base(), srcBits, srcBufferSize );
-	}
-
-	virtual void RegenerateTextureBits( ITexture *pTexture, IVTFTexture *pVTFTexture, Rect_t *pRect )
-	{
-		Assert( pVTFTexture->FrameCount() == 1 );
-		Assert( pVTFTexture->FaceCount() == 1 );
-
-		int destWidth, destHeight, destDepth;
-		pVTFTexture->ComputeMipLevelDimensions( 0, &destWidth, &destHeight, &destDepth );
-		Assert( destDepth == 1 );
-		Assert( destWidth <= m_nWidth && destHeight <= m_nHeight );
-
-		unsigned char* pDest = pVTFTexture->ImageData();
-		ImageFormat destFmt = pVTFTexture->Format();
-
-		if ( destFmt == m_ImageFormat && destWidth == m_nWidth && destHeight == m_nHeight )
-		{
-			Q_memcpy( pDest, m_ImageData.Base(), m_ImageData.NumAllocated() );
-		}
-		else
-		{
-			int srcResX = m_nWidth;
-			int srcResY = m_nHeight;
-			int srcOffset = 0;
-			int dstOffset = 0;
-			int mip = 0;
-
-			// Skip the mips we're not including.
-			while ( mip < m_nMipmaps && ( srcResX > destWidth || srcResY > destHeight ) )
-			{
-				srcOffset += ImageLoader::GetMemRequired( srcResX, srcResY, 1, m_ImageFormat, false );
-
-				srcResX = Max( 1, ( srcResX >> 1 ) );
-				srcResY = Max( 1, ( srcResY >> 1 ) );
-
-				mip++;
-			}
-			// Assert we're where we expect to be now.
-			Assert( srcResX == destWidth && srcResY == destHeight );
-
-			for ( ; mip < m_nMipmaps; ++mip )
-			{
-				// Convert this mipmap level.
-				ImageLoader::ConvertImageFormat( m_ImageData.Base() + srcOffset, m_ImageFormat, pDest + dstOffset, destFmt, srcResX, srcResY );
-
-				// Then update offsets for the next mipmap level.
-				srcOffset += ImageLoader::GetMemRequired( srcResX, srcResY, 1, m_ImageFormat, false );
-				dstOffset += ImageLoader::GetMemRequired( srcResX, srcResY, 1, destFmt, false );
-
-				srcResX = Max( 1, ( srcResX >> 1 ) );
-				srcResY = Max( 1, ( srcResY >> 1 ) );
-			}
-		}
-	}
-
-	virtual void Release()
-	{
-		delete this;
-	}
-
-private:
-	int m_nWidth;
-	int m_nHeight;
-	int m_nMipmaps;
-	ImageFormat m_ImageFormat;
-	CUtlMemory<byte> m_ImageData;
-};
-
-ITexture* CMaterialSystem::CreateTextureFromBits(int w, int h, int mips, ImageFormat fmt, int srcBufferSize, byte* srcBits)
-{
-	int flags = TEXTUREFLAGS_SINGLECOPY
-	          | ( mips > 1 
-	              ? TEXTUREFLAGS_ALL_MIPS 
-				  : TEXTUREFLAGS_NOMIP )
-	;
-
-	return CreateNamedTextureFromBitsEx( "frombits", TEXTURE_GROUP_OTHER, w, h, mips, fmt, srcBufferSize, srcBits, flags );
-}
-
-void CMaterialSystem::OverrideRenderTargetAllocation( bool rtAlloc )
-{
-	m_bAllocatingRenderTargets = rtAlloc;
-}
-
-ITextureCompositor*	CMaterialSystem::NewTextureCompositor( int w, int h, const char* pCompositeName, int nTeamNum, uint64 randomSeed, KeyValues* stageDesc, uint32 texCompositeCreateFlags )
-{
-	return CreateTextureCompositor( w, h, pCompositeName, nTeamNum, randomSeed, stageDesc, texCompositeCreateFlags );
-}
-
-void CMaterialSystem::ScheduleTextureComposite( CTextureCompositor* _texCompositor )
-{
-	Assert( _texCompositor != NULL ); 
-	_texCompositor->AddRef();
-	m_scheduledComposites.AddToTail( _texCompositor );
-}
-
-void CMaterialSystem::AsyncFindTexture( const char* pFilename, const char *pTextureGroupName, IAsyncTextureOperationReceiver* pRecipient, void* pExtraArgs, bool bComplain, int nAdditionalCreationFlags )
-{
-	Assert( pFilename != NULL );
-	Assert( pTextureGroupName != NULL );
-	Assert( pRecipient != NULL );
-
-	// Bump the ref count on the recipient before handing it off. This ensures the receiver won't go away before we have completed our work. 
-	pRecipient->AddRef();
-
-	TextureManager()->AsyncFindOrLoadTexture( pFilename, pTextureGroupName, pRecipient, pExtraArgs, bComplain, nAdditionalCreationFlags );
-}
-
-// creates a texture suitable for use with materials from a raw stream of bits.
-// The bits will be retained by the material system and can be freed upon return.
-ITexture *CMaterialSystem::CreateNamedTextureFromBitsEx( const char* pName, const char *pTextureGroupName, int w, int h, int mips, ImageFormat fmt, int srcBufferSize, byte* srcBits, int nFlags )
-{
-	Assert( srcBits );
-
-	CTextureBitsRegenerator* regen = new CTextureBitsRegenerator( w, h, mips, fmt, srcBufferSize, srcBits );
-	ITextureInternal* tex = TextureManager()->CreateProceduralTexture( pName, pTextureGroupName, w, h, 1, fmt, nFlags, regen );
-	return tex;
-}
-
-bool CMaterialSystem::AddTextureCompositorTemplate( const char* pName, KeyValues* pTmplDesc, int /* nTexCompositeTemplateFlags */ )
-{
-	// Flags are currently unused, but added for futureproofing.
-	return TextureManager()->AddTextureCompositorTemplate( pName, pTmplDesc );
-}
-
-bool CMaterialSystem::VerifyTextureCompositorTemplates()
-{
-	return TextureManager()->VerifyTextureCompositorTemplates();
-}
-#endif
 
 
 void CMaterialSystem::BeginRenderTargetAllocation( void )
@@ -5111,11 +4389,8 @@ void CMaterialSystem::EndRenderTargetAllocation( void )
 {
 	g_pShaderAPI->FlushBufferedPrimitives();
 	m_bAllocatingRenderTargets = false;
-#ifdef BYTEMATCH_RETAIL
 	g_pShaderDevice->ReleaseResources();
 	g_pShaderDevice->ReacquireResources();
-#endif
-#line 4639
 
 	TextureManager()->CacheExternalStandardRenderTargets();
 }
@@ -5310,12 +4585,7 @@ void CMaterialSystem::ThreadRelease( )
 	}
 
 	double flStartTime, flEndThreadRelease, flEndTime;
-#ifdef BYTEMATCH_RETAIL
 #define do_report mat_queue_report.GetInt()
-#else
-	int do_report = mat_queue_report.GetInt();
-#endif
-#line 4834
 
 	if ( do_report )
 	{
@@ -5353,7 +4623,6 @@ void CMaterialSystem::ThreadRelease( )
 	}
 }
 #undef do_report
-#line 4869
 
 
 void CMaterialSystem::ThreadAcquire( bool bForce )
@@ -5364,12 +4633,7 @@ void CMaterialSystem::ThreadAcquire( bool bForce )
 	}
 
 	double flStartTime, flEndTime;
-#ifdef BYTEMATCH_RETAIL
 #define do_report mat_queue_report.GetInt()
-#else
-	int do_report = mat_queue_report.GetInt();
-#endif
-#line 4880
 
 	if ( do_report )
 	{
@@ -5403,7 +4667,6 @@ void CMaterialSystem::ThreadAcquire( bool bForce )
 	}
 }
 #undef do_report
-#line 4911
 
 
 //-----------------------------------------------------------------------------------------------------
@@ -5411,18 +4674,8 @@ void CMaterialSystem::ThreadAcquire( bool bForce )
 //-----------------------------------------------------------------------------------------------------
 MaterialLock_t CMaterialSystem::Lock()
 {
-#ifdef BYTEMATCH_RETAIL
 	double flStartTime = 0.0;
-#else
-	double flStartTime;
-#endif
-#line 4919
-#ifdef BYTEMATCH_RETAIL
 #define do_report mat_queue_report.GetInt()
-#else
-	int do_report = mat_queue_report.GetInt();
-#endif
-#line 4920
 
 	if ( do_report )
 	{
@@ -5441,12 +4694,10 @@ MaterialLock_t CMaterialSystem::Lock()
 	{
 		TelemetrySetLockName( TELEMETRY_LEVEL0, (char const *)&g_MatSysMutex, "MatSysMutex" );
 
-#line 4623
 		tmTryLock( TELEMETRY_LEVEL0, (char const *)&g_MatSysMutex, "CMaterialSystem" );
 		g_MatSysMutex.Lock();
 		tmEndTryLock( TELEMETRY_LEVEL0, (char const *)&g_MatSysMutex, TMLR_SUCCESS );
 		tmSetLockState( TELEMETRY_LEVEL0, (char const *)&g_MatSysMutex, TMLS_LOCKED, "CMaterialSystem" );
-#line 4942
 	}
 #endif
 
@@ -5479,25 +4730,14 @@ MaterialLock_t CMaterialSystem::Lock()
 	return hMaterialLock;
 }
 #undef do_report
-#line 4973
 
 //-----------------------------------------------------------------------------------------------------
 //
 //-----------------------------------------------------------------------------------------------------
 void CMaterialSystem::Unlock( MaterialLock_t hMaterialLock )
 {
-#ifdef BYTEMATCH_RETAIL
 	double flStartTime = 0.0;
-#else
-	double flStartTime;
-#endif
-#line 4980
-#ifdef BYTEMATCH_RETAIL
 #define do_report mat_queue_report.GetInt()
-#else
-	int do_report = mat_queue_report.GetInt();
-#endif
-#line 4981
 
 	if ( do_report )
 	{
@@ -5527,9 +4767,7 @@ void CMaterialSystem::Unlock( MaterialLock_t hMaterialLock )
 	if ( m_ThreadMode != MATERIAL_SINGLE_THREADED )
 	{
 		g_MatSysMutex.Unlock();
-#line 4694
 		tmSetLockState( TELEMETRY_LEVEL0, (char const *)&g_MatSysMutex, TMLS_RELEASED, "CMaterialSystem" );
-#line 5011
 	}
 #endif
 
@@ -5538,12 +4776,7 @@ void CMaterialSystem::Unlock( MaterialLock_t hMaterialLock )
 		double flEndTime = Plat_FloatTime();
 		double flResult = ( flEndTime - flStartTime ) * 1000.0;
 
-#ifdef BYTEMATCH_RETAIL
 		if ( do_report == -1 || flResult > mat_queue_report.GetFloat() )
-#else
-		if ( do_report || flResult > mat_queue_report.GetFloat() )
-#endif
-#line 5020
 		{
 			Color red(  200,  20,  20, 255 );
 			ConColorMsg( red, "*CMaterialSystem::Unlock: %0.2fms\n", flResult );
@@ -5551,7 +4784,6 @@ void CMaterialSystem::Unlock( MaterialLock_t hMaterialLock )
 	}
 }
 #undef do_report
-#line 5026
 
 //-----------------------------------------------------------------------------------------------------
 //
@@ -5594,12 +4826,7 @@ private:
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-#ifdef BYTEMATCH_RETAIL
 CReplacementProxy::CReplacementProxy( void )
-#else
-CReplacementProxy::CReplacementProxy( void ) : m_pReplaceMaterial ( NULL )
-#endif
-#line 5069
 {
 }
 
@@ -5621,17 +4848,9 @@ bool CReplacementProxy::Init( IMaterial *pMaterial, KeyValues *pKeyValues )
 	const char *pszFileName = pMaterial->GetName();
 	char szNewName[ MAX_PATH ];
 
-#ifdef BYTEMATCH_RETAIL
 	sprintf( szNewName, "%s" REPLACEMENT_NAME, pszFileName );
-#else
-	V_sprintf_safe( szNewName, "%s" REPLACEMENT_NAME, pszFileName );
-#endif
-#line 5091
 	m_pReplaceMaterial = materials->CreateMaterial( szNewName, pKeyValues );
-#ifdef BYTEMATCH_RETAIL
 	m_pReplaceMaterial->IncrementReferenceCount();
-#endif
-#line 5092
 
 	return true;
 }
@@ -5649,13 +4868,6 @@ void CReplacementProxy::OnBind( void * )
 void CReplacementProxy::Release( )
 {
 	m_pReplaceMaterial->DecrementReferenceCount();
-#ifndef BYTEMATCH_RETAIL
-	// Since we have a material-holding-a-material situation here, we need to nuke these if unreferenced to prevent the
-	// engine needing to double-call UncacheUnusedMaterials to actually get rid of all materials.
-	m_pReplaceMaterial->DeleteIfUnreferenced();
-	m_pReplaceMaterial = NULL;
-#endif
-#line 5113
 }
 
 
@@ -5684,25 +4896,10 @@ static const char *pszReplacementForceCopy[] =
 	NULL
 };
 
-#ifndef BYTEMATCH_RETAIL
-void CMaterialSystem::LoadReplacementMaterials()
-{
-	const char* cLocation = "materials";
-	if ( CommandLine()->FindParm( "-matscan") ) {
-		ScanDirForReplacements( cLocation );
-	} else {
-		InitReplacementsFromFile( cLocation );
-	}
-}
-#endif
-#line 5150
 
 void CMaterialSystem::ScanDirForReplacements( const char *pszPathName )
 {
-#ifdef BYTEMATCH_RETAIL
 #define V_sprintf_safe( buf, ... ) V_snprintf( buf, sizeof( buf ), __VA_ARGS__ )
-#endif
-#line 5153
 	char szBaseName[ MAX_PATH ];
 
 	V_sprintf_safe( szBaseName, "%s/replacements.vmt", pszPathName );
@@ -5740,36 +4937,8 @@ void CMaterialSystem::ScanDirForReplacements( const char *pszPathName )
 	g_pFullFileSystem->FindClose( FindHandle );
 
 #undef V_sprintf_safe
-#line 5189
 }
 
-#ifndef BYTEMATCH_RETAIL
-void CMaterialSystem::InitReplacementsFromFile( const char *pszPathName )
-{
-	CUtlVector<char*> replacementFiles;
-	char szBaseName[MAX_PATH];
-	V_sprintf_safe( szBaseName, "%s/replacements.txt", pszPathName );
-
-	int replacementCount = ReadListFromFile( &replacementFiles, szBaseName );
-	
-	for ( int i = 0; i < replacementCount; ++i ) 
-	{
-		V_snprintf( szBaseName, sizeof(szBaseName), "%s/%s/replacements.vmt", pszPathName, replacementFiles[i] );
-		if ( g_pFullFileSystem->FileExists(szBaseName) )
-		{
-			KeyValues *pKV = g_pFullFileSystem->LoadKeyValues( IFileSystem::TYPE_VMT, szBaseName );
-			if (pKV)
-			{
-				V_sprintf_safe( szBaseName, "%s/%s/", pszPathName, replacementFiles[i] );
-				m_Replacements.Insert( szBaseName, pKV );
-			}
-		}
-	}
-
-	replacementFiles.PurgeAndDeleteElements();
-}
-#endif
-#line 5215
 
 void CMaterialSystem::PreloadReplacements( )
 {
@@ -5782,14 +4951,7 @@ void CMaterialSystem::PreloadReplacements( )
 	}
 	m_Replacements.Purge();
 
-#ifdef BYTEMATCH_RETAIL
 	ScanDirForReplacements( "materials" );
-#else
-	COM_TimestampedLog( "LoadReplacementMaterials(): Begin" );
-	LoadReplacementMaterials();
-	COM_TimestampedLog( "LoadReplacementMaterials(): End" );
-#endif
-#line 5230
 
 	m_bReplacementFilesValid = true;
 }
@@ -5814,12 +4976,7 @@ IMaterialProxy *CMaterialSystem::DetermineProxyReplacements( IMaterial *pMateria
 	char szCheckPath[ MAX_PATH ], szCheckName[ MAX_PATH ], szLastPath[ MAX_PATH ];
 	const char *pszShadername = pFallbackKeyValues->GetName();
 
-#ifdef BYTEMATCH_RETAIL
 	strcpy( szLastPath, pszMaterialName );
-#else
-	V_strcpy_safe( szLastPath, pszMaterialName );
-#endif
-#line 5255
 	int	nLength = strlen( szLastPath ) - strlen( REPLACEMENT_NAME );
 	if ( nLength > 0 && strcmpi( &szLastPath[ nLength ], REPLACEMENT_NAME  ) == 0 )
 	{
@@ -5837,12 +4994,7 @@ IMaterialProxy *CMaterialSystem::DetermineProxyReplacements( IMaterial *pMateria
 			pszRemoveSlashes++;
 		}
 
-#ifdef BYTEMATCH_RETAIL
 		sprintf( szCheckName, "materials/%s", pszRemoveSlashes );
-#else
-		V_sprintf_safe( szCheckName, "materials/%s", pszRemoveSlashes );
-#endif
-#line 5273
 		int nIndex = m_Replacements.Find( szCheckName );
 
 		if ( m_Replacements.IsValidIndex( nIndex ) )
@@ -5977,25 +5129,6 @@ void CMaterialSystem::CompactMemory()
 	}
 }
 
-#ifndef BYTEMATCH_RETAIL
-void CMaterialSystem::OnRenderingAsyncComplete()
-{
-	Assert( m_pActiveAsyncJob == NULL );
-
-	// Update the texture manager, which may cause some textures to become available for compositing.
-	// Because updating textures may cause textures to swap out their active texture handles, this can only be done
-	// while the async job is not running.
-	bool bThreadHadOwnership = m_bThreadHasOwnership;
-
-#ifndef BYTEMATCH_RETAIL
-	TextureManager()->UpdatePostAsync();
-#endif
-
-	if ( bThreadHadOwnership && !m_bThreadHasOwnership )
-		ThreadAcquire( true );
-}
-#endif
-#line 5423
 
 //-----------------------------------------------------------------------------
 // Material + texture related commands
@@ -6070,21 +5203,3 @@ CON_COMMAND( mat_hdr_enabled, "Report if HDR is enabled for debugging" )
 }
 
 
-#ifndef BYTEMATCH_RETAIL
-static int ReadListFromFile(CUtlVector<char*>* outReplacementMaterials, const char *pszPathName)
-{
-	Assert(outReplacementMaterials != NULL);
-	Assert(pszPathName != NULL);
-
-	CUtlBuffer fileContents;
-	if ( !g_pFullFileSystem->ReadFile( pszPathName, NULL, fileContents ) ) 
-		return 0;
-
-	const char* seps[] = { "\r", "\r\n", "\n" };
-	V_SplitString2( (char*)fileContents.Base(), seps, ARRAYSIZE(seps), *outReplacementMaterials );
-
-
-	return outReplacementMaterials->Size();
-}
-#endif
-#line 5512

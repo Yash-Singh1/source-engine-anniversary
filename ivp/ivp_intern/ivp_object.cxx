@@ -32,26 +32,11 @@
 #include <ivp_calc_next_psi_solver.hxx>
 
 
-#ifndef BYTEMATCH_RETAIL
-void IVP_Real_Object::change_nocoll_group_ident(const char *new_string ) {
-    if (!new_string){
-	nocoll_group_ident[0] = 0;
-	return;
-    }
-    if (strlen(new_string) > IVP_NO_COLL_GROUP_STRING_LEN){
-	CORE;
-    }
-    strncpy( nocoll_group_ident, new_string, IVP_NO_COLL_GROUP_STRING_LEN);
-}
-#endif
 
 void IVP_Real_Object::set_pinned(IVP_BOOL is_pinned)
 {
     IVP_Core* core = this->get_core();
-#ifdef BYTEMATCH_RETAIL
     if ( core->physical_unmoveable ) return;
-#endif
-#line 51
 
     /**
      * Set the core pinned flag and zero the velocities
@@ -164,25 +149,8 @@ void IVP_Real_Object::recompile_material_changed() {
 }
 
 void IVP_Real_Object::force_grow_friction_system() {
-#ifdef BYTEMATCH_RETAIL
     get_all_near_mindists();
     physical_core->grow_friction_system();
-#else
-    IVP_Movement_Type movement_state_temp;
-    IVP_Movement_Type movement_state_temp2;
-
-    movement_state_temp = flags.object_movement_state;
-    flags.object_movement_state = IVP_Movement_Type::IVP_MT_GET_MINDIST;
-    movement_state_temp2 = physical_core->movement_state;
-    physical_core->movement_state = IVP_Movement_Type::IVP_MT_GET_MINDIST;
-
-    physical_core->environment->mindist_manager->recheck_ov_element(this);
-
-    flags.object_movement_state = movement_state_temp;
-    physical_core->movement_state = movement_state_temp2;
-
-    physical_core->grow_friction_system();
-#endif
 }
 
 void IVP_Real_Object::enable_collision_detection(IVP_BOOL enable){
@@ -380,9 +348,6 @@ IVP_Real_Object::IVP_Real_Object(IVP_Cluster *cluster,IVP_SurfaceManager *surfac
     cache_object = NULL;
     controller_phantom = NULL;
 
-#ifndef BYTEMATCH_RETAIL
-    strncpy(nocoll_group_ident, templ_obj->get_nocoll_group_ident(),IVP_NO_COLL_GROUP_STRING_LEN);
-#endif
     physical_core = new IVP_Core(this, q_world_f_object, position, templ_obj->physical_unmoveable ,templ_obj->enable_piling_optimization);
     this->friction_core=physical_core;
     this->original_core=physical_core;
@@ -600,16 +565,12 @@ void IVP_Real_Object::get_all_near_mindists() {
     IVP_Movement_Type temp_movement= (IVP_Movement_Type)physical_core->movement_state;
     
     physical_core->movement_state=IVP_MT_GET_MINDIST;
-#ifdef BYTEMATCH_RETAIL
     IVP_Movement_Type temp_object_movement = (IVP_Movement_Type)flags.object_movement_state;
     flags.object_movement_state = IVP_MT_GET_MINDIST;
-#endif
     physical_core->environment->get_mindist_manager()->recheck_ov_element(this);
     
     this->physical_core->movement_state=temp_movement;
-#ifdef BYTEMATCH_RETAIL
     flags.object_movement_state = temp_object_movement;
-#endif
 }
 
 void IVP_Real_Object::recheck_collision_filter(){
@@ -669,9 +630,6 @@ void IVP_Real_Object::clear_internal_references() {
     while( (my_anchor=this->get_first_anchor()) != NULL) {
 	my_anchor->object_is_going_to_be_deleted_event(this);
 	if (my_anchor == last_anchor){ // check for errors in anchors
-#ifdef BYTEMATCH_RETAIL
-#line 711
-#endif
 	    CORE;
 	}
 	last_anchor = my_anchor;
@@ -842,11 +800,7 @@ void IVP_Real_Object::init_object_core(IVP_Environment *i_environment, const IVP
     IVP_Core *core = get_core();
     // radius
 
-#ifdef BYTEMATCH_RETAIL
     IVP_FLOAT rad = 0.0f, rad_dev = 0.0f;
-#else
-    IVP_FLOAT rad, rad_dev;
-#endif
     switch (type){
     case IVP_POLYGON:
 	surface_manager->get_radius_and_radius_dev_to_given_center(&center, &rad, &rad_dev);
@@ -856,9 +810,6 @@ void IVP_Real_Object::init_object_core(IVP_Environment *i_environment, const IVP
 	rad_dev = 0.0f;
 	break;
     default:
-#ifdef BYTEMATCH_RETAIL
-#line 891
-#endif
 	CORE;
     }
     rad += this->get_extra_radius();
@@ -884,9 +835,6 @@ void IVP_Real_Object::init_object_core(IVP_Environment *i_environment, const IVP
 	    break;
 	}
 	default:
-#ifdef BYTEMATCH_RETAIL
-#line 916
-#endif
 	    CORE;
 	}
 	    
@@ -928,7 +876,6 @@ void IVP_Real_Object::init_object_core(IVP_Environment *i_environment, const IVP
 
 void IVP_Real_Object::unlink_contact_points_for_object( IVP_Real_Object *other_object ){
     // then delete static friction datas @@@OS, loop only once + flag 
-#ifdef BYTEMATCH_RETAIL
     IVP_Synapse_Friction *fr_synapse = get_first_friction_synapse();
     while ( fr_synapse ) {
         IVP_Contact_Point *fr_mindist=fr_synapse->get_contact_point();
@@ -946,27 +893,6 @@ void IVP_Real_Object::unlink_contact_points_for_object( IVP_Real_Object *other_o
             return;
         }
     }
-#else
-    IVP_Synapse_Friction *fr_synapse = get_first_friction_synapse();
-    if( !fr_synapse ) return;
-
-    do {
-        IVP_Contact_Point *fr_mindist=fr_synapse->get_contact_point();
-        IVP_Friction_System *fr_sys=fr_mindist->l_friction_system;
-
-        fr_synapse = fr_synapse->get_next();
-
-        if( fr_mindist->get_synapse(0)->l_obj == other_object ||
-            fr_mindist->get_synapse(1)->l_obj == other_object )
-            fr_sys->delete_friction_distance(fr_mindist);
-
-        if( !fr_sys->friction_dist_number )
-        {
-            P_DELETE(fr_sys);
-            return;
-        }
-    } while ( fr_synapse != NULL );
-#endif
 }
 
 

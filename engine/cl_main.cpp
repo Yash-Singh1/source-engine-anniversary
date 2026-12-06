@@ -72,10 +72,6 @@
 #include "replay_internal.h"
 #endif
 
-#ifndef BYTEMATCH_RETAIL
-#include "language.h"
-#endif
-#line 75
 #include "igame.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
@@ -100,17 +96,12 @@ extern ConVar rcon_password;
 extern ConVar host_framerate;
 extern ConVar cl_clanid;
 
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
 ConVar sv_unlockedchapters( "sv_unlockedchapters", "1", FCVAR_ARCHIVE, "Highest unlocked game chapter." );
 ConVar hl2_random_chapter_index( "hl2_random_chapter_index", "-1", 0 );
 ConVar hl2_expansion( "hl2_expansion", "", FCVAR_ARCHIVE );
 ConVar sv_unlockedchapters_hl2( "sv_unlockedchapters_hl2", "1", FCVAR_ARCHIVE );
 ConVar sv_unlockedchapters_episodic( "sv_unlockedchapters_episodic", "1", FCVAR_ARCHIVE );
 ConVar sv_unlockedchapters_ep2( "sv_unlockedchapters_ep2", "1", FCVAR_ARCHIVE );
-#else
-ConVar sv_unlockedchapters( "sv_unlockedchapters", "1", FCVAR_ARCHIVE | FCVAR_ARCHIVE_XBOX, "Highest unlocked game chapter." );
-#endif
-#line 105
 
 static ConVar tv_nochat	( "tv_nochat", "0", FCVAR_ARCHIVE | FCVAR_USERINFO, "Don't receive chat messages from other SourceTV spectators" );
 static ConVar cl_LocalNetworkBackdoor( "cl_localnetworkbackdoor", "1", 0, "Enable network optimizations for single player games." );
@@ -121,11 +112,6 @@ static ConVar cl_playback_screenshots( "cl_playback_screenshots", "0", 0, "Allow
 static ConVar cl_block_usercommand( "cl_block_usercommand", "0", FCVAR_CHEAT, "Force client to not send usercommand (for debugging)." );
 #endif // STAGING_ONLY || _DEBUG
 
-#ifndef BYTEMATCH_RETAIL
-ConVar dev_loadtime_map_start( "dev_loadtime_map_start", "0.0", FCVAR_HIDDEN);
-ConVar dev_loadtime_map_elapsed( "dev_loadtime_map_elapsed", "0.0", FCVAR_HIDDEN );
-#endif
-#line 115
 
 MovieInfo_t cl_movieinfo;
 
@@ -180,7 +166,6 @@ struct ResourceLocker
 	MaterialLock_t	m_MatLock;
 };
 
-#ifdef BYTEMATCH_RETAIL
 void CL_HandlePureServerWhitelist( CPureServerWhitelist *pWhitelist )
 {
 	// Free the old whitelist and get the new one.
@@ -220,52 +205,6 @@ void CL_HandlePureServerWhitelist( CPureServerWhitelist *pWhitelist )
 	cl.m_bCheckCRCsWithServer = true;
 }
 
-#else
-// Reloads a list of files if they are still loaded
-void CL_ReloadFilesInList( IFileList *pFilesToReload )
-{
-	if ( !pFilesToReload )
-	{
-		return;
-	}
-
-	ResourceLocker crashPreventer;
-
-	// Handle materials..
-	materials->ReloadFilesInList( pFilesToReload );
-
-	// Handle models.. NOTE: this MUST come after materials->ReloadFilesInList because the
-	// models need to know which materials got flushed.
-	modelloader->ReloadFilesInList( pFilesToReload );
-
-	S_ReloadFilesInList( pFilesToReload );
-
-	// Let the client at it (for particles)
-	if ( g_ClientDLL )
-	{
-		g_ClientDLL->ReloadFilesInList( pFilesToReload );
-	}
-}
-
-void CL_HandlePureServerWhitelist( CPureServerWhitelist *pWhitelist, /* out */ IFileList *&pFilesToReload )
-{
-	// Free the old whitelist and get the new one.
-	if ( cl.m_pPureServerWhitelist )
-		cl.m_pPureServerWhitelist->Release();
-
-	cl.m_pPureServerWhitelist = pWhitelist;
-	if ( cl.m_pPureServerWhitelist )
-		cl.m_pPureServerWhitelist->AddRef();
-
-	g_pFileSystem->RegisterFileWhitelist( pWhitelist, &pFilesToReload );
-
-	// Now that we've flushed any files that shouldn't have been on disk, we should have a CRC
-	// set that we can check with the server.
-	cl.m_bCheckCRCsWithServer = true;
-}
-
-#endif
-#line 208
 void PrintSvPureWhitelistClassification( const CPureServerWhitelist *pWhiteList )
 {
 	if ( pWhiteList == NULL )
@@ -567,10 +506,8 @@ Updates the local time and reads/handles messages on client net connection.
 
 void CL_ReadPackets ( bool bFinalTick )
 {
-#line 501
 	VPROF_BUDGET( "CL_ReadPackets", VPROF_BUDGETGROUP_OTHER_NETWORKING );
 	tmZone( TELEMETRY_LEVEL0, TMZF_NONE, "%s", __FUNCTION__ );
-#line 511
 
 	if ( !Host_ShouldRun() )
 		return;
@@ -595,7 +532,6 @@ void CL_ReadPackets ( bool bFinalTick )
 	// read packets, if any in queue
 	if ( demoplayer->IsPlayingBack() && cl.m_NetChannel )
 	{
-#line 527
 		tmZoneFiltered( TELEMETRY_LEVEL0, 50, TMZF_NONE, "ReadPacket" );
 
 		// process data from demo file
@@ -606,7 +542,6 @@ void CL_ReadPackets ( bool bFinalTick )
 		if ( !cl_ignorepackets.GetInt() )
 		{
 			tmZoneFiltered( TELEMETRY_LEVEL0, 50, TMZF_NONE, "ProcessSocket" );
-#line 545
 			// process data from net socket
 			NET_ProcessSocket( NS_CLIENT, &cl );
 		}
@@ -644,14 +579,7 @@ void CL_ReadPackets ( bool bFinalTick )
 void CL_ClearState ( void )
 {
 	// clear out the current whitelist
-#ifdef BYTEMATCH_RETAIL
 	CL_HandlePureServerWhitelist( NULL );
-#else
-	IFileList *pFilesToReload = NULL;
-	CL_HandlePureServerWhitelist( NULL, pFilesToReload );
-	CL_ReloadFilesInList( pFilesToReload );
-#endif
-#line 583
 
 	CL_ResetEntityBits();
 
@@ -694,10 +622,6 @@ void CL_ClearState ( void )
 	Host_FreeStateAndWorld( false );
 	Host_FreeToLowMark( false );
 
-#ifndef BYTEMATCH_RETAIL
-	PhonemeMP3Shutdown();
-#endif
-#line 625
 
 	// Wipe the remainder of the structure.
 	cl.Clear();
@@ -934,12 +858,6 @@ void CL_Connect( const char *address, const char *pszSourceTag )
 		cl.Disconnect( "Connecting to local host", false );
 	}
 
-#ifndef BYTEMATCH_RETAIL
-	// This happens as part of the load process anyway, but on slower systems it causes the server to timeout the
-	// connection.  Use the opportunity to flush anything before starting a new connection.
-	UpdateMaterialSystemConfig();
-#endif
-#line 861
 
 	cl.Connect( address, pszSourceTag );
 
@@ -967,40 +885,9 @@ CON_COMMAND_F( connect, "Connect to specified server.", FCVAR_DONTRECORD )
 	{
 		ConMsg( "Usage:  connect <server>\n" );
 	}
-#ifdef BYTEMATCH_RETAIL
-	vecArgs.PurgeAndDeleteElements();
-#else
-	vecArgs.PurgeAndDeleteElementsArray();
-#endif
-#line 889
-}
-
-#ifndef BYTEMATCH_RETAIL
-CON_COMMAND_F( redirect, "Redirect client to specified server.", FCVAR_DONTRECORD | FCVAR_SERVER_CAN_EXECUTE )
-{
-	if ( !CBaseClientState::ConnectMethodAllowsRedirects() )
-	{
-		ConMsg( "redirect: Current connection method does not allow silent redirects.\n");
-		return;
-	}
-
-	// Default command processing considers ':' a command separator,
-	// and we donly want spaces to count.  So we'll need to re-split the arg string
-	CUtlVector<char*> vecArgs;
-	V_SplitString( args.ArgS(), " ", vecArgs );
-
-	if ( vecArgs.Count() == 1  )
-	{
-		CL_Connect( vecArgs[0], "redirect" );
-	}
-	else
-	{
-		ConMsg( "Usage:  redirect <server>\n" );
-	}
 	vecArgs.PurgeAndDeleteElements();
 }
-#endif
-#line 891
+
 
 //-----------------------------------------------------------------------------
 // Takes the map name, strips path and extension
@@ -1046,7 +933,6 @@ CPureServerWhitelist* CL_LoadWhitelist( INetworkStringTable *pTable, const char 
 }
 
 
-#ifdef BYTEMATCH_RETAIL
 void CL_CheckForPureServerWhitelist()
 {
 #ifdef DISABLE_PURE_SERVER_STUFF
@@ -1072,34 +958,6 @@ void CL_CheckForPureServerWhitelist()
 		pWhitelist->Release();
 	}
 }
-#else
-void CL_CheckForPureServerWhitelist( /* out */ IFileList *&pFilesToReload )
-{
-#ifdef DISABLE_PURE_SERVER_STUFF
-	return;
-#endif
-
-	// Don't do sv_pure stuff in SP games or HLTV/replay
-	if ( cl.m_nMaxClients <= 1 || cl.ishltv || demoplayer->IsPlayingBack()
-#ifdef REPLAY_ENABLED
-		|| cl.isreplay
-#endif // ifdef REPLAY_ENABLED
-		)
-		return;
-	
-	CPureServerWhitelist *pWhitelist = NULL;
-	if ( cl.m_pServerStartupTable )
-		pWhitelist = CL_LoadWhitelist( cl.m_pServerStartupTable, "PureServerWhitelist" );
-		
-	PrintSvPureWhitelistClassification( pWhitelist );
-	CL_HandlePureServerWhitelist( pWhitelist, pFilesToReload );
-	if ( pWhitelist )
-	{
-		pWhitelist->Release();
-	}
-}
-#endif
-#line 961
 
 int CL_GetServerQueryPort()
 {
@@ -1173,15 +1031,6 @@ void CL_FullyConnected( void )
 
 	// We initialize this list before the load, but don't perform reloads until after flushes have happened to avoid
 	// unnecessary reloads of items that wont be used on this map.
-#ifndef BYTEMATCH_RETAIL
-	if ( cl.m_pPendingPureFileReloads )
-	{
-		CL_ReloadFilesInList( cl.m_pPendingPureFileReloads );
-		cl.m_pPendingPureFileReloads->Release();
-		cl.m_pPendingPureFileReloads = NULL;
-	}
-#endif
-#line 1034
 
 	// ***************************************************************
 	// NO MORE PRELOAD DATA AVAILABLE PAST THIS POINT!!!
@@ -1253,16 +1102,9 @@ void CL_FullyConnected( void )
 			{
 				numIterations = 1;
 			}
-#ifdef BYTEMATCH_RETAIL
 			extern void R_BuildCubemapSamples( int numIterations );
 			R_BuildCubemapSamples( numIterations );
 			Cbuf_AddText( "quit\n" );
-#else
-			char cmd[1024] = { 0 };
-			V_snprintf( cmd, sizeof( cmd ), "buildcubemaps %u\nquit\n", numIterations );
-			Cbuf_AddText( cmd );
-#endif
-#line 1108
 		}
 		else if( CommandLine()->FindParm( "-navanalyze" ) )
 		{
@@ -1333,18 +1175,6 @@ void CL_FullyConnected( void )
 
 	COM_TimestampedLog( "*** Map Load Complete" );
 
-#ifndef BYTEMATCH_RETAIL
-	float map_loadtime_start = dev_loadtime_map_start.GetFloat();
-	if (map_loadtime_start > 0.0)
-	{
-		float elapsed = Plat_FloatTime() - map_loadtime_start;
-		dev_loadtime_map_elapsed.SetValue( elapsed );
-
-		// Clear this for next time so we know we did.
-		dev_loadtime_map_start.SetValue( 0.0f );
-	}
-#endif
-#line 1178
 }
 
 
@@ -1511,9 +1341,7 @@ ConCommand screenshot_internal_command( "__screenshot_internal", screenshot_inte
 
 void CL_TakeSnapshotAndSwap()
 {
-#line 1328
 	tmZone( TELEMETRY_LEVEL0, TMZF_NONE, "%s", __FUNCTION__ );
-#line 1345
 
 	bool bReadPixelsFromFrontBuffer = g_pMaterialSystemHardwareConfig->ReadPixelsFromFrontBuffer();
 	if ( bReadPixelsFromFrontBuffer )
@@ -2243,7 +2071,6 @@ void CL_SendMove( void )
 	}
 }
 
-#line 2053
 void CL_Move(float accumulated_extra_samples, bool bFinalTick )
 {
 	if ( !cl.IsConnected() )
@@ -2447,7 +2274,6 @@ bool CL_ShouldLoadBackgroundLevel( const CCommand &args )
 	if ( bIsTF2 && IsPC() )
 		return false;
 
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
 	if ( args.ArgC() == 2 )
 	{
 		// presence of args identifies an end-of-game situation
@@ -2516,85 +2342,10 @@ bool CL_ShouldLoadBackgroundLevel( const CCommand &args )
 
 	// nothing else is going on, so load the startup level
 	return true;
-#else
-	if ( args.ArgC() == 2 )
-	{
-		// presence of args identifies an end-of-game situation
-		if ( IsX360() )
-		{
-			// 360 needs to get UI in the correct state to transition to the Background level
-			// from the credits.
-			EngineVGui()->OnCreditsFinished();
-			return true;
-		}
-
-		if ( !Q_stricmp( args[1], "force" ) )
-		{
-			// Adrian: Have to do this so the menu shows up if we ever call this while in a level.
-			Host_Disconnect( true );
-			// pc can't get into background maps fast enough, so just show main menu
-			return false;
-		}
-
-		if ( !Q_stricmp( args[1], "playendgamevid" ) )
-		{
-			// Bail back to the menu and play the end game video.
-			CommandLine()->AppendParm( "-endgamevid", NULL ); 
-			CommandLine()->RemoveParm( "-recapvid" );
-			game->PlayStartupVideos();
-			CommandLine()->RemoveParm( "-endgamevid" );
-			cl.Disconnect( "Finished playing end game videos", true );
-			return false;
-		}
-
-		if ( !Q_stricmp( args[1], "playrecapvid" ) )
-		{
-			// Bail back to the menu and play the recap video
-			CommandLine()->AppendParm( "-recapvid", NULL ); 
-			CommandLine()->RemoveParm( "-endgamevid" );
-			HostState_Restart();
-			return false;
-		}
-	}
-	
-	// if force is set, then always return true
-	if (CommandLine()->CheckParm("-forcestartupmenu"))
-		return true;
-
-	// don't load the map in developer or console mode
-	if ( developer.GetInt() || 
-		CommandLine()->CheckParm("-console") || 
-		CommandLine()->CheckParm("-dev")
-		|| CommandLine()->CheckParm("-nobackgroundlevel")
-		)
-		return false;
-
-	// don't load the map if we're going straight into a level
-	if ( CommandLine()->CheckParm("+map") ||
-		CommandLine()->CheckParm("+connect") ||
-		CommandLine()->CheckParm("+playdemo") ||
-		CommandLine()->CheckParm("+timedemo") ||
-		CommandLine()->CheckParm("+timedemoquit") ||
-		CommandLine()->CheckParm("+load") ||
-		CommandLine()->CheckParm("-makereslists"))
-		return false;
-
-#ifdef _X360
-	// check if we are accepting an invite
-	if ( XboxLaunch()->GetLaunchFlags() & LF_INVITERESTART )
-		return false;
-#endif
-
-	// nothing else is going on, so load the startup level
-
-	return true;
-#endif
-#line 2324
 }
 
 #define DEFAULT_BACKGROUND_NAME	"background01"
 
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
 
 int CL_GetBackgroundLevelIndex( int nNumChapters )
 {
@@ -2630,31 +2381,6 @@ int CL_GetBackgroundLevelIndex( int nNumChapters )
 
 	return iChapterIndex;
 }
-#else
-int g_iRandomChapterIndex = -1;
-
-int CL_GetBackgroundLevelIndex( int nNumChapters )
-{
-	if ( g_iRandomChapterIndex != -1 )
-		return g_iRandomChapterIndex;
-
-	int iChapterIndex = sv_unlockedchapters.GetInt();
-	if ( iChapterIndex <= 0 )
-	{
-		// expected to be [1..N]
-		iChapterIndex = 1;
-	}
-
-	if ( sv_unlockedchapters.GetInt() >= ( nNumChapters-1 ) )
-	{
-		RandomSeed( Plat_MSTime() );
-		g_iRandomChapterIndex = iChapterIndex = RandomInt( 1, nNumChapters );
-	}
-
-	return iChapterIndex;
-}
-#endif
-#line 2363
 
 //-----------------------------------------------------------------------------
 // Purpose: returns the name of the background level to load
@@ -2976,7 +2702,6 @@ void CL_SetSteamCrashComment()
 static ConCommand startupmenu( "startupmenu", &CL_CheckToDisplayStartupMenus, "Opens initial menu screen and loads the background bsp, but only if no other level is being loaded, and we're not in developer mode." );
 
 ConVar cl_language( "cl_language", "english", FCVAR_USERINFO, "Language (from HKCU\\Software\\Valve\\Steam\\Language)" );
-#ifdef BYTEMATCH_RETAIL
 void CL_InitLanguageCvar()
 {
 	if ( CommandLine()->CheckParm( "-language" ) )
@@ -2992,43 +2717,6 @@ void CL_InitLanguageCvar()
 		cl_language.SetValue( "english" );
 	}
 }
-#else
-void CL_InitLanguageCvar()
-{
-#ifndef BYTEMATCH_RETAIL
-	Msg("CL_InitLanguageCvar\n");
-#endif
-	if ( SteamApps() )
-	{
-		cl_language.SetValue( SteamApps()->GetCurrentGameLanguage() );
-	}
-	else
-	{
-#ifndef BYTEMATCH_RETAIL
-		char *szLang = getenv("LANG");
-
-		if ( CommandLine()->CheckParm( "-language" ) )
-		{
-			cl_language.SetValue( CommandLine()->ParmValue( "-language", "english") );
-			return;
-		}
-		else if( szLang )
-		{
-			ELanguage lang = PchLanguageICUCodeToELanguage(szLang, k_Lang_English);
-			const char *szShortLang = GetLanguageShortName(lang);
-			if( Q_strncmp(szShortLang, "none", 4) != 0 )
-			{
-				cl_language.SetValue( szShortLang );
-				return;
-			}
-		}
-#endif
-
-		cl_language.SetValue( "english" );
-	}
-}
-#endif
-#line 2699
 
 void CL_ChangeCloudSettingsCvar( IConVar *var, const char *pOldValue, float flOldValue );
 ConVar cl_cloud_settings( "cl_cloud_settings", "1", FCVAR_HIDDEN, "Cloud enabled from (from HKCU\\Software\\Valve\\Steam\\Apps\\appid\\Cloud)", CL_ChangeCloudSettingsCvar );
@@ -3196,13 +2884,8 @@ CON_COMMAND_F( setinfo, "Adds a new user info value", FCVAR_CLIENTCMD_CAN_EXECUT
 	else
 	{
 		// cvar not found, create it now
-#ifdef BYTEMATCH_RETAIL
 		char *pszString = new char[ Q_strlen( name ) + 1 ];
 		Q_strcpy( pszString, name );
-#else
-		char *pszString = V_strdup( name );
-#endif
-#line 2867
 
 		pCommand = new ConVar( pszString, "", FCVAR_USERINFO, "Custom user info value" );
 	}

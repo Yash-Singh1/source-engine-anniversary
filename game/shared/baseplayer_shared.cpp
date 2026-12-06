@@ -53,7 +53,6 @@
 #ifdef SIXENSE
 #include "sixense/in_sixense.h"
 #endif
-#line 53
 
 // NVNT haptic utils
 #include "haptics/haptic_utils.h"
@@ -2107,7 +2106,6 @@ bool fogparams_t::operator !=( const fogparams_t& other ) const
 		this->colorPrimaryHDR.Get() != other.colorPrimaryHDR.Get() ||
 		this->colorSecondaryHDR.Get() != other.colorSecondaryHDR.Get() ||
 #endif
-#line 2106
 		this->start != other.start ||
 		this->end != other.end ||
 		this->farz != other.farz ||

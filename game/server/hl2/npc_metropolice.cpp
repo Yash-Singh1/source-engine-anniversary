@@ -461,13 +461,11 @@ void CNPC_MetroPolice::NotifyDeadFriend( CBaseEntity* pFriend )
 	m_Sentences.Speak( "METROPOLICE_MAN_DOWN", SENTENCE_PRIORITY_MEDIUM );
 }
 
-#ifdef BYTEMATCH_RETAIL
 //-----------------------------------------------------------------------------
 //-----------------------------------------------------------------------------
 CNPC_MetroPolice::CNPC_MetroPolice()
 {
 }
-#endif
 
 //-----------------------------------------------------------------------------
 // Purpose: 
@@ -1675,7 +1673,7 @@ float CNPC_MetroPolice::AimBurstAtReactionTime( float flReactionTime, float flDi
 #define AIM_AT_SHOT_SPEED_COUNT 6
 #define AIM_AT_SHOT_DIST_COUNT 6
 
-#if defined( BYTEMATCH_RETAIL ) && !defined( PLATFORM_64BITS )
+#if !defined( PLATFORM_64BITS )
 static int s_pShotCountFraction[AIM_AT_TIME_DIST_COUNT][AIM_AT_TIME_SPEED_COUNT] =
 #else
 static float s_pShotCountFraction[AIM_AT_TIME_DIST_COUNT][AIM_AT_TIME_SPEED_COUNT] =

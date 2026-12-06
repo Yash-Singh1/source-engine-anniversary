@@ -10,7 +10,7 @@
 #define TEXTCONSOLE_H
 #pragma once
 
-#if defined( BYTEMATCH_RETAIL ) && !defined( PLATFORM_64BITS )
+#if !defined( PLATFORM_64BITS )
 // The retail engine links the Orange Box era console: the base class keeps the
 // input line and history, children only do raw I/O.
 #define MAX_CONSOLE_TEXTLEN 256
@@ -64,7 +64,6 @@ protected:
 	void	ReceiveRightArrow( void );
 };
 #else
-#line 13
 class CTextConsole
 {
 public:

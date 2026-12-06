@@ -37,12 +37,7 @@
 extern IServerGameDLL	*serverGameDLL;
 extern ConVar tv_enable;
 
-#ifdef BYTEMATCH_RETAIL
 ConVar sv_namechange_cooldown_seconds( "sv_namechange_cooldown_seconds", "20.0", FCVAR_NONE, "When a client name change is received, wait N seconds allowing another name change" );
-#else
-ConVar sv_namechange_cooldown_seconds( "sv_namechange_cooldown_seconds", "30.0", FCVAR_NONE, "When a client name change is received, wait N seconds before allowing another name change" );
-#endif
-#line 41
 ConVar sv_netspike_on_reliable_snapshot_overflow( "sv_netspike_on_reliable_snapshot_overflow", "0", FCVAR_NONE, "If nonzero, the server will dump a netspike trace if a client is dropped due to reliable snapshot overflow" );
 ConVar sv_netspike_sendtime_ms( "sv_netspike_sendtime_ms", "0", FCVAR_NONE, "If nonzero, the server will dump a netspike trace if it takes more than N ms to prepare a snapshot to a single client.  This feature does take some CPU cycles, so it should be left off when not in use." );
 ConVar sv_netspike_output( "sv_netspike_output", "1", FCVAR_NONE, "Where the netspike data be written?  Sum of the following values: 1=netspike.txt, 2=ordinary server log" );
@@ -63,20 +58,12 @@ CBaseClient::CBaseClient()
 	m_bIsReplay = false;
 #endif
 	m_bConVarsChanged = false;
-#ifndef BYTEMATCH_RETAIL
-	m_bInitialConVarsSet = false;
-#endif
-#line 61
 	m_bSendServerInfo = false;
 	m_bFullyAuthenticated = false;
 	m_fTimeLastNameChange = 0.0;
 	m_szPendingNameChange[0] = '\0';
 	m_bReportFakeClient = true;
 	m_iTracing = 0;
-#ifndef BYTEMATCH_RETAIL
-	m_bPlayerNameLocked = false;
-#endif
-#line 67
 }
 
 CBaseClient::~CBaseClient()
@@ -110,12 +97,7 @@ bool CBaseClient::FillUserInfo( player_info_s &userInfo )
 		return false; // inactive user, no more data available
 
 	Q_strncpy( userInfo.name, GetClientName(), MAX_PLAYER_NAME_LENGTH );
-#ifdef BYTEMATCH_RETAIL
 	Q_memcpy( userInfo.guid, GetNetworkIDString(), SIGNED_GUID_LEN + 1 );
-#else
-	V_strcpy_safe( userInfo.guid, GetNetworkIDString() );
-#endif
-#line 101
 	userInfo.friendsID = m_nFriendsID;
 	Q_strncpy( userInfo.friendsName, m_FriendsName, sizeof(m_FriendsName) );
 	userInfo.userID = GetUserID();
@@ -390,10 +372,6 @@ void ValidateName( char *pszName, int nBuffSize )
 	}
 	else
 	{
-#ifndef BYTEMATCH_RETAIL
-		Q_RemoveAllEvilCharacters( pszName );
-#endif
-#line 376
 
 		const unsigned char *pChar = (unsigned char *)pszName;
 
@@ -506,12 +484,7 @@ void CBaseClient::SetName(const char * playerName)
 				}
 			}
 
-#ifdef BYTEMATCH_RETAIL
 			Q_snprintf(newname, sizeof(newname), "(%d)%-0.*s", dupc++, MAX_PLAYER_NAME_LENGTH - 4, p );
-#else
-			Q_snprintf(newname, sizeof(newname), "(%d)%-.*s", dupc++, MAX_PLAYER_NAME_LENGTH - 4, p );
-#endif
-#line 489
 			Q_strncpy(m_Name, newname, sizeof(m_Name));
 			
 			val = m_Name;		
@@ -592,10 +565,6 @@ void CBaseClient::Connect( const char * szName, int nUserID, INetChannel *pNetCh
 	Clear();
 
 	m_ConVars = new KeyValues("userinfo");
-#ifndef BYTEMATCH_RETAIL
-	m_bInitialConVarsSet = false;
-#endif
-#line 569
 
 	m_UserID = nUserID;
 
@@ -638,7 +607,6 @@ void CBaseClient::Disconnect( const char *fmt, ... )
 
 #if !defined( SWDS ) && defined( ENABLE_RPT )
 	SV_NotifyRPTOfDisconnect( m_nClientSlot );
-#line 610
 #endif
 
 #ifndef _XBOX
@@ -674,9 +642,7 @@ void CBaseClient::Disconnect( const char *fmt, ... )
 
 void CBaseClient::FireGameEvent( IGameEvent *event )
 {
-#line 644
 	tmZoneFiltered( TELEMETRY_LEVEL0, 50, TMZF_NONE, "%s", __FUNCTION__ );
-#line 646
 
 	char buffer_data[MAX_EVENT_BYTES];
 
@@ -863,27 +829,6 @@ bool CBaseClient::ProcessSetConVar( NET_SetConVar *msg )
 			continue;
 		}
 
-#ifndef BYTEMATCH_RETAIL
-		// The initial set of convars must contain all client convars that are flagged userinfo. This is a simple fix to
-		// exploits that send bogus data later, and catches bugs (why are new userinfo convars appearing later?)
-		if ( m_bInitialConVarsSet && !m_ConVars->FindKey( name ) )
-		{
-#ifndef _DEBUG	// warn all the time in debug build
-			static double s_dblLastWarned = 0.0;
-			double dblTimeNow = Plat_FloatTime();
-			if ( dblTimeNow - s_dblLastWarned > 10 )
-#endif
-			{
-#ifndef _DEBUG
-				s_dblLastWarned = dblTimeNow;
-#endif
-				Warning( "Client \"%s\" userinfo ignored: \"%s\" = \"%s\"\n",
-				         this->GetClientName(), name, value );
-			}
-			continue;
-		}
-#endif
-#line 834
 
 		m_ConVars->SetString( name, value );
 
@@ -891,10 +836,6 @@ bool CBaseClient::ProcessSetConVar( NET_SetConVar *msg )
 	}
 
 	m_bConVarsChanged = true;
-#ifndef BYTEMATCH_RETAIL
-	m_bInitialConVarsSet = true;
-#endif
-#line 841
 
 	return true;
 }
@@ -927,14 +868,6 @@ bool CBaseClient::ProcessSignonState( NET_SignonState *msg)
 
 bool CBaseClient::ProcessClientInfo( CLC_ClientInfo *msg )
 {
-#ifndef BYTEMATCH_RETAIL
-	if ( m_nSignonState != SIGNONSTATE_NEW )
-	{
-		Warning( "Dropping ClientInfo packet from client not in appropriate state\n" );
-		return false;
-	}
-#endif
-#line 873
 
 	m_nSendtableCRC = msg->m_nSendTableCRC;
 
@@ -1102,9 +1035,7 @@ void CBaseClient::EndTrace( bf_write &msg )
 {
 	if ( m_iTracing == 0 )
 		return;
-#line 1034
 	VPROF_BUDGET( "CBaseClient::EndTrace", VPROF_BUDGETGROUP_OTHER_NETWORKING );
-#line 1041
 
 	int bits = m_Trace.m_nCurBit - m_Trace.m_nStartBit;
 	float flElapsedMs = ( Plat_FloatTime() - m_Trace.m_StartSendTime ) * 1000.0;
@@ -1153,9 +1084,7 @@ void CBaseClient::TraceNetworkData( bf_write &msg, char const *fmt, ... )
 {
 	if ( !IsTracing() )
 		return;
-#line 1083
 	VPROF_BUDGET( "CBaseClient::TraceNetworkData", VPROF_BUDGETGROUP_OTHER_NETWORKING );
-#line 1090
 	char buf[ 64 ];
 	va_list argptr;
 	va_start( argptr, fmt );
@@ -1173,9 +1102,7 @@ void CBaseClient::TraceNetworkMsg( int nBits, char const *fmt, ... )
 {
 	if ( !IsTracing() )
 		return;
-#line 1101
 	VPROF_BUDGET( "CBaseClient::TraceNetworkMsg", VPROF_BUDGETGROUP_OTHER_NETWORKING );
-#line 1108
 	char buf[ 64 ];
 	va_list argptr;
 	va_start( argptr, fmt );
@@ -1206,10 +1133,8 @@ void CBaseClient::SendSnapshot( CClientFrame *pFrame )
 		return;
 	}
 
-#line 1132
 	VPROF_BUDGET( "SendSnapshot", VPROF_BUDGETGROUP_OTHER_NETWORKING );
 	tmZoneFiltered( TELEMETRY_LEVEL0, 50, TMZF_NONE, "%s", __FUNCTION__ );
-#line 1140
 
 	bool bFailedOnce = false;
 write_again:
@@ -1331,7 +1256,6 @@ write_again:
 	// is this is a full entity update (no delta) ?
 	if ( !deltaFrame )
 	{
-#line 1255
 		VPROF_BUDGET( "SendSnapshot Transmit Full", VPROF_BUDGETGROUP_OTHER_NETWORKING );
 
 		// transmit snapshot as reliable data chunk
@@ -1345,7 +1269,6 @@ write_again:
 	else
 	{
 		VPROF_BUDGET( "SendSnapshot Transmit Delta", VPROF_BUDGETGROUP_OTHER_NETWORKING );
-#line 1274
 
 		// just send it as unreliable snapshot
 		bSendOK = m_NetChannel->SendDatagram( &msg ) > 0;
@@ -1458,7 +1381,6 @@ void CBaseClient::UpdateSendState( void )
 	}
 }
 
-#ifdef BYTEMATCH_RETAIL
 void CBaseClient::UpdateUserSettings()
 {
 	// set server to client network rate
@@ -1473,43 +1395,7 @@ void CBaseClient::UpdateUserSettings()
 
 	m_bConVarsChanged = false;
 }
-#else
-void CBaseClient::UpdateUserSettings()
-{
-	int rate = m_ConVars->GetInt( "rate", DEFAULT_RATE );
 
-	if ( sv.IsActive() )
-	{
-		// If we're running a local listen server then set the rate very high
-		// in order to avoid delays due to network throttling. This allows for
-		// easier profiling of other issues (it removes most of the frame-render
-		// time which can otherwise dominate profiles) and saves developer time
-		// by making maps and models load much faster.
-		if ( rate == DEFAULT_RATE )
-		{
-			// Only override the rate if the user hasn't customized it.
-			// The max rate should be a million or so in order to truly
-			// eliminate networking delays.
-			rate = MAX_RATE;
-		}
-	}
-
-	// set server to client network rate
-	SetRate( rate, false );
-
-	// set server to client update rate
-	SetUpdateRate( m_ConVars->GetInt( "cl_updaterate", 60), false );
-
-	SetMaxRoutablePayloadSize( m_ConVars->GetInt( "net_maxroutable", MAX_ROUTABLE_PAYLOAD ) );
-
-	m_Server->UserInfoChanged( m_nClientSlot );
-
-	m_bConVarsChanged = false;
-}
-#endif
-#line 1400
-
-#ifdef BYTEMATCH_RETAIL
 void CBaseClient::ClientRequestNameChange( const char *pszNewName )
 {
 	V_strcpy_safe( m_szPendingNameChange, pszNewName );
@@ -1549,78 +1435,10 @@ void CBaseClient::CheckFlushNameChange()
 	// Set the new name
 	SetName( m_szPendingNameChange );
 }
-#else
-void CBaseClient::ClientRequestNameChange( const char *pszNewName )
-{
-	// This is called several times.  Only show a status message the first time.
-	bool bShowStatusMessage = ( m_szPendingNameChange[0] == '\0' );
-	
-	V_strcpy_safe( m_szPendingNameChange, pszNewName );
-	CheckFlushNameChange( bShowStatusMessage );
-}
-
-void CBaseClient::CheckFlushNameChange( bool bShowStatusMessage /*= false*/ )
-{
-	if ( !IsConnected() )
-		return;
-	
-	if ( m_szPendingNameChange[0] == '\0' )
-		return;
-	
-	if ( m_bPlayerNameLocked )
-		return;
-
-	// Did they change it back to the original?
-	if ( !Q_strcmp( m_szPendingNameChange, m_Name ) )
-	{
-
-		// Nothing really pending, they already changed it back
-		// we had a chance to apply the other one!
-		m_szPendingNameChange[0] = '\0';
-		return;
-	}
-
-	// Check for throttling name changes
-	// Don't do it on bots
-	if ( !IsFakeClient() && IsNameChangeOnCooldown( bShowStatusMessage ) )
-	{
-		return;
-	}
-
-	// Set the new name
-	m_fTimeLastNameChange = Plat_FloatTime();
-	SetName( m_szPendingNameChange );
-}
-
-bool CBaseClient::IsNameChangeOnCooldown( bool bShowStatusMessage /*= false*/ )
-{
-	// Check cooldown.  The first name change is free
-	if ( m_fTimeLastNameChange > 0.0 )
-	{
-		// Too recent?
-		double timeNow = Plat_FloatTime();
-		double dNextChangeTime = m_fTimeLastNameChange + sv_namechange_cooldown_seconds.GetFloat();
-		if ( timeNow < dNextChangeTime )
-		{
-			// Cooldown period still active; throttle the name change
-			if ( bShowStatusMessage )
-			{
-				ClientPrintf( "You have changed your name recently, and must wait %i seconds.\n", (int)abs( timeNow - dNextChangeTime ) );
-			}
-			return true;
-		}
-	}
-
-	return false;
-}
-#endif
-#line 1440
 
 void CBaseClient::OnRequestFullUpdate()
 {
-#line 1446
 	VPROF_BUDGET( "CBaseClient::OnRequestFullUpdate", VPROF_BUDGETGROUP_OTHER_NETWORKING );
-#line 1444
 
 	// client requests a full update 
 	m_pLastSnapshot = NULL;

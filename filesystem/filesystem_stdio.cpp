@@ -140,12 +140,7 @@ public:
 	virtual char *FS_fgets( char *dest, int destSize );
 
 #ifdef POSIX
-#ifdef BYTEMATCH_RETAIL
 	static CUtlMap< int, CInterlockedInt > m_LockedFDMap;	// fd -> thread holding its write lock, -1 once closed
-#else
-	static CUtlMap< ino_t, CThreadMutex * > m_LockedFDMap;
-	static CThreadMutex	m_MutexLockedFD;
-#endif
 #endif
 private:
 	CStdioFile( FILE *pFile, bool bWriteable )
@@ -158,12 +153,7 @@ private:
 };
 
 #ifdef POSIX
-#ifdef BYTEMATCH_RETAIL
 CUtlMap< int, CInterlockedInt > CStdioFile::m_LockedFDMap;
-#else
-CUtlMap< ino_t, CThreadMutex * > CStdioFile::m_LockedFDMap;
-CThreadMutex	CStdioFile::m_MutexLockedFD;
-#endif
 #endif
 
 //-----------------------------------------------------------------------------
@@ -270,14 +260,6 @@ CFileSystem_Stdio::CFileSystem_Stdio()
 //-----------------------------------------------------------------------------
 CFileSystem_Stdio::~CFileSystem_Stdio()
 {
-#if defined( POSIX ) && !defined( BYTEMATCH_RETAIL )
-	FOR_EACH_MAP_FAST( CStdioFile::m_LockedFDMap, i )
-	{
-		Assert( CStdioFile::m_LockedFDMap[ i ] );
-		delete CStdioFile::m_LockedFDMap[ i ];
-	}
-	CStdioFile::m_LockedFDMap.RemoveAll();
-#endif
 
 	Assert(!m_bMounted);
 }
@@ -500,9 +482,7 @@ int CFileSystem_Stdio::FS_feof( FILE *fp )
 //-----------------------------------------------------------------------------
 size_t CFileSystem_Stdio::FS_fread( void *dest, size_t destSize, size_t size, FILE *fp )
 {
-#line 482
 	tmZone( TELEMETRY_LEVEL0, TMZF_NONE, "%s", __FUNCTION__ );
-#line 504
 	if( ThreadInMainThread() )
 	{
 		tmPlotI32( TELEMETRY_LEVEL0, TMPT_MEMORY, 0, size, "FileBytesRead" );
@@ -524,9 +504,7 @@ size_t CFileSystem_Stdio::FS_fread( void *dest, size_t destSize, size_t size, FI
 //-----------------------------------------------------------------------------
 size_t CFileSystem_Stdio::FS_fwrite( const void *src, size_t size, FILE *fp )
 {
-#line 504
 	tmZone( TELEMETRY_LEVEL0, TMZF_NONE, "%s %t", __FUNCTION__, tmSendCallStack( TELEMETRY_LEVEL0, 0 ) );
-#line 526
 	if( ThreadInMainThread() )
 	{
 		tmPlotI32( TELEMETRY_LEVEL0, TMPT_MEMORY, 0, size, "FileBytesWrite" );
@@ -912,7 +890,6 @@ CStdioFile *CStdioFile::FS_fopen( const char *filenameT, const char *options, in
 	}
 #endif
 
-#ifdef BYTEMATCH_RETAIL
 	if ( !pFile )
 		return NULL;
 
@@ -959,56 +936,6 @@ CStdioFile *CStdioFile::FS_fopen( const char *filenameT, const char *options, in
 	}
 
 	return new CStdioFile( pFile, bWriteable );
-#else
-	if ( pFile )
-	{
-		bool bWriteable = false;
-		if ( strchr(options,'w') || strchr(options,'a') )
-			bWriteable = true;
-		
-#if defined POSIX
-		if ( bWriteable )
-		{
-			CThreadMutex *pMutex = NULL;
-
-			{
-				AUTO_LOCK( m_MutexLockedFD );
-				// Win32 has an undocumented feature that is serialized ALL writes to a file across threads (i.e only 1 thread can open a file at a time)
-				// so add a lock here to mimic that behavior
-
-				int iLockID = m_LockedFDMap.Find( buf.st_ino );
-				if ( iLockID != m_LockedFDMap.InvalidIndex() )
-				{
-					pMutex = m_LockedFDMap[iLockID];
-				}
-				else
-				{
-					CThreadMutex *newMutex = new CThreadMutex;
-					pMutex = m_LockedFDMap[m_LockedFDMap.Insert( buf.st_ino, newMutex )];
-				}
-			}
-			// grab the lock once we have UNLOCKED m_MutexLockedFD so we don't deadlock on a close
-			pMutex->Lock();
-
-			rewind( pFile );
-
-			// we need to get the file size again after the lock returns
-			if (pFile && size)
-			{
-				int rt = _stat( filename, &buf );
-				if (rt == 0)
-				{
-					*size = buf.st_size;
-				}
-			}
-
-		}
-#endif
-		return new CStdioFile( pFile, bWriteable );
-	}
-
-	return NULL;
-#endif
 }
 
 
@@ -1038,7 +965,7 @@ void CStdioFile::FS_setbufsize( unsigned nBytes )
 //-----------------------------------------------------------------------------
 void CStdioFile::FS_fclose()
 {
-#if defined( POSIX ) && defined( BYTEMATCH_RETAIL )
+#if defined( POSIX )
 	if ( m_bWriteable )
 	{
 		fflush( m_pFile );
@@ -1103,9 +1030,7 @@ int CStdioFile::FS_feof()
 //-----------------------------------------------------------------------------
 size_t CStdioFile::FS_fread( void *dest, size_t destSize, size_t size )
 {
-#line 914
 	tmZone( TELEMETRY_LEVEL0, TMZF_NONE, "%s %t", __FUNCTION__, tmSendCallStack( TELEMETRY_LEVEL0, 0 ) );
-#line 1103
 	if( ThreadInMainThread() )
 	{
 		tmPlotI32( TELEMETRY_LEVEL0, TMPT_MEMORY, 0, size, "FileBytesRead" );
@@ -1126,9 +1051,7 @@ size_t CStdioFile::FS_fread( void *dest, size_t destSize, size_t size )
 //-----------------------------------------------------------------------------
 size_t CStdioFile::FS_fwrite( const void *src, size_t size )
 {
-#line 935
 	tmZone( TELEMETRY_LEVEL0, TMZF_NONE, "%s %t", __FUNCTION__, tmSendCallStack( TELEMETRY_LEVEL0, 0 ) );
-#line 1124
 	if( ThreadInMainThread() )
 	{
 		tmPlotI32( TELEMETRY_LEVEL0, TMPT_MEMORY, 0, size, "FileBytesWrite" );

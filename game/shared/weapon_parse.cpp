@@ -172,7 +172,6 @@ void PrecacheFileWeaponInfoDatabase( IFileSystem *filesystem, const unsigned cha
 		ResetFileWeaponInfoDatabase();
 	}
 #endif
-#line 165
 	if ( m_WeaponInfoDatabase.Count() )
 		return;
 #ifdef HL2_ANNIVERSARY_NOV2024
@@ -181,7 +180,6 @@ void PrecacheFileWeaponInfoDatabase( IFileSystem *filesystem, const unsigned cha
 		g_strModWeaponInfoCached = szExpansion;
 	}
 #endif
-#line 167
 
 	KeyValues *manifest = new KeyValues( "weaponscripts" );
 	if ( manifest->LoadFromFile( filesystem, "scripts/weapon_manifest.txt", "GAME" ) )

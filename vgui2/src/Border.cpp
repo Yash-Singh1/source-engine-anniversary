@@ -183,7 +183,6 @@ void Border::Paint(VPANEL panel)
 
 	Paint2(0, 0, wide, tall, -1, 0, 0, scale);
 }
-#line 188
 
 //-----------------------------------------------------------------------------
 // Purpose: 

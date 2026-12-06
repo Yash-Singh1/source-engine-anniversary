@@ -59,7 +59,7 @@ def build(bld):
 	cxxflags = []
 	if bld.env.DEST_OS == 'darwin' and not bld.env.TARGET32:
 		cxxflags += ['-UNO_STEAM']
-	elif bld.env.DEST_OS != 'linux' and not bld.env.RETAIL_LINUX32:
+	elif bld.env.DEST_OS != 'linux':
 		defines.append('NO_STEAM')
 
 	libs = [
@@ -101,7 +101,7 @@ def build(bld):
 		idx          = bld.get_taskgen_count(),
 	)
 
-	if bld.env.GAMES == 'hl2_complete' and bld.env.DEST_OS != 'android' and not bld.env.RETAIL_LINUX32:
+	if bld.env.GAMES == 'hl2_complete' and bld.env.DEST_OS != 'android':
 		out_node = bld.path.find_or_declare(bld.env.cxxshlib_PATTERN % PROJECT_NAME)
 		for extra_mod in ('hl2', 'episodic', 'lostcoast'):
 			bld.install_files(bld.env.PREFIX + '/' + extra_mod + '/bin', [out_node])

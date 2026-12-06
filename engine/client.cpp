@@ -61,18 +61,6 @@ static ConVar cl_forcepreload( "cl_forcepreload", "0", FCVAR_ARCHIVE, "Whether w
 static ConVar cl_allowdownload ( "cl_allowdownload", "1", FCVAR_ARCHIVE, "Client downloads customization files" );
 static ConVar cl_downloadfilter( "cl_downloadfilter", "all", FCVAR_ARCHIVE, "Determines which files can be downloaded from the server (all, none, nosounds, mapsonly)" );
 
-#ifndef BYTEMATCH_RETAIL
-#ifdef OSX
-	// OS X is barely making it due to virtual memory pressure on 32bit, our behavior of load new models -> unload
-	// unused is far too abusive for its estimated margin of maybe two or three bytes before crashing.
-	#define CONVAR_DEFAULT_ALWAYS_FLUSH_MODELS "1"
-#else
-	#define CONVAR_DEFAULT_ALWAYS_FLUSH_MODELS "0"
-#endif
-static ConVar cl_always_flush_models( "cl_always_flush_models", CONVAR_DEFAULT_ALWAYS_FLUSH_MODELS, FCVAR_INTERNAL_USE,
-                                      "If set, always flush models between map loads.  Useful on systems under memory pressure." );
-#endif
-#line 64
 
 extern ConVar sv_downloadurl;
 
@@ -96,16 +84,8 @@ CClientState::CClientState()
 	m_pAreaBits = NULL;
 	m_hWaitForResourcesHandle = NULL;
 	m_bUpdateSteamResources = false;
-#ifndef BYTEMATCH_RETAIL
-	m_bPrepareClientDLL = false;
-#endif
-#line 87
 	m_bShownSteamResourceUpdateProgress = false;
 	m_pPureServerWhitelist = NULL;
-#ifndef BYTEMATCH_RETAIL
-	m_pPendingPureFileReloads = NULL;
-#endif
-#line 89
 	m_bCheckCRCsWithServer = false;
 	m_flLastCRCBatchTime = 0;
 	m_nFriendsID = 0;
@@ -683,10 +663,6 @@ void CClientState::Clear( void )
 	m_bUpdateSteamResources = false;
 	m_bShownSteamResourceUpdateProgress = false;
 	m_bDownloadResources = false;
-#ifndef BYTEMATCH_RETAIL
-	m_bPrepareClientDLL = false;
-#endif
-#line 666
 
 	DeleteClientFrames( -1 ); // clear all
 		
@@ -788,16 +764,6 @@ model_t *CClientState::GetModel( int index )
 		return m;
 	}
 
-#ifndef BYTEMATCH_RETAIL
-	// The world model has special handling and should not be lazy loaded here
-	if ( index == 1 )
-	{
-		Assert( false );
-		Warning( "Attempting to get world model before it was loaded\n" );
-		return NULL;
-	}
-#endif
-#line 767
 
 	char const *name = m_pModelPrecacheTable->GetString( index );
 
@@ -1400,23 +1366,10 @@ void CClientState::ReadPreserveEnt( CEntityReadInfo &u )
 
 	// copy one of the old entities over to the new packet unchanged
 
-#ifdef BYTEMATCH_RETAIL
 	if ( u.m_nNewEntity >= MAX_EDICTS )
 	{
 		Host_Error( "CL_ReadPreserveEnt: u.m_nNewEntity == MAX_EDICTS" );
 	}
-#else
-	// XXX(JohnS): This was historically checking for NewEntity overflow, though this path does not care (and new entity
-	//             may be -1).  The old entity bounds check here seems like what was intended, but since nNewEntity
-	//             should not be overflowed either, I've left that check in case it was guarding against a case I am
-	//             overlooking.
-	if ( u.m_nOldEntity >= MAX_EDICTS || u.m_nOldEntity < 0 || u.m_nNewEntity >= MAX_EDICTS )
-	{
-		Host_Error( "CL_ReadPreserveEnt: Entity out of bounds. Old: %i, New: %i",
-		            u.m_nOldEntity, u.m_nNewEntity );
-	}
-#endif
-#line 1373
 
 	u.m_pTo->last_entity = u.m_nOldEntity;
 	u.m_pTo->transmit_entity.Set( u.m_nOldEntity );
@@ -1425,10 +1378,6 @@ void CClientState::ReadPreserveEnt( CEntityReadInfo &u )
 	if ( cl_entityreport.GetBool() )
 		CL_RecordEntityBits( u.m_nOldEntity, 0 );
 
-#ifndef BYTEMATCH_RETAIL
-	CL_PreserveExistingEntity( u.m_nOldEntity );
-#endif
-#line 1381
 
 	u.NextOldEntity();
 }
@@ -1450,17 +1399,9 @@ void CClientState::StartUpdatingSteamResources()
 
 	// make sure we have all the necessary resources locally before continuing
 	m_hWaitForResourcesHandle = g_pFileSystem->WaitForResources(m_szLevelBaseName);
-#ifdef BYTEMATCH_RETAIL
 	m_bUpdateSteamResources = true;
 	m_bShownSteamResourceUpdateProgress = false;
 	m_bDownloadResources = false;
-#else
-	m_bUpdateSteamResources = false;
-	m_bShownSteamResourceUpdateProgress = false;
-	m_bDownloadResources = false;
-	m_bPrepareClientDLL = true;
-#endif
-#line 1405
 }
 
 //-----------------------------------------------------------------------------
@@ -1473,18 +1414,8 @@ void CClientState::CheckUpdatingSteamResources()
 		return;
 	}
 
-#line 1393
 	VPROF_BUDGET( "CheckUpdatingSteamResources", VPROF_BUDGETGROUP_STEAM );
-#line 1418
 
-#ifndef BYTEMATCH_RETAIL
-	if ( m_bPrepareClientDLL )
-	{
-		m_bPrepareClientDLL = false;
-		m_bUpdateSteamResources = true;
-	}
-#endif
-#line 1419
 
 	if (m_bUpdateSteamResources)
 	{
@@ -1802,7 +1733,6 @@ void CClientState::FinishSignonState_New()
 	}
 
 
-#ifdef BYTEMATCH_RETAIL
 	// Before we do anything with the whitelist, make sure we have the proper map pack mounted
 	// this will load the .bsp by setting the world model the string list at the hardcoded index 1.
 	cl.SetModel( 1 );
@@ -1811,48 +1741,6 @@ void CClientState::FinishSignonState_New()
 	// the client may have loaded some files w/o the proper whitelist restrictions and we'd have to reload them.
 	m_bCheckCRCsWithServer = false;	// Don't check CRCs yet.. wait until we got a whitelist and cleaned out our files based on it to send CRCs.
 	CL_CheckForPureServerWhitelist();
-#else
-	// Only do this if our server is shut down and we're acting as a client. Otherwise the server handles this when it
-	// starts the load.
-	if ( sv.m_State < ss_loading )
-	{
-		// Reset the last used count on all models before beginning the new load -- The nServerCount value on models should
-		// always resolve as different from values from previous servers.
-		modelloader->ResetModelServerCounts();
-	}
-
-	if ( cl_always_flush_models.GetBool() )
-	{
-		modelloader->PurgeUnusedModels();
-	}
-
-	// Our load process is causing some very bad allocation & performance impact in drivers, due to the enormous amount
-	// of resources being used (and, in the case of EnableHDR(), released and re-uploaded) in a single frame.  Ensuring
-	// that we push a few frames through before and after the main model loading spree results in dramatically better
-	// results.  Without these calls, for instance, OS X on high texture quality cannot survive map load.
-	//
-	// This is pretty janky, but doesn't really have any cost (and even makes our one-frozen-frame load screen slightly
-	// less likely to trigger OS "not responding" warnings)
-	extern void V_RenderSwapBuffers();
-	V_RenderSwapBuffers();
-
-	// Before we do anything with the whitelist, make sure we have the proper map pack mounted
-	// this will load the .bsp by setting the world model the string list at the hardcoded index 1.
-	cl.SetModel( 1 );
-
-	V_RenderSwapBuffers();
-
-	// Check for a new whitelist. It's good to do it early in the connection process here because if we wait until later,
-	// the client may have loaded some files w/o the proper whitelist restrictions and we'd have to reload them.
-	m_bCheckCRCsWithServer = false;	// Don't check CRCs yet.. wait until we got a whitelist and cleaned out our files based on it to send CRCs.
-
-	// We check the new whitelist now so loads that happen between here and FullyConnected are checked against it, but
-	// don't trigger a reload of dirty files until after we flush unused resources from the last map in
-	// CL_FullyConnected. This fixes reloading materials that are unused, and trying to reload materials that are no
-	// longer pure, but would be unloaded in fully connected anyway.
-	CL_CheckForPureServerWhitelist( m_pPendingPureFileReloads );
-#endif
-#line 1744
 
 	CL_InstallAndInvokeClientStringTableCallbacks();
 
@@ -2018,7 +1906,6 @@ void CClientState::ConsistencyCheck(bool bChanged )
 	}
 }
 
-#line 1881
 void CClientState::UpdateAreaBits_BackwardsCompatible()
 {
 	if ( m_pAreaBits )
@@ -2087,12 +1974,7 @@ void CClientState::RunFrame()
 	else if ( s_bLowPagedPoolMemoryWarning )
 	{
 		s_bLowPagedPoolMemoryWarning = false;
-#ifdef BYTEMATCH_RETAIL
 		Msg( "Info: OS Paged Pool Memory restored - currently %d pages free (%d Kb) of total %d pages (%d Kb total).\n",
-#else
-		Msg( "Info: OS Paged Pool Memory restored - currently %lu pages free (%lu Kb) of total %lu pages (%lu Kb total).\n",
-#endif
-#line 1950
 			ppi.numPagesFree, ppi.numPagesFree * Plat_GetMemPageSize(),
 			( ppi.numPagesFree + ppi.numPagesUsed ), ( ppi.numPagesFree + ppi.numPagesUsed ) * Plat_GetMemPageSize() );
 	}

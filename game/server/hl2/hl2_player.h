@@ -81,7 +81,6 @@ public:
 		else
 			return m_flDrainRate; 
 #endif
-#line 77
 	}
 };
 

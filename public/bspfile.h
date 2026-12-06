@@ -22,12 +22,7 @@
 
 // MINBSPVERSION is the minimum acceptable version.  The engine will load MINBSPVERSION through BSPVERSION
 #define MINBSPVERSION 19
-#ifdef BYTEMATCH_RETAIL
 #define BSPVERSION 20
-#else
-#define BSPVERSION 21
-#endif
-#line 26
 
 
 // This needs to match the value in gl_lightmap.h
@@ -62,28 +57,16 @@
 // Common limits
 // leaffaces, leafbrushes, planes, and verts are still bounded by
 // 16 bit short limits
-#ifdef BYTEMATCH_RETAIL
 #define	MAX_MAP_MODELS					2048
 #define	MAX_MAP_BRUSHES					16384
 #define	MAX_MAP_ENTITIES				8192
 #define	MAX_MAP_TEXINFO					16384
 #define MAX_MAP_TEXDATA					8096
-#else
-#define	MAX_MAP_MODELS					1024
-#define	MAX_MAP_BRUSHES					8192
-#define	MAX_MAP_ENTITIES				8192
-#define	MAX_MAP_TEXINFO					12288
-#define MAX_MAP_TEXDATA					2048
-#endif
-#line 69
-#if defined( BYTEMATCH_RETAIL ) && defined( HL2_LOSTCOAST )
+#if defined( HL2_LOSTCOAST )
 #define MAX_MAP_DISPINFO				2048
-#elif defined( BYTEMATCH_RETAIL )
-#define MAX_MAP_DISPINFO				8096
 #else
-#define MAX_MAP_DISPINFO				4096
+#define MAX_MAP_DISPINFO				8096
 #endif
-#line 66
 #define MAX_MAP_DISP_VERTS				( MAX_MAP_DISPINFO * ((1<<MAX_MAP_DISP_POWER)+1) * ((1<<MAX_MAP_DISP_POWER)+1) )
 #define MAX_MAP_DISP_TRIS				( (1 << MAX_MAP_DISP_POWER) * (1 << MAX_MAP_DISP_POWER) * 2 )
 #define MAX_DISPVERTS					NUM_DISP_POWER_VERTS( MAX_MAP_DISP_POWER )
@@ -385,10 +368,6 @@ enum
 	LUMP_OCCLUSION_VERSION         = 2,
 	LUMP_LEAFS_VERSION			   = 1,
 	LUMP_LEAF_AMBIENT_LIGHTING_VERSION = 1,
-#ifndef BYTEMATCH_RETAIL
-	LUMP_WORLDLIGHTS_VERSION           = 1
-#endif
-#line 367
 };
 
 
@@ -403,12 +382,7 @@ struct lump_t
 	int		version;		// default to zero
 	// this field was char fourCC[4] previously, but was unused, favoring the LUMP IDs above instead. It has been
 	// repurposed for compression.  0 implies the lump is not compressed.
-#ifdef BYTEMATCH_RETAIL
 	char	fourCC[4];		// default to ( char )0, ( char )0, ( char )0, ( char )0
-#else
-	int		uncompressedSize; // default to zero
-#endif
-#line 382
 };
 
 
@@ -693,12 +667,11 @@ public:
 	CDispCornerNeighbors	m_CornerNeighbors[4];	// Indexed by CORNER_ defines.
 
 	enum unnamed { ALLOWEDVERTS_SIZE = PAD_NUMBER( MAX_DISPVERTS, 32 ) / 32 };
-#if defined( BYTEMATCH_RETAIL ) && !defined( PLATFORM_64BITS )
+#if !defined( PLATFORM_64BITS )
 	unsigned long	m_AllowedVerts[ALLOWEDVERTS_SIZE];	// This is built based on the layout and sizes of our neighbors
 #else
 	unsigned int	m_AllowedVerts[ALLOWEDVERTS_SIZE];	// This is built based on the layout and sizes of our neighbors
 #endif
-#line 667
 														// and tells us which vertices are allowed to be active.
 };
 
@@ -1001,34 +974,6 @@ enum emittype_t
 
 // Flags for dworldlight_t::flags
 #define DWL_FLAGS_INAMBIENTCUBE		0x0001	// This says that the light was put into the per-leaf ambient cubes.
-#ifndef BYTEMATCH_RETAIL
-#define DWL_FLAGS_CASTENTITYSHADOWS	0x0002	// This says that the light will cast shadows from entities
-
-// Old version of the worldlight struct, used for backward compatibility loading.
-struct dworldlight_version0_t
-{
-	DECLARE_BYTESWAP_DATADESC();
-	Vector		origin;
-	Vector		intensity;
-	Vector		normal;			// for surfaces and spotlights
-	int			cluster;
-	emittype_t	type;
-	int			style;
-	float		stopdot;		// start of penumbra for emit_spotlight
-	float		stopdot2;		// end of penumbra for emit_spotlight
-	float		exponent;		// 
-	float		radius;			// cutoff distance
-	// falloff for emit_spotlight + emit_point: 
-	// 1 / (constant_attn + linear_attn * dist + quadratic_attn * dist^2)
-	float		constant_attn;	
-	float		linear_attn;
-	float		quadratic_attn;
-	int			flags;			// Uses a combination of the DWL_FLAGS_ defines.
-	int			texinfo;		// 
-	int			owner;			// entity that this light it relative to
-};
-#endif
-#line 969
 
 struct dworldlight_t
 {
@@ -1036,10 +981,6 @@ struct dworldlight_t
 	Vector		origin;
 	Vector		intensity;
 	Vector		normal;			// for surfaces and spotlights
-#ifndef BYTEMATCH_RETAIL
-	Vector		shadow_cast_offset;	// gets added to the light origin when this light is used as a shadow caster (only if DWL_FLAGS_CASTENTITYSHADOWS flag is set)
-#endif
-#line 976
 	int			cluster;
 	emittype_t	type;
     int			style;

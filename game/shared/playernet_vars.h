@@ -35,7 +35,6 @@ struct fogparams_t
 	CNetworkColor32( colorPrimaryHDR );
 	CNetworkColor32( colorSecondaryHDR );
 #endif
-#line 36
 	CNetworkColor32( colorPrimaryLerpTo );
 	CNetworkColor32( colorSecondaryLerpTo );
 	CNetworkVar( float, start );

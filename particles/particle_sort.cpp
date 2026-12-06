@@ -90,11 +90,7 @@ template<EParticleSortKeyType eSortKeyMode> void s_GenerateData( Vector CameraPo
 								  AddSIMD( MulSIMD( Ydiff, Ydiff ),
 										   MulSIMD( Zdiff, Zdiff ) ) );
 		}
-#ifdef BYTEMATCH_RETAIL
 		else if ( eSortKeyMode == SORT_KEY_CREATION_TIME )
-#else
-		else 
-#endif
 		{
 			Assert ( eSortKeyMode == SORT_KEY_CREATION_TIME || eSortKeyMode == SORT_KEY_NONE );
 			fl4SortKey = *pCreationTimeStamp;
@@ -144,7 +140,6 @@ static bool SortLessFunc( const ParticleRenderData_t &left, const ParticleRender
 }
 
 
-#line 121
 void CParticleCollection::GenerateSortedIndexList( Vector vecCamera, CParticleVisibilityData *pVisibilityData, bool bSorted )
 {
 	VPROF_BUDGET( "CParticleCollection::GenerateSortedIndexList", VPROF_BUDGETGROUP_PARTICLE_RENDERING );

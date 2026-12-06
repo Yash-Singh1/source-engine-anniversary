@@ -1778,7 +1778,6 @@ int CNPC_BaseZombie::TranslateSchedule( int scheduleType )
 		}
 		return SCHED_ZOMBIE_CHASE_ENEMY;
 #endif
-#line 1773
 		break;
 
 	case SCHED_ZOMBIE_SWATITEM:

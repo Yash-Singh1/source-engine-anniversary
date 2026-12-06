@@ -268,12 +268,11 @@ public:
 
 			if ( data )
 			{
-#if defined( BYTEMATCH_RETAIL ) && !defined( PLATFORM_64BITS )
+#if !defined( PLATFORM_64BITS )
 				g_DrawTreeSelectedPanel = (data) ? (vgui::VPANEL)data->GetInt( "PanelPtr", 0 ) : 0;
 #else
 				g_DrawTreeSelectedPanel = (data) ? (vgui::VPANEL)data->GetPtr( "PanelPtr", 0 ) : 0;
 #endif
-#line 272
 			}
 			else
 			{
@@ -291,26 +290,6 @@ public:
 		// you will sometimes end up on a different panel or on garbage.
 	}
 
-#ifndef BYTEMATCH_RETAIL // retail inherits vgui::Frame::OnThink
-	virtual void OnThink() OVERRIDE
-	{
-		BaseClass::OnThink();
-
-		vgui::VPANEL focus = 0;
-		if ( vgui::input() )
-		{
-			focus = vgui::input()->GetFocus();
-		}
-
-		MoveToFront();
-
-		if ( vgui::input() && focus )
-		{
-			OnRequestFocus(focus, NULL);
-		}
-	}
-#endif
-#line 306
 
 public:
 	CVGuiTree *m_pTree;	
@@ -396,12 +375,11 @@ void VGui_RecursivePrintTree(
 		Q_snprintf( str, sizeof( str ), "%s", name );
 
 	pVal->SetString( "Text", str );
-#if defined( BYTEMATCH_RETAIL ) && !defined( PLATFORM_64BITS )
+#if !defined( PLATFORM_64BITS )
 	pVal->SetInt( "PanelPtr", current );
 #else
 	pVal->SetPtr( "PanelPtr", (void*)current );
 #endif
-#line 392
 
 	pNewParent = pVal;
 
@@ -430,12 +408,11 @@ bool UpdateItemState(
 	vgui::IPanel *ipanel = vgui::ipanel();
 
 	KeyValues *pItemData = pTree->GetItemData( iChildItemId );
-#if defined( BYTEMATCH_RETAIL ) && !defined( PLATFORM_64BITS )
+#if !defined( PLATFORM_64BITS )
 	if ( pItemData->GetInt( "PanelPtr" ) != pSub->GetInt( "PanelPtr" ) ||
 #else
 	if ( pItemData->GetPtr( "PanelPtr" ) != pSub->GetPtr( "PanelPtr" ) ||
 #endif
-#line 421
 		Q_stricmp( pItemData->GetString( "Text" ), pSub->GetString( "Text" ) ) != 0 )
 	{
 		pTree->ModifyItem( iChildItemId, pSub );
@@ -443,12 +420,11 @@ bool UpdateItemState(
 	}
 
 	// Ok, this is a new panel.
-#if defined( BYTEMATCH_RETAIL ) && !defined( PLATFORM_64BITS )
+#if !defined( PLATFORM_64BITS )
 	vgui::VPANEL vPanel = pSub->GetInt( "PanelPtr" );
 #else
 	vgui::VPANEL vPanel = (vgui::VPANEL)pSub->GetPtr( "PanelPtr" );
 #endif
-#line 429
 
 	int iBaseColor[3] = { 255, 255, 255 };
 	if ( ipanel->IsPopup( vPanel ) )

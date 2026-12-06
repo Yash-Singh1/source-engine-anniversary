@@ -17,7 +17,7 @@
 #include <stdio.h>
 #include "textconsole.h"
 
-#if defined( BYTEMATCH_RETAIL ) && !defined( PLATFORM_64BITS )
+#if !defined( PLATFORM_64BITS )
 #include <termios.h>
 
 enum ESCAPE_STATE
@@ -49,7 +49,6 @@ private:
 	FILE		*tty;
 };
 #else
-#line 20
 class CTextConsoleUnix : public CTextConsole
 {
 public:

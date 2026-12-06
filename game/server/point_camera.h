@@ -49,7 +49,6 @@ private:
 #ifdef HL2_ANNIVERSARY_NOV2024
 	CNetworkColor32( m_FogColor_HDR );
 #endif
-#line 50
 	CNetworkVar( float, m_flFogStart );
 	CNetworkVar( float, m_flFogEnd );
 	CNetworkVar( float, m_flFogMaxDensity );
@@ -59,7 +58,6 @@ private:
 	CNetworkVar( bool, m_bUseHDCamera );
 #endif
 	CNetworkVar( bool, m_bUseScreenAspectRatio );
-#line 57
 
 	// Allows the mapmaker to control whether a camera is active or not
 	bool	m_bIsOn;

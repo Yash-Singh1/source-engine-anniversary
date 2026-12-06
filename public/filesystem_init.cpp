@@ -224,11 +224,7 @@ CFSSearchPathsInit::CFSSearchPathsInit()
 	m_pDirectoryName = NULL;
 	m_pLanguage = NULL;
 	m_ModPath[0] = 0;
-#ifdef BYTEMATCH_RETAIL
 	m_bLowViolence = false;
-#else
-	m_bMountHDContent = m_bLowViolence = false;
-#endif
 }
 
 
@@ -475,292 +471,11 @@ FSReturnCode_t LoadGameInfoFile(
 }
 
 
-#if !defined( BYTEMATCH_RETAIL ) && !defined( HL2_COMPLETE_ENGINE )
-static void FileSystem_AddLoadedSearchPath( 
-	CFSSearchPathsInit &initInfo, 
-	const char *pPathID, 
-	const char *fullLocationPath, 
-	bool bLowViolence )
-{
-
-	// Check for mounting LV game content in LV builds only
-	if ( V_stricmp( pPathID, "game_lv" ) == 0 )
-	{
-
-		// Not in LV build, don't mount
-		if ( !initInfo.m_bLowViolence )
-			return;
-
-		// Mount, as a game path
-		pPathID = "game";
-	}
-
-	// Check for mounting HD game content if enabled
-	if ( V_stricmp( pPathID, "game_hd" ) == 0 )
-	{
-
-		// Not in LV build, don't mount
-		if ( !initInfo.m_bMountHDContent )
-			return;
-
-		// Mount, as a game path
-		pPathID = "game";
-	}
-
-
-	// Special processing for ordinary game folders
-	if ( V_stristr( fullLocationPath, ".vpk" ) == NULL && Q_stricmp( pPathID, "game" ) == 0 )
-	{
-		if ( CommandLine()->FindParm( "-tempcontent" ) != 0 )
-		{
-			char szPath[MAX_PATH];
-			Q_snprintf( szPath, sizeof(szPath), "%s_tempcontent", fullLocationPath );
-			initInfo.m_pFileSystem->AddSearchPath( szPath, pPathID, PATH_ADD_TO_TAIL );
-		}
-	}
-
-	
-	if ( initInfo.m_pLanguage &&
-	     Q_stricmp( initInfo.m_pLanguage, "english" ) &&
-	     V_strstr( fullLocationPath, "_english" ) != NULL )
-	{
-		char szPath[MAX_PATH];
-		char szLangString[MAX_PATH];		
-		
-		// Need to add a language version of this path first
-
-		Q_snprintf( szLangString, sizeof(szLangString), "_%s", initInfo.m_pLanguage);
-		V_StrSubst( fullLocationPath, "_english", szLangString, szPath, sizeof( szPath ), true );
-		initInfo.m_pFileSystem->AddSearchPath( szPath, pPathID, PATH_ADD_TO_TAIL );		
-	}
-
-	initInfo.m_pFileSystem->AddSearchPath( fullLocationPath, pPathID, PATH_ADD_TO_TAIL );
-}
-
-static int SortStricmp( char * const * sz1, char * const * sz2 )
-{
-	return V_stricmp( *sz1, *sz2 );
-}
-
-FSReturnCode_t FileSystem_LoadSearchPaths( CFSSearchPathsInit &initInfo )
-{
-	if ( !initInfo.m_pFileSystem || !initInfo.m_pDirectoryName )
-		return SetupFileSystemError( false, FS_INVALID_PARAMETERS, "FileSystem_LoadSearchPaths: Invalid parameters specified." );
-
-	KeyValues *pMainFile, *pFileSystemInfo, *pSearchPaths;
-	FSReturnCode_t retVal = LoadGameInfoFile( initInfo.m_pDirectoryName, pMainFile, pFileSystemInfo, pSearchPaths );
-	if ( retVal != FS_OK )
-		return retVal;
-	
-	// All paths except those marked with |gameinfo_path| are relative to the base dir.
-	char baseDir[MAX_PATH];
-	if ( !FileSystem_GetBaseDir( baseDir, sizeof( baseDir ) ) )
-		return SetupFileSystemError( false, FS_INVALID_PARAMETERS, "FileSystem_GetBaseDir failed." );
-
-#ifndef BYTEMATCH_RETAIL
-	Msg("filesystem BaseDir: %s\n", baseDir);
-#endif
-
-	// The MOD directory is always the one that contains gameinfo.txt
-	Q_strncpy( initInfo.m_ModPath, initInfo.m_pDirectoryName, sizeof( initInfo.m_ModPath ) );
-
-	#define GAMEINFOPATH_TOKEN		"|gameinfo_path|"
-	#define BASESOURCEPATHS_TOKEN	"|all_source_engine_paths|"
-
-	const char *pszExtraSearchPath = CommandLine()->ParmValue( "-insert_search_path" );
-	if ( pszExtraSearchPath )
-	{
-		CUtlStringList vecPaths;
-		V_SplitString( pszExtraSearchPath, ",", vecPaths );
-		FOR_EACH_VEC( vecPaths, idxExtraPath )
-		{
-			char szAbsSearchPath[MAX_PATH];
-			Q_StripPrecedingAndTrailingWhitespace( vecPaths[ idxExtraPath ] );
-			V_MakeAbsolutePath( szAbsSearchPath, sizeof( szAbsSearchPath ), vecPaths[ idxExtraPath ], baseDir );
-			V_FixSlashes( szAbsSearchPath );
-			if ( !V_RemoveDotSlashes( szAbsSearchPath ) )
-				Error( "Bad -insert_search_path - Can't resolve pathname for '%s'", szAbsSearchPath );
-			V_StripTrailingSlash( szAbsSearchPath );
-			FileSystem_AddLoadedSearchPath( initInfo, "GAME", szAbsSearchPath, false );
-			FileSystem_AddLoadedSearchPath( initInfo, "MOD", szAbsSearchPath, false );
-		}
-	}
-
-#ifndef BYTEMATCH_RETAIL
-	const char *ExtraVpkPaths = getenv( "EXTRAS_VPK_PATH" );
-	if( ExtraVpkPaths )
-	{
-		CUtlStringList vecPaths;
-		V_SplitString( ExtraVpkPaths, ",", vecPaths );
-
-		FOR_EACH_VEC( vecPaths, idxExtraPath )
-		{
-			FileSystem_AddLoadedSearchPath( initInfo, "PLATFORM", vecPaths[idxExtraPath], false );
-			FileSystem_AddLoadedSearchPath( initInfo, "GAME", vecPaths[idxExtraPath], false );
-		}
-	}
-#endif
-
-	bool bLowViolence = initInfo.m_bLowViolence;
-	for ( KeyValues *pCur=pSearchPaths->GetFirstValue(); pCur; pCur=pCur->GetNextValue() )
-	{
-		const char *pLocation = pCur->GetString();
-		const char *pszBaseDir = baseDir;
-
-		if ( Q_stristr( pLocation, GAMEINFOPATH_TOKEN ) == pLocation )
-		{
-			pLocation += strlen( GAMEINFOPATH_TOKEN );
-			pszBaseDir = initInfo.m_pDirectoryName;
-		}
-		else if ( Q_stristr( pLocation, BASESOURCEPATHS_TOKEN ) == pLocation )
-		{
-			// This is a special identifier that tells it to add the specified path for all source engine versions equal to or prior to this version.
-			// So in Orange Box, if they specified:
-			//		|all_source_engine_paths|hl2
-			// it would add the ep2\hl2 folder and the base (ep1-era) hl2 folder.
-			//
-			// We need a special identifier in the gameinfo.txt here because the base hl2 folder exists in different places.
-			// In the case of a game or a Steam-launched dedicated server, all the necessary prior engine content is mapped in with the Steam depots,
-			// so we can just use the path as-is.
-			pLocation += strlen( BASESOURCEPATHS_TOKEN );
-		}
-
-		CUtlStringList vecFullLocationPaths;
-		char szAbsSearchPath[MAX_PATH];
-		V_MakeAbsolutePath( szAbsSearchPath, sizeof( szAbsSearchPath ), pLocation, pszBaseDir );
-
-		// Now resolve any ./'s.
-		V_FixSlashes( szAbsSearchPath );
-		if ( !V_RemoveDotSlashes( szAbsSearchPath ) )
-			Error( "FileSystem_AddLoadedSearchPath - Can't resolve pathname for '%s'", szAbsSearchPath );
-		V_StripTrailingSlash( szAbsSearchPath );
-
-		// Don't bother doing any wildcard expansion unless it has wildcards.  This avoids the weird
-		// thing with xxx_dir.vpk files being referred to simply as xxx.vpk.
-		if ( V_stristr( pLocation, "?") == NULL && V_stristr( pLocation, "*") == NULL )
-		{
-			vecFullLocationPaths.CopyAndAddToTail( szAbsSearchPath );
-		}
-		else
-		{
-			FileFindHandle_t findHandle = NULL;
-			const char *pszFoundShortName = initInfo.m_pFileSystem->FindFirst( szAbsSearchPath, &findHandle );
-			if ( pszFoundShortName )
-			{
-				do 
-				{
-
-					// We only know how to mount VPK's and directories
-					if ( pszFoundShortName[0] != '.' && ( initInfo.m_pFileSystem->FindIsDirectory( findHandle ) || V_stristr( pszFoundShortName, ".vpk" ) ) )
-					{
-						char szAbsName[MAX_PATH];
-						V_ExtractFilePath( szAbsSearchPath, szAbsName, sizeof( szAbsName ) );
-						V_AppendSlash( szAbsName, sizeof(szAbsName) );
-						V_strcat_safe( szAbsName, pszFoundShortName );
-
-						vecFullLocationPaths.CopyAndAddToTail( szAbsName );
-
-						// Check for a common mistake
-						if (
-							!V_stricmp( pszFoundShortName, "materials" )
-							|| !V_stricmp( pszFoundShortName, "maps" )
-							|| !V_stricmp( pszFoundShortName, "resource" )
-							|| !V_stricmp( pszFoundShortName, "scripts" )
-							|| !V_stricmp( pszFoundShortName, "sound" )
-							|| !V_stricmp( pszFoundShortName, "models" ) )
-						{
-
-							char szReadme[MAX_PATH];
-							V_ExtractFilePath( szAbsSearchPath, szReadme, sizeof( szReadme ) );
-							V_AppendSlash( szReadme, sizeof(szReadme) );
-							V_strcat_safe( szReadme, "readme.txt" );
-
-							Error(
-								"Tried to add %s as a search path.\n"
-								"\nThis is probably not what you intended.\n"
-								"\nCheck %s for more info\n",
-								szAbsName, szReadme );
-						}
-
-					}
-					pszFoundShortName = initInfo.m_pFileSystem->FindNext( findHandle );
-				} while ( pszFoundShortName );
-				initInfo.m_pFileSystem->FindClose( findHandle );
-			}
-
-			// Sort alphabetically.  Also note that this will put
-			// all the xxx_000.vpk packs just before the corresponding
-			// xxx_dir.vpk
-			vecFullLocationPaths.Sort( SortStricmp );
-
-			// Now for any _dir.vpk files, remove the _nnn.vpk ones.
-			int idx = vecFullLocationPaths.Count()-1;
-			while ( idx > 0 )
-			{
-				char szTemp[ MAX_PATH ];
-				V_strcpy_safe( szTemp, vecFullLocationPaths[ idx ] );
-				--idx;
-
-				char *szDirVpk = V_stristr( szTemp, "_dir.vpk" );
-				if ( szDirVpk != NULL )
-				{
-					*szDirVpk = '\0';
-					while ( idx >= 0 )
-					{
-						char *pszPath = vecFullLocationPaths[ idx ];
-						if ( V_stristr( pszPath, szTemp ) != pszPath )
-							break;
-						delete pszPath;
-						vecFullLocationPaths.Remove( idx );
-						--idx;
-					}
-				}
-			}
-		}
-
-		// Parse Path ID list
-		CUtlStringList vecPathIDs;
-		V_SplitString( pCur->GetName(), "+", vecPathIDs );
-		FOR_EACH_VEC( vecPathIDs, idxPathID )
-		{
-			Q_StripPrecedingAndTrailingWhitespace( vecPathIDs[ idxPathID ] );
-		}
-
-		// Mount them.
-		FOR_EACH_VEC( vecFullLocationPaths, idxLocation )
-		{
-			FOR_EACH_VEC( vecPathIDs, idxPathID )
-			{
-				FileSystem_AddLoadedSearchPath( initInfo, vecPathIDs[ idxPathID ], vecFullLocationPaths[ idxLocation ], bLowViolence );
-			}
-		}
-	}
-
-	pMainFile->deleteThis();
-
-	// Also, mark specific path IDs as "by request only". That way, we won't waste time searching in them
-	// when people forget to specify a search path.
-	initInfo.m_pFileSystem->MarkPathIDByRequestOnly( "executable_path", true );
-	initInfo.m_pFileSystem->MarkPathIDByRequestOnly( "gamebin", true );
-	initInfo.m_pFileSystem->MarkPathIDByRequestOnly( "download", true );
-	initInfo.m_pFileSystem->MarkPathIDByRequestOnly( "mod", true );
-	initInfo.m_pFileSystem->MarkPathIDByRequestOnly( "game_write", true );
-	initInfo.m_pFileSystem->MarkPathIDByRequestOnly( "mod_write", true );
-
-#ifdef _DEBUG	
-	// initInfo.m_pFileSystem->PrintSearchPaths();
-#endif
-
-	return FS_OK;
-}
-#else
 #include "tier1/convar.h"
 
-#ifdef BYTEMATCH_RETAIL
 bool CFSSearchPathsInit::m_bMountHDContent;
-#endif
 
-#if defined( ENGINE_DLL ) || ( defined( BYTEMATCH_RETAIL ) && defined( OSX ) && !defined( PLATFORM_64BITS ) )
+#if defined( ENGINE_DLL ) || ( defined( OSX ) && !defined( PLATFORM_64BITS ) )
 const char *COM_Parse( const char *data );
 extern char com_token[1024];
 
@@ -897,8 +612,6 @@ FSReturnCode_t FileSystem_LoadSearchPaths( CFSSearchPathsInit &initInfo )
 
 	return FS_OK;
 }
-#endif
-#line 751
 
 bool DoesFileExistIn( const char *pDirectoryName, const char *pFilename )
 {
@@ -1366,7 +1079,7 @@ FSReturnCode_t FileSystem_GetFileSystemDLLName( char *pFileSystemDLL, int nMaxLe
 		return SetupFileSystemError( false, FS_INVALID_PARAMETERS, "FileSystem_GetExecutableDir failed." );
 
 	// Assume we'll use local files
-#if defined( BYTEMATCH_RETAIL ) && !defined( PLATFORM_64BITS )
+#if !defined( PLATFORM_64BITS )
 	Q_snprintf( pFileSystemDLL, nMaxLen, "%s%cfilesystem_stdio" DLL_EXT_STRING, executablePath, CORRECT_PATH_SEPARATOR );
 #else
 	// waf builds name POSIX shared libraries lib<name>; VPC builds don't.
@@ -1386,7 +1099,7 @@ FSReturnCode_t FileSystem_GetFileSystemDLLName( char *pFileSystemDLL, int nMaxLe
 				_access( pFileSystemDLL, 0 ) != 0
 			#endif
 		) {
-#if defined( BYTEMATCH_RETAIL ) && !defined( PLATFORM_64BITS )
+#if !defined( PLATFORM_64BITS )
 			Q_snprintf( pFileSystemDLL, nMaxLen, "%s%cfilesystem_steam" DLL_EXT_STRING, executablePath, CORRECT_PATH_SEPARATOR );
 			bSteam = true;
 #else

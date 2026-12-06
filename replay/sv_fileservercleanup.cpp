@@ -62,7 +62,6 @@ void CFileserverCleaner::MarkFileForDelete( const char *pFilename )
 	}
 }
 
-#line 74
 void CFileserverCleaner::BlockForCompletion()
 {
 	if ( !m_bRunning )
@@ -374,7 +373,6 @@ CBaseJob *SV_CreateDeleteFileJob()
 
 	return SV_CreateLocalFileDeleterJob();
 }
-#line 309
 
 
 //----------------------------------------------------------------------------------------

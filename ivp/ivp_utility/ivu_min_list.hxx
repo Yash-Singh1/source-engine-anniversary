@@ -34,19 +34,11 @@ class IVP_U_Min_List {
     IVP_U_Min_List_Element *elems;
 public:
     IVP_U_MINLIST_FIXED_POINT min_value;
-#ifdef BYTEMATCH_RETAIL
 #ifdef IVP_U_MINLIST_USELONG
     IVP_U_MINLIST_INDEX	first_long;
 #endif
     IVP_U_MINLIST_INDEX	first_element;
     IVP_U_MINLIST_INDEX	counter;
-#else
-#ifdef IVP_U_MINLIST_USELONG
-    unsigned short	first_long;
-#endif
-    unsigned short	first_element;
-    unsigned short	counter;
-#endif
     
     IVP_U_Min_List(int size=4);
     ~IVP_U_Min_List();
@@ -109,9 +101,7 @@ public:
 	IVP_U_Min_List_Element *el; 
 	if (loop_elem != IVP_U_MINLIST_UNUSED) {
 	    el = &min_list->elems[loop_elem];
-#ifdef BYTEMATCH_RETAIL
 	    if ( loop_elem == el->next ) return (IVP_U_Min_List_Element *)NULL;
-#endif
 	    loop_elem = el->next;
 	}else{
 	    el = (IVP_U_Min_List_Element *)NULL;

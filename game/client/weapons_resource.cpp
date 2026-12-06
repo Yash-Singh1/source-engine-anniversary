@@ -241,7 +241,6 @@ void WeaponsResource::UnloadWeaponSprites( WEAPON_FILE_INFO_HANDLE hWeaponFileIn
 	pWeaponInfo->bLoadedHudElements = false;
 }
 #endif
-#line 214
 
 //-----------------------------------------------------------------------------
 // Purpose: Helper function to return a Ammo pointer from id

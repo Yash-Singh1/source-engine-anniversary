@@ -49,7 +49,6 @@
 #if !defined( OSX ) || defined( PLATFORM_64BITS )
 #include "iworkshop.h"
 #endif
-#line 49
 #include "gl_matsysiface.h"
 #include "cl_main.h"
 #include "pr_edict.h"
@@ -123,28 +122,6 @@ IThreadPool *g_pSaveThread;
 static bool g_bSaveInProgress = false;
 
 //-----------------------------------------------------------------------------
-#ifndef BYTEMATCH_RETAIL
-static bool HaveExactMap( const char *pszMapName )
-{
-	char szCanonName[64] = { 0 };
-	V_strncpy( szCanonName, pszMapName, sizeof( szCanonName ) );
-	IVEngineServer::eFindMapResult eResult = VEngineServer_FindMap( szCanonName, sizeof( szCanonName ) );
-
-	switch ( eResult )
-	{
-	case IVEngineServer::eFindMap_Found:
-		return true;
-	case IVEngineServer::eFindMap_NonCanonical:
-	case IVEngineServer::eFindMap_NotFound:
-	case IVEngineServer::eFindMap_FuzzyMatch:
-	case IVEngineServer::eFindMap_PossiblyAvailable:
-		return false;
-	}
-
-	AssertMsg( false, "Unhandled engine->FindMap return value\n" );
-	return false;
-}
-#endif
 
 void FinishAsyncSave()
 {
@@ -678,9 +655,7 @@ int CSaveRestore::SaveGameSlot( const char *pSaveName, const char *pSaveComment,
 	}
 
 	SaveMsg( "Start save... (%d/%d)\n", ThreadInMainThread(), ThreadGetCurrentId() );
-#line 665
 	VPROF_BUDGET( "SaveGameSlot", "Save" );
-#line 678
 	char			hlPath[256], name[256], *pTokenData;
 	int				tag, i, tokenSize;
 	CSaveRestoreData	*pSaveData;
@@ -881,11 +856,7 @@ int CSaveRestore::SaveGameSlot( const char *pSaveName, const char *pSaveComment,
 	char szAppendixName[MAX_PATH];
 	V_sprintf_safe( szAppendixName, "%s.kv", name );
 	pSaveAppendix->SaveToFile( g_pFullFileSystem, szAppendixName, MOD_DIR );
-#ifndef BYTEMATCH_RETAIL
-	pSaveAppendix->deleteThis();
 #endif
-#endif
-#line 863
 
 	// Finish all writes and close the save game container
 	// @TODO: this async finish all writes has to go away, very expensive and will make game hitchy. switch to a wait on the last async op
@@ -941,7 +912,6 @@ void CSaveRestore::UpdateSaveGameScreenshots()
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
 bool IsOldHL2Save( const GAME_HEADER *pHeader )
 {
 	bool bIsOldSave = false;
@@ -952,8 +922,6 @@ bool IsOldHL2Save( const GAME_HEADER *pHeader )
 	}
 	return bIsOldSave;
 }
-#endif
-#line 918
 int CSaveRestore::SaveReadHeader( FileHandle_t pFile, GAME_HEADER *pHeader, int readGlobalState, bool *pbOldSave )
 {
 	int					i, tag, size, tokenCount, tokenSize;
@@ -1051,22 +1019,13 @@ int CSaveRestore::SaveReadHeader( FileHandle_t pFile, GAME_HEADER *pHeader, int 
 		g_szMapLoadOverride[0] = 0;
 	}
 
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
 	// Pre-anniversary saves of HL2 maps need the old save handling
 	if ( pbOldSave )
 	{
 		*pbOldSave = IsOldHL2Save( pHeader );
 	}
-#line 1019
 
 	if ( readGlobalState && pHeader->mapCount == SAVEGAME_MAPCOUNT_ANNIVERSARY )
-#else
-	// Saves written by earlier builds of this engine have mapCount 0 and stay loadable
-	if ( pHeader->mapCount != 0 && pHeader->mapCount != SAVEGAME_MAPCOUNT_ANNIVERSARY && pbOldSave )
-		*pbOldSave = true;
-
-	if ( readGlobalState && ( pHeader->mapCount == 0 || pHeader->mapCount == SAVEGAME_MAPCOUNT_ANNIVERSARY ) ) // Alfred: Only load save games from the OB era engine where mapCount is forced to zero
-#endif
 	{
 		serverGameDLL->RestoreGlobalState( pSaveData );
 	}
@@ -1249,9 +1208,7 @@ bool CSaveRestore::LoadGame( const char *pName )
 			if ( !DirectoryExtract( pFile, gameHeader.mapCount ) )
 				validload = false;
 		}
-#line 1235
 
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
 		char szMapFile[ MAX_PATH ] = { 0 };
 		Host_DefaultMapFileName( gameHeader.mapName, szMapFile, sizeof( szMapFile ) );
 		if ( !g_pVEngineServer->IsMapValid( szMapFile ) )
@@ -1259,13 +1216,6 @@ bool CSaveRestore::LoadGame( const char *pName )
 			Msg( "Map '%s' missing or invalid\n", szMapFile );
 			validload = false;
 		}
-#else
-		if ( !HaveExactMap( gameHeader.mapName ) )
-		{
-			Msg( "Map '%s' missing or invalid\n", gameHeader.mapName );
-			validload = false;
-		}
-#endif
 
 		g_pSaveRestoreFileSystem->Close( pFile );
 		
@@ -1308,7 +1258,6 @@ bool CSaveRestore::LoadGame( const char *pName )
 #if !defined( OSX ) || defined( PLATFORM_64BITS )
 	if ( workshop ) workshop->Unknown24();
 #endif
-#line 1290
 
 	bool retval = Host_NewGame( gameHeader.mapName, true, false, ( bIsTransitionSave ) ? gameHeader.originMapName : NULL, ( bIsTransitionSave ) ? gameHeader.landmark : NULL, bOldSave );
 
@@ -1595,12 +1544,7 @@ bool CSaveRestore::SaveGameState( bool bTransition, CSaveRestoreData **ppReturnS
 	if ( !IsXSave() )
 	{
 		Q_snprintf( name, 256, "//%s/%s%s.HL1", MOD_DIR, GetSaveDir(), GetSaveGameMapName( sv.GetMapName() ) ); // DON'T FixSlashes on this, it needs to be //MOD
-#ifdef BYTEMATCH_RETAIL
 		g_AsyncSaveCallQueue.QueueCall( &Sys_mkdir, CUtlEnvelope<const char *>(GetSaveDir()) );
-#else
-		SaveMsg( "Queue COM_CreatePath\n" );
-		g_AsyncSaveCallQueue.QueueCall( &COM_CreatePath, CUtlEnvelope<const char *>(name) );
-#endif
 	}
 	else
 	{
@@ -2279,11 +2223,7 @@ int CSaveRestore::SaveReadNameAndComment( FileHandle_t f, OUT_Z_CAP(nameSize) ch
 	int nNumberOfFields;
 
 	char *pData;
-#ifdef BYTEMATCH_RETAIL
 	int nFieldSize;
-#else
-	short nFieldSize;
-#endif
 
 	pData = pSaveData;
 
@@ -2304,17 +2244,9 @@ int CSaveRestore::SaveReadNameAndComment( FileHandle_t f, OUT_Z_CAP(nameSize) ch
 
 	// short, short (size, index of field name)
 
-#ifdef BYTEMATCH_RETAIL
 	nFieldSize = *(short *)pData;
 	pData += sizeof(short);
 	pFieldName = pTokenList[ *(short *)pData ];
-#else
-	Q_memcpy( &nFieldSize, pData, sizeof(short) );
-	pData += sizeof(short);
-	short index = 0;
-	Q_memcpy( &index, pData, sizeof(short) );
-	pFieldName = pTokenList[index];
-#endif
 
 	if ( !pFieldName || Q_stricmp( pFieldName, "GameHeader" ) )
 	{
@@ -2325,11 +2257,7 @@ int CSaveRestore::SaveReadNameAndComment( FileHandle_t f, OUT_Z_CAP(nameSize) ch
 
 	// int (fieldcount)
 	pData += sizeof(short);
-#ifdef BYTEMATCH_RETAIL
 	nNumberOfFields = *(int*)pData;
-#else
-	Q_memcpy( &nNumberOfFields, pData, sizeof(int) );
-#endif
 	pData += nFieldSize;
 
 	// Each field is a short (size), short (index of name), binary string of "size" bytes (data)
@@ -2340,18 +2268,10 @@ int CSaveRestore::SaveReadNameAndComment( FileHandle_t f, OUT_Z_CAP(nameSize) ch
 		// szName
 		// Actual Data
 
-#ifdef BYTEMATCH_RETAIL
 		nFieldSize = *(short *)pData;
 		pData += sizeof(short);
 
 		pFieldName = pTokenList[ *(short *)pData ];
-#else
-		Q_memcpy( &nFieldSize, pData, sizeof(short) );
-		pData += sizeof(short);
-
-		Q_memcpy( &index, pData, sizeof(short) );
-		pFieldName = pTokenList[index];
-#endif
 		pData += sizeof(short);
 
 		if ( !Q_stricmp( pFieldName, "comment" ) )

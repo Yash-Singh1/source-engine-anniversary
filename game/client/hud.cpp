@@ -528,7 +528,6 @@ void CHud::LevelInit( void )
 	int iCount = m_RenderGroups.Count();
 	for ( int i = 0; i < iCount; i++ )
 #endif
-#line 527
 	{
 		CHudRenderGroup *group = m_RenderGroups[ i ];
 		group->bHidden = false;
@@ -583,7 +582,6 @@ CHud::~CHud()
 		delete group;
 	}
 #endif
-#line 566
 }
 
 void CHudTexture::Precache( void )
@@ -824,7 +822,6 @@ void CHud::RemoveIcon( CHudTexture *icon )
 	}
 }
 #endif
-#line 806
 
 //-----------------------------------------------------------------------------
 // Purpose: returns a pointer to an icon in the list
@@ -837,7 +834,6 @@ CHudTexture *CHud::GetIcon( const char *szIcon )
 
 	return m_Icons[ i ];
 }
-#line 796
 
 //-----------------------------------------------------------------------------
 // Purpose: 
@@ -1241,7 +1237,7 @@ CON_COMMAND_F( testhudanim, "Test a hud element animation.\n\tArguments: <anim n
 	g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( args[1] );
 }
 
-#if !defined( BYTEMATCH_RETAIL ) || defined( PLATFORM_64BITS )
+#if defined( PLATFORM_64BITS )
 //-----------------------------------------------------------------------------
 // Purpose: Free HUD textures on final client DLL shutdown while vgui::surface()
 //          is still loaded (on macOS exit, libvguimatsurface can be unloaded

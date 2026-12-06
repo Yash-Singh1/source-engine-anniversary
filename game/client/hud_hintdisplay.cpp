@@ -728,7 +728,6 @@ bool CHudHintKeyDisplay::SetHintText( const char *text )
 						pszAltAction = "smart_sprint";
 					}
 #endif
-#line 729
 
 					InputDigitalActionHandle_t hAltDigital = SteamInput()->GetDigitalActionHandle( pszAltAction );
 					if ( hAltDigital && hAltDigital != hDigital )
@@ -771,7 +770,6 @@ bool CHudHintKeyDisplay::SetHintText( const char *text )
 						}
 					}
 #endif
-#line 769
 				}
 				else
 				{
@@ -854,7 +852,6 @@ bool CHudHintKeyDisplay::SetHintText( const char *text )
 #else
 						const char *pszGlyph = SteamInput()->GetGlyphForActionOrigin_Legacy( origins[i] );
 #endif
-#line 847
 						if ( !pszGlyph )
 							continue;
 
@@ -909,7 +906,6 @@ bool CHudHintKeyDisplay::SetHintText( const char *text )
 							nGlyphSize |= nGlyphSize >> 16;
 							nGlyphSize++;
 #endif
-#line 891
 							ImgUtl_ResizeBitmap( bitmap, nGlyphSize, nGlyphSize, &bitmap );
 
 							glyphSet.m_nTextureIDs[i] = vgui::surface()->CreateNewTextureID( true );

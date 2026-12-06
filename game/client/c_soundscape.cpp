@@ -352,7 +352,6 @@ bool C_SoundscapeSystem::Init()
 	}
 	g_pFullFileSystem->FindClose( hFind );
 #endif
-#line 344
 
 	return true;
 }

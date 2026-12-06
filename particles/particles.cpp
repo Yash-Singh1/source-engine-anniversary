@@ -937,10 +937,6 @@ CParticleCollection::CParticleCollection( )
 	m_nMaxAllowedParticles = 0;
 	m_bDormant = false;
 	m_bEmissionStopped = false;
-#ifndef BYTEMATCH_RETAIL
-	m_bRequiresOrderInvariance = false;
-	m_nSimulatedFrames = 0;
-#endif
 
 	m_nNumParticlesToKill = 0;
 	m_pParticleKillList = NULL;
@@ -1106,9 +1102,6 @@ void CParticleCollection::Init( CParticleSystemDefinition *pDef, float flDelay, 
 	LabelTextureUsage();
 	m_bAnyUsesPowerOfTwoFrameBufferTexture = ComputeUsesPowerOfTwoFrameBufferTexture();
 	m_bAnyUsesFullFrameBufferTexture = ComputeUsesFullFrameBufferTexture();
-#ifndef BYTEMATCH_RETAIL
-	m_bRequiresOrderInvariance = ComputeRequiresOrderInvariance();
-#endif
 }
 
 
@@ -1208,38 +1201,6 @@ void CParticleCollection::UnlinkFromDefList( )
 // Determine if this particle has moved since the last time it was simulated, 
 // which will let us know if the bbox needs to be updated.
 //-----------------------------------------------------------------------------
-#ifndef BYTEMATCH_RETAIL
-bool CParticleCollection::HasMoved() const
-{
-	// It's weird that this is possible, but it apparently is (see the many other functions that 
-	// check).
-	if ( !m_pDef )
-		return false;
-
-	Vector prevCP;
-	for ( int i = 0; i <= m_nHighestCP; ++i )
-	{
-		if ( !m_pDef->ReadsControlPoint( i ) )
-			continue;
-
-		GetControlPointAtPrevTime( i, &prevCP );
-		if ( prevCP != GetControlPointAtCurrentTime( i ) )
-		{
-			return true;
-		}
-	}
-
-	for ( CParticleCollection *child = m_Children.m_pHead; child; child = child->m_pNext )
-	{
-		if ( child->HasMoved() )
-		{
-			return true;
-		}
-	}
-
-	return false;
-}
-#endif
 
 //-----------------------------------------------------------------------------
 // Particle memory initialization
@@ -1546,25 +1507,6 @@ bool CParticleCollection::ComputeIsBatchable()
 //-----------------------------------------------------------------------------
 // Does this system require order invariance of the particles?
 //-----------------------------------------------------------------------------
-#ifndef BYTEMATCH_RETAIL
-bool CParticleCollection::ComputeRequiresOrderInvariance()
-{
-	const int nRendererCount = GetRendererCount();
-	for( int i = 0; i < nRendererCount; i++ )
-	{
-		if ( GetRenderer( i )->RequiresOrderInvariance() )
-			return true;
-	}
-
-	for (CParticleCollection *p = m_Children.m_pHead; p; p = p->m_pNext)
-	{
-		if ( p->m_bRequiresOrderInvariance )
-			return true;
-	}
-
-	return false;
-}
-#endif
 
 //-----------------------------------------------------------------------------
 // Renderer iteration
@@ -1759,7 +1701,6 @@ void CParticleCollection::UpdatePrevControlPoints( float dt )
 #define END_OP
 #endif
 
-#line 1697
 void CParticleCollection::InitializeNewParticles( int nFirstParticle, int nParticleCount, uint32 nInittedMask )
 {
 	VPROF_BUDGET( "CParticleCollection::InitializeNewParticles", VPROF_BUDGETGROUP_PARTICLE_SIMULATION );
@@ -1891,9 +1832,6 @@ void CParticleCollection::SimulateFirstFrame( )
 {
 	m_flDt = 0.0f;
 	m_nDrawnFrames = 0;
-#ifndef BYTEMATCH_RETAIL
-	m_nSimulatedFrames = 1;
-#endif
 
 	// For the first frame, copy over the initial control points
 	if ( ( m_nParticleFlags & PCFLAGS_PREV_CONTROL_POINTS_INITIALIZED ) == 0 )
@@ -1929,12 +1867,7 @@ void CParticleCollection::SimulateFirstFrame( )
 
 
 
-#ifdef BYTEMATCH_RETAIL
 void CParticleCollection::Simulate( float dt )
-#else
-void CParticleCollection::Simulate( float dt, bool updateBboxOnly )
-#endif
-#line 1864
 {
 	VPROF_BUDGET( "CParticleCollection::Simulate", VPROF_BUDGETGROUP_PARTICLE_SIMULATION );
 	if ( dt < 0.0f )
@@ -1979,13 +1912,7 @@ void CParticleCollection::Simulate( float dt, bool updateBboxOnly )
 		bAttachedKillList = true;
 	}
 
-#ifndef BYTEMATCH_RETAIL
-	if (!updateBboxOnly)
-#endif
 	{
-#ifndef BYTEMATCH_RETAIL
-		++m_nSimulatedFrames;
-#endif
 
 		float flRemainingDt = dt;
 		float flMaxDT = 0.1;									// default
@@ -2120,11 +2047,7 @@ void CParticleCollection::Simulate( float dt, bool updateBboxOnly )
 	for (CParticleCollection *i = m_Children.m_pHead; i; i = i->m_pNext)
 	{
 		LoanKillListTo(i);								// re-use the allocated kill list for the children
-#ifdef BYTEMATCH_RETAIL
 		i->Simulate(dt);
-#else
-		i->Simulate(dt, updateBboxOnly);
-#endif
 		i->m_pParticleKillList = NULL;
 	}
 
@@ -2245,11 +2168,7 @@ float CParticleCollection::RandomVectorInUnitSphere( int nRandomSampleId, Vector
 // Used to retrieve the position of a control point
 // somewhere between m_flCurTime and m_flCurTime - m_fPreviousDT
 //-----------------------------------------------------------------------------
-#ifdef BYTEMATCH_RETAIL
 void CParticleCollection::GetControlPointAtTime( int nControlPoint, float flTime, Vector *pControlPoint )
-#else
-void CParticleCollection::GetControlPointAtTime( int nControlPoint, float flTime, Vector *pControlPoint ) const
-#endif
 {
 	Assert( m_pDef->ReadsControlPoint( nControlPoint ) );
 	if ( nControlPoint > GetHighestControlPoint() )
@@ -2300,11 +2219,7 @@ void CParticleCollection::GetControlPointAtTime( int nControlPoint, float flTime
 // Used to retrieve the previous position of a control point
 // 
 //-----------------------------------------------------------------------------
-#ifdef BYTEMATCH_RETAIL
 void CParticleCollection::GetControlPointAtPrevTime( int nControlPoint, Vector *pControlPoint )
-#else
-void CParticleCollection::GetControlPointAtPrevTime( int nControlPoint, Vector *pControlPoint ) const
-#endif
 {
 	Assert( m_pDef->ReadsControlPoint( nControlPoint ) );
 	*pControlPoint = m_ControlPoints[nControlPoint].m_PrevPosition;
@@ -2392,23 +2307,6 @@ void CParticleCollection::BloatBoundsUsingControlPoint()
 	// so other particle systems had an extra point in their bounding box, that generally remained at the world origin
 	RecomputeBounds();
 
-#ifndef BYTEMATCH_RETAIL
-	// Don't do the bounding box fixup until after the second simulation (first real simulation)
-	// so that we know they're in their correct position.
-	if ( m_nSimulatedFrames > 2 )
-	{
-		// Include control points in the bbox. 
-		for (int i = 0; i <= m_nHighestCP; ++i) {
-			if ( !m_pDef->ReadsControlPoint( i ) )
-				continue;
-
-			const Vector& cp = GetControlPointAtCurrentTime(i);
-			VectorMin( m_MinBounds, cp, m_MinBounds );
-			VectorMax( m_MaxBounds, cp, m_MaxBounds );
-		}
-	}
-
-#endif
 	// Deal with children
 	// NOTE: Bounds have been recomputed for children prior to this call in Simulate
 	Vector vecMins, vecMaxs;
@@ -2780,9 +2678,6 @@ void CParticleCollection::ApplyKillList( void )
 	// Previously, this code would swap the last item that wasn't dead into this slot. 
 	// However, some lists require order invariance, so we need to collapse over holes instead of
 	// doing the (cheaper) swap from the end to the hole. 
-#ifndef BYTEMATCH_RETAIL
-	if ( !m_bRequiresOrderInvariance )
-#endif
 	{
 		while( nLeftInKillList )
 		{
@@ -2811,32 +2706,6 @@ void CParticleCollection::ApplyKillList( void )
 			nParticlesActiveNow--;
 		}
 	} 
-#ifndef BYTEMATCH_RETAIL
-	else 
-	{
-		// The calling code may tell us to kill particles that are already out of bounds.
-		// That causes this code to kill more particles than we're supposed to (possibly even causing a crash).
-		// So remember how many particles we had left to kill so we can properly decrement the count below.
-		int decrementValue = nLeftInKillList;
-		int writeLoc = *(pCurKillListSlot++);
-		--nLeftInKillList;
-
-		for ( int readLoc = 1 + writeLoc; readLoc < nParticlesActiveNow; ++readLoc )
-		{
-			if ( nLeftInKillList > 0 && readLoc == *pCurKillListSlot ) 
-			{
-				pCurKillListSlot++;
-				--nLeftInKillList;
-				continue;
-			}
-
-			MoveParticle( readLoc, writeLoc );
-			++writeLoc;
-		}
-
-		nParticlesActiveNow -= decrementValue;
-	}
-#endif
 
 	// set count in system and wipe kill list
 	SetNActiveParticles( nParticlesActiveNow );
@@ -3171,11 +3040,7 @@ bool CParticleSystemMgr::ReadParticleDefinitions( CUtlBuffer &buf, const char *p
 	DECLARE_DMX_CONTEXT_DECOMMIT( bDecommitTempMemory );
 
 	CDmxElement *pRoot;
-#ifdef BYTEMATCH_RETAIL
 	if ( !UnserializeDMX( buf, &pRoot, pFileName ) )
-#else
-	if ( !UnserializeDMX( buf, &pRoot, pFileName ) || !pRoot )
-#endif
 	{
 		Warning( "Unable to read particle definition %s! UtlBuffer is the wrong type!\n", pFileName );
 		return false;
@@ -3790,7 +3655,6 @@ void CParticleSystemMgr::CommitProfileInformation( bool bCommit )
 #endif
 }
 
-#line 3646
 void CParticleSystemMgr::DrawRenderCache( bool bShadowDepth )
 {
 	int nRenderCacheCount = m_RenderCache.Count();

@@ -2063,41 +2063,20 @@ public:
 	static inline bool IsAbove()	{return false;}
 	static inline bool IsPlane()	{return true;}
 
-#ifdef BYTEMATCH_RETAIL
 	static void SetPlane( const Vector& normal, float dist )
 	{
 		m_pNormal = &normal;
 		m_Dist = dist;
 	}
-#else
-	// Keep a copy: the transformed plane goes out of scope before ShadowClip reads it.
-	static void SetPlane( const Vector normal, float dist )
-	{
-		m_pNormal = normal;
-		m_Dist = dist;
-	}
-#endif
-#line 2071
 
 
 private:
-#ifdef BYTEMATCH_RETAIL
 	static const Vector &CurNormal() { return *m_pNormal; }
 	static const Vector *m_pNormal;
-#else
-	static const Vector &CurNormal() { return m_pNormal; }
-	static Vector m_pNormal;
-#endif
-#line 2076
 	static float  m_Dist;
 };
 
-#ifdef BYTEMATCH_RETAIL
 const Vector *CClipPlane::m_pNormal;
-#else
-Vector CClipPlane::m_pNormal;
-#endif
-#line 2079
 float  CClipPlane::m_Dist;
 
 static inline void ClampTexCoord( ShadowVertex_t *pInVertex, ShadowVertex_t *pOutVertex )
@@ -3305,7 +3284,6 @@ TODO: do we even need to do the far plane?
 //---------------------------------------------------------------------------------------
 // Set masking stencil bits for all flashlights
 //---------------------------------------------------------------------------------------
-#line 3286
 void CShadowMgr::SetFlashlightStencilMasks( bool bDoMasking )
 {
 	VPROF_BUDGET( "CShadowMgr::RenderFlashlights", VPROF_BUDGETGROUP_SHADOW_RENDERING );

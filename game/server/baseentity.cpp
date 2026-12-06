@@ -1378,7 +1378,6 @@ int CBaseEntity::TakeHealth( float flHealth, int bitsDamageType )
 
 	return m_iHealth - oldHealth;
 }
-#line 1370
 
 // inflict damage on this entity.  bitsDamageType indicates type of damage inflicted, ie: DMG_CRUSH
 
@@ -1661,7 +1660,6 @@ void CBaseEntity::SendOnKilledGameEvent( const CTakeDamageInfo &info )
 #endif
 	}
 }
-#line 1655
 
 
 bool CBaseEntity::HasTarget( string_t targetname )
@@ -2794,7 +2792,6 @@ extern ConVar ai_LOS_mode;
 // FVisible - returns true if a line can be traced from
 // the caller's eyes to the target
 //=========================================================
-#line 2790
 bool CBaseEntity::FVisible( CBaseEntity *pEntity, int traceMask, CBaseEntity **ppBlocker )
 {
 	VPROF( "CBaseEntity::FVisible" );
@@ -3393,12 +3390,11 @@ void CBaseEntity::FunctionCheck( void *pFunction, const char *name )
 	// Note, if you crash here and your class is using multiple inheritance, it is
 	// probably the case that CBaseEntity (or a descendant) is not the first
 	// class in your list of ancestors, which it must be.
-#if defined( BYTEMATCH_RETAIL ) && !defined( PLATFORM_64BITS )
+#if !defined( PLATFORM_64BITS )
 	if (pFunction && !UTIL_FunctionToName( GetDataDescMap(), (inputfunc_t *)pFunction ) )
 #else
 	if (pFunction && !UTIL_FunctionToName( GetDataDescMap(), *(inputfunc_t*)pFunction ) )
 #endif
-#line 3374
 	{
 		Warning( "FUNCTION NOT IN TABLE!: %s:%s (%08lx)\n", STRING(m_iClassname), name, (unsigned long)pFunction );
 		Assert(0);

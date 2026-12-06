@@ -25,15 +25,8 @@ FORCEINLINE bool IsEmulatingGL()
 	return bIsEmulatingGL;
 }
 
-#ifdef BYTEMATCH_RETAIL
 // Defined after IMaterialSystem in imaterialsystem.h: asks g_pMaterialSystem for its render backend.
 FORCEINLINE bool IsOpenGL( void );
-#else
-FORCEINLINE bool IsOpenGL( void )
-{
-	return IsPlatformOpenGL() || IsEmulatingGL();
-}
-#endif
 
 //-----------------------------------------------------------------------------
 // Material system interface version
@@ -103,12 +96,7 @@ public:
 	virtual bool HasSetDeviceGammaRamp() const = 0;
 	DEFCONFIGMETHOD( bool, SupportsCompressedTextures(), true );
 	virtual VertexCompressionType_t SupportsCompressedVertices() const = 0;
-#ifdef BYTEMATCH_RETAIL
 	DEFCONFIGMETHOD( bool, SupportsNormalMapCompression(), true );
-#else
-	virtual bool SupportsNormalMapCompression() const { return false; }
-#endif
-#line 107
 	DEFCONFIGMETHOD( bool, SupportsVertexAndPixelShaders(), true );
 	DEFCONFIGMETHOD( bool, SupportsPixelShaders_1_4(), true );
 	DEFCONFIGMETHOD( bool, SupportsStaticControlFlow(), true );

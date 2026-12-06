@@ -405,40 +405,7 @@ public:
 	DEFINE_QUEUED_CALL_3(					ClearBuffersObeyStencilEx, bool, bool, bool, IMatRenderContext, m_pHardwareContext );
 	DEFINE_QUEUED_CALL_0(					PerformFullScreenStencilOperation, IMatRenderContext, m_pHardwareContext );
 
-#ifndef BYTEMATCH_RETAIL
-	virtual void AsyncCreateTextureFromRenderTarget( ITexture* pSrcRt, const char* pDstName, ImageFormat dstFmt, bool bGenMips, int nAdditionalCreationFlags, IAsyncTextureOperationReceiver* pRecipient, void* pExtraArgs ) OVERRIDE
-	{
-		OnAsyncCreateTextureFromRenderTarget( pSrcRt, &pDstName, pRecipient );
 
-		m_queue.QueueCall( m_pHardwareContext, &IMatRenderContextInternal::AsyncCreateTextureFromRenderTarget, pSrcRt, pDstName, dstFmt, bGenMips, nAdditionalCreationFlags, pRecipient, pExtraArgs );
-	}
-
-#endif
-
-#ifndef BYTEMATCH_RETAIL
-	virtual void							AsyncMap( ITextureInternal* pTexToMap, IAsyncTextureOperationReceiver* pRecipient, void* pExtraArgs ) OVERRIDE
-	{
-		OnAsyncMap( pTexToMap, pRecipient, pExtraArgs );
-
-		m_queue.QueueCall( m_pHardwareContext, &IMatRenderContextInternal::AsyncMap, pTexToMap, pRecipient, pExtraArgs );
-	}
-
-	virtual void							AsyncUnmap( ITextureInternal* pTexToUnmap ) OVERRIDE
-	{
-		OnAsyncUnmap( pTexToUnmap );
-
-		m_queue.QueueCall( m_pHardwareContext, &IMatRenderContextInternal::AsyncUnmap, pTexToUnmap );	
-	}
-
-	virtual void AsyncCopyRenderTargetToStagingTexture( ITexture* pDst, ITexture* pSrc, IAsyncTextureOperationReceiver* pRecipient, void* pExtraArgs ) OVERRIDE
-	{
-		OnAsyncCopyRenderTargetToStagingTexture( pDst, pSrc, pRecipient );
-
-		m_queue.QueueCall( m_pHardwareContext, &IMatRenderContextInternal::AsyncCopyRenderTargetToStagingTexture, pDst, pSrc, pRecipient, pExtraArgs );
-	}
-
-	DEFINE_QUEUED_CALL_0(					TextureManagerUpdate, IMatRenderContextInternal, m_pHardwareContext );
-#endif
 	
 	bool GetUserClipTransform( VMatrix &worldToView )
 	{

@@ -375,7 +375,7 @@ COpenGLEntryPoints::COpenGLEntryPoints()
 	pszString = ( const char * )glGetString(GL_EXTENSIONS);
 	m_pGLDriverStrings[cGLExtensionsString] = strdup( pszString ? pszString : "" );
 
-#if !defined( BYTEMATCH_RETAIL ) || defined( OSX )
+#if defined( OSX )
 	printf( "OpenGL: %s %s (%d.%d.%d)\n", m_pGLDriverStrings[ cGLRendererString ], m_pGLDriverStrings[ cGLVersionString ],
 		m_nOpenGLVersionMajor, m_nOpenGLVersionMinor, m_nOpenGLVersionPatch );
 #endif
@@ -458,7 +458,7 @@ COpenGLEntryPoints::COpenGLEntryPoints()
 	}
 #endif // !OSX
 
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 	GLMDebugPrintf( "GL_NV_bindless_texture: %s\n", m_bHave_GL_NV_bindless_texture ? "ENABLED" : "DISABLED" );
 	GLMDebugPrintf( "GL_AMD_pinned_memory: %s\n", m_bHave_GL_AMD_pinned_memory ? "ENABLED" : "DISABLED" );
 	GLMDebugPrintf( "GL_EXT_texture_sRGB_decode: %s\n", m_bHave_GL_EXT_texture_sRGB_decode ? "AVAILABLE" : "NOT AVAILABLE" );
@@ -501,7 +501,7 @@ COpenGLEntryPoints::COpenGLEntryPoints()
 
 COpenGLEntryPoints::~COpenGLEntryPoints()
 {
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 	for ( uint i = 0; i < cGLTotalDriverStrings; ++i )
 #else
 	for ( uint i = 0; i < cGLTotalDriverProviders; ++i )

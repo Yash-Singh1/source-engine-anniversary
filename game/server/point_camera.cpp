@@ -222,7 +222,6 @@ BEGIN_DATADESC( CPointCamera )
 #ifdef HL2_ANNIVERSARY_NOV2024
 	DEFINE_KEYFIELD( m_FogColor_HDR,	FIELD_COLOR32,	"fogColor_HDR" ),
 #endif
-#line 222
 	DEFINE_KEYFIELD( m_flFogStart,	FIELD_FLOAT, "fogStart" ),
 	DEFINE_KEYFIELD( m_flFogEnd,	FIELD_FLOAT, "fogEnd" ),
 	DEFINE_KEYFIELD( m_flFogMaxDensity,	FIELD_FLOAT, "fogMaxDensity" ),
@@ -231,7 +230,6 @@ BEGIN_DATADESC( CPointCamera )
 #ifdef HL2_ANNIVERSARY_NOV2024
 	DEFINE_KEYFIELD( m_bUseHDCamera, FIELD_BOOLEAN, "UseHDCamera" ),
 #endif
-#line 228
 	DEFINE_FIELD( m_bActive,		FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_bIsOn,			FIELD_BOOLEAN ),
 
@@ -258,7 +256,6 @@ IMPLEMENT_SERVERCLASS_ST( CPointCamera, DT_PointCamera )
 #ifdef HL2_ANNIVERSARY_NOV2024
 	SendPropInt( SENDINFO_STRUCTELEM( m_FogColor_HDR ), 32, SPROP_UNSIGNED ),
 #endif
-#line 252
 	SendPropFloat( SENDINFO( m_flFogStart ), 0, SPROP_NOSCALE ),	
 	SendPropFloat( SENDINFO( m_flFogEnd ), 0, SPROP_NOSCALE ),	
 	SendPropFloat( SENDINFO( m_flFogMaxDensity ), 0, SPROP_NOSCALE ),	
@@ -268,5 +265,4 @@ IMPLEMENT_SERVERCLASS_ST( CPointCamera, DT_PointCamera )
 #ifdef HL2_ANNIVERSARY_NOV2024
 	SendPropInt( SENDINFO( m_bUseHDCamera ), 1, SPROP_UNSIGNED ),
 #endif
-#line 259
 END_SEND_TABLE()

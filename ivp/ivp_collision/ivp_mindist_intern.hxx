@@ -70,11 +70,7 @@ public:
 	// base size for event queue delta time stepping @@CB
 	IVP_DOUBLE event_queue_min_delta_time_base;
 
-#ifdef BYTEMATCH_RETAIL
     void set_collision_tolerance(IVP_DOUBLE, IVP_DOUBLE gravity_length);
-#else
-    void set_collision_tolerance(IVP_DOUBLE);
-#endif
 	void set_event_queue_min_delta_time_base(IVP_DOUBLE); //@@CB
     IVP_Mindist_Settings();
 } ivp_mindist_settings;
@@ -235,9 +231,7 @@ enum IVP_MINDIST_FUNCTION {
   IVP_MF_PHANTOM =1
 };
 
-#ifdef BYTEMATCH_RETAIL
 #pragma pack(push, 4)
-#endif
 class IVP_Mindist_Base : public IVP_Collision {
 protected:
   IVP_COLL_TYPE coll_type:8;
@@ -252,26 +246,17 @@ public:  // Read only public !!!!
   IVP_MINIMAL_DIST_STATUS mindist_status:4;
     unsigned int coll_dist_selector:8;
 
-#ifdef BYTEMATCH_RETAIL
   IVP_Synapse         synapse[2];
-#else
-  IVP_Synapse_Real         synapse[2];
-#endif
   IVP_FLOAT           sum_extra_radius;   // sum of extra radius around each object
 
   // calculated by IVP_Mindist::recalc_mindist
-#ifndef BYTEMATCH_RETAIL
-  IVP_FLOAT       len_numerator; 
-#endif
 #ifdef IVP_HALFSPACE_OPTIMIZATION_ENABLED
     IVP_FLOAT             contact_dot_diff_center; // contact plane * ( core0->pos - core1->pos),
     IVP_DOUBLE            sum_angular_hull_time; // sum of center hull time, needs IVP_DOUBLE 
 #endif    
 
   IVP_U_Float_Point contact_plane;  //  needed for halfspace optimization, normized surface normal, only valid if recalc_result == IVP_MDRR_OK  
-#ifdef BYTEMATCH_RETAIL
   IVP_FLOAT       len_numerator; 
-#endif
 
         IVP_Synapse *get_mindist_synapse(int i)     { return &synapse[i]; };
   const IVP_Synapse *get_mindist_synapse(int i)const{ return &synapse[i]; };
@@ -419,9 +404,7 @@ public:
     IVP_Mindist_Recursive(IVP_Environment *env, IVP_Collision_Delegator *del);
     ~IVP_Mindist_Recursive();
 };
-#ifdef BYTEMATCH_RETAIL
 #pragma pack(pop)
-#endif
 
 
 

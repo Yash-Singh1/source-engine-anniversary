@@ -46,8 +46,6 @@ def build(bld):
 		'cmatqueuedrendercontext.cpp',
 		'../public/tier0/memoverride.cpp'
 	]
-	if 'BYTEMATCH_RETAIL=1' not in bld.env.DEFINES:
-		source.insert(-1, 'ctexturecompositor.cpp')
 
 	includes = [
 		'.',

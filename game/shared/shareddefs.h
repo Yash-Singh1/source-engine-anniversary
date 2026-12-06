@@ -30,11 +30,7 @@
 class CViewVectors
 {
 public:
-#ifdef BYTEMATCH_RETAIL
 	CViewVectors() {}
-#else
-	CViewVectors() = default;
-#endif
 
 	CViewVectors( 
 		Vector vView,
@@ -237,7 +233,6 @@ enum CastVote
 #define MAX_PLACE_NAME_LENGTH		18
 
 #define MAX_FOV						120
-#line 240
 
 //===================================================================================================================
 // Team Defines
@@ -952,7 +947,7 @@ enum
 
 // Retail Lost Coast game modules are an October 2024 build, older than the November 2024
 // hl2 and episodic ones; in retail mode HL2_EPISODIC tells the two code revisions apart.
-#if defined( HL2_EPISODIC ) || !defined( BYTEMATCH_RETAIL )
+#if defined( HL2_EPISODIC )
 #define HL2_ANNIVERSARY_NOV2024
 #endif
 

@@ -98,10 +98,6 @@ public:
 	int				m_nEndTick; // if nonzero, stop playback once we reach this tick
 	bool			m_bLoading; // true if demo is loading
 
-#ifndef BYTEMATCH_RETAIL
-	unsigned		m_nSkipPacketsPlayed; // Track consecutive skip packets returned to avoid excess
-#endif
-#line 101
 
 	// view origin/angle interpolation:
 	CUtlVector< DemoCommandQueue >	m_DestCmdInfo;
@@ -126,12 +122,7 @@ class CDemoRecorder : public IDemoRecorder
 {
 public:
 	~CDemoRecorder();
-#ifdef BYTEMATCH_RETAIL
 	CDemoRecorder();
-#else
-	CDemoRecorder() = default;
-#endif
-#line 126
 
 	CDemoFile *GetDemoFile( void );
 	int		GetRecordingTick( void );

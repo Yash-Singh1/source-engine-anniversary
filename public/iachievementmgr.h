@@ -51,7 +51,6 @@ public:
 	virtual bool CanEarnForExpansion( int iAchievementID, const char *pszModName ) = 0;
 #endif
 };
-#line 50
 
 // flags for IAchievement::GetFlags
 

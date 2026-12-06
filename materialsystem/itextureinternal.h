@@ -64,11 +64,7 @@ public:
 	virtual void OnRestore() = 0;
 
 	// Resets the texture's filtering and clamping mode
-#ifdef BYTEMATCH_RETAIL
 	virtual void SetFilteringAndClampingMode() = 0;
-#else
-	virtual void SetFilteringAndClampingMode( bool bOnlyLodValues = false ) = 0;
-#endif
 
 	// Used by tools.... loads up the non-fallback information about the texture 
 	virtual void Precache() = 0;
@@ -98,12 +94,7 @@ public:
 		int					h,
 		int					d,
 		ImageFormat			fmt, 
-#ifdef BYTEMATCH_RETAIL
 		int					nFlags );
-#else
-		int					nFlags,
-		ITextureRegenerator *generator = NULL);
-#endif
 
 	static ITextureInternal *CreateRenderTarget( 
 		const char *pRTName, // NULL for an auto-generated name.
@@ -130,11 +121,7 @@ public:
 		const char *pTextureGroupName,
 		ShaderAPITextureHandle_t hTexture );
 
-#ifdef BYTEMATCH_RETAIL
 	static void Destroy( ITextureInternal *pTexture );
-#else
-	static void Destroy( ITextureInternal *pTexture, bool bSkipTexMgrCheck = false );
-#endif
 
 	// Set this as the render target, return false for failure
 	virtual bool SetRenderTarget( int nRenderTargetID, ITexture* pDepthTexture ) = 0;
@@ -153,27 +140,6 @@ public:
 	// Reload any files the texture is responsible for.
 	virtual void ReloadFilesInList( IFileList *pFilesToReload ) = 0;
 
-#ifndef BYTEMATCH_RETAIL
-	virtual bool AsyncReadTextureFromFile( IVTFTexture* pVTFTexture, unsigned int nAdditionalCreationFlags ) = 0;
-	virtual void AsyncCancelReadTexture() = 0;
-
-	// Map and unmap. These can fail. And can cause a very significant perf penalty. Be very careful with them.
-	virtual void Map( void** pOutDst, int* pOutPitch ) = 0;
-	virtual void Unmap() = 0;
-
-	// Texture streaming!
-	virtual ResidencyType_t GetCurrentResidence() const = 0;
-	virtual ResidencyType_t GetTargetResidence() const = 0;
-	virtual bool MakeResident( ResidencyType_t newResidence ) = 0;
-	virtual void UpdateLodBias() = 0;
-
-	// Copy this texture, which must be a render target or a renderable texture, to the destination texture, 
-	// which must have been created with the STAGING bit.
-	virtual void CopyToStagingTexture( ITexture* pDstTex ) = 0;
-
-	// Set that this texture should return true for the call "IsError"
-	virtual void SetErrorTexture( bool bIsErrorTexture ) = 0;
-#endif
 };
 
 inline bool IsTextureInternalEnvCubemap( const ITextureInternal *pTexture )

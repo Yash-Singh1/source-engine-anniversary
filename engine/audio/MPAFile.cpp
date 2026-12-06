@@ -16,14 +16,11 @@
 
 extern IFileSystem *g_pFullFileSystem;
 
-#ifdef BYTEMATCH_RETAIL
 // retail measures durations with minimp3's frame iterator; CMPAFile stays in the TU (dead-stripped on macOS)
 #define MINIMP3_NO_STDIO
 #define MINIMP3_ONLY_SIMD
 #define MINIMP3_IMPLEMENTATION
 #include "../voice_codecs/minimp3/minimp3_ex.h"
-#endif
-#line 19
 
 // exception class
 CMPAException::CMPAException(ErrorIDs ErrorID, const char *szFile, const char *szFunction, bool bGetLastError ) :
@@ -324,12 +321,7 @@ uint32 CMPAFile::ExtractBytes( uint32& dwOffset, uint32 dwNumBytes, bool bMoveOf
 
     for( uint32 n=dwOffset; n < dwOffset+dwNumBytes; n++ )
     {
-#ifdef BYTEMATCH_RETAIL
         dwResult |= m_pBuffer[n] << (8*dwNumByteShifts); // the bit shift will do the correct byte order for you
-#else
-        dwResult |= ((byte)m_pBuffer[n]) << (8*dwNumByteShifts); // the bit shift will do the correct byte order for you                                                           
-#endif
-#line 327
 		dwNumByteShifts--;
     }
     
@@ -389,7 +381,6 @@ struct MP3Duration_t
 
 CUtlRBTree< MP3Duration_t, int >    g_MP3Durations( 0, 0, MP3Duration_t::LessFunc );
 
-#ifdef BYTEMATCH_RETAIL
 struct MP3FrameScan_t
 {
 	FileHandle_t	hFile;
@@ -408,8 +399,6 @@ int FrameIterFunc( void *user_data, const uint8_t *frame, int frame_size, int fr
 	pScan->nSamples += hdr_frame_samples( frame );
 	return 0;
 }
-#endif
-#line 378
 
 float GetMP3Duration_Helper( char const *filename )
 {
@@ -430,7 +419,6 @@ float GetMP3Duration_Helper( char const *filename )
 		return g_MP3Durations[ idx ].duration;
 	}
 
-#ifdef BYTEMATCH_RETAIL
 	MP3FrameScan_t scan = {};
 	scan.hFile = g_pFullFileSystem->Open( fn, "rb" );
 
@@ -452,20 +440,6 @@ float GetMP3Duration_Helper( char const *filename )
 	g_pFullFileSystem->Close( scan.hFile );
 
 	duration = (double)scan.nSamples / ( MAX( scan.nChannels, 1 ) * MAX( scan.nRate, 1 ) );
-#else
-	try
-	{
-		CMPAFile MPAFile( fn, 0 );
-		if ( MPAFile.m_dwBytesPerSec != 0 )
-		{
-			duration = (float)(MPAFile.m_dwEnd - MPAFile.m_dwBegin) / (float)MPAFile.m_dwBytesPerSec;
-		}
-	}
-	catch ( ... )
-	{
-	}
-#endif
-#line 409
 
 	search.duration = duration;
 	g_MP3Durations.Insert( search );

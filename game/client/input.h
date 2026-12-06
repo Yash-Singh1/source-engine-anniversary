@@ -247,7 +247,6 @@ private:
 	float		UpdateAndGetQuickTurnYaw( float frametime, float flYaw );
 	float		UpdateAndGetCameraReset( QAngle viewangles, float frametime, float flPitch );
 #endif
-#line 238
 
 	// Flag to restore systemparameters when exiting
 	bool		m_fRestoreSPI;

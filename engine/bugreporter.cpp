@@ -101,11 +101,8 @@
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
-#ifdef BYTEMATCH_RETAIL
 // retail predates the bounded copies
 #define V_strcpy_safe( dest, src )	Q_strcpy( dest, src )
-#endif
-#line 104
 
 #define DENY_SOUND		"common/bugreporter_failed"
 #define SUCCEED_SOUND	"common/bugreporter_succeeded"
@@ -434,12 +431,7 @@ private:
 //-----------------------------------------------------------------------------
 CBugReportUploadProgressDialog::CBugReportUploadProgressDialog(Panel *parent, const char *name, const char *title, const char *message) : Frame(parent, name)
 {
-#ifdef BYTEMATCH_RETAIL
 	SetSize( PROPORTIONAL_VALUE( 300 ), PROPORTIONAL_VALUE( 160 ) );
-#else
-	SetSize(300, 160);
-#endif
-#line 433
 	SetSizeable(false);
 	MoveToFront();
 	SetTitle(title, true);
@@ -504,12 +496,7 @@ private:
 //-----------------------------------------------------------------------------
 CBugReportFinishedDialog::CBugReportFinishedDialog(Panel *parent, const char *name, const char *title, const char *message) : Frame(parent, name)
 {
-#ifdef BYTEMATCH_RETAIL
 	SetSize( PROPORTIONAL_VALUE( 300 ), PROPORTIONAL_VALUE( 160 ) );
-#else
-	SetSize(300, 160);
-#endif
-#line 498
 	SetSizeable(false);
 	MoveToFront();
 	SetTitle(title, true);

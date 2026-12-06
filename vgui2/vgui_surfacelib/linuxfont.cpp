@@ -22,7 +22,7 @@
 #include <tier0/dbg.h>
 #include <vgui/ISurface.h>
 #include <utlbuffer.h>
-#if defined( BYTEMATCH_RETAIL ) && !defined( HAVE_FC )
+#if !defined( HAVE_FC )
 #define HAVE_FC 1
 #endif
 #if HAVE_FC

@@ -333,7 +333,7 @@ def options(opt):
 	opt.load('xcompile compiler_cxx compiler_c sdl2 clang_compilation_database strip_on_install_v2 waf_unit_test subproject')
 	if sys.platform == 'win32':
 		opt.load('msvc msdev msvs')
-	opt.load('reconfigure retail_manifest retail_osx32 retail_win32 retail_linux32')
+	opt.load('reconfigure')
 
 def check_deps(conf):
 	if conf.env.DEST_OS != 'win32':
@@ -441,19 +441,6 @@ def check_deps(conf):
 		# conf.multicheck(*a, run_all_tests = True, mandatory = True)
 
 def configure(conf):
-	if conf.options.RETAIL_OSX32:
-		conf.load('fwgslib reconfigure subproject retail_manifest retail_osx32')
-		conf.retail_osx32_configure()
-		return
-	if conf.options.RETAIL_WIN32:
-		conf.load('fwgslib reconfigure retail_win32')
-		conf.retail_win32_configure()
-		return
-	if conf.options.RETAIL_LINUX32:
-		conf.load('fwgslib reconfigure subproject retail_manifest retail_osx32 retail_linux32')
-		conf.retail_linux32_configure()
-		return
-
 	conf.load('fwgslib reconfigure compiler_optimizations')
 
 	# Force XP compability, all build targets should add
@@ -466,7 +453,7 @@ def configure(conf):
 
 	if sys.platform == 'win32':
 		conf.load('msvc_pdb_ext msdev msvs msvcdeps')
-	conf.load('subproject xcompile compiler_c compiler_cxx gccdeps gitversion clang_compilation_database strip_on_install_v2 waf_unit_test enforce_pic retail_manifest')
+	conf.load('subproject xcompile compiler_c compiler_cxx gccdeps gitversion clang_compilation_database strip_on_install_v2 waf_unit_test enforce_pic')
 	if conf.env.DEST_OS == 'win32' and conf.env.DEST_CPU == 'amd64':
 		conf.load('masm')
 	elif conf.env.DEST_OS == 'darwin':
@@ -625,8 +612,6 @@ def configure(conf):
 	conf.env.append_unique('CXXFLAGS', cxxflags)
 	conf.env.append_unique('LINKFLAGS', linkflags)
 	conf.env.append_unique('INCLUDES', [os.path.abspath('common/')])
-	if conf.env.DEST_OS == 'darwin' and conf.env.DEST_CPU in ['aarch64', 'x86_64']:
-		conf.env.append_unique('DEFINES', ['BYTEMATCH_RETAIL=1'])
 
 	check_deps( conf )
 
@@ -651,20 +636,6 @@ def configure(conf):
 
 def build(bld):
 	os.environ["CCACHE_DIR"] = os.path.abspath('.ccache/'+bld.env.COMPILER_CC+'/'+bld.env.DEST_OS+'/'+bld.env.DEST_CPU)
-
-	if bld.env.RETAIL_OSX32:
-		bld.load('retail_osx32')
-		bld.add_subproject(bld.env.RETAIL_PROJECTS)
-		return
-	if bld.env.RETAIL_WIN32:
-		bld.load('retail_win32')
-		bld.retail_win32_build()
-		return
-	if bld.env.RETAIL_LINUX32:
-		# retail_osx32 provides retail_stlib_variant (Lost Coast's static libraries)
-		bld.load('retail_manifest retail_osx32 retail_linux32')
-		bld.add_subproject(bld.env.RETAIL_PROJECTS)
-		return
 
 	if bld.env.DEST_OS in ['win32', 'android']:
 		sdl_name = 'SDL2.dll' if bld.env.DEST_OS == 'win32' else 'libSDL2.so'

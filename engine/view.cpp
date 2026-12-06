@@ -171,21 +171,6 @@ void V_RenderVGuiOnly( void )
 	Shader_SwapBuffers();
 }
 
-#ifndef BYTEMATCH_RETAIL
-void V_RenderSwapBuffers( void )
-{
-	materials->BeginFrame( host_frametime );
-	g_EngineRenderer->FrameBegin();
-
-	UpdateMaterialSystemConfig();
-
-	g_EngineRenderer->FrameEnd( );
-	materials->EndFrame();
-
-	Shader_SwapBuffers();
-}
-#endif
-#line 175
 
 void FullViewColorAdjustment( )
 {
@@ -224,7 +209,6 @@ void FullViewColorAdjustment( )
 //-----------------------------------------------------------------------------
 // Purpose: Render the world
 //-----------------------------------------------------------------------------
-#line 212
 void V_RenderView( void )
 {
 	VPROF( "V_RenderView" );

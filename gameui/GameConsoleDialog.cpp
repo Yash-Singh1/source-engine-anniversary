@@ -25,9 +25,6 @@ using namespace vgui;
 //-----------------------------------------------------------------------------
 CGameConsoleDialog::CGameConsoleDialog( vgui::Panel *pParent ) : BaseClass( pParent, "GameConsole", false )
 {
-#ifndef BYTEMATCH_RETAIL
-	if( NeedProportional() ) SetProportional(true);
-#endif
 	AddActionSignalTarget( this );
 }
 

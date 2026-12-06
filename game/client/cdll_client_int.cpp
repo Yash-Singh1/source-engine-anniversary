@@ -125,10 +125,7 @@
 #include "client_virtualreality.h"
 #include "mumble.h"
 #include "igamepadui.h"
-#ifdef BYTEMATCH_RETAIL
 #include "steamshare.h"
-#endif
-#line 128
 // NVNT includes
 #include "hud_macros.h"
 #include "haptics/ihaptics.h"
@@ -151,9 +148,6 @@
 #include "fbxsystem/fbxsystem.h"
 #endif
 
-#ifndef BYTEMATCH_RETAIL
-#include "touch.h"
-#endif
 
 extern vgui::IInputInternal *g_InputInternal;
 
@@ -211,11 +205,10 @@ ISceneFileCache *scenefilecache = NULL;
 IXboxSystem *xboxsystem = NULL;	// Xbox 360 only
 IMatchmaking *matchmaking = NULL;
 IUploadGameStats *gamestatsuploader = NULL;
-#if ( !defined( OSX ) || defined( PLATFORM_64BITS ) ) && !defined( HL2_LOSTCOAST ) && defined( BYTEMATCH_RETAIL )
+#if ( !defined( OSX ) || defined( PLATFORM_64BITS ) ) && !defined( HL2_LOSTCOAST )
 #include "iworkshop.h"
 IWorkshop *workshop = NULL;
 #endif
-#line 214
 IClientReplayContext *g_pClientReplayContext = NULL;
 #if defined( REPLAY_ENABLED )
 IReplayManager *g_pReplayManager = NULL;
@@ -316,11 +309,7 @@ C_BaseEntityClassList::~C_BaseEntityClassList()
 class CDataChangedEvent
 {
 public:
-#ifdef BYTEMATCH_RETAIL
 	CDataChangedEvent() {}
-#else
-	CDataChangedEvent() = default;
-#endif
 	CDataChangedEvent( IClientNetworkable *ent, DataUpdateType_t updateType, int *pStoredEvent )
 	{
 		m_pEntity = ent;
@@ -952,11 +941,10 @@ int CHLClient::Init( CreateInterfaceFn appSystemFactory, CreateInterfaceFn physi
 	if ( IsPC() && (g_pEngineClientReplay = (IEngineClientReplay *)appSystemFactory( ENGINE_REPLAY_CLIENT_INTERFACE_VERSION, NULL )) == NULL )
 		return false;
 #endif
-#if ( !defined( OSX ) || defined( PLATFORM_64BITS ) ) && !defined( HL2_LOSTCOAST ) && defined( BYTEMATCH_RETAIL )
+#if ( !defined( OSX ) || defined( PLATFORM_64BITS ) ) && !defined( HL2_LOSTCOAST )
 	if ( (workshop = (IWorkshop *)appSystemFactory( VWORKSHOP_INTERFACE_VERSION, NULL )) == NULL )
 		return false;
 #endif
-#line 950
 
 	if (!g_pMatSystemSurface)
 		return false;
@@ -1031,10 +1019,7 @@ int CHLClient::Init( CreateInterfaceFn appSystemFactory, CreateInterfaceFn physi
 	IGameSystem::Add( ClientSoundscapeSystem() );
 	IGameSystem::Add( PerfVisualBenchmark() );
 	IGameSystem::Add( MumbleSystem() );
-#ifdef BYTEMATCH_RETAIL
 	IGameSystem::Add( SteamShareSystem() );
-#endif
-#line 1021
 	#if defined( TF_CLIENT_DLL )
 	IGameSystem::Add( CustomTextureToolCacheGameSystem() );
 	IGameSystem::Add( TFSharedContentManager() );
@@ -1056,9 +1041,6 @@ int CHLClient::Init( CreateInterfaceFn appSystemFactory, CreateInterfaceFn physi
 	g_pClientMode->InitViewport();
 
 	gHUD.Init();
-#ifndef BYTEMATCH_RETAIL
-	gTouch.Init();
-#endif
 
 	g_pClientMode->Init();
 
@@ -1242,7 +1224,6 @@ void CHLClient::PostInit()
 	}
 #endif
 }
-#line 1167
 
 //-----------------------------------------------------------------------------
 // Purpose: Called when the client .dll is being dismissed
@@ -1284,13 +1265,10 @@ void CHLClient::Shutdown( void )
 	IGameSystem::ShutdownAllSystems();
 	if ( g_pGamepadUI ) g_pGamepadUI->Shutdown();
 	gHUD.Shutdown();
-#if !defined( BYTEMATCH_RETAIL ) || defined( PLATFORM_64BITS )
+#if defined( PLATFORM_64BITS )
 	gHUD.FreeIcons();
 #endif
 	VGui_Shutdown();
-#ifndef BYTEMATCH_RETAIL
-	gTouch.Shutdown();
-#endif
 
 	ParticleMgr()->Term();
 	
@@ -1582,7 +1560,6 @@ void CHLClient::DecodeUserCmdFromBuffer( bf_read& buf, int slot )
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-#line 1580
 void CHLClient::View_Render( vrect_t *rect )
 {
 	VPROF( "View_Render" );
@@ -1723,9 +1700,6 @@ void CHLClient::LevelInitPreEntity( char const* pMapName )
 	g_RagdollLVManager.SetLowViolence( pMapName );
 
 	gHUD.LevelInit();
-#ifndef BYTEMATCH_RETAIL
-	gTouch.LevelInit();
-#endif
 	if ( g_pGamepadUI ) g_pGamepadUI->OnLevelInitializePreEntity();
 #if defined( REPLAY_ENABLED )
 	// Initialize replay ragdoll recorder
@@ -1747,7 +1721,6 @@ void CHLClient::LevelInitPostEntity( )
 	internalCenterPrint->Clear();
 	if ( g_pGamepadUI ) g_pGamepadUI->OnLevelInitializePostEntity();
 }
-#line 1666
 
 //-----------------------------------------------------------------------------
 // Purpose: Reset our global string table pointers
@@ -2062,7 +2035,6 @@ bool CHLClient::DispatchUserMessage( int msg_type, bf_read &msg_data )
 
 void SimulateEntities()
 {
-#line 2069
 	VPROF_BUDGET("Client SimulateEntities", VPROF_BUDGETGROUP_CLIENT_SIM);
 
 	// Service timer events (think functions).
@@ -2071,7 +2043,6 @@ void SimulateEntities()
 	// TODO: make an ISimulateable interface so C_BaseNetworkables can simulate?
 	{
 		VPROF_("C_BaseEntity::Simulate", 1, VPROF_BUDGETGROUP_CLIENT_SIM, false, BUDGETFLAG_CLIENT);
-#line 1988
 		C_BaseEntityIterator iterator;
 		C_BaseEntity *pEnt = iterator.Next();
 		while ( pEnt )
@@ -2084,7 +2055,6 @@ void SimulateEntities()
 }
 
 
-#line 2092
 bool AddDataChangeEvent( IClientNetworkable *ent, DataUpdateType_t updateType, int *pStoredEvent )
 {
 	VPROF( "AddDataChangeEvent" );
@@ -2202,7 +2172,6 @@ void UpdatePVSNotifiers()
 }
 
 
-#line 2209
 void OnRenderStart()
 {
 	VPROF( "OnRenderStart" );

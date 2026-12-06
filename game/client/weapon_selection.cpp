@@ -104,7 +104,6 @@ int GetFastSwitchType()
 		}
 	}
 #endif
-#line 53
 
 	if ( hud_fastswitch_net.GetInt() != nType )
 	{

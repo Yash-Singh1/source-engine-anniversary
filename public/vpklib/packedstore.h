@@ -24,10 +24,9 @@
 #include "tier1/utlmap.h"
 #include "tier1/checksum_md5.h"
 
-#if defined( BYTEMATCH_RETAIL ) && !defined( PLATFORM_64BITS )
+#if !defined( PLATFORM_64BITS )
 #define VPK_ENABLE_SIGNING
 #endif
-#line 28
 
 const int k_nVPKDefaultChunkSize = 200 * 1024 * 1024;
 

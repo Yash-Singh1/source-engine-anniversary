@@ -814,7 +814,6 @@ void CFire::SpawnEffect( fireType_e type, float scale )
 #else
 	pEffect->Scale( m_flFireSize, m_flFireSize, 0 );
 #endif
-#line 813
 	//Start it going
 	pEffect->Enable( ( m_spawnflags & SF_FIRE_START_ON ) );
 	m_hEffect = pEffect;
@@ -921,7 +920,6 @@ bool CFire::GetFireDimensions( Vector *pFireMins, Vector *pFireMaxs )
 //-----------------------------------------------------------------------------
 // Purpose: Update the fire and its children
 //-----------------------------------------------------------------------------
-#line 921
 void CFire::Update( float simTime )
 {
 	VPROF_FIRE( "CFire::Update" );

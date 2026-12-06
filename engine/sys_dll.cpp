@@ -467,25 +467,14 @@ void Sys_Error_Internal( bool bMinidump, const char *error, va_list argsList )
 		printf("\n ##### Sys_Error: %s", text );
 		fflush(stdout );
 
-#ifdef BYTEMATCH_RETAIL
 		int *p = 0;
 		*p = 0xdeadbeef;
-#else
-		raise(SIGTRAP);
-#endif
 #elif defined(LINUX) || defined(POSIX)
 		// Doing this doesn't quite work the way we want because there is no "crashing" thread
 		// and we see "No thread was identified as the cause of the crash; No signature could be created because we do not know which thread crashed" on the back end
 		//SteamAPI_WriteMiniDump( 0, NULL, build_number() );
-#ifdef BYTEMATCH_RETAIL
 		int *p = 0;
 		*p = 0xdeadbeef;
-#else
-		printf("\n ##### Sys_Error: %s", text );
-		fflush(stdout );
-		raise(SIGTRAP);
-#endif
-#line 472
 #else
 #warning "need minidump impl on sys_error"
 #endif
@@ -872,7 +861,6 @@ void GetSpew( char *buf, size_t buflen )
 	*pcur = 0;
 }
 
-#ifdef BYTEMATCH_RETAIL
 #ifdef _WIN32
 ConVar spew_consolelog_to_debugstring( "spew_consolelog_to_debugstring", "0", 0, "Send console log to PLAT_DebugString()" );
 #endif
@@ -973,96 +961,6 @@ SpewRetval_t Sys_SpewFunc( SpewType_t spewType, const char *pMsg )
 	}
 	return SPEW_CONTINUE;
 }
-#else
-ConVar spew_consolelog_to_debugstring( "spew_consolelog_to_debugstring", "0", 0, "Send console log to PLAT_DebugString()" );
-
-SpewRetval_t Sys_SpewFunc( SpewType_t spewType, const char *pMsg )
-{
-	bool suppress = g_bInSpew;
-
-	g_bInSpew = true;
-
-	AddSpewRecord( pMsg );
-
-	// Text output shows up on dedicated server profiles, both as consuming CPU
-	// time and causing IPC delays. Sending the messages to ETW will help us
-	// understand why, and save us time when server operators are triggering
-	// excessive spew. Having the output in traces is also generically useful
-	// for understanding slowdowns.
-	ETWMark1I( pMsg, spewType );
-
-	if ( !suppress )
-	{
-		// If this is a dedicated server, then we have taken over its spew function, but we still
-		// want its vgui console to show the spew, so pass it into the dedicated server.
-		if ( dedicated )
-			dedicated->Sys_Printf( (char*)pMsg );
-
-		if( spew_consolelog_to_debugstring.GetBool() )
-		{
-			Plat_DebugString( pMsg );
-		}
-
-		if ( g_bTextMode )
-		{
-			printf( "%s", pMsg );
-		}
-
-		if ((spewType != SPEW_LOG) || (sv.GetMaxClients() == 1))
-		{
-			Color color;
-			switch ( spewType )
-			{
-#ifndef SWDS
-			case SPEW_WARNING:
-				{
-					color.SetColor( 255, 90, 90, 255 );
-				}
-				break;
-			case SPEW_ASSERT:
-				{
-					color.SetColor( 255, 20, 20, 255 );
-				}
-				break;
-			case SPEW_ERROR:
-				{
-					color.SetColor( 20, 70, 255, 255 );
-				}
-				break;
-#endif
-			default:
-				{
-					color = *GetSpewOutputColor();
-				}
-				break;
-			}
-			Con_ColorPrintf( color, "%s", pMsg );
-
-		}
-		else
-		{
-			g_Log.Printf( "%s", pMsg );
-		}
-	}
-
-	g_bInSpew = false;
-
-	if (spewType == SPEW_ERROR)
-	{
-		Sys_Error( "%s", pMsg );
-		return SPEW_ABORT;
-	}
-	if (spewType == SPEW_ASSERT)
-	{
-		if ( CommandLine()->FindParm( "-noassert" ) == 0 )
-			return SPEW_DEBUGGER;
-		else
-			return SPEW_CONTINUE;
-	}
-	return SPEW_CONTINUE;
-}
-#endif
-#line 945
 
 void DeveloperChangeCallback( IConVar *pConVar, const char *pOldString, float flOldValue )
 {
@@ -1706,12 +1604,7 @@ CON_COMMAND( star_memory, "Dump memory stats" )
 		 memstats.arena / ( 1024.0 * 1024.0), memstats.uordblks / ( 1024.0 * 1024.0 ), memstats.hblks );
 #elif OSX
 	struct mstats memstats = mstats( );
-#ifdef BYTEMATCH_RETAIL
 	Msg( "Available %.2f MB, Used: %.2f MB, #mallocs = %d\n",
-#else
-	Msg( "Available %.2f MB, Used: %.2f MB, #mallocs = %lu\n",
-#endif
-#line 1589
 		 memstats.bytes_free / ( 1024.0 * 1024.0), memstats.bytes_used / ( 1024.0 * 1024.0 ), memstats.chunks_used );
 #elif defined( _WIN32 ) // Win32
 	MEMORYSTATUS stat;

@@ -44,9 +44,7 @@ inline static char *CopyString( const char *in )
 	return out;
 }
 
-#ifdef BYTEMATCH_RETAIL
 #pragma pack(1)
-#endif
 class Matcher
 {
 public:
@@ -544,9 +542,7 @@ struct Rule
 	bool				m_bMatchOnce : 1;
 	bool				m_bEnabled : 1;
 };
-#ifdef BYTEMATCH_RETAIL
 #pragma pack()
-#endif
 
 //-----------------------------------------------------------------------------
 // Purpose: 
@@ -828,7 +824,6 @@ void CResponseSystem::Clear()
 	m_Rules.RemoveAll();
 	m_Enumerations.RemoveAll();
 #endif
-#line 824
 }
 
 //-----------------------------------------------------------------------------
@@ -1318,7 +1313,6 @@ void CResponseSystem::ResetResponseGroups()
 	int c = m_Responses.Count();
 	for ( i = 0; i < c; i++ )
 #endif
-#line 1309
 	{
 		m_Responses[ i ].Reset();
 	}
@@ -1712,7 +1706,6 @@ int CResponseSystem::FindBestMatchingRule( const AI_CriteriaSet& set, bool verbo
 	int i;
 	for ( i = 0; i < c; i++ )
 #endif
-#line 1697
 	{
 		float score = ScoreCriteriaAgainstRule( set, i, verbose );
 		// Check equals so that we keep track of all matching rules
@@ -1831,7 +1824,6 @@ void CResponseSystem::GetAllResponses( CUtlVector<AI_Response *> *pResponses )
 #else
 	for ( int i = 0; i < (int)m_Responses.Count(); i++ )
 #endif
-#line 1811
 	{
 		ResponseGroup &group = m_Responses[i];
 
@@ -1866,7 +1858,6 @@ void CResponseSystem::Precache()
 #else
 	for ( int i = 0; i < (int)m_Responses.Count(); i++ )
 #endif
-#line 1841
 	{
 		ResponseGroup &group = m_Responses[i];
 
@@ -2990,7 +2981,6 @@ public:
 		int c = m_InstancedSystems.Count();
 		for ( int i = c - 1 ; i >= 0; i-- )
 #endif
-#line 2956
 		{
 			CInstancedResponseSystem *sys = m_InstancedSystems[ i ];
 			if ( !IsCustomManagable() )
@@ -3017,7 +3007,6 @@ private:
 		int c = m_InstancedSystems.Count();
 		for ( int i = c - 1 ; i >= 0; i-- )
 #endif
-#line 2978
 		{
 			CInstancedResponseSystem *sys = m_InstancedSystems[ i ];
 			sys->Release();
@@ -3098,7 +3087,6 @@ CON_COMMAND( rr_reloadresponsesystems, "Reload all response system scripts." )
 #endif
 }
 NOV2024_ONLY( void ForceReloadResponseRules() { defaultresponsesytem.ReloadAllResponseSystems(); } )
-#line 3057
 
 static short RESPONSESYSTEM_SAVE_RESTORE_VERSION = 1;
 
@@ -3136,7 +3124,6 @@ public:
 #else
 		for ( int i = 0; i < count; ++i )
 #endif
-#line 3090
 		{
 			pSave->StartBlock( "ResponseGroup" );
 
@@ -3259,7 +3246,6 @@ public:
 #else
 		for ( int i = 0; i < count; ++i )
 #endif
-#line 3208
 		{
 			pSave->StartBlock( "ResponseGroup" );
 
@@ -3424,7 +3410,6 @@ void CResponseSystem::DumpRules()
 
 	for ( i = 0; i < c; i++ )
 #endif
-#line 3366
 	{
 		Msg("%s\n", m_Rules.GetElementName( i ) );
 	}

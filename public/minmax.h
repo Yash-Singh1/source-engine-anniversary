@@ -27,7 +27,7 @@
 
 // libstdc++'s first header undefines min/max (see valve_minmax_on.h), so POSIX includes it first; MSVC's
 // <algorithm> includes crtdbg.h, which turns memdbgon.h's allocator override off, so Windows retail doesn't.
-#if defined( POSIX ) || !defined( BYTEMATCH_RETAIL )
+#if defined( POSIX )
 #include <algorithm>
 #endif
 

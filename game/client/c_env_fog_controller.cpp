@@ -27,7 +27,6 @@ BEGIN_NETWORK_TABLE_NOBASE( CFogController, DT_FogController )
 	RecvPropInt( RECVINFO( m_fog.colorPrimaryHDR ) ),
 	RecvPropInt( RECVINFO( m_fog.colorSecondaryHDR ) ),
 #endif
-#line 28
 	RecvPropFloat( RECVINFO( m_fog.start ) ),
 	RecvPropFloat( RECVINFO( m_fog.end ) ),
 	RecvPropFloat( RECVINFO( m_fog.farz ) ),

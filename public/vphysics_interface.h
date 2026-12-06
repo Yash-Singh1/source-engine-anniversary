@@ -992,7 +992,6 @@ public:
 
 	virtual void	PurgeAllSurfaceData() = 0;
 };
-#line 993
 
 abstract_class IPhysicsFluidController
 {

@@ -484,16 +484,6 @@ DWORD __stdcall DownloadThread( void *voidPtr )
 		if ( code > 0 )
 		{
 			rc.data = new unsigned char[rc.nBytesTotal + 1];	// Extra byte for NULL terminator
-#ifndef BYTEMATCH_RETAIL
-			if ( !rc.data )
-			{
-				// We're seeing crazy large numbers being returned in code (0x48e1e22), the new fails, and we crash.
-				// This should probably be a different error?
-				CleanUpDownload( rc, HTTP_ERROR, HTTP_ERROR_ZERO_LENGTH_FILE );
-				return rc.status;
-			}
-#endif
-#line 494
 			rc.data[ rc.nBytesTotal ] = 0;
 		}
 	}
@@ -525,7 +515,7 @@ DWORD __stdcall DownloadThread( void *voidPtr )
 }
 
 
-#elif defined( POSIX ) && ( HAVE_CURL || defined( BYTEMATCH_RETAIL ) )
+#elif defined( POSIX )
 
 #include "curl/curl.h"
 
@@ -924,12 +914,7 @@ void DownloadThread( void *voidPtr )
 	// Delete rc.data, which was allocated in this thread
 	if ( rc.data != NULL )
 	{
-#ifdef BYTEMATCH_RETAIL
 		delete[] rc.data;
-#else
-		free(rc.data);
-#endif
-#line 925
 		rc.data = NULL;
 	}
 	

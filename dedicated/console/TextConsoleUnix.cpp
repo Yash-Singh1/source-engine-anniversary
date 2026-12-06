@@ -11,7 +11,7 @@
 
 #ifndef _WIN32
 
-#if defined( BYTEMATCH_RETAIL ) && !defined( PLATFORM_64BITS )
+#if !defined( PLATFORM_64BITS )
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -313,7 +313,6 @@ int CTextConsoleUnix::GetWidth( void )
 	return nWidth;
 }
 #else
-#line 14
 #include <sys/ioctl.h>
 
 #include "TextConsoleUnix.h"
@@ -349,7 +348,7 @@ TINFO_SYM(int,    tgetnum,  (char *id), (id), return);
 TINFO_SYM(int,    tgetent,  (char *bufp, const char *name), (bufp, name), return);
 TINFO_SYM(char *, tgetstr,  (char *id, char **area), (id, area), return);
 #endif // LINUX
-#if defined( BYTEMATCH_RETAIL ) && !defined( PLATFORM_64BITS )
+#if !defined( PLATFORM_64BITS )
 #define PRESET_READER_THREADID()
 #else // the reader thread can test g_threadid before pthread_create has stored it
 #define PRESET_READER_THREADID() ( g_threadid = (pthread_t)0 )
@@ -722,6 +721,6 @@ int CTextConsoleUnix::GetWidth()
 
 	return nWidth;
 }
-#endif // BYTEMATCH_RETAIL
+#endif
 
 #endif // !_WIN32

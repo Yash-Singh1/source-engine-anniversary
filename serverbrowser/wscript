@@ -36,16 +36,16 @@ def build(bld):
 		'ServerBrowserDialog.cpp',
 		'ServerContextMenu.cpp',
 		'ServerListCompare.cpp',
-#		'SpectateGames.cpp',
 		'VACBannedConnRefusedDialog.cpp',
 		'QuickListPanel.cpp',
 		'../public/vgui_controls/vgui_controls.cpp',
 		'../common/ServerBrowser/blacklisted_server_manager.cpp',
-		'../public/tier0/memoverride.cpp'
+		'../public/tier0/memoverride.cpp',
+		'BlacklistedServers.cpp',
+		'CustomGames.cpp',
+		'FriendsGames.cpp',
+		'SpectateGames.cpp',
 	]
-
-	if 'BYTEMATCH_RETAIL=1' in bld.env.DEFINES:
-		source += ['BlacklistedServers.cpp', 'CustomGames.cpp', 'FriendsGames.cpp', 'SpectateGames.cpp']
 
 	includes = [
 		'.',

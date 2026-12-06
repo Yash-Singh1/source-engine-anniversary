@@ -188,7 +188,7 @@ FORCEINLINE void GLMContext::FlushDrawStates( uint nStartIndex, uint nEndIndex, 
 			tmZone( TELEMETRY_LEVEL2, TMZF_NONE, "NewProgram" );
 #endif
 
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 			if ( !pNewPair->m_valid )
 				goto flush_error_exit;
 
@@ -241,7 +241,7 @@ FORCEINLINE void GLMContext::FlushDrawStates( uint nStartIndex, uint nEndIndex, 
 			// bool and int dirty levels get set to max, we don't have actual high water marks for them
 			// code which sends the values must clamp on these types.
 			m_programParamsB[kGLMVertexProgram].m_dirtySlotCount = kGLMProgramParamBoolLimit;
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 			m_programParamsB[kGLMFragmentProgram].m_dirtySlotCount = 0;
 
 			m_programParamsI[kGLMVertexProgram].m_dirtySlotCount = kGLMProgramParamInt4Limit;
@@ -279,7 +279,7 @@ FORCEINLINE void GLMContext::FlushDrawStates( uint nStartIndex, uint nEndIndex, 
 
 			m_nDirtySamplerFlags[nSamplerIndex] = 1;
 
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 			GLMTexSamplingParams tempParams;
 			const GLMTexSamplingParams *pParams = &m_samplers[nSamplerIndex].m_samp;
 			if ( pParams->m_packed.m_mipFilter == D3DTEXF_LINEAR )
@@ -329,7 +329,7 @@ FORCEINLINE void GLMContext::FlushDrawStates( uint nStartIndex, uint nEndIndex, 
 
 			CGLMTex *pTex = m_samplers[nSamplerIndex].m_pBoundTex;
 
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 			if ( pTex )
 			{
 				if ( ( pTex->m_mipCount == 1 ) && ( m_samplers[nSamplerIndex].m_samp.m_packed.m_mipFilter == D3DTEXF_LINEAR ) )
@@ -380,12 +380,12 @@ FORCEINLINE void GLMContext::FlushDrawStates( uint nStartIndex, uint nEndIndex, 
 #endif
 				}
 			}
-#endif // !BYTEMATCH_RETAIL
+#endif
 		}
 	}
 
 	// vertex stage --------------------------------------------------------------------
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 	if ( m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterNonBone )
 	{
 		const int nMaxUsedShaderSlots = m_drawingProgram[kGLMVertexProgram]->m_descs[kGLMGLSL].m_highWater;
@@ -534,7 +534,7 @@ FORCEINLINE void GLMContext::FlushDrawStates( uint nStartIndex, uint nEndIndex, 
 			m_programParamsF[kGLMVertexProgram].m_dirtySlotHighWaterNonBone = 0;
 		}
 	}
-#endif // !BYTEMATCH_RETAIL
+#endif
 
 
 	// see if VS uses i0, b0, b1, b2, b3.
@@ -544,7 +544,7 @@ FORCEINLINE void GLMContext::FlushDrawStates( uint nStartIndex, uint nEndIndex, 
 	// ------- bools ---------- //
 	if ( m_pBoundPair->m_bHasBoolOrIntUniforms )
 	{
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 		if ( m_programParamsB[kGLMVertexProgram].m_dirtySlotCount )	// optimize this later after the float param pushes are proven out
 		{
 			GLint vconstBool0Loc = m_pBoundPair->m_locVertexBool0;
@@ -682,7 +682,7 @@ FORCEINLINE void GLMContext::FlushDrawStates( uint nStartIndex, uint nEndIndex, 
 			int nBufOffset = pDeclElem->m_gldecl.m_offset + pStream->m_offset;
 			Assert( nBufOffset >= 0 );
 			Assert( nBufOffset < (int)pBuf->m_nSize );
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 			SetBufAndVertexAttribPointer( nIndex, pBuf->m_nHandle, 
 				pStream->m_stride, pDeclElem->m_gldecl.m_datatype, pDeclElem->m_gldecl.m_normalized, pDeclElem->m_gldecl.m_nCompCount, 
 				reinterpret_cast< const GLvoid * >( reinterpret_cast< int >( pBuf->m_pPseudoBuf ) + nBufOffset ), 

@@ -43,11 +43,7 @@ class hk_Ragdoll_Constraint : public hk_Constraint
 			return 3;
 		}
 
-#ifdef BYTEMATCH_RETAIL
 		inline const hk_Transform &get_transform(int x) const
-#else
-		inline hk_Transform get_transform(int x) const
-#endif
 		{
 			return m_transform_os_ks[x];
 		}
@@ -69,11 +65,7 @@ class hk_Ragdoll_Constraint : public hk_Constraint
 		hk_real m_strength;
 		hk_real m_tau;
 		unsigned char              m_axisMap[3];
-#ifdef BYTEMATCH_RETAIL
 		hk_uchar m_constrainTranslation;
-#else
-		bool m_constrainTranslation;
-#endif
 
 };
 

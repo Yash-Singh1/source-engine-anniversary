@@ -663,10 +663,6 @@ bool CBaseServer::ValidInfoChallenge( netadr_t & adr, const char *nugget )
 
 bool CBaseServer::ProcessConnectionlessPacket(netpacket_t * packet)
 {
-#ifndef BYTEMATCH_RETAIL
-	master->ProcessConnectionlessPacket( packet );
-#endif
-#line 667
 
 	bf_read msg = packet->message;	// handy shortcut 
 
@@ -724,12 +720,7 @@ bool CBaseServer::ProcessConnectionlessPacket(netpacket_t * packet)
 				// We can use this to detect if they are running out of P4, and if so, don't do any version
 				// checking.
 				const char *pszVersionInP4 = "2000";
-#ifdef BYTEMATCH_RETAIL
 				const char *pszVersionString = gpszVersionString;
-#else
-				const char *pszVersionString = GetSteamInfIDVersionInfo().szVersionString;
-#endif
-#line 725
 				if ( V_strcmp( pszVersionString, pszVersionInP4 ) && V_strcmp( productVersion, pszVersionInP4 ) )
 				{
 					int nVersionCheck = Q_strncmp( pszVersionString, productVersion, V_strlen( pszVersionString ) );
@@ -751,7 +742,6 @@ bool CBaseServer::ProcessConnectionlessPacket(netpacket_t * packet)
 //					break;
 // 				}
 
-#ifdef BYTEMATCH_RETAIL
 				if ( authProtocol == PROTOCOL_STEAM )
 				{
 					int keyLen = msg.ReadShort();
@@ -765,8 +755,6 @@ bool CBaseServer::ProcessConnectionlessPacket(netpacket_t * packet)
 					ConnectClient( packet->from, protocol, challengeNr, clientChallenge, authProtocol, name, password, cdkey, keyLen );	// cd key is actually a raw encrypted key	
 				}
 				else
-#endif
-#line 759
 				{
 					msg.ReadString( cdkey, sizeof(cdkey) );
 					ConnectClient( packet->from, protocol, challengeNr, clientChallenge, authProtocol, name, password, cdkey, strlen(cdkey) );
@@ -895,12 +883,7 @@ bool CBaseServer::GetPlayerInfo( int nClientIndex, player_info_t *pinfo )
 	if ( !pinfo )
 		return false;
 
-#ifdef BYTEMATCH_RETAIL
 	if ( nClientIndex < 0 || nClientIndex >= GetUserInfoTable()->GetNumStrings() )
-#else
-	if ( nClientIndex < 0 || !GetUserInfoTable() || nClientIndex >= GetUserInfoTable()->GetNumStrings() )
-#endif
-#line 888
 	{
 		Q_memset( pinfo, 0, sizeof( player_info_t ) );
 		return false;
@@ -1117,12 +1100,7 @@ void CBaseServer::CalculateCPUUsage( void )
 		return;
 	}
 
-#ifndef BYTEMATCH_RETAIL
-	tmZone( TELEMETRY_LEVEL0, TMZF_NONE, "%s", __FUNCTION__ );
-#endif
-#line 1105
 
-#ifdef BYTEMATCH_RETAIL
 	if ( m_fStartTime == 0 )
 	// record when we started
 	{
@@ -1130,18 +1108,6 @@ void CBaseServer::CalculateCPUUsage( void )
 	}
 
 	if( Sys_FloatTime() > m_fLastCPUCheckTime + 1 )
-#else
-	float curtime = Sys_FloatTime();
-
-	if ( m_fStartTime == 0 )
-	// record when we started
-	{
-		m_fStartTime = curtime;
-	}
-
-	if( curtime > m_fLastCPUCheckTime + 1 )
-#endif
-#line 1115
 	// only do this every 1 second
 	{
 #if defined ( _WIN32 ) 
@@ -1173,12 +1139,7 @@ void CBaseServer::CalculateCPUUsage( void )
 		m_fCPUPercent = (double)(totalTime-lastTotalTime)/(double)(now-lastNow);
 		
 		// now save this away for next time
-#ifdef BYTEMATCH_RETAIL
 		if ( Sys_FloatTime() > lastAvg+5 ) 
-#else
-		if ( curtime > lastAvg+5 ) 
-#endif
-#line 1149
 		// only do it every 5 seconds, so we keep a moving average
 		{
 			memcpy(&lastNow,&nowTime,sizeof(__int64));
@@ -1212,12 +1173,7 @@ void CBaseServer::CalculateCPUUsage( void )
 #else
 #error
 #endif
-#ifdef BYTEMATCH_RETAIL
 		m_fLastCPUCheckTime = Sys_FloatTime();
-#else
-		m_fLastCPUCheckTime = curtime; 
-#endif
-#line 1181
 	}
 }
 
@@ -1279,7 +1235,6 @@ for a few seconds to make sure any final reliable message gets resent
 if necessary
 ==================
 */
-#line 1300
 void CBaseServer::CheckTimeouts (void)
 {
 	VPROF_BUDGET( "CBaseServer::CheckTimeouts", VPROF_BUDGETGROUP_OTHER_NETWORKING );
@@ -1444,22 +1399,12 @@ bool CBaseServer::CheckProtocol( netadr_t &adr, int nProtocol, int clientChallen
 		// Client is newer than server
 		if ( nProtocol > PROTOCOL_VERSION )
 		{
-#ifdef BYTEMATCH_RETAIL
 			RejectConnection( adr, clientChallenge, "#GameUI_ServerRejectOldProtocol" );
-#else
-			RejectConnection( adr, clientChallenge, "#GameUI_ServerRejectOldVersion" );
-#endif
-#line 1465
 		}
 		else
 		// Server is newer than client
 		{
-#ifdef BYTEMATCH_RETAIL
 			RejectConnection( adr, clientChallenge, "#GameUI_ServerRejectNewProtocol" );
-#else
-			RejectConnection( adr, clientChallenge, "#GameUI_ServerRejectNewVersion" );
-#endif
-#line 1470
 		}
 		return false;
 	}
@@ -1487,14 +1432,11 @@ bool CBaseServer::CheckChallengeType( CBaseClient * client, int nNewUserID, neta
 		return false;
 	}
 
-#ifdef BYTEMATCH_RETAIL
 	if ( ( nAuthProtocol == PROTOCOL_HASHEDCDKEY ) && (Q_strlen( pchLogonCookie ) <= 0 ||  Q_strlen(pchLogonCookie) != 32 ) )
 	{
 		RejectConnection( adr, clientChallenge, "#GameUI_ServerRejectInvalidCertLen" );
 		return false;
 	}
-#endif
-#line 1504
 
 	Assert( !IsReplay() );
 
@@ -1526,28 +1468,22 @@ bool CBaseServer::CheckChallengeType( CBaseClient * client, int nNewUserID, neta
 		client->SetSteamID( CSteamID() ); // set an invalid SteamID
 
 		// Convert raw certificate back into data
-#ifdef BYTEMATCH_RETAIL
 		if ( cbCookie <= 0 || cbCookie >= STEAM_KEYSIZE )
 		{
 			RejectConnection( adr, clientChallenge, "#GameUI_ServerRejectInvalidSteamCertLen" );
 			return false;
 		}
-#endif
-#line 1540
 		netadr_t checkAdr = adr;
 		if ( adr.GetType() == NA_LOOPBACK || adr.IsLocalhost() )
 		{
 			checkAdr.SetIP( net_local_adr.GetIPHostByteOrder() );
 		}
-#ifdef BYTEMATCH_RETAIL
 		if ( !Steam3Server().NotifyClientConnect( client, nNewUserID, checkAdr, pchLogonCookie, cbCookie ) 
 			&& !Steam3Server().BLanOnly() ) // the userID isn't alloc'd yet so we need to fill it in manually
 		{
 			RejectConnection( adr, clientChallenge, "#GameUI_ServerRejectSteam" );
 			return false;
 		}
-#endif
-#line 1553
 
 		//
 		// Any rejections below this must call SendUserDisconnect
@@ -1859,7 +1795,6 @@ void CBaseServer::CheckMasterServerRequestRestart()
 }
 
 
-#line 1861
 void CBaseServer::UpdateMasterServer()
 {
 	VPROF_BUDGET( "CBaseServer::UpdateMasterServer", VPROF_BUDGETGROUP_OTHER_NETWORKING );
@@ -1986,11 +1921,6 @@ void CBaseServer::RunFrame( void )
 
 	NET_ProcessSocket( m_Socket, this );	
 
-#if defined( LINUX ) && !defined( BYTEMATCH_RETAIL )
-	// Process the linux sv lan port if it's open.
-	if ( NET_GetUDPPort( NS_SVLAN ) )
-		NET_ProcessSocket( NS_SVLAN, this );
-#endif
 
 	CheckTimeouts();	// drop clients that timeed out
 
@@ -2076,7 +2006,6 @@ CBaseClient * CBaseServer::GetFreeClient( netadr_t &adr )
 	return freeclient;
 }
 
-#line 2072
 void CBaseServer::SendClientMessages ( bool bSendSnapshots )
 {
 	VPROF_BUDGET( "SendClientMessages", VPROF_BUDGETGROUP_OTHER_NETWORKING );

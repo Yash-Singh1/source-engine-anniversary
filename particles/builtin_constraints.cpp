@@ -192,11 +192,7 @@ bool C_OP_ConstrainDistanceToPath::EnforceConstraint( int nStartBlock,
 									 &StartPnt, &MidP, &EndPnt );
 
 	fltx4 CurTime = ReplicateX4( pParticles->m_flCurTime );
-#ifdef BYTEMATCH_RETAIL
 	fltx4 TimeScale= ReplicateX4( 1.0/(max(0.001,  m_flTravelTime ) ) );
-#else
-	fltx4 TimeScale= ReplicateX4( 1.0/(max(0.001f,  m_flTravelTime ) ) );
-#endif
 
 	// calculate radius spline
 	bool bConstantRadius = true;
@@ -663,11 +659,7 @@ class C_OP_WorldTraceConstraint : public CParticleOperatorInstance
 
 	bool m_bKillonContact;
 
-#ifdef BYTEMATCH_RETAIL
 	virtual bool IsFinalConstaint( void ) const
-#else
-	virtual bool IsFinalConstraint( void ) const
-#endif
 	{
 		return ( m_flBounceAmount != 0. ) || ( m_flSlideAmount != 0. );
 	}

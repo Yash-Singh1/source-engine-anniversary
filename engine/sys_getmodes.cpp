@@ -106,22 +106,14 @@ public:
     virtual vmode_t     *GetMode( int num );
     virtual int         GetModeCount( void );
     virtual bool        IsWindowedMode( void ) const;
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
     virtual bool        NoWindowBorder( void ) const;
-#endif
-#line 110
     virtual void        UpdateWindowPosition( void );
     virtual void        RestoreVideo( void );
     virtual void        ReleaseVideo( void );
     virtual void        DrawNullBackground( void *hdc, int w, int h );
     virtual void        InvalidateWindow();
     virtual void        DrawStartupGraphic();
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
     virtual bool        CreateGameWindow( int nWidth, int nHeight, bool bWindowed, bool bNoWindowBorder );
-#else
-    virtual bool        CreateGameWindow( int nWidth, int nHeight, bool bWindowed );
-#endif
-#line 117
     virtual int         GetModeWidth( void ) const;
     virtual int         GetModeHeight( void ) const;
 	virtual int			GetModeStereoWidth() const;
@@ -139,14 +131,8 @@ public:
 protected:
     bool                GetInitialized( ) const;
     void                SetInitialized( bool init );
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
     void                AdjustWindow( int nWidth, int nHeight, int nBPP, bool bWindowed, bool bNoWindowBorder );
     void                ResetCurrentModeForNewResolution( int width, int height, bool bWindowed, bool bNoWindowBorder );
-#else
-    void                AdjustWindow( int nWidth, int nHeight, int nBPP, bool bWindowed );
-    void                ResetCurrentModeForNewResolution( int width, int height, bool bWindowed );
-#endif
-#line 136
     int                 GetModeBPP( ) const { return 32; }
     void                DrawStartupVideo();
     void                ComputeStartupGraphicName( char *pBuf, int nBufLen );
@@ -226,10 +212,7 @@ protected:
 	int					m_nRenderHeight;
 #endif
     bool                m_bWindowed;
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
     bool                m_bNoWindowBorder;
-#endif
-#line 216
     bool                m_bSetModeOnce;
 	bool				m_bVROverride;
 
@@ -318,13 +301,10 @@ bool CVideoMode_Common::IsWindowedMode( void ) const
     return m_bWindowed;
 }
 
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
 bool CVideoMode_Common::NoWindowBorder( void ) const
 {
     return m_bNoWindowBorder;
 }
-#endif
-#line 308
 
 
 //-----------------------------------------------------------------------------
@@ -541,12 +521,7 @@ int CVideoMode_Common::FindVideoMode( int nDesiredWidth, int nDesiredHeight, boo
 //-----------------------------------------------------------------------------
 // Choose the actual video mode based on the available modes
 //-----------------------------------------------------------------------------
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
 void CVideoMode_Common::ResetCurrentModeForNewResolution( int nWidth, int nHeight, bool bWindowed, bool bNoWindowBorder )
-#else
-void CVideoMode_Common::ResetCurrentModeForNewResolution( int nWidth, int nHeight, bool bWindowed )
-#endif
-#line 525
 {
     // Fill in vid structure for the mode
     int nGameMode = FindVideoMode( nWidth, nHeight, bWindowed );
@@ -554,10 +529,7 @@ void CVideoMode_Common::ResetCurrentModeForNewResolution( int nWidth, int nHeigh
 
 	// default to non-VR values
 	m_bWindowed = bWindowed;
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
 	m_bNoWindowBorder = bNoWindowBorder;
-#endif
-#line 533
 	m_nModeWidth = pMode->width;
 	m_nModeHeight = pMode->height;
 	m_nUIWidth = pMode->width;
@@ -618,12 +590,7 @@ void CVideoMode_Common::ResetCurrentModeForNewResolution( int nWidth, int nHeigh
 //-----------------------------------------------------------------------------
 // Creates the game window, plays the startup movie
 //-----------------------------------------------------------------------------
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
 bool CVideoMode_Common::CreateGameWindow( int nWidth, int nHeight, bool bWindowed, bool bNoWindowBorder )
-#else
-bool CVideoMode_Common::CreateGameWindow( int nWidth, int nHeight, bool bWindowed )
-#endif
-#line 594
 {
     COM_TimestampedLog( "CVideoMode_Common::Init  CreateGameWindow" );
 
@@ -665,12 +632,7 @@ bool CVideoMode_Common::CreateGameWindow( int nWidth, int nHeight, bool bWindowe
     {
         // Fill in vid structure for the mode.
         // Note: ModeWidth/Height may *not* match requested nWidth/nHeight
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
         ResetCurrentModeForNewResolution( nWidth, nHeight, bWindowed, bNoWindowBorder );
-#else
-        ResetCurrentModeForNewResolution( nWidth, nHeight, bWindowed );
-#endif
-#line 636
 
 		COM_TimestampedLog( "CreateGameWindow - Start" );
         // When running in stand-alone mode, create your own window 
@@ -679,34 +641,13 @@ bool CVideoMode_Common::CreateGameWindow( int nWidth, int nHeight, bool bWindowe
 		COM_TimestampedLog( "CreateGameWindow - Finish" );
 
         // Re-size and re-center the window
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
         AdjustWindow( GetModeWidth(), GetModeHeight(), GetModeBPP(), IsWindowedMode(), NoWindowBorder() );
-#else
-        AdjustWindow( GetModeWidth(), GetModeHeight(), GetModeBPP(), IsWindowedMode() );
-#endif
-#line 645
 
 		COM_TimestampedLog( "SetMode - Start" );
         // Set the mode and let the materialsystem take over
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
         if ( !SetMode( GetModeWidth(), GetModeHeight(), IsWindowedMode(), NoWindowBorder() ) )
-#else
-        if ( !SetMode( GetModeWidth(), GetModeHeight(), IsWindowedMode() ) )
-#endif
-#line 649
             return false;
 
-#if defined( USE_SDL ) && 0
-		static ConVarRef mat_viewportscale( "mat_viewportscale" );
-
-		if ( !bWindowed )
-		{
-			m_nRenderWidth = nWidth;
-			m_nRenderHeight = nHeight;
-
-			mat_viewportscale.SetValue(  ( float )nWidth / ( float )GetModeWidth() );
-		}
-#endif
 
 		COM_TimestampedLog( "SetMode - Finish" );
 
@@ -746,16 +687,10 @@ IVTFTexture *CVideoMode_Common::LoadVTF( CUtlBuffer &temp, const char *szFileNam
 //-----------------------------------------------------------------------------
 void CVideoMode_Common::ComputeStartupGraphicName( char *pBuf, int nBufLen )
 {
-#ifdef BYTEMATCH_RETAIL
     char szBackgroundName[MAX_PATH];
-#else
-    char szBackgroundName[_MAX_PATH];
-#endif
-#line 702
     CL_GetBackgroundLevelName( szBackgroundName, sizeof(szBackgroundName), false );
 
     float aspectRatio = (float)GetModeStereoWidth() / GetModeStereoHeight();
-#ifdef BYTEMATCH_RETAIL
     char szStartupGraphic[MAX_PATH];
     if ( aspectRatio >= 1.6f )
     {
@@ -767,18 +702,6 @@ void CVideoMode_Common::ComputeStartupGraphicName( char *pBuf, int nBufLen )
         Q_snprintf( szStartupGraphic, sizeof( szStartupGraphic ), "materials/console/%s.vtf", szBackgroundName );
     }
     Q_snprintf( pBuf, nBufLen, "%s", szStartupGraphic );
-#else
-    if ( aspectRatio >= 1.6f )
-    {
-        // use the widescreen version
-        Q_snprintf( pBuf, nBufLen, "materials/console/%s_widescreen.vtf", szBackgroundName );
-    }
-    else
-    {
-        Q_snprintf( pBuf, nBufLen, "materials/console/%s.vtf", szBackgroundName );
-    }
-#endif
-#line 716
 
     if ( !g_pFileSystem->FileExists( pBuf, "GAME" ) )
     {
@@ -894,25 +817,12 @@ void CVideoMode_Common::SetupStartupGraphic()
     }
 
     // loading.vtf
-#ifdef BYTEMATCH_RETAIL
     const char* loading = IsSteamDeck() ? "materials/gamepadui/game_logo.vtf" : "materials/console/startup_loading.vtf";
 	buf.Clear();	// added this Clear() because we saw cases where LoadVTF was not emptying the buf fully in the above section
-#else
-	buf.Clear();	// added this Clear() because we saw cases where LoadVTF was not emptying the buf fully in the above section
-    const char* loading = "materials/console/startup_loading.vtf";
-    if ( IsSteamDeck() )
-        loading = "materials/gamepadui/game_logo.vtf";
-#endif
-#line 833
     m_pLoadingTexture = LoadVTF( buf, loading );
     if ( !m_pLoadingTexture )
     {
-#ifdef BYTEMATCH_RETAIL
         Error( "Can't find background image %s\n", loading );
-#else
-        Error( "Can't find background image '%s'\n", loading );
-#endif
-#line 837
         return;
     }
 }
@@ -965,18 +875,12 @@ void CVideoMode_Common::DrawStartupGraphic()
 	}
 	
     // Allocate a white material
-#ifdef BYTEMATCH_RETAIL
     // skip "materials/"
     const char *pszBaseTexture = pStartupGraphicName;
     if ( Q_strlen( pStartupGraphicName ) > 10 )
         pszBaseTexture = pStartupGraphicName + 10;
     KeyValues *pVMTKeyValues = new KeyValues( "UnlitGeneric" );
     pVMTKeyValues->SetString( "$basetexture", pszBaseTexture );
-#else
-    KeyValues *pVMTKeyValues = new KeyValues( "UnlitGeneric" );
-    pVMTKeyValues->SetString( "$basetexture", pStartupGraphicName + 10 );
-#endif
-#line 893
     pVMTKeyValues->SetInt( "$ignorez", 1 );
     pVMTKeyValues->SetInt( "$nofog", 1 );
     pVMTKeyValues->SetInt( "$no_fullbright", 1 );
@@ -984,7 +888,6 @@ void CVideoMode_Common::DrawStartupGraphic()
     IMaterial *pMaterial = g_pMaterialSystem->CreateMaterial( "__background", pVMTKeyValues );
 
     const char* loading = IsSteamDeck() ? "gamepadui/game_logo.vtf" : "console/startup_loading.vtf";
-#line 903
 
     pVMTKeyValues = new KeyValues( "UnlitGeneric" );
     pVMTKeyValues->SetString( "$basetexture", loading );
@@ -1025,16 +928,7 @@ void CVideoMode_Common::DrawStartupGraphic()
 				slide = 0;
 				
 				DrawScreenSpaceRectangle( pMaterial, 0, 0+slide, w, h-50, 0, 0, tw-1, th-1, tw, th, NULL,1,1,depth );
-#ifdef BYTEMATCH_RETAIL
                 DrawScreenSpaceRectangle( pLoadingMaterial, w-lw, h-lh+slide/2, lw, lh, 0, 0, lw-1, lh-1, lw, lh, NULL,1,1,depth-0.1 );
-#else
-                if ( !IsSteamDeck() )
-                    DrawScreenSpaceRectangle( pLoadingMaterial, w-lw, h-lh+slide/2, lw, lh, 0, 0, lw-1, lh-1, lw, lh, NULL,1,1,depth-0.1 );
-                else
-                    // TODO: Steam Deck
-                    DrawScreenSpaceRectangle( pLoadingMaterial, w-lw, h-lh+slide/2, lw, lh, 0, 0, lw-1, lh-1, lw, lh, NULL,1,1,depth-0.1 );
-#endif
-#line 943
 			}
 
 			if(0)
@@ -1071,12 +965,9 @@ void CVideoMode_Common::DrawStartupGraphic()
 		pRenderContext->DepthRange( 0, 1 );
 		pRenderContext->SetToneMappingScaleLinear( Vector(1,1,1) );
 		
-#ifdef BYTEMATCH_RETAIL
 		// Steam Deck: game logo in the top right corner, scaled with the screen height
 		float flLogoSize = ( (float)videomode->GetModeStereoHeight() / 480.0 ) * 56.0;
 		float flLogoMargin = ( (float)videomode->GetModeStereoHeight() / 480.0 ) * 12.0;
-#endif
-#line 982
 		float depth = 0.5f;
 
 		// Make sure we clear both front & back buffer.
@@ -1085,15 +976,10 @@ void CVideoMode_Common::DrawStartupGraphic()
 			pRenderContext->ClearColor3ub( 0, 0, 0 );
 			pRenderContext->ClearBuffers( true, true, true );
 			DrawScreenSpaceRectangle( pMaterial, 0, 0, w, h, 0, 0, tw-1, th-1, tw, th, NULL,1,1,depth );
-#ifdef BYTEMATCH_RETAIL
 			if ( IsSteamDeck() )
 				DrawScreenSpaceRectangle( pLoadingMaterial, w - flLogoMargin - flLogoSize, flLogoMargin, flLogoSize, flLogoSize, 0, 0, lw-1, lh-1, lw, lh, NULL,1,1,depth );
 			else
 				DrawScreenSpaceRectangle( pLoadingMaterial, w-lw, h-lh, lw, lh, 0, 0, lw-1, lh-1, lw, lh, NULL,1,1,depth );
-#else
-			DrawScreenSpaceRectangle( pLoadingMaterial, w-lw, h-lh, lw, lh, 0, 0, lw-1, lh-1, lw, lh, NULL,1,1,depth );
-#endif
-#line 994
 			g_pMaterialSystem->SwapBuffers();
 		}
 	}
@@ -1476,12 +1362,7 @@ int CVideoMode_Common::GetRefreshRateForMode( const vmode_t *pMode )
 // Input  : *mode - 
 // Output : Returns true on success, false on failure.
 //-----------------------------------------------------------------------------
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
 void CVideoMode_Common::AdjustWindow( int nWidth, int nHeight, int nBPP, bool bWindowed, bool bNoWindowBorder )
-#else
-void CVideoMode_Common::AdjustWindow( int nWidth, int nHeight, int nBPP, bool bWindowed )
-#endif
-#line 1377
 {
 	if ( g_bTextMode )
 		return;
@@ -1505,12 +1386,7 @@ void CVideoMode_Common::AdjustWindow( int nWidth, int nHeight, int nBPP, bool bW
 	{
 		// Give it a frame (pretty much WS_OVERLAPPEDWINDOW except for we do not modify the
 		// flags corresponding to resizing-frame and maximize-box)
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
 		if( !CommandLine()->FindParm( "-noborder" ) && !m_bVROverride && !bNoWindowBorder )
-#else
-		if( !CommandLine()->FindParm( "-noborder" ) && !m_bVROverride )
-#endif
-#line 1402
 		{
 			style |= WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
 		}
@@ -1580,12 +1456,7 @@ void CVideoMode_Common::AdjustWindow( int nWidth, int nHeight, int nBPP, bool bW
 	if( bWindowed )
 	{
 		SDL_Window* win = (SDL_Window*)g_pLauncherMgr->GetWindowRef();
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
 		if ( m_bVROverride || CommandLine()->FindParm( "-noborder" ) || bNoWindowBorder )
-#else
-		if ( m_bVROverride || CommandLine()->FindParm( "-noborder" ) )
-#endif
-#line 1471
 			SDL_SetWindowBordered( win, SDL_FALSE );
 		else
 			SDL_SetWindowBordered( win, SDL_TRUE );
@@ -2145,7 +2016,7 @@ void CVideoMode_Common::WriteMovieFrame( const MovieInfo_t& info )
 }
 
 #if HAVE_JPEG
-#if defined( BYTEMATCH_RETAIL ) && ( !defined( PLATFORM_64BITS ) || defined( OSX ) )
+#if !defined( PLATFORM_64BITS ) || defined( OSX )
 // retail links only common/imageutils.cpp's copy
 void jpeg_UtlBuffer_dest( j_compress_ptr cinfo, CUtlBuffer *pBuffer );
 #else
@@ -2248,7 +2119,6 @@ GLOBAL(void) jpeg_UtlBuffer_dest (j_compress_ptr cinfo, CUtlBuffer *pBuffer )
     dest->pBuffer                   = pBuffer;
 }
 #endif
-#line 2235
 #endif
 
 bool CVideoMode_Common::TakeSnapshotJPEGToBuffer( CUtlBuffer& buf, int quality )
@@ -2390,12 +2260,7 @@ public:
 #if defined( OSX ) && defined( PLATFORM_64BITS )
     void                RebuildModeList( void );
 #endif
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
     virtual bool        SetMode( int nWidth, int nHeight, bool bWindowed, bool bNoWindowBorder );
-#else
-    virtual bool        SetMode( int nWidth, int nHeight, bool bWindowed );
-#endif
-#line 2267
     virtual void        ReleaseVideo( void );
     virtual void        RestoreVideo( void );
     virtual void        AdjustForModeChange( void );
@@ -2536,17 +2401,11 @@ void CVideoMode_MaterialSystem::Shutdown()
 //-----------------------------------------------------------------------------
 // Sets the video mode
 //-----------------------------------------------------------------------------
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
 bool CVideoMode_MaterialSystem::SetMode( int nWidth, int nHeight, bool bWindowed, bool bNoWindowBorder )
-#else
-bool CVideoMode_MaterialSystem::SetMode( int nWidth, int nHeight, bool bWindowed )
-#endif
-#line 2408
 {
 #if defined( OSX ) && defined( PLATFORM_64BITS )
     RebuildModeList();
 #endif
-#line 2409
     // Necessary for mode selection to work
     int nFoundMode = FindVideoMode( nWidth, nHeight, bWindowed );
     vmode_t *pMode = GetMode( nFoundMode );
@@ -2571,10 +2430,7 @@ bool CVideoMode_MaterialSystem::SetMode( int nWidth, int nHeight, bool bWindowed
 #endif
     
     config.SetFlag( MATSYS_VIDCFG_FLAGS_WINDOWED, bWindowed );
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
     config.SetFlag( MATSYS_VIDCFG_FLAGS_NO_WINDOW_BORDER, bNoWindowBorder );
-#endif
-#line 2434
 
 #if defined( _X360 )
     XVIDEO_MODE videoMode;
@@ -2631,22 +2487,13 @@ void CVideoMode_MaterialSystem::AdjustForModeChange( void )
     int nNewWidth = g_pMaterialSystemConfig->m_VideoMode.m_Width;
     int nNewHeight = g_pMaterialSystemConfig->m_VideoMode.m_Height;
     bool bWindowed = g_pMaterialSystemConfig->Windowed();
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
     bool bNoWindowBorder = ( g_pMaterialSystemConfig->m_Flags & MATSYS_VIDCFG_FLAGS_NO_WINDOW_BORDER ) != 0;
-#endif
-#line 2491
 
     // reset the window size
     CMatRenderContextPtr pRenderContext( materials );
 
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
     ResetCurrentModeForNewResolution( nNewWidth, nNewHeight, bWindowed, bNoWindowBorder );
     AdjustWindow( GetModeWidth(), GetModeHeight(), GetModeBPP(), IsWindowedMode(), NoWindowBorder() );
-#else
-    ResetCurrentModeForNewResolution( nNewWidth, nNewHeight, bWindowed );
-    AdjustWindow( GetModeWidth(), GetModeHeight(), GetModeBPP(), IsWindowedMode() );
-#endif
-#line 2497
     MarkClientViewRectDirty();
     pRenderContext->Viewport( 0, 0, GetModeStereoWidth(), GetModeStereoHeight() );
 
@@ -2680,10 +2527,7 @@ void CVideoMode_MaterialSystem::SetGameWindow( void *hWnd )
     m_bWindowed = true;
     m_nModeWidth = mode.m_Width;
     m_nModeHeight = mode.m_Height;
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
     m_bNoWindowBorder = false;
-#endif
-#line 2531
 
     materials->SetView( game->GetMainDeviceWindow() );
 }
@@ -2720,12 +2564,7 @@ void CVideoMode_MaterialSystem::RestoreVideo( void )
 #else
 	ShowWindow( (HWND)game->GetMainWindow(), SW_SHOWNORMAL );
 #endif
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
     AdjustWindow( GetModeWidth(), GetModeHeight(), GetModeBPP(), IsWindowedMode(), NoWindowBorder() );
-#else
-    AdjustWindow( GetModeWidth(), GetModeHeight(), GetModeBPP(), IsWindowedMode() );
-#endif
-#line 2568
 }
 
 

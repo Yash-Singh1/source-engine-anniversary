@@ -388,12 +388,7 @@ BEGIN_VS_SHADER( Sprite_DX9,
 					{
 						DECLARE_DYNAMIC_PIXEL_SHADER( sprite_ps20b );
 						SET_DYNAMIC_PIXEL_SHADER_COMBO( HDRENABLED,  IsHDREnabled() );
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_SHADER_COMBOS_2024 )
 						SET_DYNAMIC_PIXEL_SHADER_COMBO( PIXELFOGTYPE, pShaderAPI->GetPixelFogCombo1( true ) );
-#else
-						SET_DYNAMIC_PIXEL_SHADER_COMBO( PIXELFOGTYPE, pShaderAPI->GetPixelFogCombo() );
-#endif
-#line 392
 						SET_DYNAMIC_PIXEL_SHADER( sprite_ps20b );
 					}
 					else

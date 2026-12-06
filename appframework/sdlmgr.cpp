@@ -528,9 +528,7 @@ InitReturnVal_t CSDLMgr::Init()
 			Error( "SDL_Init(SDL_INIT_VIDEO) failed: %s", SDL_GetError() );
 
 #if defined( DX_TO_GL_ABSTRACTION )
-#ifdef BYTEMATCH_RETAIL
 		if ( GetCommandLineRenderBackend() == RENDER_BACKEND_TOGL )
-#endif
 		{
 		if ( CommandLine()->FindParm( "-gl_debug" ) )
 		{
@@ -545,7 +543,6 @@ InitReturnVal_t CSDLMgr::Init()
 			Error( "SDL_GL_LoadLibrary(NULL) failed: %s", SDL_GetError() );
 		}
 #endif
-#line 536
 	}
 
 	fprintf(stderr, "SDL video target is '%s'\n", SDL_GetCurrentVideoDriver());
@@ -693,11 +690,7 @@ InitReturnVal_t CSDLMgr::Init()
 	//  GL entry points, but the game hasn't made a window yet. So it's time
 	//  to make a window! We make a 640x480 one here, and later, when asked
 	//  to really actually make a window, we just resize the one we built here.
-#ifdef BYTEMATCH_RETAIL
 	if ( !CreateHiddenGameWindow( "", 640, 480 ) )
-#else
-	if ( !CreateHiddenGameWindow( "", 1280, 720 ) )
-#endif
 		Error( "CreateGameWindow failed" );
 
 	SDL_HideWindow( m_Window );
@@ -730,25 +723,13 @@ void *CSDLMgr::QueryInterface( const char *pInterfaceName )
 void DisplaySync_WaitForVBlank( SDL_Window *pWindow, int nInterval );
 void DisplaySync_Shutdown();
 #endif
-#line 716
 void CSDLMgr::Shutdown()
 {
 	SDLAPP_FUNC;
 
-#ifndef BYTEMATCH_RETAIL
-	if (gGL && m_readFBO)
-#ifdef TOGLES
-		gGL->glDeleteFramebuffers(1, &m_readFBO);
-#else
-		gGL->glDeleteFramebuffersEXT(1, &m_readFBO);
-#endif
-	m_readFBO = 0;
-#endif
-#line 727
 #if defined( OSX ) && defined( PLATFORM_64BITS )
 	DisplaySync_Shutdown();
 #endif
-#line 727
 
 	if ( m_Window )
 	{
@@ -839,16 +820,13 @@ bool CSDLMgr::CreateHiddenGameWindow( const char *pTitle, int width, int height 
 
 #if defined( DX_TO_GL_ABSTRACTION )
 	// Set up GL context...
-#ifdef BYTEMATCH_RETAIL
 	if ( GetCommandLineRenderBackend() == RENDER_BACKEND_TOGL )
-#endif
 	{
 	const int *attrib = m_pixelFormatAttribs;
 	for (int i = 0; i < m_pixelFormatAttribCount; i++, attrib += 2)
 		SDL_GL_SetAttribute((SDL_GLattr) attrib[0], attrib[1]);
 	}
 #endif
-#line 821
 
 	// no window yet? Create one now!
 	m_nWindowRefCount = 1;
@@ -857,16 +835,11 @@ bool CSDLMgr::CreateHiddenGameWindow( const char *pTitle, int width, int height 
 	int y = SDL_WINDOWPOS_CENTERED;
 	int flags = SDL_WINDOW_HIDDEN;
 #if defined( DX_TO_GL_ABSTRACTION )
-#ifdef BYTEMATCH_RETAIL
 	if ( GetCommandLineRenderBackend() == RENDER_BACKEND_TOGL )
 		flags |= SDL_WINDOW_OPENGL;
 	else if ( GetCommandLineRenderBackend() == RENDER_BACKEND_VULKAN )
 		flags |= SDL_WINDOW_VULKAN;
-#else
-	flags |= SDL_WINDOW_OPENGL;
 #endif
-#endif
-#line 831
 	m_Window = SDL_CreateWindow( pTitle, x, y, width, height, flags );
 
 	if (m_Window == NULL)
@@ -881,21 +854,8 @@ bool CSDLMgr::CreateHiddenGameWindow( const char *pTitle, int width, int height 
 	//- enforce minimum system requirements for multiplayer branch (CSS / DOD / TF2) : no GMA950, X3100, or NV G7x.
 	if (!CommandLine()->FindParm("-glmnosystemcheck"))	// escape hatch
 	{
-#ifndef BYTEMATCH_RETAIL
-		if ( rendererInfo.m_osComboVersion < 0x0A0607 )
-		{
-			Error( "This game requires OS X version 10.6.7 or higher" );
-			exit(1);
-		}
-#endif
-#line 850
 		// forbidden chipsets
-#ifdef BYTEMATCH_RETAIL
 		if ( rendererInfo.m_intel95x || rendererInfo.m_intel3100 || rendererInfo.m_nvG7x )
-#else
-		if ( rendererInfo.m_atiR5xx || rendererInfo.m_intel95x || rendererInfo.m_intel3100 || rendererInfo.m_nvG7x )
-#endif
-#line 852
 		{
 			Error( "This game does not support this type of graphics processor" );
 			exit(1);
@@ -904,11 +864,8 @@ bool CSDLMgr::CreateHiddenGameWindow( const char *pTitle, int width, int height 
 #endif
 
 #if defined( DX_TO_GL_ABSTRACTION )
-#ifdef BYTEMATCH_RETAIL
 	if ( GetCommandLineRenderBackend() == RENDER_BACKEND_TOGL )
 	{
-#endif
-#line 860
 	m_GLContext = SDL_GL_CreateContext(m_Window);
 	if (m_GLContext == NULL)
 		Error( "Failed to create GL context: %s", SDL_GetError() );
@@ -931,18 +888,14 @@ bool CSDLMgr::CreateHiddenGameWindow( const char *pTitle, int width, int height 
 	static CDynamicFunctionOpenGL< true, const GLubyte *( APIENTRY *)(GLenum name), const GLubyte * > glGetString("glGetString");
 	static CDynamicFunctionOpenGL< true, GLvoid ( APIENTRY *)(GLenum pname, GLint *params), GLvoid > glGetIntegerv("glGetIntegerv");
 
-#if defined( DBGFLAG_ASSERT ) || defined( BYTEMATCH_RETAIL )
 	const char *pszString = ( const char * )glGetString(GL_VENDOR);
 	pszString = ( const char * )glGetString(GL_RENDERER);
 	pszString = ( const char * )glGetString(GL_VERSION);
 	pszString = ( const char * )glGetString(GL_EXTENSIONS);
-#ifdef BYTEMATCH_RETAIL
 	GLint nCurrentProfile = 0;
 	glGetIntegerv( GL_CONTEXT_PROFILE_MASK, &nCurrentProfile );
 	if ( !( nCurrentProfile & GL_CONTEXT_COMPATIBILITY_PROFILE_BIT ) )
 		Warning( "SDL failed to create GL compatibility profile (whichProfile=%x!\n", nCurrentProfile );
-#endif
-#line 887
 
 	// If we specified -gl_debug, make sure the extension string is present now.
 	if ( CommandLine()->FindParm( "-gl_debug" ) )
@@ -951,7 +904,6 @@ bool CSDLMgr::CreateHiddenGameWindow( const char *pTitle, int width, int height 
 		Assert( V_strstr(pszString, "GL_ARB_debug_output") );
 #endif
 	}
-#endif // DBGFLAG_ASSERT
 
 	gGL = GetOpenGLEntryPoints(VoidFnPtrLookup_GlMgr);
 
@@ -992,10 +944,7 @@ bool CSDLMgr::CreateHiddenGameWindow( const char *pTitle, int width, int height 
 	SDL_GL_SwapWindow(m_Window);
 	gGL->glClear(GL_COLOR_BUFFER_BIT);
 	SDL_GL_SwapWindow(m_Window);
-#ifdef BYTEMATCH_RETAIL
 	}
-#endif
-#line 936
 #endif // DX_TO_GL_ABSTRACTION
 
 	m_WindowWidth = width;
@@ -1367,7 +1316,6 @@ void CSDLMgr::ShowPixels( CShowPixelsParams *params )
 			// SDL's vsync stays on the display the GL context was created on; DisplaySync paces on the window's display.
 			SDL_GL_SetSwapInterval( 0 );
 #endif
-#line 1249
 		}
 
 		m_lastKnownSwapInterval = swapInterval;
@@ -1569,7 +1517,6 @@ void CSDLMgr::ShowPixels( CShowPixelsParams *params )
 		DisplaySync_WaitForVBlank( m_Window, m_lastKnownSwapInterval );
 	}
 #endif
-#line 1444
 	SDL_GL_SwapWindow( m_Window );
 
 	m_flPrevGLSwapWindowTime = tm.GetDurationInProgress().GetMillisecondsF();
@@ -1610,10 +1557,8 @@ void CSDLMgr::SetWindowFullScreen( bool bFullScreen, int nWidth, int nHeight )
 
 		mode.format = (Uint32)SDL_PIXELFORMAT_RGBX8888;
 
-#ifdef BYTEMATCH_RETAIL
 		m_flMouseXScale = ( float )nWidth / ( float )mode.w;
 		m_flMouseYScale = ( float )nHeight / ( float )mode.h;
-#endif
 	}
 	else
 	{
@@ -1622,10 +1567,8 @@ void CSDLMgr::SetWindowFullScreen( bool bFullScreen, int nWidth, int nHeight )
 		mode.w = nWidth;
 		mode.h = nHeight;
 		mode.driverdata = 0;
-#ifdef BYTEMATCH_RETAIL
 		m_flMouseXScale = 1.0f;
 		m_flMouseYScale = 1.0f;
-#endif
 	}
 
 	SDL_SetWindowDisplayMode( m_Window, &mode );
@@ -1686,32 +1629,6 @@ void CSDLMgr::SetWindowFullScreen( bool bFullScreen, int nWidth, int nHeight )
 	}
 #endif
 
-#ifndef BYTEMATCH_RETAIL
-	if (bFullScreen)
-	{
-		int drawableW, drawableH;
-		SDL_GL_GetDrawableSize(m_Window, &drawableW, &drawableH);
-
-		if ( drawableW > 0 && drawableH > 0 )
-		{
-			// Use drawable size for accurate mouse scaling, including macOS devices
-			// with camera notch
-			m_flMouseXScale = (float)nWidth / (float)drawableW;
-			m_flMouseYScale = (float)nHeight / (float)drawableH;
-		}
-		else {
-			// Fallback to mode dimensions if drawable size unavailable
-			m_flMouseXScale = (float)nWidth / (float)mode.w;
-			m_flMouseYScale = (float)nHeight / (float)mode.h;
-		}
-	}
-	else 
-	{
-		// Use 1:1 scaling for windowed mode
-		m_flMouseXScale = 1.0f;
-		m_flMouseYScale = 1.0f;
-	}
-#endif
 }
 
 
@@ -1748,15 +1665,12 @@ void CSDLMgr::SizeWindow( int width, int tall )
 	SDL_SetWindowSize( m_Window, width, tall );
 
 #if defined( DX_TO_GL_ABSTRACTION )
-#ifdef BYTEMATCH_RETAIL
 	if ( IsOpenGL() )
-#endif
 	{
 	gGL->glViewport(0, 0, (GLsizei) width, (GLsizei) tall);
 	gGL->glScissor( 0,0, (GLsizei) width, (GLsizei) tall );
 	}
 #endif
-#line 1612
 
 	// If the Window hasn't been shown yet, show it now.
 	if ( !m_WindowShownAndRaised )
@@ -2384,10 +2298,9 @@ void GLMDisplayMode::Dump( int which )
 			   which, m_info.m_modePixelWidth, m_info.m_modePixelHeight, m_info.m_modeRefreshHz ));
 }
 
-#if defined( BYTEMATCH_RETAIL ) && ( !defined( OSX ) || defined( TOGL_OSX ) )
+#if !defined( OSX ) || defined( TOGL_OSX )
 #include "glmdisplaydb_linuxwin.inl"
 #endif
-#line 2225
 GLMDisplayDB *CSDLMgr::GetDisplayDB( void )
 {
 	SDLAPP_FUNC;
@@ -2411,9 +2324,6 @@ GLMDisplayDB *CSDLMgr::GetDisplayDB( void )
 	return m_displayDB;
 }
 
-#if ( !defined( OSX ) || defined( TOGL_OSX ) ) && !defined( BYTEMATCH_RETAIL )
-#include "glmdisplaydb_linuxwin.inl"
-#endif
 
 
 #endif // DX_TO_GL_ABSTRACTION

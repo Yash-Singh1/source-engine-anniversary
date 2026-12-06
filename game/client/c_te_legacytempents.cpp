@@ -2391,9 +2391,7 @@ int CTempEnts::AddVisibleTempEntity( C_LocalTempEntity *pEntity )
 //-----------------------------------------------------------------------------
 void CTempEnts::Update(void)
 {
-#line 2335
 	VPROF_("CTempEnts::Update", 1, VPROF_BUDGETGROUP_CLIENT_SIM, false, BUDGETFLAG_CLIENT);
-#line 2395
 	static int gTempEntFrame = 0;
 	float		frametime;
 
@@ -2670,7 +2668,6 @@ void CTempEnts::MuzzleFlash_Combine_Player( ClientEntityHandle_t hEntity, int at
 //			&angles - 
 //			entityIndex - 
 //-----------------------------------------------------------------------------
-#line 2671
 void CTempEnts::MuzzleFlash_Combine_NPC( ClientEntityHandle_t hEntity, int attachmentIndex )
 {
 	VPROF_BUDGET( "MuzzleFlash_Combine_NPC", VPROF_BUDGETGROUP_PARTICLE_RENDERING );
@@ -2996,7 +2993,6 @@ Vector GetFOVScale_SMG1()
 	return Vector( flFOVOffset, flFOVScale, 0.0f );
 }
 
-#line 3041
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------

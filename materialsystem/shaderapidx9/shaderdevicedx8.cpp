@@ -25,15 +25,14 @@
 #include "recording.h"
 #include "winutils.h"
 #include "tier0/vprof_telemetry.h"
-#if defined( BYTEMATCH_RETAIL ) && defined( USE_SDL )
+#if defined( USE_SDL )
 #include "appframework/ilaunchermgr.h"
 #ifdef PLATFORM_64BITS
 ILauncherMgr *g_pLauncherMgr = NULL;
 #endif
 #endif
-#line 28
 
-#if defined ( DX_TO_GL_ABSTRACTION ) && ( !defined( BYTEMATCH_RETAIL ) || defined( OSX ) )
+#if defined( DX_TO_GL_ABSTRACTION ) && defined( OSX )
 // Placed here so inlines placed in dxabstract.h can access gGL
 COpenGLEntryPoints *gGL = NULL;
 #endif
@@ -99,13 +98,11 @@ IDirect3DDevice *g_pD3DDevice = NULL;
 // so they do not try to specify D3DPOOL_MANAGED, which is unsupported in D3D9Ex
 bool g_ShaderDeviceUsingD3D9Ex = false;
 static ConVar mat_supports_d3d9ex( "mat_supports_d3d9ex", "0", FCVAR_HIDDEN );
-#ifdef BYTEMATCH_RETAIL
 static void OnDisableD3D9ExChanged( IConVar *var, const char *pOldValue, float flOldValue )
 {
 	Warning( "mat_disable_d3d9ex changes will not take effect until application restart\n" );
 }
 static ConVar mat_disable_d3d9ex( "mat_disable_d3d9ex", "0", FCVAR_ARCHIVE, "Disables Windows Aero DirectX extensions (may positively or negatively affect performance depending on video drivers)", OnDisableD3D9ExChanged );
-#endif
 #endif
 
 // hook into mat_forcedynamic from the engine.
@@ -159,16 +156,14 @@ bool CShaderDeviceMgrDx8::Connect( CreateInterfaceFn factory )
 
 #if defined ( DX_TO_GL_ABSTRACTION )
 	gGL = ToGLConnectLibraries( factory );
-#if defined( BYTEMATCH_RETAIL ) && defined( USE_SDL )
+#if defined( USE_SDL )
 	g_pLauncherMgr = (ILauncherMgr *)factory( "SDLMgrInterface001", NULL );
 #endif
 #endif
-#line 149
 
 #if defined(IS_WINDOWS_PC) && defined(SHADERAPIDX9) && !defined(RECORDING) && !defined( DX_TO_GL_ABSTRACTION )
 	m_pD3D = NULL;
 
-#ifdef BYTEMATCH_RETAIL
 	char szCfgPath[MAX_PATH];
 	if ( ::GetModuleFileNameA( ::GetModuleHandleA( NULL ), szCfgPath, sizeof( szCfgPath ) ) )
 	{
@@ -203,15 +198,11 @@ bool CShaderDeviceMgrDx8::Connect( CreateInterfaceFn factory )
 			g_pFullFileSystem->Close( fp );
 		}
 	}
-#endif
-#line 154
 
 	// Attempt to create a D3D9Ex device (Windows Vista and later) if possible
 	bool bD3D9ExForceDisable = ( CommandLine()->FindParm( "-nod3d9ex" ) != 0 ) ||
 								( CommandLine()->ParmValue( "-dxlevel", 95 ) < 90 )
-#ifdef BYTEMATCH_RETAIL
 								|| ( mat_disable_d3d9ex.GetInt() == 1 )
-#endif
 								;
 
 	bool bD3D9ExAvailable = false;
@@ -427,7 +418,6 @@ void CShaderDeviceMgrDx8::CheckBorderColorSupport( HardwareCaps_t *pCaps, int nA
 		pCaps->m_bSupportsBorderColor = false;
 	}
 }
-#ifdef BYTEMATCH_RETAIL
 
 //--------------------------------------------------------------------------------
 // Code to detect support for normal map compression
@@ -436,8 +426,6 @@ void CShaderDeviceMgrDx8::CheckNormalCompressionSupport( HardwareCaps_t *pCaps, 
 {
 	pCaps->m_bSupportsNormalMapCompression = false;
 }
-#endif
-#line 370
 
 //--------------------------------------------------------------------------------
 // Vendor-dependent code to detect support for various flavors of shadow mapping
@@ -633,11 +621,7 @@ void CShaderDeviceMgrDx8::CheckVendorDependentAlphaToCoverage( HardwareCaps_t *p
 ConVar mat_hdr_level( "mat_hdr_level", "2", FCVAR_ARCHIVE );
 ConVar mat_slopescaledepthbias_shadowmap( "mat_slopescaledepthbias_shadowmap", "16", FCVAR_CHEAT );
 #ifdef DX_TO_GL_ABSTRACTION
-#ifdef BYTEMATCH_RETAIL
 ConVar mat_depthbias_shadowmap(	"mat_depthbias_shadowmap", "20", FCVAR_CHEAT | FCVAR_DEVELOPMENTONLY );
-#else
-ConVar mat_depthbias_shadowmap(	"mat_depthbias_shadowmap", "40", FCVAR_CHEAT );
-#endif
 #else
 ConVar mat_depthbias_shadowmap(	"mat_depthbias_shadowmap", "0.0005", FCVAR_CHEAT  );
 #endif
@@ -831,13 +815,6 @@ bool CShaderDeviceMgrDx8::ComputeCapsFromD3D( HardwareCaps_t *pCaps, int nAdapte
 	pCaps->m_bSupportsMagAnisotropicFiltering = (caps.TextureFilterCaps & D3DPTFILTERCAPS_MAGFANISOTROPIC) != 0;
 
 	// OpenGL does not support this--at least not on OSX which is the primary GL target, so just don't use that path on GL at all.
-#if !defined( BYTEMATCH_RETAIL )
-#if !defined( DX_TO_GL_ABSTRACTION )
-	pCaps->m_bCanStretchRectFromTextures = ( ( caps.DevCaps2 & D3DDEVCAPS2_CAN_STRETCHRECT_FROM_TEXTURES ) != 0 ) && ( pCaps->m_VendorID != VENDORID_INTEL );
-#else
-	pCaps->m_bCanStretchRectFromTextures = false;
-#endif
-#endif
 
 	pCaps->m_nMaxAnisotropy = pCaps->m_bSupportsAnisotropicFiltering ? caps.MaxAnisotropy : 1; 
 
@@ -1138,11 +1115,7 @@ bool CShaderDeviceMgrDx8::ComputeCapsFromD3D( HardwareCaps_t *pCaps, int nAdapte
 		pCaps->m_SupportsVertexShaders_2_0 &&
 		//		(caps.Caps3 & D3DCAPS3_ALPHA_FULLSCREEN_FLIP_OR_DISCARD) &&
 		//		(caps.PrimitiveMiscCaps & D3DPMISCCAPS_SEPARATEALPHABLEND) &&
-#ifdef BYTEMATCH_RETAIL
 		( bSupportsInteger16Textures || bSupportsFloat16Textures ) &&
-#else
-		bSupportsInteger16Textures &&
-#endif
 		pCaps->m_SupportsSRGB;
 
 	// Do we have everything necessary to run with float HDR?
@@ -1206,10 +1179,7 @@ bool CShaderDeviceMgrDx8::ComputeCapsFromD3D( HardwareCaps_t *pCaps, int nAdapte
 	}
 
 	CheckBorderColorSupport( pCaps, nAdapter );
-#ifdef BYTEMATCH_RETAIL
 	CheckNormalCompressionSupport( pCaps, nAdapter );
-#endif
-#line 1134
 
 	// This may get more complex if we start using multiple flavors of compressed vertex - for now it's "on or off"
 	pCaps->m_SupportsCompressedVertices = ( pCaps->m_nDXSupportLevel >= 90 ) && ( pCaps->m_CanDoSRGBReadFromRTs ) ? VERTEX_COMPRESSION_ON : VERTEX_COMPRESSION_NONE;
@@ -1432,7 +1402,6 @@ void CShaderDeviceMgrDx8::GetModeInfo( ShaderDisplayMode_t* pInfo, int nAdapter,
 //-----------------------------------------------------------------------------
 // Returns the current mode information for an adapter
 //-----------------------------------------------------------------------------
-#ifdef BYTEMATCH_RETAIL
 void CShaderDeviceMgrDx8::GetCurrentModeInfo( ShaderDisplayMode_t* pInfo, int nAdapter ) const
 {
 	Assert( pInfo->m_nVersion == SHADER_DISPLAY_MODE_VERSION );
@@ -1471,42 +1440,6 @@ void CShaderDeviceMgrDx8::GetCurrentModeInfo( ShaderDisplayMode_t* pInfo, int nA
 	pInfo->m_nRefreshRateNumerator = mode.RefreshRate;
 	pInfo->m_nRefreshRateDenominator = 1;
 }
-#else
-void CShaderDeviceMgrDx8::GetCurrentModeInfo( ShaderDisplayMode_t* pInfo, int nAdapter ) const
-{
-	Assert( pInfo->m_nVersion == SHADER_DISPLAY_MODE_VERSION );
-
-	LOCK_SHADERAPI();
-	Assert( D3D() );
-
-	HRESULT hr;
-	D3DDISPLAYMODE mode = { 0 };
-#if !defined( _X360 )
-	hr = D3D()->GetAdapterDisplayMode( nAdapter, &mode );
-	Assert( !FAILED(hr) );
-#else
-	if ( !g_pD3DDevice )
-	{
-		// the console has no prior display or mode until its created
-		mode.Width  = GetSystemMetrics( SM_CXSCREEN );
-		mode.Height = GetSystemMetrics( SM_CYSCREEN );
-		mode.RefreshRate = 60;
-		mode.Format = D3DFMT_X8R8G8B8;
-	}
-	else
-	{
-		hr = g_pD3DDevice->GetDisplayMode( 0, &mode );
-		Assert( !FAILED(hr) );
-	}
-#endif
-
-	pInfo->m_nWidth = mode.Width;
-	pInfo->m_nHeight = mode.Height;
-	pInfo->m_Format = ImageLoader::D3DFormatToImageFormat( mode.Format );
-	pInfo->m_nRefreshRateNumerator = mode.RefreshRate;
-	pInfo->m_nRefreshRateDenominator = 1;
-}
-#endif
 
 
 //-----------------------------------------------------------------------------
@@ -2014,23 +1947,10 @@ char *CShaderDeviceDx8::GetDisplayDeviceName()
 		// On Win10, this function is getting called with m_nAdapter still initialized to -1.
 		// It's failing, and m_sDisplayDeviceName has garbage, and tf2 fails to launch.
 		// To repro this, run "hl2.exe -dev -fullscreen -game tf" on Win10.
-#ifdef BYTEMATCH_RETAIL
 		D3D()->GetAdapterIdentifier( m_nAdapter, 0, &ident );
 		m_sDisplayDeviceName = ident.DeviceName;
 	}
 	return const_cast< char * >( m_sDisplayDeviceName.Get() );
-#else
-		HRESULT hr = D3D()->GetAdapterIdentifier( Max( m_nAdapter, 0 ), 0, &ident );
-		if ( FAILED(hr) )
-		{
-			Assert( false );
-			ident.DeviceName[0] = 0;
-		}
-		m_sDisplayDeviceName = ident.DeviceName;
-	}
-	return m_sDisplayDeviceName.GetForModify();
-#endif
-#line 1947
 }
 
 
@@ -2405,12 +2325,7 @@ IDirect3DDevice9* CShaderDeviceDx8::InvokeCreateDevice( void* hWnd, int nAdapter
 	}
 	else
 	{
-#ifdef BYTEMATCH_RETAIL
 		DWarning( "init", 0, "Failed to create %s device!\nError 0x%X.\n\nPlease see the following for more info.\n"
-#else
-		DWarning( "init", 0, "Failed to create %s device!\nError 0x%lX.\n\nPlease see the following for more info.\n"
-#endif
-#line 2322
 			"http://support.steampowered.com/cgi-bin/steampowered.cfg/php/enduser/std_adp.php?p_faqid=772\n", IsOpenGL() ? "OpenGL" : "D3D", hr );
 	}
 
@@ -2660,9 +2575,7 @@ void CShaderDeviceDx8::FreeFrameSyncObjects( void )
 		{
 			if ( m_bQueryIssued[i] )
 			{
-#line 2654
 				tmZone( TELEMETRY_LEVEL1, TMZF_NONE, "D3DQueryGetData %t", tmSendCallStack( TELEMETRY_LEVEL0, 0 ) );
-#line 2572
 
 				double flStartTime = Plat_FloatTime();
 				BOOL dummyData = 0;
@@ -3549,7 +3462,7 @@ void CShaderDeviceDx8::Present()
 			RECT destRect;
 			#ifndef DX_TO_GL_ABSTRACTION
 					GetClientRect( ( HWND )m_ViewHWnd, &destRect );
-			#elif defined( TOGL_OSX ) || ( defined( BYTEMATCH_RETAIL ) && !defined( PLATFORM_64BITS ) )
+			#elif defined( TOGL_OSX ) || !defined( PLATFORM_64BITS )
 					nativeGetClientRect( m_ViewHWnd, &destRect );
 			#else
 					toglGetClientRect( (VD3DHWND)m_ViewHWnd, &destRect );

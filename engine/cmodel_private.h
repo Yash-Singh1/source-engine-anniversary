@@ -251,12 +251,7 @@ public:
 		}
 
 		m_nCount = nCount;
-#ifdef BYTEMATCH_RETAIL
 		Q_strcpy( m_pFilename, pFilename );
-#else
-		V_strcpy_safe( m_pFilename, pFilename );
-#endif
-#line 255
 		m_nOffset = nOffset;
 
 		// can preload as required
@@ -284,16 +279,7 @@ public:
 
 	void Discard()
 	{
-#ifdef BYTEMATCH_RETAIL
 		m_buf.Purge();
-#else
-		// TODO(johns): Neutered -- Tear this class out. This can no longer be discarded with transparently compressed
-		//              BSPs. This is on the range of 500k of memory, and is probably overly complex for the savings in
-		//              the current era.
-		DevMsg("TODO: Refusing to discard %u bytes\n", sizeof(T) * m_nCount);
-		// m_buf.Purge();
-#endif
-#line 287
 	}
 
 protected:
@@ -501,12 +487,9 @@ void FASTCALL CM_RecursiveHullCheck ( TraceInfo_t *pTraceInfo, int num, const fl
 
 inline bool TraceInfo_t::Visit( cbrush_t *pBrush, int ndxBrush, TraceCounter_t cachedCount, TraceCounter_t *pCachedCounters )
 {
-#ifdef BYTEMATCH_RETAIL
 	if ( !pCachedCounters )
 		return false;
 
-#endif
-#line 504
 	TraceCounter_t * RESTRICT pCounter = pCachedCounters + ndxBrush;
 
 	if ( *pCounter == cachedCount )
@@ -520,12 +503,9 @@ inline bool TraceInfo_t::Visit( cbrush_t *pBrush, int ndxBrush, TraceCounter_t c
 
 FORCEINLINE bool TraceInfo_t::Visit( int dispCounter, TraceCounter_t cachedCount, TraceCounter_t *pCachedCounters )
 {
-#ifdef BYTEMATCH_RETAIL
 	if ( dispCounter < 0 || dispCounter >= m_DispCounters[m_nCheckDepth].Count() || !pCachedCounters )
 		return false;
 
-#endif
-#line 517
 	TraceCounter_t * RESTRICT pCounter = pCachedCounters + dispCounter;
 
 	if ( *pCounter == cachedCount )

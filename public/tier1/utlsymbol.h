@@ -172,10 +172,9 @@ protected:
 	CTree m_Lookup;
 
 	bool m_bInsensitive;
-#if defined( HL2_LOSTCOAST ) || defined( BYTEMATCH_HL2MP2014 )
+#if defined( HL2_LOSTCOAST )
 	mutable const char* m_pUserSearchString;
 #endif
-#line 175
 
 	// stores the string data
 	CUtlVector<StringPool_t*> m_StringPools;

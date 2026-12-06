@@ -75,10 +75,8 @@ typedef unsigned int 	hk_size_t;
 
 #ifdef _LINUX
 #define HK_BREAK raise(SIGINT)
-#elif defined(BYTEMATCH_RETAIL)
-#define HK_BREAK (*((volatile int *)0)) = 0
 #else
-#define HK_BREAK (*((int *)0)) = 0
+#define HK_BREAK (*((volatile int *)0)) = 0
 #endif
 
 #define HK_PUBLIC public
@@ -123,9 +121,6 @@ typedef hk_int32	hk_array_index;
 typedef hk_uint16	hk_array_store_index;
 typedef hk_uint32	hk_id;
 
-#if defined(HK_HAVE_FORCE_INLINE) && !defined(BYTEMATCH_RETAIL)
-#	define inline __forceinline
-#endif
 #define HK_TEMPLATE_INLINE inline
 
 //#if defined(__i386__) || defined(WIN32)

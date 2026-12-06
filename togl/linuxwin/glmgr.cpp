@@ -55,7 +55,7 @@
 ConVar gl_debug_output( "gl_debug_output", "1" );
 
 
-#if !defined( BYTEMATCH_RETAIL ) || defined( OSX )
+#if defined( OSX )
 // Whether or not we should batch up our creation and deletion behavior. 
 ConVar gl_batch_tex_creates( "gl_batch_tex_creates", "0" );
 ConVar gl_batch_tex_destroys( "gl_batch_tex_destroys", "0" ); 
@@ -70,7 +70,7 @@ uint g_nTotalDrawsOrClears, g_nTotalVBLockBytes, g_nTotalIBLockBytes;
 TelemetryGPUStats_t g_TelemetryGPUStats;
 #endif
 
-#if !defined( BYTEMATCH_RETAIL ) || defined( OSX )
+#if defined( OSX )
 const int kGLMInitialTexCount = 4096;
 const int kGLMReUpTexCount = 1024;
 const int kGLMHighWaterUndeleted = 2048;
@@ -215,7 +215,7 @@ void APIENTRY GL_Debug_Output_Callback(GLenum source, GLenum type, GLuint id, GL
 		       *sType = glTypeToString(type),
 			   *sSeverity = glSeverityToString(severity);
 	
-#if !defined( BYTEMATCH_RETAIL ) || defined( OSX )
+#if defined( OSX )
 	// According to NVidia, this error is a bug in the driver and not really an error (it's a warning in newer drivers): "Texture X is base level inconsistent. Check texture size"
 	if (  ( type == GL_DEBUG_TYPE_ERROR_ARB ) && strstr( message, "base level inconsistent" ) )
 	{
@@ -232,7 +232,7 @@ void APIENTRY GL_Debug_Output_Callback(GLenum source, GLenum type, GLuint id, GL
 	OutputDebugStringA( message );
 #endif
 			
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 	if ( type == GL_DEBUG_TYPE_ERROR_ARB )
 #else
 	if ( ( type == GL_DEBUG_TYPE_ERROR_ARB ) && ( g_bDebugOutputBreakpoints ) )
@@ -244,7 +244,7 @@ void APIENTRY GL_Debug_Output_Callback(GLenum source, GLenum type, GLuint id, GL
 
 void GLMDebugPrintf( const char *pMsg, ... )
 {
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 	char buf[1024];
 	char *pBuf = buf;
 	char *pHeapBuf = NULL;
@@ -538,8 +538,7 @@ GLMContext *GLMgr::GetCurrentContext( void )
 // GLMContext public methods
 void GLMContext::MakeCurrent( bool bRenderThread )
 {
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
-#line 519
+#if !defined( OSX )
 #endif
 	tmZone( TELEMETRY_LEVEL0, 0, "GLMContext::MakeCurrent" );
 	Assert( m_nCurOwnerThreadId == 0 || m_nCurOwnerThreadId == ThreadGetCurrentId() );
@@ -586,8 +585,7 @@ void GLMContext::MakeCurrent( bool bRenderThread )
 
 void GLMContext::ReleaseCurrent( bool bRenderThread )
 {
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
-#line 569
+#if !defined( OSX )
 #endif
 	tmZone( TELEMETRY_LEVEL0, 0, "GLMContext::ReleaseCurrent" );
 	Assert( m_nCurOwnerThreadId == ThreadGetCurrentId() );
@@ -720,7 +718,7 @@ void GLMContext::DumpCaps( void )
 	#define	dumpfield_hex( fff )	printf( "\n  %-30s : 0x%08x", #fff, (int) m_caps.fff )
 	#define	dumpfield_str( fff )	printf( "\n  %-30s : %s", #fff, m_caps.fff )
 
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 	printf("\n-------------------------------- context caps for context %08x", (uint)this);
 #else
 	printf("\n-------------------------------- context caps for context %p", this);
@@ -766,7 +764,7 @@ void GLMContext::DumpCaps( void )
 	{
 		dumpfield( m_intel95x );
 		dumpfield( m_intel3100 );
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 		dumpfield( m_intelNewer );
 #else
 		dumpfield( m_intelHD4000 );
@@ -802,7 +800,7 @@ void GLMContext::DumpCaps( void )
 	dumpfield( m_cantResolveScaled );
 	dumpfield( m_costlyGammaFlips );
 	dumpfield( m_badDriver1064NV );
-#if !defined( BYTEMATCH_RETAIL ) || defined( OSX )
+#if defined( OSX )
 	dumpfield( m_badDriver108Intel );
 #endif
 
@@ -813,7 +811,7 @@ void GLMContext::DumpCaps( void )
 	#undef dumpfield_str
 }
 
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 CGLMTex	*GLMContext::NewTex( GLMTexLayoutKey *key, const char *debugLabel )
 {
 	// get a layout based on the key
@@ -1016,7 +1014,7 @@ void GLMContext::Blit2( CGLMTex *srcTex, GLMRect *srcRect, int srcFace, int srcM
 
 	switch( srcTex->m_layout->m_format->m_glDataFormat )
 	{
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 		case GL_BGRA:	case GL_RGB:	case GL_RGBA:	case GL_ALPHA:	case GL_LUMINANCE:	case GL_LUMINANCE_ALPHA:
 #else
 		case GL_RED: case GL_BGRA:	case GL_RGB:	case GL_RGBA:	case GL_ALPHA:	case GL_LUMINANCE:	case GL_LUMINANCE_ALPHA:
@@ -1833,7 +1831,7 @@ void GLMContext::PreloadTex( CGLMTex *tex, bool force )
 	if (!preloadPair)
 		return;
 
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 	gGL->glUseProgram( (GLuint)preloadPair->m_program );
 #else
 	if ( !preloadPair->m_valid )
@@ -1869,7 +1867,7 @@ void GLMContext::PreloadTex( CGLMTex *tex, bool force )
 	}
 		
 	// bind texture and sampling params
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 	GLMTexSampler prevSampler = m_samplers[15];
 	GLMTexSamplingParams samp;
 	memset( &samp, 0, sizeof( samp ) );
@@ -1903,7 +1901,7 @@ void GLMContext::PreloadTex( CGLMTex *tex, bool force )
 								0.0f, 0.0f, 0.0f,
 								0.0f, 0.0f, 0.0f };
 
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 	static int indices[] = { 0, 1, 2 };
 	
 
@@ -1925,7 +1923,7 @@ void GLMContext::PreloadTex( CGLMTex *tex, bool force )
 
 	gGL->glDisableVertexAttribArray( 0 );
 	
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 	gGL->glBindSampler( 15, FindSamplerObject( prevSampler.m_samp ) );
 	BindTexToTMU( prevSampler.m_pBoundTex, 15 );
 #else
@@ -1940,8 +1938,7 @@ void GLMContext::PreloadTex( CGLMTex *tex, bool force )
 
 CGLMFBO	*GLMContext::NewFBO( void )
 {
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
-#line 1821
+#if !defined( OSX )
 #endif
 	GLM_FUNC;
 
@@ -1954,8 +1951,7 @@ CGLMFBO	*GLMContext::NewFBO( void )
 
 void GLMContext::DelFBO( CGLMFBO *fbo )
 {
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
-#line 1832
+#if !defined( OSX )
 #endif
 	GLM_FUNC;
 
@@ -1996,7 +1992,7 @@ CGLMProgram	*GLMContext::NewProgram( EGLMProgramType type, char *progString, con
 	
 	prog->SetProgramText( progString );
 	prog->SetShaderName( pShaderName );
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 	bool compile_ok = prog->CompileActiveSources();
 	(void)compile_ok;
 	if ( !compile_ok )
@@ -2015,8 +2011,7 @@ CGLMProgram	*GLMContext::NewProgram( EGLMProgramType type, char *progString, con
 
 void GLMContext::DelProgram( CGLMProgram *pProg )
 {
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
-#line 1886
+#if !defined( OSX )
 #endif
 	GLM_FUNC;
 
@@ -2057,7 +2052,7 @@ void GLMContext::SetDrawingLang( EGLMProgramLang lang, bool immediate )
 
 void GLMContext::LinkShaderPair( CGLMProgram *vp, CGLMProgram *fp )
 {
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 	if ( (m_pairCache) && (m_drawingLang==kGLMGLSL) && (vp && vp->m_descs[kGLMGLSL].m_valid) && (fp && fp->m_descs[kGLMGLSL].m_valid) )
 #else
 	if ( (m_pairCache) && (m_drawingLang==kGLMGLSL) && (vp) && (fp) )
@@ -2072,7 +2067,7 @@ void GLMContext::LinkShaderPair( CGLMProgram *vp, CGLMProgram *fp )
 	}
 }
 
-#if !defined( BYTEMATCH_RETAIL ) || defined( OSX )
+#if defined( OSX )
 void GLMContext::ValidateShaderPair( CGLMProgram *vp, CGLMProgram *fp )
 {
 	if ((m_pairCache) && (m_drawingLang == kGLMGLSL) && (vp) && (fp))
@@ -2120,8 +2115,7 @@ CGLMBuffer *GLMContext::NewBuffer( EGLMBufferType type, uint size, uint options 
 
 void GLMContext::DelBuffer( CGLMBuffer *buff )
 {
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
-#line 1970
+#if !defined( OSX )
 #endif
 	GLM_FUNC;
 
@@ -2143,8 +2137,7 @@ GLMVertexSetup g_blank_setup;
 
 void GLMContext::Clear( bool color, unsigned long colorValue, bool depth, float depthValue, bool stencil, unsigned int stencilValue, GLScissorBox_t *box )
 {
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
-#line 1990
+#if !defined( OSX )
 #endif
 	GLM_FUNC;
 		
@@ -2309,8 +2302,7 @@ static	ConVar gl_texlayoutstats ("gl_texlayoutstats", "0" );
 
 void GLMContext::BeginFrame( void )
 {
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
-#line 2153
+#if !defined( OSX )
 #endif
 	GLM_FUNC;
 
@@ -2329,7 +2321,7 @@ void GLMContext::BeginFrame( void )
 	}
 
 	// scrub some critical shock absorbers
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 	for( int i=0; i< m_nNumSetVertexAttributes; i++)
 	{
 		gGL->glDisableVertexAttribArray( i );						// enable GLSL attribute- this is just client state - will be turned back off
@@ -2397,12 +2389,11 @@ void GLMContext::BeginFrame( void )
 
 void GLMContext::EndFrame( void )
 {
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
-#line 2229
+#if !defined( OSX )
 #endif
 	GLM_FUNC;
 
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 	if ( !m_oneCtxEnable )
 	{
 		gGL->glFlush();
@@ -2437,7 +2428,7 @@ void GLMContext::DelQuery( CGLMQuery *query )
 	delete query;
 }
 
-#if !defined( BYTEMATCH_RETAIL ) || defined( OSX )
+#if defined( OSX )
 static ConVar mat_vsync( "mat_vsync", "0", 0, "Force sync to vertical retrace", true, 0.0, true, 1.0 );
 #endif
 
@@ -2445,7 +2436,7 @@ static ConVar mat_vsync( "mat_vsync", "0", 0, "Force sync to vertical retrace", 
 
 ConVar glm_nullrefresh_capslock( "glm_nullrefresh_capslock", "0" );
 ConVar glm_literefresh_capslock( "glm_literefresh_capslock", "0" );
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 ConVar gl_singlecontext( "gl_singlecontext", "1" );
 #endif
 
@@ -2453,8 +2444,7 @@ extern ConVar gl_blitmode;
 
 void GLMContext::Present( CGLMTex *tex )
 {
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
-#line 2274
+#if !defined( OSX )
 #endif
 	GLM_FUNC;
 	
@@ -2464,7 +2454,7 @@ void GLMContext::Present( CGLMTex *tex )
 		g_TelemetryGPUStats.m_nTotalPresent++;
 #endif
 
-#if !defined( BYTEMATCH_RETAIL ) || defined( OSX )
+#if defined( OSX )
 		ProcessTextureDeletes();
 #endif
 
@@ -2481,7 +2471,7 @@ void GLMContext::Present( CGLMTex *tex )
 			gGL->glBindBufferARB( GL_EXTERNAL_VIRTUAL_MEMORY_BUFFER_AMD, m_PinnedMemoryBuffers[m_nCurPinnedMemoryBuffer].GetHandle() );
 		}
 
-#if !defined( BYTEMATCH_RETAIL ) || defined( OSX )
+#if defined( OSX )
 		if ( gGL->m_bHave_GL_ARB_buffer_storage )
 		{
 			for (uint lpType = 0; lpType < kGLMNumBufferTypes; ++lpType)
@@ -2506,7 +2496,7 @@ void GLMContext::Present( CGLMTex *tex )
 		// old school, do the resolve, had the tex down to cocoamgr to actually blit.
 		// that way is required if you are not in one-context mode (10.5.8)
 	
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 		if ( m_oneCtxEnable && (gl_blitmode.GetInt() != 0) )
 #else
 		if ( (gl_blitmode.GetInt() != 0) )
@@ -2519,7 +2509,7 @@ void GLMContext::Present( CGLMTex *tex )
 		CShowPixelsParams showparams;
 		memset( &showparams, 0, sizeof(showparams) );
 
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 		static ConVarRef mat_vsync( "mat_vsync" );
 		bool bVsync = mat_vsync.IsValid() ? mat_vsync.GetBool() : false;
 		showparams.m_srcTexName	= tex->m_texName;
@@ -2589,7 +2579,7 @@ void GLMContext::Present( CGLMTex *tex )
 				// we set showparams.m_noBlit, and just let CocoaMgr handle the swap (flushbuffer / page flip)
 				showparams.m_noBlit = true;
 
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 				if ( m_oneCtxEnable )
 				{
 					BindFBOToCtx( NULL, GL_FRAMEBUFFER_EXT );
@@ -2602,7 +2592,7 @@ void GLMContext::Present( CGLMTex *tex )
 			{
 				ResolveTex( tex, true );	// dxabstract used to do this unconditionally.we still do if new refresh mode doesn't engage.
 
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 				if ( m_oneCtxEnable )
 				{
 					BindFBOToCtx( NULL, GL_FRAMEBUFFER_EXT );
@@ -2623,7 +2613,7 @@ void GLMContext::Present( CGLMTex *tex )
 
 		//	put the original FB back in place (both read and draw)
 		// this bind will hit both read and draw bindings
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 		if ( m_oneCtxEnable )
 		{
 			BindFBOToCtx( m_drawingFBO, GL_FRAMEBUFFER_EXT );
@@ -2684,7 +2674,7 @@ bool GLMContext::SetDisplayParams( GLMDisplayParams *params )
 
 ConVar gl_can_query_fast("gl_can_query_fast", "0");
 
-#if !defined( BYTEMATCH_RETAIL ) || defined( OSX )
+#if defined( OSX )
 static uint gPersistentBufferSize[kGLMNumBufferTypes] = 
 {
 	2 * 1024 * 1024,	// kGLMVertexBuffer
@@ -2696,7 +2686,7 @@ static uint gPersistentBufferSize[kGLMNumBufferTypes] =
 
 GLMContext::GLMContext( IDirect3DDevice9 *pDevice, GLMDisplayParams *params )
 {
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 	m_bUseSamplerObjects = true;
 	if ( CommandLine()->CheckParm( "-gl_disablesamplerobjects" ) )
 	{
@@ -2770,7 +2760,7 @@ GLMContext::GLMContext( IDirect3DDevice9 *pDevice, GLMDisplayParams *params )
 	}
 #endif // OSX
 
-#if !defined( BYTEMATCH_RETAIL ) || defined( OSX )
+#if defined( OSX )
 	m_nCurPersistentBuffer = 0;
 	if ( gGL->m_bHave_GL_ARB_buffer_storage )
 	{
@@ -2832,7 +2822,7 @@ GLMContext::GLMContext( IDirect3DDevice9 *pDevice, GLMDisplayParams *params )
 #if defined( USE_SDL )
 	m_ctx = (SDL_GLContext)GetGLContextForWindow( params ? (void*)params->m_focusWindow : NULL );
 	MakeCurrent( true );
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 	m_oneCtxEnable = true;
 #endif
 #else
@@ -2880,7 +2870,7 @@ GLMContext::GLMContext( IDirect3DDevice9 *pDevice, GLMDisplayParams *params )
 	m_texLayoutTable = new CGLMTexLayoutTable;
 
 #ifndef OSX
-#if !defined( BYTEMATCH_RETAIL ) || defined( OSX )
+#if defined( OSX )
 	if ( m_bUseSamplerObjects )
 #endif
 	{
@@ -2906,7 +2896,7 @@ GLMContext::GLMContext( IDirect3DDevice9 *pDevice, GLMDisplayParams *params )
 		params.m_packed.m_mipFilter = D3DTEXF_NONE;
 		params.m_packed.m_maxAniso = 1;
 		params.m_packed.m_isValid = true;
-#if !defined( BYTEMATCH_RETAIL ) || defined( OSX )
+#if defined( OSX )
 		params.m_packed.m_compareMode = 0;
 #endif
 	}
@@ -2952,7 +2942,7 @@ GLMContext::GLMContext( IDirect3DDevice9 *pDevice, GLMDisplayParams *params )
 	m_pairCache	= new CGLMShaderPairCache( this );
 	m_pBoundPair = NULL;
 
-#if !defined( BYTEMATCH_RETAIL ) || defined( OSX )
+#if defined( OSX )
 	m_fragDataMask = 0;
 #endif
 			
@@ -3020,7 +3010,7 @@ GLMContext::GLMContext( IDirect3DDevice9 *pDevice, GLMDisplayParams *params )
 		m_scratchFBO[i] = NewFBO();
 	}
 
-#if !defined( BYTEMATCH_RETAIL ) || defined( OSX )
+#if defined( OSX )
 	// Create a PBO that we can use to fill textures with bogus data asyncronously.
 	m_nBoundGLBuffer[ kGLMPixelBuffer ] = 0;
 
@@ -3115,7 +3105,7 @@ GLMContext::GLMContext( IDirect3DDevice9 *pDevice, GLMDisplayParams *params )
 	m_nTotalPSUniformsSet = 0;
 #endif
 
-#if !defined( BYTEMATCH_RETAIL ) || defined( OSX )
+#if defined( OSX )
 	// See g_D3DRS_INFO_packed in dxabstract.cpp; dithering is a non-managed
 	// piece of state that we consider off by default. However it is actually
 	// enabled by default in the GL spec, so account for that here.
@@ -3138,7 +3128,7 @@ GLMContext::~GLMContext	()
 		m_PinnedMemoryBuffers[t].Deinit();
 	}
 
-#if !defined( BYTEMATCH_RETAIL ) || defined( OSX )
+#if defined( OSX )
 	if (gGL->m_bHave_GL_ARB_buffer_storage)
 	{
 		for (uint lpType = 0; lpType < kGLMNumBufferTypes; ++lpType)
@@ -3158,7 +3148,7 @@ GLMContext::~GLMContext	()
 			gGL->glBindSampler( i, 0 );
 		}
 
-#if !defined( BYTEMATCH_RETAIL ) || defined( OSX )
+#if defined( OSX )
 		for( int i=0; i< cSamplerObjectHashSize; i++)
 		{
 			gGL->glDeleteSamplers( 1, &m_samplerObjectHash[i].m_samplerObject );
@@ -3166,7 +3156,7 @@ GLMContext::~GLMContext	()
 		}
 #endif
 	}
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 	for( int i=0; i< cSamplerObjectHashSize; i++)
 	{
 		gGL->glDeleteSamplers( 1, &m_samplerObjectHash[i].m_samplerObject );
@@ -3181,7 +3171,7 @@ GLMContext::~GLMContext	()
 		m_debugFontTex = NULL;
 	}
 
-#if !defined( BYTEMATCH_RETAIL ) || defined( OSX )
+#if defined( OSX )
 	ProcessTextureDeletes();
 #endif
 
@@ -3209,7 +3199,7 @@ GLMContext::~GLMContext	()
 
 	// m_texLayoutTable can be scrubbed once we know that all the tex are freed
 
-#if !defined( BYTEMATCH_RETAIL ) || defined( OSX )
+#if defined( OSX )
 	gGL->glDeleteBuffersARB( 1, &m_destroyPBO );
 
 	PurgeTexCache();
@@ -3316,7 +3306,7 @@ void GLMContext::BindBufferToCtx( EGLMBufferType type, CGLMBuffer *pBuff, bool b
 
 	CheckCurrent();
 
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 	GLuint nGLName = pBuff ? pBuff->m_nHandle : 0;
 #else
 	GLuint nGLName = pBuff ? pBuff->GetHandle() : 0;
@@ -3344,7 +3334,7 @@ void GLMContext::BindBufferToCtx( EGLMBufferType type, CGLMBuffer *pBuff, bool b
 }
 
 
-#if !defined( BYTEMATCH_RETAIL ) || defined( OSX )
+#if defined( OSX )
 GLuint GLMContext::CreateTex( GLenum texBind, GLenum internalFormat )
 {
 	GLM_FUNC;
@@ -3494,7 +3484,7 @@ void GLMContext::PurgeTexCache()
 	
 	m_availableTextures.RemoveAll();
 }
-#endif // !BYTEMATCH_RETAIL
+#endif
 
 #ifdef OSX
 // As far as I can tell this stuff is only useful under OSX.
@@ -3518,8 +3508,7 @@ void GLMContext::FlushDrawStatesNoShaders( )
 {
 	Assert( ( m_drawingFBO == m_boundDrawFBO ) && ( m_drawingFBO == m_boundReadFBO ) ); // this check MUST succeed
 
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
-#line 3050
+#if !defined( OSX )
 #endif
 	GLM_FUNC;
 
@@ -4900,7 +4889,7 @@ void GLMContext::CheckNative( void )
 		{
 			const char	*decodedStr = GLMDecode( eGL_ERROR, errorcode );
 
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
+#if !defined( OSX )
 			GLMDebugPrintf( "\nGL ERROR! %08x = '%s'\n", errorcode, decodedStr );
 #else
 			char buf[512];
@@ -4922,7 +4911,7 @@ void GLMContext::CheckNative( void )
 
 
 
-#if !defined( BYTEMATCH_RETAIL ) || defined( OSX )
+#if defined( OSX )
 // debug font
 void GLMContext::GenDebugFontTex( void )
 {
@@ -5204,11 +5193,11 @@ void GLMContext::DrawDebugText( float x, float y, float z, float drawCharWidth, 
 
 	BindTexToTMU( pPrevTex, 0 );
 }
-#endif // !BYTEMATCH_RETAIL
+#endif
 
 //===============================================================================
 
-#if !defined( BYTEMATCH_RETAIL ) || defined( OSX )
+#if defined( OSX )
 void GLMgrSelfTests( void )	
 {
 	return;	// until such time as the tests are revised or axed
@@ -5266,12 +5255,11 @@ void GLMgrSelfTests( void )
 	
 	GLMgr::aGLMgr()->DelContext( ctx );
 }
-#endif // !BYTEMATCH_RETAIL
+#endif
 
 void GLMContext::SetDefaultStates( void )
 {
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
-#line 4439
+#if !defined( OSX )
 #endif
 	GLM_FUNC;
 	CheckCurrent();
@@ -5321,8 +5309,7 @@ void GLMContext::SetDefaultStates( void )
 
 void GLMContext::VerifyStates		( void )
 {
-#if defined( BYTEMATCH_RETAIL ) && !defined( OSX )
-#line 4487
+#if !defined( OSX )
 #endif
 	GLM_FUNC;
 	CheckCurrent();
@@ -5421,7 +5408,7 @@ void GLMContext::DrawRangeElementsNonInline( GLenum mode, GLuint start, GLuint e
 		// you have to pass actual address, not offset
 		indicesActual = (void*)( (intp)indicesActual + (intp)pIndexBuf->m_pPseudoBuf );
 	}
-#if !defined( BYTEMATCH_RETAIL ) || defined( OSX )
+#if defined( OSX )
 	if (pIndexBuf->m_bUsingPersistentBuffer)
 	{
 		indicesActual = (void*)( (intp)indicesActual + (intp)pIndexBuf->m_nPersistentBufferStartOffset );
@@ -5643,7 +5630,7 @@ void glGetEnumv( GLenum which, GLenum *dst )
 //===============================================================================
 
 
-#if !defined( BYTEMATCH_RETAIL ) || defined( OSX )
+#if defined( OSX )
 GLMTester::GLMTester(GLMTestParams *params)
 {
 	m_params = *params;
@@ -6418,7 +6405,7 @@ void GLMTester::Test3( void )
 	StdCleanup();
 	*****************************/
 }
-#endif // !BYTEMATCH_RETAIL
+#endif
 
 #if GLMDEBUG
 void GLMTriggerDebuggerBreak()

@@ -27,7 +27,7 @@ def build(bld):
 
 	if bld.env.DEST_OS == 'darwin' and bld.env.GL:
 		source += ['glmrendererinfo_osx.mm']
-		if not bld.env.TARGET32 and not bld.env.RETAIL_OSX32:
+		if not bld.env.TARGET32:
 			source += ['displaysync_osx.cpp']
 
 

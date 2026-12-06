@@ -415,11 +415,7 @@ bool CBaseEntity::KeyValue( const char *szKeyName, const char *szValue )
 		}
 
 		// Do this so inherited classes looking for 'angles' don't have to bother with 'angle'
-#ifdef BYTEMATCH_RETAIL
 		return KeyValue( szKeyName, szBuf );
-#else
-		return KeyValue( "angles", szBuf );
-#endif
 	}
 
 	// NOTE: Have to do these separate because they set two values instead of one
@@ -673,7 +669,6 @@ void CBaseEntity::DecalTrace( trace_t *pTrace, char const *decalName )
 //-----------------------------------------------------------------------------
 // Purpose: Base handling for impacts against entities
 //-----------------------------------------------------------------------------
-#line 673
 void CBaseEntity::ImpactTrace( trace_t *pTrace, int iDamageType, const char *pCustomImpactName )
 {
 	VPROF( "CBaseEntity::ImpactTrace" );

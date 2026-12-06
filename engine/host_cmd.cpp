@@ -43,7 +43,6 @@
 #if !defined( OSX ) || defined( PLATFORM_64BITS )
 #include "iworkshop.h"
 #endif
-#line 43
 #include "filesystem.h"
 #include "filesystem_engine.h"
 #include "icliententitylist.h"
@@ -130,10 +129,7 @@ static void voiceconvar_file_changed_f( IConVar *pConVar, const char *pOldValue,
 ConVar voice_recordtofile("voice_recordtofile", "0", 0, "Record mic data and decompressed voice data into 'voice_micdata.wav' and 'voice_decompressed.wav'");
 ConVar voice_inputfromfile("voice_inputfromfile", "0", 0, "Get voice input from 'voice_input.wav' rather than from the microphone.", &voiceconvar_file_changed_f );
 ConVar sv_allow_voice_from_file( "sv_allow_voice_from_file", "1", FCVAR_REPLICATED, "Allow or disallow clients from using voice_inputfromfile on this server.", &voiceconvar_file_changed_f );
-#ifdef BYTEMATCH_RETAIL
 ConVar sv_use_steam_voice( "sv_use_steam_voice", "1", FCVAR_REPLICATED, "Enable/disable using Steam Voice instead of the old voice codec (if enabled, voice_inputfromfile will no longer function)." );
-#endif
-#line 129
 
 class CStatusLineBuilder
 {
@@ -142,20 +138,11 @@ public:
 	void Reset() { m_curPosition = 0; m_szLine[0] = '\0'; }
 	void AddColumnText( const char *pszText, unsigned int columnWidth )
 	{
-#ifdef BYTEMATCH_RETAIL
 		int len = strlen( m_szLine );
 
 		if ( m_curPosition > len )
 		{
 			for ( int i = len; i < m_curPosition; i++ )
-#else
-		size_t len = strlen( m_szLine );
-
-		if ( m_curPosition > len )
-		{
-			for ( size_t i = len; i < m_curPosition; i++ )
-#endif
-#line 142
 			{
 				m_szLine[i] = ' ';
 			}
@@ -180,12 +167,7 @@ public:
 	const char *GetLine() { return m_szLine; }
 
 private:
-#ifdef BYTEMATCH_RETAIL
 	int m_curPosition;
-#else
-	size_t m_curPosition;
-#endif
-#line 167
 	char m_szLine[512];
 };
 
@@ -228,11 +210,8 @@ EUniverse GetSteamUniverse()
 	return k_EUniverseInvalid;
 }
 
-#ifdef BYTEMATCH_RETAIL
 char gpszVersionString[32];
 char gpszProductString[32];
-#endif
-#line 231
 // Globals
 int	gHostSpawnCount = 0;
 
@@ -559,12 +538,7 @@ CON_COMMAND( status, "Display map and connection status." )
 	}
 	
 
-#ifdef BYTEMATCH_RETAIL
 	print( "version : %s/%d %d %s%s%s\n", gpszVersionString,
-#else
-	print( "version : %s/%d %d %s%s%s\n", GetSteamInfIDVersionInfo().szVersionString,
-#endif
-#line 536
 		PROTOCOL_VERSION, build_number(), bGSSecure ? "secure" : "insecure", pchSecureReasonString, pchUniverse );
 
 	if ( NET_IsMultiplayer() )
@@ -617,11 +591,6 @@ CON_COMMAND( status, "Display map and connection status." )
 	}
 
 	print( "map     : %s at: %d x, %d y, %d z\n", sv.GetMapName(), (int)MainViewOrigin()[0], (int)MainViewOrigin()[1], (int)MainViewOrigin()[2]);
-#ifndef BYTEMATCH_RETAIL
-	static ConVarRef sv_tags( "sv_tags" );
-	print( "tags    : %s\n", sv_tags.GetString() );
-#endif
-#line 588
 
 	if ( hltv && hltv->IsActive() )
 	{
@@ -642,10 +611,6 @@ CON_COMMAND( status, "Display map and connection status." )
 	print( "players : %i humans, %i bots (%i max)\n", nHumans, nBots, sv.GetMaxClients() );
 	// ============================================================
 
-#ifndef BYTEMATCH_RETAIL
-	print( "edicts  : %d used of %d max\n", sv.num_edicts - sv.free_edicts, sv.max_edicts );
-#endif
-#line 608
 
 	// Early exit for this server.
 	if ( args.ArgC() == 2 )
@@ -766,26 +731,6 @@ bool CL_PortalDemo_MapCheck( const char *name )
 	return true;
 }
 
-#ifndef BYTEMATCH_RETAIL
-int _Host_Map_f_CompletionFunc( char const *cmdname, char const *partial, char commands[ COMMAND_COMPLETION_MAXITEMS ][ COMMAND_COMPLETION_ITEM_LENGTH ] );
-
-// Note, leaves name alone if no match possible
-static bool Host_Map_Helper_FuzzyName( const CCommand &args, char *name, size_t bufsize )
-{
-	char commands[ COMMAND_COMPLETION_MAXITEMS ][ COMMAND_COMPLETION_ITEM_LENGTH ];
-	CUtlString argv0;
-	argv0 = args.Arg( 0 );
-	argv0 += " ";
-
-	if ( _Host_Map_f_CompletionFunc( argv0, args.ArgS(), commands ) > 0 )
-	{
-		Q_strncpy( name, &commands[ 0 ][ argv0.Length() ], bufsize );
-		return true;
-	}
-	return false;
-}
-#endif
-#line 745
 
 void Host_Map_Helper( const CCommand &args, bool bEditmode, bool bBackground, bool bCommentary )
 {
@@ -797,32 +742,10 @@ void Host_Map_Helper( const CCommand &args, bool bEditmode, bool bBackground, bo
 		return;
 	}
 
-#ifdef BYTEMATCH_RETAIL
 	char szMapName[ MAX_QPATH ];
 	GetPlatformMapPath( args[ 1 ], szMapName, sizeof( szMapName ) );
 
 	COM_TimestampedLog( "*** Map Load: %s", szMapName );
-#else
-	char szMapName[ MAX_QPATH ] = { 0 };
-	V_strncpy( szMapName, args[ 1 ], sizeof( szMapName ) );
-
-	// Call find map, proceed for any value besides NotFound
-	IVEngineServer::eFindMapResult eResult = VEngineServer_FindMap( szMapName, sizeof( szMapName ) );
-	if ( eResult == IVEngineServer::eFindMap_NotFound )
-	{
-		Warning( "map load failed: %s not found or invalid\n", args[ 1 ] );
-		return;
-	}
-
-	COM_TimestampedLog( "*** Map Load: %s", szMapName );
-
-	// There is a precision issue here, as described Bruce Dawson's blog.
-	// In our case, we don't care because we're looking for anything on the order of second precision, which 
-	// covers runtime up to around 4 months.
-	static ConVarRef dev_loadtime_map_start( "dev_loadtime_map_start" );
-	dev_loadtime_map_start.SetValue( (float)Plat_FloatTime() );
-#endif
-#line 760
 
 	// If I was in edit mode reload config file
 	// to overwrite WC edit key bindings
@@ -844,15 +767,12 @@ void Host_Map_Helper( const CCommand &args, bool bEditmode, bool bBackground, bo
 	g_bInCommentaryMode = bCommentary;
 #endif
 
-#ifdef BYTEMATCH_RETAIL
 	// If there is a .bsp on the end, strip it off!
 	int i = Q_strlen( szMapName );
 	if ( i > 4 && !Q_stricmp( szMapName + i - 4, ".bsp" ) )
 	{
 		szMapName[i-4] = 0;
 	}
-#endif
-#line 787
 
 	if ( !CL_HL2Demo_MapCheck( szMapName ) )
 	{
@@ -878,7 +798,7 @@ void Host_Map_Helper( const CCommand &args, bool bEditmode, bool bBackground, bo
 	cl.demonum = -1;
 
 	Host_Disconnect( false );	// stop old game
-#if defined( BYTEMATCH_RETAIL ) && ( !defined( OSX ) || defined( PLATFORM_64BITS ) )
+#if !defined( OSX ) || defined( PLATFORM_64BITS )
 	if ( workshop ) workshop->Unknown24();
 	if ( workshop && workshop->Unknown11( false ) )
 	{
@@ -886,7 +806,6 @@ void Host_Map_Helper( const CCommand &args, bool bEditmode, bool bBackground, bo
 		Cbuf_Execute();
 	}
 #endif
-#line 873
 
 	HostState_NewGame( szMapName, false, bBackground );
 
@@ -1063,7 +982,6 @@ CON_COMMAND( reload, "Reload the most recent saved game (add setpos to jump to c
 // Purpose: Goes to a new map, taking all clients along
 // Output : void Host_Changelevel_f
 //-----------------------------------------------------------------------------
-#ifdef BYTEMATCH_RETAIL
 void Host_Changelevel_f( const CCommand &args )
 {
 	if ( args.ArgC() < 2 )
@@ -1145,114 +1063,6 @@ void Host_Changelevel2_f( const CCommand &args )
 
 	HostState_ChangeLevelSP( args[1], args[2] );
 }
-#else
-void Host_Changelevel_f( const CCommand &args )
-{
-	if ( args.ArgC() < 2 )
-	{
-		ConMsg( "changelevel <levelname> : continue game on a new level\n" );
-		return;
-	}
-
-	if ( !sv.IsActive() )
-	{
-		ConMsg( "Can't changelevel, not running server\n" );
-		return;
-	}
-
-	char szName[MAX_PATH] = { 0 };
-	V_strncpy( szName, args[1], sizeof( szName ) );
-
-	// Call find map to attempt to resolve fuzzy/non-canonical map names
-	IVEngineServer::eFindMapResult eResult = VEngineServer_FindMap( szName, sizeof( szName ) );
-	if ( eResult == IVEngineServer::eFindMap_NotFound )
-	{
-		// Warn, but but proceed even if the map is not found, such that we hit the proper server_levelchange_failed
-		// codepath and event later on.
-		Warning( "Failed to find map %s\n", args[ 1 ] );
-	}
-
-	if ( !CL_HL2Demo_MapCheck(szName) )
-	{
-		Warning( "changelevel failed: %s not found\n", szName );
-		return;
-	}
-
-	if ( !CL_PortalDemo_MapCheck(szName) )
-	{
-		Warning( "changelevel failed: %s not found\n", szName );
-		return;
-	}
-
-	HostState_ChangeLevelMP( szName, args[2] );
-}
-
-//-----------------------------------------------------------------------------
-// Purpose: Changing levels within a unit, uses save/restore
-//-----------------------------------------------------------------------------
-void Host_Changelevel2_f( const CCommand &args )
-{
-	if ( args.ArgC() < 2 )
-	{
-		ConMsg ("changelevel2 <levelname> : continue game on a new level in the unit\n");
-		return;
-	}
-
-	if ( !sv.IsActive() || sv.IsMultiplayer() )
-	{
-		ConMsg( "Can't changelevel2, not in a single-player map\n" );
-		return;
-	}
-
-	char szName[MAX_PATH] = { 0 };
-	V_strncpy( szName, args[1], sizeof( szName ) );
-	IVEngineServer::eFindMapResult eResult = VEngineServer_FindMap( szName, sizeof( szName ) );
-	if ( eResult == IVEngineServer::eFindMap_NotFound )
-	{
-		if ( !CL_IsHL2Demo() || (CL_IsHL2Demo() && !(!Q_stricmp( szName, "d1_trainstation_03" ) || !Q_stricmp( szName, "d1_town_02a" ))) )	
-		{
-			Warning( "changelevel2 failed: %s not found\n", szName );
-			return;
-		}
-	}
-
-#if !defined(SWDS)
-	// needs to be before CL_HL2Demo_MapCheck() check as d1_trainstation_03 isn't a valid map
-	if ( IsPC() && CL_IsHL2Demo() && !sv.IsDedicated() && !Q_stricmp( szName, "d1_trainstation_03" ) ) 
-	{
-		void CL_DemoTransitionFromTrainstation();
-		CL_DemoTransitionFromTrainstation();
-		return; 
-	}
-
-	// needs to be before CL_HL2Demo_MapCheck() check as d1_trainstation_03 isn't a valid map
-	if ( IsPC() && CL_IsHL2Demo() && !sv.IsDedicated() && !Q_stricmp( szName, "d1_town_02a" ) && !Q_stricmp( args[2], "d1_town_02_02a" )) 
-	{
-		void CL_DemoTransitionFromRavenholm();
-		CL_DemoTransitionFromRavenholm();
-		return; 
-	}
-
-	if ( IsPC() && CL_IsPortalDemo() && !sv.IsDedicated() && !Q_stricmp( szName, "testchmb_a_07" ) ) 
-	{
-		void CL_DemoTransitionFromTestChmb();
-		CL_DemoTransitionFromTestChmb();
-		return; 
-	}
-
-#endif
-
-	// allow a level transition to d1_trainstation_03 so the Host_Changelevel() can act on it
-	if ( !CL_HL2Demo_MapCheck( szName ) ) 
-	{
-		Warning( "changelevel failed: %s not found\n", szName );
-		return;	
-	}
-
-	HostState_ChangeLevelSP( szName, args[2] );
-}
-#endif
-#line 1069
 
 
 //-----------------------------------------------------------------------------
@@ -1315,7 +1125,6 @@ DWORD __declspec(dllimport) __stdcall GetEnvironmentVariableA( const char *, cha
 }
 #endif // _WIN32
 
-#ifdef BYTEMATCH_RETAIL
 static int sClientVersion = 0;
 static int sServerVersion = 0;
 
@@ -1499,26 +1308,6 @@ CON_COMMAND( version, "Print version info string." )
 	ConMsg( "Network PatchVersion: %8s   # Determines client and server compatibility\n", gpszVersionString );
 	ConMsg( "Protocol version:     %8d   # High level network protocol version\n", PROTOCOL_VERSION );
 }
-#else
-CON_COMMAND( version, "Print version info string." )
-{
-	ConMsg( "Build Label:          %8d   # Uniquely identifies each build\n", GetSteamInfIDVersionInfo().ServerVersion );
-	ConMsg( "Network PatchVersion: %8s   # Determines client and server compatibility\n", GetSteamInfIDVersionInfo().szVersionString );
-	ConMsg( "Protocol version:     %8d   # High level network protocol version\n", PROTOCOL_VERSION );
-
-	if ( sv.IsDedicated() || serverGameDLL )
-	{
-		ConMsg( "Server version:       %8i\n", GetSteamInfIDVersionInfo().ServerVersion );
-		ConMsg( "Server AppID:         %8i\n", GetSteamInfIDVersionInfo().ServerAppID );
-	}
-	if ( !sv.IsDedicated() )
-	{
-		ConMsg( "Client version:       %8i\n", GetSteamInfIDVersionInfo().ClientVersion );
-		ConMsg( "Client AppID:         %8i\n", GetSteamInfIDVersionInfo().AppID );
-	}
-}
-#endif
-#line 1315
 
 
 //-----------------------------------------------------------------------------
@@ -2283,14 +2072,8 @@ void Host_VoiceRecordStop_f(void)
 #if !defined( NO_VOICE )
 		if (Voice_IsRecording())
 		{
-#ifdef BYTEMATCH_RETAIL
 			CL_SendVoicePacket( true );
 			Voice_RecordStop();
-#else
-			CL_SendVoicePacket( g_bUsingSteamVoice ? false : true );
-			Voice_UserDesiresStop();
-#endif
-#line 2081
 		}
 #endif
 	}
@@ -2604,42 +2387,6 @@ CON_COMMAND( cache_print_summary, "cache_print_summary [section]\nPrint out a su
 	g_pDataCache->OutputReport( DC_SUMMARY_REPORT, pszSection );
 }
 
-#ifndef BYTEMATCH_RETAIL
-static bool UtlStringLessFunc( const CUtlString &lhs, const CUtlString &rhs )
-{
-	return V_strcmp( lhs.Get(), rhs.Get() ) < 0;
-}
-
-CON_COMMAND( sv_dump_edicts, "Display a list of edicts allocated on the server." )
-{
-	if ( !sv.IsActive() )
-		return;
-
-	CUtlMap<CUtlString, int> classNameCountMap;
-	classNameCountMap.SetLessFunc( UtlStringLessFunc );
-
-	Msg( "\nCurrent server edicts:\n");
-	for ( int i = 0; i < sv.num_edicts; ++i )
-	{
-		CUtlMap<CUtlString, int>::IndexType_t index = classNameCountMap.Find( sv.edicts[ i ].GetClassName() );
-		if ( index == classNameCountMap.InvalidIndex() )
-		{
-			index = classNameCountMap.Insert( sv.edicts[ i ].GetClassName(), 0 );
-		}
-
-		classNameCountMap[ index ]++;
-	}
-
-	Msg( "Count Classname\n");
-	FOR_EACH_MAP( classNameCountMap, i )
-	{
-		Msg("%5d %s\n", classNameCountMap[ i ], classNameCountMap.Key(i).String() );
-	}
-	Msg( "NumEdicts: %d\n", sv.num_edicts );
-	Msg( "FreeEdicts: %d\n\n", sv.free_edicts );
-}
-#endif
-#line 2394
 
 // make valve_ds only?
 CON_COMMAND_F( memory_list, "dump memory list (linux only)", FCVAR_CHEAT )
@@ -2667,53 +2414,6 @@ CON_COMMAND_F( memory_diff, "show memory stats relative to snapshot", FCVAR_CHEA
 //-----------------------------------------------------------------------------
 // 
 //-----------------------------------------------------------------------------
-#ifndef BYTEMATCH_RETAIL
-CON_COMMAND( namelockid, "Prevent name changes for this userID." )
-{
-	if ( args.ArgC() <= 2 )
-	{
-		ConMsg( "Usage:  namelockid < userid > < 0 | 1 >\n" );
-		return;
-	}
-
-	CBaseClient	*pClient = NULL;
-
-	int iIndex = Q_atoi( args[1] );
-	if ( iIndex > 0 )
-	{
-		for ( int i = 0; i < sv.GetClientCount(); i++ )
-		{
-			pClient = static_cast< CBaseClient* >( sv.GetClient( i ) );
-
-			if ( !pClient->IsConnected() )
-				continue;
-
-#if defined( REPLAY_ENABLED )
-			if ( pClient->IsReplay() )
-				continue;
-#endif
-
-			if ( pClient->IsHLTV() )
-				continue;
-
-			if ( pClient->GetUserID() == iIndex )
-				break;
-
-			pClient = NULL;
-		}
-	}
-
-	if ( pClient )
-	{
-		pClient->SetPlayerNameLocked( ( Q_atoi( args[2] ) == 0 ) ? false : true );
-	}
-	else
-	{
-		ConMsg( "Player id \"%d\" not found.\n", iIndex );
-	}
-}
-#endif
-#line 2421
 
 #if defined( STAGING_ONLY ) || defined( _DEBUG )
 CON_COMMAND( fs_find, "Run virtual filesystem find" )

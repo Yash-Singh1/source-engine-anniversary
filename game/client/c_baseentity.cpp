@@ -903,9 +903,6 @@ C_BaseEntity::C_BaseEntity() :
 
 	m_DataChangeEventRef = -1;
 	m_EntClientFlags = 0;
-#ifndef BYTEMATCH_RETAIL
-	m_bEnableRenderingClipPlane = false;
-#endif
 
 	m_iParentAttachment = 0;
 	m_nRenderFXBlend = 255;
@@ -946,10 +943,6 @@ C_BaseEntity::C_BaseEntity() :
 	//NOTE: not virtual! we are in the constructor!
 	C_BaseEntity::Clear();
 
-#ifndef BYTEMATCH_RETAIL
-	SetModelName( NULL_STRING );
-	m_iClassname = NULL_STRING;
-#endif
 
 	m_InterpolationListEntry = 0xFFFF;
 	m_TeleportListEntry = 0xFFFF;
@@ -1004,9 +997,6 @@ void C_BaseEntity::Clear( void )
 	SetLocalOrigin( vec3_origin );
 	SetLocalAngles( vec3_angle );
 	model = NULL;
-#ifndef BYTEMATCH_RETAIL
-	m_pOriginalData = NULL;
-#endif
 	m_vecAbsOrigin.Init();
 	m_angAbsRotation.Init();
 	m_vecVelocity.Init();
@@ -1939,7 +1929,6 @@ float *C_BaseEntity::GetRenderClipPlane( void )
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-#line 1933
 int C_BaseEntity::DrawBrushModel( bool bDrawingTranslucency, int nFlags, bool bTwoPass )
 {
 	VPROF_BUDGET( "C_BaseEntity::DrawBrushModel", VPROF_BUDGETGROUP_BRUSHMODEL_RENDERING );
@@ -5339,7 +5328,7 @@ static int g_FieldSizes[FIELD_TYPECOUNT NOV2024_ONLY( + 1 )] =
 	FIELD_SIZE( FIELD_MATRIX3X4_WORLDSPACE ),
 	FIELD_SIZE( FIELD_INTERVAL ),
 	FIELD_SIZE( FIELD_MODELINDEX ),
-#if !defined( BYTEMATCH_RETAIL ) || defined( PLATFORM_64BITS )
+#if defined( PLATFORM_64BITS )
 	FIELD_SIZE( FIELD_MATERIALINDEX ),
 
 	FIELD_SIZE( FIELD_VECTOR2D ),

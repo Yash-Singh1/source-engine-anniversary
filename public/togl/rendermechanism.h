@@ -86,7 +86,7 @@
 		#ifdef _X360
 			#include "d3d9.h"
 			#include "d3dx9.h"
-		#elif defined( BYTEMATCH_RETAIL )
+		#else
 			#include <windows.h>
 			#include "../../dx9sdk/include/d3d9.h"
 			#include "tier0/dbg.h"
@@ -164,10 +164,6 @@
 			typedef ID3DXConstantTable* LPD3DXCONSTANTTABLE;
 			inline DWORD D3DXGetShaderVersion( CONST DWORD *pFunction ) { return pFunction ? *pFunction : 0; }
 			#include "togl/d3dx_impl.h"
-		#else
-			#include <windows.h>
-			#include "../../dx9sdk/include/d3d9.h"
-			#include "../../dx9sdk/include/d3dx9.h"
 		#endif
 		typedef HWND VD3DHWND;
 	#endif

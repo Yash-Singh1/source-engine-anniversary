@@ -118,7 +118,6 @@ void ParseParticleEffects( bool bLoadSheets, bool bPrecache )
 
 	g_pParticleSystemMgr->DecommitTempMemory();
 }
-#line 104
 
 #ifdef HL2_ANNIVERSARY_NOV2024
 //-----------------------------------------------------------------------------

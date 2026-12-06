@@ -110,9 +110,7 @@ public:
 		m_fActorInVehicle( TRS_NONE ),
 		m_fPlayerInVehicle( TRS_NONE )
 	{
-#if !defined( HL2_EPISODIC ) || defined( BYTEMATCH_RETAIL )
 		m_hActor = NULL;
-#endif
 	}
 
 private:
@@ -167,9 +165,7 @@ private:
 
 	//---------------------------------
 
-#if !defined( HL2_EPISODIC ) || defined( BYTEMATCH_RETAIL )
 	CBaseEntity *GetActor()		{ return m_hActor.Get();			}
-#endif
 	CBasePlayer *GetPlayer()	{ return UTIL_GetLocalPlayer();	}
 
 	//---------------------------------
@@ -204,11 +200,9 @@ private:
 
 	float			m_flRequiredTime;	// How long should the conditions me true
 
-#if !defined( HL2_EPISODIC ) || defined( BYTEMATCH_RETAIL )
 	EHANDLE 		m_hActor;
 	CSimTimer		m_Timer; 			// @TODO (toml 07-16-02): save/load of timer once Jay has save/load of contained objects
 	CSimTimer		m_Timeout;
-#endif
 
 	//---------------------------------
 	// Specific conditions data

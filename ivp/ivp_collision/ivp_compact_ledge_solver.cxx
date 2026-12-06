@@ -7,10 +7,7 @@
 
 #include <ivp_physics.hxx>
 #include <ivu_float.hxx>
-#ifdef BYTEMATCH_RETAIL
 #include <float.h>
-#endif
-#line 10
 #include <ivu_hash.hxx>
 
 #include <ivp_compact_ledge.hxx>
@@ -238,12 +235,7 @@ void IVP_Compact_Ledge_Solver::calc_pos_other_space(const IVP_Compact_Edge *P,IV
 
 void IVP_Compact_Ledge_Solver::transform_vec_other_space(const IVP_U_Point *dir_os, IVP_Cache_Ledge_Point *m_cache_dir,
 						       IVP_Cache_Ledge_Point *m_cache_other_space, IVP_U_Point *res){
-#ifdef BYTEMATCH_RETAIL
   IVP_U_Point dir_ws;
-#else
-  static IVP_U_Point dir_ws;
-#endif
-#line 242
   m_cache_dir->clp_cache_object->m_world_f_object.inline_vmult3(dir_os, &dir_ws);
   m_cache_other_space->clp_cache_object->m_world_f_object.inline_vimult3(&dir_ws, res);
 }
@@ -292,14 +284,8 @@ void IVP_Compact_Ledge_Solver::calc_unscaled_s_val_K_space(const IVP_Compact_Led
     IVP_U_Point d1; d1.subtract( p1, p_object );
     IVP_DOUBLE a = -d.dot_product( &d0 );
     IVP_DOUBLE b = d.dot_product( &d1 );
-#ifdef BYTEMATCH_RETAIL
     result->checks[0] = a + FLT_MIN;
     result->checks[1] = b + FLT_MIN;
-#else
-    result->checks[0] = a;
-    result->checks[1] = b;
-#endif
-#line 288
 }
 
 
@@ -397,16 +383,9 @@ void IVP_Compact_Ledge_Solver::calc_unscaled_qr_vals_F_space(const IVP_Compact_L
     
     IVP_ASSERT ( sizeof( result->checks[0] == sizeof(IVP_FLOAT)));
     char *res = (char *) & result->checks[0];
-#ifdef BYTEMATCH_RETAIL
     ((IVP_FLOAT *)( res + ivp_uqr_mod_table[this_edge_index] ))[0] = r + FLT_MIN;
     ((IVP_FLOAT *)( res + ivp_uqr_mod_table[this_edge_index+1] ))[0] = Det - q - r + FLT_MIN;
     ((IVP_FLOAT *)( res + ivp_uqr_mod_table[this_edge_index+2] ))[0] = q + FLT_MIN;
-#else
-    ((IVP_FLOAT *)( res + ivp_uqr_mod_table[this_edge_index] ))[0] = r;
-    ((IVP_FLOAT *)( res + ivp_uqr_mod_table[this_edge_index+1] ))[0] = Det - q - r;
-    ((IVP_FLOAT *)( res + ivp_uqr_mod_table[this_edge_index+2] ))[0] = q;
-#endif
-#line 398
 }
 
 
@@ -468,14 +447,8 @@ IVP_RETURN_TYPE IVP_Compact_Ledge_Solver::calc_unscaled_KK_vals(const IVP_KK_Inp
     b = L_area.dot_product( &in.K_Los[1] );
     x = L_area.dot_product( in.L_Los[0] );
     ab = a - b;
-#ifdef BYTEMATCH_RETAIL
     result->checks_K[0] = (a-x) * ab + FLT_MIN;
     result->checks_K[1] = (x-b) * ab + FLT_MIN;
-#else
-    result->checks_K[0] = (a-x) * ab;
-    result->checks_K[1] = (x-b) * ab;
-#endif
-#line 468
 
     return IVP_OK;
   }
@@ -581,12 +554,7 @@ IVP_DOUBLE IVP_Compact_Ledge_Solver::quad_dist_edge_to_point_K_space(const IVP_C
     IVP_U_Point vec_world;
     vec_world.inline_set_vert_to_area_defined_by_three_points(p0, p1, object_pos );
     
-#ifdef BYTEMATCH_RETAIL
     IVP_DOUBLE iqlen = 1.0f / ( p0->quad_distance_to(p1) + 1e-18f );
-#else
-    IVP_DOUBLE iqlen = 1.0f / p0->quad_distance_to(p1);
-#endif
-#line 574
     return vec_world.quad_length() * iqlen;    
 }
 
@@ -690,9 +658,6 @@ IVP_DOUBLE IVP_Compact_Ledge_Solver::calc_qlen_KK(const IVP_Compact_Edge *K,cons
 	    IVP_CLS.calc_pos_other_space( L->get_next(), m_cache_L, m_cache_K, &L_Kos);
 	    return calc_qlen_PK_K_space( &L_Kos, m_cache_K->get_compact_ledge(), K);
 	}
-#ifdef BYTEMATCH_RETAIL
-#line 670
-#endif
 	CORE;
     }
     

@@ -41,7 +41,6 @@ public:
 #ifdef HL2_ANNIVERSARY_NOV2024
 	bool			UseHDCamera() const { return m_bUseHDCamera; }
 #endif
-#line 40
 
 	virtual void	GetToolRecordingState( KeyValues *msg );
 
@@ -53,7 +52,6 @@ private:
 #ifdef HL2_ANNIVERSARY_NOV2024
 	color32 m_FogColor_HDR;
 #endif
-#line 49
 	float m_flFogStart;
 	float m_flFogEnd;
 	float m_flFogMaxDensity;
@@ -63,7 +61,6 @@ private:
 #ifdef HL2_ANNIVERSARY_NOV2024
 	bool m_bUseHDCamera;
 #endif
-#line 56
 
 public:
 	C_PointCamera	*m_pNext;

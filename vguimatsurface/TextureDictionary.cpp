@@ -56,9 +56,6 @@ public:
 	void SetMaterial( const char *pFileName );
 	void SetMaterial( IMaterial *pMaterial );
 
-#ifndef BYTEMATCH_RETAIL
-	void SetTexture( ITexture *pTexture ) { SafeAssign( &m_pOverrideTexture, pTexture ); }
-#endif
 
 	// This is used when we want different rendering state sharing the same procedural texture (fonts)
 	void ReferenceOtherProcedural( CMatSystemTexture *pTexture, IMaterial *pMaterial );
@@ -96,9 +93,6 @@ private:
 	CRC32_t				m_crcFile;
 	IMaterial			*m_pMaterial;
 	ITexture			*m_pTexture;
-#ifndef BYTEMATCH_RETAIL
-	ITexture			*m_pOverrideTexture;
-#endif
 
 	int					m_iWide;
 	int					m_iTall;
@@ -120,9 +114,6 @@ public:
 
 	// Create, destroy textures
 	int	CreateTexture( bool procedural = false );
-#ifndef BYTEMATCH_RETAIL
-	int CreateTextureByTexture( ITexture *pTexture, bool procedural = true ) OVERRIDE;
-#endif
 	void DestroyTexture( int id );
 	void DestroyAllTextures();
 
@@ -323,9 +314,6 @@ CMatSystemTexture::CMatSystemTexture( void )
 {
 	m_pMaterial = NULL;
 	m_pTexture = NULL;
-#ifndef BYTEMATCH_RETAIL
-	m_pOverrideTexture = NULL;
-#endif
 	m_crcFile = (CRC32_t)0;
 	m_iWide = m_iTall = 0;
 	m_s0 = m_t0 = 0;
@@ -340,14 +328,6 @@ CMatSystemTexture::CMatSystemTexture( void )
 //-----------------------------------------------------------------------------
 CMatSystemTexture::~CMatSystemTexture( void )
 {
-#ifndef BYTEMATCH_RETAIL
-	if ( m_pOverrideTexture )
-	{
-		m_pOverrideTexture->Release();
-		m_pOverrideTexture->DeleteIfUnreferenced();
-		m_pOverrideTexture = NULL;
-	}
-#endif
 
 	CleanUpMaterial();
 }
@@ -458,7 +438,7 @@ void CMatSystemTexture::SetTextureRGBA( const char *rgba, int wide, int tall, Im
 			format,
 			TEXTUREFLAGS_CLAMPS | TEXTUREFLAGS_CLAMPT |
 			TEXTUREFLAGS_NOMIP | TEXTUREFLAGS_NOLOD |
-#if defined( BYTEMATCH_RETAIL ) && !( defined( OSX ) && defined( PLATFORM_64BITS ) )
+#if !( defined( OSX ) && defined( PLATFORM_64BITS ) )
 			TEXTUREFLAGS_PROCEDURAL | TEXTUREFLAGS_SINGLECOPY | ( bNoPointSample ? 0 : TEXTUREFLAGS_POINTSAMPLE ) );
 #else
 			TEXTUREFLAGS_PROCEDURAL | TEXTUREFLAGS_SINGLECOPY );
@@ -508,10 +488,6 @@ ITexture *CMatSystemTexture::GetTextureValue( void )
 	if ( !m_pMaterial )
 		return NULL;
 
-#ifndef BYTEMATCH_RETAIL
-	if ( m_pOverrideTexture )
-		return m_pOverrideTexture;
-#endif
 
 	return m_pTexture;
 }
@@ -626,13 +602,11 @@ CRC32_t CMatSystemTexture::GetCRC() const
 
 void CMatSystemTexture::SetMaterial( IMaterial *pMaterial )
 {
-#ifdef BYTEMATCH_RETAIL
 	// Increment its reference count
 	if ( pMaterial )
 	{
 		pMaterial->IncrementReferenceCount();
 	}
-#endif
 
 	// Decrement references to old texture
 	CleanUpMaterial();
@@ -647,10 +621,6 @@ void CMatSystemTexture::SetMaterial( IMaterial *pMaterial )
 		return;
 	}
 
-#ifndef BYTEMATCH_RETAIL
-	// Increment its reference count
-	m_pMaterial->IncrementReferenceCount();
-#endif
 
 	// Compute texture size
 	m_iWide = m_pMaterial->GetMappingWidth();
@@ -677,11 +647,7 @@ void CMatSystemTexture::SetMaterial( IMaterial *pMaterial )
 	{
 		bool bFound;
 		IMaterialVar *tv = m_pMaterial->FindVar( "$baseTexture", &bFound );
-#ifdef BYTEMATCH_RETAIL
 		if ( bFound )
-#else
-		if ( bFound && tv->IsTexture() )
-#endif
 		{
 			m_pTexture = tv->GetTextureValue();
 			if ( m_pTexture )
@@ -791,18 +757,6 @@ int	CTextureDictionary::CreateTexture( bool procedural /*=false*/ )
 	return idx;
 }
 
-#ifndef BYTEMATCH_RETAIL
-int CTextureDictionary::CreateTextureByTexture( ITexture *pTexture, bool procedural /*= true*/ )
-{
-	int idx = m_Textures.AddToTail();
-	CMatSystemTexture &texture = m_Textures[idx];
-	texture.SetProcedural( procedural );
-	texture.SetId( idx );
-	texture.SetTexture( pTexture );
-
-	return idx;
-}
-#endif
 
 void CTextureDictionary::DestroyTexture( int id )
 {

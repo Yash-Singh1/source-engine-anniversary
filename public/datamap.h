@@ -64,7 +64,7 @@ typedef enum _fieldtypes
 	FIELD_MATERIALINDEX,	// a material index (using the material precache string table)
 
 	FIELD_VECTOR2D,			// 2 floats
-#if !defined( BYTEMATCH_RETAIL ) || defined( PLATFORM_64BITS )
+#if defined( PLATFORM_64BITS )
 	FIELD_INTEGER64, FIELD_POINTER,        // 64bit integer, pointer
 #endif
 	FIELD_TYPECOUNT,		// MUST BE LAST
@@ -105,10 +105,9 @@ DECLARE_FIELD_SIZE( FIELD_SHORT,		sizeof(short))
 DECLARE_FIELD_SIZE( FIELD_CHARACTER,	sizeof(char))
 DECLARE_FIELD_SIZE( FIELD_COLOR32,		sizeof(int))
 	DECLARE_FIELD_SIZE( FIELD_STRING,		sizeof(void*))
-#if !defined( BYTEMATCH_RETAIL ) || defined( PLATFORM_64BITS )
+#if defined( PLATFORM_64BITS )
 DECLARE_FIELD_SIZE( FIELD_POINTER,		sizeof(void*))
 #endif
-#line 109
 DECLARE_FIELD_SIZE( FIELD_MODELNAME,	sizeof(void*))
 DECLARE_FIELD_SIZE( FIELD_SOUNDNAME,	sizeof(void*))
 DECLARE_FIELD_SIZE( FIELD_EHANDLE,		sizeof(void*))
@@ -438,12 +437,7 @@ public:
 	{
 		for ( int i = 0; i < m_Names.Count(); i++ )
 		{
-#ifdef BYTEMATCH_RETAIL
 			delete m_Names[i];
-#else
-			delete[] m_Names[i];
-#endif
-#line 439
 		}
 	}
 	

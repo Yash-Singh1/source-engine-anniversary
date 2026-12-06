@@ -91,11 +91,6 @@ static const ImageFormatInfo_t g_ImageFormatInfo[] =
 	{ "LE_BGRA8888",				4, 8, 8, 8, 8, false },			// IMAGE_FORMAT_LE_BGRA8888
 #endif
 
-#ifndef BYTEMATCH_RETAIL
-	{ "DXT1_RUNTIME",				0, 0, 0, 0, 0, true, },			// IMAGE_FORMAT_DXT1_RUNTIME
-	{ "DXT5_RUNTIME",				0, 0, 0, 0, 8, true, },			// IMAGE_FORMAT_DXT5_RUNTIME
-#endif
-#line 96
 };
 
 
@@ -123,13 +118,8 @@ int GetMemRequired( int width, int height, int depth, ImageFormat imageFormat, b
 	{
 		// Block compressed formats
 		
-#ifdef BYTEMATCH_RETAIL
 		if ( imageFormat == IMAGE_FORMAT_DXT1 || imageFormat == IMAGE_FORMAT_DXT3 || imageFormat == IMAGE_FORMAT_DXT5 ||
 			 imageFormat == IMAGE_FORMAT_ATI2N || imageFormat == IMAGE_FORMAT_ATI1N )
-#else
-		if ( IsCompressed( imageFormat ) )
-#endif
-#line 124
 		{
 /*
 			DDSURFACEDESC desc;
@@ -163,19 +153,11 @@ int GetMemRequired( int width, int height, int depth, ImageFormat imageFormat, b
 			switch ( imageFormat )
 			{
 			case IMAGE_FORMAT_DXT1:
-#ifndef BYTEMATCH_RETAIL
-			case IMAGE_FORMAT_DXT1_RUNTIME:
-#endif
-#line 158
 			case IMAGE_FORMAT_ATI1N:
 				return numBlocks * 8;
 
 			case IMAGE_FORMAT_DXT3:
 			case IMAGE_FORMAT_DXT5:
-#ifndef BYTEMATCH_RETAIL
-			case IMAGE_FORMAT_DXT5_RUNTIME:
-#endif
-#line 164
 			case IMAGE_FORMAT_ATI2N:
 				return numBlocks * 16;
 			}
@@ -443,13 +425,6 @@ D3DFORMAT ImageFormatToD3DFormat( ImageFormat format )
 #endif
 	case IMAGE_FORMAT_BGRA8888:
 		return D3DFMT_A8R8G8B8;
-#ifndef BYTEMATCH_RETAIL
-	case IMAGE_FORMAT_RGB888:
-		return D3DFMT_R8G8B8;
-	case IMAGE_FORMAT_RGBA8888:
-		return D3DFMT_A8R8G8B8;
-#endif
-#line 435
 	case IMAGE_FORMAT_BGRX8888:
 		return D3DFMT_X8R8G8B8;
 	case IMAGE_FORMAT_BGR565:
@@ -533,13 +508,6 @@ D3DFORMAT ImageFormatToD3DFormat( ImageFormat format )
 		return D3DFMT_D24FS8;
 #endif
 
-#ifndef BYTEMATCH_RETAIL
-	case IMAGE_FORMAT_DXT1_RUNTIME:
-		return D3DFMT_DXT1;
-	case IMAGE_FORMAT_DXT5_RUNTIME:
-		return D3DFMT_DXT5;
-#endif
-#line 522
 	}
 
 	Assert( 0 );

@@ -7,12 +7,9 @@
 #undef PROTECTED_THINGS_ENABLE
 #include "SDL.h"
 #include "SDL_syswm.h"
-#ifdef BYTEMATCH_RETAIL
 // Retail was compiled against SDL 2.0.14 headers (SDL_VERSION in SDL_SysWMinfo)
 #undef SDL_PATCHLEVEL
 #define SDL_PATCHLEVEL 14
-#endif
-#line 10
 
 #if defined( OSX )
 #define DONT_DEFINE_BOOL
@@ -903,7 +900,6 @@ static void DoSomeSocketStuffInOrderToGetZoneAlarmToNoticeUs( void )
 }
 #endif
 
-#ifdef BYTEMATCH_RETAIL
 static const char *GetRenderBackendName( RenderBackend_t eBackend )
 {
 	switch ( eBackend )
@@ -915,8 +911,6 @@ static const char *GetRenderBackendName( RenderBackend_t eBackend )
 	default:					return "Unknown";
 	}
 }
-#endif
-#line 906
 
 bool CGame::CreateGameWindow( void )
 {
@@ -934,20 +928,8 @@ bool CGame::CreateGameWindow( void )
 		Q_strncpy( windowName, "HALF-LIFE 2", sizeof(windowName) );
 	}
 
-#ifdef BYTEMATCH_RETAIL
 	V_strcat( windowName, " - ", sizeof( windowName ) );
 	V_strcat( windowName, GetRenderBackendName( g_pMaterialSystem->GetRenderBackend() ), sizeof( windowName ) );
-#else
-	if ( IsOpenGL() )
-	{
-#ifdef TOGLES
-		V_strcat( windowName, " - OpenGLES", sizeof( windowName ) );
-#else
-		V_strcat( windowName, " - OpenGL", sizeof( windowName ) );
-#endif
-	}
-#endif
-#line 924
 
 #if PIX_ENABLE || defined( PIX_INSTRUMENTATION )
 	// PIX_ENABLE/PIX_INSTRUMENTATION is a big slowdown (that should never be checked in, but sometimes is by accident), so add this to the Window title too.
@@ -1029,12 +1011,7 @@ bool CGame::CreateGameWindow( void )
 	// Give it a frame if we want a border
 	if ( videomode->IsWindowedMode() )
 	{
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
 		if( !CommandLine()->FindParm( "-noborder" ) && !videomode->NoWindowBorder() )
-#else
-		if( !CommandLine()->FindParm( "-noborder" ) )
-#endif
-#line 1003
 		{
 			style |= WS_OVERLAPPEDWINDOW;
 			style &= ~WS_THICKFRAME;
@@ -1117,10 +1094,7 @@ void CGame::DestroyGameWindow()
 {
 #if defined( USE_SDL )
 	g_pLauncherMgr->DestroyGameWindow();
-#ifdef BYTEMATCH_RETAIL
 	m_pSDLWindow = NULL;
-#endif
-#line 1088
 #else
 #ifndef DEDICATED
 	// Destroy all things created when the window was created

@@ -26,9 +26,6 @@ DECLARE_BUILD_FACTORY( CCvarSlider );
 //-----------------------------------------------------------------------------
 CCvarSlider::CCvarSlider( Panel *parent, const char *name ) : Slider( parent, name )
 {
-#ifndef BYTEMATCH_RETAIL
-	m_nScaleFactor = 100;
-#endif
 	SetupSlider( 0, 1, "", false );
 	m_bCreatedInCode = false;
 	m_nScaleFactor = 100;

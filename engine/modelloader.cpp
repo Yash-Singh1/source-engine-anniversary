@@ -62,29 +62,9 @@
 
 ConVar mat_loadtextures( "mat_loadtextures", "1", FCVAR_CHEAT );
 
-#ifndef BYTEMATCH_RETAIL
-// OS X and Linux are blowing up right now due to this.  Benefits vs possible regressions on DX less clear.
-#if defined( DX_TO_GL_ABSTRACTION ) || defined( STAGING_ONLY )
-	#define CONVAR_DEFAULT_MOD_OFFLINE_HDR_SWITCH "1"
-#else
-	#define CONVAR_DEFAULT_MOD_OFFLINE_HDR_SWITCH "0"
-#endif
-static ConVar mod_offline_hdr_switch( "mod_offline_hdr_switch", CONVAR_DEFAULT_MOD_OFFLINE_HDR_SWITCH, FCVAR_INTERNAL_USE,
-                                      "Re-order the HDR/LDR mode switch to do most of the material system "
-                                      "reloading with the device offline. This reduces unnecessary device "
-                                      "resource uploads and may drastically reduce load time and memory pressure "
-                                      "on certain drivers, but may trigger bugs in some very old source engine "
-                                      "pathways." );
-#endif
-#line 65
 static ConVar mod_touchalldata( "mod_touchalldata", "1", 0, "Touch model data during level startup" );
 static ConVar mod_forcetouchdata( "mod_forcetouchdata", "1", 0, "Forces all model file data into cache on model load." );
-#ifdef BYTEMATCH_RETAIL
 ConVar mat_excludetextures( "mat_excludetextures", "0", 0 );
-#else
-ConVar mat_excludetextures( "mat_excludetextures", "0", FCVAR_CHEAT );
-#endif
-#line 68
 
 ConVar r_unloadlightmaps( "r_unloadlightmaps", "0", FCVAR_CHEAT );
 ConVar r_hunkalloclightmaps( "r_hunkalloclightmaps", "1" );
@@ -123,31 +103,7 @@ double g_flAccumulatedModelLoadTimeMaterialNamesOnly;
 // A dictionary used to store where to find game lump data in the .bsp file
 //-----------------------------------------------------------------------------
 
-#ifdef BYTEMATCH_RETAIL
 static CUtlVector< dgamelump_t > g_GameLumpDict;
-#else
-// Extended from the on-disk struct to include uncompressed size and stop propagation of bogus signed values
-struct dgamelump_internal_t
-{
-	dgamelump_internal_t( dgamelump_t &other, unsigned int nCompressedSize )
-		: id( other.id )
-		, flags( other.flags )
-		, version( other.version )
-		, offset( Max( other.fileofs, 0 ) )
-		, uncompressedSize( Max( other.filelen, 0 ) )
-		, compressedSize( nCompressedSize )
-		{}
-	GameLumpId_t	id;
-	unsigned short	flags;
-	unsigned short	version;
-	unsigned int	offset;
-	unsigned int	uncompressedSize;
-	unsigned int	compressedSize;
-};
-
-static CUtlVector< dgamelump_internal_t > g_GameLumpDict;
-#endif
-#line 107
 static char g_GameLumpFilename[128] = { 0 };
 
 //void NotifyHunkBeginMapLoad( const char *pszMapName )
@@ -163,12 +119,7 @@ BEGIN_BYTESWAP_DATADESC( lump_t )
 	DEFINE_FIELD( fileofs, FIELD_INTEGER ),
 	DEFINE_FIELD( filelen, FIELD_INTEGER ),
 	DEFINE_FIELD( version, FIELD_INTEGER ),
-#ifdef BYTEMATCH_RETAIL
 	DEFINE_ARRAY( fourCC, FIELD_CHARACTER, 4 ),
-#else
-	DEFINE_FIELD( uncompressedSize, FIELD_INTEGER ),
-#endif
-#line 123
 END_BYTESWAP_DATADESC()
 
 BEGIN_BYTESWAP_DATADESC( dheader_t )
@@ -220,11 +171,6 @@ public:
 	void			UnreferenceModel( model_t *model, REFERENCETYPE referencetype );
 	// Unmasks the specified reference type across all models
 	void			UnreferenceAllModels( REFERENCETYPE referencetype );
-#ifndef BYTEMATCH_RETAIL
-	// Set all models to last loaded on server count -1
-	void			ResetModelServerCounts();
-#endif
-#line 174
 
 	// For any models with referencetype blank, frees all memory associated with the model
 	//  and frees up the models slot
@@ -237,12 +183,7 @@ public:
 	virtual void	Map_LoadDisplacements( model_t *pModel, bool bRestoring );
 
 	// Validate version/header of a .bsp file
-#ifdef BYTEMATCH_RETAIL
 	bool			Map_IsValid( char const *mapname );
-#else
-	bool			Map_IsValid( char const *mapname, bool bQuiet = false );
-#endif
-#line 187
 
 	virtual void	RecomputeSurfaceFlags( model_t *mod );
 
@@ -416,23 +357,13 @@ IModelLoader *modelloader = ( IModelLoader * )&g_ModelLoader;
 static dheader_t		s_MapHeader;
 
 static FileHandle_t		s_MapFileHandle = FILESYSTEM_INVALID_HANDLE;
-#ifdef BYTEMATCH_RETAIL
 static char				s_szLoadName[64];
 static char				s_szMapName[64];
-#else
-static char				s_szLoadName[128];
-static char				s_szMapName[128];
-#endif
-#line 362
 static char				s_szMapNameOnDisk[64];
 static worldbrushdata_t	*s_pMap = NULL;
 static int				s_nMapLoadRecursion = 0;
 static CUtlBuffer		s_MapBuffer;
 
-#ifndef BYTEMATCH_RETAIL
-int s_MapVersion = 0;
-#endif
-#line 368
 
 // Lump files are patches for a shipped map
 // List of lump files found when map was loaded. Each entry is the lump file index for that lump id.
@@ -452,12 +383,7 @@ CON_COMMAND( mem_vcollide, "Dumps the memory used by vcollides" )
 //-----------------------------------------------------------------------------
 // Map name as found on disk
 //-----------------------------------------------------------------------------
-#ifdef BYTEMATCH_RETAIL
 void GetMapPathNameOnDisk( char *pDiskName, const char *pFullMapName, unsigned int nDiskNameSize )
-#else
-inline void GetMapPathNameOnDisk( char *pDiskName, const char *pFullMapName, unsigned int nDiskNameSize )
-#endif
-#line 453
 {
 	if ( pFullMapName != pDiskName )
 	{
@@ -498,7 +424,6 @@ void CMapLoadHelper::Init( model_t *pMapModel, const char *loadname )
 		V_strcpy_safe( s_szMapName, pMapModel->strName );
 	}
 
-#ifdef BYTEMATCH_RETAIL
 	char szNameOnDisk[MAX_PATH];
 	GetMapPathNameOnDisk( szNameOnDisk, s_szMapName, sizeof( szNameOnDisk ) );
 	s_MapFileHandle = g_pFileSystem->OpenEx( szNameOnDisk, "rb", IsX360() ? FSOPEN_NEVERINPACK : 0, IsX360() ? "GAME" : NULL );
@@ -525,35 +450,6 @@ void CMapLoadHelper::Init( model_t *pMapModel, const char *loadname )
 			s_MapHeader.version, BSPVERSION );
 		return;
 	}
-#else
-	s_MapFileHandle = g_pFileSystem->OpenEx( s_szMapName, "rb", IsX360() ? FSOPEN_NEVERINPACK : 0, IsX360() ? "GAME" : NULL );
-	if ( s_MapFileHandle == FILESYSTEM_INVALID_HANDLE )
-	{
-		Host_Error( "CMapLoadHelper::Init, unable to open %s\n", s_szMapName );
-		return;
-	}
-
-	g_pFileSystem->Read( &s_MapHeader, sizeof( dheader_t ), s_MapFileHandle );
-	if ( s_MapHeader.ident != IDBSPHEADER )
-	{
-		g_pFileSystem->Close( s_MapFileHandle );
-		s_MapFileHandle = FILESYSTEM_INVALID_HANDLE;
-		Host_Error( "CMapLoadHelper::Init, map %s has wrong identifier\n", s_szMapName );
-		return;
-	}
-
-	if ( s_MapHeader.version < MINBSPVERSION || s_MapHeader.version > BSPVERSION )
-	{
-		g_pFileSystem->Close( s_MapFileHandle );
-		s_MapFileHandle = FILESYSTEM_INVALID_HANDLE;
-		Host_Error( "CMapLoadHelper::Init, map %s has wrong version (%i when expecting %i)\n", s_szMapName,
-			s_MapHeader.version, BSPVERSION );
-		return;
-	}
-
-	s_MapVersion = s_MapHeader.version;
-#endif
-#line 454
 
 	V_strcpy_safe( s_szLoadName, loadname );
 
@@ -641,17 +537,13 @@ void CMapLoadHelper::InitFromMemory( model_t *pMapModel, const void *pData, int 
 
 	V_strcpy_safe( s_szMapName, pMapModel->strName );
 	V_FileBase( s_szMapName, s_szLoadName, sizeof( s_szLoadName ) );
-#ifdef BYTEMATCH_RETAIL
 	char szNameOnDisk[MAX_PATH];
 	GetMapPathNameOnDisk( szNameOnDisk, s_szMapName, sizeof( szNameOnDisk ) );
-#endif
-#line 543
 
 	s_MapBuffer.SetExternalBuffer( (void *)pData, nDataSize, nDataSize );
 
 	V_memcpy( &s_MapHeader, pData, sizeof( dheader_t ) );
 
-#ifdef BYTEMATCH_RETAIL
 	if ( s_MapHeader.ident != IDBSPHEADER )
 	{
 		Host_Error( "CMapLoadHelper::Init, map %s has wrong identifier\n", szNameOnDisk );
@@ -663,20 +555,6 @@ void CMapLoadHelper::InitFromMemory( model_t *pMapModel, const void *pData, int 
 		Host_Error( "CMapLoadHelper::Init, map %s has wrong version (%i when expecting %i)\n", szNameOnDisk, s_MapHeader.version, BSPVERSION );
 		return;
 	}
-#else
-	if ( s_MapHeader.ident != IDBSPHEADER )
-	{
-		Host_Error( "CMapLoadHelper::Init, map %s has wrong identifier\n", s_szMapName );
-		return;
-	}
-
-	if ( s_MapHeader.version < MINBSPVERSION || s_MapHeader.version > BSPVERSION )
-	{
-		Host_Error( "CMapLoadHelper::Init, map %s has wrong version (%i when expecting %i)\n", s_szMapName, s_MapHeader.version, BSPVERSION );
-		return;
-	}
-#endif
-#line 559
 
 	// Store map version
 	g_ServerGlobalVariables.mapversion = s_MapHeader.mapRevision;
@@ -780,15 +658,6 @@ int CMapLoadHelper::LumpSize( int lumpId )
 	lump_t *pLump = &s_MapHeader.lumps[ lumpId ];
 	Assert( pLump );
 
-#ifndef BYTEMATCH_RETAIL
-	// all knowledge of compression is private, they expect and get the original size
-	int originalSize = s_MapHeader.lumps[lumpId].uncompressedSize;
-	if ( originalSize != 0 )
-	{
-		return originalSize;
-	}
-#endif
-#line 662
 
 	return pLump->filelen;
 }
@@ -941,24 +810,6 @@ CMapLoadHelper::CMapLoadHelper( int lumpToLoad )
 		}
 	}
 
-#ifndef BYTEMATCH_RETAIL
-	if ( lump->uncompressedSize != 0 )
-	{
-		// Handle compressed lump -- users of the class see the uncompressed data
-		AssertMsg( CLZMA().IsCompressed( m_pData ),
-		           "Lump claims to be compressed but is not recognized as LZMA" );
-
-		m_nLumpSize = CLZMA().GetActualSize( m_pData );
-		AssertMsg( lump->uncompressedSize == m_nLumpSize,
-		           "Lump header disagrees with lzma header for compressed lump" );
-
-		m_pUncompressedData = (unsigned char *)malloc( m_nLumpSize );
-		CLZMA().Uncompress( m_pData, m_pUncompressedData );
-
-		m_pData = m_pUncompressedData;
-	}
-#endif
-#line 814
 }
 
 //-----------------------------------------------------------------------------
@@ -966,13 +817,6 @@ CMapLoadHelper::CMapLoadHelper( int lumpToLoad )
 //-----------------------------------------------------------------------------
 CMapLoadHelper::~CMapLoadHelper( void )
 {
-#ifndef BYTEMATCH_RETAIL
-	if ( m_pUncompressedData )
-	{
-		free( m_pUncompressedData );
-	}
-#endif
-#line 821
 
 	if ( m_pRawData )
 	{
@@ -1071,52 +915,9 @@ void EnableHDR( bool bEnable )
 	ShutdownWellKnownRenderTargets();
 	InitWellKnownRenderTargets();
 
-#ifdef BYTEMATCH_RETAIL
 	UpdateMaterialSystemConfig();
 	materials->ReleaseResources();
 	materials->ReacquireResources();
-#else
-	/// XXX(JohnS): This works around part of the terribleness the comments below discuss by performing
-	///             UpdateMaterialSystemConfig with the device offline, removing its need to do multiple re-uploads of
-	///             things.  I am not positive my changes to allow that won't introduce terrible regressions or awaken
-	///             ancient bugs, hence the kill switch.
-	bool bUpdateOffline = mod_offline_hdr_switch.GetBool();
-#ifndef DEDICATED
-	extern void V_RenderSwapBuffers();
-#endif
-
-	if ( bUpdateOffline )
-	{
-#ifndef DEDICATED
-		V_RenderSwapBuffers();
-#endif
-		materials->ReleaseResources();
-	}
-
-	// Grah. This is terrible. changin mat_hdr_enabled at the commandline
-	// will by definition break because the release/restore methods don't call
-	// ShutdownWellKnownRenderTargets/InitWellKnownRenderTargets.
-	// Also, this forces two alt-tabs, one for InitWellKnownRenderTargets, one
-	// for UpdateMaterialSystemConfig.
-	UpdateMaterialSystemConfig();
-
-	// Worse, since we need to init+shutdown render targets here, we can't
-	// rely on UpdateMaterialSystemConfig to release + reacquire resources
-	// because it could be called at any time. We have to precisely control
-	// when hdr is changed since this is the only time the code can handle it.
-	if ( !bUpdateOffline )
-	{
-		materials->ReleaseResources();
-	}
-	materials->ReacquireResources();
-#ifndef DEDICATED
-	if ( bUpdateOffline )
-	{
-		V_RenderSwapBuffers();
-	}
-#endif
-#endif
-#line 922
 }
 
 //-----------------------------------------------------------------------------
@@ -1171,12 +972,7 @@ bool Map_CheckForHDR( model_t *pModel, const char *pLoadName )
 	}
 	
 	bool bEnableHDR = ( IsX360() && bHasHDR ) ||
-#ifdef BYTEMATCH_RETAIL
 		( bHasHDR && ( mat_hdr_level.GetInt() >= 2 ) &&
-#else
-		( bHasHDR &&
-#endif
-#line 977
 		( g_pMaterialSystemHardwareConfig->GetDXSupportLevel() >= 90 ) );
 	
 	EnableHDR( bEnableHDR );
@@ -1282,60 +1078,9 @@ void Mod_LoadWorldlights( CMapLoadHelper &lh, bool bIsHDR )
 		return;
 	}
 
-#ifdef BYTEMATCH_RETAIL
 	lh.GetMap()->numworldlights = lh.LumpSize() / sizeof( dworldlight_t );
 	lh.GetMap()->worldlights = (dworldlight_t *)Hunk_AllocName( lh.LumpSize(), va( "%s [%s]", lh.GetLoadName(), "worldlights" ) );
 	memcpy (lh.GetMap()->worldlights, lh.LumpBase(), lh.LumpSize());
-#else
-	switch ( lh.LumpVersion() )
-	{
-		case LUMP_WORLDLIGHTS_VERSION:
-		{
-			lh.GetMap()->numworldlights = lh.LumpSize() / sizeof( dworldlight_t );
-			lh.GetMap()->worldlights = (dworldlight_t *)Hunk_AllocName( lh.LumpSize(), va( "%s [%s]", lh.GetLoadName(), "worldlights" ) );
-			memcpy( lh.GetMap()->worldlights, lh.LumpBase(), lh.LumpSize() );
-			break;
-		}
-
-		case 0:
-		{
-			int nNumWorldLights = lh.LumpSize() / sizeof( dworldlight_version0_t );
-			lh.GetMap()->numworldlights = nNumWorldLights;
-			lh.GetMap()->worldlights = (dworldlight_t *)Hunk_AllocName( nNumWorldLights * sizeof( dworldlight_t ), va( "%s [%s]", lh.GetLoadName(), "worldlights" ) );
-			dworldlight_version0_t* RESTRICT pOldWorldLight = reinterpret_cast<dworldlight_version0_t*>( lh.LumpBase() );
-			dworldlight_t* RESTRICT pNewWorldLight = lh.GetMap()->worldlights;
-
-			for ( int i = 0; i < nNumWorldLights; i++ )
-			{
-				pNewWorldLight->origin			= pOldWorldLight->origin;
-				pNewWorldLight->intensity		= pOldWorldLight->intensity;
-				pNewWorldLight->normal			= pOldWorldLight->normal;
-				pNewWorldLight->shadow_cast_offset.Init( 0.0f, 0.0f, 0.0f );
-				pNewWorldLight->cluster			= pOldWorldLight->cluster;
-				pNewWorldLight->type			= pOldWorldLight->type;
-				pNewWorldLight->style			= pOldWorldLight->style;
-				pNewWorldLight->stopdot			= pOldWorldLight->stopdot;
-				pNewWorldLight->stopdot2		= pOldWorldLight->stopdot2;
-				pNewWorldLight->exponent		= pOldWorldLight->exponent;
-				pNewWorldLight->radius			= pOldWorldLight->radius;
-				pNewWorldLight->constant_attn	= pOldWorldLight->constant_attn;	
-				pNewWorldLight->linear_attn		= pOldWorldLight->linear_attn;
-				pNewWorldLight->quadratic_attn	= pOldWorldLight->quadratic_attn;
-				pNewWorldLight->flags			= pOldWorldLight->flags;
-				pNewWorldLight->texinfo			= pOldWorldLight->texinfo;
-				pNewWorldLight->owner			= pOldWorldLight->owner;
-				pNewWorldLight++;
-				pOldWorldLight++;
-			}
-			break;
-		}
-
-		default:
-			Host_Error( "Invalid worldlight lump version!\n" );
-			break;
-	}
-#endif
-#line 1085
 
 #if !defined( SWDS )
 	if ( r_lightcache_zbuffercache.GetInt() )
@@ -2047,13 +1792,8 @@ void Mod_LoadFaces( void )
 	int			ti, di;
 
 	int face_lump_to_load = LUMP_FACES;
-#ifdef BYTEMATCH_RETAIL
 	if ( g_pMaterialSystemHardwareConfig->GetHDRType() != HDR_TYPE_NONE &&
 		CMapLoadHelper::LumpSize( LUMP_FACES_HDR ) > 0 )
-#else
-	if ( g_pMaterialSystemHardwareConfig->GetHDREnabled() && CMapLoadHelper::LumpSize( LUMP_FACES_HDR ) > 0 )
-#endif
-#line 1798
 	{
 		face_lump_to_load = LUMP_FACES_HDR;
 	}
@@ -2492,13 +2232,8 @@ void Mod_LoadLeafs( void )
 		Mod_LoadLeafs_Version_0( lh );
 		break;
 	case 1:
-#ifdef BYTEMATCH_RETAIL
 		if( g_pMaterialSystemHardwareConfig->GetHDRType() != HDR_TYPE_NONE &&
 			CMapLoadHelper::LumpSize( LUMP_LEAF_AMBIENT_LIGHTING_HDR ) > 0 )
-#else
-		if( g_pMaterialSystemHardwareConfig->GetHDREnabled() && CMapLoadHelper::LumpSize( LUMP_LEAF_AMBIENT_LIGHTING_HDR ) > 0 )
-#endif
-#line 2238
 		{
 			CMapLoadHelper mlh( LUMP_LEAF_AMBIENT_LIGHTING_HDR );
 			CMapLoadHelper mlhTable( LUMP_LEAF_AMBIENT_INDEX_HDR );
@@ -2593,12 +2328,7 @@ void Mod_LoadCubemapSamples( void )
 	lh.GetMap()->m_pCubemapSamples = out;
 	lh.GetMap()->m_nCubemapSamples = count;
 
-#ifdef BYTEMATCH_RETAIL
 	bool bHDR = g_pMaterialSystemHardwareConfig->GetHDRType() != HDR_TYPE_NONE;
-#else
-	bool bHDR =  g_pMaterialSystemHardwareConfig->GetHDREnabled(); //g_pMaterialSystemHardwareConfig->GetHDRType() != HDR_TYPE_NONE;
-#endif
-#line 2333
 	int nCreateFlags = bHDR ? 0 : TEXTUREFLAGS_SRGB;
 
 	// We have separate HDR versions of the textures.  In order to deal with this,
@@ -2876,12 +2606,7 @@ int Mod_GameLumpSize( int lumpId )
 	{
 		if ( g_GameLumpDict[i].id == lumpId )
 		{
-#ifdef BYTEMATCH_RETAIL
 			return g_GameLumpDict[i].filelen;
-#else
-			return g_GameLumpDict[i].uncompressedSize;
-#endif
-#line 2611
 		}
 	}
 
@@ -2908,7 +2633,6 @@ bool Mod_LoadGameLump( int lumpId, void *pOutBuffer, int size )
 		return false;
 	}
 
-#ifdef BYTEMATCH_RETAIL
 	// lump data length is always original uncompressed size
 	int dataLength = g_GameLumpDict[i].filelen;
 	if ( size < dataLength )
@@ -2978,102 +2702,6 @@ bool Mod_LoadGameLump( int lumpId, void *pOutBuffer, int size )
 
 	// compressed game lumps are not supported
 	return false;
-#else
-	byte *pData;
-	bool bIsCompressed = ( g_GameLumpDict[i].flags & GAMELUMPFLAG_COMPRESSED );
-	int dataLength;
-	int outSize;
-	if ( bIsCompressed )
-	{
-		// lump data length is always original uncompressed size
-		// compressed lump data length is determined from next dictionary entry offset
-		dataLength = g_GameLumpDict[i].compressedSize;
-		outSize = g_GameLumpDict[i].uncompressedSize;
-	}
-	else
-	{
-		dataLength = outSize = g_GameLumpDict[i].uncompressedSize;
-	}
-
-	if ( size < 0 || size < outSize )
-	{
-		// caller must supply a buffer that is large enough to hold the data
-		return false;
-	}
-
-	if ( s_MapBuffer.Base() )
-	{
-		// data is in memory
-		Assert( CMapLoadHelper::GetRefCount() );
-
-		if ( g_GameLumpDict[i].offset + dataLength > (unsigned int)s_MapBuffer.TellMaxPut() )
-		{
-			// out of range
-			Assert( 0 );
-			return false;
-		}
-
-		pData = (unsigned char *)s_MapBuffer.Base() + g_GameLumpDict[i].offset;
-		if ( !bIsCompressed )
-		{
-			V_memcpy( pOutBuffer, pData, outSize );
-			return true;
-		}
-	}
-	else
-	{
-		// Load file into buffer
-		FileHandle_t fileHandle = g_pFileSystem->Open( g_GameLumpFilename, "rb" );
-		if ( fileHandle == FILESYSTEM_INVALID_HANDLE )
-		{
-			return false;
-		}
-
-		g_pFileSystem->Seek( fileHandle, g_GameLumpDict[i].offset, FILESYSTEM_SEEK_HEAD );
-
-		if ( !bIsCompressed )
-		{
-			// read directly into user's buffer
-			bool bOK = ( g_pFileSystem->Read( pOutBuffer, outSize, fileHandle ) > 0 );
-			g_pFileSystem->Close( fileHandle );
-			return bOK;
-		}
-		else
-		{
-			// data is compressed, read into temporary
-			pData = (byte *)malloc( dataLength );
-			bool bOK = ( g_pFileSystem->Read( pData, dataLength, fileHandle ) > 0 );
-			g_pFileSystem->Close( fileHandle );
-			if ( !bOK )
-			{
-				free( pData );
-				return false;
-			}
-		}
-	}
-
-	// We'll fall though to here through here if we're compressed
-	bool bResult = false;
-	if ( !CLZMA().IsCompressed( pData ) || CLZMA().GetActualSize( (unsigned char *)pData ) != g_GameLumpDict[i].uncompressedSize )
-	{
-		Warning( "Failed loading game lump %i: lump claims to be compressed but metadata does not match\n", lumpId );
-	}
-	else
-	{
-		// uncompress directly into caller's buffer
-		int outputLength = CLZMA().Uncompress( pData, (unsigned char *)pOutBuffer );
-		bResult = ( outputLength > 0 && (unsigned int)outputLength == g_GameLumpDict[i].uncompressedSize );
-	}
-
-	if ( !s_MapBuffer.Base() )
-	{
-		// done with temporary buffer
-		free( pData );
-	}
-
-	return bResult;
-#endif
-#line 2706
 }
 
 //-----------------------------------------------------------------------------
@@ -3087,7 +2715,6 @@ void Mod_LoadGameLumpDict( void )
 	// (say, in multiple BSP files), the dictionary info I store here will get whacked
 
 	g_GameLumpDict.RemoveAll();
-#ifdef BYTEMATCH_RETAIL
 	V_strncpy( g_GameLumpFilename, lh.GetMapName(), sizeof( g_GameLumpFilename ) );
 
 	if ( lh.LumpSize() )
@@ -3099,52 +2726,6 @@ void Mod_LoadGameLumpDict( void )
 			g_GameLumpDict.AddToTail( pGameLump[i] );
 		}
 	}
-#else
-	V_strcpy_safe( g_GameLumpFilename, lh.GetMapName() );
-
-	unsigned int lhSize = (unsigned int)Max( lh.LumpSize(), 0 );
-	if ( lhSize >= sizeof( dgamelumpheader_t ) )
-	{
-		dgamelumpheader_t* pGameLumpHeader = (dgamelumpheader_t*)lh.LumpBase();
-
-		// Ensure (lumpsize * numlumps + headersize) doesn't overflow
-		const int nMaxGameLumps = ( INT_MAX - sizeof( dgamelumpheader_t ) ) / sizeof( dgamelump_t );
-		if ( pGameLumpHeader->lumpCount < 0 ||
-		     pGameLumpHeader->lumpCount > nMaxGameLumps ||
-		     sizeof( dgamelumpheader_t ) + sizeof( dgamelump_t ) * pGameLumpHeader->lumpCount > lhSize )
-		{
-			Warning( "Bogus gamelump header in map, rejecting\n" );
-		}
-		else
-		{
-			// Load in lumps
-			dgamelump_t* pGameLump = (dgamelump_t*)(pGameLumpHeader + 1);
-			for (int i = 0; i < pGameLumpHeader->lumpCount; ++i )
-			{
-				if ( pGameLump[i].fileofs >= 0 &&
-				     (unsigned int)pGameLump[i].fileofs >= (unsigned int)lh.LumpOffset() &&
-				     (unsigned int)pGameLump[i].fileofs < (unsigned int)lh.LumpOffset() + lhSize &&
-				     pGameLump[i].filelen > 0 )
-				{
-					unsigned int compressedSize = 0;
-					if ( i + 1 < pGameLumpHeader->lumpCount &&
-					     pGameLump[i+1].fileofs > pGameLump[i].fileofs &&
-					     pGameLump[i+1].fileofs >= 0 &&
-					     (unsigned int)pGameLump[i+1].fileofs <= (unsigned int)lh.LumpOffset() + lhSize )
-					{
-						compressedSize = (unsigned int)pGameLump[i+1].fileofs - (unsigned int)pGameLump[i].fileofs;
-					}
-					else
-					{
-						compressedSize = (unsigned int)lh.LumpOffset() + lhSize - (unsigned int)pGameLump[i].fileofs;
-					}
-					g_GameLumpDict.AddToTail( { pGameLump[i], compressedSize } );
-				}
-			}
-		}
-	}
-#endif
-#line 2730
 }
 
 //-----------------------------------------------------------------------------
@@ -3891,14 +3472,9 @@ model_t	*CModelLoader::LoadModel( model_t *mod, REFERENCETYPE *pReferencetype )
 			// This is necessary on dedicated clients. On listen + dedicated servers, it's called twice.
 			// The second invocation is harmless.
 			// Add to file system before loading so referenced objects in map can use the filename.
-#ifdef BYTEMATCH_RETAIL
 			char szNameOnDisk[MAX_PATH];
 			GetMapPathNameOnDisk( szNameOnDisk, mod->strName, sizeof( szNameOnDisk ) );
 			g_pFileSystem->AddSearchPath( szNameOnDisk, "GAME", PATH_ADD_TO_HEAD );
-#else
-			g_pFileSystem->AddSearchPath( mod->strName, "GAME", PATH_ADD_TO_HEAD );
-#endif
-#line 3478
 
 			// the map may have explicit texture exclusion
 			// the texture state needs to be established before any loading work
@@ -4073,22 +3649,6 @@ void CModelLoader::UnreferenceAllModels( REFERENCETYPE referencetype )
 	}
 }
 
-#ifndef BYTEMATCH_RETAIL
-//-----------------------------------------------------------------------------
-// Purpose: When changing servers the old servercount number is bogus. This
-//          marks all models as loaded from -1 (e.g. a server count from the
-//          before time.)
-//-----------------------------------------------------------------------------
-void CModelLoader::ResetModelServerCounts()
-{
-	FOR_EACH_MAP_FAST( m_Models, i )
-	{
-		model_t *pModel = m_Models[i].modelpointer;
-		pModel->nServerCount = -1;
-	}
-}
-#endif
-#line 3652
 
 
 void CModelLoader::ReloadFilesInList( IFileList *pFilesToReload )
@@ -4770,13 +4330,8 @@ void CModelLoader::Map_LoadModel( model_t *mod )
 
 	// Until BSP version 19, this must occur after loading texinfo
 	COM_TimestampedLog( "  Mod_LoadLighting" );
-#ifdef BYTEMATCH_RETAIL
 	if ( g_pMaterialSystemHardwareConfig->GetHDRType() != HDR_TYPE_NONE &&
 		CMapLoadHelper::LumpSize( LUMP_LIGHTING_HDR ) > 0 )
-#else
-	if ( g_pMaterialSystemHardwareConfig->GetHDREnabled() && CMapLoadHelper::LumpSize( LUMP_LIGHTING_HDR ) > 0 )
-#endif
-#line 4335
 	{
 		CMapLoadHelper mlh( LUMP_LIGHTING_HDR );
 		Mod_LoadLighting( mlh );
@@ -4868,13 +4423,8 @@ void CModelLoader::Map_LoadModel( model_t *mod )
 		&m_worldBrushData.m_nAreas );
 
 	COM_TimestampedLog( "  Mod_LoadWorldlights" );
-#ifdef BYTEMATCH_RETAIL
 	if ( g_pMaterialSystemHardwareConfig->GetHDRType() != HDR_TYPE_NONE &&
 		CMapLoadHelper::LumpSize( LUMP_WORLDLIGHTS_HDR ) > 0 )
-#else
-	if ( g_pMaterialSystemHardwareConfig->GetHDREnabled() && CMapLoadHelper::LumpSize( LUMP_WORLDLIGHTS_HDR ) > 0 )
-#endif
-#line 4428
 	{
 		CMapLoadHelper mlh( LUMP_WORLDLIGHTS_HDR );
 		Mod_LoadWorldlights( mlh, true );
@@ -5663,7 +5213,6 @@ int CModelLoader::UpdateOrCreate( const char *pSourceName, char *pTargetName, in
 // Input  : *mapname - 
 // Output : Returns true on success, false on failure.
 //-----------------------------------------------------------------------------
-#ifdef BYTEMATCH_RETAIL
 bool CModelLoader::Map_IsValid( char const *pMapFile )
 {
 	static char	s_szLastMapFile[MAX_PATH] = { 0 };
@@ -5762,129 +5311,6 @@ bool CModelLoader::Map_IsValid( char const *pMapFile )
 
 	return false;
 }
-#else
-bool CModelLoader::Map_IsValid( char const *pMapFile, bool bQuiet /* = false */ )
-{
-	static char	s_szLastMapFile[MAX_PATH] = { 0 };
-
-	if ( !pMapFile || !pMapFile[0] )
-	{
-		if ( !bQuiet )
-		{
-			ConMsg( "CModelLoader::Map_IsValid:  Empty mapname!!!\n" );
-		}
-		return false;
-	}
-
-	char szMapFile[MAX_PATH] = { 0 };
-	V_strncpy( szMapFile, pMapFile, sizeof( szMapFile ) );
-
-	if ( IsX360() && !V_stricmp( szMapFile, s_szLastMapFile ) )
-	{
-		// already been checked, no reason to do multiple i/o validations
-		return true;
-	}
-
-	// Blacklist some characters
-	// - Don't allow characters not allowed on all supported platforms for consistency
-	// - Don't allow quotes or ;"' as defense-in-depth against script abuses (and, no real reason for mapnames to use these)
-	const char *pBaseFileName = V_UnqualifiedFileName( pMapFile );
-	bool bIllegalChar = false;
-	for (; pBaseFileName && *pBaseFileName; pBaseFileName++ )
-	{
-		// ASCII control characters (codepoints <= 31) illegal in windows filenames
-		if ( *pBaseFileName <= (char)31 )
-			bIllegalChar = true;
-
-		switch ( *pBaseFileName )
-		{
-			// Illegal in windows filenames, don't allow on any platform
-			case '<': case '>': case ':': case '"': case '/': case '\\':
-			case '|': case '?': case '*':
-				bIllegalChar = true;
-			// Additional special characters in source engine commands, defense-in-depth against things that might be
-			// composing commands with map names (though they really shouldn't be)
-			case ';': case '\'':
-				bIllegalChar = true;
-			default: break;
-		}
-	}
-
-	if ( bIllegalChar )
-	{
-		Assert( !"Map with illegal characters in filename" );
-		Warning( "Map with illegal characters in filename\n" );
-		return false;
-	}
-
-	FileHandle_t mapfile;
-
-	if ( IsX360() )
-	{
-		char szMapName360[MAX_PATH];
-		UpdateOrCreate( szMapFile, szMapName360, sizeof( szMapName360 ), false );
-		V_strcpy_safe( szMapFile, szMapName360 );
-	}
-
-	bool bHaveBspFormatInPath = strstr(szMapFile, ".bsp");
-	bool bHaveMapsInPath = strstr(szMapFile, "maps/");
-
-	if( !bHaveMapsInPath )
-		V_snprintf(szMapFile, sizeof(szMapFile), "maps/%s", pMapFile);
-
-	if( !bHaveBspFormatInPath )
-		strncat(szMapFile, ".bsp", sizeof(szMapFile));
-
-	mapfile = g_pFileSystem->OpenEx( szMapFile, "rb", IsX360() ? FSOPEN_NEVERINPACK : 0, "GAME" );
-	if ( mapfile != FILESYSTEM_INVALID_HANDLE )
-	{
-		dheader_t header;
-		memset( &header, 0, sizeof( header ) );
-		g_pFileSystem->Read( &header, sizeof( dheader_t ), mapfile );
-		g_pFileSystem->Close( mapfile );
-
-		if ( header.ident == IDBSPHEADER )
-		{
-			if ( header.version >= MINBSPVERSION && header.version <= BSPVERSION )
-			{
-				V_strncpy( s_szLastMapFile, szMapFile, sizeof( s_szLastMapFile ) );
-				return true;
-			}
-			else
-			{
-				if ( !bQuiet )
-				{
-					Warning( "CModelLoader::Map_IsValid:  Map '%s' bsp version %i, expecting %i\n", szMapFile, header.version, BSPVERSION );
-				}
-
-			}
-		}
-		else
-		{
-			if ( !bQuiet )
-			{
-				Warning( "CModelLoader::Map_IsValid: '%s' is not a valid BSP file\n", szMapFile );
-			}
-		}
-	}
-	else
-	{
-		if ( !bQuiet )
-		{
-			Warning( "CModelLoader::Map_IsValid:  No such map '%s'\n", szMapFile );
-		}
-	}
-
-	// Get outta here if we are checking vidmemstats.
-	if ( CommandLine()->CheckParm( "-dumpvidmemstats" ) )
-	{
-		Cbuf_AddText( "quit\n" );
-	}
-
-	return false;
-}
-#endif
-#line 5314
 
 model_t *CModelLoader::FindModelNoCreate( const char *pModelName )
 {
@@ -5959,16 +5385,11 @@ void CModelLoader::UnloadModel( model_t *pModel )
 		Map_UnloadModel( pModel );
 
 		// Remove from file system
-#ifdef BYTEMATCH_RETAIL
 		{
 			char szNameOnDisk[MAX_PATH];
 			GetMapPathNameOnDisk( szNameOnDisk, pModel->strName, sizeof( szNameOnDisk ) );
 			g_pFileSystem->RemoveSearchPath( szNameOnDisk, "GAME" );
 		}
-#else
-		g_pFileSystem->RemoveSearchPath( pModel->strName, "GAME" );
-#endif
-#line 5393
 
 		m_szActiveMapName[0] = '\0';
 		break;
@@ -6398,7 +5819,6 @@ void CModelLoader::InternalUpdateDynamicModels( bool bIgnoreTime )
 
 					if ( mod_dynamicunloadtextures.GetBool() )
 					{
-#ifdef BYTEMATCH_RETAIL
 						ICallQueue *pCallQueue = materials->GetRenderContext()->GetCallQueue();
 						if ( pCallQueue )
 						{
@@ -6408,10 +5828,6 @@ void CModelLoader::InternalUpdateDynamicModels( bool bIgnoreTime )
 						{
 							materials->UncacheUnusedMaterials( false );
 						}
-#else
-						materials->UncacheUnusedMaterials( false );
-#endif
-#line 5831
 					}
 				}
 			}

@@ -141,14 +141,6 @@ CAudioMixer *CreateWaveMixer( IWaveData *data, int format, int nChannels, int bi
 //-----------------------------------------------------------------------------
 CAudioMixerWave::CAudioMixerWave( IWaveData *data ) : m_pData(data)
 {
-#ifndef BYTEMATCH_RETAIL
-	CAudioSource *pSource = GetSource();
-	if ( pSource )
-	{
-		pSource->ReferenceAdd( this );
-	}
-#endif
-#line 149
 
 	m_fsample_index = 0;
 	m_sample_max_loaded = 0;
@@ -600,7 +592,6 @@ int CAudioMixerWave::MixDataToDevice( IAudioDevice *pDevice, channel_t *pChannel
 // NOTE:	DO NOT MODIFY THIS ROUTINE (KELLYB)
 
 //-----------------------------------------------------------------------------
-#line 592
 int CAudioMixerWave::MixDataToDevice_( IAudioDevice *pDevice, channel_t *pChannel, int sampleCount, int outputRate, int outputOffset, bool bSkipAllMixing )
 {
 	// shouldn't be playing this if finished, but return if we are

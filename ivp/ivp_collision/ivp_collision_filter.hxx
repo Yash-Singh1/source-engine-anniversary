@@ -71,48 +71,6 @@ public:
  *		    object.
  *******************************************************************************/
 
-#ifndef BYTEMATCH_RETAIL
-class IVP_Collision_Filter_Coll_Group_Ident : public IVP_Collision_Filter {
-private:
-    // internal data
-    IVP_BOOL delete_on_env_delete;
-
-public:
-
-    /******************************************************************************
-     *  Method:		check_objects_for_collision_detection
-     *  Description:    This method checks the coll_group_ident string of both
-     *			supplied objects. If they are the same it will return
-     *			IVP_FALSE and thus disable collision detection between
-     *			those objects.
-     *	Input:		<object0> first collision partner
-     *			<object1> second collision partner
-     *	Output:		IVP_TRUE, if collision should be detected
-     *			IVP_FALSE, if collision between objects shall be ignored
-     *****************************************************************************/
-    IVP_BOOL check_objects_for_collision_detection(IVP_Real_Object *object0, IVP_Real_Object *object1);
-
-    /******************************************************************************
-     *  Method:		environment_will_be_deleted
-     *  Description:    This method will delete the collision filter as soon as the
-     *			corresponding environment gets deleted.
-     *	Note:		You can avoid this by setting a special flag when calling
-     *			the class constructor (see below).
-     *****************************************************************************/
-    virtual void environment_will_be_deleted(IVP_Environment *);
-
-    /******************************************************************************
-     *  Method:		constructor
-     *	Input:		<delete_on_env_delete> set to IVP_TRUE, if you want the
-     *			                       filter to be automatically destroyed
-     *			                       when the corresponding environment
-     *			                       gets deleted.
-     *****************************************************************************/
-    IVP_Collision_Filter_Coll_Group_Ident(IVP_BOOL delete_on_env_delete);
-
-    ~IVP_Collision_Filter_Coll_Group_Ident();
-};
-#endif
 
 
 class IVP_CFEP_Objectpair;

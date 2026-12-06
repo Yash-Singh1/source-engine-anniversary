@@ -205,13 +205,6 @@ CON_COMMAND( BindToggle, "Performs a bind <key> \"increment var <cvar> 0 1 1\"" 
 	Cbuf_InsertText( newCmd );
 }
 
-#ifndef BYTEMATCH_RETAIL
-CON_COMMAND_F( PerfMark, "inserts a telemetry marker into the stream. If args are provided, they will be included.", FCVAR_NONE )
-{
-	// Nothing to do, we had our message written out by Cbuf_ExecuteCommand. 
-}
-#endif
-#line 212
 
 
 //-----------------------------------------------------------------------------
@@ -254,36 +247,6 @@ void Cbuf_AddText( const char *pText )
 // Escape an argument for a command. This *can* fail as many characters cannot
 // actually be passed through the old command syntax...
 //-----------------------------------------------------------------------------
-#ifndef BYTEMATCH_RETAIL
-bool Cbuf_EscapeCommandArg( const char *pText, char *pOut, unsigned int nOut )
-{
-	// Okay, so, to be honest, all we can do with the super limited syntax is ensure we don't have quotes or control
-	// characters, and then wrap the string in quotes. Hence escape *argument*. Anything more advanced than that is just
-	// not allowable.
-	if ( !pText || !*pText )
-		return false;
-
-	for (const char *pChar = pText; pChar && *pChar; pChar++ )
-	{
-		// ASCII control characters (codepoints <= 31) are just not sane to pass to this system. This includes \n and
-		// \r.
-		if ( *pChar <= (char)31 )
-			return false;
-
-		// Can't quote these with current syntax.
-		if ( *pChar == '"' )
-			return false;
-	}
-
-	// Room for quotes+null in out?
-	if ( !pOut || nOut < (unsigned int)V_strlen( pText ) + 3 )
-		return false;
-
-	V_snprintf( pOut, nOut, "\"%s\"", pText );
-	return true;
-}
-#endif
-#line 284
 
 //-----------------------------------------------------------------------------
 // Adds command text at the beginning of the buffer
@@ -392,7 +355,6 @@ static void Cbuf_ExecuteCommand( const CCommand &args, cmd_source_t source )
 //-----------------------------------------------------------------------------
 // Executes commands in the buffer
 //-----------------------------------------------------------------------------
-#line 349
 void Cbuf_Execute()
 {
 	VPROF("Cbuf_Execute");
@@ -471,22 +433,6 @@ static char const *Cmd_TranslateFileAssociation(char const *param )
 	return retval;
 }
 
-#ifndef BYTEMATCH_RETAIL
-// The argument following command line parameter nIndex, or NULL if it is missing or is
-// itself a +/- parameter.
-static const char *ParmValueAfter( int nIndex )
-{
-	if ( nIndex + 1 >= CommandLine()->ParmCount() )
-		return NULL;
-
-	const char *pValue = CommandLine()->GetParm( nIndex + 1 );
-	if ( pValue[0] == '-' || pValue[0] == '+' )
-		return NULL;
-
-	return pValue;
-}
-#endif
-#line 442
 
 //-----------------------------------------------------------------------------
 // Purpose: Adds command line parameters as script statements
@@ -517,12 +463,7 @@ CON_COMMAND( stuffcmds, "Parses and stuffs command line + commands to command bu
 		if (szParm[0] == '-') 
 		{
 			// skip -XXX options and eat their args
-#ifdef BYTEMATCH_RETAIL
 			const char *szValue = CommandLine()->ParmValue( szParm );
-#else
-			const char *szValue = ParmValueAfter( i );
-#endif
-#line 477
 			if ( szValue )
 				i++;
 			continue;
@@ -530,12 +471,7 @@ CON_COMMAND( stuffcmds, "Parses and stuffs command line + commands to command bu
 		if (szParm[0] == '+')
 		{
 			// convert +XXX options and stuff them into the build buffer
-#ifdef BYTEMATCH_RETAIL
 			const char *szValue = CommandLine()->ParmValue( szParm );
-#else
-			const char *szValue = ParmValueAfter( i );
-#endif
-#line 489
 			if (szValue)
 			{
 				build.PutString(va("%s %s\n", szParm+1, szValue));
@@ -602,7 +538,6 @@ void Cmd_Exec_f( const CCommand &args )
 {
 	LOCK_COMMAND_BUFFER();
 	char	fileName[MAX_OSPATH];
-#if defined( BYTEMATCH_RETAIL ) || defined( HL2_COMPLETE_ENGINE )
 
 	if ( args.ArgC() < 2 )
 	{
@@ -733,132 +668,6 @@ void Cmd_Exec_f( const CCommand &args )
 	// force any queued convar changes to flush before reading/writing them
 	UpdateMaterialSystemConfig();
 }
-#else
-
-	int argc = args.ArgC();
-
-	if ( argc != 2 )
-	{
-		ConMsg( "exec <filename>: execute a script file\n" );
-		return;
-	}
-
-	const char *szFile = args[1];
-
-	const char *pPathID = "*";
-
-	Q_snprintf( fileName, sizeof( fileName ), "//%s/cfg/%s", pPathID, szFile );
-	Q_DefaultExtension( fileName, ".cfg", sizeof( fileName ) );
-
-	// check path validity
-	if ( !COM_IsValidPath( fileName ) )
-	{
-		ConMsg( "exec %s: invalid path.\n", fileName );
-		return;
-	}
-
-	// check for invalid file extensions
-	if ( !IsValidFileExtension( fileName ) )
-	{
-		ConMsg( "exec %s: invalid file type.\n", fileName );
-		return;
-	}
-
-	// 360 doesn't need to do costly existence checks
-	if ( IsPC() )
-	{
-		if ( g_pFileSystem->FileExists( fileName ) )
-		{
-			// don't want to exec files larger than 1 MB
-			// probably not a valid file to exec
-			unsigned int size = g_pFileSystem->Size( fileName );
-			if ( size > 1*1024*1024 )
-			{
-				ConMsg( "exec %s: file size larger than 1 MB!\n", szFile );
-				return;
-			}
-		}
-		else
-		{
-			// Many exec files are optional.  make the error message slightly
-			// more informative and less like there is a problem.
-			if ( !V_stristr( szFile, "autoexec.cfg" ) && !V_stristr( szFile, "joystick.cfg" ) && !V_stristr( szFile, "game.cfg" ) )
-			{
-				ConMsg( "'%s' not present; not executing.\n", szFile );
-			}
-			return;
-		}
-	}
-
-	char *buf = new char[16384];
-	int len = 0;
-	char *f = (char *)COM_LoadStackFile( fileName, buf, 16384, len );
-	if ( !f )
-	{
-		ConMsg( "exec: couldn't exec %s\n", szFile );
-		delete[] buf;
-		return;
-	}
-
-	char *original_f = f;
-	VCRHook_Cmd_Exec(&f);
-
-	// In case f was allocated and VCR mode spoofed f, free the old one we allocated earlier.
-	if ( original_f != buf && original_f != f )
-	{
-		free( original_f );
-	}
-
-	ConDMsg( "execing %s\n", szFile );
-
-	// check to make sure we're not going to overflow the cmd_text buffer
-	CommandHandle_t hCommand = s_CommandBuffer.GetNextCommandHandle();
-
-	// Execute each command immediately
-	const char *pszDataPtr = f;
-	while( true )
-	{
-		// parse a line out of the source
-		pszDataPtr = COM_ParseLine( pszDataPtr );
-
-		// no more tokens
-		if ( Q_strlen( com_token ) <= 0 )
-			break;
-
-		Cbuf_InsertText( com_token );
-
-		// Execute all commands provoked by the current line read from the file
-		while ( s_CommandBuffer.GetNextCommandHandle() != hCommand )
-		{
-			if( s_CommandBuffer.DequeueNextCommand( ) )
-			{
-				Cbuf_ExecuteCommand( s_CommandBuffer.GetCommand(), src_command );
-			}
-			else
-			{
-				Assert( 0 );
-				break;
-			}
-		}
-	}
-
-	if ( f != buf )
-	{
-		// Hack for VCR playback. vcrmode allocates the memory but doesn't use the debug memory allocator,
-		// so we don't want to free what it allocated.
-		if ( f == original_f )
-		{
-			free( f );
-		}
-	}
-
-	delete[] buf;
-
-	// force any queued convar changes to flush before reading/writing them
-	UpdateMaterialSystemConfig();
-}
-#endif
-#line 678
 
 
 /*
@@ -1216,15 +1025,6 @@ const ConCommandBase *Cmd_ExecuteCommand( const CCommand &command, cmd_source_t 
 		}
 	}
 
-#ifndef BYTEMATCH_RETAIL
-	// Bail out before we update convars if we're runnign in default mode.
-	if ( pCommand && src == src_command && CommandLine()->CheckParm( "-default" ) && !pCommand->IsFlagSet( FCVAR_EXEC_DESPITE_DEFAULT ) )
-	{
-		Msg( "Ignoring cvar \"%s\" due to -default on command line\n", pCommand->GetName() );
-		return NULL;
-	}
-#endif
-#line 1041
 
 	// check cvars
 	if ( cv->IsCommand( command ) )

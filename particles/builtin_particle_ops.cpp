@@ -112,11 +112,7 @@ void C_OP_BasicMovement::Operate( CParticleCollection *pParticles, float flStren
 	C4VAttributeWriteIterator xyz( PARTICLE_ATTRIBUTE_XYZ, pParticles );
 
 	// fltx4 adj_dt = ReplicateX4( (1.0-m_fDrag) * ( pParticles->m_flDt / pParticles->m_flPreviousDt ) );
-#ifdef BYTEMATCH_RETAIL
 	fltx4 adj_dt = ReplicateX4( ( pParticles->m_flDt / pParticles->m_flPreviousDt ) * ExponentialDecay( (1.0-max(0.0,m_fDrag)), (1.0f/30.0f), pParticles->m_flDt ) );
-#else
-	fltx4 adj_dt = ReplicateX4( ( pParticles->m_flDt / pParticles->m_flPreviousDt ) * ExponentialDecay( (1.0f-max(0.f,m_fDrag)), (1.0f/30.0f), pParticles->m_flDt ) );
-#endif
 
 	size_t nForceStride=0;
 	Vector acc = m_Gravity;
@@ -201,11 +197,7 @@ void C_OP_BasicMovement::Operate( CParticleCollection *pParticles, float flStren
 		bool bFinalConstraint[ MAXIMUM_NUMBER_OF_CONSTRAINTS ];
 		for(int i=0;i<nConstraints; i++)
 		{
-#ifdef BYTEMATCH_RETAIL
 			bFinalConstraint[i] = pParticles->m_pDef->m_Constraints[i]->IsFinalConstaint();
-#else
-			bFinalConstraint[i] = pParticles->m_pDef->m_Constraints[i]->IsFinalConstraint();
-#endif
 
 			bConstraintSatisfied[i] = false;
 			pParticles->m_pDef->m_Constraints[i]->SetupConstraintPerFrameData(
@@ -4102,11 +4094,7 @@ void C_OP_MaintainSequentialPath::Operate( CParticleCollection *pParticles, floa
 			else
 			{
 				pCtx->m_nCountAmount *= -1;
-#ifdef BYTEMATCH_RETAIL
 				pCtx->m_nParticleCount = min ( (float)pCtx->m_nParticleCount, m_flNumToAssign - 1 );
-#else
-				pCtx->m_nParticleCount = min ( pCtx->m_nParticleCount, (int)( m_flNumToAssign - 1) );
-#endif
 				pCtx->m_nParticleCount = max ( pCtx->m_nParticleCount, 1 );
 			}
 		}

@@ -515,7 +515,6 @@ public:
 //       szVoiceCodec to "steam".  See ::ReadFromBuffer for shim to fallback to the convar for old streams.
 //     - We no longer pass "svc_voiceinit NULL" as szVoiceCodec if it is not selected, just the empty string.  Nothing
 //       used this that I could find.
-#ifdef BYTEMATCH_RETAIL
 class SVC_VoiceInit : public CNetMessage
 {
 	DECLARE_SVC_MESSAGE( VoiceInit );
@@ -537,48 +536,6 @@ public:
 private:
 	char		m_szVoiceCodecBuffer[MAX_OSPATH];
 };
-#else
-class SVC_VoiceInit : public CNetMessage
-{
-	DECLARE_SVC_MESSAGE( VoiceInit );
-
-	int	GetGroup() const { return INetChannelInfo::SIGNON; }
-
-	SVC_VoiceInit()
-		: m_nSampleRate( 0 )
-	{
-		V_memset( m_szVoiceCodec, 0, sizeof( m_szVoiceCodec ) );
-	}
-
-	SVC_VoiceInit( const char * codec, int nSampleRate )
-		: m_nSampleRate( nSampleRate )
-	{
-		V_strncpy( m_szVoiceCodec, codec ? codec : "", sizeof( m_szVoiceCodec ) );
-	}
-
-
-public:
-	// Used voice codec for voice_init.
-	//
-	// This used to be a DLL name, then became a whitelisted list of codecs.
-	char		m_szVoiceCodec[MAX_OSPATH];
-
-	// DEPRECATED:
-	//
-	// This field used to be a custom quality setting, but it was not honored for a long time: codecs use their own
-	// pre-configured quality settings. We never sent anything besides 5, which was then ignored for some codecs.
-	//
-	// New clients always set 255 here, old clients probably send 5. This could be re-purposed in the future, but beware
-	// that very old demos may have non-5 values. It would take more archaeology to determine how to properly interpret
-	// those packets -- they're probably using settings we simply don't support any longer.
-	//
-	// int m_nQuality;
-
-	// The sample rate we are using
-	int			m_nSampleRate;
-};
-#endif
-#line 557
 
 class SVC_VoiceData : public CNetMessage
 {

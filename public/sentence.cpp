@@ -373,7 +373,6 @@ static CCLanguage g_CCLanguageLookup[] =
 #ifndef PLATFORM_64BITS
 #pragma pack()
 #endif
-#line 374
 void CSentence::ColorForLanguage( int language, unsigned char& r, unsigned char& g, unsigned char& b )
 {
 	r = g = b = 0;
@@ -673,13 +672,6 @@ void CSentence::ParseDataVersionOnePointZero( CUtlBuffer& buf )
 		buf.GetString( token );
 		if ( strlen( token ) <= 0 )
 			break;
-#ifndef BYTEMATCH_RETAIL
-		
-		// end of block, return
-		if ( !V_strcmp( token, "}" ) )
-			break;
-#endif
-#line 673
 
 		char section[ 256 ];
 		Q_strncpy( section, token, sizeof( section ) );

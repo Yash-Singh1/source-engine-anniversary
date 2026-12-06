@@ -63,11 +63,9 @@ BEGIN_DATADESC( CAI_ScriptConditions )
 
 	DEFINE_KEYFIELD(m_flRequiredTime, 				FIELD_FLOAT, 	"RequiredTime" 				),
 
-#if !defined( HL2_EPISODIC ) || defined( BYTEMATCH_RETAIL )
 	DEFINE_FIELD( m_hActor, FIELD_EHANDLE ),
 	DEFINE_EMBEDDED(m_Timer ),
 	DEFINE_EMBEDDED(m_Timeout ),
-#endif
 
 	DEFINE_KEYFIELD(m_fMinState, 					FIELD_INTEGER,	"MinimumState" 				),
 	DEFINE_KEYFIELD(m_fMaxState, 					FIELD_INTEGER,	"MaximumState" 				),

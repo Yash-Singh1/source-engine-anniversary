@@ -461,7 +461,6 @@ void inline SinCos( float radians, float *sine, float *cosine )
 	*sine = sinf( radians );
 	*cosine = cosf( radians );
 #endif
-#line 458
 }
 
 #define SIN_TABLE_SIZE	256

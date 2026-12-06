@@ -108,9 +108,6 @@ public:
 
 	virtual bool DrawGetTextureFile(int id, char *filename, int maxlen );
 	virtual int	 DrawGetTextureId( char const *filename );
-#ifndef BYTEMATCH_RETAIL
-	int			 DrawGetTextureId( ITexture *pTexture );
-#endif
 	virtual void DrawSetTextureFile(int id, const char *filename, int hardwareFilter, bool forceReload);
 	virtual void DrawSetTexture(int id);
 	virtual void DrawGetTextureSize(int id, int &wide, int &tall);

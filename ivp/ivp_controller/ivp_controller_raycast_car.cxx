@@ -539,13 +539,11 @@ void IVP_Controller_Raycast_Car::change_wheel_torque(IVP_POS_WHEEL pos, IVP_FLOA
 	car_body->get_environment()->get_controller_manager()->ensure_controller_in_simulation( this );
 }
 
-#ifdef BYTEMATCH_RETAIL
 IVP_FLOAT IVP_Controller_Raycast_Car::get_wheel_torque(IVP_POS_WHEEL pos)
 {
     IVP_Raycast_Car_Wheel *wheel = get_wheel(pos);
     return wheel->torque;
 }
-#endif
 
 
 void IVP_Controller_Raycast_Car::fix_wheel(IVP_POS_WHEEL pos, IVP_BOOL stop_wheel)
@@ -675,16 +673,6 @@ void IVP_Controller_Raycast_Car::get_skid_info( IVP_Wheel_Skid_Info *array_of_sk
 	}
 }
 
-#ifndef BYTEMATCH_RETAIL
-void IVP_Controller_Raycast_Car::set_powerslide(IVP_FLOAT front_accel, IVP_FLOAT rear_accel)
-{
-}
-
-IVP_FLOAT IVP_Controller_Raycast_Car::get_booster_time_to_go()
-{
-	return booster_seconds_to_go;
-}
-#endif
 
 //-----------------------------------------------------------------------------
 // Purpose: (Ipion) Create a raycast car controller.

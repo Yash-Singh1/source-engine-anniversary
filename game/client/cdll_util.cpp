@@ -33,7 +33,7 @@
 #include "physics_shared.h"
 #endif
 #include "tier0/icommandline.h"
-#if ( !defined( OSX ) || defined( PLATFORM_64BITS ) ) && defined( BYTEMATCH_RETAIL )
+#if !defined( OSX ) || defined( PLATFORM_64BITS )
 #include "iworkshop.h"
 #include "iclientmode.h"
 #include "game_controls/baseviewport.h"
@@ -42,7 +42,6 @@
 #include "weapon_parse.h"
 #endif
 #endif
-#line 36
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -88,10 +87,9 @@ void FlushClientContent( const CCommand &args )
 {
 	g_pFullFileSystem->PushNoFinishAllOnSearchPaths();
 	g_pFullFileSystem->UpdateSearchPathsForCurrentGameExpansion();
-#if ( !defined( OSX ) || defined( PLATFORM_64BITS ) ) && defined( BYTEMATCH_RETAIL )
+#if !defined( OSX ) || defined( PLATFORM_64BITS )
 	if ( workshop ) workshop->Unknown11( true );
 #endif
-#line 81
 	g_pMaterialSystem->UncacheAllMaterials();
 	g_pVGuiSurface->ResetFontCaches();
 	physprops->PurgeAllSurfaceData();
@@ -112,7 +110,6 @@ void FlushClientContent( const CCommand &args )
 	szExpansion[sizeof( szExpansion ) - 1] = 0;
 
 	const char *pszGameDir = CommandLine()->ParmValue( "-game", CommandLine()->ParmValue( "-defaultgamedir", "hl2" ) );
-#line 102
 	if ( !V_stricmp( pszGameDir, "hl2_complete" ) )
 	{
 		const char *pszPathID = "BASE_PATH";
@@ -128,9 +125,8 @@ void FlushClientContent( const CCommand &args )
 		szFile[sizeof( szFile ) - 1] = 0;
 		g_pVGuiLocalize->AddFile( szFile );
 	}
-#line 115
 
-#if ( !defined( OSX ) || defined( PLATFORM_64BITS ) ) && defined( BYTEMATCH_RETAIL )
+#if !defined( OSX ) || defined( PLATFORM_64BITS )
 	CUtlVector< PublishedFileId_t > items;
 	PublishedFileId_t nCampaignID = 0;
 	if ( workshop ) workshop->GetCurrentCampaign( items, nCampaignID );
@@ -167,7 +163,6 @@ void FlushClientContent( const CCommand &args )
 #else
 	s_bHadWorkshopContent = false;
 #endif
-#line 117
 	ReloadParticleEffects();
 }
 
@@ -240,7 +235,7 @@ void LaunchMod( const CCommand &args )
 		bChanged = true;
 	}
 
-#if ( !defined( OSX ) || defined( PLATFORM_64BITS ) ) && defined( BYTEMATCH_RETAIL )
+#if !defined( OSX ) || defined( PLATFORM_64BITS )
 	if ( ( !workshop || !workshop->Unknown11( false ) ) && !bChanged )
 		return;
 #else

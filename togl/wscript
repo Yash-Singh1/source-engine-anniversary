@@ -13,44 +13,27 @@ def options(opt):
 
 def configure(conf):
 	conf.define('TOGL_DLL_EXPORT',1)
-	if not conf.env.RETAIL_OSX32:
-		conf.env.append_unique('DEFINES',['strncpy=use_Q_strncpy_instead',
-			'_snprintf=use_Q_snprintf_instead'])
+	conf.env.append_unique('DEFINES',['strncpy=use_Q_strncpy_instead',
+		'_snprintf=use_Q_snprintf_instead'])
 
 def build(bld):
-	if bld.env.RETAIL_OSX32:
-		# Valve's macOS build uses the older togl/osx generation (Source SDK 2013 headers)
-		source = [
-			'osx/cglmbuffer.cpp',
-			'osx/cglmfbo.cpp',
-			'osx/cglmprogram.cpp',
-			'osx/cglmquery.cpp',
-			'osx/cglmtex.cpp',
-			'osx/dx9asmtogl2.cpp',
-			'osx/dxabstract.cpp',
-			'osx/glentrypoints.cpp',
-			'osx/glmgr.cpp',
-			'osx/glmgrbasics.cpp',
-			'osx/glmgrcocoa.mm'
+	source = [
+		'linuxwin/dx9asmtogl2.cpp',
+		'linuxwin/dxabstract.cpp',
+		'linuxwin/glentrypoints.cpp',	
+		'linuxwin/glmgr.cpp',			
+		'linuxwin/glmgrbasics.cpp',	
+		'linuxwin/cglmtex.cpp',		
+		'linuxwin/cglmfbo.cpp',		
+		'linuxwin/cglmprogram.cpp',	
+		'linuxwin/cglmbuffer.cpp',	
+		'linuxwin/cglmquery.cpp',
+		'linuxwin/asanstubs.cpp'
+	]
+	if bld.env.DEST_OS == "darwin":
+		source += [
+			'linuxwin/glmgrcocoa.mm',
 		]
-	else:
-		source = [
-			'linuxwin/dx9asmtogl2.cpp',
-			'linuxwin/dxabstract.cpp',
-			'linuxwin/glentrypoints.cpp',	
-			'linuxwin/glmgr.cpp',			
-			'linuxwin/glmgrbasics.cpp',	
-			'linuxwin/cglmtex.cpp',		
-			'linuxwin/cglmfbo.cpp',		
-			'linuxwin/cglmprogram.cpp',	
-			'linuxwin/cglmbuffer.cpp',	
-			'linuxwin/cglmquery.cpp',
-			'linuxwin/asanstubs.cpp'
-		]
-		if bld.env.DEST_OS == "darwin":
-			source += [
-				'linuxwin/glmgrcocoa.mm',
-			]
 
 	includes = [
 		'.',
@@ -65,8 +48,6 @@ def build(bld):
 
 	if bld.env.DEST_OS == "darwin":
 		libs += ["OPENGL", "CARBON"]
-
-	source, libs = bld.retail_manifest('bin/libtogl', source, libs)
 
 	install_path = bld.env.LIBDIR
 

@@ -79,13 +79,8 @@ void IVP_Mindist_Recursive::do_impact(){
 		const IVP_Compact_Ledgetree_Node *n0 = l0->get_ledgetree_node();
 		const IVP_Compact_Ledgetree_Node *n1 = l1->get_ledgetree_node();
 
-#ifdef BYTEMATCH_RETAIL
 		IVP_FLOAT rad0 = n0 ? n0->radius : 1e15f;
 		IVP_FLOAT rad1 = n1 ? n1->radius : 1e15f;
-#else
-		IVP_DOUBLE rad0 = n0 ? n0->radius : P_FLOAT_MAX;
-		IVP_DOUBLE rad1 = n1 ? n1->radius : P_FLOAT_MAX;
-#endif
 
 		if ( rad0 > rad1 ){
 		    recursive_status = IVP_MR_FIRST_SYNAPSE_RECURSIVE;
@@ -94,9 +89,6 @@ void IVP_Mindist_Recursive::do_impact(){
 		}
 	    }
 	    break;
-#ifdef BYTEMATCH_RETAIL
-#line 92
-#endif
 	default: CORE;
 	}
 	break;
@@ -105,9 +97,6 @@ void IVP_Mindist_Recursive::do_impact(){
 	recursive_status = IVP_MR_FIRST_SYNAPSE_RECURSIVE;
 	break;
     default:
-#ifdef BYTEMATCH_RETAIL
-#line 100
-#endif
 	CORE;
     }
     {
@@ -155,13 +144,8 @@ void IVP_Mindist_Recursive::exact_mindist_went_invalid(IVP_Mindist_Manager *mm){
 	const IVP_Compact_Ledgetree_Node *n0 = l0->get_ledgetree_node();
 	const IVP_Compact_Ledgetree_Node *n1 = l1->get_ledgetree_node();
 
-#ifdef BYTEMATCH_RETAIL
 	IVP_FLOAT rad0 = n0 ? n0->radius : 1e15f;
 	IVP_FLOAT rad1 = n1 ? n1->radius : 1e15f;
-#else
-	IVP_DOUBLE rad0 = n0 ? n0->radius : P_FLOAT_MAX;
-	IVP_DOUBLE rad1 = n1 ? n1->radius : P_FLOAT_MAX;
-#endif
 
 	if ( rad0 > rad1 ){
 	    recursive_status = IVP_MR_FIRST_SYNAPSE_RECURSIVE;

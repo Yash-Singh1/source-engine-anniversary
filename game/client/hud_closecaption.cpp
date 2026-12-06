@@ -909,7 +909,6 @@ void CHudCloseCaption::ReloadData()
 	InitCaptionDictionary( dbfile );
 }
 #endif
-#line 880
 
 //-----------------------------------------------------------------------------
 // Purpose: 
@@ -1647,27 +1646,6 @@ void CHudCloseCaption::ApplySchemeSettings( vgui::IScheme *pScheme )
 	}
 }
 
-#ifndef BYTEMATCH_RETAIL
-void CHudCloseCaption::CreateFonts( void )
-{
-	vgui::IScheme *pScheme = vgui::scheme()->GetIScheme( GetScheme() );
-
-	m_hFonts[CCFONT_NORMAL] = pScheme->GetFont( "CloseCaption_Normal", true );
-
-	if ( IsPC() )
-	{
-		m_hFonts[CCFONT_BOLD] = pScheme->GetFont( "CloseCaption_Bold", true );
-		m_hFonts[CCFONT_ITALIC] = pScheme->GetFont( "CloseCaption_Italic", true );
-		m_hFonts[CCFONT_ITALICBOLD] = pScheme->GetFont( "CloseCaption_BoldItalic", true );
-	}
-	else
-	{
-		m_hFonts[CCFONT_SMALL] = pScheme->GetFont( "CloseCaption_Small" );
-	}
-
-	m_nLineHeight = MAX( 6, vgui::surface()->GetFontTall( m_hFonts[ CCFONT_NORMAL ] ) );
-}
-#endif
 
 struct WorkUnitParams
 {

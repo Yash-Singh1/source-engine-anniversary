@@ -394,12 +394,7 @@ inline void CClassMemoryPool<T>::Free(T *pMem)
 template< class T >
 inline void CClassMemoryPool<T>::Clear()
 {
-#ifdef BYTEMATCH_RETAIL
 	CUtlRBTree<void *> freeBlocks;
-#else
-	CUtlRBTree<void *, int> freeBlocks;
-#endif
-#line 398
 	SetDefLessFunc( freeBlocks );
 
 	void *pCurFree = m_pHeadOfFreeList;
@@ -411,7 +406,7 @@ inline void CClassMemoryPool<T>::Clear()
 
 	for( CBlob *pCur=m_BlobHead.m_pNext; pCur != &m_BlobHead; pCur=pCur->m_pNext )
 	{
-#if defined( BYTEMATCH_RETAIL ) && !defined( PLATFORM_64BITS )
+#if !defined( PLATFORM_64BITS )
 		T *p = (T *)pCur->m_Data;
 		T *pLimit = (T *)(pCur->m_Data + pCur->m_NumBytes);
 #else
@@ -419,7 +414,6 @@ inline void CClassMemoryPool<T>::Clear()
 		T *p = ( T * ) AlignValue( pCur->m_Data, this->m_nAlignment );
 		T *pLimit = p + nElements;
 #endif
-#line 412
 		while ( p < pLimit )
 		{
 			if ( freeBlocks.Find( p ) == freeBlocks.InvalidIndex() )
@@ -450,12 +444,11 @@ inline void CClassMemoryPool<T>::Clear()
 		inline void  operator delete( void* p, int nBlockUse, const char *pFileName, int nLine ) { s_Allocator.Free(p); }   \
 	private:																		\
 		static   CUtlMemoryPool   s_Allocator
-#if defined( BYTEMATCH_RETAIL ) && !defined( PLATFORM_64BITS )
+#if !defined( PLATFORM_64BITS )
 #define FIXEDSIZE_ALLOCATOR_ALIGNMENT( _class )
 #else
 #define FIXEDSIZE_ALLOCATOR_ALIGNMENT( _class )	, alignof(_class)
 #endif
-#line 454
 #define DEFINE_FIXEDSIZE_ALLOCATOR( _class, _initsize, _grow )					\
 	CUtlMemoryPool   _class::s_Allocator(sizeof(_class), _initsize, _grow, #_class " pool" FIXEDSIZE_ALLOCATOR_ALIGNMENT( _class ))
 

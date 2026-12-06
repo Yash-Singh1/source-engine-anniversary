@@ -82,11 +82,7 @@ void hk_Ragdoll_Constraint::init_ragdoll_constraint(const hk_Ragdoll_Constraint_
 	m_axisMap[1] = bp->m_axisMap[1];
 	m_axisMap[2] = bp->m_axisMap[2];
 
-#ifdef BYTEMATCH_RETAIL
 	const hk_real factor = 1.0f;
-#else
-	const hk_real factor = (sys) ? sys->get_epsilon() : 1.0f;
-#endif
 	for(int i=0; i<3; i++)
 	{
 		m_limits[i].init_angular_limit(bp->m_limits[i], factor);
@@ -115,7 +111,6 @@ void hk_Ragdoll_Constraint::write_to_blueprint( hk_Ragdoll_Constraint_BP *bp )
 {
 	bp->m_transform_os_ks[0] = m_transform_os_ks[0];
 	bp->m_transform_os_ks[1] = m_transform_os_ks[1];
-#ifdef BYTEMATCH_RETAIL
 	hk_Rotation rot0 = m_transform_os_ks[0];
 	hk_Rotation rot1 = m_transform_os_ks[1];
 	bp->m_transform_os_ks[0].get_column(m_axisMap[0]) = rot0.get_column(0);
@@ -127,9 +122,6 @@ void hk_Ragdoll_Constraint::write_to_blueprint( hk_Ragdoll_Constraint_BP *bp )
 	bp->m_limits[0] = m_inputLimits[0];
 	bp->m_limits[0].m_limit_min = -m_inputLimits[0].m_limit_max;
 	bp->m_limits[0].m_limit_max = -m_inputLimits[0].m_limit_min;
-#else
-	bp->m_limits[0] = m_inputLimits[0];
-#endif
 	bp->m_limits[1] = m_inputLimits[1];
 	bp->m_limits[2] = m_inputLimits[2];
 	bp->m_strength = m_strength;
@@ -225,7 +217,6 @@ int	hk_Ragdoll_Constraint::setup_and_step_constraint(
 
 		/* get the relative joint axes and angles */
 		{ // twist setup
-#ifdef BYTEMATCH_RETAIL
 			hk_Vector3 twist_axis_ws;
 			twist_axis_ws.set_add( work.twist_axis_Ref_ws, work.twist_axis_Att_ws);
 			hk_real length = twist_axis_ws.length();
@@ -233,14 +224,6 @@ int	hk_Ragdoll_Constraint::setup_and_step_constraint(
 
 			work.twist_axis_ws.set_mul( length_inv, twist_axis_ws );
 			work.twist_axis_ws.w = length * 0.5f; // the tau for the twist
-#else
-			work.twist_axis_ws.set_add( work.twist_axis_Ref_ws, work.twist_axis_Att_ws);
-			hk_real length = work.twist_axis_ws.length();
-			hk_real length_inv = 1.0f / length;
-
-			work.twist_axis_ws *= length_inv;
-			work.twist_axis_ws.w = length * 0.5f; // the tau for the twist
-#endif
 
 			hk_Rotation m_ws_us;
 			m_ws_us.get_column(0) = work.twist_axis_ws;
@@ -302,11 +285,7 @@ int	hk_Ragdoll_Constraint::setup_and_step_constraint(
 
 		hk_Vector3 delta_dist_3;
 		delta_dist_3.set_mul( tau_factor * m_tau * pi.get_inv_delta_time(), dir );
-#ifdef BYTEMATCH_RETAIL
 		delta_dist_3.add_mul( -1.0f * m_strength * strength_factor, *(const hk_Vector3 *)approaching_velocity );
-#else
-		delta_dist_3.add_mul( -0.0f * m_strength * strength_factor, *(const hk_Vector3 *)approaching_velocity );
-#endif
 
 		hk_Fixed_Dense_Matrix<3>& mass_matrix = query_engine.get_vmq_storage().get_fixed_dense_matrix();
 

@@ -56,11 +56,7 @@ static ConVar	net_graphproportionalfont( "net_graphproportionalfont", "1", FCVAR
 #define GRAPH_RED	(0.9 * 255)
 #define GRAPH_GREEN (0.9 * 255)
 #define GRAPH_BLUE	(0.7 * 255)
-#ifdef BYTEMATCH_RETAIL
 #define NETGRAPH_TEXT( sz ) sz
-#else
-#define NETGRAPH_TEXT( sz ) "%s", sz
-#endif
 
 #define LERP_HEIGHT 24
 
@@ -1151,7 +1147,6 @@ static bool IsTakingAFreezecamScreenshot()
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-#line 1149
 void CNetGraphPanel::Paint() 
 {
 	VPROF( "CNetGraphPanel::Paint" );

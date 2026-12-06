@@ -149,7 +149,7 @@ def build(bld):
 	] + bld.env.INCLUDES_SDL2
 
 	# Valve's 2024/2025 combo headers match the post-Anniversary (build 19307283)
-	# compiled .vcs shaders across both retail byte-match and native arm64 builds.
+	# compiled .vcs shaders.
 	includes.insert(1, 'include')
 
 	defines = ['HL2_SHADER_COMBOS_2024']

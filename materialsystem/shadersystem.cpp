@@ -32,10 +32,6 @@
 
 //#define DEBUG_DEPTH 1
 
-#ifndef BYTEMATCH_RETAIL
-CDummyTextureInternal g_BitchCubemapTexture("bitch_cubemap");
-#endif
-#line 36
 
 //-----------------------------------------------------------------------------
 // Lovely convars
@@ -450,7 +446,7 @@ extern "C"
 
 void CShaderSystem::VerifyBaseShaderDLL( CSysModule *pModule )
 {
-#if defined( _WIN32 ) && !defined( _X360 ) && defined( BYTEMATCH_RETAIL )
+#if defined( _WIN32 ) && !defined( _X360 )
 	const char *pErrorStr = "Corrupt save data settings.";
 
 	unsigned char *testData1 = new unsigned char[SHADER_DLL_VERIFY_DATA_LEN1];
@@ -1035,16 +1031,6 @@ void CShaderSystem::InitShaderParameters( IShader *pShader, IMaterialVar **param
 				params[i]->SetMatrixValue( identity );
 			}
 			break;
-#ifndef BYTEMATCH_RETAIL
-		case SHADER_PARAM_TYPE_MATRIX4X2:
-			{
-				VMatrix identity;
-				MatrixSetIdentity( identity );
-				params[i]->SetMatrixValue( identity );
-			}
-			break;
-#endif
-#line 1043
 
 
 		default:
@@ -1565,9 +1551,7 @@ void CShaderSystem::DrawElements( IShader *pShader, IMaterialVar **params,
 								  VertexCompressionType_t vertexCompression, 
 								  uint32 nMaterialVarChangeTimeStamp )
 {
-#line 1552
 	VPROF("CShaderSystem::DrawElements");
-#line 1564
 
 	g_pShaderAPI->InvalidateDelayedShaderConstants();
 	// Compute modulation...
@@ -1886,9 +1870,6 @@ ShaderAPITextureHandle_t CShaderSystem::GetShaderAPITextureBindHandle( ITexture 
 		// CTexture::Bind for whatever reason. So let's request the mipmaps here. If you run into this, in a situation
 		// where we shouldn't be doing the request, we could relocate this code to the appropriate callsites instead. 
 		ITextureInternal* pTex = assert_cast< ITextureInternal* >( pTexture );
-#ifndef BYTEMATCH_RETAIL
-		TextureManager()->RequestAllMipmaps( pTex );		
-#endif
 
 		return pTex->GetTextureHandle( nFrame, nTextureChannel );
 	}
@@ -1941,7 +1922,6 @@ void CShaderSystem::BindTexture( Sampler_t sampler1, Sampler_t sampler2, ITextur
 //-----------------------------------------------------------------------------
 // Loads a texture
 //-----------------------------------------------------------------------------
-#ifdef BYTEMATCH_RETAIL
 void CShaderSystem::LoadTexture( IMaterialVar *pTextureVar, const char *pTextureGroupName, int nAdditionalCreationFlags /* = 0 */ )
 {
 	if (pTextureVar->GetType() != MATERIAL_VAR_TYPE_STRING)
@@ -1984,50 +1964,6 @@ void CShaderSystem::LoadTexture( IMaterialVar *pTextureVar, const char *pTexture
 
 	pTextureVar->SetTextureValue( pTexture );
 }
-#else
-void CShaderSystem::LoadTexture( IMaterialVar *pTextureVar, const char *pTextureGroupName, int nAdditionalCreationFlags /* = 0 */ )
-{
-	if (pTextureVar->GetType() != MATERIAL_VAR_TYPE_STRING)
-	{
-		// This here will cause 'UNDEFINED' material vars
-		if (pTextureVar->GetType() != MATERIAL_VAR_TYPE_TEXTURE)
-		{
-			pTextureVar->SetTextureValue( TextureManager()->ErrorTexture() );
-		}
-		return;
-	}
-
-	// In this case, we have to convert the string into a texture value
-	const char *pName = pTextureVar->GetStringValue();
-	
-	// Fix cases where people stupidly put a slash at the front of the vtf filename in a vmt. Causes trouble elsewhere.
-	if ( pName[0] == CORRECT_PATH_SEPARATOR || pName[1] == CORRECT_PATH_SEPARATOR ) 
-		++pName;
-
-	ITextureInternal *pTexture;
-
-	// Force local cubemaps when using the editor
-	if ( MaterialSystem()->CanUseEditorMaterials() && ( stricmp( pName, "env_cubemap" ) == 0 ) )
-	{
-		pTexture = &g_BitchCubemapTexture;
-	}
-	else
-	{
-		pTexture = static_cast< ITextureInternal * >( MaterialSystem()->FindTexture( pName, pTextureGroupName, false, nAdditionalCreationFlags ) );
-	}
-
-	if( !pTexture )
-	{
-		if( !g_pShaderDevice->IsUsingGraphics() && ( stricmp( pName, "env_cubemap" ) != 0 ) )
-		{
-			Warning( "Shader_t::LoadTexture: texture \"%s.vtf\" doesn't exist\n", pName );
-		}
-		pTexture = TextureManager()->ErrorTexture();
-	}
-
-	pTextureVar->SetTextureValue( pTexture );
-}
-#endif
 
 
 //-----------------------------------------------------------------------------
@@ -2064,7 +2000,6 @@ void CShaderSystem::LoadBumpMap( IMaterialVar *pTextureVar, const char *pTexture
 //-----------------------------------------------------------------------------
 // Loads a cubemap
 //-----------------------------------------------------------------------------
-#ifdef BYTEMATCH_RETAIL
 void CShaderSystem::LoadCubeMap( IMaterialVar **ppParams, IMaterialVar *pTextureVar, int nAdditionalCreationFlags /* = 0 */ )
 {
 	if ( !HardwareConfig()->SupportsCubeMaps() )
@@ -2110,52 +2045,6 @@ void CShaderSystem::LoadCubeMap( IMaterialVar **ppParams, IMaterialVar *pTexture
 		pTextureVar->SetTextureValue( pTexture );
 	}
 }
-#else
-void CShaderSystem::LoadCubeMap( IMaterialVar **ppParams, IMaterialVar *pTextureVar, int nAdditionalCreationFlags /* = 0 */ )
-{
-	if ( !HardwareConfig()->SupportsCubeMaps() )
-		return;
-	
-	if ( pTextureVar->GetType() != MATERIAL_VAR_TYPE_STRING )
-	{
-		// This here will cause 'UNDEFINED' material vars
-		if (pTextureVar->GetType() != MATERIAL_VAR_TYPE_TEXTURE)
-		{
-			pTextureVar->SetTextureValue( TextureManager()->ErrorTexture() );
-		}
-		return;
-	}
-
-	if ( stricmp( pTextureVar->GetStringValue(), "env_cubemap" ) == 0 )
-	{
-		// don't have to load anything here. . just set the texture value to DummyTexture
-		// special that says to use the cubemap entity.
-		pTextureVar->SetTextureValue( &g_BitchCubemapTexture );
-		SetFlags2( ppParams, MATERIAL_VAR2_USES_ENV_CUBEMAP );
-	}
-	else
-	{
-		ITexture *pTexture;
-		char textureName[MAX_PATH];
-		Q_strncpy( textureName, pTextureVar->GetStringValue(), MAX_PATH );
-		if ( HardwareConfig()->GetHDRType() != HDR_TYPE_NONE )
-		{
-			// Overload the texture name to ".hdr.vtf" (instead of .vtf) if we are running with 
-			// HDR enabled.
-			Q_strncat( textureName, ".hdr", MAX_PATH, COPY_ALL_CHARACTERS );
-		}
-		pTexture = MaterialSystem()->FindTexture( textureName, TEXTURE_GROUP_CUBE_MAP, false, nAdditionalCreationFlags );
-
-		// FIXME: Make a cubemap error texture
-		if ( !pTexture )
-		{
-			pTexture = TextureManager()->ErrorTexture();
-		}
-
-		pTextureVar->SetTextureValue( pTexture );
-	}
-}
-#endif
 
 
 

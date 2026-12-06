@@ -72,7 +72,6 @@ const char *COM_GetModDirectory();
 #ifdef HL2_ANNIVERSARY_NOV2024
 bool IsHL2Complete();
 #endif
-#line 76
 
 #ifdef GAME_DLL
 uint32 GetHL2AppSteamAppId( ESourceApp eSourceApp );
@@ -301,7 +300,6 @@ m_CallbackUserStatsStored( this, &CAchievementMgr::Steam_OnUserStatsStored )
 		m_bIsHL2Complete = !V_stricmp( pGameDir, "hl2_complete" );
 	}
 #endif
-#line 301
 
     //=============================================================================
     // HPE_BEGIN
@@ -431,7 +429,6 @@ void CAchievementMgr::PostInit()
 #if defined( GAME_DLL ) && !defined( HL2_ANNIVERSARY_NOV2024 )
 	SyncEpisodeAchievements();
 #endif
-#line 416
 
 	// download achievements/stats from Steam/XBox Live
 	DownloadUserData();
@@ -510,7 +507,6 @@ void CAchievementMgr::Update( float frametime )
 		m_bCheatsEverOn = false;
 	}
 #endif
-#line 492
 
 	// Call think functions. Work backwards, because we may remove achievements from the list.
 	int iCount = m_vecThinkListeners.Count();
@@ -655,7 +651,6 @@ CBaseAchievement *CAchievementMgr::GetAchievementByID( int iAchievementID )
 //			all achievements to find the name, intended for debugging purposes.
 //			Use GetAchievementByID for fast lookup.
 //-----------------------------------------------------------------------------
-#line 643
 CBaseAchievement *CAchievementMgr::GetAchievementByName( const char *pchName )
 {
 	VPROF("GetAchievementByName");
@@ -824,7 +819,6 @@ void CAchievementMgr::SyncEpisodeAchievements()
 }
 #endif
 #endif // GAME_DLL
-#line 670
 
 //-----------------------------------------------------------------------------
 // Purpose: downloads user data from Steam or XBox Live
@@ -1056,7 +1050,6 @@ bool IsHL2Complete()
 // Purpose: saves global state to file
 //-----------------------------------------------------------------------------
 
-#line 1022
 void CAchievementMgr::SaveGlobalState( bool bAsync )
 {
 	VPROF_BUDGET( "CAchievementMgr::SaveGlobalState", "Achievements" );
@@ -1068,7 +1061,6 @@ void CAchievementMgr::SaveGlobalState( bool bAsync )
 		Msg( "writing out %d achievements\n", m_mapAchievement.Count() );
 	}
 #endif
-#line 1031
 
 	KeyValues *pKV = new KeyValues("GameState" );
 	FOR_EACH_MAP( m_mapAchievement, i )
@@ -1192,9 +1184,6 @@ void CAchievementMgr::AwardAchievement( int iAchievementID )
 				m_AchievementsAwarded.AddToTail( iAchievementID );
 			}
 		}
-#ifndef BYTEMATCH_RETAIL
-		m_AchievementsAwarded.AddToTail( iAchievementID );
-#endif
 #endif
 	}
 	else if ( IsX360() )
@@ -1265,9 +1254,6 @@ extern bool IsInCommentaryMode( void );
 //-----------------------------------------------------------------------------
 bool CAchievementMgr::CheckAchievementsEnabled()
 {
-#ifndef BYTEMATCH_RETAIL
-	return true;
-#endif
 
 	// if PC, Steam must be running and user logged in
 #ifndef DISABLE_STEAM

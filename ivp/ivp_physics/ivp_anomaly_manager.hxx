@@ -56,10 +56,8 @@ public:
     virtual void max_angular_velocity_exceeded( IVP_Anomaly_Limits *, IVP_Core *, IVP_U_Float_Point *angular_velocity_in_out);
     virtual void inter_penetration( IVP_Mindist *mindist,IVP_Real_Object *, IVP_Real_Object *, IVP_DOUBLE);
     virtual IVP_BOOL max_collisions_exceeded_check_freezing(IVP_Anomaly_Limits *, IVP_Core *); // return true if object should be temp. freezed
-#ifdef BYTEMATCH_RETAIL
     virtual int max_collision_checks_exceeded( int total_checks ); // returns the number of additional checks to do this psi
     virtual IVP_BOOL max_contacts_exceeded_check_freezing( IVP_Core **core_list, int core_count ); // return true if the cores should be temp. freezed
-#endif
 
     virtual void environment_will_be_deleted(IVP_Environment *);
 
@@ -68,11 +66,7 @@ public:
 	//  -> derive from IVP_Anomaly_Manager and have different implementation
     virtual IVP_FLOAT get_push_speed_penetration( IVP_Real_Object *, IVP_Real_Object *);
 
-#ifdef BYTEMATCH_RETAIL
 	void solve_inter_penetration_simple( IVP_Real_Object *, IVP_Real_Object *, IVP_DOUBLE speed_change); //push mass centers in opposite directions
-#else
-	void solve_inter_penetration_simple( IVP_Real_Object *, IVP_Real_Object *); //push mass centers in opposite directions
-#endif
 
     IVP_Anomaly_Manager(IVP_BOOL delete_this_if_env_is_deleted = IVP_TRUE);
     virtual ~IVP_Anomaly_Manager();

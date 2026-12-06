@@ -39,15 +39,6 @@ typedef int (*LauncherMain_t)( int argc, char **argv );
 #error
 #endif
 
-#if defined( WIN32 ) && !defined( BYTEMATCH_RETAIL )
-// hinting the nvidia driver to use the dedicated graphics card in an optimus configuration
-// for more info, see: http://developer.download.nvidia.com/devzone/devcenter/gamegraphics/files/OptimusRenderingPolicies.pdf
-extern "C" { _declspec( dllexport ) DWORD NvOptimusEnablement = 0x00000001; }
-
-// same thing for AMD GPUs using v13.35 or newer drivers
-extern "C" { __declspec( dllexport ) int AmdPowerXpressRequestHighPerformance = 1; }
-
-#endif
 
 
 //-----------------------------------------------------------------------------
@@ -216,7 +207,7 @@ static void WaitForDebuggerConnect( int argc, char *argv[], int time )
 
 int main( int argc, char *argv[] )
 {
-#if defined( BYTEMATCH_RETAIL ) && !defined( PLATFORM_64BITS )
+#if !defined( PLATFORM_64BITS )
 	void *launcher = dlopen( "bin/launcher" DLL_EXT_STRING, RTLD_NOW );
 	if ( !launcher )
 	{

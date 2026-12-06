@@ -49,17 +49,12 @@
        Exactly DEBUG or NDEBUG has to be defined, check Makefile
 #endif
 
-#ifdef BYTEMATCH_RETAIL
 #ifdef _WIN32
 extern "C" __declspec(dllimport) __declspec(noreturn) void Error( const char *pMsg, ... );
 #else
 extern "C" void Error( const char *pMsg, ... );
 #endif
 #define CORE Error( "IVP Failed at %s %d\n", __FILE__, __LINE__ )
-#else
-#define CORE *(int *)0 = 0  /* send fatal signal */
-#endif
-#line 53
 
 #if defined (PSXII)
 #	if defined (__MWERKS__)
@@ -159,11 +154,7 @@ public:
     void operator-=(const IVP_Time b) { this->seconds -= b.seconds; }
     IVP_Time operator+(double val) const { IVP_Time result; result.seconds = this->seconds + val; return result;}
 
-#ifdef BYTEMATCH_RETAIL
     IVP_Time(){;};
-#else
-    IVP_Time() = default;
-#endif
     IVP_Time(double time){ seconds = time; };
 };
 
@@ -290,11 +281,7 @@ extern void ivp_memory_check(void *a);
 
 #define P_FLOAT_EPS 1e-10f	// used for division checking
 #define P_FLOAT_RES 1e-6f	// float resolution for numbers < 1.0
-#ifdef BYTEMATCH_RETAIL
 #define P_FLOAT_MAX 1e20f
-#else
-#define P_FLOAT_MAX 1e16f
-#endif
 
 #ifdef IVP_NO_DOUBLE
 #	define IVP_PI        3.14159265358979323846f	/* pi */
@@ -307,18 +294,10 @@ extern void ivp_memory_check(void *a);
 #else
 #	define IVP_PI        3.14159265358979323846	/* pi */
 #	define IVP_PI_2      1.57079632679489661923	/* pi/2 */
-#ifdef BYTEMATCH_RETAIL
 #	define P_DOUBLE_MAX 10e100
-#else
-#	define P_DOUBLE_MAX 1e20
-#endif
 #	define P_DOUBLE_RES 1E-12	// double resolution for numbers < 1.0
 #	define IVP_3D_SOLVER_NULLSTELLE_EPS 1e-8
-#ifdef BYTEMATCH_RETAIL
 #	define P_DOUBLE_EPS 10e-20	// used for division checking
-#else
-#	define P_DOUBLE_EPS 1e-10	// used for division checking
-#endif
 #	define P_MAX_WORLD_DOUBLE 10000 // max world koords
 #endif
 
@@ -346,10 +325,6 @@ IVP_FLOAT ivp_rand();		// returns [0 .. 1]
 #   endif
 
 
-#elif defined(PSXII) && 0
-#	define IVP_PREFETCH_CLINE_SIZE 0x40
-#	define IVP_IF_PREFETCH_ENABLED(x) if(x)
-#	define	IVP_PREFETCH(__addr,__offs)  ({asm volatile("pref 0,%1(%0)" : : "r"(__addr),"i"(__offs));})
 #endif
 
 

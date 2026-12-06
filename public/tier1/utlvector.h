@@ -14,7 +14,7 @@
 #ifdef _WIN32
 #pragma once
 #endif
-#if defined( POSIX ) || !defined( BYTEMATCH_RETAIL ) // see minmax.h
+#if defined( POSIX ) // see minmax.h
 #include <algorithm>
 #endif
 #include <string.h>

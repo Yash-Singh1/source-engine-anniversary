@@ -652,11 +652,6 @@ void CConsolePanel::OnTextChanged(Panel *panel)
 	// see if they've hit the tilde key (which opens & closes the console)
 	int len = Q_strlen(m_szPartialText);
 
-#ifndef BYTEMATCH_RETAIL
-	if( !len )
-		return;
-
-#endif
 	bool hitTilde = ( m_szPartialText[len - 1] == '~' || m_szPartialText[len - 1] == '`' ) ? true : false;
 
 	bool altKeyDown = ( vgui::input()->IsKeyDown( KEY_LALT ) || vgui::input()->IsKeyDown( KEY_RALT ) ) ? true : false;
@@ -933,9 +928,6 @@ void CConsolePanel::ApplySchemeSettings(IScheme *pScheme)
 	m_DPrintColor = GetSchemeColor("Console.DevTextColor", pScheme);
 	m_pHistory->SetFont( pScheme->GetFont( "ConsoleText", IsProportional() ) );
 	m_pCompletionList->SetFont( pScheme->GetFont( "DefaultSmall", IsProportional() ) );
-#ifndef BYTEMATCH_RETAIL
-	m_pEntry->SetFont( pScheme->GetFont( "DefaultSmall", IsProportional() ) );
-#endif
 	InvalidateLayout();
 }
 

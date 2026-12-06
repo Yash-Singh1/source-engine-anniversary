@@ -2965,7 +2965,6 @@ bool CAI_BaseNPC::PreThink( void )
 
 //-----------------------------------------------------------------------------
 
-#line 2961
 void CAI_BaseNPC::RunAnimation( void )
 {
 	VPROF_BUDGET( "CAI_BaseNPC_RunAnimation", VPROF_BUDGETGROUP_SERVER_ANIM );
@@ -3018,7 +3017,6 @@ void CAI_BaseNPC::RunAnimation( void )
 
 	DispatchAnimEvents( this );
 }
-#line 3020
 
 //-----------------------------------------------------------------------------
 
@@ -3900,7 +3898,6 @@ bool CAI_BaseNPC::CheckPVSCondition()
 // npc's specific animation events
 //
 
-#line 3894
 void CAI_BaseNPC::NPCThink( void )
 {
 	if ( m_bCheckContacts )
@@ -11355,9 +11352,6 @@ CAI_BaseNPC::CAI_BaseNPC(void)
 	m_flHeadYaw					= 0;
 	m_flHeadPitch				= 0;
 	m_spawnEquipment			= NULL_STRING;
-#ifndef BYTEMATCH_RETAIL
-	m_SquadName = NULL_STRING;
-#endif
 	m_pEnemies					= new CAI_Enemies;
 	m_bIgnoreUnseenEnemies		= false;
 	m_flEyeIntegRate			= 0.95;

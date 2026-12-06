@@ -45,9 +45,6 @@ private:
 	MESSAGE_FUNC( OnSliderMoved, "SliderMoved" );
 	MESSAGE_FUNC( OnApplyChanges, "ApplyChanges" );
 
-#ifndef BYTEMATCH_RETAIL
-	CPanelAnimationVar( bool, m_bUseConVarMinMax, "use_convar_minmax", "0" );
-#endif
 
     bool        m_bAllowOutOfRange;
     bool        m_bModifiedOnce;

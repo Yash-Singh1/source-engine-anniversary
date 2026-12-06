@@ -402,11 +402,7 @@ public:
 
 	virtual CNavArea *GetLastKnownArea( void ) const		// return the last nav area the player occupied - NULL if unknown
 	{
-#if defined( NEXT_BOT ) || defined( BYTEMATCH_RETAIL )
 		return m_lastNavArea;
-#else
-		return NULL;
-#endif
 	}
 	virtual bool IsAreaTraversable( const CNavArea *area ) const;							// return true if we can use the given area 
 	virtual void ClearLastKnownArea( void );

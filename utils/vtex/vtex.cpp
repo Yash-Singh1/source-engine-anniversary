@@ -46,15 +46,10 @@
 #include "appframework/IAppSystemGroup.h"
 
 #include "tier2/tier2.h"
-#ifndef BYTEMATCH_RETAIL
-#include "tier1/checksum_crc.h"
-#include "imageutils.h"
-#else
 #include "tier2/p4helpers.h"
 #include "p4lib/ip4.h"
 
 #include "tier1/checksum_crc.h"
-#endif
 
 #define FF_TRYAGAIN 1
 #define FF_DONTPROCESS 2
@@ -68,19 +63,12 @@
 #endif
 
 //#define DEBUG_NO_COMPRESSION
-#ifndef BYTEMATCH_RETAIL
-#else
 static bool g_NoPause = false;
-#endif
 static bool g_Quiet = false;
 static const char *g_ShaderName = NULL;
 static bool g_CreateDir = true;
 static bool g_UseGameDir = true;
 
-#ifndef BYTEMATCH_RETAIL
-static bool g_bWarningsAsErrors = false;
-static bool g_bUsedAsLaunchableDLL = false;
-#else
 static bool g_bUseStandardError = false;
 static bool g_bWarningsAsErrors = false;
 
@@ -88,7 +76,6 @@ static bool g_bUsedAsLaunchableDLL = false;
 
 static bool g_bNoTga = false;
 static bool g_bNoPsd = false;
-#endif
 
 static char g_ForcedOutputDir[MAX_PATH];
 
@@ -127,12 +114,6 @@ protected:
 static VTexVMTParam_t g_VMTParams[MAX_VMT_PARAMS];
 
 static int g_NumVMTParams = 0;
-#ifndef BYTEMATCH_RETAIL
-static enum Mode { eModePSD, eModeTGA, eModePFM, eModePNG } g_eMode = eModePSD;
-
-// NOTE: these must stay in the same order as CubeMapFaceIndex_t.
-static const char *g_CubemapFacingNames[7] = { "rt", "lf", "bk", "ft", "up", "dn", "sph" };
-#else
 static enum Mode { eModePSD, eModeTGA, eModePFM } g_eMode = eModePSD;
 
 // NOTE: these must stay in the same order as CubeMapFaceIndex_t.
@@ -148,7 +129,6 @@ static void Pause( void )
 #endif	
 	}
 }
-#endif
 
 static bool VTexErrorAborts()
 {
@@ -173,11 +153,6 @@ static void VTexError( const char *pFormat, ... )
 		return;
 	}
 
-#ifndef BYTEMATCH_RETAIL
-
-	fprintf( stderr, "ERROR: %s", str );
-	exit( 1 );	
-#else
 	if ( g_bUseStandardError )
 	{
 		Error( "ERROR: %s", str );
@@ -188,7 +163,6 @@ static void VTexError( const char *pFormat, ... )
 		Pause();
 		exit( 1 );
 	}	
-#endif
 }
 
 
@@ -207,10 +181,7 @@ static void VTexWarning( const char *pFormat, ... )
 	else
 	{
 		fprintf( stderr, "WARN: %s", str );
-#ifndef BYTEMATCH_RETAIL
-#else
 		Pause();
-#endif
 	}	
 }
 
@@ -699,10 +670,6 @@ static const char *GetSourceExtension( void )
 		return ".tga";
 	case eModePFM:
 		return ".pfm";
-#ifndef BYTEMATCH_RETAIL
-	case eModePNG:
-		return ".png";
-#endif
 	default:
 		return ".tga";
 	}
@@ -969,11 +936,8 @@ static bool LoadFile( const char *pFileName, CUtlBuffer &buf, bool bFailOnError,
 
 	buf.SeekPut( CUtlBuffer::SEEK_HEAD, nBytesRead );
 
-#ifndef BYTEMATCH_RETAIL
-#else
 	{ CP4AutoAddFile autop4( pFileName ); /* add loaded file to P4 */ }
 
-#endif
 	// Auto-compute buffer hash if necessary
 	if ( puiHash )
 		ComputeBufferHash( buf.Base(), nBytesRead, *puiHash );
@@ -1031,36 +995,6 @@ static void InitializeSrcTexture_TGA( IVTFTexture *pTexture, const char *pInputF
 	}
 }
 
-#ifndef BYTEMATCH_RETAIL
-static void InitializeSrcTexture_PNG( IVTFTexture *pTexture, const char *pInputFileName,
-									  CUtlBuffer &pngBuffer, int nDepth, int nFrameCount,
-									  const VTexConfigInfo_t &info )
-{
-	int nWidth, nHeight;
-	ImageFormat imageFormat;
-	float flSrcGamma;
-
-	ConversionErrorType error = CE_SUCCESS;
-	unsigned char *data = ImgUtl_ReadPNGAsRGBAFromBuffer( pngBuffer, nWidth, nHeight, error );
-	if (error != CE_SUCCESS)
-		Error( "PNG %s is bogus!\n", pInputFileName );
-
-	pngBuffer.SeekPut( CUtlBuffer::SEEK_HEAD, 0 );
-	pngBuffer.Put( data, nWidth*nHeight*4 );
-
-	nWidth /= info.m_nReduceX;
-	nHeight /= info.m_nReduceY;
-
-	FILE *f = fopen("shit", "wb");
-	fwrite(pngBuffer.Base(), 1, 256*256*4, f);
-	fclose(f);
-
-	if (!pTexture->Init( nWidth, nHeight, nDepth, IMAGE_FORMAT_DEFAULT, info.m_nFlags, nFrameCount ))
-	{
-		Error( "Error initializing texture %s\n", pInputFileName );
-	}
-}
-#endif
 
 // HDRFIXME: Put this somewhere better than this.
 // This reads an integer from a binary CUtlBuffer.
@@ -1158,11 +1092,6 @@ static void InitializeSrcTexture( IVTFTexture *pTexture, const char *pInputFileN
 		break;
 	case eModeTGA:
 		InitializeSrcTexture_TGA( pTexture, pInputFileName, tgaBuffer, nDepth, nFrameCount, info );
-#ifndef BYTEMATCH_RETAIL
-		break;
-	case eModePNG:
-		InitializeSrcTexture_PNG( pTexture, pInputFileName, tgaBuffer, nDepth, nFrameCount, info );
-#endif
 		break;
 	case eModePFM:
 		InitializeSrcTexture_PFM( pTexture, pInputFileName, tgaBuffer, nDepth, nFrameCount, info );
@@ -1463,33 +1392,6 @@ static bool LoadFaceFromTGA( IVTFTexture *pTexture, CUtlBuffer &tgaBuffer, int z
 	}
 }
 
-#ifndef BYTEMATCH_RETAIL
-
-//-----------------------------------------------------------------------------
-// Loads a face from a PNG image
-//-----------------------------------------------------------------------------
-static bool LoadFaceFromPNG( IVTFTexture *pTexture, CUtlBuffer &tgaBuffer, int z, int nFrame, int nFace, float flGamma, const VTexConfigInfo_t &info )
-{
-	// NOTE: This only works because all mip levels are stored sequentially
-	// in memory, starting with the highest mip level. It also only works
-	// because the VTF Texture store *all* mip levels down to 1x1
-
-	// Get the information from the file...
-	int nWidth, nHeight;
-	ImageFormat imageFormat;
-	float flSrcGamma;
-
-	ConversionErrorType error = CE_SUCCESS;
-
-	// Load the tga and create all mipmap levels
-	unsigned char *pDestBits = pTexture->ImageData( nFrame, nFace, 0, 0, 0, z );
-
-	memcpy( pDestBits, tgaBuffer.Base(), tgaBuffer.TellPut() );
-
-	return true;
-}
-
-#endif
 //-----------------------------------------------------------------------------
 // Loads a face from a PFM image
 //-----------------------------------------------------------------------------
@@ -1552,11 +1454,6 @@ static bool LoadFaceFromX( IVTFTexture *pTexture, CUtlBuffer &tgaBuffer, int z, 
 		break;
 	case eModeTGA:
 		return LoadFaceFromTGA( pTexture, tgaBuffer, z, nFrame, nFace, flGamma, info );
-#ifndef BYTEMATCH_RETAIL
-		break;
-	case eModePNG:
-		return LoadFaceFromPNG( pTexture, tgaBuffer, z, nFrame, nFace, flGamma, info );
-#endif
 		break;
 	case eModePFM:
 		return LoadFaceFromPFM( pTexture, tgaBuffer, z, nFrame, nFace, flGamma, info );
@@ -2012,11 +1909,7 @@ bool ProcessFiles( const char *pFullNameWithoutExtension,
 	}
 
 	// Write it!
-#ifndef BYTEMATCH_RETAIL
-	if ( g_CreateDir )
-#else
 	if ( g_CreateDir == true )
-#endif
 		MakeDirHier( pOutputDir ); //It'll create it if it doesn't exist.
 
 	// Make sure the CRC hasn't been modified since finalized
@@ -2029,10 +1922,7 @@ bool ProcessFiles( const char *pFullNameWithoutExtension,
 	}
 
 	{
-#ifndef BYTEMATCH_RETAIL
-#else
 		CP4AutoEditAddFile autop4( dstFileName );
-#endif
 		FILE *fp = fopen( dstFileName, "wb" );
 		if( !fp )
 		{
@@ -2136,16 +2026,10 @@ static bool LoadConfigFile( const char *pFileBaseName, VTexConfigInfo_t &info, b
 
 	info.m_LookDir = LOOK_DOWN_Z;
 
-#ifndef BYTEMATCH_RETAIL
-	// Try TGA file with config
-	memcpy( pFileName + lenBaseName, ".tga", 4 );
-	if ( !bOK && ( 00 == access( pFileName, 00 ) ) ) // TGA file exists
-#else
 	
 	// Try TGA file with config
 	memcpy( pFileName + lenBaseName, ".tga", 4 );
 	if ( !bOK && !g_bNoTga && ( 00 == access( pFileName, 00 ) ) ) // TGA file exists
-#endif
 	{
 		g_eMode = eModeTGA;
 
@@ -2179,12 +2063,6 @@ static bool LoadConfigFile( const char *pFileBaseName, VTexConfigInfo_t &info, b
 		}
 	}
 	memcpy( pFileName + lenBaseName, ".tga", 4 );
-#ifndef BYTEMATCH_RETAIL
-
-	// PSD file attempt
-	memcpy( pFileName + lenBaseName, ".psd", 4 );
-	if ( !bOK && ( 00 == access( pFileName, 00 ) ) ) // If PSD mode was not disabled
-#else
 	if ( g_bNoTga && ( 00 == access( pFileName, 00 ) ) )
 	{
 		printf( "Warning: -notga disables \"%s\"\n", pFileName );
@@ -2193,7 +2071,6 @@ static bool LoadConfigFile( const char *pFileBaseName, VTexConfigInfo_t &info, b
 	// PSD file attempt
 	memcpy( pFileName + lenBaseName, ".psd", 4 );
 	if ( !bOK && !g_bNoPsd ) // If PSD mode was not disabled
-#endif
 	{
 		g_eMode = eModePSD;
 
@@ -2235,23 +2112,12 @@ static bool LoadConfigFile( const char *pFileBaseName, VTexConfigInfo_t &info, b
 			}
 		}
 	}
-#ifndef BYTEMATCH_RETAIL
-
-	// PNG file attempt
-	memcpy( pFileName + lenBaseName, ".png", 4 );
-	if ( !bOK ) // If PNG mode was not disabled
-	{
-		g_eMode = eModePNG;
-		info.m_nFlags |= TEXTUREFLAGS_NOMIP;
-		bOK = true;
-#else
 	else if ( 00 == access( pFileName, 00 ) )
 	{
 		if ( !bOK )
 			printf( "Warning: -nopsd disables \"%s\"\n", pFileName );
 		else
 			printf( "Warning: psd file \"%s\" exists, but not used, delete tga and txt files to use psd file directly\n", pFileName );
-#endif
 	}
 
 	// Try TXT file as config again for TGA cubemap / PFM
@@ -2293,15 +2159,11 @@ static bool LoadConfigFile( const char *pFileBaseName, VTexConfigInfo_t &info, b
 
 	if ( !bOK )
 	{
-#ifndef BYTEMATCH_RETAIL
-		VTexError( "\"%s\" does not specify valid PSD or TGA or PFM+TXT files!\n");
-#else
 		VTexError( "\"%s\" does not specify valid %s%sPFM+TXT files!\n",
 			pFileBaseName,
 			g_bNoPsd ? "" : "PSD or ",
 			g_bNoTga ? "" : "TGA or "
 			);
-#endif
 		return false;
 	}
 
@@ -2384,15 +2246,6 @@ static bool LoadConfigFile( const char *pFileBaseName, VTexConfigInfo_t &info, b
 void Usage( void )
 {
 	VTexError( 
-#ifndef BYTEMATCH_RETAIL
-		"Usage: vtex [-quiet] [-mkdir] [-shader ShaderName] [-vmtparam Param Value] tex1.txt tex2.txt . . .\n"
-		"-quiet            : don't print anything out, don't pause for input\n"
-		"-warningsaserrors : treat warnings as errors\n"
-		"-nomkdir          : don't create destination folder if it doesn't exist\n"
-		"-vmtparam         : adds parameter and value to the .vmt file\n"
-		"-deducepath       : deduce path of sources by target file names\n"
-		"-quickconvert     : use with \"-dontusegamedir -quickconvert\" to upgrade old .vmt files\n"
-#else
 		"Usage: vtex [-outdir dir] [-quiet] [-nopause] [-mkdir] [-shader ShaderName] [-vmtparam Param Value] tex1.txt tex2.txt . . .\n"
 		"-quiet            : don't print anything out, don't pause for input\n"
 		"-warningsaserrors : treat warnings as errors\n"
@@ -2402,7 +2255,6 @@ void Usage( void )
 		"-outdir <dir>     : write output to the specified dir regardless of source filename and vproject\n"
 		"-deducepath       : deduce path of sources by target file names\n"
 		"-quickconvert     : use with \"-nop4 -dontusegamedir -quickconvert\" to upgrade old .vmt files\n"
-#endif
 		"-crcvalidate      : validate .vmt against the sources\n"
 		"-crcforce         : generate a new .vmt even if sources crc matches\n"
 		"\teg: -vmtparam $ignorez 1 -vmtparam $translucent 1\n"
@@ -2423,13 +2275,7 @@ bool GetOutputDir( const char *inputName, char *outputDir )
 		Q_MakeAbsolutePath( buf, sizeof( buf ), inputName, NULL );
 		Q_FixSlashes( buf );
 
-#ifndef BYTEMATCH_RETAIL
-		char szSearch[MAX_PATH] = { 0 };
-		V_snprintf( szSearch, sizeof( szSearch ), "materialsrc%c", CORRECT_PATH_SEPARATOR );
-		const char *pTmp = Q_stristr( buf, szSearch );
-#else
 		const char *pTmp = Q_stristr( buf, "materialsrc\\" );
-#endif
 		if( !pTmp )
 		{
 			return false;
@@ -2587,11 +2433,7 @@ bool Process_File( char *pInputBaseName, int maxlen )
 	}
 
 	// Usage:
-#ifndef BYTEMATCH_RETAIL
-	//			vtex -dontusegamedir -quickconvert u:\data\game\tf\texture.vtf
-#else
 	//			vtex -nop4 -dontusegamedir -quickconvert u:\data\game\tf\texture.vtf
-#endif
 	// Will read the old texture format and write the new texture format
 	//
 	if ( CommandLine()->FindParm( "-quickconvert" ) )
@@ -2710,11 +2552,8 @@ bool Process_File( char *pInputBaseName, int maxlen )
 
 					fprintf( fp, "}\n" );
 					fclose( fp );
-#ifndef BYTEMATCH_RETAIL
-#else
 
 					CP4AutoAddFile autop4( buf );
-#endif
 				}
 				else
 				{
@@ -2737,10 +2576,7 @@ static SpewRetval_t VTexOutputFunc( SpewType_t spewType, char const *pMsg )
 	printf( "%s", pMsg );
 	if (spewType == SPEW_ERROR)
 	{
-#ifndef BYTEMATCH_RETAIL
-#else
 		Pause();
-#endif
 		return SPEW_ABORT;
 	}
 	return (spewType == SPEW_ASSERT) ? SPEW_DEBUGGER : SPEW_CONTINUE; 
@@ -2756,20 +2592,7 @@ public:
 	virtual int main( int argc, char **argv )
 	{
 		g_bUsedAsLaunchableDLL = true;
-#ifndef BYTEMATCH_RETAIL
-		// Being used as a launchable DLL, we don't want to blow away the host app's command line
-		CUtlString strOrigCmdLine( CommandLine()->GetCmdLine() );
-
-		// Run the vtex logic
-		int iResult = VTex( argc, argv );
-
-		// Restore command line
-		CommandLine()->CreateCmdLine( strOrigCmdLine.Get() );
-
-		return iResult;
-#else
 		return VTex( argc, argv );
-#endif
 	}
 
 	virtual int VTex( CreateInterfaceFn fsFactory, const char *pGameDir, int argc, char **argv )
@@ -2783,19 +2606,7 @@ public:
 
 		Q_strncpy( gamedir, pGameDir, sizeof( gamedir ) );
 		Q_AppendSlash( gamedir, sizeof( gamedir ) );
-#ifndef BYTEMATCH_RETAIL
-		// When being used embedded in a host app, we don't want to blow away the host app's command line
-		CUtlString strOrigCmdLine( CommandLine()->GetCmdLine() );
-
-		int iResult = VTex( argc, argv );
-
-		// Restore command line
-		CommandLine()->CreateCmdLine( strOrigCmdLine.Get() );
-
-		return iResult;
-#else
 		return VTex( argc, argv );
-#endif
 	}
 };
 
@@ -2837,11 +2648,7 @@ bool CSuggestGameDirHelper::MySuggestFn( CFSSteamSetupInfo const *pFsSteamSetupI
 
 int CVTex::VTex( int argc, char **argv )
 {
-#ifndef BYTEMATCH_RETAIL
-//	CommandLine()->CreateCmdLine( argc, argv );
-#else
 	CommandLine()->CreateCmdLine( argc, argv );
-#endif
 
 	if ( g_bUsedAsLaunchableDLL )
 	{
@@ -2855,12 +2662,8 @@ int CVTex::VTex( int argc, char **argv )
 		return -1;
 	}
 
-#ifndef BYTEMATCH_RETAIL
-	g_UseGameDir = false; // make sure this is initialized to true.
-#else
 	g_UseGameDir = true; // make sure this is initialized to true.
 	const char *p4ChangelistLabel = "VTex Auto Checkout";
-#endif
 	bool bCreatedFilesystem = false;
 
 	int i;
@@ -2871,13 +2674,6 @@ int CVTex::VTex( int argc, char **argv )
 		{
 			i++;
 			g_Quiet = true;
-#ifndef BYTEMATCH_RETAIL
-		}
-		else if ( stricmp( argv[i], "-warningsaserrors" ) == 0 )
-		{
-			i++;
-			g_bWarningsAsErrors = true;
-#else
 			g_NoPause = true; // no point in pausing if we aren't going to print anything out.
 		}
 		else if( stricmp( argv[i], "-nopause" ) == 0 )
@@ -2904,15 +2700,12 @@ int CVTex::VTex( int argc, char **argv )
 		{
 			i++;
 			g_bNoTga = true;
-#endif
 		}
 		else if ( stricmp( argv[i], "-nomkdir" ) == 0 ) 
 		{
 			i++;
 			g_CreateDir = false;
 		}
-#ifndef BYTEMATCH_RETAIL
-#else
 		else if ( stricmp( argv[i], "-mkdir" ) == 0 ) 
 		{
 			i++;
@@ -2922,13 +2715,10 @@ int CVTex::VTex( int argc, char **argv )
 		{
 			i += 2;
 		}
-#endif
 		else if ( stricmp( argv[i], "-outdir" ) == 0 )
 		{
 			V_strcpy_safe( g_ForcedOutputDir, argv[i+1] );
 			i += 2;
-#ifndef BYTEMATCH_RETAIL
-#else
 		}
 		else if ( stricmp( argv[i], "-p4changelistlabel" ) == 0 )
 		{
@@ -2944,7 +2734,6 @@ int CVTex::VTex( int argc, char **argv )
 		{
 			++i;
 			g_UseGameDir = false;
-#endif
 		}
 		else if( stricmp( argv[i], "-shader" ) == 0 )
 		{
@@ -2955,14 +2744,6 @@ int CVTex::VTex( int argc, char **argv )
 				i++;
 			}
 		}
-#ifndef BYTEMATCH_RETAIL
-		else if( stricmp(argv[i], "-crcvalidate") == 0 )
-		{
-			i++;
-		}
-		else if( stricmp(argv[i], "-crcforce") == 0 )
-		{
-#else
 		else if( stricmp( argv[i], "-vproject" ) == 0 )
 		{
 			// skip this one. . we dont' use it internally.
@@ -2971,7 +2752,6 @@ int CVTex::VTex( int argc, char **argv )
 		else if( stricmp( argv[i], "-allowdebug" ) == 0 )
 		{
 			// skip this one. . we dont' use it internally.
-#endif
 			i++;
 		}
 		else if( stricmp( argv[i], "-vmtparam" ) == 0 )
@@ -3009,8 +2789,6 @@ int CVTex::VTex( int argc, char **argv )
 				fprintf( stderr, "Exceeded max number of vmt parameters, extra ignored ( max %d )\n", MAX_VMT_PARAMS );
 			}
 		}
-#ifndef BYTEMATCH_RETAIL
-#else
 		else if( stricmp( argv[i], "-nop4" ) == 0 )
 		{
 			// Just here to signify that -nop4 is a valid flag
@@ -3041,7 +2819,6 @@ int CVTex::VTex( int argc, char **argv )
 			// Just here to signify that -p4skip is a valid flag
 			++ i;
 		}
-#endif
 		else
 		{
 			break;
@@ -3054,17 +2831,12 @@ int CVTex::VTex( int argc, char **argv )
 	SetSuggestGameInfoDirFn( CSuggestGameDirHelper::SuggestFn );
 
 	// g_pFileSystem may have been inherited with -inherit_filesystem.
-#ifndef BYTEMATCH_RETAIL
-
-#endif
 	if (g_UseGameDir && !g_pFileSystem)
 	{
 		FileSystem_Init( argv[i] );
 		bCreatedFilesystem = true;
 
 		Q_FixSlashes( gamedir, '/' );
-#ifndef BYTEMATCH_RETAIL
-#else
 	}
 
 	if ( !CommandLine()->FindParm( "-p4skip" ) )
@@ -3115,7 +2887,6 @@ int CVTex::VTex( int argc, char **argv )
 			// Set the named changelist
 			g_p4factory->SetOpenFileChangeList( p4ChangelistLabel );
 		}
-#endif
 	}
 
 	// Parse args
@@ -3133,8 +2904,6 @@ int CVTex::VTex( int argc, char **argv )
 			Process_File( pInputBaseName, sizeof(pInputBaseName) );
 			continue;
 		}
-#ifndef BYTEMATCH_RETAIL
-#else
 
 #ifdef WIN32
 		char	search[ 128 ];
@@ -3188,7 +2957,6 @@ int CVTex::VTex( int argc, char **argv )
 	{
 		p4->Shutdown();
 		p4->Disconnect();
-#endif
 	}
 
 	if ( bCreatedFilesystem )
@@ -3202,10 +2970,7 @@ int CVTex::VTex( int argc, char **argv )
 		SpewOutputFunc( NULL );
 	}
 
-#ifndef BYTEMATCH_RETAIL
-#else
 	Pause();
-#endif
 	return 0;
 }
 

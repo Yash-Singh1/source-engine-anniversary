@@ -36,11 +36,7 @@ static const float THUMBNAIL_SAFE_ZONE_HEIGHT_SCALE = (float)THUMBNAIL_SAFE_ZONE
 // Purpose: Keeps a global clock to autoplay sequences to run from
 //			Also deals with speedScale changes
 //-----------------------------------------------------------------------------
-#ifdef BYTEMATCH_RETAIL
 static float GetAutoPlayTime( void )
-#else
-float GetAutoPlayTime( void )
-#endif
 {
 	static int g_prevTicks;
 	static float g_time;
@@ -158,9 +154,6 @@ void CMDLPanel::SetMDL( MDLHandle_t handle, void *pProxyData )
 	m_RootMDL.m_MDL.m_bWorldSpaceViewTarget = false;
 	m_RootMDL.m_MDL.m_vecViewTarget.Init( 100.0f, 0.0f, vecMaxs.z );
 
-#ifndef BYTEMATCH_RETAIL
-	m_RootMDL.m_flCycleStartTime = 0.f;
-#endif
 
 	// Set the pose parameters to the default for the mdl
 	SetPoseParameters( NULL, 0 );
@@ -451,20 +444,7 @@ void CMDLPanel::OnPaint3D()
 	m_RootMDL.m_MDL.SetUpBones( m_RootMDL.m_MDLToWorld, studioHdr.numbones(), pBoneToWorld, m_PoseParameters, m_SequenceLayers, m_nNumSequenceLayers );
 	g_pStudioRender->UnlockBoneMatrices();
 
-#ifdef BYTEMATCH_RETAIL
 	m_RootMDL.m_MDL.Draw( m_RootMDL.m_MDLToWorld, pBoneToWorld );
-#else
-	IMaterial* pOverrideMaterial = GetOverrideMaterial( m_RootMDL.m_MDL.GetMDL() );
-	if ( pOverrideMaterial != NULL )
-		g_pStudioRender->ForcedMaterialOverride( pOverrideMaterial );
-
-	m_RootMDL.m_MDL.Draw( m_RootMDL.m_MDLToWorld, pBoneToWorld );
-
-	if ( pOverrideMaterial != NULL )
-		g_pStudioRender->ForcedMaterialOverride( NULL );
-
-	pOverrideMaterial = NULL;
-#endif
 
 	// Draw the merge MDLs.
 	matrix3x4_t matMergeBoneToWorld[MAXSTUDIOBONES];
@@ -485,18 +465,7 @@ void CMDLPanel::OnPaint3D()
 			CStudioHdr mergeHdr( pStudioHdr, g_pMDLCache );
 			m_aMergeMDLs[iMerge].m_MDL.SetupBonesWithBoneMerge( &mergeHdr, pMergeBoneToWorld, &studioHdr, pBoneToWorld, m_RootMDL.m_MDLToWorld );		
 
-#ifdef BYTEMATCH_RETAIL
 			m_aMergeMDLs[iMerge].m_MDL.Draw( m_aMergeMDLs[iMerge].m_MDLToWorld, pMergeBoneToWorld );
-#else
-			pOverrideMaterial = GetOverrideMaterial( m_aMergeMDLs[iMerge].m_MDL.GetMDL() );
-			if ( pOverrideMaterial != NULL ) 
-				g_pStudioRender->ForcedMaterialOverride( pOverrideMaterial );
-
-			m_aMergeMDLs[iMerge].m_MDL.Draw( m_aMergeMDLs[iMerge].m_MDLToWorld, pMergeBoneToWorld );
-
-			if ( pOverrideMaterial != NULL )
-				g_pStudioRender->ForcedMaterialOverride( NULL );
-#endif
 
 			// Notify of model render
 			RenderingMergedModel( pRenderContext, &mergeHdr, m_aMergeMDLs[iMerge].m_MDL.GetMDL(), pMergeBoneToWorld );
@@ -535,22 +504,10 @@ void CMDLPanel::SetLOD( int nLOD )
 //-----------------------------------------------------------------------------
 // Sets the current sequence
 //-----------------------------------------------------------------------------
-#ifdef BYTEMATCH_RETAIL
 void CMDLPanel::SetSequence( int nSequence )
 {
 	m_RootMDL.m_MDL.m_nSequence = nSequence;
 }
-#else
-void CMDLPanel::SetSequence( int nSequence, bool bResetSequence )
-{
-	m_RootMDL.m_MDL.m_nSequence = nSequence;
-
-	if ( bResetSequence )
-	{
-		m_RootMDL.m_flCycleStartTime = GetAutoPlayTime();
-	}
-}
-#endif
 
 
 //-----------------------------------------------------------------------------
@@ -633,11 +590,7 @@ void CMDLPanel::OnTick()
 	BaseClass::OnTick();
 	if ( m_RootMDL.m_MDL.GetMDL() != MDLHANDLE_INVALID )
 	{
-#ifdef BYTEMATCH_RETAIL
 		m_RootMDL.m_MDL.m_flTime = GetAutoPlayTime();
-#else
-		m_RootMDL.m_MDL.m_flTime = ( GetAutoPlayTime() - m_RootMDL.m_flCycleStartTime );
-#endif
 	
 		DoAnimationEvents();
 	}
@@ -787,15 +740,6 @@ void CMDLPanel::DoAnimationEvents( CStudioHdr *pStudioHdr, int nSeqNum, float fl
 	pEventState->m_flPrevEventCycle = flEventCycle;
 }
 
-#ifndef BYTEMATCH_RETAIL
-void CMDLPanel::FireEvent( const char *pszEventName, const char *pszEventOptions )
-{
-	KeyValues* pKVEvent = new KeyValues( "AnimEvent" );
-	pKVEvent->SetString( "name", pszEventName );
-	pKVEvent->SetString( "options", pszEventOptions );
-	PostActionSignal( pKVEvent );
-}
-#endif
 
 //-----------------------------------------------------------------------------
 // Purpose: 

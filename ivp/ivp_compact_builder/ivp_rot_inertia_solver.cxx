@@ -251,15 +251,3 @@ IVP_RETURN_TYPE IVP_Rot_Inertia_Solver::calc_mass_center_and_rotation_inertia(
 	return localCalcMassCenterAndRotInertia(&all_ledges, mass_center_out, rotation_inertia_out);
 }
 
-#if defined(HAVOK_MOPP) && !defined(BYTEMATCH_RETAIL)
-IVP_RETURN_TYPE IVP_Rot_Inertia_Solver::calc_mass_center_and_rotation_inertia(
-	const IVP_Compact_Mopp* c_mopp_in,
-	IVP_U_Point* mass_center_out,
-	IVP_U_Point* rotation_inertia_out)
-{
-	IVP_U_BigVector<IVP_Compact_Ledge> all_ledges(128);
-	IVP_Compact_Ledge_Solver::get_all_ledges(c_mopp_in, &all_ledges);
-
-	return localCalcMassCenterAndRotInertia(&all_ledges, mass_center_out, rotation_inertia_out);
-}
-#endif // HAVOK_MOPP

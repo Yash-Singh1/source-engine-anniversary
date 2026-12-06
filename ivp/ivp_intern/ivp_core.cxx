@@ -83,21 +83,13 @@ void IVP_Core::get_surface_speed_ws( const IVP_U_Point *position_ws_in, IVP_U_Fl
 void IVP_Core::get_diff_surface_speed_of_two_cores(const IVP_Core *this_core, const IVP_Core *other_core,
 						   const IVP_U_Float_Point *obj_point_this, const IVP_U_Float_Point *obj_point_other,
 						   IVP_U_Float_Point *delta_velocity_ws){
-#ifdef BYTEMATCH_RETAIL
     if(this_core && !this_core->physical_unmoveable && !this_core->pinned)    {
-#else
-    if(this_core && !this_core->physical_unmoveable)    {
-#endif
 	this_core->get_surface_speed_on_test(obj_point_this,&this_core->speed,&this_core->rot_speed,delta_velocity_ws);
     } else {
 	delta_velocity_ws->set_to_zero();
     }
 
-#ifdef BYTEMATCH_RETAIL
     if(other_core && !other_core->physical_unmoveable && !other_core->pinned)    {
-#else
-    if(other_core && !other_core->physical_unmoveable)    {
-#endif
 	IVP_U_Float_Point velocity_ws_2;
 	other_core->get_surface_speed_on_test(obj_point_other,&other_core->speed,&other_core->rot_speed,&velocity_ws_2);
         delta_velocity_ws->subtract(&velocity_ws_2);
@@ -111,21 +103,13 @@ void IVP_Core::get_diff_surface_speed_of_two_cores_on_test(const IVP_Core *this_
 							   IVP_U_Float_Point *diff_speed_this_minus_other_out)
 {
     IVP_U_Float_Point world_this,world_other;
-#ifdef BYTEMATCH_RETAIL
     if(!this_core->physical_unmoveable && !this_core->pinned)    {
-#else
-    if(!this_core->physical_unmoveable)    {
-#endif
 	this_core->get_surface_speed_on_test(obj_point_this,trans_speed0,rot_speed0,&world_this);
     } else {
 	world_this.set_to_zero();
     }
 
-#ifdef BYTEMATCH_RETAIL
     if(!other_core->physical_unmoveable && !other_core->pinned)    {
-#else
-    if(!other_core->physical_unmoveable)    {
-#endif
 	other_core->get_surface_speed_on_test(obj_point_other,trans_speed1,rot_speed1,&world_other);
     } else {
 	world_other.set_to_zero();
@@ -319,7 +303,6 @@ IVP_DOUBLE IVP_Core::calc_correct_virt_mass(const IVP_U_Float_Point *core_point,
 }
 
 void IVP_Core::apply_velocity_limit() {
-#ifdef BYTEMATCH_RETAIL
     IVP_Environment *env = environment;
     IVP_Anomaly_Limits* al = env->get_anomaly_limits();
     if (al->get_max_velocity() > 0.0f)
@@ -351,46 +334,6 @@ void IVP_Core::apply_velocity_limit() {
             rot_speed_change.mult( max_rot_speed / rot_change_len );
         }
     }
-#else
-    float unk;
-
-    IVP_Anomaly_Limits* al = environment->get_anomaly_limits();
-    IVP_DOUBLE max_speed = al->get_max_velocity();
-    if (max_speed > 0.0)
-    {
-        IVP_DOUBLE trans_len = speed.real_length();
-        if (trans_len > max_speed)
-        {
-            unk = max_speed / trans_len;
-            speed.mult(unk);
-        }
-
-        IVP_DOUBLE rot_change_len = speed_change.real_length();
-        if (rot_change_len > max_speed)
-        {
-            unk = max_speed / rot_change_len;
-            speed_change.mult(unk);
-        }
-    }
-    IVP_FLOAT max_angular_velocity_per_psi = al->get_max_angular_velocity_per_psi();
-    if (max_angular_velocity_per_psi > 0.0)
-    {
-        IVP_DOUBLE max_rot_speed = environment->get_inv_delta_PSI_time() * max_angular_velocity_per_psi;
-        IVP_DOUBLE rot_len = rot_speed.real_length();
-        if (rot_len > max_rot_speed)
-        {
-            unk = max_rot_speed / rot_len;
-            rot_speed.mult(unk);
-        }
-
-        IVP_DOUBLE rot_change_len = speed_change.real_length();
-        if (rot_change_len > max_rot_speed)
-        {
-            unk = max_rot_speed / rot_change_len;
-            rot_speed_change.mult(unk);
-        }
-    }
-#endif
 }
 
 void p_calc_2d_distances_to_axis(const IVP_U_Float_Point *point,const IVP_U_Float_Point *direction, IVP_U_Float_Point *distances){
@@ -540,15 +483,7 @@ void IVP_Core::damp_object(IVP_DOUBLE delta_time_, const IVP_U_Float_Point *rota
 }
 
 void IVP_Core::set_rotation_inertia( const IVP_U_Float_Point *r){
-#ifdef BYTEMATCH_RETAIL
 	rot_inertia.set( r );
-#else
-	rot_inertia.set(
-		r->k[0] > P_FLOAT_MAX ? P_FLOAT_MAX : r->k[0],
-		r->k[1] > P_FLOAT_MAX ? P_FLOAT_MAX : r->k[1],
-		r->k[2] > P_FLOAT_MAX ? P_FLOAT_MAX : r->k[2]
-	);
-#endif
 
 	this->calc_calc();
 }
@@ -875,7 +810,6 @@ IVP_Vec_PCore::IVP_Vec_PCore(const IVP_Core *pc,const IVP_U_Float_Point *p){
 
 void IVP_Core::calc_calc(){
     IVP_ASSERT(get_rot_inertia()->real_length() > P_DOUBLE_EPS);
-#ifdef BYTEMATCH_RETAIL
     for ( int i = 0; i < 3; i++ ){
 	if ( !finite( rot_inertia.k[i] ) || rot_inertia.k[i] > 1e18f ){
 	    rot_inertia.k[i] = 1e18f;
@@ -883,7 +817,6 @@ void IVP_Core::calc_calc(){
 	    rot_inertia.k[i] = -1e18f;
 	}
     }
-#endif
     IVP_U_Float_Hesse *iri = (IVP_U_Float_Hesse *)get_inv_rot_inertia();
 
     const IVP_U_Float_Point *ri = get_rot_inertia();
@@ -916,11 +849,7 @@ void IVP_Core::transform_PSI_matrizes_core(const IVP_U_Matrix *m_core_f_core){
 }
 
     
-#ifdef BYTEMATCH_RETAIL
 void IVP_Core::init(IVP_Real_Object *io, bool add_gravity){
-#else
-void IVP_Core::init(IVP_Real_Object *io){
-#endif
     P_MEM_CLEAR(this);
     objects.reset();
     objects.add(io);
@@ -930,30 +859,20 @@ void IVP_Core::init(IVP_Real_Object *io){
     sim_unit_of_core = new IVP_Simulation_Unit();
     sim_unit_of_core->add_sim_unit_core( this );
     sim_unit_of_core->set_unit_movement_type(IVP_MT_NOT_SIM);
-#ifdef BYTEMATCH_RETAIL
     if ( add_gravity )
-#endif
     this->add_core_controller(environment->standard_gravity_controller);
     //current_sim_man_slot = -1; //not simulated
     movement_state=IVP_MT_NOT_SIM;
 }
 
 IVP_Core::IVP_Core(IVP_Real_Object *io){
-#ifdef BYTEMATCH_RETAIL
     init(io, true);
-#else
-    init(io);
-#endif
     environment->get_sim_units_manager()->add_sim_unit_to_manager(sim_unit_of_core);
 }
 
 IVP_Core::IVP_Core(IVP_Real_Object *io, const IVP_U_Quat *q_world_f_object_init, const IVP_U_Point *position, IVP_BOOL physical_unmoveable_, IVP_BOOL enable_piling_optimization)
 {
-#ifdef BYTEMATCH_RETAIL
     init(io, physical_unmoveable_ == IVP_FALSE);
-#else
-    init(io);
-#endif
     physical_unmoveable = physical_unmoveable_;
     // init_core_for_simulation();
 
@@ -992,9 +911,6 @@ IVP_Core::~IVP_Core()
   if(this->sim_unit_of_core) {
       this->sim_unit_of_core->sim_unit_remove_core(this);
   }
-#ifndef BYTEMATCH_RETAIL
-  P_DELETE(spin_clipping);
-#endif
 }
 
 IVP_Core_Merged::IVP_Core_Merged(IVP_Real_Object *real_obj): IVP_Core( real_obj ){
@@ -1030,7 +946,6 @@ IVP_Movement_Type IVP_Core::calc_movement_state(IVP_Time psi_time) {
 
 	// don't check long term for slow objects
 	if (psi_time - time_of_calm_reference[0] > environment->get_freeze_manager()->freeze_check_dtime){
-#ifdef BYTEMATCH_RETAIL
 	    // a spinning object only calms down if it did not turn since the last PSI
 	    IVP_FLOAT max_rot_speed = (IVP_PI / environment->get_freeze_manager()->freeze_check_dtime) * 0.75f;
 	    if ( rot_speed.quad_length() > max_rot_speed * max_rot_speed ) {
@@ -1039,7 +954,6 @@ IVP_Movement_Type IVP_Core::calc_movement_state(IVP_Time psi_time) {
 		IVP_DOUBLE qrot = q_world_f_core_next_psi.inline_estimate_q_diff_to( &q_last_psi );
 		if (qrot * upper_limit_radius * upper_limit_radius > IVP_MINIMAL_ROT_SPEED_PER_PSI_SHORT * IVP_MINIMAL_ROT_SPEED_PER_PSI_SHORT) break;
 	    }
-#endif
 	    return  IVP_MT_CALM;
 	}
 	return  IVP_MT_SLOW;
@@ -1249,11 +1163,7 @@ void IVP_Core::update_exact_mindist_events_of_core(){
 }
 
 void IVP_Core::set_mass(IVP_FLOAT new_mass){
-#ifdef BYTEMATCH_RETAIL
   IVP_FLOAT factor = new_mass/ this->get_mass();
-#else
-  IVP_DOUBLE factor = new_mass/ this->get_mass();
-#endif
   IVP_U_Float_Hesse *ri = (IVP_U_Float_Hesse *)get_rot_inertia();
   ri->mult( factor );
   ri->hesse_val = new_mass;

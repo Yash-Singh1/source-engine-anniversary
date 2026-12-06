@@ -42,13 +42,12 @@ void CByteswap::SwapFieldToTargetEndian( void* pOutputBuffer, void *pData, typed
 		SwapBufferToTargetEndian<uint>( (uint*)pOutputBuffer, (uint*)pData, pField->fieldSize * 2 );
 		break;
 
-#if !defined( BYTEMATCH_RETAIL ) || defined( PLATFORM_64BITS )
+#if defined( PLATFORM_64BITS )
     case FIELD_INTEGER64: SwapBufferToTargetEndian<uint64>( (uint64*)pOutputBuffer, (uint64*)pData, pField->fieldSize ); break;
 #else
 	// retail's FIELD_INTEGER64; datamap.h leaves it out in retail mode to keep FIELD_TYPECOUNT
     case FIELD_VECTOR2D + 1: SwapBufferToTargetEndian<uint64>( (uint64*)pOutputBuffer, (uint64*)pData, pField->fieldSize ); break;
 #endif
-#line 52
 
 	case FIELD_QUATERNION:
 		SwapBufferToTargetEndian<uint>( (uint*)pOutputBuffer, (uint*)pData, pField->fieldSize * 4 );

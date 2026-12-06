@@ -236,11 +236,7 @@ void IVP_Contact_Point::p_calc_friction_ss_KK(const IVP_Compact_Edge *K, const I
 
   IVP_DOUBLE quad_dist = norm.quad_length();
     
-#ifdef BYTEMATCH_RETAIL
   if(quad_dist > P_FLOAT_EPS){ // not parallel
-#else
-  if(quad_dist > (P_DOUBLE_RES * P_DOUBLE_RES)){ // not parallel
-#endif
     IVP_U_Point K_area;	// area vertical to K and norm
     IVP_U_Point L_area;	// area vertical to L and norm
     K_area.calc_cross_product(&Kvec, &norm);
@@ -249,18 +245,14 @@ void IVP_Contact_Point::p_calc_friction_ss_KK(const IVP_Compact_Edge *K, const I
     IVP_DOUBLE a,b,x;
     a = K_area.dot_product( &Lp );
     b = K_area.dot_product( &Lp_next );
-#ifdef BYTEMATCH_RETAIL
     if ( IVP_Inline_Math::fabsd(a-b) < P_DOUBLE_EPS ) goto edges_parallel;
-#endif
     IVP_DOUBLE inv_a_b = 1.0f / (a-b);
     x = K_area.dot_product( &Kp );
     sl = (a-x) * inv_a_b;
 
     a = L_area.dot_product( &Kp );
     b = L_area.dot_product( &Kp_next );
-#ifdef BYTEMATCH_RETAIL
     if ( IVP_Inline_Math::fabsd(a-b) < P_DOUBLE_EPS ) goto edges_parallel;
-#endif
     inv_a_b = 1.0f / (a-b);
     x = L_area.dot_product( &Lp );
     sk = (a-x) * inv_a_b;
@@ -307,9 +299,7 @@ void IVP_Contact_Point::p_calc_friction_ss_KK(const IVP_Compact_Edge *K, const I
 #endif  
 
   } else {
-#ifdef BYTEMATCH_RETAIL
 edges_parallel:
-#endif
       info->friction_is_broken = IVP_TRUE;
       diff_contact_vec->set_to_zero();
       last_gap_len = ivp_mindist_settings.keeper_dist;
@@ -336,9 +326,7 @@ void IVP_Contact_Point::recalc_friction_s_vals(){
     IVP_Environment *env = get_synapse(0)->get_object()->get_environment();
     
     IVP_Impact_Solver_Long_Term *info = (IVP_Impact_Solver_Long_Term*)env->get_sim_unit_mem()->get_mem_transaction(sizeof(IVP_Impact_Solver_Long_Term));
-#ifdef BYTEMATCH_RETAIL
     info->surf_normal.set_to_zero();
-#endif
     info->init_tmp_contact_info();
     this->tmp_contact_info = info;
     	    
@@ -401,9 +389,6 @@ void IVP_Contact_Point::recalc_friction_s_vals(){
 		break;
 	    }
 	    default:
-#ifdef BYTEMATCH_RETAIL
-#line 440
-#endif
 		CORE;
 	    }
 	    break;
@@ -414,9 +399,6 @@ void IVP_Contact_Point::recalc_friction_s_vals(){
 	    break;
 	};
 	default:
-#ifdef BYTEMATCH_RETAIL
-#line 450
-#endif
 	    CORE;
 	}
 	{  // reduce len of friction contact by extra radius
@@ -486,11 +468,7 @@ void IVP_Contact_Point::recalc_friction_s_vals(){
 	    delta_velocity_ws.subtract(&dh);
 
 	    IVP_U_Float_Point hp; hp.set_pairwise_mult( &info->contact_cross_nomal_cs[1], core1->get_inv_rot_inertia());
-#ifdef BYTEMATCH_RETAIL
 	    info->inv_virtual_mass += IVP_FLOAT(info->contact_cross_nomal_cs[1].dot_product( & hp)) + core1->get_inv_mass();
-#else
-	    info->inv_virtual_mass += info->contact_cross_nomal_cs[1].dot_product( & hp) + core1->get_inv_mass();
-#endif
 	}else{
 	    info->contact_point_cs[1].set_to_zero();
 	    info->contact_cross_nomal_cs[1].set_to_zero();
@@ -508,22 +486,18 @@ void IVP_Contact_Point::recalc_friction_s_vals(){
 	this->span_friction_s[0] -= delta_velocity_ws.dot_product(&info->span_friction_v[0]) * dt;
 	this->span_friction_s[1] -= delta_velocity_ws.dot_product(&info->span_friction_v[1]) * dt;
     this->last_contact_point_ws.set( &info->contact_point_ws );
-#ifdef BYTEMATCH_RETAIL
     this->last_contact_normal_ws_x = info->surf_normal.k[0];
     this->last_contact_normal_ws_y = info->surf_normal.k[1];
     this->last_contact_point_ws.hesse_val = info->surf_normal.k[2];
-#endif
 	}
 }
 
-#ifdef BYTEMATCH_RETAIL
 void IVP_Contact_Point::get_contact_normal(IVP_U_Float_Point *normal_out)
 {
     normal_out->k[0] = last_contact_normal_ws_x;
     normal_out->k[1] = last_contact_normal_ws_y;
     normal_out->k[2] = last_contact_point_ws.hesse_val;
 }
-#endif
 
 
 IVP_Contact_Point *IVP_Friction_Manager::get_associated_contact_point(IVP_Mindist *mindist) {

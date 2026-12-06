@@ -305,7 +305,6 @@ void CSchemeManager::ReloadFonts()
 	}
 }
 
-#line 319
 //-----------------------------------------------------------------------------
 // Converts the handle into an interface
 //-----------------------------------------------------------------------------
@@ -864,7 +863,6 @@ void CScheme::ReloadFonts()
 {
 	LoadFonts();
 }
-#line 867
 
 //-----------------------------------------------------------------------------
 // Purpose: Reloads all scheme fonts
@@ -1322,7 +1320,6 @@ void CSchemeManager::UpdateBorders()
 		m_Schemes[i]->LoadBorders();
 	}
 }
-#line 1312
 
 void CSchemeManager::SpewFonts( void )
 {

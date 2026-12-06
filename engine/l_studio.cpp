@@ -89,12 +89,7 @@ ConVar r_rootlod( "r_rootlod", "0", FCVAR_MATERIAL_SYSTEM_THREAD | FCVAR_ARCHIVE
 static ConVar r_decalstaticprops( "r_decalstaticprops", "1", 0, "Decal static props test" );
 static ConCommand r_flushlod( "r_flushlod", FlushLOD_f, "Flush and reload LODs." );
 ConVar r_debugrandomstaticlighting( "r_debugrandomstaticlighting", "0", FCVAR_CHEAT, "Set to 1 to randomize static lighting for debugging.  Must restart for change to take affect." );
-#ifdef BYTEMATCH_RETAIL
 ConVar r_proplightingfromdisk( "r_proplightingfromdisk", "1", 0, "0=Off, 1=On, 2=Show Errors" );
-#else
-ConVar r_proplightingfromdisk( "r_proplightingfromdisk", "1", FCVAR_CHEAT, "0=Off, 1=On, 2=Show Errors" );
-#endif
-#line 93
 static ConVar r_itemblinkmax( "r_itemblinkmax", ".3", FCVAR_CHEAT );
 static ConVar r_itemblinkrate( "r_itemblinkrate", "4.5", FCVAR_CHEAT );
 static ConVar r_proplightingpooling( "r_proplightingpooling", "-1.0", FCVAR_CHEAT, "0 - off, 1 - static prop color meshes are allocated from a single shared vertex buffer (on hardware that supports stream offset)" );
@@ -1806,7 +1801,6 @@ void CModelRender::SetupLighting( const Vector &vecCenter )
 //-----------------------------------------------------------------------------
 // Uses this material instead of the one the model was compiled with
 //-----------------------------------------------------------------------------
-#line 1786
 void CModelRender::ForcedMaterialOverride( IMaterial *newMaterial, OverrideType_t nOverrideType )
 {
 	tmZone( TELEMETRY_LEVEL0, TMZF_NONE, "%s", __FUNCTION__ );
@@ -3607,12 +3601,7 @@ void CModelRender::ValidateStaticPropColorData( ModelInstanceHandle_t handle )
 	// fetch the header
 	CUtlBuffer utlBuf;
 	char fileName[MAX_PATH];
-#ifdef BYTEMATCH_RETAIL
 	if ( g_pMaterialSystemHardwareConfig->GetHDRType() == HDR_TYPE_NONE || g_bBakedPropLightingNoSeparateHDR )
-#else
-	if ( !g_pMaterialSystemHardwareConfig->GetHDREnabled() || g_bBakedPropLightingNoSeparateHDR )
-#endif
-#line 3587
 	{
 		Q_snprintf( fileName, sizeof( fileName ), "sp_%d%s.vhv", StaticPropMgr()->GetStaticPropIndex( pProp ), GetPlatformExt() );
 	}
@@ -3671,7 +3660,7 @@ void CModelRender::StaticPropColorMeshCallback( void *pContext, const void *pDat
 	HardwareVerts::FileHeader_t *pVhvHdr;
 	byte *pOriginalData = NULL;
 	int numLightingComponents = 1;
-#if !defined( BYTEMATCH_RETAIL ) || defined( PLATFORM_64BITS )
+#if defined( PLATFORM_64BITS )
 	bool bColorMeshValid = false;
 	int populatedMeshes = 0;
 #endif
@@ -3721,7 +3710,7 @@ void CModelRender::StaticPropColorMeshCallback( void *pContext, const void *pDat
 	for ( meshID = startMesh; meshID<pVhvHdr->m_nMeshes; meshID++ )
 	{
 		int nID = meshID-startMesh;
-#if !defined( BYTEMATCH_RETAIL ) || defined( PLATFORM_64BITS )
+#if defined( PLATFORM_64BITS )
 		if ( nID >= pStaticPropContext->m_nMeshes )
 		{
 			break;
@@ -3764,11 +3753,11 @@ void CModelRender::StaticPropColorMeshCallback( void *pContext, const void *pDat
 		V_memcpy( pOut, pIn, numVertexes * 4 * numLightingComponents );
 #endif
 		meshBuilder.End();
-#if !defined( BYTEMATCH_RETAIL ) || defined( PLATFORM_64BITS )
+#if defined( PLATFORM_64BITS )
 		populatedMeshes++;
 #endif
 	}
-#if !defined( BYTEMATCH_RETAIL ) || defined( PLATFORM_64BITS )
+#if defined( PLATFORM_64BITS )
 	bColorMeshValid = ( populatedMeshes > 0 && populatedMeshes == pStaticPropContext->m_nMeshes );
 #endif
 cleanUp:
@@ -3783,7 +3772,7 @@ cleanUp:
 	}
 
 	// mark as completed in single atomic operation
-#if !defined( BYTEMATCH_RETAIL ) || defined( PLATFORM_64BITS )
+#if defined( PLATFORM_64BITS )
 	pStaticPropContext->m_pColorMeshData->m_bColorMeshValid = bColorMeshValid;
 #else
 	pStaticPropContext->m_pColorMeshData->m_bColorMeshValid = true;
@@ -3850,12 +3839,7 @@ bool CModelRender::LoadStaticPropColorData( IHandleEntity *pProp, DataCacheHandl
 
 	// each static prop has its own compiled color mesh
 	char fileName[MAX_PATH];
-#ifdef BYTEMATCH_RETAIL
 	if ( g_pMaterialSystemHardwareConfig->GetHDRType() == HDR_TYPE_NONE || g_bBakedPropLightingNoSeparateHDR )
-#else
-	if ( !g_pMaterialSystemHardwareConfig->GetHDREnabled() || g_bBakedPropLightingNoSeparateHDR )
-#endif
-#line 3806
 	{
 	        Q_snprintf( fileName, sizeof( fileName ), "sp_%d%s.vhv", StaticPropMgr()->GetStaticPropIndex( pProp ), GetPlatformExt() );
 	}
@@ -4087,11 +4071,6 @@ bool CModelRender::UpdateStaticPropColorData( IHandleEntity *pProp, ModelInstanc
 		{
 			mstudiomodel_t* pModel = pBodyPart->pModel(modelID);
 
-#ifndef BYTEMATCH_RETAIL
-			if ( pModel->numvertices == 0 )
-				continue;
-#endif
-#line 4066
 
 			// Make sure we've got enough space allocated
 			tmpLightingMem.EnsureCapacity( pModel->numvertices );
@@ -4262,7 +4241,6 @@ ModelInstanceHandle_t CModelRender::CreateInstance( IClientRenderable *pRenderab
 		ValidateStaticPropColorData( handle );
 
 		// 360 persists the color meshes across same map loads
-#ifdef BYTEMATCH_RETAIL
 		if ( !IsX360() || instance.m_ColorMeshHandle == DC_INVALID_HANDLE )
 		{
 			// builds out color meshes or loads disk colors, now at load/create time
@@ -4273,19 +4251,6 @@ ModelInstanceHandle_t CModelRender::CreateInstance( IClientRenderable *pRenderab
 			{
 				instance.m_AmbientLightingState = *(LightcacheGetStatic( *pCache, NULL, LIGHTCACHEFLAGS_STATIC ));
 			}
-#else
-#ifdef _X360
-		if ( r_decalstaticprops.GetBool() && instance.m_LightCacheHandle )
-			instance.m_AmbientLightingState = *(LightcacheGetStatic( *pCache, NULL, LIGHTCACHEFLAGS_STATIC ));
-#else
-		if ( instance.m_ColorMeshHandle == DC_INVALID_HANDLE )
-		{
-			// builds out color meshes or loads disk colors, now at load/create time
-			RecomputeStaticLighting( handle );
-		}
-#endif
-#endif
-#line 4215
 	}
 
 	return handle;
@@ -4708,7 +4673,6 @@ void SetRootLOD_f( IConVar *pConVar, const char *pOldString, float flOldValue )
 		return;	// was called recursively.
 
 	ConVarRef var( pConVar );
-#ifdef BYTEMATCH_RETAIL
 	// detail prop distance and model LOD follow the root LOD
 	int nModelDetail = 2 - var.GetInt();
 	int nLod = -1;
@@ -4726,8 +4690,6 @@ void SetRootLOD_f( IConVar *pConVar, const char *pOldString, float flOldValue )
 	cl_detaildist.SetValue( nDetailDist );
 	ConVarRef r_lod_ref( "r_lod" );
 	r_lod_ref.SetValue( nLod );
-#endif
-#line 4649
 	UpdateStudioRenderConfig();
 	if ( !g_LostVideoMemory && Q_strcmp( var.GetString(), pOldString ) )
 	{

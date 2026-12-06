@@ -264,18 +264,6 @@ CPotteryWheelPanel::CPotteryWheelPanel( vgui::Panel *pParent, const char *pName 
 	UpdateCameraTransform();
 }
 
-#ifndef BYTEMATCH_RETAIL
-void CPotteryWheelPanel::ApplySettings( KeyValues *inResourceData )
-{
-	BaseClass::ApplySettings( inResourceData );
-
-	KeyValues *pLights = inResourceData->FindKey( "lights" );
-	if ( pLights )
-	{
-		ParseLightsFromKV( pLights );
-	}
-}
-#endif
 
 void CPotteryWheelPanel::Init( int x, int y, int wide, int tall )
 {
@@ -350,118 +338,6 @@ void CPotteryWheelPanel::DestroyLights()
 }
 
 
-#ifndef BYTEMATCH_RETAIL
-void StringToFloatArray( float *pVector, int count, const char *pString )
-{
-	char *pstr, *pfront, tempString[128];
-	int	j;
-
-	Q_strncpy( tempString, pString, sizeof(tempString) );
-	pstr = pfront = tempString;
-
-	for ( j = 0; j < count; j++ )			// lifted from pr_edict.c
-	{
-		pVector[j] = atof( pfront );
-
-		// skip any leading whitespace
-		while ( *pstr && *pstr <= ' ' )
-			pstr++;
-
-		// skip to next whitespace
-		while ( *pstr && *pstr > ' ' )
-			pstr++;
-
-		if (!*pstr)
-			break;
-
-		pstr++;
-		pfront = pstr;
-	}
-	for ( j++; j < count; j++ )
-	{
-		pVector[j] = 0;
-	}
-}
-
-void StringToVector( float *pVector, const char *pString )
-{
-	StringToFloatArray( pVector, 3, pString );
-}
-
-
-//-----------------------------------------------------------------------------
-// Sets initialize lights from KeyValues
-//-----------------------------------------------------------------------------
-void CPotteryWheelPanel::ParseLightsFromKV( KeyValues *pLightsKV )
-{
-	int nLightCount = 0;
-	FOR_EACH_SUBKEY( pLightsKV, pLocalLight )
-	{
-		Assert( nLightCount < MAX_LIGHT_COUNT );
-		if ( nLightCount >= MAX_LIGHT_COUNT )
-			break;
-			
-		LightDesc_t *pDesc = &m_Lights[nLightCount].m_Desc;
-		const char *pType = pLocalLight->GetString( "name" );
-		Vector vecColor;
-		StringToVector( vecColor.Base(), pLocalLight->GetString( "color" ) );
-
-		if ( !Q_stricmp( pType, "directional" ) )
-		{
-			Vector vecDirection;
-			StringToVector( vecDirection.Base(), pLocalLight->GetString( "direction" ) );
-			pDesc->InitDirectional( vecDirection.Normalized(), vecColor ); 
-			++nLightCount;
-			continue;
-		}
-
-		if ( !Q_stricmp( pType, "point" ) )
-		{
-			Vector vecAtten;
-			StringToVector( vecAtten.Base(), pLocalLight->GetString( "attenuation" ) );
-			Vector vecOrigin;
-			StringToVector( vecOrigin.Base(), pLocalLight->GetString( "origin" ) );
-			pDesc->InitPoint( vecOrigin, vecColor );
-			pDesc->m_Attenuation0 = vecAtten.x;
-			pDesc->m_Attenuation1 = vecAtten.y;
-			pDesc->m_Attenuation2 = vecAtten.z;
-			pDesc->m_Range = pLocalLight->GetFloat( "maxDistance" );
-			pDesc->RecalculateDerivedValues();
-			++nLightCount;
-			continue;
-		}
-
-		if ( !Q_stricmp( pType, "spot" ) )
-		{
-			Vector vecAtten;
-			StringToVector( vecAtten.Base(), pLocalLight->GetString( "attenuation" ) );
-			Vector vecOrigin;
-			StringToVector( vecOrigin.Base(), pLocalLight->GetString( "origin" ) );
-			pDesc->InitSpot( vecOrigin, vecColor, vec3_origin,
-							pLocalLight->GetFloat( "inner_cone_angle" ),
-							pLocalLight->GetFloat( "outer_cone_angle" ) );
-
-			Vector vecDirection;
-			StringToVector( vecDirection.Base(), pLocalLight->GetString( "direction" ) );
-			pDesc->m_Direction = vecDirection.Normalized();
-			pDesc->m_Attenuation0 = vecAtten.x;
-			pDesc->m_Attenuation1 = vecAtten.y;
-			pDesc->m_Attenuation2 = vecAtten.z;
-			pDesc->m_Range = pLocalLight->GetFloat( "maxDistance" );
-			pDesc->m_Falloff = pLocalLight->GetFloat( "exponent" );
-			pDesc->RecalculateDerivedValues();
-			++nLightCount;
-			continue;
-		}
-
-		AssertMsg1( 0, "Failed to initialize light with type '%s'", pType );
-	}
-
-	AssertMsg( nLightCount > 0, "Must specify at least one valid light" );
-
-	m_nLightCount = nLightCount;
-}
-#endif
 
 
 //-----------------------------------------------------------------------------

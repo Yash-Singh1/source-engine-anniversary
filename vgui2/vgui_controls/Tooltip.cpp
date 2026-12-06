@@ -323,7 +323,6 @@ void TextTooltip::ShowTooltip(Panel *currentPanel)
 			s_TooltipWindow->SetFont( pScheme->GetFont( "DefaultSmall", s_TooltipWindow->IsProportional() ) );
 		}
 #endif
-#line 324
 	}
 	BaseTooltip::ShowTooltip( currentPanel );
 }
