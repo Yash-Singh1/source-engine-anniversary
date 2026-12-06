@@ -388,6 +388,12 @@ public:
 	// Computes the opacity for a single static prop
 	void ComputePropOpacity( CStaticProp &prop );
 	void DrawStaticProps( IClientRenderable **pProps, int count, bool bShadowDepth, bool drawVCollideWireframe );
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	// A 32-bit mod's client.dll (x86bridge) can hand in renderables that are not the engine's
+	// static props: its own objects reach the engine as host proxies. The prop for a renderable
+	// in m_StaticProps, else NULL (logged once per caller).
+	CStaticProp *NativeStaticProp( IClientRenderable *pRenderable, const char *pCaller ) const;
+#endif
 	void DrawStaticProps_Slow( IClientRenderable **pProps, int count, bool bShadowDepth, bool drawVCollideWireframe );
 	void DrawStaticProps_Fast( IClientRenderable **pProps, int count, bool bShadowDepth );
 	void DrawStaticProps_FastPipeline( IClientRenderable **pProps, int count, bool bShadowDepth );
@@ -1996,12 +2002,69 @@ void CStaticPropMgr::DrawStaticProps_FastPipeline( IClientRenderable **pProps, i
 
 // NOTE: Set this to zero to revert to the previous static prop lighting behavior
 ConVar pipeline_static_props("pipeline_static_props", "1");
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+CStaticProp *CStaticPropMgr::NativeStaticProp( IClientRenderable *pRenderable, const char *pCaller ) const
+{
+	if ( pRenderable && m_StaticProps.Count() )
+	{
+		// Address arithmetic only: a foreign renderable is never dereferenced.
+		const uintp nBase = (uintp)m_StaticProps.Base();
+		const uintp nProp = (uintp)pRenderable - ( (uintp)static_cast<IClientRenderable *>( (CStaticProp *)nBase ) - nBase );
+		if ( nProp >= nBase && nProp - nBase < (uintp)m_StaticProps.Count() * sizeof( CStaticProp ) &&
+			( nProp - nBase ) % sizeof( CStaticProp ) == 0 )
+		{
+			return (CStaticProp *)nProp;
+		}
+	}
+	static const char *s_pWarned[4];
+	for ( int i = 0; i < 4; ++i )
+	{
+		if ( s_pWarned[i] == pCaller )
+			break;
+		if ( !s_pWarned[i] )
+		{
+			s_pWarned[i] = pCaller;
+			Warning( "%s: renderable %p is not a static prop of this map; ignored\n", pCaller, pRenderable );
+			break;
+		}
+	}
+	return NULL;
+}
+#endif
+
 void CStaticPropMgr::DrawStaticProps( IClientRenderable **pProps, int count, bool bShadowDepth, bool drawVCollideWireframe )
 {
 	VPROF_BUDGET( "CStaticPropMgr::DrawStaticProps", VPROF_BUDGETGROUP_STATICPROP_RENDERING );
 
 	if ( !r_drawstaticprops.GetBool() )
 		return;
+
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	// Every draw path below casts each renderable to CStaticProp: draw only the engine's props.
+	CUtlVector<IClientRenderable *> nativeProps;
+	bool bFiltered = false;
+	for ( int i = 0; i < count; ++i )
+	{
+		const bool bNative = NativeStaticProp( pProps[i], "CStaticPropMgr::DrawStaticProps" ) != NULL;
+		if ( !bNative && !bFiltered )
+		{
+			bFiltered = true;
+			nativeProps.EnsureCapacity( count );
+			nativeProps.AddMultipleToTail( i, pProps ); // the native ones before it
+		}
+		else if ( bNative && bFiltered )
+		{
+			nativeProps.AddToTail( pProps[i] );
+		}
+	}
+	if ( bFiltered )
+	{
+		pProps = nativeProps.Base();
+		count = nativeProps.Count();
+		if ( !count )
+			return;
+	}
+#endif
 
 	if ( IsUsingStaticPropDebugModes() || drawVCollideWireframe )
 	{
@@ -2304,7 +2367,13 @@ void CStaticPropMgr::AddShadowToStaticProp( unsigned short shadowHandle, IClient
 #ifndef SWDS
 	Assert( dynamic_cast<CStaticProp*>(pRenderable) != 0 );
 
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	CStaticProp* pProp = NativeStaticProp( pRenderable, "CStaticPropMgr::AddShadowToStaticProp" );
+	if ( !pProp )
+		return;
+#else
 	CStaticProp* pProp = static_cast<CStaticProp*>(pRenderable);
+#endif
 
 	g_pShadowMgr->AddShadowToModel( shadowHandle, pProp->GetModelInstance() );
 #endif
@@ -2314,7 +2383,13 @@ void CStaticPropMgr::RemoveAllShadowsFromStaticProp( IClientRenderable* pRendera
 {
 #ifndef SWDS
 	Assert( dynamic_cast<CStaticProp*>(pRenderable) != 0 );
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	CStaticProp* pProp = NativeStaticProp( pRenderable, "CStaticPropMgr::RemoveAllShadowsFromStaticProp" );
+	if ( !pProp )
+		return;
+#else
 	CStaticProp* pProp = static_cast<CStaticProp*>(pRenderable);
+#endif
 	if (pProp->GetModelInstance() != MODEL_INSTANCE_INVALID)
 	{
 		g_pShadowMgr->RemoveAllShadowsFromModel( pProp->GetModelInstance() );
