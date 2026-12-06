@@ -100,8 +100,8 @@ python3 x86bridge/host/run_native.py --root <scratch>/stage/root --game rtbr \
 ```
 
 `host/cfg/` holds the test cfgs, `host/map_sweep.py` loads every map of a mod, and
-`maptest/` drives scripted map tours (`MAPTEST_STAGE`) and ABI-guard runs (`abiguard.py`,
-summarised by `bridge/gen/abi_guard_report.py`).
+`maptest/` runs the ABI-guard scenarios (`abiguard.py`, summarised by
+`bridge/gen/abi_guard_report.py`) and RTBR map tours (`tour.py`, `MAPTEST_STAGE`).
 
 Diagnostics: fault reports go to `~/Library/Logs/x86bridge/` (`X86B_CRASH_LOG_DIR`);
 `X86B_ABI_GUARD=<dir>` makes wrong opaque, count and field-copy guesses fault and counts
