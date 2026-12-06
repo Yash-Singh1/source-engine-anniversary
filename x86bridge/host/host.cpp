@@ -1,4 +1,4 @@
-// x86bridge inside the native engine process. See NOTES.md.
+// x86bridge inside the native engine process. See ../DESIGN.md.
 #include "x86bridge_host.h"
 #include "x86bridge_pe.h"
 

@@ -64,7 +64,7 @@ protected:
 	// The low NUM_SERIAL_BITS hold the index. If this value is less than MAX_EDICTS, then the entity is networkable.
 	// The high NUM_SERIAL_NUM_BITS bits are the serial number.
 	// 32 bits on every platform: handles are stored in records shared with
-	// 32-bit mod code (x86bridge/docs/native-abi-layouts.md).
+	// 32-bit mod code (x86bridge/DESIGN.md).
 	uint32	m_Index;
 };
 

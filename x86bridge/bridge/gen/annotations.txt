@@ -1,4 +1,4 @@
-# Annotations for bridge/gen/generate.py. Format (see docs/native-abi-adapters.md):
+# Annotations for bridge/gen/generate.py. Format:
 #   mirror <Type>...                      object kept in the mod's 32-bit layout in the guest window
 #   type <typedef|record|record*> <policy> [k=v]   policy for every use of a type
 #   iface <Name> dir=g2h|h2g|both|none    override the direction closure
@@ -7,7 +7,7 @@
 #        policy: opaque string wstring buf podptr wbuf mirror factory iface iface_by_name handle int skip
 #                unsupported; method-level: retire param=<name>|this
 #
-# ---- records the engine keeps in the mod's i386 layout (docs/native-abi-layouts.md) ----
+# ---- records the engine keeps in the mod's i386 layout ----
 # Engine-owned (E) records live in the window; mod-owned (M) records are guest memory the
 # engine reads through i386 views. Either way a pointer crosses unchanged. ConVar and
 # friends cross as their window body: install TypeHooks "ConVar" etc. (see the adapters doc).
@@ -192,7 +192,7 @@ IAppSystem::QueryInterface ret iface_by_name name=pInterfaceName
 "ICenterPrint::ColorPrint(int, int, int, int, char *)" #4 string
 "ICenterPrint::ColorPrint(int, int, int, int, wchar_t *)" #4 wstring
 #
-# ---- object death: retire the proxy after the call (see docs/native-abi-adapters.md) ----
+# ---- object death: retire the proxy after the call ----
 IGameEventManager2::FreeEvent method retire param=event
 IPhysicsEnvironment::DestroyObject method retire param=#0
 IPhysicsEnvironment::DestroyFluidController method retire param=#0

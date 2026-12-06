@@ -2,7 +2,6 @@
 // field (annotations: `type <T>* custom name=<name>`). Each copies a host object that is not
 // in the guest window into per-call scratch in the mod's i386 layout and copies the
 // guest's changes back after the call. Objects already in the window pass through.
-// See docs/native-abi-layouts.md for the layouts.
 #pragma once
 #include "xb.h"
 #include "mathlib/vector.h"

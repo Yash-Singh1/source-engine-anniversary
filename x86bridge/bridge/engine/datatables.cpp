@@ -14,7 +14,6 @@
 // The type hooks map the guest records to the native copies and back (ClientClass,
 // ServerClass, RecvTable, SendTable, CStandardSendProxies, CStandardRecvProxies). Class
 // IDs the engine assigns are written back into the guest classes (x86babi_sync_class_ids).
-// See ../../docs/native-abi-layouts.md, "SendTable, SendProp, ServerClass".
 #include "sdk_headers.h"
 #include "xb.h"
 #include "xbgen.h"

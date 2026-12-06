@@ -1,6 +1,6 @@
 // ABI guard (X86B_ABI_GUARD): runtime checks for layout and extent mistakes at the bridge.
 // Internal to the runtime; generated code sees only xb::g_abi_guard and the record hooks in
-// xb.h. See ../../docs/abi-guard.md.
+// xb.h.
 #pragma once
 
 #include "xb.h"

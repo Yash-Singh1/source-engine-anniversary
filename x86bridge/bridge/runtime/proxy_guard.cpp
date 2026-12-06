@@ -1,7 +1,6 @@
 // Proxy guard: host proxies the bridge buries or retires keep their memory and get a trap
 // vtable, so a native pointer that outlived its proxy (an engine cache, a stale list entry)
-// reports which proxy it was instead of jumping through freed memory. See
-// ../../docs/boundary.md (Proxy lifetime).
+// reports which proxy it was instead of jumping through freed memory.
 //
 // Buried proxies (their guest address now holds an object of another class) stay allocated
 // for the graveyard's grace period; during it a trap logs the first call and forwards it to

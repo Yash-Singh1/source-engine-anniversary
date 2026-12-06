@@ -1,5 +1,5 @@
 #!/bin/bash
-# Regenerate pe/steam_abi.inc, the guest Steam interface tables (see docs/guest-steam.md).
+# Regenerate pe/steam_abi.inc, the guest Steam interface tables.
 #
 #   bridge/gen/steam/regen.sh
 #

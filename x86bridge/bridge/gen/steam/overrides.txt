@@ -1,5 +1,5 @@
 # Values guest Steam methods return instead of the default (0, false, NULL, "" for a
-# const char *, a zeroed record, k_uAPICallInvalid; see ../../../docs/guest-steam.md).
+# const char *, a zeroed record, k_uAPICallInvalid).
 # The default models Steam running with an offline user who owns and subscribes to nothing.
 #   Class::Method  <integer> | "<string>"     (every version of the class)
 ISteamClient::CreateSteamPipe          1

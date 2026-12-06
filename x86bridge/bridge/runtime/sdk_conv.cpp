@@ -1171,9 +1171,7 @@ namespace {
 // size of the engine's gNetworkTextMessageBuffer ("see tmessage.cpp why 512"), then
 // MessageAdd() gets the same record again by name and draws what it wrote. So a copy keeps
 // what the mod wrote and takes only what the engine changed since the last crossing, and its
-// text is a buffer of its own, at least 512 bytes. (The text used to be an interned window
-// string: the empty network buffer was the shared "" of the string pool, 16 bytes, and a
-// game_text overwrote the arena block after it, at05_coldsignal's gl_batch_vis value.)
+// text is a buffer of its own, at least 512 bytes.
 struct TextMessage32 {
     int32_t effect;
     uint8_t r1, g1, b1, a1, r2, g2, b2, a2;

@@ -92,7 +92,7 @@ public:
 		shadow.nEpoch = 0;
 	}
 
-	// For the adapter lane: a guest object and its native counterpart.
+	// For the bridge: a guest object and its native counterpart.
 	void SetGuest( uint32 nGuest, T *pNative )
 	{
 		GuestWindowShadow &shadow = Shadow();
@@ -198,7 +198,7 @@ private:
 	T *m_pObject;
 };
 
-// Layout checks against the i386 numbers in x86bridge/docs/native-abi-layouts.md.
+// Layout checks against the mod's i386 (MSVC) offsets.
 // They hold in the arm64 build (window layout) and the i386 build (original layout).
 #define I386_LAYOUT_SIZE( type, size ) \
 	static_assert( sizeof( type ) == ( size ), #type " must match its i386 size" )

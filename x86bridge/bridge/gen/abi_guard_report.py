@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Summarize ABI guard runs (X86B_ABI_GUARD=<dir>, ../docs/abi-guard.md).
+"""Summarize ABI guard runs (X86B_ABI_GUARD=<dir>).
 
     abi_guard_report.py <dir> [<dir>...] [--out report.md] [--tsv merged.tsv]
 

@@ -26,8 +26,7 @@ The mod supplies the compiled `.vcs` files. togl translates their D3D9 bytecode.
   fourth component of the parallax cubemap origin. The builds share the assertion fix.
   The 7.0 build keeps that component zero and omits the out-of-bounds write.
 - All 152 compiled files corresponding to these headers in EZ2's mounted mod archives
-  match the headers' static and dynamic combo counts. See
-  [RTBR shader inventory](../../x86bridge/docs/rtbr-shaders.md) for the 7.0 check.
+  match the headers' static and dynamic combo counts.
 
 ## License
 
@@ -50,5 +49,5 @@ which are not in this directory.
 
 ## Build
 
-Part of the `game` project list (`wscript`); a tree configured before it existed skips
-it until `waf configure` runs again. Installed into `bin/` next to `libstdshader_dx9`.
+Part of the `game` project list (`wscript`). Installed into `bin/` next to
+`libstdshader_dx9`.

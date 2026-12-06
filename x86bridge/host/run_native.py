@@ -81,8 +81,8 @@ def main():
         # lldb attaches to the game started as usual; libx86bridge_waitdebugger holds it before
         # main() until then. A game lldb launches itself (through debugserver) is its own
         # "responsible" process, so macOS checks the ad hoc signed game binary for access to the
-        # external volume (TCC Removable Volumes): dyld failed with "file system sandbox blocked
-        # open()" on the inserted libraries, or a permission prompt came up on screen.
+        # external volume (TCC Removable Volumes): dyld fails to open the inserted libraries or a
+        # permission prompt comes up on screen.
         env["X86B_WAIT_DEBUGGER"] = "60"
     # No run may reach the real Steam client (stage_native.py installs steam_offline.cpp's
     # stub); the engine writes steam_appid.txt itself, so it goes before every run.

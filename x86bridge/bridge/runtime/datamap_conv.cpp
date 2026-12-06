@@ -2,7 +2,7 @@
 // window, converted once per map, with the native record copied into the window around each
 // call. Field offsets stay native: the mod reads and writes the window copy of the native
 // record. Save/restore ops in the maps cross as guest proxies of the native ops objects, so
-// the mod calls them back. See ../../docs/native-abi-layouts.md, "datamap_t, typedescription_t".
+// the mod calls them back.
 #include "sdk_headers.h"
 #include "sdk_conv.h"
 #include "xbgen.h"

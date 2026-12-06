@@ -5467,10 +5467,9 @@ void CBasePanel::RefreshDialogs()
 #if defined( OSX ) && defined( PLATFORM_64BITS )
 	// The main menu override is the client DLL's panel (GamepadUI's base panel), parented
 	// here by SetMainMenuOverride. Retail deletes it with this panel and the new one has no
-	// override: the client keeps using its freed panels. Entropy : Zero 2's GamepadUI then
-	// crashed the game on its Options Apply (antialiasing "None" is mat_antialias 1, a mode
-	// change), in the font reload of a scheme sized by one of those panels. Keep the panel
-	// out of the deletion and hand it to the new base panel.
+	// override: the client keeps using its freed panels (Entropy : Zero 2's GamepadUI, on a
+	// mode change from its Options). Keep the panel out of the deletion and hand it to the
+	// new base panel.
 	vgui::VPANEL hMainMenuOverride = m_hMainMenuOverridePanel;
 	if ( hMainMenuOverride )
 	{

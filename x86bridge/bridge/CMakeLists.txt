@@ -1,4 +1,4 @@
-# Source interface bridge: generated call adapters + proxy runtime. See ../docs/native-abi-adapters.md.
+# Source interface bridge: generated call adapters + proxy runtime.
 add_library(x86bridge_bridge_rt STATIC runtime/runtime.cpp runtime/abi_guard.cpp runtime/proxy_guard.cpp)
 target_compile_features(x86bridge_bridge_rt PUBLIC cxx_std_17)
 target_compile_options(x86bridge_bridge_rt PRIVATE -Wall -Wextra)

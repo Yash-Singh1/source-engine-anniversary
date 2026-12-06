@@ -467,7 +467,7 @@ public:
 };
 
 // The engine keeps the edict array in the guest window with this i386 layout:
-// mod code indexes it by pointer arithmetic (x86bridge/docs/native-abi-layouts.md).
+// mod code indexes it by pointer arithmetic (x86bridge/DESIGN.md).
 I386_LAYOUT_CHECK( edict_t )
 {
 	I386_LAYOUT_SIZE( CBaseEdict, 16 );

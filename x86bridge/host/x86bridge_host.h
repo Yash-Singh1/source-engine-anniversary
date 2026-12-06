@@ -1,6 +1,6 @@
 // x86bridge host library: run a mod's 32-bit Windows game DLLs inside the native
 // arm64 engine. tier0 loads it on demand (public/tier0/guestwindow.h) and calls the
-// x86bh_* entry points; see NOTES.md.
+// x86bh_* entry points.
 #pragma once
 #include "x86bridge.h"
 
@@ -28,7 +28,7 @@ X86BH_EXPORT x86b_gptr x86bh_export(void *module, const char *name, unsigned ord
 typedef void *(*x86bh_create_interface_fn)(const char *name, int *return_code);
 X86BH_EXPORT x86bh_create_interface_fn x86bh_factory(void *module);
 
-// The adapter lane's hook: turn a guest interface object into a native one.
+// The bridge's hook: turn a guest interface object into a native one.
 // module is the DLL's file name ("client.dll"), interface_name the requested
 // version string. Return NULL to fail the lookup.
 typedef void *(*x86bh_factory_adapter)(const char *module, const char *interface_name,

@@ -20,7 +20,7 @@ class CSaveRestoreData;
 //
 // 32-bit mod code reads these inline through gpGlobals, so the engine keeps
 // them in the i386 layout in the guest window (tier0/guestwindow.h,
-// x86bridge/docs/native-abi-layouts.md). Allocate with WindowNew.
+// x86bridge/DESIGN.md). Allocate with WindowNew.
 //-----------------------------------------------------------------------------
 class CGlobalVarsBase
 {

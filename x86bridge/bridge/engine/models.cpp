@@ -2,7 +2,7 @@
 // off it through self-relative offsets, vertex data, anim blocks) is allocated in the window
 // by the MDL cache, so it crosses unchanged. virtualmodel_t holds CUtlVectors and a mutex,
 // so the mod gets an i386 copy per virtual model, kept in the window and rebuilt when the
-// engine's model grows or is replaced. See ../../docs/native-abi-layouts.md, "Studio model data".
+// engine's model grows or is replaced.
 #include "sdk_headers.h"
 #include "xb.h"
 #include "studio.h"

@@ -1,5 +1,5 @@
 # Polymorphic classes the generator never wraps in a proxy. They are either kept in the
-# mod's 32-bit layout inside the guest window by the engine (docs/native-abi-layouts.md),
+# mod's 32-bit layout inside the guest window by the engine,
 # or they are concrete classes with inline state that need hand-written handling.
 ConVar
 ConCommand

@@ -84,7 +84,7 @@ void ForeignGame_SaveMemoryFreed()
 		s_pForget();
 }
 
-// typedescription_t as the mod's save code walks it (x86bridge/docs/native-abi-layouts.md).
+// typedescription_t as the mod's save code walks it (x86bridge/DESIGN.md).
 struct typedescription_i386
 {
 	int32	fieldType;

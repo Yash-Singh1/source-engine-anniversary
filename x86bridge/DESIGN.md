@@ -1,62 +1,110 @@
-# x86bridge: run Windows x86 (32-bit) Source mod DLLs inside the native arm64 engine
+# x86bridge
 
-Goal: a Source SDK 2013 Singleplayer mod that ships only Windows `bin/client.dll` and
-`bin/server.dll` (32-bit x86, MSVC-built) runs drop-in on the native macOS arm64
-Anniversary engine: no recompiling the mod. First target: **Raising the Bar: Redux,
-Division 3.1** (every map must play through).
+The native arm64 macOS engine runs Source SDK 2013 Singleplayer mods that ship only 32-bit
+Windows `bin/client.dll` and `bin/server.dll` (Raising the Bar: Redux 3.1, Entropy : Zero 2)
+without recompiling them.
 
 ## Architecture
 
+tier0 (`tier0/guestwindow.cpp`) reserves a 4 GiB guest window at a 4 GiB-aligned host
+address B, so guest address g is host address B + g. When `Sys_LoadModule` meets a PE32
+image, tier0 dlopens `libx86bridge_host.dylib` from its own directory. That library
+(`host/`) loads `libx86bridge_abi.dylib` (the generated adapters, `bridge/`) from its own
+directory. `pe/` maps the DLLs into the window, resolves their imports against a Win32 shim
+and an offline guest `steam_api.dll` (`pe/steam.cpp`), and runs their SEH. `core/` embeds
+FEXCore (`../thirdparty-fex`, patched by `core/patches/` on configure), which runs only the
+mod's i386 code. Every C++ interface call between engine and mod goes through a generated
+adapter: a guest proxy (g2h) is an MSVC-layout object in the window whose vftable entries
+are host stubs, and a host proxy (h2g) is a native subclass of the host interface whose
+overrides call the guest method with `x86b_call`. The records the mod reads inline, with no
+call to intercept, are stored by the engine in their i386 layout inside the window.
+
 ```
- native arm64 engine (engine, materialsystem, vphysics, vgui2, datacache, ...)
-        |  ^
-        |  |   bridge/   : Source interface adapters (both directions), datatable /
-        |  |               struct translation, CreateInterface plumbing
-        v  |
- x86bridge core (core/)  : FEXCore (thirdparty fex, Darwin port) running i386 guest code
-        |                  in a 4 GiB guest window at host base B; host<->guest calls
-        v
- pe/                     : PE32 loader + Win32 API shim (kernel32/ntdll/user32/... on host)
-        |
- guest: mod client.dll / server.dll (+ their static MSVC CRT)
+native engine (arm64)  <-- bridge/ adapters + records in i386 layout -->  mod client/server.dll
+       tier0 window  -- host/ (x86bh_*) -- pe/ loader + Win32 shim -- core/ FEXCore (i386)
 ```
 
-### Guest memory window
-- One 4 GiB region reserved at a 4 GiB-aligned host address `B`. Guest address `g`
-  (uint32) is host address `B + g`. Guest page 0..64K stays unmapped (null traps).
-- Everything the guest can address lives in the window: PE images, guest stacks, TEBs,
-  guest heaps, and any host data that must be shared by pointer (see bridge/ notes).
-- Host page size is 16 KiB, guest expects 4 KiB. Protections are applied at 16 KiB
-  granularity (the union of what the 4 KiB pages ask for); FEX is told which ranges are
-  code so self-modifying-code tracking still works.
+## Invariants a change must respect
 
-### Calling conventions crossing the boundary
-- host->guest: `cdecl`, `stdcall`, `thiscall` (this in ECX), `fastcall`; return in
-  EAX, EDX:EAX, ST0 (float/double), or via hidden struct-return pointer (MSVC rules).
-- guest->host: guest code calls a *host stub* (a small guest-code trampoline in the
-  window) which traps into a registered host handler. The handler reads args from the
-  guest stack/registers, does the work (possibly calling back into the guest, nested to
-  any depth), sets return registers and tells the core how many arg bytes to pop.
+- **Slots come only from the guest layout.** `abidump` reads each method's vftable slot from
+  clang's MSVC layout of the Mapbase v7.0 headers (i686). Host methods are matched by name
+  and signature; the host slot number is never used. Change a `public/` interface header and
+  regenerate.
+- **One identity registry.** `(host address, interface) -> guest` and back, registered under
+  every bridged base at its subobject offset. Wrapping a pointer twice gives the same proxy;
+  a proxy passed back unwraps to the original object.
+- **Client and server share one guest heap.** The mod frees objects without telling the
+  engine, so a guest address comes back as another class. A host proxy remembers the guest
+  vfptr and interface it was made for, and a lookup that finds them changed replaces it.
+- **Never hold a host proxy across retire or bury.** `retire_native` / `retire_guest` (after
+  methods annotated `retire`, or when engine code learns of a death) and replacement on
+  address reuse move proxies to the graveyard. A buried proxy forwards calls for its grace
+  period (10 s, `X86B_GRAVEYARD_MS`) and is then deleted without the guest destructor. The
+  proxy guard gives every dead proxy a trap vtable and keeps freed ones in a quarantine
+  (`X86B_PROXY_QUARANTINE`, default 16384), so a stale native pointer produces a fault report
+  naming the interface and retirement instead of a use-after-free. Engine caches that keep a
+  proxy must drop it when the object dies, not rely on the guard.
+- **Records the mod reads inline live in the window, in the i386 layout.** Kinds: E (engine
+  owned, mod reads fields: `CGlobalVars`, `edict_t`, `ConVar` bodies, ...), M (mod owned,
+  engine reads through an i386 view: `datamap_t`, `SendTable`, `CUtlVector`, ...), C (per
+  call, the adapter converts), H (opaque 32-bit tokens). Pointer fields become `gref<T>`
+  (32-bit window address), `gstr` (interned window string) or `hostslot<T>` (the i386 slot
+  holds what the mod expects; the native pointer lives in tier0's per-slot host shadow).
+  Each such type has `static_assert`s on its i386 size and field offsets
+  (`public/tier0/gref.h`, `guestwindow.h`, `tier1/utl_i386.h`, `edict.h`, `convar.h`,
+  `globalvars_base.h`, `basehandle.h`). A field change must keep those numbers.
+- **Every thread may cross both ways.** A host thread gets its own 1 MiB guest stack, TEB,
+  scratch arena and return ring on first entry. Join guest-using threads before shutdown.
+- **Exceptions never cross.** g2h stubs catch native C++ exceptions, log them and return 0;
+  guest exceptions stay in the PE layer's SEH.
+- **x87 runs on native doubles.** Windows runs x87 at 53-bit precision; FEX's reduced
+  precision mode matches it and is much faster than 80-bit emulation.
+- **The guest never talks to Steam.** `pe/steam.cpp` answers as "Steam running, user offline,
+  owns nothing" with vtables generated by `bridge/gen/steam/regen.sh`. Test runs use the
+  offline host stub (`host/steam_offline.cpp`) in place of the engine's `libsteam_api`.
 
-### Threads
-Any host thread may call into the guest. On first entry it gets a guest thread state:
-its own guest stack (1 MiB in the window), a TEB (FS base) built by pe/, and
-DLL_THREAD_ATTACH notifications. Engine worker threads (thread pool, queued material
-system, audio) can therefore run mod code.
+## Commands
 
-## Directory layout
-- `include/x86bridge.h` - core API (contract between core/, pe/, bridge/). Change it only
-  with care: other lanes build against it.
-- `core/` - FEXCore embedding (lane: core)
-- `pe/` - PE32 loader + Win32 shim (lane: pe)
-- `bridge/` - Source engine <-> mod adapters (lane: bridge, after analysis)
-- `tests/` - standalone test programs, runnable without the game
-- `docs/` - analysis results (boundary inventory, layouts, decisions)
+Build (arm64, Apple Clang, Homebrew LLVM for the test fixtures and the generator):
 
-## Rules for every lane
-- arm64 macOS only. Build with CMake/ninja under `x86bridge/` (standalone), so lanes do not
-  need the full engine build until integration.
-- Do not touch engine code outside `x86bridge/` unless your brief says so.
-- Never launch the game interactively, never open Steam, never write into the user's
-  Steam folders or Steam Cloud. Game test runs happen only when a brief says so.
-- Keep a `NOTES.md` in your directory: what works, what is stubbed, what is next.
+```sh
+./waf configure -T release --prefix= --build-games=hl2_complete -o build-arm64
+./waf build -j8 && ./waf install --destdir <scratch install>
+cmake -S x86bridge -B x86bridge/build -G Ninja -DCMAKE_BUILD_TYPE=Release   # needs build-arm64
+cmake --build x86bridge/build && ctest --test-dir x86bridge/build
+```
+
+`../thirdparty-fex` is the Zagrios FEX Darwin fork at
+`2a1728358a7025f7e0b016c01de039bd9614952e` with the External/fmt, xxhash, unordered_dense
+and range-v3 submodules. `x86bridge/pe/run-fixtures.sh` and `run-tests.sh` build and run the
+PE loader tests on their own.
+
+Regenerate the adapters after a `public/` header change (`X86B_GUEST_SDK` is the Mapbase v7.0
+`sp/src`, `X86B_MINGW_INCLUDE` the i686 MinGW headers); review `bridge/generated/coverage.txt` in the diff:
+
+```sh
+x86bridge/bridge/gen/regen.sh          # SDK adapters -> bridge/generated
+x86bridge/bridge/gen/regen.sh test     # test interfaces -> bridge/tests/generated
+x86bridge/bridge/gen/regen.sh audit    # SDK crossing inventory -> build/bridge-gen/audit
+x86bridge/bridge/gen/steam/regen.sh    # guest Steam tables -> pe/steam_abi.inc
+```
+
+Background game run (never takes focus or sound; waits while the player's game runs):
+
+```sh
+python3 x86bridge/host/stage_native.py --install <scratch install> --bridge x86bridge/build \
+    --stage <scratch>/stage [--mod <mod dir> --mod-name rtbr]
+python3 x86bridge/host/run_native.py --root <scratch>/stage/root --game rtbr \
+    --muted-sound x86bridge/build/host/libx86bridge_mute.dylib --timeout 300 --log run.log \
+    -- +map rtbr_d1_trainstation01 +exec x86b_native_quick
+```
+
+`host/cfg/` holds the test cfgs, `host/map_sweep.py` loads every map of a mod, and
+`maptest/` drives scripted map tours (`MAPTEST_STAGE`) and ABI-guard runs (`abiguard.py`,
+summarised by `bridge/gen/abi_guard_report.py`).
+
+Diagnostics: fault reports go to `~/Library/Logs/x86bridge/` (`X86B_CRASH_LOG_DIR`);
+`X86B_ABI_GUARD=<dir>` makes wrong opaque, count and field-copy guesses fault and counts
+crossings; `X86B_TRACE=<substring>`, `X86B_CALL_STATS=<s>`, `X86B_FRAME_STATS=<s>`,
+`X86B_STACK_ON_MSG=<text>`, `X86B_HEAP_DEBUG=quarantine` and `X86B_DEBUG_*` log their
+subsystems; `run_native.py --lldb` attaches lldb as the game starts.

@@ -5,7 +5,6 @@
 // the factory adapter (so Sys_GetFactory on a mod DLL returns native interfaces),
 // installs the type hooks for the engine records the mod sees in i386 layout, and
 // gives tier0 the resolver for guest objects the mod writes into edicts.
-// See ../../docs/native-abi-adapters.md, "What the integration step needs".
 #include "sdk_headers.h"
 #include "xb.h"
 #include "xbgen.h"

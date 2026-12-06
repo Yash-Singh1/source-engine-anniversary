@@ -7,7 +7,7 @@
 // have the mod's i386 layout and reproduce tier1's inline growth rules, and
 // allocate from the mod's own heap (tier0/guestheap.h), so the mod later frees
 // or grows the memory with its own code. Elements must themselves be in their
-// i386 layout. See x86bridge/docs/native-abi-layouts.md.
+// i386 layout. See x86bridge/DESIGN.md.
 //
 // Only the 64-bit build needs them: in the 32-bit build the real containers
 // already have this layout.

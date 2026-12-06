@@ -4,7 +4,6 @@
     report.py [--out DIR] [--table FILE]
 
 Prints one line per map and per transition, writes <out>/sheets/<chapter>.jpg.
-Judgements about rendering and issues are written by hand in docs/rtbr-map-status.md.
 """
 import argparse
 import json

@@ -1,6 +1,5 @@
 // x86bridge bridge runtime: the support library the generated Source interface adapters
-// (bridge/generated, bridge/tests/generated) are written against. See
-// ../../docs/native-abi-adapters.md.
+// (bridge/generated, bridge/tests/generated) are written against. See ../../DESIGN.md.
 //
 // Two kinds of proxy exist:
 //   * guest proxy  - a guest-memory object whose vfptrs point at guest vftables made of host
@@ -29,7 +28,7 @@ void set_log(void (*fn)(const char *line));
 void describe_guest(x86b_gptr address, char *out, size_t length);
 void describe_host(const void *address, char *out, size_t length);
 
-// ---- ABI guard (X86B_ABI_GUARD, ../../docs/abi-guard.md) -------------------------------------
+// ---- ABI guard (X86B_ABI_GUARD) ----------------------------------------------------------------
 // Set once at start-up from the environment; every check is behind it.
 extern bool g_abi_guard;
 // A field-copied record (records.cpp): the guest byte ranges its converters copy, and the

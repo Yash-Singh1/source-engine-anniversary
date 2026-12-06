@@ -12,7 +12,7 @@
 // the current ones) compiled for i686 MSVC: per interface version, the vftable in slot order
 // with each method's stack bytes (thiscall: the callee pops them) and how it returns (eax,
 // edx:eax, st0 or a hidden return pointer). A version not in the table gets NULL and a log
-// line, never another version's layout. Design: docs/guest-steam.md.
+// line, never another version's layout.
 #include "internal.h"
 
 #include <cstdio>

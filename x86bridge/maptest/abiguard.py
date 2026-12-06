@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RTBR on the native-ABI path under the ABI guard (X86B_ABI_GUARD, ../../docs/abi-guard.md).
+"""RTBR under the ABI guard (X86B_ABI_GUARD).
 
     abiguard.py [scenario ...] [--out DIR] [--mute LIB] [--user-cfg CFG]
 

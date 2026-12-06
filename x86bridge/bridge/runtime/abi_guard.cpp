@@ -1,6 +1,5 @@
 // ABI guard (X86B_ABI_GUARD=<directory or 1>): finds layout and extent mistakes at the bridge
-// in a running game, and keeps the game running so one run finds them all. See
-// ../../docs/abi-guard.md.
+// in a running game, and keeps the game running so one run finds them all.
 //
 //  * Opaque pointers. A guest address the host receives as an opaque value becomes its alias
 //    in a 4 GiB PROT_NONE host reservation (alias base + guest address). Every host

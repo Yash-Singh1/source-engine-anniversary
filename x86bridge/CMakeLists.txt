@@ -12,10 +12,10 @@ endif()
 
 set(X86B_FEX_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/../thirdparty-fex" CACHE PATH "Pinned FEX checkout")
 if(NOT EXISTS "${X86B_FEX_SOURCE}/FEXCore/CMakeLists.txt")
-  message(FATAL_ERROR "FEX checkout missing. See core/NOTES.md.")
+  message(FATAL_ERROR "FEX checkout missing. See DESIGN.md.")
 endif()
 
-# Fixes to the pinned checkout, applied in place once (see core/NOTES.md).
+# Fixes to the pinned checkout, applied in place once.
 foreach(patch fex-x32-guest-base-register.patch)
   set(patch "${CMAKE_CURRENT_SOURCE_DIR}/core/patches/${patch}")
   execute_process(COMMAND git -C "${X86B_FEX_SOURCE}" apply --reverse --check "${patch}"

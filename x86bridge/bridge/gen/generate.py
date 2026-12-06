@@ -4,7 +4,7 @@
 Inputs: two abidump JSON files (guest = i686 MSVC view of the SDK/Mapbase headers the mod
 was built with, host = arm64 view of this tree's headers), the interface list and the
 annotation file. Output: C++ sources for bridge/generated (or bridge/tests/generated) and a
-coverage table. See docs/native-abi-adapters.md.
+coverage table. See ../../DESIGN.md.
 
 Guest slots always come from the guest dump's MSVC vftable layout. Host methods are matched
 to guest methods by name and signature, never by slot number.

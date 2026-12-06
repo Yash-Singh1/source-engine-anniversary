@@ -4424,8 +4424,8 @@ void CShaderAPIDx8::ReleaseShaderObjects()
 	// device between here and AcquireInternalRenderTargets, which takes whatever is bound as
 	// the back buffer: a render target bound now (EndRenderTargetAllocation runs this when a
 	// client re-creates its shadow texture after r_shadowrendertotexture changes, possibly
-	// mid-frame on the render thread) left a 256x256 depth buffer on the back buffer, and
-	// every later frame was clipped to that corner until the next video mode change.
+	// mid-frame on the render thread) would leave a 256x256 depth buffer on the back buffer,
+	// clipping every later frame to that corner until the next video mode change.
 	if ( m_pBackBufferSurface && m_pZBufferSurface )
 	{
 		Dx9Device()->SetRenderTarget( 0, m_pBackBufferSurface );

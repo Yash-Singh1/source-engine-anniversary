@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Write a copy of the guest SDK's ssemath.h that uses the pointer-based bodies of the SIMD
-accessors (MSVC's __m128 member names do not parse with clang). See docs/boundary.md."""
+accessors (MSVC's __m128 member names do not parse with clang)."""
 import re
 import sys
 from pathlib import Path

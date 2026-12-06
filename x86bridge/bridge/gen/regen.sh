@@ -50,7 +50,7 @@ else
     tu="$gen/sdk_headers.h"
     roots="$gen/interfaces.tsv"
     out="$bridge/generated"
-    # SSE accessors: use the pointer-based bodies (see docs/boundary.md, probe shims).
+    # SSE accessors: use the pointer-based bodies (MSVC's __m128 member names do not parse with clang).
     python3 "$gen/ssemath_fix.py" "$guest_src" "$work/ssemath-probe.h"
     sdk_inc() {
         local src="$1"

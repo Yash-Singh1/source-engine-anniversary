@@ -146,7 +146,7 @@ class Session:
         return False
 
     def _start(self):
-        # A game started without the lock (another lane's direct run) may still be ending:
+        # A game started without the lock (a direct run_native.py run) may still be ending:
         # wait for it, holding the lock, up to MAPTEST_WAIT_OTHERS seconds (default 0).
         deadline = time.monotonic() + float(os.environ.get("MAPTEST_WAIT_OTHERS", "0"))
         while True:

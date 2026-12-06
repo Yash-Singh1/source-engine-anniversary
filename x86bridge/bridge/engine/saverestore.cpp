@@ -4,7 +4,7 @@
 // (TypeHooks::back). Save buffers are window memory shared by both; the symbol table and the
 // entity table are converted element by element, strings interned into the window. The mod's
 // entity hash (CUtlHash, i386 layout) is never touched: a twin the bridge allocates leaves it
-// zeroed, which the mod reads as empty. See ../../docs/native-abi-layouts.md, "CSaveRestoreData".
+// zeroed, which the mod reads as empty.
 #include "sdk_headers.h"
 #include "xb.h"
 #include "saverestoretypes.h"

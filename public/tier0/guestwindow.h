@@ -6,7 +6,7 @@
 // process (x86bridge). Those libraries read some engine records directly, so
 // the engine keeps those records in the i386 layout inside one 4 GiB window of
 // its own address space. A 32-bit guest address g is the host address
-// base + g. See x86bridge/docs/native-abi-layouts.md.
+// base + g. See x86bridge/DESIGN.md.
 //
 // tier0 reserves the window the first time anything asks for it, before any
 // shared record exists, and owns an arena in it for engine records. The
@@ -62,7 +62,7 @@ struct GuestWindowShadow
 PLATFORM_INTERFACE GuestWindowShadow *g_pGuestWindowShadow;
 
 // Turns a guest object written into a slot by mod code into the native object
-// the engine uses (the adapter lane's proxy). pType names the slot's pointee
+// the engine uses (the bridge's proxy). pType names the slot's pointee
 // type. Returns NULL when there is none.
 typedef void *( *GuestWindowResolveFn )( uint32 nGuest, const char *pType );
 PLATFORM_INTERFACE void GuestWindow_SetResolver( GuestWindowResolveFn pResolver );

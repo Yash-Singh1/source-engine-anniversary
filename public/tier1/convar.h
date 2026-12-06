@@ -50,7 +50,7 @@ struct characterset_t;
 // mod's own ConVar objects into its list. So everything a mod can see lives in
 // a body with the i386 layout: in the 64-bit build a separate record in the
 // guest window, owned by the native object, or the mod's own object; in the
-// 32-bit build the object itself. See x86bridge/docs/native-abi-layouts.md.
+// 32-bit build the object itself. See x86bridge/DESIGN.md.
 //-----------------------------------------------------------------------------
 #ifdef GUESTWINDOW_REFS
 struct ConCommandBaseBody;
@@ -93,7 +93,7 @@ struct ConVarFields
 #ifdef GUESTWINDOW_REFS
 struct ConCommandBaseBody
 {
-	uint32						m_GuestVTable;	// guest vftable from the adapter lane, or 0
+	uint32						m_GuestVTable;	// guest vftable from the bridge, or 0
 	ConCommandBaseFields		m_Base;
 };
 
@@ -215,7 +215,7 @@ public:
 	// Use a body the mod owns (its own ConVar or ConCommand object) instead of
 	// this object's window body. The body must outlive this object.
 	void						AttachBody( ConCommandBaseBody *pBody );
-	// The guest vftables the adapter lane supplies for this object's body.
+	// The guest vftables the bridge supplies for this object's body.
 	void						SetGuestVTables( uint32 nVTable, uint32 nSecondVTable = 0 );
 	// The native object of a body allocated by the engine, or NULL.
 	static ConCommandBase		*FromBody( const ConCommandBaseBody *pBody );
@@ -528,7 +528,7 @@ inline ConCommandBaseBody *ConCommandBase::GetBody() const
 #endif
 }
 
-// The i386 layout of the bodies (x86bridge/docs/native-abi-layouts.md).
+// The i386 layout of the bodies (x86bridge/DESIGN.md).
 I386_LAYOUT_CHECK( ConVarBody )
 {
 	I386_LAYOUT_SIZE( ConCommandBaseFields, 20 );
