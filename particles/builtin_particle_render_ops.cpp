@@ -1197,8 +1197,12 @@ void C_OP_RenderSprites::RenderUnsorted( CParticleCollection *pParticles, void *
 		{
 		case 0:
 			// FIXME: Implement! Requires removing MATERIAL_VIEW modification from sorted version
+#ifndef HL2_JUN2025
+#line 1200
 			Warning( "C_OP_RenderSprites::RenderUnsorted: Attempting to use an unimplemented sprite renderer for system \"%s\"!\n",
 				pParticles->m_pDef->GetName() );
+#endif
+#line 1202
 //			RenderUnsortedNonSpriteCardCameraFacing( pParticles, pContext, pRenderContext, meshBuilder, nVertexOffset, nFirstParticle, nParticleCount );
 			break;
 
