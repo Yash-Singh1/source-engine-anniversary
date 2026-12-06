@@ -2304,15 +2304,32 @@ class Generator:
                         rs = self.ret_spelling(hm)
                         if hm['params'] or '&' in rs or rs == 'void' or not body or not body[-1].startswith('return '):
                             raise Unsupported('cache needs a method without parameters returning a value')
+                        if not any(l.startswith('x86b_value r = c.run(') for l in body) or any('sret' in l for l in body):
+                            raise Unsupported('cache needs a register return converted from r alone')
                         # Keyed on the guest object's vftable pointer: a proxy can outlive its
                         # object, and a new object at the same address may be another class.
+                        # The guest answer (r) is what is kept. Its native form can be a host
+                        # proxy, which the bridge buries or retires when that proxy's own guest
+                        # object dies, so the answer is mapped again whenever any host proxy
+                        # has left the registry since (xb::host_epoch) instead of handing out
+                        # a freed proxy.
                         slot = gm.get('slot')
+                        conv = body[-1][len('return '):].rstrip(';')
                         body = [f'const uint32_t vfptr_ = *static_cast<const uint32_t *>(x86b_host(guest_));',
-                                f'if (vfptr_ && cache_{slot}_vfptr_ == vfptr_) return cache_{slot}_;'] + body[:-1] + [
-                            f'cache_{slot}_ = {body[-1][len("return "):].rstrip(";")};',
-                            f'cache_{slot}_vfptr_ = vfptr_;', f'return cache_{slot}_;']
+                                'const uint32_t epoch_ = xb::host_epoch();',
+                                f'if (vfptr_ && cache_{slot}_vfptr_ == vfptr_) {{',
+                                f'    if (cache_{slot}_epoch_ == epoch_) return cache_{slot}_;',
+                                f'    const x86b_value r = cache_{slot}_r_;',
+                                f'    cache_{slot}_ = {conv};',
+                                f'    cache_{slot}_epoch_ = epoch_;',
+                                f'    return cache_{slot}_;',
+                                '}'] + body[:-1] + [
+                            f'cache_{slot}_ = {conv};', f'cache_{slot}_r_ = r;',
+                            f'cache_{slot}_vfptr_ = vfptr_;', f'cache_{slot}_epoch_ = epoch_;', f'return cache_{slot}_;']
                         members.append(f'    {rs} cache_{slot}_{{}};')
+                        members.append(f'    x86b_value cache_{slot}_r_{{}};')
                         members.append(f'    uint32_t cache_{slot}_vfptr_ = 0;')
+                        members.append(f'    uint32_t cache_{slot}_epoch_ = 0;')
                     status = 'annotated' if annotated else ('heuristic' if heuristic else 'auto')
                     if quality == 'loose':
                         status += '+loose'

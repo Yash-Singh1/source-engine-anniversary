@@ -86,6 +86,7 @@ public:
     unsigned int Counter() override { return counter; }
     bool Even(int v) override { return (v & 1) == 0; }
     void Release() override { ++g_destroyed; }
+    IBtGuestCallback *Partner() override;
 };
 
 class Multi : public IBtMulti {
@@ -98,8 +99,11 @@ public:
 };
 
 static Callback *g_callback;
+static Callback *g_partner;
 static Multi *g_multi;
+IBtGuestCallback *Callback::Partner() { return g_partner; }
 alignas(8) static char g_callback_mem[sizeof(Callback)];
+alignas(8) static char g_partner_mem[sizeof(Callback)];
 alignas(8) static char g_extra_mem[8][sizeof(Callback)];
 alignas(8) static char g_multi_mem[sizeof(Multi)];
 static int g_extra;
@@ -222,6 +226,7 @@ extern "C" __declspec(dllexport) void *__cdecl CreateInterface(const char *name,
     if (!g_root) {
         g_root = new (g_root_mem) Root();
         g_callback = new (g_callback_mem) Callback(1);
+        g_partner = new (g_partner_mem) Callback(2);
         g_multi = new (g_multi_mem) Multi();
     }
     void *result = 0;

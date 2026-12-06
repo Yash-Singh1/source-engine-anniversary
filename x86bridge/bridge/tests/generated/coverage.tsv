@@ -21,6 +21,7 @@ IBtGuestCallback	h2g	Log(const char *, ...)	auto
 IBtGuestCallback	h2g	Counter()	auto	
 IBtGuestCallback	h2g	Even(int)	auto	
 IBtGuestCallback	h2g	Release()	annotated	
+IBtGuestCallback	h2g	Partner()	annotated	
 IBtGuestRoot	h2g	Init(CreateInterfaceFn)	annotated	
 IBtGuestRoot	h2g	RunAll()	auto	
 IBtGuestRoot	h2g	GetCallback()	auto	

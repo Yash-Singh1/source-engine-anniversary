@@ -3,3 +3,4 @@ type CreateInterfaceFn factory
 IBtHostService::Query ret iface_by_name name=pName
 IBtGuestCallback::Fill out podptr count=count
 IBtGuestCallback::Release method retire param=this
+IBtGuestCallback::Partner method cache

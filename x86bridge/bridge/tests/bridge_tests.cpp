@@ -340,6 +340,28 @@ int main(int argc, char **argv) {
         xb::set_slot_retire_hook(nullptr);
     }
 
+    // Method caches (IServerEntity::GetCollideable): the cached answer is a host proxy of another
+    // guest object; once that proxy is retired or buried the cache maps the guest answer again
+    // instead of returning the old proxy.
+    {
+        IBtGuestCallback *p1 = cb->Partner();
+        CHECK(p1 != nullptr && p1 != cb);
+        const x86b_gptr partner_guest = xb::find_guest(p1, &xbtest::IF_IBtGuestCallback);
+        CHECK(partner_guest != 0);
+        CHECK(cb->Partner() == p1); // cached
+        CHECK(p1->Over(1) == 1001);
+        p1->Release(); // retires p1 (the guest object stays)
+        IBtGuestCallback *p2 = cb->Partner();
+        CHECK(p2 != nullptr && xb::find_host(partner_guest, &xbtest::IF_IBtGuestCallback) == p2);
+        CHECK(p2 && p2->Over(2) == 1002);
+        CHECK(cb->Partner() == p2);
+        CHECK(xb::bury_host(partner_guest, &xbtest::IF_IBtGuestCallback, "buried by the test"));
+        CHECK(xb::find_host(partner_guest, &xbtest::IF_IBtGuestCallback) == nullptr);
+        IBtGuestCallback *p3 = cb->Partner();
+        CHECK(p3 != nullptr && p3 != p2 && xb::find_host(partner_guest, &xbtest::IF_IBtGuestCallback) == p3);
+        CHECK(p3 && p3->Over(3) == 1003);
+    }
+
     // Call overhead (printed only).
     {
         using clock = std::chrono::steady_clock;

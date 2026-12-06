@@ -517,7 +517,10 @@ static void slot_proxy_gone(x86b_gptr guest, const char *what) {
         log("slot proxy for guest 0x%08x %s: native slot caches resolve again", guest, what);
 }
 
+std::atomic<uint32_t> g_host_epoch{1};
+
 static void note_retired(HostProxy *p, const char *what) {
+    g_host_epoch.fetch_add(1, std::memory_order_acq_rel);
     if (p && p->in_slot_.load(std::memory_order_acquire)) slot_proxy_gone(p->guest_, what);
 }
 
@@ -564,6 +567,17 @@ static void sweep_graveyard() {
     }
 }
 
+// Takes a host proxy out of the registry into the graveyard. Under g_registry (unique).
+static bool bury_locked(HostProxy *base) {
+    auto pit = g_host_proxies.find(base);
+    if (pit == g_host_proxies.end()) return false;
+    drop_owner_locked(pit->second);
+    g_host_proxies.erase(pit);
+    ++g_retired;
+    g_graveyard.push_back({base, std::chrono::steady_clock::now()});
+    return true;
+}
+
 // A registered host proxy for guest, unless the object at that address is no longer of a
 // class implementing the interface the proxy was made as (then its entries are dropped and
 // the proxy goes to the graveyard).
@@ -595,21 +609,29 @@ static void *find_live_host(x86b_gptr guest, const IfaceInfo *iface) {
         if (mit != g_proxy_made.end()) mit->second.vfptr = vfptr;
         return h;
     }
-    auto pit = g_host_proxies.find(made.base);
-    if (pit != g_host_proxies.end()) {
-        drop_owner_locked(pit->second);
-        g_host_proxies.erase(pit);
-        ++g_retired;
-        g_graveyard.push_back({made.base, std::chrono::steady_clock::now()});
-    }
+    const bool buried = bury_locked(made.base);
     lock.unlock();
-    note_retired(made.base, "buried (its object changed class)");
+    if (buried) note_retired(made.base, "buried (its object changed class)");
     static std::atomic<int> reported{0};
     if (reported.fetch_add(1) < 16)
         log("guest 0x%08x is now %s, no longer a %s: new host proxy (in or after %s)", guest,
             bases.empty() ? "?" : bases[0].c_str(), made.made_as->name, t_crossing);
     sweep_graveyard();
     return nullptr;
+}
+
+bool bury_host(x86b_gptr guest, const IfaceInfo *iface, const char *why) {
+    HostProxy *base = nullptr;
+    {
+        std::unique_lock lock(g_registry);
+        auto mit = g_proxy_made.find({guest, iface});
+        if (mit == g_proxy_made.end()) return false;
+        base = mit->second.base; // bury_locked erases the entry
+        if (!bury_locked(base)) return false;
+    }
+    note_retired(base, why);
+    sweep_graveyard();
+    return true;
 }
 
 void *host_of(x86b_gptr guest, const IfaceInfo *iface) {

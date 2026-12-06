@@ -1029,22 +1029,40 @@ struct HP_IServerEntity final : public ::IServerEntity, public xb::HostProxy {
     }
     auto GetCollideable() -> ICollideable * override {
         const uint32_t vfptr_ = *static_cast<const uint32_t *>(x86b_host(guest_));
-        if (vfptr_ && cache_3_vfptr_ == vfptr_) return cache_3_;
+        const uint32_t epoch_ = xb::host_epoch();
+        if (vfptr_ && cache_3_vfptr_ == vfptr_) {
+            if (cache_3_epoch_ == epoch_) return cache_3_;
+            const x86b_value r = cache_3_r_;
+            cache_3_ = xb::to_host<::ICollideable>(r.u32, IF_ICollideable);
+            cache_3_epoch_ = epoch_;
+            return cache_3_;
+        }
         xb::Call c(this, 0, 3, "IServerEntity::GetCollideable", false);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
         cache_3_ = xb::to_host<::ICollideable>(r.u32, IF_ICollideable);
+        cache_3_r_ = r;
         cache_3_vfptr_ = vfptr_;
+        cache_3_epoch_ = epoch_;
         return cache_3_;
     }
     auto GetNetworkable() -> IServerNetworkable * override {
         const uint32_t vfptr_ = *static_cast<const uint32_t *>(x86b_host(guest_));
-        if (vfptr_ && cache_4_vfptr_ == vfptr_) return cache_4_;
+        const uint32_t epoch_ = xb::host_epoch();
+        if (vfptr_ && cache_4_vfptr_ == vfptr_) {
+            if (cache_4_epoch_ == epoch_) return cache_4_;
+            const x86b_value r = cache_4_r_;
+            cache_4_ = xb::to_host<::IServerNetworkable>(r.u32, IF_IServerNetworkable);
+            cache_4_epoch_ = epoch_;
+            return cache_4_;
+        }
         xb::Call c(this, 0, 4, "IServerEntity::GetNetworkable", false);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
         cache_4_ = xb::to_host<::IServerNetworkable>(r.u32, IF_IServerNetworkable);
+        cache_4_r_ = r;
         cache_4_vfptr_ = vfptr_;
+        cache_4_epoch_ = epoch_;
         return cache_4_;
     }
     auto GetBaseEntity() -> CBaseEntity * override {
@@ -1068,9 +1086,13 @@ struct HP_IServerEntity final : public ::IServerEntity, public xb::HostProxy {
     }
 private:
     ICollideable * cache_3_{};
+    x86b_value cache_3_r_{};
     uint32_t cache_3_vfptr_ = 0;
+    uint32_t cache_3_epoch_ = 0;
     IServerNetworkable * cache_4_{};
+    x86b_value cache_4_r_{};
     uint32_t cache_4_vfptr_ = 0;
+    uint32_t cache_4_epoch_ = 0;
 };
 static void *make_host_IServerEntity(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IServerEntity(g); *base = p; return static_cast<::IServerEntity *>(p); }
 static void destroy_host_IServerEntity(xb::HostProxy *base) { delete static_cast<HP_IServerEntity *>(base); }

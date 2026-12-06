@@ -143,6 +143,14 @@ void retire_guest(x86b_gptr guest, const IfaceInfo *iface);
 // the slot retire hook, so every such cache drops it before the proxy is freed.
 void *host_of_for_slot(x86b_gptr guest, const IfaceInfo *iface);
 void set_slot_retire_hook(void (*hook)());
+// Advances whenever a host proxy leaves the registry (buried, retired or deleted by the engine).
+// Native pointers to host proxies kept across calls (generated method caches) are good only
+// for the epoch they were made in.
+extern std::atomic<uint32_t> g_host_epoch;
+inline uint32_t host_epoch() { return g_host_epoch.load(std::memory_order_acquire); }
+// Buries the host proxy registered for (guest, iface) as if its object had changed class
+// (tests and diagnostics). Returns false when there is none.
+bool bury_host(x86b_gptr guest, const IfaceInfo *iface, const char *why);
 struct RegistryStats {
     size_t guest_proxies, host_proxies, entries, retired;
 };

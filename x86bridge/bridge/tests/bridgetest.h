@@ -93,6 +93,9 @@ public:
     virtual unsigned int Counter() = 0;
     virtual bool Even(int v) = 0;
     virtual void Release() = 0;
+    // Another guest object, fixed per object (annotated method cache, like
+    // IServerEntity::GetCollideable).
+    virtual IBtGuestCallback *Partner() = 0;
 };
 
 class IBtGuestRoot {

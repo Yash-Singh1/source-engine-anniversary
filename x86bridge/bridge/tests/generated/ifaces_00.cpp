@@ -3,6 +3,8 @@
 #include "xb.h"
 #include "xbgen.h"
 #include <stdarg.h>
+#include <cstddef>
+#include <vector>
 
 #pragma clang diagnostic ignored "-Wunused-parameter"
 #pragma clang diagnostic ignored "-Wunused-variable"
@@ -208,6 +210,30 @@ struct HP_IBtGuestCallback final : public ::IBtGuestCallback, public xb::HostPro
         auto keep_ = 0; (void)keep_;
         xb::retire_guest(guest_, &IF_IBtGuestCallback);
     }
+    auto Partner() -> IBtGuestCallback * override {
+        const uint32_t vfptr_ = *static_cast<const uint32_t *>(x86b_host(guest_));
+        const uint32_t epoch_ = xb::host_epoch();
+        if (vfptr_ && cache_15_vfptr_ == vfptr_) {
+            if (cache_15_epoch_ == epoch_) return cache_15_;
+            const x86b_value r = cache_15_r_;
+            cache_15_ = xb::to_host<::IBtGuestCallback>(r.u32, IF_IBtGuestCallback);
+            cache_15_epoch_ = epoch_;
+            return cache_15_;
+        }
+        xb::Call c(this, 0, 15, "IBtGuestCallback::Partner", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        cache_15_ = xb::to_host<::IBtGuestCallback>(r.u32, IF_IBtGuestCallback);
+        cache_15_r_ = r;
+        cache_15_vfptr_ = vfptr_;
+        cache_15_epoch_ = epoch_;
+        return cache_15_;
+    }
+private:
+    IBtGuestCallback * cache_15_{};
+    x86b_value cache_15_r_{};
+    uint32_t cache_15_vfptr_ = 0;
+    uint32_t cache_15_epoch_ = 0;
 };
 static void *make_host_IBtGuestCallback(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IBtGuestCallback(g); *base = p; return static_cast<::IBtGuestCallback *>(p); }
 static void destroy_host_IBtGuestCallback(xb::HostProxy *base) { delete static_cast<HP_IBtGuestCallback *>(base); }

@@ -6,6 +6,8 @@
 #include "xb.h"
 #include "xbgen.h"
 #include <stdarg.h>
+#include <cstddef>
+#include <vector>
 
 #pragma clang diagnostic ignored "-Wunused-parameter"
 #pragma clang diagnostic ignored "-Wunused-variable"
