@@ -22,8 +22,8 @@ games = {
 	'dod': ['client_base.vpc', 'client_dod.vpc']
 }
 
-# --retail-osx32: retail hl2 is the episodic build (same objects and code),
-# Lost Coast is the hl2 project. Sources come from the retail manifest.
+# --retail-osx32: retail hl2 is the episodic build (same objects; its client is a
+# June 2025 rebuild, HL2_JUN2025), Lost Coast is the hl2 project. Sources come from the retail manifest.
 retail_games = {
 	'hl2': games['episodic'],
 	'episodic': games['episodic'],
@@ -101,6 +101,11 @@ def build(bld):
 		# Lost Coast links its own October 2024 builds of the static libraries
 		for lib in ('tier1', 'tier2', 'tier3', 'mathlib', 'particles', 'dmxloader', 'choreoobjects', 'vgui_controls', 'matsys_controls', 'bitmap', 'vtf'):
 			archives['lib%s.a' % lib] = bld.retail_stlib_variant(lib, '_lc', ['-DHL2_LOSTCOAST'])
+		libs = [archives.get('lib%s.a' % u, u) for u in libs]
+	if retail and bld.env.GAMES == 'hl2':
+		defines.append('HL2_JUN2025')
+		# hl2's client is a June 2025 rebuild of the episodic code, with its own libparticles
+		archives['libparticles.a'] = bld.retail_stlib_variant('particles', '_jun2025', ['-DHL2_JUN2025'])
 		libs = [archives.get('lib%s.a' % u, u) for u in libs]
 
 	if retail and retail_module:
