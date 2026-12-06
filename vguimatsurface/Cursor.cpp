@@ -582,7 +582,7 @@ static void HiddenCursorGet( int &x, int &y )
 {
 	if ( !s_bHiddenCursorValid )
 	{
-		// Hidden just now: start in the centre, as before.
+		// Hidden just now: start in the centre.
 		int nWide, nTall;
 		HiddenCursorBounds( nWide, nTall );
 		HiddenCursorSet( nWide / 2, nTall / 2 );

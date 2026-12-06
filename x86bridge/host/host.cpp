@@ -390,12 +390,6 @@ x86b_gptr x86bh_module_base(void *handle) {
     return module ? module->base : 0;
 }
 
-x86b_gptr x86bh_export(void *handle, const char *name, unsigned ordinal) {
-    std::lock_guard guard(lock);
-    auto *module = find(handle);
-    return module ? x86bp_proc(module->base, name, ordinal) : 0;
-}
-
 x86bh_create_interface_fn x86bh_factory(void *handle) {
     std::lock_guard guard(lock);
     auto *module = find(handle);

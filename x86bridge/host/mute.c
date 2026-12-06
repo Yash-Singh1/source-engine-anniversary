@@ -58,7 +58,7 @@ static struct cap_slot *slot_of(AudioQueueRef q) {
         if (q && slots[i].queue == q && slots[i].file) return &slots[i];
     return NULL;
 }
-// "" for the first slot (the engine's queue, as before), " (queue n)" for the others.
+// "" for the first slot (the engine's queue), " (queue n)" for the others.
 static const char *slot_tag(struct cap_slot *s) {
     static char tag[CAP_SLOTS][16];
     int i = (int)(s - slots);

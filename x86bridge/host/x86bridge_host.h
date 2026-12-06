@@ -19,8 +19,6 @@ X86BH_EXPORT void *x86bh_load(const char *path);
 X86BH_EXPORT int x86bh_unload(void *module);
 // The module's guest base address, or 0.
 X86BH_EXPORT x86b_gptr x86bh_module_base(void *module);
-// A guest export by name, or by ordinal when name is NULL.
-X86BH_EXPORT x86b_gptr x86bh_export(void *module, const char *name, unsigned ordinal);
 
 // A host-callable CreateInterface for the module: void *(const char *, int *).
 // It calls the guest factory and passes a non-null guest object to the factory

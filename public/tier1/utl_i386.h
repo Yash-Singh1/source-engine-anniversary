@@ -212,7 +212,7 @@ struct CUtlBuffer_i386
 	}
 };
 
-// i386 layouts (record-offsets.txt, Mapbase i686).
+// i386 layouts (Mapbase, i686 MSVC).
 static_assert( sizeof( CUtlMemory_i386<int> ) == 12, "CUtlMemory i386 size" );
 static_assert( sizeof( CUtlVector_i386<int> ) == 20, "CUtlVector i386 size" );
 static_assert( offsetof( CUtlVector_i386<int>, m_Size ) == 12, "CUtlVector::m_Size i386 offset" );

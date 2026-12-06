@@ -10,7 +10,7 @@
 # ---- records the engine keeps in the mod's i386 layout ----
 # Engine-owned (E) records live in the window; mod-owned (M) records are guest memory the
 # engine reads through i386 views. Either way a pointer crosses unchanged. ConVar and
-# friends cross as their window body: install TypeHooks "ConVar" etc. (see the adapters doc).
+# friends cross as their window body: install TypeHooks "ConVar" etc.
 mirror CGlobalVars CGlobalVarsBase edict_t CBaseEdict CSharedEdictChangeInfo IChangeInfoAccessor
 mirror ConVar ConCommand ConCommandBase IConVar
 mirror PVSInfo_t client_textmessage_t CEngineSprite

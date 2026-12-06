@@ -1839,13 +1839,10 @@ void CEngineVGui::UpdateStaticSizingPanelSize( int nWidth, int nHeight )
 		}
 	}
 
-	// Run only this command. Retail calls engineClient->ExecuteClientCmd, which executes the
-	// whole command buffer, and this runs from Paint, inside the client's View_Render. After
-	// a video mode change with a map loaded the buffer holds mat_hdr_level's
-	// "save modeswitchsave;wait;load modeswitchsave": the load disconnected and the client's
-	// LevelShutdown freed every entity while its render code still held the local player
-	// (a pure virtual call in Raising the Bar: Redux after changing antialiasing in Options).
-	// The rest of the buffer runs with the next frame's Cbuf_Execute, outside rendering.
+	// Run only this command, not the whole buffer as retail's ExecuteClientCmd does: this runs
+	// from Paint, inside the client's View_Render, and after a video mode change in a map the
+	// buffer holds mat_hdr_level's "load modeswitchsave", which frees the entities the render
+	// code still holds. The rest runs with the next frame's Cbuf_Execute.
 	if ( ConCommand *pRefresh = g_pCVar->FindCommand( "refresh_gameui_dialogs_modeset" ) )
 	{
 		CCommand args;
