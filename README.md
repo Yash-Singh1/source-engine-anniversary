@@ -1,6 +1,6 @@
 # Source Engine - HL2 Anniversary Edition
 
-This branch is a decomp of HL2 Anniversary Edition built off the TF2 2018 Source Engine leak and `nillerusr`'s build system ported to MacOS.
+This branch is a decomp of HL2 Anniversary Edition built off the TF2 2018 Source Engine leak and `nillerusr`'s build system ported to MacOS. If you're looking for the decomp of Half-Life 2's 20th Anniversary Update Source Engine, see the [`bytematch`](https://github.com/Yash-Singh1/source-engine-anniversary/tree/bytematch) branch.
 
 ## Building & Installing
 
