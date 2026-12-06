@@ -808,6 +808,23 @@ void gameuifuncs_get_video_modes(x86b_thread *t, IGameUIFuncs *funcs) {
     if (auto *n = static_cast<int32_t *>(x86b_host(x86b_arg(t, 1)))) *n = copy ? count : 0;
 }
 
+// void ShowMessageDialog(const uint nType, vgui::Panel *pOwner). CMessageDialog calls
+// pOwner->OnCommand when a button is pressed: a native virtual call, so the mod's own panel (a
+// guest object, no host proxy) cannot be the owner. Without one the dialog reports to GameUI's
+// base panel, which closes it.
+void gameui_show_message_dialog(x86b_thread *t, IGameUI *ui) {
+    const uint32_t type = x86b_arg(t, 0);
+    auto *owner = static_cast<vgui::Panel *>(xb::opaque_to_host(x86b_arg(t, 1), XB_TYPE("vgui::Panel")));
+    if (owner && x86b_guest(owner)) {
+        static std::atomic<int> told{0};
+        if (told.fetch_add(1) < 4)
+            xb::log("IGameUI::ShowMessageDialog(%u): the mod's owner panel 0x%08x is a guest object; "
+                    "the dialog reports to GameUI instead", type, x86b_guest(owner));
+        owner = nullptr;
+    }
+    ui->ShowMessageDialog(type, owner);
+}
+
 // void GetVideoModes(int &nCount, vmode_s *&pModes)
 void engine_get_video_modes(x86b_thread *t, IVEngineClient013 *engine) {
     vmode_s *modes = nullptr;

@@ -56,7 +56,7 @@ IGameEvent	g2h	-	reached	13	12	0	0	0	0	1
 IGameEvent	h2g	-	reached	12	12	0	0	0	0	0
 IGameEventListener2	h2g	-	root	1	1	0	0	0	0	0
 IGameEventManager2	g2h	GAMEEVENTSMANAGER002	root	13	9	0	3	0	0	1
-IGameUI	g2h	GameUI011	root	38	32	2	4	0	0	0
+IGameUI	g2h	GameUI011	root	38	31	2	5	0	0	0
 IGameUIFuncs	g2h	VENGINE_GAMEUIFUNCS_VERSION005	root	7	6	0	1	0	0	0
 IHLTVDirector	h2g	HLTVDirector001	root	8	7	0	0	1	0	0
 IHLTVServer	g2h	-	reached	11	10	0	0	0	0	1

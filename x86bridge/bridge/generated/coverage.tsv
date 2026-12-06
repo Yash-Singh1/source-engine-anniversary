@@ -998,7 +998,7 @@ IGameUI	g2h	SetShowProgressText(bool)	auto
 IGameUI	g2h	ShowNewGameDialog(int)	auto	
 IGameUI	g2h	SessionNotification(const int, const int)	auto	
 IGameUI	g2h	SystemNotification(const int)	auto	
-IGameUI	g2h	ShowMessageDialog(const uint, vgui::Panel *)	auto	
+IGameUI	g2h	ShowMessageDialog(const uint, vgui::Panel *)	annotated	
 IGameUI	g2h	UpdatePlayerInfo(uint64, const char *, int, byte, int, bool)	auto	
 IGameUI	g2h	SessionSearchResult(int, void *, XSESSION_SEARCHRESULT *, int)	heuristic	
 IGameUI	g2h	OnCreditsFinished()	auto	

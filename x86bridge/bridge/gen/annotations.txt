@@ -34,6 +34,9 @@ IFileSystem::WriteFile method custom name=fs_write_file
 IVModelInfo::GetModelKeyValue method custom name=modelinfo_get_model_key_value
 IVModelInfo::GetAutoplayList method custom name=modelinfo_get_autoplay_list
 IGameUIFuncs::GetVideoModes method custom name=gameuifuncs_get_video_modes
+# GameUI's message dialog calls its owner's OnCommand: never a guest panel (native call on a
+# guest object); the dialog then reports to GameUI's own base panel.
+IGameUI::ShowMessageDialog method custom name=gameui_show_message_dialog
 IVEngineClient::GetVideoModes method custom name=engine_get_video_modes
 IShadowMgr::GetFlashlightState method custom name=shadow_get_flashlight_state
 ITexture::GetResourceData method custom name=texture_get_resource_data

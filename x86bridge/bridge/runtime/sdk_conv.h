@@ -19,6 +19,7 @@ class IBaseFileSystem;
 class IVEngineServer;
 class IVModelInfo;
 class IGameUIFuncs;
+class IGameUI;
 class IVEngineClient013;
 class IMatRenderContext;
 class IPhysicsCollision;
@@ -136,6 +137,8 @@ void install_datamap_hooks();
 void install_textmessage_hooks();
 // OverlayText_t: window copies of the engine's debug text list.
 void install_overlay_hooks();
+// IGameUI::ShowMessageDialog: a guest owner panel is passed as none.
+void gameui_show_message_dialog(x86b_thread *t, IGameUI *ui);
 // IFileSystem::AsyncWrite/AsyncAppend: with bFreeMemory, a host copy the filesystem may free.
 void fs_async_read(x86b_thread *t, IFileSystem *fs);
 void fs_async_read_credit(x86b_thread *t, IFileSystem *fs);

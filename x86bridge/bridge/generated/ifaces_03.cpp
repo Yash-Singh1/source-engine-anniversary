@@ -2391,10 +2391,8 @@ static uint32_t g2h_IGameUI_0_16(x86b_thread *t, void *) {
 static uint32_t g2h_IGameUI_0_17(x86b_thread *t, void *) {
     auto *self = xb::self<::IGameUI>(t, 0, "IGameUI::ShowMessageDialog", false);
     if (!self) return xb::bad_this(t, "IGameUI::ShowMessageDialog", 8, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
-    auto p1 = (vgui::Panel *)xb::opaque_to_host(xb::arg(t, 1), XB_TYPE("vgui::Panel"));
     XB_TRY
-        static_cast<::IGameUI *>(self)->ShowMessageDialog((const uint)p0, p1);
+        xbsdk::gameui_show_message_dialog(t, static_cast<::IGameUI *>(self));
     XB_CATCH(t, "IGameUI::ShowMessageDialog")
     return 8;
 }
