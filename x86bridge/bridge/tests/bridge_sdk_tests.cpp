@@ -197,6 +197,9 @@ int main(int argc, char **argv) {
     xbgen::register_versions();
     static const xb::VersionEntry extra[] = {{"BtSdkListener001", &xbgen::IF_IGameEventListener2}};
     xb::register_versions(extra, 1);
+    // The guest DLL's IHandleEntity (no RTTI) stands in for a server entity: engine code takes
+    // every IHandleEntity as an IServerUnknown, so the bridge makes no IHandleEntity-only proxy.
+    xb::add_entity_module("bt_sdk_guest.dll", true);
     x86b_gptr module = x86bp_load("bt_sdk_guest.dll");
     if (!module) {
         fprintf(stderr, "cannot load bt_sdk_guest.dll: %s\n", x86bp_error());

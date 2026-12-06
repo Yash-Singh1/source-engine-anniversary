@@ -518,6 +518,23 @@ static const IfaceInfo *handle_entity_iface() {
 // The entity interface for a guest IHandleEntity whose RTTI names none (no RTTI, or a class the
 // bridge has no derived adapter for): IServerEntity when its vftable is in server.dll,
 // IClientEntity when it is in client.dll. Anything else gets no proxy (logged once per vftable).
+// Further modules whose IHandleEntity objects are entities (tests: their guest DLL stands in
+// for server.dll). Set before the first crossing.
+static struct {
+    char prefix[64]; // "<module>+"
+    const char *iface;
+} g_entity_modules[4];
+
+void add_entity_module(const char *module, bool server) {
+    for (auto &m : g_entity_modules) {
+        if (m.prefix[0]) continue;
+        snprintf(m.prefix, sizeof(m.prefix), "%s+", module);
+        m.iface = server ? "IServerEntity" : "IClientEntity";
+        return;
+    }
+    log("add_entity_module: no room for %s", module);
+}
+
 static const IfaceInfo *handle_entity_by_module(x86b_gptr guest, uint32_t vptr, uint32_t *offset) {
     static const IfaceInfo *const server = iface_named("IServerEntity");
     static const IfaceInfo *const client = iface_named("IClientEntity");
@@ -526,6 +543,9 @@ static const IfaceInfo *handle_entity_by_module(x86b_gptr guest, uint32_t vptr, 
     const IfaceInfo *pick = nullptr;
     if (named && !strncasecmp(where, "server.dll+", 11)) pick = server;
     else if (named && !strncasecmp(where, "client.dll+", 11)) pick = client;
+    for (const auto &m : g_entity_modules)
+        if (!pick && named && m.prefix[0] && !strncasecmp(where, m.prefix, strlen(m.prefix)))
+            pick = iface_named(m.iface);
     const auto &bases = guest_rtti_bases(guest);
     if (pick && bases.empty()) {
         for (uint32_t b = 0; b < pick->nbases; ++b) {

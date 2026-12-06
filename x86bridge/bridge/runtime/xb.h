@@ -156,6 +156,9 @@ bool host_proxy_is(const HostProxy *proxy, const void *address);
 // Buries the host proxy registered for (guest, iface) as if its object had changed class
 // (tests and diagnostics). Returns false when there is none.
 bool bury_host(x86b_gptr guest, const IfaceInfo *iface, const char *why);
+// A guest module (e.g. "bt_sdk_guest.dll") whose IHandleEntity objects without RTTI are taken
+// as server (IServerEntity) or client (IClientEntity) entities, like server.dll and client.dll.
+void add_entity_module(const char *module, bool server);
 struct RegistryStats {
     size_t guest_proxies, host_proxies, entries, retired;
 };
