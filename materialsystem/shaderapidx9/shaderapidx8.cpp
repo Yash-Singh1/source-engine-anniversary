@@ -9993,7 +9993,9 @@ void CShaderAPIDx8::LoadMatrix( float *m )
 
 	if (MatrixIsChanging())
 	{
-		m_pMatrixStack[m_CurrStack]->LoadMatrix( (D3DXMATRIX*)m );
+		D3DXMATRIX mat;
+		memcpy( &mat, m, sizeof( mat ) );
+		m_pMatrixStack[m_CurrStack]->LoadMatrix( &mat );
 		UpdateMatrixTransform();
 	}
 }
@@ -10065,7 +10067,9 @@ void CShaderAPIDx8::MultMatrix( float *m )
 {
 	if (MatrixIsChanging())
 	{
-		m_pMatrixStack[m_CurrStack]->MultMatrix( (D3DXMATRIX*)m );
+		D3DXMATRIX mat;
+		memcpy( &mat, m, sizeof( mat ) );
+		m_pMatrixStack[m_CurrStack]->MultMatrix( &mat );
 		UpdateMatrixTransform();
 	}
 }
@@ -10074,7 +10078,9 @@ void CShaderAPIDx8::MultMatrixLocal( float *m )
 {
 	if (MatrixIsChanging())
 	{
-		m_pMatrixStack[m_CurrStack]->MultMatrixLocal( (D3DXMATRIX*)m );
+		D3DXMATRIX mat;
+		memcpy( &mat, m, sizeof( mat ) );
+		m_pMatrixStack[m_CurrStack]->MultMatrixLocal( &mat );
 		UpdateMatrixTransform();
 	}
 }
@@ -10471,12 +10477,10 @@ void CShaderAPIDx8::UpdateVertexShaderMatrix( int iMatrix )
 void CShaderAPIDx8::SetVertexShaderStateSkinningMatrices()
 {
 	//GLM_FUNC;
-	// casting from 4x3 matrices to a 4x4 D3DXMATRIX, need 4 floats of overflow
-	float results[12+4];
-
 	// get the first one from the MATERIAL_MODEL matrix stack
-	D3DXMatrixTranspose( (D3DXMATRIX *)&results[0], &GetTransform( MATERIAL_MODEL ) );
-	memcpy( m_boneMatrix[0].Base(), results, 12 * sizeof(float) );
+	D3DXMATRIX result;
+	D3DXMatrixTranspose( &result, &GetTransform( MATERIAL_MODEL ) );
+	memcpy( m_boneMatrix[0].Base(), &result, 12 * sizeof(float) );
 
 	m_maxBoneLoaded++;
 	int matricesLoaded = max( 1, m_maxBoneLoaded );
