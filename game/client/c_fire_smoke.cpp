@@ -450,6 +450,10 @@ void C_FireSmoke::Start( void )
 
 			// Create the effect of the correct size
 			m_hEffect = ParticleProp()->Create( lpszEffectName, PATTACH_ABSORIGIN );
+#ifdef HL2_JUN2025
+			if ( m_hEffect )
+#endif
+#line 482
 			m_hEffect->SetControlPoint( 0, GetAbsOrigin() );
 		}
 	}
