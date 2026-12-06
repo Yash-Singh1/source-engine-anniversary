@@ -2,13 +2,10 @@
 
 The game polls cfg/x86b/c<n>.cfg through a self-redefining alias, so Python can
 send console command batches one at a time and read the replies from
-console.log. Every launch goes through run-rtbr.sh (background, no sound, no
-input, writes into the mod and Steam folders denied) while holding the shared
-game lock.
-
-MAPTEST_NATIVE=1 runs the native engine with the mod's DLLs in process instead
-(../../host/run_native.py, stage MAPTEST_NATIVE_STAGE from stage_native.py), with
-the same background, sandbox and offline Steam rules.
+console.log. Every launch goes through ../host/run_native.py (background, no
+sound or muted sound, no input, writes into the mod and Steam folders denied,
+offline Steam) in the stage MAPTEST_STAGE from stage_native.py, while holding
+the shared game lock.
 """
 import signal
 import fcntl
@@ -21,14 +18,9 @@ import subprocess
 import sys
 import time
 
-RUNNER_DIR = Path(__file__).resolve().parents[1]
-SCRATCH = Path("/Volumes/Storage/sco/mods/rtbr-scratch")
-LOCK = SCRATCH / "game.lock"
-STAGE = Path(os.environ.get("MAPTEST_STAGE", SCRATCH / "maps/stage"))
-SNAPSHOT = Path(os.environ.get("MAPTEST_SNAPSHOT", SCRATCH / "maps/snap2"))
-NATIVE = os.environ.get("MAPTEST_NATIVE") == "1"
-NATIVE_STAGE = Path(os.environ.get("MAPTEST_NATIVE_STAGE", "/Volumes/Storage/sco/scratch-native-abi/stage"))
-RUN_NATIVE = RUNNER_DIR.parent / "host/run_native.py"
+LOCK = Path("/Volumes/Storage/sco/mods/rtbr-scratch/game.lock")
+STAGE = Path(os.environ.get("MAPTEST_STAGE", "/Volumes/Storage/sco/scratch-native-abi/stage"))
+RUN_NATIVE = Path(__file__).resolve().parents[1] / "host/run_native.py"
 FRONTWATCH = Path("/Volumes/Expansion/mac-ports/blackmesa-work/playtest/nofocus/frontwatch")
 
 # Lines the polling loop itself produces.
@@ -120,17 +112,13 @@ class GameHung(RuntimeError):
 
 
 class Session:
-    def __init__(self, label, outdir, args=(), stage=None, snapshot=SNAPSHOT, timeout=1800, sound=True,
-                 native=NATIVE):
+    def __init__(self, label, outdir, args=(), stage=None, timeout=1800):
         self.label = label
         self.out = Path(outdir)
         self.args = list(args)
-        self.native = native
-        self.stage = Path(stage or (NATIVE_STAGE if native else STAGE))
-        self.snapshot = Path(snapshot)
+        self.stage = Path(stage or STAGE)
         self.mod = self.stage / "root/rtbr"
         self.timeout = timeout
-        self.sound = sound
         self.n = 0
         self.offset = 0
         self.tag = 0
@@ -162,7 +150,7 @@ class Session:
         # wait for it, holding the lock, up to MAPTEST_WAIT_OTHERS seconds (default 0).
         deadline = time.monotonic() + float(os.environ.get("MAPTEST_WAIT_OTHERS", "0"))
         while True:
-            others = subprocess.run(["pgrep", "-f", "x86bridge-run --background|/hl2_osx -game"],
+            others = subprocess.run(["pgrep", "-f", "/hl2_osx -game"],
                                     capture_output=True, text=True).stdout.split()
             if not others or time.monotonic() > deadline:
                 break
@@ -181,9 +169,8 @@ class Session:
             "con_timestamp 1\nengine_no_focus_sleep 0\nsnd_mute_losefocus 0\ncon_drawnotify 0\ncl_showfps 0\n"
             "fps_max 60\nmat_vsync 0\ndeveloper 1\ncontimes 0\n"
             'alias x86b_poll "exec x86b/c1; wait 10; x86b_poll"\nx86b_poll\n')
-        env = os.environ.copy()
-        env.update(RTBR_STAGE=str(self.stage), X86B_RUNNER=str(self.snapshot / "x86bridge-run"),
-                   RTBR_TIMEOUT=str(self.timeout), RTBR_SOUND="1" if self.sound else "0")
+        # run_native.py would take the game lock itself; this session already holds it.
+        env = dict(os.environ, X86B_GAME_LOCK_HELD="1")
         env.setdefault("X86B_FRAME_STATS", "5")
         # Report every guest exception with its address and stack.
         env.setdefault("X86BP_TRACE_SEH", "1")
@@ -191,29 +178,21 @@ class Session:
         self.watchlog = self.out / f"{self.label}.front.log"
         self.watch = subprocess.Popen([str(FRONTWATCH), str(self.timeout + 60)], stdout=self.watchlog.open("wb"))
         self.started = time.monotonic()
-        if self.native:
-            # run_native.py would take the game lock itself; this session already holds it.
-            env["X86B_GAME_LOCK_HELD"] = "1"
-            # MAPTEST_LLDB=1 runs the game under lldb; MAPTEST_LLDB_CMDS (';;'-separated) run when it stops.
-            # MAPTEST_LLDB_PRE (';;'-separated) runs before the game starts (breakpoints).
-            debug = ["--lldb", *[x for c in os.environ.get("MAPTEST_LLDB_CMDS", "").split(";;") if c
-                                 for x in ("--lldb-cmd", c)],
-                     *[x for c in os.environ.get("MAPTEST_LLDB_PRE", "").split(";;") if c
-                       for x in ("--lldb-pre", c)]] if os.environ.get("MAPTEST_LLDB") == "1" else []
-            # MAPTEST_RUN_NATIVE_OPTS: more run_native.py options ("--muted-sound <lib> --vid").
-            extra = shlex.split(os.environ.get("MAPTEST_RUN_NATIVE_OPTS", ""))
-            command = [sys.executable, str(RUN_NATIVE), "--root", str(self.stage / "root"), "--game", "rtbr",
-                       "--timeout", str(self.timeout), *debug, *extra, "--", "-x86bridge_inprocess", "+exec",
-                       "x86b_drive", *self.args]
-        else:
-            command = [str(RUNNER_DIR / "run-rtbr.sh"), "+exec", "x86b_drive", *self.args]
+        # MAPTEST_LLDB=1 runs the game under lldb; MAPTEST_LLDB_CMDS (';;'-separated) run when it stops.
+        # MAPTEST_LLDB_PRE (';;'-separated) runs before the game starts (breakpoints).
+        debug = ["--lldb", *[x for c in os.environ.get("MAPTEST_LLDB_CMDS", "").split(";;") if c
+                             for x in ("--lldb-cmd", c)],
+                 *[x for c in os.environ.get("MAPTEST_LLDB_PRE", "").split(";;") if c
+                   for x in ("--lldb-pre", c)]] if os.environ.get("MAPTEST_LLDB") == "1" else []
+        # MAPTEST_RUN_NATIVE_OPTS: more run_native.py options ("--muted-sound <lib> --vid").
+        extra = shlex.split(os.environ.get("MAPTEST_RUN_NATIVE_OPTS", ""))
+        command = [sys.executable, str(RUN_NATIVE), "--root", str(self.stage / "root"), "--game", "rtbr",
+                   "--timeout", str(self.timeout), *debug, *extra, "--", "+exec", "x86b_drive", *self.args]
         self.proc = subprocess.Popen(command, env=env, stdout=self.runlog, stderr=subprocess.STDOUT,
                                      start_new_session=True)
 
     def game_pid(self):
-        """The engine process (run_native.py's child in native runs)."""
-        if not self.native:
-            return self.proc.pid
+        """The engine process (run_native.py's child)."""
         children = subprocess.run(["pgrep", "-P", str(self.proc.pid)], capture_output=True, text=True).stdout.split()
         return int(children[0]) if children else self.proc.pid
 

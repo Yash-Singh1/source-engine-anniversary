@@ -19,7 +19,6 @@ std::string binDirectory, executable, commandLine;
 std::filesystem::path currentDirectory;
 x86b_gptr peb, mainModule;
 bool inspectOnly;
-static std::filesystem::path guestBinDirectory;
 
 namespace {
 x86bp_config config{};
@@ -784,15 +783,10 @@ Module *acquire(std::string_view name) {
     } else if (!system && !sourceShim && !importerDirectories.empty() &&
                std::filesystem::is_regular_file(search(importerDirectories.back()), ec)) {
         m.path = search(importerDirectories.back());
-    } else if (!guestBinDirectory.empty()) {
-        m.path = search(guestBinDirectory);
-        if (!std::filesystem::is_regular_file(m.path, ec))
-            m.path = search(binDirectory);
     } else {
         m.path = search(binDirectory);
     }
-    const bool disk = !system && (!sourceShim || !guestBinDirectory.empty()) &&
-                      std::filesystem::is_regular_file(m.path, ec);
+    const bool disk = !system && !sourceShim && std::filesystem::is_regular_file(m.path, ec);
     if (!disk) {
         if (!system && !sourceShim &&
             (!config.has_module || !config.has_module(key.c_str(), config.user))) {
@@ -881,9 +875,6 @@ int x86bp_init(const x86bp_config *options) {
     config = *options;
     inspectOnly = config.inspect_only;
     binDirectory = std::filesystem::absolute(config.bin_directory).lexically_normal().string();
-    guestBinDirectory = config.guest_bin_directory
-        ? std::filesystem::absolute(config.guest_bin_directory).lexically_normal()
-        : std::filesystem::path{};
     currentDirectory = config.current_directory
         ? std::filesystem::absolute(config.current_directory).lexically_normal()
         : std::filesystem::path(binDirectory).parent_path();
@@ -969,43 +960,6 @@ void x86bp_shutdown(void) {
     flsSlots.fill({});
     peb = mainModule = 0;
     initialThread = nullptr;
-}
-
-x86b_gptr x86bp_load_executable(void) {
-    std::lock_guard lock(loaderLock);
-    message.clear();
-    auto *stub = peb ? find(mainModule) : nullptr;
-    if (!stub || !stub->builtin || modules.size() != 1) {
-        error("the executable must be loaded once, before any DLL");
-        return 0;
-    }
-    auto module = std::make_unique<Module>();
-    auto &m = *module;
-    m.executable = m.pinned = m.loading = true;
-    m.name = stub->name;
-    m.path = hostPath(executable);
-    if (!loadImage(m)) {
-        if (m.base) x86b_unmap(m.base, m.size);
-        return 0;
-    }
-    release(stub->ldr);
-    x86b_unmap(stub->base, stub->size);
-    modules.clear();
-    modules.push_back(std::move(module));
-    mainModule = m.base;
-    at<x86b_gptr>(peb, 8) = mainModule;
-    if (!createLdrEntry(m) || !bindImports(m) || !protectImage(m)) {
-        if (message.empty()) error(m.name + ": cannot prepare the executable");
-        return 0;
-    }
-    for (auto *thread : threads) {
-        if (installTls(*thread, m)) continue;
-        error(m.name + ": cannot allocate static TLS");
-        return 0;
-    }
-    m.attached = true;
-    m.loading = false;
-    return m.entry;
 }
 
 x86b_gptr x86bp_load(const char *path) {

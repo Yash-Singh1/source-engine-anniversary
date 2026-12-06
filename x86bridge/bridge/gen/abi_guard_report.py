@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-COVERAGE = HERE.parent / "bridge" / "generated" / "coverage.tsv"
+COVERAGE = HERE.parent / "generated" / "coverage.tsv"
 
 
 def read_tsv(path):

@@ -3,7 +3,7 @@
 // Anniversary headers. No game files needed.
 //
 //   bridge_sdk_tests <directory containing bt_sdk_guest.dll>
-#include "../../runner/quiet_crashes.h"
+#include "../../tests/quiet_crashes.h"
 #include "sdk_headers.h"
 #include "x86bridge_pe.h"
 #include "xb.h"

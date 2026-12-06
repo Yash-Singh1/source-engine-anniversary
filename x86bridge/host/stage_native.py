@@ -2,52 +2,131 @@
 """Game root for the native engine with x86bridge in process, for unattended tests.
 
     stage_native.py --install <waf install --destdir> --bridge <dir with libx86bridge_host.dylib>
-                    [--stage <dir>] [--mod <dir> | --no-mod] [--fresh]
+                    [--stage <dir>] [--mod <dir> | --no-mod] [--mod-name <name>] [--fresh]
 
-Content and the mod are staged as for x86bridge-run (../runner/stage.py): real
-directories with one link per Steam or mod file, so nothing the engine writes
-reaches those folders. The native launcher, engine and HL2 game libraries are
-linked from the install directory instead of the guest build.
+<stage>/root/{hl2,episodic,ep2,platform,hl2_complete,lostcoast} are real directories with one
+link per Steam file, and <stage>/root/<mod> a real directory whose large content is linked,
+so nothing the engine writes reaches the Steam or mod folders. Files the engine rewrites in
+place (cfg, sound caches, node graphs) are copied. Running the script again refreshes the
+links and keeps existing copies, so saves and configs survive; --fresh removes the root first.
+The launcher, engine and game libraries are linked from the install directory.
 
-hl2_complete (the game dir Steam starts: `-game hl2_complete`, HL2 with both episodes) is
-staged as well, without the player's config.cfg and without saves, so a run can use
-`run_native.py --game hl2_complete`.
+hl2_complete (`-game hl2_complete`, HL2 with both episodes, as Steam starts it) is staged
+without the player's config.cfg and saves.
 """
 import argparse
+import os
 import shutil
 import sys
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "runner"))
-import stage  # noqa: E402
-
+MODS = Path("/Volumes/Storage/sco/mods")
+CONTENT = ("hl2", "episodic", "ep2", "platform")
 GAME_BINS = ("hl2", "episodic", "ep2", "hl2_complete", "lostcoast")
-# Content of these game dirs beyond stage.CONTENT; their bin comes from the install.
+# Content of these game dirs beyond CONTENT; their bin comes from the install.
 EXTRA_CONTENT = ("hl2_complete", "lostcoast")
 # Never the player's own settings or saves.
 SKIPPED = {"bin", "save", "screenshots", "config.cfg", "videoconfig_mac.cfg"}
+# Engine-written files that live among the Steam content.
+COPY_SUFFIXES = {".cache", ".dt", ".cfg", ".vdf", ".db", ".lst"}
+# Mod directories whose own entries are linked one by one, so new files land in the stage.
+SHALLOW = ("bin", "resource", "scripts", "sound")
+ROOT_EXTRAS = ("mapbase",)
+SCRATCH = ("cfg", "custom", "save", "screenshots", "maps", "maps/graphs", "maps/soundcache")
+
+
+def link(target, name):
+    if name.is_symlink():
+        if os.readlink(name) == str(target):
+            return
+        name.unlink()
+    elif name.exists():
+        return  # A real file the engine or an earlier run owns.
+    name.symlink_to(target)
+
+
+def copy(source, destination):
+    if destination.is_symlink():
+        destination.unlink()
+    if not destination.exists():
+        shutil.copyfile(source, destination)
+
+
+def real_directory(path):
+    if path.is_symlink():
+        path.unlink()
+    path.mkdir(parents=True, exist_ok=True)
+
+
+def mirror(source, destination):
+    """Real directories, linked files. Engine-written files are copied; saves are never linked."""
+    real_directory(destination)
+    for entry in sorted(source.iterdir()):
+        target = destination / entry.name
+        if entry.is_dir() and entry.name.lower() == "save":
+            real_directory(target)
+        elif entry.is_dir():
+            mirror(entry, target)
+        elif entry.suffix.lower() in COPY_SUFFIXES or entry.parent.name.lower() == "cfg":
+            copy(entry, target)
+        else:
+            link(entry, target)
 
 
 def mirror_game(source, destination, top=True):
-    """stage.mirror for a whole game dir, minus SKIPPED."""
-    stage.real_directory(destination)
+    """mirror() for a whole game dir, minus SKIPPED."""
+    real_directory(destination)
     for entry in sorted(source.iterdir()):
         if entry.name in SKIPPED:
             continue
         target = destination / entry.name
         if entry.is_dir():
             mirror_game(entry, target, False)
-        elif (entry.suffix.lower() in stage.COPY_SUFFIXES or entry.parent.name.lower() == "cfg"
+        elif (entry.suffix.lower() in COPY_SUFFIXES or entry.parent.name.lower() == "cfg"
               or (entry.suffix.lower() == ".txt" and top and entry.stat().st_size < 65536)):
             # Small top-level text files (gamestate.txt, stats.txt) are rewritten in place.
-            stage.copy(entry, target)
+            copy(entry, target)
         else:
-            stage.link(entry, target)
+            link(entry, target)
+
+
+def stage_mod(source, destination):
+    real_directory(destination)
+    for name in SCRATCH:
+        real_directory(destination / name)
+    for entry in sorted(source.iterdir()):
+        target = destination / entry.name
+        if entry.name == "cfg":
+            for file in sorted(entry.rglob("*")):
+                if file.is_dir():
+                    real_directory(target / file.relative_to(entry))
+                else:
+                    copy(file, target / file.relative_to(entry))
+        elif entry.name == "maps":
+            for item in sorted(entry.iterdir()):
+                if item.name == "graphs":
+                    for graph in item.iterdir():
+                        copy(graph, target / "graphs" / graph.name)
+                else:
+                    link(item, target / item.name)
+        elif entry.name == "mapbase":
+            # The engine writes sound caches beside the Mapbase VPKs.
+            mirror(entry, target)
+        elif entry.name in ("save", "custom", "screenshots"):
+            for item in sorted(entry.iterdir()):
+                link(item, target / item.name)
+        elif entry.is_dir() and entry.name in SHALLOW:
+            real_directory(target)
+            for item in sorted(entry.iterdir()):
+                link(item, target / item.name)
+        elif entry.is_file() and (entry.suffix.lower() in COPY_SUFFIXES and entry.suffix.lower() != ".txt"):
+            copy(entry, target)
+        else:
+            link(entry, target)
 
 
 def link_files(source, destination):
-    stage.real_directory(destination)
+    real_directory(destination)
     for name in destination.iterdir():
         if name.is_symlink() and not (source / name.name).exists():
             name.unlink()  # a Steam library this build replaces
@@ -64,21 +143,41 @@ def main():
     parser.add_argument("--stage", type=Path, default=Path("/Volumes/Storage/sco/scratch-native-abi/stage"))
     parser.add_argument("--install", type=Path, required=True)
     parser.add_argument("--bridge", type=Path, required=True)
-    parser.add_argument("--fresh", action="store_true")
+    mod_options = parser.add_mutually_exclusive_group()
+    mod_options.add_argument("--mod", type=Path, default=MODS / "rtbr/RaisingTheBarRedux_Release")
+    mod_options.add_argument("--no-mod", action="store_true", help="stage only the base game")
+    parser.add_argument("--mod-name", default="rtbr", help="directory name of the staged mod")
     parser.add_argument("--steam", type=Path,
                         default=Path("/Volumes/Expansion/SteamLibrary/steamapps/common/Half-Life 2"))
-    args, rest = parser.parse_known_args()
-    sys.argv = ([sys.argv[0], "--stage", str(args.stage), "--steam", str(args.steam)]
-                + (["--fresh"] if args.fresh else []) + rest)
-    stage.main()
-    root = args.stage.resolve() / "root"
+    parser.add_argument("--fresh", action="store_true", help="remove the staged root first")
+    args = parser.parse_args()
+    mod = None if args.no_mod else args.mod.resolve()
+    steam = args.steam.resolve()
+    stage = args.stage.resolve()
+    for protected in ((mod, steam) if mod else (steam,)):
+        if stage == protected or protected in stage.parents or stage in protected.parents:
+            parser.error(f"the stage must be separate from {protected}")
+    for required in [steam / "hl2/hl2_misc_dir.vpk", *([mod / "gameinfo.txt"] if mod else [])]:
+        if not required.is_file():
+            parser.error(f"missing {required}")
+    root = stage / "root"
+    if args.fresh and root.exists():
+        shutil.rmtree(root)  # Removes links themselves; it never follows them.
+    root.mkdir(parents=True, exist_ok=True)
+    for name in CONTENT:
+        mirror(steam / name, root / name)
     for game in EXTRA_CONTENT:
-        if (args.steam / game / "gameinfo.txt").is_file():
-            mirror_game(args.steam.resolve() / game, root / game)
+        if (steam / game / "gameinfo.txt").is_file():
+            mirror_game(steam / game, root / game)
+    if mod:
+        stage_mod(mod, root / args.mod_name)
+        # A standalone Steam mod (Entropy : Zero 2) ships Mapbase beside its game dir, and its
+        # gameinfo mounts it through |all_source_engine_paths|: staged at the root like content.
+        for name in ROOT_EXTRAS:
+            if (mod.parent / name).is_dir() and (mod.parent / "hl2.exe").is_file():
+                mirror(mod.parent / name, root / name)
+
     install = args.install.resolve()
-    for name in ("hl2.exe", "bin"):
-        if (root / name).is_symlink():
-            (root / name).unlink()
     # tier0 loads the host library from its own real directory, and the host library the
     # adapters from its own: copies in the install's bin, so @loader_path finds tier0.
     for name in ("libx86bridge_host.dylib", "libx86bridge_abi.dylib"):
@@ -115,7 +214,7 @@ def main():
             (root / name).symlink_to(install / name)
     for game in GAME_BINS:
         if (install / game / "bin").is_dir():
-            stage.real_directory(root / game)
+            real_directory(root / game)
             link_files(install / game / "bin", root / game / "bin")
     print(root)
 

@@ -2,7 +2,7 @@
 // bt_guest.cpp) through the PE loader and exercises both directions. No game files needed.
 //
 //   bridge_tests <directory containing bt_guest.dll>
-#include "../../runner/quiet_crashes.h"
+#include "../../tests/quiet_crashes.h"
 #include "bridgetest.h"
 #include "x86bridge_pe.h"
 #include "xb.h"

@@ -1,1 +1,0 @@
-PE load: g1-tier0.dll: missing kernel32.dll!AllocConsole

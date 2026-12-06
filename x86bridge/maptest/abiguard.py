@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """RTBR on the native-ABI path under the ABI guard (X86B_ABI_GUARD, ../../docs/abi-guard.md).
 
-    MAPTEST_NATIVE=1 abiguard.py [scenario ...] [--out DIR] [--mute LIB] [--user-cfg CFG]
+    abiguard.py [scenario ...] [--out DIR] [--mute LIB] [--user-cfg CFG]
 
 Runs each scenario in its own process with the sound system on but muted (run_native.py
 --muted-sound, snd_mute_losefocus 0), the user's config.cfg and the guard writing
 coverage-<pid>.tsv / hits-<pid>.tsv under <out>/guard. Afterwards
-../abi_guard_report.py <out>/guard summarizes them.
+../bridge/gen/abi_guard_report.py <out>/guard summarizes them.
 
 Scenarios: startup (startup videos, menu dialogs, achievements, options), options (video
 options applied in a map), saves (save, quick, autosave and loads), fresh (loads of those
@@ -25,7 +25,6 @@ import time
 import traceback
 from pathlib import Path
 
-os.environ.setdefault("MAPTEST_NATIVE", "1")
 os.environ.setdefault("MAPTEST_WAIT_OTHERS", "1800")
 
 import bsp  # noqa: E402
@@ -34,7 +33,7 @@ import session  # noqa: E402
 from session import Session, GameDied, GameHung  # noqa: E402
 from tour import note, public, wait_save  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 MUTE = ROOT / "build/host/libx86bridge_mute.dylib"
 USER_CFG = Path("/Volumes/Storage/sco/scratch-native-abi/user-cfg-2026-12-01/config.cfg")
 OUT = Path("/Volumes/Storage/sco/scratch-native-abi/abiguard/campaign")
@@ -386,7 +385,7 @@ def main():
         g = None
         try:
             # The user's settings (config.cfg and videoconfig_mac.cfg beside it), before the game reads them.
-            cfgdir = session.NATIVE_STAGE / "root/rtbr/cfg"
+            cfgdir = session.STAGE / "root/rtbr/cfg"
             for f in (args.user_cfg, args.user_cfg.with_name("videoconfig_mac.cfg")):
                 if f.is_file() and cfgdir.is_dir() and not cfgdir.is_symlink():
                     shutil.copyfile(f, cfgdir / f.name)

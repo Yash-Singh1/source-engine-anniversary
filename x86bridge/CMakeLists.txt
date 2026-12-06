@@ -72,22 +72,11 @@ ExternalProject_Add(x86b_fex
 add_subdirectory(core)
 add_subdirectory(pe)
 add_subdirectory(host)
-add_subdirectory(platform)
-add_subdirectory(runner)
-set(X86B_NATIVE_SOURCE_BUILD "" CACHE PATH "Native arm64 Source build for the optional host togl renderer")
-if(X86B_NATIVE_SOURCE_BUILD)
-  add_subdirectory(togl)
-endif()
 
 option(X86B_BUILD_TESTS "Build standalone i386 guest and host tests" ON)
 if(X86B_BUILD_TESTS)
   enable_testing()
   add_subdirectory(tests)
-  find_package(Python3 COMPONENTS Interpreter)
-  if(Python3_FOUND)
-    add_test(NAME runner_stage COMMAND Python3::Interpreter
-             "${CMAKE_CURRENT_SOURCE_DIR}/runner/test_stage.py" "$<TARGET_FILE:x86bridge-run>")
-  endif()
 endif()
 
 # Source interface adapters (generated) and their runtime; after tests/ for the guest toolchain.

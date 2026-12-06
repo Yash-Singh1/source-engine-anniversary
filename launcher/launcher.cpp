@@ -57,7 +57,7 @@
 #include "reslistgenerator.h"
 #include "tier1/fmtstr.h"
 #include "sourcevr/isourcevirtualreality.h"
-#include "x86bridge_handoff.h"
+#include "gamelink.h"
 
 #define VERSION_SAFE_STEAM_API_INTERFACES
 #include "steam/steam_api.h"
@@ -1032,14 +1032,10 @@ void ReleaseSourceMutex()
 #endif
 }
 
-// Remove all but the last -game parameter.
-// This is for mods based off something other than Half-Life 2 (like HL2MP mods).
-// The Steam UI does 'steam -applaunch 320 -game c:\steam\steamapps\sourcemods\modname', but applaunch inserts
-// its own -game parameter, which would supercede the one we really want if we didn't intercede here.
 //-----------------------------------------------------------------------------
 // Purpose: Replaces every -game with one -game pszGame. Rebuilds the command line
 //			from the parsed parameters: RemoveParm edits the text and cuts a value
-//			at its first '-', so a path such as /a/b-c/d left "-c/d" behind.
+//			at its first '-', which breaks a path such as /a/b-c/d.
 //-----------------------------------------------------------------------------
 void SetGameParameter( const char *pszGame )
 {
@@ -1061,6 +1057,10 @@ void SetGameParameter( const char *pszGame )
 	args.PurgeAndDeleteElementsArray();
 }
 
+// Remove all but the last -game parameter.
+// This is for mods based off something other than Half-Life 2 (like HL2MP mods).
+// The Steam UI does 'steam -applaunch 320 -game c:\steam\steamapps\sourcemods\modname', but applaunch inserts
+// its own -game parameter, which would supercede the one we really want if we didn't intercede here.
 void RemoveSpuriousGameParameters()
 {
 	// Find the last -game parameter.
@@ -1405,15 +1405,9 @@ DLL_EXPORT int LauncherMain( int argc, char **argv )
 
 #if defined( OSX ) && defined( __aarch64__ )
 	// A sourcemods entry can stand in for a game Steam cannot start on macOS.
-	int nLinkResult = X86Bridge_FollowGameLink();
+	int nLinkResult = FollowGameLink();
 	if ( nLinkResult >= 0 )
 		return nLinkResult;
-	Plat_SetCommandLine( CommandLine()->GetCmdLine() );
-
-	// Mods that ship only 32-bit Windows game libraries run under x86bridge.
-	int nBridgeResult = X86Bridge_Handoff( argc, argv );
-	if ( nBridgeResult >= 0 )
-		return nBridgeResult;
 	Plat_SetCommandLine( CommandLine()->GetCmdLine() );
 #endif
 

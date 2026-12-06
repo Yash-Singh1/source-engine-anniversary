@@ -1277,9 +1277,8 @@ void CSDLMgr::OnFrameRendered()
 }
 
 #if defined( DX_TO_GL_ABSTRACTION )
-// With X86B_FRAME_STATS=<seconds>, report the frame times between buffer swaps in the
-// format of x86bridge-run (x86bridge/platform/sdl.cpp), so both paths measure alike. With
-// a bridged mod, also the bridge's crossings per frame.
+// With X86B_FRAME_STATS=<seconds>, report the frame times between buffer swaps and, with a
+// bridged mod, the bridge's crossings per frame.
 static void ReportFrameStats( double flSwapMs )
 {
 #ifndef _WIN32

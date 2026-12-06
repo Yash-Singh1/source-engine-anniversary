@@ -92,7 +92,6 @@ extern "C" int x86b_set_crash_log_for(const char *game) {
     return 0;
 }
 
-extern "C" const char *x86b_crash_log_path(void) { return have_path.load() ? log_path : nullptr; }
 
 // Async-signal-safe: open, write and the process arguments only.
 extern "C" void x86b_crash_report(void) {

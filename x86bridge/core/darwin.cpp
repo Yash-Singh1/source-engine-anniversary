@@ -171,23 +171,6 @@ void DarwinSignals::run(x86b_thread &thread, FEXCore::Context::Context &fex) {
     if (thread.guest_fpcr != fpcr) write_fpcr(fpcr);
 }
 
-void profile_sample(void *context, ProfileSample &sample) {
-    const auto pc = static_cast<ucontext_t *>(context)->uc_mcontext->__ss.__pc;
-    sample.kind = 2;
-    sample.address = pc;
-    auto *thread = running;
-    if (!thread || !signal_owner) {
-        return;
-    }
-    const auto &config = signal_owner->GetConfig();
-    if (thread->fex->IsAddressInCodeBuffer(thread->state, pc)) {
-        sample.kind = 0;
-        sample.address = thread->fex->RestoreRIPFromHostPC(thread->state, pc);
-    } else if (pc >= config.DispatcherBegin && pc < config.DispatcherEnd) {
-        sample.kind = 1;
-    }
-}
-
 void DarwinSignals::handle(int signal, siginfo_t *info, void *context) {
     auto *self = signal_owner;
     auto *thread = running;

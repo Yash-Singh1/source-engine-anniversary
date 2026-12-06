@@ -57,16 +57,6 @@ FEXCore::HostFeatures host_features();
 // Frame-pointer chain and likely return addresses on a guest thread's stack (fault reports).
 void log_guest_stack(x86b_thread *thread);
 
-// A sample of the interrupted thread, taken in a signal handler.
-struct ProfileSample {
-    uint32_t milliseconds;
-    uint8_t kind; // 0 translated guest code, 1 JIT dispatcher, 2 host code
-    uint8_t main;
-    uint32_t thread;
-    uint64_t address;
-};
-void profile_sample(void *ucontext, ProfileSample &sample);
-
 } // namespace x86b
 
 struct x86b_thread {
@@ -76,7 +66,6 @@ struct x86b_thread {
     void *user{};
     x86b_thread_hook hook{};
     unsigned call_depth{};
-    uint64_t host_calls{};
     std::array<x86b::StubCacheEntry, 512> stub_cache{};
     void *callret_mapping{};
     void *signal_stack{};

@@ -1,4 +1,4 @@
-#include "../runner/quiet_crashes.h"
+#include "quiet_crashes.h"
 #include "x86bridge_pe.h"
 
 #include <array>

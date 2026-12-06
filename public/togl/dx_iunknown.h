@@ -13,20 +13,9 @@
 #define	IUNKNOWN_ALLOC_SPEW 0
 #define	IUNKNOWN_ALLOC_SPEW_MARK_ALL 0
 
-#if defined( X86BRIDGE_GUEST ) && defined( DX_TO_GL_ABSTRACTION )
-struct IUnknown;
-TOGL_INTERFACE void X86BridgeToGLAddRef( IUnknown *, int );
-TOGL_INTERFACE ULONG X86BridgeToGLRelease( IUnknown *, int );
-#endif
-
 struct IUnknown
 {
 	int	m_refcount[2];
-
-#if defined( X86BRIDGE_GUEST ) && defined( DX_TO_GL_ABSTRACTION )
-	// The native bridge owns the reference counts for these objects.
-	bool IsNativeProxy() const { return m_refcount[1] == (-2147483647 - 1); }
-#endif
 		
 	IUnknown( void )
 	{
@@ -53,13 +42,6 @@ struct IUnknown
 		
 	void	AddRef( int which=0, char *comment = NULL )
 	{
-#if defined( X86BRIDGE_GUEST ) && defined( DX_TO_GL_ABSTRACTION )
-		if ( IsNativeProxy() )
-		{
-			X86BridgeToGLAddRef( this, which );
-			return;
-		}
-#endif
 		Assert( which >= 0 );
 		Assert( which < 2 );
 		m_refcount[which]++;
@@ -78,10 +60,6 @@ struct IUnknown
 		
 	ULONG __stdcall	Release( int which=0, char *comment = NULL )
 	{
-#if defined( X86BRIDGE_GUEST ) && defined( DX_TO_GL_ABSTRACTION )
-		if ( IsNativeProxy() )
-			return X86BridgeToGLRelease( this, which );
-#endif
 		Assert( which >= 0 );
 		Assert( which < 2 );
 			

@@ -82,9 +82,6 @@ typedef uint32_t (*x86b_host_fn)(x86b_thread *t, void *ctx);
 x86b_gptr x86b_make_host_stub(x86b_host_fn fn, void *ctx, const char *debug_name);
 uint32_t  x86b_arg(x86b_thread *t, uint32_t index);
 
-// Number of guest-to-host stubs entered by this thread.
-uint64_t x86b_host_calls(const x86b_thread *thread);
-
 // ---- diagnostics -------------------------------------------------------------------------
 typedef void (*x86b_log_fn)(const char *msg);
 void x86b_set_log(x86b_log_fn fn);
@@ -103,17 +100,10 @@ int  x86b_symbolize(x86b_gptr addr, char *out, size_t outlen);
 // is also written there. Starting a report and writing to it are async-signal-safe.
 void x86b_set_crash_log(const char *path);
 int  x86b_set_crash_log_for(const char *game);
-const char *x86b_crash_log_path(void);
 void x86b_crash_report(void);
 int  x86b_crash_log_fd(void);                            // -1 until a report starts
 void x86b_crash_log_text(const char *text, size_t size);
 void x86b_crash_log_line(const char *line);              // as "x86bridge: <line>\n"
-
-// Sample every running thread each millisecond: the guest instruction for translated
-// code, the host address otherwise. x86b_profile_write() appends one line per sample,
-// "<ms> <main|thread id> <guest|jit|host> <address> <symbol>".
-int  x86b_profile_start(const char *path);
-void x86b_profile_write(void);
 
 // Optional PE integration. Stack limits are guest addresses, with high exclusive.
 // PE can omit these entry points when using a core without exception dispatch.

@@ -1,4 +1,3 @@
 build/
 build-*/
-proto-guest/out/
 __pycache__/

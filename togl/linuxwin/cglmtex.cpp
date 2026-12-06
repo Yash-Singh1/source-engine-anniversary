@@ -26,25 +26,6 @@
 //
 //===============================================================================
 
-#include <stdlib.h>
-#if defined( X86BRIDGE_NATIVE_TOGL )
-#include "x86bridge.h"
-static void *AllocTextureBacking( size_t bytes )
-{
-	const x86b_gptr address = x86b_map( 0, bytes, X86B_PROT_R | X86B_PROT_W );
-	if ( !address )
-		abort();
-	return x86b_host( address );
-}
-static void FreeTextureBacking( void *address, size_t bytes )
-{
-	x86b_unmap( x86b_guest( address ), bytes );
-}
-#else
-static void *AllocTextureBacking( size_t bytes ) { return malloc( bytes ); }
-static void FreeTextureBacking( void *address, size_t ) { free( address ); }
-#endif
-
 #include "togl/rendermechanism.h"
 
 #include "tier0/icommandline.h"
@@ -742,7 +723,7 @@ ConVar gl_minimize_tex_log ( "gl_minimize_tex_log", "0" );	// if 1, printf the n
 void CGLMTex::AllocBacking()
 {
 	ReleaseBacking();
-	m_backing = (char *)AllocTextureBacking( m_layout->m_storageTotalSize );
+	m_backing = (char *)malloc( m_layout->m_storageTotalSize );
 	memset( m_backing, 0, m_layout->m_storageTotalSize );
 }
 
@@ -750,7 +731,7 @@ void CGLMTex::ReleaseBacking()
 {
 	if ( m_backing )
 	{
-		FreeTextureBacking( m_backing, m_layout->m_storageTotalSize );
+		free( m_backing );
 		m_backing = NULL;
 	}
 }
@@ -901,7 +882,7 @@ CGLMTex::CGLMTex( GLMContext *ctx, GLMTexLayout *layout, uint levels, const char
 #if !defined( OSX )
 		AllocBacking();
 #else
-		m_backing = (char *)AllocTextureBacking( m_layout->m_storageTotalSize );
+		m_backing = (char *)malloc( m_layout->m_storageTotalSize );
 		memset( m_backing, 0, m_layout->m_storageTotalSize );
 #endif
 		
@@ -1111,15 +1092,15 @@ CGLMTex::~CGLMTex( )
 		m_texName = 0;
 	}
 		
-	if (m_backing)
-	{
-		FreeTextureBacking( m_backing, m_layout->m_storageTotalSize );
-		m_backing = NULL;
-	}
-
-	// The guest window allocation needs the layout size at release.
+	// release our usage of the layout
 	m_ctx->m_texLayoutTable->DelLayoutRef( m_layout );
 	m_layout = NULL;
+	
+	if (m_backing)
+	{
+		free( m_backing );
+		m_backing = NULL;
+	}
 	
 	if (m_debugLabel)
 	{
@@ -1632,8 +1613,6 @@ void CGLMTex::Lock( GLMTexLockParams *params, char** addressOut, int* yStrideOut
 	{
 #if !defined( OSX )
 		AllocBacking();
-#elif defined( X86BRIDGE_NATIVE_TOGL )
-		m_backing = (char *)AllocTextureBacking( m_layout->m_storageTotalSize );
 #else
 		if ( gl_pow2_tempmem.GetBool() )
 		{
@@ -1874,7 +1853,7 @@ void CGLMTex::Unlock( GLMTexLockParams *params )
 		// would not save any more memory.
 		if ( !m_texClientStorage && ( m_texGLTarget == GL_TEXTURE_2D ) )
 		{
-			FreeTextureBacking( m_backing, m_layout->m_storageTotalSize );
+			free(m_backing);
 			m_backing = NULL;
 		}
 #endif
