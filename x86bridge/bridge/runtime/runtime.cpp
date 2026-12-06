@@ -15,6 +15,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string>
+#include <strings.h>
 #include <execinfo.h>
 #include <unordered_map>
 #include <unordered_set>
@@ -501,6 +502,52 @@ static const IfaceInfo *most_derived(x86b_gptr guest, const IfaceInfo *iface, ui
     return best;
 }
 
+extern thread_local const char *t_crossing;
+
+static const IfaceInfo *iface_named(const char *name) {
+    for (size_t i = 0; i < g_all_iface_count; ++i)
+        if (strcmp(g_all_ifaces[i]->name, name) == 0) return g_all_ifaces[i];
+    return nullptr;
+}
+
+static const IfaceInfo *handle_entity_iface() {
+    static const IfaceInfo *const info = iface_named("IHandleEntity");
+    return info;
+}
+
+// The entity interface for a guest IHandleEntity whose RTTI names none (no RTTI, or a class the
+// bridge has no derived adapter for): IServerEntity when its vftable is in server.dll,
+// IClientEntity when it is in client.dll. Anything else gets no proxy (logged once per vftable).
+static const IfaceInfo *handle_entity_by_module(x86b_gptr guest, uint32_t vptr, uint32_t *offset) {
+    static const IfaceInfo *const server = iface_named("IServerEntity");
+    static const IfaceInfo *const client = iface_named("IClientEntity");
+    char where[128] = "";
+    const bool named = x86b_symbolize(vptr, where, sizeof(where));
+    const IfaceInfo *pick = nullptr;
+    if (named && !strncasecmp(where, "server.dll+", 11)) pick = server;
+    else if (named && !strncasecmp(where, "client.dll+", 11)) pick = client;
+    const auto &bases = guest_rtti_bases(guest);
+    if (pick && bases.empty()) {
+        for (uint32_t b = 0; b < pick->nbases; ++b) {
+            if (pick->bases[b].iface != handle_entity_iface()) continue;
+            *offset = pick->bases[b].guest_offset;
+            static std::atomic<int> told{0};
+            if (told.fetch_add(1) < 8)
+                log("guest IHandleEntity 0x%08x (vftable %s, no RTTI) taken as %s", guest, where, pick->name);
+            return pick;
+        }
+    }
+    static std::mutex lock;
+    static std::unordered_set<uint32_t> told;
+    std::lock_guard guard(lock);
+    if (told.insert(vptr).second)
+        log("no host proxy for guest IHandleEntity 0x%08x: vftable %s, RTTI %s names no bridged entity "
+            "interface (engine code would call past IHandleEntity's 4 slots); in or after %s",
+            guest, named ? where : "outside any module", bases.empty() ? "none" : bases[0].c_str(),
+            t_crossing ? t_crossing : "-");
+    return nullptr;
+}
+
 // Native slot caches of host proxies (tier0 hostslot shadows) are told when one of their
 // proxies leaves the registry, before it can be freed.
 static std::atomic<void (*)()> g_slot_retire_hook{nullptr};
@@ -644,9 +691,16 @@ void *host_of(x86b_gptr guest, const IfaceInfo *iface) {
         if (g_abi_guard) guard::nonobject(guest, iface, false);
         return nullptr;
     }
+    const bool handle_entity = g_all_ifaces && handle_entity_iface() == iface;
     if (g_all_ifaces) {
         uint32_t offset = 0;
-        if (const IfaceInfo *derived = most_derived(guest, iface, &offset)) {
+        const IfaceInfo *derived = most_derived(guest, iface, &offset);
+        // An IHandleEntity whose RTTI names no bridged derived interface: engine code downcasts
+        // every IHandleEntity to IServerUnknown or IClientUnknown and calls past the 4
+        // IHandleEntity slots, so a proxy of IHandleEntity alone would send those calls through
+        // the end of its vtable. The module its vftable is in says which kind of entity it is.
+        if (!derived && handle_entity) derived = handle_entity_by_module(guest, vptr, &offset);
+        if (derived) {
             void *hd = host_of(guest - offset, derived);
             if (void *h = find_live_host(guest, iface)) return h;
             // The derived proxy exists but has no entry for this base (another proxy held the key
@@ -671,6 +725,7 @@ void *host_of(x86b_gptr guest, const IfaceInfo *iface) {
             }
         }
     }
+    if (handle_entity) return nullptr; // handle_entity_by_module logged why
     if (!iface->make_host) {
         // A guest proxy passed back as a base type it was not registered under.
         log("no host adapter for guest %s 0x%08x", iface->name, guest);
