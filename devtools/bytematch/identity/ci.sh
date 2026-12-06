@@ -31,7 +31,7 @@ JOBS_FLAG=${WAF_JOBS:+-j$WAF_JOBS}
 python3 waf build $JOBS_FLAG
 python3 waf retail_linkdb
 SERVER_MODULES=tier0,tier1,mathlib,tier2,tier3,vstdlib,bitmap,vtf,choreoobjects,dmxloader,particles,vgui2/vgui_controls,vgui2/matsys_controls
-for g in lostcoast episodic; do
+for g in lostcoast episodic hl2; do
 	GOUT="${OUT}-${g}"
 	GLOCK="${WAFLOCK:-.lock-waf_darwin_build}-${g}"
 	if [ ! -f "$GOUT/c4che/_cache.py" ]; then

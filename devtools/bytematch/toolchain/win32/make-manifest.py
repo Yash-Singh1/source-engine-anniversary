@@ -53,7 +53,8 @@ DEFAULT_MODULES = {
 # theirs by game conditional; vgui2's project is called vgui_dll).
 VPC_FILES = {
     "vgui2": "vgui2/src/vgui_dll.vpc",
-    # retail hl2 is the episodic build (same objects and code; --retail-osx32 builds it so too)
+    # retail hl2 is the episodic build (same objects; its client is a June 2025 rebuild, see
+    # RETAIL_REVISIONS; --retail-osx32 builds it so too)
     "client_hl2": "game/client/client_episodic.vpc",
     "server_hl2": "game/server/server_episodic.vpc",
     "client_episodic": "game/client/client_episodic.vpc",
@@ -122,6 +123,14 @@ FORK_DEFINES = {"ivp_physics": ["finite=_finite"] + _IVP_PIII, "ivp_compactbuild
                 "engine": ["HAVE_JPEG", "HAVE_PNG"], "client_hl2": ["HAVE_JPEG", "HAVE_PNG"],
                 "client_episodic": ["HAVE_JPEG", "HAVE_PNG"], "GameUI": ["HAVE_JPEG", "HAVE_PNG"],
                 "vgui_surfacelib": ["HAVE_FC=1"], "vguimatsurface": ["HAVE_FC=1"]}
+
+# Retail hl2's client.dll is a June 2025 rebuild of the episodic code: it compiles with
+# HL2_JUN2025 and links its own build of particles.lib (the --retail-osx32 hl2 client too).
+RETAIL_REVISIONS = {"client_hl2": ["HL2_JUN2025"]}
+# module -> {library project: the variant project it links instead}
+LIB_VARIANTS = {"client_hl2": {"particles": "particles_jun2025"}}
+# variant project -> (the library project it builds, its extra defines)
+VARIANT_PROJECTS = {"particles_jun2025": ("particles", ["HL2_JUN2025"])}
 
 # Static-library projects whose outputs other projects name in $Lib.
 LIB_PROJECTS = ["jpeglib", "tier1", "tier2", "tier3", "mathlib", "bitmap", "vtf", "appframework", "dmxloader",
@@ -274,7 +283,7 @@ class Module:
             d.append("_MBCS")
         elif "unicode" in cs:
             d += ["_UNICODE", "UNICODE"]
-        return dedupe(d + FORK_DEFINES.get(self.name, []))
+        return dedupe(d + FORK_DEFINES.get(self.name, []) + RETAIL_REVISIONS.get(self.name, []))
 
     def includes(self, f=None):
         out = []
@@ -436,7 +445,7 @@ class Module:
             stem = LIB_ALIASES.get(stem.lower(), stem)
             hit = next((p for p in LIB_PROJECTS if p.lower() == stem.lower()), None)
             if rel.startswith("lib/") and hit:
-                out.append({"project": hit, "path": rel})
+                out.append({"project": LIB_VARIANTS.get(self.name, {}).get(hit, hit), "path": rel})
             elif rel.startswith("lib/public/") and stem.lower() in (n.lower() for n in DEFAULT_MODULES):
                 out.append({"project": stem.lower(), "path": rel, "implib": True})
             else:
@@ -500,7 +509,13 @@ def main():
         name = todo.pop(0)
         if name in mods:
             continue
-        if name in TREE_VPC_FILES:
+        if name in VARIANT_PROJECTS:
+            base, defs = VARIANT_PROJECTS[name]
+            mod = Module(base, projects[base.lower()], a.hl2src).manifest()
+            mod["variant_of"] = base
+            for ent in [mod] + [s for s in mod["sources"] if s.get("defines")]:
+                ent["defines"] = dedupe(ent["defines"] + defs)
+        elif name in TREE_VPC_FILES:
             mod = Module(name, TREE_VPC_FILES[name], REPO, None,
                          {os.path.join(REPO, "vpc_scripts"): os.path.join(a.hl2src, "vpc_scripts")}).manifest()
         else:

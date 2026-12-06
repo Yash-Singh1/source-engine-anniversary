@@ -6191,7 +6191,8 @@
     "_USING_V110_SDK71_",
     "_MBCS",
     "HAVE_JPEG",
-    "HAVE_PNG"
+    "HAVE_PNG",
+    "HL2_JUN2025"
    ],
    "includes": [
     "game/client/hl2",
@@ -8809,7 +8810,7 @@
      "path": "lib/public/matsys_controls.lib"
     },
     {
-     "project": "particles",
+     "project": "particles_jun2025",
      "path": "lib/public/particles.lib"
     },
     {
@@ -21397,6 +21398,118 @@
    ],
    "libs": [],
    "file_libs": []
+  },
+  "particles_jun2025": {
+   "vpc": "particles/particles.vpc",
+   "type": "lib",
+   "output": "particles",
+   "retail": null,
+   "project_dir": "particles",
+   "defines": [
+    "VPC",
+    "WIN32",
+    "_WIN32",
+    "NDEBUG",
+    "_LIB",
+    "_CRT_SECURE_NO_DEPRECATE",
+    "_CRT_NONSTDC_NO_DEPRECATE",
+    "_ALLOW_RUNTIME_LIBRARY_MISMATCH",
+    "_ALLOW_ITERATOR_DEBUG_LEVEL_MISMATCH",
+    "_ALLOW_MSC_VER_MISMATCH",
+    "COMPILER_MSVC32",
+    "COMPILER_MSVC",
+    "_DLL_EXT=.dll",
+    "LIBNAME=particles",
+    "BINK_VIDEO",
+    "AVI_VIDEO",
+    "WMV_VIDEO",
+    "DEV_BUILD",
+    "FRAME_POINTER_OMISSION_DISABLED",
+    "_USING_V110_SDK71_",
+    "_MBCS",
+    "HL2_JUN2025"
+   ],
+   "includes": [
+    "common",
+    "public",
+    "public/tier0",
+    "public/tier1"
+   ],
+   "cl": [
+    "/O2",
+    "/Ob2",
+    "/Oi",
+    "/Ot",
+    "/GF",
+    "/MT",
+    "/Gy",
+    "/arch:SSE",
+    "/fp:fast",
+    "/Zc:forScope",
+    "/GR",
+    "/Gd",
+    "/TP",
+    "/FC",
+    "/Z7",
+    "/W4",
+    "/Zc:wchar_t",
+    "/GS-",
+    "/wd4316",
+    "/Zo",
+    "/Oy-",
+    "/Gw",
+    "/Zc:inline"
+   ],
+   "pch_header": null,
+   "sources": [
+    {
+     "path": "particles/addbuiltin_ops.cpp",
+     "lang": "c++"
+    },
+    {
+     "path": "particles/builtin_constraints.cpp",
+     "lang": "c++"
+    },
+    {
+     "path": "particles/builtin_initializers.cpp",
+     "lang": "c++"
+    },
+    {
+     "path": "particles/builtin_particle_emitters.cpp",
+     "lang": "c++"
+    },
+    {
+     "path": "particles/builtin_particle_forces.cpp",
+     "lang": "c++"
+    },
+    {
+     "path": "particles/builtin_particle_ops.cpp",
+     "lang": "c++"
+    },
+    {
+     "path": "particles/builtin_particle_render_ops.cpp",
+     "lang": "c++"
+    },
+    {
+     "path": "common/debug_lib_check.cpp",
+     "lang": "c++"
+    },
+    {
+     "path": "particles/particle_sort.cpp",
+     "lang": "c++"
+    },
+    {
+     "path": "particles/particles.cpp",
+     "lang": "c++"
+    },
+    {
+     "path": "particles/psheet.cpp",
+     "lang": "c++"
+    }
+   ],
+   "libs": [],
+   "file_libs": [],
+   "variant_of": "particles"
   },
   "particles": {
    "vpc": "particles/particles.vpc",

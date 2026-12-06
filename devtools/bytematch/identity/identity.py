@@ -70,8 +70,9 @@ PREPROCESSOR_ONLY = ('-I', '-D', '-U', '-isystem', '-iquote', '-include', '-imac
 DEP_FLAGS = ('-MMD', '-MD', '-MP')
 LANG_EXT = {'c': '.i', 'c++': '.ii', 'objective-c++': '.mii', 'objective-c': '.mi'}
 # Per-module archive variants (retail_stlib_variant: sourcevr's 10.5 libtier1_105.a,
-# lostcoast's libtier1_lc.a) that retail links under the plain name (build/Release/libtier1.a).
-ARCHIVE_VARIANT = r'(_105|_lc)\.a$'
+# lostcoast's libtier1_lc.a, hl2's libparticles_jun2025.a) that retail links under the plain
+# name (build/Release/libtier1.a).
+ARCHIVE_VARIANT = r'(_105|_lc|_jun2025)\.a$'
 LINE_MARKER = re.compile(rb'^(# \d+ ")([^"\n]*)(")', re.M)
 # Archives Valve took prebuilt from another build tree, which we compile from source (the
 # manifest has no source for their members, so they are matched by member name):

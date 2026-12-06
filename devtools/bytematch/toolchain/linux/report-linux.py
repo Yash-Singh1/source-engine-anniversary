@@ -124,7 +124,7 @@ def compile_entries(build):
         if obj and not os.path.isabs(obj):
             obj = os.path.join(e['directory'], obj)
         out.append(dict(file=os.path.relpath(e['file'], REPO), proj=proj, obj=obj,
-                        lostcoast='-DHL2_LOSTCOAST' in args))
+                        lostcoast='-DHL2_LOSTCOAST' in args, jun2025='-DHL2_JUN2025' in args))
     return out
 
 
@@ -136,7 +136,11 @@ def objects_for(game, module, entries):
     groups = collections.OrderedDict()
     groups['module'] = [e for e in entries if e['proj'] == 'game/' + module and e['lostcoast'] == lc]
     by_proj_file = {}
-    for e in entries:
+    # hl2's June 2025 client links its own libparticles (HL2_JUN2025); other games the plain one
+    jun = game == 'hl2' and module == 'client'
+    for e in sorted(entries, key=lambda e: e['jun2025'] != jun):
+        if e['jun2025'] and not jun:
+            continue
         if e['lostcoast'] == lc or e['proj'].startswith('game/'):
             by_proj_file.setdefault((e['proj'], e['file'].lower()), e)
     for o in osx['modules'][key]['objects']:

@@ -33,7 +33,8 @@ list May 2025 line-number evidence with `linuxlines.py REPORT_DIR`.
 
 `--build-games=lostcoast` builds Lost Coast (the hl2 project with `HL2_LOSTCOAST`
 and its own static-library variants, as `--retail-osx32`); `hl2` is the episodic
-build. Without `--build-games` only the static libraries are built.
+build, its client the June 2025 rebuild (`HL2_JUN2025`, own libparticles).
+Without `--build-games` only the static libraries are built.
 `--retail-linux32-modules=tier1,game/server` picks subprojects.
 
 ## How it runs

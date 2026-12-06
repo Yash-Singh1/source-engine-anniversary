@@ -42,7 +42,9 @@ MAC = {"tier0": ("223", "bin/libtier0.dylib", "libtier0.dylib"),
 
 
 def map_key(name, m):
-    if m["type"] == "lib" or name.startswith(("client_", "server_")):
+    if m["type"] == "lib":
+        return m.get("variant_of", name)
+    if name.startswith(("client_", "server_")):
         return name
     if name == "launcher_main":
         return "hl2"

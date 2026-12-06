@@ -37,11 +37,12 @@ MANIFEST = os.path.join(TREE, "devtools", "bytematch", "manifests", "retail-osx3
 DEPOTS = os.path.dirname(os.path.dirname(rf.RETAIL_DEPOT))
 # Per-module static-library variants (retail_osx32.py's retail_stlib_variant):
 # archive name suffix -> the module that links them.
-ARCHIVE_VARIANTS = {"_105": "bin/sourcevr"}
+ARCHIVE_VARIANTS = {"_105": "bin/sourcevr", "_jun2025": "hl2/client"}
 # Archives compared with another user than engine: engine pulls only AppSystemGroup.o from
 # libappframework.a, launcher all four retail members (our archive's extra filesystem_init.o
-# would otherwise pair with engine's own ENGINE_DLL copy).
-ARCHIVE_USER = {"libappframework.a": "bin/launcher"}
+# would otherwise pair with engine's own ENGINE_DLL copy), libparticles.a the November 2024
+# episodic client (hl2's June 2025 client links libparticles_jun2025.a).
+ARCHIVE_USER = {"libappframework.a": "bin/launcher", "libparticles.a": "episodic/client"}
 
 
 def retail_file(mod):
