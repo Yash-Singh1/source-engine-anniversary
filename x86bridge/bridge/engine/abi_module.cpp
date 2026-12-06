@@ -233,7 +233,7 @@ void *resolveGuest(uint32 guest, const char *type) {
         xb::log("no adapter for guest %s 0x%08x in an engine slot", name, guest);
         return nullptr;
     }
-    return xb::host_of(guest, info);
+    return xb::host_of_for_slot(guest, info);
 }
 
 // ---- modules the mod loads --------------------------------------------------------------------
@@ -333,6 +333,7 @@ XBABI_EXPORT int x86babi_attach(void) {
     xb::set_log(logLine);
     xbgen::register_versions();
     installCvarHooks();
+    xb::set_slot_retire_hook(GuestWindow_InvalidateResolved);
     GuestWindow_SetResolver(resolveGuest);
     xbabi::install_datatable_hooks();
     xbsdk::install_vcollide_hooks();

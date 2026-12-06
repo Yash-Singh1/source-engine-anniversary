@@ -57,8 +57,9 @@ private:
 // entity, a networkable): the four bytes hold what mod code expects there, and
 // the native pointer lives in the slot's host shadow (tier0/guestwindow.h).
 // Native writes store the pointer in the shadow and a marker in the slot. A
-// guest object that mod code stored inline is resolved once through
-// GuestWindow_Resolve and cached. The record must live in the window.
+// guest object that mod code stored inline is resolved through
+// GuestWindow_Resolve and cached for the current resolve epoch. The record
+// must live in the window.
 template < class T >
 class hostslot
 {
@@ -78,7 +79,7 @@ public:
 		if ( !m_Guest )
 			return NULL;
 		GuestWindowShadow &shadow = Shadow();
-		if ( shadow.nGuest == m_Guest )
+		if ( shadow.nGuest == m_Guest && ( m_Guest == kNative || shadow.nEpoch == GuestWindow_ResolveEpoch() ) )
 			return (T *)shadow.pHost;
 		return Resolve();
 	}
@@ -88,6 +89,7 @@ public:
 		GuestWindowShadow &shadow = Shadow();
 		shadow.pHost = p;
 		shadow.nGuest = m_Guest = p ? kNative : 0;
+		shadow.nEpoch = 0;
 	}
 
 	// For the adapter lane: a guest object and its native counterpart.
@@ -96,6 +98,7 @@ public:
 		GuestWindowShadow &shadow = Shadow();
 		shadow.pHost = pNative;
 		shadow.nGuest = m_Guest = nGuest;
+		shadow.nEpoch = GuestWindow_ResolveEpoch();
 	}
 	uint32 Guest() const { return m_Guest; }
 
@@ -108,11 +111,14 @@ private:
 
 	T *Resolve() const
 	{
+		// Read first: an invalidation during the resolve must expire this shadow.
+		const uint32 nEpoch = GuestWindow_ResolveEpoch();
 		// __PRETTY_FUNCTION__ names T ("... [T = IServerNetworkable]").
 		T *p = (T *)GuestWindow_Resolve( m_Guest == kNative ? 0 : m_Guest, __PRETTY_FUNCTION__ );
 		GuestWindowShadow &shadow = Shadow();
 		shadow.pHost = p;
 		shadow.nGuest = m_Guest;
+		shadow.nEpoch = nEpoch;
 		return p;
 	}
 

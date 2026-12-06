@@ -357,6 +357,13 @@ void *GuestWindow_Resolve( uint32 nGuest, const char *pType )
 	return nGuest && pResolver ? pResolver( nGuest, pType ) : NULL;
 }
 
+uint32 g_nGuestWindowResolveEpoch = 1;
+
+void GuestWindow_InvalidateResolved()
+{
+	__atomic_add_fetch( &g_nGuestWindowResolveEpoch, 1, __ATOMIC_ACQ_REL );
+}
+
 static thread_local const void *t_pNotedRecord;
 static thread_local const char *t_pNotedType;
 

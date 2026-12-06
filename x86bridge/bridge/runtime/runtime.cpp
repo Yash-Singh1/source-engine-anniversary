@@ -451,6 +451,22 @@ static const IfaceInfo *most_derived(x86b_gptr guest, const IfaceInfo *iface, ui
     return best;
 }
 
+// Native slot caches of host proxies (tier0 hostslot shadows) are told when one of their
+// proxies leaves the registry, before it can be freed.
+static std::atomic<void (*)()> g_slot_retire_hook{nullptr};
+void set_slot_retire_hook(void (*hook)()) { g_slot_retire_hook.store(hook, std::memory_order_release); }
+
+static void slot_proxy_gone(x86b_gptr guest, const char *what) {
+    if (auto hook = g_slot_retire_hook.load(std::memory_order_acquire)) hook();
+    static std::atomic<int> reported{0};
+    if (reported.fetch_add(1) < 16)
+        log("slot proxy for guest 0x%08x %s: native slot caches resolve again", guest, what);
+}
+
+static void note_retired(HostProxy *p, const char *what) {
+    if (p && p->in_slot_.load(std::memory_order_acquire)) slot_proxy_gone(p->guest_, what);
+}
+
 // Host proxies of guest objects the mod freed without telling the engine (their address
 // now holds an object of another class). Out of the registry at once; deleted after a grace
 // period, so an engine call already under way on another thread, or one made through a
@@ -523,6 +539,7 @@ static void *find_live_host(x86b_gptr guest, const IfaceInfo *iface) {
         g_graveyard.push_back({made.base, std::chrono::steady_clock::now()});
     }
     lock.unlock();
+    note_retired(made.base, "buried (its object changed class)");
     static std::atomic<int> reported{0};
     if (reported.fetch_add(1) < 16)
         log("guest 0x%08x is now %s, no longer a %s: new host proxy (in or after %s)", guest,
@@ -644,9 +661,30 @@ void retire_guest(x86b_gptr guest, const IfaceInfo *iface) {
         }
     }
     if (victim) {
+        note_retired(victim, "retired");
         victim->retired_ = true;
         victim->iface_->destroy_host(victim);
     }
+}
+
+void *host_of_for_slot(x86b_gptr guest, const IfaceInfo *iface) {
+    void *h = host_of(guest, iface);
+    if (!h) return nullptr;
+    bool gone = false;
+    {
+        // Under the shared lock nothing retires, so a proxy marked here is seen by its retirement.
+        std::shared_lock lock(g_registry);
+        auto it = g_guest_to_host.find({guest, iface});
+        if (it == g_guest_to_host.end() || it->second != uint64_t(uintptr_t(h))) {
+            gone = true; // retired between host_of and here
+        } else {
+            auto mit = g_proxy_made.find({guest, iface});
+            if (mit != g_proxy_made.end() && mit->second.base)
+                mit->second.base->in_slot_.store(true, std::memory_order_release);
+        }
+    }
+    if (gone) slot_proxy_gone(guest, "retired while resolving");
+    return h;
 }
 
 void HostProxy::host_proxy_destroyed(void *, int dtor_this_offset, int dtor_slot) {
@@ -667,6 +705,7 @@ void HostProxy::host_proxy_destroyed(void *, int dtor_this_offset, int dtor_slot
             ++g_retired;
         }
     }
+    note_retired(this, "deleted by the engine");
     if (dtor_slot >= 0) {
         Call c(this, uint32_t(dtor_this_offset), uint32_t(dtor_slot), "~");
         c.u32(1); // MSVC deleting destructor: flags = delete

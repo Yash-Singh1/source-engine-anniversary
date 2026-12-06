@@ -138,6 +138,11 @@ void *find_host(x86b_gptr guest, const IfaceInfo *iface);
 // retire_guest: a guest object the host has a proxy for was destroyed (deletes the proxy).
 void retire_native(void *host, const IfaceInfo *iface);
 void retire_guest(x86b_gptr guest, const IfaceInfo *iface);
+// host_of for a native slot that keeps the result (tier0 hostslot shadows: edict_t::m_pUnk and
+// m_pNetworkable, which mod code writes inline). Retiring a host proxy handed out this way calls
+// the slot retire hook, so every such cache drops it before the proxy is freed.
+void *host_of_for_slot(x86b_gptr guest, const IfaceInfo *iface);
+void set_slot_retire_hook(void (*hook)());
 struct RegistryStats {
     size_t guest_proxies, host_proxies, entries, retired;
 };
@@ -166,6 +171,7 @@ struct HostProxy {
     x86b_gptr guest_;          // guest address of the wrapped interface subobject
     const IfaceInfo *iface_;
     bool retired_ = false;
+    std::atomic<bool> in_slot_{false}; // handed to a native slot cache (host_of_for_slot)
     HostProxy(x86b_gptr guest, const IfaceInfo *iface) : guest_(guest), iface_(iface) {}
     // Called from the generated destructor: when the host deletes the proxy (not a retire),
     // run the guest's deleting destructor if it has one, then drop registry entries.
