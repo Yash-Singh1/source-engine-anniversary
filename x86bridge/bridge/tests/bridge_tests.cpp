@@ -318,6 +318,28 @@ int main(int argc, char **argv) {
     xb::retire_native(static_cast<IBtMulti *>(&service.multi), &xbtest::IF_IBtMulti);
     CHECK(xb::find_guest(static_cast<IBtMulti *>(&service.multi), &xbtest::IF_IBtMulti) == 0);
 
+    // Native slot caches (tier0 hostslot shadows, edict_t::m_pUnk) hear about every proxy they
+    // were handed when it leaves the registry, and only about those.
+    {
+        static int slot_retires;
+        slot_retires = 0;
+        xb::set_slot_retire_hook([] { ++slot_retires; });
+        IBtGuestCallback *plain = root->NewCallback();
+        plain->Release();
+        CHECK(slot_retires == 0);
+        IBtGuestCallback *slotted = root->NewCallback();
+        x86b_gptr slotted_guest = xb::find_guest(slotted, &xbtest::IF_IBtGuestCallback);
+        CHECK(xb::host_of_for_slot(slotted_guest, &xbtest::IF_IBtGuestCallback) == slotted);
+        slotted->Release();
+        CHECK(slot_retires == 1);
+        IBtGuestCallback *deleted = root->NewCallback();
+        x86b_gptr deleted_guest = xb::find_guest(deleted, &xbtest::IF_IBtGuestCallback);
+        CHECK(xb::host_of_for_slot(deleted_guest, &xbtest::IF_IBtGuestCallback) == deleted);
+        delete deleted;
+        CHECK(slot_retires == 2);
+        xb::set_slot_retire_hook(nullptr);
+    }
+
     // Call overhead (printed only).
     {
         using clock = std::chrono::steady_clock;

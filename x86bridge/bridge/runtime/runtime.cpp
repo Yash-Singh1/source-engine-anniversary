@@ -237,6 +237,51 @@ size_t g_retired = 0;
 std::mutex g_build_mutex;
 } // namespace
 
+// X86B_TRACE_RET=<substring>[,<substring>...]: log this, the first argument dwords and the
+// result registers (EAX, EDX) of every guest -> host call whose method name contains one of
+// them. A diagnostic for the values mod code lays out and draws with.
+struct RetTraced {
+    uint32_t (*fn)(x86b_thread *, void *);
+    void *ctx;
+    const char *name;
+};
+static bool ret_traced(const char *method) {
+    static const std::vector<std::string> filters = [] {
+        std::vector<std::string> out;
+        const char *v = getenv("X86B_TRACE_RET");
+        for (std::string_view rest = v ? v : ""; !rest.empty();) {
+            const size_t comma = rest.find(',');
+            if (comma) out.emplace_back(rest.substr(0, comma));
+            if (comma == std::string_view::npos) break;
+            rest.remove_prefix(comma + 1);
+        }
+        return out;
+    }();
+    for (const auto &f : filters)
+        if (method && strstr(method, f.c_str())) return true;
+    return false;
+}
+static uint32_t ret_trace_stub(x86b_thread *t, void *p) {
+    auto *r = static_cast<RetTraced *>(p);
+    const uint32_t self = x86b_get_reg(t, X86B_ECX);
+    uint32_t a[5];
+    for (uint32_t i = 0; i < 5; ++i) a[i] = x86b_arg(t, i);
+    const uint32_t popped = r->fn(t, r->ctx);
+    const uint32_t eax = x86b_get_reg(t, X86B_EAX), edx = x86b_get_reg(t, X86B_EDX);
+    // Out arguments: the dword each pointer-like argument points at after the call.
+    char outs[160];
+    int n = 0;
+    outs[0] = 0;
+    for (uint32_t i = 0; i < 5 && n < int(sizeof(outs)) - 24; ++i) {
+        uint32_t v = 0;
+        if (a[i] >= 0x10000 && guest_read(a[i], &v, 4))
+            n += snprintf(outs + n, sizeof(outs) - size_t(n), " [%u]=%d", i, int32_t(v));
+    }
+    log("ret %s this %08x args %08x %08x %08x %08x %08x -> eax %08x (%d) edx %08x%s", r->name, self, a[0], a[1],
+        a[2], a[3], a[4], eax, int32_t(eax), edx, outs);
+    return popped;
+}
+
 static void build_vtables(const IfaceInfo *iface) {
     if (iface->state->built.load(std::memory_order_acquire)) return;
     std::lock_guard lock(g_build_mutex);
@@ -249,7 +294,12 @@ static void build_vtables(const IfaceInfo *iface) {
         words[0] = 0;
         for (uint32_t i = 0; i < vt.count; ++i) {
             auto &slot = vt.slots[i];
-            words[i + 1] = x86b_make_host_stub(slot.fn, const_cast<void *>(slot.ctx), slot.name);
+            if (ret_traced(slot.name))
+                words[i + 1] = x86b_make_host_stub(ret_trace_stub,
+                                                   new RetTraced{slot.fn, const_cast<void *>(slot.ctx), slot.name},
+                                                   slot.name);
+            else
+                words[i + 1] = x86b_make_host_stub(slot.fn, const_cast<void *>(slot.ctx), slot.name);
             if (!words[i + 1]) {
                 log("cannot create host stub for %s", slot.name);
                 abort();
@@ -457,6 +507,10 @@ static std::atomic<void (*)()> g_slot_retire_hook{nullptr};
 void set_slot_retire_hook(void (*hook)()) { g_slot_retire_hook.store(hook, std::memory_order_release); }
 
 static void slot_proxy_gone(x86b_gptr guest, const char *what) {
+    // X86B_NO_SLOT_RETIRE=1 leaves the slot caches alone (the behaviour before the hook), to
+    // reproduce engine faults on proxies those caches kept.
+    static const bool off = getenv("X86B_NO_SLOT_RETIRE") != nullptr;
+    if (off) return;
     if (auto hook = g_slot_retire_hook.load(std::memory_order_acquire)) hook();
     static std::atomic<int> reported{0};
     if (reported.fetch_add(1) < 16)
@@ -480,6 +534,16 @@ struct Buried {
 };
 static std::deque<Buried> g_graveyard; // under g_registry, oldest first
 static constexpr auto kGraveyardGrace = std::chrono::seconds(10);
+// X86B_GRAVEYARD_MS=<ms> shortens (or lengthens) the grace period: 0 frees a buried proxy at the
+// next sweep, so a native pointer that outlived its proxy faults at once instead of 10 s later.
+static std::chrono::steady_clock::duration graveyard_grace() {
+    static const auto grace = [] {
+        const char *v = getenv("X86B_GRAVEYARD_MS");
+        return v ? std::chrono::steady_clock::duration(std::chrono::milliseconds(atoi(v)))
+                 : std::chrono::steady_clock::duration(kGraveyardGrace);
+    }();
+    return grace;
+}
 
 static void sweep_graveyard() {
     // X86B_KEEP_BURIED=1 never frees them (to tell a use after the grace period from other faults).
@@ -488,7 +552,7 @@ static void sweep_graveyard() {
     std::vector<HostProxy *> victims;
     {
         std::unique_lock lock(g_registry);
-        const auto limit = std::chrono::steady_clock::now() - kGraveyardGrace;
+        const auto limit = std::chrono::steady_clock::now() - graveyard_grace();
         while (!g_graveyard.empty() && g_graveyard.front().when < limit) {
             victims.push_back(g_graveyard.front().proxy);
             g_graveyard.pop_front();

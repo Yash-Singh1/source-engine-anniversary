@@ -100,7 +100,7 @@ public:
 static Callback *g_callback;
 static Multi *g_multi;
 alignas(8) static char g_callback_mem[sizeof(Callback)];
-alignas(8) static char g_extra_mem[4][sizeof(Callback)];
+alignas(8) static char g_extra_mem[8][sizeof(Callback)];
 alignas(8) static char g_multi_mem[sizeof(Multi)];
 static int g_extra;
 
@@ -189,7 +189,7 @@ public:
     int RunAll() override { return run_all(); }
     IBtGuestCallback *GetCallback() override { return g_callback; }
     IBtGuestCallback *NewCallback() override {
-        if (g_extra == 4) return 0;
+        if (g_extra == 8) return 0;
         return new (g_extra_mem[g_extra]) Callback(100 + g_extra++);
     }
     IBtMulti *GetMulti() override { return g_multi; }
