@@ -148,6 +148,11 @@ void set_slot_retire_hook(void (*hook)());
 // for the epoch they were made in.
 extern std::atomic<uint32_t> g_host_epoch;
 inline uint32_t host_epoch() { return g_host_epoch.load(std::memory_order_acquire); }
+// Engine code that keeps native pointers to host proxies hears when one leaves the registry
+// (buried, retired or deleted by the engine), before it can be freed. Up to 8 listeners.
+void add_host_retire_listener(void (*fn)(const HostProxy *proxy));
+// True when `address` is the proxy as its own interface or as one of that interface's bases.
+bool host_proxy_is(const HostProxy *proxy, const void *address);
 // Buries the host proxy registered for (guest, iface) as if its object had changed class
 // (tests and diagnostics). Returns false when there is none.
 bool bury_host(x86b_gptr guest, const IfaceInfo *iface, const char *why);
@@ -178,6 +183,7 @@ ProxyRecord *record_of(x86b_gptr complete_object);
 struct HostProxy {
     x86b_gptr guest_;          // guest address of the wrapped interface subobject
     const IfaceInfo *iface_;
+    void *host_ = nullptr;     // the proxy as iface_ (its complete object), set by host_of
     bool retired_ = false;
     std::atomic<bool> in_slot_{false}; // handed to a native slot cache (host_of_for_slot)
     HostProxy(x86b_gptr guest, const IfaceInfo *iface) : guest_(guest), iface_(iface) {}

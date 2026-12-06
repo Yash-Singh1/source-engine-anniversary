@@ -566,8 +566,27 @@ static void slot_proxy_gone(x86b_gptr guest, const char *what) {
 
 std::atomic<uint32_t> g_host_epoch{1};
 
+static std::atomic<void (*)(const HostProxy *)> g_retire_listeners[8];
+void add_host_retire_listener(void (*fn)(const HostProxy *)) {
+    for (auto &slot : g_retire_listeners) {
+        void (*none)(const HostProxy *) = nullptr;
+        if (slot.load() == fn || slot.compare_exchange_strong(none, fn)) return;
+    }
+    log("add_host_retire_listener: no room");
+}
+
+bool host_proxy_is(const HostProxy *p, const void *address) {
+    if (!p || !p->host_ || !address) return false;
+    if (address == p->host_) return true;
+    for (uint32_t b = 0; b < p->iface_->nbases; ++b)
+        if (p->iface_->bases[b].host_cast(p->host_) == address) return true;
+    return false;
+}
+
 static void note_retired(HostProxy *p, const char *what) {
     g_host_epoch.fetch_add(1, std::memory_order_acq_rel);
+    for (auto &slot : g_retire_listeners)
+        if (auto fn = slot.load(std::memory_order_acquire)) fn(p);
     if (p && p->in_slot_.load(std::memory_order_acquire)) slot_proxy_gone(p->guest_, what);
 }
 
@@ -742,6 +761,7 @@ void *host_of(x86b_gptr guest, const IfaceInfo *iface) {
     if (it != g_guest_to_host.end()) return reinterpret_cast<void *>(uintptr_t(it->second));
     HostProxy *base = nullptr;
     void *h = iface->make_host(guest, &base);
+    base->host_ = h;
     static const bool debug = getenv("X86B_DEBUG_PROXIES") != nullptr;
     if (debug) {
         auto bases = guest_rtti_bases(guest);

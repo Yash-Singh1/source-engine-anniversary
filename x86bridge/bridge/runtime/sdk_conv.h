@@ -137,6 +137,9 @@ void install_datamap_hooks();
 void install_textmessage_hooks();
 // OverlayText_t: window copies of the engine's debug text list.
 void install_overlay_hooks();
+// IVEngineClient::SetOverlayBindProxy: the overlay's renderable is cleared when its host proxy
+// is retired.
+void engine_set_overlay_bind_proxy(x86b_thread *t, IVEngineClient013 *engine);
 // IGameUI::ShowMessageDialog: a guest owner panel is passed as none.
 void gameui_show_message_dialog(x86b_thread *t, IGameUI *ui);
 // IFileSystem::AsyncWrite/AsyncAppend: with bFreeMemory, a host copy the filesystem may free.

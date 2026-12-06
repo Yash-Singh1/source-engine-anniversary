@@ -1583,10 +1583,8 @@ static uint32_t g2h_IVEngineClient_0_108(x86b_thread *t, void *) {
 static uint32_t g2h_IVEngineClient_0_109(x86b_thread *t, void *) {
     auto *self = xb::self<::IVEngineClient>(t, 0, "IVEngineClient::SetOverlayBindProxy", false);
     if (!self) return xb::bad_this(t, "IVEngineClient::SetOverlayBindProxy", 8, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = xb::to_host<::IClientRenderable>(xb::arg(t, 1), IF_IClientRenderable);
     XB_TRY
-        static_cast<::IVEngineClient013 *>(self)->SetOverlayBindProxy((int)p0, p1);
+        xbsdk::engine_set_overlay_bind_proxy(t, static_cast<::IVEngineClient013 *>(self));
     XB_CATCH(t, "IVEngineClient::SetOverlayBindProxy")
     return 8;
 }

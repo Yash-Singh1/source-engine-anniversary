@@ -136,7 +136,9 @@ IShadowMgr::CreateShadow #2 opaque
 IShadowMgr::CreateShadowEx #2 opaque
 IShadowMgr::SetShadowMaterial #3 opaque
 IStudioRender::AddShadow #1 iface type=IClientRenderable
-IVEngineClient::SetOverlayBindProxy #1 iface type=IClientRenderable
+# The overlay manager keeps the renderable (an IClientRenderable proxy) until the next map;
+# the adapter clears it when the proxy is retired.
+IVEngineClient::SetOverlayBindProxy method custom name=engine_set_overlay_bind_proxy
 IVModelInfo::RecomputeTranslucency #3 iface type=IClientRenderable
 IVModelInfo::IsUsingFBTexture #3 iface type=IClientRenderable
 # Out arrays sized by the object's own count.

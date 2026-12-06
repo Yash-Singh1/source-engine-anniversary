@@ -808,6 +808,53 @@ void gameuifuncs_get_video_modes(x86b_thread *t, IGameUIFuncs *funcs) {
     if (auto *n = static_cast<int32_t *>(x86b_host(x86b_arg(t, 1)))) *n = copy ? count : 0;
 }
 
+// void SetOverlayBindProxy(int iOverlayID, void *pBindProxy). The overlay manager keeps the
+// renderable (C_InfoOverlayAccessor's, a host proxy) and binds every overlay material with it
+// until the next map, but IClientEntity::Release frees the proxy when the mod releases the
+// entity. Each overlay with a bind proxy is remembered here and cleared through the engine when
+// that proxy leaves the registry, before it is freed.
+namespace {
+struct OverlayBind {
+    IVEngineClient013 *engine;
+    void *renderable;
+};
+std::mutex g_overlayBindLock;
+std::unordered_map<int, OverlayBind> g_overlayBinds; // overlay id -> its bind proxy
+
+void overlayBindRetired(const xb::HostProxy *proxy) {
+    std::vector<std::pair<int, OverlayBind>> cleared;
+    {
+        std::lock_guard guard(g_overlayBindLock);
+        for (auto it = g_overlayBinds.begin(); it != g_overlayBinds.end();) {
+            if (xb::host_proxy_is(proxy, it->second.renderable)) {
+                cleared.push_back(*it);
+                it = g_overlayBinds.erase(it);
+            } else {
+                ++it;
+            }
+        }
+    }
+    for (auto &[id, bind] : cleared) bind.engine->SetOverlayBindProxy(id, nullptr);
+    static std::atomic<int> told{0};
+    if (!cleared.empty() && told.fetch_add(1) < 4)
+        xb::log("overlay bind proxy for guest 0x%08x retired: cleared %zu overlay(s)", proxy->guest_,
+                cleared.size());
+}
+} // namespace
+
+void engine_set_overlay_bind_proxy(x86b_thread *t, IVEngineClient013 *engine) {
+    static std::once_flag listen;
+    std::call_once(listen, [] { xb::add_host_retire_listener(overlayBindRetired); });
+    const int id = int(x86b_arg(t, 0));
+    IClientRenderable *renderable = xb::to_host<::IClientRenderable>(x86b_arg(t, 1), xbgen::IF_IClientRenderable);
+    {
+        std::lock_guard guard(g_overlayBindLock);
+        if (renderable) g_overlayBinds[id] = {engine, renderable};
+        else g_overlayBinds.erase(id);
+    }
+    engine->SetOverlayBindProxy(id, renderable);
+}
+
 // void ShowMessageDialog(const uint nType, vgui::Panel *pOwner). CMessageDialog calls
 // pOwner->OnCommand when a button is pressed: a native virtual call, so the mod's own panel (a
 // guest object, no host proxy) cannot be the owner. Without one the dialog reports to GameUI's
