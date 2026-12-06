@@ -76,7 +76,7 @@ guest_flags=(-target i686-pc-windows-msvc -fms-extensions -fms-compatibility -D_
 host_flags=(-target arm64-apple-macos -isysroot "$(xcrun --show-sdk-path)" -fms-extensions
     -fsigned-char -DDX_TO_GL_ABSTRACTION -DGL_GLEXT_PROTOTYPES -DOSX=1 -D_OSX=1 -DPOSIX=1
     -D_POSIX=1 -DPLATFORM_POSIX=1 -DPLATFORM_64BITS=1 -DGNUC -DNO_HOOK_MALLOC
-    -DNO_MEMOVERRIDE_NEW_DELETE=1 -DNDEBUG -DBYTEMATCH_RETAIL=1 -DUSE_SDL=1
+    -DNO_MEMOVERRIDE_NEW_DELETE=1 -DNDEBUG -DUSE_SDL=1
     -DVERSION_SAFE_STEAM_API_INTERFACES -std=c++14 -Wno-everything)
 
 dump() {

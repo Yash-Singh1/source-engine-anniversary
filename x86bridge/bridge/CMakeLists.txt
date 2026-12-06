@@ -9,7 +9,7 @@ target_link_libraries(x86bridge_bridge_rt PUBLIC x86bridge)
 set(X86B_SDK_ROOT "${PROJECT_SOURCE_DIR}/..")
 set(x86b_sdk_defines DX_TO_GL_ABSTRACTION GL_GLEXT_PROTOTYPES OSX=1 _OSX=1 POSIX=1 _POSIX=1
     PLATFORM_POSIX=1 PLATFORM_64BITS=1 GNUC NO_HOOK_MALLOC NO_MEMOVERRIDE_NEW_DELETE=1 NDEBUG
-    BYTEMATCH_RETAIL=1 USE_SDL=1 VERSION_SAFE_STEAM_API_INTERFACES)
+    USE_SDL=1 VERSION_SAFE_STEAM_API_INTERFACES)
 set(x86b_sdk_includes public common public/tier0 public/tier1 game/shared game/client game/server
     public/game/client public/game/server)
 list(TRANSFORM x86b_sdk_includes PREPEND "${X86B_SDK_ROOT}/")
