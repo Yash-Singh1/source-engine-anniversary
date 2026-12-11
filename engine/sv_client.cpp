@@ -1038,24 +1038,24 @@ void CGameClient::WriteViewAngleUpdate()
 		return;
 
 	Assert( serverGameClients );
-	CPlayerStateRef pl( serverGameClients->GetPlayerState( edict ) );
-	Assert( pl.IsValid() );
+	CPlayerState *pl = serverGameClients->GetPlayerState( edict );
+	Assert( pl );
 
-	if ( pl.IsValid() && pl.fixangle() != FIXANGLE_NONE	 )
+	if ( pl && pl->fixangle != FIXANGLE_NONE	 )
 	{
-		if ( pl.fixangle() == FIXANGLE_RELATIVE		 )
+		if ( pl->fixangle == FIXANGLE_RELATIVE		 )
 		{
-			SVC_FixAngle fixAngle( true, pl.anglechange() );
+			SVC_FixAngle fixAngle( true, pl->anglechange );
 			m_NetChannel->SendNetMsg( fixAngle );
-			pl.anglechange().Init(); // clear
+			pl->anglechange.Init(); // clear
 		}
 		else
 		{
-			SVC_FixAngle fixAngle(false, pl.v_angle() );
+			SVC_FixAngle fixAngle(false, pl->v_angle );
 			m_NetChannel->SendNetMsg( fixAngle );
 		}
 		
-		pl.fixangle() = FIXANGLE_NONE;
+		pl->fixangle = FIXANGLE_NONE;
 	}
 }
 

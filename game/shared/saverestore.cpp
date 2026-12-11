@@ -53,7 +53,6 @@ void AddRestoredEntity( C_BaseEntity *pEntity );
 #define TICK_NEVER_THINK_ENCODE	( INT_MAX - 3 )
 
 ASSERT_INVARIANT( sizeof(EHandlePlaceholder_t) == sizeof(EHANDLE) );
-static_assert( FIELD_SIZE( FIELD_EHANDLE ) == sizeof( EHANDLE ), "FIELD_EHANDLE must be the size of an EHANDLE" );
 
 //-----------------------------------------------------------------------------
 

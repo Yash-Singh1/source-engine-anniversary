@@ -800,8 +800,8 @@ void CServerRemoteAccess::GetPlayerList(CUtlBuffer &value)
 		if ( !client || !client->IsActive() )
 			continue;
 
-		CPlayerStateRef pl( serverGameClients->GetPlayerState( client->edict ) );
-		if ( !pl.IsValid() )
+		CPlayerState *pl = serverGameClients->GetPlayerState( client->edict );
+		if ( !pl )
 			continue;
 
 		// valid user, add to buffer
@@ -812,7 +812,7 @@ void CServerRemoteAccess::GetPlayerList(CUtlBuffer &value)
 			value.Printf("\"%s\" %s 0 0 0 %d 0\n",
 				client->GetClientName(),
 				client->GetNetworkIDString(),
-				pl.frags());
+				pl->frags);
 		}
 		else
 		{
@@ -822,7 +822,7 @@ void CServerRemoteAccess::GetPlayerList(CUtlBuffer &value)
 				client->GetNetChannel()->GetAddress(),
 				(int)(client->GetNetChannel()->GetAvgLatency(FLOW_OUTGOING) * 1000.0f),
 				(int)(client->GetNetChannel()->GetAvgLoss(FLOW_INCOMING)),
-				pl.frags(),
+				pl->frags,
 				(int)(client->GetNetChannel()->GetTimeConnected()));
 		}
 	}

@@ -64,10 +64,8 @@ struct Pair {
     // Pointer fields as last synced: a conversion runs only when one side changed them.
     CSaveRestoreData *saveHost = nullptr;
     uint32_t saveGuest = 0;
-    // The save data both sides hold, while the engine's save memory still has it (saveEpoch),
-    // and its bytes on each side as last synced.
+    // Whether both sides hold save data, and its bytes on each side as last synced.
     bool saveLive = false;
-    uint32_t saveEpoch = 0;
     alignas(CSaveRestoreData) unsigned char saveHostBytes[sizeof(CSaveRestoreData)];
     unsigned char saveGuestBytes[xbabi::SaveDataGuestSize];
     const char *mapHost = nullptr, *spotHost = nullptr;
@@ -107,16 +105,7 @@ void saveSnapshot(Pair &p) {
     memcpy(p.saveGuestBytes, x86b_host(p.saveGuest), sizeof(p.saveGuestBytes));
 }
 
-void saveExpire(Pair &p) {
-    const uint32_t epoch = xbabi::save_data_epoch();
-    if (epoch != p.saveEpoch) {
-        p.saveEpoch = epoch;
-        p.saveLive = false; // the engine reset its save memory: what both sides point at is gone
-    }
-}
-
 void pushSave(Pair &p) {
-    saveExpire(p);
     CSaveRestoreData *h = p.host->pSaveData;
     if (h != p.saveHost) {
         p.saveHost = h;
@@ -131,7 +120,6 @@ void pushSave(Pair &p) {
 }
 
 void pullSave(Pair &p) {
-    saveExpire(p);
     const uint32_t g = p.guest->pSaveData;
     if (g != p.saveGuest) {
         p.saveGuest = g;
@@ -208,7 +196,6 @@ Pair *pairFor(const void *host, bool server) {
     p.server = server;
     const size_t size = server ? sizeof(Globals32) : sizeof(Base32);
     p.guest = static_cast<Base32 *>(xbabi::window_alloc(size));
-    p.saveEpoch = xbabi::save_data_epoch();
     pushPair(p, true);
     xbabi::note_game_thread();
     g_count.store(n + 1, std::memory_order_release);

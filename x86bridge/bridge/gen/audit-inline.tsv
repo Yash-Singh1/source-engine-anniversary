@@ -9,14 +9,14 @@ ConCommandBase	h2g/g2h	command registry	bridge-owned i386 body or the mod's obje
 ConVar	h2g/g2h	command registry	bridge-owned i386 body or the mod's object	x86bridge/bridge/engine/convars.cpp	safe-because	Engine cvar bodies (72 bytes) follow the global change callback; the mod's shadows run its setters and are refreshed from its object.
 IConVar	h2g/g2h	command registry	second vfptr of the i386 ConVar	x86bridge/bridge/engine/convars.cpp	safe-because	The hooks add or subtract 24 when translating the base subobject.
 ConCommand	h2g/g2h	command registry	bridge-owned i386 body or the mod's object	x86bridge/bridge/engine/convars.cpp	safe-because	The mod's commands get a native shadow whose Dispatch runs the mod's.
-CBaseHandle	h2g/g2h	reference and data member	uint32	public/basehandle.h	safe-because	The handle is four bytes on both sides. Intlike calls marshal the index separately.
+CBaseHandle	h2g/g2h	reference and by value	unsigned long natively, uint32 in the mod	x86bridge/bridge/gen/annotations.txt	safe-because	Intlike conversions carry the index; references the engine keeps come from a return ring.
 string_t	h2g/g2h	shared records	gstring_t	public/string_t.h	safe-because	Shared fields store a 32-bit window address. Native string_t fields require conversion.
 CCommand	h2g	command dispatch	1288-byte record and rebased argv	x86bridge/bridge/runtime/sdk_conv.cpp	safe-because	The converter copies both 512-byte buffers and fixes the pointer array.
 bf_read	h2g/g2h	bit buffer	BitBuf32	x86bridge/bridge/runtime/sdk_conv.cpp	safe-because	The payload and view move together. The host receives the updated cursor and overflow.
 bf_write	h2g/g2h	bit buffer	BitBuf32 or BitWriter32	x86bridge/bridge/runtime/sdk_conv.cpp; x86bridge/bridge/engine/abi_module.cpp	safe-because	The converter copies payload, cursor and overflow. MessageBegin uses a window writer.
 CCheckTransmitInfo	h2g	transmit record	CheckTransmit32	x86bridge/bridge/runtime/sdk_conv.cpp	safe-because	Two bit vectors and the area arrays cross with the record. SetTransmit writes them back.
-PVSInfo_t	h2g/g2h	server entity record	PVSInfo_i386	public/iservernetworkable.h	safe-because	The address selects the i386 view. Cluster storage uses a guest pointer and the inline array is four entries.
-CPlayerState	g2h	player record	CPlayerState_i386	public/PlayerState.h	safe-because	ServerGameClients returns the mod record. CPlayerStateRef selects the layout by address.
+PVSInfo_t	h2g/g2h	server entity record	native twin per guest record	x86bridge/bridge/engine/records.cpp	safe-because	The engine fills a native twin; it goes back to the mod's record (long cluster lists as window copies) when guest code next runs.
+CPlayerState	g2h	player record	native twin per guest record	x86bridge/bridge/engine/records.cpp	safe-because	The engine reads and writes a native twin; the fields it changed go back to the mod's record when guest code next runs.
 CEngineSprite	h2g/g2h	sprite models	guest allocation sized by GetSpriteSize	RTBR client.dll slot 32; engine/modelloader.cpp	safe-because	RTBR returns 92 and receives its own object in InitSprite and ShutdownSprite. Native model code keeps the dimensions separately.
 StartSoundParams_t	h2g	sound callback	host reference	RTBR client.dll slot 74	safe-because	The RTBR override at RVA 0x10ec50 is ret 4.
 CMouthInfo	g2h/h2g	entity mouth	Mouth32	x86bridge/bridge/engine/speech.cpp	safe-because	The hook maps guest and native mouth records. It reads and writes the active voice entries.
@@ -28,7 +28,7 @@ CUtlBuffer	h2g/g2h	file I/O	CUtlBuffer_i386	public/tier1/utl_i386.h	needs-runtim
 CUtlBuffer_i386	h2g/g2h	file I/O	CUtlBuffer_i386	public/tier1/utl_i386.h	safe-because	The size and overflow callback offsets are asserted.
 CUtlVector<int>	h2g/g2h	models, VGUI and sound	CUtlVector_i386<T>	public/tier1/utl_i386.h	needs-runtime-check	The view preserves guest allocation and extent. Unhandled element specializations need their own policies.
 CUtlString	h2g/g2h	out containers	CUtlBinaryBlock		needs-runtime-check	The native generic container uses wider pointers. No general shared CUtlString view exists.
-CSaveRestoreData	h2g/g2h	save and restore	SRD32	x86bridge/bridge/engine/saverestore.cpp	safe-because	Each side has a synced twin. The write-back converts symbol and entity tables.
+CSaveRestoreData	h2g/g2h	save and restore	SRD32	x86bridge/bridge/engine/saverestore.cpp	safe-because	Each side has a synced twin. The write-back converts symbol and entity tables; save buffers are the engine's save memory, shared through a window alias (aliases.cpp).
 datamap_t	h2g/g2h	save and restore	DM32	x86bridge/bridge/runtime/datamap_conv.cpp	safe-because	Native maps are converted recursively with guest strings and proxies.
 typedescription_t	h2g/g2h	save and restore	TD32	x86bridge/bridge/runtime/datamap_conv.cpp	safe-because	Each field descriptor becomes 52 bytes and maps back to its source. Data offsets stay native when the payload is a copy of a native object.
 ClientClass	g2h	receive tables	ClientClass32	x86bridge/bridge/engine/datatables.cpp	safe-because	Imports a mod class list, gives callbacks adapters and writes class IDs back.

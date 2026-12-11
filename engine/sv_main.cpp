@@ -2642,14 +2642,14 @@ void CGameServer::UpdateMasterServerPlayers()
 		if ( !client->IsConnected() )
 			continue;
 
-		CPlayerStateRef pl( serverGameClients->GetPlayerState( client->edict ) );
-		if ( !pl.IsValid() )
+		CPlayerState *pl = serverGameClients->GetPlayerState( client->edict );
+		if ( !pl )
 			continue;
 
 		if ( !client->m_SteamID.IsValid() )
 			continue;
 
-		Steam3Server().SteamGameServer()->BUpdateUserData( client->m_SteamID, client->GetClientName(), pl.frags() );
+		Steam3Server().SteamGameServer()->BUpdateUserData( client->m_SteamID, client->GetClientName(), pl->frags );
 	}
 }
 

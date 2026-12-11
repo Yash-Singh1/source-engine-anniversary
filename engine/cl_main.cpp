@@ -8,6 +8,7 @@
 //===========================================================================//
 
 #include "client_pch.h"
+#include "tier0/guestwindow.h"
 #include "sound.h"
 #include <inetchannel.h>
 #include "checksum_engine.h"

@@ -2,15 +2,12 @@
 CGlobalVarsBase
 CGlobalVars
 ConCommandBase
-ConCommandBaseBody
-ConCommandBody
-ConVarBody
 CCommand
 CBaseEdict
 edict_t
 CSharedEdictChangeInfo
 IChangeInfoAccessor
-PVSInfo_i386
+PVSInfo_t
 CCheckTransmitInfo
 bf_read
 bf_write
@@ -41,7 +38,6 @@ surfacedata_t
 dlight_t
 client_textmessage_t
 CPlayerState
-CPlayerState_i386
 OverlayText_t
 CEngineSprite
 CMouthInfo

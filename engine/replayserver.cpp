@@ -462,7 +462,8 @@ void CReplayServer::StartMaster(CGameClient *client)
 	// let game.dll know that we are the Replay client
 	Assert( serverGameClients );
 
-	CPlayerStateRef( serverGameClients->GetPlayerState( m_MasterClient->edict ) ).replay() = true;
+	CPlayerState *player = serverGameClients->GetPlayerState( m_MasterClient->edict );
+	player->replay = true;
 
 	m_Server = (CGameServer*)m_MasterClient->GetServer();
 

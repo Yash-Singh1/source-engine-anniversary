@@ -16,6 +16,7 @@ mirror ConVar ConCommand ConCommandBase IConVar
 mirror PVSInfo_t client_textmessage_t CEngineSprite
 mirror studiohdr_t studiohdr2_t virtualmodel_t vcollide_t surfacedata_t dlight_t
 mirror CSaveRestoreData datamap_t typedescription_t
+mirror CPlayerState
 mirror SendTable SendProp ServerClass RecvTable RecvProp ClientClass
 mirror CStandardSendProxies CStandardRecvProxies
 #
@@ -94,10 +95,16 @@ IMatRenderContext::GetCallQueue method custom name=render_no_call_queue
 IFileSystem::AsyncAppend method custom name=fs_async_append
 # Save/restore: native records (vphysics templates) through the mod's CSave/CRestore.
 # Block and field names: the mod's symbol table keeps the pointer.
-IServerGameDLL::SaveWriteFields #1 string kept=1
-IServerGameDLL::SaveReadFields #1 string kept=1
-IBaseClientDLL::SaveWriteFields #1 string kept=1
-IBaseClientDLL::SaveReadFields #1 string kept=1
+# The engine's own records (GAME_HEADER, levellist_t, ...) go to the mod as window copies.
+IServerGameDLL::SaveWriteFields method custom name=dll_save_write_fields dir=h2g
+IServerGameDLL::SaveReadFields method custom name=dll_save_read_fields dir=h2g
+IBaseClientDLL::SaveWriteFields method custom name=dll_save_write_fields dir=h2g
+IBaseClientDLL::SaveReadFields method custom name=dll_save_read_fields dir=h2g
+# Save memory is the engine's; the mod reaches it through a window alias.
+IVEngineServer::SaveAllocMemory method custom name=save_alloc_memory
+IVEngineServer::SaveFreeMemory method custom name=save_free_memory
+IVEngineClient::SaveAllocMemory method custom name=save_alloc_memory
+IVEngineClient::SaveFreeMemory method custom name=save_free_memory
 ISave::StartBlock pszBlockName string kept=1
 ISave::WriteShort pname string kept=1
 ISave::WriteInt pname string kept=1

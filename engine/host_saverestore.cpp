@@ -76,9 +76,6 @@
 #include "ixboxsystem.h"
 extern IXboxSystem *g_pXboxSystem;
 
-#include "tier0/gref.h"
-#include "foreign_game.h"
-
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
@@ -177,49 +174,15 @@ inline void GetServerSaveCommentEx( char *comment, int maxlength, float flMinute
 // Input  : num - 
 //			size - 
 //-----------------------------------------------------------------------------
-// Save data blocks are reached through gpGlobals->pSaveData by 32-bit mod code,
-// so the stack lives in the guest window (tier0/guestwindow.h).
-class CSaveMemory
+class CSaveMemory : public CMemoryStack
 {
 public:
-	enum { kReserve = 32*1024*1024, kAlign = 64 };
-
-	CSaveMemory() : m_pBase( NULL ), m_nUsed( 0 ), m_nSaveAllocs( 0 ) {}
-
-	void *Alloc( size_t nBytes, bool bClear )
+	CSaveMemory()
 	{
-		if ( !m_pBase )
-		{
-			m_pBase = (byte *)GuestWindow_Alloc( kReserve );
-			if ( !m_pBase )
-				Error( "Cannot reserve %d bytes of save memory in the guest window\n", kReserve );
-		}
-		size_t nStart = ( m_nUsed + kAlign - 1 ) & ~(size_t)( kAlign - 1 );
-		if ( nBytes > kReserve - nStart )
-			Error( "Save memory exhausted (%u bytes requested)\n", (unsigned)nBytes );
-		m_nUsed = nStart + nBytes;
-		void *pResult = m_pBase + nStart;
-		if ( bClear )
-			memset( pResult, 0, nBytes );
-		return pResult;
+		MEM_ALLOC_CREDIT();
+		Init( 32*1024*1024, 64, 2*1024*1024 + 192*1024 );
 	}
 
-	void FreeAll( bool bDecommit )
-	{
-		ForeignGame_SaveMemoryFreed();
-		m_nUsed = 0;
-		if ( bDecommit && m_pBase )
-		{
-			GuestWindow_Free( m_pBase );
-			m_pBase = NULL;
-		}
-	}
-
-private:
-	byte *m_pBase;
-	size_t m_nUsed;
-
-public:
 	int m_nSaveAllocs;
 };
 
@@ -506,80 +469,6 @@ BEGIN_SIMPLE_DATADESC( SAVELIGHTSTYLE )
 END_DATADESC()
 
 //-----------------------------------------------------------------------------
-// The engine's own records go through the game library's field writer and reader. A
-// bridged mod gets a window copy of the record and its i386 field table
-// (engine/foreign_game.h); native games get the record itself.
-//-----------------------------------------------------------------------------
-static void GameDLLFields( bool bWrite, bool bClient, CSaveRestoreData *pSaveData, const char *pName, void *pBase,
-						   typedescription_t *pFields, int nFields )
-{
-	if ( bClient )
-	{
-		if ( bWrite )
-			g_ClientDLL->SaveWriteFields( pSaveData, pName, pBase, NULL, pFields, nFields );
-		else
-			g_ClientDLL->SaveReadFields( pSaveData, pName, pBase, NULL, pFields, nFields );
-	}
-	else
-	{
-		if ( bWrite )
-			serverGameDLL->SaveWriteFields( pSaveData, pName, pBase, NULL, pFields, nFields );
-		else
-			serverGameDLL->SaveReadFields( pSaveData, pName, pBase, NULL, pFields, nFields );
-	}
-}
-
-template < class T >
-static void EngineFields( bool bWrite, bool bClient, CSaveRestoreData *pSaveData, const char *pName, T *pData )
-{
-	const datamap_t &map = T::m_DataMap;
-	if ( !ForeignGame_SaveInGuestLayout() )
-	{
-		GameDLLFields( bWrite, bClient, pSaveData, pName, pData, map.dataDesc, map.dataNumFields );
-		return;
-	}
-	void *pWindow = GuestWindow_Alloc( sizeof( T ) );
-	memcpy( pWindow, pData, sizeof( T ) );
-	GameDLLFields( bWrite, bClient, pSaveData, pName, pWindow, ForeignGame_GuestFields( map ), map.dataNumFields );
-	memcpy( pData, pWindow, sizeof( T ) );
-	GuestWindow_Free( pWindow );
-}
-
-// levellist_t holds an edict pointer, so a bridged mod gets its i386 layout.
-static void EngineLevelListFields( bool bWrite, CSaveRestoreData *pSaveData, levellist_t *pLevel )
-{
-	if ( !ForeignGame_SaveInGuestLayout() )
-	{
-		GameDLLFields( bWrite, false, pSaveData, "ADJACENCY", pLevel, levellist_t::m_DataMap.dataDesc, levellist_t::m_DataMap.dataNumFields );
-		return;
-	}
-	struct levellist_i386
-	{
-		char	mapName[ MAX_MAP_NAME_SAVE ];
-		char	landmarkName[ 32 ];
-		uint32	pentLandmark;
-		Vector	vecLandmarkOrigin;
-	};
-	// In levellist_t's DATADESC order: mapName, landmarkName, pentLandmark, vecLandmarkOrigin.
-	static const int s_Offsets[] = { 0, MAX_MAP_NAME_SAVE, MAX_MAP_NAME_SAVE + 32, MAX_MAP_NAME_SAVE + 36 };
-	Assert( levellist_t::m_DataMap.dataNumFields == ARRAYSIZE( s_Offsets ) );
-	COMPILE_TIME_ASSERT( sizeof( levellist_i386 ) == MAX_MAP_NAME_SAVE + 48 );
-
-	levellist_i386 *pGuest = (levellist_i386 *)GuestWindow_Alloc( sizeof( levellist_i386 ) );
-	V_memcpy( pGuest->mapName, pLevel->mapName, sizeof( pGuest->mapName ) );
-	V_memcpy( pGuest->landmarkName, pLevel->landmarkName, sizeof( pGuest->landmarkName ) );
-	pGuest->pentLandmark = GuestWindow_Contains( pLevel->pentLandmark ) ? GuestWindow_ToGuest( pLevel->pentLandmark ) : 0;
-	pGuest->vecLandmarkOrigin = pLevel->vecLandmarkOrigin;
-	GameDLLFields( bWrite, false, pSaveData, "ADJACENCY", pGuest, ForeignGame_GuestFields( levellist_t::m_DataMap, s_Offsets ),
-				   levellist_t::m_DataMap.dataNumFields );
-	V_memcpy( pLevel->mapName, pGuest->mapName, sizeof( pLevel->mapName ) );
-	V_memcpy( pLevel->landmarkName, pGuest->landmarkName, sizeof( pLevel->landmarkName ) );
-	pLevel->pentLandmark = pGuest->pentLandmark ? (edict_t *)GuestWindow_ToHost( pGuest->pentLandmark ) : NULL;
-	pLevel->vecLandmarkOrigin = pGuest->vecLandmarkOrigin;
-	GuestWindow_Free( pGuest );
-}
-
-//-----------------------------------------------------------------------------
 // Purpose: 
 // Output : char const
 //-----------------------------------------------------------------------------
@@ -728,15 +617,15 @@ int CSaveRestore::IsValidSave( void )
 	{
 		Assert( serverGameClients );
 		CGameClient *pGameClient = sv.Client( 0 );
-		CPlayerStateRef pl( serverGameClients->GetPlayerState( pGameClient->edict ) );
-		if ( !pl.IsValid() )
+		CPlayerState *pl = serverGameClients->GetPlayerState( pGameClient->edict );
+		if ( !pl )
 		{
 			ConMsg ("Can't savegame without a player!\n");
 			return 0;
 		}
 			
 		// we can't save if we're dead... unless we're reporting a bug.
-		if ( pl.deadflag() != false && !bugreporter->IsVisible() )
+		if ( pl->deadflag != false && !bugreporter->IsVisible() )
 		{
 			ConMsg ("Can't savegame with a dead player\n");
 			return 0;
@@ -870,7 +759,7 @@ int CSaveRestore::SaveGameSlot( const char *pSaveName, const char *pSaveComment,
 	}
 
 	gameHeader.mapCount = SAVEGAME_MAPCOUNT_ANNIVERSARY; // No longer used. The map packer will place the map count at the head of the compound files (toml 7/18/2007)
-	EngineFields( true, false, pSaveData, "GameHeader", &gameHeader );
+	serverGameDLL->SaveWriteFields( pSaveData, "GameHeader", &gameHeader, NULL, GAME_HEADER::m_DataMap.dataDesc, GAME_HEADER::m_DataMap.dataNumFields );
 	serverGameDLL->SaveGlobalState( pSaveData );
 
 	// Write entity string token table
@@ -1123,7 +1012,7 @@ int CSaveRestore::SaveReadHeader( FileHandle_t pFile, GAME_HEADER *pHeader, int 
 		return 0;
 	}
 	
-	EngineFields( false, false, pSaveData, "GameHeader", pHeader );
+	serverGameDLL->SaveReadFields( pSaveData, "GameHeader", pHeader, NULL, GAME_HEADER::m_DataMap.dataDesc, GAME_HEADER::m_DataMap.dataNumFields );
 	if ( g_szMapLoadOverride[0] )
 	{
 		V_strncpy( pHeader->mapName, g_szMapLoadOverride, sizeof( pHeader->mapName ) );
@@ -1515,12 +1404,12 @@ void CSaveRestore::SaveGameStateGlobals( CSaveRestoreData *pSaveData )
 	}
 
 	pSaveData->levelInfo.time = 0; // prohibits rebase of header.time (why not just save time as a field_float and ditch this hack?)
-	EngineFields( true, false, pSaveData, "Save Header", &header );
+	serverGameDLL->SaveWriteFields( pSaveData, "Save Header", &header, NULL, SAVE_HEADER::m_DataMap.dataDesc, SAVE_HEADER::m_DataMap.dataNumFields );
 	pSaveData->levelInfo.time = header.time__USE_VCR_MODE;
 
 	// Write adjacency list
 	for ( i = 0; i < pSaveData->levelInfo.connectionCount; i++ )
-		EngineLevelListFields( true, pSaveData, pSaveData->levelInfo.levelList + i );
+		serverGameDLL->SaveWriteFields( pSaveData, "ADJACENCY", pSaveData->levelInfo.levelList + i, NULL, levellist_t::m_DataMap.dataDesc, levellist_t::m_DataMap.dataNumFields );
 
 	// Write the lightstyles
 	SAVELIGHTSTYLE	light;
@@ -1532,7 +1421,7 @@ void CSaveRestore::SaveGameStateGlobals( CSaveRestoreData *pSaveData )
 		{
 			light.index = i;
 			Q_strncpy( light.style, ligthStyle, sizeof( light.style ) );
-			EngineFields( true, false, pSaveData, "LIGHTSTYLE", &light );
+			serverGameDLL->SaveWriteFields( pSaveData, "LIGHTSTYLE", &light, NULL, SAVELIGHTSTYLE::m_DataMap.dataDesc, SAVELIGHTSTYLE::m_DataMap.dataNumFields );
 		}
 	}
 }
@@ -1628,9 +1517,6 @@ bool CSaveRestore::SaveGameState( bool bTransition, CSaveRestoreData **ppReturnS
 
 	sectionsInfo.nBytesSymbols = pSaveData->AccessCurPos() - sections.pSymbols;
 	sectionsInfo.nSymbols = pSaveData->SizeSymbolTable();
-	if ( getenv( "X86B_DEBUG_SAVE" ) )
-		Msg( "save sections: symbols %d (%d bytes), headers %d bytes, data %d bytes\n", sectionsInfo.nSymbols,
-			 sectionsInfo.nBytesSymbols, sectionsInfo.nBytesDataHeaders, sectionsInfo.nBytesData );
 
 	//---------------------------------
 	// Output to disk
@@ -2098,7 +1984,7 @@ void CSaveRestore::RestoreClientState( char const *fileName, bool adjacent )
 		for ( int i = 0; i < sections.decalcount; i++ )
 		{
 			decallist_t entry;
-			EngineFields( false, true, pSaveData, "DECALLIST", &entry );
+			g_ClientDLL->SaveReadFields( pSaveData, "DECALLIST", &entry, NULL, decallist_t::m_DataMap.dataDesc, decallist_t::m_DataMap.dataNumFields );
 
 			ReapplyDecal( adjacent, table, &entry );
 		}
@@ -2108,7 +1994,7 @@ void CSaveRestore::RestoreClientState( char const *fileName, bool adjacent )
 	{
 		musicsave_t song;
 
-		EngineFields( false, true, pSaveData, "MUSICLIST", &song );
+		g_ClientDLL->SaveReadFields( pSaveData, "MUSICLIST", &song, NULL, musicsave_t::m_DataMap.dataDesc, musicsave_t::m_DataMap.dataNumFields );
 
 		// Tell sound system to restart the music
 		S_RestartSong( &song );
@@ -2174,7 +2060,7 @@ bool CSaveRestore::SaveClientState( const char *name )
 	{
 		decallist_t *entry = &decalList[ i ];
 
-		EngineFields( true, true, pSaveData, "DECALLIST", entry );
+		g_ClientDLL->SaveWriteFields( pSaveData, "DECALLIST", entry, NULL, decallist_t::m_DataMap.dataDesc, decallist_t::m_DataMap.dataNumFields );
 	}
 
 	sections.decalsize = pSaveData->AccessCurPos() - sections.decaldata;
@@ -2192,7 +2078,7 @@ bool CSaveRestore::SaveClientState( const char *name )
 	{
 		musicsave_t *song = &music[ i ];
 
-		EngineFields( true, true, pSaveData, "MUSICLIST", song );
+		g_ClientDLL->SaveWriteFields( pSaveData, "MUSICLIST", song, NULL, musicsave_t::m_DataMap.dataDesc, musicsave_t::m_DataMap.dataNumFields );
 	}
 
 	sections.musicsize = pSaveData->AccessCurPos() - sections.musicdata;
@@ -2507,16 +2393,6 @@ CSaveRestoreData *CSaveRestore::LoadSaveData( const char *level )
 	}
 
 	Assert( pszTokenList - (char *)(pSaveData + 1) == sectionsInfo.nBytesSymbols );
-	if ( getenv( "X86B_DEBUG_SAVE" ) )
-	{
-		Msg( "load sections %s: symbols %d (%d bytes), headers %d bytes, data %d bytes\n", level, sectionsInfo.nSymbols,
-			 sectionsInfo.nBytesSymbols, sectionsInfo.nBytesDataHeaders, sectionsInfo.nBytesData );
-		const unsigned char *pEnd = (const unsigned char *)pszTokenList + sectionsInfo.nBytesDataHeaders;
-		char szHex[512] = "";
-		for ( int i = -48; i < 16; i++ )
-			V_snprintf( szHex + V_strlen( szHex ), sizeof( szHex ) - V_strlen( szHex ), "%s%02x", i == 0 ? " | " : " ", pEnd[i] );
-		Msg( "headers end:%s\n", szHex );
-	}
 
 	//---------------------------------
 	// Set up the restore basis
@@ -2547,7 +2423,7 @@ void CSaveRestore::ParseSaveTables( CSaveRestoreData *pSaveData, SAVE_HEADER *pH
 	// Re-base the savedata since we re-ordered the entity/table / restore fields
 	pSaveData->Rebase();
 	// Process SAVE_HEADER
-	EngineFields( false, false, pSaveData, "Save Header", pHeader );
+	serverGameDLL->SaveReadFields( pSaveData, "Save Header", pHeader, NULL, SAVE_HEADER::m_DataMap.dataDesc, SAVE_HEADER::m_DataMap.dataNumFields );
 //	header.version = ENGINE_VERSION;
 
 	pSaveData->levelInfo.mapVersion = pHeader->mapVersion;
@@ -2558,7 +2434,7 @@ void CSaveRestore::ParseSaveTables( CSaveRestoreData *pSaveData, SAVE_HEADER *pH
 
 	// Read adjacency list
 	for ( i = 0; i < pSaveData->levelInfo.connectionCount; i++ )
-		EngineLevelListFields( false, pSaveData, pSaveData->levelInfo.levelList + i );
+		serverGameDLL->SaveReadFields( pSaveData, "ADJACENCY", pSaveData->levelInfo.levelList + i, NULL, levellist_t::m_DataMap.dataDesc, levellist_t::m_DataMap.dataNumFields );
 	
 	if ( updateGlobals )
   	{
@@ -2569,7 +2445,7 @@ void CSaveRestore::ParseSaveTables( CSaveRestoreData *pSaveData, SAVE_HEADER *pH
 
 	for ( i = 0; i < pHeader->lightStyleCount; i++ )
 	{
-		EngineFields( false, false, pSaveData, "LIGHTSTYLE", &light );
+		serverGameDLL->SaveReadFields( pSaveData, "LIGHTSTYLE", &light, NULL, SAVELIGHTSTYLE::m_DataMap.dataDesc, SAVELIGHTSTYLE::m_DataMap.dataNumFields );
 		if ( updateGlobals )
 		{
 			table->SetStringUserData( light.index, Q_strlen(light.style)+1, light.style );

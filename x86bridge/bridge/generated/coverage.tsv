@@ -4027,7 +4027,7 @@ IVEngineClient	g2h	ComputeLighting(const Vector &, const Vector *, bool, Vector 
 IVEngineClient	g2h	ActivateOccluder(int, bool)	auto	
 IVEngineClient	g2h	IsOccluded(const Vector &, const Vector &)	auto	
 IVEngineClient	g2h	SaveAllocMemory(size_t, size_t)	annotated	
-IVEngineClient	g2h	SaveFreeMemory(void *)	heuristic	
+IVEngineClient	g2h	SaveFreeMemory(void *)	annotated	
 IVEngineClient	g2h	GetNetChannelInfo()	auto	
 IVEngineClient	g2h	DebugDrawPhysCollide(const CPhysCollide *, IMaterial *, matrix3x4_t &, const color32 &)	auto	
 IVEngineClient	g2h	CheckPoint(const char *)	auto	
@@ -4121,7 +4121,7 @@ IVEngineServer	g2h	RemoveEdict(edict_t *)	auto
 IVEngineServer	g2h	PvAllocEntPrivateData(long)	annotated	
 IVEngineServer	g2h	FreeEntPrivateData(void *)	annotated	
 IVEngineServer	g2h	SaveAllocMemory(size_t, size_t)	annotated	
-IVEngineServer	g2h	SaveFreeMemory(void *)	heuristic	
+IVEngineServer	g2h	SaveFreeMemory(void *)	annotated	
 IVEngineServer	g2h	EmitAmbientSound(int, const Vector &, const char *, float, soundlevel_t, int, int, float)	auto	
 IVEngineServer	g2h	FadeClientVolume(const edict_t *, float, float, float, float)	auto	
 IVEngineServer	g2h	SentenceGroupPick(int, char *, int)	heuristic	

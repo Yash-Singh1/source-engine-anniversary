@@ -136,6 +136,7 @@ XBABI_EXPORT int x86babi_attach(void) {
     xbabi::install_convar_hooks();
     xbabi::install_transition_hook();
     xbabi::install_edict_hooks();
+    xbabi::install_record_hooks();
     xbabi::install_datatable_hooks();
     xbsdk::install_vcollide_hooks();
     xbsdk::install_checktransmit_hooks();

@@ -102,7 +102,7 @@ struct levellist_t
 
 struct EHandlePlaceholder_t // Engine does some of the game writing (alas, probably shouldn't), but can't see ehandle.h
 {
-	uint32 i; // CBaseHandle::m_Index (32 bits everywhere, basehandle.h)
+	uintp i;
 };
 
 //-------------------------------------

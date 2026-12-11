@@ -25,10 +25,15 @@ void note_dll_interface(const char *version, x86b_gptr object);
 void install_convar_hooks();
 void convars_transition(bool to_guest, bool top_level);
 
-// saverestore.cpp: the i386 CSaveRestoreData's size, and a count of the engine's save memory
-// resets (each one ends every CSaveRestoreData there was).
+// saverestore.cpp: the i386 CSaveRestoreData's size.
 constexpr size_t SaveDataGuestSize = 1440;
-uint32_t save_data_epoch();
+
+// records.cpp: CPlayerState and PVSInfo_t twins; their engine-side changes go back to the mod's
+// records when the host stub they were handed over in returns to guest code, or, handed over
+// outside a stub, when guest code next runs on the game thread.
+void install_record_hooks();
+void records_stub_entered(unsigned depth);
+void records_to_guest(bool call, unsigned depth);
 
 // globals.cpp
 void install_globals_hooks();

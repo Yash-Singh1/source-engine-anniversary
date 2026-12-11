@@ -91,8 +91,13 @@ void transition(int to_guest, int call, unsigned depth, x86b_gptr function) {
     const Entry entry = call && depth == 1 ? entryOf(function) : Entry::None;
     xbabi::convars_transition(to_guest != 0, entry != Entry::None);
     if (!t_game) return;
-    if (to_guest) xbabi::globals_to_guest(call && depth == 1);
-    else xbabi::globals_to_host();
+    if (to_guest) {
+        xbabi::globals_to_guest(call && depth == 1);
+        xbabi::records_to_guest(call != 0, depth);
+    } else {
+        xbabi::globals_to_host();
+        if (!call) xbabi::records_stub_entered(depth);
+    }
     xbabi::edicts_transition(to_guest != 0, call != 0, entry == Entry::Server);
 }
 

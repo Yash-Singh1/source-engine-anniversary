@@ -1,19 +1,20 @@
 // CSaveRestoreData crosses as a pair of objects: the engine's native one and an i386 twin in
 // the window that the mod reads and writes inline. Each crossing that passes the object copies
 // the caller's side into the other one, and h2g calls copy the mod's side back afterwards
-// (TypeHooks::back). Save buffers are window memory shared by both; the symbol table and the
-// entity table are converted element by element, strings interned into the window. The mod's
+// (TypeHooks::back). Save buffers are the engine's save memory, which the mod reaches through
+// a window alias (runtime/aliases.cpp); the symbol table and the entity table are converted element by
+// element, strings interned into the window. Twins last as long as the process: the engine's
+// save memory starts over at the same addresses, so the same twins serve again. The mod's
 // entity hash (CUtlHash, i386 layout) is never touched: a twin the bridge allocates leaves it
 // zeroed, which the mod reads as empty.
 #include "sdk_headers.h"
 #include "xb.h"
 #include "xbabi.h"
+#include "sdk_conv.h"
 #include "saverestoretypes.h"
 #include "tier0/guestwindow.h"
 
-#include <atomic>
 #include <cstddef>
-#include <cstdlib>
 #include <mutex>
 #include <unordered_map>
 
@@ -85,13 +86,14 @@ static_assert(offsetof(InfoView, modelSpaceOffset) == offsetof(CGameSaveRestoreI
 SegView &seg(CSaveRestoreData *p) { return *reinterpret_cast<SegView *>(static_cast<CSaveRestoreSegment *>(p)); }
 InfoView &info(CSaveRestoreData *p) { return *reinterpret_cast<InfoView *>(static_cast<CGameSaveRestoreInfo *>(p)); }
 
-x86b_gptr windowRef(const void *p) { return p ? x86b_guest(p) : 0; }
+x86b_gptr windowRef(const void *p) { return xbsdk::alias_to_guest(p); }
+char *hostRef(x86b_gptr g) { return static_cast<char *>(xbsdk::alias_to_host(g)); }
 x86b_gptr stringRef(const char *s) {
     if (!s || !*s) return 0;
     if (x86b_gptr g = x86b_guest(s)) return g;
     return x86b_guest(GuestWindow_String(s));
 }
-const char *hostString(x86b_gptr g) { return g ? static_cast<const char *>(x86b_host(g)) : nullptr; }
+const char *hostString(x86b_gptr g) { return hostRef(g); }
 
 // A native array paired with its i386 copy; whichever side the pair was made from owns
 // its array, the bridge owns the other.
@@ -106,23 +108,14 @@ struct Twin {
     CSaveRestoreData *host = nullptr;
     SRD32 *guest = nullptr;
     bool bridgeOwnsHost = false, bridgeOwnsGuest = false;
+    bool stale = false; // the mod's record was last seen overwritten (toHost)
     ArrayPair<char *> tokens;
     ArrayPair<entitytable_t> table;
 };
 
 std::recursive_mutex g_lock;
-std::atomic<uint32_t> g_epoch{1};
 std::unordered_map<const CSaveRestoreData *, Twin *> g_byHost;
 std::unordered_map<x86b_gptr, Twin *> g_byGuest;
-
-void releaseArrays(Twin &t) {
-    if (t.tokens.bridgeOwnsHost) free(t.tokens.host);
-    if (t.tokens.bridgeOwnsGuest && t.tokens.guest) GuestWindow_Free(x86b_host(t.tokens.guest));
-    if (t.table.bridgeOwnsHost) free(t.table.host);
-    if (t.table.bridgeOwnsGuest && t.table.guest) GuestWindow_Free(x86b_host(t.table.guest));
-    t.tokens = {};
-    t.table = {};
-}
 
 // The engine side changed its array (or the pair is new): pair it with a guest copy.
 template <class H, size_t G> x86b_gptr pairFromHost(ArrayPair<H> &a, H *host, int count) {
@@ -155,19 +148,27 @@ template <class H> H *pairFromGuest(ArrayPair<H> &a, x86b_gptr guest, int count)
     return a.host;
 }
 
-bool debugSave() {
-    static const bool on = getenv("X86B_DEBUG_SAVE") != nullptr;
-    return on;
+// The engine's record may sit in save memory that was reset and reused since it last crossed;
+// convert it only while its pointers still lead somewhere.
+bool plausible(const Twin &t) {
+    const CSaveRestoreData *h = t.host;
+    const SegView &s = seg(const_cast<CSaveRestoreData *>(h));
+    const InfoView &v = info(const_cast<CSaveRestoreData *>(h));
+    auto reachable = [](const void *p, const void *own) { return !p || p == own || xbsdk::alias_to_guest(p) != 0; };
+    return s.tokenCount >= 0 && s.tokenCount <= (1 << 20) && v.tableCount >= 0 && v.tableCount <= (1 << 20) &&
+           (!s.base || (s.cur >= s.base && s.cur <= s.base + s.bufferSize)) && reachable(s.base, nullptr) &&
+           reachable(s.tokens, t.tokens.bridgeOwnsHost ? t.tokens.host : nullptr) &&
+           reachable(v.pTable, t.table.bridgeOwnsHost ? t.table.host : nullptr);
 }
 
 void toGuest(Twin &t) {
     CSaveRestoreData *h = t.host;
+    if (!plausible(t)) {
+        xb::log("save data %p no longer holds a save: not converted", static_cast<void *>(h));
+        return;
+    }
     SRD32 &g = *t.guest;
     SegView &s = seg(h);
-    if (debugSave())
-        xb::log("save data to guest: host %p guest 0x%08x base %p cur +%d size %d/%d tokens %d (%p) table %d",
-                (void *)h, x86b_guest(t.guest), (void *)s.base, int(s.cur - s.base), s.size, s.bufferSize,
-                s.tokenCount, (void *)s.tokens, info(h).tableCount);
     g.seg.base = windowRef(s.base);
     g.seg.cur = windowRef(s.cur);
     g.seg.size = s.size;
@@ -177,18 +178,6 @@ void toGuest(Twin &t) {
     if (g.seg.tokens) {
         auto *out = static_cast<uint32_t *>(x86b_host(g.seg.tokens));
         for (int i = 0; i < s.tokenCount; ++i) out[i] = stringRef(s.tokens[i]);
-        if (debugSave()) {
-            int bad = 0, used = 0;
-            for (int i = 0; i < s.tokenCount; ++i) {
-                const char *a = s.tokens[i], *b = hostString(out[i]);
-                used += a != nullptr;
-                if ((a && *a) != (b && *b) || (a && b && *a && strcmp(a, b))) {
-                    if (bad++ < 4) xb::log("  token %d: host '%s' guest '%s'", i, a ? a : "(null)", b ? b : "(null)");
-                }
-            }
-            xb::log("  tokens used %d, mismatched %d; host[0xddf] '%s'", used, bad,
-                    s.tokenCount > 0xddf && s.tokens[0xddf] ? s.tokens[0xddf] : "(null)");
-        }
     }
 
     const saverestorelevelinfo_t &l = h->levelInfo;
@@ -220,7 +209,7 @@ void toGuest(Twin &t) {
             o.edictindex = e.edictindex;
             o.saveentityindex = e.saveentityindex;
             o.restoreentityindex = e.restoreentityindex;
-            memcpy(&o.hEnt, &e.hEnt, 4);
+            o.hEnt = uint32_t(e.hEnt.i);
             o.location = e.location;
             o.size = e.size;
             o.flags = e.flags;
@@ -233,16 +222,27 @@ void toGuest(Twin &t) {
     g.bAsync = h->bAsync;
 }
 
+// The same for the mod's side: a record of the mod's own in save memory is overwritten by the
+// engine's native one when the engine reuses that memory, and the mod may still point at it.
+bool plausibleGuest(const SRD32 &g) {
+    const auto window = [](uint32_t p) { return p == 0 || (p & 3) == 0; };
+    return g.seg.tokenCount >= 0 && g.seg.tokenCount <= (1 << 20) && g.tableCount >= 0 && g.tableCount <= (1 << 20) &&
+           g.seg.bufferSize >= 0 && (!g.seg.base || (g.seg.cur >= g.seg.base && g.seg.cur - g.seg.base <= uint32_t(g.seg.bufferSize))) &&
+           window(g.seg.tokens) && window(g.pTable) && (g.seg.tokens || !g.seg.tokenCount) && (g.pTable || !g.tableCount);
+}
+
 void toHost(Twin &t) {
     CSaveRestoreData *h = t.host;
     const SRD32 &g = *t.guest;
+    if (!plausibleGuest(g)) {
+        if (!t.stale) xb::log("save data 0x%08x no longer holds the mod's save: not converted", x86b_guest(t.guest));
+        t.stale = true;
+        return;
+    }
+    t.stale = false;
     SegView &s = seg(h);
-    if (debugSave())
-        xb::log("save data to host: host %p guest 0x%08x base 0x%08x cur +%d size %d/%d tokens %d (0x%08x) table %d",
-                (void *)h, x86b_guest(t.guest), g.seg.base, int(g.seg.cur - g.seg.base), g.seg.size,
-                g.seg.bufferSize, g.seg.tokenCount, g.seg.tokens, g.tableCount);
-    s.base = static_cast<char *>(g.seg.base ? x86b_host(g.seg.base) : nullptr);
-    s.cur = static_cast<char *>(g.seg.cur ? x86b_host(g.seg.cur) : nullptr);
+    s.base = hostRef(g.seg.base);
+    s.cur = hostRef(g.seg.cur);
     s.size = g.seg.size;
     s.bufferSize = g.seg.bufferSize;
     s.tokenCount = g.seg.tokenCount;
@@ -282,7 +282,7 @@ void toHost(Twin &t) {
             o.edictindex = e.edictindex;
             o.saveentityindex = e.saveentityindex;
             o.restoreentityindex = e.restoreentityindex;
-            memcpy(&o.hEnt, &e.hEnt, 4);
+            o.hEnt.i = e.hEnt;
             o.location = e.location;
             o.size = e.size;
             o.flags = e.flags;
@@ -343,8 +343,6 @@ void saveBack(void *host, x86b_gptr) {
 } // namespace
 
 namespace xbabi {
-uint32_t save_data_epoch() { return g_epoch.load(std::memory_order_acquire); }
-
 void install_saverestore_hooks() {
     auto *h = xb::type_hooks("CSaveRestoreData");
     h->to_guest.store(saveToGuest);
@@ -352,19 +350,3 @@ void install_saverestore_hooks() {
     h->back.store(saveBack);
 }
 } // namespace xbabi
-
-// Engine entry point (engine/foreign_game.cpp).
-// Save memory was reset: every twin's buffers and tables are gone.
-extern "C" __attribute__((visibility("default"))) void x86babi_save_data_forget() {
-    std::lock_guard guard(g_lock);
-    if (debugSave()) xb::log("save data: forget %zu twins", g_byHost.size());
-    g_epoch.fetch_add(1, std::memory_order_acq_rel);
-    for (auto &[host, t] : g_byHost) {
-        releaseArrays(*t);
-        if (t->bridgeOwnsHost) delete t->host;
-        if (t->bridgeOwnsGuest) GuestWindow_Free(t->guest);
-        delete t;
-    }
-    g_byHost.clear();
-    g_byGuest.clear();
-}

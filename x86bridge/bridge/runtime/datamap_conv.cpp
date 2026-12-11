@@ -369,6 +369,74 @@ int restore_read_fields(const xb::HostProxy *p, uint32_t off, uint32_t slot, con
     return r;
 }
 
+// ---- IServerGameDLL / IBaseClientDLL (h2g): the engine's own records ---------------------------
+namespace {
+// Edict pointers of a window record with native offsets: the mod's save code reads FIELD_EDICT
+// as packed 32-bit pointers, so they go in as the mod's edicts and come back as the engine's.
+void edictFields(char *record, const typedescription_t *fields, int count, bool toGuest) {
+    for (int i = 0; i < count; ++i) {
+        const typedescription_t &f = fields[i];
+        if (f.fieldType != FIELD_EDICT) continue;
+        char *at = record + f.fieldOffset[TD_OFFSET_NORMAL];
+        const int n = (std::max)(int(f.fieldSize), 1);
+        if (toGuest) {
+            for (int k = 0; k < n; ++k) {
+                void *h;
+                memcpy(&h, at + k * sizeof(void *), sizeof(h));
+                const uint32_t g = xb::mirror_to_guest(h, XB_TYPE("edict_t"));
+                memcpy(at + k * 4, &g, 4);
+            }
+            memset(at + n * 4, 0, size_t(n) * (sizeof(void *) - 4));
+        } else {
+            for (int k = n - 1; k >= 0; --k) {
+                uint32_t g;
+                memcpy(&g, at + k * 4, 4);
+                void *h = xb::mirror_to_host(g, XB_TYPE("edict_t"));
+                memcpy(at + k * sizeof(void *), &h, sizeof(h));
+            }
+        }
+    }
+}
+
+void dllSaveFields(const xb::HostProxy *p, uint32_t off, uint32_t slot, const char *method, CSaveRestoreData *save,
+                   const char *name, void *base, datamap_t *map, typedescription_t *fields, int count, bool read) {
+    x86b_gptr mapG, fieldsG;
+    size_t extent;
+    {
+        std::lock_guard guard(g_lock);
+        mapG = mapToGuest(map);
+        fieldsG = tableToGuest(fields, count);
+        extent = tableExtent(fields, count);
+    }
+    WindowRecord rec(base, extent);
+    if (rec.copy) edictFields(static_cast<char *>(rec.copy), fields, count, true);
+    xb::Call c(p, off, slot, method, false);
+    c.u32(c.mirror(save, XB_TYPE("CSaveRestoreData")));
+    c.u32(name ? (x86b_guest(name) ? x86b_guest(name) : xb::intern(name)) : 0u); // kept in the symbol table
+    c.u32(rec.guest());
+    c.u32(mapG);
+    c.u32(fieldsG);
+    c.u32(uint32_t(count));
+    c.run(X86B_RET_NONE);
+    if (read && rec.copy) {
+        edictFields(static_cast<char *>(rec.copy), fields, count, false);
+        rec.back();
+    }
+}
+} // namespace
+
+void dll_save_write_fields(const xb::HostProxy *p, uint32_t off, uint32_t slot, const char *method,
+                           CSaveRestoreData *save, const char *name, void *base, datamap_t *map,
+                           typedescription_t *fields, int count) {
+    dllSaveFields(p, off, slot, method, save, name, base, map, fields, count, false);
+}
+
+void dll_save_read_fields(const xb::HostProxy *p, uint32_t off, uint32_t slot, const char *method,
+                          CSaveRestoreData *save, const char *name, void *base, datamap_t *map,
+                          typedescription_t *fields, int count) {
+    dllSaveFields(p, off, slot, method, save, name, base, map, fields, count, true);
+}
+
 // ---- IPhysicsEnvironment (g2h): the params records hold typed physics objects ---------------
 void physenv_save(x86b_thread *t, IPhysicsEnvironment *env) {
     struct Params32 {

@@ -1123,24 +1123,10 @@ struct HP_IBaseClientDLL final : public ::IBaseClientDLL, public xb::HostProxy {
         return (CSaveRestoreData *)xb::mirror_to_host(r.u32, XB_TYPE("CSaveRestoreData"));
     }
     auto SaveWriteFields(CSaveRestoreData * a0, const char * a1, void * a2, datamap_t * a3, typedescription_t * a4, int a5) -> void override {
-        xb::Call c(this, 0, 38, "IBaseClientDLL::SaveWriteFields", false);
-        c.u32(c.mirror((const void *)a0, XB_TYPE("CSaveRestoreData")));
-        c.u32(a1 ? (x86b_guest(a1) ? x86b_guest(a1) : xb::intern(a1)) : 0u);
-        c.u32(xb::opaque_to_guest((const void *)a2, nullptr));
-        c.u32(c.mirror((const void *)a3, XB_TYPE("datamap_t")));
-        c.u32(c.mirror((const void *)a4, XB_TYPE("typedescription_t")));
-        c.u32((uint32_t)a5);
-        c.run(X86B_RET_NONE);
+        return xbsdk::dll_save_write_fields(static_cast<const xb::HostProxy *>(this), 0, 38, "IBaseClientDLL::SaveWriteFields", a0, a1, a2, a3, a4, a5);
     }
     auto SaveReadFields(CSaveRestoreData * a0, const char * a1, void * a2, datamap_t * a3, typedescription_t * a4, int a5) -> void override {
-        xb::Call c(this, 0, 39, "IBaseClientDLL::SaveReadFields", false);
-        c.u32(c.mirror((const void *)a0, XB_TYPE("CSaveRestoreData")));
-        c.u32(a1 ? (x86b_guest(a1) ? x86b_guest(a1) : xb::intern(a1)) : 0u);
-        c.u32(xb::opaque_to_guest((const void *)a2, nullptr));
-        c.u32(c.mirror((const void *)a3, XB_TYPE("datamap_t")));
-        c.u32(c.mirror((const void *)a4, XB_TYPE("typedescription_t")));
-        c.u32((uint32_t)a5);
-        c.run(X86B_RET_NONE);
+        return xbsdk::dll_save_read_fields(static_cast<const xb::HostProxy *>(this), 0, 39, "IBaseClientDLL::SaveReadFields", a0, a1, a2, a3, a4, a5);
     }
     auto PreSave(CSaveRestoreData * a0) -> void override {
         xb::Call c(this, 0, 40, "IBaseClientDLL::PreSave", false);

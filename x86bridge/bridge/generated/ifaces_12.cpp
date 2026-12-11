@@ -1248,19 +1248,16 @@ static uint32_t g2h_IVEngineClient_0_69(x86b_thread *t, void *) {
 static uint32_t g2h_IVEngineClient_0_70(x86b_thread *t, void *) {
     auto *self = xb::self<::IVEngineClient>(t, 0, "IVEngineClient::SaveAllocMemory", false);
     if (!self) return xb::bad_this(t, "IVEngineClient::SaveAllocMemory", 8, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
-    auto p1 = (uint32_t)(xb::arg(t, 1));
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IVEngineClient013 *>(self)->SaveAllocMemory((size_t)p0, (size_t)p1)), nullptr));
+        xbsdk::save_alloc_memory(t, static_cast<::IVEngineClient013 *>(self));
     XB_CATCH(t, "IVEngineClient::SaveAllocMemory")
     return 8;
 }
 static uint32_t g2h_IVEngineClient_0_71(x86b_thread *t, void *) {
     auto *self = xb::self<::IVEngineClient>(t, 0, "IVEngineClient::SaveFreeMemory", false);
     if (!self) return xb::bad_this(t, "IVEngineClient::SaveFreeMemory", 4, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
     XB_TRY
-        static_cast<::IVEngineClient013 *>(self)->SaveFreeMemory(p0);
+        xbsdk::save_free_memory(t, static_cast<::IVEngineClient013 *>(self));
     XB_CATCH(t, "IVEngineClient::SaveFreeMemory")
     return 4;
 }
@@ -2217,19 +2214,16 @@ static uint32_t g2h_IVEngineServer_0_24(x86b_thread *t, void *) {
 static uint32_t g2h_IVEngineServer_0_25(x86b_thread *t, void *) {
     auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::SaveAllocMemory", false);
     if (!self) return xb::bad_this(t, "IVEngineServer::SaveAllocMemory", 8, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
-    auto p1 = (uint32_t)(xb::arg(t, 1));
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IVEngineServer *>(self)->SaveAllocMemory((size_t)p0, (size_t)p1)), nullptr));
+        xbsdk::save_alloc_memory(t, static_cast<::IVEngineServer *>(self));
     XB_CATCH(t, "IVEngineServer::SaveAllocMemory")
     return 8;
 }
 static uint32_t g2h_IVEngineServer_0_26(x86b_thread *t, void *) {
     auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::SaveFreeMemory", false);
     if (!self) return xb::bad_this(t, "IVEngineServer::SaveFreeMemory", 4, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
     XB_TRY
-        static_cast<::IVEngineServer *>(self)->SaveFreeMemory(p0);
+        xbsdk::save_free_memory(t, static_cast<::IVEngineServer *>(self));
     XB_CATCH(t, "IVEngineServer::SaveFreeMemory")
     return 4;
 }

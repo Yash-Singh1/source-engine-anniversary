@@ -1223,7 +1223,7 @@ struct HP_IServerGameClients final : public ::IServerGameClients, public xb::Hos
         c.u32(c.mirror((const void *)a0, XB_TYPE("edict_t")));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
-        return (CPlayerState *)xb::opaque_to_host(r.u32, XB_TYPE("CPlayerState"));
+        return (CPlayerState *)xb::mirror_to_host(r.u32, XB_TYPE("CPlayerState"));
     }
     auto ClientEarPosition(edict_t * a0, Vector * a1) -> void override {
         xb::Call c(this, 0, 12, "IServerGameClients::ClientEarPosition", false);

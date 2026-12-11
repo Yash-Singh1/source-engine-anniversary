@@ -12,7 +12,6 @@
 #endif
 
 
-#include "tier0/gref.h"
 #include "ihandleentity.h"
 #include "basetypes.h"
 #include "bitvec.h"
@@ -76,33 +75,12 @@ struct PVSInfo_t
 	// current position
 	float		m_vCenter[3];
 
-	// Only CVEngineServer writes this (public so its layout helpers can).
+private:
 	unsigned short m_pClustersInline[MAX_FAST_ENT_CLUSTERS];
+
+	friend class CVEngineServer;
 };
 
-
-#ifdef GUESTWINDOW_REFS
-// The same record inside a 32-bit mod's entity (x86bridge): the cluster pointer is a 32-bit
-// window reference. The engine fills whichever layout the record's address says it is.
-struct PVSInfo_i386
-{
-	short					m_nHeadNode;
-	short					m_nClusterCount;
-	gref< unsigned short >	m_pClusters;
-	short					m_nAreaNum;
-	short					m_nAreaNum2;
-	float					m_vCenter[3];
-	unsigned short			m_pClustersInline[MAX_FAST_ENT_CLUSTERS];
-};
-I386_LAYOUT_CHECK( PVSInfo_i386 )
-{
-	I386_LAYOUT_SIZE( PVSInfo_i386, 32 );
-	I386_LAYOUT_OFFSET( PVSInfo_i386, m_pClusters, 4 );
-	I386_LAYOUT_OFFSET( PVSInfo_i386, m_nAreaNum, 8 );
-	I386_LAYOUT_OFFSET( PVSInfo_i386, m_vCenter, 12 );
-	I386_LAYOUT_OFFSET( PVSInfo_i386, m_pClustersInline, 24 );
-}
-#endif
 
 // IServerNetworkable is the interface the engine uses for all networkable data.
 class IServerNetworkable

@@ -35,6 +35,7 @@ class IPhysicsEnvironment;
 struct SpatializationInfo_t;
 struct datamap_t;
 struct typedescription_t;
+class CSaveRestoreData;
 
 namespace xbsdk {
 // The sound system only appends to this vector. The mod owns its existing elements
@@ -165,6 +166,24 @@ int restore_read_fields(const xb::HostProxy *p, uint32_t off, uint32_t slot, con
 // requested outputs (pOrigin, pAngles, pflRadius) in scratch and copied back.
 bool entity_get_sound_spatialization(const xb::HostProxy *p, uint32_t off, uint32_t slot, const char *method,
                                      SpatializationInfo_t &info);
+// IServerGameDLL / IBaseClientDLL::SaveWriteFields and SaveReadFields: the engine's own records
+// (GAME_HEADER, levellist_t, ...) as window copies with native offsets.
+void dll_save_write_fields(const xb::HostProxy *p, uint32_t off, uint32_t slot, const char *method,
+                           CSaveRestoreData *save, const char *name, void *base, datamap_t *map,
+                           typedescription_t *fields, int count);
+void dll_save_read_fields(const xb::HostProxy *p, uint32_t off, uint32_t slot, const char *method,
+                          CSaveRestoreData *save, const char *name, void *base, datamap_t *map,
+                          typedescription_t *fields, int count);
+// aliases.cpp: host memory the mod reaches by address, mapped a second time into the window.
+// alias_to_host maps an alias address back to the engine's own address (others unchanged).
+x86b_gptr alias_to_guest(const void *host);
+void *alias_to_host(x86b_gptr guest);
+// IVEngineServer / IVEngineClient::SaveAllocMemory and SaveFreeMemory (aliases.cpp): save memory
+// reaches the mod through its window alias.
+void save_alloc_memory(x86b_thread *t, IVEngineServer *engine);
+void save_alloc_memory(x86b_thread *t, IVEngineClient013 *engine);
+void save_free_memory(x86b_thread *t, IVEngineServer *engine);
+void save_free_memory(x86b_thread *t, IVEngineClient013 *engine);
 // IPhysicsEnvironment::Save/Restore/PreRestore: params records holding typed physics objects.
 void physenv_save(x86b_thread *t, IPhysicsEnvironment *env);
 void physenv_restore(x86b_thread *t, IPhysicsEnvironment *env);

@@ -51,8 +51,8 @@ native engine (arm64)  <-- bridge/ adapters + records in i386 layout -->  mod cl
   resumes and when it stops; only synced stubs (the adapters) count, not the Win32 shim. On
   the game thread (the one that first hands out the globals) it copies the globals host to
   guest and back; pointer fields convert when one side changed them, string contents are
-  compared at the outermost call, and the save data record while the engine's save memory
-  holds it. Engine cvars get a window body that the engine's
+  compared at the outermost call, and the save data record while both sides hold one.
+  Engine cvars get a window body that the engine's
   global change callback and every crossing refresh. The mod's own cvars stay guest objects:
   the engine registers a native shadow whose value setters run the mod's code and which is
   refreshed whenever the mod's object crosses (its tier1 reports changes through
@@ -69,13 +69,21 @@ native engine (arm64)  <-- bridge/ adapters + records in i386 layout -->  mod cl
   the guest side and their host proxies on the native side. Send-table proxies move the
   encoded base from the host proxy to the guest entity (`datatables.cpp`), and the proxies
   cache `GetServerClass` per object until the edict's serial number changes.
+- **Records the engine hands out by pointer are twins or aliases.** `CPlayerState` and
+  `PVSInfo_t` get a window twin per native record (`records.cpp`); the engine's changes are
+  copied in when the host stub that handed the record over returns (guest code the engine calls
+  meanwhile sees the old record). Save memory (`SaveAllocMemory` and the
+  `CSaveRestoreData` buffers) is mapped into the window with `mach_vm_remap` (`runtime/aliases.cpp`),
+  so both sides write the same bytes. The engine's own `Save/ReadFields` on mod tables run
+  on a window copy with the native field offsets (`runtime/datamap_conv.cpp`). Entity
+  handles cross as their 32-bit value.
 - **Other records the mod reads inline live in the window, in the i386 layout.** Kinds: E
   (engine owned, mod reads fields), M (mod owned,
   engine reads through an i386 view: `datamap_t`, `SendTable`, `CUtlVector`, ...), C (per
   call, the adapter converts), H (opaque 32-bit tokens). Pointer fields become `gref<T>`
   (32-bit window address) or `gstr` (interned window string).
   Each such type has `static_assert`s on its i386 size and field offsets
-  (`public/tier0/gref.h`, `guestwindow.h`, `tier1/utl_i386.h`, `basehandle.h`).
+  (`public/tier0/gref.h`, `guestwindow.h`, `tier1/utl_i386.h`).
   A field change must keep those numbers.
 - **Every thread may cross both ways.** A host thread gets its own 1 MiB guest stack, TEB,
   scratch arena and return ring on first entry. Join guest-using threads before shutdown.
