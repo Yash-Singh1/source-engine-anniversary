@@ -357,6 +357,7 @@ private:
 
 	bool m_bCursorVisible;
 	bool m_bSetMouseVisibleCalled;
+	int m_nAppliedMouseState; // what OnFrameRendered last applied to SDL (-1: nothing yet)
 	SDL_Cursor *m_hCursor;
 	bool m_bSetMouseCursorCalled;
 
@@ -558,6 +559,7 @@ InitReturnVal_t CSDLMgr::Init()
 
 	m_bCursorVisible = true;
 	m_bSetMouseVisibleCalled = false;
+	m_nAppliedMouseState = -1;
 	m_hCursor = NULL;
 	m_bSetMouseCursorCalled = false;
 
@@ -1241,15 +1243,27 @@ void CSDLMgr::OnFrameRendered()
 			bRelativeMouseMode = SDL_FALSE;
 		}
 
-		SDL_SetWindowGrab( m_Window, bWindowGrab );
-		SDL_SetRelativeMouseMode( bRelativeMouseMode );
-
-		SDL_ShowCursor( m_bCursorVisible ? 1 : 0 );
-
-		// force non-fullscreen windows to the foreground if grabbed, so you can't get your mouse locked to something in the background.
-		if ( bWindowGrab && !m_bFullScreen )
+		// HideHardwareCursor calls SetMouseVisible(false) whenever vgui sets a cursor, which
+		// happens every frame in game. Each of these SDL calls is a window server round trip
+		// on macOS and the raise reorders the window, so redoing them every frame blocks the
+		// main thread (and the sound mixing on it) behind the window server. Apply them when
+		// the state, the focus or the fullscreen mode changes.
+		const int nMouseState = ( bWindowGrab ? 1 : 0 ) | ( bRelativeMouseMode ? 2 : 0 ) | ( m_bCursorVisible ? 4 : 0 ) |
+		                        ( m_bHasFocus ? 8 : 0 ) | ( m_bFullScreen ? 16 : 0 );
+		if ( nMouseState != m_nAppliedMouseState )
 		{
-			SDL_RaiseWindow( m_Window );
+			m_nAppliedMouseState = nMouseState;
+
+			SDL_SetWindowGrab( m_Window, bWindowGrab );
+			SDL_SetRelativeMouseMode( bRelativeMouseMode );
+
+			SDL_ShowCursor( m_bCursorVisible ? 1 : 0 );
+
+			// force non-fullscreen windows to the foreground if grabbed, so you can't get your mouse locked to something in the background.
+			if ( bWindowGrab && !m_bFullScreen )
+			{
+				SDL_RaiseWindow( m_Window );
+			}
 		}
 
 		m_bSetMouseVisibleCalled = false;
