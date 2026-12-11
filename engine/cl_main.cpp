@@ -8,7 +8,6 @@
 //===========================================================================//
 
 #include "client_pch.h"
-#include "tier0/guestwindow.h"
 #include "sound.h"
 #include <inetchannel.h>
 #include "checksum_engine.h"
@@ -117,10 +116,8 @@ static ConVar cl_block_usercommand( "cl_block_usercommand", "0", FCVAR_CHEAT, "F
 MovieInfo_t cl_movieinfo;
 
 // FIXME: put these on hunk?
-// IVEfx hands these to 32-bit mod code, which writes them inline: they live in
-// the guest window (same layout on both ABIs).
-dlight_t		(&cl_dlights)[MAX_DLIGHTS] = *(dlight_t (*)[MAX_DLIGHTS])GuestWindow_Alloc( sizeof( dlight_t[MAX_DLIGHTS] ) );
-dlight_t		(&cl_elights)[MAX_ELIGHTS] = *(dlight_t (*)[MAX_ELIGHTS])GuestWindow_Alloc( sizeof( dlight_t[MAX_ELIGHTS] ) );
+dlight_t		cl_dlights[MAX_DLIGHTS];
+dlight_t		cl_elights[MAX_ELIGHTS];
 CFastPointLeafNum g_DLightLeafAccessors[MAX_DLIGHTS];
 CFastPointLeafNum g_ELightLeafAccessors[MAX_ELIGHTS];
 

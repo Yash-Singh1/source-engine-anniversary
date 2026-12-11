@@ -23,7 +23,6 @@
 #include "datacache.h"
 #include "utlvector.h"
 #include "fmtstr.h"
-#include "tier0/gref.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -75,7 +74,7 @@ CDataCacheSection::CDataCacheSection( CDataCache *pSharedCache, IDataCacheClient
 	m_LRU( pSharedCache->m_LRU ),
 	m_mutex( pSharedCache->m_mutex ),
 	m_pSharedCache( pSharedCache ),
-	m_nFrameUnlockCounter( *WindowNew<int>( 0 ) ),
+	m_nFrameUnlockCounter( 0 ),
 	m_options( 0 )
 {
 	memset( &m_status, 0, sizeof(m_status) );

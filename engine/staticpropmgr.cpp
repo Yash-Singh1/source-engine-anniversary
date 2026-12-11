@@ -48,7 +48,6 @@
 #include "ipooledvballocator.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
-#include "tier0/guestwindow.h"
 #include "tier0/memdbgon.h"
 
 //-----------------------------------------------------------------------------
@@ -260,7 +259,6 @@ public:
 	void SetRenderHandle( ClientRenderHandle_t handle );
 	void CleanUpRenderHandle( );
 	ClientRenderHandle_t GetRenderHandle() const;
-	void SetRenderHandleCell( ClientRenderHandle_t *pCell );
 	void SetAlpha( unsigned char alpha );
 
 	// Create VPhysics representation
@@ -308,10 +306,7 @@ private:
 	unsigned short			m_FirstLeaf;
 	unsigned short			m_LeafCount;
 	CBaseHandle				m_EntHandle;	// FIXME: Do I need client + server handles?
-	// The client's leaf system writes the handle through RenderHandle(); a 32-bit mod's does
-	// so from guest code (x86bridge), so the handle lives in a guest window cell the manager
-	// owns (SetRenderHandleCell), not in this object.
-	ClientRenderHandle_t	*m_pRenderHandle;
+	ClientRenderHandle_t	m_RenderHandle;
 	unsigned short			m_FadeIndex;	// Index into the m_StaticPropFade dictionary
 	float					m_flForcedFadeScale;
 
@@ -388,12 +383,6 @@ public:
 	// Computes the opacity for a single static prop
 	void ComputePropOpacity( CStaticProp &prop );
 	void DrawStaticProps( IClientRenderable **pProps, int count, bool bShadowDepth, bool drawVCollideWireframe );
-#if defined( OSX ) && defined( PLATFORM_64BITS )
-	// A 32-bit mod's client.dll (x86bridge) can hand in renderables that are not the engine's
-	// static props: its own objects reach the engine as host proxies. The prop for a renderable
-	// in m_StaticProps, else NULL (logged once per caller).
-	CStaticProp *NativeStaticProp( IClientRenderable *pRenderable, const char *pCaller ) const;
-#endif
 	void DrawStaticProps_Slow( IClientRenderable **pProps, int count, bool bShadowDepth, bool drawVCollideWireframe );
 	void DrawStaticProps_Fast( IClientRenderable **pProps, int count, bool bShadowDepth );
 	void DrawStaticProps_FastPipeline( IClientRenderable **pProps, int count, bool bShadowDepth );
@@ -442,7 +431,6 @@ private:
 	// The list of all static props
 	CUtlVector <StaticPropDict_t>	m_StaticPropDict;
 	CUtlVector <CStaticProp>		m_StaticProps;
-	ClientRenderHandle_t			*m_pRenderHandles;	// one window cell per prop (see CStaticProp)
 	CUtlVector <StaticPropLeafLump_t> m_StaticPropLeaves;
 
 	// Static props that fade...
@@ -468,15 +456,12 @@ EXPOSE_SINGLE_INTERFACE_GLOBALVAR(CStaticPropMgr, IStaticPropMgrServer, INTERFAC
 // Static prop
 //
 //-----------------------------------------------------------------------------
-// Until a prop is given its cell.
-static ClientRenderHandle_t s_UnsetRenderHandle = INVALID_CLIENT_RENDER_HANDLE;
-
 CStaticProp::CStaticProp() : m_pModel(0), m_Alpha(255)
 {
 	m_ModelInstance = MODEL_INSTANCE_INVALID;
 	m_Partition = PARTITION_INVALID_HANDLE;
 	m_EntHandle = INVALID_EHANDLE_INDEX;
-	m_pRenderHandle = &s_UnsetRenderHandle;
+	m_RenderHandle = INVALID_CLIENT_RENDER_HANDLE;
 }
 
 CStaticProp::~CStaticProp()
@@ -746,28 +731,22 @@ inline void CStaticProp::SetModelInstance( ModelInstanceHandle_t handle )
 
 inline void CStaticProp::SetRenderHandle( ClientRenderHandle_t handle )
 {
-	*m_pRenderHandle = handle;
+	m_RenderHandle = handle;
 }
 
 inline ClientRenderHandle_t CStaticProp::GetRenderHandle() const
 {
-	return *m_pRenderHandle;
-}
-
-void CStaticProp::SetRenderHandleCell( ClientRenderHandle_t *pCell )
-{
-	m_pRenderHandle = pCell;
-	*m_pRenderHandle = INVALID_CLIENT_RENDER_HANDLE;
+	return m_RenderHandle;
 }
 
 void CStaticProp::CleanUpRenderHandle( )
 {
-	if ( *m_pRenderHandle != INVALID_CLIENT_RENDER_HANDLE )
+	if ( m_RenderHandle != INVALID_CLIENT_RENDER_HANDLE )
 	{
 #ifndef SWDS
-		clientleafsystem->RemoveRenderable( *m_pRenderHandle );
+		clientleafsystem->RemoveRenderable( m_RenderHandle );
 #endif
-		*m_pRenderHandle = INVALID_CLIENT_RENDER_HANDLE;
+		m_RenderHandle = INVALID_CLIENT_RENDER_HANDLE;
 	}
 }
 
@@ -885,7 +864,7 @@ bool CStaticProp::UsesFullFrameBufferTexture( void )
 
 ClientRenderHandle_t& CStaticProp::RenderHandle()
 {
-	return *m_pRenderHandle;
+	return m_RenderHandle;
 }
 
 IPVSNotify* CStaticProp::GetPVSNotifyInterface()
@@ -1177,10 +1156,7 @@ void CStaticProp::CreateVPhysics( IPhysicsEnvironment *pPhysEnv, IVPhysicsKeyHan
 		return;
 
 	vcollide_t *pVCollide = NULL;
-	// Zeroed: ParseSolid hands it to the mod's key handler (SetDefaults), and for a
-	// 32-bit mod's handler the bridge converts what it holds, pointers included.
 	solid_t solid;
-	memset( &solid, 0, sizeof( solid ) );
 	CPhysCollide* pPhysCollide = NULL;
 
 	if ( m_pModel && m_nSolidType == SOLID_VPHYSICS )
@@ -1258,7 +1234,6 @@ CStaticPropMgr::CStaticPropMgr()
 {
 	m_bLevelInitialized = false;
 	m_bClientInitialized = false;
-	m_pRenderHandles = NULL;
 }
 
 CStaticPropMgr::~CStaticPropMgr()
@@ -1335,12 +1310,6 @@ void CStaticPropMgr::UnserializeModels( CUtlBuffer& buf )
 	// Gotta preallocate the static props here so no rellocations take place
 	// the leaf list stores pointers to these tricky little guys.
 	m_StaticProps.AddMultipleToTail(count);
-	GuestWindow_Free( m_pRenderHandles );
-	m_pRenderHandles = count ? (ClientRenderHandle_t *)GuestWindow_Alloc( count * sizeof( ClientRenderHandle_t ) ) : NULL;
-	for ( int i = 0; i < count; ++i )
-	{
-		m_StaticProps[i].SetRenderHandleCell( &m_pRenderHandles[i] );
-	}
 	for ( int i = 0; i < count; ++i )
 	{
 		StaticPropLump_t lump;
@@ -1503,8 +1472,6 @@ void CStaticPropMgr::LevelShutdown()
 	}
 
 	m_StaticProps.Purge();
-	GuestWindow_Free( m_pRenderHandles );
-	m_pRenderHandles = NULL;
 	m_StaticPropDict.Purge();
 	m_StaticPropFade.Purge();
 }
@@ -2002,69 +1969,12 @@ void CStaticPropMgr::DrawStaticProps_FastPipeline( IClientRenderable **pProps, i
 
 // NOTE: Set this to zero to revert to the previous static prop lighting behavior
 ConVar pipeline_static_props("pipeline_static_props", "1");
-#if defined( OSX ) && defined( PLATFORM_64BITS )
-CStaticProp *CStaticPropMgr::NativeStaticProp( IClientRenderable *pRenderable, const char *pCaller ) const
-{
-	if ( pRenderable && m_StaticProps.Count() )
-	{
-		// Address arithmetic only: a foreign renderable is never dereferenced.
-		const uintp nBase = (uintp)m_StaticProps.Base();
-		const uintp nProp = (uintp)pRenderable - ( (uintp)static_cast<IClientRenderable *>( (CStaticProp *)nBase ) - nBase );
-		if ( nProp >= nBase && nProp - nBase < (uintp)m_StaticProps.Count() * sizeof( CStaticProp ) &&
-			( nProp - nBase ) % sizeof( CStaticProp ) == 0 )
-		{
-			return (CStaticProp *)nProp;
-		}
-	}
-	static const char *s_pWarned[4];
-	for ( int i = 0; i < 4; ++i )
-	{
-		if ( s_pWarned[i] == pCaller )
-			break;
-		if ( !s_pWarned[i] )
-		{
-			s_pWarned[i] = pCaller;
-			Warning( "%s: renderable %p is not a static prop of this map; ignored\n", pCaller, pRenderable );
-			break;
-		}
-	}
-	return NULL;
-}
-#endif
-
 void CStaticPropMgr::DrawStaticProps( IClientRenderable **pProps, int count, bool bShadowDepth, bool drawVCollideWireframe )
 {
 	VPROF_BUDGET( "CStaticPropMgr::DrawStaticProps", VPROF_BUDGETGROUP_STATICPROP_RENDERING );
 
 	if ( !r_drawstaticprops.GetBool() )
 		return;
-
-#if defined( OSX ) && defined( PLATFORM_64BITS )
-	// Every draw path below casts each renderable to CStaticProp: draw only the engine's props.
-	CUtlVector<IClientRenderable *> nativeProps;
-	bool bFiltered = false;
-	for ( int i = 0; i < count; ++i )
-	{
-		const bool bNative = NativeStaticProp( pProps[i], "CStaticPropMgr::DrawStaticProps" ) != NULL;
-		if ( !bNative && !bFiltered )
-		{
-			bFiltered = true;
-			nativeProps.EnsureCapacity( count );
-			nativeProps.AddMultipleToTail( i, pProps ); // the native ones before it
-		}
-		else if ( bNative && bFiltered )
-		{
-			nativeProps.AddToTail( pProps[i] );
-		}
-	}
-	if ( bFiltered )
-	{
-		pProps = nativeProps.Base();
-		count = nativeProps.Count();
-		if ( !count )
-			return;
-	}
-#endif
 
 	if ( IsUsingStaticPropDebugModes() || drawVCollideWireframe )
 	{
@@ -2367,13 +2277,7 @@ void CStaticPropMgr::AddShadowToStaticProp( unsigned short shadowHandle, IClient
 #ifndef SWDS
 	Assert( dynamic_cast<CStaticProp*>(pRenderable) != 0 );
 
-#if defined( OSX ) && defined( PLATFORM_64BITS )
-	CStaticProp* pProp = NativeStaticProp( pRenderable, "CStaticPropMgr::AddShadowToStaticProp" );
-	if ( !pProp )
-		return;
-#else
 	CStaticProp* pProp = static_cast<CStaticProp*>(pRenderable);
-#endif
 
 	g_pShadowMgr->AddShadowToModel( shadowHandle, pProp->GetModelInstance() );
 #endif
@@ -2383,13 +2287,7 @@ void CStaticPropMgr::RemoveAllShadowsFromStaticProp( IClientRenderable* pRendera
 {
 #ifndef SWDS
 	Assert( dynamic_cast<CStaticProp*>(pRenderable) != 0 );
-#if defined( OSX ) && defined( PLATFORM_64BITS )
-	CStaticProp* pProp = NativeStaticProp( pRenderable, "CStaticPropMgr::RemoveAllShadowsFromStaticProp" );
-	if ( !pProp )
-		return;
-#else
 	CStaticProp* pProp = static_cast<CStaticProp*>(pRenderable);
-#endif
 	if (pProp->GetModelInstance() != MODEL_INSTANCE_INVALID)
 	{
 		g_pShadowMgr->RemoveAllShadowsFromModel( pProp->GetModelInstance() );

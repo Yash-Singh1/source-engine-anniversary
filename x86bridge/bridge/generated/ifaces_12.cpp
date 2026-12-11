@@ -2404,7 +2404,7 @@ static uint32_t g2h_IVEngineServer_0_44(x86b_thread *t, void *) {
     auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::MessageEnd", false);
     if (!self) return xb::bad_this(t, "IVEngineServer::MessageEnd", 0, xb::RET_NONE);
     XB_TRY
-        static_cast<::IVEngineServer *>(self)->MessageEnd();
+        xbsdk::engine_message_end(t, static_cast<::IVEngineServer *>(self));
     XB_CATCH(t, "IVEngineServer::MessageEnd")
     return 0;
 }
@@ -3295,9 +3295,8 @@ static uint32_t g2h_IVModelInfo_0_9(x86b_thread *t, void *) {
 static uint32_t g2h_IVModelInfo_0_10(x86b_thread *t, void *) {
     auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetModelExtraData", false);
     if (!self) return xb::bad_this(t, "IVModelInfo::GetModelExtraData", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IVModelInfo *>(self)->GetModelExtraData(p0)), nullptr));
+        xbsdk::modelinfo_model_extra_data(t, static_cast<::IVModelInfo *>(self));
     XB_CATCH(t, "IVModelInfo::GetModelExtraData")
     return 4;
 }
@@ -3436,10 +3435,8 @@ static uint32_t g2h_IVModelInfo_0_23(x86b_thread *t, void *) {
 static uint32_t g2h_IVModelInfo_0_24(x86b_thread *t, void *) {
     auto *self = xb::self<::IVModelInfo>(t, 0, "IVModelInfo::GetAnimBlock", false);
     if (!self) return xb::bad_this(t, "IVModelInfo::GetAnimBlock", 8, xb::RET_U32);
-    auto *p0 = (const studiohdr_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("studiohdr_t"));
-    auto p1 = (int32_t)(xb::arg(t, 1));
     XB_TRY
-        { byte *r_ = static_cast<::IVModelInfo *>(self)->GetAnimBlock(p0, (int)p1); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ || !r_ ? g_ : xb::ret_slot(r_, sizeof(*r_))); }
+        xbsdk::modelinfo_anim_block(t, static_cast<::IVModelInfo *>(self));
     XB_CATCH(t, "IVModelInfo::GetAnimBlock")
     return 8;
 }
@@ -3922,9 +3919,8 @@ static uint32_t g2h_IVModelInfoClient_0_9(x86b_thread *t, void *) {
 static uint32_t g2h_IVModelInfoClient_0_10(x86b_thread *t, void *) {
     auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetModelExtraData", false);
     if (!self) return xb::bad_this(t, "IVModelInfoClient::GetModelExtraData", 4, xb::RET_U32);
-    auto p0 = (const model_t *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("model_t"));
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IVModelInfo *>(self)->GetModelExtraData(p0)), nullptr));
+        xbsdk::modelinfo_model_extra_data(t, static_cast<::IVModelInfo *>(self));
     XB_CATCH(t, "IVModelInfoClient::GetModelExtraData")
     return 4;
 }
@@ -4063,10 +4059,8 @@ static uint32_t g2h_IVModelInfoClient_0_23(x86b_thread *t, void *) {
 static uint32_t g2h_IVModelInfoClient_0_24(x86b_thread *t, void *) {
     auto *self = xb::self<::IVModelInfoClient>(t, 0, "IVModelInfoClient::GetAnimBlock", false);
     if (!self) return xb::bad_this(t, "IVModelInfoClient::GetAnimBlock", 8, xb::RET_U32);
-    auto *p0 = (const studiohdr_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("studiohdr_t"));
-    auto p1 = (int32_t)(xb::arg(t, 1));
     XB_TRY
-        { byte *r_ = static_cast<::IVModelInfo *>(self)->GetAnimBlock(p0, (int)p1); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ || !r_ ? g_ : xb::ret_slot(r_, sizeof(*r_))); }
+        xbsdk::modelinfo_anim_block(t, static_cast<::IVModelInfo *>(self));
     XB_CATCH(t, "IVModelInfoClient::GetAnimBlock")
     return 8;
 }

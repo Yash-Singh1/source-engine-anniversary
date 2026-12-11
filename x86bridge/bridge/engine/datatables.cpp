@@ -17,10 +17,11 @@
 //
 // The type hooks map the guest records to the native copies and back (ClientClass,
 // ServerClass, RecvTable, SendTable, CStandardSendProxies, CStandardRecvProxies). Class
-// IDs the engine assigns are written back into the guest classes (x86babi_sync_class_ids).
+// IDs the engine assigns are written back into the guest classes (class_ids_to_guest).
 #include "sdk_headers.h"
 #include "xb.h"
 #include "xbgen.h"
+#include "xbabi.h"
 #include "dt_send.h"
 #include "dt_recv.h"
 #include "server_class.h"
@@ -32,7 +33,6 @@
 #include <utility>
 #include <vector>
 
-#define XBABI_EXPORT extern "C" __attribute__((visibility("default")))
 
 namespace {
 
@@ -670,13 +670,20 @@ void note_game_object(const char *version, x86b_gptr g) {
 }
 } // namespace xbabi
 
-// The engine assigned class IDs (and baseline indices) to the native copies; the mod reads
-// them from its own records.
-XBABI_EXPORT void x86babi_sync_class_ids(void) {
+namespace xbabi {
+// The engine assigns class IDs (and baseline indices) to the native copies when it links the
+// classes; the mod reads them from its own records, refreshed at its top-level calls.
+void class_ids_to_guest(bool server) {
     std::lock_guard guard(g_lock);
-    for (auto &[g, c] : g_clientClasses) host<ClientClass32>(g)->m_ClassID = c->m_ClassID;
+    if (!server) {
+        for (auto &[g, c] : g_clientClasses)
+            if (host<ClientClass32>(g)->m_ClassID != c->m_ClassID) host<ClientClass32>(g)->m_ClassID = c->m_ClassID;
+        return;
+    }
     for (auto &[g, c] : g_serverClasses) {
-        host<ServerClass32>(g)->m_ClassID = c->m_ClassID;
-        host<ServerClass32>(g)->m_InstanceBaselineIndex = c->m_InstanceBaselineIndex;
+        auto *s = host<ServerClass32>(g);
+        if (s->m_ClassID != c->m_ClassID) s->m_ClassID = c->m_ClassID;
+        if (s->m_InstanceBaselineIndex != c->m_InstanceBaselineIndex) s->m_InstanceBaselineIndex = c->m_InstanceBaselineIndex;
     }
 }
+} // namespace xbabi

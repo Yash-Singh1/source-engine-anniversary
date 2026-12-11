@@ -6,6 +6,7 @@
 #include "sdk_headers.h"
 #include "xbabi.h"
 #include "xb.h"
+#include "sdk_conv.h"
 #include "tier0/guestwindow.h"
 #include "eiface.h"
 #include "cdll_int.h"
@@ -90,10 +91,14 @@ void noteEntries(const char *version, x86b_gptr object, Entry kind) {
 void transition(int to_guest, int call, unsigned depth, x86b_gptr function) {
     const Entry entry = call && depth == 1 ? entryOf(function) : Entry::None;
     xbabi::convars_transition(to_guest != 0, entry != Entry::None);
+    if (to_guest) xbsdk::counters_to_guest();
+    else xbsdk::refs_to_host();
     if (!t_game) return;
     if (to_guest) {
         xbabi::globals_to_guest(call && depth == 1);
         xbabi::records_to_guest(call != 0, depth);
+        xbabi::mouths_to_guest();
+        if (entry != Entry::None) xbabi::class_ids_to_guest(entry == Entry::Server);
     } else {
         xbabi::globals_to_host();
         if (!call) xbabi::records_stub_entered(depth);

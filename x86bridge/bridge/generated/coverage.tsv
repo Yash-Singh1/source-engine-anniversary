@@ -121,7 +121,7 @@ IBaseClientDLL	h2g	RenderView(const CViewSetup &, int, int)	auto
 IBaseClientDLL	h2g	View_Fade(ScreenFade_t *)	auto	
 IBaseClientDLL	h2g	SetCrosshairAngle(const QAngle &)	auto	
 IBaseClientDLL	h2g	InitSprite(CEngineSprite *, const char *)	auto	
-IBaseClientDLL	h2g	ShutdownSprite(CEngineSprite *)	auto	
+IBaseClientDLL	h2g	ShutdownSprite(CEngineSprite *)	annotated	
 IBaseClientDLL	h2g	GetSpriteSize() const	auto	
 IBaseClientDLL	h2g	VoiceStatus(int, qboolean)	auto	
 IBaseClientDLL	h2g	InstallStringTableCallback(const char *)	auto	
@@ -230,7 +230,7 @@ IClientEntity	g2h	IsTransparent()	auto
 IClientEntity	g2h	UsesPowerOfTwoFrameBufferTexture()	auto	
 IClientEntity	g2h	UsesFullFrameBufferTexture()	auto	
 IClientEntity	g2h	GetShadowHandle() const	auto	
-IClientEntity	g2h	RenderHandle()	auto	
+IClientEntity	g2h	RenderHandle()	annotated	
 IClientEntity	g2h	GetModel() const	auto	
 IClientEntity	g2h	DrawModel(int)	auto	
 IClientEntity	g2h	GetBody()	auto	
@@ -401,7 +401,7 @@ IClientRenderable	g2h	IsTransparent()	auto
 IClientRenderable	g2h	UsesPowerOfTwoFrameBufferTexture()	auto	
 IClientRenderable	g2h	UsesFullFrameBufferTexture()	auto	
 IClientRenderable	g2h	GetShadowHandle() const	auto	
-IClientRenderable	g2h	RenderHandle()	auto	
+IClientRenderable	g2h	RenderHandle()	annotated	
 IClientRenderable	g2h	GetModel() const	auto	
 IClientRenderable	g2h	DrawModel(int)	auto	
 IClientRenderable	g2h	GetBody()	auto	
@@ -726,7 +726,7 @@ IDataCacheSection	g2h	BeginFrameLocking()	auto
 IDataCacheSection	g2h	IsFrameLocking()	auto	
 IDataCacheSection	g2h	FrameLock(DataCacheHandle_t)	heuristic	
 IDataCacheSection	g2h	EndFrameLocking()	auto	
-IDataCacheSection	g2h	GetFrameUnlockCounterPtr()	auto	
+IDataCacheSection	g2h	GetFrameUnlockCounterPtr()	annotated	
 IDataCacheSection	g2h	GetLockCount(DataCacheHandle_t)	auto	
 IDataCacheSection	g2h	BreakLock(DataCacheHandle_t)	auto	
 IDataCacheSection	g2h	Touch(DataCacheHandle_t)	auto	
@@ -1168,10 +1168,10 @@ IMDLCache	g2h	GetRef(MDLHandle_t)	auto
 IMDLCache	g2h	GetStudioHdr(MDLHandle_t)	auto	
 IMDLCache	g2h	GetHardwareData(MDLHandle_t)	unsupported	return studiohwdata_t *: returns a pointer to studiohwdata_t (different layout)
 IMDLCache	g2h	GetVCollide(MDLHandle_t)	auto	
-IMDLCache	g2h	GetAnimBlock(MDLHandle_t, int)	auto	
+IMDLCache	g2h	GetAnimBlock(MDLHandle_t, int)	annotated	
 IMDLCache	g2h	GetVirtualModel(MDLHandle_t)	auto	
 IMDLCache	g2h	GetAutoplayList(MDLHandle_t, unsigned short **)	unsupported	param 1 pOut (unsigned short **): pointer to pointer unsigned short ** needs an annotation
-IMDLCache	g2h	GetVertexData(MDLHandle_t)	auto	
+IMDLCache	g2h	GetVertexData(MDLHandle_t)	annotated	
 IMDLCache	g2h	TouchAllData(MDLHandle_t)	auto	
 IMDLCache	g2h	SetUserData(MDLHandle_t, void *)	heuristic	
 IMDLCache	g2h	GetUserData(MDLHandle_t)	heuristic	
@@ -2395,9 +2395,9 @@ INetworkStringTable	g2h	ChangedSinceTick(int) const	auto
 INetworkStringTable	g2h	AddString(bool, const char *, int, const void *)	heuristic	
 INetworkStringTable	g2h	GetString(int)	auto	
 INetworkStringTable	g2h	SetStringUserData(int, int, const void *)	heuristic	
-INetworkStringTable	g2h	GetStringUserData(int, int *)	heuristic	
+INetworkStringTable	g2h	GetStringUserData(int, int *)	annotated	
 INetworkStringTable	g2h	FindStringIndex(const char *)	auto	
-INetworkStringTable	g2h	SetStringChangedCallback(void *, pfnStringChanged)	heuristic	
+INetworkStringTable	g2h	SetStringChangedCallback(void *, pfnStringChanged)	annotated	
 INetworkStringTable	h2g	GetTableName() const	auto	
 INetworkStringTable	h2g	GetTableId() const	auto	
 INetworkStringTable	h2g	GetNumStrings() const	auto	
@@ -3778,22 +3778,22 @@ ISpatialQuery	g2h	EnumerateLeavesAtPoint(const Vector &, ISpatialLeafEnumerator 
 ISpatialQuery	g2h	EnumerateLeavesInBox(const Vector &, const Vector &, ISpatialLeafEnumerator *, int)	annotated+loose	
 ISpatialQuery	g2h	EnumerateLeavesInSphere(const Vector &, float, ISpatialLeafEnumerator *, int)	annotated+loose	
 ISpatialQuery	g2h	EnumerateLeavesAlongRay(const Ray_t &, ISpatialLeafEnumerator *, int)	annotated+loose	
-IStaticPropMgrClient	g2h	CreateVPhysicsRepresentations(IPhysicsEnvironment *, IVPhysicsKeyHandler *, void *)	heuristic	
+IStaticPropMgrClient	g2h	CreateVPhysicsRepresentations(IPhysicsEnvironment *, IVPhysicsKeyHandler *, void *)	annotated	
 IStaticPropMgrClient	g2h	TraceRayAgainstStaticProp(const Ray_t &, int, trace_t &)	annotated	
 IStaticPropMgrClient	g2h	IsStaticProp(CBaseHandle) const	annotated	
 IStaticPropMgrClient	g2h	IsStaticProp(IHandleEntity *) const	auto	
 IStaticPropMgrClient	g2h	GetStaticPropByIndex(int)	auto	
 IStaticPropMgrClient	g2h	ComputePropOpacity(const Vector &, float)	auto	
 IStaticPropMgrClient	g2h	AddDecalToStaticProp(const Vector &, const Vector &, int, int, bool, trace_t &)	annotated	
-IStaticPropMgrClient	g2h	AddShadowToStaticProp(unsigned short, IClientRenderable *)	auto	
-IStaticPropMgrClient	g2h	RemoveAllShadowsFromStaticProp(IClientRenderable *)	auto	
+IStaticPropMgrClient	g2h	AddShadowToStaticProp(unsigned short, IClientRenderable *)	annotated	
+IStaticPropMgrClient	g2h	RemoveAllShadowsFromStaticProp(IClientRenderable *)	annotated	
 IStaticPropMgrClient	g2h	GetStaticPropMaterialColorAndLighting(trace_t *, int, Vector &, Vector &)	heuristic	
 IStaticPropMgrClient	g2h	GetAllStaticProps(CUtlVector<ICollideable *> *)	unsupported	param 0 pOutput (CUtlVector<ICollideable *> *): uninstantiated template CUtlVector<ICollideable *>
 IStaticPropMgrClient	g2h	GetAllStaticPropsInAABB(const Vector &, const Vector &, CUtlVector<ICollideable *> *)	unsupported	param 2 pOutput (CUtlVector<ICollideable *> *): uninstantiated template CUtlVector<ICollideable *>
 IStaticPropMgrClient	g2h	GetAllStaticPropsInOBB(const Vector &, const Vector &, const Vector &, const Vector &, CUtlVector<ICollideable *> *)	unsupported	param 4 pOutput (CUtlVector<ICollideable *> *): uninstantiated template CUtlVector<ICollideable *>
-IStaticPropMgrClient	g2h	DrawStaticProps(IClientRenderable **, int, bool, bool)	heuristic	
+IStaticPropMgrClient	g2h	DrawStaticProps(IClientRenderable **, int, bool, bool)	annotated	
 IStaticPropMgrClient	g2h	AddColorDecalToStaticProp(const Vector &, const Vector &, int, int, bool, trace_t &, bool, Color)	annotated	
-IStaticPropMgrServer	g2h	CreateVPhysicsRepresentations(IPhysicsEnvironment *, IVPhysicsKeyHandler *, void *)	heuristic	
+IStaticPropMgrServer	g2h	CreateVPhysicsRepresentations(IPhysicsEnvironment *, IVPhysicsKeyHandler *, void *)	annotated	
 IStaticPropMgrServer	g2h	TraceRayAgainstStaticProp(const Ray_t &, int, trace_t &)	annotated	
 IStaticPropMgrServer	g2h	IsStaticProp(CBaseHandle) const	annotated	
 IStaticPropMgrServer	g2h	IsStaticProp(IHandleEntity *) const	auto	
@@ -4139,7 +4139,7 @@ IVEngineServer	g2h	StaticDecal(const Vector &, int, int, int, bool)	auto
 IVEngineServer	g2h	Message_DetermineMulticastRecipients(bool, const Vector &, CBitVec<255> &)	unsupported	param 2 playerbits (CBitVec<255> &): CBitVec<255> with different layout: template CBitVec<255>
 IVEngineServer	g2h	EntityMessageBegin(int, ServerClass *, bool)	annotated	
 IVEngineServer	g2h	UserMessageBegin(IRecipientFilter *, int)	annotated	
-IVEngineServer	g2h	MessageEnd()	auto	
+IVEngineServer	g2h	MessageEnd()	annotated	
 IVEngineServer	g2h	ClientPrintf(edict_t *, const char *)	auto	
 IVEngineServer	g2h	Con_NPrintf(int, const char *, ...)	auto	
 IVEngineServer	g2h	Con_NXPrintf(const struct con_nprint_s *, const char *, ...)	auto	
@@ -4224,7 +4224,7 @@ IVModelInfo	g2h	GetModelBounds(const model_t *, Vector &, Vector &) const	auto
 IVModelInfo	g2h	GetModelRenderBounds(const model_t *, Vector &, Vector &) const	auto	
 IVModelInfo	g2h	GetModelFrameCount(const model_t *) const	auto	
 IVModelInfo	g2h	GetModelType(const model_t *) const	auto	
-IVModelInfo	g2h	GetModelExtraData(const model_t *)	heuristic	
+IVModelInfo	g2h	GetModelExtraData(const model_t *)	annotated	
 IVModelInfo	g2h	ModelHasMaterialProxy(const model_t *) const	auto	
 IVModelInfo	g2h	IsTranslucent(const model_t *) const	auto	
 IVModelInfo	g2h	IsTranslucentTwoPass(const model_t *) const	auto	
@@ -4238,7 +4238,7 @@ IVModelInfo	g2h	GetModelRadius(const model_t *)	auto
 IVModelInfo	g2h	FindModel(void *) const	annotated	
 IVModelInfo	g2h	FindModel(const studiohdr_t *, void **, const char *) const	heuristic	
 IVModelInfo	g2h	GetVirtualModel(const studiohdr_t *) const	auto	
-IVModelInfo	g2h	GetAnimBlock(const studiohdr_t *, int) const	auto	
+IVModelInfo	g2h	GetAnimBlock(const studiohdr_t *, int) const	annotated	
 IVModelInfo	g2h	GetModelMaterialColorAndLighting(const model_t *, const Vector &, const QAngle &, trace_t *, Vector &, Vector &)	heuristic	
 IVModelInfo	g2h	GetIlluminationPoint(const model_t *, IClientRenderable *, const Vector &, const QAngle &, Vector *)	auto	
 IVModelInfo	g2h	GetModelContents(int)	auto	
@@ -4282,7 +4282,7 @@ IVModelInfoClient	g2h	GetModelBounds(const model_t *, Vector &, Vector &) const	
 IVModelInfoClient	g2h	GetModelRenderBounds(const model_t *, Vector &, Vector &) const	auto	
 IVModelInfoClient	g2h	GetModelFrameCount(const model_t *) const	auto	
 IVModelInfoClient	g2h	GetModelType(const model_t *) const	auto	
-IVModelInfoClient	g2h	GetModelExtraData(const model_t *)	heuristic	
+IVModelInfoClient	g2h	GetModelExtraData(const model_t *)	annotated	
 IVModelInfoClient	g2h	ModelHasMaterialProxy(const model_t *) const	auto	
 IVModelInfoClient	g2h	IsTranslucent(const model_t *) const	auto	
 IVModelInfoClient	g2h	IsTranslucentTwoPass(const model_t *) const	auto	
@@ -4296,7 +4296,7 @@ IVModelInfoClient	g2h	GetModelRadius(const model_t *)	auto
 IVModelInfoClient	g2h	FindModel(void *) const	annotated	
 IVModelInfoClient	g2h	FindModel(const studiohdr_t *, void **, const char *) const	heuristic	
 IVModelInfoClient	g2h	GetVirtualModel(const studiohdr_t *) const	auto	
-IVModelInfoClient	g2h	GetAnimBlock(const studiohdr_t *, int) const	auto	
+IVModelInfoClient	g2h	GetAnimBlock(const studiohdr_t *, int) const	annotated	
 IVModelInfoClient	g2h	GetModelMaterialColorAndLighting(const model_t *, const Vector &, const QAngle &, trace_t *, Vector &, Vector &)	heuristic	
 IVModelInfoClient	g2h	GetIlluminationPoint(const model_t *, IClientRenderable *, const Vector &, const QAngle &, Vector *)	auto	
 IVModelInfoClient	g2h	GetModelContents(int)	auto	
@@ -4381,21 +4381,21 @@ IVPhysicsKeyHandler	h2g	SetDefaults(void *)	annotated
 IVPhysicsKeyParser	g2h	~	dtor	guest destructor call is ignored
 IVPhysicsKeyParser	g2h	GetCurrentBlockName()	auto	
 IVPhysicsKeyParser	g2h	Finished()	auto	
-IVPhysicsKeyParser	g2h	ParseSolid(solid_t *, IVPhysicsKeyHandler *)	heuristic	
-IVPhysicsKeyParser	g2h	ParseFluid(fluid_t *, IVPhysicsKeyHandler *)	heuristic	
-IVPhysicsKeyParser	g2h	ParseRagdollConstraint(constraint_ragdollparams_t *, IVPhysicsKeyHandler *)	auto	
+IVPhysicsKeyParser	g2h	ParseSolid(solid_t *, IVPhysicsKeyHandler *)	annotated	
+IVPhysicsKeyParser	g2h	ParseFluid(fluid_t *, IVPhysicsKeyHandler *)	annotated	
+IVPhysicsKeyParser	g2h	ParseRagdollConstraint(constraint_ragdollparams_t *, IVPhysicsKeyHandler *)	annotated	
 IVPhysicsKeyParser	g2h	ParseSurfaceTable(int *, IVPhysicsKeyHandler *)	auto	
 IVPhysicsKeyParser	g2h	ParseCustom(void *, IVPhysicsKeyHandler *)	heuristic	
-IVPhysicsKeyParser	g2h	ParseVehicle(vehicleparams_t *, IVPhysicsKeyHandler *)	auto	
+IVPhysicsKeyParser	g2h	ParseVehicle(vehicleparams_t *, IVPhysicsKeyHandler *)	annotated	
 IVPhysicsKeyParser	g2h	SkipBlock()	auto	
 IVPhysicsKeyParser	h2g	GetCurrentBlockName()	auto	
 IVPhysicsKeyParser	h2g	Finished()	auto	
-IVPhysicsKeyParser	h2g	ParseSolid(solid_t *, IVPhysicsKeyHandler *)	heuristic	
-IVPhysicsKeyParser	h2g	ParseFluid(fluid_t *, IVPhysicsKeyHandler *)	heuristic	
-IVPhysicsKeyParser	h2g	ParseRagdollConstraint(constraint_ragdollparams_t *, IVPhysicsKeyHandler *)	auto	
+IVPhysicsKeyParser	h2g	ParseSolid(solid_t *, IVPhysicsKeyHandler *)	annotated	
+IVPhysicsKeyParser	h2g	ParseFluid(fluid_t *, IVPhysicsKeyHandler *)	annotated	
+IVPhysicsKeyParser	h2g	ParseRagdollConstraint(constraint_ragdollparams_t *, IVPhysicsKeyHandler *)	annotated	
 IVPhysicsKeyParser	h2g	ParseSurfaceTable(int *, IVPhysicsKeyHandler *)	auto	
 IVPhysicsKeyParser	h2g	ParseCustom(void *, IVPhysicsKeyHandler *)	heuristic	
-IVPhysicsKeyParser	h2g	ParseVehicle(vehicleparams_t *, IVPhysicsKeyHandler *)	auto	
+IVPhysicsKeyParser	h2g	ParseVehicle(vehicleparams_t *, IVPhysicsKeyHandler *)	annotated	
 IVPhysicsKeyParser	h2g	SkipBlock()	auto	
 IVRenderView	g2h	DrawBrushModel(IClientEntity *, model_t *, const Vector &, const QAngle &, bool)	auto	
 IVRenderView	g2h	DrawIdentityBrushModel(IWorldRenderList *, model_t *)	auto	
@@ -4409,7 +4409,7 @@ IVRenderView	g2h	SceneBegin()	auto
 IVRenderView	g2h	SceneEnd()	auto	
 IVRenderView	g2h	GetVisibleFogVolume(const Vector &, VisibleFogVolumeInfo_t *)	annotated	
 IVRenderView	g2h	CreateWorldList()	auto	
-IVRenderView	g2h	BuildWorldLists(IWorldRenderList *, WorldListInfo_t *, int, const VisOverrideData_t *, bool, float *)	heuristic	
+IVRenderView	g2h	BuildWorldLists(IWorldRenderList *, WorldListInfo_t *, int, const VisOverrideData_t *, bool, float *)	annotated	
 IVRenderView	g2h	DrawWorldLists(IWorldRenderList *, unsigned long, float)	heuristic	
 IVRenderView	g2h	DrawTopView(bool)	auto	
 IVRenderView	g2h	TopViewBounds(const Vector2D &, const Vector2D &)	auto	

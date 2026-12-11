@@ -1289,7 +1289,7 @@ static uint32_t g2h_IDataCacheSection_0_18(x86b_thread *t, void *) {
     auto *self = xb::self<::IDataCacheSection>(t, 0, "IDataCacheSection::GetFrameUnlockCounterPtr", false);
     if (!self) return xb::bad_this(t, "IDataCacheSection::GetFrameUnlockCounterPtr", 0, xb::RET_U32);
     XB_TRY
-        { int *r_ = static_cast<::IDataCacheSection *>(self)->GetFrameUnlockCounterPtr(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ || !r_ ? g_ : xb::ret_slot(r_, sizeof(*r_))); }
+        xbsdk::datacache_frame_unlock_counter(t, static_cast<::IDataCacheSection *>(self));
     XB_CATCH(t, "IDataCacheSection::GetFrameUnlockCounterPtr")
     return 0;
 }

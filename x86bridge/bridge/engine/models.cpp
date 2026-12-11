@@ -1,6 +1,6 @@
 // Studio model records the mod reads inline. Model data itself (studiohdr_t and what hangs
-// off it through self-relative offsets, vertex data, anim blocks) is allocated in the window
-// by the MDL cache, so it crosses unchanged. virtualmodel_t holds CUtlVectors and a mutex,
+// off it through self-relative offsets, vertex data, anim blocks) crosses as window copies
+// (runtime/modeldata.cpp). virtualmodel_t holds CUtlVectors and a mutex,
 // so the mod gets an i386 copy per virtual model, kept in the window and rebuilt when the
 // engine's model grows or is replaced.
 #include "sdk_headers.h"

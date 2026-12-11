@@ -54,7 +54,6 @@
 #include <functional>
 
 // memdbgon must be the last include file in a .cpp file!!!
-#include "tier0/guestwindow.h"
 #include "tier0/memdbgon.h"
 
 #define BACKFACE_EPSILON	-0.01f
@@ -296,13 +295,6 @@ public:
 
 		m_VisibleLeaves.Purge();
 		m_VisibleLeafFogVolumes.Purge();
-#ifdef GUESTWINDOW_REFS
-		GuestWindow_Free( m_pWindowLeaves );
-		GuestWindow_Free( m_pWindowFogVolumes );
-		m_pWindowLeaves = NULL;
-		m_pWindowFogVolumes = NULL;
-		m_nWindowCapacity = 0;
-#endif
 		for ( int i = 0; i < MAX_MAT_SORT_GROUPS; i++ )
 		{
 			m_ShadowHandles[i].Purge();
@@ -356,39 +348,6 @@ public:
 	//-------------------------------------------------------------------------
 	CUtlVector<LeafIndex_t>		m_VisibleLeaves;
 	CUtlVector<LeafFogVolume_t>	m_VisibleLeafFogVolumes;
-
-	// The leaf lists as WorldListInfo_t hands them out. A 32-bit mod in process (x86bridge)
-	// reads them through 32-bit pointers, so on 64-bit they are copies in the guest window
-	// that this list owns until its next build.
-	void PublishLeafLists( WorldListInfo_t *pInfo )
-	{
-#ifdef GUESTWINDOW_REFS
-		int nCount = m_VisibleLeaves.Count();
-		if ( nCount > m_nWindowCapacity )
-		{
-			GuestWindow_Free( m_pWindowLeaves );
-			GuestWindow_Free( m_pWindowFogVolumes );
-			m_nWindowCapacity = max( nCount, 256 );
-			m_pWindowLeaves = (LeafIndex_t *)GuestWindow_Alloc( m_nWindowCapacity * sizeof( LeafIndex_t ) );
-			m_pWindowFogVolumes = (LeafFogVolume_t *)GuestWindow_Alloc( m_nWindowCapacity * sizeof( LeafFogVolume_t ) );
-		}
-		if ( nCount )
-		{
-			memcpy( m_pWindowLeaves, m_VisibleLeaves.Base(), nCount * sizeof( LeafIndex_t ) );
-			memcpy( m_pWindowFogVolumes, m_VisibleLeafFogVolumes.Base(), m_VisibleLeafFogVolumes.Count() * sizeof( LeafFogVolume_t ) );
-		}
-		pInfo->m_pLeafList = m_pWindowLeaves;
-		pInfo->m_pLeafFogVolume = m_pWindowFogVolumes;
-#else
-		pInfo->m_pLeafList = m_VisibleLeaves.Base();
-		pInfo->m_pLeafFogVolume = m_VisibleLeafFogVolumes.Base();
-#endif
-	}
-#ifdef GUESTWINDOW_REFS
-	LeafIndex_t					*m_pWindowLeaves = NULL;
-	LeafFogVolume_t				*m_pWindowFogVolumes = NULL;
-	int							m_nWindowCapacity = 0;
-#endif
 
 	CVisitedSurfs m_VisitedSurfs;
 	bool						m_bSkyVisible;
@@ -3011,7 +2970,8 @@ void R_BuildWorldLists( IWorldRenderList *pRenderListIn, WorldListInfo_t* pInfo,
 		{
 			pInfo->m_ViewFogVolume = MAT_SORT_GROUP_STRICTLY_ABOVEWATER;
 			pInfo->m_LeafCount = 0;
-			pRenderList->PublishLeafLists( pInfo );
+			pInfo->m_pLeafList = pRenderList->m_VisibleLeaves.Base();
+			pInfo->m_pLeafFogVolume = pRenderList->m_VisibleLeafFogVolumes.Base();
 		}
 		return;
 	}
@@ -3076,7 +3036,8 @@ void R_BuildWorldLists( IWorldRenderList *pRenderListIn, WorldListInfo_t* pInfo,
 			pInfo->m_ViewFogVolume = MAT_SORT_GROUP_STRICTLY_ABOVEWATER;
 		}
 		pInfo->m_LeafCount = pRenderList->m_VisibleLeaves.Count();
-		pRenderList->PublishLeafLists( pInfo );
+		pInfo->m_pLeafList = pRenderList->m_VisibleLeaves.Base();
+		pInfo->m_pLeafFogVolume = pRenderList->m_VisibleLeafFogVolumes.Base();
 	}
 }
 

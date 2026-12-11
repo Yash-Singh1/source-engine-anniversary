@@ -34,7 +34,6 @@
 #include "filesystem/IQueuedLoader.h"
 #include "tier1/lzmaDecoder.h"
 #include "functors.h"
-#include "tier0/guestheap.h"
 
 // XXX remove this later. (henryg)
 #define DEBUG_SCOPE_TIMER(name) (void)0
@@ -118,43 +117,6 @@ DEFINE_FIXEDSIZE_ALLOCATOR_MT( studiodata_t, 128, CUtlMemoryPool::GROW_SLOW );
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
-
-// A 32-bit mod running in process (x86bridge) reads studio headers, vertex data and anim
-// blocks inline: those live in its heap inside the guest window, 32-byte aligned, with the
-// block's guest address just before them. Without a mod heap they are ordinary memory.
-static bool ModelDataInWindow( MDLCacheDataType_t type )
-{
-	return type == MDLCACHE_STUDIOHDR || type == MDLCACHE_VERTEXES || type == MDLCACHE_ANIMBLOCK;
-}
-
-static void *AllocWindowModelData( size_t nSize )
-{
-#ifdef GUESTWINDOW_REFS
-	uint32 nGuest = GuestHeap_Alloc( nSize + 32 + 4 );
-	if ( !nGuest )
-		return NULL;
-	uint8 *pAligned = (uint8 *)( ( (uintp)GuestWindow_ToHost( nGuest ) + 4 + 31 ) & ~(uintp)31 );
-	memcpy( pAligned - 4, &nGuest, 4 );
-	return pAligned;
-#else
-	return NULL;
-#endif
-}
-
-static bool FreeWindowModelData( void *pData )
-{
-#ifdef GUESTWINDOW_REFS
-	if ( !pData || !GuestWindow_Contains( pData ) )
-		return false;
-	uint32 nGuest;
-	memcpy( &nGuest, (uint8 *)pData - 4, 4 );
-	GuestHeap_Free( nGuest );
-	return true;
-#else
-	return false;
-#endif
-}
-
 
 class CTempAllocHelper
 {
@@ -2991,13 +2953,6 @@ bool CMDLCache::ProcessDataIntoCache( MDLHandle_t handle, MDLCacheDataType_t typ
 					}
 				}
 
-				// Anim blocks arrive in a read buffer; move them where a mod can read them.
-				if ( void *pWindowData = AllocWindowModelData( nDataSize ) )
-				{
-					memcpy( pWindowData, pData, nDataSize );
-					g_pFullFileSystem->FreeOptimalReadBuffer( pData );
-					pData = pWindowData;
-				}
 				CacheData( &pStudioDataCurrent->m_pAnimBlock[iAnimBlock], pData, nDataSize, pCacheName, MDLCACHE_ANIMBLOCK, MakeCacheID( handle, MDLCACHE_ANIMBLOCK) );
 			}
 			else
@@ -3445,9 +3400,7 @@ vertexFileHeader_t *CMDLCache::GetVertexData( MDLHandle_t handle )
 //-----------------------------------------------------------------------------
 void *CMDLCache::AllocData( MDLCacheDataType_t type, int size )
 {
-	void *pData = ModelDataInWindow( type ) ? AllocWindowModelData( size ) : NULL;
-	if ( !pData )
-		pData = _aligned_malloc( size, 32 );
+	void *pData = _aligned_malloc( size, 32 );
 
 	if ( !pData )
 	{
@@ -3521,8 +3474,6 @@ void CMDLCache::UncacheData( DataCacheHandle_t c, MDLCacheDataType_t type, bool 
 //-----------------------------------------------------------------------------
 void CMDLCache::FreeData( MDLCacheDataType_t type, void *pData )
 {
-	if ( FreeWindowModelData( pData ) )
-		return;
 	if ( type != MDLCACHE_ANIMBLOCK )
 	{
 		_aligned_free( (void *)pData );

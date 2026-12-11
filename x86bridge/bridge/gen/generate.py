@@ -1821,6 +1821,11 @@ class Generator:
             return '\n'.join(lines)
         body, _ = ret.g2h_ret(ctx, call)
         lines.append('    XB_TRY')
+        record = mann.get('record')
+        if record is not None:
+            # The void * records the call hands the mod's handlers are of this type
+            # (typed parameters, runtime/sdk_conv.h).
+            lines.append(f'        xbsdk::RecordScope record_({cstr(record["type"])});')
         lines += ['        ' + l for l in body]
         for i, conv in enumerate(convs):
             lines += ['        ' + l for l in conv.g2h_post(ctx, f'p{i}')]

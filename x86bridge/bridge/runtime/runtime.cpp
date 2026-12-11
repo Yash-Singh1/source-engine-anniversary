@@ -316,6 +316,8 @@ static void build_vtables(const IfaceInfo *iface) {
 static std::mutex g_records_mutex;
 static std::unordered_set<const ProxyRecord *> g_all_records;
 
+bool in_proxy_arena(x86b_gptr g) { return in_arena(g); }
+
 ProxyRecord *record_of(x86b_gptr complete) {
     if (complete < 8 || !in_arena(complete - 8)) return nullptr;
     ProxyRecord *rec;

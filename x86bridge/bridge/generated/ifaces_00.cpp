@@ -1081,9 +1081,7 @@ struct HP_IBaseClientDLL final : public ::IBaseClientDLL, public xb::HostProxy {
         c.run(X86B_RET_NONE);
     }
     auto ShutdownSprite(CEngineSprite * a0) -> void override {
-        xb::Call c(this, 0, 31, "IBaseClientDLL::ShutdownSprite", false);
-        c.u32(c.mirror((const void *)a0, XB_TYPE("CEngineSprite")));
-        c.run(X86B_RET_NONE);
+        return xbsdk::client_shutdown_sprite(static_cast<const xb::HostProxy *>(this), 0, 31, "IBaseClientDLL::ShutdownSprite", a0);
     }
     auto GetSpriteSize() const -> int override {
         xb::Call c(this, 0, 32, "IBaseClientDLL::GetSpriteSize", false);

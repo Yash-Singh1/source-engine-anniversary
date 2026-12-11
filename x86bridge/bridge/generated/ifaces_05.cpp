@@ -4848,10 +4848,8 @@ static uint32_t g2h_INetworkStringTable_0_10(x86b_thread *t, void *) {
 static uint32_t g2h_INetworkStringTable_0_11(x86b_thread *t, void *) {
     auto *self = xb::self<::INetworkStringTable>(t, 0, "INetworkStringTable::GetStringUserData", false);
     if (!self) return xb::bad_this(t, "INetworkStringTable::GetStringUserData", 8, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
     XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::INetworkStringTable *>(self)->GetStringUserData((int)p0, p1)), nullptr));
+        xbsdk::stringtable_user_data(t, static_cast<::INetworkStringTable *>(self));
     XB_CATCH(t, "INetworkStringTable::GetStringUserData")
     return 8;
 }
@@ -4867,10 +4865,8 @@ static uint32_t g2h_INetworkStringTable_0_12(x86b_thread *t, void *) {
 static uint32_t g2h_INetworkStringTable_0_13(x86b_thread *t, void *) {
     auto *self = xb::self<::INetworkStringTable>(t, 0, "INetworkStringTable::SetStringChangedCallback", false);
     if (!self) return xb::bad_this(t, "INetworkStringTable::SetStringChangedCallback", 8, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
-    auto p1 = (pfnStringChanged)fp_11_to_host(xb::arg(t, 1));
     XB_TRY
-        static_cast<::INetworkStringTable *>(self)->SetStringChangedCallback(p0, p1);
+        xbsdk::stringtable_set_changed_callback(t, static_cast<::INetworkStringTable *>(self));
     XB_CATCH(t, "INetworkStringTable::SetStringChangedCallback")
     return 8;
 }

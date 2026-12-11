@@ -6,7 +6,6 @@
 // $NoKeywords: $
 //===========================================================================//
 #include "server_pch.h"
-#include "foreign_game.h"
 #include "tier0/valve_minmax_off.h"
 #include <algorithm>
 #include "tier0/valve_minmax_on.h"
@@ -1132,9 +1131,6 @@ public:
 			return;
 		}
 		
-		// A bridged mod wrote into a window copy of the writer.
-		ForeignGame_SyncBitWriter( s_MsgData.currentMsg == &s_MsgData.entityMsg ? &s_MsgData.entityMsg.m_DataOut
-																				: &s_MsgData.userMsg.m_DataOut );
 		int length = Message_CheckMessageLength();
 		
 		// check to see if it's a valid message

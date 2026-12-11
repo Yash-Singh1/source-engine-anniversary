@@ -17,10 +17,11 @@ mod's i386 code. Every C++ interface call between engine and mod goes through a 
 adapter: a guest proxy (g2h) is an MSVC-layout object in the window whose vftable entries
 are host stubs, and a host proxy (h2g) is a native subclass of the host interface whose
 overrides call the guest method with `x86b_call`. The records the mod reads inline, with no
-call to intercept, are stored by the engine in their i386 layout inside the window.
+call to intercept, reach it as bridge-owned window copies, twins or aliases; the engine keeps
+its own native records.
 
 ```
-native engine (arm64)  <-- bridge/ adapters + records in i386 layout -->  mod client/server.dll
+native engine (arm64)  <-- bridge/ adapters + window copies of records -->  mod client/server.dll
        tier0 window  -- host/ (x86bh_*) -- pe/ loader + Win32 shim -- core/ FEXCore (i386)
 ```
 
@@ -76,7 +77,16 @@ native engine (arm64)  <-- bridge/ adapters + records in i386 layout -->  mod cl
   `CSaveRestoreData` buffers) is mapped into the window with `mach_vm_remap` (`runtime/aliases.cpp`),
   so both sides write the same bytes. The engine's own `Save/ReadFields` on mod tables run
   on a window copy with the native field offsets (`runtime/datamap_conv.cpp`). Entity
-  handles cross as their 32-bit value.
+  handles cross as their 32-bit value. Mouth records (`speech.cpp`) get native twins whose
+  writes go back at the next `GetMouth` and when the game thread next runs guest code.
+- **Engine memory the mod reads by address is aliased or copied, never moved.** The dlight
+  arrays are aliased. Studio headers, vertex files and anim blocks are window copies made on
+  first crossing and validated on every crossing (`runtime/modeldata.cpp`); sprite storage,
+  surface data, string table user data (also what the mod's change callbacks get), world-list
+  leaves and frame-unlock counters are
+  window copies refreshed when they cross or when guest code resumes; a static prop's render
+  handle is a cell copied back when the mod returns (`runtime/engine_refs.cpp`). Message
+  writers go back at `MessageEnd`, class IDs at the mod's top-level calls.
 - **Other records the mod reads inline live in the window, in the i386 layout.** Kinds: E
   (engine owned, mod reads fields), M (mod owned,
   engine reads through an i386 view: `datamap_t`, `SendTable`, `CUtlVector`, ...), C (per

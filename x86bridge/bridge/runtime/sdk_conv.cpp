@@ -3,6 +3,9 @@
 #include "sdk_conv.h"
 #include "tier1/utl_i386.h"
 #include "soundinfo.h"
+#include "xbgen.h"
+#include "vcollide_parse.h"
+#include "engine/IStaticPropMgr.h"
 
 namespace xbsdk {
 
@@ -574,13 +577,48 @@ void physics_vcollide_unload(x86b_thread *t, IPhysicsCollision *collision) {
 }
 } // namespace xbsdk
 
-// ---- void * records named by the engine -------------------------------------------------------------
+// ---- void * records named by the call they are made in --------------------------------------------
 namespace xbsdk {
+namespace {
+thread_local const char *t_recordType;
+
+// CStaticProp::CreateVPhysics parses each prop's solid with the mod's key handler; its solid_t
+// is uninitialized until SetDefaults, so the handler gets it zeroed.
+class SolidDefaults final : public IVPhysicsKeyHandler {
+public:
+    explicit SolidDefaults(IVPhysicsKeyHandler *mod) : mod_(mod) {}
+    void ParseKeyValue(void *data, const char *key, const char *value) override {
+        RecordScope scope("solid_t");
+        mod_->ParseKeyValue(data, key, value);
+    }
+    void SetDefaults(void *data) override {
+        memset(data, 0, sizeof(solid_t));
+        RecordScope scope("solid_t");
+        mod_->SetDefaults(data);
+    }
+
+private:
+    IVPhysicsKeyHandler *mod_;
+};
+} // namespace
+
+RecordScope::RecordScope(const char *type) : prev_(t_recordType) { t_recordType = type; }
+RecordScope::~RecordScope() { t_recordType = prev_; }
+
+// void CreateVPhysicsRepresentations(IPhysicsEnvironment *, IVPhysicsKeyHandler *pDefaults, void *pGameData)
+void staticprops_create_vphysics(x86b_thread *t, IStaticPropMgr *props) {
+    auto *env = xb::to_host<::IPhysicsEnvironment>(x86b_arg(t, 0), xbgen::IF_IPhysicsEnvironment);
+    auto *handler = xb::to_host<::IVPhysicsKeyHandler>(x86b_arg(t, 1), xbgen::IF_IVPhysicsKeyHandler);
+    void *gameData = xb::opaque_to_host(x86b_arg(t, 2), nullptr);
+    SolidDefaults defaults(handler);
+    props->CreateVPhysicsRepresentations(env, handler ? &defaults : nullptr, gameData);
+}
+
 // The guest copy is preceded by its table entry, for the copy back after the call.
 x86b_gptr typed_to_guest(xb::Call &c, void *host, const TypedRecord *table, bool out_only) {
     if (!host) return 0;
     if (x86b_gptr g = x86b_guest(host)) return g;
-    const char *type = GuestWindow_RecordType(host);
+    const char *type = t_recordType;
     const TypedRecord *e = table;
     while (e->name && (!type || strcmp(e->name, type) != 0)) ++e;
     if (!e->name) {
@@ -758,7 +796,7 @@ std::unordered_map<uint32_t, x86b_gptr> g_flashlights;      // per shadow handle
 } // namespace
 
 void modelinfo_get_autoplay_list(x86b_thread *t, IVModelInfo *info) {
-    auto *hdr = static_cast<const studiohdr_t *>(x86b_host(x86b_arg(t, 0)));
+    auto *hdr = static_cast<const studiohdr_t *>(xb::mirror_to_host(x86b_arg(t, 0), XB_TYPE("studiohdr_t")));
     auto *out = static_cast<uint32_t *>(x86b_host(x86b_arg(t, 1)));
     unsigned short *list = nullptr;
     const int count = info->GetAutoplayList(hdr, &list);
@@ -1428,12 +1466,12 @@ void render_no_call_queue(x86b_thread *t, IMatRenderContext *) { x86b_set_reg(t,
 namespace xbsdk {
 // SetViewTarget(const CStudioHdr *, int, const Vector &) reads only GetRenderHdr(), the
 // studiohdr_t * that is CStudioHdr's first member in both layouts. The engine gets a stand-in
-// holding the window address of the mod's studio header.
+// holding the native studio header behind the mod's.
 void modelrender_set_view_target(x86b_thread *t, IVModelRender *render) {
     const auto *hdr = static_cast<const uint32_t *>(x86b_host(x86b_arg(t, 0)));
     const auto *target = static_cast<const Vector *>(x86b_host(x86b_arg(t, 2)));
     if (!hdr || !*hdr || !target) return;
-    const void *standIn[8] = {x86b_host(*hdr)};
+    const void *standIn[8] = {xb::mirror_to_host(*hdr, XB_TYPE("studiohdr_t"))};
     render->SetViewTarget(reinterpret_cast<const CStudioHdr *>(standIn), int(x86b_arg(t, 1)), *target);
 }
 } // namespace xbsdk
@@ -1609,4 +1647,74 @@ bool entity_get_sound_spatialization(const xb::HostProxy *p, uint32_t off, uint3
     if (info.pflRadius) memcpy(info.pflRadius, x86b_host(s->radius), sizeof(float));
     return r;
 }
+} // namespace xbsdk
+
+// ---- bf_write (IVEngineServer message writers) -----------------------------------------------
+namespace xbsdk {
+// IVEngineServer::UserMessageBegin/EntityMessageBegin return the engine's message writer; the
+// mod writes into it with its own tier1 until MessageEnd. The mod gets a window descriptor in
+// the i386 layout over a window copy of the payload, kept per native writer; MessageEnd copies
+// the result back before the engine reads the writer.
+namespace {
+struct BitWriter32 {
+    uint32_t data;
+    int32_t bytes, bits, cur;
+    uint8_t overflow, assert_on_overflow, pad[2];
+    uint32_t debug_name;
+};
+static_assert(sizeof(BitWriter32) == 24, "i386 bf_write");
+struct WindowWriter {
+    BitWriter32 *desc;
+    uint8_t *payload;
+    int capacity;
+    bool pending;
+};
+std::mutex g_writerLock;
+std::unordered_map<const bf_write *, WindowWriter> g_writers;
+
+x86b_gptr bfWriterToGuest(const void *host) {
+    auto *buf = static_cast<bf_write *>(const_cast<void *>(host));
+    if (x86b_gptr g = x86b_guest(buf)) return g;
+    std::lock_guard guard(g_writerLock);
+    WindowWriter &w = g_writers[buf];
+    const int bytes = (buf->GetMaxNumBits() + 7) / 8;
+    if (!w.desc || w.capacity < bytes) {
+        GuestWindow_Free(w.payload);
+        if (!w.desc) w.desc = static_cast<BitWriter32 *>(GuestWindow_Alloc(sizeof(BitWriter32)));
+        w.payload = static_cast<uint8_t *>(GuestWindow_Alloc(size_t((bytes + 3) & ~3) + 4));
+        w.capacity = bytes;
+    }
+    const int cur = buf->GetNumBitsWritten();
+    if (buf->GetBasePointer()) memcpy(w.payload, buf->GetBasePointer(), size_t((cur + 7) / 8));
+    w.desc->data = GuestWindow_ToGuest(w.payload);
+    w.desc->bytes = bytes;
+    w.desc->bits = buf->GetMaxNumBits();
+    w.desc->cur = cur;
+    w.desc->overflow = buf->IsOverflowed();
+    w.desc->assert_on_overflow = 0;
+    w.desc->debug_name = buf->GetDebugName() ? GuestWindow_ToGuest(GuestWindow_String(buf->GetDebugName())) : 0;
+    w.pending = true;
+    return GuestWindow_ToGuest(w.desc);
+}
+void syncWriter(bf_write *buf, WindowWriter &w) {
+    if (!w.pending) return;
+    w.pending = false;
+    int cur = w.desc->cur;
+    if (cur > buf->GetMaxNumBits()) cur = buf->GetMaxNumBits();
+    if (buf->GetBasePointer()) memcpy(buf->GetBasePointer(), w.payload, size_t((cur + 7) / 8));
+    buf->SeekToBit(cur);
+    if (w.desc->overflow && !buf->IsOverflowed()) buf->SetOverflowFlag();
+}
+} // namespace
+
+// void MessageEnd(void)
+void engine_message_end(x86b_thread *, IVEngineServer *engine) {
+    {
+        std::lock_guard guard(g_writerLock);
+        for (auto &[buf, w] : g_writers) syncWriter(const_cast<bf_write *>(buf), w);
+    }
+    engine->MessageEnd();
+}
+
+void install_bitwriter_hooks() { xb::type_hooks("bf_write")->to_guest.store(bfWriterToGuest); }
 } // namespace xbsdk

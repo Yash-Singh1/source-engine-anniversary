@@ -47,6 +47,7 @@ static uint32_t g2h_IVPhysicsKeyParser_0_3(x86b_thread *t, void *) {
     if (p0_g) fc_solid_t_to_host(p0_g, p0_h);
     auto *p1 = xb::to_host<::IVPhysicsKeyHandler>(xb::arg(t, 1), IF_IVPhysicsKeyHandler);
     XB_TRY
+        xbsdk::RecordScope record_("solid_t");
         static_cast<::IVPhysicsKeyParser *>(self)->ParseSolid((p0_g ? p0_h : nullptr), p1);
         if (p0_g) fc_solid_t_to_guest(p0_h, p0_g);
     XB_CATCH(t, "IVPhysicsKeyParser::ParseSolid")
@@ -61,6 +62,7 @@ static uint32_t g2h_IVPhysicsKeyParser_0_4(x86b_thread *t, void *) {
     if (p0_g) fc_fluid_t_to_host(p0_g, p0_h);
     auto *p1 = xb::to_host<::IVPhysicsKeyHandler>(xb::arg(t, 1), IF_IVPhysicsKeyHandler);
     XB_TRY
+        xbsdk::RecordScope record_("fluid_t");
         static_cast<::IVPhysicsKeyParser *>(self)->ParseFluid((p0_g ? p0_h : nullptr), p1);
         if (p0_g) fc_fluid_t_to_guest(p0_h, p0_g);
     XB_CATCH(t, "IVPhysicsKeyParser::ParseFluid")
@@ -72,6 +74,7 @@ static uint32_t g2h_IVPhysicsKeyParser_0_5(x86b_thread *t, void *) {
     auto *p0 = xb::gptr<constraint_ragdollparams_t>(xb::arg(t, 0));
     auto *p1 = xb::to_host<::IVPhysicsKeyHandler>(xb::arg(t, 1), IF_IVPhysicsKeyHandler);
     XB_TRY
+        xbsdk::RecordScope record_("constraint_ragdollparams_t");
         static_cast<::IVPhysicsKeyParser *>(self)->ParseRagdollConstraint(p0, p1);
     XB_CATCH(t, "IVPhysicsKeyParser::ParseRagdollConstraint")
     return 8;
@@ -102,6 +105,7 @@ static uint32_t g2h_IVPhysicsKeyParser_0_8(x86b_thread *t, void *) {
     auto *p0 = xb::gptr<vehicleparams_t>(xb::arg(t, 0));
     auto *p1 = xb::to_host<::IVPhysicsKeyHandler>(xb::arg(t, 1), IF_IVPhysicsKeyHandler);
     XB_TRY
+        xbsdk::RecordScope record_("vehicleparams_t");
         static_cast<::IVPhysicsKeyParser *>(self)->ParseVehicle(p0, p1);
     XB_CATCH(t, "IVPhysicsKeyParser::ParseVehicle")
     return 8;
@@ -311,18 +315,8 @@ static uint32_t g2h_IVRenderView_0_11(x86b_thread *t, void *) {
 static uint32_t g2h_IVRenderView_0_12(x86b_thread *t, void *) {
     auto *self = xb::self<::IVRenderView>(t, 0, "IVRenderView::BuildWorldLists", false);
     if (!self) return xb::bad_this(t, "IVRenderView::BuildWorldLists", 24, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IWorldRenderList>(xb::arg(t, 0), IF_IWorldRenderList);
-    alignas(16) unsigned char p1_raw[sizeof(WorldListInfo_t)] = {};
-    auto *p1_h = reinterpret_cast<WorldListInfo_t *>(p1_raw);
-    x86b_gptr p1_g = xb::arg(t, 1);
-    if (p1_g) fc_WorldListInfo_t_to_host(p1_g, p1_h);
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    auto *p3 = xb::gptr<const VisOverrideData_t>(xb::arg(t, 3));
-    auto p4 = ((xb::arg(t, 4)) & 0xff) != 0;
-    auto *p5 = xb::gptr<float>(xb::arg(t, 5));
     XB_TRY
-        static_cast<::IVRenderView *>(self)->BuildWorldLists(p0, (p1_g ? p1_h : nullptr), (int)p2, p3, (bool)p4, p5);
-        if (p1_g) fc_WorldListInfo_t_to_guest(p1_h, p1_g);
+        xbsdk::renderview_build_world_lists(t, static_cast<::IVRenderView *>(self));
     XB_CATCH(t, "IVRenderView::BuildWorldLists")
     return 24;
 }

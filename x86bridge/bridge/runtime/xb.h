@@ -183,6 +183,9 @@ struct ProxyRecord {
     bool dead;
 };
 ProxyRecord *record_of(x86b_gptr complete_object);
+// True for window memory of the bridge's proxy arena: the guest proxies of native objects
+// (and interned data), never an object of the mod's.
+bool in_proxy_arena(x86b_gptr g);
 
 struct HostProxy;
 // ---- proxy guard (proxy_guard.cpp) ------------------------------------------------------------

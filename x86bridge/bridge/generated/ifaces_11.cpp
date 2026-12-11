@@ -1448,11 +1448,8 @@ const xb::IfaceInfo IF_ISpatialQuery = {"ISpatialQuery", 4, 1, kVT_ISpatialQuery
 static uint32_t g2h_IStaticPropMgrClient_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IStaticPropMgrClient>(t, 0, "IStaticPropMgrClient::CreateVPhysicsRepresentations", false);
     if (!self) return xb::bad_this(t, "IStaticPropMgrClient::CreateVPhysicsRepresentations", 12, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IPhysicsEnvironment>(xb::arg(t, 0), IF_IPhysicsEnvironment);
-    auto *p1 = xb::to_host<::IVPhysicsKeyHandler>(xb::arg(t, 1), IF_IVPhysicsKeyHandler);
-    auto p2 = (void *)xb::opaque_to_host(xb::arg(t, 2), nullptr);
     XB_TRY
-        static_cast<::IStaticPropMgr *>(self)->CreateVPhysicsRepresentations(p0, p1, p2);
+        xbsdk::staticprops_create_vphysics(t, static_cast<::IStaticPropMgr *>(self));
     XB_CATCH(t, "IStaticPropMgrClient::CreateVPhysicsRepresentations")
     return 12;
 }
@@ -1529,19 +1526,16 @@ static uint32_t g2h_IStaticPropMgrClient_0_6(x86b_thread *t, void *) {
 static uint32_t g2h_IStaticPropMgrClient_0_7(x86b_thread *t, void *) {
     auto *self = xb::self<::IStaticPropMgrClient>(t, 0, "IStaticPropMgrClient::AddShadowToStaticProp", false);
     if (!self) return xb::bad_this(t, "IStaticPropMgrClient::AddShadowToStaticProp", 8, xb::RET_NONE);
-    auto p0 = (uint16_t)(xb::arg(t, 0));
-    auto *p1 = xb::to_host<::IClientRenderable>(xb::arg(t, 1), IF_IClientRenderable);
     XB_TRY
-        static_cast<::IStaticPropMgrClient *>(self)->AddShadowToStaticProp((unsigned short)p0, p1);
+        xbsdk::staticprops_add_shadow(t, static_cast<::IStaticPropMgrClient *>(self));
     XB_CATCH(t, "IStaticPropMgrClient::AddShadowToStaticProp")
     return 8;
 }
 static uint32_t g2h_IStaticPropMgrClient_0_8(x86b_thread *t, void *) {
     auto *self = xb::self<::IStaticPropMgrClient>(t, 0, "IStaticPropMgrClient::RemoveAllShadowsFromStaticProp", false);
     if (!self) return xb::bad_this(t, "IStaticPropMgrClient::RemoveAllShadowsFromStaticProp", 4, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IClientRenderable>(xb::arg(t, 0), IF_IClientRenderable);
     XB_TRY
-        static_cast<::IStaticPropMgrClient *>(self)->RemoveAllShadowsFromStaticProp(p0);
+        xbsdk::staticprops_remove_shadows(t, static_cast<::IStaticPropMgrClient *>(self));
     XB_CATCH(t, "IStaticPropMgrClient::RemoveAllShadowsFromStaticProp")
     return 4;
 }
@@ -1570,16 +1564,8 @@ static const xb::UnsupportedInfo u_IStaticPropMgrClient_0_12 = {"IStaticPropMgrC
 static uint32_t g2h_IStaticPropMgrClient_0_13(x86b_thread *t, void *) {
     auto *self = xb::self<::IStaticPropMgrClient>(t, 0, "IStaticPropMgrClient::DrawStaticProps", false);
     if (!self) return xb::bad_this(t, "IStaticPropMgrClient::DrawStaticProps", 16, xb::RET_NONE);
-    uint32_t *p0_g = xb::gptr<uint32_t>(xb::arg(t, 0));
-    size_t p0_n = p0_g ? (size_t)((int32_t)xb::arg(t, 1)) : 0;
-    xb::Temp<xb_id<IClientRenderable *>> p0(p0_n);
-    for (size_t i_ = 0; i_ < p0_n; ++i_) p0[i_] = (xb_id<IClientRenderable *>)xb::to_host<::IClientRenderable>(p0_g[i_], IF_IClientRenderable);
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
-    auto p3 = ((xb::arg(t, 3)) & 0xff) != 0;
     XB_TRY
-        static_cast<::IStaticPropMgrClient *>(self)->DrawStaticProps((p0_g ? p0.data() : nullptr), (int)p1, (bool)p2, (bool)p3);
-        for (size_t i_ = 0; i_ < p0_n; ++i_) p0_g[i_] = xb::to_guest(const_cast<::IClientRenderable *>(p0[i_]), IF_IClientRenderable);
+        xbsdk::staticprops_draw(t, static_cast<::IStaticPropMgrClient *>(self));
     XB_CATCH(t, "IStaticPropMgrClient::DrawStaticProps")
     return 16;
 }
@@ -1628,11 +1614,8 @@ const xb::IfaceInfo IF_IStaticPropMgrClient = {"IStaticPropMgrClient", 4, 1, kVT
 static uint32_t g2h_IStaticPropMgrServer_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IStaticPropMgrServer>(t, 0, "IStaticPropMgrServer::CreateVPhysicsRepresentations", false);
     if (!self) return xb::bad_this(t, "IStaticPropMgrServer::CreateVPhysicsRepresentations", 12, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IPhysicsEnvironment>(xb::arg(t, 0), IF_IPhysicsEnvironment);
-    auto *p1 = xb::to_host<::IVPhysicsKeyHandler>(xb::arg(t, 1), IF_IVPhysicsKeyHandler);
-    auto p2 = (void *)xb::opaque_to_host(xb::arg(t, 2), nullptr);
     XB_TRY
-        static_cast<::IStaticPropMgr *>(self)->CreateVPhysicsRepresentations(p0, p1, p2);
+        xbsdk::staticprops_create_vphysics(t, static_cast<::IStaticPropMgr *>(self));
     XB_CATCH(t, "IStaticPropMgrServer::CreateVPhysicsRepresentations")
     return 12;
 }

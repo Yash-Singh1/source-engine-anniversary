@@ -18,9 +18,6 @@
 
 #define XBABI_EXPORT extern "C" __attribute__((visibility("default")))
 
-namespace {
-x86b_gptr bfWriterToGuest(const void *host);
-}
 namespace xbabi {
 void install_datatable_hooks(); // datatables.cpp
 void install_model_hooks();     // models.cpp
@@ -148,7 +145,8 @@ XBABI_EXPORT int x86babi_attach(void) {
     xbsdk::install_datamap_hooks();
     xbsdk::install_textmessage_hooks();
     xbsdk::install_overlay_hooks();
-    xb::type_hooks("bf_write")->to_guest.store(bfWriterToGuest);
+    xbsdk::install_bitwriter_hooks();
+    xbsdk::install_model_data_hooks();
     auto *sysModule = xb::type_hooks("CSysModule");
     sysModule->to_guest.store(sysModuleToGuest);
     sysModule->to_host.store(sysModuleToHost);
@@ -197,63 +195,3 @@ XBABI_EXPORT void *x86bridge_guest_object_to_host(uint32_t guest, const char *if
     return info && guest ? xb::find_host(guest, info) : nullptr;
 }
 
-// ---- engine bit writers the mod fills across calls --------------------------------------------
-// IVEngineServer::UserMessageBegin/EntityMessageBegin return the engine's message writer; the
-// mod writes into it with its own tier1 until MessageEnd. The mod gets a window descriptor in
-// the i386 layout over a window copy of the payload, kept per native writer; the engine copies
-// the result back (x86babi_sync_bf_write) before it reads the writer.
-namespace {
-struct BitWriter32 {
-    uint32_t data;
-    int32_t bytes, bits, cur;
-    uint8_t overflow, assert_on_overflow, pad[2];
-    uint32_t debug_name;
-};
-static_assert(sizeof(BitWriter32) == 24, "i386 bf_write");
-struct WindowWriter {
-    BitWriter32 *desc;
-    uint8_t *payload;
-    int capacity;
-    bool pending;
-};
-std::mutex g_writerLock;
-std::unordered_map<const bf_write *, WindowWriter> g_writers;
-
-x86b_gptr bfWriterToGuest(const void *host) {
-    auto *buf = static_cast<bf_write *>(const_cast<void *>(host));
-    if (x86b_gptr g = x86b_guest(buf)) return g;
-    std::lock_guard guard(g_writerLock);
-    WindowWriter &w = g_writers[buf];
-    const int bytes = (buf->GetMaxNumBits() + 7) / 8;
-    if (!w.desc || w.capacity < bytes) {
-        GuestWindow_Free(w.payload);
-        if (!w.desc) w.desc = static_cast<BitWriter32 *>(GuestWindow_Alloc(sizeof(BitWriter32)));
-        w.payload = static_cast<uint8_t *>(GuestWindow_Alloc(size_t((bytes + 3) & ~3) + 4));
-        w.capacity = bytes;
-    }
-    const int cur = buf->GetNumBitsWritten();
-    if (buf->GetBasePointer()) memcpy(w.payload, buf->GetBasePointer(), size_t((cur + 7) / 8));
-    w.desc->data = GuestWindow_ToGuest(w.payload);
-    w.desc->bytes = bytes;
-    w.desc->bits = buf->GetMaxNumBits();
-    w.desc->cur = cur;
-    w.desc->overflow = buf->IsOverflowed();
-    w.desc->assert_on_overflow = 0;
-    w.desc->debug_name = buf->GetDebugName() ? GuestWindow_ToGuest(GuestWindow_String(buf->GetDebugName())) : 0;
-    w.pending = true;
-    return GuestWindow_ToGuest(w.desc);
-}
-} // namespace
-
-XBABI_EXPORT void x86babi_sync_bf_write(bf_write *buf) {
-    std::lock_guard guard(g_writerLock);
-    auto it = g_writers.find(buf);
-    if (it == g_writers.end() || !it->second.pending) return;
-    WindowWriter &w = it->second;
-    w.pending = false;
-    int cur = w.desc->cur;
-    if (cur > buf->GetMaxNumBits()) cur = buf->GetMaxNumBits();
-    if (buf->GetBasePointer()) memcpy(buf->GetBasePointer(), w.payload, size_t((cur + 7) / 8));
-    buf->SeekToBit(cur);
-    if (w.desc->overflow && !buf->IsOverflowed()) buf->SetOverflowFlag();
-}

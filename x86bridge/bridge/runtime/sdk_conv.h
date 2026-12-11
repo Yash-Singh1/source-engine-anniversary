@@ -32,6 +32,13 @@ class IVertexBuffer;
 class IIndexBuffer;
 class IVModelRender;
 class IPhysicsEnvironment;
+class IMDLCache;
+class IClientRenderable;
+class IStaticPropMgr;
+class IStaticPropMgrClient;
+class IDataCacheSection;
+class INetworkStringTable;
+class CEngineSprite;
 struct SpatializationInfo_t;
 struct datamap_t;
 struct typedescription_t;
@@ -178,6 +185,29 @@ void dll_save_read_fields(const xb::HostProxy *p, uint32_t off, uint32_t slot, c
 // alias_to_host maps an alias address back to the engine's own address (others unchanged).
 x86b_gptr alias_to_guest(const void *host);
 void *alias_to_host(x86b_gptr guest);
+// modeldata.cpp: studio headers, vertex files and anim blocks as window copies; sprite storage.
+void mdlcache_vertex_data(x86b_thread *t, IMDLCache *cache);
+void mdlcache_anim_block(x86b_thread *t, IMDLCache *cache);
+void modelinfo_anim_block(x86b_thread *t, IVModelInfo *info);
+void modelinfo_model_extra_data(x86b_thread *t, IVModelInfo *info);
+void client_shutdown_sprite(const xb::HostProxy *p, uint32_t off, uint32_t slot, const char *method, CEngineSprite *sprite);
+void install_model_data_hooks();
+// engine_refs.cpp: render handle references, static prop calls, frame unlock counters and
+// string table user data. refs_to_host runs when guest code returns to or calls native code,
+// counters_to_guest when guest code starts or resumes.
+void renderable_render_handle(x86b_thread *t, IClientRenderable *renderable);
+void refs_to_host();
+void staticprops_draw(x86b_thread *t, IStaticPropMgrClient *props);
+void staticprops_add_shadow(x86b_thread *t, IStaticPropMgrClient *props);
+void staticprops_remove_shadows(x86b_thread *t, IStaticPropMgrClient *props);
+void datacache_frame_unlock_counter(x86b_thread *t, IDataCacheSection *section);
+void counters_to_guest();
+void stringtable_user_data(x86b_thread *t, INetworkStringTable *table);
+void stringtable_set_changed_callback(x86b_thread *t, INetworkStringTable *table);
+void renderview_build_world_lists(x86b_thread *t, IVRenderView *view);
+// IVEngineServer::MessageEnd: the message writer the mod filled goes back first (sdk_conv.cpp).
+void engine_message_end(x86b_thread *t, IVEngineServer *engine);
+void install_bitwriter_hooks();
 // IVEngineServer / IVEngineClient::SaveAllocMemory and SaveFreeMemory (aliases.cpp): save memory
 // reaches the mod through its window alias.
 void save_alloc_memory(x86b_thread *t, IVEngineServer *engine);
@@ -202,7 +232,19 @@ void indexbuffer_unlock(x86b_thread *t, IIndexBuffer *ib);
 void indexbuffer_modify_begin(x86b_thread *t, IIndexBuffer *ib);
 void indexbuffer_modify_end(x86b_thread *t, IIndexBuffer *ib);
 
-// void * parameters whose record the engine names at run time (TypedVoidConv).
+// void * parameters whose record the call they are made in names (TypedVoidConv): vphysics'
+// key parser calls (annotation `method record type=`) and static prop physics.
+class RecordScope {
+public:
+    explicit RecordScope(const char *type);
+    ~RecordScope();
+    RecordScope(const RecordScope &) = delete;
+    RecordScope &operator=(const RecordScope &) = delete;
+
+private:
+    const char *prev_;
+};
+void staticprops_create_vphysics(x86b_thread *t, IStaticPropMgr *props);
 struct TypedRecord {
     const char *name;
     uint32_t guest_size, host_size;

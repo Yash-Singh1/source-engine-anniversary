@@ -7,10 +7,10 @@
 #        policy: opaque string wstring buf podptr wbuf mirror factory iface iface_by_name handle int skip
 #                unsupported; method-level: retire param=<name>|this, cache [per=object]
 #
-# ---- records the engine keeps in the mod's i386 layout ----
-# Engine-owned (E) records live in the window; mod-owned (M) records are guest memory the
-# engine reads through i386 views. Either way a pointer crosses unchanged, unless bridge/engine
-# installs TypeHooks for the type (CGlobalVars, ConVar and friends: a bridge-owned i386 copy).
+# ---- records the mod reads inline ----
+# Engine-owned records reach the mod as window copies, twins or aliases the bridge's TypeHooks
+# make (bridge/engine, runtime/modeldata.cpp); mod-owned records are guest memory the engine
+# reads through native copies. A type without hooks crosses as its window address.
 mirror CGlobalVars CGlobalVarsBase edict_t CBaseEdict CSharedEdictChangeInfo IChangeInfoAccessor
 mirror ConVar ConCommand ConCommandBase IConVar
 mirror PVSInfo_t client_textmessage_t CEngineSprite
@@ -38,6 +38,22 @@ IGameUIFuncs::GetVideoModes method custom name=gameuifuncs_get_video_modes
 # GameUI's message dialog calls its owner's OnCommand: never a guest panel (native call on a
 # guest object); the dialog then reports to GameUI's own base panel.
 IGameUI::ShowMessageDialog method custom name=gameui_show_message_dialog
+# Model data and sprite storage the mod reads inline (runtime/modeldata.cpp).
+IMDLCache::GetVertexData method custom name=mdlcache_vertex_data
+IMDLCache::GetAnimBlock method custom name=mdlcache_anim_block
+IVModelInfo::GetAnimBlock method custom name=modelinfo_anim_block
+IVModelInfo::GetModelExtraData method custom name=modelinfo_model_extra_data
+IBaseClientDLL::ShutdownSprite method custom name=client_shutdown_sprite dir=h2g
+# Engine memory the mod reaches by address (runtime/engine_refs.cpp).
+IClientRenderable::RenderHandle method custom name=renderable_render_handle
+IStaticPropMgrClient::DrawStaticProps method custom name=staticprops_draw
+IStaticPropMgrClient::AddShadowToStaticProp method custom name=staticprops_add_shadow
+IStaticPropMgrClient::RemoveAllShadowsFromStaticProp method custom name=staticprops_remove_shadows
+IDataCacheSection::GetFrameUnlockCounterPtr method custom name=datacache_frame_unlock_counter
+INetworkStringTable::GetStringUserData method custom name=stringtable_user_data
+INetworkStringTable::SetStringChangedCallback method custom name=stringtable_set_changed_callback
+IVRenderView::BuildWorldLists method custom name=renderview_build_world_lists
+IVEngineServer::MessageEnd method custom name=engine_message_end
 IVEngineClient::GetVideoModes method custom name=engine_get_video_modes
 IShadowMgr::GetFlashlightState method custom name=shadow_get_flashlight_state
 ITexture::GetResourceData method custom name=texture_get_resource_data
@@ -50,9 +66,14 @@ ISoundEmitterSystemBase::InternalGetParametersForSound method custom name=sound_
 IPhysicsCollision::VCollideUnload method custom name=physics_vcollide_unload
 IMatRenderContext::UnlockRenderData method custom name=render_unlock_data
 # Records vphysics' key parser fills, passed to the mod's IVPhysicsKeyHandler as void *
-# (vphysics/vcollide_parse.cpp names them with GuestWindow_NoteRecord). SetDefaults is
-# in/out, not out=1: handlers set only some fields (CSolidSetDefaults: params; CSkipKeys,
-# used by PhysSolidOverride: none), and the rest must keep the caller's values.
+# (named by the parse call they are made in: `method record`, staticprops_create_vphysics).
+# SetDefaults is in/out, not out=1: handlers set only some fields (CSolidSetDefaults: params;
+# CSkipKeys, used by PhysSolidOverride: none), and the rest must keep the caller's values.
+IVPhysicsKeyParser::ParseSolid method record type=solid_t
+IVPhysicsKeyParser::ParseFluid method record type=fluid_t
+IVPhysicsKeyParser::ParseRagdollConstraint method record type=constraint_ragdollparams_t
+IVPhysicsKeyParser::ParseVehicle method record type=vehicleparams_t
+IStaticPropMgr::CreateVPhysicsRepresentations method custom name=staticprops_create_vphysics
 IVPhysicsKeyHandler::SetDefaults #0 typed types=solid_t,fluid_t,constraint_ragdollparams_t,vehicleparams_t
 IVPhysicsKeyHandler::ParseKeyValue #0 typed types=solid_t,fluid_t,constraint_ragdollparams_t,vehicleparams_t
 # virtualgroup_t::cache holds an MDL handle, not a pointer.

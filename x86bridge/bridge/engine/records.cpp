@@ -10,11 +10,21 @@
 //  - PVSInfo_t (IVEngineServer::BuildEntityClusterList, CleanUpEntityClusterList,
 //    IServerNetworkable::GetPVSInfo): the engine fills it, and owns the cluster lists longer
 //    than MAX_FAST_ENT_CLUSTERS (its pool); the mod reads a window copy of them.
+//
+// Engine records the mod reads (and writes) inline at the address it is given:
+//
+//  - dlight_t (IVEfx): the engine's static light arrays, same layout on both sides, mapped into
+//    the window (runtime/aliases.cpp), so both sides use the same memory.
+//  - surfacedata_t (IPhysicsSurfaceProps::GetSurfaceData): same layout; a window copy per
+//    native record, refreshed on every call (vphysics adds surfaces as it parses them).
 #include "sdk_headers.h"
 #include "xb.h"
 #include "xbabi.h"
 #include "PlayerState.h"
 #include "iservernetworkable.h"
+#include "sdk_conv.h"
+#include "vphysics_interface.h"
+#include "tier0/guestwindow.h"
 
 #include <atomic>
 #include <mutex>
@@ -166,6 +176,34 @@ void pvsBack(x86b_gptr g) {
     }
 }
 
+// ---- dlight_t, surfacedata_t ------------------------------------------------------------------
+x86b_gptr dlightToGuest(const void *host) { return xbsdk::alias_to_guest(host); }
+void *dlightToHost(x86b_gptr g) { return xbsdk::alias_to_host(g); }
+
+std::mutex g_surfaceLock;
+std::unordered_map<const void *, surfacedata_t *> g_surfaces;
+std::unordered_map<x86b_gptr, const void *> g_surfaceHosts;
+
+x86b_gptr surfaceToGuest(const void *host) {
+    if (!host) return 0;
+    if (x86b_gptr g = x86b_guest(host)) return g;
+    std::lock_guard guard(g_surfaceLock);
+    surfacedata_t *&copy = g_surfaces[host];
+    if (!copy) {
+        copy = static_cast<surfacedata_t *>(xbabi::window_alloc(sizeof(surfacedata_t)));
+        g_surfaceHosts[x86b_guest(copy)] = host;
+    }
+    memcpy(copy, host, sizeof(surfacedata_t));
+    return x86b_guest(copy);
+}
+
+void *surfaceToHost(x86b_gptr g) {
+    if (!g) return nullptr;
+    std::lock_guard guard(g_surfaceLock);
+    auto it = g_surfaceHosts.find(g);
+    return const_cast<void *>(it != g_surfaceHosts.end() ? it->second : x86b_host(g));
+}
+
 } // namespace
 
 namespace xbabi {
@@ -197,6 +235,12 @@ void records_to_guest(bool call, unsigned depth) {
 void install_record_hooks() {
     xb::type_hooks("CPlayerState")->to_host.store(playerStateToHost);
     xb::type_hooks("PVSInfo_t")->to_host.store(pvsToHost);
+    auto *d = xb::type_hooks("dlight_t");
+    d->to_guest.store(dlightToGuest);
+    d->to_host.store(dlightToHost);
+    auto *f = xb::type_hooks("surfacedata_t");
+    f->to_guest.store(surfaceToGuest);
+    f->to_host.store(surfaceToHost);
 }
 
 } // namespace xbabi

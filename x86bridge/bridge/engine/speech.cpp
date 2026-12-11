@@ -4,9 +4,10 @@
 // (64 bytes; 84 natively). The engine's mixer gets it through IClientEntity::GetMouth (and
 // IBaseClientDLL::GetClientUIMouthInfo) and writes the mouth envelope and the voice sources
 // into it. The engine gets a native copy per mod record, loaded from the mod's record on every
-// GetMouth; snd_mix.cpp hands it back through x86babi_store_mouth after writing it. The voice
-// sources' CAudioSource pointers cross as the same opaque tokens IVEngineClient::GetSentence
-// takes back.
+// GetMouth. Its writes go back to the mod's record at the next GetMouth of that record and
+// whenever guest code next runs on the game thread, unless the mod's record changed meanwhile
+// (another entity's record at the same address). The voice sources' CAudioSource pointers
+// cross as the same opaque tokens IVEngineClient::GetSentence takes back.
 //
 // CSentence (IVEngineClient::GetSentence) holds CUtlVectors of phoneme tags and emphasis
 // samples. The mod gets an i386 copy per engine sentence, kept in the window and rebuilt
@@ -14,6 +15,7 @@
 // emphasis samples (C_BaseFlex::ProcessVisemes); the words and text stay empty.
 #include "sdk_headers.h"
 #include "xb.h"
+#include "xbabi.h"
 #include "mouthinfo.h"
 #include "sentence.h"
 #include "tier0/guestwindow.h"
@@ -24,8 +26,9 @@
 #include <deque>
 #include <mutex>
 #include <unordered_map>
+#include <vector>
+#include <atomic>
 
-#define XBABI_EXPORT extern "C" __attribute__((visibility("default")))
 
 namespace {
 
@@ -71,9 +74,18 @@ static_assert(sizeof(VoiceHost) == sizeof(CVoiceData), "native CVoiceData");
 static_assert(offsetof(MouthHost, mouthopen) == offsetof(CMouthInfo, mouthopen), "native CMouthInfo");
 static_assert(offsetof(MouthHost, sndavg) == offsetof(CMouthInfo, sndavg), "native CMouthInfo");
 
+// The native copy of a mod record, and the mod's record as the bridge last left it: the engine's
+// writes go back only while the mod's record still holds that (it is the same entity's).
+struct MouthTwin {
+    CMouthInfo host;
+    Mouth32 seen;
+    x86b_gptr guest;
+};
 std::mutex g_mouthLock;
-std::unordered_map<x86b_gptr, CMouthInfo *> g_mouths;      // mod record -> native copy
-std::unordered_map<const CMouthInfo *, x86b_gptr> g_mouthGuests;
+std::unordered_map<x86b_gptr, MouthTwin *> g_mouths;
+std::unordered_map<const CMouthInfo *, MouthTwin *> g_mouthTwins;
+std::vector<MouthTwin *> g_mouthsOut; // handed to the engine since the game thread last ran guest code
+std::atomic<bool> g_mouthOut{false};
 
 int clampVoices(int n) { return n < 0 ? 0 : n > 4 ? 4 : n; }
 
@@ -111,25 +123,44 @@ void storeMouth(Mouth32 &g, const CMouthInfo *host) {
     }
 }
 
+// The engine's writes to the copy go into the mod's record.
+void storeBack(MouthTwin &t) {
+    auto *guest = static_cast<Mouth32 *>(x86b_host(t.guest));
+    if (memcmp(guest, &t.seen, sizeof(Mouth32)) != 0) return;
+    storeMouth(*guest, &t.host);
+    t.seen = *guest;
+    static const bool debug = getenv("X86B_DEBUG_SPEECH") != nullptr;
+    static unsigned stores;
+    if (debug && guest->voiceSources && (stores++ % 32) == 0)
+        xb::log("mouth 0x%08x: open %d, %d voice sources, first at %.3f s (source 0x%08x)", t.guest, guest->mouthopen,
+                guest->voiceSources, guest->voices[0].elapsed, guest->voices[0].source);
+}
+
 void *mouthToHost(x86b_gptr g) {
     if (!g) return nullptr;
     auto *guest = static_cast<Mouth32 *>(x86b_host(g));
     if (!guest) return nullptr;
     std::lock_guard guard(g_mouthLock);
-    CMouthInfo *&host = g_mouths[g];
-    if (!host) {
-        host = new CMouthInfo;
-        g_mouthGuests[host] = g;
+    MouthTwin *&t = g_mouths[g];
+    if (!t) {
+        t = new MouthTwin();
+        t->guest = g;
+        g_mouthTwins[&t->host] = t;
+    } else {
+        storeBack(*t);
     }
-    loadMouth(host, *guest);
-    return host;
+    loadMouth(&t->host, *guest);
+    t->seen = *guest;
+    g_mouthsOut.push_back(t);
+    g_mouthOut.store(true, std::memory_order_release);
+    return &t->host;
 }
 
 x86b_gptr mouthToGuest(const void *host) {
     if (x86b_gptr g = x86b_guest(host)) return g;
     std::lock_guard guard(g_mouthLock);
-    auto it = g_mouthGuests.find(static_cast<const CMouthInfo *>(host));
-    return it != g_mouthGuests.end() ? it->second : xb::opaque_to_guest(host);
+    auto it = g_mouthTwins.find(static_cast<const CMouthInfo *>(host));
+    return it != g_mouthTwins.end() ? it->second->guest : xb::opaque_to_guest(host);
 }
 
 // ---- CSentence -------------------------------------------------------------------------------
@@ -276,24 +307,15 @@ void *sentenceToHost(x86b_gptr g) {
 
 } // namespace
 
-// The engine wrote a mouth record it got from the mod (snd_mix.cpp); copy it back. Native
-// records are not ours and are left alone.
-XBABI_EXPORT void x86babi_store_mouth(const CMouthInfo *host) {
-    if (!host) return;
+namespace xbabi {
+void mouths_to_guest() {
+    if (!g_mouthOut.load(std::memory_order_acquire)) return;
     std::lock_guard guard(g_mouthLock);
-    auto it = g_mouthGuests.find(host);
-    if (it == g_mouthGuests.end()) return;
-    auto *guest = static_cast<Mouth32 *>(x86b_host(it->second));
-    if (!guest) return;
-    storeMouth(*guest, host);
-    static const bool debug = getenv("X86B_DEBUG_SPEECH") != nullptr;
-    static unsigned stores;
-    if (debug && guest->voiceSources && (stores++ % 32) == 0)
-        xb::log("mouth 0x%08x: open %d, %d voice sources, first at %.3f s (source 0x%08x)", it->second,
-                guest->mouthopen, guest->voiceSources, guest->voices[0].elapsed, guest->voices[0].source);
+    for (MouthTwin *t : g_mouthsOut) storeBack(*t);
+    g_mouthsOut.clear();
+    g_mouthOut.store(false, std::memory_order_relaxed);
 }
 
-namespace xbabi {
 void install_speech_hooks() {
     auto *m = xb::type_hooks("CMouthInfo");
     m->to_host.store(mouthToHost);

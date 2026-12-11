@@ -369,7 +369,7 @@ static uint32_t g2h_IClientEntity_4_8(x86b_thread *t, void *) {
     auto *self = xb::self<::IClientEntity>(t, 4, "IClientEntity::RenderHandle", false);
     if (!self) return xb::bad_this(t, "IClientEntity::RenderHandle", 0, xb::RET_U32);
     XB_TRY
-        { ClientRenderHandle_t &r_ = static_cast<::IClientRenderable *>(self)->RenderHandle(); x86b_gptr g_ = x86b_guest(&r_); xb::ret_u32(t, g_ ? g_ : xb::ret_slot(&r_, sizeof(r_))); }
+        xbsdk::renderable_render_handle(t, static_cast<::IClientRenderable *>(self));
     XB_CATCH(t, "IClientEntity::RenderHandle")
     return 0;
 }
@@ -1750,7 +1750,7 @@ static uint32_t g2h_IClientRenderable_0_8(x86b_thread *t, void *) {
     auto *self = xb::self<::IClientRenderable>(t, 0, "IClientRenderable::RenderHandle", false);
     if (!self) return xb::bad_this(t, "IClientRenderable::RenderHandle", 0, xb::RET_U32);
     XB_TRY
-        { ClientRenderHandle_t &r_ = static_cast<::IClientRenderable *>(self)->RenderHandle(); x86b_gptr g_ = x86b_guest(&r_); xb::ret_u32(t, g_ ? g_ : xb::ret_slot(&r_, sizeof(r_))); }
+        xbsdk::renderable_render_handle(t, static_cast<::IClientRenderable *>(self));
     XB_CATCH(t, "IClientRenderable::RenderHandle")
     return 0;
 }

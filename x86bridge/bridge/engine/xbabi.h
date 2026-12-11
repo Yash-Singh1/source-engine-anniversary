@@ -35,6 +35,11 @@ void install_record_hooks();
 void records_stub_entered(unsigned depth);
 void records_to_guest(bool call, unsigned depth);
 
+// datatables.cpp: class IDs the engine assigned, into the mod's client or server classes.
+void class_ids_to_guest(bool server);
+// speech.cpp: the engine's writes to mouth records, into the mod's.
+void mouths_to_guest();
+
 // globals.cpp
 void install_globals_hooks();
 void globals_to_guest(bool outermost);

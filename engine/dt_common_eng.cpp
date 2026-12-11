@@ -5,7 +5,6 @@
 // $NoKeywords: $
 //
 //=============================================================================//
-#include "foreign_game.h"
 #include "tier0/icommandline.h"
 #include "dt_stack.h"
 #include "client.h"
@@ -254,7 +253,6 @@ void DataTable_CreateClientClassInfosFromServerClasses( CBaseClientState *pState
 		pState->m_pServerClasses[ pClass->m_ClassID ].m_ClassName = COM_StringCopy( pClass->m_pNetworkName );
 		pState->m_pServerClasses[ pClass->m_ClassID ].m_DatatableName = COM_StringCopy( pClass->m_pTable->GetName() );
 	}
-	ForeignGame_SyncClassIDs();
 }
 
 // If the table's ID is -1, writes its info into the buffer and increments curID.

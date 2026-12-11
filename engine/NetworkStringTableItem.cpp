@@ -8,20 +8,7 @@
 #include "networkstringtableitem.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
-#include "tier0/guestwindow.h"
 #include "tier0/memdbgon.h"
-
-// User data lives in the guest window, so a 32-bit mod in process (x86bridge) reads the
-// pointers GetUserData and the change callbacks hand it as they are.
-static unsigned char *AllocUserData( int nSize )
-{
-	return (unsigned char *)GuestWindow_Alloc( nSize );
-}
-
-static void FreeUserData( unsigned char *pData )
-{
-	GuestWindow_Free( pData );
-}
 
 //-----------------------------------------------------------------------------
 // Purpose: 
@@ -53,7 +40,7 @@ CNetworkStringTableItem::~CNetworkStringTableItem( void )
 			itemchange_s item = m_pChangeList->Element( i );
 
 			if ( item.data )
-				FreeUserData( item.data );
+				delete[] item.data;
 		}
 
 		delete m_pChangeList; // destructor calls Purge()
@@ -64,7 +51,7 @@ CNetworkStringTableItem::~CNetworkStringTableItem( void )
 		
 	if ( m_pUserData )
 	{
-		FreeUserData( m_pUserData );
+		delete[] m_pUserData;
 	}
 }
 
@@ -108,7 +95,7 @@ void CNetworkStringTableItem::UpdateChangeList( int tick, int length, const void
 			// two changes within same tick frame, remove last change from list
 			if ( item.data )
 			{
-				FreeUserData( item.data );
+				delete[] item.data;
 			}
 
 			m_pChangeList->Remove( count-1 );
@@ -122,7 +109,7 @@ void CNetworkStringTableItem::UpdateChangeList( int tick, int length, const void
 
 	if ( userData && length )
 	{
-		item.data = AllocUserData( length );
+		item.data = new unsigned char[length];
 		item.length = length;
 		Q_memcpy( item.data, userData, length );
 	}
@@ -206,13 +193,13 @@ bool CNetworkStringTableItem::SetUserData( int tick, int length, const void *use
 	}
 
 	if ( m_pUserData )
-		FreeUserData( m_pUserData );
+		delete[] m_pUserData;
 
 	m_nUserDataLength = length;
 
 	if ( length > 0 )
 	{
-		m_pUserData = AllocUserData( length );
+		m_pUserData = new unsigned char[ length ];
 		Q_memcpy( m_pUserData, userData, length );
 	}
 	else

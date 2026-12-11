@@ -1277,10 +1277,8 @@ static uint32_t g2h_IMDLCache_0_12(x86b_thread *t, void *) {
 static uint32_t g2h_IMDLCache_0_13(x86b_thread *t, void *) {
     auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::GetAnimBlock", false);
     if (!self) return xb::bad_this(t, "IMDLCache::GetAnimBlock", 8, xb::RET_U32);
-    auto p0 = (uint16_t)(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
     XB_TRY
-        { unsigned char *r_ = static_cast<::IMDLCache *>(self)->GetAnimBlock((MDLHandle_t)p0, (int)p1); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ || !r_ ? g_ : xb::ret_slot(r_, sizeof(*r_))); }
+        xbsdk::mdlcache_anim_block(t, static_cast<::IMDLCache *>(self));
     XB_CATCH(t, "IMDLCache::GetAnimBlock")
     return 8;
 }
@@ -1298,9 +1296,8 @@ static const xb::UnsupportedInfo u_IMDLCache_0_15 = {"IMDLCache", "GetAutoplayLi
 static uint32_t g2h_IMDLCache_0_16(x86b_thread *t, void *) {
     auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::GetVertexData", false);
     if (!self) return xb::bad_this(t, "IMDLCache::GetVertexData", 4, xb::RET_U32);
-    auto p0 = (uint16_t)(xb::arg(t, 0));
     XB_TRY
-        { vertexFileHeader_t *r_ = static_cast<::IMDLCache *>(self)->GetVertexData((MDLHandle_t)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ || !r_ ? g_ : xb::ret_slot(r_, sizeof(*r_))); }
+        xbsdk::mdlcache_vertex_data(t, static_cast<::IMDLCache *>(self));
     XB_CATCH(t, "IMDLCache::GetVertexData")
     return 4;
 }

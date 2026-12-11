@@ -172,7 +172,6 @@ def build(bld):
 		'spatialpartition.cpp',
 		'staticpropmgr.cpp',
 		'../public/studio.cpp',
-		'foreign_game.cpp',
 		'sys_dll.cpp',
 		'sys_dll2.cpp',
 		'sys_engine.cpp',
