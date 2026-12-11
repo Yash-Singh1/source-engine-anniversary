@@ -125,7 +125,7 @@ IBaseClientDLL	h2g	ShutdownSprite(CEngineSprite *)	annotated
 IBaseClientDLL	h2g	GetSpriteSize() const	auto	
 IBaseClientDLL	h2g	VoiceStatus(int, qboolean)	auto	
 IBaseClientDLL	h2g	InstallStringTableCallback(const char *)	auto	
-IBaseClientDLL	h2g	FrameStageNotify(ClientFrameStage_t)	auto	
+IBaseClientDLL	h2g	FrameStageNotify(ClientFrameStage_t)	annotated	
 IBaseClientDLL	h2g	DispatchUserMessage(int, bf_read &)	annotated	
 IBaseClientDLL	h2g	SaveInit(int)	auto	
 IBaseClientDLL	h2g	SaveWriteFields(CSaveRestoreData *, const char *, void *, datamap_t *, typedescription_t *, int)	annotated	

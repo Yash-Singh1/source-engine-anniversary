@@ -22,8 +22,8 @@ target_include_directories(x86bridge_abi PUBLIC generated PRIVATE gen ${x86b_sdk
 target_include_directories(x86bridge_abi SYSTEM PRIVATE /opt/homebrew/include /opt/homebrew/include/SDL2)
 target_compile_options(x86bridge_abi PRIVATE -fsigned-char -fms-extensions -Wno-everything)
 target_link_libraries(x86bridge_abi PUBLIC x86bridge_bridge_rt)
-# Out-of-line SDK code the converters call (tier1 bit buffers, KeyValues, CUtlBuffer; tier0's
-# window and guest heap): the native engine build when there is one, else test stubs.
+# Out-of-line SDK code the converters call (tier1 bit buffers, KeyValues, CUtlBuffer):
+# the native engine build when there is one, else test stubs.
 # waf's default output directory is build; this tree has used build-arm64.
 if(EXISTS "${X86B_SDK_ROOT}/build/tier1/libtier1.a")
   set(x86b_default_engine_build "${X86B_SDK_ROOT}/build")
@@ -119,7 +119,7 @@ if(X86B_BUILD_TESTS)
   target_include_directories(x86b_bridge_link_check SYSTEM PRIVATE /opt/homebrew/include /opt/homebrew/include/SDL2)
   target_compile_options(x86b_bridge_link_check PRIVATE -std=gnu++17 -fsigned-char -fms-extensions -Wno-everything)
   target_compile_definitions(x86b_bridge_link_check PRIVATE ${x86b_sdk_stub_defs})
-  target_link_libraries(x86b_bridge_link_check PRIVATE x86bridge_abi x86bridge_pe x86bridge ${x86b_engine_libs})
+  target_link_libraries(x86b_bridge_link_check PRIVATE x86bridge_abi x86bridge_window ${x86b_engine_libs})
   add_test(NAME x86bridge-bridge-link COMMAND x86b_bridge_link_check)
 endif()
 

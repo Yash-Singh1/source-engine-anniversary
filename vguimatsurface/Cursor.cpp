@@ -36,7 +36,8 @@
 #include "inputsystem/iinputsystem.h"
 
 #if defined( OSX ) && defined( PLATFORM_64BITS )
-#include "tier0/guestwindow.h"
+#include <dlfcn.h>
+#include <mach-o/dyld.h>
 #include <atomic>
 #endif
 
@@ -62,7 +63,7 @@ static float  s_fSoftwareCursorOffsetY = 0;
 static int	s_rnSoftwareCursorID[20];
 static float s_rfSoftwareCursorOffset[20][2];
 static bool s_bSoftwareCursorsInitialized = false;
-#if defined( OSX ) && defined( PLATFORM_64BITS ) && defined( GUESTWINDOW_REFS )
+#if defined( OSX ) && defined( PLATFORM_64BITS )
 static bool s_bHiddenCursorValid = false; // see UseHiddenWindowsCursor
 #endif
 
@@ -442,7 +443,7 @@ void ActivateCurrentCursor()
 
 	if ( s_bCursorVisible || ( s_nForceCursorVisibleCount > 0 ) )
 	{
-#if defined( OSX ) && defined( PLATFORM_64BITS ) && defined( GUESTWINDOW_REFS )
+#if defined( OSX ) && defined( PLATFORM_64BITS )
 		s_bHiddenCursorValid = false;
 #endif
 #if defined( WIN32 ) && !defined( USE_SDL )
@@ -508,7 +509,7 @@ static bool CursorGetWindowScale( float &flScaleX, float &flScaleY )
 }
 #endif
 
-#if defined( OSX ) && defined( PLATFORM_64BITS ) && defined( GUESTWINDOW_REFS )
+#if defined( OSX ) && defined( PLATFORM_64BITS )
 //-----------------------------------------------------------------------------
 // Windows cursor for a Windows game library (x86bridge).
 //
@@ -549,10 +550,24 @@ static int SDLCALL HiddenCursorWatch( void *, SDL_Event *pEvent )
 	return 0;
 }
 
+// True once x86bridge runs a Windows game library's interfaces (x86bridge/host/x86bridge_host.h).
+// Looked up again only when more libraries have loaded, as the bridge's host library is one.
+static bool X86BridgeFactoriesAdapted()
+{
+	static int ( *s_pAdapted )() = NULL;
+	static uint32_t s_nImages = 0;
+	if ( !s_pAdapted && _dyld_image_count() != s_nImages )
+	{
+		s_nImages = _dyld_image_count();
+		s_pAdapted = (int ( * )())dlsym( RTLD_DEFAULT, "x86bh_factories_adapted" );
+	}
+	return s_pAdapted && s_pAdapted();
+}
+
 static bool UseHiddenWindowsCursor()
 {
 	if ( s_bCursorVisible || s_nForceCursorVisibleCount > 0 || s_bSoftwareCursorActive ||
-		 !Plat_ForeignFactoriesAdapted() )
+		 !X86BridgeFactoriesAdapted() )
 		return false;
 	if ( !s_bHiddenCursorWatch )
 	{
@@ -597,7 +612,7 @@ static void HiddenCursorGet( int &x, int &y )
 
 void CursorSetPos( void *hwnd, int x, int y )
 {
-#if defined( OSX ) && defined( PLATFORM_64BITS ) && defined( GUESTWINDOW_REFS )
+#if defined( OSX ) && defined( PLATFORM_64BITS )
 	if ( UseHiddenWindowsCursor() )
 	{
 		HiddenCursorSet( x, y );
@@ -654,7 +669,7 @@ void CursorGetPos(void *hwnd, int &x, int &y)
 	}
 	else 
 	{
-#if defined( OSX ) && defined( PLATFORM_64BITS ) && defined( GUESTWINDOW_REFS )
+#if defined( OSX ) && defined( PLATFORM_64BITS )
 		if ( UseHiddenWindowsCursor() )
 		{
 			HiddenCursorGet( x, y );

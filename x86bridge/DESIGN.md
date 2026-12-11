@@ -6,11 +6,13 @@ without recompiling them.
 
 ## Architecture
 
-tier0 (`tier0/guestwindow.cpp`) reserves a 4 GiB guest window at a 4 GiB-aligned host
-address B, so guest address g is host address B + g. When `Sys_LoadModule` meets a PE32
-image, tier0 dlopens `libx86bridge_host.dylib` from its own directory. That library
-(`host/`) loads `libx86bridge_abi.dylib` (the generated adapters, `bridge/`) from its own
-directory. `pe/` maps the DLLs into the window, resolves their imports against a Win32 shim
+The engine's only hook is `tier1/interface.cpp`: when `Sys_LoadModule` finds no native
+library but a `.dll`, it dlopens `libx86bridge_host.dylib` from its own directory and hands
+the module to `x86bh_load`; `Sys_UnloadModule` and `Sys_GetFactory` pass the bridge's
+handles to `x86bh_unload` and `x86bh_factory`. The host library (`host/`) reserves a 4 GiB
+guest window at a 4 GiB-aligned host address B, so guest address g is host address B + g
+(`host/guestwindow.cpp`, which also owns the bridge's arena for window copies), and loads
+`libx86bridge_abi.dylib` (the generated adapters, `bridge/`) from its own directory. `pe/` maps the DLLs into the window, resolves their imports against a Win32 shim
 and an offline guest `steam_api.dll` (`pe/steam.cpp`), and runs their SEH. `core/` embeds
 FEXCore (`../thirdparty-fex`, patched by `core/patches/` on configure), which runs only the
 mod's i386 code. Every C++ interface call between engine and mod goes through a generated
@@ -22,7 +24,7 @@ its own native records.
 
 ```
 native engine (arm64)  <-- bridge/ adapters + window copies of records -->  mod client/server.dll
-       tier0 window  -- host/ (x86bh_*) -- pe/ loader + Win32 shim -- core/ FEXCore (i386)
+  tier1 Sys_LoadModule -- host/ (x86bh_*, window) -- pe/ loader + Win32 shim -- core/ FEXCore (i386)
 ```
 
 ## Invariants a change must respect
@@ -87,14 +89,10 @@ native engine (arm64)  <-- bridge/ adapters + window copies of records -->  mod 
   window copies refreshed when they cross or when guest code resumes; a static prop's render
   handle is a cell copied back when the mod returns (`runtime/engine_refs.cpp`). Message
   writers go back at `MessageEnd`, class IDs at the mod's top-level calls.
-- **Other records the mod reads inline live in the window, in the i386 layout.** Kinds: E
-  (engine owned, mod reads fields), M (mod owned,
-  engine reads through an i386 view: `datamap_t`, `SendTable`, `CUtlVector`, ...), C (per
-  call, the adapter converts), H (opaque 32-bit tokens). Pointer fields become `gref<T>`
-  (32-bit window address) or `gstr` (interned window string).
-  Each such type has `static_assert`s on its i386 size and field offsets
-  (`public/tier0/gref.h`, `guestwindow.h`, `tier1/utl_i386.h`).
-  A field change must keep those numbers.
+- **Records the mod owns are read in place through i386 views.** `datamap_t`, `SendTable`,
+  `CUtlVector`, `CUtlBuffer`, ...: the converters read the mod's layout and grow its
+  containers from its own heap (`bridge/runtime/utl_i386.h`, `GuestHeap_*`). Each view has
+  `static_assert`s on its i386 size and field offsets; a field change must keep them.
 - **Every thread may cross both ways.** A host thread gets its own 1 MiB guest stack, TEB,
   scratch arena and return ring on first entry. Join guest-using threads before shutdown.
 - **Exceptions never cross.** g2h stubs catch native C++ exceptions, log them and return 0;

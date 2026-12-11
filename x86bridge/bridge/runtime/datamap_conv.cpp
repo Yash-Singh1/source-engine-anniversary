@@ -9,7 +9,7 @@
 #include "datamap.h"
 #include "isaverestore.h"
 #include "vphysics_interface.h"
-#include "tier0/guestwindow.h"
+#include "guestwindow.h"
 
 #include <algorithm>
 #include <dlfcn.h>

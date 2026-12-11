@@ -24,7 +24,9 @@
 #include "tier1/KeyValues.h"
 #include "shader_dll_verify.h"
 #include "tier0/vprof.h"
-#include "tier0/guestwindow.h"
+#ifdef POSIX
+#include <dlfcn.h>
+#endif
 
 // NOTE: This must be the last file included!
 #include "tier0/memdbgon.h"
@@ -510,8 +512,6 @@ static const char *NativeShaderDLLForForeignMod( const char *pBaseName, const ch
 		Q_snprintf( szFile, sizeof( szFile ), "%s%s.dll", pPath, pBaseName );
 		if ( g_pFullFileSystem->FileExists( szFile ) )
 		{
-			if ( !Plat_IsForeignModuleFile( szFile ) )
-				return NULL;
 			CUtlBuffer file;
 			if ( !g_pFullFileSystem->ReadFile( szFile, NULL, file ) )
 				return NULL;
@@ -533,6 +533,18 @@ static const char *NativeShaderDLLForForeignMod( const char *pBaseName, const ch
 }
 
 static void UseBaseGameShaderFiles();
+
+// A 32-bit Windows shader library that x86bridge loaded (x86bridge/host/x86bridge_host.h).
+static bool IsX86BridgeModule( CSysModule *hModule )
+{
+#ifdef POSIX
+	typedef uint32 ( *ModuleBaseFn )( void *hModule );
+	ModuleBaseFn pModuleBase = (ModuleBaseFn)dlsym( RTLD_DEFAULT, "x86bh_module_base" );
+	return pModuleBase && pModuleBase( hModule ) != 0;
+#else
+	return false;
+#endif
+}
 
 void CShaderSystem::LoadModShaderDLLs( int dxSupportLevel )
 {
@@ -725,7 +737,7 @@ bool CShaderSystem::LoadShaderDLL( const char *pFullPath, const char *pPathID, b
 	IShaderDLLInternal *pShaderDLL = (IShaderDLLInternal*)factory( SHADER_DLL_INTERFACE_VERSION, NULL );
 	if ( !pShaderDLL )
 	{
-		if ( bModShaderDLL && Plat_IsForeignModule( hInstance ) )
+		if ( bModShaderDLL && IsX86BridgeModule( hInstance ) )
 			UseBaseGameShaderFiles();
 		g_pFullFileSystem->UnloadModule( hInstance );
 		return false;

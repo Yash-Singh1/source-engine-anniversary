@@ -186,6 +186,8 @@ ProxyRecord *record_of(x86b_gptr complete_object);
 // True for window memory of the bridge's proxy arena: the guest proxies of native objects
 // (and interned data), never an object of the mod's.
 bool in_proxy_arena(x86b_gptr g);
+// The client started a frame (IBaseClientDLL::FrameStageNotify FRAME_START): X86B_FRAME_STATS.
+void frame_started();
 
 struct HostProxy;
 // ---- proxy guard (proxy_guard.cpp) ------------------------------------------------------------

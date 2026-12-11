@@ -7,7 +7,7 @@
 #include "xbabi.h"
 #include "xb.h"
 #include "sdk_conv.h"
-#include "tier0/guestwindow.h"
+#include "guestwindow.h"
 #include "eiface.h"
 #include "cdll_int.h"
 

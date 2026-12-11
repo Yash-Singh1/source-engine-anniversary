@@ -9,7 +9,7 @@
 #include "sdk_headers.h"
 #include "sdk_conv.h"
 #include "materialsystem/imesh.h"
-#include "tier0/guestwindow.h"
+#include "guestwindow.h"
 
 #include <mutex>
 #include <unordered_map>

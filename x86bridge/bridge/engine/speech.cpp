@@ -18,7 +18,7 @@
 #include "xbabi.h"
 #include "mouthinfo.h"
 #include "sentence.h"
-#include "tier0/guestwindow.h"
+#include "guestwindow.h"
 
 #include <cstddef>
 #include <cstdlib>

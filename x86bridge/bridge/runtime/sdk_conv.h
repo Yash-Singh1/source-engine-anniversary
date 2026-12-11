@@ -88,7 +88,7 @@ KeyValues *kv_to_host_cached(x86b_gptr guest);
 void fs_read_file_ex(x86b_thread *t, IFileSystem *fs);
 void fs_alloc_optimal_read_buffer(x86b_thread *t, IFileSystem *fs);
 void fs_free_optimal_read_buffer(x86b_thread *t, IFileSystem *fs);
-// CUtlBuffer & parameters: the mod's buffer is grown through its own heap (tier1/utl_i386.h).
+// CUtlBuffer & parameters: the mod's buffer is grown through its own heap (utl_i386.h).
 void fs_read_file(x86b_thread *t, IBaseFileSystem *fs);
 void fs_read_to_buffer(x86b_thread *t, IFileSystem *fs);
 void fs_write_file(x86b_thread *t, IBaseFileSystem *fs);
@@ -190,6 +190,8 @@ void mdlcache_vertex_data(x86b_thread *t, IMDLCache *cache);
 void mdlcache_anim_block(x86b_thread *t, IMDLCache *cache);
 void modelinfo_anim_block(x86b_thread *t, IVModelInfo *info);
 void modelinfo_model_extra_data(x86b_thread *t, IVModelInfo *info);
+void client_frame_stage_notify(const xb::HostProxy *p, uint32_t off, uint32_t slot, const char *method,
+                               int stage);
 void client_shutdown_sprite(const xb::HostProxy *p, uint32_t off, uint32_t slot, const char *method, CEngineSprite *sprite);
 void install_model_data_hooks();
 // engine_refs.cpp: render handle references, static prop calls, frame unlock counters and

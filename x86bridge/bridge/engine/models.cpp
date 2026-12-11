@@ -6,7 +6,7 @@
 #include "sdk_headers.h"
 #include "xb.h"
 #include "studio.h"
-#include "tier0/guestwindow.h"
+#include "guestwindow.h"
 
 #include <mutex>
 #include <unordered_map>

@@ -24,7 +24,7 @@
 #include "iservernetworkable.h"
 #include "sdk_conv.h"
 #include "vphysics_interface.h"
-#include "tier0/guestwindow.h"
+#include "guestwindow.h"
 
 #include <atomic>
 #include <mutex>

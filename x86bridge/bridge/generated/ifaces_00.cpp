@@ -1101,9 +1101,7 @@ struct HP_IBaseClientDLL final : public ::IBaseClientDLL, public xb::HostProxy {
         c.run(X86B_RET_NONE);
     }
     auto FrameStageNotify(ClientFrameStage_t a0) -> void override {
-        xb::Call c(this, 0, 35, "IBaseClientDLL::FrameStageNotify", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
+        return xbsdk::client_frame_stage_notify(static_cast<const xb::HostProxy *>(this), 0, 35, "IBaseClientDLL::FrameStageNotify", a0);
     }
     auto DispatchUserMessage(int a0, bf_read & a1) -> bool override {
         xb::Call c(this, 0, 36, "IBaseClientDLL::DispatchUserMessage", false);

@@ -7,7 +7,7 @@ IAchievement	h2g	-	reached	11	11	0	0	0	0	0
 IAchievementMgr	g2h	-	root	11	11	0	0	0	0	0
 IAchievementMgr	h2g	-	root	13	11	0	0	0	2	0
 IAsyncFileFetch	h2g	-	reached	3	0	2	0	1	0	0
-IBaseClientDLL	h2g	VClient017	root	77	63	3	10	1	0	0
+IBaseClientDLL	h2g	VClient017	root	77	62	3	11	1	0	0
 IBotController	h2g	-	reached	10	9	0	0	1	0	0
 IBotManager	h2g	BotManager001	root	2	2	0	0	0	0	0
 IBrushRenderer	h2g	-	reached	1	1	0	0	0	0	0

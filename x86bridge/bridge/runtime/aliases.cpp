@@ -6,7 +6,7 @@
 #include "sdk_conv.h"
 #include "eiface.h"
 #include "cdll_int.h"
-#include "tier0/guestwindow.h"
+#include "guestwindow.h"
 
 #include <mach/mach.h>
 #include <mach/mach_vm.h>

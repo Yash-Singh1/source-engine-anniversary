@@ -12,7 +12,7 @@
 #include "xbabi.h"
 #include "sdk_conv.h"
 #include "saverestoretypes.h"
-#include "tier0/guestwindow.h"
+#include "guestwindow.h"
 
 #include <cstddef>
 #include <mutex>

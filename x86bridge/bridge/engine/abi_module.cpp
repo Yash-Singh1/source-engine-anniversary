@@ -10,7 +10,7 @@
 #include "sdk_conv.h"
 #include "x86bridge_host.h"
 #include "xbabi.h"
-#include "tier0/guestwindow.h"
+#include "guestwindow.h"
 
 #include <mutex>
 #include <string>
@@ -41,12 +41,10 @@ std::mutex g_moduleLock;
 std::unordered_map<x86b_gptr, void *> g_moduleByBase;
 
 x86b_gptr sysModuleToGuest(const void *host) {
-    if (Plat_IsForeignModule(host)) {
-        if (x86b_gptr base = x86bh_module_base(const_cast<void *>(host))) {
-            std::lock_guard lock(g_moduleLock);
-            g_moduleByBase[base] = const_cast<void *>(host);
-            return base;
-        }
+    if (x86b_gptr base = host ? x86bh_module_base(const_cast<void *>(host)) : 0) {
+        std::lock_guard lock(g_moduleLock);
+        g_moduleByBase[base] = const_cast<void *>(host);
+        return base;
     }
     return xb::opaque_to_guest(host);
 }
@@ -60,7 +58,7 @@ void *sysModuleToHost(x86b_gptr guest) {
         if (it != g_moduleByBase.end()) host = it->second;
     }
     // Checked outside g_moduleLock: the host library takes its own lock.
-    if (host && Plat_IsForeignModule(host) && x86bh_module_base(host) == guest) return host;
+    if (host && x86bh_module_base(host) == guest) return host;
     if (host) {
         std::lock_guard lock(g_moduleLock);
         auto it = g_moduleByBase.find(guest);
@@ -98,7 +96,7 @@ NativeModule *nativeModule(const char *dll) {
         if (!m.tried) {
             m.tried = true;
             CSysModule *module = Sys_LoadModule(m.name);
-            if (module && !Plat_IsForeignModule(module)) {
+            if (module && !x86bh_module_base(module)) {
                 m.module = module;
                 m.factory = xb::factory_to_guest(Sys_GetFactory(module));
             } else if (module) {

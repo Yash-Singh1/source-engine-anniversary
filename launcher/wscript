@@ -67,8 +67,8 @@ def build(bld):
 
 def install_x86bridge(bld):
 	# Mods that ship only Windows DLLs run through x86bridge (x86bridge/DESIGN.md), built
-	# separately with CMake. tier0 loads libx86bridge_host from its own directory, and that
-	# loads the generated adapters, libx86bridge_abi, from its own.
+	# separately with CMake. tier1's Sys_LoadModule loads libx86bridge_host from its own
+	# directory, and that loads the generated adapters, libx86bridge_abi, from its own.
 	if bld.cmd.split('_')[0] not in ('install', 'uninstall'):
 		return
 	source = bld.path.parent.make_node('x86bridge')

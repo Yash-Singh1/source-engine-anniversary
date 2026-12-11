@@ -1,6 +1,6 @@
 // x86bridge host library: run a mod's 32-bit Windows game DLLs inside the native
-// arm64 engine. tier0 loads it on demand (public/tier0/guestwindow.h) and calls the
-// x86bh_* entry points.
+// arm64 engine. tier1's Sys_LoadModule loads it on demand (RTLD_GLOBAL) and finds the
+// x86bh_* entry points by name.
 #pragma once
 #include "x86bridge.h"
 
@@ -10,7 +10,7 @@ extern "C" {
 
 #define X86BH_EXPORT __attribute__((visibility("default")))
 
-// Load a PE32 DLL (host path). The first load adopts tier0's guest window and
+// Load a PE32 DLL (host path). The first load reserves the guest window and
 // starts the bridge. Returns an opaque handle, or NULL (the reason is logged).
 // Loading the same DLL again returns the same handle with one more reference.
 X86BH_EXPORT void *x86bh_load(const char *path);

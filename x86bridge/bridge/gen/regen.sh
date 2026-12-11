@@ -60,7 +60,7 @@ else
         done
     }
     guest_inc=($(sdk_inc "$guest_src") -I"$work")
-    host_inc=($(sdk_inc "$root"))
+    host_inc=($(sdk_inc "$root") -I"$gen/../runtime" -I"$gen/../../include")
     guest_extra=(-I"$gen/compat" -include "$gen/guest-prelude.h" -isystem "$mingw")
     host_extra=(-I/opt/homebrew/include -I/opt/homebrew/include/SDL2)
 fi

@@ -560,7 +560,7 @@ class KeyValuesConv(PtrConv):
 
 
 class TypedVoidConv(PtrConv):
-    """void * whose record type the engine names at run time (tier0 GuestWindow_NoteRecord):
+    """void * whose record type the bridge names around the call (`method record type=`, RecordScope):
     the candidates are listed in the annotation; the record is converted into scratch for the
     guest and back after the call (runtime/sdk_conv.cpp typed_to_guest). Window pointers pass."""
 

@@ -1,7 +1,7 @@
 // See sdk_conv.h.
 #include "sdk_headers.h"
 #include "sdk_conv.h"
-#include "tier1/utl_i386.h"
+#include "utl_i386.h"
 #include "soundinfo.h"
 #include "xbgen.h"
 #include "vcollide_parse.h"
@@ -601,6 +601,14 @@ private:
     IVPhysicsKeyHandler *mod_;
 };
 } // namespace
+
+void client_frame_stage_notify(const xb::HostProxy *p, uint32_t off, uint32_t slot, const char *method,
+                               int stage) {
+    if (stage == FRAME_START) xb::frame_started();
+    xb::Call c(p, off, slot, method, false);
+    c.u32(uint32_t(stage));
+    c.run(X86B_RET_NONE);
+}
 
 RecordScope::RecordScope(const char *type) : prev_(t_recordType) { t_recordType = type; }
 RecordScope::~RecordScope() { t_recordType = prev_; }

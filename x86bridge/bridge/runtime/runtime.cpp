@@ -1127,12 +1127,42 @@ void stats_count(const char *method, const char *dir) {
 
 // The latest crossing on this thread, for messages from converters that do not know it.
 thread_local const char *t_crossing = "";
-// Every crossing in both directions (engine frame statistics, appframework/sdlmgr.cpp).
+// Every crossing in both directions, counted for frame statistics only: a shared counter
+// costs every thread.
 std::atomic<unsigned long long> g_crossings{0};
+static const double g_frameStatsInterval = getenv("X86B_FRAME_STATS") ? atof(getenv("X86B_FRAME_STATS")) : 0.0;
 static inline void count_crossing() {
-    // Only when the engine reports frame statistics: a shared counter costs every thread.
-    static const bool on = getenv("X86B_FRAME_STATS") != nullptr;
-    if (on) g_crossings.fetch_add(1, std::memory_order_relaxed);
+    if (g_frameStatsInterval > 0) g_crossings.fetch_add(1, std::memory_order_relaxed);
+}
+
+// With X86B_FRAME_STATS=<seconds>: frame times between the client's FRAME_START stages and the
+// crossings per frame, every <seconds>.
+void frame_started() {
+    if (g_frameStatsInterval <= 0) return;
+    using Clock = std::chrono::steady_clock;
+    static Clock::time_point start, last;
+    static std::vector<double> frames;
+    static unsigned long long crossingsStart;
+    const Clock::time_point now = Clock::now();
+    if (last == Clock::time_point()) {
+        start = last = now;
+        crossingsStart = g_crossings.load(std::memory_order_relaxed);
+        return;
+    }
+    frames.push_back(std::chrono::duration<double, std::milli>(now - last).count());
+    last = now;
+    const double elapsed = std::chrono::duration<double, std::milli>(now - start).count();
+    if (elapsed < g_frameStatsInterval * 1000) return;
+    std::sort(frames.begin(), frames.end());
+    const size_t n = frames.size();
+    const unsigned long long crossings = g_crossings.load(std::memory_order_relaxed);
+    fprintf(stderr,
+            "x86bridge frames: %zu in %.1f s = %.1f fps, ms p50 %.2f p95 %.2f p99 %.2f max %.1f; crossings/frame %.0f\n",
+            n, elapsed / 1000, n * 1000 / elapsed, frames[size_t(.5 * (n - 1))], frames[size_t(.95 * (n - 1))],
+            frames[size_t(.99 * (n - 1))], frames.back(), double(crossings - crossingsStart) / n);
+    crossingsStart = crossings;
+    frames.clear();
+    start = now;
 }
 
 void *self_slow(x86b_thread *t, x86b_gptr g, uint32_t vfptr_offset, const char *method) {
@@ -2026,6 +2056,3 @@ extern "C" void *xb_factory_adapter(const char *module, const char *name, x86b_g
     return host;
 }
 
-extern "C" __attribute__((visibility("default"))) unsigned long long x86babi_crossings() {
-    return xb::g_crossings.load(std::memory_order_relaxed);
-}

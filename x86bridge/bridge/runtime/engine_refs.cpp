@@ -19,7 +19,7 @@
 #include "engine/IStaticPropMgr.h"
 #include "networkstringtabledefs.h"
 #include "ivrenderview.h"
-#include "tier0/guestwindow.h"
+#include "guestwindow.h"
 
 #include <atomic>
 #include <mutex>

@@ -11,7 +11,7 @@
 #include "tier1/utlstring.h"
 #ifndef _WIN32
 #include "engine/audio/sound.h"
-#include "tier1/utl_i386.h"
+#include "utl_i386.h"
 #endif
 
 struct X86BAuditCallbacks {

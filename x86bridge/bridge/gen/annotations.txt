@@ -44,6 +44,8 @@ IMDLCache::GetAnimBlock method custom name=mdlcache_anim_block
 IVModelInfo::GetAnimBlock method custom name=modelinfo_anim_block
 IVModelInfo::GetModelExtraData method custom name=modelinfo_model_extra_data
 IBaseClientDLL::ShutdownSprite method custom name=client_shutdown_sprite dir=h2g
+# Frame statistics (X86B_FRAME_STATS) count the client's FRAME_START stages.
+IBaseClientDLL::FrameStageNotify method custom name=client_frame_stage_notify dir=h2g
 # Engine memory the mod reaches by address (runtime/engine_refs.cpp).
 IClientRenderable::RenderHandle method custom name=renderable_render_handle
 IStaticPropMgrClient::DrawStaticProps method custom name=staticprops_draw

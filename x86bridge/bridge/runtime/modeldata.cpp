@@ -16,7 +16,7 @@
 #include "studio.h"
 #include "datacache/imdlcache.h"
 #include "engine/ivmodelinfo.h"
-#include "tier0/guestwindow.h"
+#include "guestwindow.h"
 
 #include <mach/mach.h>
 #include <mach/mach_vm.h>

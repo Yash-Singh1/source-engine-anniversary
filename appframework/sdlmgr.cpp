@@ -19,12 +19,6 @@
 
 #include "tier1/utllinkedlist.h"
 #include "tier1/convar.h"
-#ifndef _WIN32
-#include <algorithm>
-#include <chrono>
-#include <dlfcn.h>
-#include <vector>
-#endif
 #ifdef TOGLES
 #include <EGL/egl.h>
 #endif
@@ -1277,50 +1271,6 @@ void CSDLMgr::OnFrameRendered()
 }
 
 #if defined( DX_TO_GL_ABSTRACTION )
-// With X86B_FRAME_STATS=<seconds>, report the frame times between buffer swaps and, with a
-// bridged mod, the bridge's crossings per frame.
-static void ReportFrameStats( double flSwapMs )
-{
-#ifndef _WIN32
-	static const double s_flInterval = getenv( "X86B_FRAME_STATS" ) ? atof( getenv( "X86B_FRAME_STATS" ) ) : 0.0;
-	if ( s_flInterval <= 0 )
-		return;
-	typedef std::chrono::steady_clock Clock;
-	static Clock::time_point s_Start, s_Last;
-	static std::vector< double > s_Frames;
-	static double s_flSwapping;
-	static unsigned long long ( *s_pCrossings )() = (unsigned long long ( * )())dlsym( RTLD_DEFAULT, "x86babi_crossings" );
-	static unsigned long long s_nCrossingsStart;
-	const Clock::time_point now = Clock::now();
-	if ( s_Last == Clock::time_point() )
-	{
-		s_Start = s_Last = now;
-		s_nCrossingsStart = s_pCrossings ? s_pCrossings() : 0;
-		return;
-	}
-	s_Frames.push_back( std::chrono::duration< double, std::milli >( now - s_Last ).count() );
-	s_flSwapping += flSwapMs;
-	s_Last = now;
-	const double flElapsed = std::chrono::duration< double, std::milli >( now - s_Start ).count();
-	if ( flElapsed < s_flInterval * 1000 )
-		return;
-	std::sort( s_Frames.begin(), s_Frames.end() );
-	const size_t n = s_Frames.size();
-	fprintf( stderr, "x86bridge frames: %zu in %.1f s = %.1f fps, ms p50 %.2f p95 %.2f p99 %.2f max %.1f, swap %.2f\n",
-			 n, flElapsed / 1000, n * 1000 / flElapsed, s_Frames[ size_t( .5 * ( n - 1 ) ) ], s_Frames[ size_t( .95 * ( n - 1 ) ) ],
-			 s_Frames[ size_t( .99 * ( n - 1 ) ) ], s_Frames.back(), s_flSwapping / n );
-	if ( s_pCrossings )
-	{
-		const unsigned long long nNow = s_pCrossings();
-		fprintf( stderr, "x86bridge crossings/frame: %.0f\n", double( nNow - s_nCrossingsStart ) / n );
-		s_nCrossingsStart = nNow;
-	}
-	s_Frames.clear();
-	s_flSwapping = 0;
-	s_Start = now;
-#endif
-}
-
 void CSDLMgr::ShowPixels( CShowPixelsParams *params )
 {
 	SDLAPP_FUNC;
@@ -1584,7 +1534,6 @@ void CSDLMgr::ShowPixels( CShowPixelsParams *params )
 	SDL_GL_SwapWindow( m_Window );
 
 	m_flPrevGLSwapWindowTime = tm.GetDurationInProgress().GetMillisecondsF();
-	ReportFrameStats( m_flPrevGLSwapWindowTime );
 
 #ifdef ANDROID
 	// ADRENO GPU MOMENT, SKIP 5 FRAMES

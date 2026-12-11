@@ -27,7 +27,6 @@ def build(bld):
 		'dbg.cpp',
 		'dynfunction.cpp',
 		'fasttimer.cpp',
-		'guestwindow.cpp',
 		# 'InterlockedCompareExchange128.masm', [$WIN64]
 		'mem.cpp',
 		'mem_helpers.cpp',

@@ -1,5 +1,6 @@
 // x86bridge inside the native engine process. See ../DESIGN.md.
 #include "x86bridge_host.h"
+#include "guestwindow.h"
 #include "x86bridge_pe.h"
 
 #include <crt_externs.h>
@@ -22,16 +23,8 @@ namespace fs = std::filesystem;
 
 namespace {
 
-// tier0's window API, found in the process at first use. Absent when the library
-// runs outside the engine (tests); the core then reserves its own window.
-struct Tier0 {
-    uint8_t *(*base)();
-    void *(*alloc)(size_t);
-    void (*free)(void *);
-    void (*arena)(uint32_t *, uint32_t *);
-    void (*msg)(const char *, ...);
-};
-Tier0 tier0;
+// The engine console's Msg, when the library runs inside the engine.
+void (*engineMsg)(const char *, ...);
 
 constexpr int Slots = 32;
 
@@ -54,8 +47,8 @@ int (*hasNativeModule)(const char *dll);
 x86b_gptr (*nativeModuleExport)(const char *dll, const char *name, unsigned ordinal);
 
 void logLine(const char *line) {
-    if (tier0.msg)
-        tier0.msg("x86bridge: %s\n", line);
+    if (engineMsg)
+        engineMsg("x86bridge: %s\n", line);
     else
         fprintf(stderr, "x86bridge: %s\n", line);
 }
@@ -170,31 +163,22 @@ x86b_gptr resolveExport(const char *dll, const char *name, unsigned ordinal, voi
 
 bool start(const fs::path &dll) {
     if (started) return true;
-    tier0.base = reinterpret_cast<uint8_t *(*)()>(dlsym(RTLD_DEFAULT, "GuestWindow_Base"));
-    tier0.alloc = reinterpret_cast<void *(*)(size_t)>(dlsym(RTLD_DEFAULT, "GuestWindow_Alloc"));
-    tier0.free = reinterpret_cast<void (*)(void *)>(dlsym(RTLD_DEFAULT, "GuestWindow_Free"));
-    tier0.arena = reinterpret_cast<void (*)(uint32_t *, uint32_t *)>(dlsym(RTLD_DEFAULT, "GuestWindow_ArenaRange"));
-    tier0.msg = reinterpret_cast<void (*)(const char *, ...)>(dlsym(RTLD_DEFAULT, "Msg"));
+    engineMsg = reinterpret_cast<void (*)(const char *, ...)>(dlsym(RTLD_DEFAULT, "Msg"));
     x86b_set_log(logLine);
 
-    uint32_t arenaStart = 0, arenaEnd = 0;
-    if (tier0.base && tier0.alloc && tier0.free && tier0.arena) {
-        uint8_t *window = tier0.base();
-        if (!window || x86b_use_window(window) != 0) {
-            logLine("tier0's guest window is unusable");
-            return false;
-        }
-        tier0.arena(&arenaStart, &arenaEnd);
-    } else {
-        tier0 = {};
+    uint8_t *window = GuestWindow_Base();
+    if (!window || x86b_use_window(window) != 0) {
+        logLine("cannot reserve the guest window");
+        return false;
     }
+    uint32_t arenaStart = 0, arenaEnd = 0;
+    GuestWindow_ArenaRange(&arenaStart, &arenaEnd);
     if (x86b_init() != 0) {
         logLine("cannot start FEX");
         return false;
     }
-    if (arenaEnd > arenaStart &&
-        x86b_claim(arenaStart, arenaEnd - arenaStart, X86B_PROT_R | X86B_PROT_W) != 0) {
-        logLine("cannot reserve tier0's arena in the guest window");
+    if (x86b_claim(arenaStart, arenaEnd - arenaStart, X86B_PROT_R | X86B_PROT_W) != 0) {
+        logLine("cannot reserve the bridge's arena in the guest window");
         x86b_shutdown();
         return false;
     }
@@ -228,20 +212,8 @@ bool start(const fs::path &dll) {
         x86b_shutdown();
         return false;
     }
-    // Engine code that grows a container the mod owns allocates from the
-    // mod's own heap (public/tier0/guestheap.h).
-    using InstallHeap = void (*)(const void *);
-    if (auto install = reinterpret_cast<InstallHeap>(dlsym(RTLD_DEFAULT, "GuestHeap_Install"))) {
-        static const struct {
-            x86b_gptr (*alloc)(size_t, int);
-            x86b_gptr (*realloc)(x86b_gptr, size_t);
-            int (*free)(x86b_gptr);
-            size_t (*size)(x86b_gptr);
-        } heap{x86bp_heap_alloc, x86bp_heap_realloc, x86bp_heap_free, x86bp_heap_size};
-        install(&heap);
-    }
     started = true;
-    logf("guest window at %p, engine arena 0x%08x-0x%08x", static_cast<void *>(x86b_base()), arenaStart,
+    logf("guest window at %p, bridge arena 0x%08x-0x%08x", static_cast<void *>(x86b_base()), arenaStart,
          arenaEnd);
     attachAdapters();
     return true;
@@ -255,21 +227,9 @@ ForeignModule *find(void *handle) {
 
 // Scratch for a factory call: the name and the return code, in the window.
 struct Scratch {
-    explicit Scratch(size_t size) : size(size) {
-        if (tier0.alloc) {
-            host = tier0.alloc(size);
-        } else {
-            mapped = x86b_map(0, size, X86B_PROT_R | X86B_PROT_W);
-            host = x86b_host(mapped);
-        }
-    }
-    ~Scratch() {
-        if (tier0.alloc) tier0.free(host);
-        else if (mapped) x86b_unmap(mapped, size);
-    }
-    size_t size;
-    x86b_gptr mapped{};
-    void *host{};
+    explicit Scratch(size_t size) : host(GuestWindow_Alloc(size)) {}
+    ~Scratch() { GuestWindow_Free(host); }
+    void *host;
 };
 
 x86b_gptr createRaw(ForeignModule &module, const char *name, int *returnCode) {

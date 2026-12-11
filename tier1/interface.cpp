@@ -25,7 +25,6 @@
 #include "tier0/icommandline.h"
 #include "tier0/dbg.h"
 #include "tier0/threadtools.h"
-#include "tier0/guestwindow.h"
 #ifdef _WIN32
 #include <direct.h> // getcwd
 #elif POSIX
@@ -310,6 +309,39 @@ bool foundLibraryWithPrefix( char *pModuleAbsolutePath, size_t AbsolutePathSize,
 
 #endif
 
+#if defined( OSX ) && defined( __aarch64__ )
+//-----------------------------------------------------------------------------
+// A mod that ships only 32-bit Windows game libraries: x86bridge's host library,
+// installed next to this module, loads its .dll (x86bridge/DESIGN.md). Every copy
+// of tier1 finds the library's entry points by name once one has loaded it.
+//-----------------------------------------------------------------------------
+static void *X86BridgeFunction( const char *pName, bool bLoad )
+{
+	void *pFunction = dlsym( RTLD_DEFAULT, pName );
+	if ( pFunction || !bLoad )
+		return pFunction;
+	Dl_info info;
+	char szHost[1024];
+	if ( !dladdr( (void *)&X86BridgeFunction, &info ) || !info.dli_fname )
+		return NULL;
+	V_ExtractFilePath( info.dli_fname, szHost, sizeof( szHost ) );
+	V_strncat( szHost, "libx86bridge_host" DLL_EXT_STRING, sizeof( szHost ) );
+	if ( !dlopen( szHost, RTLD_NOW | RTLD_GLOBAL ) )
+	{
+		Warning( "Can't load %s: %s\n", szHost, dlerror() );
+		return NULL;
+	}
+	return dlsym( RTLD_DEFAULT, pName );
+}
+
+static bool IsX86BridgeModule( CSysModule *pModule )
+{
+	typedef uint32 ( *ModuleBaseFn )( void *pModule );
+	ModuleBaseFn pModuleBase = (ModuleBaseFn)X86BridgeFunction( "x86bh_module_base", false );
+	return pModuleBase && pModuleBase( pModule ) != 0;
+}
+#endif
+
 //-----------------------------------------------------------------------------
 // Purpose: Loads a DLL/component from disk and returns a handle to it
 // Input  : *pModuleName - filename of the component
@@ -407,17 +439,16 @@ CSysModule *Sys_LoadModule( const char *pModuleName, Sys_Flags flags /* = SYS_NO
 
 		if( !bFound )
 		{
-			// A mod that ships only 32-bit Windows game libraries: load its
-			// .dll through x86bridge (see tier0/guestwindow.h).
-			char szForeign[1024];
-			Q_strncpy( szForeign, pModuleName, sizeof(szForeign) );
-			V_SetExtension( szForeign, ".dll", sizeof(szForeign) );
-			if ( Plat_IsForeignModuleFile( szForeign ) )
+#if defined( OSX ) && defined( __aarch64__ )
+			V_SetExtension( szModuleName, ".dll", sizeof(szModuleName) );
+			if ( stat( szModuleName, &statBuf ) == 0 )
 			{
-				Msg( "LoadLibrary: path: %s (32-bit Windows module)\n", szForeign );
-				return reinterpret_cast<CSysModule *>( Plat_LoadForeignModule( szForeign ) );
+				typedef void *( *LoadFn )( const char *pPath );
+				LoadFn pLoad = (LoadFn)X86BridgeFunction( "x86bh_load", true );
+				Msg( "LoadLibrary: path: %s (32-bit Windows module)\n", szModuleName );
+				return reinterpret_cast<CSysModule *>( pLoad ? pLoad( szModuleName ) : NULL );
 			}
-
+#endif
 			Warning("Can't find module - %s\n", pModuleName);
 			return reinterpret_cast<CSysModule *>(hDLL);
 		}
@@ -527,11 +558,13 @@ void Sys_UnloadModule( CSysModule *pModule )
 	if ( !pModule )
 		return;
 
-	if ( Plat_IsForeignModule( pModule ) )
+#if defined( OSX ) && defined( __aarch64__ )
+	if ( IsX86BridgeModule( pModule ) )
 	{
-		Plat_UnloadForeignModule( pModule );
+		( (int ( * )( void * ))X86BridgeFunction( "x86bh_unload", false ) )( pModule );
 		return;
 	}
+#endif
 
 	HMODULE	hDLL = reinterpret_cast<HMODULE>(pModule);
 
@@ -553,9 +586,9 @@ CreateInterfaceFn Sys_GetFactory( CSysModule *pModule )
 	if ( !pModule )
 		return NULL;
 
-#ifdef GUESTWINDOW_REFS
-	if ( Plat_IsForeignModule( pModule ) )
-		return reinterpret_cast<CreateInterfaceFn>( Plat_GetForeignFactory( pModule ) );
+#if defined( OSX ) && defined( __aarch64__ )
+	if ( IsX86BridgeModule( pModule ) )
+		return ( (CreateInterfaceFn ( * )( void * ))X86BridgeFunction( "x86bh_factory", false ) )( pModule );
 #endif
 
 	HMODULE	hDLL = reinterpret_cast<HMODULE>(pModule);
