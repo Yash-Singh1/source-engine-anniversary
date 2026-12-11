@@ -311,9 +311,10 @@ bool foundLibraryWithPrefix( char *pModuleAbsolutePath, size_t AbsolutePathSize,
 
 #if defined( OSX ) && defined( __aarch64__ )
 //-----------------------------------------------------------------------------
-// A mod that ships only 32-bit Windows game libraries: x86bridge's host library,
-// installed next to this module, loads its .dll (x86bridge/DESIGN.md). Every copy
-// of tier1 finds the library's entry points by name once one has loaded it.
+// A game that ships only 32-bit Windows game libraries (-x86bridge, set by the
+// launcher): x86bridge's host library, installed next to this module, loads its
+// .dll files (x86bridge/DESIGN.md). Every copy of tier1 finds the library's entry
+// points by name once one has loaded it.
 //-----------------------------------------------------------------------------
 static void *X86BridgeFunction( const char *pName, bool bLoad )
 {
@@ -336,6 +337,8 @@ static void *X86BridgeFunction( const char *pName, bool bLoad )
 
 static bool IsX86BridgeModule( CSysModule *pModule )
 {
+	if ( !CommandLine()->FindParm( "-x86bridge" ) )
+		return false;
 	typedef uint32 ( *ModuleBaseFn )( void *pModule );
 	ModuleBaseFn pModuleBase = (ModuleBaseFn)X86BridgeFunction( "x86bh_module_base", false );
 	return pModuleBase && pModuleBase( pModule ) != 0;
@@ -441,7 +444,7 @@ CSysModule *Sys_LoadModule( const char *pModuleName, Sys_Flags flags /* = SYS_NO
 		{
 #if defined( OSX ) && defined( __aarch64__ )
 			V_SetExtension( szModuleName, ".dll", sizeof(szModuleName) );
-			if ( stat( szModuleName, &statBuf ) == 0 )
+			if ( CommandLine()->FindParm( "-x86bridge" ) && stat( szModuleName, &statBuf ) == 0 )
 			{
 				typedef void *( *LoadFn )( const char *pPath );
 				LoadFn pLoad = (LoadFn)X86BridgeFunction( "x86bh_load", true );

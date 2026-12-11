@@ -45,9 +45,6 @@ static inline void *SaveKey( void *pObject )
 	return ( pObject && s_pfnSaveKey ) ? s_pfnSaveKey( pObject ) : pObject;
 }
 
-// Saved pointers that named no restored object (they restore as NULL), reported by PostRestore.
-static int s_nUnresolvedPtrs = 0;
-
 
 //-----------------------------------------------------------------------------
 // Purpose: Save/load part of CPhysicsEnvironment
@@ -211,8 +208,6 @@ void CVPhysPtrSaveRestoreOps::Restore( const SaveRestoreFieldInfo_t &fieldInfo, 
 		}
 		else
 		{
-			if ( *ppField )
-				++s_nUnresolvedPtrs;
 			*ppField = NULL;
 		}
 
@@ -224,9 +219,6 @@ void CVPhysPtrSaveRestoreOps::Restore( const SaveRestoreFieldInfo_t &fieldInfo, 
 
 void CVPhysPtrSaveRestoreOps::PostRestore()
 {	
-	if ( s_nUnresolvedPtrs )
-		DevWarning( "vphysics restore: %d saved pointers named no restored object\n", s_nUnresolvedPtrs );
-	s_nUnresolvedPtrs = 0;
 	s_VPhysPtrMap.RemoveAll();
 	PostRestorePhysicsObject();
 	PostRestorePhysicsConstraintGroup();
@@ -278,8 +270,6 @@ void CVPhysPtrUtlVectorSaveRestoreOps::Restore( const SaveRestoreFieldInfo_t &fi
 		}
 		else
 		{
-			if ( *ppElem )
-				++s_nUnresolvedPtrs;
 			*ppElem = NULL;
 		}
 	}

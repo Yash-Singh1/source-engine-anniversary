@@ -21,6 +21,7 @@
 #include "tier1/utlvector.h"
 #include "tier1/utlrbtree.h"
 #include "tier1/utldict.h"
+#include "tier0/icommandline.h"
 #include "VGUI_Border.h"
 #include "ScalableImageBorder.h"
 #include "ImageBorder.h"
@@ -374,46 +375,19 @@ CScheme::CScheme()
 	m_nScreenTall = -1;
 }
 
-#if defined( PLATFORM_64BITS )
 //-----------------------------------------------------------------------------
 // Anniversary applies the "_hidef" (and "_lodef") scheme keys on PC too, at any
 // screen taller than 480 lines. Source SDK Base 2013 applied them on consoles only,
 // so the schemes of its mods carry console values there that were never seen on PC
 // (Raising the Bar: Redux sets Main.Title1.Y_hidef below its menu's top). Mods that
-// name an SDK Base app in gameinfo.txt keep the SDK 2013 behaviour.
+// ship only Windows game libraries (-x86bridge, set by the launcher) were built
+// against an SDK Base and keep its behaviour.
 //-----------------------------------------------------------------------------
 static bool SchemeUsesResolutionKeysOnPC()
 {
-	static int s_nUse = -1;
-	if ( s_nUse < 0 && g_pFullFileSystem )
-	{
-		s_nUse = 1;
-		KeyValues *pGameInfo = new KeyValues( "GameInfo" );
-		if ( pGameInfo->LoadFromFile( g_pFullFileSystem, "gameinfo.txt", "MOD" ) )
-		{
-			switch ( pGameInfo->GetInt( "FileSystem/SteamAppId" ) )
-			{
-			case 215:		// Source SDK Base 2006
-			case 218:		// Source SDK Base 2007
-			case 243730:	// Source SDK Base 2013 Singleplayer
-			case 243750:	// Source SDK Base 2013 Multiplayer
-				s_nUse = 0;
-				break;
-			}
-		}
-		pGameInfo->deleteThis();
-		// A mod that ships only a Windows client library (run through x86bridge) was
-		// built against an SDK Base, whatever app its gameinfo.txt names.
-		if ( s_nUse && g_pFullFileSystem->FileExists( "bin/client.dll", "MOD" ) &&
-			 !g_pFullFileSystem->FileExists( "bin/client" DLL_EXT_STRING, "MOD" ) &&
-			 !g_pFullFileSystem->FileExists( "bin/libclient" DLL_EXT_STRING, "MOD" ) )
-		{
-			s_nUse = 0;
-		}
-	}
-	return s_nUse != 0;
+	static const bool s_bUse = !CommandLine()->FindParm( "-x86bridge" );
+	return s_bUse;
 }
-#endif
 
 // first scheme loaded becomes the default scheme, and all subsequent loaded scheme are derivitives of that
 HScheme  CSchemeManager::LoadSchemeFromFileEx( VPANEL sizingPanel, const char *fileName, const char *tag)
@@ -468,9 +442,7 @@ HScheme  CSchemeManager::LoadSchemeFromFileEx( VPANEL sizingPanel, const char *f
 			data->ProcessResolutionKeys( "_minmode" );
 		}
 	}
-#if defined( PLATFORM_64BITS )
 	if ( !IsPC() || SchemeUsesResolutionKeysOnPC() )
-#endif
 	{
 		data->ProcessResolutionKeys( g_pSurface->GetResolutionKey() );
 	}

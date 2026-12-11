@@ -1732,11 +1732,11 @@ void CBasePanel::DrawBackgroundImage()
 	if ( !IsSteamDeck() && ( m_bRenderingBackgroundTransition || m_eBackgroundState == BACKGROUND_LOADING ) )
 	{
 		// draw the loading image over the top
-#if defined( PLATFORM_64BITS )
 		// It fades out with the background image, which needs the material to take the vertex
-		// alpha. Mods' copies of it can lack $vertexalpha (RTBR's, converted to
+		// alpha. Windows-only mods' copies of it can lack $vertexalpha (RTBR's, converted to
 		// SDK_UnlitGeneric, does): it then stays fully lit for the whole fade and cuts off at
 		// the end. Set here, not once at load: a reload of the material's vars drops the flag.
+		if ( CommandLine()->FindParm( "-x86bridge" ) )
 		{
 			IMaterial *pLoadingMaterial = materials->FindMaterial( "console/startup_loading", TEXTURE_GROUP_VGUI, false );
 			if ( pLoadingMaterial && !pLoadingMaterial->IsErrorMaterial() && !pLoadingMaterial->GetMaterialVarFlag( MATERIAL_VAR_VERTEXALPHA ) )
@@ -1745,7 +1745,6 @@ void CBasePanel::DrawBackgroundImage()
 				pLoadingMaterial->SetMaterialVarFlag( MATERIAL_VAR_VERTEXALPHA, true );
 			}
 		}
-#endif
 		surface()->DrawSetColor(255, 255, 255, alpha);
 		surface()->DrawSetTexture(m_iLoadingImageID);
 		int twide, ttall;
@@ -2083,8 +2082,8 @@ void CBasePanel::PerformLayout()
 		// place menu buttons above middle of screen
 		m_pGameMenuButtons[i]->SetPos(m_iGameTitlePos[i].x, m_iGameTitlePos[i].y + yDiff);
 		//m_pGameMenuButtons[i]->SetSize(textWide + 4, textTall + 4);
-		// GamepadUI draws its own title over a see-through background.
-		m_pGameMenuButtons[i]->SetVisible( !m_hMainMenuOverridePanel );
+		// A Windows-only mod's GamepadUI draws its own title over a see-through background.
+		m_pGameMenuButtons[i]->SetVisible( !m_hMainMenuOverridePanel || !CommandLine()->FindParm( "-x86bridge" ) );
 	}
 
 	if ( m_pGameLogo )
@@ -5467,9 +5466,10 @@ void CBasePanel::RefreshDialogs()
 #if defined( OSX ) && defined( PLATFORM_64BITS )
 	// The main menu override is the client DLL's panel (GamepadUI's base panel), parented
 	// here by SetMainMenuOverride. Retail deletes it with this panel and the new one has no
-	// override: the client keeps using its freed panels (Entropy : Zero 2's GamepadUI, on a
-	// mode change from its Options). Keep the panel out of the deletion and hand it to the
-	// new base panel.
+	// override: the client keeps using its freed panels. Entropy : Zero 2's GamepadUI then
+	// crashed the game on its Options Apply (antialiasing "None" is mat_antialias 1, a mode
+	// change), in the font reload of a scheme sized by one of those panels. Keep the panel
+	// out of the deletion and hand it to the new base panel.
 	vgui::VPANEL hMainMenuOverride = m_hMainMenuOverridePanel;
 	if ( hMainMenuOverride )
 	{

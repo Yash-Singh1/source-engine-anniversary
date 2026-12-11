@@ -36,8 +36,6 @@
 #include "inputsystem/iinputsystem.h"
 
 #if defined( OSX ) && defined( PLATFORM_64BITS )
-#include <dlfcn.h>
-#include <mach-o/dyld.h>
 #include <atomic>
 #endif
 
@@ -550,24 +548,11 @@ static int SDLCALL HiddenCursorWatch( void *, SDL_Event *pEvent )
 	return 0;
 }
 
-// True once x86bridge runs a Windows game library's interfaces (x86bridge/host/x86bridge_host.h).
-// Looked up again only when more libraries have loaded, as the bridge's host library is one.
-static bool X86BridgeFactoriesAdapted()
-{
-	static int ( *s_pAdapted )() = NULL;
-	static uint32_t s_nImages = 0;
-	if ( !s_pAdapted && _dyld_image_count() != s_nImages )
-	{
-		s_nImages = _dyld_image_count();
-		s_pAdapted = (int ( * )())dlsym( RTLD_DEFAULT, "x86bh_factories_adapted" );
-	}
-	return s_pAdapted && s_pAdapted();
-}
-
 static bool UseHiddenWindowsCursor()
 {
-	if ( s_bCursorVisible || s_nForceCursorVisibleCount > 0 || s_bSoftwareCursorActive ||
-		 !X86BridgeFactoriesAdapted() )
+	// A game that ships only Windows game libraries (-x86bridge, set by the launcher).
+	static const bool s_bX86Bridge = CommandLine()->FindParm( "-x86bridge" ) != 0;
+	if ( !s_bX86Bridge || s_bCursorVisible || s_nForceCursorVisibleCount > 0 || s_bSoftwareCursorActive )
 		return false;
 	if ( !s_bHiddenCursorWatch )
 	{

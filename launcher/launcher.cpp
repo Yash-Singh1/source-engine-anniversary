@@ -1404,10 +1404,12 @@ DLL_EXPORT int LauncherMain( int argc, char **argv )
 #endif
 
 #if defined( OSX ) && defined( __aarch64__ )
-	// A sourcemods entry can stand in for a game Steam cannot start on macOS.
+	// A sourcemods entry can stand in for a game Steam cannot start on macOS, and a game
+	// that ships only Windows game libraries runs them through x86bridge.
 	int nLinkResult = FollowGameLink();
 	if ( nLinkResult >= 0 )
 		return nLinkResult;
+	MarkWindowsOnlyGame();
 	Plat_SetCommandLine( CommandLine()->GetCmdLine() );
 #endif
 

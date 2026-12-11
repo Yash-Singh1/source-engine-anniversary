@@ -6,21 +6,26 @@ without recompiling them.
 
 ## Architecture
 
-The engine's only hook is `tier1/interface.cpp`: when `Sys_LoadModule` finds no native
-library but a `.dll`, it dlopens `libx86bridge_host.dylib` from its own directory and hands
-the module to `x86bh_load`; `Sys_UnloadModule` and `Sys_GetFactory` pass the bridge's
-handles to `x86bh_unload` and `x86bh_factory`. The host library (`host/`) reserves a 4 GiB
-guest window at a 4 GiB-aligned host address B, so guest address g is host address B + g
-(`host/guestwindow.cpp`, which also owns the bridge's arena for window copies), and loads
-`libx86bridge_abi.dylib` (the generated adapters, `bridge/`) from its own directory. `pe/` maps the DLLs into the window, resolves their imports against a Win32 shim
-and an offline guest `steam_api.dll` (`pe/steam.cpp`), and runs their SEH. `core/` embeds
-FEXCore (`../thirdparty-fex`, patched by `core/patches/` on configure), which runs only the
-mod's i386 code. Every C++ interface call between engine and mod goes through a generated
-adapter: a guest proxy (g2h) is an MSVC-layout object in the window whose vftable entries
-are host stubs, and a host proxy (h2g) is a native subclass of the host interface whose
-overrides call the guest method with `x86b_call`. The records the mod reads inline, with no
-call to intercept, reach it as bridge-owned window copies, twins or aliases; the engine keeps
-its own native records.
+The launcher adds `-x86bridge` when the `-game` directory has `bin/client.dll` and no native
+client (`launcher/gamelink.cpp`). The engine's only hook is `tier1/interface.cpp`: with that
+switch, when `Sys_LoadModule` finds no native library but a `.dll`, it dlopens
+`libx86bridge_host.dylib` from its own directory and hands the module to `x86bh_load`;
+`Sys_UnloadModule` and `Sys_GetFactory` pass the bridge's handles to `x86bh_unload` and
+`x86bh_factory`. The host library (`host/`) reserves a 4 GiB guest window at a 4 GiB-aligned
+host address B, so guest address g is host address B + g (`host/guestwindow.cpp`, which also
+owns the bridge's arena for window copies), and loads `libx86bridge_abi.dylib` (the
+generated adapters, `bridge/`) from its own directory. The engine's support for such mods
+(native Mapbase shaders standing in for the mod's shader DLL, SDK 2013 scheme keys, the
+Windows cursor, Bink video, standalone content paths, the legacy menu title) checks the same
+switch, so other games run unchanged. `pe/` maps the DLLs into the window, resolves their
+imports against a Win32 shim and an offline guest `steam_api.dll` (`pe/steam.cpp`), and runs
+their SEH. `core/` embeds FEXCore (`../thirdparty-fex`, patched by `core/patches/` on
+configure), which runs only the mod's i386 code. Every C++ interface call between engine and
+mod goes through a generated adapter: a guest proxy (g2h) is an MSVC-layout object in the
+window whose vftable entries are host stubs, and a host proxy (h2g) is a native subclass of
+the host interface whose overrides call the guest method with `x86b_call`. The records the
+mod reads inline, with no call to intercept, reach it as bridge-owned window copies, twins
+or aliases; the engine keeps its own native records.
 
 ```
 native engine (arm64)  <-- bridge/ adapters + window copies of records -->  mod client/server.dll

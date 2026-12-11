@@ -1,6 +1,7 @@
 //===========================================================================//
 //
-// Purpose: Follow a sourcemods entry's "LinkedGameDir" to the game it stands for.
+// Purpose: Follow a sourcemods entry's "LinkedGameDir" to the game it stands for, and
+//			mark games that ship only Windows game libraries.
 //
 //===========================================================================//
 
@@ -51,6 +52,46 @@ static KeyValues *LoadGameInfo( const char *pModDir )
 	return pGameInfo;
 }
 
+// The absolute directory -game names.
+static bool GetModDir( char (&szModDir)[PATH_MAX] )
+{
+	const char *pGame = CommandLine()->ParmValue( "-game" );
+	if ( !pGame || !pGame[0] )
+		return false;
+
+	char szStartDir[PATH_MAX];
+	if ( !getcwd( szStartDir, sizeof( szStartDir ) ) )
+		return false;
+	const char *pBaseOverride = CommandLine()->ParmValue( "-basedir" );
+	char szWorkingDir[PATH_MAX];
+	V_MakeAbsolutePath( szWorkingDir, sizeof( szWorkingDir ), pBaseOverride ? pBaseOverride : ".", szStartDir );
+	V_MakeAbsolutePath( szModDir, sizeof( szModDir ), pGame, szWorkingDir );
+	V_RemoveDotSlashes( szModDir );
+	V_StripTrailingSlash( szModDir );
+	return true;
+}
+
+static bool IsFile( const char *pDir, const char *pName )
+{
+	char szPath[PATH_MAX];
+	V_snprintf( szPath, sizeof( szPath ), "%s/%s", pDir, pName );
+	struct stat info;
+	return stat( szPath, &info ) == 0 && S_ISREG( info.st_mode );
+}
+
+void MarkWindowsOnlyGame()
+{
+	char szModDir[PATH_MAX];
+	if ( CommandLine()->FindParm( "-x86bridge" ) || !GetModDir( szModDir ) )
+		return;
+	if ( IsFile( szModDir, "bin/client.dll" ) && !IsFile( szModDir, "bin/client" DLL_EXT_STRING ) &&
+		 !IsFile( szModDir, "bin/libclient" DLL_EXT_STRING ) )
+	{
+		fprintf( stderr, "%s ships only Windows game libraries: running them through x86bridge\n", szModDir );
+		CommandLine()->AppendParm( "-x86bridge", NULL );
+	}
+}
+
 // A game that Steam on macOS cannot install or start itself (a Windows-only standalone
 // Source app, such as Entropy : Zero 2) is offered through a small folder in sourcemods:
 // its gameinfo.txt carries the name, icon and SteamAppId 220 Steam needs to list and
@@ -58,20 +99,9 @@ static KeyValues *LoadGameInfo( const char *pModDir )
 // so the game runs exactly as with -game <real dir>.
 int FollowGameLink()
 {
-	const char *pGame = CommandLine()->ParmValue( "-game" );
-	if ( !pGame || !pGame[0] )
-		return -1;
-
-	char szStartDir[PATH_MAX];
-	if ( !getcwd( szStartDir, sizeof( szStartDir ) ) )
-		return -1;
-	const char *pBaseOverride = CommandLine()->ParmValue( "-basedir" );
-	char szWorkingDir[PATH_MAX];
-	V_MakeAbsolutePath( szWorkingDir, sizeof( szWorkingDir ), pBaseOverride ? pBaseOverride : ".", szStartDir );
 	char szModDir[PATH_MAX];
-	V_MakeAbsolutePath( szModDir, sizeof( szModDir ), pGame, szWorkingDir );
-	V_RemoveDotSlashes( szModDir );
-	V_StripTrailingSlash( szModDir );
+	if ( !GetModDir( szModDir ) )
+		return -1;
 
 	KeyValues *pGameInfo = LoadGameInfo( szModDir );
 	if ( !pGameInfo )

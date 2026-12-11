@@ -2378,7 +2378,8 @@ void CBaseFileSystem::AddGameAndModSearchPathsFromGameInfo( const char *pszGameI
 	#define BASESOURCEPATHS_TOKEN	"|all_source_engine_paths|"
 
 	char szStandaloneRoot[MAX_PATH];
-	const bool bStandalone = GetStandaloneGameRoot( pszGameInfoDir, pszBaseDir, szStandaloneRoot );
+	const bool bStandalone = CommandLine()->FindParm( "-x86bridge" ) &&
+		GetStandaloneGameRoot( pszGameInfoDir, pszBaseDir, szStandaloneRoot );
 	if ( bStandalone )
 		Msg( "Standalone game root: %s\n", szStandaloneRoot );
 

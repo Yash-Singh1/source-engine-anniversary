@@ -99,9 +99,9 @@ const wchar_t *CModInfo::GetGameTitle()
 		// for some reason, the standard ILocalize::ConvertANSIToUnicode() strips off
 		// the '²' character in 'HALF-LIFE²' - so just do a straight upconvert to unicode
 		const char *title = m_pModData->GetString("title", "");
-		// Mods that moved their title to GamepadUI (Entropy : Zero 2 1.10) still style
-		// the legacy one in ClientScheme and offer this menu as an alternative.
-		if ( !title[0] )
+		// Windows-only mods that moved their title to GamepadUI (Entropy : Zero 2 1.10)
+		// still style the legacy one in ClientScheme and offer this menu as an alternative.
+		if ( !title[0] && CommandLine()->FindParm( "-x86bridge" ) )
 			title = m_pModData->GetString("gamepadui_title", "");
 		int i = 0;
 		for (; title[i] != 0 && i < 127; ++i)
@@ -124,7 +124,7 @@ const wchar_t *CModInfo::GetGameTitle2()
 		// for some reason, the standard ILocalize::ConvertANSIToUnicode() strips off
 		// the '²' character in 'HALF-LIFE²' - so just do a straight upconvert to unicode
 		const char *title2 = m_pModData->GetString("title2", "");
-		if ( !title2[0] && !m_pModData->GetString("title", "")[0] )
+		if ( !title2[0] && !m_pModData->GetString("title", "")[0] && CommandLine()->FindParm( "-x86bridge" ) )
 			title2 = m_pModData->GetString("gamepadui_title2", "");
 		int i = 0;
 		for (; title2[i] != 0 && i < 127; ++i)

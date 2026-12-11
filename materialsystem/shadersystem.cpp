@@ -24,9 +24,6 @@
 #include "tier1/KeyValues.h"
 #include "shader_dll_verify.h"
 #include "tier0/vprof.h"
-#ifdef POSIX
-#include <dlfcn.h>
-#endif
 
 // NOTE: This must be the last file included!
 #include "tier0/memdbgon.h"
@@ -534,16 +531,11 @@ static const char *NativeShaderDLLForForeignMod( const char *pBaseName, const ch
 
 static void UseBaseGameShaderFiles();
 
-// A 32-bit Windows shader library that x86bridge loaded (x86bridge/host/x86bridge_host.h).
-static bool IsX86BridgeModule( CSysModule *hModule )
+// A game that ships only Windows game libraries (-x86bridge, set by the launcher).
+static bool IsX86BridgeGame()
 {
-#ifdef POSIX
-	typedef uint32 ( *ModuleBaseFn )( void *hModule );
-	ModuleBaseFn pModuleBase = (ModuleBaseFn)dlsym( RTLD_DEFAULT, "x86bh_module_base" );
-	return pModuleBase && pModuleBase( hModule ) != 0;
-#else
-	return false;
-#endif
+	static const bool s_bX86Bridge = CommandLine()->FindParm( "-x86bridge" ) != 0;
+	return s_bX86Bridge;
 }
 
 void CShaderSystem::LoadModShaderDLLs( int dxSupportLevel )
@@ -570,7 +562,7 @@ void CShaderSystem::LoadModShaderDLLs( int dxSupportLevel )
 	for ( int i = dxStart; i <= dxSupportLevel; ++i )
 	{
 		Q_snprintf( buf, sizeof( buf ), "game_shader_dx%d", i );
-		const char *pNative = NativeShaderDLLForForeignMod( buf, pModShaderPathID );
+		const char *pNative = IsX86BridgeGame() ? NativeShaderDLLForForeignMod( buf, pModShaderPathID ) : NULL;
 		if ( pNative )
 		{
 			UseBaseGameShaderFiles();
@@ -737,7 +729,7 @@ bool CShaderSystem::LoadShaderDLL( const char *pFullPath, const char *pPathID, b
 	IShaderDLLInternal *pShaderDLL = (IShaderDLLInternal*)factory( SHADER_DLL_INTERFACE_VERSION, NULL );
 	if ( !pShaderDLL )
 	{
-		if ( bModShaderDLL && IsX86BridgeModule( hInstance ) )
+		if ( bModShaderDLL && IsX86BridgeGame() )
 			UseBaseGameShaderFiles();
 		g_pFullFileSystem->UnloadModule( hInstance );
 		return false;
@@ -964,7 +956,7 @@ IShader* CShaderSystem::FindShader( char const* pShaderName )
 	// game_shader_dx9. When that library cannot be used (a 32-bit Windows mod running
 	// in process through x86bridge, with no native build of its library), the stock
 	// shader of the same name stands in.
-	if ( !V_strnicmp( pShaderName, "SDK_", 4 ) && pShaderName[4] )
+	if ( IsX86BridgeGame() && !V_strnicmp( pShaderName, "SDK_", 4 ) && pShaderName[4] )
 		return FindShader( pShaderName + 4 );
 
 	return NULL;

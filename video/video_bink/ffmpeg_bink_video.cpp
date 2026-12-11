@@ -1193,6 +1193,13 @@ public:
 
 	virtual bool InitializeVideoSystem( IVideoCommonServices *pCommonServices ) OVERRIDE
 	{
+		// Only for games that ship only Windows game libraries (-x86bridge, set by the
+		// launcher): their videos are Bink, which the native games play otherwise or not at all.
+		if ( !CommandLine()->FindParm( "-x86bridge" ) )
+		{
+			m_Status = VideoSystemStatus::NOT_INITIALIZED;
+			return false;
+		}
 		if ( !avcodec_find_decoder( AV_CODEC_ID_BINKVIDEO ) || !av_find_input_format( "bink" ) )
 		{
 			Warning( "video_bink: this FFmpeg has no Bink demuxer or decoder\n" );
