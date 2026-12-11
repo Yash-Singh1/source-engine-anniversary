@@ -1,7 +1,7 @@
 interface	direction	versions	root	methods	auto	heuristic	annotated	unsupported	host-only	dtor
 ConCommand	mirror	-	root	13	10	0	1	1	0	1
 ConCommandBase	mirror	-	root	10	9	0	0	0	0	1
-ConVar	mirror	-	root	19	14	0	0	4	0	1
+ConVar	mirror	-	root	19	18	0	0	0	0	1
 IAchievement	g2h	-	reached	11	11	0	0	0	0	0
 IAchievement	h2g	-	reached	11	11	0	0	0	0	0
 IAchievementMgr	g2h	-	root	11	11	0	0	0	0	0

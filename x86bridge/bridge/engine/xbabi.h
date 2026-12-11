@@ -19,6 +19,10 @@ bool on_game_thread();
 // Called at every synced transition (sync.cpp), installed when the bridge attaches.
 void install_transition_hook();
 
+// convars.cpp
+void install_convar_hooks();
+void convars_transition(bool to_guest, bool outermost);
+
 // saverestore.cpp: the i386 CSaveRestoreData's size, and a count of the engine's save memory
 // resets (each one ends every CSaveRestoreData there was).
 constexpr size_t SaveDataGuestSize = 1440;

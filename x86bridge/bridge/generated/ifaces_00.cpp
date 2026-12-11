@@ -14,6 +14,11 @@
 
 namespace xbgen {
 
+// Private host methods (accessor): Tag::pm() gives the member pointer.
+template <class Tag, typename Tag::type M> struct Robber {
+    friend typename Tag::type rob(Tag) { return M; }
+};
+
 // ==== ConCommand (mirror) ========================================
 struct Acc_ConCommand__ConCommandBase : ::ConCommandBase {
     static auto pm_0() { return static_cast<xb_id<void> (::ConCommandBase::*)(const char *, const char *, int)>(&Acc_ConCommand__ConCommandBase::Create); }
@@ -243,6 +248,48 @@ const xb::IfaceInfo IF_ConCommandBase = {"ConCommandBase", 24, 1, kVT_ConCommand
 struct Acc_ConVar__ConCommandBase : ::ConCommandBase {
     static auto pm_0() { return static_cast<xb_id<void> (::ConCommandBase::*)(const char *, const char *, int)>(&Acc_ConVar__ConCommandBase::Create); }
 };
+struct Rob_ConVar_0 {
+    using type = xb_id<void> (::ConVar::*)();
+    friend type rob(Rob_ConVar_0);
+    static type pm() { return rob(Rob_ConVar_0{}); }
+};
+template struct Robber<Rob_ConVar_0, &::ConVar::Init>;
+struct Rob_ConVar_1 {
+    using type = xb_id<void> (::ConVar::*)(const char *);
+    friend type rob(Rob_ConVar_1);
+    static type pm() { return rob(Rob_ConVar_1{}); }
+};
+template struct Robber<Rob_ConVar_1, &::ConVar::InternalSetValue>;
+struct Rob_ConVar_2 {
+    using type = xb_id<void> (::ConVar::*)(float);
+    friend type rob(Rob_ConVar_2);
+    static type pm() { return rob(Rob_ConVar_2{}); }
+};
+template struct Robber<Rob_ConVar_2, &::ConVar::InternalSetFloatValue>;
+struct Rob_ConVar_3 {
+    using type = xb_id<void> (::ConVar::*)(int);
+    friend type rob(Rob_ConVar_3);
+    static type pm() { return rob(Rob_ConVar_3{}); }
+};
+template struct Robber<Rob_ConVar_3, &::ConVar::InternalSetIntValue>;
+struct Rob_ConVar_4 {
+    using type = xb_id<bool> (::ConVar::*)(float &);
+    friend type rob(Rob_ConVar_4);
+    static type pm() { return rob(Rob_ConVar_4{}); }
+};
+template struct Robber<Rob_ConVar_4, &::ConVar::ClampValue>;
+struct Rob_ConVar_5 {
+    using type = xb_id<void> (::ConVar::*)(const char *, float);
+    friend type rob(Rob_ConVar_5);
+    static type pm() { return rob(Rob_ConVar_5{}); }
+};
+template struct Robber<Rob_ConVar_5, &::ConVar::ChangeStringValue>;
+struct Rob_ConVar_6 {
+    using type = xb_id<void> (::ConVar::*)(const char *, const char *, int, const char *, bool, float, bool, float, FnChangeCallback_t);
+    friend type rob(Rob_ConVar_6);
+    static type pm() { return rob(Rob_ConVar_6{}); }
+};
+template struct Robber<Rob_ConVar_6, &::ConVar::Create>;
 static std::atomic<uint32_t> n_u_ConVar_0_0{0};
 static const xb::UnsupportedInfo u_ConVar_0_0 = {"ConVar", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_ConVar_0_0};
 static uint32_t g2h_ConVar_0_1(x86b_thread *t, void *) {
@@ -314,14 +361,20 @@ static uint32_t g2h_ConVar_0_8(x86b_thread *t, void *) {
     XB_CATCH(t, "ConVar::Create")
     return 12;
 }
-static std::atomic<uint32_t> n_u_ConVar_0_9{0};
-static const xb::UnsupportedInfo u_ConVar_0_9 = {"ConVar", "Init", "host method is private", 9, 0, xb::RET_NONE, false, &n_u_ConVar_0_9};
+static uint32_t g2h_ConVar_0_9(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConVar *>(xb::mirror_self(t, 0, XB_TYPE("ConVar"), "ConVar::Init", false));
+    if (!self) return xb::bad_this(t, "ConVar::Init", 0, xb::RET_NONE);
+    XB_TRY
+        (static_cast<::ConVar *>(self)->*Rob_ConVar_0::pm())();
+    XB_CATCH(t, "ConVar::Init")
+    return 0;
+}
 static uint32_t g2h_ConVar_0_10(x86b_thread *t, void *) {
     auto *self = static_cast<::ConVar *>(xb::mirror_self(t, 0, XB_TYPE("ConVar"), "ConVar::InternalSetValue", false));
     if (!self) return xb::bad_this(t, "ConVar::InternalSetValue", 4, xb::RET_NONE);
     const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
     XB_TRY
-        static_cast<::ConVar *>(self)->InternalSetValue((const char *)p0);
+        (static_cast<::ConVar *>(self)->*Rob_ConVar_1::pm())((const char *)p0);
     XB_CATCH(t, "ConVar::InternalSetValue")
     return 4;
 }
@@ -330,7 +383,7 @@ static uint32_t g2h_ConVar_0_11(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "ConVar::InternalSetFloatValue", 4, xb::RET_NONE);
     float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
     XB_TRY
-        static_cast<::ConVar *>(self)->InternalSetFloatValue((float)p0);
+        (static_cast<::ConVar *>(self)->*Rob_ConVar_2::pm())((float)p0);
     XB_CATCH(t, "ConVar::InternalSetFloatValue")
     return 4;
 }
@@ -339,16 +392,46 @@ static uint32_t g2h_ConVar_0_12(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "ConVar::InternalSetIntValue", 4, xb::RET_NONE);
     auto p0 = (int32_t)(xb::arg(t, 0));
     XB_TRY
-        static_cast<::ConVar *>(self)->InternalSetIntValue((int)p0);
+        (static_cast<::ConVar *>(self)->*Rob_ConVar_3::pm())((int)p0);
     XB_CATCH(t, "ConVar::InternalSetIntValue")
     return 4;
 }
-static std::atomic<uint32_t> n_u_ConVar_0_13{0};
-static const xb::UnsupportedInfo u_ConVar_0_13 = {"ConVar", "ClampValue", "host method is private", 13, 4, xb::RET_U32, false, &n_u_ConVar_0_13};
-static std::atomic<uint32_t> n_u_ConVar_0_14{0};
-static const xb::UnsupportedInfo u_ConVar_0_14 = {"ConVar", "ChangeStringValue", "host method is private", 14, 8, xb::RET_NONE, false, &n_u_ConVar_0_14};
-static std::atomic<uint32_t> n_u_ConVar_0_15{0};
-static const xb::UnsupportedInfo u_ConVar_0_15 = {"ConVar", "Create", "host method is private", 15, 36, xb::RET_NONE, false, &n_u_ConVar_0_15};
+static uint32_t g2h_ConVar_0_13(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConVar *>(xb::mirror_self(t, 0, XB_TYPE("ConVar"), "ConVar::ClampValue", false));
+    if (!self) return xb::bad_this(t, "ConVar::ClampValue", 4, xb::RET_U32);
+    auto *p0 = xb::gptr<float>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, ((static_cast<::ConVar *>(self)->*Rob_ConVar_4::pm())(*p0)) ? 1u : 0u);
+    XB_CATCH(t, "ConVar::ClampValue")
+    return 4;
+}
+static uint32_t g2h_ConVar_0_14(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConVar *>(xb::mirror_self(t, 0, XB_TYPE("ConVar"), "ConVar::ChangeStringValue", false));
+    if (!self) return xb::bad_this(t, "ConVar::ChangeStringValue", 8, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
+    XB_TRY
+        (static_cast<::ConVar *>(self)->*Rob_ConVar_5::pm())((const char *)p0, (float)p1);
+    XB_CATCH(t, "ConVar::ChangeStringValue")
+    return 8;
+}
+static uint32_t g2h_ConVar_0_15(x86b_thread *t, void *) {
+    auto *self = static_cast<::ConVar *>(xb::mirror_self(t, 0, XB_TYPE("ConVar"), "ConVar::Create", false));
+    if (!self) return xb::bad_this(t, "ConVar::Create", 36, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    const char *p3 = xb::gptr<const char>(xb::arg(t, 3));
+    auto p4 = ((xb::arg(t, 4)) & 0xff) != 0;
+    float p5; { uint32_t w = xb::arg(t, 5); memcpy(&p5, &w, 4); }
+    auto p6 = ((xb::arg(t, 6)) & 0xff) != 0;
+    float p7; { uint32_t w = xb::arg(t, 7); memcpy(&p7, &w, 4); }
+    auto p8 = (FnChangeCallback_t)fp_0_to_host(xb::arg(t, 8));
+    XB_TRY
+        (static_cast<::ConVar *>(self)->*Rob_ConVar_6::pm())((const char *)p0, (const char *)p1, (int)p2, (const char *)p3, (bool)p4, (float)p5, (bool)p6, (float)p7, p8);
+    XB_CATCH(t, "ConVar::Create")
+    return 36;
+}
 static uint32_t g2h_ConVar_24_0(x86b_thread *t, void *) {
     auto *self = static_cast<::ConVar *>(xb::mirror_self(t, 24, XB_TYPE("ConVar"), "ConVar::SetValue", false));
     if (!self) return xb::bad_this(t, "ConVar::SetValue", 4, xb::RET_NONE);
@@ -403,13 +486,13 @@ static const xb::GuestSlot kSlots_ConVar_0[] = {
     {g2h_ConVar_0_6, nullptr, "ConVar::IsRegistered"},
     {g2h_ConVar_0_7, nullptr, "ConVar::GetDLLIdentifier"},
     {g2h_ConVar_0_8, nullptr, "ConVar::Create"},
-    {xb::g2h_unsupported, &u_ConVar_0_9, "ConVar::Init"},
+    {g2h_ConVar_0_9, nullptr, "ConVar::Init"},
     {g2h_ConVar_0_10, nullptr, "ConVar::InternalSetValue"},
     {g2h_ConVar_0_11, nullptr, "ConVar::InternalSetFloatValue"},
     {g2h_ConVar_0_12, nullptr, "ConVar::InternalSetIntValue"},
-    {xb::g2h_unsupported, &u_ConVar_0_13, "ConVar::ClampValue"},
-    {xb::g2h_unsupported, &u_ConVar_0_14, "ConVar::ChangeStringValue"},
-    {xb::g2h_unsupported, &u_ConVar_0_15, "ConVar::Create"},
+    {g2h_ConVar_0_13, nullptr, "ConVar::ClampValue"},
+    {g2h_ConVar_0_14, nullptr, "ConVar::ChangeStringValue"},
+    {g2h_ConVar_0_15, nullptr, "ConVar::Create"},
 };
 static const xb::GuestSlot kSlots_ConVar_1[] = {
     {g2h_ConVar_24_0, nullptr, "ConVar::SetValue"},

@@ -300,12 +300,12 @@ void CCvar::RegisterConCommand( ConCommandBase *variable )
 	if ( variable->IsRegistered() )
 		return;
 
-	variable->Base().m_bRegistered = true;
+	variable->m_bRegistered = true;
 
 	const char *pName = variable->GetName();
 	if ( !pName || !pName[0] )
 	{
-		variable->SetNext( NULL );
+		variable->m_pNext = NULL;
 		return;
 	}
 
@@ -327,27 +327,27 @@ void CCvar::RegisterConCommand( ConCommandBase *variable )
 			if ( s_pCVarQuery->AreConVarsLinkable( pChildVar, pParentVar ) )
 			{
 				// Make sure the default values are the same (but only spew about this for FCVAR_REPLICATED)
-				if(  pChildVar->Var().m_pszDefaultValue && pParentVar->Var().m_pszDefaultValue &&
+				if(  pChildVar->m_pszDefaultValue && pParentVar->m_pszDefaultValue &&
 					 pChildVar->IsFlagSet( FCVAR_REPLICATED ) && pParentVar->IsFlagSet( FCVAR_REPLICATED ) )
 				{
-					if( Q_stricmp( pChildVar->Var().m_pszDefaultValue, pParentVar->Var().m_pszDefaultValue ) != 0 )
+					if( Q_stricmp( pChildVar->m_pszDefaultValue, pParentVar->m_pszDefaultValue ) != 0 )
 					{
 						Warning( "Parent and child ConVars with different default values! %s child: %s parent: %s (parent wins)\n", 
-							variable->GetName(), (const char *)pChildVar->Var().m_pszDefaultValue, (const char *)pParentVar->Var().m_pszDefaultValue );
+							variable->GetName(), pChildVar->m_pszDefaultValue, pParentVar->m_pszDefaultValue );
 					}
 				}
 
-				const_cast<ConVar*>( pChildVar )->SetParent( const_cast<ConVar*>( pParentVar )->Parent() );
+				const_cast<ConVar*>( pChildVar )->m_pParent = const_cast<ConVar*>( pParentVar )->m_pParent;
 
 				// Absorb material thread related convar flags
-				const_cast<ConVar*>( pParentVar )->Base().m_nFlags |= pChildVar->Base().m_nFlags & ( FCVAR_MATERIAL_THREAD_MASK | FCVAR_ACCESSIBLE_FROM_THREADS );
+				const_cast<ConVar*>( pParentVar )->m_nFlags |= pChildVar->m_nFlags & ( FCVAR_MATERIAL_THREAD_MASK | FCVAR_ACCESSIBLE_FROM_THREADS );
 
 				// check the parent's callbacks and slam if doesn't have, warn if both have callbacks
-				if(  pChildVar->ChangeCallback() )
+				if(  pChildVar->m_fnChangeCallback )
 				{
-					if ( !pParentVar->ChangeCallback() )
+					if ( !pParentVar->m_fnChangeCallback )
 					{
-						const_cast<ConVar*>( pParentVar )->ChangeCallback() = pChildVar->ChangeCallback();
+						const_cast<ConVar*>( pParentVar )->m_fnChangeCallback = pChildVar->m_fnChangeCallback;
 					}
 					else
 					{
@@ -356,54 +356,54 @@ void CCvar::RegisterConCommand( ConCommandBase *variable )
 				}
 
 				// make sure we don't have conflicting help strings.
-				if ( pChildVar->Base().m_pszHelpString && Q_strlen( pChildVar->Base().m_pszHelpString ) != 0 )
+				if ( pChildVar->m_pszHelpString && Q_strlen( pChildVar->m_pszHelpString ) != 0 )
 				{
-					if ( pParentVar->Base().m_pszHelpString && Q_strlen( pParentVar->Base().m_pszHelpString ) != 0 )
+					if ( pParentVar->m_pszHelpString && Q_strlen( pParentVar->m_pszHelpString ) != 0 )
 					{
-						if ( Q_stricmp( pParentVar->Base().m_pszHelpString, pChildVar->Base().m_pszHelpString ) != 0 )
+						if ( Q_stricmp( pParentVar->m_pszHelpString, pChildVar->m_pszHelpString ) != 0 )
 						{
 							Warning( "Convar %s has multiple help strings:\n\tparent (wins): \"%s\"\n\tchild: \"%s\"\n", 
-								variable->GetName(), (const char *)pParentVar->Base().m_pszHelpString, (const char *)pChildVar->Base().m_pszHelpString );
+								variable->GetName(), pParentVar->m_pszHelpString, pChildVar->m_pszHelpString );
 						}
 					}
 					else
 					{
-						const_cast<ConVar *>( pParentVar )->Base().m_pszHelpString = pChildVar->Base().m_pszHelpString;
+						const_cast<ConVar *>( pParentVar )->m_pszHelpString = pChildVar->m_pszHelpString;
 					}
 				}
 
 				// make sure we don't have conflicting FCVAR_CHEAT flags.
-				if ( ( pChildVar->Base().m_nFlags & FCVAR_CHEAT ) != ( pParentVar->Base().m_nFlags & FCVAR_CHEAT ) )
+				if ( ( pChildVar->m_nFlags & FCVAR_CHEAT ) != ( pParentVar->m_nFlags & FCVAR_CHEAT ) )
 				{
 					Warning( "Convar %s has conflicting FCVAR_CHEAT flags (child: %s, parent: %s, parent wins)\n", 
-						variable->GetName(), ( pChildVar->Base().m_nFlags & FCVAR_CHEAT ) ? "FCVAR_CHEAT" : "no FCVAR_CHEAT",
-						( pParentVar->Base().m_nFlags & FCVAR_CHEAT ) ? "FCVAR_CHEAT" : "no FCVAR_CHEAT" );
+						variable->GetName(), ( pChildVar->m_nFlags & FCVAR_CHEAT ) ? "FCVAR_CHEAT" : "no FCVAR_CHEAT",
+						( pParentVar->m_nFlags & FCVAR_CHEAT ) ? "FCVAR_CHEAT" : "no FCVAR_CHEAT" );
 				}
 
 				// make sure we don't have conflicting FCVAR_REPLICATED flags.
-				if ( ( pChildVar->Base().m_nFlags & FCVAR_REPLICATED ) != ( pParentVar->Base().m_nFlags & FCVAR_REPLICATED ) )
+				if ( ( pChildVar->m_nFlags & FCVAR_REPLICATED ) != ( pParentVar->m_nFlags & FCVAR_REPLICATED ) )
 				{
 					Warning( "Convar %s has conflicting FCVAR_REPLICATED flags (child: %s, parent: %s, parent wins)\n", 
-						variable->GetName(), ( pChildVar->Base().m_nFlags & FCVAR_REPLICATED ) ? "FCVAR_REPLICATED" : "no FCVAR_REPLICATED",
-						( pParentVar->Base().m_nFlags & FCVAR_REPLICATED ) ? "FCVAR_REPLICATED" : "no FCVAR_REPLICATED" );
+						variable->GetName(), ( pChildVar->m_nFlags & FCVAR_REPLICATED ) ? "FCVAR_REPLICATED" : "no FCVAR_REPLICATED",
+						( pParentVar->m_nFlags & FCVAR_REPLICATED ) ? "FCVAR_REPLICATED" : "no FCVAR_REPLICATED" );
 				}
 
 				// make sure we don't have conflicting FCVAR_DONTRECORD flags.
-				if ( ( pChildVar->Base().m_nFlags & FCVAR_DONTRECORD ) != ( pParentVar->Base().m_nFlags & FCVAR_DONTRECORD ) )
+				if ( ( pChildVar->m_nFlags & FCVAR_DONTRECORD ) != ( pParentVar->m_nFlags & FCVAR_DONTRECORD ) )
 				{
 					Warning( "Convar %s has conflicting FCVAR_DONTRECORD flags (child: %s, parent: %s, parent wins)\n", 
-						variable->GetName(), ( pChildVar->Base().m_nFlags & FCVAR_DONTRECORD ) ? "FCVAR_DONTRECORD" : "no FCVAR_DONTRECORD",
-						( pParentVar->Base().m_nFlags & FCVAR_DONTRECORD ) ? "FCVAR_DONTRECORD" : "no FCVAR_DONTRECORD" );
+						variable->GetName(), ( pChildVar->m_nFlags & FCVAR_DONTRECORD ) ? "FCVAR_DONTRECORD" : "no FCVAR_DONTRECORD",
+						( pParentVar->m_nFlags & FCVAR_DONTRECORD ) ? "FCVAR_DONTRECORD" : "no FCVAR_DONTRECORD" );
 				}
 			}
 		}
 
-		variable->SetNext( NULL );
+		variable->m_pNext = NULL;
 		return;
 	}
 
 	// link the variable in
-	variable->SetNext( m_pConCommandList );
+	variable->m_pNext = m_pConCommandList;
 	m_pConCommandList = variable;
 }
 
@@ -413,11 +413,11 @@ void CCvar::UnregisterConCommand( ConCommandBase *pCommandToRemove )
 	if ( !pCommandToRemove->IsRegistered() )
 		return;
 
-	pCommandToRemove->Base().m_bRegistered = false;
+	pCommandToRemove->m_bRegistered = false;
 
 	// FIXME: Should we make this a doubly-linked list? Would remove faster
 	ConCommandBase *pPrev = NULL;
-	for( ConCommandBase *pCommand = m_pConCommandList; pCommand; pCommand = pCommand->GetNext() )
+	for( ConCommandBase *pCommand = m_pConCommandList; pCommand; pCommand = pCommand->m_pNext )
 	{
 		if ( pCommand != pCommandToRemove )
 		{
@@ -427,13 +427,13 @@ void CCvar::UnregisterConCommand( ConCommandBase *pCommandToRemove )
 
 		if ( pPrev == NULL )
 		{
-			m_pConCommandList = pCommand->GetNext();
+			m_pConCommandList = pCommand->m_pNext;
 		}
 		else
 		{
-			pPrev->SetNext( pCommand->GetNext() );
+			pPrev->m_pNext = pCommand->m_pNext;
 		}
-		pCommand->SetNext( NULL );
+		pCommand->m_pNext = NULL;
 		break;
 	}
 }
@@ -454,17 +454,17 @@ void CCvar::UnregisterConCommands( CVarDLLIdentifier_t id )
 	pCommand = m_pConCommandList;
 	while ( pCommand )
 	{
-		pNext = pCommand->GetNext();
+		pNext = pCommand->m_pNext;
 		if ( pCommand->GetDLLIdentifier() != id )
 		{
-			pCommand->SetNext( pNewList );
+			pCommand->m_pNext = pNewList;
 			pNewList = pCommand;
 		}
 		else
 		{
 			// Unlink
-			pCommand->Base().m_bRegistered = false;
-			pCommand->SetNext( NULL );
+			pCommand->m_bRegistered = false;
+			pCommand->m_pNext = NULL;
 		}
 
 		pLastCommand = pCommand;

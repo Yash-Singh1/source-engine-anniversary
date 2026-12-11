@@ -14,6 +14,11 @@
 
 namespace xbgen {
 
+// Private host methods (accessor): Tag::pm() gives the member pointer.
+template <class Tag, typename Tag::type M> struct Robber {
+    friend typename Tag::type rob(Tag) { return M; }
+};
+
 // ==== IUniformRandomStream (g2h) ========================================
 static uint32_t g2h_IUniformRandomStream_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IUniformRandomStream>(t, 0, "IUniformRandomStream::SetSeed", false);

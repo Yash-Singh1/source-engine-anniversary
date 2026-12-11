@@ -5,10 +5,10 @@ CBaseEdict	h2g/g2h	edict array	hostslot<IServerNetworkable> and hostslot<IServer
 edict_t	h2g/g2h	edict array	CBaseEdict and freetime	public/edict.h	safe-because	The array and its pointer fields are in the window.
 CSharedEdictChangeInfo	h2g	engine shared state	native layout	public/edict.h	safe-because	The engine allocates the byte-identical record in the window.
 IChangeInfoAccessor	h2g	engine shared state	native layout	public/edict.h	safe-because	The engine shares a four-byte accessor.
-ConCommandBase	h2g/g2h	command registry	ConCommandBaseBody	public/tier1/convar.h	safe-because	Each registration links a 24-byte body. Generated guest vftables and native stand-ins handle virtual calls.
-ConVar	h2g/g2h	command registry	ConVarBody	public/tier1/convar.h	safe-because	The body carries the second vfptr at 24 and the shared value fields start at 28.
-IConVar	h2g/g2h	command registry	ConVarBody second vfptr	public/tier1/convar.h	safe-because	The adapter adds or subtracts 24 when translating the base subobject.
-ConCommand	h2g/g2h	command registry	ConCommandBody	public/tier1/convar.h	safe-because	The body shares command flags and carries guest function addresses.
+ConCommandBase	h2g/g2h	command registry	bridge-owned i386 body or the mod's object	x86bridge/bridge/engine/convars.cpp	safe-because	Engine commands get a 24-byte window body refreshed when they cross; the mod's own get a native shadow registered in its place.
+ConVar	h2g/g2h	command registry	bridge-owned i386 body or the mod's object	x86bridge/bridge/engine/convars.cpp	safe-because	Engine cvar bodies (72 bytes) follow the global change callback; the mod's shadows run its setters and are refreshed from its object.
+IConVar	h2g/g2h	command registry	second vfptr of the i386 ConVar	x86bridge/bridge/engine/convars.cpp	safe-because	The hooks add or subtract 24 when translating the base subobject.
+ConCommand	h2g/g2h	command registry	bridge-owned i386 body or the mod's object	x86bridge/bridge/engine/convars.cpp	safe-because	The mod's commands get a native shadow whose Dispatch runs the mod's.
 CBaseHandle	h2g/g2h	reference and data member	uint32	public/basehandle.h	safe-because	The handle is four bytes on both sides. Intlike calls marshal the index separately.
 string_t	h2g/g2h	shared records	gstring_t	public/string_t.h	safe-because	Shared fields store a 32-bit window address. Native string_t fields require conversion.
 CCommand	h2g	command dispatch	1288-byte record and rebased argv	x86bridge/bridge/runtime/sdk_conv.cpp	safe-because	The converter copies both 512-byte buffers and fixes the pointer array.

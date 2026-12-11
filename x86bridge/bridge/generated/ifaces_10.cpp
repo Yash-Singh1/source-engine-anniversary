@@ -14,6 +14,11 @@
 
 namespace xbgen {
 
+// Private host methods (accessor): Tag::pm() gives the member pointer.
+template <class Tag, typename Tag::type M> struct Robber {
+    friend typename Tag::type rob(Tag) { return M; }
+};
+
 // ==== IServerGameDLL (h2g) ========================================
 struct HP_IServerGameDLL final : public ::IServerGameDLL, public xb::HostProxy {
     explicit HP_IServerGameDLL(x86b_gptr g) : xb::HostProxy(g, &IF_IServerGameDLL) {}

@@ -14,6 +14,11 @@
 
 namespace xbgen {
 
+// Private host methods (accessor): Tag::pm() gives the member pointer.
+template <class Tag, typename Tag::type M> struct Robber {
+    friend typename Tag::type rob(Tag) { return M; }
+};
+
 // ==== IVPhysicsKeyParser (g2h+h2g) ========================================
 static std::atomic<uint32_t> n_u_IVPhysicsKeyParser_0_0{0};
 static const xb::UnsupportedInfo u_IVPhysicsKeyParser_0_0 = {"IVPhysicsKeyParser", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IVPhysicsKeyParser_0_0};

@@ -23,6 +23,7 @@
 #include "datacache.h"
 #include "utlvector.h"
 #include "fmtstr.h"
+#include "tier0/gref.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"

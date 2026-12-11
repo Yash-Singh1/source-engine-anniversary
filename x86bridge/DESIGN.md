@@ -45,21 +45,28 @@ native engine (arm64)  <-- bridge/ adapters + records in i386 layout -->  mod cl
   naming the interface and retirement instead of a use-after-free. Engine caches that keep a
   proxy must drop it when the object dies, not rely on the guard.
 - **Engine records the mod reads inline have a bridge-owned i386 copy.** The adapters hand
-  the mod a window copy (`bridge/engine/`: `CGlobalVars` in `globals.cpp`) and the engine
-  keeps its native record. On the game thread (the one that first hands out the globals)
-  the core's transition hook (`x86b_set_transition_hook`, `sync.cpp`) copies host to guest
-  when guest code starts or resumes and guest to host when it stops; only synced stubs (the
-  adapters) count, not the Win32 shim. Fields that need conversion (strings, pointers) are
-  compared and converted only at the outermost call.
+  the mod a window copy and the engine keeps its native record (`bridge/engine/`:
+  `CGlobalVars` in `globals.cpp`, `ConVar` and `ConCommand` in `convars.cpp`). The core's
+  transition hook (`x86b_set_transition_hook`, `sync.cpp`) runs when guest code starts or
+  resumes and when it stops; only synced stubs (the adapters) count, not the Win32 shim. On
+  the game thread (the one that first hands out the globals) it copies the globals host to
+  guest and back; pointer fields convert when one side changed them, string contents are
+  compared at the outermost call, and the save data record while the engine's save memory
+  holds it. Engine cvars get a window body that the engine's
+  global change callback and every crossing refresh. The mod's own cvars stay guest objects:
+  the engine registers a native shadow whose value setters run the mod's code and which is
+  refreshed whenever the mod's object crosses (its tier1 reports changes through
+  `ICvar::CallGlobalChangeCallbacks`). `FCVAR_NEVER_AS_STRING` cvars skip that callback and
+  are copied at every outermost call.
 - **Other records the mod reads inline live in the window, in the i386 layout.** Kinds: E
-  (engine owned, mod reads fields: `edict_t`, `ConVar` bodies, ...), M (mod owned,
+  (engine owned, mod reads fields: `edict_t`, ...), M (mod owned,
   engine reads through an i386 view: `datamap_t`, `SendTable`, `CUtlVector`, ...), C (per
   call, the adapter converts), H (opaque 32-bit tokens). Pointer fields become `gref<T>`
   (32-bit window address), `gstr` (interned window string) or `hostslot<T>` (the i386 slot
   holds what the mod expects; the native pointer lives in tier0's per-slot host shadow).
   Each such type has `static_assert`s on its i386 size and field offsets
-  (`public/tier0/gref.h`, `guestwindow.h`, `tier1/utl_i386.h`, `edict.h`, `convar.h`,
-  `basehandle.h`). A field change must keep those numbers.
+  (`public/tier0/gref.h`, `guestwindow.h`, `tier1/utl_i386.h`, `edict.h`, `basehandle.h`).
+  A field change must keep those numbers.
 - **Every thread may cross both ways.** A host thread gets its own 1 MiB guest stack, TEB,
   scratch arena and return ring on first entry. Join guest-using threads before shutdown.
 - **Exceptions never cross.** g2h stubs catch native C++ exceptions, log them and return 0;

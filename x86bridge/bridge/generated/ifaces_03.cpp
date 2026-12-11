@@ -14,6 +14,11 @@
 
 namespace xbgen {
 
+// Private host methods (accessor): Tag::pm() gives the member pointer.
+template <class Tag, typename Tag::type M> struct Robber {
+    friend typename Tag::type rob(Tag) { return M; }
+};
+
 // ==== IEngineTrace (g2h) ========================================
 static uint32_t g2h_IEngineTrace_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::GetPointContents", false);

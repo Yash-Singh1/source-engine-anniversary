@@ -31,13 +31,13 @@ ConVar	mirror	GetHelpText() const	auto
 ConVar	mirror	IsRegistered() const	auto	
 ConVar	mirror	GetDLLIdentifier() const	auto	
 ConVar	mirror	Create(const char *, const char *, int)	auto	
-ConVar	mirror	Init()	unsupported	host method is private
+ConVar	mirror	Init()	auto	
 ConVar	mirror	InternalSetValue(const char *)	auto	
 ConVar	mirror	InternalSetFloatValue(float)	auto	
 ConVar	mirror	InternalSetIntValue(int)	auto	
-ConVar	mirror	ClampValue(float &)	unsupported	host method is private
-ConVar	mirror	ChangeStringValue(const char *, float)	unsupported	host method is private
-ConVar	mirror	Create(const char *, const char *, int, const char *, bool, float, bool, float, FnChangeCallback_t)	unsupported	host method is private
+ConVar	mirror	ClampValue(float &)	auto	
+ConVar	mirror	ChangeStringValue(const char *, float)	auto	
+ConVar	mirror	Create(const char *, const char *, int, const char *, bool, float, bool, float, FnChangeCallback_t)	auto	
 ConVar	mirror	SetValue(int)	auto	
 ConVar	mirror	SetValue(float)	auto	
 ConVar	mirror	SetValue(const char *)	auto	

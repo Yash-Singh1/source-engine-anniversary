@@ -7,7 +7,6 @@ top unsupported reasons:
       5  CUtlBuffer with different layout: template CUtlMemory<unsigned char>
       5  uninstantiated template CUtlVector<P4File_t>
       5  pointer to size_t with different width
-      4  host method is private
       4  CSteamID complete on one side only
       3  polymorphic CTraceListData is not bridged
       3  pointer to pointer char ** needs an annotation
@@ -27,4 +26,5 @@ top unsupported reasons:
       2  returns a pointer to FlashlightState_t (different layout)
       2  DrawModelResults_t with different layout: template CUtlVectorFixed<IMaterial *, 8>
       1  CUtlVector<CUtlString> with different layout: template CUtlVector<CUtlString>
+      1  async request outlives the call; needs window storage
 present on one side only: IHTMLChromeController, IReplaySystem

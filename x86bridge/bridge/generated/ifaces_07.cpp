@@ -14,6 +14,11 @@
 
 namespace xbgen {
 
+// Private host methods (accessor): Tag::pm() gives the member pointer.
+template <class Tag, typename Tag::type M> struct Robber {
+    friend typename Tag::type rob(Tag) { return M; }
+};
+
 // ==== IPhysicsConstraintEvent (g2h+h2g) ========================================
 static uint32_t g2h_IPhysicsConstraintEvent_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IPhysicsConstraintEvent>(t, 0, "IPhysicsConstraintEvent::ConstraintBroken", false);

@@ -73,7 +73,7 @@ void ConVar_Register( int nCVarFlag, IConCommandBaseAccessor *pAccessor )
 	pCur = ConCommandBase::s_pConCommandBases;
 	while ( pCur )
 	{
-		pNext = pCur->GetNext();
+		pNext = pCur->m_pNext;
 		pCur->AddFlags( s_nCVarFlag );
 		pCur->Init();
 		pCur = pNext;
@@ -100,13 +100,12 @@ void ConVar_Unregister( )
 //-----------------------------------------------------------------------------
 ConCommandBase::ConCommandBase( void )
 {
-	AllocBody( CONCOMMAND_BODY_SIZE( ConCommandBaseBody ) );
-	Base().m_bRegistered   = false;
-	Base().m_pszName       = NULL;
-	Base().m_pszHelpString = NULL;
+	m_bRegistered   = false;
+	m_pszName       = NULL;
+	m_pszHelpString = NULL;
 
-	Base().m_nFlags = 0;
-	SetNext( NULL );
+	m_nFlags = 0;
+	m_pNext  = NULL;
 }
 
 //-----------------------------------------------------------------------------
@@ -117,35 +116,14 @@ ConCommandBase::ConCommandBase( void )
 //-----------------------------------------------------------------------------
 ConCommandBase::ConCommandBase( const char *pName, const char *pHelpString /*=0*/, int flags /*= 0*/ )
 {
-	AllocBody( CONCOMMAND_BODY_SIZE( ConCommandBaseBody ) );
 	Create( pName, pHelpString, flags );
-}
-
-// For ConVar and ConCommand, whose bodies are larger.
-ConCommandBase::ConCommandBase( size_t nBodySize )
-{
-	AllocBody( nBodySize );
-	Base().m_bRegistered = false;
-	Base().m_pszName = NULL;
-	Base().m_pszHelpString = NULL;
-	Base().m_nFlags = 0;
-	SetNext( NULL );
 }
 
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-#ifdef GUESTWINDOW_REFS
-static void FreeBody( ConCommandBaseBody *pBody );
-#endif
-
 ConCommandBase::~ConCommandBase( void )
 {
-#ifdef GUESTWINDOW_REFS
-	if ( m_bOwnsBody )
-		FreeBody( m_pBody );
-	m_pBody = NULL;
-#endif
 }
 
 //-----------------------------------------------------------------------------
@@ -179,28 +157,28 @@ void ConCommandBase::Create( const char *pName, const char *pHelpString /*= 0*/,
 {
 	static char *empty_string = "";
 
-	Base().m_bRegistered = false;
+	m_bRegistered = false;
 
 	// Name should be static data
 	Assert( pName );
-	Base().m_pszName = pName;
-	Base().m_pszHelpString = pHelpString ? pHelpString : empty_string;
+	m_pszName = pName;
+	m_pszHelpString = pHelpString ? pHelpString : empty_string;
 
-	Base().m_nFlags = flags;
+	m_nFlags = flags;
 
 #ifdef ALLOW_DEVELOPMENT_CVARS
-	Base().m_nFlags &= ~FCVAR_DEVELOPMENTONLY;
+	m_nFlags &= ~FCVAR_DEVELOPMENTONLY;
 #endif
 
-	if ( !( Base().m_nFlags & FCVAR_UNREGISTERED ) )
+	if ( !( m_nFlags & FCVAR_UNREGISTERED ) )
 	{
-		SetNext( s_pConCommandBases );
+		m_pNext = s_pConCommandBases;
 		s_pConCommandBases = this;
 	}
 	else
 	{
 		// It's unregistered
-		SetNext( NULL );
+		m_pNext = NULL;
 	}
 
 	// If s_pAccessor is already set (this ConVar is not a global variable),
@@ -238,7 +216,7 @@ void ConCommandBase::Shutdown()
 //-----------------------------------------------------------------------------
 const char *ConCommandBase::GetName( void ) const
 {
-	return Base().m_pszName;
+	return m_pszName;
 }
 
 
@@ -249,7 +227,7 @@ const char *ConCommandBase::GetName( void ) const
 //-----------------------------------------------------------------------------
 bool ConCommandBase::IsFlagSet( int flag ) const
 {
-	return ( flag & Base().m_nFlags ) ? true : false;
+	return ( flag & m_nFlags ) ? true : false;
 }
 
 //-----------------------------------------------------------------------------
@@ -258,10 +236,10 @@ bool ConCommandBase::IsFlagSet( int flag ) const
 //-----------------------------------------------------------------------------
 void ConCommandBase::AddFlags( int flags )
 {
-	Base().m_nFlags |= flags;
+	m_nFlags |= flags;
 
 #ifdef ALLOW_DEVELOPMENT_CVARS
-	Base().m_nFlags &= ~FCVAR_DEVELOPMENTONLY;
+	m_nFlags &= ~FCVAR_DEVELOPMENTONLY;
 #endif
 }
 
@@ -272,107 +250,12 @@ void ConCommandBase::AddFlags( int flags )
 //-----------------------------------------------------------------------------
 const ConCommandBase *ConCommandBase::GetNext( void ) const
 {
-#ifdef GUESTWINDOW_REFS
-	return m_pNextNative;
-#else
-	return Base().m_pNext;
-#endif
+	return m_pNext;
 }
 
 ConCommandBase *ConCommandBase::GetNext( void )
 {
-#ifdef GUESTWINDOW_REFS
-	return m_pNextNative;
-#else
-	return Base().m_pNext;
-#endif
-}
-
-void ConCommandBase::SetNext( ConCommandBase *pNext )
-{
-#ifdef GUESTWINDOW_REFS
-	m_pNextNative = pNext;
-	Base().m_pNext = pNext ? pNext->GetBody() : NULL;
-#else
-	Base().m_pNext = pNext;
-#endif
-}
-
-//-----------------------------------------------------------------------------
-// Bodies: what 32-bit mod code sees (convar.h). The engine allocates them in the
-// guest window with a prefix naming their native object.
-//-----------------------------------------------------------------------------
-#ifdef GUESTWINDOW_REFS
-namespace
-{
-struct BodyPrefix
-{
-	ConCommandBase *pOwner;
-	uint32 nMagic;
-	uint32 nPad;
-};
-const uint32 kBodyMagic = 0x59444243; // "CBDY"
-}
-
-void ConCommandBase::AllocBody( size_t nBodySize )
-{
-	BodyPrefix *pPrefix = (BodyPrefix *)GuestWindow_Alloc( sizeof( BodyPrefix ) + nBodySize );
-	if ( !pPrefix )
-		Error( "Cannot allocate a console variable in the guest window\n" );
-	pPrefix->pOwner = this;
-	pPrefix->nMagic = kBodyMagic;
-	m_pBody = (ConCommandBaseBody *)( pPrefix + 1 );
-	m_bOwnsBody = true;
-	m_pNextNative = NULL;
-}
-
-static void FreeBody( ConCommandBaseBody *pBody )
-{
-	BodyPrefix *pPrefix = (BodyPrefix *)pBody - 1;
-	pPrefix->nMagic = 0;
-	GuestWindow_Free( pPrefix );
-}
-
-ConCommandBase *ConCommandBase::FromBody( const ConCommandBaseBody *pBody )
-{
-	// Engine bodies live in tier0's arena; anything else belongs to the mod.
-	uint32 nStart, nEnd;
-	GuestWindow_ArenaRange( &nStart, &nEnd );
-	uint32 nGuest = GuestWindow_ToGuest( pBody );
-	if ( !pBody || !GuestWindow_Contains( pBody ) || nGuest < nStart + sizeof( BodyPrefix ) || nGuest >= nEnd )
-		return NULL;
-	const BodyPrefix *pPrefix = (const BodyPrefix *)pBody - 1;
-	return pPrefix->nMagic == kBodyMagic ? pPrefix->pOwner : NULL;
-}
-
-void ConCommandBase::AttachBody( ConCommandBaseBody *pBody )
-{
-	Assert( pBody && GuestWindow_Contains( pBody ) );
-	if ( m_bOwnsBody )
-		FreeBody( m_pBody );
-	m_pBody = pBody;
-	m_bOwnsBody = false;
-}
-
-void ConCommandBase::SetGuestVTables( uint32 nVTable, uint32 nSecondVTable )
-{
-	m_pBody->m_GuestVTable = nVTable;
-	if ( !IsCommand() )
-		static_cast<ConVarBody *>( m_pBody )->m_GuestVTableIConVar = nSecondVTable;
-}
-#else
-void ConCommandBase::AllocBody( size_t )
-{
-}
-#endif
-
-bool ConCommandBase::OwnsBody() const
-{
-#ifdef GUESTWINDOW_REFS
-	return m_bOwnsBody;
-#else
-	return true;
-#endif
+	return m_pNext;
 }
 
 
@@ -406,7 +289,7 @@ char *ConCommandBase::CopyString( const char *from )
 //-----------------------------------------------------------------------------
 const char *ConCommandBase::GetHelpText( void ) const
 {
-	return Base().m_pszHelpString;
+	return m_pszHelpString;
 }
 
 //-----------------------------------------------------------------------------
@@ -415,7 +298,7 @@ const char *ConCommandBase::GetHelpText( void ) const
 //-----------------------------------------------------------------------------
 bool ConCommandBase::IsRegistered( void ) const
 {
-	return Base().m_bRegistered;
+	return m_bRegistered;
 }
 
 
@@ -624,8 +507,7 @@ int DefaultCompletionFunc( const char *partial, char commands[ COMMAND_COMPLETIO
 //	m_bIsNewConCommand = true;
 //}
 
-ConCommand::ConCommand( const char *pName, FnCommandCallbackVoid_t callback, const char *pHelpString /*= 0*/, int flags /*= 0*/, FnCommandCompletionCallback completionFunc /*= 0*/ ) :
-	ConCommandBase( CONCOMMAND_BODY_SIZE( ConCommandBody ) )
+ConCommand::ConCommand( const char *pName, FnCommandCallbackVoid_t callback, const char *pHelpString /*= 0*/, int flags /*= 0*/, FnCommandCompletionCallback completionFunc /*= 0*/ )
 {
 	// Set the callback
 	m_fnCommandCallbackV1 = callback;
@@ -638,8 +520,7 @@ ConCommand::ConCommand( const char *pName, FnCommandCallbackVoid_t callback, con
 	BaseClass::Create( pName, pHelpString, flags );
 }
 
-ConCommand::ConCommand( const char *pName, FnCommandCallback_t callback, const char *pHelpString /*= 0*/, int flags /*= 0*/, FnCommandCompletionCallback completionFunc /*= 0*/ ) :
-	ConCommandBase( CONCOMMAND_BODY_SIZE( ConCommandBody ) )
+ConCommand::ConCommand( const char *pName, FnCommandCallback_t callback, const char *pHelpString /*= 0*/, int flags /*= 0*/, FnCommandCompletionCallback completionFunc /*= 0*/ )
 {
 	// Set the callback
 	m_fnCommandCallback = callback;
@@ -652,8 +533,7 @@ ConCommand::ConCommand( const char *pName, FnCommandCallback_t callback, const c
 	BaseClass::Create( pName, pHelpString, flags );
 }
 
-ConCommand::ConCommand( const char *pName, ICommandCallback *pCallback, const char *pHelpString /*= 0*/, int flags /*= 0*/, ICommandCompletionCallback *pCompletionCallback /*= 0*/ ) :
-	ConCommandBase( CONCOMMAND_BODY_SIZE( ConCommandBody ) )
+ConCommand::ConCommand( const char *pName, ICommandCallback *pCallback, const char *pHelpString /*= 0*/, int flags /*= 0*/, ICommandCompletionCallback *pCompletionCallback /*= 0*/ )
 {
 	// Set the callback
 	m_pCommandCallback = pCallback;
@@ -669,19 +549,6 @@ ConCommand::ConCommand( const char *pName, ICommandCallback *pCallback, const ch
 //-----------------------------------------------------------------------------
 // Destructor
 //-----------------------------------------------------------------------------
-#ifdef GUESTWINDOW_REFS
-ConCommand::ConCommand( ConCommandBaseBody *pGuestBody ) :
-	ConCommandBase( CONCOMMAND_BODY_SIZE( ConCommandBody ) )
-{
-	m_fnCommandCallback = NULL;
-	m_bUsingNewCommandCallback = true;
-	m_bUsingCommandCallbackInterface = false;
-	m_fnCompletionCallback = DefaultCompletionFunc;
-	m_bHasCompletionCallback = false;
-	AttachBody( pGuestBody );
-}
-#endif
-
 ConCommand::~ConCommand( void )
 {
 }
@@ -777,32 +644,27 @@ bool ConCommand::CanAutoComplete( void )
 //-----------------------------------------------------------------------------
 // Various constructors
 //-----------------------------------------------------------------------------
-ConVar::ConVar( const char *pName, const char *pDefaultValue, int flags /* = 0 */ ) :
-	ConCommandBase( CONCOMMAND_BODY_SIZE( ConVarBody ) )
+ConVar::ConVar( const char *pName, const char *pDefaultValue, int flags /* = 0 */ )
 {
 	Create( pName, pDefaultValue, flags );
 }
 
-ConVar::ConVar( const char *pName, const char *pDefaultValue, int flags, const char *pHelpString ) :
-	ConCommandBase( CONCOMMAND_BODY_SIZE( ConVarBody ) )
+ConVar::ConVar( const char *pName, const char *pDefaultValue, int flags, const char *pHelpString )
 {
 	Create( pName, pDefaultValue, flags, pHelpString );
 }
 
-ConVar::ConVar( const char *pName, const char *pDefaultValue, int flags, const char *pHelpString, bool bMin, float fMin, bool bMax, float fMax ) :
-	ConCommandBase( CONCOMMAND_BODY_SIZE( ConVarBody ) )
+ConVar::ConVar( const char *pName, const char *pDefaultValue, int flags, const char *pHelpString, bool bMin, float fMin, bool bMax, float fMax )
 {
 	Create( pName, pDefaultValue, flags, pHelpString, bMin, fMin, bMax, fMax );
 }
 
-ConVar::ConVar( const char *pName, const char *pDefaultValue, int flags, const char *pHelpString, FnChangeCallback_t callback ) :
-	ConCommandBase( CONCOMMAND_BODY_SIZE( ConVarBody ) )
+ConVar::ConVar( const char *pName, const char *pDefaultValue, int flags, const char *pHelpString, FnChangeCallback_t callback )
 {
 	Create( pName, pDefaultValue, flags, pHelpString, false, 0.0, false, 0.0, callback );
 }
 
-ConVar::ConVar( const char *pName, const char *pDefaultValue, int flags, const char *pHelpString, bool bMin, float fMin, bool bMax, float fMax, FnChangeCallback_t callback ) :
-	ConCommandBase( CONCOMMAND_BODY_SIZE( ConVarBody ) )
+ConVar::ConVar( const char *pName, const char *pDefaultValue, int flags, const char *pHelpString, bool bMin, float fMin, bool bMax, float fMax, FnChangeCallback_t callback )
 {
 	Create( pName, pDefaultValue, flags, pHelpString, bMin, fMin, bMax, fMax, callback );
 }
@@ -811,23 +673,12 @@ ConVar::ConVar( const char *pName, const char *pDefaultValue, int flags, const c
 //-----------------------------------------------------------------------------
 // Destructor
 //-----------------------------------------------------------------------------
-#ifdef GUESTWINDOW_REFS
-ConVar::ConVar( ConCommandBaseBody *pGuestBody ) :
-	ConCommandBase( CONCOMMAND_BODY_SIZE( ConVarBody ) )
-{
-	m_pParentNative = this;
-	m_fnChangeCallbackNative = NULL;
-	AttachBody( pGuestBody );
-}
-#endif
-
 ConVar::~ConVar( void )
 {
-	// A body the mod owns keeps its own string.
-	if ( Var().m_pszString && OwnsBody() )
+	if ( m_pszString )
 	{
-		GuestWindow_Free( Var().m_pszString );
-		Var().m_pszString = NULL;
+		delete[] m_pszString;
+		m_pszString = NULL;
 	}
 }
 
@@ -837,43 +688,43 @@ ConVar::~ConVar( void )
 //-----------------------------------------------------------------------------
 void ConVar::InstallChangeCallback( FnChangeCallback_t callback )
 {
-	Assert( !Parent()->ChangeCallback() || !callback );
-	Parent()->ChangeCallback() = callback;
+	Assert( !m_pParent->m_fnChangeCallback || !callback );
+	m_pParent->m_fnChangeCallback = callback;
 
-	if ( Parent()->ChangeCallback() )
+	if ( m_pParent->m_fnChangeCallback )
 	{
 		// Call it immediately to set the initial value...
-		Parent()->ChangeCallback()( this, Var().m_pszString, Var().m_fValue );
+		m_pParent->m_fnChangeCallback( this, m_pszString, m_fValue );
 	}
 }
 
 bool ConVar::IsFlagSet( int flag ) const
 {
-	return ( flag & Parent()->Base().m_nFlags ) ? true : false;
+	return ( flag & m_pParent->m_nFlags ) ? true : false;
 }
 
 const char *ConVar::GetHelpText( void ) const
 {
-	return Parent()->Base().m_pszHelpString;
+	return m_pParent->m_pszHelpString;
 }
 
 void ConVar::AddFlags( int flags )
 {
-	Parent()->Base().m_nFlags |= flags;
+	m_pParent->m_nFlags |= flags;
 
 #ifdef ALLOW_DEVELOPMENT_CVARS
-	Parent()->Base().m_nFlags &= ~FCVAR_DEVELOPMENTONLY;
+	m_pParent->m_nFlags &= ~FCVAR_DEVELOPMENTONLY;
 #endif
 }
 
 bool ConVar::IsRegistered( void ) const
 {
-	return Parent()->Base().m_bRegistered;
+	return m_pParent->m_bRegistered;
 }
 
 const char *ConVar::GetName( void ) const
 {
-	return Parent()->Base().m_pszName;
+	return m_pParent->m_pszName;
 }
 
 //-----------------------------------------------------------------------------
@@ -913,9 +764,9 @@ void ConVar::InternalSetValue( const char *value )
 	char  tempVal[ 32 ];
 	char  *val;
 
-	Assert(Parent() == this); // Only valid for root convars.
+	Assert(m_pParent == this); // Only valid for root convars.
 
-	float flOldValue = Var().m_fValue;
+	float flOldValue = m_fValue;
 
 	val = (char *)value;
 	if ( !value )
@@ -930,10 +781,10 @@ void ConVar::InternalSetValue( const char *value )
 	}
 	
 	// Redetermine value
-	Var().m_fValue		= fNewValue;
-	Var().m_nValue		= ( int )( Var().m_fValue );
+	m_fValue		= fNewValue;
+	m_nValue		= ( int )( m_fValue );
 
-	if ( !( Base().m_nFlags & FCVAR_NEVER_AS_STRING ) )
+	if ( !( m_nFlags & FCVAR_NEVER_AS_STRING ) )
 	{
 		ChangeStringValue( val, flOldValue );
 	}
@@ -945,33 +796,37 @@ void ConVar::InternalSetValue( const char *value )
 //-----------------------------------------------------------------------------
 void ConVar::ChangeStringValue( const char *tempVal, float flOldValue )
 {
-	Assert( !( Base().m_nFlags & FCVAR_NEVER_AS_STRING ) );
+	Assert( !( m_nFlags & FCVAR_NEVER_AS_STRING ) );
 
- 	char* pszOldValue = (char*)stackalloc( Var().m_StringLength );
-	memcpy( pszOldValue, Var().m_pszString, Var().m_StringLength );
+ 	char* pszOldValue = (char*)stackalloc( m_StringLength );
+	memcpy( pszOldValue, m_pszString, m_StringLength );
 	
 	if ( tempVal )
 	{
 		int len = Q_strlen(tempVal) + 1;
 
-		if ( len > Var().m_StringLength)
+		if ( len > m_StringLength)
 		{
-			GuestWindow_Free( Var().m_pszString );
-			Var().m_pszString	= (char *)GuestWindow_Alloc( len );
-			Var().m_StringLength = len;
+			if (m_pszString)
+			{
+				delete[] m_pszString;
+			}
+
+			m_pszString	= new char[len];
+			m_StringLength = len;
 		}
 
-		memcpy( Var().m_pszString, tempVal, len );
+		memcpy( m_pszString, tempVal, len );
 	}
 	else 
 	{
-		*Var().m_pszString = 0;
+		*m_pszString = 0;
 	}
 
 	// Invoke any necessary callback function
-	if ( ChangeCallback() )
+	if ( m_fnChangeCallback )
 	{
-		ChangeCallback()( this, pszOldValue, flOldValue );
+		m_fnChangeCallback( this, pszOldValue, flOldValue );
 	}
 
 	g_pCVar->CallGlobalChangeCallbacks( this, pszOldValue, flOldValue );
@@ -986,15 +841,15 @@ void ConVar::ChangeStringValue( const char *tempVal, float flOldValue )
 //-----------------------------------------------------------------------------
 bool ConVar::ClampValue( float& value )
 {
-	if ( Var().m_bHasMin && ( value < Var().m_fMinVal ) )
+	if ( m_bHasMin && ( value < m_fMinVal ) )
 	{
-		value = Var().m_fMinVal;
+		value = m_fMinVal;
 		return true;
 	}
 	
-	if ( Var().m_bHasMax && ( value > Var().m_fMaxVal ) )
+	if ( m_bHasMax && ( value > m_fMaxVal ) )
 	{
-		value = Var().m_fMaxVal;
+		value = m_fMaxVal;
 		return true;
 	}
 
@@ -1007,7 +862,7 @@ bool ConVar::ClampValue( float& value )
 //-----------------------------------------------------------------------------
 void ConVar::InternalSetFloatValue( float fNewValue )
 {
-	if ( fNewValue == Var().m_fValue )
+	if ( fNewValue == m_fValue )
 		return;
 
 	if ( IsFlagSet( FCVAR_MATERIAL_THREAD_MASK ) )
@@ -1019,25 +874,25 @@ void ConVar::InternalSetFloatValue( float fNewValue )
 		}
 	}
 
-	Assert( Parent() == this ); // Only valid for root convars.
+	Assert( m_pParent == this ); // Only valid for root convars.
 
 	// Check bounds
 	ClampValue( fNewValue );
 
 	// Redetermine value
-	float flOldValue = Var().m_fValue;
-	Var().m_fValue		= fNewValue;
-	Var().m_nValue		= ( int )Var().m_fValue;
+	float flOldValue = m_fValue;
+	m_fValue		= fNewValue;
+	m_nValue		= ( int )m_fValue;
 
-	if ( !( Base().m_nFlags & FCVAR_NEVER_AS_STRING ) )
+	if ( !( m_nFlags & FCVAR_NEVER_AS_STRING ) )
 	{
 		char tempVal[ 32 ];
-		Q_snprintf( tempVal, sizeof( tempVal), "%f", Var().m_fValue );
+		Q_snprintf( tempVal, sizeof( tempVal), "%f", m_fValue );
 		ChangeStringValue( tempVal, flOldValue );
 	}
 	else
 	{
-		Assert( !ChangeCallback() );
+		Assert( !m_fnChangeCallback );
 	}
 }
 
@@ -1047,7 +902,7 @@ void ConVar::InternalSetFloatValue( float fNewValue )
 //-----------------------------------------------------------------------------
 void ConVar::InternalSetIntValue( int nValue )
 {
-	if ( nValue == Var().m_nValue )
+	if ( nValue == m_nValue )
 		return;
 
 	if ( IsFlagSet( FCVAR_MATERIAL_THREAD_MASK ) )
@@ -1059,7 +914,7 @@ void ConVar::InternalSetIntValue( int nValue )
 		}
 	}
 
-	Assert( Parent() == this ); // Only valid for root convars.
+	Assert( m_pParent == this ); // Only valid for root convars.
 
 	float fValue = (float)nValue;
 	if ( ClampValue( fValue ) )
@@ -1068,19 +923,19 @@ void ConVar::InternalSetIntValue( int nValue )
 	}
 
 	// Redetermine value
-	float flOldValue = Var().m_fValue;
-	Var().m_fValue		= fValue;
-	Var().m_nValue		= nValue;
+	float flOldValue = m_fValue;
+	m_fValue		= fValue;
+	m_nValue		= nValue;
 
-	if ( !( Base().m_nFlags & FCVAR_NEVER_AS_STRING ) )
+	if ( !( m_nFlags & FCVAR_NEVER_AS_STRING ) )
 	{
 		char tempVal[ 32 ];
-		Q_snprintf( tempVal, sizeof( tempVal ), "%d", Var().m_nValue );
+		Q_snprintf( tempVal, sizeof( tempVal ), "%d", m_nValue );
 		ChangeStringValue( tempVal, flOldValue );
 	}
 	else
 	{
-		Assert( !ChangeCallback() );
+		Assert( !m_fnChangeCallback );
 	}
 }
 
@@ -1091,32 +946,32 @@ void ConVar::Create( const char *pName, const char *pDefaultValue, int flags /*=
 	const char *pHelpString /*= NULL*/, bool bMin /*= false*/, float fMin /*= 0.0*/,
 	bool bMax /*= false*/, float fMax /*= false*/, FnChangeCallback_t callback /*= NULL*/ )
 {
-	SetParent( this );
+	m_pParent = this;
 
 	// Name should be static data
 	SetDefault( pDefaultValue );
 
-	Var().m_StringLength = V_strlen( Var().m_pszDefaultValue ) + 1;
-	Var().m_pszString = (char *)GuestWindow_Alloc( Var().m_StringLength );
-	memcpy( Var().m_pszString, Var().m_pszDefaultValue, Var().m_StringLength );
+	m_StringLength = V_strlen( m_pszDefaultValue ) + 1;
+	m_pszString = new char[m_StringLength];
+	memcpy( m_pszString, m_pszDefaultValue, m_StringLength );
 	
-	Var().m_bHasMin = bMin;
-	Var().m_fMinVal = fMin;
-	Var().m_bHasMax = bMax;
-	Var().m_fMaxVal = fMax;
+	m_bHasMin = bMin;
+	m_fMinVal = fMin;
+	m_bHasMax = bMax;
+	m_fMaxVal = fMax;
 	
-	ChangeCallback() = callback;
+	m_fnChangeCallback = callback;
 
-	Var().m_fValue = ( float )atof( Var().m_pszString );
-	Var().m_nValue = atoi( Var().m_pszString ); // dont convert from float to int and lose bits
+	m_fValue = ( float )atof( m_pszString );
+	m_nValue = atoi( m_pszString ); // dont convert from float to int and lose bits
 
 	// Bounds Check, should never happen, if it does, no big deal
-	if ( Var().m_bHasMin && ( Var().m_fValue < Var().m_fMinVal ) )
+	if ( m_bHasMin && ( m_fValue < m_fMinVal ) )
 	{
 		Assert( 0 );
 	}
 
-	if ( Var().m_bHasMax && ( Var().m_fValue > Var().m_fMaxVal ) )
+	if ( m_bHasMax && ( m_fValue > m_fMaxVal ) )
 	{
 		Assert( 0 );
 	}
@@ -1130,7 +985,7 @@ void ConVar::Create( const char *pName, const char *pDefaultValue, int flags /*=
 //-----------------------------------------------------------------------------
 void ConVar::SetValue(const char *value)
 {
-	ConVar *var = ( ConVar * )Parent();
+	ConVar *var = ( ConVar * )m_pParent;
 	var->InternalSetValue( value );
 }
 
@@ -1140,7 +995,7 @@ void ConVar::SetValue(const char *value)
 //-----------------------------------------------------------------------------
 void ConVar::SetValue( float value )
 {
-	ConVar *var = ( ConVar * )Parent();
+	ConVar *var = ( ConVar * )m_pParent;
 	var->InternalSetFloatValue( value );
 }
 
@@ -1150,7 +1005,7 @@ void ConVar::SetValue( float value )
 //-----------------------------------------------------------------------------
 void ConVar::SetValue( int value )
 {
-	ConVar *var = ( ConVar * )Parent();
+	ConVar *var = ( ConVar * )m_pParent;
 	var->InternalSetIntValue( value );
 }
 
@@ -1160,8 +1015,8 @@ void ConVar::SetValue( int value )
 void ConVar::Revert( void )
 {
 	// Force default value again
-	ConVar *var = ( ConVar * )Parent();
-	var->SetValue( var->Var().m_pszDefaultValue );
+	ConVar *var = ( ConVar * )m_pParent;
+	var->SetValue( var->m_pszDefaultValue );
 }
 
 //-----------------------------------------------------------------------------
@@ -1171,8 +1026,8 @@ void ConVar::Revert( void )
 //-----------------------------------------------------------------------------
 bool ConVar::GetMin( float& minVal ) const
 {
-	minVal = Parent()->Var().m_fMinVal;
-	return Parent()->Var().m_bHasMin;
+	minVal = m_pParent->m_fMinVal;
+	return m_pParent->m_bHasMin;
 }
 
 //-----------------------------------------------------------------------------
@@ -1181,8 +1036,8 @@ bool ConVar::GetMin( float& minVal ) const
 //-----------------------------------------------------------------------------
 bool ConVar::GetMax( float& maxVal ) const
 {
-	maxVal = Parent()->Var().m_fMaxVal;
-	return Parent()->Var().m_bHasMax;
+	maxVal = m_pParent->m_fMaxVal;
+	return m_pParent->m_bHasMax;
 }
 
 //-----------------------------------------------------------------------------
@@ -1191,24 +1046,14 @@ bool ConVar::GetMax( float& maxVal ) const
 //-----------------------------------------------------------------------------
 const char *ConVar::GetDefault( void ) const
 {
-	return Parent()->Var().m_pszDefaultValue;
-}
-
-void ConVar::SetParent( ConVar *pParent )
-{
-#ifdef GUESTWINDOW_REFS
-	m_pParentNative = pParent;
-	Var().m_pParent = pParent ? static_cast<ConVarBody *>( pParent->GetBody() ) : NULL;
-#else
-	m_Var.m_pParent = pParent;
-#endif
+	return m_pParent->m_pszDefaultValue;
 }
 
 void ConVar::SetDefault( const char *pszDefault ) 
 { 
 	static char *empty_string = "";
-	Var().m_pszDefaultValue = pszDefault ? pszDefault : empty_string;
-	Assert( Var().m_pszDefaultValue );
+	m_pszDefaultValue = pszDefault ? pszDefault : empty_string;
+	Assert( m_pszDefaultValue );
 }
 
 //-----------------------------------------------------------------------------
