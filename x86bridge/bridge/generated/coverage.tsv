@@ -3407,7 +3407,7 @@ IServerGameEnts	h2g	EdictToBaseEntity(edict_t *)	auto
 IServerGameEnts	h2g	CheckTransmit(CCheckTransmitInfo *, const unsigned short *, int)	annotated	
 IServerGameTags	h2g	GetTaggedConVarList(KeyValues *)	annotated	
 IServerNetworkable	h2g	GetEntityHandle()	auto	
-IServerNetworkable	h2g	GetServerClass()	auto	
+IServerNetworkable	h2g	GetServerClass()	annotated	
 IServerNetworkable	h2g	GetEdict() const	auto	
 IServerNetworkable	h2g	GetClassName() const	auto	
 IServerNetworkable	h2g	Release()	annotated	

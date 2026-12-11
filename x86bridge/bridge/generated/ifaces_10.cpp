@@ -362,10 +362,23 @@ struct HP_IServerNetworkable final : public ::IServerNetworkable, public xb::Hos
         return xb::to_host<::IHandleEntity>(r.u32, IF_IHandleEntity);
     }
     auto GetServerClass() -> ServerClass * override {
+        const uint32_t vfptr_ = *static_cast<const uint32_t *>(x86b_host(guest_));
+        const uint32_t epoch_ = xb::host_epoch();
+        if (vfptr_ && cache_1_answers_ == answers_) {
+            if (cache_1_epoch_ == epoch_) return cache_1_;
+            const x86b_value r = cache_1_r_;
+            cache_1_ = (ServerClass *)xb::mirror_to_host(r.u32, XB_TYPE("ServerClass"));
+            cache_1_epoch_ = epoch_;
+            return cache_1_;
+        }
         xb::Call c(this, 0, 1, "IServerNetworkable::GetServerClass", false);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
-        return (ServerClass *)xb::mirror_to_host(r.u32, XB_TYPE("ServerClass"));
+        cache_1_ = (ServerClass *)xb::mirror_to_host(r.u32, XB_TYPE("ServerClass"));
+        cache_1_r_ = r;
+        cache_1_answers_ = answers_;
+        cache_1_epoch_ = epoch_;
+        return cache_1_;
     }
     auto GetEdict() const -> edict_t * override {
         xb::Call c(this, 0, 2, "IServerNetworkable::GetEdict", false);
@@ -409,6 +422,11 @@ struct HP_IServerNetworkable final : public ::IServerNetworkable, public xb::Hos
         (void)r;
         return (PVSInfo_t *)xb::mirror_to_host(r.u32, XB_TYPE("PVSInfo_t"));
     }
+private:
+    ServerClass * cache_1_{};
+    x86b_value cache_1_r_{};
+    uint32_t cache_1_answers_ = 0;
+    uint32_t cache_1_epoch_ = 0;
 };
 static void *make_host_IServerNetworkable(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IServerNetworkable(g); *base = p; return static_cast<::IServerNetworkable *>(p); }
 static void destroy_host_IServerNetworkable(xb::HostProxy *base) { delete static_cast<HP_IServerNetworkable *>(base); }

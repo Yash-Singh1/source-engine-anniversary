@@ -18,10 +18,12 @@ bool on_game_thread();
 
 // Called at every synced transition (sync.cpp), installed when the bridge attaches.
 void install_transition_hook();
+// The mod's DLLs hand out an interface (sync.cpp keeps the methods of the top-level ones).
+void note_dll_interface(const char *version, x86b_gptr object);
 
 // convars.cpp
 void install_convar_hooks();
-void convars_transition(bool to_guest, bool outermost);
+void convars_transition(bool to_guest, bool top_level);
 
 // saverestore.cpp: the i386 CSaveRestoreData's size, and a count of the engine's save memory
 // resets (each one ends every CSaveRestoreData there was).
@@ -32,5 +34,9 @@ uint32_t save_data_epoch();
 void install_globals_hooks();
 void globals_to_guest(bool outermost);
 void globals_to_host();
+
+// edicts.cpp
+void install_edict_hooks();
+void edicts_transition(bool to_guest, bool call, bool server_entry);
 
 } // namespace xbabi

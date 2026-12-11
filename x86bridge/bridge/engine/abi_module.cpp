@@ -3,8 +3,7 @@
 // libx86bridge_host.dylib loads this module from its own directory when the bridge
 // starts and calls x86babi_attach(). Attaching registers the factory names, installs
 // the factory adapter (so Sys_GetFactory on a mod DLL returns native interfaces),
-// installs the type hooks for the engine records the mod sees in i386 layout, and
-// gives tier0 the resolver for guest objects the mod writes into edicts.
+// and installs the type hooks for the engine records the mod sees in i386 layout.
 #include "sdk_headers.h"
 #include "xb.h"
 #include "xbgen.h"
@@ -34,25 +33,6 @@ void note_game_object(const char *version, x86b_gptr guest);
 namespace {
 
 void logLine(const char *line) { Msg("x86bridge: %s\n", line); }
-
-// ---- guest objects in hostslots (edict_t::m_pUnk, m_pNetworkable) ---------------------------
-void *resolveGuest(uint32 guest, const char *type) {
-    if (!guest || !type) return nullptr;
-    const char *t = strstr(type, "T = ");
-    if (!t) return nullptr;
-    t += 4;
-    size_t n = strcspn(t, ";]");
-    char name[128];
-    if (n >= sizeof(name)) return nullptr;
-    memcpy(name, t, n);
-    name[n] = 0;
-    const xb::IfaceInfo *info = xbgen::iface_by_name(name);
-    if (!info) {
-        xb::log("no adapter for guest %s 0x%08x in an engine slot", name, guest);
-        return nullptr;
-    }
-    return xb::host_of_for_slot(guest, info);
-}
 
 // ---- modules the mod loads --------------------------------------------------------------------
 // IFileSystem::LoadModule returns tier1's CSysModule *. For a Windows module (the mod's own
@@ -139,7 +119,10 @@ bool g_attached;
 
 // The generated adapter, which also tells the datatable import about the game DLL objects.
 void *factoryAdapter(const char *module, const char *name, x86b_gptr guest, void *user) {
-    if (name) xbabi::note_game_object(name, guest);
+    if (name) {
+        xbabi::note_game_object(name, guest);
+        xbabi::note_dll_interface(name, guest);
+    }
     return xb_factory_adapter(module, name, guest, user);
 }
 
@@ -152,8 +135,7 @@ XBABI_EXPORT int x86babi_attach(void) {
     xbgen::register_versions();
     xbabi::install_convar_hooks();
     xbabi::install_transition_hook();
-    xb::set_slot_retire_hook(GuestWindow_InvalidateResolved);
-    GuestWindow_SetResolver(resolveGuest);
+    xbabi::install_edict_hooks();
     xbabi::install_datatable_hooks();
     xbsdk::install_vcollide_hooks();
     xbsdk::install_checktransmit_hooks();

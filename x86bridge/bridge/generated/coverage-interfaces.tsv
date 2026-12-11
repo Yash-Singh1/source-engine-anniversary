@@ -165,7 +165,7 @@ IServerGameClients	h2g	ServerGameClients004	root	18	12	3	3	0	0	0
 IServerGameDLL	h2g	ServerGameDLL009	root	42	36	2	4	0	0	0
 IServerGameEnts	h2g	ServerGameEnts001	root	6	5	0	1	0	0	0
 IServerGameTags	h2g	ServerGameTags001	root	1	0	0	1	0	0	0
-IServerNetworkable	h2g	-	root	9	8	0	1	0	0	0
+IServerNetworkable	h2g	-	root	9	7	0	2	0	0	0
 IServerPluginCallbacks	h2g	-	reached	20	17	1	2	0	0	0
 IServerPluginHelpers	g2h	ISERVERPLUGINHELPERS001	root	3	2	0	1	0	0	0
 IServerTools	h2g	VSERVERTOOLS002	root	32	30	2	0	0	0	0

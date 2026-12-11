@@ -684,7 +684,7 @@ static_assert(sizeof(CheckTransmit32) == 8504 && offsetof(CheckTransmit32, pvsSi
 constexpr size_t BitVecBytes = sizeof(CBitVec<MAX_EDICTS>);
 
 void fillCheckTransmit(CheckTransmit32 *d, const CCheckTransmitInfo *s, uint8_t *bits, x86b_gptr gbits) {
-    d->clientEnt = x86b_guest(s->m_pClientEnt);
+    d->clientEnt = xb::mirror_to_guest(s->m_pClientEnt, XB_TYPE("edict_t"));
     static_assert(sizeof(s->m_PVS) == sizeof(d->pvs), "PVS size");
     memcpy(d->pvs, s->m_PVS, sizeof(d->pvs));
     d->pvsSize = s->m_nPVSSize;

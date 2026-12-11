@@ -668,7 +668,7 @@ static const IfaceInfo *handle_entity_by_module(x86b_gptr guest, uint32_t vptr, 
     return nullptr;
 }
 
-// Native slot caches of host proxies (tier0 hostslot shadows) are told when one of their
+// Native slots holding host proxies (the engine's edicts) are told when one of their
 // proxies leaves the registry, before it can be freed.
 static std::atomic<void (*)()> g_slot_retire_hook{nullptr};
 void set_slot_retire_hook(void (*hook)()) { g_slot_retire_hook.store(hook, std::memory_order_release); }
@@ -677,7 +677,7 @@ static void slot_proxy_gone(x86b_gptr guest, const char *what) {
     if (auto hook = g_slot_retire_hook.load(std::memory_order_acquire)) hook();
     static std::atomic<int> reported{0};
     if (reported.fetch_add(1) < 16)
-        log("slot proxy for guest 0x%08x %s: native slot caches resolve again", guest, what);
+        log("slot proxy for guest 0x%08x %s: native slots convert again", guest, what);
 }
 
 std::atomic<uint32_t> g_host_epoch{1};
@@ -944,6 +944,12 @@ void retire_guest(x86b_gptr guest, const IfaceInfo *iface) {
         pguard::destroying(victim, "retired (the mod released its object)");
         victim->iface_->destroy_host(victim);
     }
+}
+
+void forget_answers(x86b_gptr guest, const IfaceInfo *iface) {
+    std::shared_lock lock(g_registry);
+    auto it = g_proxy_made.find({guest, iface});
+    if (it != g_proxy_made.end() && it->second.base) ++it->second.base->answers_;
 }
 
 void *host_of_for_slot(x86b_gptr guest, const IfaceInfo *iface) {

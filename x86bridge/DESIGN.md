@@ -57,15 +57,25 @@ native engine (arm64)  <-- bridge/ adapters + records in i386 layout -->  mod cl
   the engine registers a native shadow whose value setters run the mod's code and which is
   refreshed whenever the mod's object crosses (its tier1 reports changes through
   `ICvar::CallGlobalChangeCallbacks`). `FCVAR_NEVER_AS_STRING` cvars skip that callback and
-  are copied at every outermost call.
+  are copied at outermost calls into the mod's top-level interfaces (`IServerGameDLL`,
+  `IServerGameClients`, `IServerGameEnts`, `IBaseClientDLL`; `sync.cpp` finds their methods).
+- **The mod's edicts are a window copy of the engine's** (`edicts.cpp`): the edict array
+  (mod code indexes it with the i386 stride), the change accessors and
+  `CSharedEdictChangeInfo`. Both sides merge against the state they last agreed on (flags bit
+  by bit, otherwise the side that changed a field wins; the guest on conflict). The whole
+  array merges on entry to and return from an outermost call into the server's top-level
+  interfaces, and one edict whenever
+  it crosses and when that call returns. `m_pUnk` and `m_pNetworkable` hold guest objects on
+  the guest side and their host proxies on the native side. Send-table proxies move the
+  encoded base from the host proxy to the guest entity (`datatables.cpp`), and the proxies
+  cache `GetServerClass` per object until the edict's serial number changes.
 - **Other records the mod reads inline live in the window, in the i386 layout.** Kinds: E
-  (engine owned, mod reads fields: `edict_t`, ...), M (mod owned,
+  (engine owned, mod reads fields), M (mod owned,
   engine reads through an i386 view: `datamap_t`, `SendTable`, `CUtlVector`, ...), C (per
   call, the adapter converts), H (opaque 32-bit tokens). Pointer fields become `gref<T>`
-  (32-bit window address), `gstr` (interned window string) or `hostslot<T>` (the i386 slot
-  holds what the mod expects; the native pointer lives in tier0's per-slot host shadow).
+  (32-bit window address) or `gstr` (interned window string).
   Each such type has `static_assert`s on its i386 size and field offsets
-  (`public/tier0/gref.h`, `guestwindow.h`, `tier1/utl_i386.h`, `edict.h`, `basehandle.h`).
+  (`public/tier0/gref.h`, `guestwindow.h`, `tier1/utl_i386.h`, `basehandle.h`).
   A field change must keep those numbers.
 - **Every thread may cross both ways.** A host thread gets its own 1 MiB guest stack, TEB,
   scratch arena and return ring on first entry. Join guest-using threads before shutdown.

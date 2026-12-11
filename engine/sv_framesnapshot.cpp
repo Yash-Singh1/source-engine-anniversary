@@ -5,7 +5,6 @@
 // $NoKeywords: $
 //=============================================================================//
 #include "server_pch.h"
-#include "pr_edict.h"
 #include <utllinkedlist.h>
 
 #include "hltvserver.h"
@@ -145,10 +144,10 @@ CFrameSnapshot* CFrameSnapshotManager::TakeTickSnapshot( int tickcount )
 		// entity exists and is not marked as 'free'
 		Assert( edict->m_NetworkSerialNumber != -1 );
 		Assert( edict->GetNetworkable() );
-		Assert( ED_GetServerClass( edict ) );
+		Assert( edict->GetNetworkable()->GetServerClass() );
 
 		entry->m_nSerialNumber	= edict->m_NetworkSerialNumber;
-		entry->m_pClass			= ED_GetServerClass( edict );
+		entry->m_pClass			= edict->GetNetworkable()->GetServerClass();
 		nValidEntities[snap->m_nValidEntities++] = i;
 	}
 

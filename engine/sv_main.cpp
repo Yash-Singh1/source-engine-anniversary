@@ -73,9 +73,6 @@
 #include "host_state.h"
 #include "voice.h"
 
-#include "tier0/gref.h"
-#include "foreign_game.h"
-
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 #include "tier0/memalloc.h"
@@ -1985,7 +1982,7 @@ void SV_CreateBaseline (void)
 			if ( edict->IsFree() || !edict->GetUnknown() )
 				continue;
 
-			ServerClass *pClass   = ED_GetServerClass( edict );
+			ServerClass *pClass   = edict->GetNetworkable() ? edict->GetNetworkable()->GetServerClass() : 0;
 
 			if ( !pClass )
 			{
@@ -2009,7 +2006,7 @@ void SV_CreateBaseline (void)
 			// create basline from zero values
 			if ( !SendTable_Encode(
 				pSendTable, 
-				edict->GetDataTableBase(), 
+				edict->GetUnknown(), 
 				&writeBuf, 
 				entnum,
 				NULL,
@@ -2207,18 +2204,7 @@ bool SV_ActivateServer()
 
 static void SV_AllocateEdicts()
 {
-	// Mod code reaches edicts by pointer and indexes them with the i386 stride,
-	// and so do the change accessors: both live in the guest window. The arrays
-	// last until the next server spawn, as the hunk allocations they replace.
-	static edict_t *s_pEdicts;
-	static IChangeInfoAccessor *s_pChangeInfo;
-	GuestWindow_Free( s_pEdicts );
-	GuestWindow_Free( s_pChangeInfo );
-	s_pEdicts = (edict_t *)GuestWindow_Alloc( sv.max_edicts*sizeof(edict_t) );
-	s_pChangeInfo = (IChangeInfoAccessor *)GuestWindow_Alloc( sv.max_edicts * sizeof( IChangeInfoAccessor ) );
-	if ( !s_pEdicts || !s_pChangeInfo )
-		Sys_Error( "Cannot allocate %d edicts in the guest window", sv.max_edicts );
-	sv.edicts = s_pEdicts;
+	sv.edicts = (edict_t *)Hunk_AllocName( sv.max_edicts*sizeof(edict_t), "edicts" );
 
 	COMPILE_TIME_ASSERT( MAX_EDICT_BITS+1 <= 8*sizeof(sv.edicts[0].m_EdictIndex) );
 
@@ -2229,7 +2215,7 @@ static void SV_AllocateEdicts()
 		sv.edicts[i].m_EdictIndex = i;
 	}
 
-	sv.edictchangeinfo = s_pChangeInfo;
+	sv.edictchangeinfo = (IChangeInfoAccessor *)Hunk_AllocName( sv.max_edicts * sizeof( IChangeInfoAccessor ), "edictchangeinfo" );
 }
 
 #include "tier0/memdbgon.h"

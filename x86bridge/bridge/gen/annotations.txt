@@ -5,7 +5,7 @@
 #   <Iface>::<method>[(<signature>)] <target> <policy> [k=v]
 #        target: ret | <param name> | #<index> | method
 #        policy: opaque string wstring buf podptr wbuf mirror factory iface iface_by_name handle int skip
-#                unsupported; method-level: retire param=<name>|this
+#                unsupported; method-level: retire param=<name>|this, cache [per=object]
 #
 # ---- records the engine keeps in the mod's i386 layout ----
 # Engine-owned (E) records live in the window; mod-owned (M) records are guest memory the
@@ -267,6 +267,10 @@ type CMeshBuilder* unsupported reason="mesh builder holds locked buffers"
 # for every entity, forwarding to its owner, so its vftable says nothing about the answer.
 IServerEntity::GetCollideable method cache
 IServerEntity::GetNetworkable method cache
+# The engine asks every entity's networkable for its ServerClass several times a tick. One
+# object always answers the same; the edict sync drops the answer when the edict's entity
+# changes (bridge/engine/edicts.cpp, xb::forget_answers).
+IServerNetworkable::GetServerClass method cache per=object
 
 # ---- out arrays of pointers: the callee fills them, what the caller passes is garbage ----
 # (converting it in made host proxies of stack garbage, which were later buried and freed)

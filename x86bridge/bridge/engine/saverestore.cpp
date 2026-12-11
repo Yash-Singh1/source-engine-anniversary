@@ -197,7 +197,7 @@ void toGuest(Twin &t) {
     for (int i = 0; i < MAX_LEVEL_CONNECTIONS; ++i) {
         memcpy(gl.levelList[i].mapName, l.levelList[i].mapName, sizeof(gl.levelList[i].mapName));
         memcpy(gl.levelList[i].landmarkName, l.levelList[i].landmarkName, sizeof(gl.levelList[i].landmarkName));
-        gl.levelList[i].pentLandmark = windowRef(l.levelList[i].pentLandmark);
+        gl.levelList[i].pentLandmark = xb::mirror_to_guest(l.levelList[i].pentLandmark, XB_TYPE("edict_t"));
         memcpy(gl.levelList[i].vecLandmarkOrigin, &l.levelList[i].vecLandmarkOrigin, 12);
     }
     gl.fUseLandmark = l.fUseLandmark;
@@ -259,7 +259,7 @@ void toHost(Twin &t) {
         memcpy(l.levelList[i].mapName, gl.levelList[i].mapName, sizeof(l.levelList[i].mapName));
         memcpy(l.levelList[i].landmarkName, gl.levelList[i].landmarkName, sizeof(l.levelList[i].landmarkName));
         l.levelList[i].pentLandmark =
-            gl.levelList[i].pentLandmark ? static_cast<edict_t *>(x86b_host(gl.levelList[i].pentLandmark)) : nullptr;
+            static_cast<edict_t *>(xb::mirror_to_host(gl.levelList[i].pentLandmark, XB_TYPE("edict_t")));
         memcpy(&l.levelList[i].vecLandmarkOrigin, gl.levelList[i].vecLandmarkOrigin, 12);
     }
     l.fUseLandmark = gl.fUseLandmark;

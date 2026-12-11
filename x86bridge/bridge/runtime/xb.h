@@ -137,10 +137,13 @@ void *find_host(x86b_gptr guest, const IfaceInfo *iface);
 // retire_guest: a guest object the host has a proxy for was destroyed (deletes the proxy).
 void retire_native(void *host, const IfaceInfo *iface);
 void retire_guest(x86b_gptr guest, const IfaceInfo *iface);
-// host_of for a native slot that keeps the result (tier0 hostslot shadows: edict_t::m_pUnk and
-// m_pNetworkable, which mod code writes inline). Retiring a host proxy handed out this way calls
-// the slot retire hook, so every such cache drops it before the proxy is freed.
+// host_of for a native slot that keeps the result (the engine's edict_t::m_pUnk and
+// m_pNetworkable, bridge/engine/edicts.cpp). Retiring a host proxy handed out this way calls
+// the slot retire hook, so every such slot is converted again before the proxy is freed.
 void *host_of_for_slot(x86b_gptr guest, const IfaceInfo *iface);
+// The guest object behind the host proxy for (guest, iface) may have been replaced by another
+// of the same class: drop the answers its per=object method caches keep.
+void forget_answers(x86b_gptr guest, const IfaceInfo *iface);
 void set_slot_retire_hook(void (*hook)());
 // Advances whenever a host proxy leaves the registry (buried, retired or deleted by the engine).
 // Native pointers to host proxies kept across calls (generated method caches) are good only
@@ -211,6 +214,7 @@ struct HostProxy {
     void *host_ = nullptr;     // the proxy as iface_ (its complete object), set by host_of
     bool retired_ = false;
     std::atomic<bool> in_slot_{false}; // handed to a native slot cache (host_of_for_slot)
+    uint32_t answers_ = 1;     // method caches per=object keep answers while this is unchanged
     HostProxy(x86b_gptr guest, const IfaceInfo *iface) : guest_(guest), iface_(iface) {}
     // Deleted proxies go through the proxy guard (quarantine) instead of straight to free.
     static void operator delete(void *p) noexcept;

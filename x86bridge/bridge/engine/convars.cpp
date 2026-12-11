@@ -7,12 +7,12 @@
 //  - Engine cvars the mod obtains get a bridge-owned body in the window: guest vftables whose
 //    slots run the native object, and a copy of its state. The engine's global change
 //    callback, every crossing, and (for FCVAR_NEVER_AS_STRING, which skips the callback) each
-//    outermost call into the mod refresh it.
+//    outermost call into one of the mod's top-level interfaces refresh it.
 //  - The mod's own cvars stay guest objects. The engine gets a native shadow built from it
 //    whose value-changing virtuals run the mod's code, so the mod's allocator and change
 //    callbacks stay in charge. The mod's tier1 reports its changes through
 //    ICvar::CallGlobalChangeCallbacks, whose argument crossing refreshes the shadow;
-//    FCVAR_NEVER_AS_STRING shadows are refreshed when each outermost call returns.
+//    FCVAR_NEVER_AS_STRING shadows are refreshed when such a top-level call returns.
 //  - After the engine registers a shadow, the guest object gets what the engine wrote into
 //    the native one: m_bRegistered, and m_pParent when it became a child of an earlier cvar.
 #include "sdk_headers.h"
@@ -217,6 +217,7 @@ ICvar *g_cvar;
 // Mod objects the engine has been handed since the last switch into guest code; once the
 // engine registered them, the guest objects get what it wrote into the shadows.
 thread_local std::vector<Entry *> t_pending;
+std::atomic<int> g_pending{0}; // entries in every thread's t_pending
 
 Entry *guestEntryLocked(const ConCommandBase *native);
 x86b_gptr guestOfLocked(const ConCommandBase *native);
@@ -390,6 +391,7 @@ Entry *shadowFor(x86b_gptr g) {
     pullShadow(e);
     noteNeverAsString(e);
     t_pending.push_back(e);
+    g_pending.fetch_add(1, std::memory_order_relaxed);
     return e;
 }
 
@@ -427,13 +429,14 @@ void onGlobalChange(IConVar *var, const char *, float) {
 
 namespace xbabi {
 
-void convars_transition(bool to_guest, bool outermost) {
-    if (to_guest && !t_pending.empty()) {
+void convars_transition(bool to_guest, bool top_level) {
+    if (to_guest && g_pending.load(std::memory_order_relaxed) && !t_pending.empty()) {
         std::lock_guard guard(g_lock);
         for (Entry *e : t_pending) afterRegisterLocked(e);
+        g_pending.fetch_sub(int(t_pending.size()), std::memory_order_relaxed);
         t_pending.clear();
     }
-    if (!outermost || !g_haveNeverAsString.load(std::memory_order_relaxed)) return;
+    if (!top_level || !g_haveNeverAsString.load(std::memory_order_relaxed)) return;
     std::lock_guard guard(g_lock);
     if (to_guest)
         for (Entry *e : g_neverAsString[0]) pushValue(e);

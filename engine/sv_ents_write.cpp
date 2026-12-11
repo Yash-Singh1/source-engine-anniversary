@@ -7,7 +7,6 @@
 
 
 #include "server_pch.h"
-#include "pr_edict.h"
 #include <eiface.h>
 #include <dt_send.h>
 #include <utllinkedlist.h>
@@ -626,7 +625,7 @@ static inline void SV_DetermineUpdateType( CEntityWriteInfo &u )
 
 static inline ServerClass* GetEntServerClass(edict_t *pEdict)
 {
-	return ED_GetServerClass( pEdict );
+	return pEdict->GetNetworkable()->GetServerClass();
 }
 
 

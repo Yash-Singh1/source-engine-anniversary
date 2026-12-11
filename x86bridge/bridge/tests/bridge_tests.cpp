@@ -321,7 +321,7 @@ int main(int argc, char **argv) {
     xb::retire_native(static_cast<IBtMulti *>(&service.multi), &xbtest::IF_IBtMulti);
     CHECK(xb::find_guest(static_cast<IBtMulti *>(&service.multi), &xbtest::IF_IBtMulti) == 0);
 
-    // Native slot caches (tier0 hostslot shadows, edict_t::m_pUnk) hear about every proxy they
+    // Native slots (the engine's edict_t::m_pUnk) hear about every proxy they
     // were handed when it leaves the registry, and only about those.
     {
         static int slot_retires;

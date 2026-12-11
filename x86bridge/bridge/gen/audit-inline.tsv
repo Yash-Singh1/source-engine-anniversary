@@ -1,10 +1,10 @@
 record	value_flow	storage	representation	assertions	status	evidence
 CGlobalVarsBase	h2g	engine globals	bridge-owned i386 copy	x86bridge/bridge/engine/globals.cpp	safe-because	The bridge hands the mod a window copy of the client and server globals and copies it both ways at every adapter transition on the game thread.
 CGlobalVars	h2g	server globals	bridge-owned i386 copy	x86bridge/bridge/engine/globals.cpp	safe-because	Map and start-spot names are interned into the window copy; pSaveData crosses through the CSaveRestoreData conversion.
-CBaseEdict	h2g/g2h	edict array	hostslot<IServerNetworkable> and hostslot<IServerUnknown>	public/edict.h	safe-because	The engine indexes 20-byte edicts and translates the two 4-byte object slots.
-edict_t	h2g/g2h	edict array	CBaseEdict and freetime	public/edict.h	safe-because	The array and its pointer fields are in the window.
-CSharedEdictChangeInfo	h2g	engine shared state	native layout	public/edict.h	safe-because	The engine allocates the byte-identical record in the window.
-IChangeInfoAccessor	h2g	engine shared state	native layout	public/edict.h	safe-because	The engine shares a four-byte accessor.
+CBaseEdict	h2g/g2h	edict array	bridge-owned i386 copy	x86bridge/bridge/engine/edicts.cpp	safe-because	The bridge keeps a window copy of the 20-byte edicts and merges it with the engine's at server calls and crossings; object slots hold guest objects on the guest side and host proxies natively.
+edict_t	h2g/g2h	edict array	bridge-owned i386 copy	x86bridge/bridge/engine/edicts.cpp	safe-because	As CBaseEdict, plus freetime.
+CSharedEdictChangeInfo	h2g	engine shared state	bridge-owned copy	x86bridge/bridge/engine/edicts.cpp	safe-because	Same layout on both sides; the window copy merges with the engine's with the edicts.
+IChangeInfoAccessor	h2g	engine shared state	bridge-owned copy	x86bridge/bridge/engine/edicts.cpp	safe-because	A four-byte accessor per edict, merged with the edicts.
 ConCommandBase	h2g/g2h	command registry	bridge-owned i386 body or the mod's object	x86bridge/bridge/engine/convars.cpp	safe-because	Engine commands get a 24-byte window body refreshed when they cross; the mod's own get a native shadow registered in its place.
 ConVar	h2g/g2h	command registry	bridge-owned i386 body or the mod's object	x86bridge/bridge/engine/convars.cpp	safe-because	Engine cvar bodies (72 bytes) follow the global change callback; the mod's shadows run its setters and are refreshed from its object.
 IConVar	h2g/g2h	command registry	second vfptr of the i386 ConVar	x86bridge/bridge/engine/convars.cpp	safe-because	The hooks add or subtract 24 when translating the base subobject.

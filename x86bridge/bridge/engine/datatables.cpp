@@ -9,7 +9,11 @@
 //   * every other proxy runs the mod's function through a host trampoline that converts
 //     CRecvProxyData, DVariant and the out pointers;
 //   * create functions and array-length proxies, which carry no prop, get one trampoline per
-//     distinct guest function from fixed pools.
+//     distinct guest function from fixed pools;
+//   * the engine encodes a server entity from edict->GetUnknown(), the host proxy of the mod's
+//     entity, so every send proxy first moves the base (and the data pointer with it) from a
+//     host proxy to the guest entity it stands for (entityBase). With these proxies the
+//     engine's local transfer never takes its fast copy path, which reads the base directly.
 //
 // The type hooks map the guest records to the native copies and back (ClientClass,
 // ServerClass, RecvTable, SendTable, CStandardSendProxies, CStandardRecvProxies). Class
@@ -122,6 +126,30 @@ uint32_t callGuest(uint32_t fn, std::initializer_list<uint32_t> args, x86b_ret r
 
 std::recursive_mutex g_lock;
 
+// ---- entity bases ----------------------------------------------------------------------------
+// A base outside the window is the host proxy of a guest entity (edict->GetUnknown()); a base
+// in the window (a nested table's, the mod's own objects) passes unchanged. The guest entity's
+// IServerUnknown is its CBaseEntity, at offset 0 (MSVC puts the first base there).
+thread_local const void *t_lastHost;
+thread_local const char *t_lastGuest;
+thread_local uint32_t t_lastEpoch;
+
+const char *entityBase(const void *base) {
+    if (!base || x86b_guest(base)) return static_cast<const char *>(base);
+    const uint32_t epoch = xb::host_epoch();
+    if (base == t_lastHost && epoch == t_lastEpoch) return t_lastGuest;
+    const x86b_gptr g = xb::find_guest(const_cast<void *>(base), &xbgen::IF_IServerUnknown);
+    if (!g) return static_cast<const char *>(base);
+    t_lastHost = base, t_lastEpoch = epoch;
+    t_lastGuest = static_cast<const char *>(x86b_host(g));
+    return t_lastGuest;
+}
+
+// The data pointer at the same distance from the moved base.
+const void *moved(const char *base, const void *oldBase, const void *data) {
+    return base + (static_cast<const char *>(data) - static_cast<const char *>(oldBase));
+}
+
 // ---- native standard proxies (32-bit semantics on guest memory) -----------------------------
 void SP_Int8ToInt32(const SendProp *, const void *, const void *d, DVariant *o, int, int) { o->m_Int = *(const int8 *)d; }
 void SP_Int16ToInt32(const SendProp *, const void *, const void *d, DVariant *o, int, int) { o->m_Int = *(const int16 *)d; }
@@ -133,6 +161,13 @@ void SP_FloatToFloat(const SendProp *, const void *, const void *d, DVariant *o,
 void SP_VectorToVector(const SendProp *, const void *, const void *d, DVariant *o, int, int) {
     memcpy(o->m_Vector, d, 12);
 }
+template <SendVarProxyFn F>
+void onEntity(const SendProp *pProp, const void *pStructBase, const void *pData, DVariant *pOut, int iElement,
+              int objectID) {
+    const char *base = entityBase(pStructBase);
+    F(pProp, base, base == pStructBase ? pData : moved(base, pStructBase, pData), pOut, iElement, objectID);
+}
+
 void *SP_DataTableToDataTable(const SendProp *, const void *, const void *d, CSendProxyRecipients *, int) {
     return const_cast<void *>(d);
 }
@@ -202,7 +237,7 @@ template <size_t I> struct RecvLengthT {
 };
 template <size_t I> struct SendLengthT {
     static int fn(const void *pStruct, int objectID) {
-        return int(callGuest(g_sendLength.guest[I], {guest(pStruct), uint32_t(objectID)}));
+        return int(callGuest(g_sendLength.guest[I], {guest(entityBase(pStruct)), uint32_t(objectID)}));
     }
 };
 
@@ -212,6 +247,10 @@ uint32_t guestPropOf(const void *extra) { return uint32_t(uintptr_t(extra)); }
 
 void *sendTableCall(uint32_t fn, const SendProp *pProp, const void *pStructBase, const void *pData,
                     CSendProxyRecipients *pRecipients, int objectID) {
+    if (const char *base = entityBase(pStructBase); base != pStructBase) {
+        pData = moved(base, pStructBase, pData);
+        pStructBase = base;
+    }
     xb::Scratch scratch;
     uint32_t recipients = 0;
     if (pRecipients) {
@@ -288,6 +327,10 @@ void guestRecvTableProxy(const RecvProp *pProp, void **pOut, void *pData, int ob
 
 void guestSendProxy(const SendProp *pProp, const void *pStructBase, const void *pData, DVariant *pOut, int iElement,
                     int objectID) {
+    if (const char *base = entityBase(pStructBase); base != pStructBase) {
+        pData = moved(base, pStructBase, pData);
+        pStructBase = base;
+    }
     const uint32_t gprop = guestPropOf(pProp->GetExtraData());
     const auto *prop = host<SendProp32>(gprop);
     xb::Scratch scratch;
@@ -498,10 +541,10 @@ CStandardSendProxies *importSendProxies(uint32_t g) {
     const auto *s = host<StdSendProxies32>(g);
     auto &n = g_nativeSendProxies;
     const std::pair<uint32_t, SendVarProxyFn> vars[] = {
-        {s->m_Int8ToInt32, SP_Int8ToInt32},   {s->m_Int16ToInt32, SP_Int16ToInt32},
-        {s->m_Int32ToInt32, SP_Int32ToInt32}, {s->m_UInt8ToInt32, SP_UInt8ToInt32},
-        {s->m_UInt16ToInt32, SP_UInt16ToInt32}, {s->m_UInt32ToInt32, SP_UInt32ToInt32},
-        {s->m_FloatToFloat, SP_FloatToFloat}, {s->m_VectorToVector, SP_VectorToVector}};
+        {s->m_Int8ToInt32, onEntity<SP_Int8ToInt32>},   {s->m_Int16ToInt32, onEntity<SP_Int16ToInt32>},
+        {s->m_Int32ToInt32, onEntity<SP_Int32ToInt32>}, {s->m_UInt8ToInt32, onEntity<SP_UInt8ToInt32>},
+        {s->m_UInt16ToInt32, onEntity<SP_UInt16ToInt32>}, {s->m_UInt32ToInt32, onEntity<SP_UInt32ToInt32>},
+        {s->m_FloatToFloat, onEntity<SP_FloatToFloat>}, {s->m_VectorToVector, onEntity<SP_VectorToVector>}};
     for (auto &[guestFn, nativeFn] : vars)
         if (guestFn) g_stdSend[guestFn] = nativeFn;
     n.m_Int8ToInt32 = SP_Int8ToInt32;

@@ -2329,9 +2329,18 @@ class Generator:
                         # a freed proxy.
                         slot = gm.get('slot')
                         conv = body[-1][len('return '):].rstrip(';')
+                        # per=object: objects of one class answer differently, one object always
+                        # the same (IServerNetworkable::GetServerClass: CServerNetworkProperty in
+                        # every entity). Keyed on the proxy instead of the vftable; the bridge
+                        # drops the answer when the guest object may have been replaced
+                        # (xb::forget_answers).
+                        if mann['cache'].get('per') == 'object':
+                            ckey, ckeyed = 'answers_', f'cache_{slot}_answers_'
+                        else:
+                            ckey, ckeyed = 'vfptr_', f'cache_{slot}_vfptr_'
                         body = [f'const uint32_t vfptr_ = *static_cast<const uint32_t *>(x86b_host(guest_));',
                                 'const uint32_t epoch_ = xb::host_epoch();',
-                                f'if (vfptr_ && cache_{slot}_vfptr_ == vfptr_) {{',
+                                f'if (vfptr_ && {ckeyed} == {ckey}) {{',
                                 f'    if (cache_{slot}_epoch_ == epoch_) return cache_{slot}_;',
                                 f'    const x86b_value r = cache_{slot}_r_;',
                                 f'    cache_{slot}_ = {conv};',
@@ -2339,10 +2348,10 @@ class Generator:
                                 f'    return cache_{slot}_;',
                                 '}'] + body[:-1] + [
                             f'cache_{slot}_ = {conv};', f'cache_{slot}_r_ = r;',
-                            f'cache_{slot}_vfptr_ = vfptr_;', f'cache_{slot}_epoch_ = epoch_;', f'return cache_{slot}_;']
+                            f'{ckeyed} = {ckey};', f'cache_{slot}_epoch_ = epoch_;', f'return cache_{slot}_;']
                         members.append(f'    {rs} cache_{slot}_{{}};')
                         members.append(f'    x86b_value cache_{slot}_r_{{}};')
-                        members.append(f'    uint32_t cache_{slot}_vfptr_ = 0;')
+                        members.append(f'    uint32_t {ckeyed} = 0;')
                         members.append(f'    uint32_t cache_{slot}_epoch_ = 0;')
                     status = 'annotated' if annotated else ('heuristic' if heuristic else 'auto')
                     if quality == 'loose':

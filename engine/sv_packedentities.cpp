@@ -7,7 +7,6 @@
 
 
 #include "server_pch.h"
-#include "pr_edict.h"
 #include "client.h"
 #include "sv_packedentities.h"
 #include "bspfile.h"
@@ -67,7 +66,7 @@ void SV_EnsureInstanceBaseline( ServerClass *pServerClass, int iEdict, const voi
 		("SV_EnsureInstanceBaseline: edict %d missing ent", iEdict)
 	);
 
-	ServerClass *pClass = ED_GetServerClass( pEnt );
+	ServerClass *pClass = pEnt->GetNetworkable()->GetServerClass();
 
 	// See if we already have a baseline for this class.
 	if ( pClass->m_InstanceBaselineIndex == INVALID_STRING_INDEX )
@@ -145,7 +144,7 @@ static inline void SV_PackEntity(
 	unsigned char tempData[ sizeof( CSendProxyRecipients ) * MAX_DATATABLE_PROXIES ];
 	CUtlMemory< CSendProxyRecipients > recip( (CSendProxyRecipients*)tempData, pSendTable->m_pPrecalc->GetNumDataTableProxies() );
 
-	if( !SendTable_Encode( pSendTable, edict->GetDataTableBase(), &writeBuf, edictIdx, &recip, false ) )
+	if( !SendTable_Encode( pSendTable, edict->GetUnknown(), &writeBuf, edictIdx, &recip, false ) )
 	{							 
 		Host_Error( "SV_PackEntity: SendTable_Encode returned false (ent %d).\n", edictIdx );
 	}
@@ -337,7 +336,7 @@ SendTable* GetEntSendTable(edict_t *pEdict)
 {
 	if ( pEdict->GetNetworkable() )
 	{
-		ServerClass *pClass = ED_GetServerClass( pEdict );
+		ServerClass *pClass = pEdict->GetNetworkable()->GetServerClass();
 		if ( pClass )
 		{
 			return pClass->m_pTable;
@@ -378,7 +377,7 @@ void PackEntities_NetworkBackDoor(
 		Assert( index < snapshot->m_nNumEntities );
 		ServerClass *pSVClass = snapshot->m_pEntities[ index ].m_pClass;
 		g_pLocalNetworkBackdoor->EntState( index, edict->m_NetworkSerialNumber, 
-			pSVClass->m_ClassID, pSVClass->m_pTable, edict->GetDataTableBase(), edict->HasStateChanged(), bShouldTransmit );
+			pSVClass->m_ClassID, pSVClass->m_pTable, edict->GetUnknown(), edict->HasStateChanged(), bShouldTransmit );
 		edict->ClearStateChanged();
 	}
 	

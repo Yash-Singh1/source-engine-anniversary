@@ -47,41 +47,6 @@ PLATFORM_INTERFACE size_t GuestWindow_Size( const void *pMem );
 // share one copy. A string already in the window is returned unchanged.
 PLATFORM_INTERFACE const char *GuestWindow_String( const char *pString );
 
-// Host shadows of 32-bit slots. A slot at guest address g (4-byte aligned)
-// that must refer to a native object has a 16-byte host entry at
-// g_pGuestWindowShadow[g / 4]: the native pointer, the slot value it was made
-// for and, for a guest object resolved through GuestWindow_Resolve, the
-// resolve epoch it was resolved in. Reserved with the window; pages are
-// committed when first touched.
-struct GuestWindowShadow
-{
-	void *pHost;
-	uint32 nGuest;
-	uint32 nEpoch;
-};
-PLATFORM_INTERFACE GuestWindowShadow *g_pGuestWindowShadow;
-
-// Turns a guest object written into a slot by mod code into the native object
-// the engine uses (the bridge's proxy). pType names the slot's pointee
-// type. Returns NULL when there is none.
-typedef void *( *GuestWindowResolveFn )( uint32 nGuest, const char *pType );
-PLATFORM_INTERFACE void GuestWindow_SetResolver( GuestWindowResolveFn pResolver );
-PLATFORM_INTERFACE void *GuestWindow_Resolve( uint32 nGuest, const char *pType );
-
-// A resolved shadow is good for the resolve epoch it was made in. The resolver
-// starts a new epoch (GuestWindow_InvalidateResolved) when a native object it
-// returned is destroyed: mod code frees its objects and stores new ones at the
-// same address without telling the engine, so the slot value alone cannot tell
-// a live shadow from one that names a destroyed proxy. Every resolved shadow
-// is then resolved again on its next read. Native slots (Set) never expire.
-PLATFORM_INTERFACE uint32 g_nGuestWindowResolveEpoch;
-PLATFORM_INTERFACE void GuestWindow_InvalidateResolved();
-
-inline uint32 GuestWindow_ResolveEpoch()
-{
-	return __atomic_load_n( &g_nGuestWindowResolveEpoch, __ATOMIC_ACQUIRE );
-}
-
 // Engine code about to hand an untyped pointer to mod code names the record it
 // points to ("solid_t"), so the bridge can convert it. One note per thread;
 // CGuestWindowRecordNote scopes it. GuestWindow_RecordType( p ) returns the

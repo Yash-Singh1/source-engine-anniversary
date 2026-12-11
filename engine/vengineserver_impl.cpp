@@ -62,8 +62,7 @@ void SV_DetermineMulticastRecipients( bool usepas, const Vector& origin, CBitVec
 
 extern CNetworkStringTableContainer *networkStringTableContainerServer;
 
-// Mod code updates it inline (CBaseEdict::StateChanged), so it lives in the guest window.
-CSharedEdictChangeInfo &g_SharedEdictChangeInfo = *WindowNew<CSharedEdictChangeInfo>();
+CSharedEdictChangeInfo g_SharedEdictChangeInfo;
 CSharedEdictChangeInfo *g_pSharedChangeInfo = &g_SharedEdictChangeInfo;
 IAchievementMgr *g_pAchievementMgr = NULL;
 CGamestatsData *g_pGamestatsData = NULL;

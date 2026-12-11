@@ -53,86 +53,6 @@ private:
 
 // Arithmetic and comparisons go through the T * conversion.
 
-// A pointer field of an i386 record whose pointee is a native C++ object (an
-// entity, a networkable): the four bytes hold what mod code expects there, and
-// the native pointer lives in the slot's host shadow (tier0/guestwindow.h).
-// Native writes store the pointer in the shadow and a marker in the slot. A
-// guest object that mod code stored inline is resolved through
-// GuestWindow_Resolve and cached for the current resolve epoch. The record
-// must live in the window.
-template < class T >
-class hostslot
-{
-public:
-	enum { kNative = 1 };	// slot value for a native object; never a guest address
-
-	hostslot() = default;
-	hostslot( const hostslot &other ) { CopyFrom( other ); }
-	hostslot &operator=( const hostslot &other ) { CopyFrom( other ); return *this; }
-	hostslot &operator=( T *p ) { Set( p ); return *this; }
-
-	operator T *() const { return Get(); }
-	T *operator->() const { return Get(); }
-
-	T *Get() const
-	{
-		if ( !m_Guest )
-			return NULL;
-		GuestWindowShadow &shadow = Shadow();
-		if ( shadow.nGuest == m_Guest && ( m_Guest == kNative || shadow.nEpoch == GuestWindow_ResolveEpoch() ) )
-			return (T *)shadow.pHost;
-		return Resolve();
-	}
-
-	void Set( T *p )
-	{
-		GuestWindowShadow &shadow = Shadow();
-		shadow.pHost = p;
-		shadow.nGuest = m_Guest = p ? kNative : 0;
-		shadow.nEpoch = 0;
-	}
-
-	// For the bridge: a guest object and its native counterpart.
-	void SetGuest( uint32 nGuest, T *pNative )
-	{
-		GuestWindowShadow &shadow = Shadow();
-		shadow.pHost = pNative;
-		shadow.nGuest = m_Guest = nGuest;
-		shadow.nEpoch = GuestWindow_ResolveEpoch();
-	}
-	uint32 Guest() const { return m_Guest; }
-
-private:
-	GuestWindowShadow &Shadow() const
-	{
-		AssertMsg( GuestWindow_Contains( this ), "hostslot: record outside the guest window" );
-		return g_pGuestWindowShadow[GuestWindow_ToGuest( this ) >> 2];
-	}
-
-	T *Resolve() const
-	{
-		// Read first: an invalidation during the resolve must expire this shadow.
-		const uint32 nEpoch = GuestWindow_ResolveEpoch();
-		// __PRETTY_FUNCTION__ names T ("... [T = IServerNetworkable]").
-		T *p = (T *)GuestWindow_Resolve( m_Guest == kNative ? 0 : m_Guest, __PRETTY_FUNCTION__ );
-		GuestWindowShadow &shadow = Shadow();
-		shadow.pHost = p;
-		shadow.nGuest = m_Guest;
-		shadow.nEpoch = nEpoch;
-		return p;
-	}
-
-	void CopyFrom( const hostslot &other )
-	{
-		if ( other.m_Guest == kNative || !other.m_Guest )
-			Set( other.Get() );
-		else
-			SetGuest( other.m_Guest, other.Get() );
-	}
-
-	uint32 m_Guest = 0;
-};
-
 class gstr
 {
 public:
@@ -155,7 +75,6 @@ private:
 #else // 32-bit
 
 template < class T > using gref = T *;
-template < class T > using hostslot = T *;
 typedef const char *gstr;
 
 #endif // GUESTWINDOW_REFS
