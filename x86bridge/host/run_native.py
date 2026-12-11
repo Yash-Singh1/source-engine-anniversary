@@ -101,6 +101,7 @@ def main():
     log = open(args.log, "w") if args.log else None
     # maptest/session.py holds the lock for a whole session and says so.
     held = os.environ.get("X86B_GAME_LOCK_HELD") == "1"
+    LOCK.parent.mkdir(parents=True, exist_ok=True)
     with LOCK.open("a") as lock:
         if not held:
             fcntl.flock(lock, fcntl.LOCK_EX)

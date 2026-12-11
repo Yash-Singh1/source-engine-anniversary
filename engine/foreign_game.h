@@ -40,9 +40,6 @@ class CSaveRestoreData;
 struct datamap_t;
 struct typedescription_t;
 bool ForeignGame_SaveInGuestLayout();
-// What gpGlobals->pSaveData holds for pSaveData: the mod's twin, brought up to date.
-CSaveRestoreData *ForeignGame_GuestSaveData( CSaveRestoreData *pSaveData );
-void ForeignGame_SyncSaveData( CSaveRestoreData *pSaveData, bool bToGuest );
 // Save memory was reset; forget every twin.
 void ForeignGame_SaveMemoryFreed();
 // One of the engine's own field tables in i386 layout, in the window. pOffsets gives the
@@ -58,8 +55,6 @@ inline void *ForeignGame_AllocGameObject( size_t nSize ) { return new byte[ nSiz
 inline void ForeignGame_FreeGameObject( void *pObject ) { delete[] (byte *)pObject; }
 class CSaveRestoreData;
 inline bool ForeignGame_SaveInGuestLayout() { return false; }
-inline CSaveRestoreData *ForeignGame_GuestSaveData( CSaveRestoreData *pSaveData ) { return pSaveData; }
-inline void ForeignGame_SyncSaveData( CSaveRestoreData *, bool ) {}
 inline void ForeignGame_SaveMemoryFreed() {}
 #define ForeignGame_GuestFields( map, ... ) ( (map).dataDesc )
 

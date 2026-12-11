@@ -110,7 +110,7 @@ IMaterial* BrushModel_GetLightingAndMaterial( const Vector &start,
 const char *Key_NameForBinding( const char *pBinding );
 void CL_GetBackgroundLevelName( char *pszBackgroundName, int bufSize, bool bMapName );
 CreateInterfaceFn g_ClientFactory = NULL;
-extern	CGlobalVars &g_ServerGlobalVariables;
+extern	CGlobalVars g_ServerGlobalVariables;
 
 //-----------------------------------------------------------------------------
 // globals

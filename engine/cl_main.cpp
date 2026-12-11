@@ -89,8 +89,7 @@ void WriteConfig_f( ConVar *var, const char *pOldString );
 // Size of command send buffer
 #define MAX_CMD_BUFFER				4000
 
-// In the guest window: 32-bit mod code reads it inline (globalvars_base.h).
-CGlobalVarsBase &g_ClientGlobalVariables = *WindowNew<CGlobalVarsBase>( true );
+CGlobalVarsBase g_ClientGlobalVariables( true );
 IVideoRecorder *g_pVideoRecorder = NULL;
 
 extern ConVar rcon_password;

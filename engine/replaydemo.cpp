@@ -33,7 +33,7 @@
 #include "tier0/memdbgon.h"
 
 extern CNetworkStringTableContainer *networkStringTableContainerServer;
-extern CGlobalVars &g_ServerGlobalVariables;
+extern CGlobalVars g_ServerGlobalVariables;
 extern IServerReplayContext *g_pServerReplayContext;
 
 static ConVar *replay_record_voice = NULL;

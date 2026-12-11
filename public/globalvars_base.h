@@ -11,16 +11,10 @@
 #pragma once
 #endif
 
-#include "tier0/gref.h"
-
 class CSaveRestoreData;
 
 //-----------------------------------------------------------------------------
 // Purpose: Global variables used by shared code
-//
-// 32-bit mod code reads these inline through gpGlobals, so the engine keeps
-// them in the i386 layout in the guest window (tier0/guestwindow.h,
-// x86bridge/DESIGN.md). Allocate with WindowNew.
 //-----------------------------------------------------------------------------
 class CGlobalVarsBase
 {
@@ -78,12 +72,10 @@ public:
 
 	int				network_protocol;
 
-	// current saverestore data (window memory: SaveAllocMemory, or the mod's)
-	gref<CSaveRestoreData> pSaveData;
+	// current saverestore data
+	CSaveRestoreData *pSaveData;
 
 private:
-	I386_LAYOUT_FRIEND( CGlobalVarsBase );
-
 	// Set to true in client code.
 	bool			m_bClient;
 
@@ -94,26 +86,6 @@ private:
 	int				nTimestampRandomizeWindow;  
 	
 };
-
-I386_LAYOUT_CHECK( CGlobalVarsBase )
-{
-	I386_LAYOUT_SIZE( CGlobalVarsBase, 60 );
-	I386_LAYOUT_OFFSET( CGlobalVarsBase, realtime, 0 );
-	I386_LAYOUT_OFFSET( CGlobalVarsBase, framecount, 4 );
-	I386_LAYOUT_OFFSET( CGlobalVarsBase, absoluteframetime, 8 );
-	I386_LAYOUT_OFFSET( CGlobalVarsBase, curtime, 12 );
-	I386_LAYOUT_OFFSET( CGlobalVarsBase, frametime, 16 );
-	I386_LAYOUT_OFFSET( CGlobalVarsBase, maxClients, 20 );
-	I386_LAYOUT_OFFSET( CGlobalVarsBase, tickcount, 24 );
-	I386_LAYOUT_OFFSET( CGlobalVarsBase, interval_per_tick, 28 );
-	I386_LAYOUT_OFFSET( CGlobalVarsBase, interpolation_amount, 32 );
-	I386_LAYOUT_OFFSET( CGlobalVarsBase, simTicksThisFrame, 36 );
-	I386_LAYOUT_OFFSET( CGlobalVarsBase, network_protocol, 40 );
-	I386_LAYOUT_OFFSET( CGlobalVarsBase, pSaveData, 44 );
-	I386_LAYOUT_OFFSET( CGlobalVarsBase, m_bClient, 48 );
-	I386_LAYOUT_OFFSET( CGlobalVarsBase, nTimestampNetworkingBase, 52 );
-	I386_LAYOUT_OFFSET( CGlobalVarsBase, nTimestampRandomizeWindow, 56 );
-}
 
 inline int CGlobalVarsBase::GetNetworkBase( int nTick, int nEntity )
 {

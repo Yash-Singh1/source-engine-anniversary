@@ -296,11 +296,11 @@ static void build_vtables(const IfaceInfo *iface) {
         for (uint32_t i = 0; i < vt.count; ++i) {
             auto &slot = vt.slots[i];
             if (ret_traced(slot.name))
-                words[i + 1] = x86b_make_host_stub(ret_trace_stub,
+                words[i + 1] = x86b_make_synced_stub(ret_trace_stub,
                                                    new RetTraced{slot.fn, const_cast<void *>(slot.ctx), slot.name},
                                                    slot.name);
             else
-                words[i + 1] = x86b_make_host_stub(slot.fn, const_cast<void *>(slot.ctx), slot.name);
+                words[i + 1] = x86b_make_synced_stub(slot.fn, const_cast<void *>(slot.ctx), slot.name);
             if (!words[i + 1]) {
                 log("cannot create host stub for %s", slot.name);
                 abort();
@@ -1661,7 +1661,7 @@ x86b_gptr factory_to_guest(CreateFn host_fn) {
         if (Trampolines::fns[i] == host_fn) return g_guest_factories[i];
     auto it = g_host_factories.find(host_fn);
     if (it != g_host_factories.end()) return it->second;
-    x86b_gptr stub = x86b_make_host_stub(factory_stub, reinterpret_cast<void *>(host_fn), "CreateInterfaceFn");
+    x86b_gptr stub = x86b_make_synced_stub(factory_stub, reinterpret_cast<void *>(host_fn), "CreateInterfaceFn");
     g_host_factories.emplace(host_fn, stub);
     g_factory_stubs.emplace(stub, host_fn);
     return stub;
@@ -1724,7 +1724,7 @@ x86b_gptr fnptr_to_guest(void *f, std::atomic<x86b_gptr> *slots, void *const *ta
     std::lock_guard lock(g_fn_mutex);
     auto it = g_fn_stubs.find(f);
     if (it != g_fn_stubs.end()) return it->second;
-    x86b_gptr g = x86b_make_host_stub(stub, f, what);
+    x86b_gptr g = x86b_make_synced_stub(stub, f, what);
     g_fn_stubs.emplace(f, g);
     g_fn_stub_host.emplace(g, f);
     return g;

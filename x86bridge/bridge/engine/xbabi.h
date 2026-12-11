@@ -1,0 +1,32 @@
+// Shared parts of libx86bridge_abi.dylib (bridge/engine).
+#pragma once
+
+#include "x86bridge.h"
+
+#include <stddef.h>
+
+namespace xbabi {
+
+// Window memory the bridge owns: zero filled, 16-byte aligned.
+void *window_alloc(size_t size);
+void window_free(void *p);
+
+// Records the bridge keeps in both layouts are synchronised on the thread that runs the game
+// (the one that hands the mod its globals), at every transition between host and guest code.
+void note_game_thread();
+bool on_game_thread();
+
+// Called at every synced transition (sync.cpp), installed when the bridge attaches.
+void install_transition_hook();
+
+// saverestore.cpp: the i386 CSaveRestoreData's size, and a count of the engine's save memory
+// resets (each one ends every CSaveRestoreData there was).
+constexpr size_t SaveDataGuestSize = 1440;
+uint32_t save_data_epoch();
+
+// globals.cpp
+void install_globals_hooks();
+void globals_to_guest(bool outermost);
+void globals_to_host();
+
+} // namespace xbabi

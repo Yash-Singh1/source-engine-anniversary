@@ -7,9 +7,11 @@
 // zeroed, which the mod reads as empty.
 #include "sdk_headers.h"
 #include "xb.h"
+#include "xbabi.h"
 #include "saverestoretypes.h"
 #include "tier0/guestwindow.h"
 
+#include <atomic>
 #include <cstddef>
 #include <cstdlib>
 #include <mutex>
@@ -61,7 +63,7 @@ struct SRD32 {
     uint8_t entityHash[28]; // CUtlHash: the mod's own
     uint8_t bAsync, pad[3];
 };
-static_assert(sizeof(SRD32) == 1440 && offsetof(SRD32, bAsync) == 1436, "i386 CSaveRestoreData");
+static_assert(sizeof(SRD32) == xbabi::SaveDataGuestSize && offsetof(SRD32, bAsync) == 1436, "i386 CSaveRestoreData");
 
 // ---- the engine's private fields -----------------------------------------------------------
 struct SegView {
@@ -109,6 +111,7 @@ struct Twin {
 };
 
 std::recursive_mutex g_lock;
+std::atomic<uint32_t> g_epoch{1};
 std::unordered_map<const CSaveRestoreData *, Twin *> g_byHost;
 std::unordered_map<x86b_gptr, Twin *> g_byGuest;
 
@@ -340,6 +343,8 @@ void saveBack(void *host, x86b_gptr) {
 } // namespace
 
 namespace xbabi {
+uint32_t save_data_epoch() { return g_epoch.load(std::memory_order_acquire); }
+
 void install_saverestore_hooks() {
     auto *h = xb::type_hooks("CSaveRestoreData");
     h->to_guest.store(saveToGuest);
@@ -348,28 +353,12 @@ void install_saverestore_hooks() {
 }
 } // namespace xbabi
 
-// Engine entry points (engine/foreign_game.cpp).
-extern "C" __attribute__((visibility("default"))) void *x86babi_save_data_guest(CSaveRestoreData *host) {
-    return host ? x86b_host(saveToGuest(host)) : nullptr;
-}
-
-extern "C" __attribute__((visibility("default"))) void x86babi_save_data_sync(CSaveRestoreData *host, int toTheGuest) {
-    if (!host) return;
-    std::lock_guard guard(g_lock);
-    Twin *t = toTheGuest ? twinOfHost(host) : nullptr;
-    if (!t) {
-        auto it = g_byHost.find(host);
-        if (it == g_byHost.end()) return;
-        t = it->second;
-    }
-    if (toTheGuest) toGuest(*t);
-    else toHost(*t);
-}
-
+// Engine entry point (engine/foreign_game.cpp).
 // Save memory was reset: every twin's buffers and tables are gone.
 extern "C" __attribute__((visibility("default"))) void x86babi_save_data_forget() {
     std::lock_guard guard(g_lock);
     if (debugSave()) xb::log("save data: forget %zu twins", g_byHost.size());
+    g_epoch.fetch_add(1, std::memory_order_acq_rel);
     for (auto &[host, t] : g_byHost) {
         releaseArrays(*t);
         if (t->bridgeOwnsHost) delete t->host;

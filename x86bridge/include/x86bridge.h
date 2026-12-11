@@ -73,6 +73,16 @@ typedef union { uint32_t u32; uint64_t u64; float f; double d; } x86b_value;
 // Guest faults that the guest itself does not handle abort the process with a report.
 x86b_value x86b_call(x86b_gptr fn, const x86b_call_desc *d);
 
+// Called on the calling thread when control passes between host and guest code: to_guest = 1
+// before guest code starts or resumes, 0 when it stops. call = 1 when an x86b_call begins or
+// its guest function returns, 0 when a synced host stub (x86b_make_synced_stub) is entered or
+// returns.
+// depth is the number of x86b_calls active on the thread (1 for the outermost); function is
+// the called guest function for call transitions, 0 for stubs. The bridge
+// brings records it keeps in both layouts up to date here; the hook must be cheap.
+typedef void (*x86b_transition_fn)(int to_guest, int call, unsigned depth, x86b_gptr function);
+void x86b_set_transition_hook(x86b_transition_fn fn);
+
 // ---- guest -> host stubs ----------------------------------------------------------------
 // handler runs on the calling host thread with the guest suspended at the stub. Read args
 // with x86b_arg(t, i) (i-th dword above the return address). Set the return value with
@@ -80,6 +90,9 @@ x86b_value x86b_call(x86b_gptr fn, const x86b_call_desc *d);
 // (stdcall/thiscall: 4*nargs; cdecl: 0).
 typedef uint32_t (*x86b_host_fn)(x86b_thread *t, void *ctx);
 x86b_gptr x86b_make_host_stub(x86b_host_fn fn, void *ctx, const char *debug_name);
+// A stub whose entry and return are transitions (x86b_set_transition_hook): the bridge's
+// interface adapters. Plain stubs (the Win32 shim) run without them.
+x86b_gptr x86b_make_synced_stub(x86b_host_fn fn, void *ctx, const char *debug_name);
 uint32_t  x86b_arg(x86b_thread *t, uint32_t index);
 
 // ---- diagnostics -------------------------------------------------------------------------

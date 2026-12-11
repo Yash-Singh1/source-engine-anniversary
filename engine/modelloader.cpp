@@ -83,7 +83,7 @@ static ConVar mod_dynamicloadspew( "mod_dynamicloadspew", "0", FCVAR_HIDDEN | FC
 
 bool g_bHunkAllocLightmaps;
 
-extern	CGlobalVars &g_ServerGlobalVariables;
+extern	CGlobalVars g_ServerGlobalVariables;
 extern	IMaterial	*g_materialEmpty;
 extern	ConVar		r_rootlod;
 

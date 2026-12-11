@@ -48,6 +48,7 @@ std::atomic<x86b_log_fn> log_hook{};
 std::atomic<x86b_symbolize_fn> symbolizer{};
 std::atomic<x86b_fault_hook> fault_hook{};
 std::atomic<x86b_fault_hook> guest_fault_filter{};
+std::atomic<x86b_transition_fn> transition_hook{};
 std::atomic<uintptr_t> guest_alias{};
 
 void log(const char *message) {
@@ -635,16 +636,24 @@ double x86b_get_st0(x86b_thread *thread) {
     return std::bit_cast<double>(extF80_to_f64(&conversion, pop_st0(thread)).v);
 }
 
-x86b_gptr x86b_make_host_stub(x86b_host_fn fn, void *ctx, const char *debug_name) {
+static x86b_gptr make_stub(x86b_host_fn fn, void *ctx, const char *debug_name, bool synced) {
     if (!runtime || !fn) {
         return 0;
     }
     std::unique_lock lock(runtime->stubs_mutex);
     const auto gate = runtime->allocate_gate();
     if (gate) {
-        runtime->stubs.emplace(gate, HostStub{fn, ctx, debug_name ? debug_name : ""});
+        runtime->stubs.emplace(gate, HostStub{fn, ctx, debug_name ? debug_name : "", synced});
     }
     return gate;
+}
+
+x86b_gptr x86b_make_host_stub(x86b_host_fn fn, void *ctx, const char *debug_name) {
+    return make_stub(fn, ctx, debug_name, false);
+}
+
+x86b_gptr x86b_make_synced_stub(x86b_host_fn fn, void *ctx, const char *debug_name) {
+    return make_stub(fn, ctx, debug_name, true);
 }
 
 uint32_t x86b_arg(x86b_thread *thread, uint32_t index) {
@@ -698,6 +707,10 @@ x86b_value x86b_call(x86b_gptr function, const x86b_call_desc *desc) {
     }
     std::memset(reinterpret_cast<void *>(cpu.callret_sp), 0, 16);
 
+    const auto transition = transition_hook.load(std::memory_order_acquire);
+    if (transition) {
+        transition(1, 1, thread->call_depth, function);
+    }
     for (;;) {
         thread->fault = {};
         thread->frame().SynchronousFaultData = {};
@@ -711,6 +724,9 @@ x86b_value x86b_call(x86b_gptr function, const x86b_call_desc *desc) {
                 break;
             }
             stub = runtime->find_stub(*thread, static_cast<x86b_gptr>(cpu.rip));
+            if (stub && stub->synced && transition) {
+                transition(0, 0, thread->call_depth, 0);
+            }
         }
         if (!stub) {
             if (dispatch_fault(thread)) {
@@ -729,6 +745,9 @@ x86b_value x86b_call(x86b_gptr function, const x86b_call_desc *desc) {
         auto *previous_resume = std::exchange(thread->resume_target, &resume);
         const uint32_t pop = stub->fn(thread, stub->user);
         thread->resume_target = previous_resume;
+        if (stub->synced && transition) {
+            transition(1, 0, thread->call_depth, 0);
+        }
         if (resume) {
             cpu.callret_sp += 16;
             apply_context(thread, *resume);
@@ -745,6 +764,9 @@ x86b_value x86b_call(x86b_gptr function, const x86b_call_desc *desc) {
         cpu.callret_sp += 16;
     }
 
+    if (transition) {
+        transition(0, 1, thread->call_depth, function);
+    }
     const uint64_t expected_sp = esp + 4 + (desc->conv == X86B_CDECL ? 0 : arg_bytes);
     if (cpu.gregs[REG_RSP] != expected_sp) {
         char reason[160];
@@ -805,6 +827,7 @@ int x86b_stack_bounds(x86b_thread *thread, x86b_gptr *low, x86b_gptr *high) {
 }
 
 void x86b_set_fault_hook(x86b_fault_hook hook) { fault_hook.store(hook); }
+void x86b_set_transition_hook(x86b_transition_fn hook) { transition_hook.store(hook, std::memory_order_release); }
 void x86b_set_guest_fault_filter(x86b_fault_hook filter) { guest_fault_filter.store(filter); }
 
 void x86b_get_context(x86b_thread *thread, x86b_cpu_context *context) {

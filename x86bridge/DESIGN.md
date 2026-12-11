@@ -44,15 +44,22 @@ native engine (arm64)  <-- bridge/ adapters + records in i386 layout -->  mod cl
   (`X86B_PROXY_QUARANTINE`, default 16384), so a stale native pointer produces a fault report
   naming the interface and retirement instead of a use-after-free. Engine caches that keep a
   proxy must drop it when the object dies, not rely on the guard.
-- **Records the mod reads inline live in the window, in the i386 layout.** Kinds: E (engine
-  owned, mod reads fields: `CGlobalVars`, `edict_t`, `ConVar` bodies, ...), M (mod owned,
+- **Engine records the mod reads inline have a bridge-owned i386 copy.** The adapters hand
+  the mod a window copy (`bridge/engine/`: `CGlobalVars` in `globals.cpp`) and the engine
+  keeps its native record. On the game thread (the one that first hands out the globals)
+  the core's transition hook (`x86b_set_transition_hook`, `sync.cpp`) copies host to guest
+  when guest code starts or resumes and guest to host when it stops; only synced stubs (the
+  adapters) count, not the Win32 shim. Fields that need conversion (strings, pointers) are
+  compared and converted only at the outermost call.
+- **Other records the mod reads inline live in the window, in the i386 layout.** Kinds: E
+  (engine owned, mod reads fields: `edict_t`, `ConVar` bodies, ...), M (mod owned,
   engine reads through an i386 view: `datamap_t`, `SendTable`, `CUtlVector`, ...), C (per
   call, the adapter converts), H (opaque 32-bit tokens). Pointer fields become `gref<T>`
   (32-bit window address), `gstr` (interned window string) or `hostslot<T>` (the i386 slot
   holds what the mod expects; the native pointer lives in tier0's per-slot host shadow).
   Each such type has `static_assert`s on its i386 size and field offsets
   (`public/tier0/gref.h`, `guestwindow.h`, `tier1/utl_i386.h`, `edict.h`, `convar.h`,
-  `globalvars_base.h`, `basehandle.h`). A field change must keep those numbers.
+  `basehandle.h`). A field change must keep those numbers.
 - **Every thread may cross both ways.** A host thread gets its own 1 MiB guest stack, TEB,
   scratch arena and return ring on first entry. Join guest-using threads before shutdown.
 - **Exceptions never cross.** g2h stubs catch native C++ exceptions, log them and return 0;

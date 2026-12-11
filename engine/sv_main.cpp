@@ -101,8 +101,7 @@ extern ConVar sv_sendtables;
 
 CGameServer	sv;
 
-// In the guest window: 32-bit mod code reads it inline (globalvars_base.h).
-CGlobalVars &g_ServerGlobalVariables = *WindowNew<CGlobalVars>( false );
+CGlobalVars g_ServerGlobalVariables( false );
 
 static int	current_skill;
 
@@ -1663,19 +1662,15 @@ void CGameServer::UpdateHibernationState()
 void CGameServer::FinishRestore()
 {
 #ifndef SWDS
+	CSaveRestoreData currentLevelData;
 	char			name[MAX_OSPATH];
 
 	if ( !m_bLoadgame )
 		return;
 
-	// gpGlobals->pSaveData refers to it, so it lives in the guest window.
-	CWindowScoped<CSaveRestoreData> levelDataScope;
-	CSaveRestoreData &currentLevelData = *levelDataScope;
-
-	g_ServerGlobalVariables.pSaveData = ForeignGame_GuestSaveData( &currentLevelData );
+	g_ServerGlobalVariables.pSaveData = &currentLevelData;
 	// Build the adjacent map list
 	serverGameDLL->BuildAdjacentMapList();
-	ForeignGame_SyncSaveData( &currentLevelData, false );
 
 	if ( !saverestore->IsXSave() )
 	{

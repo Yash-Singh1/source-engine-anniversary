@@ -42,13 +42,10 @@ typedef int	string_t;
 //-----------------------------------------------------------------------------
 
 #define IDENT_STRINGS( s1, s2 )	*((void **)&(s1)) == *((void **)&(s2))
-typedef string_t gstring_t;
 
 //-----------------------------------------------------------------------------
 
 #else // Strong string_t
-
-#include "tier0/guestwindow.h"
 
 //-----------------------------------------------------------------------------
 
@@ -77,35 +74,6 @@ struct castable_string_t : public string_t // string_t is used in unions, hence,
 //-----------------------------------------------------------------------------
 // Purpose: The correct way to specify the NULL string as a constant.
 //-----------------------------------------------------------------------------
-
-//-----------------------------------------------------------------------------
-// A string_t field of a record shared with 32-bit mod code (tier0/guestwindow.h):
-// four bytes holding a guest window address. Assigning a string_t stores a window
-// copy of its text; reading gives a string_t back.
-//-----------------------------------------------------------------------------
-#ifdef GUESTWINDOW_REFS
-struct gstring_t
-{
-public:
-	gstring_t() : m_Guest( 0 ) {}
-	gstring_t( const string_t &other ) { Set( other.ToCStr() ); }
-	gstring_t &operator=( const string_t &other ) { Set( other.ToCStr() ); return *this; }
-	operator string_t() const { return castable_string_t( Get() ); }
-
-	bool operator!() const { return m_Guest == 0; }
-	bool operator==( const string_t &rhs ) const { return string_t( *this ) == rhs; }
-	bool operator!=( const string_t &rhs ) const { return string_t( *this ) != rhs; }
-	const char *ToCStr() const { return m_Guest ? Get() : ""; }
-
-private:
-	const char *Get() const { return (const char *)GuestWindow_ToHost( m_Guest ); }
-	void Set( const char *p ) { m_Guest = ( p && *p ) ? GuestWindow_ToGuest( GuestWindow_String( p ) ) : 0; }
-
-	uint32 m_Guest;
-};
-#else
-typedef string_t gstring_t;
-#endif
 
 #define NULL_STRING			castable_string_t()
 
@@ -139,9 +107,6 @@ typedef const char *string_t;
 #define STRING( c_str )			( c_str )
 #define MAKE_STRING( c_str )	( c_str )
 #define IDENT_STRINGS( s1, s2 )	*((void **)&(s1)) == *((void **)&(s2))
-// See gstring_t above: a four-byte window string in shared records.
-#include "tier0/gref.h"
-typedef gstr gstring_t;
 
 #endif	// NO_STRING_T
 

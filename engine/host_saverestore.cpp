@@ -87,7 +87,7 @@ extern IBaseClientDLL *g_ClientDLL;
 extern ConVar	deathmatch;
 extern ConVar	skill;
 extern ConVar	save_in_memory;
-extern CGlobalVars &g_ServerGlobalVariables;
+extern CGlobalVars g_ServerGlobalVariables;
 
 extern CNetworkStringTableContainer *networkStringTableContainerServer;
 
@@ -1586,10 +1586,7 @@ bool CSaveRestore::SaveGameState( bool bTransition, CSaveRestoreData **ppReturnS
 	// Build the adjacent map list (after entity table build by game in presave)
 	if ( bTransition )
 	{
-		// The mod fills gpGlobals->pSaveData, its twin of pSaveData.
-		ForeignGame_SyncSaveData( pSaveData, true );
 		serverGameDLL->BuildAdjacentMapList();
-		ForeignGame_SyncSaveData( pSaveData, false );
 	}
 	else
 	{
@@ -2530,7 +2527,7 @@ CSaveRestoreData *CSaveRestore::LoadSaveData( const char *level )
 	pSaveData->levelInfo.fUseLandmark = true;
 	pSaveData->levelInfo.time = 0;
 	VectorCopy( vec3_origin, pSaveData->levelInfo.vecLandmarkOffset );
-	g_ServerGlobalVariables.pSaveData = ForeignGame_GuestSaveData( pSaveData );
+	g_ServerGlobalVariables.pSaveData = (CSaveRestoreData*)pSaveData;
 
 	return pSaveData;
 }
@@ -2814,18 +2811,15 @@ void CSaveRestore::LoadAdjacentEnts( const char *pOldLevel, const char *pLandmar
 {
 	FinishAsyncSave();
 
-	// gpGlobals->pSaveData refers to it, so it lives in the guest window.
-	CWindowScoped<CSaveRestoreData> levelDataScope;
-	CSaveRestoreData &currentLevelData = *levelDataScope, *pSaveData;
+	CSaveRestoreData currentLevelData, *pSaveData;
 	int				i, test, flags, index, movedCount = 0;
 	SAVE_HEADER		header;
 	Vector			landmarkOrigin;
 
 	memset( &currentLevelData, 0, sizeof(CSaveRestoreData) );
-	g_ServerGlobalVariables.pSaveData = ForeignGame_GuestSaveData( &currentLevelData );
+	g_ServerGlobalVariables.pSaveData = &currentLevelData;
 	// Build the adjacent map list
 	serverGameDLL->BuildAdjacentMapList();
-	ForeignGame_SyncSaveData( &currentLevelData, false );
 	bool foundprevious = false;
 
 	for ( i = 0; i < currentLevelData.levelInfo.connectionCount; i++ )

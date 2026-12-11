@@ -10,6 +10,7 @@
 #include "xbgen.h"
 #include "sdk_conv.h"
 #include "x86bridge_host.h"
+#include "xbabi.h"
 #include "tier0/guestwindow.h"
 #include "tier1/convar.h"
 #include "icvar.h"
@@ -332,6 +333,7 @@ XBABI_EXPORT int x86babi_attach(void) {
     xb::set_log(logLine);
     xbgen::register_versions();
     installCvarHooks();
+    xbabi::install_transition_hook();
     xb::set_slot_retire_hook(GuestWindow_InvalidateResolved);
     GuestWindow_SetResolver(resolveGuest);
     xbabi::install_datatable_hooks();
@@ -341,6 +343,7 @@ XBABI_EXPORT int x86babi_attach(void) {
     xbabi::install_material_hooks();
     xbabi::install_saverestore_hooks();
     xbabi::install_speech_hooks();
+    xbabi::install_globals_hooks();
     xbsdk::install_datamap_hooks();
     xbsdk::install_textmessage_hooks();
     xbsdk::install_overlay_hooks();

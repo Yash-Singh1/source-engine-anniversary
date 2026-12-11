@@ -66,7 +66,7 @@
 #include "tier0/memdbgon.h"
 
 CThreadFastMutex g_svInstanceBaselineMutex;
-extern	CGlobalVars &g_ServerGlobalVariables;
+extern	CGlobalVars g_ServerGlobalVariables;
 
 static ConVar	sv_max_queries_sec( "sv_max_queries_sec", "3.0", 0, "Maximum queries per second to respond to from a single IP address." );
 static ConVar	sv_max_queries_window( "sv_max_queries_window", "30", 0, "Window over which to average queries per second averages." );

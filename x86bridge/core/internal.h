@@ -22,6 +22,7 @@ struct HostStub {
     x86b_host_fn fn;
     void *user;
     std::string name;
+    bool synced;
 };
 
 struct StubCacheEntry {

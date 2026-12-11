@@ -47,9 +47,9 @@ public:
 public:
 	
 	// Current map
-	gstring_t		mapname;
+	string_t		mapname;
 	int				mapversion;
-	gstring_t		startspot;
+	string_t		startspot;
 	MapLoadType_t	eLoadType;		// How the current map was loaded
 	bool			bMapLoadFailed;	// Map has failed to load, we need to kick back to the main menu
 
@@ -62,21 +62,6 @@ public:
 
 	int				serverCount;
 };
-
-I386_LAYOUT_CHECK( CGlobalVars )
-{
-	I386_LAYOUT_SIZE( CGlobalVars, 88 );
-	I386_LAYOUT_OFFSET( CGlobalVars, mapname, 60 );
-	I386_LAYOUT_OFFSET( CGlobalVars, mapversion, 64 );
-	I386_LAYOUT_OFFSET( CGlobalVars, startspot, 68 );
-	I386_LAYOUT_OFFSET( CGlobalVars, eLoadType, 72 );
-	I386_LAYOUT_OFFSET( CGlobalVars, bMapLoadFailed, 76 );
-	I386_LAYOUT_OFFSET( CGlobalVars, deathmatch, 77 );
-	I386_LAYOUT_OFFSET( CGlobalVars, coop, 78 );
-	I386_LAYOUT_OFFSET( CGlobalVars, teamplay, 79 );
-	I386_LAYOUT_OFFSET( CGlobalVars, maxEntities, 80 );
-	I386_LAYOUT_OFFSET( CGlobalVars, serverCount, 84 );
-}
 
 inline CGlobalVars::CGlobalVars( bool bIsClient ) : 
 	CGlobalVarsBase( bIsClient )

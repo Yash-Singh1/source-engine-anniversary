@@ -62,21 +62,6 @@ bool ForeignGame_SaveInGuestLayout()
 	return Plat_ForeignFactoriesAdapted();
 }
 
-CSaveRestoreData *ForeignGame_GuestSaveData( CSaveRestoreData *pSaveData )
-{
-	static void *( *s_pGuest )( CSaveRestoreData * ) = (void *( * )( CSaveRestoreData * ))dlsym( RTLD_DEFAULT, "x86babi_save_data_guest" );
-	if ( !pSaveData || !s_pGuest || !ForeignGame_SaveInGuestLayout() )
-		return pSaveData;
-	return (CSaveRestoreData *)s_pGuest( pSaveData );
-}
-
-void ForeignGame_SyncSaveData( CSaveRestoreData *pSaveData, bool bToGuest )
-{
-	static void ( *s_pSync )( CSaveRestoreData *, int ) = (void ( * )( CSaveRestoreData *, int ))dlsym( RTLD_DEFAULT, "x86babi_save_data_sync" );
-	if ( pSaveData && s_pSync && ForeignGame_SaveInGuestLayout() )
-		s_pSync( pSaveData, bToGuest ? 1 : 0 );
-}
-
 void ForeignGame_SaveMemoryFreed()
 {
 	static void ( *s_pForget )() = (void ( * )())dlsym( RTLD_DEFAULT, "x86babi_save_data_forget" );

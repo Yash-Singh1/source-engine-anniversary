@@ -1,6 +1,6 @@
 record	value_flow	storage	representation	assertions	status	evidence
-CGlobalVarsBase	h2g	engine globals	gref<CSaveRestoreData> and native offsets	public/globalvars_base.h	safe-because	The engine keeps client and server globals in the window and checks their size and field offsets.
-CGlobalVars	h2g	server globals	gstring_t and CGlobalVarsBase	public/edict.h	safe-because	Map and start-spot names are 32-bit window string references.
+CGlobalVarsBase	h2g	engine globals	bridge-owned i386 copy	x86bridge/bridge/engine/globals.cpp	safe-because	The bridge hands the mod a window copy of the client and server globals and copies it both ways at every adapter transition on the game thread.
+CGlobalVars	h2g	server globals	bridge-owned i386 copy	x86bridge/bridge/engine/globals.cpp	safe-because	Map and start-spot names are interned into the window copy; pSaveData crosses through the CSaveRestoreData conversion.
 CBaseEdict	h2g/g2h	edict array	hostslot<IServerNetworkable> and hostslot<IServerUnknown>	public/edict.h	safe-because	The engine indexes 20-byte edicts and translates the two 4-byte object slots.
 edict_t	h2g/g2h	edict array	CBaseEdict and freetime	public/edict.h	safe-because	The array and its pointer fields are in the window.
 CSharedEdictChangeInfo	h2g	engine shared state	native layout	public/edict.h	safe-because	The engine allocates the byte-identical record in the window.
