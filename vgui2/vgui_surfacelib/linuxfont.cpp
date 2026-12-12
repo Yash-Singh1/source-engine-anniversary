@@ -20,6 +20,7 @@
 #include <malloc.h>
 #endif
 #include <tier0/dbg.h>
+#include <tier0/icommandline.h>
 #include <vgui/ISurface.h>
 #include <utlbuffer.h>
 #if !defined( HAVE_FC )
@@ -589,12 +590,36 @@ char *CLinuxFont::GetFontFileName( const char *windowsFontName, int weight, bool
 	return filenameret;
 }
 #else
+#if HAVE_FC
+static bool FontMatchHasFamily( FcPattern *match, const char *pchFamily )
+{
+	FcChar8 *family = NULL;
+	for ( int i = 0; FcPatternGetString( match, FC_FAMILY, i, &family ) == FcResultMatch; i++ )
+	{
+		if ( !Q_stricmp( (const char *)family, pchFamily ) )
+			return true;
+	}
+	return false;
+}
+#endif
+
+//-----------------------------------------------------------------------------
+// Mods that ship only Windows game libraries (-x86bridge, set by the launcher) were laid
+// out with Windows GDI fonts: an installed face by its own name, and Arial (GDI's
+// substitute) for a face the system does not have.
+//-----------------------------------------------------------------------------
+static bool UseWindowsFontSubstitution()
+{
+	static const bool s_bWindows = CommandLine()->FindParm( "-x86bridge" ) != 0;
+	return s_bWindows;
+}
+
 char *CLinuxFont::GetFontFileName( const char *windowsFontName, int flags )
 {
 	bool bBold = false;
 	const char *pchFontName = windowsFontName;
 
-	if ( !Q_stricmp( pchFontName, "Tahoma" ) )
+	if ( !Q_stricmp( pchFontName, "Tahoma" ) && !UseWindowsFontSubstitution() )
 		pchFontName = "Bitstream Vera Sans";
 	else if ( !Q_stricmp( pchFontName, "Arial Black" ) || Q_stristr( pchFontName, "bold" ) )
 		bBold = true;
@@ -612,6 +637,14 @@ char *CLinuxFont::GetFontFileName( const char *windowsFontName, int flags )
 								  FC_WEIGHT, FcTypeInteger, nFcWeight,
 								  FC_SLANT, FcTypeInteger, italic,
 								  NULL);
+	if ( match && UseWindowsFontSubstitution() && !FontMatchHasFamily( match, pchFontName ) )
+	{
+		FcPatternDestroy( match );
+		match = FontMatch( FC_FAMILY, FcTypeString, "Arial",
+						   FC_WEIGHT, FcTypeInteger, nFcWeight,
+						   FC_SLANT, FcTypeInteger, italic,
+						   NULL );
+	}
  	if ( !match )
 	{
 		AssertMsg1( false, "Unable to find font named %s\n", windowsFontName );
