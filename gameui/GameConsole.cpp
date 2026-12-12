@@ -75,7 +75,7 @@ void CGameConsole::Initialize()
 void CGameConsole::Activate()
 {
 #ifndef _XBOX
-	if (!m_bInitialized)
+	if (!m_bInitialized || !m_pConsole)
 		return;
 
 	vgui::surface()->RestrictPaintToSinglePanel(NULL);
@@ -89,7 +89,7 @@ void CGameConsole::Activate()
 void CGameConsole::Hide()
 {
 #ifndef _XBOX
-	if (!m_bInitialized)
+	if (!m_bInitialized || !m_pConsole)
 		return;
 
 	m_pConsole->Hide();
@@ -102,7 +102,7 @@ void CGameConsole::Hide()
 void CGameConsole::Clear()
 {
 #ifndef _XBOX
-	if (!m_bInitialized)
+	if (!m_bInitialized || !m_pConsole)
 		return;
 
 	m_pConsole->Clear();
@@ -116,7 +116,7 @@ void CGameConsole::Clear()
 bool CGameConsole::IsConsoleVisible()
 {
 #ifndef _XBOX
-	if (!m_bInitialized)
+	if (!m_bInitialized || !m_pConsole)
 		return false;
 	
 	return m_pConsole->IsVisible();
@@ -131,7 +131,7 @@ bool CGameConsole::IsConsoleVisible()
 void CGameConsole::ActivateDelayed(float time)
 {
 #ifndef _XBOX
-	if (!m_bInitialized)
+	if (!m_bInitialized || !m_pConsole)
 		return;
 
 	m_pConsole->PostMessage(m_pConsole, new KeyValues("Activate"), time);
