@@ -15,8 +15,9 @@ switch, when `Sys_LoadModule` finds no native library but a `.dll`, it dlopens
 host address B, so guest address g is host address B + g (`host/guestwindow.cpp`, which also
 owns the bridge's arena for window copies), and loads `libx86bridge_abi.dylib` (the
 generated adapters, `bridge/`) from its own directory. The engine's support for such mods
-(native Mapbase shaders standing in for the mod's shader DLL, SDK 2013 scheme keys, the
-Windows cursor, Bink video, standalone content paths, the legacy menu title) checks the same
+(native Mapbase shaders standing in for the mod's shader DLL, a stock shader library with
+SDK 2013 combo layouts for mods shipping SDK 2013 shaders, SDK 2013 scheme keys, Windows font
+substitution, the Windows cursor, Bink video, standalone content paths, the legacy menu title) checks the same
 switch, so other games run unchanged. `pe/` maps the DLLs into the window, resolves their
 imports against a Win32 shim and an offline guest `steam_api.dll` (`pe/steam.cpp`), and runs
 their SEH. `core/` embeds FEXCore (`../thirdparty-fex`, patched by `core/patches/` on
