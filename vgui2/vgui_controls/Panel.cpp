@@ -6078,6 +6078,23 @@ public:
 
 class CTextureIdProperty : public vgui::IPanelAnimationPropertyConverter
 {
+	// Panels default their rounded-box corners to vgui/hud/8x800corner1-4 from Half-Life 2's
+	// Anniversary content. Source SDK Base 2013 content, which standalone mods ship, has only
+	// the vgui/hud/800corner1-4 those replaced.
+	static char const *ContentTextureName( char const *texturename, char *buf, int buflen )
+	{
+		static const char s_szCorner[] = "vgui/hud/8x800corner";
+		if ( !texturename || V_strncmp( texturename, s_szCorner, sizeof( s_szCorner ) - 1 ) )
+			return texturename;
+
+		static const bool s_bContentHasCorners = g_pFullFileSystem->FileExists( "materials/vgui/hud/8x800corner1.vmt", "GAME" );
+		if ( s_bContentHasCorners )
+			return texturename;
+
+		V_snprintf( buf, buflen, "vgui/hud/800corner%s", texturename + sizeof( s_szCorner ) - 1 );
+		return buf;
+	}
+
 public:
 	virtual void GetData( Panel *panel, KeyValues *kv, PanelAnimationMapEntry *entry )
 	{
@@ -6123,7 +6140,8 @@ public:
 
 		int currentId = -1;
 
-		char const *texturename = entry->defaultvalue();
+		char szContentName[MAX_PATH];
+		char const *texturename = ContentTextureName( entry->defaultvalue(), szContentName, sizeof( szContentName ) );
 		if ( texturename && texturename[ 0 ] )
 		{
 			currentId = surface()->DrawGetTextureId( texturename );
