@@ -464,7 +464,7 @@ public:
 	float m_flNextDeviceCheckTime;
 
 	bool m_bConsoleTextMode;
-	bool m_bOnDiscManifestLoaded;
+	bool m_bOnDiscManifestChecked;
 
 };
 

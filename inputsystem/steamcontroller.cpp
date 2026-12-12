@@ -268,9 +268,12 @@ bool CInputSystem::InitializeSteamControllers()
 		SteamInput()->Init( true );
 	}
 
-	if ( !m_bOnDiscManifestLoaded )
+	// One attempt per Steam Input session: mods without the file would otherwise
+	// retry it on every video frame and every device scan.
+	if ( !m_bOnDiscManifestChecked && SteamInput() )
 	{
-		m_bOnDiscManifestLoaded = BLoadOnDiscManifest();
+		BLoadOnDiscManifest();
+		m_bOnDiscManifestChecked = true;
 	}
 
 	for( int i=0; i<STEAM_INPUT_MAX_COUNT; i++ )

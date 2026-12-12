@@ -87,7 +87,7 @@ CInputSystem::CInputSystem()
 #endif
 
 	m_bConsoleTextMode = false;
-	m_bOnDiscManifestLoaded = false;
+	m_bOnDiscManifestChecked = false;
 }
 
 CInputSystem::~CInputSystem()
