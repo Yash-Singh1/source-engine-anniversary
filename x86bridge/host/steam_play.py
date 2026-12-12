@@ -2,25 +2,28 @@
 """Windows-only Source games on Steam (standalone Source mods such as Entropy : Zero 2) on the native macOS engine,
 as one Steam Play tool for Steam with NotProton.
 
-usage: steam_play.py install APPID --build <waf install --destdir> --bridge <x86bridge build> [--game DIR]
+usage: steam_play.py install --build <waf install --destdir> --bridge <x86bridge build> [--tools DIR]
        steam_play.py map APPID [--game DIR --manifest <appmanifest_APPID.acf>]
        steam_play.py status
-       steam_play.py uninstall APPID
+       steam_play.py uninstall [APPID]
 
-install    put the native engine (hl2_osx, bin/*.dylib, the x86bridge libraries) and source_mac.sh into the game's
-           Steam install folder (found from Steam's manifest, or --game), and write the tool to Steam's
-           compatibilitytools.d
+install    write the tool, with the native engine (hl2_osx, bin/*.dylib, the x86bridge libraries) inside it, to
+           Steam's compatibilitytools.d; Steam lists it as "Source engine (native macOS)" after its next start
 map        quit Steam (never while a game it started runs), make the tool the game's compatibility tool
-           (CompatToolMapping in config/config.vdf) and start Steam again in the background. With --manifest, a
-           folder that already holds the game's current depots is recorded as installed from that manifest
-status     the tool, the games mapped to it and their install folders, and NotProton
-uninstall  remove the game's mapping and its native files (the game's own files stay); the tool goes with the last game
+           (CompatToolMapping in config/config.vdf) and start Steam again in the background; choosing the tool in
+           the game's Properties > Compatibility does the same. With --manifest, a folder that already holds the
+           game's current depots is recorded as installed from that manifest
+status     the tool, the games mapped to it, and NotProton
+uninstall  remove the game's mapping, or with no APPID the tool and every mapping to it
 
-NotProton switches on Steam for Mac's compatibility-tool support. With the tool chosen for a game, Play runs
-`run <verb> <install>/<game>.exe <arguments>` (hl2.exe -game <mod>, a DLC's -game, the player's launch options) and
-the tool starts source_mac.sh from the exe's folder with those arguments. The native launcher sees the mod's Windows
-client.dll and runs it through x86bridge. Anything else Steam runs through the tool (redistributable installers)
-exits 0 at once. Playtime, Cloud and the overlay go through the game's own entry.
+NotProton switches on Steam for Mac's compatibility-tool support. With the tool chosen for a game, Steam installs the
+game's Windows release and Play runs `run <verb> <install>/<game>.exe <arguments>` (hl2.exe -game <mod>, a DLC's
+-game, the player's launch options). The tool never writes into the game's folder: it links the folder's entries
+into ~/Library/Caches/source_native/<app id>, adds its own hl2_osx and native libraries to that root's bin, and
+starts the engine there with Steam's arguments. The native launcher sees the mod's Windows client.dll and runs it
+through x86bridge. An exe with no Source game directory beside it (a redistributable installer) exits 0 at once.
+Saves and settings land in the game's folder through the links; playtime, Cloud and the overlay go through the
+game's own entry.
 """
 import argparse
 import os
@@ -33,8 +36,6 @@ from pathlib import Path
 
 TOOL_ID = 'source_native'
 DISPLAY = 'Source engine (native macOS)'
-SCRIPT = 'source_mac.sh'
-NATIVE_LIST = '.native_files'
 STEAM = Path.home() / 'Library/Application Support/Steam'
 STEAM_APP = Path('/Applications/Steam.app')
 TOOLS = STEAM / 'compatibilitytools.d'
@@ -64,10 +65,11 @@ MANIFEST = """"manifest"
 }
 """
 
-# Steam starts the tool through /bin/sh, which loses DYLD_*: source_mac.sh puts the overlay back from
-# STEAM_DYLD_INSERT_LIBRARIES, as hl2.sh does.
+# Steam starts the tool through /bin/sh, which loses DYLD_*: the overlay comes back from STEAM_DYLD_INSERT_LIBRARIES,
+# as hl2.sh does.
 RUN = r"""#!/bin/sh
 # %(display)s Steam Play tool. Steam runs: run <verb> <Windows exe> [arguments], SteamAppId set.
+tool=$(cd "${0%%/*}" && pwd)
 log="$HOME/Library/Logs/%(id)s.log"
 mkdir -p "${log%%/*}" 2>/dev/null
 verb=${1-}
@@ -81,38 +83,53 @@ exe=${1-}
 [ $# -gt 0 ] && shift
 echo "$(date '+%%F %%T') app ${SteamAppId-?} $verb $exe $*" >> "$log"
 
-# The game's exe sits beside the native engine; redistributable installers live in other folders.
-dir=$(dirname "$exe")
-if [ ! -x "$dir/%(script)s" ]; then
-  if [ -n "$STEAM_COMPAT_INSTALL_PATH" ] && [ -x "$STEAM_COMPAT_INSTALL_PATH/%(script)s" ]; then
-    echo "  not the game, skipped" >> "$log"
-    exit 0
-  fi
-  echo "  no %(script)s beside $exe: run steam_play.py install ${SteamAppId-APPID}" >> "$log"
-  exit 1
+# The game's exe sits beside its Source game directories (gameinfo.txt with the Windows bin/client.dll).
+game=$(cd "$(dirname "$exe")" 2>/dev/null && pwd)
+mod=
+for dir in "$game"/*/; do
+  [ -f "$dir/gameinfo.txt" ] && [ -f "$dir/bin/client.dll" ] || continue
+  name=$(basename "$dir")
+  [ -z "$mod" ] && mod=$name
+  [ "$(echo "$name" | tr '[:upper:]' '[:lower:]')" = "$(basename "$game" | tr '[:upper:]' '[:lower:]')" ] && mod=$name
+done
+if [ -z "$mod" ]; then
+  echo "  no Source game beside it, skipped" >> "$log"
+  exit 0
 fi
-echo "  %(script)s $*" >> "$log"
-cd "$dir" || exit 1
-exec "$dir/%(script)s" "$@"
-""" % {'id': TOOL_ID, 'display': DISPLAY, 'script': SCRIPT}
 
-LAUNCH = r"""#!/bin/sh
-# The native macOS engine for this Windows-only Source game; its Windows game libraries run through x86bridge.
-root=$(cd "${0%%/*}" && pwd)
+# The game folder seen through links, with the native engine in its bin.
+root="$HOME/Library/Caches/%(id)s/${SteamAppId:-$(basename "$game")}"
+mkdir -p "$root/bin" || exit 1
+for link in "$root"/* "$root"/bin/*; do
+  [ -L "$link" ] && [ ! -e "$link" ] && rm -f "$link"
+done
+for entry in "$game"/*; do
+  name=$(basename "$entry")
+  [ "$name" = bin ] && continue
+  ln -sfn "$entry" "$root/$name"
+done
+for entry in "$game"/bin/* "$tool"/bin/*; do
+  [ -e "$entry" ] && ln -sfn "$entry" "$root/bin/$(basename "$entry")"
+done
+ln -sfn "$tool/hl2_osx" "$root/hl2_osx"
+
+case " $* " in
+  *" -game "*) ;;
+  *) set -- -game "$mod" "$@" ;;
+esac
 if [ -n "$STEAM_DYLD_INSERT_LIBRARIES" ] && [ -z "$DYLD_INSERT_LIBRARIES" ]; then
   export DYLD_INSERT_LIBRARIES="$STEAM_DYLD_INSERT_LIBRARIES"
 fi
 export DYLD_LIBRARY_PATH="$root/bin${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}"
-case " $* " in
-  *" -game "*) ;;
-  *) set -- -game %(game)s "$@" ;;
-esac
 ulimit -n 2048
 cd "$root" || exit 1
-log="$HOME/Library/Logs/%(id)s-%(appid)s.log"
-echo "$(date '+%%F %%T') hl2_osx $*" > "$log"
-exec "$root/hl2_osx" "$@" >> "$log" 2>&1
-"""
+game_log="$HOME/Library/Logs/%(id)s-${SteamAppId:-$(basename "$game")}.log"
+echo "  $root: hl2_osx $*" >> "$log"
+echo "$(date '+%%F %%T') hl2_osx $*" > "$game_log"
+exec "$root/hl2_osx" "$@" >> "$game_log" 2>&1
+""" % {'id': TOOL_ID, 'display': DISPLAY}
+
+
 
 
 def log(msg):
@@ -299,19 +316,7 @@ def game_folder(appid, override=None):
     return acf.parent / 'common' / installdir
 
 
-def mod_dirs(game):
-    """Game directories in the folder that ship Windows game libraries."""
-    return sorted(d.name for d in game.iterdir()
-                  if d.is_dir() and (d / 'gameinfo.txt').is_file() and (d / 'bin/client.dll').is_file())
-
-
 def cmd_install(args):
-    game = game_folder(args.appid, args.game)
-    mods = mod_dirs(game) if game.is_dir() else []
-    if not mods:
-        sys.exit('%s holds no Source game with Windows game libraries (<dir>/gameinfo.txt and <dir>/bin/client.dll)'
-                 % game)
-    default = next((m for m in mods if m.lower() == game.name.lower()), mods[0])
     build, bridge = args.build.resolve(), args.bridge.resolve()
     files = [(build / 'hl2_osx', Path('hl2_osx'))]
     files += [(lib, Path('bin') / lib.name) for lib in sorted((build / 'bin').glob('*.dylib'))]
@@ -320,38 +325,20 @@ def cmd_install(args):
         if not source.is_file():
             sys.exit('missing %s' % source)
     # A test stage's install carries the offline Steam stub in place of the engine's libsteam_api.
-    steam_api = build / 'bin/libsteam_api.dylib'
-    if b'x86b_offline_steam' in steam_api.read_bytes():
-        sys.exit('%s is the offline test stub: run `waf install` again' % steam_api)
-    for _, rel in files:
-        target = game / rel
-        if target.exists() and not target.is_symlink() and target.suffix.lower() in ('.dll', '.exe'):
-            sys.exit('%s belongs to the Windows release; not replaced' % target)
-    listed = game / NATIVE_LIST
-    keep = {str(rel) for _, rel in files} | {SCRIPT}
-    for rel in (listed.read_text().split('\n') if listed.is_file() else []):
-        if rel and rel not in keep and (game / rel).is_file():
-            (game / rel).unlink()
-    installed = []
+    if b'x86b_offline_steam' in (build / 'bin/libsteam_api.dylib').read_bytes():
+        sys.exit('%s is the offline test stub: run `waf install` again' % (build / 'bin/libsteam_api.dylib'))
+    tool = args.tools / TOOL_ID
+    shutil.rmtree(tool / 'bin', ignore_errors=True)
+    (tool / 'bin').mkdir(parents=True)
     for source, rel in files:
-        target = game / rel
-        if target.is_symlink() or target.exists():
-            target.unlink()
+        target = tool / rel
+        target.unlink(missing_ok=True)
         shutil.copy2(source, target)
-        installed.append(str(rel))
-    (game / SCRIPT).write_text(LAUNCH % {'id': TOOL_ID, 'appid': args.appid, 'game': default})
-    (game / SCRIPT).chmod(0o755)
-    installed.append(SCRIPT)
-    listed.write_text('\n'.join(installed) + '\n')
-    log('native engine installed in %s (%d files; game directories: %s)' % (game, len(installed), ', '.join(mods)))
-
-    tool = TOOLS / TOOL_ID
-    tool.mkdir(parents=True, exist_ok=True)
     (tool / 'compatibilitytool.vdf').write_text(DECLARATION)
     (tool / 'toolmanifest.vdf').write_text(MANIFEST)
     (tool / 'run').write_text(RUN)
     (tool / 'run').chmod(0o755)
-    log('tool written: %s (Steam lists it after its next start)' % tool)
+    log('tool written with the native engine: %s (Steam lists it after its next start)' % tool)
 
 
 def adopted_manifest(appid, game, source):
@@ -371,7 +358,7 @@ def adopted_manifest(appid, game, source):
 
 
 def cmd_map(args):
-    if not (TOOLS / TOOL_ID / 'run').is_file():
+    if not (TOOLS / TOOL_ID / 'hl2_osx').is_file():
         sys.exit('run install first')
     acf = adopted_manifest(args.appid, args.game, args.manifest)
     was_running = quit_steam()
@@ -399,36 +386,30 @@ def cmd_map(args):
 
 def cmd_status(_args):
     tool = TOOLS / TOOL_ID
-    log('tool: %s' % ('installed at %s' % tool if (tool / 'run').is_file() else 'not installed'))
+    log('tool: %s' % ('installed at %s' % tool if (tool / 'hl2_osx').is_file() else 'not installed'))
     for appid, name in sorted(mappings(CONFIG.read_text()).items()):
-        if name != TOOL_ID:
-            continue
-        acf = steam_manifest(appid)
-        game = game_folder(appid) if acf else None
-        state = 'not installed' if not game else (
-            'native engine installed in %s' % game if (game / SCRIPT).is_file() else 'no native engine in %s' % game)
-        log('app %s: %s' % (appid, state))
+        if name == TOOL_ID:
+            acf = steam_manifest(appid)
+            log('app %s: %s' % (appid, game_folder(appid) if acf else 'not installed'))
     log('NotProton: %s' % ('found' if NOTPROTON.is_dir() else 'not found (Steam ignores the tool without it)'))
 
 
 def cmd_uninstall(args):
     text = CONFIG.read_text()
-    if mappings(text).get(args.appid) == TOOL_ID:
+    apps = [args.appid] if args.appid else [a for a, name in mappings(text).items() if name == TOOL_ID]
+    apps = [a for a in apps if mappings(text).get(a) == TOOL_ID]
+    if apps:
         was_running = quit_steam()
-        text = set_mapping(CONFIG.read_text(), args.appid, False)
+        text = CONFIG.read_text()
+        for appid in apps:
+            text = set_mapping(text, appid, False)
         CONFIG.write_text(text)
         if was_running:
             start_steam()
-    if steam_manifest(args.appid):
-        game = game_folder(args.appid)
-        listed = game / NATIVE_LIST
-        for rel in (listed.read_text().split('\n') if listed.is_file() else []):
-            if rel and (game / rel).is_file():
-                (game / rel).unlink()
-        listed.unlink(missing_ok=True)
-    log('app %s: mapping and native files removed' % args.appid)
-    if TOOL_ID not in mappings(text).values():
+        log('mapping removed: %s' % ', '.join(apps))
+    if not args.appid:
         shutil.rmtree(TOOLS / TOOL_ID, ignore_errors=True)
+        shutil.rmtree(Path.home() / 'Library/Caches' / TOOL_ID, ignore_errors=True)
         log('tool removed')
 
 
@@ -436,10 +417,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest='command', required=True)
     p = sub.add_parser('install')
-    p.add_argument('appid')
     p.add_argument('--build', type=Path, required=True)
     p.add_argument('--bridge', type=Path, required=True)
-    p.add_argument('--game', type=Path)
+    p.add_argument('--tools', type=Path, default=TOOLS)
     p.set_defaults(run=cmd_install)
     p = sub.add_parser('map')
     p.add_argument('appid')
@@ -447,11 +427,11 @@ def main():
     p.add_argument('--manifest', type=Path)
     p.set_defaults(run=cmd_map)
     p = sub.add_parser('uninstall')
-    p.add_argument('appid')
+    p.add_argument('appid', nargs='?')
     p.set_defaults(run=cmd_uninstall)
     sub.add_parser('status').set_defaults(run=cmd_status)
     args = parser.parse_args()
-    if not getattr(args, 'appid', '0').isdigit():
+    if not (getattr(args, 'appid', None) or '0').isdigit():
         parser.error('APPID is a Steam app id')
     args.run(args)
 
