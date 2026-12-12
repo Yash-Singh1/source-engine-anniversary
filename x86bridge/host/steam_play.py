@@ -2,15 +2,15 @@
 """Entropy : Zero 2 on the native macOS engine as a Steam Play tool, for Steam with NotProton.
 
 usage: steam_play.py install --build <waf install --destdir> --bridge <x86bridge build> [--game DIR]
-       steam_play.py map
+       steam_play.py map [--manifest <appmanifest_1583720.acf>]
        steam_play.py status
        steam_play.py uninstall
 
 install    put the native engine (hl2_osx, bin/*.dylib, the x86bridge libraries) and ez2_mac.sh into the game's
            Steam install folder, and write the tool to Steam's compatibilitytools.d
 map        quit Steam (never while a game it started runs), make the tool Entropy : Zero 2's compatibility tool
-           (CompatToolMapping in config/config.vdf), record the install folder as installed when Steam has no
-           manifest for it, and start Steam again in the background
+           (CompatToolMapping in config/config.vdf), record the install folder as installed from --manifest when
+           Steam has no manifest for it, and start Steam again in the background
 status     the tool, the mapping, the install folder and NotProton
 uninstall  remove the mapping, the tool and the native files (the game's own files stay)
 
@@ -110,12 +110,16 @@ if [ -n "$STEAM_DYLD_INSERT_LIBRARIES" ] && [ -z "$DYLD_INSERT_LIBRARIES" ]; the
   export DYLD_INSERT_LIBRARIES="$STEAM_DYLD_INSERT_LIBRARIES"
 fi
 export DYLD_LIBRARY_PATH="$root/bin${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}"
+case " $* " in
+  *" -game "*) ;;
+  *) set -- -game %(game)s "$@" ;;
+esac
 ulimit -n 2048
 cd "$root" || exit 1
 log="$HOME/Library/Logs/%(id)s-game.log"
 echo "$(date '+%%F %%T') hl2_osx $*" > "$log"
 exec "$root/hl2_osx" "$@" >> "$log" 2>&1
-''' % {'name': NAME, 'id': TOOL_ID}
+''' % {'name': NAME, 'id': TOOL_ID, 'game': INSTALLDIR}
 
 
 def log(msg):
@@ -331,25 +335,25 @@ def cmd_install(args):
     log('tool written: %s (Steam lists it after its next start)' % tool)
 
 
-def appmanifest(game):
-    """A fully installed manifest on the public build, for a folder that already holds the public depots."""
+def appmanifest(game, source):
+    """Steam's manifest for a folder that already holds the public depots: the one the game was installed with."""
     acf = game.parent.parent / ('appmanifest_%s.acf' % APPID)
     if acf.exists():
         return None
-    source = game / 'steamapps' / acf.name
-    if not source.is_file():
-        sys.exit('Steam has no manifest for %s and %s has none to start from: install the game from Steam' % (game, NAME))
+    if not source or not source.is_file():
+        sys.exit('Steam has no manifest for %s: pass --manifest <appmanifest_%s.acf> or install the game from Steam'
+                 % (game, APPID))
     text = source.read_text()
     if not re.search(r'"StateFlags"\s*"4"', text):
         sys.exit('%s is not a finished install' % source)
     return acf, text
 
 
-def cmd_map(_args):
+def cmd_map(args):
     if not (TOOLS / TOOL_ID / 'run').is_file():
         sys.exit('run install first')
     game = game_folder()
-    acf = appmanifest(game)
+    acf = appmanifest(game, args.manifest)
     was_running = quit_steam()
     shutil.copy2(CONFIG, CONFIG.with_name('config.vdf.before-%s' % TOOL_ID))
     text = CONFIG.read_text()
@@ -406,7 +410,10 @@ def main():
     p.add_argument('--bridge', type=Path, required=True)
     p.add_argument('--game', type=Path)
     p.set_defaults(run=cmd_install)
-    for name, run in (('map', cmd_map), ('status', cmd_status), ('uninstall', cmd_uninstall)):
+    p = sub.add_parser('map')
+    p.add_argument('--manifest', type=Path)
+    p.set_defaults(run=cmd_map)
+    for name, run in (('status', cmd_status), ('uninstall', cmd_uninstall)):
         sub.add_parser(name).set_defaults(run=run)
     args = parser.parse_args()
     args.run(args)
