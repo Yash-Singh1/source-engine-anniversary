@@ -273,13 +273,22 @@ void kv_assign_host(KeyValues *h, x86b_gptr g) {
     fillHost(h, kv(g));
 }
 
+// Loading a file renames the head to its first section and chains the other top-level
+// sections as the head's peers; the guest tree takes both, as the guest's KeyValues would.
 void kv_assign_guest(x86b_gptr g, const KeyValues *h) {
     if (!g || !h) return;
     KV32 *k = kv(g);
     freeChildren(k);
     freeValue(k);
     k->i = 0;
+    k->key = x86bp_keyvalues_symbol(const_cast<KeyValues *>(h)->GetName(), 1);
     fillGuest(k, h);
+    x86b_gptr *tail = &k->peer;
+    for (KeyValues *p = const_cast<KeyValues *>(h)->GetNextKey(); p; p = p->GetNextKey()) {
+        x86b_gptr n = kv_to_guest(p);
+        *tail = n;
+        tail = &kv(n)->peer;
+    }
 }
 
 void kv_free_host(const KeyValues *h) {
