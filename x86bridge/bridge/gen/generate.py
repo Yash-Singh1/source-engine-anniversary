@@ -51,7 +51,11 @@ class Annotations:
                 d = args.get('dir', 'both')
                 self.iface_dir[words[1]] = set() if d == 'none' else ({'g2h', 'h2g'} if d == 'both' else {d})
             elif '::' in head:
-                iface, _, selector = head.rpartition('::')
+                # The interface ends at the last '::' before the parameter list, which can hold
+                # qualified types of its own.
+                name, paren, params = head.partition('(')
+                iface, _, selector = name.rpartition('::')
+                selector += paren + params
                 if len(words) < 3:
                     sys.exit(f'{path}:{lineno}: expected "<Iface>::<method> <target> <policy>"')
                 self.methods.append((iface, selector, words[1], words[2], kv(words[3:])))

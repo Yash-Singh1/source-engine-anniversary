@@ -1035,6 +1035,7 @@ static uint32_t g2h_IFileSystem_0_76(x86b_thread *t, void *) {
     const char *p3 = xb::gptr<const char>(xb::arg(t, 3));
     XB_TRY
         xb::ret_u32(t, (static_cast<::IFileSystem *>(self)->LoadKeyValues(*p0, (IFileSystem::KeyValuesPreloadType_t)p1, (const char *)p2, (const char *)p3)) ? 1u : 0u);
+        xbsdk::kv_assign_guest(p0_g, p0);
         xbsdk::kv_free_host(p0);
     XB_CATCH(t, "IFileSystem::LoadKeyValues")
     return 16;
@@ -1046,7 +1047,7 @@ static uint32_t g2h_IFileSystem_0_77(x86b_thread *t, void *) {
     const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
     const char *p2 = xb::gptr<const char>(xb::arg(t, 2));
     XB_TRY
-        xb::ret_u32(t, xbsdk::kv_to_guest_cached(static_cast<::IFileSystem *>(self)->LoadKeyValues((IFileSystem::KeyValuesPreloadType_t)p0, (const char *)p1, (const char *)p2)));
+        { auto *r_ = static_cast<::IFileSystem *>(self)->LoadKeyValues((IFileSystem::KeyValuesPreloadType_t)p0, (const char *)p1, (const char *)p2); xb::ret_u32(t, xbsdk::kv_to_guest(r_)); xbsdk::kv_free_host(r_); }
     XB_CATCH(t, "IFileSystem::LoadKeyValues")
     return 12;
 }
