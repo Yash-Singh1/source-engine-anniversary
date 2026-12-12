@@ -294,6 +294,8 @@ void CShaderSystem::ModShutdown()
 //-----------------------------------------------------------------------------
 // Load up the shader DLLs...
 //-----------------------------------------------------------------------------
+static bool GameStockShadersUseSDK2013Combos();
+
 void CShaderSystem::LoadAllShaderDLLs( )
 {
 	UnloadAllShaderDLLs();
@@ -329,7 +331,10 @@ void CShaderSystem::LoadAllShaderDLLs( )
 	char buf[32];
 	for ( i = dxStart; i <= dxSupportLevel; ++i )
 	{
-		Q_snprintf( buf, sizeof( buf ), "stdshader_dx%d%s", i, DLL_EXT_STRING );
+		if ( i == 9 && GameStockShadersUseSDK2013Combos() )
+			Q_snprintf( buf, sizeof( buf ), "stdshader_dx9_sdk2013%s", DLL_EXT_STRING );
+		else
+			Q_snprintf( buf, sizeof( buf ), "stdshader_dx%d%s", i, DLL_EXT_STRING );
 		LoadShaderDLL( buf );
 	}
 
@@ -701,6 +706,33 @@ static void UseBaseGameShaderFiles()
 		g_pFullFileSystem->AddSearchPath( pPath, "NATIVE_SHADERS", PATH_ADD_TO_TAIL );
 		Msg( "Stock shader files from %s\n", pPath );
 	}
+}
+
+//-----------------------------------------------------------------------------
+// Standalone Source SDK Base 2013 mods ship the 2013 build of the stock compiled
+// shaders in their own hl2/ folder; Half-Life 2 has Valve's 2024 build since its
+// 20th Anniversary update. The two number their combos differently, and each stock
+// shader library matches one of them. vertexlit_and_unlit_generic_ps20b, which draws
+// VGUI and unlit models, has 6 dynamic combos in the 2013 build and 18 in the 2024
+// build (which adds PIXELFOGTYPE).
+//-----------------------------------------------------------------------------
+static bool GameStockShadersUseSDK2013Combos()
+{
+	if ( !IsX86BridgeGame() )
+		return false;
+
+	UseBaseGameShaderFiles();
+	const char *pFileName = "shaders/fxc/vertexlit_and_unlit_generic_ps20b.vcs";
+	FileHandle_t fp = g_pFullFileSystem->Open( pFileName, "rb", "NATIVE_SHADERS" );
+	if ( fp == FILESYSTEM_INVALID_HANDLE )
+		fp = g_pFullFileSystem->Open( pFileName, "rb", "GAME" );
+	if ( fp == FILESYSTEM_INVALID_HANDLE )
+		return false;
+
+	int header[3] = {}; // version, total combos, dynamic combos
+	const bool bRead = g_pFullFileSystem->Read( header, sizeof( header ), fp ) == sizeof( header );
+	g_pFullFileSystem->Close( fp );
+	return bRead && header[2] == 6;
 }
 
 //-----------------------------------------------------------------------------

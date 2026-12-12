@@ -139,38 +139,38 @@ def build(bld):
 
 	]
 
-	includes = [
-		'.',
-		'../../public',
-		'../../public/tier0',
-		'../../public/tier1',
-		'fxctmp9',
-		'vshtmp9'
-	] + bld.env.INCLUDES_SDL2
-
-	# Valve's 2024/2025 combo headers match the post-Anniversary (build 19307283)
-	# compiled .vcs shaders.
-	includes.insert(1, 'include')
-
-	defines = ['HL2_SHADER_COMBOS_2024']
-
 	libs = ['tier0','shaderlib','tier1','tier2','mathlib']
 
 	if bld.env.DEST_OS == 'android':
 		libs += ['ANDROID_SUPPORT']
 
-	install_path = bld.env.LIBDIR
+	# Each library matches one layout of the compiled stock shaders (.vcs):
+	# include/ holds Valve's 2024/2025 combo headers (Half-Life 2 since the
+	# 20th Anniversary update, build 19307283); fxctmp9/ and vshtmp9/ hold the
+	# Source SDK Base 2013 layout that standalone mods ship in their own hl2/
+	# folder. The material system picks one by the game's shaders.
+	targets = [
+		(PROJECT_NAME, ['include'], []),
+		(PROJECT_NAME + '_sdk2013', [], ['STDSHADER_SDK2013_COMBOS']),
+	]
 
-	bld.shlib(
-		source   = source,
-		target   = PROJECT_NAME,
-		name     = PROJECT_NAME,
-		features = 'c cxx',
-		includes = includes,
-		defines  = defines,
-		use      = libs,
-		install_path = install_path,
-		subsystem = bld.env.MSVC_SUBSYSTEM,
-		idx      = bld.get_taskgen_count()
-	)
+	for target, combo_includes, defines in targets:
+		bld.shlib(
+			source   = source,
+			target   = target,
+			name     = target,
+			features = 'c cxx',
+			includes = ['.'] + combo_includes + [
+				'../../public',
+				'../../public/tier0',
+				'../../public/tier1',
+				'fxctmp9',
+				'vshtmp9'
+			] + bld.env.INCLUDES_SDL2,
+			defines  = defines,
+			use      = libs,
+			install_path = bld.env.LIBDIR,
+			subsystem = bld.env.MSVC_SUBSYSTEM,
+			idx      = bld.get_taskgen_count()
+		)
 
