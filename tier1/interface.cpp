@@ -443,15 +443,38 @@ CSysModule *Sys_LoadModule( const char *pModuleName, Sys_Flags flags /* = SYS_NO
 		if( !bFound )
 		{
 #if defined( OSX ) && defined( __aarch64__ )
-			V_SetExtension( szModuleName, ".dll", sizeof(szModuleName) );
-			if ( CommandLine()->FindParm( "-x86bridge" ) && stat( szModuleName, &statBuf ) == 0 )
+			if ( CommandLine()->FindParm( "-x86bridge" ) )
 			{
-				typedef void *( *LoadFn )( const char *pPath );
-				LoadFn pLoad = (LoadFn)X86BridgeFunction( "x86bh_load", true );
-				Msg( "LoadLibrary: path: %s (32-bit Windows module)\n", szModuleName );
-				return reinterpret_cast<CSysModule *>( pLoad ? pLoad( szModuleName ) : NULL );
+				// A Windows-only game's release also carries Windows builds of engine libraries
+				// (bin/stdshader_dx9.dll, GameUI.dll): the native build beside it, named with
+				// the lib prefix, wins.
+				char szNative[1024];
+				V_ExtractFilePath( szModuleName, szNative, sizeof( szNative ) );
+				V_strncat( szNative, "lib", sizeof( szNative ) );
+				V_strncat( szNative, V_UnqualifiedFileName( szModuleName ), sizeof( szNative ) );
+				if ( stat( szNative, &statBuf ) == 0 )
+				{
+					Q_strncpy( szModuleName, szNative, sizeof( szModuleName ) );
+					hDLL = Sys_LoadLibrary( szModuleName, flags );
+					bFound = true;
+				}
+				else
+				{
+					V_SetExtension( szModuleName, ".dll", sizeof(szModuleName) );
+					if ( stat( szModuleName, &statBuf ) == 0 )
+					{
+						typedef void *( *LoadFn )( const char *pPath );
+						LoadFn pLoad = (LoadFn)X86BridgeFunction( "x86bh_load", true );
+						Msg( "LoadLibrary: path: %s (32-bit Windows module)\n", szModuleName );
+						return reinterpret_cast<CSysModule *>( pLoad ? pLoad( szModuleName ) : NULL );
+					}
+				}
 			}
 #endif
+		}
+
+		if( !bFound )
+		{
 			Warning("Can't find module - %s\n", pModuleName);
 			return reinterpret_cast<CSysModule *>(hDLL);
 		}
