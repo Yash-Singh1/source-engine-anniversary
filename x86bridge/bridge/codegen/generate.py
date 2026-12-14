@@ -517,12 +517,14 @@ class VectorAppendConv(PtrConv):
 class KeyValuesConv(PtrConv):
     """KeyValues trees (runtime/sdk_conv.cpp): the mod has its own symbol table and allocator,
     so each crossing copies the tree. mode=in: the callee reads it; inout: the callee changes it
-    and the caller's tree is updated afterwards; own: the callee keeps it, so the caller's tree
-    is freed. Returned trees belong to the caller (copied, the callee's freed)."""
+    and the caller's tree is updated afterwards; own: the callee takes it and frees it when done,
+    so the caller's tree is freed; keep: the callee keeps it as long as an object it made, so the
+    caller's tree stays allocated (callers go on using it, as they can natively). Returned trees
+    belong to the caller (copied, the callee's freed)."""
 
     def __init__(self, g, h, mode):
         super().__init__(g, h)
-        if mode not in ('in', 'inout', 'own'):
+        if mode not in ('in', 'inout', 'own', 'keep'):
             raise Unsupported(f'KeyValues mode {mode}')
         self.mode = mode
 
@@ -536,6 +538,8 @@ class KeyValuesConv(PtrConv):
     def g2h_post(self, ctx, var):
         if self.mode == 'own':
             return [f'xbsdk::kv_free_guest({var}_g);']
+        if self.mode == 'keep':
+            return []
         if self.mode == 'inout':
             return [f'xbsdk::kv_assign_guest({var}_g, {var});', f'xbsdk::kv_free_host({var});']
         return [f'xbsdk::kv_free_host({var});']
@@ -544,7 +548,7 @@ class KeyValuesConv(PtrConv):
         return [f'x86b_gptr {var}_g = xbsdk::kv_to_guest({self.host_ptr(var)});', f'c.u32({var}_g);']
 
     def h2g_post(self, ctx, var):
-        if self.mode == 'own':
+        if self.mode in ('own', 'keep'):
             return [f'xbsdk::kv_free_host({self.host_ptr(var)});']
         if self.mode == 'inout':
             return [f'xbsdk::kv_assign_host({self.ptr_expr(var)}, {var}_g);', f'xbsdk::kv_free_guest({var}_g);']

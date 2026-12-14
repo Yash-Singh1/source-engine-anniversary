@@ -184,8 +184,9 @@ type KeyValues* kv mode=in
 vgui::IVGui::PostMessage #1 kv mode=own
 IVEngineClient::ServerCmdKeyValues #0 kv mode=own
 IVEngineServer::ClientCommandKeyValues #1 kv mode=own
-IMaterialSystem::CreateMaterial #1 kv mode=own
-IMaterialSystem::FindProceduralMaterial #2 kv mode=own
+# A material keeps its KeyValues until it is destroyed; the Shader Editor edits them afterwards.
+IMaterialSystem::CreateMaterial #1 kv mode=keep
+IMaterialSystem::FindProceduralMaterial #2 kv mode=keep
 IMaterialSystem::GetRecommendedConfigurationInfo #1 kv mode=inout
 vgui::IPanel::RequestInfo #1 kv mode=inout
 vgui::IClientPanel::RequestInfo #0 kv mode=inout

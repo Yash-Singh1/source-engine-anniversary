@@ -1283,7 +1283,6 @@ static uint32_t g2h_IMaterialSystem_0_70(x86b_thread *t, void *) {
     ::KeyValues *p1 = xbsdk::kv_to_host(p1_g);
     XB_TRY
         xb::ret_u32(t, xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>((static_cast<::IMaterialSystem *>(self)->CreateMaterial((const char *)p0, p1)))), IF_IMaterial));
-        xbsdk::kv_free_guest(p1_g);
     XB_CATCH(t, "IMaterialSystem::CreateMaterial")
     return 8;
 }
@@ -1686,7 +1685,6 @@ static uint32_t g2h_IMaterialSystem_0_110(x86b_thread *t, void *) {
     ::KeyValues *p2 = xbsdk::kv_to_host(p2_g);
     XB_TRY
         xb::ret_u32(t, xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>((static_cast<::IMaterialSystem *>(self)->FindProceduralMaterial((const char *)p0, (const char *)p1, p2)))), IF_IMaterial));
-        xbsdk::kv_free_guest(p2_g);
     XB_CATCH(t, "IMaterialSystem::FindProceduralMaterial")
     return 12;
 }
@@ -3249,7 +3247,6 @@ static uint32_t g2h_IMaterialSystemStub_0_70(x86b_thread *t, void *) {
     ::KeyValues *p1 = xbsdk::kv_to_host(p1_g);
     XB_TRY
         xb::ret_u32(t, xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>((static_cast<::IMaterialSystem *>(self)->CreateMaterial((const char *)p0, p1)))), IF_IMaterial));
-        xbsdk::kv_free_guest(p1_g);
     XB_CATCH(t, "IMaterialSystemStub::CreateMaterial")
     return 8;
 }
@@ -3652,7 +3649,6 @@ static uint32_t g2h_IMaterialSystemStub_0_110(x86b_thread *t, void *) {
     ::KeyValues *p2 = xbsdk::kv_to_host(p2_g);
     XB_TRY
         xb::ret_u32(t, xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>((static_cast<::IMaterialSystem *>(self)->FindProceduralMaterial((const char *)p0, (const char *)p1, p2)))), IF_IMaterial));
-        xbsdk::kv_free_guest(p2_g);
     XB_CATCH(t, "IMaterialSystemStub::FindProceduralMaterial")
     return 12;
 }
