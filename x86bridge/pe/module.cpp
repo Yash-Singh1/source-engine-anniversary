@@ -5,9 +5,12 @@
 
 #include <chrono>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <map>
 #include <string>
+#include <unistd.h>
 #include <vector>
 
 namespace pe {
@@ -220,9 +223,46 @@ double elapsed() { return std::chrono::duration<double>(std::chrono::steady_cloc
 
 } // namespace pe
 
+namespace {
+
+// A new prefix is a copy of the template made at build time (wine/prefix.cpp): wineboot
+// cannot run in an embedded process. Copied under a temporary name, then renamed, so a
+// prefix is never half made.
+bool makePrefix() {
+    namespace fs = std::filesystem;
+    const char *prefix = getenv("WINEPREFIX");
+    const char *directory = x86bwine_directory();
+    std::error_code ec;
+    if (!prefix || !*prefix || !directory || fs::exists(prefix, ec)) return true;
+    const fs::path source = fs::path(directory) / "prefix";
+    if (!fs::exists(source / "system.reg", ec)) return true; // building the template
+    const fs::path target(prefix);
+    const fs::path temporary = target.parent_path() / (target.filename().string() + ".new-" + std::to_string(getpid()));
+    fs::create_directories(target.parent_path(), ec);
+    fs::copy(source, temporary, fs::copy_options::recursive | fs::copy_options::copy_symlinks, ec);
+    if (!ec) fs::rename(temporary, target, ec);
+    if (ec) {
+        fs::remove_all(temporary, ec);
+        return fs::exists(target / "system.reg", ec); // another process made it meanwhile
+    }
+    return true;
+}
+
+} // namespace
+
 using namespace pe;
 
 extern "C" {
+
+void x86bp_shutdown(void) {
+    if (!api.heap) return;
+    const int threads = x86bwine_shutdown();
+    if (logHook && threads >= 0) {
+        char line[128];
+        snprintf(line, sizeof(line), "x86bridge: guest process detach done (%d guest threads ended first)", threads);
+        logHook(line);
+    }
+}
 
 int x86bp_init(const x86bp_config *config) {
     if (api.heap) {
@@ -236,7 +276,13 @@ int x86bp_init(const x86bp_config *config) {
     logHook = config->log;
     std::vector<char *> argv{const_cast<char *>(config->main_image)};
     for (unsigned i = 0; i < config->argument_count; ++i) argv.push_back(const_cast<char *>(config->arguments[i]));
-    if (x86bwine_start(int(argv.size()), argv.data()) != 0) {
+    if (!makePrefix()) {
+        fail(std::string("cannot make the Wine prefix ") + getenv("WINEPREFIX"));
+        return -1;
+    }
+    std::error_code ec;
+    const auto image = config->process_image ? std::filesystem::absolute(config->process_image, ec).string() : std::string();
+    if (x86bwine_start(int(argv.size()), argv.data(), image.empty() ? nullptr : image.c_str()) != 0) {
         fail("cannot start Wine");
         return -1;
     }

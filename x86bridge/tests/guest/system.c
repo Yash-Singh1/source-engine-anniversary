@@ -1,6 +1,8 @@
 /* system.dll: Win32 services a mod uses, called from wine_tests.cpp. */
 #include <winsock2.h>
+#include <ws2tcpip.h>
 #include <windows.h>
+#include <mmsystem.h>
 
 __declspec(dllexport) DWORD tick(void)
 {
@@ -67,6 +69,122 @@ __declspec(dllexport) int udp_loopback(void)
     if (s != INVALID_SOCKET) closesocket(s);
     WSACleanup();
     return result;
+}
+
+/* A TCP connection to itself on the loopback interface, and getaddrinfo as fmod uses it:
+ * 1, or a negative step. */
+__declspec(dllexport) int tcp_loopback(void)
+{
+    struct sockaddr_in address = { AF_INET };
+    struct addrinfo hints = { 0 }, *info = NULL;
+    int length = sizeof(address), result = 1;
+    SOCKET listener, client = INVALID_SOCKET, server = INVALID_SOCKET;
+    char buffer[8];
+    WSADATA data;
+
+    if (WSAStartup(MAKEWORD(2, 2), &data)) return -1;
+    hints.ai_family = AF_INET;
+    hints.ai_socktype = SOCK_STREAM;
+    if (getaddrinfo("localhost", "80", &hints, &info) || !info) result = -2;
+    else freeaddrinfo(info);
+    if ((listener = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP)) == INVALID_SOCKET) result = -3;
+    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    if (result > 0 && (bind(listener, (struct sockaddr *)&address, sizeof(address)) || listen(listener, 1)))
+        result = -4;
+    if (result > 0 && getsockname(listener, (struct sockaddr *)&address, &length)) result = -5;
+    if (result > 0 && ((client = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP)) == INVALID_SOCKET ||
+                       connect(client, (struct sockaddr *)&address, length)))
+        result = -6;
+    if (result > 0 && (server = accept(listener, NULL, NULL)) == INVALID_SOCKET) result = -7;
+    if (result > 0 && send(client, "pong", 4, 0) != 4) result = -8;
+    if (result > 0 && (recv(server, buffer, sizeof(buffer), 0) != 4 || memcmp(buffer, "pong", 4))) result = -9;
+    if (server != INVALID_SOCKET) closesocket(server);
+    if (client != INVALID_SOCKET) closesocket(client);
+    if (listener != INVALID_SOCKET) closesocket(listener);
+    WSACleanup();
+    return result;
+}
+
+/* GetModuleFileNameA(NULL) into buffer: its length. */
+__declspec(dllexport) DWORD module_name(char *buffer, DWORD size)
+{
+    return GetModuleFileNameA(NULL, buffer, size);
+}
+
+/* The process's window station into buffer; 1 if the desktop window exists and no window
+ * of the engine's class does (the engine's window is the host's), else a negative step. */
+__declspec(dllexport) int window_station(char *buffer, DWORD size)
+{
+    if (!GetUserObjectInformationA(GetProcessWindowStation(), UOI_NAME, buffer, size, NULL)) return -1;
+    if (!GetDesktopWindow()) return -2;
+    if (FindWindowA("Valve001", NULL)) return -3;
+    return 1;
+}
+
+/* A TrueType face through FreeType: the face's height in pixels, or a negative step. */
+__declspec(dllexport) int font_height(void)
+{
+    HDC dc = CreateCompatibleDC(NULL);
+    HFONT font = CreateFontA(-20, 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, "Tahoma");
+    char face[64] = "";
+    TEXTMETRICA metrics;
+    int result;
+
+    if (!dc || !font) return -1;
+    SelectObject(dc, font);
+    if (!GetTextFaceA(dc, sizeof(face), face) || lstrcmpiA(face, "Tahoma")) result = -2;
+    else if (!GetTextMetricsA(dc, &metrics) || !(metrics.tmPitchAndFamily & TMPF_TRUETYPE)) result = -3;
+    else result = metrics.tmHeight;
+    DeleteObject(font);
+    DeleteDC(dc);
+    return result;
+}
+
+/* The wave output devices winmm finds through MMDevAPI (a COM class from the prefix). */
+__declspec(dllexport) UINT wave_devices(void)
+{
+    return waveOutGetNumDevs();
+}
+
+/* Guest threads that never end by themselves, for x86bp_shutdown: one blocked in a wait,
+ * one sleeping in a loop. spins counts the loop; spins_at_detach is its value when this
+ * DLL's process detach ran. */
+__declspec(dllexport) volatile LONG spins;
+__declspec(dllexport) volatile LONG spins_at_detach = -1;
+
+static DWORD WINAPI blocked(void *event)
+{
+    WaitForSingleObject(event, INFINITE);
+    return 0;
+}
+
+static DWORD WINAPI spinning(void *arg)
+{
+    for (;;)
+    {
+        InterlockedIncrement(&spins);
+        Sleep(1);
+    }
+    return 0;
+}
+
+__declspec(dllexport) int start_workers(void)
+{
+    HANDLE event = CreateEventA(NULL, TRUE, FALSE, NULL), a, b;
+
+    if (!event || !(a = CreateThread(NULL, 0, blocked, event, 0, NULL)) ||
+        !(b = CreateThread(NULL, 0, spinning, NULL, 0, NULL)))
+        return 0;
+    CloseHandle(a);
+    CloseHandle(b);
+    while (spins < 10) Sleep(1);
+    return 1;
+}
+
+BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, void *reserved)
+{
+    if (reason == DLL_PROCESS_DETACH && reserved) spins_at_detach = spins;  /* process exit */
+    return TRUE;
 }
 
 /* QueryPerformanceCounter, a system call, in a loop: the last value. */

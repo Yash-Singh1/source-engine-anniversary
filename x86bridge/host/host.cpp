@@ -2,6 +2,7 @@
 #include "x86bridge_host.h"
 #include "guestwindow.h"
 #include "x86bridge_pe.h"
+#include "x86bwine.h"
 
 #include <crt_externs.h>
 #include <dlfcn.h>
@@ -104,14 +105,14 @@ std::vector<std::string> engineArguments() {
     return words;
 }
 
-// This library's directory, which also holds x86bhost.exe and libx86bridge_abi.dylib.
+// This library's directory, which also holds libx86bridge_abi.dylib and x86bwine/.
 fs::path libraryDirectory() {
     Dl_info self{};
     if (!dladdr(reinterpret_cast<void *>(&libraryDirectory), &self) || !self.dli_fname) return {};
     return fs::path(self.dli_fname).parent_path();
 }
 
-// The Wine prefix: WINEPREFIX, or the bridge's own. Wine makes it on first use.
+// The Wine prefix: WINEPREFIX, or the bridge's own, made from x86bwine/prefix on first use.
 fs::path winePrefix() {
     if (const char *prefix = getenv("WINEPREFIX"); prefix && *prefix) return prefix;
     const char *home = getenv("HOME");
@@ -171,7 +172,14 @@ bool start(const fs::path &dll) {
     if (x86b_set_crash_log_for(bin.parent_path().filename().string().c_str()) != 0)
         logLine("no crash log folder: fault reports go to stderr only");
     const auto root = fs::current_path(ec);
-    const auto image = (libraryDirectory() / "x86bhost.exe").string();
+    const char *wineDirectory = x86bwine_directory();
+    if (!wineDirectory) {
+        logLine("cannot find libx86bwine's directory");
+        return false;
+    }
+    const auto image = (fs::path(wineDirectory) / "x86bhost.exe").string();
+    // The mod sees the game's Windows executable as its process image, as on Windows.
+    const auto processImage = ((ec ? bin.parent_path().parent_path() : root) / "hl2.exe").string();
     const auto stubs = (winePrefix() / "x86bridge").string();
     const auto words = engineArguments();
     std::vector<const char *> arguments;
@@ -179,6 +187,7 @@ bool start(const fs::path &dll) {
     const std::string binString = bin.string(), cwdString = (ec ? bin.parent_path() : root).string();
     x86bp_config config{};
     config.main_image = image.c_str();
+    config.process_image = processImage.c_str();
     config.arguments = arguments.data();
     config.argument_count = unsigned(arguments.size());
     config.bin_directory = binString.c_str();
@@ -197,6 +206,8 @@ bool start(const fs::path &dll) {
     }
     GuestWindow_SetArena(arena);
     started = true;
+    // As ExitProcess would: the guest's own threads end before its DLLs' process detach.
+    atexit([] { x86bp_shutdown(); });
     logf("guest window at %p, bridge arena 0x%08x-0x%08zx", static_cast<void *>(x86b_base()), arena,
          arena + GuestWindow_ArenaSize());
     attachAdapters();

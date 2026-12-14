@@ -1,0 +1,14 @@
+; The prefix template (pe/prefix.cpp): what wineboot's DefaultInstall writes for an i386
+; process, from wine.inf's own sections. WineFakeDlls registers the COM classes of every
+; shipped DLL (MMDevAPI for winmm and fmod); prefix.cpp then swaps the DLL copies for Wine's
+; placeholders, which load the builtins.
+[Version]
+Signature="$CHICAGO$"
+
+[X86bridgePrefix]
+RegisterDlls=RegisterDllsSection
+WineFakeDlls=X86bridgeDlls
+AddReg=Classes,ContentIndex,ControlClass,CurrentVersion,Debugger,DirectX,Fonts,LicenseInformation,MCI,Misc,OLE,Printing,SessionMgr,ThemeManager,VCRuntime.ntx86,VersionInfo
+
+[X86bridgeDlls]
+11,,*

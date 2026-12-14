@@ -33,7 +33,7 @@ file(WRITE "${guest}/fixture.def" "LIBRARY fixture.dll\nEXPORTS\n    raise_probe
   "    forward_name=fixture_dep.add42\n    forward_ordinal=fixture_dep.#7\n")
 add_custom_command(
   OUTPUT "${guest}/system.dll"
-  COMMAND "${X86B_MINGW_CC}" -O2 -shared -o system.dll "${guest_src}/system.c" -lws2_32
+  COMMAND "${X86B_MINGW_CC}" -O2 -shared -o system.dll "${guest_src}/system.c" -lws2_32 -lwinmm -lgdi32
   DEPENDS "${guest_src}/system.c"
   WORKING_DIRECTORY "${guest}"
   VERBATIM)
@@ -54,14 +54,20 @@ add_custom_target(x86b_guest_dlls DEPENDS "${guest}/system.dll" "${guest}/fixtur
 add_executable(x86b_wine_tests wine_tests.cpp)
 target_compile_options(x86b_wine_tests PRIVATE -Wall -Wextra)
 target_link_libraries(x86b_wine_tests PRIVATE x86bridge_pe)
-add_dependencies(x86b_wine_tests x86b_guest_dlls)
+add_dependencies(x86b_wine_tests x86b_guest_dlls x86b_wine_prefix)
 
 add_test(NAME x86bridge-core COMMAND x86b_core_tests "${guest_blob}" core)
 add_test(NAME x86bridge-null-fault COMMAND x86b_core_tests "${guest_blob}" fault)
 add_test(NAME x86bridge-round-trip COMMAND x86b_core_tests "${guest_blob}" bench)
 add_test(NAME x86bridge-wine COMMAND x86b_wine_tests "${X86B_HOST_EXE}" "${guest}" run)
 add_test(NAME x86bridge-system-call COMMAND x86b_wine_tests "${X86B_HOST_EXE}" "${guest}" bench)
+add_test(NAME x86bridge-exit COMMAND x86b_wine_tests "${X86B_HOST_EXE}" "${guest}" exit)
 
-set_tests_properties(x86bridge-core x86bridge-null-fault x86bridge-round-trip x86bridge-wine
-  x86bridge-system-call PROPERTIES TIMEOUT 60
-  ENVIRONMENT "${X86B_TEST_ENV}")
+# Every run starts from a new prefix, made from the template as a player's first run does.
+add_test(NAME x86bridge-new-prefix COMMAND "${CMAKE_COMMAND}" -E rm -rf "${CMAKE_BINARY_DIR}/wineprefix")
+set_tests_properties(x86bridge-new-prefix PROPERTIES FIXTURES_SETUP wineprefix)
+set_tests_properties(x86bridge-wine x86bridge-system-call x86bridge-exit PROPERTIES TIMEOUT 60
+  ENVIRONMENT "${X86B_TEST_ENV}" FIXTURES_REQUIRED wineprefix)
+# The core tests start Wine without x86bp_init, which copies the template: a prefix of their own.
+set_tests_properties(x86bridge-core x86bridge-null-fault x86bridge-round-trip PROPERTIES TIMEOUT 60
+  ENVIRONMENT "WINEPREFIX=${CMAKE_BINARY_DIR}/wineprefix-core")

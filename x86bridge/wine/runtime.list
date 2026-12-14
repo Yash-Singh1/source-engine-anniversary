@@ -1,0 +1,44 @@
+# i386 DLLs shipped with the bridge: these and their imports (runtime.py). The mods'
+# imports (RTB:R and EZ2 client/server, fmod, discord-rpc), what Wine loads at run time
+# without importing it, and the COM servers and drivers behind the mods' audio.
+ntdll.dll
+kernel32.dll
+kernelbase.dll
+user32.dll
+gdi32.dll
+advapi32.dll
+shell32.dll
+rpcrt4.dll
+ws2_32.dll
+winmm.dll
+msacm32.dll
+ole32.dll
+oleaut32.dll
+# loaded by name
+imm32.dll
+uxtheme.dll
+mswsock.dll
+iphlpapi.dll
+dnsapi.dll
+cryptbase.dll
+bcrypt.dll
+rsaenh.dll
+cryptsp.dll
+# the registrar that registers COM classes in the prefix template (pe/prefix.cpp)
+atl100.dll
+# audio: winmm and fmod reach the device through MMDevAPI; DirectSound for fmod's dsound output
+mmdevapi.dll
+winecoreaudio.drv
+dsound.dll
+msacm32.drv
+imaadp32.acm
+msadp32.acm
+msg711.acm
+msgsm32.acm
+l3codeca.acm
+# the prefix template's DLL registration (setupapi) and the mods' runtimes
+setupapi.dll
+msvcrt.dll
+ucrtbase.dll
+msvcp140.dll
+vcruntime140.dll

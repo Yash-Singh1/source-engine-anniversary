@@ -12,6 +12,9 @@ typedef struct {
     const char *main_image;
     const char *const *arguments;
     unsigned argument_count;
+    // Optional: the host path the process reports as its main image (GetModuleFileName(NULL),
+    // the command line's first word) instead of main_image. The file need not exist.
+    const char *process_image;
     // Optional: where the guest looks for the DLLs it loads by name, after the
     // directory of the module that loads them (a host path).
     const char *bin_directory;
@@ -23,8 +26,12 @@ typedef struct {
     void (*log)(const char *);
 } x86bp_config;
 
-// Once, after x86b_init: starts Wine. Strings are copied.
+// Once, after x86b_init: starts Wine. Strings are copied. A Wine prefix (WINEPREFIX) that
+// does not exist yet is made from the template beside libx86bwine.dylib first.
 int x86bp_init(const x86bp_config *config);
+// The guest's ExitProcess without ending the host: ends the threads the guest created and
+// runs every DLL's process detach. Once, before the host exits; later calls do nothing.
+void x86bp_shutdown(void);
 x86b_gptr x86bp_load(const char *path);
 int x86bp_free(x86b_gptr module);
 // A NULL name and nonzero ordinal request an ordinal export.

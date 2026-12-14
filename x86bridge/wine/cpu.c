@@ -19,10 +19,14 @@
  * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
  */
 
+#include <dlfcn.h>
+#include <errno.h>
+#include <pthread.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include "ntstatus.h"
 #define WIN32_NO_STATUS
@@ -48,6 +52,18 @@ static x86b_gptr syscall_gate, unix_call_gate, ready_gate, shutdown_thread;
 
 /* threads NtCreateThreadEx started, which run in the guest until they end */
 static __thread BOOL guest_thread;
+struct guest_thread
+{
+    struct guest_thread *next;
+    x86b_thread *thread;
+    DWORD id;
+};
+static struct guest_thread *guest_threads;
+static pthread_mutex_t guest_threads_mutex = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t guest_threads_cond = PTHREAD_COND_INITIALIZER;
+/* the guest's DLLs got their process detach (ExitProcess, or x86bwine_shutdown), from this thread */
+static BOOL process_detached;
+static x86b_thread *detaching_thread;
 /* host threads that joined Wine on their first guest call */
 static __thread BOOL attached_thread;
 
@@ -166,6 +182,10 @@ static uint32_t syscall_gate_fn( x86b_thread *thread, void *user )
     NTSTATUS status;
 
     flush_context( thread, *(ULONG *)host( esp ), esp + 4 );
+    /* A guest thread stop_guest_threads ended, at a call that need not reach the server
+     * (a non-alertable Sleep): this request fails and ends the thread. */
+    if (__builtin_expect( process_detached, 0 ) && guest_thread && thread != detaching_thread)
+        NtTerminateThread( NtCurrentThread(), 0 );
     status = Wow64SystemServiceEx( num, host( esp + 8 ));
     load_context( thread );
     x86b_set_reg( thread, X86B_EAX, status );
@@ -442,8 +462,15 @@ static void system_thread( x86b_thread *thread, int attach )
     if (!attach)
     {
         x86b_call_desc call = { X86B_STDCALL, X86B_RET_NONE };
+        struct guest_thread **entry, *gone;
 
-        if (!attached_thread) return;
+        pthread_mutex_lock( &guest_threads_mutex );
+        for (entry = &guest_threads; *entry && (*entry)->thread != thread; entry = &(*entry)->next) ;
+        if ((gone = *entry)) *entry = gone->next;
+        pthread_cond_broadcast( &guest_threads_cond );
+        pthread_mutex_unlock( &guest_threads_mutex );
+        free( gone );
+        if (!attached_thread || process_detached) return;
         /* DLL_THREAD_DETACH */
         x86b_call( shutdown_thread, &call );
         __wine_embed_detach_thread();
@@ -472,18 +499,97 @@ static const x86b_system wine_system =
 /* Threads the guest creates */
 static void thread_start(void)
 {
+    struct guest_thread *entry = malloc( sizeof(*entry) );
+
     guest_thread = TRUE;
-    x86b_current_thread();
+    entry->thread = x86b_current_thread();
+    entry->id = HandleToULong( NtCurrentTeb()->ClientId.UniqueThread );
+    pthread_mutex_lock( &guest_threads_mutex );
+    entry->next = guest_threads;
+    guest_threads = entry;
+    pthread_mutex_unlock( &guest_threads_mutex );
     Wow64LdrpInitialize( NULL );
 }
 
-static const struct wine_embed_ops embed_ops = { thread_start };
+static struct wine_embed_ops embed_ops = { thread_start };
 
-DECLSPEC_EXPORT int x86bwine_start( int argc, char *argv[] )
+/* End the threads the guest created, as ExitProcess does before the DLLs' process detach.
+ * The server ends a waiting thread at once and a running one at its next system call (one
+ * that runs no system call is left running). The host's threads keep running. */
+static void stop_guest_threads(void)
+{
+    x86b_thread *self = x86b_current_thread();
+    struct timespec deadline;
+    struct guest_thread *entry;
+    unsigned int count = 0, left;
+    DWORD ids[256];
+
+    pthread_mutex_lock( &guest_threads_mutex );
+    for (entry = guest_threads; entry && count < ARRAY_SIZE(ids); entry = entry->next)
+        if (entry->thread != self) ids[count++] = entry->id;
+    pthread_mutex_unlock( &guest_threads_mutex );
+
+    for (unsigned int i = 0; i < count; i++)
+    {
+        OBJECT_ATTRIBUTES attr = { sizeof(attr) };
+        CLIENT_ID cid = { 0, ULongToHandle( ids[i] ) };
+        HANDLE handle;
+
+        if (NtOpenThread( &handle, THREAD_TERMINATE, &attr, &cid )) continue;
+        NtTerminateThread( handle, 0 );
+        NtClose( handle );
+    }
+
+    clock_gettime( CLOCK_REALTIME, &deadline );
+    deadline.tv_sec += 3;
+    pthread_mutex_lock( &guest_threads_mutex );
+    for (;;)
+    {
+        left = 0;
+        for (entry = guest_threads; entry; entry = entry->next) if (entry->thread != self) left++;
+        if (!left || pthread_cond_timedwait( &guest_threads_cond, &guest_threads_mutex, &deadline ) == ETIMEDOUT)
+            break;
+    }
+    pthread_mutex_unlock( &guest_threads_mutex );
+    if (left) fprintf( stderr, "x86bwine: %u of %u guest threads still running at process detach\n", left, count );
+}
+
+/* NtTerminateProcess( 0, status ): the start of ExitProcess */
+DECLSPEC_EXPORT void WINAPI BTCpuProcessTerm( HANDLE handle, BOOL after, ULONG status )
+{
+    if (handle || after) return;
+    detaching_thread = x86b_current_thread();
+    process_detached = TRUE;
+    stop_guest_threads();
+}
+
+DECLSPEC_EXPORT int x86bwine_shutdown(void)
+{
+    x86b_call_desc call = { X86B_STDCALL, X86B_RET_NONE };
+    x86b_gptr shutdown_process;
+    unsigned int count = 0;
+    struct guest_thread *entry;
+
+    if (process_detached) return 0;
+    detaching_thread = x86b_current_thread();
+    process_detached = TRUE;
+    pthread_mutex_lock( &guest_threads_mutex );
+    for (entry = guest_threads; entry; entry = entry->next) count++;
+    pthread_mutex_unlock( &guest_threads_mutex );
+    stop_guest_threads();
+    shutdown_process = guest( RtlFindExportedRoutineByName(
+        (HMODULE)(ULONG_PTR)LdrSystemDllInitBlock.ntdll_handle, "LdrShutdownProcess" ));
+    if (!shutdown_process) return -1;
+    x86b_call( shutdown_process, &call );
+    return count;
+}
+
+DECLSPEC_EXPORT int x86bwine_start( int argc, char *argv[], const char *image_name )
 {
     NTSTATUS status;
     HMODULE ntdll;
 
+    embed_ops.image_name = image_name ? strdup( image_name ) : NULL;
     if ((status = __wine_embed_init( x86b_base(), &embed_ops, argc, argv )))
     {
         fprintf( stderr, "x86bwine: cannot start Wine: %08x\n", (int)status );
@@ -508,4 +614,20 @@ DECLSPEC_EXPORT int x86bwine_start( int argc, char *argv[] )
 DECLSPEC_EXPORT x86b_gptr x86bwine_ntdll(void)
 {
     return guest( (void *)(ULONG_PTR)LdrSystemDllInitBlock.ntdll_handle );
+}
+
+DECLSPEC_EXPORT const char *x86bwine_directory(void)
+{
+    static char *directory;
+    Dl_info info;
+    char *path, *slash;
+
+    if (directory || !dladdr( (void *)x86bwine_directory, &info ) || !info.dli_fname) return directory;
+    if ((path = realpath( info.dli_fname, NULL )) && (slash = strrchr( path, '/' )))
+    {
+        *slash = 0;
+        directory = path;
+    }
+    else free( path );
+    return directory;
 }

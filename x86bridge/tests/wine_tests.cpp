@@ -63,10 +63,23 @@ void testSystem(const std::string &directory) {
     require(call(x86bp_proc(dll, "threads", 0), {10}).u32 == 2 * (10 + 11 + 12 + 13),
             "CreateThread, WaitForMultipleObjects and thread exit codes");
     require(int32_t(call(x86bp_proc(dll, "udp_loopback", 0), {}).u32) == 1, "WSAStartup and a UDP socket");
+    require(int32_t(call(x86bp_proc(dll, "tcp_loopback", 0), {}).u32) == 1, "getaddrinfo and a TCP connection");
+
+    const auto text = x86bp_heap_alloc(260, 1);
+    const auto length = call(x86bp_proc(dll, "module_name", 0), {text, 260}).u32;
+    const std::string image(static_cast<const char *>(x86b_host(text)), length);
+    require(image.size() > 9 && image.compare(0, 2, "Z:") == 0 && image.compare(image.size() - 8, 8, "\\hl2.exe") == 0,
+            ("GetModuleFileName(NULL) is the process image the host chose, not " + image).c_str());
+    require(int32_t(call(x86bp_proc(dll, "window_station", 0), {text, 260}).u32) == 1 &&
+            strcmp(static_cast<const char *>(x86b_host(text)), "__wineservice_winstation") == 0,
+            "the service window station: a desktop window and no engine window");
+    x86bp_heap_free(text);
+    require(int32_t(call(x86bp_proc(dll, "font_height", 0), {}).u32) >= 18, "a TrueType font through FreeType");
+    require(call(x86bp_proc(dll, "wave_devices", 0), {}).u32 > 0, "wave output devices through MMDevAPI");
     require(x86bp_free(dll), "unload system.dll");
     // user32's start-up runs win32u's (GDI and fonts) through the WoW64 thunks.
     require(x86bp_load("user32.dll") != 0, "load user32.dll");
-    puts("GetTickCount, files, guest threads, Winsock and user32 passed");
+    puts("GetTickCount, files, guest threads, Winsock, user32, GDI fonts and winmm passed");
 }
 
 void testFixture(const std::string &directory) {
@@ -159,6 +172,23 @@ void testBuiltin() {
     puts("Generated DLLs: tier0, vstdlib, steam_api and host exports passed");
 }
 
+// ExitProcess's order: the guest's own threads end, then every DLL's process detach.
+void testExit(const std::string &directory) {
+    const auto dll = x86bp_load((directory + "/system.dll").c_str());
+    require(dll != 0, "load system.dll");
+    require(call(x86bp_proc(dll, "start_workers", 0), {}).u32 == 1, "guest worker threads");
+    auto *spins = static_cast<volatile int32_t *>(x86b_host(x86bp_proc(dll, "spins", 0)));
+    auto *spinsAtDetach = static_cast<volatile int32_t *>(x86b_host(x86bp_proc(dll, "spins_at_detach", 0)));
+    x86bp_shutdown();
+    require(*spinsAtDetach >= 10, "process detach ran");
+    const int32_t after = *spins;
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    require(after == *spinsAtDetach && *spins == after,
+            ("the guest's threads ended before process detach: " + std::to_string(*spinsAtDetach) + " spins at detach, "
+             + std::to_string(after) + " after, " + std::to_string(*spins) + " 100 ms later").c_str());
+    puts("guest threads ended, then process detach");
+}
+
 // The cost of a guest system call (QueryPerformanceCounter, looped in the guest).
 void benchmark(const std::string &directory) {
     const auto dll = x86bp_load((directory + "/system.dll").c_str());
@@ -180,12 +210,18 @@ int main(int argc, char **argv) {
     require(x86b_init() == 0, "cannot initialize core");
     x86bp_config config{};
     config.main_image = argv[1];
+    const std::string processImage = std::string(argv[2]) + "/hl2.exe";
+    config.process_image = processImage.c_str();
     config.bin_directory = argv[2];
     config.stub_directory = stubs.c_str();
     require(x86bp_init(&config) == 0, "cannot start Wine");
     const std::string directory = argv[2], mode = argv[3];
     if (mode == "bench") {
         benchmark(directory);
+        return 0;
+    }
+    if (mode == "exit") {
+        testExit(directory);
         return 0;
     }
     testSystem(directory);

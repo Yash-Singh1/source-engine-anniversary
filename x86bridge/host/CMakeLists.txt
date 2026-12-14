@@ -16,10 +16,13 @@ target_link_libraries(x86bridge_host PRIVATE x86bridge_window x86bridge_pe x86br
 # window's GuestWindow_*/GuestHeap_*) for the adapters; FEX and fmt stay private.
 target_link_options(x86bridge_host PRIVATE "LINKER:-exported_symbol,_x86b*" "LINKER:-exported_symbol,_GuestWindow_*"
                     "LINKER:-exported_symbol,_GuestHeap_*" "LINKER:-exported_symbol,_g_pGuestWindowBase")
+# libx86bwine.dylib and Wine's runtime are in x86bwine/ beside it, in the build as when shipped.
 set_target_properties(x86bridge_host PROPERTIES
   OUTPUT_NAME x86bridge_host
   LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
-  INSTALL_NAME_DIR "@rpath")
+  INSTALL_NAME_DIR "@rpath"
+  BUILD_WITH_INSTALL_RPATH ON
+  INSTALL_RPATH "@loader_path/x86bwine")
 
 # libsteam_api.dylib for test stages (steam_offline.cpp): offline, never reaches the Steam
 # client. stage_native.py copies it into every stage.
