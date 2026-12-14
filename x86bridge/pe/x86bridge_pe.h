@@ -24,6 +24,9 @@ typedef struct {
     // created if missing). Without it the guest gets no tier0, vstdlib or steam_api.
     const char *stub_directory;
     void (*log)(const char *);
+    // Shows the guest's message boxes: UTF-8 text and caption, the MB_* style; returns the
+    // ID* of the button chosen. Without it a box waits for a click on a window nobody sees.
+    int (*message_box)(const char *text, const char *caption, unsigned style);
 } x86bp_config;
 
 // Once, after x86b_init: starts Wine. Strings are copied. A Wine prefix (WINEPREFIX) that

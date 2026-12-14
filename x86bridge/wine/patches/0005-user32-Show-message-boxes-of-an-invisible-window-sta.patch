@@ -1,0 +1,180 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Yash Singh <saiansh2525@gmail.com>
+Date: Mon, 14 Dec 2026 11:19:46 -0600
+Subject: [PATCH 5/5] user32: Show message boxes of an invisible window station
+ as hard errors.
+
+Nobody sees a dialog on an invisible window station, such as a service's or
+an embedded process's, so MessageBox there waited forever. As on Windows for
+MB_SERVICE_NOTIFICATION, such a box is raised as a STATUS_SERVICE_NOTIFICATION
+hard error (text, caption, style, timeout), and falls back to the dialog if
+NtRaiseHardError fails. The WoW64 thunk converts its string parameters, and
+an embedded process's host handles it (wine_embed_ops.hard_error).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ dlls/ntdll/unix/system.c |  2 ++
+ dlls/user32/msgbox.c     | 52 ++++++++++++++++++++++++++++++++++++++++
+ dlls/wow64/system.c      | 15 +++++++++---
+ include/wine/embed.h     |  4 ++++
+ include/winternl.h       |  6 ++++-
+ 5 files changed, 75 insertions(+), 4 deletions(-)
+
+diff --git a/dlls/ntdll/unix/system.c b/dlls/ntdll/unix/system.c
+index a6854ece..1ebb5ffb 100644
+--- a/dlls/ntdll/unix/system.c
++++ b/dlls/ntdll/unix/system.c
+@@ -4857,6 +4857,8 @@ NTSTATUS WINAPI NtRaiseHardError( NTSTATUS status, ULONG count,
+                                   ULONG params_mask, void **params,
+                                   HARDERROR_RESPONSE_OPTION option, HARDERROR_RESPONSE *response )
+ {
++    if (embed_ops && embed_ops->hard_error)
++        return embed_ops->hard_error( status, count, params_mask, params, option, response );
+     FIXME( "%#08x %u %#x %p %u %p: stub\n", status, count, params_mask, params, option, response );
+     return STATUS_NOT_IMPLEMENTED;
+ }
+diff --git a/dlls/user32/msgbox.c b/dlls/user32/msgbox.c
+index 009f3858..ea5eab6b 100644
+--- a/dlls/user32/msgbox.c
++++ b/dlls/user32/msgbox.c
+@@ -22,6 +22,7 @@
+ #include <stdarg.h>
+ #include <string.h>
+ 
++#include "ntstatus.h"
+ #include "windef.h"
+ #include "winbase.h"
+ #include "wingdi.h"
+@@ -512,6 +513,55 @@ INT WINAPI MessageBoxIndirectA( LPMSGBOXPARAMSA msgbox )
+     return ret;
+ }
+ 
++/* The text or caption of a box, which may be a string resource, as a counted string. */
++static void msgbox_string( UNICODE_STRING *str, HINSTANCE instance, const WCHAR *text, BOOL caption )
++{
++    const WCHAR *ptr = text;
++    UINT len;
++
++    if (IS_INTRESOURCE(text))
++    {
++        len = LoadStringW( instance, LOWORD(text), (WCHAR *)&ptr, 0 );
++        if (!len && caption) len = LoadStringW( user32_module, IDS_ERROR, (WCHAR *)&ptr, 0 );
++        if (!len) ptr = NULL;
++    }
++    else len = lstrlenW( text );
++    str->Buffer = (WCHAR *)ptr;
++    str->Length = str->MaximumLength = len * sizeof(WCHAR);
++}
++
++/* Nobody sees a dialog on an invisible window station, such as a service's. A box there, or
++ * one with MB_SERVICE_NOTIFICATION, reaches the user as a hard error, as on Windows. */
++static BOOL msgbox_hard_error( const MSGBOXPARAMSW *msgbox, int *ret )
++{
++    static const int ids[] =
++    {
++        [ResponseAbort] = IDABORT, [ResponseCancel] = IDCANCEL, [ResponseIgnore] = IDIGNORE,
++        [ResponseNo] = IDNO, [ResponseOk] = IDOK, [ResponseRetry] = IDRETRY, [ResponseYes] = IDYES,
++        [ResponseTryAgain] = IDTRYAGAIN, [ResponseContinue] = IDCONTINUE,
++    };
++    HARDERROR_RESPONSE response;
++    UNICODE_STRING text, caption;
++    USEROBJECTFLAGS flags;
++    ULONG_PTR params[4];
++
++    if (!(msgbox->dwStyle & MB_SERVICE_NOTIFICATION) &&
++        (!NtUserGetObjectInformation( NtUserGetProcessWindowStation(), UOI_FLAGS, &flags, sizeof(flags), NULL ) ||
++         (flags.dwFlags & WSF_VISIBLE)))
++        return FALSE;
++
++    msgbox_string( &text, msgbox->hInstance, msgbox->lpszText, FALSE );
++    msgbox_string( &caption, msgbox->hInstance, msgbox->lpszCaption, TRUE );
++    params[0] = (ULONG_PTR)&text;
++    params[1] = (ULONG_PTR)&caption;
++    params[2] = msgbox->dwStyle & ~MB_SERVICE_NOTIFICATION;
++    params[3] = INFINITE;
++    if (NtRaiseHardError( STATUS_SERVICE_NOTIFICATION, ARRAY_SIZE(params), 3, (void **)params, OptionOk, &response ))
++        return FALSE;
++    *ret = response < ARRAY_SIZE(ids) ? ids[response] : 0;
++    return TRUE;
++}
++
+ /**************************************************************************
+  *		MessageBoxIndirectW (USER32.@)
+  */
+@@ -523,6 +573,8 @@ INT WINAPI MessageBoxIndirectW( LPMSGBOXPARAMSW msgbox )
+     UINT i;
+     struct ThreadWindows threadWindows;
+ 
++    if (msgbox_hard_error( msgbox, &ret )) return ret;
++
+     if (!(hRes = FindResourceExW(user32_module, (LPWSTR)RT_DIALOG, L"MSGBOX", msgbox->dwLanguageId)))
+     {
+         if (!msgbox->dwLanguageId ||
+diff --git a/dlls/wow64/system.c b/dlls/wow64/system.c
+index eb57d35f..7a783d04 100644
+--- a/dlls/wow64/system.c
++++ b/dlls/wow64/system.c
+@@ -740,12 +740,21 @@ NTSTATUS WINAPI wow64_NtRaiseHardError( UINT *args )
+     NTSTATUS status = get_ulong( &args );
+     ULONG count = get_ulong( &args );
+     ULONG params_mask = get_ulong( &args );
+-    ULONG *params = get_ptr( &args );
++    ULONG *params32 = get_ptr( &args );
+     HARDERROR_RESPONSE_OPTION option = get_ulong( &args );
+     HARDERROR_RESPONSE *response = get_ptr( &args );
++    UNICODE_STRING strings[MAXIMUM_HARDERROR_PARAMETERS];
++    void *params[MAXIMUM_HARDERROR_PARAMETERS];
++    ULONG i;
+ 
+-    FIXME( "%08lx %lu %lx %p %u %p: stub\n", status, count, params_mask, params, option, response );
+-    return STATUS_NOT_IMPLEMENTED;
++    if (count > MAXIMUM_HARDERROR_PARAMETERS) return STATUS_INVALID_PARAMETER_2;
++    for (i = 0; i < count; i++)
++    {
++        /* the parameters in params_mask are strings, the others plain values */
++        if (params_mask & (1 << i)) params[i] = unicode_str_32to64( &strings[i], ULongToPtr( params32[i] ));
++        else params[i] = (void *)(ULONG_PTR)params32[i];
++    }
++    return NtRaiseHardError( status, count, params_mask, params, option, response );
+ }
+ 
+ 
+diff --git a/include/wine/embed.h b/include/wine/embed.h
+index d55e9c7a..10b8e6ef 100644
+--- a/include/wine/embed.h
++++ b/include/wine/embed.h
+@@ -35,6 +35,10 @@ struct wine_embed_ops
+      * module's file name and the first word of its command line), or NULL for the image
+      * it starts from. The file need not exist. */
+     const char *image_name;
++    /* NtRaiseHardError, or NULL. The process's window station is invisible, so its message
++     * boxes come here as STATUS_SERVICE_NOTIFICATION hard errors (user32's MessageBox). */
++    NTSTATUS (*hard_error)( NTSTATUS status, ULONG count, ULONG params_mask, void **params,
++                            HARDERROR_RESPONSE_OPTION option, HARDERROR_RESPONSE *response );
+ };
+ 
+ /* Window base, or 0 in a normal process. */
+diff --git a/include/winternl.h b/include/winternl.h
+index 94d044d8..10af3143 100644
+--- a/include/winternl.h
++++ b/include/winternl.h
+@@ -3848,6 +3848,8 @@ typedef enum _HARDERROR_RESPONSE_OPTION {
+   OptionShutdownSystem
+ } HARDERROR_RESPONSE_OPTION, *PHARDERROR_RESPONSE_OPTION;
+ 
++#define MAXIMUM_HARDERROR_PARAMETERS 5
++
+ typedef enum _HARDERROR_RESPONSE {
+   ResponseReturnToCaller,
+   ResponseNotHandled,
+@@ -3857,7 +3859,9 @@ typedef enum _HARDERROR_RESPONSE {
+   ResponseNo,
+   ResponseOk,
+   ResponseRetry,
+-  ResponseYes
++  ResponseYes,
++  ResponseTryAgain,
++  ResponseContinue
+ } HARDERROR_RESPONSE, *PHARDERROR_RESPONSE;
+ 
+ typedef enum _SYSDBG_COMMAND {

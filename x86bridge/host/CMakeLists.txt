@@ -11,7 +11,9 @@ add_library(x86bridge_host SHARED host.cpp)
 target_compile_features(x86bridge_host PRIVATE cxx_std_20)
 target_compile_options(x86bridge_host PRIVATE -Wall -Wextra -fvisibility=hidden)
 target_include_directories(x86bridge_host PUBLIC .)
-target_link_libraries(x86bridge_host PRIVATE x86bridge_window x86bridge_pe x86bridge)
+target_link_libraries(x86bridge_host PRIVATE x86bridge_window x86bridge_pe x86bridge "-framework CoreFoundation")
+# SDL's message box types; the functions come from the engine's SDL at run time.
+target_include_directories(x86bridge_host PRIVATE "${PROJECT_SOURCE_DIR}/../thirdparty/SDL-src/include")
 # Export the bridge's C API (x86bh_*, the core's x86b_*, the loader's x86bp_* and the
 # window's GuestWindow_*/GuestHeap_*) for the adapters; FEX and fmt stay private.
 target_link_options(x86bridge_host PRIVATE "LINKER:-exported_symbol,_x86b*" "LINKER:-exported_symbol,_GuestWindow_*"

@@ -17,20 +17,33 @@ if(NOT EXISTS "${X86B_WINE_SOURCE}/dlls/wow64/syscall.c")
   message(FATAL_ERROR "Wine checkout missing. See DESIGN.md.")
 endif()
 
-# Our patches on the pinned tag, applied in place once.
+# Our patches on the pinned tag, applied in place once. The checkout must be the tag, or the
+# tag with exactly this series (applied or committed); a temporary index computes both trees.
 file(GLOB wine_patches "${CMAKE_CURRENT_SOURCE_DIR}/patches/*.patch")
 list(SORT wine_patches)
+set(wine_git "${CMAKE_COMMAND}" -E env "GIT_INDEX_FILE=${CMAKE_BINARY_DIR}/wine-patches.index"
+    git -C "${X86B_WINE_SOURCE}")
+execute_process(COMMAND git -C "${X86B_WINE_SOURCE}" rev-parse "${X86B_WINE_TAG}^{tree}"
+                OUTPUT_VARIABLE wine_tag_tree OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+execute_process(COMMAND ${wine_git} read-tree ${X86B_WINE_TAG} COMMAND_ERROR_IS_FATAL ANY)
 foreach(patch ${wine_patches})
-  execute_process(COMMAND git -C "${X86B_WINE_SOURCE}" apply --reverse --check "${patch}"
-                  RESULT_VARIABLE applied OUTPUT_QUIET ERROR_QUIET)
-  if(NOT applied EQUAL 0)
-    execute_process(COMMAND git -C "${X86B_WINE_SOURCE}" apply "${patch}" RESULT_VARIABLE failed)
-    if(failed)
-      message(FATAL_ERROR "Cannot apply ${patch} to ${X86B_WINE_SOURCE}")
-    endif()
-  endif()
+  execute_process(COMMAND ${wine_git} apply --cached "${patch}" COMMAND_ERROR_IS_FATAL ANY)
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${patch}")
 endforeach()
+execute_process(COMMAND ${wine_git} write-tree
+                OUTPUT_VARIABLE wine_patched_tree OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+execute_process(COMMAND ${wine_git} read-tree HEAD COMMAND_ERROR_IS_FATAL ANY)
+execute_process(COMMAND ${wine_git} add -A . COMMAND_ERROR_IS_FATAL ANY)
+execute_process(COMMAND ${wine_git} write-tree
+                OUTPUT_VARIABLE wine_tree OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+file(REMOVE "${CMAKE_BINARY_DIR}/wine-patches.index")
+if(wine_tree STREQUAL wine_tag_tree)
+  foreach(patch ${wine_patches})
+    execute_process(COMMAND git -C "${X86B_WINE_SOURCE}" apply "${patch}" COMMAND_ERROR_IS_FATAL ANY)
+  endforeach()
+elseif(NOT wine_tree STREQUAL wine_patched_tree)
+  message(FATAL_ERROR "${X86B_WINE_SOURCE} is neither ${X86B_WINE_TAG} nor ${X86B_WINE_TAG} with wine/patches")
+endif()
 
 # FreeType for win32u's fonts, a dylib that needs nothing outside the system.
 include(ExternalProject)

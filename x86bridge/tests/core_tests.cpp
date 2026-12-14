@@ -52,7 +52,7 @@ std::barrier thread_barrier(4);
 void load_guest(const char *path) {
     CHECK(x86b_init() == 0);
     char *wine_argv[]{const_cast<char *>(X86B_HOST_EXE)};
-    CHECK(x86bwine_start(1, wine_argv, nullptr) == 0);
+    CHECK(x86bwine_start(1, wine_argv, nullptr, nullptr) == 0);
     std::ifstream file(path, std::ios::binary);
     std::string bytes{std::istreambuf_iterator<char>(file), {}};
     CHECK(bytes.size() > entry.size() * sizeof(x86b_gptr));

@@ -34,6 +34,7 @@
 #include "winbase.h"
 #include "winnt.h"
 #include "winternl.h"
+#include "winuser.h"
 #include "wine/unixlib.h"
 #include "wine/embed.h"
 
@@ -511,7 +512,72 @@ static void thread_start(void)
     Wow64LdrpInitialize( NULL );
 }
 
-static struct wine_embed_ops embed_ops = { thread_start };
+/* UTF-8 copy of a counted UTF-16 string */
+static char *utf8( const UNICODE_STRING *str )
+{
+    const WCHAR *src = str ? str->Buffer : NULL;
+    size_t len = src ? str->Length / sizeof(WCHAR) : 0, pos = 0;
+    char *out = malloc( len * 3 + 1 );
+
+    for (size_t i = 0; out && i < len; i++)
+    {
+        unsigned int ch = src[i];
+
+        if (ch >= 0xd800 && ch < 0xdc00 && i + 1 < len && src[i + 1] >= 0xdc00 && src[i + 1] < 0xe000)
+            ch = 0x10000 + ((ch - 0xd800) << 10) + (src[++i] - 0xdc00);
+        else if (ch >= 0xd800 && ch < 0xe000) ch = 0xfffd;
+        if (ch < 0x80) out[pos++] = ch;
+        else if (ch < 0x800)
+        {
+            out[pos++] = 0xc0 | (ch >> 6);
+            out[pos++] = 0x80 | (ch & 0x3f);
+        }
+        else if (ch < 0x10000)
+        {
+            out[pos++] = 0xe0 | (ch >> 12);
+            out[pos++] = 0x80 | ((ch >> 6) & 0x3f);
+            out[pos++] = 0x80 | (ch & 0x3f);
+        }
+        else
+        {
+            out[pos++] = 0xf0 | (ch >> 18);
+            out[pos++] = 0x80 | ((ch >> 12) & 0x3f);
+            out[pos++] = 0x80 | ((ch >> 6) & 0x3f);
+            out[pos++] = 0x80 | (ch & 0x3f);
+        }
+    }
+    if (out) out[pos] = 0;
+    return out;
+}
+
+static x86bwine_message_box_fn message_box;
+
+/* A message box of the guest (user32 raises it as a hard error, as the window station is
+ * invisible): the host shows it. */
+static NTSTATUS hard_error( NTSTATUS status, ULONG count, ULONG params_mask, void **params,
+                            HARDERROR_RESPONSE_OPTION option, HARDERROR_RESPONSE *response )
+{
+    static const HARDERROR_RESPONSE responses[] =
+    {
+        [IDOK] = ResponseOk, [IDCANCEL] = ResponseCancel, [IDABORT] = ResponseAbort,
+        [IDRETRY] = ResponseRetry, [IDIGNORE] = ResponseIgnore, [IDYES] = ResponseYes,
+        [IDNO] = ResponseNo, [IDTRYAGAIN] = ResponseTryAgain, [IDCONTINUE] = ResponseContinue,
+    };
+    char *text, *caption;
+    int id;
+
+    if (status != STATUS_SERVICE_NOTIFICATION || count < 3 || (params_mask & 3) != 3 || !message_box)
+        return STATUS_NOT_IMPLEMENTED;
+    text = utf8( params[0] );
+    caption = utf8( params[1] );
+    id = message_box( text ? text : "", caption ? caption : "", (ULONG_PTR)params[2] );
+    free( text );
+    free( caption );
+    if (response) *response = id > 0 && id < ARRAY_SIZE(responses) ? responses[id] : ResponseNotHandled;
+    return STATUS_SUCCESS;
+}
+
+static struct wine_embed_ops embed_ops = { thread_start, NULL, hard_error };
 
 /* End the threads the guest created, as ExitProcess does before the DLLs' process detach.
  * The server ends a waiting thread at once and a running one at its next system call (one
@@ -584,12 +650,13 @@ DECLSPEC_EXPORT int x86bwine_shutdown(void)
     return count;
 }
 
-DECLSPEC_EXPORT int x86bwine_start( int argc, char *argv[], const char *image_name )
+DECLSPEC_EXPORT int x86bwine_start( int argc, char *argv[], const char *image_name, x86bwine_message_box_fn box )
 {
     NTSTATUS status;
     HMODULE ntdll;
 
     embed_ops.image_name = image_name ? strdup( image_name ) : NULL;
+    message_box = box;
     if ((status = __wine_embed_init( x86b_base(), &embed_ops, argc, argv )))
     {
         fprintf( stderr, "x86bwine: cannot start Wine: %08x\n", (int)status );

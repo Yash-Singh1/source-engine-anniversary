@@ -4,9 +4,12 @@
 #include "x86bridge_pe.h"
 #include "x86bwine.h"
 
+#include <CoreFoundation/CoreFoundation.h>
+#include <SDL_messagebox.h>
 #include <crt_externs.h>
 #include <dlfcn.h>
 #include <mach-o/dyld.h>
+#include <pthread.h>
 #include <unistd.h>
 
 #include <array>
@@ -61,6 +64,97 @@ __attribute__((format(printf, 1, 2))) void logf(const char *format, ...) {
     vsnprintf(line, sizeof(line), format, args);
     va_end(args);
     logLine(line);
+}
+
+struct BoxButton {
+    int id; // IDOK...
+    const char *label;
+};
+
+// The buttons of a MessageBox style (MB_TYPEMASK), and which one Return chooses.
+std::vector<BoxButton> boxButtons(unsigned style, size_t &defaultButton) {
+    std::vector<BoxButton> buttons;
+    switch (style & 0xf) {
+    case 1: buttons = {{1, "OK"}, {2, "Cancel"}}; break;
+    case 2: buttons = {{3, "Abort"}, {4, "Retry"}, {5, "Ignore"}}; break;
+    case 3: buttons = {{6, "Yes"}, {7, "No"}, {2, "Cancel"}}; break;
+    case 4: buttons = {{6, "Yes"}, {7, "No"}}; break;
+    case 5: buttons = {{4, "Retry"}, {2, "Cancel"}}; break;
+    case 6: buttons = {{2, "Cancel"}, {10, "Try Again"}, {11, "Continue"}}; break;
+    default: buttons = {{1, "OK"}}; break;
+    }
+    defaultButton = (style >> 8) & 0xf; // MB_DEFBUTTON1..4
+    if (defaultButton >= buttons.size()) defaultButton = 0;
+    return buttons;
+}
+
+// On the main thread, through the engine's SDL: an alert over the game window, also in
+// full screen. 0 if SDL has no video.
+int sdlMessageBox(const char *text, const char *caption, unsigned style, const std::vector<BoxButton> &buttons,
+                  size_t defaultButton) {
+    using ShowFn = int (*)(const SDL_MessageBoxData *, int *);
+    using WasInitFn = Uint32 (*)(Uint32);
+    using WindowFn = SDL_Window *(*)();
+    const auto show = reinterpret_cast<ShowFn>(dlsym(RTLD_DEFAULT, "SDL_ShowMessageBox"));
+    const auto wasInit = reinterpret_cast<WasInitFn>(dlsym(RTLD_DEFAULT, "SDL_WasInit"));
+    const auto window = reinterpret_cast<WindowFn>(dlsym(RTLD_DEFAULT, "SDL_GL_GetCurrentWindow"));
+    if (!show || !wasInit || !wasInit(0x20 /* SDL_INIT_VIDEO */)) return 0;
+    std::vector<SDL_MessageBoxButtonData> data;
+    for (size_t i = 0; i < buttons.size(); ++i) {
+        Uint32 flags = i == defaultButton ? SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT : 0;
+        if (buttons[i].id == 2 || buttons.size() == 1) flags |= SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT;
+        data.push_back({flags, buttons[i].id, buttons[i].label});
+    }
+    const unsigned icon = style & 0xf0; // MB_ICONERROR, MB_ICONQUESTION, MB_ICONWARNING, MB_ICONINFORMATION
+    SDL_MessageBoxData box{};
+    box.flags = (icon == 0x10 ? SDL_MESSAGEBOX_ERROR : icon == 0x30 ? SDL_MESSAGEBOX_WARNING : SDL_MESSAGEBOX_INFORMATION) |
+                SDL_MESSAGEBOX_BUTTONS_LEFT_TO_RIGHT;
+    box.window = window ? window() : nullptr;
+    box.title = caption;
+    box.message = text;
+    box.numbuttons = int(data.size());
+    box.buttons = data.data();
+    int chosen = 0;
+    return show(&box, &chosen) == 0 ? chosen : 0;
+}
+
+// On other threads: SDL would wait for the main thread, which may be waiting for this one.
+// A user notification needs no run loop. 0 if it could not be shown.
+int notificationMessageBox(const char *text, const char *caption, const std::vector<BoxButton> &buttons,
+                           size_t defaultButton) {
+    std::vector<BoxButton> order{buttons[defaultButton]}; // default, alternate, other
+    for (size_t i = 0; i < buttons.size() && order.size() < 3; ++i)
+        if (i != defaultButton) order.push_back(buttons[i]);
+    auto string = [](const char *value) {
+        return value ? CFStringCreateWithCString(nullptr, value, kCFStringEncodingUTF8) : nullptr;
+    };
+    CFStringRef title = string(caption), message = string(text), labels[3]{};
+    for (size_t i = 0; i < order.size(); ++i) labels[i] = string(order[i].label);
+    CFOptionFlags response = 0;
+    const SInt32 failed = CFUserNotificationDisplayAlert(0, kCFUserNotificationStopAlertLevel, nullptr, nullptr, nullptr,
+                                                         title, message, labels[0], labels[1], labels[2], &response);
+    for (CFStringRef value : {title, message, labels[0], labels[1], labels[2]})
+        if (value) CFRelease(value);
+    if (failed) return 0;
+    const size_t index = response & 3; // kCFUserNotificationDefaultResponse, Alternate, Other
+    return index < order.size() ? order[index].id : 0;
+}
+
+// A message box the mod opens (MessageBox, also the C runtime's error boxes). Logged, then
+// shown unless the run is unattended (X86B_NO_DIALOG), where it gets its default button.
+int messageBox(const char *text, const char *caption, unsigned style) {
+    size_t defaultButton;
+    const auto buttons = boxButtons(style, defaultButton);
+    logf("message box \"%s\": %s", caption, text);
+    int chosen = 0;
+    if (!getenv("X86B_NO_DIALOG")) {
+        chosen = pthread_main_np() ? sdlMessageBox(text, caption, style, buttons, defaultButton) : 0;
+        if (!chosen) chosen = notificationMessageBox(text, caption, buttons, defaultButton);
+    }
+    if (!chosen) chosen = buttons[defaultButton].id;
+    for (const auto &button : buttons)
+        if (button.id == chosen) logf("message box answered %s", button.label);
+    return chosen;
 }
 
 // The engine's command line after the launcher's changes (a linked -game directory),
@@ -194,6 +288,7 @@ bool start(const fs::path &dll) {
     config.current_directory = cwdString.c_str();
     config.stub_directory = stubs.c_str();
     config.log = logLine;
+    config.message_box = messageBox;
     if (x86bp_init(&config) != 0) {
         logf("cannot start Wine: %s", x86bp_error());
         return false;

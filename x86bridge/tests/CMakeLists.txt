@@ -33,7 +33,7 @@ file(WRITE "${guest}/fixture.def" "LIBRARY fixture.dll\nEXPORTS\n    raise_probe
   "    forward_name=fixture_dep.add42\n    forward_ordinal=fixture_dep.#7\n")
 add_custom_command(
   OUTPUT "${guest}/system.dll"
-  COMMAND "${X86B_MINGW_CC}" -O2 -shared -o system.dll "${guest_src}/system.c" -lws2_32 -lwinmm -lgdi32
+  COMMAND "${X86B_MINGW_CC}" -O2 -shared -o system.dll "${guest_src}/system.c" -lws2_32 -lwinmm -lgdi32 -luser32
   DEPENDS "${guest_src}/system.c"
   WORKING_DIRECTORY "${guest}"
   VERBATIM)

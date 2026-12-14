@@ -279,7 +279,8 @@ int x86bp_init(const x86bp_config *config) {
     }
     std::error_code ec;
     const auto image = config->process_image ? std::filesystem::absolute(config->process_image, ec).string() : std::string();
-    if (x86bwine_start(int(argv.size()), argv.data(), image.empty() ? nullptr : image.c_str()) != 0) {
+    if (x86bwine_start(int(argv.size()), argv.data(), image.empty() ? nullptr : image.c_str(),
+                       config->message_box) != 0) {
         fail("cannot start Wine");
         return -1;
     }

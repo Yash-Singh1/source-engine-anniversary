@@ -122,6 +122,14 @@ __declspec(dllexport) int window_station(char *buffer, DWORD size)
 }
 
 /* A TrueType face through FreeType: the face's height in pixels, or a negative step. */
+__declspec(dllexport) int message_box(void)
+{
+    /* "Grüße" */
+    static const WCHAR text[] = { 'G','r',0xfc,0xdf,'e',0 };
+    return MessageBoxA(NULL, "Engine error", "Mod", MB_YESNO | MB_ICONERROR | MB_DEFBUTTON2) * 100
+           + MessageBoxW(NULL, text, NULL, MB_OK);
+}
+
 __declspec(dllexport) int font_height(void)
 {
     HDC dc = CreateCompatibleDC(NULL);

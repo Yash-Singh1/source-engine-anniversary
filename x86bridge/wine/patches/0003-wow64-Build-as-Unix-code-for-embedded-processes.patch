@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Yash Singh <saiansh2525@gmail.com>
 Date: Mon, 14 Dec 2026 03:15:25 -0600
-Subject: [PATCH 3/4] wow64: Build as Unix code for embedded processes.
+Subject: [PATCH 3/5] wow64: Build as Unix code for embedded processes.
 
 With WINE_UNIX_LIB the thunks run in the host process: they find the CPU
 backend with dlsym, convert 32-bit pointers through the guest window and

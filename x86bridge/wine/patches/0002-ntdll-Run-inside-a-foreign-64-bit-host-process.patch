@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Yash Singh <saiansh2525@gmail.com>
 Date: Mon, 14 Dec 2026 03:15:25 -0600
-Subject: [PATCH 2/4] ntdll: Run inside a foreign 64-bit host process.
+Subject: [PATCH 2/5] ntdll: Run inside a foreign 64-bit host process.
 
 An embedded process (include/wine/embed.h) belongs to a host that runs the
 32-bit guest with its own CPU emulator in a 4 GiB window of its address space.
