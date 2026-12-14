@@ -1380,7 +1380,10 @@ IImage *CSchemeManager::GetImage(const char *imageName, bool hardwareFiltered)
 	//}
 	//else
 	{
-		if ( Q_stristr( imageName, "vgui/" ) || Q_stristr( imageName, ".pic" ) )
+		// Source SDK Base 2013 prefixed every name but a .pic, so its mods reach
+		// materials/vgui with "../vgui/..."; -x86bridge mods keep that rule.
+		static const bool s_bKeepVGuiNames = !CommandLine()->FindParm( "-x86bridge" );
+		if ( ( s_bKeepVGuiNames && Q_stristr( imageName, "vgui/" ) ) || Q_stristr( imageName, ".pic" ) )
 		{
 			Q_snprintf( szFileName, sizeof(szFileName), "%s", imageName );
 		}
