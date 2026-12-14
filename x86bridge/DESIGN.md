@@ -41,22 +41,41 @@ native engine (arm64)  <-- bridge/ adapters + window copies of records -->  mod 
 The guest is a Wine WoW64 process embedded in the engine's: there is no 64-bit PE side and no
 Wine loader process. `wine/patches/` (applied to the Wine checkout on configure, pinned at
 `wine-12.0-rc2`) adds the embedded mode (`include/wine/embed.h`): `__wine_embed_init` starts
-Wine in the calling thread with the window as the 32-bit address space, installs no signal
-handlers and runs no wineboot; host threads join through `__wine_embed_attach_thread`;
-callbacks and APCs call the guest directly. 32-bit images and allocations go into the window
-(`virtual.c`), and the WoW64 thunks convert guest pointers through it. The core keeps 4 GiB
-of `PROT_NONE` on each side of the window (`x86b_reserve_window`): FEX forms window base +
-register + displacement without wrapping at 32 bits, so a fault there becomes a guest access
-violation at the wrapped address.
+Wine in the calling thread with the window as the 32-bit address space and runs no wineboot;
+host threads join through `__wine_embed_attach_thread`; callbacks and APCs call the guest
+directly. 32-bit images and allocations go into the window (`virtual.c`), and the WoW64 thunks
+convert guest pointers through it. The core keeps 4 GiB of `PROT_NONE` on each side of the
+window (`x86b_reserve_window`): FEX folds displacements up to 16 KiB into the host address
+without wrapping at 32 bits, so a fault there becomes a guest access violation at the wrapped
+address. Wrapping in FEX would cost an add on most guest memory accesses, and Windows never
+maps the ends of the 32-bit space, so the fault is what a Windows process gets too.
+
+The engine owns the window and the main thread. The process runs on Wine's service window
+station (`__wineservice_winstation`, as Wine's services do): no explorer, the null user
+driver, no Cocoa. GDI fonts come from FreeType 2.11 (`../thirdparty/freetype`, built beside
+`win32u.so`, which dlopens it), sound from `winecoreaudio.drv`. `GetModuleFileName(NULL)` is
+the game's `hl2.exe`. Wine handles only the server's signals, for its own threads: SIGUSR1
+(system APCs such as async socket I/O, suspends) and SIGQUIT (ignored: a thread the server
+ends stops at its next server request or system call). The wineserver it starts inherits
+none of the engine's files. At exit (`x86bp_shutdown`, from the host's `atexit`, without the
+adapters' transition hook, whose state is destroyed by then) the guest threads end first,
+through the server like `TerminateThread`, then `LdrShutdownProcess` detaches the DLLs.
 
 `libx86bwine.dylib` (`wine/`, LGPL, replaceable) holds Wine's WoW64 thunks built as Unix code
 and the WoW64 CPU backend over the core (`wine/cpu.c`, after FEX's WOW64 frontend): the
 `BTCpu*` functions, the system call and Unix call gates, and the `x86b_system` provider that
 gives the core Wine's memory map, thread attach and exception dispatch. The core reaches
 Wine only through that provider; `libx86bwine` finds the core's `x86b_*` in the process.
-`x86bhost.exe` (`wine/exe/`) is the process's main image. Wine makes its prefix on first use
-(`WINEPREFIX`, else `~/Library/Application Support/x86bridge/wine`); the generated DLLs are
-written to its `x86bridge/` folder before any mod DLL loads.
+`x86bhost.exe` (`wine/exe/`) is the process's main image.
+
+Everything Wine is in `x86bwine/` beside the bridge libraries, replaceable as a whole (LGPL;
+`notices/` has the licenses, our patches and the source): `libx86bwine.dylib`,
+`x86bhost.exe`, and Wine's own installed layout (`bin/wineserver`, `lib/wine/{i386-windows,
+aarch64-unix}`, `share/wine/{nls,fonts}`) that `wine/runtime.py` picks from the build tree:
+the DLLs in `wine/runtime.list` and their imports, stripped. `prefix/` is a registry made at
+build time with Wine's `wine.inf` (`pe/prefix.cpp`, `wine/prefix.inf`); a new `WINEPREFIX`
+(else `~/Library/Application Support/x86bridge/wine`) starts as a copy of it. The generated
+DLLs are written to the prefix's `x86bridge/` folder before any mod DLL loads.
 
 ## Invariants a change must respect
 
@@ -149,9 +168,9 @@ cmake --build x86bridge/build && ctest --test-dir x86bridge/build
 `../thirdparty-fex` is the Zagrios FEX Darwin fork at
 `2a1728358a7025f7e0b016c01de039bd9614952e` with the External/fmt, xxhash, unordered_dense
 and range-v3 submodules. `X86B_WINE_SOURCE` is a Wine checkout at `wine-12.0-rc2`; the first
-configure builds it in `X86B_WINE_BUILD` (`--enable-archs=i386,aarch64`, MinGW for the PE
-side) and the build target `x86b_wine_build` rebuilds it. The tests run Wine in
-`build/wineprefix`; `tests/wine_tests.cpp` covers Win32, SEH, delay imports and the generated
+build configures and builds it in `X86B_WINE_BUILD` (`--enable-archs=i386,aarch64`, MinGW for
+the PE side, `llvm-dlltool` from Homebrew LLVM) for macOS 15, like the engine. The tests run
+Wine in `build/wineprefix`, made fresh from the template by the first test; `tests/wine_tests.cpp` covers Win32, SEH, delay imports and the generated
 DLLs without the engine.
 
 Regenerate the adapters after a `public/` header change (`X86B_GUEST_SDK` is the Mapbase v7.0
@@ -164,10 +183,15 @@ x86bridge/bridge/codegen/regen.sh audit    # SDK crossing inventory -> build/bri
 x86bridge/bridge/codegen/steam/regen.sh    # guest Steam tables -> pe/steam_abi.inc
 ```
 
-Background game run (never takes focus or sound; waits while the player's game runs):
+Background game run (never takes focus or sound; waits while the player's game runs). With
+`--tool` the stage runs what players get, the tool `steam_play.py install` writes; `--install`
+takes the libraries from a `waf install` and the bridge build instead. The run's Wine prefix is
+`<stage>/wineprefix`.
 
 ```sh
-python3 x86bridge/host/stage_native.py --install <scratch install> --bridge x86bridge/build \
+python3 x86bridge/host/steam_play.py install --build <scratch install> --bridge x86bridge/build \
+    --tools <scratch>/tools
+python3 x86bridge/host/stage_native.py --tool <scratch>/tools/source_native --bridge x86bridge/build \
     --stage <scratch>/stage [--mod <mod dir> --mod-name rtbr]
 python3 x86bridge/host/run_native.py --root <scratch>/stage/root --game rtbr \
     --muted-sound x86bridge/build/host/libx86bridge_mute.dylib --timeout 300 --log run.log \
