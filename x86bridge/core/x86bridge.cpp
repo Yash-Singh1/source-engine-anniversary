@@ -2,10 +2,10 @@
 #include <mach/mach.h>
 #include <mach/mach_vm.h>
 #include "internal.h"
-#include "memory.h"
 
 #include <FEXCore/Config/Config.h>
 #include <FEXCore/Core/X86Enums.h>
+#include <FEXCore/HLE/SyscallHandler.h>
 #include <FEXCore/Utils/GuestBase.h>
 #include <FEXCore/Utils/LogManager.h>
 
@@ -35,18 +35,19 @@ using namespace x86b;
 using FEXCore::Core::InternalThreadState;
 using namespace FEXCore::X86State;
 
-constexpr size_t StackSize = 1024 * 1024;
-constexpr size_t StackMappingSize = HostPage + StackSize;
 constexpr size_t CallRetSize = InternalThreadState::CALLRET_STACK_SIZE;
 constexpr uint8_t Halt = 0xf4;
+// Wine's WoW64 selectors.
 constexpr uint16_t CodeSelector = 0x23;
 constexpr uint16_t DataSelector = 0x2b;
-constexpr uint16_t FsSelector = 0x3b;
+constexpr uint16_t FsSelector = 0x53;
+// NT_TIB32
+constexpr uint32_t TebExceptionList = 0;
+constexpr uint32_t TebStackBase = 4;
+constexpr uint32_t TebStackLimit = 8;
 
-std::atomic<x86b_thread_hook> thread_hook{};
 std::atomic<x86b_log_fn> log_hook{};
 std::atomic<x86b_symbolize_fn> symbolizer{};
-std::atomic<x86b_fault_hook> fault_hook{};
 std::atomic<x86b_fault_hook> guest_fault_filter{};
 std::atomic<x86b_transition_fn> transition_hook{};
 std::atomic<uintptr_t> guest_alias{};
@@ -178,28 +179,43 @@ namespace {
 }
 
 struct Runtime final : FEXCore::HLE::SyscallHandler {
-    GuestMemory memory;
+    uint8_t *window{};
+    bool own_window{};
     DarwinSignals signals;
     fextl::unique_ptr<FEXCore::Context::Context> fex;
     pthread_key_t thread_key{};
     std::vector<x86b_thread *> threads;
+    const x86b_system *system{};
 
     std::shared_mutex stubs_mutex;
     std::unordered_map<x86b_gptr, HostStub> stubs;
     uint64_t next_stub{};
     uint64_t stub_end{};
     x86b_gptr return_gate{};
+    x86b_gptr boundary_gate{};
+
+    ~Runtime() override {
+        if (own_window) munmap(window, WindowSize);
+    }
 
     void HandleSyscall(FEXCore::Core::CpuStateFrame *frame) override {
         fatal(static_cast<x86b_thread *>(frame->Thread->FrontendPtr), "unexpected guest syscall");
     }
 
+    // Wine's view of the window decides what is code; writable code is validated on entry.
     FEXCore::HLE::ExecutableRangeInfo QueryGuestExecutableRange(InternalThreadState *, uint64_t address) override {
-        return memory.executable(address);
+        x86b_gptr base;
+        uint64_t size;
+        int prot;
+        if (!system || address >= WindowSize || !system->query(x86b_gptr(address), &base, &size, &prot) ||
+            !(prot & X86B_PROT_X)) {
+            return {};
+        }
+        return {base, size, (prot & X86B_PROT_W) != 0};
     }
 
     bool NeedsCodeValidation(uint64_t page, uint64_t) override {
-        return memory.executable(page).Writable;
+        return QueryGuestExecutableRange(nullptr, page).Writable;
     }
 
     std::optional<FEXCore::ExecutableFileSectionInfo> LookupExecutableFileSection(InternalThreadState *, uint64_t) override {
@@ -208,25 +224,14 @@ struct Runtime final : FEXCore::HLE::SyscallHandler {
 
     void InvalidateGuestCodeRange(InternalThreadState *, uint64_t address, uint64_t length) override {
         std::unique_lock lock(fex->GetCodeInvalidationMutex());
-        invalidate_locked({address, address + length});
+        invalidate_locked(address, length);
     }
 
-    void invalidate_locked(GuestRange range) {
-        fex->InvalidateCodeBuffersCodeRange(range.start, range.end - range.start);
+    void invalidate_locked(uint64_t address, uint64_t length) {
+        fex->InvalidateCodeBuffersCodeRange(address, length);
         for (auto *thread : threads) {
-            fex->InvalidateThreadCachedCodeRange(thread->state, range.start, range.end - range.start);
+            fex->InvalidateThreadCachedCodeRange(thread->state, address, length);
         }
-    }
-
-    x86b_gptr map(x86b_gptr address, size_t size, int prot, size_t alignment = GuestPage,
-                  uint64_t ceiling = WindowSize) {
-        std::unique_lock lock(fex->GetCodeInvalidationMutex());
-        GuestRange invalidate;
-        const auto range = memory.map(address, size, prot, invalidate, alignment, ceiling);
-        if (range && ((prot & X86B_PROT_X) || invalidate.start != range.start || invalidate.end != range.end)) {
-            invalidate_locked(invalidate);
-        }
-        return range.start;
     }
 
     const HostStub *find_stub(x86b_thread &thread, x86b_gptr gate) {
@@ -241,15 +246,16 @@ struct Runtime final : FEXCore::HLE::SyscallHandler {
         return cached.stub;
     }
 
+    // With stubs_mutex held.
     x86b_gptr allocate_gate() {
         if (next_stub == stub_end) {
-            const auto page = map(0, HostPage, X86B_PROT_R | X86B_PROT_W, HostPage);
+            const auto page = system->map(0, HostPage, X86B_PROT_R | X86B_PROT_W);
             if (!page) {
                 return 0;
             }
-            std::memset(x86b_host(page), Halt, HostPage);
-            if (x86b_protect(page, HostPage, X86B_PROT_R | X86B_PROT_X) != 0) {
-                x86b_unmap(page, HostPage);
+            std::memset(window + page, Halt, HostPage);
+            if (system->protect(page, HostPage, X86B_PROT_R | X86B_PROT_X) != 0) {
+                system->unmap(page, HostPage);
                 return 0;
             }
             next_stub = page;
@@ -267,9 +273,7 @@ void delete_thread(void *value) {
     if (pthread_setspecific(runtime->thread_key, thread) != 0) {
         fatal(thread, "could not restore guest state during thread detach");
     }
-    if (thread->hook) {
-        thread->hook(thread, 0);
-    }
+    runtime->system->thread(thread, 0);
     pthread_setspecific(runtime->thread_key, nullptr);
     DarwinSignals::detach(*thread);
     {
@@ -278,7 +282,6 @@ void delete_thread(void *value) {
     }
     runtime->fex->DestroyThread(thread->state);
     munmap(thread->callret_mapping, CallRetSize + 2 * HostPage);
-    x86b_unmap(thread->stack_mapping, StackMappingSize);
     delete thread;
 }
 
@@ -300,17 +303,25 @@ void setup_segments(x86b_thread &thread) {
     set_segment(DataSelector, 0x3);
     set_segment(FsSelector, 0x3);
     cpu.cs_idx = CodeSelector;
-    cpu.ss_idx = cpu.ds_idx = cpu.es_idx = DataSelector;
+    cpu.ss_idx = cpu.ds_idx = cpu.es_idx = cpu.gs_idx = DataSelector;
     cpu.fs_idx = FsSelector;
 }
 
-uint64_t stack_top(const x86b_thread &thread) {
-    return uint64_t{thread.stack_mapping} + StackMappingSize;
+uint32_t teb_word(const x86b_thread &thread, uint32_t offset) {
+    uint32_t value;
+    std::memcpy(&value, runtime->window + thread.cpu().fs_cached + offset, sizeof(value));
+    return value;
 }
 
+void set_teb_word(const x86b_thread &thread, uint32_t offset, uint32_t value) {
+    std::memcpy(runtime->window + thread.cpu().fs_cached + offset, &value, sizeof(value));
+}
+
+// The committed guest stack, from the TEB: [StackLimit, StackBase).
 bool stack_contains(const x86b_thread &thread, uint64_t address, uint64_t size) {
-    return address >= uint64_t{thread.stack_mapping} + HostPage && address <= stack_top(thread) &&
-           size <= stack_top(thread) - address;
+    if (!thread.cpu().fs_cached) return false;
+    const uint64_t high = teb_word(thread, TebStackBase), low = teb_word(thread, TebStackLimit);
+    return address >= low && address <= high && size <= high - address;
 }
 
 uint32_t read_stack(x86b_thread *thread, uint64_t address) {
@@ -318,7 +329,7 @@ uint32_t read_stack(x86b_thread *thread, uint64_t address) {
         fatal(thread, "guest stack access outside its assigned stack");
     }
     uint32_t value;
-    std::memcpy(&value, x86b_host(static_cast<x86b_gptr>(address)), sizeof(value));
+    std::memcpy(&value, runtime->window + address, sizeof(value));
     return value;
 }
 
@@ -331,11 +342,7 @@ void apply_context(x86b_thread *thread, const x86b_cpu_context &context) {
 }
 
 bool dispatch_fault(x86b_thread *thread) {
-    const auto hook = fault_hook.load();
     const auto filter = guest_fault_filter.load();
-    if (!hook && !filter) {
-        return false;
-    }
     const auto &native = thread->fault;
     const auto &guest = thread->frame().SynchronousFaultData;
     uint32_t code;
@@ -370,18 +377,125 @@ bool dispatch_fault(x86b_thread *thread) {
         return false;
     }
 
-    x86b_cpu_context context;
-    x86b_get_context(thread, &context);
+    // The handlers can nest x86b_call, which clears the fault for the report below.
     const auto fault = thread->fault;
     const auto synchronous_fault = thread->frame().SynchronousFaultData;
-    bool handled = filter && filter(thread, code, parameters, count, &context) != 0;
-    if (!handled && hook) handled = hook(thread, code, parameters, count, &context) != 0;
+    bool handled = false;
+    if (filter) {
+        x86b_cpu_context context;
+        x86b_get_context(thread, &context);
+        if (filter(thread, code, parameters, count, &context) != 0) {
+            apply_context(thread, context);
+            handled = true;
+        }
+    }
+    if (!handled) handled = runtime->system->fault(thread, code, parameters, count) != 0;
     thread->fault = fault;
     thread->frame().SynchronousFaultData = synchronous_fault;
-    if (handled) {
-        apply_context(thread, context);
-    }
     return handled;
+}
+
+// Run the guest until the outermost x86b_call level returns (call) or a handler stops it.
+void run_guest(x86b_thread *thread, bool call) {
+    auto &cpu = thread->cpu();
+    const auto transition = transition_hook.load(std::memory_order_acquire);
+    ++thread->runs;
+    for (;;) {
+        thread->fault = {};
+        thread->frame().SynchronousFaultData = {};
+        runtime->signals.run(*thread, *runtime->fex);
+        const auto fault = thread->frame().SynchronousFaultData;
+        const bool is_gate = !thread->fault.reason && fault.FaultToTopAndGeneratedException &&
+                             fault.TrapNo == X86_TRAPNO_GP && fault.err_code == 0;
+        const HostStub *stub = nullptr;
+        if (is_gate) {
+            if (cpu.rip == runtime->return_gate) {
+                if (call) {
+                    break;
+                }
+                fatal(thread, "guest code returned to a host call outside it");
+            }
+            stub = runtime->find_stub(*thread, static_cast<x86b_gptr>(cpu.rip));
+            if (stub && stub->synced && transition) {
+                transition(0, 0, thread->call_depth, 0);
+            }
+        }
+        if (!stub) {
+            if (!dispatch_fault(thread)) {
+                if (thread->fault.reason) {
+                    fatal(thread, thread->fault.reason, thread->fault.signal, thread->fault.address);
+                }
+                const std::optional<uintptr_t> address = fault.TrapNo == X86_TRAPNO_PF
+                    ? std::optional<uintptr_t>{FEXCore::GuestBase + fault.FaultAddress} : std::nullopt;
+                fatal(thread, "unhandled guest exception", fault.Signal != 0 ? fault.Signal : SIGILL, address);
+            }
+        } else {
+            const uint64_t stub_sp = cpu.gregs[REG_RSP];
+            std::optional<x86b_cpu_context> resume;
+            auto *previous_resume = std::exchange(thread->resume_target, &resume);
+            const uint32_t pop = stub->fn(thread, stub->user);
+            thread->resume_target = previous_resume;
+            if (stub->synced && transition) {
+                transition(1, 0, thread->call_depth, 0);
+            }
+            // Finish the return in the dispatcher, with the corresponding shadow entry discarded.
+            cpu.callret_sp += 16;
+            if (resume) {
+                apply_context(thread, *resume);
+            } else if (pop != X86B_STUB_RESUME) {
+                if (!stack_contains(*thread, stub_sp, uint64_t{pop} + 4)) {
+                    char reason[256];
+                    std::snprintf(reason, sizeof(reason), "host stub '%s' argument pop crosses guest stack limit",
+                                  stub->name.c_str());
+                    fatal(thread, reason);
+                }
+                cpu.rip = read_stack(thread, stub_sp);
+                cpu.gregs[REG_RSP] = stub_sp + 4 + pop;
+            }
+        }
+        if (thread->stop) {
+            thread->stop = false;
+            if (call) {
+                fatal(thread, "guest code stopped a simulation inside a host call");
+            }
+            break;
+        }
+    }
+    --thread->runs;
+}
+
+// The handler of the SEH frame each x86b_call puts below its arguments: a guest exception
+// that reaches it has no guest handler, and host frames can't be unwound.
+uint32_t boundary_handler(x86b_thread *thread, void *) {
+    constexpr uint32_t Unwinding = 2 | 4; // EXCEPTION_UNWINDING | EXCEPTION_EXIT_UNWIND
+    const x86b_gptr record = x86b_arg(thread, 0), context = x86b_arg(thread, 2);
+    uint32_t words[7]; // EXCEPTION_RECORD32 up to ExceptionInformation[1]
+    std::memcpy(words, runtime->window + record, sizeof(words));
+    if (words[1] & Unwinding) {
+        x86b_set_reg(thread, X86B_EAX, 1); // ExceptionContinueSearch
+        return 16;
+    }
+    // The faulting state, from the guest CONTEXT (i386 layout).
+    if (context) {
+        uint32_t regs[16];
+        std::memcpy(regs, runtime->window + context + 0x9c, sizeof(regs)); // Edi .. Esp
+        x86b_cpu_context faulting{};
+        faulting.reg[X86B_EDI] = regs[0];
+        faulting.reg[X86B_ESI] = regs[1];
+        faulting.reg[X86B_EBX] = regs[2];
+        faulting.reg[X86B_EDX] = regs[3];
+        faulting.reg[X86B_ECX] = regs[4];
+        faulting.reg[X86B_EAX] = regs[5];
+        faulting.reg[X86B_EBP] = regs[6];
+        faulting.eip = regs[7];
+        faulting.eflags = regs[9];
+        faulting.reg[X86B_ESP] = regs[10];
+        apply_context(thread, faulting);
+    }
+    char reason[160];
+    std::snprintf(reason, sizeof(reason), "guest exception 0x%08x at 0x%08x reached the host", words[0], words[3]);
+    fatal(thread, reason, 0, words[0] == 0xc0000005 && words[4] >= 2
+          ? std::optional<uintptr_t>{FEXCore::GuestBase + words[6]} : std::nullopt);
 }
 
 softfloat_state float_conversion() {
@@ -406,6 +520,15 @@ extFloat80_t pop_st0(x86b_thread *thread) {
 
 namespace {
 uint8_t *adopted_window;
+
+// x86b_load_state: FPCR rounding and flush-to-zero follow MXCSR.
+uint64_t fpcr_for(uint64_t fpcr, uint32_t mxcsr) {
+    static constexpr uint64_t RoundingMode[4] = {0, 2, 1, 3}; // nearest, down, up, zero
+    fpcr &= ~((uint64_t{3} << 22) | (uint64_t{1} << 24));
+    fpcr |= RoundingMode[(mxcsr >> 13) & 3] << 22;
+    if (mxcsr & 0x8000) fpcr |= uint64_t{1} << 24;
+    return fpcr;
+}
 } // namespace
 
 int x86b_use_window(void *base) {
@@ -422,12 +545,20 @@ int x86b_init() {
     }
     auto bridge = std::make_unique<Runtime>();
     if (adopted_window) {
-        bridge->memory.adopt(adopted_window);
+        bridge->window = adopted_window;
+    } else {
+        // Reserve twice the window and keep the 4 GiB aligned middle.
+        auto *reservation = static_cast<uint8_t *>(mmap(nullptr, 2 * WindowSize, PROT_NONE, MAP_PRIVATE | MAP_ANON, -1, 0));
+        if (reservation == MAP_FAILED) {
+            return -1;
+        }
+        auto *aligned = reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(reservation) + WindowSize - 1) & ~(WindowSize - 1));
+        if (aligned != reservation) munmap(reservation, size_t(aligned - reservation));
+        munmap(aligned + WindowSize, size_t(reservation + WindowSize - aligned));
+        bridge->window = aligned;
+        bridge->own_window = true;
     }
-    if (!bridge->memory.reserve()) {
-        return -1;
-    }
-    FEXCore::GuestBase = reinterpret_cast<uintptr_t>(bridge->memory.base());
+    FEXCore::GuestBase = reinterpret_cast<uintptr_t>(bridge->window);
 
     LogMan::Msg::InstallHandler([](LogMan::DebugLevels level, const char *message) {
         if (level <= LogMan::ERROR) {
@@ -456,22 +587,42 @@ int x86b_init() {
         LogMan::Msg::UnInstallHandler();
         return -1;
     }
-
     runtime = bridge.release();
-    runtime->return_gate = runtime->allocate_gate();
-    if (!runtime->return_gate) {
-        x86b_shutdown();
-        return -1;
-    }
     return 0;
 }
 
+static x86b_gptr make_stub(x86b_host_fn fn, void *ctx, const char *debug_name, bool synced) {
+    if (!runtime || !runtime->system || !fn) {
+        return 0;
+    }
+    std::unique_lock lock(runtime->stubs_mutex);
+    const auto gate = runtime->allocate_gate();
+    if (gate) {
+        runtime->stubs.emplace(gate, HostStub{fn, ctx, debug_name ? debug_name : "", synced});
+    }
+    return gate;
+}
+
+int x86b_set_system(const x86b_system *system) {
+    if (!runtime || runtime->system || !system) {
+        return -1;
+    }
+    runtime->system = system;
+    {
+        std::unique_lock lock(runtime->stubs_mutex);
+        runtime->return_gate = runtime->allocate_gate();
+    }
+    runtime->boundary_gate = make_stub(boundary_handler, nullptr, "x86b_call boundary", false);
+    return runtime->return_gate && runtime->boundary_gate ? 0 : -1;
+}
+
 void x86b_shutdown() {
-    if (!runtime) {
+    // A system, once started, stays for the life of the process.
+    if (!runtime || runtime->system) {
         return;
     }
     auto *current = static_cast<x86b_thread *>(pthread_getspecific(runtime->thread_key));
-    if (runtime->threads.size() > size_t{current != nullptr} || (current && current->call_depth)) {
+    if (runtime->threads.size() > size_t{current != nullptr} || (current && current->runs)) {
         fatal(nullptr, "x86bridge shutdown requires all guest calls and other guest threads to exit");
     }
     if (current) {
@@ -487,7 +638,7 @@ void x86b_shutdown() {
 }
 
 uint8_t *x86b_base() {
-    return runtime ? runtime->memory.base() : nullptr;
+    return runtime ? runtime->window : nullptr;
 }
 
 x86b_gptr x86b_guest(const void *host) {
@@ -503,39 +654,22 @@ x86b_gptr x86b_guest(const void *host) {
 void x86b_set_guest_alias(const void *base) { guest_alias.store(reinterpret_cast<uintptr_t>(base)); }
 
 x86b_gptr x86b_map(x86b_gptr address, size_t size, int prot) {
-    return runtime ? runtime->map(address, size, prot) : 0;
-}
-
-int x86b_claim(x86b_gptr address, size_t size, int prot) {
-    const auto range = GuestMemory::range(address, size);
-    return runtime && range && runtime->memory.claim(range, prot) ? 0 : -1;
+    return runtime && runtime->system ? runtime->system->map(address, size, prot) : 0;
 }
 
 int x86b_protect(x86b_gptr address, size_t size, int prot) {
-    const auto range = GuestMemory::range(address, size);
-    if (!runtime || !range) {
+    if (!runtime || !runtime->system || runtime->system->protect(address, size, prot) != 0) {
         return -1;
     }
-    std::unique_lock lock(runtime->fex->GetCodeInvalidationMutex());
-    const auto invalidate = runtime->memory.protect(range, prot);
-    if (!invalidate) {
-        return -1;
-    }
-    runtime->invalidate_locked(invalidate);
+    x86b_invalidate_code(address, size);
     return 0;
 }
 
 int x86b_unmap(x86b_gptr address, size_t size) {
-    const auto range = GuestMemory::range(address, size);
-    if (!runtime || !range) {
+    if (!runtime || !runtime->system || runtime->system->unmap(address, size) != 0) {
         return -1;
     }
-    std::unique_lock lock(runtime->fex->GetCodeInvalidationMutex());
-    const auto invalidate = runtime->memory.unmap(range);
-    if (!invalidate) {
-        return -1;
-    }
-    runtime->invalidate_locked(invalidate);
+    x86b_invalidate_code(address, size);
     return 0;
 }
 
@@ -552,23 +686,18 @@ x86b_thread *x86b_current_thread() {
     if (auto *current = pthread_getspecific(runtime->thread_key)) {
         return static_cast<x86b_thread *>(current);
     }
+    if (!runtime->system) {
+        fatal(nullptr, "guest thread before the system started");
+    }
 
     auto thread = std::make_unique<x86b_thread>();
     thread->fex = runtime->fex.get();
-    // The exclusive stack bound must itself fit in a guest pointer for the TEB.
-    thread->stack_mapping = runtime->map(0, StackMappingSize, 0, HostPage, WindowSize - HostPage);
-    if (!thread->stack_mapping) {
-        return nullptr;
-    }
-    const x86b_gptr stack = thread->stack_mapping + HostPage;
     thread->callret_mapping = mmap(nullptr, CallRetSize + 2 * HostPage, PROT_NONE, MAP_PRIVATE | MAP_ANON, -1, 0);
     if (thread->callret_mapping == MAP_FAILED) {
-        x86b_unmap(thread->stack_mapping, StackMappingSize);
         return nullptr;
     }
     auto *callret = static_cast<uint8_t *>(thread->callret_mapping) + HostPage;
-    if (mprotect(callret, CallRetSize, PROT_READ | PROT_WRITE) == 0 &&
-        x86b_protect(stack, StackSize, X86B_PROT_R | X86B_PROT_W) == 0) {
+    if (mprotect(callret, CallRetSize, PROT_READ | PROT_WRITE) == 0) {
         thread->state = thread->fex->CreateThread();
     }
     if (!thread->state || !DarwinSignals::attach(*thread) ||
@@ -578,14 +707,12 @@ x86b_thread *x86b_current_thread() {
             thread->fex->DestroyThread(thread->state);
         }
         munmap(thread->callret_mapping, CallRetSize + 2 * HostPage);
-        x86b_unmap(thread->stack_mapping, StackMappingSize);
         return nullptr;
     }
 
     thread->state->FrontendPtr = thread.get();
     thread->state->CallRetStackBase = callret;
     thread->cpu().callret_sp = reinterpret_cast<uint64_t>(callret) + CallRetSize / 4;
-    thread->cpu().gregs[REG_RSP] = stack_top(*thread);
     thread->cpu().mxcsr = 0x1f80;
     thread->fex->SetFlagsFromCompactedEFLAGS(thread->state, 0x202);
     setup_segments(*thread);
@@ -595,14 +722,9 @@ x86b_thread *x86b_current_thread() {
     }
 
     auto *result = thread.release();
-    result->hook = thread_hook.load();
-    if (result->hook) {
-        result->hook(result, 1);
-    }
+    runtime->system->thread(result, 1);
     return result;
 }
-
-void x86b_set_thread_hook(x86b_thread_hook hook) { thread_hook.store(hook); }
 
 void x86b_set_fs_base(x86b_thread *thread, x86b_gptr fs_base) {
     thread->cpu().fs_idx = FsSelector;
@@ -611,8 +733,6 @@ void x86b_set_fs_base(x86b_thread *thread, x86b_gptr fs_base) {
 }
 
 x86b_gptr x86b_get_fs_base(x86b_thread *thread) { return thread->cpu().fs_cached; }
-void *x86b_thread_user(x86b_thread *thread) { return thread->user; }
-void x86b_set_thread_user(x86b_thread *thread, void *user) { thread->user = user; }
 
 static_assert(X86B_EAX == unsigned(REG_RAX) && X86B_ECX == unsigned(REG_RCX) &&
               X86B_EDX == unsigned(REG_RDX) && X86B_EBX == unsigned(REG_RBX) &&
@@ -634,18 +754,6 @@ void x86b_set_st0(x86b_thread *thread, double number) {
 double x86b_get_st0(x86b_thread *thread) {
     auto conversion = float_conversion();
     return std::bit_cast<double>(extF80_to_f64(&conversion, pop_st0(thread)).v);
-}
-
-static x86b_gptr make_stub(x86b_host_fn fn, void *ctx, const char *debug_name, bool synced) {
-    if (!runtime || !fn) {
-        return 0;
-    }
-    std::unique_lock lock(runtime->stubs_mutex);
-    const auto gate = runtime->allocate_gate();
-    if (gate) {
-        runtime->stubs.emplace(gate, HostStub{fn, ctx, debug_name ? debug_name : "", synced});
-    }
-    return gate;
 }
 
 x86b_gptr x86b_make_host_stub(x86b_host_fn fn, void *ctx, const char *debug_name) {
@@ -671,7 +779,8 @@ x86b_value x86b_call(x86b_gptr function, const x86b_call_desc *desc) {
     // FEX dispatch has already returned before a native handler can re-enter.
     // Retain the suspended architectural state and use space below its ESP.
     FEXCore::Core::CPUState saved;
-    const bool nested = thread->call_depth++ != 0;
+    const bool nested = thread->runs != 0;
+    ++thread->call_depth;
     const auto saved_fs_descriptor = thread->gdt[FsSelector >> 3];
     const auto saved_fpcr = thread->guest_fpcr;
     const auto saved_fpsr = thread->guest_fpsr;
@@ -681,11 +790,17 @@ x86b_value x86b_call(x86b_gptr function, const x86b_call_desc *desc) {
     const uint64_t previous_sp = cpu.gregs[REG_RSP];
     const uint64_t previous_callret = cpu.callret_sp;
     const uint64_t arg_bytes = uint64_t{desc->nargs} * sizeof(uint32_t);
-    const uint64_t esp = ((previous_sp - arg_bytes) & ~uint64_t{15}) - 4;
-    if (!stack_contains(*thread, esp, arg_bytes + 4) || esp + arg_bytes + 4 > previous_sp) {
+    // An SEH registration record {next, handler} for the boundary, then the arguments.
+    const uint64_t record = (previous_sp - 8) & ~uint64_t{3};
+    const uint64_t esp = ((record - arg_bytes) & ~uint64_t{15}) - 4;
+    if (!stack_contains(*thread, esp, previous_sp - esp)) {
         fatal(thread, "guest call overflows its assigned stack");
     }
-    auto *stack = static_cast<uint32_t *>(x86b_host(static_cast<x86b_gptr>(esp)));
+    const uint32_t previous_handler = teb_word(*thread, TebExceptionList);
+    const uint32_t frame[2] = {previous_handler, runtime->boundary_gate};
+    std::memcpy(runtime->window + record, frame, sizeof(frame));
+    set_teb_word(*thread, TebExceptionList, uint32_t(record));
+    auto *stack = reinterpret_cast<uint32_t *>(runtime->window + esp);
     stack[0] = runtime->return_gate;
     if (arg_bytes) {
         std::memmove(stack + 1, desc->args, arg_bytes);
@@ -711,59 +826,7 @@ x86b_value x86b_call(x86b_gptr function, const x86b_call_desc *desc) {
     if (transition) {
         transition(1, 1, thread->call_depth, function);
     }
-    for (;;) {
-        thread->fault = {};
-        thread->frame().SynchronousFaultData = {};
-        runtime->signals.run(*thread, *runtime->fex);
-        const auto fault = thread->frame().SynchronousFaultData;
-        const bool is_gate = !thread->fault.reason && fault.FaultToTopAndGeneratedException &&
-                             fault.TrapNo == X86_TRAPNO_GP && fault.err_code == 0;
-        const HostStub *stub = nullptr;
-        if (is_gate) {
-            if (cpu.rip == runtime->return_gate) {
-                break;
-            }
-            stub = runtime->find_stub(*thread, static_cast<x86b_gptr>(cpu.rip));
-            if (stub && stub->synced && transition) {
-                transition(0, 0, thread->call_depth, 0);
-            }
-        }
-        if (!stub) {
-            if (dispatch_fault(thread)) {
-                continue;
-            }
-            if (thread->fault.reason) {
-                fatal(thread, thread->fault.reason, thread->fault.signal, thread->fault.address);
-            }
-            const std::optional<uintptr_t> address = fault.TrapNo == X86_TRAPNO_PF
-                ? std::optional<uintptr_t>{FEXCore::GuestBase + fault.FaultAddress} : std::nullopt;
-            fatal(thread, "unhandled guest exception", fault.Signal != 0 ? fault.Signal : SIGILL, address);
-        }
-        const uint64_t stub_sp = cpu.gregs[REG_RSP];
-        const auto target = read_stack(thread, stub_sp);
-        std::optional<x86b_cpu_context> resume;
-        auto *previous_resume = std::exchange(thread->resume_target, &resume);
-        const uint32_t pop = stub->fn(thread, stub->user);
-        thread->resume_target = previous_resume;
-        if (stub->synced && transition) {
-            transition(1, 0, thread->call_depth, 0);
-        }
-        if (resume) {
-            cpu.callret_sp += 16;
-            apply_context(thread, *resume);
-            continue;
-        }
-        if (!stack_contains(*thread, stub_sp, uint64_t{pop} + 4)) {
-            char reason[256];
-            std::snprintf(reason, sizeof(reason), "host stub '%s' argument pop crosses guest stack limit", stub->name.c_str());
-            fatal(thread, reason);
-        }
-        cpu.rip = target;
-        cpu.gregs[REG_RSP] = stub_sp + 4 + pop;
-        // Finish the return in the dispatcher, with the corresponding shadow entry discarded.
-        cpu.callret_sp += 16;
-    }
-
+    run_guest(thread, true);
     if (transition) {
         transition(0, 1, thread->call_depth, function);
     }
@@ -776,6 +839,7 @@ x86b_value x86b_call(x86b_gptr function, const x86b_call_desc *desc) {
                       desc->conv == X86B_CDECL ? "cdecl" : desc->conv == X86B_THISCALL ? "thiscall" : "stdcall");
         fatal(thread, reason);
     }
+    set_teb_word(*thread, TebExceptionList, previous_handler);
 
     x86b_value result{};
     switch (desc->ret) {
@@ -804,6 +868,73 @@ x86b_value x86b_call(x86b_gptr function, const x86b_call_desc *desc) {
     return result;
 }
 
+void x86b_simulate(x86b_thread *thread) {
+    // The state the simulation starts from replaces the caller's; its call/return
+    // entries stay below.
+    const uint64_t callret = thread->cpu().callret_sp;
+    run_guest(thread, false);
+    thread->cpu().callret_sp = callret;
+}
+
+void x86b_stop(x86b_thread *thread) { thread->stop = true; }
+
+void x86b_save_state(x86b_thread *thread, x86b_state *state) {
+    auto &cpu = thread->cpu();
+    for (size_t i = 0; i < std::size(state->reg); ++i) {
+        state->reg[i] = uint32_t(cpu.gregs[i]);
+    }
+    state->eip = uint32_t(cpu.rip);
+    state->eflags = thread->fex->ReconstructCompactedEFLAGS(thread->state, false, nullptr, 0);
+    state->es = cpu.es_idx;
+    state->cs = cpu.cs_idx;
+    state->ss = cpu.ss_idx;
+    state->ds = cpu.ds_idx;
+    state->fs = cpu.fs_idx;
+    state->gs = cpu.gs_idx;
+    __uint128_t xmm[16], ymmh[16];
+    thread->fex->ReconstructXMMRegisters(thread->state, xmm, ymmh);
+    std::memcpy(state->xmm, xmm, sizeof(state->xmm));
+    std::memcpy(state->ymmh, ymmh, sizeof(state->ymmh));
+    static_assert(sizeof(state->st) == sizeof(cpu.mm));
+    std::memcpy(state->st, cpu.mm, sizeof(state->st));
+    state->fcw = cpu.FCW;
+    state->fsw = uint16_t((cpu.flags[X87FLAG_TOP_LOC] << 11) | (cpu.flags[X87FLAG_C0_LOC] << 8) |
+                          (cpu.flags[X87FLAG_C1_LOC] << 9) | (cpu.flags[X87FLAG_C2_LOC] << 10) |
+                          (cpu.flags[X87FLAG_C3_LOC] << 14) | cpu.flags[X87FLAG_IE_LOC]);
+    state->ftw = cpu.AbridgedFTW;
+    state->mxcsr = cpu.mxcsr;
+}
+
+void x86b_load_state(x86b_thread *thread, const x86b_state *state) {
+    auto &cpu = thread->cpu();
+    for (size_t i = 0; i < std::size(state->reg); ++i) {
+        cpu.gregs[i] = state->reg[i];
+    }
+    cpu.rip = state->eip;
+    thread->fex->SetFlagsFromCompactedEFLAGS(thread->state, state->eflags);
+    cpu.es_idx = state->es;
+    cpu.cs_idx = state->cs;
+    cpu.ss_idx = state->ss;
+    cpu.ds_idx = state->ds;
+    cpu.gs_idx = state->gs;
+    // FS keeps its base: the thread's TEB.
+    __uint128_t xmm[16]{}, ymmh[16]{};
+    std::memcpy(xmm, state->xmm, sizeof(state->xmm));
+    std::memcpy(ymmh, state->ymmh, sizeof(state->ymmh));
+    thread->fex->SetXMMRegistersFromState(thread->state, xmm, ymmh);
+    std::memcpy(cpu.mm, state->st, sizeof(cpu.mm));
+    cpu.FCW = state->fcw;
+    cpu.flags[X87FLAG_IE_LOC] = state->fsw & 1;
+    cpu.flags[X87FLAG_C0_LOC] = (state->fsw >> 8) & 1;
+    cpu.flags[X87FLAG_C1_LOC] = (state->fsw >> 9) & 1;
+    cpu.flags[X87FLAG_C2_LOC] = (state->fsw >> 10) & 1;
+    cpu.flags[X87FLAG_C3_LOC] = (state->fsw >> 14) & 1;
+    cpu.flags[X87FLAG_TOP_LOC] = (state->fsw >> 11) & 7;
+    cpu.AbridgedFTW = state->ftw;
+    cpu.mxcsr = state->mxcsr;
+    thread->guest_fpcr = fpcr_for(thread->guest_fpcr, state->mxcsr);
+}
+
 namespace x86b {
 bool symbolize(x86b_gptr address, char *out, size_t length) {
     const auto hook = symbolizer.load();
@@ -818,15 +949,13 @@ int x86b_symbolize(x86b_gptr address, char *out, size_t length) {
 }
 
 int x86b_stack_bounds(x86b_thread *thread, x86b_gptr *low, x86b_gptr *high) {
-    if (!thread || !low || !high) {
+    if (!thread || !low || !high || !thread->cpu().fs_cached) {
         return -1;
     }
-    *low = thread->stack_mapping + HostPage;
-    *high = stack_top(*thread);
+    *low = teb_word(*thread, TebStackLimit);
+    *high = teb_word(*thread, TebStackBase);
     return 0;
 }
-
-void x86b_set_fault_hook(x86b_fault_hook hook) { fault_hook.store(hook); }
 void x86b_set_transition_hook(x86b_transition_fn hook) { transition_hook.store(hook, std::memory_order_release); }
 void x86b_set_guest_fault_filter(x86b_fault_hook filter) { guest_fault_filter.store(filter); }
 

@@ -63,10 +63,10 @@ void log_guest_stack(x86b_thread *thread);
 struct x86b_thread {
     FEXCore::Core::InternalThreadState *state{};
     FEXCore::Context::Context *fex{};
-    x86b_gptr stack_mapping{};
-    void *user{};
-    x86b_thread_hook hook{};
+    // Active guest runs (x86b_call or x86b_simulate) on this thread.
+    unsigned runs{};
     unsigned call_depth{};
+    bool stop{};
     std::array<x86b::StubCacheEntry, 512> stub_cache{};
     void *callret_mapping{};
     void *signal_stack{};
