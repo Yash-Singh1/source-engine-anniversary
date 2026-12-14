@@ -189,16 +189,16 @@ bool start(const fs::path &dll) {
         logf("cannot start Wine: %s", x86bp_error());
         return false;
     }
-    // The arena is the window allocator's: Wine keeps out of it.
-    uint32_t arenaStart = 0, arenaEnd = 0;
-    GuestWindow_ArenaRange(&arenaStart, &arenaEnd);
-    if (x86b_map(arenaStart, arenaEnd - arenaStart, X86B_PROT_R | X86B_PROT_W) != arenaStart) {
+    // The window allocator's arena, committed memory Wine keeps out of.
+    const x86b_gptr arena = x86b_map(0, GuestWindow_ArenaSize(), X86B_PROT_R | X86B_PROT_W);
+    if (!arena) {
         logLine("cannot reserve the bridge's arena in the guest window");
         return false;
     }
+    GuestWindow_SetArena(arena);
     started = true;
-    logf("guest window at %p, bridge arena 0x%08x-0x%08x", static_cast<void *>(x86b_base()), arenaStart,
-         arenaEnd);
+    logf("guest window at %p, bridge arena 0x%08x-0x%08zx", static_cast<void *>(x86b_base()), arena,
+         arena + GuestWindow_ArenaSize());
     attachAdapters();
     provideNativeModules();
     return true;

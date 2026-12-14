@@ -24,8 +24,11 @@ GUESTWINDOW_API size_t GuestWindow_Size(const void *mem);
 // copy; a string already in the window is returned unchanged.
 GUESTWINDOW_API const char *GuestWindow_String(const char *s);
 
-// The arena's guest range [*start, *end), kept out of the mod's allocations.
-GUESTWINDOW_API void GuestWindow_ArenaRange(uint32_t *start, uint32_t *end);
+// The arena: kArenaSize bytes of committed window memory the guest's allocator reserved for
+// it, below 2 GiB because mod code may treat addresses as signed. Set once before the
+// first arena allocation.
+GUESTWINDOW_API size_t GuestWindow_ArenaSize(void);
+GUESTWINDOW_API void GuestWindow_SetArena(uint32_t start);
 
 // The heap the mod allocates from (its g_pMemAlloc), for converters that grow or free
 // containers the mod owns (utl_i386.h). Guest addresses; 0 until the PE loader runs.

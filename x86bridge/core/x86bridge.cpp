@@ -195,7 +195,7 @@ struct Runtime final : FEXCore::HLE::SyscallHandler {
     x86b_gptr boundary_gate{};
 
     ~Runtime() override {
-        if (own_window) munmap(window, WindowSize);
+        if (own_window) munmap(window - WindowSize, 3 * WindowSize);
     }
 
     void HandleSyscall(FEXCore::Core::CpuStateFrame *frame) override {
@@ -365,13 +365,15 @@ bool dispatch_fault(x86b_thread *thread) {
         default: return false;
         }
     } else if (native.signal == SIGBUS || native.signal == SIGSEGV) {
-        const auto offset = native.address - FEXCore::GuestBase;
-        if (offset >= WindowSize) {
+        // JIT code adds a guest register and a displacement to the base without wrapping
+        // them to 32 bits: an access the guest meant at 0xfffffffe faults just below the window.
+        const auto offset = native.address - FEXCore::GuestBase + WindowSize;
+        if (offset >= 3 * WindowSize) {
             return false;
         }
         code = 0xc0000005;
         parameters[0] = native.access;
-        parameters[1] = offset;
+        parameters[1] = static_cast<uint32_t>(offset);
         count = 2;
     } else {
         return false;
@@ -547,15 +549,10 @@ int x86b_init() {
     if (adopted_window) {
         bridge->window = adopted_window;
     } else {
-        // Reserve twice the window and keep the 4 GiB aligned middle.
-        auto *reservation = static_cast<uint8_t *>(mmap(nullptr, 2 * WindowSize, PROT_NONE, MAP_PRIVATE | MAP_ANON, -1, 0));
-        if (reservation == MAP_FAILED) {
+        bridge->window = x86b_reserve_window();
+        if (!bridge->window) {
             return -1;
         }
-        auto *aligned = reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(reservation) + WindowSize - 1) & ~(WindowSize - 1));
-        if (aligned != reservation) munmap(reservation, size_t(aligned - reservation));
-        munmap(aligned + WindowSize, size_t(reservation + WindowSize - aligned));
-        bridge->window = aligned;
         bridge->own_window = true;
     }
     FEXCore::GuestBase = reinterpret_cast<uintptr_t>(bridge->window);
@@ -762,6 +759,20 @@ x86b_gptr x86b_make_host_stub(x86b_host_fn fn, void *ctx, const char *debug_name
 
 x86b_gptr x86b_make_synced_stub(x86b_host_fn fn, void *ctx, const char *debug_name) {
     return make_stub(fn, ctx, debug_name, true);
+}
+
+uint8_t *x86b_reserve_window(void) {
+    // Four windows' worth, keeping [B - 4 GiB, B + 8 GiB) for a 4 GiB-aligned B.
+    auto *reservation = static_cast<uint8_t *>(mmap(nullptr, 4 * WindowSize, PROT_NONE, MAP_PRIVATE | MAP_ANON, -1, 0));
+    if (reservation == MAP_FAILED) {
+        return nullptr;
+    }
+    auto *window = reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(reservation) + 2 * WindowSize - 1) &
+                                               ~(WindowSize - 1));
+    if (window - WindowSize > reservation) munmap(reservation, size_t(window - WindowSize - reservation));
+    if (window + 2 * WindowSize < reservation + 4 * WindowSize)
+        munmap(window + 2 * WindowSize, size_t(reservation + 4 * WindowSize - (window + 2 * WindowSize)));
+    return window;
 }
 
 uint32_t x86b_arg(x86b_thread *thread, uint32_t index) {

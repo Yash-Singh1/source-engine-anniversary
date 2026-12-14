@@ -64,7 +64,9 @@ void testSystem(const std::string &directory) {
             "CreateThread, WaitForMultipleObjects and thread exit codes");
     require(int32_t(call(x86bp_proc(dll, "udp_loopback", 0), {}).u32) == 1, "WSAStartup and a UDP socket");
     require(x86bp_free(dll), "unload system.dll");
-    puts("GetTickCount, files, guest threads and Winsock passed");
+    // user32's start-up runs win32u's (GDI and fonts) through the WoW64 thunks.
+    require(x86bp_load("user32.dll") != 0, "load user32.dll");
+    puts("GetTickCount, files, guest threads, Winsock and user32 passed");
 }
 
 void testFixture(const std::string &directory) {
@@ -82,6 +84,7 @@ void testFixture(const std::string &directory) {
     require(call(x86bp_proc(image, "raise_probe", 0), {}).u32 == 0x23232323, "RaiseException continuation");
     require(call(x86bp_proc(image, "fault_probe", 0), {}).u32 == 0x23232323, "fault continuation");
     require(call(x86bp_proc(image, "unwind_probe", 0), {}).u32 == 6, "RtlUnwind handler and continuation");
+    require(call(x86bp_proc(image, "wrap_probe", 0), {}).u32 == 0x23232323, "fault at a wrapped address");
     char where[64];
     require(x86bp_describe(address, where, sizeof(where)) && strncmp(where, "fixture_dep.dll+0x", 18) == 0,
             "guest address symbolization");

@@ -16,9 +16,12 @@ typedef uint32_t x86b_gptr; // guest (32-bit) address; host address = x86b_host(
 // started by libx86bwine (wine/x86bwine.h).
 int  x86b_init(void);
 void x86b_shutdown(void);
-// Optional, before x86b_init: use a 4 GiB window the host process already reserved
-// (4 GiB aligned, PROT_NONE) instead of reserving one. The bridge then never unmaps it.
-// The native engine's tier0 owns it.
+// A 4 GiB-aligned 4 GiB window, PROT_NONE, with 4 GiB of PROT_NONE guard below and above:
+// JIT code forms guest addresses without wrapping them to 32 bits, so an access the guest
+// meant at 0xfffffffe lands in a guard. NULL if the address space is short.
+uint8_t *x86b_reserve_window(void);
+// Optional, before x86b_init: use a window from x86b_reserve_window instead of reserving
+// one. The bridge then never unmaps it.
 int  x86b_use_window(void *base);
 
 // ---- guest window ---------------------------------------------------------------------

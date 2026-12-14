@@ -51,6 +51,20 @@ _fault_probe:
     addl $4, %esp
     retl
 
+    # A read at 0 - 2, which wraps to 0xfffffffe.
+    .globl _wrap_probe
+_wrap_probe:
+    pushl $_handler
+    pushl %fs:0
+    movl %esp, %fs:0
+    xorl %eax, %eax
+    movl -2(%eax), %eax
+    ud2
+.Lwrap_continue:
+    popl %fs:0
+    addl $4, %esp
+    retl
+
     .globl _unwind_probe
 _unwind_probe:
     pushl $_handler
@@ -93,9 +107,14 @@ _handler:
     jne .Lsearch
     cmpl $0, 20(%ecx)
     jne .Lsearch
+    cmpl $0xfffffffe, 24(%ecx)
+    je .Lwrapped
     cmpl $0, 24(%ecx)
     jne .Lsearch
     movl $.Lfault_continue, 0xb8(%edx)
+    jmp .Lraise
+.Lwrapped:
+    movl $.Lwrap_continue, 0xb8(%edx)
 .Lraise:
     movl $0x23232323, 0xb0(%edx)
     xorl %eax, %eax

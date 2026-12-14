@@ -29,7 +29,7 @@ file(WRITE "${guest}/fixture_dep.def" "LIBRARY fixture_dep.dll\nEXPORTS\n    add
 file(WRITE "${guest}/kernel.def"
   "LIBRARY kernel32.dll\nEXPORTS\n    RaiseException@16\n    RtlUnwind@16\n    ResolveDelayLoadedAPI@24\n")
 file(WRITE "${guest}/fixture.def" "LIBRARY fixture.dll\nEXPORTS\n    raise_probe\n    fault_probe\n"
-  "    unwind_probe\n    delay_probe\n    thread_probe=_thread_probe@4\n"
+  "    unwind_probe\n    wrap_probe\n    delay_probe\n    thread_probe=_thread_probe@4\n"
   "    forward_name=fixture_dep.add42\n    forward_ordinal=fixture_dep.#7\n")
 add_custom_command(
   OUTPUT "${guest}/system.dll"

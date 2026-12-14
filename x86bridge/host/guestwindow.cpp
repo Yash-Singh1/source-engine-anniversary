@@ -18,12 +18,7 @@ uint8_t *g_pGuestWindowBase = nullptr;
 
 namespace {
 
-const uint64_t kWindowSize = (uint64_t)1 << 32;
-// Engine records live in [0x60000000, 0x80000000): below 2 GiB, because mod
-// code may treat addresses as signed, and away from the PE images at 0x10000000
-// and the guest heaps that grow up from 64 KiB.
-const uint32_t kArenaStart = 0x60000000u;
-const uint32_t kArenaEnd = 0x80000000u;
+const size_t kArenaSize = 512u << 20;
 const size_t kHeader = 16;
 const size_t kSlab = 256 * 1024;
 const size_t kPage = 16 * 1024;
@@ -74,20 +69,11 @@ int ClassFor(size_t nSize) {
 }
 
 void Reserve() {
-    // Reserve twice the window and keep the 4 GiB-aligned middle.
-    void *pReservation = mmap(NULL, 2 * kWindowSize, PROT_NONE, MAP_PRIVATE | MAP_ANON, -1, 0);
-    if (pReservation == MAP_FAILED) {
+    uint8_t *pBase = x86b_reserve_window();
+    if (!pBase) {
         fprintf(stderr, "x86bridge: cannot reserve the 4 GiB guest window\n");
         return;
     }
-    uintptr_t nStart = (uintptr_t)pReservation;
-    uintptr_t nAligned = (nStart + kWindowSize - 1) & ~(kWindowSize - 1);
-    if (nAligned > nStart) munmap(pReservation, nAligned - nStart);
-    munmap((void *)(nAligned + kWindowSize), kWindowSize - (nAligned - nStart));
-
-    uint8_t *pBase = (uint8_t *)nAligned;
-    s_pBump = pBase + kArenaStart;
-    s_pArenaEnd = pBase + kArenaEnd;
     __atomic_store_n(&g_pGuestWindowBase, pBase, __ATOMIC_RELEASE);
 }
 
@@ -261,7 +247,11 @@ void GuestHeap_Free(uint32_t guest) {
     if (guest) x86bp_heap_free(guest);
 }
 
-void GuestWindow_ArenaRange(uint32_t *start, uint32_t *end) {
-    *start = kArenaStart;
-    *end = kArenaEnd;
+size_t GuestWindow_ArenaSize() { return kArenaSize; }
+
+void GuestWindow_SetArena(uint32_t start) {
+    pthread_mutex_lock(&s_Lock);
+    s_pBump = GuestWindow_Base() + start;
+    s_pArenaEnd = s_pBump + kArenaSize;
+    pthread_mutex_unlock(&s_Lock);
 }
