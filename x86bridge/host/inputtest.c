@@ -306,21 +306,35 @@ static int spew(int type, const char *msg) {
     return r;
 }
 
-// The engine installs its own spew function during start-up; wrap it once, at the first
-// event pump that finds it in place. (Wrapping again would chain to functions the engine
-// only installs for a moment.)
+// The engine installs its own spew function during start-up, and may install another later
+// (after the first event pumps): at every event pump, wrap whatever function is in place if it
+// is not ours. Functions the engine installs only for the length of a call are never in place
+// between frames.
 static void hookSpew(void) {
-    static int done;
-    if (done) return;
-    SpewFn (*get)(void) = (SpewFn (*)(void))dlsym(RTLD_DEFAULT, "GetSpewOutputFunc");
-    void (*set)(SpewFn) = (void (*)(SpewFn))dlsym(RTLD_DEFAULT, "SpewOutputFunc");
-    void *initial = dlsym(RTLD_DEFAULT, "DefaultSpewFunc");
-    spewGroup = (const char *(*)(void))dlsym(RTLD_DEFAULT, "GetSpewOutputGroup");
-    if (!get || !set) { done = 1; say("no tier0 spew functions: no commands"); return; }
+    static int unavailable;
+    static SpewFn (*get)(void);
+    static void (*set)(SpewFn);
+    static void *initial;
+    if (unavailable) return;
+    if (!get) {
+        get = (SpewFn (*)(void))dlsym(RTLD_DEFAULT, "GetSpewOutputFunc");
+        set = (void (*)(SpewFn))dlsym(RTLD_DEFAULT, "SpewOutputFunc");
+        initial = dlsym(RTLD_DEFAULT, "DefaultSpewFunc");
+        spewGroup = (const char *(*)(void))dlsym(RTLD_DEFAULT, "GetSpewOutputGroup");
+        if (!get || !set) { unavailable = 1; say("no tier0 spew functions: no commands"); return; }
+    }
+    // The material system swaps in a buffering spew function for a draw call on its own thread;
+    // wrap only a function that has stayed in place for STABLE_PUMPS pumps.
+    enum { STABLE_PUMPS = 60 };
+    static SpewFn candidate;
+    static int stable;
     SpewFn current = get();
-    if (!current || (void *)current == initial) return;
+    if (!current || current == spew || (void *)current == initial) { candidate = NULL; return; }
+    if (current != candidate) { candidate = current; stable = 0; return; }
+    if (++stable < STABLE_PUMPS) return;
+    candidate = NULL;
+    say(previousSpew ? "the engine replaced the spew function: reading commands again"
+                     : "reading commands from the console");
     previousSpew = current;
     set(spew);
-    done = 1;
-    say("reading commands from the console");
 }
