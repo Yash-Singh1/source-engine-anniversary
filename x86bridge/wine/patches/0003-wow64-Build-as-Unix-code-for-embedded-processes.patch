@@ -1,19 +1,38 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Yash Singh <saiansh2525@gmail.com>
 Date: Mon, 14 Dec 2026 03:15:25 -0600
-Subject: [PATCH 3/3] wow64: Build as Unix code for embedded processes.
+Subject: [PATCH 3/4] wow64: Build as Unix code for embedded processes.
 
 With WINE_UNIX_LIB the thunks run in the host process: they find the CPU
 backend with dlsym, convert 32-bit pointers through the guest window and
-compare host pointers against the window's limit.
+compare host pointers against the window's limit. NtTerminateProcess(0)
+only tells the CPU backend, which ends the guest threads itself: the host's
+own threads keep running.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
+ dlls/wow64/process.c       |  5 ++
  dlls/wow64/syscall.c       | 93 ++++++++++++++++++++++++++++++++++++--
  dlls/wow64/virtual.c       | 14 +++---
  dlls/wow64/wow64_private.h |  6 +++
- 3 files changed, 102 insertions(+), 11 deletions(-)
+ 4 files changed, 107 insertions(+), 11 deletions(-)
 
+diff --git a/dlls/wow64/process.c b/dlls/wow64/process.c
+index 16ea0980..4838ba91 100644
+--- a/dlls/wow64/process.c
++++ b/dlls/wow64/process.c
+@@ -1149,6 +1149,11 @@ NTSTATUS WINAPI wow64_NtTerminateProcess( UINT *args )
+     NTSTATUS status;
+ 
+     if (!handle && pBTCpuProcessTerm) pBTCpuProcessTerm( handle, FALSE, 0 );
++#ifdef WINE_UNIX_LIB
++    /* Ending the other threads of an embedded process: the CPU backend ended the guest's own;
++     * the host's threads that joined Wine keep running. */
++    if (!handle) return STATUS_SUCCESS;
++#endif
+     status = NtTerminateProcess( handle, exit_code );
+     if (!handle && pBTCpuProcessTerm) pBTCpuProcessTerm( handle, TRUE, status );
+     return status;
 diff --git a/dlls/wow64/syscall.c b/dlls/wow64/syscall.c
 index 4a1b8416..cf8c7acc 100644
 --- a/dlls/wow64/syscall.c

@@ -1,28 +1,33 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Yash Singh <saiansh2525@gmail.com>
 Date: Mon, 14 Dec 2026 03:15:25 -0600
-Subject: [PATCH 2/3] ntdll: Run inside a foreign 64-bit host process.
+Subject: [PATCH 2/4] ntdll: Run inside a foreign 64-bit host process.
 
 An embedded process (include/wine/embed.h) belongs to a host that runs the
 32-bit guest with its own CPU emulator in a 4 GiB window of its address space.
-Wine installs no signal handlers and runs no wineboot there; host threads attach
-through a helper thread, callbacks and APCs call the guest directly, and 32-bit
-images and allocations go into the window.
+Wine runs no wineboot there and handles only the server's signals for its own
+threads, passing them on otherwise: SIGQUIT is ignored, so a thread the server
+ends stops at its next request, and SIGUSR1 takes system APCs and suspends. Host
+threads attach through a helper thread, callbacks and APCs call the guest
+directly, and 32-bit images and allocations go into the window. The process
+runs on the service window station (no explorer, the null user driver) under
+the image name the host gives.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
- dlls/ntdll/locale.c            |  16 ++++-
- dlls/ntdll/unix/env.c          |  10 ++-
- dlls/ntdll/unix/loader.c       |  52 +++++++++++++-
- dlls/ntdll/unix/server.c       |  64 +++++++++++++++--
- dlls/ntdll/unix/signal_arm64.c | 120 ++++++++++++++++++++++++++-----
+ dlls/ntdll/locale.c            |  16 ++-
+ dlls/ntdll/unix/env.c          |  28 ++++-
+ dlls/ntdll/unix/loader.c       |  52 ++++++++-
+ dlls/ntdll/unix/server.c       |  64 +++++++++--
+ dlls/ntdll/unix/signal_arm64.c | 190 ++++++++++++++++++++++++++++++---
  dlls/ntdll/unix/socket.c       |   3 +-
- dlls/ntdll/unix/thread.c       | 128 +++++++++++++++++++++++++++++++++
- dlls/ntdll/unix/unix_private.h |   4 ++
- dlls/ntdll/unix/virtual.c      |  82 +++++++++++++++++----
- include/wine/embed.h           |  67 +++++++++++++++++
+ dlls/ntdll/unix/thread.c       | 128 ++++++++++++++++++++++
+ dlls/ntdll/unix/unix_private.h |   4 +
+ dlls/ntdll/unix/virtual.c      |  82 +++++++++++---
+ include/Makefile.in            |   1 +
+ include/wine/embed.h           |  77 +++++++++++++
  include/wine/unixlib.h         |   7 ++
- 11 files changed, 508 insertions(+), 45 deletions(-)
+ 12 files changed, 606 insertions(+), 46 deletions(-)
  create mode 100644 include/wine/embed.h
 
 diff --git a/dlls/ntdll/locale.c b/dlls/ntdll/locale.c
@@ -69,10 +74,22 @@ index 04d307eb..9b6a9cc4 100644
      RtlInitNlsTables( ansi_ptr, oem_ptr, case_ptr, &nls_info );
      NlsAnsiCodePage     = nls_info.AnsiTableInfo.CodePage;
 diff --git a/dlls/ntdll/unix/env.c b/dlls/ntdll/unix/env.c
-index 78de98f1..95791932 100644
+index 78de98f1..7981285c 100644
 --- a/dlls/ntdll/unix/env.c
 +++ b/dlls/ntdll/unix/env.c
-@@ -1950,13 +1950,17 @@ static RTL_USER_PROCESS_PARAMETERS *build_initial_params(void)
+@@ -1926,6 +1926,11 @@ static void init_peb( RTL_USER_PROCESS_PARAMETERS *params )
+  *
+  * Build process parameters from scratch, for processes without a parent.
+  */
++/* an embedded process's windows belong to the host: the service window station has the
++ * null user driver and starts no explorer */
++static const WCHAR embed_desktopW[] = {'_','_','w','i','n','e','s','e','r','v','i','c','e','_',
++    'w','i','n','s','t','a','t','i','o','n','\\','D','e','f','a','u','l','t',0};
++
+ static RTL_USER_PROCESS_PARAMETERS *build_initial_params(void)
+ {
+     static const WCHAR valueW[] = {'1',0};
+@@ -1950,13 +1955,17 @@ static RTL_USER_PROCESS_PARAMETERS *build_initial_params(void)
      set_env_var( &env, &env_pos, &env_size, bootstrapW, ARRAY_SIZE(bootstrapW), valueW );
      is_prefix_bootstrap = TRUE;
      env[env_pos] = 0;
@@ -93,6 +110,40 @@ index 78de98f1..95791932 100644
      free( bootstrap );
      add_registry_environment( &env, &env_pos, &env_size );
      env[env_pos++] = 0;
+@@ -2003,7 +2012,16 @@ static RTL_USER_PROCESS_PARAMETERS *build_initial_params(void)
+ 
+     virtual_alloc_first_teb();
+ 
+-    main_wargv = build_wargv( get_dos_path( nt_name.Buffer ));
++    if (embed_ops && embed_ops->image_name)
++    {
++        WCHAR *image;
++
++        /* the image the host names need not exist */
++        ntdll_get_dos_file_name( embed_ops->image_name, &image, FILE_OPEN_IF );
++        main_wargv = build_wargv( image );
++        free( image );
++    }
++    else main_wargv = build_wargv( get_dos_path( nt_name.Buffer ));
+     cmdline = build_command_line( main_wargv );
+ 
+     TRACE( "image %s cmdline %s dir %s\n",
+@@ -2013,6 +2031,7 @@ static RTL_USER_PROCESS_PARAMETERS *build_initial_params(void)
+             + MAX_PATH * sizeof(WCHAR)  /* curdir */
+             + (wcslen( cmdline ) + 1) * sizeof(WCHAR)  /* command line */
+             + (wcslen( main_wargv[0] ) + 1) * sizeof(WCHAR) * 2 /* image path + window title */
++            + sizeof(embed_desktopW)
+             + env_pos * sizeof(WCHAR));
+ 
+     status = NtAllocateVirtualMemory( NtCurrentProcess(), (void **)&params, 0, &size,
+@@ -2035,6 +2054,7 @@ static RTL_USER_PROCESS_PARAMETERS *build_initial_params(void)
+     put_unicode_string( main_wargv[0], &dst, &params->ImagePathName );
+     put_unicode_string( cmdline, &dst, &params->CommandLine );
+     put_unicode_string( main_wargv[0], &dst, &params->WindowTitle );
++    if (embed_ops) put_unicode_string( embed_desktopW, &dst, &params->Desktop );
+     free( nt_name.Buffer );
+     free( cmdline );
+     free( curdir );
 diff --git a/dlls/ntdll/unix/loader.c b/dlls/ntdll/unix/loader.c
 index b981480e..302a992d 100644
 --- a/dlls/ntdll/unix/loader.c
@@ -271,10 +322,18 @@ index 17848a11..43d83217 100644
                                           MEMORY_RESERVE_OBJECT_TYPE type )
  {
 diff --git a/dlls/ntdll/unix/signal_arm64.c b/dlls/ntdll/unix/signal_arm64.c
-index ae8b13f4..0b23a686 100644
+index ae8b13f4..2dbedab5 100644
 --- a/dlls/ntdll/unix/signal_arm64.c
 +++ b/dlls/ntdll/unix/signal_arm64.c
-@@ -58,6 +58,7 @@
+@@ -27,6 +27,7 @@
+ #include "config.h"
+ 
+ #include <assert.h>
++#include <errno.h>
+ #include <pthread.h>
+ #include <signal.h>
+ #include <stdlib.h>
+@@ -58,6 +59,7 @@
  #include "windef.h"
  #include "winnt.h"
  #include "winternl.h"
@@ -282,7 +341,7 @@ index ae8b13f4..0b23a686 100644
  #include "wine/asm.h"
  #include "unix_private.h"
  #include "wine/debug.h"
-@@ -901,12 +902,20 @@ NTSTATUS call_user_apc_dispatcher( CONTEXT *context, unsigned int flags, ULONG_P
+@@ -901,12 +903,20 @@ NTSTATUS call_user_apc_dispatcher( CONTEXT *context, unsigned int flags, ULONG_P
                                     PNTAPCFUNC func, NTSTATUS status )
  {
      struct thread_data *data = get_thread_data();
@@ -305,7 +364,7 @@ index ae8b13f4..0b23a686 100644
      sp &= ~15;
      stack = (struct apc_stack_layout *)sp - 1;
      if (context)
-@@ -939,6 +948,7 @@ NTSTATUS call_user_apc_dispatcher( CONTEXT *context, unsigned int flags, ULONG_P
+@@ -939,6 +949,7 @@ NTSTATUS call_user_apc_dispatcher( CONTEXT *context, unsigned int flags, ULONG_P
   */
  void call_raise_user_exception_dispatcher( struct thread_data *data )
  {
@@ -313,7 +372,7 @@ index ae8b13f4..0b23a686 100644
      set_frame_pc( get_syscall_frame(data), (UINT64)pKiRaiseUserExceptionDispatcher );
  }
  
-@@ -1127,15 +1137,73 @@ __ASM_GLOBAL_FUNC( user_mode_abort_thread,
+@@ -1127,15 +1138,73 @@ __ASM_GLOBAL_FUNC( user_mode_abort_thread,
                     "bl " __ASM_NAME("abort_thread") )
  
  
@@ -390,7 +449,7 @@ index ae8b13f4..0b23a686 100644
  
      if ((char *)get_kernel_stack( data ) + min_kernel_stack > (char *)&frame) return STATUS_STACK_OVERFLOW;
  
-@@ -1156,8 +1224,10 @@ NTSTATUS KeUserModeCallback( ULONG id, const void *args, ULONG len, void **ret_p
+@@ -1156,8 +1225,10 @@ NTSTATUS KeUserModeCallback( ULONG id, const void *args, ULONG len, void **ret_p
  NTSTATUS WINAPI NtCallbackReturn( void *ret_ptr, ULONG ret_len, NTSTATUS status )
  {
      struct thread_data *data = get_thread_data();
@@ -402,15 +461,91 @@ index ae8b13f4..0b23a686 100644
      if (!frame->prev_frame) return STATUS_NO_CALLBACK_ACTIVE;
      user_mode_callback_return( ret_ptr, ret_len, status, data->teb );
  }
-@@ -1692,6 +1762,7 @@ void signal_init_process( TEB *teb )
+@@ -1497,6 +1568,66 @@ static void quit_handler( int signal, siginfo_t *siginfo, void *_sigcontext )
+ }
+ 
+ 
++static struct sigaction embed_old_quit, embed_old_usr1;
++
++/***********************************************************************
++ *		embed_chain_signal
++ *
++ * Pass a signal that is not Wine's on to the handler the host had.
++ */
++static void embed_chain_signal( struct sigaction *old, int signal, siginfo_t *siginfo, void *sigcontext )
++{
++    if (old->sa_flags & SA_SIGINFO)
++    {
++        if (old->sa_sigaction) old->sa_sigaction( signal, siginfo, sigcontext );
++        return;
++    }
++    if (old->sa_handler == SIG_IGN) return;
++    if (old->sa_handler != SIG_DFL)
++    {
++        old->sa_handler( signal );
++        return;
++    }
++    sigaction( signal, old, NULL );
++    raise( signal );
++}
++
++
++/***********************************************************************
++ *		embed_quit_handler
++ *
++ * Handler for SIGQUIT in an embedded process. The server sends it to a thread it ended
++ * while the thread was running: such a thread ends at its next server request, which
++ * fails. Other threads get the host's handling.
++ */
++static void embed_quit_handler( int signal, siginfo_t *siginfo, void *sigcontext )
++{
++    if (get_thread_data()) return;
++    embed_chain_signal( &embed_old_quit, signal, siginfo, sigcontext );
++}
++
++
++/***********************************************************************
++ *		embed_usr1_handler
++ *
++ * Handler for SIGUSR1 in an embedded process. The server sends it to a running thread
++ * with a system APC (async I/O) or a suspend for it: the thread takes them as usr1_handler
++ * does for a thread without a guest context. Other threads get the host's handling.
++ */
++static void embed_usr1_handler( int signal, siginfo_t *siginfo, void *sigcontext )
++{
++    int saved_errno = errno;
++
++    if (!get_thread_data())
++    {
++        embed_chain_signal( &embed_old_usr1, signal, siginfo, sigcontext );
++        return;
++    }
++    server_select( NULL, 0, SELECT_INTERRUPTIBLE, 0, NULL, NULL );
++    errno = saved_errno;
++}
++
++
+ /***********************************************************************
+  *           save_syscall_entry_frame
+  *
+@@ -1692,6 +1823,16 @@ void signal_init_process( TEB *teb )
  
      alloc_syscall_frame( sizeof(struct syscall_frame) );
      signal_alloc_thread( teb );
-+    if (embed_ops) return;  /* the host owns the signal handlers */
++    if (embed_ops)  /* the host owns the signal handlers, but for the server's SIGQUIT and SIGUSR1 */
++    {
++        sig_act.sa_mask = server_block_set;
++        sig_act.sa_flags = SA_SIGINFO | SA_RESTART | SA_ONSTACK;
++        sig_act.sa_sigaction = embed_quit_handler;
++        if (sigaction( SIGQUIT, &sig_act, &embed_old_quit ) == -1) goto error;
++        sig_act.sa_sigaction = embed_usr1_handler;
++        if (sigaction( SIGUSR1, &sig_act, &embed_old_usr1 ) == -1) goto error;
++        return;
++    }
  
      sig_act.sa_mask = server_block_set;
      sig_act.sa_flags = SA_SIGINFO | SA_RESTART | SA_ONSTACK;
-@@ -1735,26 +1806,22 @@ void syscall_dispatcher_return_slowpath(void)
+@@ -1735,26 +1876,22 @@ void syscall_dispatcher_return_slowpath(void)
  }
  
  /***********************************************************************
@@ -444,7 +579,7 @@ index ae8b13f4..0b23a686 100644
          i386_context->Eax = (ULONG_PTR)entry;
          i386_context->Ebx = (arg == peb ? (ULONG_PTR)wow_peb : (ULONG_PTR)arg);
          i386_context->Esp = get_wow_teb( teb )->Tib.StackBase - 16;
-@@ -1779,6 +1846,25 @@ void init_syscall_frame( LPTHREAD_START_ROUTINE entry, void *arg, TEB *teb )
+@@ -1779,6 +1916,25 @@ void init_syscall_frame( LPTHREAD_START_ROUTINE entry, void *arg, TEB *teb )
          arm_context->Pc = pLdrSystemDllInitBlock->pRtlUserThreadStart;
          if (arm_context->Pc & 1) arm_context->Cpsr |= 0x20; /* thumb mode */
      }
@@ -914,12 +1049,24 @@ index 1849d8a8..8405f62d 100644
  #ifdef __i386__
      {
          char *next, *end;
+diff --git a/include/Makefile.in b/include/Makefile.in
+index 0f4d2670..8e1de982 100644
+--- a/include/Makefile.in
++++ b/include/Makefile.in
+@@ -1122,6 +1122,7 @@ SOURCES = \
+ 	wine/dcetypes.idl \
+ 	wine/debug.h \
+ 	wine/dplaysp.h \
++	wine/embed.h \
+ 	wine/epm.idl \
+ 	wine/exception.h \
+ 	wine/fil_data.idl \
 diff --git a/include/wine/embed.h b/include/wine/embed.h
 new file mode 100644
-index 00000000..67484971
+index 00000000..d55e9c7a
 --- /dev/null
 +++ b/include/wine/embed.h
-@@ -0,0 +1,67 @@
+@@ -0,0 +1,77 @@
 +/*
 + * Running Wine's 32-bit user space inside a foreign 64-bit host process
 + *
@@ -953,6 +1100,10 @@ index 00000000..67484971
 +    /* Run a thread created by NtCreateThreadEx. The thread's WoW64 CPU area holds its
 +     * initial 32-bit context. Returns only through NtTerminateThread. */
 +    void (*thread_start)(void);
++    /* The Unix path the process reports as its main image (its image path name, the main
++     * module's file name and the first word of its command line), or NULL for the image
++     * it starts from. The file need not exist. */
++    const char *image_name;
 +};
 +
 +/* Window base, or 0 in a normal process. */
@@ -965,7 +1116,9 @@ index 00000000..67484971
 +}
 +
 +/* Start Wine in the calling thread, which becomes the process's first thread.
-+ * argv[0] is the 32-bit main image, argv[1..] its arguments. The 4 GiB window must be
++ * argv[0] is the 32-bit main image, argv[1..] its arguments. The process runs on the
++ * invisible service window station, as a service does: the null user driver, no
++ * explorer, and windows nobody sees. The 4 GiB window must be
 + * reserved (PROT_NONE). Returns once the 32-bit ntdll is mapped; the caller then
 + * runs its LdrInitializeThunk from the first thread's CPU area context. */
 +NTSYSAPI NTSTATUS __wine_embed_init( void *window, const struct wine_embed_ops *ops, int argc, char *argv[] );
@@ -974,7 +1127,11 @@ index 00000000..67484971
 + * 32-bit RtlUserThreadStart for entry(arg) after LdrInitializeThunk. */
 +NTSYSAPI NTSTATUS __wine_embed_attach_thread( void *entry, void *arg );
 +
-+/* Release the calling thread's Wine state without ending the host thread. */
++/* Release the calling thread's Wine state without ending the host thread.
++ * Wine handles two signals for its threads and passes them on for others: SIGQUIT, which
++ * the server sends a thread it ends (NtTerminateThread, NtTerminateProcess), is ignored, so
++ * the thread ends at its next server request, as threads blocked in a wait do at once;
++ * SIGUSR1 takes the server's system APCs and suspends. */
 +NTSYSAPI void __wine_embed_detach_thread(void);
 +
 +/* Let Wine handle a fault on a guest address: guard pages, write watches, 16K page
