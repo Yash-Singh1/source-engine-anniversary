@@ -662,7 +662,25 @@ uint32_t threadClass(x86b_thread *t, const Api &api) {
         update([&](ThreadState &s) { s.handle = handle; });
         return handle != 0;
     } else if (name.starts_with("?Terminate")) {
-        return alive() && kernel32("TerminateThread", {state.handle, arg(t, 0)});
+        // Windows stops a terminated thread wherever it is. Wine ends it at its next system
+        // call, so a thread running only its own code would run on past the unload of its
+        // module. Suspending it first takes it into Wine (the server suspends no thread it
+        // has ended), where the termination ends it.
+        if (!alive()) return 0;
+        kernel32("SuspendThread", {state.handle});
+        if (!kernel32("TerminateThread", {state.handle, arg(t, 0)})) return 0;
+        kernel32("WaitForSingleObject", {state.handle, 5000});
+        kernel32("CloseHandle", {state.handle});
+        update([&](ThreadState &s) { s.handle = 0; });
+        return 1;
+    } else if (name.starts_with("?Stop")) {
+        // tier0 stops only the calling thread (it throws to ThreadProc); from another thread
+        // it does nothing.
+        if (!alive() || kernel32("GetThreadId", {state.handle}) != kernel32("GetCurrentThreadId", {})) return 0;
+        const auto exit = at<x86b_gptr>(at<x86b_gptr>(address, 0), 16);
+        if (exit) call(exit, X86B_THISCALL, X86B_RET_NONE, {}, address);
+        kernel32("ExitThread", {arg(t, 0)});
+        return 0;
     } else if (!state.send) {
         return 0;
     } else if (name.starts_with("?CallWorker") || name.starts_with("?CallMaster") || name.starts_with("?WaitForReply")) {
@@ -952,7 +970,7 @@ constexpr Api tier[] = {
     {"?SetName@CThread@@QAEXPBD@Z", 0, 1, X86B_THISCALL, threadClass, 0, 0},
     {"?Sleep@CThread@@SAXI@Z", 0, 1, X86B_CDECL, platformApi, 0, 0},
     {"?Start@CThread@@UAE_NI@Z", 0, 1, X86B_THISCALL, threadClass, 0, 0},
-    {"?Stop@CThread@@QAEXH@Z", 0, 1, X86B_THISCALL, nullptr, 0, 0},
+    {"?Stop@CThread@@QAEXH@Z", 0, 1, X86B_THISCALL, threadClass, 0, 0},
     {"?Terminate@CThread@@QAE_NH@Z", 0, 1, X86B_THISCALL, threadClass, 0, 0},
     {"?TryLock@CThreadMutex@@QAE_NXZ", 0, 0, X86B_THISCALL, threadLock, 0, 0},
     {"?Unlock@CThreadMutex@@QAEXXZ", 0, 0, X86B_THISCALL, threadLock, 0, 0},

@@ -181,6 +181,66 @@ __declspec(dllexport) int worker_channel(void)
     return total;
 }
 
+/* tier0's CThread::Stop and Terminate as the SDK 2013 Shader Editor's thread pool uses them:
+   a thread that stops itself ends with Stop's code and runs no further; a busy thread that
+   another thread stops (a no-op) and terminates has ended when Terminate returns.
+   Returns 1, or a negative step. */
+typedef void (__thiscall *stop_fn)(worker_thread *, int);
+typedef int (__thiscall *terminate_fn)(worker_thread *, int);
+typedef HANDLE (__thiscall *handle_fn)(worker_thread *);
+static stop_fn thread_stop_fn;
+static volatile LONG stop_passed, busy_spins;
+
+static unsigned __thiscall stopping_run(worker_thread *self)
+{
+    thread_stop_fn(self, 7);
+    stop_passed = 1;
+    return 0;
+}
+
+static unsigned __thiscall spinning_run(worker_thread *self)
+{
+    for (;;) InterlockedIncrement(&busy_spins);
+    return 0;
+}
+
+__declspec(dllexport) int thread_stop(void)
+{
+    HMODULE tier0 = GetModuleHandleA("tier0.dll");
+    worker_fn create = (worker_fn)GetProcAddress(tier0, "??0CThread@@QAE@XZ");
+    worker_fn destroy = (worker_fn)GetProcAddress(tier0, "??1CThread@@UAE@XZ");
+    start_fn start = (start_fn)GetProcAddress(tier0, "?Start@CThread@@UAE_NI@Z");
+    terminate_fn terminate = (terminate_fn)GetProcAddress(tier0, "?Terminate@CThread@@QAE_NH@Z");
+    handle_fn handle_of = (handle_fn)GetProcAddress(tier0, "?GetThreadHandle@CThread@@QAEPAXXZ");
+    static void *stopping_vtable[8], *spinning_vtable[8];
+    static worker_thread stopping, spinning;
+    DWORD code = 0;
+    LONG count;
+    thread_stop_fn = (stop_fn)GetProcAddress(tier0, "?Stop@CThread@@QAEXH@Z");
+    if (!create || !destroy || !start || !terminate || !handle_of || !thread_stop_fn) return -1;
+    create(&stopping);
+    memcpy(stopping_vtable, stopping.vtable, sizeof(stopping_vtable));
+    stopping_vtable[3] = (void *)stopping_run;
+    stopping.vtable = stopping_vtable;
+    if (!start(&stopping, 0)) return -2;
+    if (WaitForSingleObject(handle_of(&stopping), 5000) != WAIT_OBJECT_0) return -3;
+    if (!GetExitCodeThread(handle_of(&stopping), &code) || code != 7 || stop_passed) return -4;
+    destroy(&stopping);
+    create(&spinning);
+    memcpy(spinning_vtable, spinning.vtable, sizeof(spinning_vtable));
+    spinning_vtable[3] = (void *)spinning_run;
+    spinning.vtable = spinning_vtable;
+    if (!start(&spinning, 0)) return -5;
+    while (!busy_spins) Sleep(1);
+    thread_stop_fn(&spinning, 0);
+    if (!terminate(&spinning, 0)) return -6;
+    count = busy_spins;
+    Sleep(50);
+    if (busy_spins != count) return -7;
+    destroy(&spinning);
+    return 1;
+}
+
 /* tier0's CThreadMutex as the SDK's Win32 headers use it: the exports for construction,
    Lock and Unlock, inline EnterCriticalSection and LeaveCriticalSection on the same object.
    Returns 1, or a negative step. */

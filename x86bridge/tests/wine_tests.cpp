@@ -88,6 +88,9 @@ void testSystem(const std::string &directory) {
             "tier0 CWorkerThread calls and replies");
     require(int32_t(call(x86bp_proc(dll, "thread_mutex", 0), {}).u32) == 1,
             "tier0 CThreadMutex is the object's critical section");
+    const int32_t stopped = int32_t(call(x86bp_proc(dll, "thread_stop", 0), {}).u32);
+    require(stopped == 1, ("tier0 CThread::Stop ends the calling thread; Terminate has ended the thread when it "
+                           "returns: step " + std::to_string(stopped)).c_str());
     require(boxes == "Mod|Engine error|276;Error|Gr\u00fc\u00dfe|0;", ("MessageBox reaches the host: " + boxes).c_str());
     require(int32_t(call(x86bp_proc(dll, "font_height", 0), {}).u32) >= 18, "a TrueType font through FreeType");
     require(call(x86bp_proc(dll, "wave_devices", 0), {}).u32 > 0, "wave output devices through MMDevAPI");
