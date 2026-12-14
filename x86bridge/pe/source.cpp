@@ -20,7 +20,6 @@ namespace pe {
 namespace {
 std::recursive_mutex sourceLock;
 std::unordered_map<std::string, x86b_gptr> data;
-std::unordered_map<x86b_gptr, std::shared_ptr<std::recursive_mutex>> mutexes;
 std::unordered_map<x86b_gptr, std::shared_ptr<std::shared_mutex>> rwlocks;
 // A CThread's Win32 thread handle; a CWorkerThread also has its call channel (manual-reset
 // events, as tier0 makes them) and the call's parameter, functor and reply.
@@ -526,19 +525,19 @@ uint32_t threadLock(x86b_thread *t, const Api &api) {
         return 0;
     }
     if (name.find("CThreadMutex") != name.npos) {
-        std::shared_ptr<std::recursive_mutex> mutex;
-        {
-            std::lock_guard lock(sourceLock);
-            auto &value = mutexes[address];
-            if (!value) value = std::make_shared<std::recursive_mutex>();
-            mutex = value;
-            if (name.starts_with("??1")) mutexes.erase(address);
-        }
+        // The CRITICAL_SECTION at the start of the object, as tier0 keeps it: the SDK's Win32
+        // headers inline Lock and Unlock as EnterCriticalSection and LeaveCriticalSection on it,
+        // so a module mixes those with these exports on the same mutex. Tracing fields follow.
         if (name.starts_with("??0")) {
-            memset(guest<void>(address), 0, 24);
-            at<uint32_t>(address, 4) = Invalid;
-        } else if (name.starts_with("?Lock")) mutex->lock();
-        else if (name.starts_with("?Unlock")) mutex->unlock();
+            kernel32("InitializeCriticalSectionAndSpinCount", {address, 4000});
+            at<uint32_t>(address, 24) = 0;
+            at<uint32_t>(address, 28) = 0;
+            return address;
+        }
+        if (name.starts_with("??1")) kernel32("DeleteCriticalSection", {address});
+        else if (name.starts_with("?Lock")) kernel32("EnterCriticalSection", {address});
+        else if (name.starts_with("?Unlock")) kernel32("LeaveCriticalSection", {address});
+        else if (name.starts_with("?TryLock")) return kernel32("TryEnterCriticalSection", {address}) != 0;
         return address;
     }
     std::shared_ptr<std::shared_mutex> lock;
@@ -955,6 +954,7 @@ constexpr Api tier[] = {
     {"?Start@CThread@@UAE_NI@Z", 0, 1, X86B_THISCALL, threadClass, 0, 0},
     {"?Stop@CThread@@QAEXH@Z", 0, 1, X86B_THISCALL, nullptr, 0, 0},
     {"?Terminate@CThread@@QAE_NH@Z", 0, 1, X86B_THISCALL, threadClass, 0, 0},
+    {"?TryLock@CThreadMutex@@QAE_NXZ", 0, 0, X86B_THISCALL, threadLock, 0, 0},
     {"?Unlock@CThreadMutex@@QAEXXZ", 0, 0, X86B_THISCALL, threadLock, 0, 0},
     {"?UnlockRead@CThreadSpinRWLock@@QAEXXZ", 0, 0, X86B_THISCALL, threadLock, 0, 0},
     {"?UnlockWrite@CThreadSpinRWLock@@QAEXXZ", 0, 0, X86B_THISCALL, threadLock, 0, 0},

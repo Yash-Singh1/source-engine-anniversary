@@ -181,6 +181,34 @@ __declspec(dllexport) int worker_channel(void)
     return total;
 }
 
+/* tier0's CThreadMutex as the SDK's Win32 headers use it: the exports for construction,
+   Lock and Unlock, inline EnterCriticalSection and LeaveCriticalSection on the same object.
+   Returns 1, or a negative step. */
+__declspec(dllexport) int thread_mutex(void)
+{
+    HMODULE tier0 = GetModuleHandleA("tier0.dll");
+    worker_fn create = (worker_fn)GetProcAddress(tier0, "??0CThreadMutex@@QAE@XZ");
+    worker_fn destroy = (worker_fn)GetProcAddress(tier0, "??1CThreadMutex@@QAE@XZ");
+    worker_fn lock = (worker_fn)GetProcAddress(tier0, "?Lock@CThreadMutex@@QAEXXZ");
+    worker_fn unlock = (worker_fn)GetProcAddress(tier0, "?Unlock@CThreadMutex@@QAEXXZ");
+    static union { CRITICAL_SECTION section; char bytes[32]; } mutex;
+    worker_thread *self = (worker_thread *)&mutex;
+    if (!create || !destroy || !lock || !unlock) return -1;
+    create(self);
+    lock(self);
+    LeaveCriticalSection(&mutex.section);
+    if (mutex.section.RecursionCount != 0 || mutex.section.LockCount != -1) return -2;
+    EnterCriticalSection(&mutex.section);
+    EnterCriticalSection(&mutex.section);
+    unlock(self);
+    if (mutex.section.RecursionCount != 1) return -3;
+    unlock(self);
+    if (!TryEnterCriticalSection(&mutex.section)) return -4;
+    LeaveCriticalSection(&mutex.section);
+    destroy(self);
+    return 1;
+}
+
 /* A TrueType face through FreeType: the face's height in pixels, or a negative step. */
 __declspec(dllexport) int font_height(void)
 {
