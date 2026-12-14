@@ -11,13 +11,14 @@ ends stops at its next request, and SIGUSR1 takes system APCs and suspends. Host
 threads attach through a helper thread, callbacks and APCs call the guest
 directly, and 32-bit images and allocations go into the window. The process
 runs on the service window station (no explorer, the null user driver) under
-the image name the host gives.
+the image name the host gives. On macOS the server it starts inherits none of
+the host's files: it outlives the host and would hold its lock files.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
  dlls/ntdll/locale.c            |  16 ++-
  dlls/ntdll/unix/env.c          |  28 ++++-
- dlls/ntdll/unix/loader.c       |  52 ++++++++-
+ dlls/ntdll/unix/loader.c       |  72 ++++++++++++-
  dlls/ntdll/unix/server.c       |  64 +++++++++--
  dlls/ntdll/unix/signal_arm64.c | 190 ++++++++++++++++++++++++++++++---
  dlls/ntdll/unix/socket.c       |   3 +-
@@ -27,7 +28,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  include/Makefile.in            |   1 +
  include/wine/embed.h           |  77 +++++++++++++
  include/wine/unixlib.h         |   7 ++
- 12 files changed, 606 insertions(+), 46 deletions(-)
+ 12 files changed, 625 insertions(+), 47 deletions(-)
  create mode 100644 include/wine/embed.h
 
 diff --git a/dlls/ntdll/locale.c b/dlls/ntdll/locale.c
@@ -145,7 +146,7 @@ index 78de98f1..7981285c 100644
      free( cmdline );
      free( curdir );
 diff --git a/dlls/ntdll/unix/loader.c b/dlls/ntdll/unix/loader.c
-index b981480e..302a992d 100644
+index b981480e..638fed04 100644
 --- a/dlls/ntdll/unix/loader.c
 +++ b/dlls/ntdll/unix/loader.c
 @@ -105,6 +105,7 @@ void *pLdrInitializeThunk = NULL;
@@ -156,7 +157,38 @@ index b981480e..302a992d 100644
  
  #ifdef __GNUC__
  static void fatal_error( const char *err, ... ) __attribute__((noreturn, format(printf,1,2)));
-@@ -1618,7 +1619,7 @@ static void load_ntdll_wow64_functions( HMODULE module )
+@@ -247,11 +248,29 @@ static char *build_relative_path( const char *base, const char *from, const char
+ /* build a path to a binary and exec it */
+ static int build_path_and_exec( pid_t *pid, const char *dir, const char *name, char **argv )
+ {
++    posix_spawn_file_actions_t actions, *pactions = NULL;
++    posix_spawnattr_t attr, *pattr = NULL;
+     int ret;
+ 
++#ifdef POSIX_SPAWN_CLOEXEC_DEFAULT
++    /* the host's files (its lock files, its log) stay out of the server, which outlives it */
++    if (embed_ops)
++    {
++        posix_spawnattr_init( &attr );
++        posix_spawnattr_setflags( &attr, POSIX_SPAWN_CLOEXEC_DEFAULT );
++        posix_spawn_file_actions_init( &actions );
++        posix_spawn_file_actions_addinherit_np( &actions, 0 );
++        posix_spawn_file_actions_addinherit_np( &actions, 1 );
++        posix_spawn_file_actions_addinherit_np( &actions, 2 );
++        pattr = &attr;
++        pactions = &actions;
++    }
++#endif
+     argv[0] = build_path( dir, name );
+-    ret = posix_spawn( pid, argv[0], NULL, NULL, argv, environ );
++    ret = posix_spawn( pid, argv[0], pactions, pattr, argv, environ );
+     free( argv[0] );
++    if (pactions) posix_spawn_file_actions_destroy( pactions );
++    if (pattr) posix_spawnattr_destroy( pattr );
+     return ret;
+ }
+ 
+@@ -1618,7 +1637,7 @@ static void load_ntdll_wow64_functions( HMODULE module )
  #endif
  
      /* also set the 32-bit LdrSystemDllInitBlock */
@@ -165,7 +197,7 @@ index b981480e..302a992d 100644
              pLdrSystemDllInitBlock, sizeof(*pLdrSystemDllInitBlock) );
  }
  
-@@ -2115,3 +2116,52 @@ DECLSPEC_EXPORT void __wine_main( int argc, char *argv[] )
+@@ -2115,3 +2134,52 @@ DECLSPEC_EXPORT void __wine_main( int argc, char *argv[] )
  #endif
      start_main_thread();
  }
