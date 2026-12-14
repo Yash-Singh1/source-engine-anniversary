@@ -260,7 +260,7 @@ static void destroy_host_IEntityEnumerator(xb::HostProxy *base) { delete static_
 static xb::IfaceState kState_IEntityEnumerator;
 const xb::IfaceInfo IF_IEntityEnumerator = {"IEntityEnumerator", 4, 0, nullptr, make_host_IEntityEnumerator, destroy_host_IEntityEnumerator, 0, nullptr, &kState_IEntityEnumerator};
 
-// ==== IFileList (g2h+h2g) ========================================
+// ==== IFileList (g2h) ========================================
 static uint32_t g2h_IFileList_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IFileList>(t, 0, "IFileList::IsFileInList", false);
     if (!self) return xb::bad_this(t, "IFileList::IsFileInList", 4, xb::RET_U32);
@@ -283,25 +283,8 @@ static const xb::GuestSlot kSlots_IFileList_0[] = {
     {g2h_IFileList_0_1, nullptr, "IFileList::Release"},
 };
 static const xb::GuestVTable kVT_IFileList[] = {{0, 2, kSlots_IFileList_0}};
-struct HP_IFileList final : public ::IFileList, public xb::HostProxy {
-    explicit HP_IFileList(x86b_gptr g) : xb::HostProxy(g, &IF_IFileList) {}
-    ~HP_IFileList() { host_proxy_destroyed(this, 0, -1); }
-    auto IsFileInList(const char * a0) -> bool override {
-        xb::Call c(this, 0, 0, "IFileList::IsFileInList", false);
-        c.ptr(c.str(a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto Release() -> void override {
-        xb::Call c(this, 0, 1, "IFileList::Release", false);
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IFileList(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IFileList(g); *base = p; return static_cast<::IFileList *>(p); }
-static void destroy_host_IFileList(xb::HostProxy *base) { delete static_cast<HP_IFileList *>(base); }
 static xb::IfaceState kState_IFileList;
-const xb::IfaceInfo IF_IFileList = {"IFileList", 4, 1, kVT_IFileList, make_host_IFileList, destroy_host_IFileList, 0, nullptr, &kState_IFileList};
+const xb::IfaceInfo IF_IFileList = {"IFileList", 4, 1, kVT_IFileList, nullptr, nullptr, 0, nullptr, &kState_IFileList};
 
 // ==== IFileSystem (g2h) ========================================
 static uint32_t g2h_IFileSystem_0_0(x86b_thread *t, void *) {
@@ -1866,7 +1849,7 @@ static void destroy_host_IGameClientExports(xb::HostProxy *base) { delete static
 static xb::IfaceState kState_IGameClientExports;
 const xb::IfaceInfo IF_IGameClientExports = {"IGameClientExports", 4, 0, nullptr, make_host_IGameClientExports, destroy_host_IGameClientExports, 0, nullptr, &kState_IGameClientExports};
 
-// ==== IGameEvent (g2h+h2g) ========================================
+// ==== IGameEvent (g2h) ========================================
 static std::atomic<uint32_t> n_u_IGameEvent_0_0{0};
 static const xb::UnsupportedInfo u_IGameEvent_0_0 = {"IGameEvent", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IGameEvent_0_0};
 static uint32_t g2h_IGameEvent_0_1(x86b_thread *t, void *) {
@@ -1998,95 +1981,8 @@ static const xb::GuestSlot kSlots_IGameEvent_0[] = {
     {g2h_IGameEvent_0_12, nullptr, "IGameEvent::SetString"},
 };
 static const xb::GuestVTable kVT_IGameEvent[] = {{0, 13, kSlots_IGameEvent_0}};
-struct HP_IGameEvent final : public ::IGameEvent, public xb::HostProxy {
-    explicit HP_IGameEvent(x86b_gptr g) : xb::HostProxy(g, &IF_IGameEvent) {}
-    ~HP_IGameEvent() override { host_proxy_destroyed(this, 0, 0); }
-    auto GetName() const -> const char * override {
-        xb::Call c(this, 0, 1, "IGameEvent::GetName", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto IsReliable() const -> bool override {
-        xb::Call c(this, 0, 2, "IGameEvent::IsReliable", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsLocal() const -> bool override {
-        xb::Call c(this, 0, 3, "IGameEvent::IsLocal", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsEmpty(const char * a0) -> bool override {
-        xb::Call c(this, 0, 4, "IGameEvent::IsEmpty", false);
-        c.ptr(c.str(a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetBool(const char * a0, bool a1) -> bool override {
-        xb::Call c(this, 0, 5, "IGameEvent::GetBool", false);
-        c.ptr(c.str(a0));
-        c.u32(a1 ? 1u : 0u);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetInt(const char * a0, int a1) -> int override {
-        xb::Call c(this, 0, 6, "IGameEvent::GetInt", false);
-        c.ptr(c.str(a0));
-        c.u32((uint32_t)a1);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetFloat(const char * a0, float a1) -> float override {
-        xb::Call c(this, 0, 7, "IGameEvent::GetFloat", false);
-        c.ptr(c.str(a0));
-        c.f32((float)a1);
-        x86b_value r = c.run(X86B_RET_FLOAT);
-        (void)r;
-        return (float)r.f;
-    }
-    auto GetString(const char * a0, const char * a1) -> const char * override {
-        xb::Call c(this, 0, 8, "IGameEvent::GetString", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto SetBool(const char * a0, bool a1) -> void override {
-        xb::Call c(this, 0, 9, "IGameEvent::SetBool", false);
-        c.ptr(c.str(a0));
-        c.u32(a1 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetInt(const char * a0, int a1) -> void override {
-        xb::Call c(this, 0, 10, "IGameEvent::SetInt", false);
-        c.ptr(c.str(a0));
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetFloat(const char * a0, float a1) -> void override {
-        xb::Call c(this, 0, 11, "IGameEvent::SetFloat", false);
-        c.ptr(c.str(a0));
-        c.f32((float)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetString(const char * a0, const char * a1) -> void override {
-        xb::Call c(this, 0, 12, "IGameEvent::SetString", false);
-        c.ptr(c.str(a0));
-        c.ptr(c.str(a1));
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IGameEvent(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IGameEvent(g); *base = p; return static_cast<::IGameEvent *>(p); }
-static void destroy_host_IGameEvent(xb::HostProxy *base) { delete static_cast<HP_IGameEvent *>(base); }
 static xb::IfaceState kState_IGameEvent;
-const xb::IfaceInfo IF_IGameEvent = {"IGameEvent", 4, 1, kVT_IGameEvent, make_host_IGameEvent, destroy_host_IGameEvent, 0, nullptr, &kState_IGameEvent};
+const xb::IfaceInfo IF_IGameEvent = {"IGameEvent", 4, 1, kVT_IGameEvent, nullptr, nullptr, 0, nullptr, &kState_IGameEvent};
 
 // ==== IGameEventListener2 (h2g) ========================================
 struct HP_IGameEventListener2 final : public ::IGameEventListener2, public xb::HostProxy {

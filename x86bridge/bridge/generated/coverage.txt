@@ -1,30 +1,30 @@
-interfaces bridged: 182 (g2h 127, h2g 109)
-g2h: 3679 methods: auto 2782, heuristic 232, annotated 549, unsupported 68, dtor 48
-h2g: 1671 methods: auto 1340, heuristic 120, annotated 150, unsupported 56, host-only 5
+interfaces bridged: 182 (g2h 117, h2g 74)
+g2h: 3650 methods: auto 2762, heuristic 227, annotated 545, unsupported 68, dtor 48
+h2g: 811 methods: auto 609, heuristic 78, annotated 105, unsupported 17, host-only 2
 top unsupported reasons:
-     37  mesh lock buffers need window storage
+     10  mesh lock buffers need window storage
       6  uninstantiated template CUtlVector<ICollideable *>
-      5  CUtlBuffer with different layout: template CUtlMemory<unsigned char>
       5  uninstantiated template CUtlVector<P4File_t>
-      5  pointer to size_t with different width
       4  CSteamID complete on one side only
       3  polymorphic CTraceListData is not bridged
       3  pointer to pointer char ** needs an annotation
-      3  char * without a size parameter needs an annotation
-      3  mesh builder holds locked buffers
+      3  CUtlBuffer with different layout: template CUtlMemory<unsigned char>
       3  array of mirrored edict_t pointers
       3  uninstantiated template CHandle<CBaseEntity>
       3  CSoundParametersInternal with different layout: template sound_interval_t<float16_with_ass
       2  polymorphic CMemoryFileBacking is not bridged
       2  polymorphic IHTMLChromeController is not bridged
-      2  returns a pointer to pointer IMaterialVar **
       2  returns a pointer to MaterialSystemHardwareIdentifier_t (different layout)
-      2  pointer to IMaterialVar::FourCC with different width
-      2  returns a pointer to pointer const IPhysicsObject **
+      2  mesh builder holds locked buffers
       2  pointer to pointer inputfunc_t ** needs an annotation
       2  returns a pointer to CGameSaveRestoreInfo (different layout)
       2  returns a pointer to FlashlightState_t (different layout)
       2  DrawModelResults_t with different layout: template CUtlVectorFixed<IMaterial *, 8>
+      2  pointer to size_t with different width
       1  CUtlVector<CUtlString> with different layout: template CUtlVector<CUtlString>
       1  async request outlives the call; needs window storage
+      1  uninstantiated template CUtlVector<_XUSER_CONTEXT>
+      1  polymorphic CBotCmd is not bridged
+      1  polymorphic ICvar::ICVarIteratorInternal is not bridged
+      1  uninstantiated template CUtlVector<SndInfo_t>
 present on one side only: IHTMLChromeController, IReplaySystem

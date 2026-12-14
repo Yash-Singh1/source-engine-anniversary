@@ -19,7 +19,7 @@ template <class Tag, typename Tag::type M> struct Robber {
     friend typename Tag::type rob(Tag) { return M; }
 };
 
-// ==== IVPhysicsKeyParser (g2h+h2g) ========================================
+// ==== IVPhysicsKeyParser (g2h) ========================================
 static std::atomic<uint32_t> n_u_IVPhysicsKeyParser_0_0{0};
 static const xb::UnsupportedInfo u_IVPhysicsKeyParser_0_0 = {"IVPhysicsKeyParser", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IVPhysicsKeyParser_0_0};
 static uint32_t g2h_IVPhysicsKeyParser_0_1(x86b_thread *t, void *) {
@@ -131,72 +131,8 @@ static const xb::GuestSlot kSlots_IVPhysicsKeyParser_0[] = {
     {g2h_IVPhysicsKeyParser_0_9, nullptr, "IVPhysicsKeyParser::SkipBlock"},
 };
 static const xb::GuestVTable kVT_IVPhysicsKeyParser[] = {{0, 10, kSlots_IVPhysicsKeyParser_0}};
-struct HP_IVPhysicsKeyParser final : public ::IVPhysicsKeyParser, public xb::HostProxy {
-    explicit HP_IVPhysicsKeyParser(x86b_gptr g) : xb::HostProxy(g, &IF_IVPhysicsKeyParser) {}
-    ~HP_IVPhysicsKeyParser() override { host_proxy_destroyed(this, 0, 0); }
-    auto GetCurrentBlockName() -> const char * override {
-        xb::Call c(this, 0, 1, "IVPhysicsKeyParser::GetCurrentBlockName", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto Finished() -> bool override {
-        xb::Call c(this, 0, 2, "IVPhysicsKeyParser::Finished", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto ParseSolid(solid_t * a0, IVPhysicsKeyHandler * a1) -> void override {
-        xb::Call c(this, 0, 3, "IVPhysicsKeyParser::ParseSolid", false);
-        x86b_gptr a0_g = a0 ? xb::Scratch::alloc(1596, 8) : 0;
-        if (a0_g) fc_solid_t_to_guest(a0, a0_g);
-        c.u32(a0_g);
-        c.u32(xb::to_guest(const_cast<::IVPhysicsKeyHandler *>(static_cast<const ::IVPhysicsKeyHandler *>(a1)), IF_IVPhysicsKeyHandler));
-        c.run(X86B_RET_NONE);
-        if (a0_g) fc_solid_t_to_host(a0_g, const_cast<solid_t *>(a0));
-    }
-    auto ParseFluid(fluid_t * a0, IVPhysicsKeyHandler * a1) -> void override {
-        xb::Call c(this, 0, 4, "IVPhysicsKeyParser::ParseFluid", false);
-        x86b_gptr a0_g = a0 ? xb::Scratch::alloc(568, 8) : 0;
-        if (a0_g) fc_fluid_t_to_guest(a0, a0_g);
-        c.u32(a0_g);
-        c.u32(xb::to_guest(const_cast<::IVPhysicsKeyHandler *>(static_cast<const ::IVPhysicsKeyHandler *>(a1)), IF_IVPhysicsKeyHandler));
-        c.run(X86B_RET_NONE);
-        if (a0_g) fc_fluid_t_to_host(a0_g, const_cast<fluid_t *>(a0));
-    }
-    auto ParseRagdollConstraint(constraint_ragdollparams_t * a0, IVPhysicsKeyHandler * a1) -> void override {
-        xb::Call c(this, 0, 5, "IVPhysicsKeyParser::ParseRagdollConstraint", false);
-        c.ptr(c.inout((void *)a0, sizeof(constraint_ragdollparams_t) * (size_t)(1)));
-        c.u32(xb::to_guest(const_cast<::IVPhysicsKeyHandler *>(static_cast<const ::IVPhysicsKeyHandler *>(a1)), IF_IVPhysicsKeyHandler));
-        c.run(X86B_RET_NONE);
-    }
-    auto ParseSurfaceTable(int * a0, IVPhysicsKeyHandler * a1) -> void override {
-        xb::Call c(this, 0, 6, "IVPhysicsKeyParser::ParseSurfaceTable", false);
-        c.ptr(c.inout((void *)a0, sizeof(int) * (size_t)(1)));
-        c.u32(xb::to_guest(const_cast<::IVPhysicsKeyHandler *>(static_cast<const ::IVPhysicsKeyHandler *>(a1)), IF_IVPhysicsKeyHandler));
-        c.run(X86B_RET_NONE);
-    }
-    auto ParseCustom(void * a0, IVPhysicsKeyHandler * a1) -> void override {
-        xb::Call c(this, 0, 7, "IVPhysicsKeyParser::ParseCustom", false);
-        c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
-        c.u32(xb::to_guest(const_cast<::IVPhysicsKeyHandler *>(static_cast<const ::IVPhysicsKeyHandler *>(a1)), IF_IVPhysicsKeyHandler));
-        c.run(X86B_RET_NONE);
-    }
-    auto ParseVehicle(vehicleparams_t * a0, IVPhysicsKeyHandler * a1) -> void override {
-        xb::Call c(this, 0, 8, "IVPhysicsKeyParser::ParseVehicle", false);
-        c.ptr(c.inout((void *)a0, sizeof(vehicleparams_t) * (size_t)(1)));
-        c.u32(xb::to_guest(const_cast<::IVPhysicsKeyHandler *>(static_cast<const ::IVPhysicsKeyHandler *>(a1)), IF_IVPhysicsKeyHandler));
-        c.run(X86B_RET_NONE);
-    }
-    auto SkipBlock() -> void override {
-        xb::Call c(this, 0, 9, "IVPhysicsKeyParser::SkipBlock", false);
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IVPhysicsKeyParser(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IVPhysicsKeyParser(g); *base = p; return static_cast<::IVPhysicsKeyParser *>(p); }
-static void destroy_host_IVPhysicsKeyParser(xb::HostProxy *base) { delete static_cast<HP_IVPhysicsKeyParser *>(base); }
 static xb::IfaceState kState_IVPhysicsKeyParser;
-const xb::IfaceInfo IF_IVPhysicsKeyParser = {"IVPhysicsKeyParser", 4, 1, kVT_IVPhysicsKeyParser, make_host_IVPhysicsKeyParser, destroy_host_IVPhysicsKeyParser, 0, nullptr, &kState_IVPhysicsKeyParser};
+const xb::IfaceInfo IF_IVPhysicsKeyParser = {"IVPhysicsKeyParser", 4, 1, kVT_IVPhysicsKeyParser, nullptr, nullptr, 0, nullptr, &kState_IVPhysicsKeyParser};
 
 // ==== IVRenderView (g2h) ========================================
 static uint32_t g2h_IVRenderView_0_0(x86b_thread *t, void *) {
@@ -779,7 +715,7 @@ static const xb::GuestVTable kVT_IVRenderView[] = {{0, 52, kSlots_IVRenderView_0
 static xb::IfaceState kState_IVRenderView;
 const xb::IfaceInfo IF_IVRenderView = {"IVRenderView", 4, 1, kVT_IVRenderView, nullptr, nullptr, 0, nullptr, &kState_IVRenderView};
 
-// ==== IVTFTexture (g2h+h2g) ========================================
+// ==== IVTFTexture (g2h) ========================================
 static std::atomic<uint32_t> n_u_IVTFTexture_0_0{0};
 static const xb::UnsupportedInfo u_IVTFTexture_0_0 = {"IVTFTexture", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IVTFTexture_0_0};
 static uint32_t g2h_IVTFTexture_0_1(x86b_thread *t, void *) {
@@ -1308,351 +1244,8 @@ static const xb::GuestSlot kSlots_IVTFTexture_0[] = {
     {g2h_IVTFTexture_0_53, nullptr, "IVTFTexture::SetPostProcessingSettings"},
 };
 static const xb::GuestVTable kVT_IVTFTexture[] = {{0, 54, kSlots_IVTFTexture_0}};
-struct HP_IVTFTexture final : public ::IVTFTexture, public xb::HostProxy {
-    explicit HP_IVTFTexture(x86b_gptr g) : xb::HostProxy(g, &IF_IVTFTexture) {}
-    ~HP_IVTFTexture() override { host_proxy_destroyed(this, 0, 0); }
-    auto Init(int a0, int a1, int a2, ImageFormat a3, int a4, int a5, int a6) -> bool override {
-        xb::Call c(this, 0, 1, "IVTFTexture::Init", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.u32((uint32_t)a2);
-        c.u32((uint32_t)a3);
-        c.u32((uint32_t)a4);
-        c.u32((uint32_t)a5);
-        c.u32((uint32_t)a6);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SetBumpScale(float a0) -> void override {
-        xb::Call c(this, 0, 2, "IVTFTexture::SetBumpScale", false);
-        c.f32((float)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetReflectivity(const Vector & a0) -> void override {
-        xb::Call c(this, 0, 3, "IVTFTexture::SetReflectivity", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto InitLowResImage(int a0, int a1, ImageFormat a2) -> void override {
-        xb::Call c(this, 0, 4, "IVTFTexture::InitLowResImage", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.u32((uint32_t)a2);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetResourceData(uint32 a0, const void * a1, size_t a2) -> void * override {
-        xb::Call c(this, 0, 5, "IVTFTexture::SetResourceData", false);
-        c.u32((uint32_t)a0);
-        c.ptr(c.in((const void *)a1, sizeof(char) * (size_t)(a2)));
-        c.u32(xb::narrow((uint64_t)a2, false, "IVTFTexture::SetResourceData"));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (void *)xb::opaque_to_host(r.u32, nullptr);
-    }
-    auto GetResourceData(uint32 a0, size_t * a1) const -> void * override {
-        xb::h2g_unsupported("IVTFTexture", "GetResourceData", "param 1 pDataSize (size_t *): pointer to size_t with different width", __builtin_return_address(0));
-        return xb::Zero<void *>::get();
-    }
-    auto HasResourceEntry(uint32 a0) const -> bool override {
-        xb::Call c(this, 0, 7, "IVTFTexture::HasResourceEntry", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetResourceTypes(uint32 * a0, int a1) const -> unsigned int override {
-        xb::Call c(this, 0, 8, "IVTFTexture::GetResourceTypes", false);
-        c.ptr(c.inout((void *)a0, sizeof(uint32) * (size_t)(1)));
-        c.u32((uint32_t)a1);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (unsigned int)((uint32_t)(r.u32));
-    }
-    auto Unserialize(CUtlBuffer & a0, bool a1, int a2) -> bool override {
-        xb::h2g_unsupported("IVTFTexture", "Unserialize", "param 0 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>", __builtin_return_address(0));
-        return xb::Zero<bool>::get();
-    }
-    auto Serialize(CUtlBuffer & a0) -> bool override {
-        xb::h2g_unsupported("IVTFTexture", "Serialize", "param 0 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>", __builtin_return_address(0));
-        return xb::Zero<bool>::get();
-    }
-    auto LowResFileInfo(int * a0, int * a1) const -> void override {
-        xb::Call c(this, 0, 11, "IVTFTexture::LowResFileInfo", false);
-        c.ptr(c.inout((void *)a0, sizeof(int) * (size_t)(1)));
-        c.ptr(c.inout((void *)a1, sizeof(int) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto ImageFileInfo(int a0, int a1, int a2, int * a3, int * a4) const -> void override {
-        xb::Call c(this, 0, 12, "IVTFTexture::ImageFileInfo", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.u32((uint32_t)a2);
-        c.ptr(c.inout((void *)a3, sizeof(int) * (size_t)(1)));
-        c.ptr(c.inout((void *)a4, sizeof(int) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto FileSize(int a0) const -> int override {
-        xb::Call c(this, 0, 13, "IVTFTexture::FileSize", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto Width() const -> int override {
-        xb::Call c(this, 0, 14, "IVTFTexture::Width", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto Height() const -> int override {
-        xb::Call c(this, 0, 15, "IVTFTexture::Height", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto Depth() const -> int override {
-        xb::Call c(this, 0, 16, "IVTFTexture::Depth", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto MipCount() const -> int override {
-        xb::Call c(this, 0, 17, "IVTFTexture::MipCount", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto RowSizeInBytes(int a0) const -> int override {
-        xb::Call c(this, 0, 18, "IVTFTexture::RowSizeInBytes", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto FaceSizeInBytes(int a0) const -> int override {
-        xb::Call c(this, 0, 19, "IVTFTexture::FaceSizeInBytes", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto Format() const -> ImageFormat override {
-        xb::Call c(this, 0, 20, "IVTFTexture::Format", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (ImageFormat)((int32_t)(r.u32));
-    }
-    auto FaceCount() const -> int override {
-        xb::Call c(this, 0, 21, "IVTFTexture::FaceCount", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto FrameCount() const -> int override {
-        xb::Call c(this, 0, 22, "IVTFTexture::FrameCount", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto Flags() const -> int override {
-        xb::Call c(this, 0, 23, "IVTFTexture::Flags", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto BumpScale() const -> float override {
-        xb::Call c(this, 0, 24, "IVTFTexture::BumpScale", false);
-        x86b_value r = c.run(X86B_RET_FLOAT);
-        (void)r;
-        return (float)r.f;
-    }
-    auto LowResWidth() const -> int override {
-        xb::Call c(this, 0, 25, "IVTFTexture::LowResWidth", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto LowResHeight() const -> int override {
-        xb::Call c(this, 0, 26, "IVTFTexture::LowResHeight", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto LowResFormat() const -> ImageFormat override {
-        xb::Call c(this, 0, 27, "IVTFTexture::LowResFormat", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (ImageFormat)((int32_t)(r.u32));
-    }
-    auto Reflectivity() const -> const Vector & override {
-        xb::Call c(this, 0, 28, "IVTFTexture::Reflectivity", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return *xb::gptr<const Vector>(r.u32);
-    }
-    auto IsCubeMap() const -> bool override {
-        xb::Call c(this, 0, 29, "IVTFTexture::IsCubeMap", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsNormalMap() const -> bool override {
-        xb::Call c(this, 0, 30, "IVTFTexture::IsNormalMap", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsVolumeTexture() const -> bool override {
-        xb::Call c(this, 0, 31, "IVTFTexture::IsVolumeTexture", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto ComputeMipLevelDimensions(int a0, int * a1, int * a2, int * a3) const -> void override {
-        xb::Call c(this, 0, 32, "IVTFTexture::ComputeMipLevelDimensions", false);
-        c.u32((uint32_t)a0);
-        c.ptr(c.inout((void *)a1, sizeof(int) * (size_t)(1)));
-        c.ptr(c.inout((void *)a2, sizeof(int) * (size_t)(1)));
-        c.ptr(c.inout((void *)a3, sizeof(int) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto ComputeMipSize(int a0) const -> int override {
-        xb::Call c(this, 0, 33, "IVTFTexture::ComputeMipSize", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto ComputeMipLevelSubRect(Rect_t * a0, int a1, Rect_t * a2) const -> void override {
-        xb::Call c(this, 0, 34, "IVTFTexture::ComputeMipLevelSubRect", false);
-        c.ptr(c.inout((void *)a0, sizeof(Rect_t) * (size_t)(1)));
-        c.u32((uint32_t)a1);
-        c.ptr(c.inout((void *)a2, sizeof(Rect_t) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto ComputeFaceSize(int a0) const -> int override {
-        xb::Call c(this, 0, 35, "IVTFTexture::ComputeFaceSize", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto ComputeTotalSize() const -> int override {
-        xb::Call c(this, 0, 36, "IVTFTexture::ComputeTotalSize", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto ImageData() -> unsigned char * override {
-        xb::Call c(this, 0, 39, "IVTFTexture::ImageData", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::gptr<unsigned char>(r.u32);
-    }
-    auto ImageData(int a0, int a1, int a2) -> unsigned char * override {
-        xb::Call c(this, 0, 38, "IVTFTexture::ImageData", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.u32((uint32_t)a2);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::gptr<unsigned char>(r.u32);
-    }
-    auto ImageData(int a0, int a1, int a2, int a3, int a4, int a5) -> unsigned char * override {
-        xb::Call c(this, 0, 37, "IVTFTexture::ImageData", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.u32((uint32_t)a2);
-        c.u32((uint32_t)a3);
-        c.u32((uint32_t)a4);
-        c.u32((uint32_t)a5);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::gptr<unsigned char>(r.u32);
-    }
-    auto LowResImageData() -> unsigned char * override {
-        xb::Call c(this, 0, 40, "IVTFTexture::LowResImageData", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::gptr<unsigned char>(r.u32);
-    }
-    auto ConvertImageFormat(ImageFormat a0, bool a1) -> void override {
-        xb::Call c(this, 0, 41, "IVTFTexture::ConvertImageFormat", false);
-        c.u32((uint32_t)a0);
-        c.u32(a1 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto GenerateSpheremap(LookDir_t a0) -> void override {
-        xb::Call c(this, 0, 42, "IVTFTexture::GenerateSpheremap", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto GenerateHemisphereMap(unsigned char * a0, int a1, int a2, LookDir_t a3, int a4) -> void override {
-        xb::Call c(this, 0, 43, "IVTFTexture::GenerateHemisphereMap", false);
-        c.ptr(c.inout((void *)a0, sizeof(unsigned char) * (size_t)(1)));
-        c.u32((uint32_t)a1);
-        c.u32((uint32_t)a2);
-        c.u32((uint32_t)a3);
-        c.u32((uint32_t)a4);
-        c.run(X86B_RET_NONE);
-    }
-    auto FixCubemapFaceOrientation() -> void override {
-        xb::Call c(this, 0, 44, "IVTFTexture::FixCubemapFaceOrientation", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto GenerateMipmaps() -> void override {
-        xb::Call c(this, 0, 45, "IVTFTexture::GenerateMipmaps", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto PutOneOverMipLevelInAlpha() -> void override {
-        xb::Call c(this, 0, 46, "IVTFTexture::PutOneOverMipLevelInAlpha", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto ComputeReflectivity() -> void override {
-        xb::Call c(this, 0, 47, "IVTFTexture::ComputeReflectivity", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto ComputeAlphaFlags() -> void override {
-        xb::Call c(this, 0, 48, "IVTFTexture::ComputeAlphaFlags", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto ConstructLowResImage() -> bool override {
-        xb::Call c(this, 0, 49, "IVTFTexture::ConstructLowResImage", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto PostProcess(bool a0, LookDir_t a1, bool a2) -> void override {
-        xb::Call c(this, 0, 50, "IVTFTexture::PostProcess", false);
-        c.u32(a0 ? 1u : 0u);
-        c.u32((uint32_t)a1);
-        c.u32(a2 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto MatchCubeMapBorders(int a0, ImageFormat a1, bool a2) -> void override {
-        xb::Call c(this, 0, 51, "IVTFTexture::MatchCubeMapBorders", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.u32(a2 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetAlphaTestThreshholds(float a0, float a1) -> void override {
-        xb::Call c(this, 0, 52, "IVTFTexture::SetAlphaTestThreshholds", false);
-        c.f32((float)a0);
-        c.f32((float)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetPostProcessingSettings(const VtfProcessingOptions * a0) -> void override {
-        xb::Call c(this, 0, 53, "IVTFTexture::SetPostProcessingSettings", false);
-        c.ptr(c.in((const void *)a0, sizeof(const VtfProcessingOptions) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IVTFTexture(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IVTFTexture(g); *base = p; return static_cast<::IVTFTexture *>(p); }
-static void destroy_host_IVTFTexture(xb::HostProxy *base) { delete static_cast<HP_IVTFTexture *>(base); }
 static xb::IfaceState kState_IVTFTexture;
-const xb::IfaceInfo IF_IVTFTexture = {"IVTFTexture", 4, 1, kVT_IVTFTexture, make_host_IVTFTexture, destroy_host_IVTFTexture, 0, nullptr, &kState_IVTFTexture};
+const xb::IfaceInfo IF_IVTFTexture = {"IVTFTexture", 4, 1, kVT_IVTFTexture, nullptr, nullptr, 0, nullptr, &kState_IVTFTexture};
 
 // ==== IVTex (g2h) ========================================
 static uint32_t g2h_IVTex_0_0(x86b_thread *t, void *) {
@@ -1714,7 +1307,7 @@ static const xb::GuestVTable kVT_IVTex[] = {{0, 7, kSlots_IVTex_0}};
 static xb::IfaceState kState_IVTex;
 const xb::IfaceInfo IF_IVTex = {"IVTex", 4, 1, kVT_IVTex, nullptr, nullptr, 0, nullptr, &kState_IVTex};
 
-// ==== IVertexBuffer (g2h+h2g) ========================================
+// ==== IVertexBuffer (g2h) ========================================
 static std::atomic<uint32_t> n_u_IVertexBuffer_0_0{0};
 static const xb::UnsupportedInfo u_IVertexBuffer_0_0 = {"IVertexBuffer", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IVertexBuffer_0_0};
 static uint32_t g2h_IVertexBuffer_0_1(x86b_thread *t, void *) {
@@ -1800,63 +1393,8 @@ static const xb::GuestSlot kSlots_IVertexBuffer_0[] = {
     {xb::g2h_unsupported, &u_IVertexBuffer_0_10, "IVertexBuffer::ValidateData"},
 };
 static const xb::GuestVTable kVT_IVertexBuffer[] = {{0, 11, kSlots_IVertexBuffer_0}};
-struct HP_IVertexBuffer final : public ::IVertexBuffer, public xb::HostProxy {
-    explicit HP_IVertexBuffer(x86b_gptr g) : xb::HostProxy(g, &IF_IVertexBuffer) {}
-    ~HP_IVertexBuffer() override { host_proxy_destroyed(this, 0, 0); }
-    auto VertexCount() const -> int override {
-        xb::Call c(this, 0, 1, "IVertexBuffer::VertexCount", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetVertexFormat() const -> VertexFormat_t override {
-        xb::Call c(this, 0, 2, "IVertexBuffer::GetVertexFormat", false);
-        x86b_value r = c.run(X86B_RET_U64);
-        (void)r;
-        return (VertexFormat_t)r.u64;
-    }
-    auto IsDynamic() const -> bool override {
-        xb::Call c(this, 0, 3, "IVertexBuffer::IsDynamic", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto BeginCastBuffer(VertexFormat_t a0) -> void override {
-        xb::Call c(this, 0, 4, "IVertexBuffer::BeginCastBuffer", false);
-        c.u64((uint64_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto EndCastBuffer() -> void override {
-        xb::Call c(this, 0, 5, "IVertexBuffer::EndCastBuffer", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetRoomRemaining() const -> int override {
-        xb::Call c(this, 0, 6, "IVertexBuffer::GetRoomRemaining", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto Lock(int a0, bool a1, VertexDesc_t & a2) -> bool override {
-        xb::h2g_unsupported("IVertexBuffer", "Lock", "param 2 desc (VertexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
-        return xb::Zero<bool>::get();
-    }
-    auto Unlock(int a0, VertexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IVertexBuffer", "Unlock", "param 1 desc (VertexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto Spew(int a0, const VertexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IVertexBuffer", "Spew", "param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto ValidateData(int a0, const VertexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IVertexBuffer", "ValidateData", "param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-};
-static void *make_host_IVertexBuffer(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IVertexBuffer(g); *base = p; return static_cast<::IVertexBuffer *>(p); }
-static void destroy_host_IVertexBuffer(xb::HostProxy *base) { delete static_cast<HP_IVertexBuffer *>(base); }
 static xb::IfaceState kState_IVertexBuffer;
-const xb::IfaceInfo IF_IVertexBuffer = {"IVertexBuffer", 4, 1, kVT_IVertexBuffer, make_host_IVertexBuffer, destroy_host_IVertexBuffer, 0, nullptr, &kState_IVertexBuffer};
+const xb::IfaceInfo IF_IVertexBuffer = {"IVertexBuffer", 4, 1, kVT_IVertexBuffer, nullptr, nullptr, 0, nullptr, &kState_IVertexBuffer};
 
 // ==== IVguiMatInfo (g2h) ========================================
 static std::atomic<uint32_t> n_u_IVguiMatInfo_0_0{0};
@@ -1917,7 +1455,7 @@ static const xb::GuestVTable kVT_IVguiMatInfoVar[] = {{0, 3, kSlots_IVguiMatInfo
 static xb::IfaceState kState_IVguiMatInfoVar;
 const xb::IfaceInfo IF_IVguiMatInfoVar = {"IVguiMatInfoVar", 4, 1, kVT_IVguiMatInfoVar, nullptr, nullptr, 0, nullptr, &kState_IVguiMatInfoVar};
 
-// ==== IVideoMaterial (g2h+h2g) ========================================
+// ==== IVideoMaterial (g2h) ========================================
 static std::atomic<uint32_t> n_u_IVideoMaterial_0_0{0};
 static const xb::UnsupportedInfo u_IVideoMaterial_0_0 = {"IVideoMaterial", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IVideoMaterial_0_0};
 static uint32_t g2h_IVideoMaterial_0_1(x86b_thread *t, void *) {
@@ -2198,193 +1736,10 @@ static const xb::GuestSlot kSlots_IVideoMaterial_0[] = {
     {g2h_IVideoMaterial_0_29, nullptr, "IVideoMaterial::GetVideoImageSize"},
 };
 static const xb::GuestVTable kVT_IVideoMaterial[] = {{0, 30, kSlots_IVideoMaterial_0}};
-struct HP_IVideoMaterial final : public ::IVideoMaterial, public xb::HostProxy {
-    explicit HP_IVideoMaterial(x86b_gptr g) : xb::HostProxy(g, &IF_IVideoMaterial) {}
-    ~HP_IVideoMaterial() override { host_proxy_destroyed(this, 0, 0); }
-    auto GetVideoFileName() -> const char * override {
-        xb::Call c(this, 0, 1, "IVideoMaterial::GetVideoFileName", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto GetLastResult() -> VideoResult_t override {
-        xb::Call c(this, 0, 2, "IVideoMaterial::GetLastResult", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (VideoResult_t)((int32_t)(r.u32));
-    }
-    auto GetVideoFrameRate() -> VideoFrameRate_t & override {
-        xb::Call c(this, 0, 3, "IVideoMaterial::GetVideoFrameRate", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return *xb::gptr<VideoFrameRate_t>(r.u32);
-    }
-    auto HasAudio() -> bool override {
-        xb::Call c(this, 0, 4, "IVideoMaterial::HasAudio", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SetVolume(float a0) -> bool override {
-        xb::Call c(this, 0, 5, "IVideoMaterial::SetVolume", false);
-        c.f32((float)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetVolume() -> float override {
-        xb::Call c(this, 0, 6, "IVideoMaterial::GetVolume", false);
-        x86b_value r = c.run(X86B_RET_FLOAT);
-        (void)r;
-        return (float)r.f;
-    }
-    auto SetMuted(bool a0) -> void override {
-        xb::Call c(this, 0, 7, "IVideoMaterial::SetMuted", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto IsMuted() -> bool override {
-        xb::Call c(this, 0, 8, "IVideoMaterial::IsMuted", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SoundDeviceCommand(VideoSoundDeviceOperation_t a0, void * a1, void * a2) -> VideoResult_t override {
-        xb::Call c(this, 0, 9, "IVideoMaterial::SoundDeviceCommand", false);
-        c.u32((uint32_t)a0);
-        c.u32(xb::opaque_to_guest((const void *)a1, nullptr));
-        c.u32(xb::opaque_to_guest((const void *)a2, nullptr));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (VideoResult_t)((int32_t)(r.u32));
-    }
-    auto IsVideoReadyToPlay() -> bool override {
-        xb::Call c(this, 0, 10, "IVideoMaterial::IsVideoReadyToPlay", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsVideoPlaying() -> bool override {
-        xb::Call c(this, 0, 11, "IVideoMaterial::IsVideoPlaying", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsNewFrameReady() -> bool override {
-        xb::Call c(this, 0, 12, "IVideoMaterial::IsNewFrameReady", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsFinishedPlaying() -> bool override {
-        xb::Call c(this, 0, 13, "IVideoMaterial::IsFinishedPlaying", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto StartVideo() -> bool override {
-        xb::Call c(this, 0, 14, "IVideoMaterial::StartVideo", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto StopVideo() -> bool override {
-        xb::Call c(this, 0, 15, "IVideoMaterial::StopVideo", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SetLooping(bool a0) -> void override {
-        xb::Call c(this, 0, 16, "IVideoMaterial::SetLooping", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto IsLooping() -> bool override {
-        xb::Call c(this, 0, 17, "IVideoMaterial::IsLooping", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SetPaused(bool a0) -> void override {
-        xb::Call c(this, 0, 18, "IVideoMaterial::SetPaused", false);
-        c.u32(a0 ? 1u : 0u);
-        c.run(X86B_RET_NONE);
-    }
-    auto IsPaused() -> bool override {
-        xb::Call c(this, 0, 19, "IVideoMaterial::IsPaused", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetVideoDuration() -> float override {
-        xb::Call c(this, 0, 20, "IVideoMaterial::GetVideoDuration", false);
-        x86b_value r = c.run(X86B_RET_FLOAT);
-        (void)r;
-        return (float)r.f;
-    }
-    auto GetFrameCount() -> int override {
-        xb::Call c(this, 0, 21, "IVideoMaterial::GetFrameCount", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto SetFrame(int a0) -> bool override {
-        xb::Call c(this, 0, 22, "IVideoMaterial::SetFrame", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetCurrentFrame() -> int override {
-        xb::Call c(this, 0, 23, "IVideoMaterial::GetCurrentFrame", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto SetTime(float a0) -> bool override {
-        xb::Call c(this, 0, 24, "IVideoMaterial::SetTime", false);
-        c.f32((float)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetCurrentVideoTime() -> float override {
-        xb::Call c(this, 0, 25, "IVideoMaterial::GetCurrentVideoTime", false);
-        x86b_value r = c.run(X86B_RET_FLOAT);
-        (void)r;
-        return (float)r.f;
-    }
-    auto Update() -> bool override {
-        xb::Call c(this, 0, 26, "IVideoMaterial::Update", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetMaterial() -> IMaterial * override {
-        xb::Call c(this, 0, 27, "IVideoMaterial::GetMaterial", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IMaterial>(r.u32, IF_IMaterial);
-    }
-    auto GetVideoTexCoordRange(float * a0, float * a1) -> void override {
-        xb::Call c(this, 0, 28, "IVideoMaterial::GetVideoTexCoordRange", false);
-        c.ptr(c.inout((void *)a0, sizeof(float) * (size_t)(1)));
-        c.ptr(c.inout((void *)a1, sizeof(float) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetVideoImageSize(int * a0, int * a1) -> void override {
-        xb::Call c(this, 0, 29, "IVideoMaterial::GetVideoImageSize", false);
-        c.ptr(c.inout((void *)a0, sizeof(int) * (size_t)(1)));
-        c.ptr(c.inout((void *)a1, sizeof(int) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IVideoMaterial(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IVideoMaterial(g); *base = p; return static_cast<::IVideoMaterial *>(p); }
-static void destroy_host_IVideoMaterial(xb::HostProxy *base) { delete static_cast<HP_IVideoMaterial *>(base); }
 static xb::IfaceState kState_IVideoMaterial;
-const xb::IfaceInfo IF_IVideoMaterial = {"IVideoMaterial", 4, 1, kVT_IVideoMaterial, make_host_IVideoMaterial, destroy_host_IVideoMaterial, 0, nullptr, &kState_IVideoMaterial};
+const xb::IfaceInfo IF_IVideoMaterial = {"IVideoMaterial", 4, 1, kVT_IVideoMaterial, nullptr, nullptr, 0, nullptr, &kState_IVideoMaterial};
 
-// ==== IVideoRecorder (g2h+h2g) ========================================
+// ==== IVideoRecorder (g2h) ========================================
 static std::atomic<uint32_t> n_u_IVideoRecorder_0_0{0};
 static const xb::UnsupportedInfo u_IVideoRecorder_0_0 = {"IVideoRecorder", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IVideoRecorder_0_0};
 static std::atomic<uint32_t> n_u_IVideoRecorder_0_1{0};
@@ -2541,123 +1896,8 @@ static const xb::GuestSlot kSlots_IVideoRecorder_0[] = {
     {g2h_IVideoRecorder_0_15, nullptr, "IVideoRecorder::FinishMovie"},
 };
 static const xb::GuestVTable kVT_IVideoRecorder[] = {{0, 16, kSlots_IVideoRecorder_0}};
-struct HP_IVideoRecorder final : public ::IVideoRecorder, public xb::HostProxy {
-    explicit HP_IVideoRecorder(x86b_gptr g) : xb::HostProxy(g, &IF_IVideoRecorder) {}
-    ~HP_IVideoRecorder() override { host_proxy_destroyed(this, 0, 0); }
-    auto EstimateMovieFileSize(size_t * a0, int a1, int a2, VideoFrameRate_t a3, float a4, VideoEncodeCodec_t a5, int a6, AudioEncodeSourceFormat_t a7, int a8) -> bool override {
-        xb::h2g_unsupported("IVideoRecorder", "EstimateMovieFileSize", "param 0 pEstSize (size_t *): pointer to size_t with different width", __builtin_return_address(0));
-        return xb::Zero<bool>::get();
-    }
-    auto CreateNewMovieFile(const char * a0, bool a1) -> bool override {
-        xb::Call c(this, 0, 2, "IVideoRecorder::CreateNewMovieFile", false);
-        c.ptr(c.str(a0));
-        c.u32(a1 ? 1u : 0u);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SetMovieVideoParameters(VideoEncodeCodec_t a0, int a1, int a2, int a3, VideoFrameRate_t a4, VideoEncodeGamma_t a5) -> bool override {
-        xb::Call c(this, 0, 3, "IVideoRecorder::SetMovieVideoParameters", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.u32((uint32_t)a2);
-        c.u32((uint32_t)a3);
-        c.bytes(&a4, sizeof(a4));
-        c.u32((uint32_t)a5);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SetMovieSourceImageParameters(VideoEncodeSourceFormat_t a0, int a1, int a2) -> bool override {
-        xb::Call c(this, 0, 4, "IVideoRecorder::SetMovieSourceImageParameters", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.u32((uint32_t)a2);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SetMovieSourceAudioParameters(AudioEncodeSourceFormat_t a0, int a1, AudioEncodeOptions_t a2, int a3) -> bool override {
-        xb::Call c(this, 0, 5, "IVideoRecorder::SetMovieSourceAudioParameters", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.u32((uint32_t)a2);
-        c.u32((uint32_t)a3);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsReadyToRecord() -> bool override {
-        xb::Call c(this, 0, 6, "IVideoRecorder::IsReadyToRecord", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetLastResult() -> VideoResult_t override {
-        xb::Call c(this, 0, 7, "IVideoRecorder::GetLastResult", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (VideoResult_t)((int32_t)(r.u32));
-    }
-    auto AppendVideoFrame(void * a0, int a1) -> bool override {
-        xb::Call c(this, 0, 8, "IVideoRecorder::AppendVideoFrame", false);
-        c.ptr(c.inout((void *)a0, (a0 && (a1) > 0) ? (size_t)(a1) : 0));
-        c.u32((uint32_t)a1);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto AppendAudioSamples(void * a0, size_t a1) -> bool override {
-        xb::Call c(this, 0, 9, "IVideoRecorder::AppendAudioSamples", false);
-        c.ptr(c.inout((void *)a0, (a0 && (a1) > 0) ? (size_t)(a1) : 0));
-        c.u32(xb::narrow((uint64_t)a1, false, "IVideoRecorder::AppendAudioSamples"));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetFrameCount() -> int override {
-        xb::Call c(this, 0, 10, "IVideoRecorder::GetFrameCount", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetSampleCount() -> int override {
-        xb::Call c(this, 0, 11, "IVideoRecorder::GetSampleCount", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetFPS() -> VideoFrameRate_t override {
-        xb::Call c(this, 0, 12, "IVideoRecorder::GetFPS", false);
-        x86b_gptr sret = c.sret(sizeof(VideoFrameRate_t));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::load<VideoFrameRate_t>(x86b_host(sret));
-    }
-    auto GetSampleRate() -> int override {
-        xb::Call c(this, 0, 13, "IVideoRecorder::GetSampleRate", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto AbortMovie() -> bool override {
-        xb::Call c(this, 0, 14, "IVideoRecorder::AbortMovie", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto FinishMovie(bool a0) -> bool override {
-        xb::Call c(this, 0, 15, "IVideoRecorder::FinishMovie", false);
-        c.u32(a0 ? 1u : 0u);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-};
-static void *make_host_IVideoRecorder(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IVideoRecorder(g); *base = p; return static_cast<::IVideoRecorder *>(p); }
-static void destroy_host_IVideoRecorder(xb::HostProxy *base) { delete static_cast<HP_IVideoRecorder *>(base); }
 static xb::IfaceState kState_IVideoRecorder;
-const xb::IfaceInfo IF_IVideoRecorder = {"IVideoRecorder", 4, 1, kVT_IVideoRecorder, make_host_IVideoRecorder, destroy_host_IVideoRecorder, 0, nullptr, &kState_IVideoRecorder};
+const xb::IfaceInfo IF_IVideoRecorder = {"IVideoRecorder", 4, 1, kVT_IVideoRecorder, nullptr, nullptr, 0, nullptr, &kState_IVideoRecorder};
 
 // ==== IVideoServices (g2h) ========================================
 static uint32_t g2h_IVideoServices_0_0(x86b_thread *t, void *) {
@@ -3004,7 +2244,7 @@ static const xb::GuestVTable kVT_IVoiceServer[] = {{0, 4, kSlots_IVoiceServer_0}
 static xb::IfaceState kState_IVoiceServer;
 const xb::IfaceInfo IF_IVoiceServer = {"IVoiceServer", 4, 1, kVT_IVoiceServer, nullptr, nullptr, 0, nullptr, &kState_IVoiceServer};
 
-// ==== IWorldRenderList (g2h+h2g) ========================================
+// ==== IWorldRenderList (g2h) ========================================
 static uint32_t g2h_IWorldRenderList_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IWorldRenderList>(t, 0, "IWorldRenderList::AddRef", false);
     if (!self) return xb::bad_this(t, "IWorldRenderList::AddRef", 0, xb::RET_U32);
@@ -3026,25 +2266,7 @@ static const xb::GuestSlot kSlots_IWorldRenderList_0[] = {
     {g2h_IWorldRenderList_0_1, nullptr, "IWorldRenderList::Release"},
 };
 static const xb::GuestVTable kVT_IWorldRenderList[] = {{0, 2, kSlots_IWorldRenderList_0}};
-struct HP_IWorldRenderList final : public ::IWorldRenderList, public xb::HostProxy {
-    explicit HP_IWorldRenderList(x86b_gptr g) : xb::HostProxy(g, &IF_IWorldRenderList) {}
-    ~HP_IWorldRenderList() { host_proxy_destroyed(this, 0, -1); }
-    auto AddRef() -> int override {
-        xb::Call c(this, 0, 0, "IWorldRenderList::AddRef", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto Release() -> int override {
-        xb::Call c(this, 0, 1, "IWorldRenderList::Release", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-};
-static void *make_host_IWorldRenderList(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IWorldRenderList(g); *base = p; return static_cast<::IWorldRenderList *>(p); }
-static void destroy_host_IWorldRenderList(xb::HostProxy *base) { delete static_cast<HP_IWorldRenderList *>(base); }
 static xb::IfaceState kState_IWorldRenderList;
-const xb::IfaceInfo IF_IWorldRenderList = {"IWorldRenderList", 4, 1, kVT_IWorldRenderList, make_host_IWorldRenderList, destroy_host_IWorldRenderList, 0, nullptr, &kState_IWorldRenderList};
+const xb::IfaceInfo IF_IWorldRenderList = {"IWorldRenderList", 4, 1, kVT_IWorldRenderList, nullptr, nullptr, 0, nullptr, &kState_IWorldRenderList};
 
 } // namespace xbgen

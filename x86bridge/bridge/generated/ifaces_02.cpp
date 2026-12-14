@@ -19,7 +19,7 @@ template <class Tag, typename Tag::type M> struct Robber {
     friend typename Tag::type rob(Tag) { return M; }
 };
 
-// ==== ICollisionQuery (g2h+h2g) ========================================
+// ==== ICollisionQuery (g2h) ========================================
 static std::atomic<uint32_t> n_u_ICollisionQuery_0_0{0};
 static const xb::UnsupportedInfo u_ICollisionQuery_0_0 = {"ICollisionQuery", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_ICollisionQuery_0_0};
 static uint32_t g2h_ICollisionQuery_0_1(x86b_thread *t, void *) {
@@ -102,63 +102,8 @@ static const xb::GuestSlot kSlots_ICollisionQuery_0[] = {
     {g2h_ICollisionQuery_0_7, nullptr, "ICollisionQuery::SetTriangleMaterialIndex"},
 };
 static const xb::GuestVTable kVT_ICollisionQuery[] = {{0, 8, kSlots_ICollisionQuery_0}};
-struct HP_ICollisionQuery final : public ::ICollisionQuery, public xb::HostProxy {
-    explicit HP_ICollisionQuery(x86b_gptr g) : xb::HostProxy(g, &IF_ICollisionQuery) {}
-    ~HP_ICollisionQuery() override { host_proxy_destroyed(this, 0, 0); }
-    auto ConvexCount() -> int override {
-        xb::Call c(this, 0, 1, "ICollisionQuery::ConvexCount", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto TriangleCount(int a0) -> int override {
-        xb::Call c(this, 0, 2, "ICollisionQuery::TriangleCount", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetGameData(int a0) -> unsigned int override {
-        xb::Call c(this, 0, 3, "ICollisionQuery::GetGameData", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (unsigned int)((uint32_t)(r.u32));
-    }
-    auto GetTriangleVerts(int a0, int a1, Vector * a2) -> void override {
-        xb::Call c(this, 0, 4, "ICollisionQuery::GetTriangleVerts", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.ptr(c.inout((void *)a2, sizeof(Vector) * (size_t)(3)));
-        c.run(X86B_RET_NONE);
-    }
-    auto SetTriangleVerts(int a0, int a1, const Vector * a2) -> void override {
-        xb::Call c(this, 0, 5, "ICollisionQuery::SetTriangleVerts", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.ptr(c.in((const void *)a2, sizeof(const Vector) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetTriangleMaterialIndex(int a0, int a1) -> int override {
-        xb::Call c(this, 0, 6, "ICollisionQuery::GetTriangleMaterialIndex", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto SetTriangleMaterialIndex(int a0, int a1, int a2) -> void override {
-        xb::Call c(this, 0, 7, "ICollisionQuery::SetTriangleMaterialIndex", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.u32((uint32_t)a2);
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_ICollisionQuery(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_ICollisionQuery(g); *base = p; return static_cast<::ICollisionQuery *>(p); }
-static void destroy_host_ICollisionQuery(xb::HostProxy *base) { delete static_cast<HP_ICollisionQuery *>(base); }
 static xb::IfaceState kState_ICollisionQuery;
-const xb::IfaceInfo IF_ICollisionQuery = {"ICollisionQuery", 4, 1, kVT_ICollisionQuery, make_host_ICollisionQuery, destroy_host_ICollisionQuery, 0, nullptr, &kState_ICollisionQuery};
+const xb::IfaceInfo IF_ICollisionQuery = {"ICollisionQuery", 4, 1, kVT_ICollisionQuery, nullptr, nullptr, 0, nullptr, &kState_ICollisionQuery};
 
 // ==== IColorCorrectionSystem (g2h) ========================================
 static uint32_t g2h_IColorCorrectionSystem_0_0(x86b_thread *t, void *) {

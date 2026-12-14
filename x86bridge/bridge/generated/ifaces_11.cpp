@@ -2233,7 +2233,7 @@ static const xb::GuestVTable kVT_IStudioRender[] = {{0, 47, kSlots_IStudioRender
 static xb::IfaceState kState_IStudioRender;
 const xb::IfaceInfo IF_IStudioRender = {"IStudioRender", 4, 1, kVT_IStudioRender, nullptr, nullptr, 0, nullptr, &kState_IStudioRender};
 
-// ==== ITexture (g2h+h2g) ========================================
+// ==== ITexture (g2h) ========================================
 static uint32_t g2h_ITexture_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetName", false);
     if (!self) return xb::bad_this(t, "ITexture::GetName", 0, xb::RET_U32);
@@ -2516,211 +2516,10 @@ static const xb::GuestSlot kSlots_ITexture_0[] = {
     {g2h_ITexture_0_29, nullptr, "ITexture::SaveToFile"},
 };
 static const xb::GuestVTable kVT_ITexture[] = {{0, 30, kSlots_ITexture_0}};
-struct HP_ITexture final : public ::ITexture, public xb::HostProxy {
-    explicit HP_ITexture(x86b_gptr g) : xb::HostProxy(g, &IF_ITexture) {}
-    ~HP_ITexture() { host_proxy_destroyed(this, 0, -1); }
-    auto GetName() const -> const char * override {
-        xb::Call c(this, 0, 0, "ITexture::GetName", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto GetMappingWidth() const -> int override {
-        xb::Call c(this, 0, 1, "ITexture::GetMappingWidth", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetMappingHeight() const -> int override {
-        xb::Call c(this, 0, 2, "ITexture::GetMappingHeight", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetActualWidth() const -> int override {
-        xb::Call c(this, 0, 3, "ITexture::GetActualWidth", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetActualHeight() const -> int override {
-        xb::Call c(this, 0, 4, "ITexture::GetActualHeight", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetNumAnimationFrames() const -> int override {
-        xb::Call c(this, 0, 5, "ITexture::GetNumAnimationFrames", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto IsTranslucent() const -> bool override {
-        xb::Call c(this, 0, 6, "ITexture::IsTranslucent", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsMipmapped() const -> bool override {
-        xb::Call c(this, 0, 7, "ITexture::IsMipmapped", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetLowResColorSample(float a0, float a1, float * a2) const -> void override {
-        xb::Call c(this, 0, 8, "ITexture::GetLowResColorSample", false);
-        c.f32((float)a0);
-        c.f32((float)a1);
-        c.ptr(c.inout((void *)a2, sizeof(float) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetResourceData(uint32 a0, size_t * a1) const -> void * override {
-        xb::h2g_unsupported("ITexture", "GetResourceData", "param 1 pNumBytes (size_t *): pointer to size_t with different width", __builtin_return_address(0));
-        return xb::Zero<void *>::get();
-    }
-    auto IncrementReferenceCount() -> void override {
-        xb::Call c(this, 0, 10, "ITexture::IncrementReferenceCount", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto DecrementReferenceCount() -> void override {
-        xb::Call c(this, 0, 11, "ITexture::DecrementReferenceCount", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetTextureRegenerator(ITextureRegenerator * a0) -> void override {
-        xb::Call c(this, 0, 12, "ITexture::SetTextureRegenerator", false);
-        c.u32(xb::to_guest(const_cast<::ITextureRegenerator *>(static_cast<const ::ITextureRegenerator *>(a0)), IF_ITextureRegenerator));
-        c.run(X86B_RET_NONE);
-    }
-    auto Download(Rect_t * a0, int a1) -> void override {
-        xb::Call c(this, 0, 13, "ITexture::Download", false);
-        c.ptr(c.inout((void *)a0, sizeof(Rect_t) * (size_t)(1)));
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetApproximateVidMemBytes() const -> int override {
-        xb::Call c(this, 0, 14, "ITexture::GetApproximateVidMemBytes", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto IsError() const -> bool override {
-        xb::Call c(this, 0, 15, "ITexture::IsError", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsVolumeTexture() const -> bool override {
-        xb::Call c(this, 0, 16, "ITexture::IsVolumeTexture", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto GetMappingDepth() const -> int override {
-        xb::Call c(this, 0, 17, "ITexture::GetMappingDepth", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetActualDepth() const -> int override {
-        xb::Call c(this, 0, 18, "ITexture::GetActualDepth", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetImageFormat() const -> ImageFormat override {
-        xb::Call c(this, 0, 19, "ITexture::GetImageFormat", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (ImageFormat)((int32_t)(r.u32));
-    }
-    auto GetNormalDecodeMode() const -> NormalDecodeMode_t override {
-        xb::Call c(this, 0, 20, "ITexture::GetNormalDecodeMode", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (NormalDecodeMode_t)((int32_t)(r.u32));
-    }
-    auto IsRenderTarget() const -> bool override {
-        xb::Call c(this, 0, 21, "ITexture::IsRenderTarget", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsCubeMap() const -> bool override {
-        xb::Call c(this, 0, 22, "ITexture::IsCubeMap", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsNormalMap() const -> bool override {
-        xb::Call c(this, 0, 23, "ITexture::IsNormalMap", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto IsProcedural() const -> bool override {
-        xb::Call c(this, 0, 24, "ITexture::IsProcedural", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto DeleteIfUnreferenced() -> void override {
-        xb::Call c(this, 0, 25, "ITexture::DeleteIfUnreferenced", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto SwapContents(ITexture * a0) -> void override {
-        xb::Call c(this, 0, 26, "ITexture::SwapContents", false);
-        c.u32(xb::to_guest(const_cast<::ITexture *>(static_cast<const ::ITexture *>(a0)), IF_ITexture));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetFlags() const -> unsigned int override {
-        xb::Call c(this, 0, 27, "ITexture::GetFlags", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (unsigned int)((uint32_t)(r.u32));
-    }
-    auto ForceLODOverride(int a0) -> void override {
-        xb::Call c(this, 0, 28, "ITexture::ForceLODOverride", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto SaveToFile(const char * a0) -> bool override {
-        xb::Call c(this, 0, 29, "ITexture::SaveToFile", false);
-        c.ptr(c.str(a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-};
-static void *make_host_ITexture(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_ITexture(g); *base = p; return static_cast<::ITexture *>(p); }
-static void destroy_host_ITexture(xb::HostProxy *base) { delete static_cast<HP_ITexture *>(base); }
 static xb::IfaceState kState_ITexture;
-const xb::IfaceInfo IF_ITexture = {"ITexture", 4, 1, kVT_ITexture, make_host_ITexture, destroy_host_ITexture, 0, nullptr, &kState_ITexture};
+const xb::IfaceInfo IF_ITexture = {"ITexture", 4, 1, kVT_ITexture, nullptr, nullptr, 0, nullptr, &kState_ITexture};
 
-// ==== ITextureRegenerator (g2h+h2g) ========================================
-static uint32_t g2h_ITextureRegenerator_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITextureRegenerator>(t, 0, "ITextureRegenerator::RegenerateTextureBits", false);
-    if (!self) return xb::bad_this(t, "ITextureRegenerator::RegenerateTextureBits", 12, xb::RET_NONE);
-    auto *p0 = xb::to_host<::ITexture>(xb::arg(t, 0), IF_ITexture);
-    auto *p1 = xb::to_host<::IVTFTexture>(xb::arg(t, 1), IF_IVTFTexture);
-    auto *p2 = xb::gptr<Rect_t>(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::ITextureRegenerator *>(self)->RegenerateTextureBits(p0, p1, p2);
-    XB_CATCH(t, "ITextureRegenerator::RegenerateTextureBits")
-    return 12;
-}
-static uint32_t g2h_ITextureRegenerator_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITextureRegenerator>(t, 0, "ITextureRegenerator::Release", false);
-    if (!self) return xb::bad_this(t, "ITextureRegenerator::Release", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::ITextureRegenerator *>(self)->Release();
-    XB_CATCH(t, "ITextureRegenerator::Release")
-    return 0;
-}
-static const xb::GuestSlot kSlots_ITextureRegenerator_0[] = {
-    {g2h_ITextureRegenerator_0_0, nullptr, "ITextureRegenerator::RegenerateTextureBits"},
-    {g2h_ITextureRegenerator_0_1, nullptr, "ITextureRegenerator::Release"},
-};
-static const xb::GuestVTable kVT_ITextureRegenerator[] = {{0, 2, kSlots_ITextureRegenerator_0}};
+// ==== ITextureRegenerator (h2g) ========================================
 struct HP_ITextureRegenerator final : public ::ITextureRegenerator, public xb::HostProxy {
     explicit HP_ITextureRegenerator(x86b_gptr g) : xb::HostProxy(g, &IF_ITextureRegenerator) {}
     ~HP_ITextureRegenerator() { host_proxy_destroyed(this, 0, -1); }
@@ -2739,7 +2538,7 @@ struct HP_ITextureRegenerator final : public ::ITextureRegenerator, public xb::H
 static void *make_host_ITextureRegenerator(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_ITextureRegenerator(g); *base = p; return static_cast<::ITextureRegenerator *>(p); }
 static void destroy_host_ITextureRegenerator(xb::HostProxy *base) { delete static_cast<HP_ITextureRegenerator *>(base); }
 static xb::IfaceState kState_ITextureRegenerator;
-const xb::IfaceInfo IF_ITextureRegenerator = {"ITextureRegenerator", 4, 1, kVT_ITextureRegenerator, make_host_ITextureRegenerator, destroy_host_ITextureRegenerator, 0, nullptr, &kState_ITextureRegenerator};
+const xb::IfaceInfo IF_ITextureRegenerator = {"ITextureRegenerator", 4, 0, nullptr, make_host_ITextureRegenerator, destroy_host_ITextureRegenerator, 0, nullptr, &kState_ITextureRegenerator};
 
 // ==== ITraceFilter (h2g) ========================================
 struct HP_ITraceFilter final : public ::ITraceFilter, public xb::HostProxy {

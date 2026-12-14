@@ -4782,7 +4782,7 @@ static const xb::GuestVTable kVT_IVModelRender[] = {{0, 25, kSlots_IVModelRender
 static xb::IfaceState kState_IVModelRender;
 const xb::IfaceInfo IF_IVModelRender = {"IVModelRender", 4, 1, kVT_IVModelRender, nullptr, nullptr, 0, nullptr, &kState_IVModelRender};
 
-// ==== IVPhysicsDebugOverlay (g2h+h2g) ========================================
+// ==== IVPhysicsDebugOverlay (g2h) ========================================
 static uint32_t g2h_IVPhysicsDebugOverlay_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IVPhysicsDebugOverlay>(t, 0, "IVPhysicsDebugOverlay::AddEntityTextOverlay", true);
     if (!self) return xb::bad_this(t, "IVPhysicsDebugOverlay::AddEntityTextOverlay", 0, xb::RET_NONE);
@@ -4941,151 +4941,10 @@ static const xb::GuestSlot kSlots_IVPhysicsDebugOverlay_0[] = {
     {g2h_IVPhysicsDebugOverlay_0_8, nullptr, "IVPhysicsDebugOverlay::AddTextOverlayRGB"},
 };
 static const xb::GuestVTable kVT_IVPhysicsDebugOverlay[] = {{0, 9, kSlots_IVPhysicsDebugOverlay_0}};
-struct HP_IVPhysicsDebugOverlay final : public ::IVPhysicsDebugOverlay, public xb::HostProxy {
-    explicit HP_IVPhysicsDebugOverlay(x86b_gptr g) : xb::HostProxy(g, &IF_IVPhysicsDebugOverlay) {}
-    ~HP_IVPhysicsDebugOverlay() { host_proxy_destroyed(this, 0, -1); }
-    auto AddEntityTextOverlay(int a0, int a1, float a2, int a3, int a4, int a5, int a6, const char * a7, ...) -> void override {
-        va_list ap_; va_start(ap_, a7); const char *text_ = xb::vformat_tmp(a7, ap_); va_end(ap_);
-        xb::Call c(this, 0, 0, "IVPhysicsDebugOverlay::AddEntityTextOverlay", true);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.f32((float)a2);
-        c.u32((uint32_t)a3);
-        c.u32((uint32_t)a4);
-        c.u32((uint32_t)a5);
-        c.u32((uint32_t)a6);
-        c.ptr(c.str("%s"));
-        c.ptr(c.str(text_));
-        c.run(X86B_RET_NONE);
-    }
-    auto AddBoxOverlay(const Vector & a0, const Vector & a1, const Vector & a2, const QAngle & a3, int a4, int a5, int a6, int a7, float a8) -> void override {
-        xb::Call c(this, 0, 1, "IVPhysicsDebugOverlay::AddBoxOverlay", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a1, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a2, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a3, sizeof(const QAngle) * (size_t)(1)));
-        c.u32((uint32_t)a4);
-        c.u32((uint32_t)a5);
-        c.u32((uint32_t)a6);
-        c.u32((uint32_t)a7);
-        c.f32((float)a8);
-        c.run(X86B_RET_NONE);
-    }
-    auto AddTriangleOverlay(const Vector & a0, const Vector & a1, const Vector & a2, int a3, int a4, int a5, int a6, bool a7, float a8) -> void override {
-        xb::Call c(this, 0, 2, "IVPhysicsDebugOverlay::AddTriangleOverlay", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a1, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a2, sizeof(const Vector) * (size_t)(1)));
-        c.u32((uint32_t)a3);
-        c.u32((uint32_t)a4);
-        c.u32((uint32_t)a5);
-        c.u32((uint32_t)a6);
-        c.u32(a7 ? 1u : 0u);
-        c.f32((float)a8);
-        c.run(X86B_RET_NONE);
-    }
-    auto AddLineOverlay(const Vector & a0, const Vector & a1, int a2, int a3, int a4, bool a5, float a6) -> void override {
-        xb::Call c(this, 0, 3, "IVPhysicsDebugOverlay::AddLineOverlay", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a1, sizeof(const Vector) * (size_t)(1)));
-        c.u32((uint32_t)a2);
-        c.u32((uint32_t)a3);
-        c.u32((uint32_t)a4);
-        c.u32(a5 ? 1u : 0u);
-        c.f32((float)a6);
-        c.run(X86B_RET_NONE);
-    }
-    auto AddTextOverlay(const Vector & a0, float a1, const char * a2, ...) -> void override {
-        va_list ap_; va_start(ap_, a2); const char *text_ = xb::vformat_tmp(a2, ap_); va_end(ap_);
-        xb::Call c(this, 0, 5, "IVPhysicsDebugOverlay::AddTextOverlay", true);
-        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
-        c.f32((float)a1);
-        c.ptr(c.str("%s"));
-        c.ptr(c.str(text_));
-        c.run(X86B_RET_NONE);
-    }
-    auto AddTextOverlay(const Vector & a0, int a1, float a2, const char * a3, ...) -> void override {
-        va_list ap_; va_start(ap_, a3); const char *text_ = xb::vformat_tmp(a3, ap_); va_end(ap_);
-        xb::Call c(this, 0, 4, "IVPhysicsDebugOverlay::AddTextOverlay", true);
-        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
-        c.u32((uint32_t)a1);
-        c.f32((float)a2);
-        c.ptr(c.str("%s"));
-        c.ptr(c.str(text_));
-        c.run(X86B_RET_NONE);
-    }
-    auto AddScreenTextOverlay(float a0, float a1, float a2, int a3, int a4, int a5, int a6, const char * a7) -> void override {
-        xb::Call c(this, 0, 6, "IVPhysicsDebugOverlay::AddScreenTextOverlay", false);
-        c.f32((float)a0);
-        c.f32((float)a1);
-        c.f32((float)a2);
-        c.u32((uint32_t)a3);
-        c.u32((uint32_t)a4);
-        c.u32((uint32_t)a5);
-        c.u32((uint32_t)a6);
-        c.ptr(c.str(a7));
-        c.run(X86B_RET_NONE);
-    }
-    auto AddSweptBoxOverlay(const Vector & a0, const Vector & a1, const Vector & a2, const Vector & a3, const QAngle & a4, int a5, int a6, int a7, int a8, float a9) -> void override {
-        xb::Call c(this, 0, 7, "IVPhysicsDebugOverlay::AddSweptBoxOverlay", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a1, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a2, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a3, sizeof(const Vector) * (size_t)(1)));
-        c.ptr(c.in((const void *)&a4, sizeof(const QAngle) * (size_t)(1)));
-        c.u32((uint32_t)a5);
-        c.u32((uint32_t)a6);
-        c.u32((uint32_t)a7);
-        c.u32((uint32_t)a8);
-        c.f32((float)a9);
-        c.run(X86B_RET_NONE);
-    }
-    auto AddTextOverlayRGB(const Vector & a0, int a1, float a2, float a3, float a4, float a5, float a6, const char * a7, ...) -> void override {
-        va_list ap_; va_start(ap_, a7); const char *text_ = xb::vformat_tmp(a7, ap_); va_end(ap_);
-        xb::Call c(this, 0, 8, "IVPhysicsDebugOverlay::AddTextOverlayRGB", true);
-        c.ptr(c.in((const void *)&a0, sizeof(const Vector) * (size_t)(1)));
-        c.u32((uint32_t)a1);
-        c.f32((float)a2);
-        c.f32((float)a3);
-        c.f32((float)a4);
-        c.f32((float)a5);
-        c.f32((float)a6);
-        c.ptr(c.str("%s"));
-        c.ptr(c.str(text_));
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IVPhysicsDebugOverlay(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IVPhysicsDebugOverlay(g); *base = p; return static_cast<::IVPhysicsDebugOverlay *>(p); }
-static void destroy_host_IVPhysicsDebugOverlay(xb::HostProxy *base) { delete static_cast<HP_IVPhysicsDebugOverlay *>(base); }
 static xb::IfaceState kState_IVPhysicsDebugOverlay;
-const xb::IfaceInfo IF_IVPhysicsDebugOverlay = {"IVPhysicsDebugOverlay", 4, 1, kVT_IVPhysicsDebugOverlay, make_host_IVPhysicsDebugOverlay, destroy_host_IVPhysicsDebugOverlay, 0, nullptr, &kState_IVPhysicsDebugOverlay};
+const xb::IfaceInfo IF_IVPhysicsDebugOverlay = {"IVPhysicsDebugOverlay", 4, 1, kVT_IVPhysicsDebugOverlay, nullptr, nullptr, 0, nullptr, &kState_IVPhysicsDebugOverlay};
 
-// ==== IVPhysicsKeyHandler (g2h+h2g) ========================================
-static uint32_t g2h_IVPhysicsKeyHandler_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsKeyHandler>(t, 0, "IVPhysicsKeyHandler::ParseKeyValue", false);
-    if (!self) return xb::bad_this(t, "IVPhysicsKeyHandler::ParseKeyValue", 12, xb::RET_NONE);
-    void *p0 = x86b_host(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    const char *p2 = xb::gptr<const char>(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::IVPhysicsKeyHandler *>(self)->ParseKeyValue(p0, (const char *)p1, (const char *)p2);
-    XB_CATCH(t, "IVPhysicsKeyHandler::ParseKeyValue")
-    return 12;
-}
-static uint32_t g2h_IVPhysicsKeyHandler_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IVPhysicsKeyHandler>(t, 0, "IVPhysicsKeyHandler::SetDefaults", false);
-    if (!self) return xb::bad_this(t, "IVPhysicsKeyHandler::SetDefaults", 4, xb::RET_NONE);
-    void *p0 = x86b_host(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IVPhysicsKeyHandler *>(self)->SetDefaults(p0);
-    XB_CATCH(t, "IVPhysicsKeyHandler::SetDefaults")
-    return 4;
-}
-static const xb::GuestSlot kSlots_IVPhysicsKeyHandler_0[] = {
-    {g2h_IVPhysicsKeyHandler_0_0, nullptr, "IVPhysicsKeyHandler::ParseKeyValue"},
-    {g2h_IVPhysicsKeyHandler_0_1, nullptr, "IVPhysicsKeyHandler::SetDefaults"},
-};
-static const xb::GuestVTable kVT_IVPhysicsKeyHandler[] = {{0, 2, kSlots_IVPhysicsKeyHandler_0}};
+// ==== IVPhysicsKeyHandler (h2g) ========================================
 struct HP_IVPhysicsKeyHandler final : public ::IVPhysicsKeyHandler, public xb::HostProxy {
     explicit HP_IVPhysicsKeyHandler(x86b_gptr g) : xb::HostProxy(g, &IF_IVPhysicsKeyHandler) {}
     ~HP_IVPhysicsKeyHandler() { host_proxy_destroyed(this, 0, -1); }
@@ -5107,6 +4966,6 @@ struct HP_IVPhysicsKeyHandler final : public ::IVPhysicsKeyHandler, public xb::H
 static void *make_host_IVPhysicsKeyHandler(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IVPhysicsKeyHandler(g); *base = p; return static_cast<::IVPhysicsKeyHandler *>(p); }
 static void destroy_host_IVPhysicsKeyHandler(xb::HostProxy *base) { delete static_cast<HP_IVPhysicsKeyHandler *>(base); }
 static xb::IfaceState kState_IVPhysicsKeyHandler;
-const xb::IfaceInfo IF_IVPhysicsKeyHandler = {"IVPhysicsKeyHandler", 4, 1, kVT_IVPhysicsKeyHandler, make_host_IVPhysicsKeyHandler, destroy_host_IVPhysicsKeyHandler, 0, nullptr, &kState_IVPhysicsKeyHandler};
+const xb::IfaceInfo IF_IVPhysicsKeyHandler = {"IVPhysicsKeyHandler", 4, 0, nullptr, make_host_IVPhysicsKeyHandler, destroy_host_IVPhysicsKeyHandler, 0, nullptr, &kState_IVPhysicsKeyHandler};
 
 } // namespace xbgen

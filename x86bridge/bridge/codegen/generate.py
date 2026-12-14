@@ -1384,6 +1384,50 @@ def match_methods(gi, hi):
 
 
 # ------------------------------------------------------------------------------------------
+# guest implementations
+
+CLASS_BASES = re.compile(r'\b(class|struct|abstract_class)\s+(?:\w+\s+)*?(\w+)\s*(?:final\s*)?:\s*([^{;()]*)\{')
+
+
+def guest_implemented(src, interfaces):
+    """Interfaces some concrete class in the guest SDK sources derives from, at any depth."""
+    by_short = collections.defaultdict(set)
+    for name in interfaces:
+        by_short[name.split('::')[-1]].add(name)
+    bases = collections.defaultdict(set)
+    concrete = set()
+    for top in ('game', 'public', 'common', 'tier1', 'vgui2'):
+        for dirpath, _, files in os.walk(os.path.join(src, top)):
+            for f in files:
+                if not f.endswith(('.h', '.cpp')):
+                    continue
+                text = open(os.path.join(dirpath, f), errors='ignore').read()
+                text = re.sub(r'//[^\n]*|/\*.*?\*/', '', text, flags=re.S)
+                for kind, name, base_list in CLASS_BASES.findall(text):
+                    for base in re.findall(r'([\w:]+)\s*(?:<[^>]*>)?\s*(?:,|$)', base_list.strip()):
+                        bases[name].add(base.split('::')[-1])
+                    if kind != 'abstract_class' and name not in by_short:
+                        concrete.add(name)
+    found = set()
+    seen = set()
+    pending = list(concrete)
+    while pending:
+        for base in bases.get(pending.pop(), ()):
+            if base not in seen:
+                seen.add(base)
+                found |= by_short.get(base, set())
+                pending.append(base)
+    for name in list(found):
+        pending.append(name)
+    while pending:
+        for b in interfaces[pending.pop()]['bases']:
+            if b['name'] in interfaces and b['name'] not in found:
+                found.add(b['name'])
+                pending.append(b['name'])
+    return found
+
+
+# ------------------------------------------------------------------------------------------
 # generator
 
 
@@ -1396,6 +1440,7 @@ class Generator:
         self.layouts = Layouts(self.guest, self.host)
         self.ns = args.namespace
         self.roots = self.read_roots(args.interfaces)
+        self.guest_implemented = guest_implemented(args.guest_src, self.guest['interfaces']) if args.guest_src else None
         self.coverage = []
         self.notes = []
         self.accessors = {}
@@ -1418,6 +1463,31 @@ class Generator:
 
     # -- direction closure --
     def compute_dirs(self):
+        self.close_dirs(set())
+        if self.guest_implemented is None:
+            return
+        # Objects the engine hands out (method results, out pointers) and no guest class
+        # implements come back from the mod only as the engine's own, which unwrap: they need
+        # no host proxy. Callbacks the mod passes in keep theirs.
+        gi = self.guest['interfaces']
+        handed_out = set()
+        for n, d in self.dirs.items():
+            if 'g2h' not in d:
+                continue
+            for m in gi[n]['methods']:
+                t = m['ret']
+                if t['kind'] in ('ptr', 'ref') and t.get('pointee', {}).get('kind') == 'record':
+                    handed_out.add(t['pointee']['record'])
+                for p in m['params']:
+                    t = p['type']
+                    inner = t.get('pointee', {}) if t['kind'] in ('ptr', 'ref') else {}
+                    if inner.get('kind') == 'ptr' and inner.get('pointee', {}).get('kind') == 'record':
+                        handed_out.add(inner['pointee']['record'])
+        blocked = {n for n in handed_out if n not in self.guest_implemented}
+        self.close_dirs(blocked)
+
+    def close_dirs(self, blocked):
+        """Direction closure from the roots; no guest-to-host direction is inferred for blocked."""
         gi, hi = self.guest['interfaces'], self.host['interfaces']
         common = [n for n in gi if n in hi]
         self.only_one_side = sorted((set(gi) | set(hi)) - set(common))
@@ -1457,6 +1527,8 @@ class Generator:
                             # Factory roots keep the direction the inventory gives them.
                             if (r in self.ann.iface_dir or r in self.ann.mirror
                                     or (r in self.roots and (self.roots[r][1] or 'mirror' in self.roots[r][0]))):
+                                continue
+                            if rd == 'h2g' and r in blocked:
                                 continue
                             if rd not in dirs[r]:
                                 dirs[r].add(rd)
@@ -2498,6 +2570,7 @@ def main():
     ap.add_argument('--guest', required=True)
     ap.add_argument('--host', required=True)
     ap.add_argument('--interfaces', required=True)
+    ap.add_argument('--guest-src', help='guest SDK src: engine-made objects no guest class implements get no host proxy')
     ap.add_argument('--annotations')
     ap.add_argument('--out', required=True)
     ap.add_argument('--include', default='bridge_sdk.h')

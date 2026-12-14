@@ -3378,7 +3378,7 @@ static const xb::BaseInfo kBases_IMaterialSystemStub[] = {
 static xb::IfaceState kState_IMaterialSystemStub;
 const xb::IfaceInfo IF_IMaterialSystemStub = {"IMaterialSystemStub", 4, 1, kVT_IMaterialSystemStub, nullptr, nullptr, 1, kBases_IMaterialSystemStub, &kState_IMaterialSystemStub};
 
-// ==== IMaterialVar (g2h+h2g) ========================================
+// ==== IMaterialVar (g2h) ========================================
 struct Acc_IMaterialVar__IMaterialVar : ::IMaterialVar {
     static auto pm_0() { return static_cast<xb_id<int> (::IMaterialVar::*)() const>(&Acc_IMaterialVar__IMaterialVar::GetIntValueInternal); }
     static auto pm_1() { return static_cast<xb_id<float> (::IMaterialVar::*)() const>(&Acc_IMaterialVar__IMaterialVar::GetFloatValueInternal); }
@@ -3689,193 +3689,10 @@ static const xb::GuestSlot kSlots_IMaterialVar_0[] = {
     {g2h_IMaterialVar_0_30, nullptr, "IMaterialVar::VectorSizeInternal"},
 };
 static const xb::GuestVTable kVT_IMaterialVar[] = {{0, 31, kSlots_IMaterialVar_0}};
-struct HP_IMaterialVar final : public ::IMaterialVar, public xb::HostProxy {
-    explicit HP_IMaterialVar(x86b_gptr g) : xb::HostProxy(g, &IF_IMaterialVar) {}
-    ~HP_IMaterialVar() { host_proxy_destroyed(this, 0, -1); }
-    auto GetTextureValue() -> ITexture * override {
-        xb::Call c(this, 0, 0, "IMaterialVar::GetTextureValue", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::ITexture>(r.u32, IF_ITexture);
-    }
-    auto GetName() const -> const char * override {
-        xb::Call c(this, 0, 1, "IMaterialVar::GetName", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto GetNameAsSymbol() const -> MaterialVarSym_t override {
-        xb::Call c(this, 0, 2, "IMaterialVar::GetNameAsSymbol", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (MaterialVarSym_t)((uint16_t)(r.u32));
-    }
-    auto SetFloatValue(float a0) -> void override {
-        xb::Call c(this, 0, 3, "IMaterialVar::SetFloatValue", false);
-        c.f32((float)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetIntValue(int a0) -> void override {
-        xb::Call c(this, 0, 4, "IMaterialVar::SetIntValue", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetStringValue(const char * a0) -> void override {
-        xb::Call c(this, 0, 5, "IMaterialVar::SetStringValue", false);
-        c.ptr(c.str(a0));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetStringValue() const -> const char * override {
-        xb::Call c(this, 0, 6, "IMaterialVar::GetStringValue", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto SetFourCCValue(IMaterialVar::FourCC a0, void * a1) -> void override {
-        xb::Call c(this, 0, 7, "IMaterialVar::SetFourCCValue", false);
-        c.u32(xb::narrow((uint64_t)a0, false, "IMaterialVar::SetFourCCValue"));
-        c.u32(xb::opaque_to_guest((const void *)a1, nullptr));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetFourCCValue(IMaterialVar::FourCC * a0, void ** a1) -> void override {
-        xb::h2g_unsupported("IMaterialVar", "GetFourCCValue", "param 0 type (IMaterialVar::FourCC *): pointer to IMaterialVar::FourCC with different width", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto SetVecValue(const float * a0, int a1) -> void override {
-        xb::Call c(this, 0, 12, "IMaterialVar::SetVecValue", false);
-        c.ptr(c.in((const void *)a0, sizeof(const float) * (size_t)(a1)));
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetVecValue(float a0, float a1) -> void override {
-        xb::Call c(this, 0, 11, "IMaterialVar::SetVecValue", false);
-        c.f32((float)a0);
-        c.f32((float)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetVecValue(float a0, float a1, float a2) -> void override {
-        xb::Call c(this, 0, 10, "IMaterialVar::SetVecValue", false);
-        c.f32((float)a0);
-        c.f32((float)a1);
-        c.f32((float)a2);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetVecValue(float a0, float a1, float a2, float a3) -> void override {
-        xb::Call c(this, 0, 9, "IMaterialVar::SetVecValue", false);
-        c.f32((float)a0);
-        c.f32((float)a1);
-        c.f32((float)a2);
-        c.f32((float)a3);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetLinearVecValue(float * a0, int a1) const -> void override {
-        xb::Call c(this, 0, 13, "IMaterialVar::GetLinearVecValue", false);
-        c.ptr(c.inout((void *)a0, sizeof(float) * (size_t)(a1)));
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetTextureValue(ITexture * a0) -> void override {
-        xb::Call c(this, 0, 14, "IMaterialVar::SetTextureValue", false);
-        c.u32(xb::to_guest(const_cast<::ITexture *>(static_cast<const ::ITexture *>(a0)), IF_ITexture));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetMaterialValue() -> IMaterial * override {
-        xb::Call c(this, 0, 15, "IMaterialVar::GetMaterialValue", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IMaterial>(r.u32, IF_IMaterial);
-    }
-    auto SetMaterialValue(IMaterial * a0) -> void override {
-        xb::Call c(this, 0, 16, "IMaterialVar::SetMaterialValue", false);
-        c.u32(xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>(a0)), IF_IMaterial));
-        c.run(X86B_RET_NONE);
-    }
-    auto IsDefined() const -> bool override {
-        xb::Call c(this, 0, 17, "IMaterialVar::IsDefined", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto SetUndefined() -> void override {
-        xb::Call c(this, 0, 18, "IMaterialVar::SetUndefined", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetMatrixValue(const VMatrix & a0) -> void override {
-        xb::Call c(this, 0, 19, "IMaterialVar::SetMatrixValue", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const VMatrix) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetMatrixValue() -> const VMatrix & override {
-        xb::Call c(this, 0, 20, "IMaterialVar::GetMatrixValue", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return *xb::gptr<const VMatrix>(r.u32);
-    }
-    auto MatrixIsIdentity() const -> bool override {
-        xb::Call c(this, 0, 21, "IMaterialVar::MatrixIsIdentity", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto CopyFrom(IMaterialVar * a0) -> void override {
-        xb::Call c(this, 0, 22, "IMaterialVar::CopyFrom", false);
-        c.u32(xb::to_guest(const_cast<::IMaterialVar *>(static_cast<const ::IMaterialVar *>(a0)), IF_IMaterialVar));
-        c.run(X86B_RET_NONE);
-    }
-    auto SetValueAutodetectType(const char * a0) -> void override {
-        xb::Call c(this, 0, 23, "IMaterialVar::SetValueAutodetectType", false);
-        c.ptr(c.str(a0));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetOwningMaterial() -> IMaterial * override {
-        xb::Call c(this, 0, 24, "IMaterialVar::GetOwningMaterial", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::to_host<::IMaterial>(r.u32, IF_IMaterial);
-    }
-    auto SetVecComponentValue(float a0, int a1) -> void override {
-        xb::Call c(this, 0, 25, "IMaterialVar::SetVecComponentValue", false);
-        c.f32((float)a0);
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetIntValueInternal() const -> int override {
-        xb::Call c(this, 0, 26, "IMaterialVar::GetIntValueInternal", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetFloatValueInternal() const -> float override {
-        xb::Call c(this, 0, 27, "IMaterialVar::GetFloatValueInternal", false);
-        x86b_value r = c.run(X86B_RET_FLOAT);
-        (void)r;
-        return (float)r.f;
-    }
-    auto GetVecValueInternal() const -> const float * override {
-        xb::Call c(this, 0, 29, "IMaterialVar::GetVecValueInternal", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return xb::gptr<const float>(r.u32);
-    }
-    auto GetVecValueInternal(float * a0, int a1) const -> void override {
-        xb::Call c(this, 0, 28, "IMaterialVar::GetVecValueInternal", false);
-        c.ptr(c.inout((void *)a0, sizeof(float) * (size_t)(a1)));
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto VectorSizeInternal() const -> int override {
-        xb::Call c(this, 0, 30, "IMaterialVar::VectorSizeInternal", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-};
-static void *make_host_IMaterialVar(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IMaterialVar(g); *base = p; return static_cast<::IMaterialVar *>(p); }
-static void destroy_host_IMaterialVar(xb::HostProxy *base) { delete static_cast<HP_IMaterialVar *>(base); }
 static xb::IfaceState kState_IMaterialVar;
-const xb::IfaceInfo IF_IMaterialVar = {"IMaterialVar", 32, 1, kVT_IMaterialVar, make_host_IMaterialVar, destroy_host_IMaterialVar, 0, nullptr, &kState_IMaterialVar};
+const xb::IfaceInfo IF_IMaterialVar = {"IMaterialVar", 32, 1, kVT_IMaterialVar, nullptr, nullptr, 0, nullptr, &kState_IMaterialVar};
 
-// ==== IMesh (g2h+h2g) ========================================
+// ==== IMesh (g2h) ========================================
 static std::atomic<uint32_t> n_u_IMesh_0_0{0};
 static const xb::UnsupportedInfo u_IMesh_0_0 = {"IMesh", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IMesh_0_0};
 static uint32_t g2h_IMesh_0_1(x86b_thread *t, void *) {
@@ -4198,183 +4015,12 @@ static const xb::GuestSlot kSlots_IMesh_1[] = {
     {xb::g2h_unsupported, &u_IMesh_4_12, "IMesh::ValidateData"},
 };
 static const xb::GuestVTable kVT_IMesh[] = {{0, 27, kSlots_IMesh_0}, {4, 13, kSlots_IMesh_1}};
-struct HP_IMesh final : public ::IMesh, public xb::HostProxy {
-    explicit HP_IMesh(x86b_gptr g) : xb::HostProxy(g, &IF_IMesh) {}
-    ~HP_IMesh() override { host_proxy_destroyed(this, 0, 0); }
-    auto SetPrimitiveType(MaterialPrimitiveType_t a0) -> void override {
-        xb::Call c(this, 0, 11, "IMesh::SetPrimitiveType", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto Draw(int a0, int a1) -> void override {
-        xb::Call c(this, 0, 13, "IMesh::Draw", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto SetColorMesh(IMesh * a0, int a1) -> void override {
-        xb::Call c(this, 0, 14, "IMesh::SetColorMesh", false);
-        c.u32(xb::to_guest(const_cast<::IMesh *>(static_cast<const ::IMesh *>(a0)), IF_IMesh));
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto Draw(CPrimList * a0, int a1) -> void override {
-        xb::Call c(this, 0, 12, "IMesh::Draw", false);
-        c.ptr(c.inout((void *)a0, sizeof(CPrimList) * (size_t)(a1)));
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto CopyToMeshBuilder(int a0, int a1, int a2, int a3, int a4, CMeshBuilder & a5) -> void override {
-        xb::h2g_unsupported("IMesh", "CopyToMeshBuilder", "param 5 builder (CMeshBuilder &): mesh builder holds locked buffers", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto Spew(int a0, int a1, const MeshDesc_t & a2) -> void override {
-        xb::h2g_unsupported("IMesh", "Spew", "param 2 desc (const MeshDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto ValidateData(int a0, int a1, const MeshDesc_t & a2) -> void override {
-        xb::h2g_unsupported("IMesh", "ValidateData", "param 2 desc (const MeshDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto LockMesh(int a0, int a1, MeshDesc_t & a2) -> void override {
-        xb::h2g_unsupported("IMesh", "LockMesh", "param 2 desc (MeshDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto ModifyBegin(int a0, int a1, int a2, int a3, MeshDesc_t & a4) -> void override {
-        xb::h2g_unsupported("IMesh", "ModifyBegin", "param 4 desc (MeshDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto ModifyEnd(MeshDesc_t & a0) -> void override {
-        xb::h2g_unsupported("IMesh", "ModifyEnd", "param 0 desc (MeshDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto UnlockMesh(int a0, int a1, MeshDesc_t & a2) -> void override {
-        xb::h2g_unsupported("IMesh", "UnlockMesh", "param 2 desc (MeshDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto ModifyBeginEx(bool a0, int a1, int a2, int a3, int a4, MeshDesc_t & a5) -> void override {
-        xb::h2g_unsupported("IMesh", "ModifyBeginEx", "param 5 desc (MeshDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto SetFlexMesh(IMesh * a0, int a1) -> void override {
-        xb::Call c(this, 0, 23, "IMesh::SetFlexMesh", false);
-        c.u32(xb::to_guest(const_cast<::IMesh *>(static_cast<const ::IMesh *>(a0)), IF_IMesh));
-        c.u32((uint32_t)a1);
-        c.run(X86B_RET_NONE);
-    }
-    auto DisableFlexMesh() -> void override {
-        xb::Call c(this, 0, 24, "IMesh::DisableFlexMesh", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto MarkAsDrawn() -> void override {
-        xb::Call c(this, 0, 25, "IMesh::MarkAsDrawn", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto ComputeMemoryUsed() -> unsigned int override {
-        xb::Call c(this, 0, 26, "IMesh::ComputeMemoryUsed", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (unsigned int)((uint32_t)(r.u32));
-    }
-    auto VertexCount() const -> int override {
-        xb::Call c(this, 0, 1, "IMesh::VertexCount", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetVertexFormat() const -> VertexFormat_t override {
-        xb::Call c(this, 0, 2, "IMesh::GetVertexFormat", false);
-        x86b_value r = c.run(X86B_RET_U64);
-        (void)r;
-        return (VertexFormat_t)r.u64;
-    }
-    auto IsDynamic() const -> bool override {
-        xb::Call c(this, 0, 3, "IMesh::IsDynamic", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto BeginCastBuffer(VertexFormat_t a0) -> void override {
-        xb::Call c(this, 0, 4, "IMesh::BeginCastBuffer", false);
-        c.u64((uint64_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto EndCastBuffer() -> void override {
-        xb::Call c(this, 0, 5, "IMesh::EndCastBuffer", false);
-        c.run(X86B_RET_NONE);
-    }
-    auto GetRoomRemaining() const -> int override {
-        xb::Call c(this, 0, 6, "IMesh::GetRoomRemaining", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto Lock(int a0, bool a1, VertexDesc_t & a2) -> bool override {
-        xb::h2g_unsupported("IMesh", "Lock", "param 2 desc (VertexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
-        return xb::Zero<bool>::get();
-    }
-    auto Unlock(int a0, VertexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IMesh", "Unlock", "param 1 desc (VertexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto Spew(int a0, const VertexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IMesh", "Spew", "param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto ValidateData(int a0, const VertexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IMesh", "ValidateData", "param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto IndexCount() const -> int override {
-        xb::Call c(this, 4, 1, "IMesh::IndexCount", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto IndexFormat() const -> MaterialIndexFormat_t override {
-        xb::Call c(this, 4, 2, "IMesh::IndexFormat", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (MaterialIndexFormat_t)((int32_t)(r.u32));
-    }
-    auto BeginCastBuffer(MaterialIndexFormat_t a0) -> void override {
-        xb::Call c(this, 4, 4, "IMesh::BeginCastBuffer", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto Lock(int a0, bool a1, IndexDesc_t & a2) -> bool override {
-        xb::h2g_unsupported("IMesh", "Lock", "param 2 desc (IndexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
-        return xb::Zero<bool>::get();
-    }
-    auto Unlock(int a0, IndexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IMesh", "Unlock", "param 1 desc (IndexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto ModifyBegin(bool a0, int a1, int a2, IndexDesc_t & a3) -> void override {
-        xb::h2g_unsupported("IMesh", "ModifyBegin", "param 3 desc (IndexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto ModifyEnd(IndexDesc_t & a0) -> void override {
-        xb::h2g_unsupported("IMesh", "ModifyEnd", "param 0 desc (IndexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto Spew(int a0, const IndexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IMesh", "Spew", "param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-    auto ValidateData(int a0, const IndexDesc_t & a1) -> void override {
-        xb::h2g_unsupported("IMesh", "ValidateData", "param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage", __builtin_return_address(0));
-        return xb::Zero<void>::get();
-    }
-};
-static void *make_host_IMesh(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IMesh(g); *base = p; return static_cast<::IMesh *>(p); }
-static void destroy_host_IMesh(xb::HostProxy *base) { delete static_cast<HP_IMesh *>(base); }
 static const xb::BaseInfo kBases_IMesh[] = {
     {&IF_IVertexBuffer, 0, [](void *p) -> void * { return static_cast<::IVertexBuffer *>(static_cast<::IMesh *>(p)); }},
     {&IF_IIndexBuffer, 4, [](void *p) -> void * { return static_cast<::IIndexBuffer *>(static_cast<::IMesh *>(p)); }},
 };
 static xb::IfaceState kState_IMesh;
-const xb::IfaceInfo IF_IMesh = {"IMesh", 8, 2, kVT_IMesh, make_host_IMesh, destroy_host_IMesh, 2, kBases_IMesh, &kState_IMesh};
+const xb::IfaceInfo IF_IMesh = {"IMesh", 8, 2, kVT_IMesh, nullptr, nullptr, 2, kBases_IMesh, &kState_IMesh};
 
 // ==== IModelLoadCallback (h2g) ========================================
 struct HP_IModelLoadCallback final : public ::IModelLoadCallback, public xb::HostProxy {
@@ -4391,7 +4037,7 @@ static void destroy_host_IModelLoadCallback(xb::HostProxy *base) { delete static
 static xb::IfaceState kState_IModelLoadCallback;
 const xb::IfaceInfo IF_IModelLoadCallback = {"IModelLoadCallback", 4, 0, nullptr, make_host_IModelLoadCallback, destroy_host_IModelLoadCallback, 0, nullptr, &kState_IModelLoadCallback};
 
-// ==== IMorph (g2h+h2g) ========================================
+// ==== IMorph (g2h) ========================================
 static uint32_t g2h_IMorph_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IMorph>(t, 0, "IMorph::Lock", false);
     if (!self) return xb::bad_this(t, "IMorph::Lock", 4, xb::RET_NONE);
@@ -4424,47 +4070,10 @@ static const xb::GuestSlot kSlots_IMorph_0[] = {
     {g2h_IMorph_0_2, nullptr, "IMorph::Unlock"},
 };
 static const xb::GuestVTable kVT_IMorph[] = {{0, 3, kSlots_IMorph_0}};
-struct HP_IMorph final : public ::IMorph, public xb::HostProxy {
-    explicit HP_IMorph(x86b_gptr g) : xb::HostProxy(g, &IF_IMorph) {}
-    ~HP_IMorph() { host_proxy_destroyed(this, 0, -1); }
-    auto Lock(float a0) -> void override {
-        xb::Call c(this, 0, 0, "IMorph::Lock", false);
-        c.f32((float)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto AddMorph(const MorphVertexInfo_t & a0) -> void override {
-        xb::Call c(this, 0, 1, "IMorph::AddMorph", false);
-        c.ptr(c.in((const void *)&a0, sizeof(const MorphVertexInfo_t) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto Unlock() -> void override {
-        xb::Call c(this, 0, 2, "IMorph::Unlock", false);
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IMorph(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IMorph(g); *base = p; return static_cast<::IMorph *>(p); }
-static void destroy_host_IMorph(xb::HostProxy *base) { delete static_cast<HP_IMorph *>(base); }
 static xb::IfaceState kState_IMorph;
-const xb::IfaceInfo IF_IMorph = {"IMorph", 4, 1, kVT_IMorph, make_host_IMorph, destroy_host_IMorph, 0, nullptr, &kState_IMorph};
+const xb::IfaceInfo IF_IMorph = {"IMorph", 4, 1, kVT_IMorph, nullptr, nullptr, 0, nullptr, &kState_IMorph};
 
-// ==== IMotionEvent (g2h+h2g) ========================================
-static uint32_t g2h_IMotionEvent_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IMotionEvent>(t, 0, "IMotionEvent::Simulate", false);
-    if (!self) return xb::bad_this(t, "IMotionEvent::Simulate", 20, xb::RET_U32);
-    auto *p0 = xb::to_host<::IPhysicsMotionController>(xb::arg(t, 0), IF_IPhysicsMotionController);
-    auto *p1 = xb::to_host<::IPhysicsObject>(xb::arg(t, 1), IF_IPhysicsObject);
-    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
-    auto *p3 = xb::gptr<Vector>(xb::arg(t, 3));
-    auto *p4 = xb::gptr<AngularImpulse>(xb::arg(t, 4));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IMotionEvent *>(self)->Simulate(p0, p1, (float)p2, *p3, *p4)));
-    XB_CATCH(t, "IMotionEvent::Simulate")
-    return 20;
-}
-static const xb::GuestSlot kSlots_IMotionEvent_0[] = {
-    {g2h_IMotionEvent_0_0, nullptr, "IMotionEvent::Simulate"},
-};
-static const xb::GuestVTable kVT_IMotionEvent[] = {{0, 1, kSlots_IMotionEvent_0}};
+// ==== IMotionEvent (h2g) ========================================
 struct HP_IMotionEvent final : public ::IMotionEvent, public xb::HostProxy {
     explicit HP_IMotionEvent(x86b_gptr g) : xb::HostProxy(g, &IF_IMotionEvent) {}
     ~HP_IMotionEvent() { host_proxy_destroyed(this, 0, -1); }
@@ -4483,7 +4092,7 @@ struct HP_IMotionEvent final : public ::IMotionEvent, public xb::HostProxy {
 static void *make_host_IMotionEvent(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IMotionEvent(g); *base = p; return static_cast<::IMotionEvent *>(p); }
 static void destroy_host_IMotionEvent(xb::HostProxy *base) { delete static_cast<HP_IMotionEvent *>(base); }
 static xb::IfaceState kState_IMotionEvent;
-const xb::IfaceInfo IF_IMotionEvent = {"IMotionEvent", 4, 1, kVT_IMotionEvent, make_host_IMotionEvent, destroy_host_IMotionEvent, 0, nullptr, &kState_IMotionEvent};
+const xb::IfaceInfo IF_IMotionEvent = {"IMotionEvent", 4, 0, nullptr, make_host_IMotionEvent, destroy_host_IMotionEvent, 0, nullptr, &kState_IMotionEvent};
 
 // ==== INetChannelInfo (g2h) ========================================
 static uint32_t g2h_INetChannelInfo_0_0(x86b_thread *t, void *) {
@@ -4752,7 +4361,7 @@ static const xb::GuestVTable kVT_INetChannelInfo[] = {{0, 26, kSlots_INetChannel
 static xb::IfaceState kState_INetChannelInfo;
 const xb::IfaceInfo IF_INetChannelInfo = {"INetChannelInfo", 4, 1, kVT_INetChannelInfo, nullptr, nullptr, 0, nullptr, &kState_INetChannelInfo};
 
-// ==== INetworkStringTable (g2h+h2g) ========================================
+// ==== INetworkStringTable (g2h) ========================================
 static std::atomic<uint32_t> n_u_INetworkStringTable_0_0{0};
 static const xb::UnsupportedInfo u_INetworkStringTable_0_0 = {"INetworkStringTable", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_INetworkStringTable_0_0};
 static uint32_t g2h_INetworkStringTable_0_1(x86b_thread *t, void *) {
@@ -4887,100 +4496,7 @@ static const xb::GuestSlot kSlots_INetworkStringTable_0[] = {
     {g2h_INetworkStringTable_0_13, nullptr, "INetworkStringTable::SetStringChangedCallback"},
 };
 static const xb::GuestVTable kVT_INetworkStringTable[] = {{0, 14, kSlots_INetworkStringTable_0}};
-struct HP_INetworkStringTable final : public ::INetworkStringTable, public xb::HostProxy {
-    explicit HP_INetworkStringTable(x86b_gptr g) : xb::HostProxy(g, &IF_INetworkStringTable) {}
-    ~HP_INetworkStringTable() override { host_proxy_destroyed(this, 0, 0); }
-    auto GetTableName() const -> const char * override {
-        xb::Call c(this, 0, 1, "INetworkStringTable::GetTableName", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto GetTableId() const -> TABLEID override {
-        xb::Call c(this, 0, 2, "INetworkStringTable::GetTableId", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (TABLEID)((int32_t)(r.u32));
-    }
-    auto GetNumStrings() const -> int override {
-        xb::Call c(this, 0, 3, "INetworkStringTable::GetNumStrings", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetMaxStrings() const -> int override {
-        xb::Call c(this, 0, 4, "INetworkStringTable::GetMaxStrings", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetEntryBits() const -> int override {
-        xb::Call c(this, 0, 5, "INetworkStringTable::GetEntryBits", false);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto SetTick(int a0) -> void override {
-        xb::Call c(this, 0, 6, "INetworkStringTable::SetTick", false);
-        c.u32((uint32_t)a0);
-        c.run(X86B_RET_NONE);
-    }
-    auto ChangedSinceTick(int a0) const -> bool override {
-        xb::Call c(this, 0, 7, "INetworkStringTable::ChangedSinceTick", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (bool)(((r.u32) & 0xff) != 0);
-    }
-    auto AddString(bool a0, const char * a1, int a2, const void * a3) -> int override {
-        xb::Call c(this, 0, 8, "INetworkStringTable::AddString", false);
-        c.u32(a0 ? 1u : 0u);
-        c.ptr(c.str(a1));
-        c.u32((uint32_t)a2);
-        c.u32(xb::opaque_to_guest((const void *)a3, nullptr));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto GetString(int a0) -> const char * override {
-        xb::Call c(this, 0, 9, "INetworkStringTable::GetString", false);
-        c.u32((uint32_t)a0);
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const char *)xb::gptr<const char>(r.u32);
-    }
-    auto SetStringUserData(int a0, int a1, const void * a2) -> void override {
-        xb::Call c(this, 0, 10, "INetworkStringTable::SetStringUserData", false);
-        c.u32((uint32_t)a0);
-        c.u32((uint32_t)a1);
-        c.u32(xb::opaque_to_guest((const void *)a2, nullptr));
-        c.run(X86B_RET_NONE);
-    }
-    auto GetStringUserData(int a0, int * a1) -> const void * override {
-        xb::Call c(this, 0, 11, "INetworkStringTable::GetStringUserData", false);
-        c.u32((uint32_t)a0);
-        c.ptr(c.inout((void *)a1, sizeof(int) * (size_t)(1)));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (const void *)xb::opaque_to_host(r.u32, nullptr);
-    }
-    auto FindStringIndex(const char * a0) -> int override {
-        xb::Call c(this, 0, 12, "INetworkStringTable::FindStringIndex", false);
-        c.ptr(c.str(a0));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-    auto SetStringChangedCallback(void * a0, pfnStringChanged a1) -> void override {
-        xb::Call c(this, 0, 13, "INetworkStringTable::SetStringChangedCallback", false);
-        c.u32(xb::opaque_to_guest((const void *)a0, nullptr));
-        c.u32(fp_11_to_guest((void *)a1));
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_INetworkStringTable(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_INetworkStringTable(g); *base = p; return static_cast<::INetworkStringTable *>(p); }
-static void destroy_host_INetworkStringTable(xb::HostProxy *base) { delete static_cast<HP_INetworkStringTable *>(base); }
 static xb::IfaceState kState_INetworkStringTable;
-const xb::IfaceInfo IF_INetworkStringTable = {"INetworkStringTable", 4, 1, kVT_INetworkStringTable, make_host_INetworkStringTable, destroy_host_INetworkStringTable, 0, nullptr, &kState_INetworkStringTable};
+const xb::IfaceInfo IF_INetworkStringTable = {"INetworkStringTable", 4, 1, kVT_INetworkStringTable, nullptr, nullptr, 0, nullptr, &kState_INetworkStringTable};
 
 } // namespace xbgen

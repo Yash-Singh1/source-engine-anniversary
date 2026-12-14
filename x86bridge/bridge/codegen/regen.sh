@@ -42,11 +42,13 @@ if [[ "$mode" == test ]]; then
     include="bridgetest.h"
     namespace="xbtest"
     extra_include=()
+    guest_src_arg=()
 else
     annotations="$gen/annotations.txt"
     include="sdk_headers.h"
     namespace="xbgen"
     extra_include=(--extra-include sdk_conv.h)
+    guest_src_arg=(--guest-src "$guest_src")
     tu="$gen/sdk_headers.h"
     roots="$gen/interfaces.tsv"
     out="$bridge/generated"
@@ -107,4 +109,5 @@ fi
 
 python3 "$gen/generate.py" --mode "$mode" --guest "$work/$mode-guest.json" --host "$work/$mode-host.json" \
     --interfaces "$roots" --annotations "$annotations" --out "$out" --include "$include" --namespace "$namespace" \
+    ${guest_src_arg[@]+"${guest_src_arg[@]}"} \
     ${extra_include[@]+"${extra_include[@]}"}

@@ -609,13 +609,6 @@ ICollisionQuery	g2h	GetTriangleVerts(int, int, Vector *)	annotated
 ICollisionQuery	g2h	SetTriangleVerts(int, int, const Vector *)	auto	
 ICollisionQuery	g2h	GetTriangleMaterialIndex(int, int)	auto	
 ICollisionQuery	g2h	SetTriangleMaterialIndex(int, int, int)	auto	
-ICollisionQuery	h2g	ConvexCount()	auto	
-ICollisionQuery	h2g	TriangleCount(int)	auto	
-ICollisionQuery	h2g	GetGameData(int)	auto	
-ICollisionQuery	h2g	GetTriangleVerts(int, int, Vector *)	annotated	
-ICollisionQuery	h2g	SetTriangleVerts(int, int, const Vector *)	auto	
-ICollisionQuery	h2g	GetTriangleMaterialIndex(int, int)	auto	
-ICollisionQuery	h2g	SetTriangleMaterialIndex(int, int, int)	auto	
 IColorCorrectionSystem	g2h	Init()	auto	
 IColorCorrectionSystem	g2h	Shutdown()	auto	
 IColorCorrectionSystem	g2h	AddLookup(const char *)	annotated	
@@ -789,8 +782,6 @@ IEngineVGui	g2h	IsGameUIVisible()	auto
 IEntityEnumerator	h2g	EnumEntity(IHandleEntity *)	auto	
 IFileList	g2h	IsFileInList(const char *)	auto	
 IFileList	g2h	Release()	auto	
-IFileList	h2g	IsFileInList(const char *)	auto	
-IFileList	h2g	Release()	auto	
 IFileSystem	g2h	Connect(CreateInterfaceFn)	annotated	
 IFileSystem	g2h	Disconnect()	auto	
 IFileSystem	g2h	QueryInterface(const char *)	annotated	
@@ -955,18 +946,6 @@ IGameEvent	g2h	SetBool(const char *, bool)	auto
 IGameEvent	g2h	SetInt(const char *, int)	auto	
 IGameEvent	g2h	SetFloat(const char *, float)	auto	
 IGameEvent	g2h	SetString(const char *, const char *)	auto	
-IGameEvent	h2g	GetName() const	auto	
-IGameEvent	h2g	IsReliable() const	auto	
-IGameEvent	h2g	IsLocal() const	auto	
-IGameEvent	h2g	IsEmpty(const char *)	auto	
-IGameEvent	h2g	GetBool(const char *, bool)	auto	
-IGameEvent	h2g	GetInt(const char *, int)	auto	
-IGameEvent	h2g	GetFloat(const char *, float)	auto	
-IGameEvent	h2g	GetString(const char *, const char *)	auto	
-IGameEvent	h2g	SetBool(const char *, bool)	auto	
-IGameEvent	h2g	SetInt(const char *, int)	auto	
-IGameEvent	h2g	SetFloat(const char *, float)	auto	
-IGameEvent	h2g	SetString(const char *, const char *)	auto	
 IGameEventListener2	h2g	FireGameEvent(IGameEvent *)	auto	
 IGameEventManager2	g2h	~	dtor	guest destructor call is ignored
 IGameEventManager2	g2h	LoadEventsFromFile(const char *)	auto	
@@ -1099,18 +1078,6 @@ IIndexBuffer	g2h	ModifyBegin(bool, int, int, IndexDesc_t &)	annotated
 IIndexBuffer	g2h	ModifyEnd(IndexDesc_t &)	annotated	
 IIndexBuffer	g2h	Spew(int, const IndexDesc_t &)	unsupported	param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage
 IIndexBuffer	g2h	ValidateData(int, const IndexDesc_t &)	unsupported	param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage
-IIndexBuffer	h2g	IndexCount() const	auto	
-IIndexBuffer	h2g	IndexFormat() const	auto	
-IIndexBuffer	h2g	IsDynamic() const	auto	
-IIndexBuffer	h2g	BeginCastBuffer(MaterialIndexFormat_t)	auto	
-IIndexBuffer	h2g	EndCastBuffer()	auto	
-IIndexBuffer	h2g	GetRoomRemaining() const	auto	
-IIndexBuffer	h2g	Lock(int, bool, IndexDesc_t &)	unsupported	param 2 desc (IndexDesc_t &): mesh lock buffers need window storage
-IIndexBuffer	h2g	Unlock(int, IndexDesc_t &)	unsupported	param 1 desc (IndexDesc_t &): mesh lock buffers need window storage
-IIndexBuffer	h2g	ModifyBegin(bool, int, int, IndexDesc_t &)	unsupported	param 3 desc (IndexDesc_t &): mesh lock buffers need window storage
-IIndexBuffer	h2g	ModifyEnd(IndexDesc_t &)	unsupported	param 0 desc (IndexDesc_t &): mesh lock buffers need window storage
-IIndexBuffer	h2g	Spew(int, const IndexDesc_t &)	unsupported	param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage
-IIndexBuffer	h2g	ValidateData(int, const IndexDesc_t &)	unsupported	param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage
 IInputSystem	g2h	Connect(CreateInterfaceFn)	annotated	
 IInputSystem	g2h	Disconnect()	auto	
 IInputSystem	g2h	QueryInterface(const char *)	annotated	
@@ -1398,204 +1365,6 @@ IMatRenderContext	g2h	Knob(char *, float *)	heuristic
 IMatRenderContext	g2h	OverrideAlphaWriteEnable(bool, bool)	auto	
 IMatRenderContext	g2h	OverrideColorWriteEnable(bool, bool)	auto	
 IMatRenderContext	g2h	ClearBuffersObeyStencilEx(bool, bool, bool)	auto	
-IMatRenderContext	h2g	BeginRender()	auto	
-IMatRenderContext	h2g	EndRender()	auto	
-IMatRenderContext	h2g	Flush(bool)	auto	
-IMatRenderContext	h2g	BindLocalCubemap(ITexture *)	auto	
-IMatRenderContext	h2g	SetRenderTarget(ITexture *)	auto	
-IMatRenderContext	h2g	GetRenderTarget()	auto	
-IMatRenderContext	h2g	GetRenderTargetDimensions(int &, int &) const	auto	
-IMatRenderContext	h2g	Bind(IMaterial *, void *)	annotated	
-IMatRenderContext	h2g	BindLightmapPage(int)	auto	
-IMatRenderContext	h2g	DepthRange(float, float)	auto	
-IMatRenderContext	h2g	ClearBuffers(bool, bool, bool)	auto	
-IMatRenderContext	h2g	ReadPixels(int, int, int, int, unsigned char *, ImageFormat)	auto	
-IMatRenderContext	h2g	SetAmbientLight(float, float, float)	auto	
-IMatRenderContext	h2g	SetLight(int, const LightDesc_t &)	auto	
-IMatRenderContext	h2g	SetAmbientLightCube(Vector4D *)	auto	
-IMatRenderContext	h2g	CopyRenderTargetToTexture(ITexture *)	auto	
-IMatRenderContext	h2g	SetFrameBufferCopyTexture(ITexture *, int)	auto	
-IMatRenderContext	h2g	GetFrameBufferCopyTexture(int)	auto	
-IMatRenderContext	h2g	MatrixMode(MaterialMatrixMode_t)	auto	
-IMatRenderContext	h2g	PushMatrix()	auto	
-IMatRenderContext	h2g	PopMatrix()	auto	
-IMatRenderContext	h2g	LoadMatrix(const VMatrix &)	auto	
-IMatRenderContext	h2g	LoadMatrix(const matrix3x4_t &)	auto	
-IMatRenderContext	h2g	MultMatrix(const VMatrix &)	auto	
-IMatRenderContext	h2g	MultMatrix(const matrix3x4_t &)	auto	
-IMatRenderContext	h2g	MultMatrixLocal(const VMatrix &)	auto	
-IMatRenderContext	h2g	MultMatrixLocal(const matrix3x4_t &)	auto	
-IMatRenderContext	h2g	GetMatrix(MaterialMatrixMode_t, VMatrix *)	auto	
-IMatRenderContext	h2g	GetMatrix(MaterialMatrixMode_t, matrix3x4_t *)	auto	
-IMatRenderContext	h2g	LoadIdentity()	auto	
-IMatRenderContext	h2g	Ortho(double, double, double, double, double, double)	auto	
-IMatRenderContext	h2g	PerspectiveX(double, double, double, double)	auto	
-IMatRenderContext	h2g	PickMatrix(int, int, int, int)	auto	
-IMatRenderContext	h2g	Rotate(float, float, float, float)	auto	
-IMatRenderContext	h2g	Translate(float, float, float)	auto	
-IMatRenderContext	h2g	Scale(float, float, float)	auto	
-IMatRenderContext	h2g	Viewport(int, int, int, int)	auto	
-IMatRenderContext	h2g	GetViewport(int &, int &, int &, int &) const	auto	
-IMatRenderContext	h2g	CullMode(MaterialCullMode_t)	auto	
-IMatRenderContext	h2g	SetHeightClipMode(MaterialHeightClipMode_t)	auto	
-IMatRenderContext	h2g	SetHeightClipZ(float)	auto	
-IMatRenderContext	h2g	FogMode(MaterialFogMode_t)	auto	
-IMatRenderContext	h2g	FogStart(float)	auto	
-IMatRenderContext	h2g	FogEnd(float)	auto	
-IMatRenderContext	h2g	SetFogZ(float)	auto	
-IMatRenderContext	h2g	GetFogMode()	auto	
-IMatRenderContext	h2g	FogColor3f(float, float, float)	auto	
-IMatRenderContext	h2g	FogColor3fv(const float *)	auto	
-IMatRenderContext	h2g	FogColor3ub(unsigned char, unsigned char, unsigned char)	auto	
-IMatRenderContext	h2g	FogColor3ubv(const unsigned char *)	auto	
-IMatRenderContext	h2g	GetFogColor(unsigned char *)	auto	
-IMatRenderContext	h2g	SetNumBoneWeights(int)	auto	
-IMatRenderContext	h2g	CreateStaticMesh(VertexFormat_t, const char *, IMaterial *)	auto	
-IMatRenderContext	h2g	DestroyStaticMesh(IMesh *)	auto	
-IMatRenderContext	h2g	GetDynamicMesh(bool, IMesh *, IMesh *, IMaterial *)	auto	
-IMatRenderContext	h2g	CreateStaticVertexBuffer(VertexFormat_t, int, const char *)	auto	
-IMatRenderContext	h2g	CreateStaticIndexBuffer(MaterialIndexFormat_t, int, const char *)	auto	
-IMatRenderContext	h2g	DestroyVertexBuffer(IVertexBuffer *)	auto	
-IMatRenderContext	h2g	DestroyIndexBuffer(IIndexBuffer *)	auto	
-IMatRenderContext	h2g	GetDynamicVertexBuffer(int, VertexFormat_t, bool)	auto	
-IMatRenderContext	h2g	GetDynamicIndexBuffer(MaterialIndexFormat_t, bool)	auto	
-IMatRenderContext	h2g	BindVertexBuffer(int, IVertexBuffer *, int, int, int, VertexFormat_t, int)	auto	
-IMatRenderContext	h2g	BindIndexBuffer(IIndexBuffer *, int)	auto	
-IMatRenderContext	h2g	Draw(MaterialPrimitiveType_t, int, int)	auto	
-IMatRenderContext	h2g	SelectionMode(bool)	auto	
-IMatRenderContext	h2g	SelectionBuffer(unsigned int *, int)	auto	
-IMatRenderContext	h2g	ClearSelectionNames()	auto	
-IMatRenderContext	h2g	LoadSelectionName(int)	auto	
-IMatRenderContext	h2g	PushSelectionName(int)	auto	
-IMatRenderContext	h2g	PopSelectionName()	auto	
-IMatRenderContext	h2g	ClearColor3ub(unsigned char, unsigned char, unsigned char)	auto	
-IMatRenderContext	h2g	ClearColor4ub(unsigned char, unsigned char, unsigned char, unsigned char)	auto	
-IMatRenderContext	h2g	OverrideDepthEnable(bool, bool)	auto	
-IMatRenderContext	h2g	DrawScreenSpaceQuad(IMaterial *)	auto	
-IMatRenderContext	h2g	SyncToken(const char *)	auto	
-IMatRenderContext	h2g	ComputePixelWidthOfSphere(const Vector &, float)	auto	
-IMatRenderContext	h2g	CreateOcclusionQueryObject()	auto	
-IMatRenderContext	h2g	DestroyOcclusionQueryObject(OcclusionQueryObjectHandle_t)	auto	
-IMatRenderContext	h2g	BeginOcclusionQueryDrawing(OcclusionQueryObjectHandle_t)	auto	
-IMatRenderContext	h2g	EndOcclusionQueryDrawing(OcclusionQueryObjectHandle_t)	auto	
-IMatRenderContext	h2g	OcclusionQuery_GetNumPixelsRendered(OcclusionQueryObjectHandle_t)	auto	
-IMatRenderContext	h2g	SetFlashlightMode(bool)	auto	
-IMatRenderContext	h2g	SetFlashlightState(const FlashlightState_t &, const VMatrix &)	heuristic	
-IMatRenderContext	h2g	GetHeightClipMode()	auto	
-IMatRenderContext	h2g	ComputePixelDiameterOfSphere(const Vector &, float)	auto	
-IMatRenderContext	h2g	EnableUserClipTransformOverride(bool)	auto	
-IMatRenderContext	h2g	UserClipTransform(const VMatrix &)	auto	
-IMatRenderContext	h2g	GetFlashlightMode() const	auto	
-IMatRenderContext	h2g	ResetOcclusionQueryObject(OcclusionQueryObjectHandle_t)	auto	
-IMatRenderContext	h2g	Unused3()	auto	
-IMatRenderContext	h2g	CreateMorph(MorphFormat_t, const char *)	auto	
-IMatRenderContext	h2g	DestroyMorph(IMorph *)	auto	
-IMatRenderContext	h2g	BindMorph(IMorph *)	auto	
-IMatRenderContext	h2g	SetFlexWeights(int, int, const MorphWeight_t *)	heuristic	
-IMatRenderContext	h2g	Unused4()	auto	
-IMatRenderContext	h2g	Unused5()	auto	
-IMatRenderContext	h2g	Unused6()	auto	
-IMatRenderContext	h2g	Unused7()	auto	
-IMatRenderContext	h2g	Unused8()	auto	
-IMatRenderContext	h2g	ReadPixelsAndStretch(Rect_t *, Rect_t *, unsigned char *, ImageFormat, int)	auto	
-IMatRenderContext	h2g	GetWindowSize(int &, int &) const	auto	
-IMatRenderContext	h2g	DrawScreenSpaceRectangle(IMaterial *, int, int, int, int, float, float, float, float, int, int, void *, int, int)	annotated	
-IMatRenderContext	h2g	LoadBoneMatrix(int, const matrix3x4_t &)	auto	
-IMatRenderContext	h2g	PushRenderTargetAndViewport()	auto	
-IMatRenderContext	h2g	PushRenderTargetAndViewport(ITexture *)	auto	
-IMatRenderContext	h2g	PushRenderTargetAndViewport(ITexture *, int, int, int, int)	auto	
-IMatRenderContext	h2g	PushRenderTargetAndViewport(ITexture *, ITexture *, int, int, int, int)	auto	
-IMatRenderContext	h2g	PopRenderTargetAndViewport()	auto	
-IMatRenderContext	h2g	BindLightmapTexture(ITexture *)	auto	
-IMatRenderContext	h2g	CopyRenderTargetToTextureEx(ITexture *, int, Rect_t *, Rect_t *)	auto	
-IMatRenderContext	h2g	CopyTextureToRenderTargetEx(int, ITexture *, Rect_t *, Rect_t *)	auto	
-IMatRenderContext	h2g	PerspectiveOffCenterX(double, double, double, double, double, double, double, double)	auto	
-IMatRenderContext	h2g	SetFloatRenderingParameter(int, float)	auto	
-IMatRenderContext	h2g	SetIntRenderingParameter(int, int)	auto	
-IMatRenderContext	h2g	SetVectorRenderingParameter(int, const Vector &)	auto	
-IMatRenderContext	h2g	SetStencilEnable(bool)	auto	
-IMatRenderContext	h2g	SetStencilFailOperation(StencilOperation_t)	auto	
-IMatRenderContext	h2g	SetStencilZFailOperation(StencilOperation_t)	auto	
-IMatRenderContext	h2g	SetStencilPassOperation(StencilOperation_t)	auto	
-IMatRenderContext	h2g	SetStencilCompareFunction(StencilComparisonFunction_t)	auto	
-IMatRenderContext	h2g	SetStencilReferenceValue(int)	auto	
-IMatRenderContext	h2g	SetStencilTestMask(uint32)	auto	
-IMatRenderContext	h2g	SetStencilWriteMask(uint32)	auto	
-IMatRenderContext	h2g	ClearStencilBufferRectangle(int, int, int, int, int)	auto	
-IMatRenderContext	h2g	SetRenderTargetEx(int, ITexture *)	auto	
-IMatRenderContext	h2g	PushCustomClipPlane(const float *)	auto	
-IMatRenderContext	h2g	PopCustomClipPlane()	auto	
-IMatRenderContext	h2g	GetMaxToRender(IMesh *, bool, int *, int *)	auto	
-IMatRenderContext	h2g	GetMaxVerticesToRender(IMaterial *)	auto	
-IMatRenderContext	h2g	GetMaxIndicesToRender()	auto	
-IMatRenderContext	h2g	DisableAllLocalLights()	auto	
-IMatRenderContext	h2g	CompareMaterialCombos(IMaterial *, IMaterial *, int, int)	auto	
-IMatRenderContext	h2g	GetFlexMesh()	auto	
-IMatRenderContext	h2g	SetFlashlightStateEx(const FlashlightState_t &, const VMatrix &, ITexture *)	heuristic	
-IMatRenderContext	h2g	GetLocalCubemap()	auto	
-IMatRenderContext	h2g	ClearBuffersObeyStencil(bool, bool)	auto	
-IMatRenderContext	h2g	EnableClipping(bool)	auto	
-IMatRenderContext	h2g	GetFogDistances(float *, float *, float *)	auto	
-IMatRenderContext	h2g	BeginPIXEvent(unsigned long, const char *)	heuristic	
-IMatRenderContext	h2g	EndPIXEvent()	auto	
-IMatRenderContext	h2g	SetPIXMarker(unsigned long, const char *)	heuristic	
-IMatRenderContext	h2g	BeginBatch(IMesh *)	auto	
-IMatRenderContext	h2g	BindBatch(IMesh *, IMaterial *)	auto	
-IMatRenderContext	h2g	DrawBatch(int, int)	auto	
-IMatRenderContext	h2g	EndBatch()	auto	
-IMatRenderContext	h2g	GetCallQueue()	auto	
-IMatRenderContext	h2g	GetWorldSpaceCameraPosition(Vector *)	auto	
-IMatRenderContext	h2g	GetWorldSpaceCameraVectors(Vector *, Vector *, Vector *)	auto	
-IMatRenderContext	h2g	ResetToneMappingScale(float)	auto	
-IMatRenderContext	h2g	SetGoalToneMappingScale(float)	auto	
-IMatRenderContext	h2g	TurnOnToneMapping()	auto	
-IMatRenderContext	h2g	SetToneMappingScaleLinear(const Vector &)	auto	
-IMatRenderContext	h2g	GetToneMappingScaleLinear()	auto	
-IMatRenderContext	h2g	SetShadowDepthBiasFactors(float, float)	auto	
-IMatRenderContext	h2g	PerformFullScreenStencilOperation()	auto	
-IMatRenderContext	h2g	SetLightingOrigin(Vector)	auto	
-IMatRenderContext	h2g	SetScissorRect(const int, const int, const int, const int, const bool)	auto	
-IMatRenderContext	h2g	BeginMorphAccumulation()	auto	
-IMatRenderContext	h2g	EndMorphAccumulation()	auto	
-IMatRenderContext	h2g	AccumulateMorph(IMorph *, int, const MorphWeight_t *)	heuristic	
-IMatRenderContext	h2g	PushDeformation(const DeformationBase_t *)	auto	
-IMatRenderContext	h2g	PopDeformation()	auto	
-IMatRenderContext	h2g	GetNumActiveDeformations() const	auto	
-IMatRenderContext	h2g	GetMorphAccumulatorTexCoord(Vector2D *, IMorph *, int)	auto	
-IMatRenderContext	h2g	GetDynamicMeshEx(VertexFormat_t, bool, IMesh *, IMesh *, IMaterial *)	auto	
-IMatRenderContext	h2g	FogMaxDensity(float)	auto	
-IMatRenderContext	h2g	GetCurrentMaterial()	auto	
-IMatRenderContext	h2g	GetCurrentNumBones() const	auto	
-IMatRenderContext	h2g	GetCurrentProxy()	heuristic	
-IMatRenderContext	h2g	EnableColorCorrection(bool)	auto	
-IMatRenderContext	h2g	AddLookup(const char *)	annotated	
-IMatRenderContext	h2g	RemoveLookup(ColorCorrectionHandle_t)	annotated	
-IMatRenderContext	h2g	LockLookup(ColorCorrectionHandle_t)	annotated	
-IMatRenderContext	h2g	LoadLookup(ColorCorrectionHandle_t, const char *)	annotated	
-IMatRenderContext	h2g	UnlockLookup(ColorCorrectionHandle_t)	annotated	
-IMatRenderContext	h2g	SetLookupWeight(ColorCorrectionHandle_t, float)	annotated	
-IMatRenderContext	h2g	ResetLookupWeights()	auto	
-IMatRenderContext	h2g	SetResetable(ColorCorrectionHandle_t, bool)	annotated	
-IMatRenderContext	h2g	SetFullScreenDepthTextureValidityFlag(bool)	auto	
-IMatRenderContext	h2g	SetNonInteractivePacifierTexture(ITexture *, float, float, float)	auto	
-IMatRenderContext	h2g	SetNonInteractiveTempFullscreenBuffer(ITexture *, MaterialNonInteractiveMode_t)	auto	
-IMatRenderContext	h2g	EnableNonInteractiveMode(MaterialNonInteractiveMode_t)	auto	
-IMatRenderContext	h2g	RefreshFrontBufferNonInteractive()	auto	
-IMatRenderContext	h2g	LockRenderData(int)	heuristic	
-IMatRenderContext	h2g	UnlockRenderData(void *)	heuristic	
-IMatRenderContext	h2g	AddRefRenderData()	auto	
-IMatRenderContext	h2g	ReleaseRenderData()	auto	
-IMatRenderContext	h2g	IsRenderData(const void *) const	heuristic	
-IMatRenderContext	h2g	PrintfVA(char *, va_list)	unsupported	param 0 fmt (char *): char * without a size parameter needs an annotation
-IMatRenderContext	h2g	Printf(const char *, ...)	auto	
-IMatRenderContext	h2g	Knob(char *, float *)	unsupported	param 0 knobname (char *): char * without a size parameter needs an annotation
-IMatRenderContext	h2g	OverrideAlphaWriteEnable(bool, bool)	auto	
-IMatRenderContext	h2g	OverrideColorWriteEnable(bool, bool)	auto	
-IMatRenderContext	h2g	ClearBuffersObeyStencilEx(bool, bool, bool)	auto	
-IMatRenderContext	h2g	FogRadial(bool)	host-only	not in the guest version of this interface
-IMatRenderContext	h2g	GetFogRadial()	host-only	not in the guest version of this interface
-IMatRenderContext	h2g	AddRef()	auto	
-IMatRenderContext	h2g	Release()	auto	
 IMatSystemSurface	g2h	Connect(CreateInterfaceFn)	annotated	
 IMatSystemSurface	g2h	Disconnect()	auto	
 IMatSystemSurface	g2h	QueryInterface(const char *)	annotated	
@@ -1827,63 +1596,6 @@ IMaterial	g2h	CheckProxyReplacement(void *)	annotated
 IMaterial	g2h	RefreshPreservingMaterialVars()	auto	
 IMaterial	g2h	WasReloadedFromWhitelist()	auto	
 IMaterial	g2h	IsPrecached() const	auto	
-IMaterial	h2g	GetName() const	auto	
-IMaterial	h2g	GetTextureGroupName() const	auto	
-IMaterial	h2g	GetPreviewImageProperties(int *, int *, ImageFormat *, bool *) const	auto	
-IMaterial	h2g	GetPreviewImage(unsigned char *, int, int, ImageFormat) const	auto	
-IMaterial	h2g	GetMappingWidth()	auto	
-IMaterial	h2g	GetMappingHeight()	auto	
-IMaterial	h2g	GetNumAnimationFrames()	auto	
-IMaterial	h2g	InMaterialPage()	auto	
-IMaterial	h2g	GetMaterialOffset(float *)	auto	
-IMaterial	h2g	GetMaterialScale(float *)	auto	
-IMaterial	h2g	GetMaterialPage()	auto	
-IMaterial	h2g	FindVar(const char *, bool *, bool)	auto	
-IMaterial	h2g	IncrementReferenceCount()	auto	
-IMaterial	h2g	DecrementReferenceCount()	auto	
-IMaterial	h2g	GetEnumerationID() const	auto	
-IMaterial	h2g	GetLowResColorSample(float, float, float *) const	auto	
-IMaterial	h2g	RecomputeStateSnapshots()	auto	
-IMaterial	h2g	IsTranslucent()	auto	
-IMaterial	h2g	IsAlphaTested()	auto	
-IMaterial	h2g	IsVertexLit()	auto	
-IMaterial	h2g	GetVertexFormat() const	auto	
-IMaterial	h2g	HasProxy() const	auto	
-IMaterial	h2g	UsesEnvCubemap()	auto	
-IMaterial	h2g	NeedsTangentSpace()	auto	
-IMaterial	h2g	NeedsPowerOfTwoFrameBufferTexture(bool)	auto	
-IMaterial	h2g	NeedsFullFrameBufferTexture(bool)	auto	
-IMaterial	h2g	NeedsSoftwareSkinning()	auto	
-IMaterial	h2g	AlphaModulate(float)	auto	
-IMaterial	h2g	ColorModulate(float, float, float)	auto	
-IMaterial	h2g	SetMaterialVarFlag(MaterialVarFlags_t, bool)	auto	
-IMaterial	h2g	GetMaterialVarFlag(MaterialVarFlags_t) const	auto	
-IMaterial	h2g	GetReflectivity(Vector &)	auto	
-IMaterial	h2g	GetPropertyFlag(MaterialPropertyTypes_t)	auto	
-IMaterial	h2g	IsTwoSided()	auto	
-IMaterial	h2g	SetShader(const char *)	auto	
-IMaterial	h2g	GetNumPasses()	auto	
-IMaterial	h2g	GetTextureMemoryBytes()	auto	
-IMaterial	h2g	Refresh()	auto	
-IMaterial	h2g	NeedsLightmapBlendAlpha()	auto	
-IMaterial	h2g	NeedsSoftwareLighting()	auto	
-IMaterial	h2g	ShaderParamCount() const	auto	
-IMaterial	h2g	GetShaderParams()	unsupported	return IMaterialVar **: returns a pointer to pointer IMaterialVar **
-IMaterial	h2g	IsErrorMaterial() const	auto	
-IMaterial	h2g	SetUseFixedFunctionBakedLighting(bool)	auto	
-IMaterial	h2g	GetAlphaModulation()	auto	
-IMaterial	h2g	GetColorModulation(float *, float *, float *)	auto	
-IMaterial	h2g	GetMorphFormat() const	auto	
-IMaterial	h2g	FindVarFast(const char *, unsigned int *)	auto	
-IMaterial	h2g	SetShaderAndParams(KeyValues *)	annotated	
-IMaterial	h2g	GetShaderName() const	auto	
-IMaterial	h2g	DeleteIfUnreferenced()	auto	
-IMaterial	h2g	IsSpriteCard()	auto	
-IMaterial	h2g	CallBindProxy(void *)	annotated	
-IMaterial	h2g	CheckProxyReplacement(void *)	annotated	
-IMaterial	h2g	RefreshPreservingMaterialVars()	auto	
-IMaterial	h2g	WasReloadedFromWhitelist()	auto	
-IMaterial	h2g	IsPrecached() const	auto	
 IMaterialProxy	h2g	Init(IMaterial *, KeyValues *)	annotated	
 IMaterialProxy	h2g	OnBind(void *)	annotated	
 IMaterialProxy	h2g	Release()	annotated	
@@ -2247,37 +1959,6 @@ IMaterialVar	g2h	GetFloatValueInternal() const	auto
 IMaterialVar	g2h	GetVecValueInternal(float *, int) const	heuristic	
 IMaterialVar	g2h	GetVecValueInternal() const	annotated	
 IMaterialVar	g2h	VectorSizeInternal() const	auto	
-IMaterialVar	h2g	GetTextureValue()	auto	
-IMaterialVar	h2g	GetName() const	auto	
-IMaterialVar	h2g	GetNameAsSymbol() const	auto	
-IMaterialVar	h2g	SetFloatValue(float)	auto	
-IMaterialVar	h2g	SetIntValue(int)	auto	
-IMaterialVar	h2g	SetStringValue(const char *)	auto	
-IMaterialVar	h2g	GetStringValue() const	auto	
-IMaterialVar	h2g	SetFourCCValue(IMaterialVar::FourCC, void *)	heuristic	
-IMaterialVar	h2g	GetFourCCValue(IMaterialVar::FourCC *, void **)	unsupported	param 0 type (IMaterialVar::FourCC *): pointer to IMaterialVar::FourCC with different width
-IMaterialVar	h2g	SetVecValue(const float *, int)	heuristic	
-IMaterialVar	h2g	SetVecValue(float, float)	auto	
-IMaterialVar	h2g	SetVecValue(float, float, float)	auto	
-IMaterialVar	h2g	SetVecValue(float, float, float, float)	auto	
-IMaterialVar	h2g	GetLinearVecValue(float *, int) const	heuristic	
-IMaterialVar	h2g	SetTextureValue(ITexture *)	auto	
-IMaterialVar	h2g	GetMaterialValue()	auto	
-IMaterialVar	h2g	SetMaterialValue(IMaterial *)	auto	
-IMaterialVar	h2g	IsDefined() const	auto	
-IMaterialVar	h2g	SetUndefined()	auto	
-IMaterialVar	h2g	SetMatrixValue(const VMatrix &)	auto	
-IMaterialVar	h2g	GetMatrixValue()	auto	
-IMaterialVar	h2g	MatrixIsIdentity() const	auto	
-IMaterialVar	h2g	CopyFrom(IMaterialVar *)	auto	
-IMaterialVar	h2g	SetValueAutodetectType(const char *)	auto	
-IMaterialVar	h2g	GetOwningMaterial()	auto	
-IMaterialVar	h2g	SetVecComponentValue(float, int)	auto	
-IMaterialVar	h2g	GetIntValueInternal() const	auto	
-IMaterialVar	h2g	GetFloatValueInternal() const	auto	
-IMaterialVar	h2g	GetVecValueInternal() const	annotated	
-IMaterialVar	h2g	GetVecValueInternal(float *, int) const	heuristic	
-IMaterialVar	h2g	VectorSizeInternal() const	auto	
 IMesh	g2h	~	dtor	guest destructor call is ignored
 IMesh	g2h	VertexCount() const	auto	
 IMesh	g2h	GetVertexFormat() const	auto	
@@ -2314,49 +1995,10 @@ IMesh	g2h	ModifyBegin(bool, int, int, IndexDesc_t &)	annotated
 IMesh	g2h	ModifyEnd(IndexDesc_t &)	annotated	
 IMesh	g2h	Spew(int, const IndexDesc_t &)	unsupported	param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage
 IMesh	g2h	ValidateData(int, const IndexDesc_t &)	unsupported	param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage
-IMesh	h2g	SetPrimitiveType(MaterialPrimitiveType_t)	auto	
-IMesh	h2g	Draw(int, int)	auto	
-IMesh	h2g	SetColorMesh(IMesh *, int)	auto	
-IMesh	h2g	Draw(CPrimList *, int)	heuristic	
-IMesh	h2g	CopyToMeshBuilder(int, int, int, int, int, CMeshBuilder &)	unsupported	param 5 builder (CMeshBuilder &): mesh builder holds locked buffers
-IMesh	h2g	Spew(int, int, const MeshDesc_t &)	unsupported	param 2 desc (const MeshDesc_t &): mesh lock buffers need window storage
-IMesh	h2g	ValidateData(int, int, const MeshDesc_t &)	unsupported	param 2 desc (const MeshDesc_t &): mesh lock buffers need window storage
-IMesh	h2g	LockMesh(int, int, MeshDesc_t &)	unsupported	param 2 desc (MeshDesc_t &): mesh lock buffers need window storage
-IMesh	h2g	ModifyBegin(int, int, int, int, MeshDesc_t &)	unsupported	param 4 desc (MeshDesc_t &): mesh lock buffers need window storage
-IMesh	h2g	ModifyEnd(MeshDesc_t &)	unsupported	param 0 desc (MeshDesc_t &): mesh lock buffers need window storage
-IMesh	h2g	UnlockMesh(int, int, MeshDesc_t &)	unsupported	param 2 desc (MeshDesc_t &): mesh lock buffers need window storage
-IMesh	h2g	ModifyBeginEx(bool, int, int, int, int, MeshDesc_t &)	unsupported	param 5 desc (MeshDesc_t &): mesh lock buffers need window storage
-IMesh	h2g	SetFlexMesh(IMesh *, int)	auto	
-IMesh	h2g	DisableFlexMesh()	auto	
-IMesh	h2g	MarkAsDrawn()	auto	
-IMesh	h2g	ComputeMemoryUsed()	auto	
-IMesh	h2g	VertexCount() const	auto	
-IMesh	h2g	GetVertexFormat() const	auto	
-IMesh	h2g	IsDynamic() const	auto	
-IMesh	h2g	BeginCastBuffer(VertexFormat_t)	auto	
-IMesh	h2g	EndCastBuffer()	auto	
-IMesh	h2g	GetRoomRemaining() const	auto	
-IMesh	h2g	Lock(int, bool, VertexDesc_t &)	unsupported	param 2 desc (VertexDesc_t &): mesh lock buffers need window storage
-IMesh	h2g	Unlock(int, VertexDesc_t &)	unsupported	param 1 desc (VertexDesc_t &): mesh lock buffers need window storage
-IMesh	h2g	Spew(int, const VertexDesc_t &)	unsupported	param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage
-IMesh	h2g	ValidateData(int, const VertexDesc_t &)	unsupported	param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage
-IMesh	h2g	IndexCount() const	auto	
-IMesh	h2g	IndexFormat() const	auto	
-IMesh	h2g	BeginCastBuffer(MaterialIndexFormat_t)	auto	
-IMesh	h2g	Lock(int, bool, IndexDesc_t &)	unsupported	param 2 desc (IndexDesc_t &): mesh lock buffers need window storage
-IMesh	h2g	Unlock(int, IndexDesc_t &)	unsupported	param 1 desc (IndexDesc_t &): mesh lock buffers need window storage
-IMesh	h2g	ModifyBegin(bool, int, int, IndexDesc_t &)	unsupported	param 3 desc (IndexDesc_t &): mesh lock buffers need window storage
-IMesh	h2g	ModifyEnd(IndexDesc_t &)	unsupported	param 0 desc (IndexDesc_t &): mesh lock buffers need window storage
-IMesh	h2g	Spew(int, const IndexDesc_t &)	unsupported	param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage
-IMesh	h2g	ValidateData(int, const IndexDesc_t &)	unsupported	param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage
 IModelLoadCallback	h2g	OnModelLoadComplete(const model_t *)	auto	
 IMorph	g2h	Lock(float)	auto	
 IMorph	g2h	AddMorph(const MorphVertexInfo_t &)	auto	
 IMorph	g2h	Unlock()	auto	
-IMorph	h2g	Lock(float)	auto	
-IMorph	h2g	AddMorph(const MorphVertexInfo_t &)	auto	
-IMorph	h2g	Unlock()	auto	
-IMotionEvent	g2h	Simulate(IPhysicsMotionController *, IPhysicsObject *, float, Vector &, AngularImpulse &)	auto	
 IMotionEvent	h2g	Simulate(IPhysicsMotionController *, IPhysicsObject *, float, Vector &, AngularImpulse &)	auto	
 INetChannelInfo	g2h	GetName() const	auto	
 INetChannelInfo	g2h	GetAddress() const	auto	
@@ -2398,19 +2040,6 @@ INetworkStringTable	g2h	SetStringUserData(int, int, const void *)	heuristic
 INetworkStringTable	g2h	GetStringUserData(int, int *)	annotated	
 INetworkStringTable	g2h	FindStringIndex(const char *)	auto	
 INetworkStringTable	g2h	SetStringChangedCallback(void *, pfnStringChanged)	annotated	
-INetworkStringTable	h2g	GetTableName() const	auto	
-INetworkStringTable	h2g	GetTableId() const	auto	
-INetworkStringTable	h2g	GetNumStrings() const	auto	
-INetworkStringTable	h2g	GetMaxStrings() const	auto	
-INetworkStringTable	h2g	GetEntryBits() const	auto	
-INetworkStringTable	h2g	SetTick(int)	auto	
-INetworkStringTable	h2g	ChangedSinceTick(int) const	auto	
-INetworkStringTable	h2g	AddString(bool, const char *, int, const void *)	heuristic	
-INetworkStringTable	h2g	GetString(int)	auto	
-INetworkStringTable	h2g	SetStringUserData(int, int, const void *)	heuristic	
-INetworkStringTable	h2g	GetStringUserData(int, int *)	heuristic	
-INetworkStringTable	h2g	FindStringIndex(const char *)	auto	
-INetworkStringTable	h2g	SetStringChangedCallback(void *, pfnStringChanged)	heuristic	
 INetworkStringTableContainer	g2h	~	dtor	guest destructor call is ignored
 INetworkStringTableContainer	g2h	CreateStringTable(const char *, int, int, int)	auto	
 INetworkStringTableContainer	g2h	RemoveAllTables()	auto	
@@ -2537,19 +2166,6 @@ IPhysicsCollision	g2h	ReadStat(int)	auto
 IPhysicsCollisionData	g2h	GetSurfaceNormal(Vector &)	auto	
 IPhysicsCollisionData	g2h	GetContactPoint(Vector &)	auto	
 IPhysicsCollisionData	g2h	GetContactSpeed(Vector &)	auto	
-IPhysicsCollisionData	h2g	GetSurfaceNormal(Vector &)	auto	
-IPhysicsCollisionData	h2g	GetContactPoint(Vector &)	auto	
-IPhysicsCollisionData	h2g	GetContactSpeed(Vector &)	auto	
-IPhysicsCollisionEvent	g2h	PreCollision(vcollisionevent_t *)	heuristic	
-IPhysicsCollisionEvent	g2h	PostCollision(vcollisionevent_t *)	heuristic	
-IPhysicsCollisionEvent	g2h	Friction(IPhysicsObject *, float, int, int, IPhysicsCollisionData *)	auto	
-IPhysicsCollisionEvent	g2h	StartTouch(IPhysicsObject *, IPhysicsObject *, IPhysicsCollisionData *)	auto	
-IPhysicsCollisionEvent	g2h	EndTouch(IPhysicsObject *, IPhysicsObject *, IPhysicsCollisionData *)	auto	
-IPhysicsCollisionEvent	g2h	FluidStartTouch(IPhysicsObject *, IPhysicsFluidController *)	auto	
-IPhysicsCollisionEvent	g2h	FluidEndTouch(IPhysicsObject *, IPhysicsFluidController *)	auto	
-IPhysicsCollisionEvent	g2h	PostSimulationFrame()	auto	
-IPhysicsCollisionEvent	g2h	ObjectEnterTrigger(IPhysicsObject *, IPhysicsObject *)	auto	
-IPhysicsCollisionEvent	g2h	ObjectLeaveTrigger(IPhysicsObject *, IPhysicsObject *)	auto	
 IPhysicsCollisionEvent	h2g	PreCollision(vcollisionevent_t *)	heuristic	
 IPhysicsCollisionEvent	h2g	PostCollision(vcollisionevent_t *)	heuristic	
 IPhysicsCollisionEvent	h2g	Friction(IPhysicsObject *, float, int, int, IPhysicsCollisionData *)	auto	
@@ -2563,11 +2179,6 @@ IPhysicsCollisionEvent	h2g	ObjectLeaveTrigger(IPhysicsObject *, IPhysicsObject *
 IPhysicsCollisionSet	g2h	EnableCollisions(int, int)	auto	
 IPhysicsCollisionSet	g2h	DisableCollisions(int, int)	auto	
 IPhysicsCollisionSet	g2h	ShouldCollide(int, int)	auto	
-IPhysicsCollisionSolver	g2h	ShouldCollide(IPhysicsObject *, IPhysicsObject *, void *, void *)	heuristic	
-IPhysicsCollisionSolver	g2h	ShouldSolvePenetration(IPhysicsObject *, IPhysicsObject *, void *, void *, float)	heuristic	
-IPhysicsCollisionSolver	g2h	ShouldFreezeObject(IPhysicsObject *)	auto	
-IPhysicsCollisionSolver	g2h	AdditionalCollisionChecksThisTick(int)	auto	
-IPhysicsCollisionSolver	g2h	ShouldFreezeContacts(IPhysicsObject **, int)	heuristic	
 IPhysicsCollisionSolver	h2g	ShouldCollide(IPhysicsObject *, IPhysicsObject *, void *, void *)	heuristic	
 IPhysicsCollisionSolver	h2g	ShouldSolvePenetration(IPhysicsObject *, IPhysicsObject *, void *, void *, float)	heuristic	
 IPhysicsCollisionSolver	h2g	ShouldFreezeObject(IPhysicsObject *)	auto	
@@ -2586,19 +2197,6 @@ IPhysicsConstraint	g2h	UpdateRagdollTransforms(const matrix3x4_t &, const matrix
 IPhysicsConstraint	g2h	GetConstraintTransform(matrix3x4_t *, matrix3x4_t *) const	auto	
 IPhysicsConstraint	g2h	GetConstraintParams(constraint_breakableparams_t *) const	auto	
 IPhysicsConstraint	g2h	OutputDebugInfo()	auto	
-IPhysicsConstraint	h2g	Activate()	auto	
-IPhysicsConstraint	h2g	Deactivate()	auto	
-IPhysicsConstraint	h2g	SetGameData(void *)	heuristic	
-IPhysicsConstraint	h2g	GetGameData() const	heuristic	
-IPhysicsConstraint	h2g	GetReferenceObject() const	auto	
-IPhysicsConstraint	h2g	GetAttachedObject() const	auto	
-IPhysicsConstraint	h2g	SetLinearMotor(float, float)	auto	
-IPhysicsConstraint	h2g	SetAngularMotor(float, float)	auto	
-IPhysicsConstraint	h2g	UpdateRagdollTransforms(const matrix3x4_t &, const matrix3x4_t &)	auto	
-IPhysicsConstraint	h2g	GetConstraintTransform(matrix3x4_t *, matrix3x4_t *) const	auto	
-IPhysicsConstraint	h2g	GetConstraintParams(constraint_breakableparams_t *) const	auto	
-IPhysicsConstraint	h2g	OutputDebugInfo()	auto	
-IPhysicsConstraintEvent	g2h	ConstraintBroken(IPhysicsConstraint *)	auto	
 IPhysicsConstraintEvent	h2g	ConstraintBroken(IPhysicsConstraint *)	auto	
 IPhysicsConstraintGroup	g2h	~	dtor	guest destructor call is ignored
 IPhysicsConstraintGroup	g2h	Activate()	auto	
@@ -2607,12 +2205,6 @@ IPhysicsConstraintGroup	g2h	ClearErrorState()	auto
 IPhysicsConstraintGroup	g2h	GetErrorParams(constraint_groupparams_t *)	auto	
 IPhysicsConstraintGroup	g2h	SetErrorParams(const constraint_groupparams_t &)	auto	
 IPhysicsConstraintGroup	g2h	SolvePenetration(IPhysicsObject *, IPhysicsObject *)	auto	
-IPhysicsConstraintGroup	h2g	Activate()	auto	
-IPhysicsConstraintGroup	h2g	IsInErrorState()	auto	
-IPhysicsConstraintGroup	h2g	ClearErrorState()	auto	
-IPhysicsConstraintGroup	h2g	GetErrorParams(constraint_groupparams_t *)	auto	
-IPhysicsConstraintGroup	h2g	SetErrorParams(const constraint_groupparams_t &)	auto	
-IPhysicsConstraintGroup	h2g	SolvePenetration(IPhysicsObject *, IPhysicsObject *)	auto	
 IPhysicsEnvironment	g2h	~	dtor	guest destructor call is ignored
 IPhysicsEnvironment	g2h	SetDebugOverlay(CreateInterfaceFn)	annotated	
 IPhysicsEnvironment	g2h	GetDebugOverlay()	auto	
@@ -2680,72 +2272,6 @@ IPhysicsEnvironment	g2h	SerializeObjectToBuffer(IPhysicsObject *, unsigned char 
 IPhysicsEnvironment	g2h	UnserializeObjectFromBuffer(void *, unsigned char *, unsigned int, bool)	heuristic	
 IPhysicsEnvironment	g2h	EnableConstraintNotify(bool)	auto	
 IPhysicsEnvironment	g2h	DebugCheckContacts()	auto	
-IPhysicsEnvironment	h2g	SetDebugOverlay(CreateInterfaceFn)	annotated	
-IPhysicsEnvironment	h2g	GetDebugOverlay()	auto	
-IPhysicsEnvironment	h2g	SetGravity(const Vector &)	auto	
-IPhysicsEnvironment	h2g	GetGravity(Vector *) const	auto	
-IPhysicsEnvironment	h2g	SetAirDensity(float)	auto	
-IPhysicsEnvironment	h2g	GetAirDensity() const	auto	
-IPhysicsEnvironment	h2g	CreatePolyObject(const CPhysCollide *, int, const Vector &, const QAngle &, objectparams_t *)	heuristic	
-IPhysicsEnvironment	h2g	CreatePolyObjectStatic(const CPhysCollide *, int, const Vector &, const QAngle &, objectparams_t *)	heuristic	
-IPhysicsEnvironment	h2g	CreateSphereObject(float, int, const Vector &, const QAngle &, objectparams_t *, bool)	heuristic	
-IPhysicsEnvironment	h2g	DestroyObject(IPhysicsObject *)	annotated	
-IPhysicsEnvironment	h2g	CreateFluidController(IPhysicsObject *, fluidparams_t *)	heuristic	
-IPhysicsEnvironment	h2g	DestroyFluidController(IPhysicsFluidController *)	annotated	
-IPhysicsEnvironment	h2g	CreateSpring(IPhysicsObject *, IPhysicsObject *, springparams_t *)	auto	
-IPhysicsEnvironment	h2g	DestroySpring(IPhysicsSpring *)	annotated	
-IPhysicsEnvironment	h2g	CreateRagdollConstraint(IPhysicsObject *, IPhysicsObject *, IPhysicsConstraintGroup *, const constraint_ragdollparams_t &)	auto	
-IPhysicsEnvironment	h2g	CreateHingeConstraint(IPhysicsObject *, IPhysicsObject *, IPhysicsConstraintGroup *, const constraint_hingeparams_t &)	auto	
-IPhysicsEnvironment	h2g	CreateFixedConstraint(IPhysicsObject *, IPhysicsObject *, IPhysicsConstraintGroup *, const constraint_fixedparams_t &)	auto	
-IPhysicsEnvironment	h2g	CreateSlidingConstraint(IPhysicsObject *, IPhysicsObject *, IPhysicsConstraintGroup *, const constraint_slidingparams_t &)	auto	
-IPhysicsEnvironment	h2g	CreateBallsocketConstraint(IPhysicsObject *, IPhysicsObject *, IPhysicsConstraintGroup *, const constraint_ballsocketparams_t &)	auto	
-IPhysicsEnvironment	h2g	CreatePulleyConstraint(IPhysicsObject *, IPhysicsObject *, IPhysicsConstraintGroup *, const constraint_pulleyparams_t &)	auto	
-IPhysicsEnvironment	h2g	CreateLengthConstraint(IPhysicsObject *, IPhysicsObject *, IPhysicsConstraintGroup *, const constraint_lengthparams_t &)	auto	
-IPhysicsEnvironment	h2g	DestroyConstraint(IPhysicsConstraint *)	annotated	
-IPhysicsEnvironment	h2g	CreateConstraintGroup(const constraint_groupparams_t &)	auto	
-IPhysicsEnvironment	h2g	DestroyConstraintGroup(IPhysicsConstraintGroup *)	annotated	
-IPhysicsEnvironment	h2g	CreateShadowController(IPhysicsObject *, bool, bool)	auto	
-IPhysicsEnvironment	h2g	DestroyShadowController(IPhysicsShadowController *)	annotated	
-IPhysicsEnvironment	h2g	CreatePlayerController(IPhysicsObject *)	auto	
-IPhysicsEnvironment	h2g	DestroyPlayerController(IPhysicsPlayerController *)	annotated	
-IPhysicsEnvironment	h2g	CreateMotionController(IMotionEvent *)	auto	
-IPhysicsEnvironment	h2g	DestroyMotionController(IPhysicsMotionController *)	annotated	
-IPhysicsEnvironment	h2g	CreateVehicleController(IPhysicsObject *, const vehicleparams_t &, unsigned int, IPhysicsGameTrace *)	auto	
-IPhysicsEnvironment	h2g	DestroyVehicleController(IPhysicsVehicleController *)	annotated	
-IPhysicsEnvironment	h2g	SetCollisionSolver(IPhysicsCollisionSolver *)	auto	
-IPhysicsEnvironment	h2g	Simulate(float)	auto	
-IPhysicsEnvironment	h2g	IsInSimulation() const	auto	
-IPhysicsEnvironment	h2g	GetSimulationTimestep() const	auto	
-IPhysicsEnvironment	h2g	SetSimulationTimestep(float)	auto	
-IPhysicsEnvironment	h2g	GetSimulationTime() const	auto	
-IPhysicsEnvironment	h2g	ResetSimulationClock()	auto	
-IPhysicsEnvironment	h2g	GetNextFrameTime() const	auto	
-IPhysicsEnvironment	h2g	SetCollisionEventHandler(IPhysicsCollisionEvent *)	auto	
-IPhysicsEnvironment	h2g	SetObjectEventHandler(IPhysicsObjectEvent *)	auto	
-IPhysicsEnvironment	h2g	SetConstraintEventHandler(IPhysicsConstraintEvent *)	auto	
-IPhysicsEnvironment	h2g	SetQuickDelete(bool)	auto	
-IPhysicsEnvironment	h2g	GetActiveObjectCount() const	auto	
-IPhysicsEnvironment	h2g	GetActiveObjects(IPhysicsObject **) const	annotated	
-IPhysicsEnvironment	h2g	GetObjectList(int *) const	unsupported	return const IPhysicsObject **: returns a pointer to pointer const IPhysicsObject **
-IPhysicsEnvironment	h2g	TransferObject(IPhysicsObject *, IPhysicsEnvironment *)	auto	
-IPhysicsEnvironment	h2g	CleanupDeleteList()	auto	
-IPhysicsEnvironment	h2g	EnableDeleteQueue(bool)	auto	
-IPhysicsEnvironment	h2g	Save(const physsaveparams_t &)	heuristic	
-IPhysicsEnvironment	h2g	PreRestore(const physprerestoreparams_t &)	heuristic	
-IPhysicsEnvironment	h2g	Restore(const physrestoreparams_t &)	unsupported	param 0 params (const physrestoreparams_t &): physrestoreparams_t with different layout: physrestoreparams_t::ppObject (void **) cannot be converted
-IPhysicsEnvironment	h2g	PostRestore()	auto	
-IPhysicsEnvironment	h2g	IsCollisionModelUsed(CPhysCollide *) const	auto	
-IPhysicsEnvironment	h2g	TraceRay(const Ray_t &, unsigned int, IPhysicsTraceFilter *, trace_t *)	annotated	
-IPhysicsEnvironment	h2g	SweepCollideable(const CPhysCollide *, const Vector &, const Vector &, const QAngle &, unsigned int, IPhysicsTraceFilter *, trace_t *)	annotated	
-IPhysicsEnvironment	h2g	GetPerformanceSettings(physics_performanceparams_t *) const	auto	
-IPhysicsEnvironment	h2g	SetPerformanceSettings(const physics_performanceparams_t *)	auto	
-IPhysicsEnvironment	h2g	ReadStats(physics_stats_t *)	auto	
-IPhysicsEnvironment	h2g	ClearStats()	auto	
-IPhysicsEnvironment	h2g	GetObjectSerializeSize(IPhysicsObject *) const	auto	
-IPhysicsEnvironment	h2g	SerializeObjectToBuffer(IPhysicsObject *, unsigned char *, unsigned int)	heuristic	
-IPhysicsEnvironment	h2g	UnserializeObjectFromBuffer(void *, unsigned char *, unsigned int, bool)	heuristic	
-IPhysicsEnvironment	h2g	EnableConstraintNotify(bool)	auto	
-IPhysicsEnvironment	h2g	DebugCheckContacts()	auto	
 IPhysicsFluidController	g2h	~	dtor	guest destructor call is ignored
 IPhysicsFluidController	g2h	SetGameData(void *)	heuristic	
 IPhysicsFluidController	g2h	GetGameData() const	heuristic	
@@ -2753,12 +2279,6 @@ IPhysicsFluidController	g2h	GetSurfacePlane(Vector *, float *) const	auto
 IPhysicsFluidController	g2h	GetDensity() const	auto	
 IPhysicsFluidController	g2h	WakeAllSleepingObjects()	auto	
 IPhysicsFluidController	g2h	GetContents() const	auto	
-IPhysicsFluidController	h2g	SetGameData(void *)	heuristic	
-IPhysicsFluidController	h2g	GetGameData() const	heuristic	
-IPhysicsFluidController	h2g	GetSurfacePlane(Vector *, float *) const	auto	
-IPhysicsFluidController	h2g	GetDensity() const	auto	
-IPhysicsFluidController	h2g	WakeAllSleepingObjects()	auto	
-IPhysicsFluidController	h2g	GetContents() const	auto	
 IPhysicsFrictionSnapshot	g2h	~	dtor	guest destructor call is ignored
 IPhysicsFrictionSnapshot	g2h	IsValid()	auto	
 IPhysicsFrictionSnapshot	g2h	GetObject(int)	auto	
@@ -2773,22 +2293,6 @@ IPhysicsFrictionSnapshot	g2h	MarkContactForDelete()	auto
 IPhysicsFrictionSnapshot	g2h	DeleteAllMarkedContacts(bool)	auto	
 IPhysicsFrictionSnapshot	g2h	NextFrictionData()	auto	
 IPhysicsFrictionSnapshot	g2h	GetFrictionCoefficient()	auto	
-IPhysicsFrictionSnapshot	h2g	IsValid()	auto	
-IPhysicsFrictionSnapshot	h2g	GetObject(int)	auto	
-IPhysicsFrictionSnapshot	h2g	GetMaterial(int)	auto	
-IPhysicsFrictionSnapshot	h2g	GetContactPoint(Vector &)	auto	
-IPhysicsFrictionSnapshot	h2g	GetSurfaceNormal(Vector &)	auto	
-IPhysicsFrictionSnapshot	h2g	GetNormalForce()	auto	
-IPhysicsFrictionSnapshot	h2g	GetEnergyAbsorbed()	auto	
-IPhysicsFrictionSnapshot	h2g	RecomputeFriction()	auto	
-IPhysicsFrictionSnapshot	h2g	ClearFrictionForce()	auto	
-IPhysicsFrictionSnapshot	h2g	MarkContactForDelete()	auto	
-IPhysicsFrictionSnapshot	h2g	DeleteAllMarkedContacts(bool)	auto	
-IPhysicsFrictionSnapshot	h2g	NextFrictionData()	auto	
-IPhysicsFrictionSnapshot	h2g	GetFrictionCoefficient()	auto	
-IPhysicsGameTrace	g2h	VehicleTraceRay(const Ray_t &, void *, trace_t *)	annotated	
-IPhysicsGameTrace	g2h	VehicleTraceRayWithWater(const Ray_t &, void *, trace_t *)	annotated	
-IPhysicsGameTrace	g2h	VehiclePointInWater(const Vector &)	auto	
 IPhysicsGameTrace	h2g	VehicleTraceRay(const Ray_t &, void *, trace_t *)	annotated	
 IPhysicsGameTrace	h2g	VehicleTraceRayWithWater(const Ray_t &, void *, trace_t *)	annotated	
 IPhysicsGameTrace	h2g	VehiclePointInWater(const Vector &)	auto	
@@ -2801,14 +2305,6 @@ IPhysicsMotionController	g2h	GetObjects(IPhysicsObject **)	annotated
 IPhysicsMotionController	g2h	ClearObjects()	auto	
 IPhysicsMotionController	g2h	WakeObjects()	auto	
 IPhysicsMotionController	g2h	SetPriority(IPhysicsMotionController::priority_t)	auto	
-IPhysicsMotionController	h2g	SetEventHandler(IMotionEvent *)	auto	
-IPhysicsMotionController	h2g	AttachObject(IPhysicsObject *, bool)	auto	
-IPhysicsMotionController	h2g	DetachObject(IPhysicsObject *)	auto	
-IPhysicsMotionController	h2g	CountObjects()	auto	
-IPhysicsMotionController	h2g	GetObjects(IPhysicsObject **)	annotated	
-IPhysicsMotionController	h2g	ClearObjects()	auto	
-IPhysicsMotionController	h2g	WakeObjects()	auto	
-IPhysicsMotionController	h2g	SetPriority(IPhysicsMotionController::priority_t)	auto	
 IPhysicsObject	g2h	~	dtor	guest destructor call is ignored
 IPhysicsObject	g2h	IsStatic() const	auto	
 IPhysicsObject	g2h	IsAsleep() const	auto	
@@ -2891,89 +2387,6 @@ IPhysicsObject	g2h	RemoveHinged()	auto
 IPhysicsObject	g2h	CreateFrictionSnapshot()	auto	
 IPhysicsObject	g2h	DestroyFrictionSnapshot(IPhysicsFrictionSnapshot *)	annotated	
 IPhysicsObject	g2h	OutputDebugInfo() const	auto	
-IPhysicsObject	h2g	IsStatic() const	auto	
-IPhysicsObject	h2g	IsAsleep() const	auto	
-IPhysicsObject	h2g	IsTrigger() const	auto	
-IPhysicsObject	h2g	IsFluid() const	auto	
-IPhysicsObject	h2g	IsHinged() const	auto	
-IPhysicsObject	h2g	IsCollisionEnabled() const	auto	
-IPhysicsObject	h2g	IsGravityEnabled() const	auto	
-IPhysicsObject	h2g	IsDragEnabled() const	auto	
-IPhysicsObject	h2g	IsMotionEnabled() const	auto	
-IPhysicsObject	h2g	IsMoveable() const	auto	
-IPhysicsObject	h2g	IsAttachedToConstraint(bool) const	auto	
-IPhysicsObject	h2g	EnableCollisions(bool)	auto	
-IPhysicsObject	h2g	EnableGravity(bool)	auto	
-IPhysicsObject	h2g	EnableDrag(bool)	auto	
-IPhysicsObject	h2g	EnableMotion(bool)	auto	
-IPhysicsObject	h2g	SetGameData(void *)	heuristic	
-IPhysicsObject	h2g	GetGameData() const	heuristic	
-IPhysicsObject	h2g	SetGameFlags(unsigned short)	auto	
-IPhysicsObject	h2g	GetGameFlags() const	auto	
-IPhysicsObject	h2g	SetGameIndex(unsigned short)	auto	
-IPhysicsObject	h2g	GetGameIndex() const	auto	
-IPhysicsObject	h2g	SetCallbackFlags(unsigned short)	auto	
-IPhysicsObject	h2g	GetCallbackFlags() const	auto	
-IPhysicsObject	h2g	Wake()	auto	
-IPhysicsObject	h2g	Sleep()	auto	
-IPhysicsObject	h2g	RecheckCollisionFilter()	auto	
-IPhysicsObject	h2g	RecheckContactPoints()	auto	
-IPhysicsObject	h2g	SetMass(float)	auto	
-IPhysicsObject	h2g	GetMass() const	auto	
-IPhysicsObject	h2g	GetInvMass() const	auto	
-IPhysicsObject	h2g	GetInertia() const	auto	
-IPhysicsObject	h2g	GetInvInertia() const	auto	
-IPhysicsObject	h2g	SetInertia(const Vector &)	auto	
-IPhysicsObject	h2g	SetDamping(const float *, const float *)	auto	
-IPhysicsObject	h2g	GetDamping(float *, float *) const	auto	
-IPhysicsObject	h2g	SetDragCoefficient(float *, float *)	auto	
-IPhysicsObject	h2g	SetBuoyancyRatio(float)	auto	
-IPhysicsObject	h2g	GetMaterialIndex() const	auto	
-IPhysicsObject	h2g	SetMaterialIndex(int)	auto	
-IPhysicsObject	h2g	GetContents() const	auto	
-IPhysicsObject	h2g	SetContents(unsigned int)	auto	
-IPhysicsObject	h2g	GetSphereRadius() const	auto	
-IPhysicsObject	h2g	GetEnergy() const	auto	
-IPhysicsObject	h2g	GetMassCenterLocalSpace() const	auto	
-IPhysicsObject	h2g	SetPosition(const Vector &, const QAngle &, bool)	auto	
-IPhysicsObject	h2g	SetPositionMatrix(const matrix3x4_t &, bool)	auto	
-IPhysicsObject	h2g	GetPosition(Vector *, QAngle *) const	auto	
-IPhysicsObject	h2g	GetPositionMatrix(matrix3x4_t *) const	auto	
-IPhysicsObject	h2g	SetVelocity(const Vector *, const AngularImpulse *)	auto	
-IPhysicsObject	h2g	SetVelocityInstantaneous(const Vector *, const AngularImpulse *)	auto	
-IPhysicsObject	h2g	GetVelocity(Vector *, AngularImpulse *) const	auto	
-IPhysicsObject	h2g	AddVelocity(const Vector *, const AngularImpulse *)	auto	
-IPhysicsObject	h2g	GetVelocityAtPoint(const Vector &, Vector *) const	auto	
-IPhysicsObject	h2g	GetImplicitVelocity(Vector *, AngularImpulse *) const	auto	
-IPhysicsObject	h2g	LocalToWorld(Vector *, const Vector &) const	auto	
-IPhysicsObject	h2g	WorldToLocal(Vector *, const Vector &) const	auto	
-IPhysicsObject	h2g	LocalToWorldVector(Vector *, const Vector &) const	auto	
-IPhysicsObject	h2g	WorldToLocalVector(Vector *, const Vector &) const	auto	
-IPhysicsObject	h2g	ApplyForceCenter(const Vector &)	auto	
-IPhysicsObject	h2g	ApplyForceOffset(const Vector &, const Vector &)	auto	
-IPhysicsObject	h2g	ApplyTorqueCenter(const AngularImpulse &)	auto	
-IPhysicsObject	h2g	CalculateForceOffset(const Vector &, const Vector &, Vector *, AngularImpulse *) const	auto	
-IPhysicsObject	h2g	CalculateVelocityOffset(const Vector &, const Vector &, Vector *, AngularImpulse *) const	auto	
-IPhysicsObject	h2g	CalculateLinearDrag(const Vector &) const	auto	
-IPhysicsObject	h2g	CalculateAngularDrag(const Vector &) const	auto	
-IPhysicsObject	h2g	GetContactPoint(Vector *, IPhysicsObject **) const	annotated	
-IPhysicsObject	h2g	SetShadow(float, float, bool, bool)	auto	
-IPhysicsObject	h2g	UpdateShadow(const Vector &, const QAngle &, bool, float)	auto	
-IPhysicsObject	h2g	GetShadowPosition(Vector *, QAngle *) const	auto	
-IPhysicsObject	h2g	GetShadowController() const	auto	
-IPhysicsObject	h2g	RemoveShadowController()	auto	
-IPhysicsObject	h2g	ComputeShadowControl(const hlshadowcontrol_params_t &, float, float)	auto	
-IPhysicsObject	h2g	GetCollide() const	auto	
-IPhysicsObject	h2g	GetName() const	auto	
-IPhysicsObject	h2g	BecomeTrigger()	auto	
-IPhysicsObject	h2g	RemoveTrigger()	auto	
-IPhysicsObject	h2g	BecomeHinged(int)	auto	
-IPhysicsObject	h2g	RemoveHinged()	auto	
-IPhysicsObject	h2g	CreateFrictionSnapshot()	auto	
-IPhysicsObject	h2g	DestroyFrictionSnapshot(IPhysicsFrictionSnapshot *)	annotated	
-IPhysicsObject	h2g	OutputDebugInfo() const	auto	
-IPhysicsObjectEvent	g2h	ObjectWake(IPhysicsObject *)	auto	
-IPhysicsObjectEvent	g2h	ObjectSleep(IPhysicsObject *)	auto	
 IPhysicsObjectEvent	h2g	ObjectWake(IPhysicsObject *)	auto	
 IPhysicsObjectEvent	h2g	ObjectSleep(IPhysicsObject *)	auto	
 IPhysicsObjectPairHash	g2h	~	dtor	guest destructor call is ignored
@@ -2984,13 +2397,6 @@ IPhysicsObjectPairHash	g2h	RemoveAllPairsForObject(void *)	heuristic
 IPhysicsObjectPairHash	g2h	IsObjectInHash(void *)	heuristic	
 IPhysicsObjectPairHash	g2h	GetPairCountForObject(void *)	heuristic	
 IPhysicsObjectPairHash	g2h	GetPairListForObject(void *, int, void **)	annotated	
-IPhysicsObjectPairHash	h2g	AddObjectPair(void *, void *)	heuristic	
-IPhysicsObjectPairHash	h2g	RemoveObjectPair(void *, void *)	heuristic	
-IPhysicsObjectPairHash	h2g	IsObjectPairInHash(void *, void *)	heuristic	
-IPhysicsObjectPairHash	h2g	RemoveAllPairsForObject(void *)	heuristic	
-IPhysicsObjectPairHash	h2g	IsObjectInHash(void *)	heuristic	
-IPhysicsObjectPairHash	h2g	GetPairCountForObject(void *)	heuristic	
-IPhysicsObjectPairHash	h2g	GetPairListForObject(void *, int, void **)	annotated	
 IPhysicsPlayerController	g2h	~	dtor	guest destructor call is ignored
 IPhysicsPlayerController	g2h	Update(const Vector &, const Vector &, float, bool, IPhysicsObject *)	auto	
 IPhysicsPlayerController	g2h	SetEventHandler(IPhysicsPlayerControllerEvent *)	auto	
@@ -3008,23 +2414,6 @@ IPhysicsPlayerController	g2h	SetPushSpeedLimit(float)	auto
 IPhysicsPlayerController	g2h	GetPushMassLimit()	auto	
 IPhysicsPlayerController	g2h	GetPushSpeedLimit()	auto	
 IPhysicsPlayerController	g2h	WasFrozen()	auto	
-IPhysicsPlayerController	h2g	Update(const Vector &, const Vector &, float, bool, IPhysicsObject *)	auto	
-IPhysicsPlayerController	h2g	SetEventHandler(IPhysicsPlayerControllerEvent *)	auto	
-IPhysicsPlayerController	h2g	IsInContact()	auto	
-IPhysicsPlayerController	h2g	MaxSpeed(const Vector &)	auto	
-IPhysicsPlayerController	h2g	SetObject(IPhysicsObject *)	auto	
-IPhysicsPlayerController	h2g	GetShadowPosition(Vector *, QAngle *)	auto	
-IPhysicsPlayerController	h2g	StepUp(float)	auto	
-IPhysicsPlayerController	h2g	Jump()	auto	
-IPhysicsPlayerController	h2g	GetShadowVelocity(Vector *)	auto	
-IPhysicsPlayerController	h2g	GetObject()	auto	
-IPhysicsPlayerController	h2g	GetLastImpulse(Vector *)	auto	
-IPhysicsPlayerController	h2g	SetPushMassLimit(float)	auto	
-IPhysicsPlayerController	h2g	SetPushSpeedLimit(float)	auto	
-IPhysicsPlayerController	h2g	GetPushMassLimit()	auto	
-IPhysicsPlayerController	h2g	GetPushSpeedLimit()	auto	
-IPhysicsPlayerController	h2g	WasFrozen()	auto	
-IPhysicsPlayerControllerEvent	g2h	ShouldMoveTo(IPhysicsObject *, const Vector &)	auto	
 IPhysicsPlayerControllerEvent	h2g	ShouldMoveTo(IPhysicsObject *, const Vector &)	auto	
 IPhysicsShadowController	g2h	~	dtor	guest destructor call is ignored
 IPhysicsShadowController	g2h	Update(const Vector &, const QAngle &, float)	auto	
@@ -3041,20 +2430,6 @@ IPhysicsShadowController	g2h	ObjectMaterialChanged(int)	auto
 IPhysicsShadowController	g2h	GetTargetPosition(Vector *, QAngle *)	auto	
 IPhysicsShadowController	g2h	GetTeleportDistance()	auto	
 IPhysicsShadowController	g2h	GetMaxSpeed(float *, float *)	auto	
-IPhysicsShadowController	h2g	Update(const Vector &, const QAngle &, float)	auto	
-IPhysicsShadowController	h2g	MaxSpeed(float, float)	auto	
-IPhysicsShadowController	h2g	StepUp(float)	auto	
-IPhysicsShadowController	h2g	SetTeleportDistance(float)	auto	
-IPhysicsShadowController	h2g	AllowsTranslation()	auto	
-IPhysicsShadowController	h2g	AllowsRotation()	auto	
-IPhysicsShadowController	h2g	SetPhysicallyControlled(bool)	auto	
-IPhysicsShadowController	h2g	IsPhysicallyControlled()	auto	
-IPhysicsShadowController	h2g	GetLastImpulse(Vector *)	auto	
-IPhysicsShadowController	h2g	UseShadowMaterial(bool)	auto	
-IPhysicsShadowController	h2g	ObjectMaterialChanged(int)	auto	
-IPhysicsShadowController	h2g	GetTargetPosition(Vector *, QAngle *)	auto	
-IPhysicsShadowController	h2g	GetTeleportDistance()	auto	
-IPhysicsShadowController	h2g	GetMaxSpeed(float *, float *)	auto	
 IPhysicsSpring	g2h	~	dtor	guest destructor call is ignored
 IPhysicsSpring	g2h	GetEndpoints(Vector *, Vector *)	auto	
 IPhysicsSpring	g2h	SetSpringConstant(float)	auto	
@@ -3062,12 +2437,6 @@ IPhysicsSpring	g2h	SetSpringDamping(float)	auto
 IPhysicsSpring	g2h	SetSpringLength(float)	auto	
 IPhysicsSpring	g2h	GetStartObject()	auto	
 IPhysicsSpring	g2h	GetEndObject()	auto	
-IPhysicsSpring	h2g	GetEndpoints(Vector *, Vector *)	auto	
-IPhysicsSpring	h2g	SetSpringConstant(float)	auto	
-IPhysicsSpring	h2g	SetSpringDamping(float)	auto	
-IPhysicsSpring	h2g	SetSpringLength(float)	auto	
-IPhysicsSpring	h2g	GetStartObject()	auto	
-IPhysicsSpring	h2g	GetEndObject()	auto	
 IPhysicsSurfaceProps	g2h	~	dtor	guest destructor call is ignored
 IPhysicsSurfaceProps	g2h	ParseSurfaceData(const char *, const char *)	auto	
 IPhysicsSurfaceProps	g2h	SurfacePropCount() const	auto	
@@ -3078,8 +2447,6 @@ IPhysicsSurfaceProps	g2h	GetString(unsigned short) const	auto
 IPhysicsSurfaceProps	g2h	GetPropName(int) const	auto	
 IPhysicsSurfaceProps	g2h	SetWorldMaterialIndexTable(int *, int)	auto	
 IPhysicsSurfaceProps	g2h	GetPhysicsParameters(int, surfacephysicsparams_t *) const	auto	
-IPhysicsTraceFilter	g2h	ShouldHitObject(IPhysicsObject *, int)	auto	
-IPhysicsTraceFilter	g2h	GetTraceType() const	auto	
 IPhysicsTraceFilter	h2g	ShouldHitObject(IPhysicsObject *, int)	auto	
 IPhysicsTraceFilter	h2g	GetTraceType() const	auto	
 IPhysicsVehicleController	g2h	~	dtor	guest destructor call is ignored
@@ -3099,22 +2466,6 @@ IPhysicsVehicleController	g2h	SetEngineDisabled(bool)	auto
 IPhysicsVehicleController	g2h	IsEngineDisabled()	auto	
 IPhysicsVehicleController	g2h	GetCarSystemDebugData(vehicle_debugcarsystem_t &)	auto	
 IPhysicsVehicleController	g2h	VehicleDataReload()	auto	
-IPhysicsVehicleController	h2g	Update(float, vehicle_controlparams_t &)	auto	
-IPhysicsVehicleController	h2g	GetOperatingParams()	auto	
-IPhysicsVehicleController	h2g	GetVehicleParams()	auto	
-IPhysicsVehicleController	h2g	GetVehicleParamsForChange()	auto	
-IPhysicsVehicleController	h2g	UpdateBooster(float)	auto	
-IPhysicsVehicleController	h2g	GetWheelCount()	auto	
-IPhysicsVehicleController	h2g	GetWheel(int)	auto	
-IPhysicsVehicleController	h2g	GetWheelContactPoint(int, Vector *, int *)	auto	
-IPhysicsVehicleController	h2g	SetSpringLength(int, float)	auto	
-IPhysicsVehicleController	h2g	SetWheelFriction(int, float)	auto	
-IPhysicsVehicleController	h2g	OnVehicleEnter()	auto	
-IPhysicsVehicleController	h2g	OnVehicleExit()	auto	
-IPhysicsVehicleController	h2g	SetEngineDisabled(bool)	auto	
-IPhysicsVehicleController	h2g	IsEngineDisabled()	auto	
-IPhysicsVehicleController	h2g	GetCarSystemDebugData(vehicle_debugcarsystem_t &)	auto	
-IPhysicsVehicleController	h2g	VehicleDataReload()	auto	
 IPlayerInfo	h2g	GetName()	auto	
 IPlayerInfo	h2g	GetUserID()	auto	
 IPlayerInfo	h2g	GetNetworkIDString()	auto	
@@ -3878,38 +3229,6 @@ ITexture	g2h	SwapContents(ITexture *)	auto
 ITexture	g2h	GetFlags() const	auto	
 ITexture	g2h	ForceLODOverride(int)	auto	
 ITexture	g2h	SaveToFile(const char *)	auto	
-ITexture	h2g	GetName() const	auto	
-ITexture	h2g	GetMappingWidth() const	auto	
-ITexture	h2g	GetMappingHeight() const	auto	
-ITexture	h2g	GetActualWidth() const	auto	
-ITexture	h2g	GetActualHeight() const	auto	
-ITexture	h2g	GetNumAnimationFrames() const	auto	
-ITexture	h2g	IsTranslucent() const	auto	
-ITexture	h2g	IsMipmapped() const	auto	
-ITexture	h2g	GetLowResColorSample(float, float, float *) const	auto	
-ITexture	h2g	GetResourceData(uint32, size_t *) const	unsupported	param 1 pNumBytes (size_t *): pointer to size_t with different width
-ITexture	h2g	IncrementReferenceCount()	auto	
-ITexture	h2g	DecrementReferenceCount()	auto	
-ITexture	h2g	SetTextureRegenerator(ITextureRegenerator *)	auto	
-ITexture	h2g	Download(Rect_t *, int)	auto	
-ITexture	h2g	GetApproximateVidMemBytes() const	auto	
-ITexture	h2g	IsError() const	auto	
-ITexture	h2g	IsVolumeTexture() const	auto	
-ITexture	h2g	GetMappingDepth() const	auto	
-ITexture	h2g	GetActualDepth() const	auto	
-ITexture	h2g	GetImageFormat() const	auto	
-ITexture	h2g	GetNormalDecodeMode() const	auto	
-ITexture	h2g	IsRenderTarget() const	auto	
-ITexture	h2g	IsCubeMap() const	auto	
-ITexture	h2g	IsNormalMap() const	auto	
-ITexture	h2g	IsProcedural() const	auto	
-ITexture	h2g	DeleteIfUnreferenced()	auto	
-ITexture	h2g	SwapContents(ITexture *)	auto	
-ITexture	h2g	GetFlags() const	auto	
-ITexture	h2g	ForceLODOverride(int)	auto	
-ITexture	h2g	SaveToFile(const char *)	auto	
-ITextureRegenerator	g2h	RegenerateTextureBits(ITexture *, IVTFTexture *, Rect_t *)	auto	
-ITextureRegenerator	g2h	Release()	auto	
 ITextureRegenerator	h2g	RegenerateTextureBits(ITexture *, IVTFTexture *, Rect_t *)	auto	
 ITextureRegenerator	h2g	Release()	auto	
 ITraceFilter	h2g	ShouldHitEntity(IHandleEntity *, int)	auto	
@@ -4365,17 +3684,6 @@ IVPhysicsDebugOverlay	g2h	AddTextOverlay(const Vector &, float, const char *, ..
 IVPhysicsDebugOverlay	g2h	AddScreenTextOverlay(float, float, float, int, int, int, int, const char *)	auto	
 IVPhysicsDebugOverlay	g2h	AddSweptBoxOverlay(const Vector &, const Vector &, const Vector &, const Vector &, const QAngle &, int, int, int, int, float)	auto	
 IVPhysicsDebugOverlay	g2h	AddTextOverlayRGB(const Vector &, int, float, float, float, float, float, const char *, ...)	auto	
-IVPhysicsDebugOverlay	h2g	AddEntityTextOverlay(int, int, float, int, int, int, int, const char *, ...)	auto	
-IVPhysicsDebugOverlay	h2g	AddBoxOverlay(const Vector &, const Vector &, const Vector &, const QAngle &, int, int, int, int, float)	auto	
-IVPhysicsDebugOverlay	h2g	AddTriangleOverlay(const Vector &, const Vector &, const Vector &, int, int, int, int, bool, float)	auto	
-IVPhysicsDebugOverlay	h2g	AddLineOverlay(const Vector &, const Vector &, int, int, int, bool, float)	auto	
-IVPhysicsDebugOverlay	h2g	AddTextOverlay(const Vector &, float, const char *, ...)	auto	
-IVPhysicsDebugOverlay	h2g	AddTextOverlay(const Vector &, int, float, const char *, ...)	auto	
-IVPhysicsDebugOverlay	h2g	AddScreenTextOverlay(float, float, float, int, int, int, int, const char *)	auto	
-IVPhysicsDebugOverlay	h2g	AddSweptBoxOverlay(const Vector &, const Vector &, const Vector &, const Vector &, const QAngle &, int, int, int, int, float)	auto	
-IVPhysicsDebugOverlay	h2g	AddTextOverlayRGB(const Vector &, int, float, float, float, float, float, const char *, ...)	auto	
-IVPhysicsKeyHandler	g2h	ParseKeyValue(void *, const char *, const char *)	annotated	
-IVPhysicsKeyHandler	g2h	SetDefaults(void *)	annotated	
 IVPhysicsKeyHandler	h2g	ParseKeyValue(void *, const char *, const char *)	annotated	
 IVPhysicsKeyHandler	h2g	SetDefaults(void *)	annotated	
 IVPhysicsKeyParser	g2h	~	dtor	guest destructor call is ignored
@@ -4388,15 +3696,6 @@ IVPhysicsKeyParser	g2h	ParseSurfaceTable(int *, IVPhysicsKeyHandler *)	auto
 IVPhysicsKeyParser	g2h	ParseCustom(void *, IVPhysicsKeyHandler *)	heuristic	
 IVPhysicsKeyParser	g2h	ParseVehicle(vehicleparams_t *, IVPhysicsKeyHandler *)	annotated	
 IVPhysicsKeyParser	g2h	SkipBlock()	auto	
-IVPhysicsKeyParser	h2g	GetCurrentBlockName()	auto	
-IVPhysicsKeyParser	h2g	Finished()	auto	
-IVPhysicsKeyParser	h2g	ParseSolid(solid_t *, IVPhysicsKeyHandler *)	annotated	
-IVPhysicsKeyParser	h2g	ParseFluid(fluid_t *, IVPhysicsKeyHandler *)	annotated	
-IVPhysicsKeyParser	h2g	ParseRagdollConstraint(constraint_ragdollparams_t *, IVPhysicsKeyHandler *)	annotated	
-IVPhysicsKeyParser	h2g	ParseSurfaceTable(int *, IVPhysicsKeyHandler *)	auto	
-IVPhysicsKeyParser	h2g	ParseCustom(void *, IVPhysicsKeyHandler *)	heuristic	
-IVPhysicsKeyParser	h2g	ParseVehicle(vehicleparams_t *, IVPhysicsKeyHandler *)	annotated	
-IVPhysicsKeyParser	h2g	SkipBlock()	auto	
 IVRenderView	g2h	DrawBrushModel(IClientEntity *, model_t *, const Vector &, const QAngle &, bool)	auto	
 IVRenderView	g2h	DrawIdentityBrushModel(IWorldRenderList *, model_t *)	auto	
 IVRenderView	g2h	TouchLight(struct dlight_t *)	auto	
@@ -4503,59 +3802,6 @@ IVTFTexture	g2h	PostProcess(bool, LookDir_t, bool)	auto
 IVTFTexture	g2h	MatchCubeMapBorders(int, ImageFormat, bool)	auto	
 IVTFTexture	g2h	SetAlphaTestThreshholds(float, float)	auto	
 IVTFTexture	g2h	SetPostProcessingSettings(const VtfProcessingOptions *)	auto	
-IVTFTexture	h2g	Init(int, int, int, ImageFormat, int, int, int)	auto	
-IVTFTexture	h2g	SetBumpScale(float)	auto	
-IVTFTexture	h2g	SetReflectivity(const Vector &)	auto	
-IVTFTexture	h2g	InitLowResImage(int, int, ImageFormat)	auto	
-IVTFTexture	h2g	SetResourceData(uint32, const void *, size_t)	annotated	
-IVTFTexture	h2g	GetResourceData(uint32, size_t *) const	unsupported	param 1 pDataSize (size_t *): pointer to size_t with different width
-IVTFTexture	h2g	HasResourceEntry(uint32) const	auto	
-IVTFTexture	h2g	GetResourceTypes(uint32 *, int) const	auto	
-IVTFTexture	h2g	Unserialize(CUtlBuffer &, bool, int)	unsupported	param 0 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>
-IVTFTexture	h2g	Serialize(CUtlBuffer &)	unsupported	param 0 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>
-IVTFTexture	h2g	LowResFileInfo(int *, int *) const	auto	
-IVTFTexture	h2g	ImageFileInfo(int, int, int, int *, int *) const	auto	
-IVTFTexture	h2g	FileSize(int) const	auto	
-IVTFTexture	h2g	Width() const	auto	
-IVTFTexture	h2g	Height() const	auto	
-IVTFTexture	h2g	Depth() const	auto	
-IVTFTexture	h2g	MipCount() const	auto	
-IVTFTexture	h2g	RowSizeInBytes(int) const	auto	
-IVTFTexture	h2g	FaceSizeInBytes(int) const	auto	
-IVTFTexture	h2g	Format() const	auto	
-IVTFTexture	h2g	FaceCount() const	auto	
-IVTFTexture	h2g	FrameCount() const	auto	
-IVTFTexture	h2g	Flags() const	auto	
-IVTFTexture	h2g	BumpScale() const	auto	
-IVTFTexture	h2g	LowResWidth() const	auto	
-IVTFTexture	h2g	LowResHeight() const	auto	
-IVTFTexture	h2g	LowResFormat() const	auto	
-IVTFTexture	h2g	Reflectivity() const	auto	
-IVTFTexture	h2g	IsCubeMap() const	auto	
-IVTFTexture	h2g	IsNormalMap() const	auto	
-IVTFTexture	h2g	IsVolumeTexture() const	auto	
-IVTFTexture	h2g	ComputeMipLevelDimensions(int, int *, int *, int *) const	auto	
-IVTFTexture	h2g	ComputeMipSize(int) const	auto	
-IVTFTexture	h2g	ComputeMipLevelSubRect(Rect_t *, int, Rect_t *) const	auto	
-IVTFTexture	h2g	ComputeFaceSize(int) const	auto	
-IVTFTexture	h2g	ComputeTotalSize() const	auto	
-IVTFTexture	h2g	ImageData()	auto	
-IVTFTexture	h2g	ImageData(int, int, int)	auto	
-IVTFTexture	h2g	ImageData(int, int, int, int, int, int)	auto	
-IVTFTexture	h2g	LowResImageData()	auto	
-IVTFTexture	h2g	ConvertImageFormat(ImageFormat, bool)	auto	
-IVTFTexture	h2g	GenerateSpheremap(LookDir_t)	auto	
-IVTFTexture	h2g	GenerateHemisphereMap(unsigned char *, int, int, LookDir_t, int)	auto	
-IVTFTexture	h2g	FixCubemapFaceOrientation()	auto	
-IVTFTexture	h2g	GenerateMipmaps()	auto	
-IVTFTexture	h2g	PutOneOverMipLevelInAlpha()	auto	
-IVTFTexture	h2g	ComputeReflectivity()	auto	
-IVTFTexture	h2g	ComputeAlphaFlags()	auto	
-IVTFTexture	h2g	ConstructLowResImage()	auto	
-IVTFTexture	h2g	PostProcess(bool, LookDir_t, bool)	auto	
-IVTFTexture	h2g	MatchCubeMapBorders(int, ImageFormat, bool)	auto	
-IVTFTexture	h2g	SetAlphaTestThreshholds(float, float)	auto	
-IVTFTexture	h2g	SetPostProcessingSettings(const VtfProcessingOptions *)	auto	
 IVTex	g2h	Connect(CreateInterfaceFn)	annotated	
 IVTex	g2h	Disconnect()	auto	
 IVTex	g2h	QueryInterface(const char *)	annotated	
@@ -4574,16 +3820,6 @@ IVertexBuffer	g2h	Lock(int, bool, VertexDesc_t &)	annotated
 IVertexBuffer	g2h	Unlock(int, VertexDesc_t &)	annotated	
 IVertexBuffer	g2h	Spew(int, const VertexDesc_t &)	unsupported	param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage
 IVertexBuffer	g2h	ValidateData(int, const VertexDesc_t &)	unsupported	param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage
-IVertexBuffer	h2g	VertexCount() const	auto	
-IVertexBuffer	h2g	GetVertexFormat() const	auto	
-IVertexBuffer	h2g	IsDynamic() const	auto	
-IVertexBuffer	h2g	BeginCastBuffer(VertexFormat_t)	auto	
-IVertexBuffer	h2g	EndCastBuffer()	auto	
-IVertexBuffer	h2g	GetRoomRemaining() const	auto	
-IVertexBuffer	h2g	Lock(int, bool, VertexDesc_t &)	unsupported	param 2 desc (VertexDesc_t &): mesh lock buffers need window storage
-IVertexBuffer	h2g	Unlock(int, VertexDesc_t &)	unsupported	param 1 desc (VertexDesc_t &): mesh lock buffers need window storage
-IVertexBuffer	h2g	Spew(int, const VertexDesc_t &)	unsupported	param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage
-IVertexBuffer	h2g	ValidateData(int, const VertexDesc_t &)	unsupported	param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage
 IVguiMatInfo	g2h	~	dtor	guest destructor call is ignored
 IVguiMatInfo	g2h	FindVarFactory(const char *, bool *)	auto	
 IVguiMatInfo	g2h	GetNumAnimationFrames()	auto	
@@ -4620,35 +3856,6 @@ IVideoMaterial	g2h	Update()	auto
 IVideoMaterial	g2h	GetMaterial()	auto	
 IVideoMaterial	g2h	GetVideoTexCoordRange(float *, float *)	auto	
 IVideoMaterial	g2h	GetVideoImageSize(int *, int *)	auto	
-IVideoMaterial	h2g	GetVideoFileName()	auto	
-IVideoMaterial	h2g	GetLastResult()	auto	
-IVideoMaterial	h2g	GetVideoFrameRate()	auto	
-IVideoMaterial	h2g	HasAudio()	auto	
-IVideoMaterial	h2g	SetVolume(float)	auto	
-IVideoMaterial	h2g	GetVolume()	auto	
-IVideoMaterial	h2g	SetMuted(bool)	auto	
-IVideoMaterial	h2g	IsMuted()	auto	
-IVideoMaterial	h2g	SoundDeviceCommand(VideoSoundDeviceOperation_t, void *, void *)	heuristic	
-IVideoMaterial	h2g	IsVideoReadyToPlay()	auto	
-IVideoMaterial	h2g	IsVideoPlaying()	auto	
-IVideoMaterial	h2g	IsNewFrameReady()	auto	
-IVideoMaterial	h2g	IsFinishedPlaying()	auto	
-IVideoMaterial	h2g	StartVideo()	auto	
-IVideoMaterial	h2g	StopVideo()	auto	
-IVideoMaterial	h2g	SetLooping(bool)	auto	
-IVideoMaterial	h2g	IsLooping()	auto	
-IVideoMaterial	h2g	SetPaused(bool)	auto	
-IVideoMaterial	h2g	IsPaused()	auto	
-IVideoMaterial	h2g	GetVideoDuration()	auto	
-IVideoMaterial	h2g	GetFrameCount()	auto	
-IVideoMaterial	h2g	SetFrame(int)	auto	
-IVideoMaterial	h2g	GetCurrentFrame()	auto	
-IVideoMaterial	h2g	SetTime(float)	auto	
-IVideoMaterial	h2g	GetCurrentVideoTime()	auto	
-IVideoMaterial	h2g	Update()	auto	
-IVideoMaterial	h2g	GetMaterial()	auto	
-IVideoMaterial	h2g	GetVideoTexCoordRange(float *, float *)	auto	
-IVideoMaterial	h2g	GetVideoImageSize(int *, int *)	auto	
 IVideoRecorder	g2h	~	dtor	guest destructor call is ignored
 IVideoRecorder	g2h	EstimateMovieFileSize(size_t *, int, int, VideoFrameRate_t, float, VideoEncodeCodec_t, int, AudioEncodeSourceFormat_t, int)	unsupported	param 0 pEstSize (size_t *): pointer to size_t with different width
 IVideoRecorder	g2h	CreateNewMovieFile(const char *, bool)	auto	
@@ -4665,21 +3872,6 @@ IVideoRecorder	g2h	GetFPS()	auto
 IVideoRecorder	g2h	GetSampleRate()	auto	
 IVideoRecorder	g2h	AbortMovie()	auto	
 IVideoRecorder	g2h	FinishMovie(bool)	auto	
-IVideoRecorder	h2g	EstimateMovieFileSize(size_t *, int, int, VideoFrameRate_t, float, VideoEncodeCodec_t, int, AudioEncodeSourceFormat_t, int)	unsupported	param 0 pEstSize (size_t *): pointer to size_t with different width
-IVideoRecorder	h2g	CreateNewMovieFile(const char *, bool)	auto	
-IVideoRecorder	h2g	SetMovieVideoParameters(VideoEncodeCodec_t, int, int, int, VideoFrameRate_t, VideoEncodeGamma_t)	auto	
-IVideoRecorder	h2g	SetMovieSourceImageParameters(VideoEncodeSourceFormat_t, int, int)	auto	
-IVideoRecorder	h2g	SetMovieSourceAudioParameters(AudioEncodeSourceFormat_t, int, AudioEncodeOptions_t, int)	auto	
-IVideoRecorder	h2g	IsReadyToRecord()	auto	
-IVideoRecorder	h2g	GetLastResult()	auto	
-IVideoRecorder	h2g	AppendVideoFrame(void *, int)	heuristic	
-IVideoRecorder	h2g	AppendAudioSamples(void *, size_t)	annotated	
-IVideoRecorder	h2g	GetFrameCount()	auto	
-IVideoRecorder	h2g	GetSampleCount()	auto	
-IVideoRecorder	h2g	GetFPS()	auto	
-IVideoRecorder	h2g	GetSampleRate()	auto	
-IVideoRecorder	h2g	AbortMovie()	auto	
-IVideoRecorder	h2g	FinishMovie(bool)	auto	
 IVideoServices	g2h	Connect(CreateInterfaceFn)	annotated	
 IVideoServices	g2h	Disconnect()	auto	
 IVideoServices	g2h	QueryInterface(const char *)	annotated	
@@ -4713,8 +3905,6 @@ IVoiceServer	g2h	SetClientListening(int, int, bool)	auto
 IVoiceServer	g2h	SetClientProximity(int, int, bool)	auto	
 IWorldRenderList	g2h	AddRef()	auto	
 IWorldRenderList	g2h	Release()	auto	
-IWorldRenderList	h2g	AddRef()	auto	
-IWorldRenderList	h2g	Release()	auto	
 vgui::IBorder	g2h	~	dtor	guest destructor call is ignored
 vgui::IBorder	g2h	Paint(int, int, int, int, int, int, int)	auto	
 vgui::IBorder	g2h	Paint(int, int, int, int)	auto	
@@ -4726,16 +3916,6 @@ vgui::IBorder	g2h	GetName()	auto
 vgui::IBorder	g2h	SetName(const char *)	auto	
 vgui::IBorder	g2h	GetBackgroundType()	auto	
 vgui::IBorder	g2h	PaintFirst()	auto	
-vgui::IBorder	h2g	Paint(vgui::VPANEL)	annotated	
-vgui::IBorder	h2g	Paint(int, int, int, int)	auto	
-vgui::IBorder	h2g	Paint(int, int, int, int, int, int, int)	auto	
-vgui::IBorder	h2g	SetInset(int, int, int, int)	auto	
-vgui::IBorder	h2g	GetInset(int &, int &, int &, int &)	auto	
-vgui::IBorder	h2g	ApplySchemeSettings(vgui::IScheme *, KeyValues *)	annotated	
-vgui::IBorder	h2g	GetName()	auto	
-vgui::IBorder	h2g	SetName(const char *)	auto	
-vgui::IBorder	h2g	GetBackgroundType()	auto	
-vgui::IBorder	h2g	PaintFirst()	auto	
 vgui::IClientPanel	h2g	GetVPanel()	annotated	
 vgui::IClientPanel	h2g	Think()	auto	
 vgui::IClientPanel	h2g	PerformApplySchemeSettings()	auto	
@@ -4811,53 +3991,6 @@ vgui::IHTML	g2h	Paste()	auto
 vgui::IHTML	g2h	IsIERender()	auto	
 vgui::IHTML	g2h	GetIDispatchPtr(void **)	annotated	
 vgui::IHTML	g2h	GetHTMLScroll(int &, int &)	auto	
-vgui::IHTML	h2g	OpenURL(const char *)	auto	
-vgui::IHTML	h2g	StopLoading()	auto	
-vgui::IHTML	h2g	Refresh()	auto	
-vgui::IHTML	h2g	Show(bool)	auto	
-vgui::IHTML	h2g	GetOpenedPage()	auto	
-vgui::IHTML	h2g	Obsolete_OnSize(int, int, int, int)	auto	
-vgui::IHTML	h2g	GetHTMLSize(int &, int &)	auto	
-vgui::IHTML	h2g	Clear()	auto	
-vgui::IHTML	h2g	AddText(const char *)	auto	
-vgui::IHTML	h2g	Obsolete_OnMouse(vgui::MouseCode, vgui::IHTML::MOUSE_STATE, int, int)	auto	
-vgui::IHTML	h2g	Obsolete_OnChar(wchar_t)	auto	
-vgui::IHTML	h2g	Obsolete_OnKeyDown(vgui::KeyCode)	auto	
-vgui::IHTML	h2g	GetBitmap()	auto	
-vgui::IHTML	h2g	SetVisible(bool)	auto	
-vgui::IHTML	h2g	SetSize(int, int)	auto	
-vgui::IHTML	h2g	OnMouse(vgui::MouseCode, vgui::IHTML::MOUSE_STATE, int, int, bool)	auto	
-vgui::IHTML	h2g	OnChar(wchar_t, bool)	auto	
-vgui::IHTML	h2g	OnKeyDown(vgui::KeyCode, bool)	auto	
-vgui::IHTML	h2g	ScrollV(int)	auto	
-vgui::IHTML	h2g	ScrollH(int)	auto	
-vgui::IHTML	h2g	OnMouseWheeled(int, bool)	auto	
-vgui::IHTML	h2g	OnKeyUp(vgui::KeyCode, bool)	auto	
-vgui::IHTML	h2g	PostURL(const char *, const char *)	auto	
-vgui::IHTML	h2g	RunJavascript(const char *)	auto	
-vgui::IHTML	h2g	SetMousePosition(int, int, bool)	auto	
-vgui::IHTML	h2g	SetUserAgentInfo(const wchar_t *)	auto	
-vgui::IHTML	h2g	AddHeader(const char *, const char *)	auto	
-vgui::IHTML	h2g	SetFileDialogChoice(const char *)	auto	
-vgui::IHTML	h2g	HidePopup()	auto	
-vgui::IHTML	h2g	SetHTMLFocus()	auto	
-vgui::IHTML	h2g	KillHTMLFocus()	auto	
-vgui::IHTML	h2g	HorizontalScrollBarSize(int &, int &, int &, int &)	auto	
-vgui::IHTML	h2g	VerticalScrollBarSize(int &, int &, int &, int &)	auto	
-vgui::IHTML	h2g	HorizontalScroll()	auto	
-vgui::IHTML	h2g	VerticalScroll()	auto	
-vgui::IHTML	h2g	HorizontalScrollMax()	auto	
-vgui::IHTML	h2g	VerticalScrollMax()	auto	
-vgui::IHTML	h2g	IsHorizontalScrollBarVisible()	auto	
-vgui::IHTML	h2g	IsVeritcalScrollBarVisible()	auto	
-vgui::IHTML	h2g	SetHorizontalScroll(int)	auto	
-vgui::IHTML	h2g	SetVerticalScroll(int)	auto	
-vgui::IHTML	h2g	ViewSource()	auto	
-vgui::IHTML	h2g	Copy()	auto	
-vgui::IHTML	h2g	Paste()	auto	
-vgui::IHTML	h2g	IsIERender()	auto	
-vgui::IHTML	h2g	GetIDispatchPtr(void **)	annotated	
-vgui::IHTML	h2g	GetHTMLScroll(int &, int &)	auto	
 vgui::IHTMLEvents	h2g	Obsolete_OnStartURL(const char *, const char *, bool)	auto	
 vgui::IHTMLEvents	h2g	Obsolete_OnFinishURL(const char *)	auto	
 vgui::IHTMLEvents	h2g	Obsolete_OnProgressURL(long, long)	heuristic	
@@ -4898,17 +4031,6 @@ vgui::IImage	g2h	GetNumFrames()	auto
 vgui::IImage	g2h	SetFrame(int)	auto	
 vgui::IImage	g2h	GetID()	annotated	
 vgui::IImage	g2h	SetRotation(int)	auto	
-vgui::IImage	h2g	Paint()	auto	
-vgui::IImage	h2g	SetPos(int, int)	auto	
-vgui::IImage	h2g	GetContentSize(int &, int &)	auto	
-vgui::IImage	h2g	GetSize(int &, int &)	auto	
-vgui::IImage	h2g	SetSize(int, int)	auto	
-vgui::IImage	h2g	SetColor(Color)	auto	
-vgui::IImage	h2g	Evict()	auto	
-vgui::IImage	h2g	GetNumFrames()	auto	
-vgui::IImage	h2g	SetFrame(int)	auto	
-vgui::IImage	h2g	GetID()	annotated	
-vgui::IImage	h2g	SetRotation(int)	auto	
 vgui::IInput	g2h	~	dtor	guest destructor call is ignored
 vgui::IInput	g2h	SetMouseFocus(vgui::VPANEL)	annotated	
 vgui::IInput	g2h	SetMouseCapture(vgui::VPANEL)	annotated	
@@ -5147,17 +4269,6 @@ vgui::IScheme	g2h	GetBorderAtIndex(int)	auto
 vgui::IScheme	g2h	GetFontCount() const	auto	
 vgui::IScheme	g2h	GetFontAtIndex(int)	annotated	
 vgui::IScheme	g2h	GetColorData() const	annotated	
-vgui::IScheme	h2g	GetResourceString(const char *)	auto	
-vgui::IScheme	h2g	GetBorder(const char *)	auto	
-vgui::IScheme	h2g	GetFont(const char *, bool)	annotated	
-vgui::IScheme	h2g	GetFontName(const vgui::HFont &)	annotated	
-vgui::IScheme	h2g	GetColor(const char *, Color)	auto	
-vgui::IScheme	h2g	GetBorderCount() const	auto	
-vgui::IScheme	h2g	GetBorderAtIndex(int)	auto	
-vgui::IScheme	h2g	GetFontCount() const	auto	
-vgui::IScheme	h2g	GetFontAtIndex(int)	annotated	
-vgui::IScheme	h2g	GetColorData() const	annotated	
-vgui::IScheme	h2g	GetBorder2(const char *)	host-only	not in the guest version of this interface
 vgui::ISchemeManager	g2h	~	dtor	guest destructor call is ignored
 vgui::ISchemeManager	g2h	LoadSchemeFromFile(const char *, const char *)	annotated	
 vgui::ISchemeManager	g2h	ReloadSchemes()	auto	
