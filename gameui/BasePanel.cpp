@@ -358,7 +358,12 @@ public:
 
 	virtual void OnSetFocus()
 	{
-		if ( m_hMainMenuOverridePanel )
+		if ( m_hMainMenuOverridePanel && CommandLine()->FindParm( "-x86bridge" ) )
+		{
+			// A Windows-only mod's menu is a 32-bit object: relayout it through vgui.
+			ivgui()->PostMessage( m_hMainMenuOverridePanel, new KeyValues( "Invalidate" ), GetVPanel() );
+		}
+		else if ( m_hMainMenuOverridePanel )
 		{
 			Panel *pMainMenu = ipanel()->GetPanel( m_hMainMenuOverridePanel, "ClientDLL" );
 			if ( pMainMenu )
