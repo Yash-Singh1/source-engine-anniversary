@@ -44,9 +44,10 @@ void testSystem(const std::string &directory) {
 
     const auto tick = x86bp_proc(dll, "tick", 0);
     const auto first = call(tick, {}).u32;
-    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
     const auto second = call(tick, {}).u32;
-    require(second - first >= 40 && second - first < 5000, "GetTickCount advances with the host clock");
+    // The tick count moves in steps of about 16 ms, as on Windows, so a reading can be a step behind.
+    require(second - first >= 75 && second - first < 5000, "GetTickCount advances with the host clock");
 
     const std::string path = directory + "/fixture_dep.dll";
     const auto name = guestString("Z:" + path);
