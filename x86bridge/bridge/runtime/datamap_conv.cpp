@@ -85,7 +85,10 @@ x86b_gptr tableToGuest(const typedescription_t *fields, int count) {
         o.externalName = guestString(in.externalName);
         o.pSaveRestoreOps = in.pSaveRestoreOps ? xb::to_guest(in.pSaveRestoreOps, xbgen::IF_ISaveRestoreOps) : 0;
         o.td = mapToGuest(in.td);
-        o.fieldSizeInBytes = in.fieldSizeInBytes;
+        // edictFields packs FIELD_EDICT to the mod's 32-bit pointers, the size the mod's save
+        // code checks the field against (levellist_t::pentLandmark).
+        o.fieldSizeInBytes = in.fieldType == FIELD_EDICT ? int32_t(4 * (std::max)(int(in.fieldSize), 1))
+                                                         : in.fieldSizeInBytes;
         o.override_count = in.override_count;
         o.fieldTolerance = in.fieldTolerance;
         if (in.override_field) {
