@@ -11,11 +11,18 @@ _delay_probe:
     addl $4, %esp
     retl
 
-    # The loader replaces the delay IAT with its own thunk. If the linker
-    # helper runs, fail rather than accidentally masking a loader bug.
+    # The delay-load helper of the MSVC runtime, through the system's resolver:
+    # ResolveDelayLoadedAPI(__ImageBase, descriptor, NULL, NULL, IAT entry, 0).
     .globl ___delayLoadHelper2@8
 ___delayLoadHelper2@8:
-    ud2
+    pushl $0
+    pushl 12(%esp)
+    pushl $0
+    pushl $0
+    pushl 20(%esp)
+    pushl $___ImageBase
+    calll *__imp__ResolveDelayLoadedAPI@24
+    retl $8
 
     .globl _raise_probe
 _raise_probe:

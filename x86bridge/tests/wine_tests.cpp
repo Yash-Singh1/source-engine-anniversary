@@ -1,0 +1,151 @@
+// Wine in the guest window, through the PE layer: Win32 services, structured exception
+// handling, delay imports and forwarders, threads the guest creates, and virtual memory.
+#include "quiet_crashes.h"
+#include "x86bridge_pe.h"
+
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <initializer_list>
+#include <string>
+#include <thread>
+
+namespace {
+void require(bool ok, const char *what) {
+    if (ok) return;
+    fprintf(stderr, "%s (%s)\n", what, x86bp_error());
+    std::exit(1);
+}
+
+x86b_value call(x86b_gptr address, std::initializer_list<uint32_t> args, x86b_ret ret = X86B_RET_U32,
+                x86b_conv conv = X86B_CDECL) {
+    require(address != 0, "cannot find export");
+    const x86b_call_desc desc{conv, ret, 0, 0, 0, args.begin(), uint32_t(args.size())};
+    return x86b_call(address, &desc);
+}
+
+x86b_gptr guestString(const std::string &text) {
+    const auto string = x86bp_heap_alloc(text.size() + 1, 0);
+    require(string != 0, "guest heap allocation");
+    memcpy(x86b_host(string), text.c_str(), text.size() + 1);
+    return string;
+}
+
+void testSystem(const std::string &directory) {
+    const auto dll = x86bp_load((directory + "/system.dll").c_str());
+    require(dll != 0, "load system.dll");
+
+    const auto tick = x86bp_proc(dll, "tick", 0);
+    const auto first = call(tick, {}).u32;
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    const auto second = call(tick, {}).u32;
+    require(second - first >= 40 && second - first < 5000, "GetTickCount advances with the host clock");
+
+    const std::string path = directory + "/fixture_dep.dll";
+    const auto name = guestString("Z:" + path);
+    const auto buffer = x86bp_heap_alloc(64, 1);
+    require(call(x86bp_proc(dll, "read_file", 0), {name, buffer, 64}).u32 == 64, "CreateFileA and ReadFile");
+    require(memcmp(x86b_host(buffer), "MZ", 2) == 0, "file contents");
+    const auto missing = guestString("Z:" + directory + "/missing.bin");
+    require(int32_t(call(x86bp_proc(dll, "read_file", 0), {missing, buffer, 64}).u32) == -2,
+            "a missing file fails with ERROR_FILE_NOT_FOUND");
+    x86bp_heap_free(name);
+    x86bp_heap_free(missing);
+    x86bp_heap_free(buffer);
+
+    require(call(x86bp_proc(dll, "threads", 0), {10}).u32 == 2 * (10 + 11 + 12 + 13),
+            "CreateThread, WaitForMultipleObjects and thread exit codes");
+    require(int32_t(call(x86bp_proc(dll, "udp_loopback", 0), {}).u32) == 1, "WSAStartup and a UDP socket");
+    require(x86bp_free(dll), "unload system.dll");
+    puts("GetTickCount, files, guest threads and Winsock passed");
+}
+
+void testFixture(const std::string &directory) {
+    const auto image = x86bp_load((directory + "/fixture.dll").c_str());
+    require(image != 0, "load fixture");
+    require(!x86bp_module("fixture_dep.dll"), "delay dependency loaded prematurely");
+    require(call(x86bp_proc(image, "delay_probe", 0), {21}).u32 == 63, "delay import result");
+    const auto dependency = x86bp_module("fixture_dep.dll");
+    require(dependency != 0, "delay dependency was not loaded");
+    const auto address = x86bp_proc(dependency, "add42", 0);
+    require(address && address == x86bp_proc(dependency, nullptr, 7), "ordinal export");
+    require(address == x86bp_proc(image, "forward_name", 0), "export forwarder by name");
+    require(address == x86bp_proc(image, "forward_ordinal", 0), "export forwarder by ordinal");
+    require(call(x86bp_proc(image, "delay_probe", 0), {0}).u32 == 42, "cached delay import result");
+    require(call(x86bp_proc(image, "raise_probe", 0), {}).u32 == 0x23232323, "RaiseException continuation");
+    require(call(x86bp_proc(image, "fault_probe", 0), {}).u32 == 0x23232323, "fault continuation");
+    require(call(x86bp_proc(image, "unwind_probe", 0), {}).u32 == 6, "RtlUnwind handler and continuation");
+    char where[64];
+    require(x86bp_describe(address, where, sizeof(where)) && strncmp(where, "fixture_dep.dll+0x", 18) == 0,
+            "guest address symbolization");
+
+    const auto kernel = x86bp_module("kernel32.dll");
+    const auto win = [&](const char *name, std::initializer_list<uint32_t> args) {
+        return call(x86bp_proc(kernel, name, 0), args, X86B_RET_U32, X86B_STDCALL).u32;
+    };
+    const auto guestOutput = x86bp_heap_alloc(64, 1);
+    auto *output = static_cast<uint32_t *>(x86b_host(guestOutput));
+    const auto start = x86bp_proc(image, "thread_probe", 0);
+    const auto worker = win("CreateThread", {0, 0, start, 17, 4, guestOutput});
+    require(worker && output[0], "CreateThread did not create worker and thread ID");
+    require(win("WaitForSingleObjectEx", {worker, 0, 0}) == 258, "suspended worker ran early");
+    require(win("ResumeThread", {worker}) == 1, "ResumeThread did not resume worker");
+    require(win("WaitForSingleObjectEx", {worker, 10000, 0}) == 0, "worker did not signal");
+    require(win("GetExitCodeThread", {worker, guestOutput}) == 1 && output[0] == 18, "guest thread return value");
+    require(win("CloseHandle", {worker}) == 1, "close thread handle");
+
+    const auto region = win("VirtualAlloc", {0, 0x5000, 0x2000, 4});
+    require(region && region % 65536 == 0, "VirtualAlloc reservation alignment");
+    const auto part = region + 4096;
+    require(win("VirtualAlloc", {part, 4096, 0x1000, 4}) == part, "VirtualAlloc commit");
+    auto *data = static_cast<uint32_t *>(x86b_host(part));
+    require(*data == 0, "committed page must be zeroed");
+    *data = 0x1234;
+    require(win("VirtualProtect", {part, 4096, 2, guestOutput}) == 1 && output[0] == 4,
+            "VirtualProtect guest page and previous protection");
+    require(win("VirtualQuery", {part, guestOutput, 28}) == 28 && output[1] == region && output[4] == 0x1000 &&
+            output[5] == 2, "VirtualQuery committed page");
+    require(win("VirtualFree", {part, 4096, 0x4000}) == 1, "VirtualFree decommit");
+    require(win("VirtualAlloc", {part, 4096, 0x1000, 4}) == part && *data == 0,
+            "VirtualAlloc recommit must zero decommitted data");
+    require(win("VirtualFree", {region, 0, 0x8000}) == 1, "VirtualFree release");
+    x86bp_heap_free(guestOutput);
+
+    require(x86bp_free(image), "fixture unload failed");
+    require(!x86bp_module("fixture.dll"), "fixture unloaded");
+    puts("Delay imports, export forwarders, RaiseException, fault handling, RtlUnwind, Win32 threads and "
+         "virtual memory passed");
+}
+
+// The cost of a guest system call (QueryPerformanceCounter, looped in the guest).
+void benchmark(const std::string &directory) {
+    const auto dll = x86bp_load((directory + "/system.dll").c_str());
+    const auto loop = x86bp_proc(dll, "counter_loop", 0);
+    constexpr unsigned Iterations = 1'000'000;
+    require(call(loop, {1000}, X86B_RET_U64).u64 != 0, "QueryPerformanceCounter");
+    const auto start = std::chrono::steady_clock::now();
+    call(loop, {Iterations}, X86B_RET_U64);
+    const auto seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    printf("%u guest QueryPerformanceCounter system calls in %.6f s (%.1f ns/call)\n", Iterations, seconds,
+           seconds * 1e9 / Iterations);
+}
+} // namespace
+
+int main(int argc, char **argv) {
+    require(argc == 4, "expected the main image, the guest DLL directory and a mode");
+    x86bridge::quietCrashes();
+    require(x86b_init() == 0, "cannot initialize core");
+    x86bp_config config{};
+    config.main_image = argv[1];
+    config.bin_directory = argv[2];
+    require(x86bp_init(&config) == 0, "cannot start Wine");
+    const std::string directory = argv[2], mode = argv[3];
+    if (mode == "bench") {
+        benchmark(directory);
+        return 0;
+    }
+    testSystem(directory);
+    testFixture(directory);
+    return 0;
+}

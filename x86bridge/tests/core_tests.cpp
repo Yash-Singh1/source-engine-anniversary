@@ -1,4 +1,5 @@
 #include "x86bridge.h"
+#include "x86bwine.h"
 
 #include <array>
 #include <atomic>
@@ -37,7 +38,6 @@ enum Entry {
 std::array<x86b_gptr, EntryCount> entry;
 x86b_gptr fault_eip;
 x86b_gptr nested_stub;
-std::atomic<unsigned> attaches{}, detaches{};
 thread_local uint32_t thread_id;
 std::barrier thread_barrier(4);
 
@@ -48,8 +48,11 @@ std::barrier thread_barrier(4);
     } \
 } while (false)
 
+// Wine starts once per process, from the stub main image.
 void load_guest(const char *path) {
     CHECK(x86b_init() == 0);
+    char *wine_argv[]{const_cast<char *>(X86B_HOST_EXE)};
+    CHECK(x86bwine_start(1, wine_argv) == 0);
     std::ifstream file(path, std::ios::binary);
     std::string bytes{std::istreambuf_iterator<char>(file), {}};
     CHECK(bytes.size() > entry.size() * sizeof(x86b_gptr));
@@ -126,31 +129,12 @@ int handle_null(x86b_thread *, uint32_t code, const uint32_t *parameters, uint32
     return 1;
 }
 
-void thread_hook(x86b_thread *thread, int attach) {
-    CHECK(x86b_current_thread() == thread);
-    if (attach) {
-        auto teb = x86b_map(0, GuestPage, ReadWrite);
-        CHECK(teb != 0);
-        static_cast<uint32_t *>(x86b_host(teb))[5] = thread_id;
-        x86b_set_fs_base(thread, teb);
-        x86b_set_thread_user(thread, x86b_host(teb));
-        CHECK(call(entry[FsReload], X86B_RET_U32).u32 == thread_id);
-        ++attaches;
-    } else {
-        const auto *teb = static_cast<const uint32_t *>(x86b_thread_user(thread));
-        CHECK(call(entry[FsReload], X86B_RET_U32).u32 == teb[5]);
-        CHECK(x86b_unmap(x86b_guest(teb), GuestPage) == 0);
-        ++detaches;
-    }
-}
-
 uint32_t hold_threads(x86b_thread *, void *) {
     thread_barrier.arrive_and_wait();
     return 0;
 }
 
 void test_threads() {
-    x86b_set_thread_hook(thread_hook);
     const auto gate = x86b_make_host_stub(hold_threads, nullptr, "thread_barrier");
     CHECK(gate != 0);
     std::array<std::thread, 4> threads;
@@ -158,12 +142,15 @@ void test_threads() {
     for (size_t i = 0; i < threads.size(); ++i) {
         threads[i] = std::thread([&, i] {
             thread_id = static_cast<uint32_t>(i + 1);
+            // The first guest call makes the thread a Wine thread, with its own TEB and stack.
             auto *thread = x86b_current_thread();
             CHECK(thread != nullptr);
             x86b_gptr low, high;
-            CHECK(x86b_stack_bounds(thread, &low, &high) == 0 && high - low == 1024 * 1024);
+            CHECK(x86b_stack_bounds(thread, &low, &high) == 0 && high - low >= 256 * 1024);
             stacks[i] = low;
             tebs[i] = x86b_get_fs_base(thread);
+            static_cast<uint32_t *>(x86b_host(tebs[i]))[5] = thread_id; // ArbitraryUserPointer
+            CHECK(call(entry[FsReload], X86B_RET_U32).u32 == thread_id);
             constexpr unsigned Iterations = 128;
             for (unsigned j = 0; j < Iterations; ++j) {
                 auto value = call(entry[Thread], X86B_RET_U64, &gate, 1).u64;
@@ -180,30 +167,21 @@ void test_threads() {
             CHECK(stacks[i] != stacks[j] && tebs[i] != tebs[j]);
         }
     }
-    CHECK(attaches == 4 && detaches == 4);
-    x86b_set_thread_hook(nullptr);
-    std::puts("four concurrent host threads, independent stacks and FS, and re-entrant attach/detach passed");
+    std::puts("four concurrent host threads as Wine threads, with independent stacks and FS, passed");
 }
 
+// Memory is Wine's: allocations are 64 KiB aligned, 4 KiB pages. Code the guest runs is
+// invalidated on changes through the core and Wine alike.
 void test_memory() {
     CHECK(reinterpret_cast<uintptr_t>(x86b_base()) % (1ull << 32) == 0);
     CHECK(x86b_host(0) == nullptr && x86b_guest(x86b_base()) == 0);
-    CHECK(x86b_map(0x1000, GuestPage, ReadWrite) == 0);
-    const auto high_page = x86b_map(0xfffff000, GuestPage, ReadWrite);
-    CHECK(high_page == 0xfffff000 && x86b_guest(x86b_host(high_page)) == high_page);
-    CHECK(x86b_unmap(high_page, GuestPage) == 0);
-    const auto isolated = x86b_map(0x02001000, GuestPage, ReadWrite);
-    const auto adjacent = x86b_map(0x02002000, GuestPage, X86B_PROT_R);
-    CHECK(isolated == 0x02001000 && adjacent == isolated + GuestPage);
-    CHECK(x86b_map(isolated, GuestPage, ReadWrite) == 0);
-    CHECK(x86b_guest(x86b_host(adjacent)) == adjacent);
-    *static_cast<uint32_t *>(x86b_host(isolated)) = 11;
-    *static_cast<uint32_t *>(x86b_host(adjacent)) = 22; // Host page uses the union.
-    CHECK(x86b_unmap(isolated, GuestPage) == 0);
-    CHECK(x86b_map(isolated, GuestPage, ReadWrite) == isolated);
-    CHECK(*static_cast<uint32_t *>(x86b_host(isolated)) == 0);
-    CHECK(*static_cast<uint32_t *>(x86b_host(adjacent)) == 22);
-    CHECK(x86b_unmap(isolated, 2 * GuestPage) == 0);
+    const auto data = x86b_map(0, 2 * GuestPage, ReadWrite);
+    CHECK(data != 0 && data % 0x10000 == 0 && x86b_guest(x86b_host(data)) == data);
+    *static_cast<uint32_t *>(x86b_host(data)) = 11;
+    CHECK(x86b_unmap(data, 2 * GuestPage) == 0);
+    CHECK(x86b_map(data, GuestPage, ReadWrite) == data);
+    CHECK(*static_cast<uint32_t *>(x86b_host(data)) == 0);
+    CHECK(x86b_unmap(data, GuestPage) == 0);
 
     const auto code = x86b_map(0, GuestPage, ReadWrite | X86B_PROT_X);
     CHECK(code != 0);
@@ -220,30 +198,25 @@ void test_memory() {
     CHECK(x86b_map(code, GuestPage, ReadWrite) == code);
     CHECK(bytes[0] == 0);
     CHECK(x86b_unmap(code, GuestPage) == 0);
-    // Compile against an RX host page, then make it writable through a
-    // different guest page. The old translation must start checking bytes.
-    constexpr x86b_gptr split_code = 0x02000000;
-    constexpr x86b_gptr split_data = split_code + GuestPage;
-    CHECK(x86b_map(split_code, GuestPage, ReadWrite) == split_code);
+
+    // Code on a read-only page next to a writable one in the same host page: translated
+    // once, then revalidated while the page is writable again.
+    const auto split_code = x86b_map(0, 2 * GuestPage, ReadWrite);
+    const auto split_data = split_code + GuestPage;
+    CHECK(split_code != 0);
     auto *split_bytes = static_cast<uint8_t *>(x86b_host(split_code));
     std::memcpy(split_bytes, mov_ret, sizeof(mov_ret));
     CHECK(x86b_protect(split_code, GuestPage, ReadExec) == 0);
     CHECK(call(split_code, X86B_RET_U32).u32 == 1);
-
-    CHECK(x86b_map(split_data, GuestPage, ReadWrite) == split_data);
+    CHECK(x86b_protect(split_data, GuestPage, X86B_PROT_R) == 0);
     CHECK(call(split_code, X86B_RET_U32).u32 == 1);
+    CHECK(x86b_protect(split_code, GuestPage, ReadWrite | X86B_PROT_X) == 0);
     split_bytes[1] = 2;
     CHECK(call(split_code, X86B_RET_U32).u32 == 2);
-    CHECK(x86b_unmap(split_data, GuestPage) == 0);
+    CHECK(x86b_protect(split_code, GuestPage, ReadExec) == 0);
     CHECK(call(split_code, X86B_RET_U32).u32 == 2);
-
-    CHECK(x86b_map(split_data, GuestPage, X86B_PROT_R) == split_data);
-    CHECK(x86b_protect(split_data, GuestPage, ReadWrite) == 0);
-    CHECK(call(split_code, X86B_RET_U32).u32 == 2);
-    split_bytes[1] = 3;
-    CHECK(call(split_code, X86B_RET_U32).u32 == 3);
     CHECK(x86b_unmap(split_code, 2 * GuestPage) == 0);
-    std::puts("4 GiB window, 4 KiB allocation, host-page protection union, and SMC invalidation passed");
+    std::puts("Wine memory in the 4 GiB window and code invalidation passed");
 }
 
 void test_core() {
@@ -293,14 +266,14 @@ void test_core() {
     const auto continuation = x86b_make_host_stub(continue_stub, nullptr, "continue");
     CHECK(continuation != 0);
     CHECK(call(entry[StubResume], X86B_RET_U32, &continuation, 1).u32 == 77);
-    x86b_set_fault_hook(handle_null);
+    x86b_set_guest_fault_filter(handle_null);
     CHECK(call(entry[Fault], X86B_RET_U32).u32 == 99);
-    x86b_set_fault_hook(nullptr);
+    x86b_set_guest_fault_filter(nullptr);
     std::puts("guest fault hook, nested exception callback, and edited contexts passed");
 
     // pressure_func reads 24 words at a fixed address twice and returns their sum.
     constexpr x86b_gptr Data = 0x50000000;
-    CHECK(x86b_map(Data, GuestPage, ReadWrite) == Data);
+    CHECK(x86b_map(Data, 0x10000, ReadWrite) == Data);
     auto *words = static_cast<uint32_t *>(x86b_host(Data));
     uint32_t sum = 0;
     for (uint32_t i = 0; i < 24; ++i) {
@@ -311,13 +284,13 @@ void test_core() {
     // validated per instruction, which ends the JIT block after each one.
     constexpr x86b_gptr Code = 0x51000000;
     constexpr size_t HostPage = 0x4000;
-    CHECK(x86b_map(Code, HostPage, ReadWrite) == Code);
+    CHECK(x86b_map(Code, 0x10000, ReadWrite) == Code);
     CHECK(entry[RoundNearest] > entry[Pressure] && entry[RoundNearest] - entry[Pressure] < HostPage);
     std::memcpy(x86b_host(Code), x86b_host(entry[Pressure]), entry[RoundNearest] - entry[Pressure]);
     CHECK(x86b_protect(Code, HostPage, ReadExec) == 0);
     CHECK(call(Code, X86B_RET_U32).u32 == sum);
-    CHECK(x86b_unmap(Code, HostPage) == 0);
-    CHECK(x86b_unmap(Data, GuestPage) == 0);
+    CHECK(x86b_unmap(Code, 0x10000) == 0);
+    CHECK(x86b_unmap(Data, 0x10000) == 0);
     std::puts("register-pressure block with absolute and stack operands passed");
     test_memory();
     test_threads();
@@ -413,11 +386,6 @@ int main(int argc, char **argv) {
     load_guest(argv[1]);
     if (mode == "core") {
         test_core();
-        x86b_shutdown();
-        load_guest(argv[1]);
-        const uint32_t args[]{8, 2};
-        CHECK(call(entry[Cdecl], X86B_RET_U32, args, 2).u32 == 82);
-        std::puts("shutdown and reinitialization passed");
     } else if (mode == "bench") {
         benchmark();
     } else {
@@ -429,5 +397,4 @@ int main(int argc, char **argv) {
         call(entry[Fault], X86B_RET_U32);
         CHECK(false);
     }
-    x86b_shutdown();
 }

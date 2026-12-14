@@ -5,55 +5,38 @@
 extern "C" {
 #endif
 
-enum x86bp_binding { X86BP_MISSING, X86BP_STUBBED, X86BP_RESOLVED };
-
-// Configure once after x86b_init. Strings are copied. Paths are host paths.
+// Windows modules in the guest window, through Wine's own loader (wine/).
 typedef struct {
+    // The i386 image the process starts from (a host path) and the arguments after it,
+    // which make the guest's command line.
+    const char *main_image;
+    const char *const *arguments;
+    unsigned argument_count;
+    // Optional: where the guest looks for the DLLs it loads by name, after the
+    // directory of the module that loads them (a host path).
     const char *bin_directory;
-    const char *executable;
-    const char *command_line;
-    // Optional engine bindings. Return 0 to use the loader's own resolver.
-    x86b_gptr (*resolve)(const char *dll, const char *name, unsigned ordinal, void *user);
-    void *user;
-    void (*log)(const char *);
-    // Layout inspection only. Skip guest execution and leave missing IAT entries zero.
-    int inspect_only;
-    // Optional. Make a named engine module visible to LoadLibrary even when
-    // there is no guest PE on disk. Its exports are supplied by resolve.
-    int (*has_module)(const char *dll, void *user);
-    // Optional. Called when the guest ends the process (ExitProcess, or
-    // TerminateProcess on itself). It must not return. The default aborts.
-    void (*exit_process)(uint32_t code, void *user);
-    // Optional initial guest working directory (a host path). The default is
-    // the parent of bin_directory.
+    // Optional initial guest working directory (a host path). The default is the host's.
     const char *current_directory;
+    void (*log)(const char *);
 } x86bp_config;
 
+// Once, after x86b_init: starts Wine. Strings are copied.
 int x86bp_init(const x86bp_config *config);
-// Call after guest workers have exited, before x86b_shutdown.
-void x86bp_shutdown(void);
 x86b_gptr x86bp_load(const char *path);
 int x86bp_free(x86b_gptr module);
 // A NULL name and nonzero ordinal request an ordinal export.
 x86b_gptr x86bp_proc(x86b_gptr module, const char *name, unsigned ordinal);
 x86b_gptr x86bp_module(const char *name);
 const char *x86bp_error(void);
+// "module.dll+0x1234", or 0 if the address is in no module.
+int x86bp_describe(x86b_gptr address, char *out, size_t size);
 
-// The heap behind the guest's tier0 allocator (g_pMemAlloc, KeyValues memory)
-// when the built-in Source shims are in use. Engine code that grows or frees a
-// container the mod owns must use it.
+// The guest process heap, which the mod's allocator also uses: engine code that grows or
+// frees a container the mod owns uses it.
 x86b_gptr x86bp_heap_alloc(size_t size, int clear);
 x86b_gptr x86bp_heap_realloc(x86b_gptr pointer, size_t size);
 int       x86bp_heap_free(x86b_gptr pointer);
 size_t    x86bp_heap_size(x86b_gptr pointer);
-// The guest KeyValues symbol table behind the built-in KeyValuesSystem() shim:
-// the symbol of a key name (-1 if absent and !create), and a symbol's name.
-int       x86bp_keyvalues_symbol(const char *name, int create);
-x86b_gptr x86bp_keyvalues_name(int symbol);
-
-typedef void (*x86bp_import_visitor)(const char *dll, const char *name, unsigned ordinal,
-                                     enum x86bp_binding binding, x86b_gptr address, void *user);
-void x86bp_imports(x86b_gptr module, x86bp_import_visitor visit, void *user);
 
 #ifdef __cplusplus
 }
