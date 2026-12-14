@@ -389,8 +389,7 @@ const char *COM_GetModDirectory()
 // Mapbase's game_shader_dx9 registers the ConVar "mapbase_version_shaders" with the
 // Mapbase version as its default. MSVC builds that ConVar in a static constructor:
 //   push <help>; push <flags>; push <default>; push <name>; mov ecx, <cvar>; call
-// so the version is the string pushed just before the name. Mapbase 6.x had no such ConVar:
-// its library is known by Mapbase's $envmapparallax material parameter.
+// so the version is the string pushed just before the name.
 //-----------------------------------------------------------------------------
 struct NativeMapbaseShaderDLL_t
 {
@@ -490,6 +489,22 @@ static const char *FindPE32ConVarDefault( const CUtlBuffer &file, const char *pN
 // The native library that stands in for the mod shader library pBaseName (no extension)
 // in pPathID, or NULL when the library the engine would load is native or unknown.
 //-----------------------------------------------------------------------------
+// Mapbase 6.x had no such ConVar. Its library has the parallax cubemap parameter, which
+// community shader libraries share, so the mod's compiled VertexLitGeneric shader decides:
+// before Mapbase b0689150e5 it has the CUBEMAP_SPHERE_LEGACY combo, 188743680 combos in all.
+static bool IsMapbase6ShaderDLL( const CUtlBuffer &file )
+{
+	static const char s_Parallax[] = "$ENVMAPPARALLAX";
+	if ( !memmem( file.Base(), file.TellPut(), s_Parallax, sizeof( s_Parallax ) ) )
+		return false;
+	CUtlBuffer header;
+	if ( !g_pFullFileSystem->ReadFile( "shaders/fxc/sdk_vertexlit_and_unlit_generic_ps20b.vcs", "GAME", header, 8 ) ||
+		 header.TellPut() < 8 )
+		return false;
+	const int32 *pHeader = (const int32 *)header.Base();
+	return pHeader[0] == 6 && pHeader[1] == 188743680;
+}
+
 static const char *NativeShaderDLLForForeignMod( const char *pBaseName, const char *pPathID )
 {
 	const int nLen = g_pFullFileSystem->GetSearchPath( pPathID, false, NULL, 0 );
@@ -522,9 +537,7 @@ static const char *NativeShaderDLLForForeignMod( const char *pBaseName, const ch
 			const char *pVersion = FindPE32ConVarDefault( file, "mapbase_version_shaders" );
 			if ( !pVersion )
 			{
-				static const char s_Parallax[] = "$envmapparallax";
-				const char *pData = (const char *)file.Base();
-				if ( !memmem( pData, file.TellPut(), s_Parallax, sizeof( s_Parallax ) ) )
+				if ( !IsMapbase6ShaderDLL( file ) )
 					return NULL;
 				pVersion = "6";
 			}

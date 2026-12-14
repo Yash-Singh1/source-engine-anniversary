@@ -17,8 +17,9 @@ Native builds of Mapbase's `game_shader_dx9`, loaded in place of a Windows-only 
 (`4aeaaa46c7b304b260e044e1cfe6b3efe1ca93e8`) and `mapbase-v7.3`
 (`ab6dbb860db0e0d254baef375ff87b99d0080e5d`): the files of `game_shader_dx9_base.vpc` and
 `game_shader_dx9_mapbase.vpc`, every header, and the generated `fxctmp9/*.inc` and
-`vshtmp9/*.inc`. Mapbase 6.x libraries have no `mapbase_version_shaders` ConVar; they are
-known by Mapbase's `$envmapparallax` parameter. Their build takes VertexLitGeneric's pixel
+`vshtmp9/*.inc`. Mapbase 6.x libraries have no `mapbase_version_shaders` ConVar; one is
+known by its `$ENVMAPPARALLAX` parameter together with the mod's compiled
+`sdk_vertexlit_and_unlit_generic_ps20b.vcs` having the 6.x combo count. Their build takes VertexLitGeneric's pixel
 shader headers from before `b0689150e5` ($envmapfresnel), in `fxctmp9_mapbase6`, and leaves
 out SDK_Core, which 6.x did not have. The 7.3 build passes the editor blend flag in the fourth component of the
 parallax cubemap origin; the 7.0 build keeps it zero.
