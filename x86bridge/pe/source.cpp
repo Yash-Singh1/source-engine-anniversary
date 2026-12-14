@@ -22,7 +22,14 @@ std::recursive_mutex sourceLock;
 std::unordered_map<std::string, x86b_gptr> data;
 std::unordered_map<x86b_gptr, std::shared_ptr<std::recursive_mutex>> mutexes;
 std::unordered_map<x86b_gptr, std::shared_ptr<std::shared_mutex>> rwlocks;
-std::unordered_map<x86b_gptr, uint32_t> workers;
+// A CThread's Win32 thread handle; a CWorkerThread also has its call channel (manual-reset
+// events, as tier0 makes them) and the call's parameter, functor and reply.
+struct ThreadState {
+    uint32_t handle = 0, send = 0, complete = 0, param = 0, functor = 0;
+    int32_t reply = 0;
+    x86b_gptr callHandle = 0;
+};
+std::unordered_map<x86b_gptr, ThreadState> workers;
 struct UniformStream {
     static constexpr uint32_t Modulus = 2147483647;
     std::array<uint32_t, 32> shuffle{};
@@ -600,38 +607,119 @@ uint32_t threadClass(x86b_thread *t, const Api &api) {
     const auto address = self(t);
     const std::string_view name(api.name);
     if (name.starts_with("??0")) {
-            std::lock_guard lock(sourceLock);
-        auto &slots = name.find("CWorkerThread") != name.npos ? workerTable : threadTable;
+        const bool worker = name.find("CWorkerThread") != name.npos;
+        ThreadState state;
+        if (worker) {
+            state.send = kernel32("CreateEventA", {0, 1, 0, 0});
+            state.complete = kernel32("CreateEventA", {0, 1, 0, 0});
+        }
+        std::lock_guard lock(sourceLock);
+        auto &slots = worker ? workerTable : threadTable;
         if (!slots) slots = table(threadMethods, std::size(threadMethods));
         at<uint32_t>(address, 0) = slots;
-        workers[address] = 0;
+        workers[address] = state;
         return address;
     }
     if (name.starts_with("?Init")) return 1;
     if (name.starts_with("?OnExit") || name.starts_with("?SetName")) return 0;
-    std::lock_guard lock(sourceLock);
-    auto entry = workers.find(address);
-    if (entry == workers.end()) return 0;
-    auto &handle = entry->second;
+    ThreadState state;
+    {
+        std::lock_guard lock(sourceLock);
+        auto entry = workers.find(address);
+        if (entry == workers.end()) return 0;
+        state = entry->second;
+        if (name.starts_with("??1")) workers.erase(entry);
+    }
+    const auto alive = [&] { return state.handle && kernel32("WaitForSingleObject", {state.handle, 0}) == 258; };
+    const auto update = [&](auto &&change) {
+        std::lock_guard lock(sourceLock);
+        if (auto entry = workers.find(address); entry != workers.end()) change(entry->second);
+    };
+    const auto current = [&] {
+        std::lock_guard lock(sourceLock);
+        const auto entry = workers.find(address);
+        return entry == workers.end() ? ThreadState{} : entry->second;
+    };
     if (name.starts_with("??1")) {
-        if (handle) kernel32("CloseHandle", {handle});
-        workers.erase(entry);
+        for (const auto handle : {state.handle, state.send, state.complete})
+            if (handle) kernel32("CloseHandle", {handle});
+        if (state.callHandle) heapFree(state.callHandle);
     } else if (name.starts_with("?GetThreadProc")) {
+        std::lock_guard lock(sourceLock);
         if (!workerEntry) workerEntry = x86b_make_host_stub(methodStub, const_cast<Method *>(&workerProc), workerProc.name);
         return workerEntry;
     } else if (name.starts_with("?GetThreadHandle")) {
-        return handle;
+        return state.handle;
     } else if (name.starts_with("?IsAlive") || name.starts_with("?IsThreadRunning")) {
-        return handle && kernel32("WaitForSingleObject", {handle, 0}) == 258;
+        return alive();
     } else if (name.starts_with("?Start")) {
-        if (handle && kernel32("WaitForSingleObject", {handle, 0}) == 258) return 0;
+        if (alive()) return 0;
         const auto vtable = at<x86b_gptr>(address, 0);
         if (!call(at<x86b_gptr>(vtable, 8), X86B_THISCALL, X86B_RET_U32, {}, address).u32) return 0;
         const auto proc = call(at<x86b_gptr>(vtable, 20), X86B_THISCALL, X86B_RET_U32, {}, address).u32;
         if (!proc) return 0;
-        if (handle) kernel32("CloseHandle", {handle});
-        handle = kernel32("CreateThread", {0, 0, proc, address, 0, 0});
+        const auto handle = kernel32("CreateThread", {0, 0, proc, address, 0, 0});
+        if (state.handle) kernel32("CloseHandle", {state.handle});
+        update([&](ThreadState &s) { s.handle = handle; });
         return handle != 0;
+    } else if (name.starts_with("?Terminate")) {
+        return alive() && kernel32("TerminateThread", {state.handle, arg(t, 0)});
+    } else if (!state.send) {
+        return 0;
+    } else if (name.starts_with("?CallWorker") || name.starts_with("?CallMaster") || name.starts_with("?WaitForReply")) {
+        constexpr uint32_t Infinite = UINT32_MAX, Timeout = 258;
+        constexpr int32_t Fail = -1, TimedOut = -2, Gone = -3;
+        const bool calling = !name.starts_with("?WaitForReply");
+        const auto timeout = arg(t, calling ? 1 : 0);
+        if (calling) {
+            if (!alive()) return uint32_t(Fail);
+            const auto functor = name.starts_with("?CallWorker") ? arg(t, 3) : 0;
+            update([&](ThreadState &s) { s.param = arg(t, 0); s.functor = functor; });
+            kernel32("ResetEvent", {state.complete});
+            kernel32("SetEvent", {state.send});
+        }
+        // Wait for the reply or the worker's end, as tier0's WaitForReply does: an infinite
+        // wait gives up after 30 s.
+        const auto handles = heapAlloc(8);
+        if (!handles) return uint32_t(Fail);
+        at<uint32_t>(handles, 0) = state.handle;
+        at<uint32_t>(handles, 4) = state.complete;
+        const auto result = state.handle
+            ? kernel32("WaitForMultipleObjects", {2, handles, 0, timeout == Infinite ? 30000 : timeout})
+            : 1;
+        heapFree(handles);
+        if (result == 1) return uint32_t(current().reply);
+        if (result != Timeout) kernel32("ResetEvent", {state.send});
+        const auto reply = result == Timeout || result == 0 ? TimedOut : Gone;
+        update([&](ThreadState &s) { s.reply = reply; });
+        return uint32_t(reply);
+    } else if (name.starts_with("?WaitForCall")) {
+        const bool timed = api.words == 2;
+        const auto signalled = kernel32("WaitForSingleObject", {state.send, timed ? arg(t, 0) : UINT32_MAX}) == 0;
+        if (const auto result = arg(t, timed ? 1 : 0)) at<uint32_t>(result, 0) = current().param;
+        return signalled;
+    } else if (name.starts_with("?PeekCall")) {
+        if (kernel32("WaitForSingleObject", {state.send, 0}) != 0) return 0;
+        const auto call = current();
+        if (arg(t, 0)) at<uint32_t>(arg(t, 0), 0) = call.param;
+        if (arg(t, 1)) at<uint32_t>(arg(t, 1), 0) = call.functor;
+        return 1;
+    } else if (name.starts_with("?GetCallParam")) {
+        const auto call = current();
+        if (arg(t, 0)) at<uint32_t>(arg(t, 0), 0) = call.functor;
+        return call.param;
+    } else if (name.starts_with("?Reply")) {
+        update([&](ThreadState &s) { s.param = 0; s.reply = int32_t(arg(t, 0)); });
+        kernel32("ResetEvent", {state.send});
+        kernel32("SetEvent", {state.complete});
+    } else if (name.starts_with("?GetCallHandle")) {
+        // A CThreadEvent (handle, then whether it owns it) naming the call event.
+        if (state.callHandle) return state.callHandle;
+        const auto event = heapAlloc(8, true);
+        if (!event) return 0;
+        at<uint32_t>(event, 0) = state.send;
+        update([&](ThreadState &s) { s.callHandle = event; });
+        return event;
     }
     return 0;
 }
@@ -827,8 +915,11 @@ constexpr Api tier[] = {
     {"??1CThreadLocalBase@@QAE@XZ", 0, 0, X86B_THISCALL, threadLocal, 0, 0},
     {"??1CThreadMutex@@QAE@XZ", 0, 0, X86B_THISCALL, threadLock, 0, 0},
     {"??1CThreadSyncObject@@QAE@XZ", 0, 0, X86B_THISCALL, threadEvent, 0, 0},
+    {"??1CWorkerThread@@UAE@XZ", 0, 0, X86B_THISCALL, threadClass, 0, 0},
+    {"?BoostPriority@CWorkerThread@@QAEHXZ", 0, 0, X86B_THISCALL, threadClass, 0, 0},
     {"?BudgetGroupNameToBudgetGroupID@CVProfile@@QAEHPBD@Z", 0, 1, X86B_THISCALL, profileApi, 0, 0},
-    {"?CallWorker@CWorkerThread@@QAEHII_NPAVCFunctor@@@Z", 0, 4, X86B_THISCALL, nullptr, Invalid, 0},
+    {"?CallMaster@CWorkerThread@@QAEHII@Z", 0, 2, X86B_THISCALL, threadClass, 0, 0},
+    {"?CallWorker@CWorkerThread@@QAEHII_NPAVCFunctor@@@Z", 0, 4, X86B_THISCALL, threadClass, 0, 0},
     {"?ConColorMsg@@YAXABVColor@@PBDZZ", 0, 3, X86B_CDECL, logApi, 0, 0},
     {"?ConMsg@@YAXPBDZZ", 0, 2, X86B_CDECL, logApi, 0, 0},
     {"?DevMsg@@YAXPBDZZ", 0, 2, X86B_CDECL, logApi, 0, 0},
@@ -838,6 +929,8 @@ constexpr Api tier[] = {
     {"?ExitScope@CVProfile@@QAEXXZ", 0, 0, X86B_THISCALL, profileApi, 0, 0},
     {"?FindOrCreateCounter@CVProfile@@QAEPAHPBDW4CounterGroup_t@@@Z", 0, 2, X86B_THISCALL, profileApi, 0, 0},
     {"?Get@CThreadLocalBase@@QBEPAXXZ", 0, 0, X86B_THISCALL, threadLocal, 0, 0},
+    {"?GetCallHandle@CWorkerThread@@QAEAAVCThreadEvent@@XZ", 0, 0, X86B_THISCALL, threadClass, 0, 0},
+    {"?GetCallParam@CWorkerThread@@QBEIPAPAVCFunctor@@@Z", 0, 1, X86B_THISCALL, threadClass, 0, 0},
     {"?GetThreadHandle@CThread@@QAEPAXXZ", 0, 0, X86B_THISCALL, threadClass, 0, 0},
     {"?GetThreadProc@CThread@@MAEP6GIPAX@ZXZ", 0, 0, X86B_THISCALL, threadClass, 0, 0},
     {"?Init@CThread@@MAE_NXZ", 0, 0, X86B_THISCALL, threadClass, 0, 0},
@@ -851,7 +944,8 @@ constexpr Api tier[] = {
     {"?OnExit@CThread@@MAEXXZ", 0, 0, X86B_THISCALL, threadClass, 0, 0},
     {"?OutputReport@CVProfile@@QAEXHPBDH@Z", 0, 3, X86B_THISCALL, profileApi, 0, 0},
     {"?Pause@CVProfile@@QAEXXZ", 0, 0, X86B_THISCALL, profileApi, 0, 0},
-    {"?Reply@CWorkerThread@@QAEXI@Z", 0, 1, X86B_THISCALL, nullptr, 0, 0},
+    {"?PeekCall@CWorkerThread@@QAE_NPAIPAPAVCFunctor@@@Z", 0, 2, X86B_THISCALL, threadClass, 0, 0},
+    {"?Reply@CWorkerThread@@QAEXI@Z", 0, 1, X86B_THISCALL, threadClass, 0, 0},
     {"?Reset@CVProfNode@@QAEXXZ", 0, 0, X86B_THISCALL, profileApi, 0, 0},
     {"?Resume@CVProfNode@@QAEXXZ", 0, 0, X86B_THISCALL, profileApi, 0, 0},
     {"?Set@CThreadEvent@@QAE_NXZ", 0, 0, X86B_THISCALL, threadEvent, 0, 0},
@@ -860,12 +954,14 @@ constexpr Api tier[] = {
     {"?Sleep@CThread@@SAXI@Z", 0, 1, X86B_CDECL, platformApi, 0, 0},
     {"?Start@CThread@@UAE_NI@Z", 0, 1, X86B_THISCALL, threadClass, 0, 0},
     {"?Stop@CThread@@QAEXH@Z", 0, 1, X86B_THISCALL, nullptr, 0, 0},
-    {"?Terminate@CThread@@QAE_NH@Z", 0, 1, X86B_THISCALL, nullptr, 0, 0},
+    {"?Terminate@CThread@@QAE_NH@Z", 0, 1, X86B_THISCALL, threadClass, 0, 0},
     {"?Unlock@CThreadMutex@@QAEXXZ", 0, 0, X86B_THISCALL, threadLock, 0, 0},
     {"?UnlockRead@CThreadSpinRWLock@@QAEXXZ", 0, 0, X86B_THISCALL, threadLock, 0, 0},
     {"?UnlockWrite@CThreadSpinRWLock@@QAEXXZ", 0, 0, X86B_THISCALL, threadLock, 0, 0},
     {"?Wait@CThreadEvent@@QAE_NI@Z", 0, 1, X86B_THISCALL, threadEvent, 0, 0},
-    {"?WaitForCall@CWorkerThread@@QAE_NPAI@Z", 0, 1, X86B_THISCALL, nullptr, 0, 0},
+    {"?WaitForCall@CWorkerThread@@QAE_NIPAI@Z", 0, 2, X86B_THISCALL, threadClass, 0, 0},
+    {"?WaitForCall@CWorkerThread@@QAE_NPAI@Z", 0, 1, X86B_THISCALL, threadClass, 0, 0},
+    {"?WaitForReply@CWorkerThread@@QAEHI@Z", 0, 1, X86B_THISCALL, threadClass, 0, 0},
     {"COM_TimestampedLog", 0, 1, X86B_CDECL, logApi, 0, 0},
     {"CallAssertFailedNotifyFunc", 0, 3, X86B_CDECL, logApi, 0, 0},
     {"CommandLine_Tier0", 0, 0, X86B_CDECL, platformApi, 0, 0},

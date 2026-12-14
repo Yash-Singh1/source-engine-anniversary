@@ -3,6 +3,7 @@
 #include <ws2tcpip.h>
 #include <windows.h>
 #include <mmsystem.h>
+#include <string.h>
 
 __declspec(dllexport) DWORD tick(void)
 {
@@ -121,7 +122,6 @@ __declspec(dllexport) int window_station(char *buffer, DWORD size)
     return 1;
 }
 
-/* A TrueType face through FreeType: the face's height in pixels, or a negative step. */
 __declspec(dllexport) int message_box(void)
 {
     /* "Grüße" */
@@ -130,6 +130,58 @@ __declspec(dllexport) int message_box(void)
            + MessageBoxW(NULL, text, NULL, MB_OK);
 }
 
+/* tier0's CWorkerThread as SDK 2013 mods subclass it (CAchievementSaveThread): the worker
+   doubles each call's parameter until a call of 0, which it answers with 1. Returns the sum of
+   the replies, or a negative step. */
+typedef struct { void **vtable; char state[252]; } worker_thread;
+typedef void *(__thiscall *worker_fn)(worker_thread *);
+typedef int (__thiscall *call_fn)(worker_thread *, unsigned, unsigned, int, void *);
+typedef int (__thiscall *wait_fn)(worker_thread *, unsigned *);
+typedef void (__thiscall *reply_fn)(worker_thread *, unsigned);
+typedef int (__thiscall *start_fn)(worker_thread *, unsigned);
+typedef int (__thiscall *peek_fn)(worker_thread *, unsigned *, void **);
+static wait_fn wait_for_call;
+static reply_fn reply;
+
+static unsigned __thiscall worker_run(worker_thread *self)
+{
+    unsigned call;
+    while (wait_for_call(self, &call)) {
+        reply(self, call ? call * 2 : 1);
+        if (!call) break;
+    }
+    return 0;
+}
+
+__declspec(dllexport) int worker_channel(void)
+{
+    HMODULE tier0 = GetModuleHandleA("tier0.dll");
+    worker_fn create = (worker_fn)GetProcAddress(tier0, "??0CWorkerThread@@QAE@XZ");
+    worker_fn destroy = (worker_fn)GetProcAddress(tier0, "??1CWorkerThread@@UAE@XZ");
+    start_fn start = (start_fn)GetProcAddress(tier0, "?Start@CThread@@UAE_NI@Z");
+    call_fn call_worker = (call_fn)GetProcAddress(tier0, "?CallWorker@CWorkerThread@@QAEHII_NPAVCFunctor@@@Z");
+    peek_fn peek = (peek_fn)GetProcAddress(tier0, "?PeekCall@CWorkerThread@@QAE_NPAIPAPAVCFunctor@@@Z");
+    static void *vtable[8];
+    static worker_thread worker;
+    int total;
+    wait_for_call = (wait_fn)GetProcAddress(tier0, "?WaitForCall@CWorkerThread@@QAE_NPAI@Z");
+    reply = (reply_fn)GetProcAddress(tier0, "?Reply@CWorkerThread@@QAEXI@Z");
+    if (!create || !destroy || !start || !call_worker || !peek || !wait_for_call || !reply) return -1;
+    create(&worker);
+    memcpy(vtable, worker.vtable, sizeof(vtable));
+    vtable[3] = (void *)worker_run;
+    worker.vtable = vtable;
+    if (peek(&worker, NULL, NULL)) return -2;
+    if (call_worker(&worker, 21, INFINITE, 1, NULL) != -1) return -3; /* not started: WTCR_FAIL */
+    if (!start(&worker, 0)) return -4;
+    total = call_worker(&worker, 21, INFINITE, 1, NULL);
+    total += call_worker(&worker, 100, INFINITE, 1, NULL);
+    total += call_worker(&worker, 0, INFINITE, 1, NULL);
+    destroy(&worker);
+    return total;
+}
+
+/* A TrueType face through FreeType: the face's height in pixels, or a negative step. */
 __declspec(dllexport) int font_height(void)
 {
     HDC dc = CreateCompatibleDC(NULL);

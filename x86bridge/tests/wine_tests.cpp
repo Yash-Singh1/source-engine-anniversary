@@ -84,13 +84,15 @@ void testSystem(const std::string &directory) {
             "the service window station: a desktop window and no engine window");
     x86bp_heap_free(text);
     require(call(x86bp_proc(dll, "message_box", 0), {}).u32 == 7 * 100 + 1, "MessageBox returns the host's answer");
+    require(int32_t(call(x86bp_proc(dll, "worker_channel", 0), {}).u32) == 42 + 200 + 1,
+            "tier0 CWorkerThread calls and replies");
     require(boxes == "Mod|Engine error|276;Error|Gr\u00fc\u00dfe|0;", ("MessageBox reaches the host: " + boxes).c_str());
     require(int32_t(call(x86bp_proc(dll, "font_height", 0), {}).u32) >= 18, "a TrueType font through FreeType");
     require(call(x86bp_proc(dll, "wave_devices", 0), {}).u32 > 0, "wave output devices through MMDevAPI");
     require(x86bp_free(dll), "unload system.dll");
     // user32's start-up runs win32u's (GDI and fonts) through the WoW64 thunks.
     require(x86bp_load("user32.dll") != 0, "load user32.dll");
-    puts("GetTickCount, files, guest threads, Winsock, user32, MessageBox, GDI fonts and winmm passed");
+    puts("GetTickCount, files, guest threads, Winsock, user32, MessageBox, CWorkerThread, GDI fonts and winmm passed");
 }
 
 void testFixture(const std::string &directory) {
