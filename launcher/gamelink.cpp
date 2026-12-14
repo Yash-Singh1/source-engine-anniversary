@@ -79,15 +79,26 @@ static bool IsFile( const char *pDir, const char *pName )
 	return stat( szPath, &info ) == 0 && S_ISREG( info.st_mode );
 }
 
+// tier1/interface.cpp: false for a Mach-O built only for other architectures.
+bool Sys_IsLoadableModule( const char *pPath );
+
+// A library this process can load: an old mod's i386 client.dylib doesn't count.
+static bool IsNativeLibrary( const char *pDir, const char *pName )
+{
+	char szPath[PATH_MAX];
+	V_snprintf( szPath, sizeof( szPath ), "%s/%s", pDir, pName );
+	return IsFile( pDir, pName ) && Sys_IsLoadableModule( szPath );
+}
+
 void MarkWindowsOnlyGame()
 {
 	char szModDir[PATH_MAX];
 	if ( CommandLine()->FindParm( "-x86bridge" ) || !GetModDir( szModDir ) )
 		return;
-	if ( IsFile( szModDir, "bin/client.dll" ) && !IsFile( szModDir, "bin/client" DLL_EXT_STRING ) &&
-		 !IsFile( szModDir, "bin/libclient" DLL_EXT_STRING ) )
+	if ( IsFile( szModDir, "bin/client.dll" ) && !IsNativeLibrary( szModDir, "bin/client" DLL_EXT_STRING ) &&
+		 !IsNativeLibrary( szModDir, "bin/libclient" DLL_EXT_STRING ) )
 	{
-		fprintf( stderr, "%s ships only Windows game libraries: running them through x86bridge\n", szModDir );
+		fprintf( stderr, "%s has no game libraries for this Mac, only Windows ones: running them through x86bridge\n", szModDir );
 		CommandLine()->AppendParm( "-x86bridge", NULL );
 	}
 }

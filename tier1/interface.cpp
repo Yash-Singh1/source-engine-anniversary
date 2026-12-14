@@ -39,6 +39,11 @@
 #ifdef POSIX
 #include <sys/stat.h>
 #endif
+#ifdef OSX
+#include <libkern/OSByteOrder.h>
+#include <mach-o/fat.h>
+#include <mach-o/loader.h>
+#endif
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -309,6 +314,48 @@ bool foundLibraryWithPrefix( char *pModuleAbsolutePath, size_t AbsolutePathSize,
 
 #endif
 
+// Whether this process can load the library at pPath: false for a Mach-O built only for other
+// architectures (an old mod's i386 client.dylib on Apple silicon), true otherwise.
+bool Sys_IsLoadableModule( const char *pPath )
+{
+#ifdef OSX
+	FILE *fp = fopen( pPath, "rb" );
+	if ( !fp )
+		return false;
+	uint32 header[2];
+	bool bLoadable = true;
+	if ( fread( header, sizeof( header ), 1, fp ) == 1 )
+	{
+#if defined( __aarch64__ )
+		const cpu_type_t cpu = CPU_TYPE_ARM64;
+#else
+		const cpu_type_t cpu = CPU_TYPE_X86_64;
+#endif
+		if ( header[0] == MH_MAGIC || header[0] == MH_MAGIC_64 )
+		{
+			bLoadable = (cpu_type_t)header[1] == cpu;
+		}
+		else if ( header[0] == FAT_CIGAM || header[0] == FAT_CIGAM_64 )
+		{
+			// A universal binary: big-endian slice headers after the count.
+			bLoadable = false;
+			const bool b64 = header[0] == FAT_CIGAM_64;
+			for ( uint32 i = 0, n = OSSwapBigToHostInt32( header[1] ); i < n && !bLoadable; ++i )
+			{
+				uint32 slice[8];
+				if ( fread( slice, b64 ? sizeof( fat_arch_64 ) : sizeof( fat_arch ), 1, fp ) != 1 )
+					break;
+				bLoadable = (cpu_type_t)OSSwapBigToHostInt32( slice[0] ) == cpu;
+			}
+		}
+	}
+	fclose( fp );
+	return bLoadable;
+#else
+	return true;
+#endif
+}
+
 #if defined( OSX ) && defined( __aarch64__ )
 //-----------------------------------------------------------------------------
 // A game that ships only 32-bit Windows game libraries (-x86bridge, set by the
@@ -438,7 +485,7 @@ CSysModule *Sys_LoadModule( const char *pModuleName, Sys_Flags flags /* = SYS_NO
 		V_SetExtension( szModuleName, DLL_EXT_STRING, sizeof(szModuleName) );
 
 		struct stat statBuf;
-		bool bFound = stat(szModuleName, &statBuf) == 0;
+		bool bFound = stat(szModuleName, &statBuf) == 0 && Sys_IsLoadableModule( szModuleName );
 
 		if( !bFound )
 		{
