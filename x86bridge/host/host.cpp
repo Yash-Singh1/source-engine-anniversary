@@ -206,8 +206,13 @@ bool start(const fs::path &dll) {
     }
     GuestWindow_SetArena(arena);
     started = true;
-    // As ExitProcess would: the guest's own threads end before its DLLs' process detach.
-    atexit([] { x86bp_shutdown(); });
+    // As ExitProcess would: the guest's own threads end before its DLLs' process detach. The
+    // mods' calls are over by then and the adapters' state may be destroyed already, so the
+    // guest runs without their transition hook.
+    atexit([] {
+        x86b_set_transition_hook(nullptr);
+        x86bp_shutdown();
+    });
     logf("guest window at %p, bridge arena 0x%08x-0x%08zx", static_cast<void *>(x86b_base()), arena,
          arena + GuestWindow_ArenaSize());
     attachAdapters();

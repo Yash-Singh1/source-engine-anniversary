@@ -256,12 +256,9 @@ extern "C" {
 
 void x86bp_shutdown(void) {
     if (!api.heap) return;
+    // Not through logHook: at process exit the engine's console may be gone.
     const int threads = x86bwine_shutdown();
-    if (logHook && threads >= 0) {
-        char line[128];
-        snprintf(line, sizeof(line), "x86bridge: guest process detach done (%d guest threads ended first)", threads);
-        logHook(line);
-    }
+    if (threads >= 0) fprintf(stderr, "x86bridge: guest process detach done (%d guest threads ended first)\n", threads);
 }
 
 int x86bp_init(const x86bp_config *config) {
