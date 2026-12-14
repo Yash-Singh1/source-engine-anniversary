@@ -9,13 +9,13 @@ compare host pointers against the window's limit.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
- dlls/wow64/syscall.c       | 79 ++++++++++++++++++++++++++++++++++++--
- dlls/wow64/virtual.c       | 14 +++----
+ dlls/wow64/syscall.c       | 93 ++++++++++++++++++++++++++++++++++++--
+ dlls/wow64/virtual.c       | 14 +++---
  dlls/wow64/wow64_private.h |  6 +++
- 3 files changed, 88 insertions(+), 11 deletions(-)
+ 3 files changed, 102 insertions(+), 11 deletions(-)
 
 diff --git a/dlls/wow64/syscall.c b/dlls/wow64/syscall.c
-index 4a1b8416..ec4da5b1 100644
+index 4a1b8416..cf8c7acc 100644
 --- a/dlls/wow64/syscall.c
 +++ b/dlls/wow64/syscall.c
 @@ -20,6 +20,9 @@
@@ -129,7 +129,7 @@ index 4a1b8416..ec4da5b1 100644
      GET_PTR( BTCpuGetBopCode );
      GET_PTR( BTCpuGetContext );
      GET_PTR( BTCpuIsProcessorFeaturePresent );
-@@ -1040,12 +1084,18 @@ static DWORD WINAPI process_init( RTL_RUN_ONCE *once, void *param, void **contex
+@@ -1040,12 +1084,32 @@ static DWORD WINAPI process_init( RTL_RUN_ONCE *once, void *param, void **contex
      GET_PTR( BTCpuThreadTerm );
      GET_PTR( __wine_get_unix_opcode );
  
@@ -138,6 +138,20 @@ index 4a1b8416..ec4da5b1 100644
 +#endif
      GET_PTR( sdwhwin32 );
      syscall_tables[1] = *psdwhwin32;
++#ifdef WINE_UNIX_LIB
++    {
++        /* win32u.so's start-up, which win32u.dll runs in a 64-bit process */
++        void *win32u = dlsym( RTLD_DEFAULT, "NtUserInitializeClientPfnArrays" ), *handle;
++        NTSTATUS (*init)(void);
++        Dl_info info;
++
++        if (win32u && dladdr( win32u, &info ) && (handle = dlopen( info.dli_fname, RTLD_NOW | RTLD_NOLOAD )))
++        {
++            if ((init = dlsym( handle, "__wine_unix_lib_init" ))) init();
++            dlclose( handle );
++        }
++    }
++#endif
  
      pBTCpuProcessInit();
  
@@ -148,7 +162,7 @@ index 4a1b8416..ec4da5b1 100644
      module = (HMODULE)(ULONG_PTR)pLdrSystemDllInitBlock->ntdll_handle;
      init_image_mapping( module );
      GET_PTR( KiRaiseUserExceptionDispatcher );
-@@ -1144,7 +1194,12 @@ static void free_temp_data(void)
+@@ -1144,7 +1208,12 @@ static void free_temp_data(void)
  /**********************************************************************
   *           wow64_syscall
   */
@@ -162,7 +176,7 @@ index 4a1b8416..ec4da5b1 100644
  NTSTATUS wow64_syscall( UINT *args, ULONG_PTR thunk );
  __ASM_GLOBAL_FUNC( wow64_syscall,
                     "stp x29, x30, [sp, #-16]!\n\t"
-@@ -1227,7 +1282,13 @@ NTSTATUS WINAPI Wow64SystemServiceEx( UINT num, UINT *args )
+@@ -1227,7 +1296,13 @@ NTSTATUS WINAPI Wow64SystemServiceEx( UINT num, UINT *args )
  /**********************************************************************
   *           cpu_simulate
   */
@@ -177,7 +191,7 @@ index 4a1b8416..ec4da5b1 100644
  extern void DECLSPEC_NORETURN cpu_simulate(void);
  __ASM_GLOBAL_FUNC( cpu_simulate,
                     "stp x29, x30, [sp, #-16]!\n\t"
-@@ -1447,10 +1508,15 @@ NTSTATUS WINAPI Wow64KiUserCallbackDispatcher( ULONG id, void *args, ULONG len,
+@@ -1447,10 +1522,15 @@ NTSTATUS WINAPI Wow64KiUserCallbackDispatcher( ULONG id, void *args, ULONG len,
              ctx.Eip = pLdrSystemDllInitBlock->pKiUserCallbackDispatcher;
              pBTCpuSetContext( GetCurrentThread(), GetCurrentProcess(), NULL, &ctx );
  
@@ -193,7 +207,7 @@ index 4a1b8416..ec4da5b1 100644
          }
          break;
  
-@@ -1472,10 +1538,15 @@ NTSTATUS WINAPI Wow64KiUserCallbackDispatcher( ULONG id, void *args, ULONG len,
+@@ -1472,10 +1552,15 @@ NTSTATUS WINAPI Wow64KiUserCallbackDispatcher( ULONG id, void *args, ULONG len,
              ctx.Pc = pLdrSystemDllInitBlock->pKiUserCallbackDispatcher;
              pBTCpuSetContext( GetCurrentThread(), GetCurrentProcess(), NULL, &ctx );
  
@@ -209,7 +223,7 @@ index 4a1b8416..ec4da5b1 100644
          }
          break;
      }
-@@ -1504,7 +1575,7 @@ void WINAPI Wow64LdrpInitialize( CONTEXT *context )
+@@ -1504,7 +1589,7 @@ void WINAPI Wow64LdrpInitialize( CONTEXT *context )
  /**********************************************************************
   *           Wow64PrepareForException  (wow64.@)
   */

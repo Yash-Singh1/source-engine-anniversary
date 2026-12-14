@@ -217,7 +217,7 @@ bool loadBuiltin(const std::string &dll, const std::vector<std::string> &functio
                  const std::vector<const char *> &data, Builtin &out) {
     if (stubDirectory.empty()) return false;
     Layout layout{};
-    const auto bytes = image(dll, functions, data, 0x58000000, layout);
+    const auto bytes = image(dll, functions, data, 0x10000000, layout);
     const auto path = fs::path(stubDirectory) / dll;
     if (!store(path, bytes)) {
         log("cannot write " + path.string());

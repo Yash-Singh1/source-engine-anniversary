@@ -11,6 +11,7 @@ images and allocations go into the window.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
+ dlls/ntdll/locale.c            |  16 ++++-
  dlls/ntdll/unix/env.c          |  10 ++-
  dlls/ntdll/unix/loader.c       |  52 +++++++++++++-
  dlls/ntdll/unix/server.c       |  64 +++++++++++++++--
@@ -21,9 +22,52 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  dlls/ntdll/unix/virtual.c      |  82 +++++++++++++++++----
  include/wine/embed.h           |  67 +++++++++++++++++
  include/wine/unixlib.h         |   7 ++
- 10 files changed, 495 insertions(+), 42 deletions(-)
+ 11 files changed, 508 insertions(+), 45 deletions(-)
  create mode 100644 include/wine/embed.h
 
+diff --git a/dlls/ntdll/locale.c b/dlls/ntdll/locale.c
+index 04d307eb..9b6a9cc4 100644
+--- a/dlls/ntdll/locale.c
++++ b/dlls/ntdll/locale.c
+@@ -105,6 +105,16 @@ static PEB64 *get_peb64( void )
+     return (PEB64 *)(UINT_PTR)teb64->Peb;
+ }
+ 
++/* The 64-bit address of a 32-bit pointer. In a process embedded in a 64-bit host (see
++ * wine/embed.h) the 32-bit address space is a window at a 4 GiB aligned host address,
++ * which also holds the 64-bit PEB: its high half is the window's. */
++static ULONG64 wow64_ptr( const void *ptr )
++{
++    TEB64 *teb64 = NtCurrentTeb64();
++
++    return (teb64->Peb & ~(ULONG64)0xffffffff) | PtrToUlong( ptr );
++}
++
+ static void append_ui_language( USHORT *langs, ULONG *len, USHORT idx )
+ {
+     for (UINT i = 0; i < *len; i++) if (langs[i] == idx) return;
+@@ -366,18 +376,18 @@ void locale_init(void)
+ 
+     NtGetNlsSectionPtr( 10, 0, NULL, &case_ptr, &size );
+     NtCurrentTeb()->Peb->UnicodeCaseTableData = case_ptr;
+-    if (peb64) peb64->UnicodeCaseTableData = PtrToUlong( case_ptr );
++    if (peb64) peb64->UnicodeCaseTableData = wow64_ptr( case_ptr );
+     if (ansi_cp != CP_UTF8)
+     {
+         NtGetNlsSectionPtr( 11, ansi_cp, NULL, &ansi_ptr, &size );
+         NtCurrentTeb()->Peb->AnsiCodePageData = ansi_ptr;
+-        if (peb64) peb64->AnsiCodePageData = PtrToUlong( ansi_ptr );
++        if (peb64) peb64->AnsiCodePageData = wow64_ptr( ansi_ptr );
+     }
+     if (oem_cp != CP_UTF8)
+     {
+         NtGetNlsSectionPtr( 11, oem_cp, NULL, &oem_ptr, &size );
+         NtCurrentTeb()->Peb->OemCodePageData = oem_ptr;
+-        if (peb64) peb64->OemCodePageData = PtrToUlong( oem_ptr );
++        if (peb64) peb64->OemCodePageData = wow64_ptr( oem_ptr );
+     }
+     RtlInitNlsTables( ansi_ptr, oem_ptr, case_ptr, &nls_info );
+     NlsAnsiCodePage     = nls_info.AnsiTableInfo.CodePage;
 diff --git a/dlls/ntdll/unix/env.c b/dlls/ntdll/unix/env.c
 index 78de98f1..95791932 100644
 --- a/dlls/ntdll/unix/env.c
