@@ -2,7 +2,8 @@
 # encoding: utf-8
 #
 # The material system replaces a Windows-only mod's game_shader_dx9.dll with
-# the matching native build. Mapbase 7.0 and 7.3 use the same combo headers.
+# the matching native build. Mapbase 7.0 and 7.3 use the same combo headers; 6.x has
+# its own VertexLitGeneric pixel shader headers in fxctmp9_mapbase6.
 # Sources: github.com/mapbase-source/source-sdk-2013, see README.md.
 
 top = '.'
@@ -76,24 +77,28 @@ def build(bld):
 
 	libs = ['tier0', 'shaderlib', 'tier1', 'tier2', 'mathlib']
 
+	# (target, version, defines, the directory of its own combo headers, sources it leaves out)
 	targets = [
-		('game_shader_dx9_mapbase', '7.0', []),
-		('game_shader_dx9_mapbase_73', '7.3', ['MAPBASE_ENVMAP_EDITOR_BLEND']),
+		('game_shader_dx9_mapbase', '7.0', [], None, []),
+		('game_shader_dx9_mapbase_73', '7.3', ['MAPBASE_ENVMAP_EDITOR_BLEND'], None, []),
+		# Mapbase 6.x: VertexLitGeneric's pixel shaders before $envmapfresnel (Mapbase
+		# b0689150e5), and no SDK_Core.
+		('game_shader_dx9_mapbase_6', '6', ['MAPBASE_SHADERS_6'], 'fxctmp9_mapbase6', ['core_dx9.cpp']),
 	]
 
 	# Trees configured with the old single target still define the 7.0 version.
 	base_defines = [define for define in bld.env.DEFINES if not define.startswith('MAPBASE_VERSION=')]
 
-	for target, version, defines in targets:
+	for target, version, defines, headers, excluded in targets:
 		env = bld.env.derive()
 		env.DEFINES = base_defines[:]
 		bld.shlib(
 			env      = env,
-			source   = source,
+			source   = [file for file in source if file not in excluded],
 			target   = target,
 			name     = target,
 			features = 'c cxx',
-			includes = includes,
+			includes = ([headers] if headers else []) + includes,
 			use      = libs,
 			defines  = ['MAPBASE_VERSION="%s"' % version] + defines,
 			cxxflags = ['-include', bld.path.find_node('mapbase_port.h').abspath(), '-Wno-c++11-narrowing'],

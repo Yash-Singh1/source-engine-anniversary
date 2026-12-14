@@ -389,7 +389,8 @@ const char *COM_GetModDirectory()
 // Mapbase's game_shader_dx9 registers the ConVar "mapbase_version_shaders" with the
 // Mapbase version as its default. MSVC builds that ConVar in a static constructor:
 //   push <help>; push <flags>; push <default>; push <name>; mov ecx, <cvar>; call
-// so the version is the string pushed just before the name.
+// so the version is the string pushed just before the name. Mapbase 6.x had no such ConVar:
+// its library is known by Mapbase's $envmapparallax material parameter.
 //-----------------------------------------------------------------------------
 struct NativeMapbaseShaderDLL_t
 {
@@ -401,6 +402,7 @@ static const NativeMapbaseShaderDLL_t s_NativeMapbaseShaderDLLs[] =
 {
 	{ "7.0", "game_shader_dx9_mapbase" DLL_EXT_STRING },
 	{ "7.3", "game_shader_dx9_mapbase_73" DLL_EXT_STRING },
+	{ "6", "game_shader_dx9_mapbase_6" DLL_EXT_STRING },
 };
 
 // The image's section containing a file offset or virtual address; offsets as in the file.
@@ -519,7 +521,13 @@ static const char *NativeShaderDLLForForeignMod( const char *pBaseName, const ch
 				return NULL;
 			const char *pVersion = FindPE32ConVarDefault( file, "mapbase_version_shaders" );
 			if ( !pVersion )
-				return NULL;
+			{
+				static const char s_Parallax[] = "$envmapparallax";
+				const char *pData = (const char *)file.Base();
+				if ( !memmem( pData, file.TellPut(), s_Parallax, sizeof( s_Parallax ) ) )
+					return NULL;
+				pVersion = "6";
+			}
 			for ( int i = 0; i < ARRAYSIZE( s_NativeMapbaseShaderDLLs ); ++i )
 			{
 				const NativeMapbaseShaderDLL_t &known = s_NativeMapbaseShaderDLLs[i];

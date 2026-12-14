@@ -8,6 +8,7 @@ Native builds of Mapbase's `game_shader_dx9`, loaded in place of a Windows-only 
 | --- | --- | --- |
 | 7.0 | `libgame_shader_dx9_mapbase.dylib` | Raising the Bar Redux 3.1 |
 | 7.3 | `libgame_shader_dx9_mapbase_73.dylib` | Entropy : Zero 2 1.10.10 |
+| 6.x | `libgame_shader_dx9_mapbase_6.dylib` | Mapbase 6.3 (`mapbase_episodic`) |
 
 ## Source
 
@@ -16,7 +17,10 @@ Native builds of Mapbase's `game_shader_dx9`, loaded in place of a Windows-only 
 (`4aeaaa46c7b304b260e044e1cfe6b3efe1ca93e8`) and `mapbase-v7.3`
 (`ab6dbb860db0e0d254baef375ff87b99d0080e5d`): the files of `game_shader_dx9_base.vpc` and
 `game_shader_dx9_mapbase.vpc`, every header, and the generated `fxctmp9/*.inc` and
-`vshtmp9/*.inc`. The 7.3 build passes the editor blend flag in the fourth component of the
+`vshtmp9/*.inc`. Mapbase 6.x libraries have no `mapbase_version_shaders` ConVar; they are
+known by Mapbase's `$envmapparallax` parameter. Their build takes VertexLitGeneric's pixel
+shader headers from before `b0689150e5` ($envmapfresnel), in `fxctmp9_mapbase6`, and leaves
+out SDK_Core, which 6.x did not have. The 7.3 build passes the editor blend flag in the fourth component of the
 parallax cubemap origin; the 7.0 build keeps it zero.
 
 ## License
