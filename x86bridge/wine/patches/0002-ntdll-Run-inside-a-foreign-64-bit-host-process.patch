@@ -1,0 +1,963 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Yash Singh <saiansh2525@gmail.com>
+Date: Mon, 14 Dec 2026 03:15:25 -0600
+Subject: [PATCH 2/3] ntdll: Run inside a foreign 64-bit host process.
+
+An embedded process (include/wine/embed.h) belongs to a host that runs the
+32-bit guest with its own CPU emulator in a 4 GiB window of its address space.
+Wine installs no signal handlers and runs no wineboot there; host threads attach
+through a helper thread, callbacks and APCs call the guest directly, and 32-bit
+images and allocations go into the window.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ dlls/ntdll/unix/env.c          |  10 ++-
+ dlls/ntdll/unix/loader.c       |  52 +++++++++++++-
+ dlls/ntdll/unix/server.c       |  64 +++++++++++++++--
+ dlls/ntdll/unix/signal_arm64.c | 120 ++++++++++++++++++++++++++-----
+ dlls/ntdll/unix/socket.c       |   3 +-
+ dlls/ntdll/unix/thread.c       | 128 +++++++++++++++++++++++++++++++++
+ dlls/ntdll/unix/unix_private.h |   4 ++
+ dlls/ntdll/unix/virtual.c      |  82 +++++++++++++++++----
+ include/wine/embed.h           |  67 +++++++++++++++++
+ include/wine/unixlib.h         |   7 ++
+ 10 files changed, 495 insertions(+), 42 deletions(-)
+ create mode 100644 include/wine/embed.h
+
+diff --git a/dlls/ntdll/unix/env.c b/dlls/ntdll/unix/env.c
+index 78de98f1..95791932 100644
+--- a/dlls/ntdll/unix/env.c
++++ b/dlls/ntdll/unix/env.c
+@@ -1950,13 +1950,17 @@ static RTL_USER_PROCESS_PARAMETERS *build_initial_params(void)
+     set_env_var( &env, &env_pos, &env_size, bootstrapW, ARRAY_SIZE(bootstrapW), valueW );
+     is_prefix_bootstrap = TRUE;
+     env[env_pos] = 0;
+-    run_wineboot( env, env_pos );
++    if (!embed_ops) run_wineboot( env, env_pos );
+ 
+     /* reload environment now that wineboot has run */
+     set_env_var( &env, &env_pos, &env_size, pathW, 4, path );  /* reset PATH */
+     free( path );
+-    set_env_var( &env, &env_pos, &env_size, bootstrapW, ARRAY_SIZE(bootstrapW), bootstrap );
+-    is_prefix_bootstrap = !!bootstrap;
++    /* an embedded process never runs wineboot: it keeps loading builtins without their files */
++    if (!embed_ops)
++    {
++        set_env_var( &env, &env_pos, &env_size, bootstrapW, ARRAY_SIZE(bootstrapW), bootstrap );
++        is_prefix_bootstrap = !!bootstrap;
++    }
+     free( bootstrap );
+     add_registry_environment( &env, &env_pos, &env_size );
+     env[env_pos++] = 0;
+diff --git a/dlls/ntdll/unix/loader.c b/dlls/ntdll/unix/loader.c
+index b981480e..302a992d 100644
+--- a/dlls/ntdll/unix/loader.c
++++ b/dlls/ntdll/unix/loader.c
+@@ -105,6 +105,7 @@ void *pLdrInitializeThunk = NULL;
+ void *pRtlUserThreadStart = NULL;
+ void *p__wine_ctrl_routine = NULL;
+ SYSTEM_DLL_INIT_BLOCK *pLdrSystemDllInitBlock = NULL;
++const struct wine_embed_ops *embed_ops = NULL;
+ 
+ #ifdef __GNUC__
+ static void fatal_error( const char *err, ... ) __attribute__((noreturn, format(printf,1,2)));
+@@ -1618,7 +1619,7 @@ static void load_ntdll_wow64_functions( HMODULE module )
+ #endif
+ 
+     /* also set the 32-bit LdrSystemDllInitBlock */
+-    memcpy( (void *)(ULONG_PTR)pLdrSystemDllInitBlock->pLdrSystemDllInitBlock,
++    memcpy( ULongToPtr( pLdrSystemDllInitBlock->pLdrSystemDllInitBlock ),
+             pLdrSystemDllInitBlock, sizeof(*pLdrSystemDllInitBlock) );
+ }
+ 
+@@ -2115,3 +2116,52 @@ DECLSPEC_EXPORT void __wine_main( int argc, char *argv[] )
+ #endif
+     start_main_thread();
+ }
++
++
++/***********************************************************************
++ *           __wine_embed_init
++ *
++ * Start Wine inside a host process that runs the 32-bit guest code itself.
++ */
++/* the WoW64 thunks built into the host find it here, as they would in the 64-bit ntdll */
++DECLSPEC_EXPORT SYSTEM_DLL_INIT_BLOCK LdrSystemDllInitBlock = { sizeof(LdrSystemDllInitBlock) };
++
++DECLSPEC_EXPORT NTSTATUS __wine_embed_init( void *window, const struct wine_embed_ops *ops, int argc, char *argv[] )
++{
++    struct thread_data *data;
++    int i;
++
++    if (embed_ops) return STATUS_INVALID_PARAMETER;
++    if (!window || ((ULONG_PTR)window & (limit_4g - 1))) return STATUS_INVALID_PARAMETER;
++
++    main_argc = argc + 1;
++    main_argv = malloc( (argc + 2) * sizeof(*main_argv) );
++    main_argv[0] = strdup( "wine" );
++    for (i = 0; i < argc; i++) main_argv[i + 1] = strdup( argv[i] );  /* modified in place */
++    main_argv[argc + 1] = NULL;
++    embed_ops = ops;
++    wine_wow64_base = (ULONG_PTR)window;
++    user_shared_data = (struct _KUSER_SHARED_DATA *)((char *)window + 0x7ffe0000);
++    pLdrSystemDllInitBlock = &LdrSystemDllInitBlock;
++
++    init_paths();
++    virtual_init();
++    init_environment();
++
++    data = virtual_alloc_first_thread_data();
++    server_init_process( data );
++    virtual_map_user_shared_data();
++    init_cpu_info();
++    init_files();
++    init_startup_info();
++    if (!is_wow64()) fatal_error( "%s is not a 32-bit image\n", argv[0] );
++    dbg_init();
++    *(ULONG_PTR *)&peb->CloudFileFlags = get_image_address();
++    set_load_order_app_name( main_wargv[0] );
++    init_thread_stack( data->teb, 0, 0, 0 );
++    NtCreateKeyedEvent( &keyed_event, GENERIC_READ | GENERIC_WRITE, NULL, 0 );
++    load_wow64_ntdll( main_image_info.Machine );
++    load_apiset_dll();
++    server_init_process_done();
++    return start_attach_helper();
++}
+diff --git a/dlls/ntdll/unix/server.c b/dlls/ntdll/unix/server.c
+index 17848a11..43d83217 100644
+--- a/dlls/ntdll/unix/server.c
++++ b/dlls/ntdll/unix/server.c
+@@ -1646,10 +1646,13 @@ static int init_thread_pipe( struct thread_data *data )
+     int reply_pipe[2];
+     stack_t ss;
+ 
+-    ss.ss_sp    = data->signal_stack;
+-    ss.ss_size  = signal_stack_size;
+-    ss.ss_flags = 0;
+-    sigaltstack( &ss, NULL );
++    if (!embed_ops)  /* the host owns the signal stacks */
++    {
++        ss.ss_sp    = data->signal_stack;
++        ss.ss_size  = signal_stack_size;
++        ss.ss_flags = 0;
++        sigaltstack( &ss, NULL );
++    }
+ 
+     if (server_pipe( reply_pipe ) == -1) server_protocol_perror( "pipe" );
+     if (server_pipe( data->wait_fd ) == -1) server_protocol_perror( "pipe" );
+@@ -1832,7 +1835,7 @@ void server_init_process_done(void)
+ 
+ #ifdef __APPLE__
+     init_wineserver_port();
+-    if ((status = apple_spawn_main_thread()))
++    if (!embed_ops && (status = apple_spawn_main_thread()))
+         ERR("Failed to spawn main thread, status %x\n", status);
+ #endif
+ 
+@@ -1853,6 +1856,12 @@ void server_init_process_done(void)
+     SERVER_END_REQ;
+ 
+     assert( !status );
++    if (embed_ops)
++    {
++        init_wow_context( main_image_info.TransferAddress, peb, data->teb );
++        pthread_sigmask( SIG_UNBLOCK, &server_block_set, NULL );
++        return;
++    }
+     signal_start_thread( main_image_info.TransferAddress, peb, data->teb );
+ }
+ 
+@@ -1885,7 +1894,20 @@ void server_init_thread( struct thread_data *data )
+     }
+     SERVER_END_REQ;
+ 
+-    if (data->teb)
++    if (data->teb && embed_ops)
++    {
++        init_teb_data( data );
++        init_wow_context( data->start, data->param, data->teb );
++        if (data->suspend)
++        {
++            CONTEXT context = { CONTEXT_ALL | CONTEXT_EXCEPTION_REPORTING | CONTEXT_EXCEPTION_ACTIVE };
++            wait_suspend( &context );
++        }
++        pthread_sigmask( SIG_UNBLOCK, &server_block_set, NULL );
++        embed_ops->thread_start();
++        abort_thread( 0 );
++    }
++    else if (data->teb)
+     {
+         init_teb_data( data );
+         signal_start_thread( data->start, data->param, data->teb );
+@@ -1898,6 +1920,36 @@ void server_init_thread( struct thread_data *data )
+     }
+ }
+ 
++/***********************************************************************
++ *           server_attach_thread
++ *
++ * Send an init thread request for a host thread joining an embedded process.
++ */
++void server_attach_thread( struct thread_data *data )
++{
++    int reply_pipe;
++
++    data->pthread_id = pthread_self();
++    pthread_setspecific( thread_data_key, data );
++
++    reply_pipe = init_thread_pipe( data );
++    close( reply_pipe );
++
++    SERVER_START_REQ( init_thread )
++    {
++        req->unix_tid  = get_unix_tid();
++        req->teb       = wine_server_client_ptr( data->teb );
++        req->reply_fd  = reply_pipe;
++        req->wait_fd   = data->wait_fd[1];
++        req->entry     = wine_server_client_ptr( data->start );
++        wine_server_call( req );
++    }
++    SERVER_END_REQ;
++
++    init_teb_data( data );
++    init_wow_context( data->start, data->param, data->teb );
++}
++
+ NTSTATUS WINAPI NtAllocateReserveObject( HANDLE *handle, const OBJECT_ATTRIBUTES *attr,
+                                          MEMORY_RESERVE_OBJECT_TYPE type )
+ {
+diff --git a/dlls/ntdll/unix/signal_arm64.c b/dlls/ntdll/unix/signal_arm64.c
+index ae8b13f4..0b23a686 100644
+--- a/dlls/ntdll/unix/signal_arm64.c
++++ b/dlls/ntdll/unix/signal_arm64.c
+@@ -58,6 +58,7 @@
+ #include "windef.h"
+ #include "winnt.h"
+ #include "winternl.h"
++#include "ddk/wdm.h"
+ #include "wine/asm.h"
+ #include "unix_private.h"
+ #include "wine/debug.h"
+@@ -901,12 +902,20 @@ NTSTATUS call_user_apc_dispatcher( CONTEXT *context, unsigned int flags, ULONG_P
+                                    PNTAPCFUNC func, NTSTATUS status )
+ {
+     struct thread_data *data = get_thread_data();
+-    struct syscall_frame *frame = get_syscall_frame( data );
+-    ULONG64 sp = context ? context->Sp : frame->sp;
++    struct syscall_frame *frame;
++    ULONG64 sp;
+     struct apc_stack_layout *stack;
+ 
+     if (flags) FIXME( "flags %#x are not supported.\n", flags );
+ 
++    if (embed_ops)
++    {
++        ((void (WINAPI *)( ULONG_PTR, ULONG_PTR, ULONG_PTR, CONTEXT * ))func)( arg1, arg2, arg3, NULL );
++        return status;
++    }
++
++    frame = get_syscall_frame( data );
++    sp = context ? context->Sp : frame->sp;
+     sp &= ~15;
+     stack = (struct apc_stack_layout *)sp - 1;
+     if (context)
+@@ -939,6 +948,7 @@ NTSTATUS call_user_apc_dispatcher( CONTEXT *context, unsigned int flags, ULONG_P
+  */
+ void call_raise_user_exception_dispatcher( struct thread_data *data )
+ {
++    if (embed_ops) return;
+     set_frame_pc( get_syscall_frame(data), (UINT64)pKiRaiseUserExceptionDispatcher );
+ }
+ 
+@@ -1127,15 +1137,73 @@ __ASM_GLOBAL_FUNC( user_mode_abort_thread,
+                    "bl " __ASM_NAME("abort_thread") )
+ 
+ 
++/* user mode callback of an embedded process, made with a plain call */
++struct embed_callback
++{
++    struct embed_callback *prev;
++    void                 **ret_ptr;
++    ULONG                 *ret_len;
++    NTSTATUS               status;
++    unsigned int           depth;
++};
++
++static __thread struct embed_callback *embed_callback_top;
++/* returned data, kept until the next callback at the same depth like the user stack it came from */
++static __thread struct { void *ptr; ULONG size; } embed_callback_data[64];
++
++static NTSTATUS embed_user_mode_callback( ULONG id, const void *args, ULONG len, void **ret_ptr, ULONG *ret_len )
++{
++    NTSTATUS (WINAPI *func)( const void *, ULONG ) = ((void **)NtCurrentTeb()->Peb->KernelCallbackTable)[id];
++    struct embed_callback frame = { embed_callback_top, ret_ptr, ret_len, STATUS_SUCCESS };
++
++    frame.depth = frame.prev ? frame.prev->depth + 1 : 0;
++    if (frame.depth >= ARRAY_SIZE(embed_callback_data)) return STATUS_STACK_OVERFLOW;
++    *ret_ptr = NULL;
++    *ret_len = 0;
++    embed_callback_top = &frame;
++    frame.status = func( args, len );
++    embed_callback_top = frame.prev;
++    return frame.status;
++}
++
++static NTSTATUS embed_callback_return( void *ret_ptr, ULONG ret_len, NTSTATUS status )
++{
++    struct embed_callback *frame = embed_callback_top;
++    void *data = NULL;
++
++    if (!frame) return STATUS_NO_CALLBACK_ACTIVE;
++    if (ret_len)
++    {
++        if (embed_callback_data[frame->depth].size < ret_len)
++        {
++            free( embed_callback_data[frame->depth].ptr );
++            embed_callback_data[frame->depth].ptr = malloc( ret_len );
++            embed_callback_data[frame->depth].size = ret_len;
++        }
++        data = embed_callback_data[frame->depth].ptr;
++        memcpy( data, ret_ptr, ret_len );
++    }
++    *frame->ret_ptr = data;
++    *frame->ret_len = ret_len;
++    frame->status = status;
++    return status;
++}
++
++
+ /***********************************************************************
+  *           KeUserModeCallback
+  */
+ NTSTATUS KeUserModeCallback( ULONG id, const void *args, ULONG len, void **ret_ptr, ULONG *ret_len )
+ {
+     struct thread_data *data = get_thread_data();
+-    struct syscall_frame *frame = get_syscall_frame( data );
+-    ULONG64 sp = (frame->sp - offsetof( struct callback_stack_layout, args_data[len] ) - 16) & ~15;
+-    struct callback_stack_layout *stack = (struct callback_stack_layout *)sp;
++    struct syscall_frame *frame;
++    struct callback_stack_layout *stack;
++    ULONG64 sp;
++
++    if (embed_ops) return embed_user_mode_callback( id, args, len, ret_ptr, ret_len );
++    frame = get_syscall_frame( data );
++    sp = (frame->sp - offsetof( struct callback_stack_layout, args_data[len] ) - 16) & ~15;
++    stack = (struct callback_stack_layout *)sp;
+ 
+     if ((char *)get_kernel_stack( data ) + min_kernel_stack > (char *)&frame) return STATUS_STACK_OVERFLOW;
+ 
+@@ -1156,8 +1224,10 @@ NTSTATUS KeUserModeCallback( ULONG id, const void *args, ULONG len, void **ret_p
+ NTSTATUS WINAPI NtCallbackReturn( void *ret_ptr, ULONG ret_len, NTSTATUS status )
+ {
+     struct thread_data *data = get_thread_data();
+-    struct syscall_frame *frame = get_syscall_frame( data );
++    struct syscall_frame *frame;
+ 
++    if (embed_ops) return embed_callback_return( ret_ptr, ret_len, status );
++    frame = get_syscall_frame( data );
+     if (!frame->prev_frame) return STATUS_NO_CALLBACK_ACTIVE;
+     user_mode_callback_return( ret_ptr, ret_len, status, data->teb );
+ }
+@@ -1692,6 +1762,7 @@ void signal_init_process( TEB *teb )
+ 
+     alloc_syscall_frame( sizeof(struct syscall_frame) );
+     signal_alloc_thread( teb );
++    if (embed_ops) return;  /* the host owns the signal handlers */
+ 
+     sig_act.sa_mask = server_block_set;
+     sig_act.sa_flags = SA_SIGINFO | SA_RESTART | SA_ONSTACK;
+@@ -1735,26 +1806,22 @@ void syscall_dispatcher_return_slowpath(void)
+ }
+ 
+ /***********************************************************************
+- *           init_syscall_frame
++ *           init_wow_context
++ *
++ * Set the initial 32-bit context of a thread in its CPU area.
+  */
+-void init_syscall_frame( LPTHREAD_START_ROUTINE entry, void *arg, TEB *teb )
++void init_wow_context( void *entry, void *arg, TEB *teb )
+ {
+     struct thread_data *data = get_thread_data();
+-    struct syscall_frame *frame = get_syscall_frame( data );
+-    CONTEXT *ctx, context = { CONTEXT_ALL };
+     I386_CONTEXT *i386_context;
+     ARM_CONTEXT *arm_context;
+ 
+-    context.X0  = (DWORD64)entry;
+-    context.X1  = (DWORD64)arg;
+-    context.X18 = (DWORD64)teb;
+-    context.Sp  = (DWORD64)teb->Tib.StackBase;
+-    context.Pc  = (DWORD64)pRtlUserThreadStart;
+-
+     if ((i386_context = get_cpu_area( data, IMAGE_FILE_MACHINE_I386 )))
+     {
+         XMM_SAVE_AREA32 *fpu = (XMM_SAVE_AREA32 *)i386_context->ExtendedRegisters;
+-        i386_context->ContextFlags = CONTEXT_I386_ALL | CONTEXT_I386_XSTATE;
++        i386_context->ContextFlags = CONTEXT_I386_ALL;
++        /* without XState on the host, exception frames have no room for it */
++        if (user_shared_data->XState.EnabledFeatures) i386_context->ContextFlags |= CONTEXT_I386_XSTATE;
+         i386_context->Eax = (ULONG_PTR)entry;
+         i386_context->Ebx = (arg == peb ? (ULONG_PTR)wow_peb : (ULONG_PTR)arg);
+         i386_context->Esp = get_wow_teb( teb )->Tib.StackBase - 16;
+@@ -1779,6 +1846,25 @@ void init_syscall_frame( LPTHREAD_START_ROUTINE entry, void *arg, TEB *teb )
+         arm_context->Pc = pLdrSystemDllInitBlock->pRtlUserThreadStart;
+         if (arm_context->Pc & 1) arm_context->Cpsr |= 0x20; /* thumb mode */
+     }
++}
++
++
++/***********************************************************************
++ *           init_syscall_frame
++ */
++void init_syscall_frame( LPTHREAD_START_ROUTINE entry, void *arg, TEB *teb )
++{
++    struct thread_data *data = get_thread_data();
++    struct syscall_frame *frame = get_syscall_frame( data );
++    CONTEXT *ctx, context = { CONTEXT_ALL };
++
++    context.X0  = (DWORD64)entry;
++    context.X1  = (DWORD64)arg;
++    context.X18 = (DWORD64)teb;
++    context.Sp  = (DWORD64)teb->Tib.StackBase;
++    context.Pc  = (DWORD64)pRtlUserThreadStart;
++
++    init_wow_context( entry, arg, teb );
+ 
+     if (data->suspend)
+     {
+diff --git a/dlls/ntdll/unix/socket.c b/dlls/ntdll/unix/socket.c
+index b8e11666..1ca8d554 100644
+--- a/dlls/ntdll/unix/socket.c
++++ b/dlls/ntdll/unix/socket.c
+@@ -96,7 +96,8 @@
+ 
+ WINE_DEFAULT_DEBUG_CHANNEL(winsock);
+ 
+-#define u64_to_user_ptr(u) ((void *)(uintptr_t)(u))
++/* a 32-bit caller's pointers are guest addresses */
++#define u64_to_user_ptr(u) (in_wow64_call() ? wine_wow64_ptr( u ) : (void *)(uintptr_t)(u))
+ 
+ union unix_sockaddr
+ {
+diff --git a/dlls/ntdll/unix/thread.c b/dlls/ntdll/unix/thread.c
+index 23e2263e..9fe7a06c 100644
+--- a/dlls/ntdll/unix/thread.c
++++ b/dlls/ntdll/unix/thread.c
+@@ -1509,6 +1509,134 @@ done:
+ }
+ 
+ 
++/* A thread the host makes a Wine thread can't talk to the server yet: this Wine thread
++ * registers it. */
++static pthread_mutex_t attach_mutex = PTHREAD_MUTEX_INITIALIZER;
++static pthread_cond_t attach_cond = PTHREAD_COND_INITIALIZER;
++static struct attach_request
++{
++    struct thread_data *data;
++    void *entry;
++    void *arg;
++    NTSTATUS status;
++    BOOL done;
++} *attach_request;
++
++static void *attach_helper( void *arg )
++{
++    struct attach_request *req;
++    HANDLE handle;
++
++    server_attach_thread( arg );
++    pthread_mutex_lock( &attach_mutex );
++    for (;;)
++    {
++        while (!(req = attach_request) || req->done) pthread_cond_wait( &attach_cond, &attach_mutex );
++        if (!(req->status = create_server_thread( &handle, &req->data, THREAD_ALL_ACCESS, NULL,
++                                                  req->entry, req->arg, 0, FALSE )))
++            NtClose( handle );
++        req->done = TRUE;
++        pthread_cond_broadcast( &attach_cond );
++    }
++    return NULL;
++}
++
++/* the second half of creating a thread, on the thread itself */
++static NTSTATUS attach_thread( struct thread_data *data, SIZE_T stack_reserve )
++{
++    NTSTATUS status;
++
++    if (!(status = virtual_alloc_teb( data )) &&
++        !(status = init_thread_stack( data->teb, 0, stack_reserve, stack_reserve )))
++    {
++        InterlockedIncrement( &nb_threads );
++        return STATUS_SUCCESS;
++    }
++    close( data->request_fd );
++    virtual_free_thread_data( data );
++    return status;
++}
++
++/***********************************************************************
++ *              start_attach_helper
++ *
++ * On the first thread of an embedded process.
++ */
++NTSTATUS start_attach_helper(void)
++{
++    struct thread_data *data;
++    pthread_attr_t attr;
++    pthread_t thread;
++    HANDLE handle;
++    NTSTATUS status;
++
++    if ((status = create_server_thread( &handle, &data, THREAD_ALL_ACCESS, NULL, NULL, NULL, 0, TRUE )))
++        return status;
++    NtClose( handle );
++    if ((status = attach_thread( data, 0x10000 ))) return status;
++    pthread_attr_init( &attr );
++    pthread_attr_setstacksize( &attr, 0x10000 );
++    if (pthread_create( &thread, &attr, attach_helper, data )) status = STATUS_NO_MEMORY;
++    pthread_attr_destroy( &attr );
++    return status;
++}
++
++/***********************************************************************
++ *              __wine_embed_attach_thread
++ */
++DECLSPEC_EXPORT NTSTATUS __wine_embed_attach_thread( void *entry, void *arg )
++{
++    struct attach_request req = { NULL, entry, arg };
++    NTSTATUS status;
++
++    if (!embed_ops || get_thread_data()) return STATUS_INVALID_PARAMETER;
++
++    pthread_mutex_lock( &attach_mutex );
++    while (attach_request) pthread_cond_wait( &attach_cond, &attach_mutex );
++    attach_request = &req;
++    pthread_cond_broadcast( &attach_cond );
++    while (!req.done) pthread_cond_wait( &attach_cond, &attach_mutex );
++    attach_request = NULL;
++    pthread_cond_broadcast( &attach_cond );
++    pthread_mutex_unlock( &attach_mutex );
++
++    if (req.status) return req.status;
++    if ((status = attach_thread( req.data, 0 ))) return status;
++    server_attach_thread( req.data );
++    return STATUS_SUCCESS;
++}
++
++
++/***********************************************************************
++ *              __wine_embed_detach_thread
++ */
++DECLSPEC_EXPORT void __wine_embed_detach_thread(void)
++{
++    struct thread_data *data = get_thread_data();
++    sigset_t sigset;
++
++    if (!embed_ops || !data) return;
++    pthread_sigmask( SIG_BLOCK, &server_block_set, &sigset );
++    SERVER_START_REQ( terminate_thread )
++    {
++        req->handle    = wine_server_obj_handle( GetCurrentThread() );
++        req->exit_code = 0;
++        wine_server_call( req );
++    }
++    SERVER_END_REQ;
++    InterlockedDecrement( &nb_threads );
++    close( data->alert_fd );
++    close( data->wait_fd[0] );
++    close( data->wait_fd[1] );
++    close( data->reply_fd );
++    close( data->request_fd );
++    pthread_setspecific( thread_data_key, NULL );
++    data->pthread_id = 0;
++    virtual_free_thread_data( data );
++    pthread_sigmask( SIG_SETMASK, &sigset, NULL );
++}
++
++
+ /***********************************************************************
+  *              PsCreateSystemThread   (ntdll.so)
+  */
+diff --git a/dlls/ntdll/unix/unix_private.h b/dlls/ntdll/unix/unix_private.h
+index 81b54718..79373530 100644
+--- a/dlls/ntdll/unix/unix_private.h
++++ b/dlls/ntdll/unix/unix_private.h
+@@ -199,6 +199,7 @@ extern void *pLdrInitializeThunk;
+ extern void *pRtlUserThreadStart;
+ extern void *p__wine_ctrl_routine;
+ extern SYSTEM_DLL_INIT_BLOCK *pLdrSystemDllInitBlock;
++extern const struct wine_embed_ops *embed_ops;
+ 
+ struct _FILE_FS_DEVICE_INFORMATION;
+ 
+@@ -269,6 +270,8 @@ extern void process_exit_wrapper( int status ) DECLSPEC_NORETURN;
+ extern void server_init_process( struct thread_data *data );
+ extern void server_init_process_done(void);
+ extern void server_init_thread( struct thread_data *data );
++extern void server_attach_thread( struct thread_data *data );
++extern NTSTATUS start_attach_helper(void);
+ extern int server_pipe( int fd[2] );
+ 
+ extern void fpux_to_fpu( I386_FLOATING_SAVE_AREA *fpu, const XSAVE_FORMAT *fpux );
+@@ -356,6 +359,7 @@ extern void signal_free_thread( TEB *teb );
+ extern void signal_disable_syscall_dispatch(void);
+ extern void signal_init_process( TEB *teb );
+ extern void DECLSPEC_NORETURN signal_start_thread( PRTL_THREAD_START_ROUTINE entry, void *arg, TEB *teb );
++extern void init_wow_context( void *entry, void *arg, TEB *teb );
+ extern SYSTEM_SERVICE_TABLE KeServiceDescriptorTable[4];
+ extern void __wine_syscall_dispatcher(void);
+ extern void __wine_syscall_dispatcher_return(void);
+diff --git a/dlls/ntdll/unix/virtual.c b/dlls/ntdll/unix/virtual.c
+index 1849d8a8..8405f62d 100644
+--- a/dlls/ntdll/unix/virtual.c
++++ b/dlls/ntdll/unix/virtual.c
+@@ -192,6 +192,7 @@ static struct file_view *arm64ec_view;
+ 
+ ULONG_PTR user_space_wow_limit = 0;
+ struct _KUSER_SHARED_DATA *user_shared_data = (void *)0x7ffe0000;
++DECLSPEC_EXPORT ULONG_PTR wine_wow64_base = 0;
+ 
+ /* TEB allocation blocks */
+ static void *teb_block;
+@@ -251,6 +252,7 @@ enum area_state
+     AREA_RESERVED,  /* reserved, available for allocations */
+     AREA_BLOCKED,   /* reserved, but blocked for allocations */
+     AREA_ALLOCATED, /* reserved and allocated to a view */
++    AREA_WINDOW,    /* reserved guest window of an embedded process, for 32-bit allocations */
+ };
+ 
+ /* reserved area allocation ranges */
+@@ -269,6 +271,11 @@ static struct alloc_range high_range = { (void *)0x7f000000, (void *)0x7fff0000
+ #endif
+ 
+ 
++static inline BOOL is_in_window( const void *addr )
++{
++    return wine_wow64_base && (ULONG_PTR)addr - wine_wow64_base < limit_4g;
++}
++
+ static inline BOOL is_beyond_limit( const void *addr, size_t size, const void *limit )
+ {
+     return (addr >= limit || (const char *)addr + size > (const char *)limit);
+@@ -581,7 +588,8 @@ static void mem_area_remove_view( struct file_view *view )
+         void *next_base = ROUND_ADDR( next->base, granularity_mask );
+         if (next_base < end) end = next_base;
+     }
+-    if (base < end) set_mem_area_state( base, (char *)end - (char *)base, AREA_RESERVED );
++    if (base < end) set_mem_area_state( base, (char *)end - (char *)base,
++                                        is_in_window( base ) ? AREA_WINDOW : AREA_RESERVED );
+ }
+ 
+ static void *anon_mmap_tryfixed( void *start, size_t size, int prot, int flags )
+@@ -1732,6 +1740,9 @@ static NTSTATUS get_vprot_flags( DWORD protect, unsigned int *vprot, BOOL image
+  */
+ static inline int mprotect_exec( void *base, size_t size, int unix_prot )
+ {
++    /* the host's CPU emulator runs the guest window: its pages are never host code */
++    if (is_in_window( base )) return mprotect( base, size, unix_prot & ~PROT_EXEC );
++
+     if (write_exec_disallowed && (unix_prot & PROT_WRITE))
+         return mprotect( base, size, unix_prot & ~PROT_EXEC );
+ 
+@@ -1912,7 +1923,7 @@ static void *map_anon_area( size_t size, int unix_prot, size_t align_mask )
+  * virtual_mutex must be held by caller.
+  */
+ static void *map_reserved_area( void *limit_low, void *limit_high, size_t size, int top_down,
+-                                int unix_prot, size_t align_mask )
++                                int unix_prot, size_t align_mask, enum area_state reserved )
+ {
+     void *start, *end, *ptr = NULL;
+     unsigned int area;
+@@ -1925,7 +1936,7 @@ static void *map_reserved_area( void *limit_low, void *limit_high, size_t size,
+         end = limit_high;
+         for (area = find_mem_area( end ); end > limit_low; end = mem_area_end( --area ))
+         {
+-            if (mem_area_state( area ) != AREA_RESERVED) continue;
++            if (mem_area_state( area ) != reserved) continue;
+             start = ROUND_ADDR( (char *)mem_area_base( area ) + align_mask, align_mask );
+             if (start >= end || (char *)end - (char *)start < size) continue;
+             ptr = ROUND_ADDR( (char *)end - size, align_mask );
+@@ -1937,7 +1948,7 @@ static void *map_reserved_area( void *limit_low, void *limit_high, size_t size,
+         start = limit_low;
+         for (area = find_mem_area( start ); start < limit_high; start = mem_area_base( ++area ))
+         {
+-            if (mem_area_state( area ) != AREA_RESERVED) continue;
++            if (mem_area_state( area ) != reserved) continue;
+             start = ROUND_ADDR( (char *)start + align_mask, align_mask );
+             end = min( limit_high, mem_area_end( area ));
+             if (start >= end || (char *)end - (char *)start < size) continue;
+@@ -1974,10 +1985,10 @@ static void *alloc_reserved_area( void *limit_low, void *limit_high, size_t size
+         if (high <= low_range.end) break;
+         if (high <= limit_low) break;
+ 
+-        if ((ret = map_reserved_area( low, min( high, hint ), size, top_down, unix_prot, align_mask )))
++        if ((ret = map_reserved_area( low, min( high, hint ), size, top_down, unix_prot, align_mask, AREA_RESERVED )))
+             return ret;
+         if (high_range.end > hint &&
+-            (ret = map_reserved_area( low, high, size, top_down, unix_prot, align_mask )))
++            (ret = map_reserved_area( low, high, size, top_down, unix_prot, align_mask, AREA_RESERVED )))
+             return ret;
+ 
+         if (limit_high < high_range.start) return NULL;
+@@ -1999,10 +2010,10 @@ static void *alloc_reserved_area( void *limit_low, void *limit_high, size_t size
+         if (low >= high_range.start) break;
+         if (low >= limit_high) break;
+ 
+-        if ((ret = map_reserved_area( max( low, hint), high, size, top_down, unix_prot, align_mask )))
++        if ((ret = map_reserved_area( max( low, hint), high, size, top_down, unix_prot, align_mask, AREA_RESERVED )))
+             return ret;
+         if (low_range.start < hint &&
+-            (ret = map_reserved_area( low, high, size, top_down, unix_prot, align_mask )))
++            (ret = map_reserved_area( low, high, size, top_down, unix_prot, align_mask, AREA_RESERVED )))
+             return ret;
+ 
+         if (limit_low > low_range.end) return NULL;
+@@ -2025,7 +2036,7 @@ static void *alloc_reserved_area( void *limit_low, void *limit_high, size_t size
+         if (limit_low == address_space_start) limit_low = low_range.start;
+     }
+ #endif
+-    return map_reserved_area( limit_low, limit_high, size, top_down, unix_prot, align_mask );
++    return map_reserved_area( limit_low, limit_high, size, top_down, unix_prot, align_mask, AREA_RESERVED );
+ }
+ 
+ 
+@@ -2094,6 +2105,7 @@ static NTSTATUS map_view( struct file_view **view_ret, void *base, size_t size,
+                           ULONG_PTR limit_low, ULONG_PTR limit_high, size_t align_mask )
+ {
+     int top_down = alloc_type & MEM_TOP_DOWN;
++    BOOL in_window = FALSE;
+     void *ptr;
+     int unix_prot = get_unix_prot( vprot );
+     NTSTATUS status;
+@@ -2128,6 +2140,14 @@ static NTSTATUS map_view( struct file_view **view_ret, void *base, size_t size,
+ 
+     if (limit_high && limit_low >= limit_high) return STATUS_INVALID_PARAMETER;
+ 
++    if (wine_wow64_base && limit_high && limit_high < limit_4g)
++    {
++        /* 32-bit limits name the guest window */
++        limit_low = wine_wow64_base + max( limit_low, 0x10000 );
++        limit_high += wine_wow64_base;
++        in_window = TRUE;
++    }
++
+     if (use_kernel_writewatch && vprot & VPROT_WRITEWATCH)
+         unix_prot = get_unix_prot( vprot & ~VPROT_WRITEWATCH );
+ 
+@@ -2153,7 +2173,13 @@ static NTSTATUS map_view( struct file_view **view_ret, void *base, size_t size,
+         if (limit_high && (void *)limit_high < end) end = (char *)limit_high + 1;
+         if (top_down && limit_high == user_space_wow_limit) end = (char *)end - top_down_wow_offset;
+ 
+-        if ((ptr = alloc_reserved_area( start, end, host_size, top_down, unix_prot, align_mask )))
++        if (in_window)
++        {
++            if (!(ptr = map_reserved_area( start, end, host_size, top_down, unix_prot, align_mask, AREA_WINDOW )))
++                return STATUS_NO_MEMORY;
++            TRACE( "got mem in guest window %p-%p\n", ptr, (char *)ptr + size );
++        }
++        else if ((ptr = alloc_reserved_area( start, end, host_size, top_down, unix_prot, align_mask )))
+         {
+             TRACE( "got mem in reserved area %p-%p\n", ptr, (char *)ptr + size );
+         }
+@@ -3213,6 +3239,8 @@ static NTSTATUS map_image_view( struct file_view **view_ret, struct pe_image_inf
+     NTSTATUS status;
+ 
+     limit_low = max( limit_low, (ULONG_PTR)address_space_start );  /* make sure the DOS area remains free */
++    if (wine_wow64_base && !is_machine_64bit( image_info->machine ) && (!limit_high || limit_high >= limit_4g))
++        limit_high = limit_4g - 1;
+     if (!limit_high) limit_high = (ULONG_PTR)user_space_limit;
+ 
+     /* first try the specified base */
+@@ -3243,6 +3271,7 @@ static NTSTATUS map_image_view( struct file_view **view_ret, struct pe_image_inf
+             break;
+         }
+     }
++    if (base && wine_wow64_base && !is_machine_64bit( image_info->machine )) base += wine_wow64_base;
+     if (base && (ULONG_PTR)base == base)
+     {
+         status = map_view( view_ret, wine_server_get_ptr( base ), size,
+@@ -3283,6 +3312,7 @@ static NTSTATUS virtual_map_image( HANDLE mapping, void **addr_ptr, SIZE_T *size
+     SIZE_T size = pe_mapping->image.map_size;
+     struct file_view *view;
+     unsigned int status;
++    client_ptr_t expected;
+     sigset_t sigset;
+ 
+     if (offset >= size)
+@@ -3325,6 +3355,8 @@ static NTSTATUS virtual_map_image( HANDLE mapping, void **addr_ptr, SIZE_T *size
+             size -= offset;
+         }
+ 
++        expected = (pe_mapping->image.map_addr ? pe_mapping->image.map_addr : pe_mapping->image.base) + offset;
++
+         pe_mapping->image.base = wine_server_client_ptr( view->base );
+         SERVER_START_REQ( map_image_view )
+         {
+@@ -3337,6 +3369,10 @@ static NTSTATUS virtual_map_image( HANDLE mapping, void **addr_ptr, SIZE_T *size
+             status = wine_server_call( req );
+         }
+         SERVER_END_REQ;
++        /* the server sees the host address of a guest window view */
++        if (status == STATUS_IMAGE_NOT_AT_BASE && is_in_window( view->base ) &&
++            (ULONG_PTR)view->base - wine_wow64_base == expected)
++            status = STATUS_SUCCESS;
+     }
+     if (NT_SUCCESS(status))
+     {
+@@ -3519,7 +3555,8 @@ void virtual_init(void)
+     mem_areas = anon_mmap_alloc( mem_areas_size * sizeof(*mem_areas), PROT_READ | PROT_WRITE );
+     memcpy( mem_areas, initial_mem_areas, mem_areas_count * sizeof(*mem_areas) );
+ 
+-    if (preload_info) for (int i = 0; preload_info[i].size; i++)
++    if (wine_wow64_base) set_mem_area_state( (void *)wine_wow64_base, limit_4g, AREA_WINDOW );
++    else if (preload_info) for (int i = 0; preload_info[i].size; i++)
+     {
+         void *addr = preload_info[i].addr;
+         size_t size = preload_info[i].size;
+@@ -3893,7 +3930,7 @@ static void set_large_address_space(void)
+ {
+     if (is_machine_64bit( main_image_info.Machine )) return;
+ 
+-    if (main_image_info.Machine == IMAGE_FILE_MACHINE_I386)
++    if (main_image_info.Machine == IMAGE_FILE_MACHINE_I386 && !wine_wow64_base)
+     {
+         /* reserve the DOS area, and make it accessible (except the low 64K)
+          * to hide bugs in broken apps like Excel 2003 */
+@@ -3909,12 +3946,12 @@ static void set_large_address_space(void)
+         {
+             user_space_wow_limit = limit_4g - 1;
+             /* block a bit of top memory: some apps break if the entire high 2G is available */
+-            set_mem_area_state( (void *)0xfffe0000, 0x20000, AREA_BLOCKED );
++            set_mem_area_state( (char *)wine_wow64_base + 0xfffe0000, 0x20000, AREA_BLOCKED );
+         }
+         else
+         {
+             user_space_wow_limit = limit_2g - 1;
+-            set_mem_area_state( (void *)0x7fff0000, 0x10000, AREA_BLOCKED );
++            set_mem_area_state( (char *)wine_wow64_base + 0x7fff0000, 0x10000, AREA_BLOCKED );
+         }
+     }
+     else if (!(main_image_info.ImageCharacteristics & IMAGE_FILE_LARGE_ADDRESS_AWARE))
+@@ -4635,6 +4672,18 @@ NTSTATUS virtual_handle_fault( struct thread_data *data, EXCEPTION_RECORD *rec,
+ }
+ 
+ 
++/***********************************************************************
++ *           __wine_embed_handle_fault
++ */
++DECLSPEC_EXPORT NTSTATUS __wine_embed_handle_fault( EXCEPTION_RECORD *rec, void *stack )
++{
++    struct thread_data *data = get_thread_data();
++
++    if (!data) return STATUS_ACCESS_VIOLATION;
++    return virtual_handle_fault( data, rec, stack );
++}
++
++
+ /***********************************************************************
+  *           virtual_setup_exception
+  */
+@@ -5551,6 +5600,11 @@ static struct file_view *get_memory_region_size( char *base, char **region_start
+             return view;
+         }
+     }
++    if (is_in_window( base ))
++    {
++        *region_start = max( *region_start, (char *)wine_wow64_base );
++        *region_end = min( *region_end, (char *)wine_wow64_base + limit_4g );
++    }
+ #ifdef __i386__
+     {
+         char *next, *end;
+diff --git a/include/wine/embed.h b/include/wine/embed.h
+new file mode 100644
+index 00000000..67484971
+--- /dev/null
++++ b/include/wine/embed.h
+@@ -0,0 +1,67 @@
++/*
++ * Running Wine's 32-bit user space inside a foreign 64-bit host process
++ *
++ * This library is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU Lesser General Public
++ * License as published by the Free Software Foundation; either
++ * version 2.1 of the License, or (at your option) any later version.
++ *
++ * This library is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++ * Lesser General Public License for more details.
++ *
++ * You should have received a copy of the GNU Lesser General Public
++ * License along with this library; if not, write to the Free Software
++ * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
++ */
++
++#ifndef __WINE_WINE_EMBED_H
++#define __WINE_WINE_EMBED_H
++
++#include <winternl.h>
++
++/* In an embedded process the host owns the process and its main thread, and runs
++ * the 32-bit guest code with its own CPU emulator. There is no 64-bit PE side:
++ * the WoW64 thunks run as Unix code. The guest's 32-bit address space is a 4 GiB
++ * window at a 4 GiB aligned host address: guest address g is host address base + g. */
++
++struct wine_embed_ops
++{
++    /* Run a thread created by NtCreateThreadEx. The thread's WoW64 CPU area holds its
++     * initial 32-bit context. Returns only through NtTerminateThread. */
++    void (*thread_start)(void);
++};
++
++/* Window base, or 0 in a normal process. */
++extern ULONG_PTR wine_wow64_base;
++
++static inline void *wine_wow64_ptr( ULONG ul )
++{
++    /* the low 64K of the window is never mapped: values there are atoms and resource ids */
++    return ul < 0x10000 ? (void *)(ULONG_PTR)ul : (void *)(wine_wow64_base + ul);
++}
++
++/* Start Wine in the calling thread, which becomes the process's first thread.
++ * argv[0] is the 32-bit main image, argv[1..] its arguments. The 4 GiB window must be
++ * reserved (PROT_NONE). Returns once the 32-bit ntdll is mapped; the caller then
++ * runs its LdrInitializeThunk from the first thread's CPU area context. */
++NTSYSAPI NTSTATUS __wine_embed_init( void *window, const struct wine_embed_ops *ops, int argc, char *argv[] );
++
++/* Make the calling host thread a Wine thread. Its CPU area context starts the
++ * 32-bit RtlUserThreadStart for entry(arg) after LdrInitializeThunk. */
++NTSYSAPI NTSTATUS __wine_embed_attach_thread( void *entry, void *arg );
++
++/* Release the calling thread's Wine state without ending the host thread. */
++NTSYSAPI void __wine_embed_detach_thread(void);
++
++/* Let Wine handle a fault on a guest address: guard pages, write watches, 16K page
++ * simulation. Returns STATUS_SUCCESS if the access can be retried. */
++NTSYSAPI NTSTATUS __wine_embed_handle_fault( EXCEPTION_RECORD *rec, void *stack );
++
++/* The WoW64 thunks (dlls/wow64, dlls/wow64win) build into the host as Unix code with
++ * WINE_UNIX_LIB. They find the host's CPU backend, the BTCpu* functions of a WoW64 CPU
++ * DLL, with dlsym, and also BTCpuStopSimulation: it makes the innermost BTCpuSimulate
++ * return once the current system call is done, where a 64-bit process would unwind. */
++
++#endif  /* __WINE_WINE_EMBED_H */
+diff --git a/include/wine/unixlib.h b/include/wine/unixlib.h
+index 5c77d0ca..2f84f7e1 100644
+--- a/include/wine/unixlib.h
++++ b/include/wine/unixlib.h
+@@ -34,6 +34,13 @@ typedef UINT64 unixlib_module_t;
+ 
+ typedef NTSTATUS (*unixlib_entry_t)( void *args );
+ 
++/* WoW64 thunks convert 32-bit pointers through the guest window of an embedded process */
++#include "wine/embed.h"
++#undef ULongToPtr
++#undef UlongToPtr
++#define ULongToPtr(ul) wine_wow64_ptr(ul)
++#define UlongToPtr(ul) wine_wow64_ptr(ul)
++
+ extern DECLSPEC_EXPORT NTSTATUS __wine_unix_lib_init(void);
+ extern DECLSPEC_EXPORT const unixlib_entry_t __wine_unix_call_funcs[];
+ extern DECLSPEC_EXPORT const unixlib_entry_t __wine_unix_call_wow64_funcs[];

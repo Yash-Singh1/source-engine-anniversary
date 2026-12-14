@@ -1,0 +1,290 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Yash Singh <saiansh2525@gmail.com>
+Date: Mon, 14 Dec 2026 03:15:25 -0600
+Subject: [PATCH 3/3] wow64: Build as Unix code for embedded processes.
+
+With WINE_UNIX_LIB the thunks run in the host process: they find the CPU
+backend with dlsym, convert 32-bit pointers through the guest window and
+compare host pointers against the window's limit.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ dlls/wow64/syscall.c       | 79 ++++++++++++++++++++++++++++++++++++--
+ dlls/wow64/virtual.c       | 14 +++----
+ dlls/wow64/wow64_private.h |  6 +++
+ 3 files changed, 88 insertions(+), 11 deletions(-)
+
+diff --git a/dlls/wow64/syscall.c b/dlls/wow64/syscall.c
+index 4a1b8416..ec4da5b1 100644
+--- a/dlls/wow64/syscall.c
++++ b/dlls/wow64/syscall.c
+@@ -20,6 +20,9 @@
+ 
+ #include <stdarg.h>
+ #include <setjmp.h>
++#ifdef WINE_UNIX_LIB
++#include <dlfcn.h>
++#endif
+ 
+ #include "ntstatus.h"
+ #include "windef.h"
+@@ -103,6 +106,9 @@ static NTSTATUS (WINAPI *pBTCpuSetContext)(HANDLE,HANDLE,void *,void *);
+ static void     (WINAPI *pBTCpuThreadInit)(void);
+ static void *   (WINAPI *p__wine_get_unix_opcode)(void);
+ static void *   (WINAPI *pKiRaiseUserExceptionDispatcher)(void);
++#ifdef WINE_UNIX_LIB
++static void     (WINAPI *pBTCpuStopSimulation)(void);
++#endif
+ void     (WINAPI *pBTCpuFlushInstructionCache2)( const void *, SIZE_T ) = NULL;
+ void     (WINAPI *pBTCpuFlushInstructionCacheHeavy)( const void *, SIZE_T ) = NULL;
+ NTSTATUS (WINAPI *pBTCpuNotifyMapViewOfSection)( void *, void *, void *, SIZE_T, ULONG, ULONG ) = NULL;
+@@ -341,7 +347,20 @@ static void __attribute__((used)) call_raise_user_exception_dispatcher( ULONG co
+ /* based on RtlRaiseException: call NtRaiseException with context setup to return to caller */
+ void WINAPI raise_exception( EXCEPTION_RECORD32 *rec32, void *ctx32,
+                              BOOL first_chance, EXCEPTION_RECORD *rec );
+-#ifdef __aarch64__
++#ifdef WINE_UNIX_LIB
++/* no 64-bit exception handlers run in the host process */
++void WINAPI raise_exception( EXCEPTION_RECORD32 *rec32, void *ctx32,
++                             BOOL first_chance, EXCEPTION_RECORD *rec )
++{
++    if (first_chance)
++    {
++        call_user_exception_dispatcher( rec32, ctx32, NULL );
++        return;
++    }
++    ERR( "unhandled exception %08x at %08x\n", (int)rec32->ExceptionCode, (int)rec32->ExceptionAddress );
++    NtTerminateProcess( GetCurrentProcess(), rec32->ExceptionCode );
++}
++#elif defined(__aarch64__)
+ __ASM_GLOBAL_FUNC( raise_exception,
+                    "sub sp, sp, #0x390\n\t"    /* sizeof(context) */
+                    ".seh_stackalloc 0x390\n\t"
+@@ -656,8 +675,13 @@ NTSTATUS WINAPI wow64_NtCallbackReturn( UINT *args )
+     *frame->ret_ptr = ret_ptr;
+     *frame->ret_len = ret_len;
+     frame->status = status;
++#ifdef WINE_UNIX_LIB
++    pBTCpuStopSimulation();
++    return status;
++#else
+     longjmp( frame->jmpbuf, 1 );
+     return STATUS_SUCCESS;
++#endif
+ }
+ 
+ 
+@@ -688,7 +712,16 @@ NTSTATUS WINAPI wow64_NtContinueEx( UINT *args )
+ 
+     while (frame && frame->wow_context != context) frame = frame->prev_frame;
+     NtCurrentTeb()->TlsSlots[WOW64_TLS_APCLIST] = frame ? frame->prev_frame : NULL;
++#ifdef WINE_UNIX_LIB
++    /* return from the APC's simulation */
++    if (frame)
++    {
++        pBTCpuStopSimulation();
++        return status;
++    }
++#else
+     if (frame) NtContinueEx( frame->context, cont_args );
++#endif
+ 
+     if ((UINT_PTR)cont_args > 0xff)
+         alertable = cont_args->ContinueFlags & KCONTINUE_FLAG_TEST_ALERT;
+@@ -889,6 +922,8 @@ void init_image_mapping( HMODULE module )
+ }
+ 
+ 
++#ifndef WINE_UNIX_LIB
++
+ /**********************************************************************
+  *           load_64bit_module
+  */
+@@ -951,6 +986,8 @@ static const WCHAR *get_cpu_dll_name(void)
+     return ret;
+ }
+ 
++#endif  /* WINE_UNIX_LIB */
++
+ 
+ /**********************************************************************
+  *           create_cross_process_work_list
+@@ -1011,12 +1048,19 @@ static DWORD WINAPI process_init( RTL_RUN_ONCE *once, void *param, void **contex
+     wow64info->EmulatedMachineType  = current_machine;
+     NtCurrentTeb()->TlsSlots[WOW64_TLS_WOW64INFO] = wow64info;
+ 
++#ifdef WINE_UNIX_LIB
++    /* built into the host process, which provides the CPU backend */
++#define GET_PTR(name) p ## name = dlsym( RTLD_DEFAULT, #name )
++    GET_PTR( LdrSystemDllInitBlock );
++    GET_PTR( BTCpuStopSimulation );
++#else
+ #define GET_PTR(name) p ## name = RtlFindExportedRoutineByName( module, #name )
+ 
+     LdrGetDllHandle( NULL, 0, &str, &module );
+     GET_PTR( LdrSystemDllInitBlock );
+ 
+     module = load_64bit_module( get_cpu_dll_name() );
++#endif
+     GET_PTR( BTCpuGetBopCode );
+     GET_PTR( BTCpuGetContext );
+     GET_PTR( BTCpuIsProcessorFeaturePresent );
+@@ -1040,12 +1084,18 @@ static DWORD WINAPI process_init( RTL_RUN_ONCE *once, void *param, void **contex
+     GET_PTR( BTCpuThreadTerm );
+     GET_PTR( __wine_get_unix_opcode );
+ 
++#ifndef WINE_UNIX_LIB
+     module = load_64bit_module( L"wow64win.dll" );
++#endif
+     GET_PTR( sdwhwin32 );
+     syscall_tables[1] = *psdwhwin32;
+ 
+     pBTCpuProcessInit();
+ 
++#ifdef WINE_UNIX_LIB
++#undef GET_PTR
++#define GET_PTR(name) p ## name = RtlFindExportedRoutineByName( module, #name )
++#endif
+     module = (HMODULE)(ULONG_PTR)pLdrSystemDllInitBlock->ntdll_handle;
+     init_image_mapping( module );
+     GET_PTR( KiRaiseUserExceptionDispatcher );
+@@ -1144,7 +1194,12 @@ static void free_temp_data(void)
+ /**********************************************************************
+  *           wow64_syscall
+  */
+-#ifdef __aarch64__
++#ifdef WINE_UNIX_LIB
++static NTSTATUS wow64_syscall( UINT *args, ULONG_PTR thunk )
++{
++    return ((syscall_thunk)thunk)( args );
++}
++#elif defined(__aarch64__)
+ NTSTATUS wow64_syscall( UINT *args, ULONG_PTR thunk );
+ __ASM_GLOBAL_FUNC( wow64_syscall,
+                    "stp x29, x30, [sp, #-16]!\n\t"
+@@ -1227,7 +1282,13 @@ NTSTATUS WINAPI Wow64SystemServiceEx( UINT num, UINT *args )
+ /**********************************************************************
+  *           cpu_simulate
+  */
+-#ifdef __aarch64__
++#ifdef WINE_UNIX_LIB
++/* returns once the guest code asks to (see BTCpuStopSimulation) */
++static void cpu_simulate(void)
++{
++    pBTCpuSimulate();
++}
++#elif defined(__aarch64__)
+ extern void DECLSPEC_NORETURN cpu_simulate(void);
+ __ASM_GLOBAL_FUNC( cpu_simulate,
+                    "stp x29, x30, [sp, #-16]!\n\t"
+@@ -1447,10 +1508,15 @@ NTSTATUS WINAPI Wow64KiUserCallbackDispatcher( ULONG id, void *args, ULONG len,
+             ctx.Eip = pLdrSystemDllInitBlock->pKiUserCallbackDispatcher;
+             pBTCpuSetContext( GetCurrentThread(), GetCurrentProcess(), NULL, &ctx );
+ 
++#ifdef WINE_UNIX_LIB
++            cpu_simulate();
++            pBTCpuSetContext( GetCurrentThread(), GetCurrentProcess(), NULL, &orig_ctx );
++#else
+             if (!setjmp( frame.jmpbuf ))
+                 cpu_simulate();
+             else
+                 pBTCpuSetContext( GetCurrentThread(), GetCurrentProcess(), NULL, &orig_ctx );
++#endif
+         }
+         break;
+ 
+@@ -1472,10 +1538,15 @@ NTSTATUS WINAPI Wow64KiUserCallbackDispatcher( ULONG id, void *args, ULONG len,
+             ctx.Pc = pLdrSystemDllInitBlock->pKiUserCallbackDispatcher;
+             pBTCpuSetContext( GetCurrentThread(), GetCurrentProcess(), NULL, &ctx );
+ 
++#ifdef WINE_UNIX_LIB
++            cpu_simulate();
++            pBTCpuSetContext( GetCurrentThread(), GetCurrentProcess(), NULL, &orig_ctx );
++#else
+             if (!setjmp( frame.jmpbuf ))
+                 cpu_simulate();
+             else
+                 pBTCpuSetContext( GetCurrentThread(), GetCurrentProcess(), NULL, &orig_ctx );
++#endif
+         }
+         break;
+     }
+@@ -1504,7 +1575,7 @@ void WINAPI Wow64LdrpInitialize( CONTEXT *context )
+ /**********************************************************************
+  *           Wow64PrepareForException  (wow64.@)
+  */
+-#ifdef __x86_64__
++#if defined(__x86_64__) && !defined(WINE_UNIX_LIB)
+ __ASM_GLOBAL_FUNC( Wow64PrepareForException,
+                    "sub $0x38,%rsp\n\t"
+                    "mov %rcx,%r10\n\t"           /* rec */
+diff --git a/dlls/wow64/virtual.c b/dlls/wow64/virtual.c
+index 605abe18..c465e56b 100644
+--- a/dlls/wow64/virtual.c
++++ b/dlls/wow64/virtual.c
+@@ -597,7 +597,7 @@ NTSTATUS WINAPI wow64_NtQueryVirtualMemory( UINT *args )
+     case MemoryBasicInformation:  /* MEMORY_BASIC_INFORMATION */
+         if (len < sizeof(MEMORY_BASIC_INFORMATION32))
+             status = STATUS_INFO_LENGTH_MISMATCH;
+-        else if ((ULONG_PTR)addr > highest_user_address)
++        else if ((ULONG_PTR)addr > highest_user_ptr)
+             status = STATUS_INVALID_PARAMETER;
+         else
+         {
+@@ -613,8 +613,8 @@ NTSTATUS WINAPI wow64_NtQueryVirtualMemory( UINT *args )
+                 info32->State = info.State;
+                 info32->Protect = info.Protect;
+                 info32->Type = info.Type;
+-                if ((ULONG_PTR)info.BaseAddress + info.RegionSize > highest_user_address)
+-                    info32->RegionSize = highest_user_address - (ULONG_PTR)info.BaseAddress + 1;
++                if ((ULONG_PTR)info.BaseAddress + info.RegionSize > highest_user_ptr)
++                    info32->RegionSize = highest_user_ptr - (ULONG_PTR)info.BaseAddress + 1;
+             }
+         }
+         res_len = sizeof(MEMORY_BASIC_INFORMATION32);
+@@ -642,7 +642,7 @@ NTSTATUS WINAPI wow64_NtQueryVirtualMemory( UINT *args )
+     {
+         if (len < sizeof(MEMORY_REGION_INFORMATION32))
+             status = STATUS_INFO_LENGTH_MISMATCH;
+-        else if ((ULONG_PTR)addr > highest_user_address)
++        else if ((ULONG_PTR)addr > highest_user_ptr)
+             status = STATUS_INVALID_PARAMETER;
+         else
+         {
+@@ -658,8 +658,8 @@ NTSTATUS WINAPI wow64_NtQueryVirtualMemory( UINT *args )
+                 info32->CommitSize = info.CommitSize;
+                 info32->PartitionId = info.PartitionId;
+                 info32->NodePreference = info.NodePreference;
+-                if ((ULONG_PTR)info.AllocationBase + info.RegionSize > highest_user_address)
+-                    info32->RegionSize = highest_user_address - (ULONG_PTR)info.AllocationBase + 1;
++                if ((ULONG_PTR)info.AllocationBase + info.RegionSize > highest_user_ptr)
++                    info32->RegionSize = highest_user_ptr - (ULONG_PTR)info.AllocationBase + 1;
+             }
+         }
+         res_len = sizeof(MEMORY_REGION_INFORMATION32);
+@@ -689,7 +689,7 @@ NTSTATUS WINAPI wow64_NtQueryVirtualMemory( UINT *args )
+     {
+         if (len < sizeof(MEMORY_IMAGE_INFORMATION32)) return STATUS_INFO_LENGTH_MISMATCH;
+ 
+-        if ((ULONG_PTR)addr > highest_user_address) status = STATUS_INVALID_PARAMETER;
++        if ((ULONG_PTR)addr > highest_user_ptr) status = STATUS_INVALID_PARAMETER;
+         else
+         {
+             MEMORY_IMAGE_INFORMATION info;
+diff --git a/dlls/wow64/wow64_private.h b/dlls/wow64/wow64_private.h
+index e7c17fc9..76e48747 100644
+--- a/dlls/wow64/wow64_private.h
++++ b/dlls/wow64/wow64_private.h
+@@ -37,6 +37,12 @@ extern USHORT current_machine;
+ extern ULONG_PTR args_alignment;
+ extern ULONG_PTR highest_user_address;
+ extern ULONG_PTR default_zero_bits;
++/* the limit for host pointers to guest memory */
++#ifdef WINE_UNIX_LIB
++#define highest_user_ptr (wine_wow64_base + highest_user_address)
++#else
++#define highest_user_ptr highest_user_address
++#endif
+ extern SYSTEM_DLL_INIT_BLOCK *pLdrSystemDllInitBlock;
+ 
+ extern void     (WINAPI *pBTCpuFlushInstructionCache2)( const void *, SIZE_T );

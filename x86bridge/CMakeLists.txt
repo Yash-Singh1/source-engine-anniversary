@@ -70,6 +70,7 @@ ExternalProject_Add(x86b_fex
 )
 
 add_subdirectory(core)
+add_subdirectory(wine)
 add_subdirectory(pe)
 add_subdirectory(host)
 
