@@ -1,5 +1,7 @@
 // Silences the engine's audio output for unattended runs: every AudioQueue buffer is
 // zeroed as it is queued and plays at volume 0, and the OpenAL listener gain stays 0.
+// AudioUnit outputs (Wine's winecoreaudio, under a mod's fmod) play at volume 0 and every
+// render callback's output is zeroed; how much each rendered is logged when it stops.
 // The engine still mixes as normal.
 //
 // With X86B_AUDIO_CAPTURE=<file.wav> it also records the linear PCM the engine hands
@@ -202,6 +204,82 @@ static OSStatus my_dispose(AudioQueueRef q, Boolean immediate) {
     pthread_mutex_unlock(&cap_lock);
     return AudioQueueDispose(q, immediate);
 }
+
+// AudioUnits: the render callback an output pulls from is wrapped so what it renders is
+// zeroed, and output units start at volume 0.
+#define UNIT_SLOTS 16
+static struct unit_slot {
+    AudioUnit unit;
+    AURenderCallbackStruct callback;
+    uint64_t frames;
+    int logged;
+} units[UNIT_SLOTS];
+static OSStatus my_render(void *ref, AudioUnitRenderActionFlags *flags, const AudioTimeStamp *time,
+                          UInt32 bus, UInt32 frames, AudioBufferList *data) {
+    struct unit_slot *u = ref;
+    OSStatus r = u->callback.inputProc(u->callback.inputProcRefCon, flags, time, bus, frames, data);
+    for (UInt32 i = 0; data && i < data->mNumberBuffers; i++)
+        if (data->mBuffers[i].mData) memset(data->mBuffers[i].mData, 0, data->mBuffers[i].mDataByteSize);
+    if (!u->logged) {
+        u->logged = 1;
+        fprintf(stderr, "x86bridge_mute: AudioUnit %p output running (%u frames per render)\n", (void *)u->unit,
+                (unsigned)frames);
+    }
+    u->frames += frames;
+    return r;
+}
+static OSStatus my_unitsetproperty(AudioUnit unit, AudioUnitPropertyID id, AudioUnitScope scope,
+                                   AudioUnitElement element, const void *data, UInt32 size) {
+    if (id == kAudioUnitProperty_SetRenderCallback && data && size >= sizeof(AURenderCallbackStruct) &&
+        ((const AURenderCallbackStruct *)data)->inputProc) {
+        pthread_mutex_lock(&cap_lock);
+        struct unit_slot *free_slot = NULL, *u = NULL;
+        for (int i = 0; i < UNIT_SLOTS && !u; i++) {
+            if (units[i].unit == unit) u = &units[i];
+            else if (!units[i].unit && !free_slot) free_slot = &units[i];
+        }
+        if (!u) u = free_slot;
+        if (u) {
+            u->unit = unit;
+            u->callback = *(const AURenderCallbackStruct *)data;
+            u->frames = 0;
+            u->logged = 0;
+        }
+        pthread_mutex_unlock(&cap_lock);
+        if (!u) {
+            fprintf(stderr, "x86bridge_mute: too many AudioUnits, refusing a render callback\n");
+            return kAudio_ParamError;
+        }
+        AURenderCallbackStruct wrapped = {my_render, u};
+        return AudioUnitSetProperty(unit, id, scope, element, &wrapped, sizeof(wrapped));
+    }
+    return AudioUnitSetProperty(unit, id, scope, element, data, size);
+}
+static OSStatus my_unitstart(AudioUnit unit) {
+    AudioUnitSetParameter(unit, kHALOutputParam_Volume, kAudioUnitScope_Global, 0, 0.0f, 0);
+    return AudioOutputUnitStart(unit);
+}
+static OSStatus my_unitstop(AudioUnit unit) {
+    OSStatus r = AudioOutputUnitStop(unit);
+    pthread_mutex_lock(&cap_lock);
+    for (int i = 0; i < UNIT_SLOTS; i++)
+        if (units[i].unit == unit && units[i].logged)
+            fprintf(stderr, "x86bridge_mute: AudioUnit %p stopped after %llu frames\n", (void *)unit,
+                    (unsigned long long)units[i].frames);
+    pthread_mutex_unlock(&cap_lock);
+    return r;
+}
+static OSStatus my_unitdispose(AudioComponentInstance unit) {
+    pthread_mutex_lock(&cap_lock);
+    for (int i = 0; i < UNIT_SLOTS; i++)
+        if (units[i].unit == unit) memset(&units[i], 0, sizeof(units[i]));
+    pthread_mutex_unlock(&cap_lock);
+    return AudioComponentInstanceDispose(unit);
+}
+INTERPOSE(my_unitsetproperty, AudioUnitSetProperty)
+INTERPOSE(my_unitstart, AudioOutputUnitStart)
+INTERPOSE(my_unitstop, AudioOutputUnitStop)
+INTERPOSE(my_unitdispose, AudioComponentInstanceDispose)
 
 INTERPOSE(my_start, AudioQueueStart)
 INTERPOSE(my_setparam, AudioQueueSetParameter)

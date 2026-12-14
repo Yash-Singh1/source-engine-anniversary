@@ -36,7 +36,7 @@ set_target_properties(x86bridge_steam_offline PROPERTIES
 # libx86bridge_mute.dylib for test runs with the sound system on (run_native.py
 # --muted-sound): every audio output stays at volume 0.
 add_library(x86bridge_mute SHARED mute.c)
-target_link_libraries(x86bridge_mute PRIVATE "-framework AudioToolbox" "-framework OpenAL")
+target_link_libraries(x86bridge_mute PRIVATE "-framework AudioToolbox" "-framework AudioUnit" "-framework OpenAL")
 target_compile_options(x86bridge_mute PRIVATE -Wno-deprecated-declarations)
 
 # libx86bridge_waitdebugger.dylib (run_native.py --lldb): the game waits before main()
