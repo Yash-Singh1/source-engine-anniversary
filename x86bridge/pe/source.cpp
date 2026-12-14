@@ -198,7 +198,7 @@ template<size_t N> x86b_gptr object(const Method (&methods)[N]) {
 
 uint32_t memApi(x86b_thread *t, const Api &api) {
     const std::string_view name(api.name);
-    if (name == "GetSize") return heapSize(arg(t, 0));
+    if (name == "GetSize") return arg(t, 0) ? heapSize(arg(t, 0)) : 0;
     if (name == "MemoryAllocFailed") return lastFailed;
     if (name == "CrtIsValidHeapPointer" || name == "CrtIsValidPointer") return heapSize(arg(t, 0)) != Invalid;
     if (name.starts_with("Free")) { heapFree(arg(t, 0)); return 0; }

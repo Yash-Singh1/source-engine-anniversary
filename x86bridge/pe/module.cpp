@@ -145,6 +145,7 @@ bool heapFree(x86b_gptr pointer) {
 }
 
 size_t heapSize(x86b_gptr pointer) {
+    if (!pointer) return Invalid;
     const uint32_t size = call(api.size, X86B_STDCALL, X86B_RET_U32, {api.heap, 0, pointer}).u32;
     return size == UINT32_MAX ? Invalid : size;
 }
