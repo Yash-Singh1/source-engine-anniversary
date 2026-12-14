@@ -123,14 +123,14 @@ const SteamInterface *lookup(std::string_view version) {
 
 x86b_gptr build(const SteamInterface &iface) {
     // One allocation: the object (its vftable pointer), then the vftable.
-    const auto address = allocate(4 + size_t(iface.count) * 4);
+    const auto address = heapAlloc(4 + size_t(iface.count) * 4);
     if (!address) return 0;
     at<x86b_gptr>(address, 0) = address + 4;
     for (uint16_t i = 0; i < iface.count; ++i) {
         auto *context = new StubContext{&iface, &iface.methods[i]}; // lives as long as the stub
         const auto name = std::string("Steam ") + iface.version + "::" + iface.methods[i].name;
         const auto stub = x86b_make_host_stub(method, context, name.c_str());
-        if (!stub) { release(address); return 0; }
+        if (!stub) { heapFree(address); return 0; }
         at<x86b_gptr>(address, 4 + i * 4) = stub;
     }
     return address;
@@ -260,10 +260,4 @@ constexpr Api steam[] = {
 
 ApiTable steamTable() { return {steam, std::size(steam)}; }
 
-void clearSteam() {
-    std::lock_guard lock(steamLock);
-    objects.clear();
-    strings.clear();
-    reported.clear();
-}
 } // namespace pe

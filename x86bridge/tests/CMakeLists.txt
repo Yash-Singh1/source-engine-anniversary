@@ -62,8 +62,6 @@ add_test(NAME x86bridge-round-trip COMMAND x86b_core_tests "${guest_blob}" bench
 add_test(NAME x86bridge-wine COMMAND x86b_wine_tests "${X86B_HOST_EXE}" "${guest}" run)
 add_test(NAME x86bridge-system-call COMMAND x86b_wine_tests "${X86B_HOST_EXE}" "${guest}" bench)
 
-# Tests run Wine in a prefix of their own, which Wine creates on first use.
-set(X86B_TEST_ENV "WINEPREFIX=${CMAKE_BINARY_DIR}/wineprefix")
 set_tests_properties(x86bridge-core x86bridge-null-fault x86bridge-round-trip x86bridge-wine
   x86bridge-system-call PROPERTIES TIMEOUT 60
   ENVIRONMENT "${X86B_TEST_ENV}")

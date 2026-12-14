@@ -25,6 +25,12 @@ x86b_value call(x86b_gptr address, std::initializer_list<uint32_t> args, x86b_re
     return x86b_call(address, &desc);
 }
 
+uint32_t at(x86b_gptr address) {
+    uint32_t value;
+    memcpy(&value, x86b_host(address), 4);
+    return value;
+}
+
 x86b_gptr guestString(const std::string &text) {
     const auto string = x86bp_heap_alloc(text.size() + 1, 0);
     require(string != 0, "guest heap allocation");
@@ -118,6 +124,38 @@ void testFixture(const std::string &directory) {
          "virtual memory passed");
 }
 
+// The modules the engine provides: generated DLLs over host functions.
+uint32_t answer(x86b_thread *thread, void *) {
+    x86b_set_reg(thread, X86B_EAX, x86b_arg(thread, 0) + 1);
+    return 0;
+}
+
+void testBuiltin() {
+    const char *name = "answer";
+    const x86b_gptr function = x86b_make_host_stub(answer, nullptr, name);
+    const auto module = x86bp_builtin("x86btest.dll", &name, &function, 1);
+    require(module && x86bp_module("x86btest.dll") == module, "generated DLL");
+    require(call(x86bp_proc(module, "answer", 0), {41}).u32 == 42, "generated DLL export");
+
+    const auto tier0 = x86bp_module("tier0.dll");
+    require(tier0 != 0, "tier0.dll");
+    const auto memAlloc = at(x86bp_proc(tier0, "g_pMemAlloc", 0));
+    require(memAlloc != 0, "g_pMemAlloc");
+    // IMemAlloc::Alloc(size) is the second vftable slot (the debug overload comes first).
+    const auto alloc = at(at(memAlloc) + 4);
+    const x86b_call_desc desc{X86B_THISCALL, X86B_RET_U32, memAlloc, 0, 0, nullptr, 0};
+    const uint32_t size = 100;
+    x86b_call_desc sized = desc;
+    sized.args = &size;
+    sized.nargs = 1;
+    const auto block = x86b_call(alloc, &sized).u32;
+    require(block && x86bp_heap_size(block) >= 100, "tier0 allocation from the process heap");
+    require(call(x86bp_proc(x86bp_module("vstdlib.dll"), "RandomInt", 0), {5, 5}).u32 == 5, "vstdlib RandomInt");
+    require(call(x86bp_proc(x86bp_module("steam_api.dll"), "SteamAPI_Init", 0), {}).u32 == 1, "steam_api");
+    x86bp_heap_free(block);
+    puts("Generated DLLs: tier0, vstdlib, steam_api and host exports passed");
+}
+
 // The cost of a guest system call (QueryPerformanceCounter, looped in the guest).
 void benchmark(const std::string &directory) {
     const auto dll = x86bp_load((directory + "/system.dll").c_str());
@@ -134,11 +172,13 @@ void benchmark(const std::string &directory) {
 
 int main(int argc, char **argv) {
     require(argc == 4, "expected the main image, the guest DLL directory and a mode");
+    const std::string stubs = std::string(argv[2]) + "/stubs";
     x86bridge::quietCrashes();
     require(x86b_init() == 0, "cannot initialize core");
     x86bp_config config{};
     config.main_image = argv[1];
     config.bin_directory = argv[2];
+    config.stub_directory = stubs.c_str();
     require(x86bp_init(&config) == 0, "cannot start Wine");
     const std::string directory = argv[2], mode = argv[3];
     if (mode == "bench") {
@@ -147,5 +187,6 @@ int main(int argc, char **argv) {
     }
     testSystem(directory);
     testFixture(directory);
+    testBuiltin();
     return 0;
 }

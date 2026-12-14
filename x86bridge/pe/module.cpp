@@ -3,8 +3,10 @@
 #include "internal.h"
 #include "x86bwine.h"
 
+#include <chrono>
 #include <cstdio>
 #include <cstring>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -13,15 +15,19 @@ namespace {
 
 std::string lastError;
 void (*logHook)(const char *);
+const auto startTime = std::chrono::steady_clock::now();
 
 struct Functions {
     x86b_gptr peb, heap;
     x86b_gptr allocate, reallocate, release, size;
-    x86b_gptr loadLibrary, freeLibrary, procAddress, moduleHandle, dllDirectory, currentDirectory;
+    x86b_gptr loadLibrary, freeLibrary, procAddress, moduleHandle;
 } api;
 
+std::mutex exportsLock;
+std::map<std::pair<std::string, std::string>, x86b_gptr> exports;
+
 // An export of a module the loader has mapped, without forwarders: ntdll's, before
-// GetProcAddress can be called.
+// anything else can be called.
 x86b_gptr ownExport(x86b_gptr module, const char *name) {
     const auto pe = at<uint32_t>(module, 0x3c);
     const auto directory = at<uint32_t>(module, pe + 0x78);
@@ -40,31 +46,12 @@ x86b_gptr ownExport(x86b_gptr module, const char *name) {
 
 uint32_t lastErrorCode() { return at<uint32_t>(x86b_get_fs_base(x86b_current_thread()), 0x34); }
 
-void fail(const std::string &message) {
-    lastError = message;
-}
+void fail(const std::string &message) { lastError = message; }
 
 void failWin32(const std::string &message) {
     char code[32];
     snprintf(code, sizeof(code), " (error %u)", lastErrorCode());
     fail(message + code);
-}
-
-// UTF-8 to a NUL-terminated UTF-16 string on the guest heap.
-x86b_gptr copyW(std::string_view text) {
-    const auto wide = widen(text);
-    const auto string = heapAlloc((wide.size() + 1) * 2);
-    if (!string) return 0;
-    std::memcpy(x86b_host(string), wide.c_str(), (wide.size() + 1) * 2);
-    return string;
-}
-
-x86b_gptr copyA(std::string_view text) {
-    const auto string = heapAlloc(text.size() + 1);
-    if (!string) return 0;
-    std::memcpy(x86b_host(string), text.data(), text.size());
-    guest<char>(string)[text.size()] = 0;
-    return string;
 }
 
 // A guest UNICODE_STRING and its buffer, for ntdll.
@@ -79,33 +66,28 @@ x86b_gptr unicodeString(std::string_view text) {
     return string;
 }
 
-x86b_gptr kernel32(const char *name) {
-    static x86b_gptr module;
-    if (!module) {
-        const auto ntdll = x86bwine_ntdll();
-        const auto getHandle = ownExport(ntdll, "LdrGetDllHandle");
-        const auto dllName = unicodeString("kernel32.dll");
-        const auto handle = heapAlloc(4, true);
-        if (getHandle && dllName && handle &&
-            !call(getHandle, X86B_STDCALL, X86B_RET_U32, {0, 0, dllName, handle}).u32)
-            module = at<uint32_t>(handle, 0);
-        heapFree(dllName);
-        heapFree(handle);
-        if (!module) return 0;
-    }
+// LdrLoadDll and LdrGetProcedureAddress: usable before kernel32's functions are known.
+x86b_gptr systemExport(const char *dll, const char *name) {
     const auto ntdll = x86bwine_ntdll();
+    const auto load = ownExport(ntdll, "LdrLoadDll");
     const auto getProcedure = ownExport(ntdll, "LdrGetProcedureAddress");
+    const auto dllName = unicodeString(dll);
     const size_t length = strlen(name);
-    const auto string = heapAlloc(8 + length + 1 + 4, true);
-    if (!getProcedure || !string) return 0;
-    at<uint16_t>(string, 0) = uint16_t(length);
-    at<uint16_t>(string, 2) = uint16_t(length + 1);
-    at<uint32_t>(string, 4) = string + 12;
-    std::memcpy(x86b_host(string + 12), name, length + 1);
-    const auto result = string + 8;
-    const auto status = call(getProcedure, X86B_STDCALL, X86B_RET_U32, {module, string, 0, result}).u32;
-    const x86b_gptr address = status ? 0 : at<uint32_t>(result, 0);
-    heapFree(string);
+    const auto scratch = heapAlloc(16 + length + 1, true);
+    x86b_gptr address = 0;
+    if (load && getProcedure && dllName && scratch &&
+        !call(load, X86B_STDCALL, X86B_RET_U32, {0, 0, dllName, scratch}).u32) {
+        const auto module = at<uint32_t>(scratch, 0);
+        // An ANSI_STRING at +4, its text at +16, the result at +12.
+        at<uint16_t>(scratch, 4) = uint16_t(length);
+        at<uint16_t>(scratch, 6) = uint16_t(length + 1);
+        at<uint32_t>(scratch, 8) = scratch + 16;
+        std::memcpy(x86b_host(scratch + 16), name, length + 1);
+        if (!call(getProcedure, X86B_STDCALL, X86B_RET_U32, {module, scratch + 4, 0, scratch + 12}).u32)
+            address = at<uint32_t>(scratch, 12);
+    }
+    heapFree(dllName);
+    heapFree(scratch);
     return address;
 }
 
@@ -113,6 +95,7 @@ x86b_gptr kernel32(const char *name) {
 
 void log(const std::string &message) {
     if (logHook) logHook(message.c_str());
+    else fprintf(stderr, "x86bridge: %s\n", message.c_str());
 }
 
 std::u16string widen(std::string_view text) {
@@ -152,9 +135,79 @@ x86b_gptr heapAlloc(size_t size, bool clear) {
     return call(api.allocate, X86B_STDCALL, X86B_RET_U32, {api.heap, clear ? HeapZeroMemory : 0, uint32_t(size)}).u32;
 }
 
+x86b_gptr heapRealloc(x86b_gptr pointer, size_t size) {
+    if (!pointer) return heapAlloc(size);
+    return call(api.reallocate, X86B_STDCALL, X86B_RET_U32, {api.heap, 0, pointer, uint32_t(size)}).u32;
+}
+
 bool heapFree(x86b_gptr pointer) {
     return call(api.release, X86B_STDCALL, X86B_RET_U32, {api.heap, 0, pointer}).u32 & 0xff;
 }
+
+size_t heapSize(x86b_gptr pointer) {
+    const uint32_t size = call(api.size, X86B_STDCALL, X86B_RET_U32, {api.heap, 0, pointer}).u32;
+    return size == UINT32_MAX ? Invalid : size;
+}
+
+x86b_gptr copyW(std::string_view text) {
+    const auto wide = widen(text);
+    const auto string = heapAlloc((wide.size() + 1) * 2);
+    if (!string) return 0;
+    std::memcpy(x86b_host(string), wide.c_str(), (wide.size() + 1) * 2);
+    return string;
+}
+
+x86b_gptr copyA(std::string_view text) {
+    const auto string = heapAlloc(text.size() + 1);
+    if (!string) return 0;
+    std::memcpy(x86b_host(string), text.data(), text.size());
+    guest<char>(string)[text.size()] = 0;
+    return string;
+}
+
+std::string readA(x86b_gptr pointer) { return pointer ? guest<const char>(pointer) : ""; }
+
+x86b_gptr win32(const char *dll, const char *name) {
+    std::lock_guard lock(exportsLock);
+    auto &address = exports[{dll, name}];
+    if (!address) address = systemExport(dll, name);
+    return address;
+}
+
+uint32_t kernel32(const char *name, std::initializer_list<uint32_t> words) {
+    const auto function = win32("kernel32.dll", name);
+    if (!function) {
+        log(std::string("kernel32 has no ") + name);
+        return 0;
+    }
+    return call(function, X86B_STDCALL, X86B_RET_U32, words).u32;
+}
+
+// From the loader's module list (PEB_LDR_DATA in the guest): no guest code runs, so this
+// also serves fault reports.
+x86b_gptr moduleOf(x86b_gptr address, uint32_t *size, x86b_gptr *entryOut) {
+    const auto ldr = api.peb ? at<uint32_t>(api.peb, 0x0c) : 0;
+    if (!ldr) return 0;
+    const x86b_gptr head = ldr + 0x0c; // InLoadOrderModuleList
+    unsigned guard = 0;
+    for (x86b_gptr entry = at<uint32_t>(head, 0); entry && entry != head && guard < 4096;
+         entry = at<uint32_t>(entry, 0), ++guard) {
+        const auto base = at<uint32_t>(entry, 0x18), length = at<uint32_t>(entry, 0x20);
+        if (address - base >= length) continue;
+        if (size) *size = length;
+        if (entryOut) *entryOut = entry;
+        return base;
+    }
+    return 0;
+}
+
+std::string describeAddress(x86b_gptr address) {
+    char text[192];
+    if (!x86bp_describe(address, text, sizeof(text))) snprintf(text, sizeof(text), "0x%08x", address);
+    return text;
+}
+
+double elapsed() { return std::chrono::duration<double>(std::chrono::steady_clock::now() - startTime).count(); }
 
 } // namespace pe
 
@@ -179,7 +232,7 @@ int x86bp_init(const x86bp_config *config) {
         return -1;
     }
 
-    // ntdll's heap functions, then kernel32's (which needs the heap for its strings).
+    // ntdll's heap functions first: the lookups below need the heap for their strings.
     const auto ntdll = x86bwine_ntdll();
     api.peb = at<uint32_t>(x86b_get_fs_base(x86b_current_thread()), 0x30);
     api.heap = at<uint32_t>(api.peb, 0x18);
@@ -187,32 +240,40 @@ int x86bp_init(const x86bp_config *config) {
     api.reallocate = ownExport(ntdll, "RtlReAllocateHeap");
     api.release = ownExport(ntdll, "RtlFreeHeap");
     api.size = ownExport(ntdll, "RtlSizeHeap");
-    api.loadLibrary = kernel32("LoadLibraryExW");
-    api.freeLibrary = kernel32("FreeLibrary");
-    api.procAddress = kernel32("GetProcAddress");
-    api.moduleHandle = kernel32("GetModuleHandleW");
-    api.dllDirectory = kernel32("SetDllDirectoryW");
-    api.currentDirectory = kernel32("SetCurrentDirectoryW");
-    if (!api.heap || !api.allocate || !api.reallocate || !api.release || !api.size || !api.loadLibrary ||
-        !api.freeLibrary || !api.procAddress || !api.moduleHandle || !api.dllDirectory || !api.currentDirectory) {
-        fail("the guest's ntdll or kernel32 lacks a function the bridge uses");
+    if (!api.heap || !api.allocate || !api.reallocate || !api.release || !api.size) {
+        fail("the guest's ntdll lacks a heap function");
+        return -1;
+    }
+    api.loadLibrary = win32("kernel32.dll", "LoadLibraryExW");
+    api.freeLibrary = win32("kernel32.dll", "FreeLibrary");
+    api.procAddress = win32("kernel32.dll", "GetProcAddress");
+    api.moduleHandle = win32("kernel32.dll", "GetModuleHandleW");
+    if (!api.loadLibrary || !api.freeLibrary || !api.procAddress || !api.moduleHandle) {
+        fail("the guest's kernel32 lacks a loader function");
         return -1;
     }
     x86b_set_symbolizer(x86bp_describe);
 
-    const auto setDirectory = [](x86b_gptr function, const char *path) {
+    const auto setDirectory = [](const char *function, const char *path) {
         const auto string = copyW(windowsPath(path));
-        const bool ok = string && call(function, X86B_STDCALL, X86B_RET_U32, {string}).u32;
+        const bool ok = string && kernel32(function, {string});
         heapFree(string);
         return ok;
     };
-    if (config->bin_directory && !setDirectory(api.dllDirectory, config->bin_directory)) {
+    if (config->bin_directory && !setDirectory("SetDllDirectoryW", config->bin_directory)) {
         failWin32(std::string("cannot search ") + config->bin_directory);
         return -1;
     }
-    if (config->current_directory && !setDirectory(api.currentDirectory, config->current_directory)) {
+    if (config->current_directory && !setDirectory("SetCurrentDirectoryW", config->current_directory)) {
         failWin32(std::string("cannot change to ") + config->current_directory);
         return -1;
+    }
+    if (config->stub_directory) {
+        setStubDirectory(config->stub_directory);
+        if (!loadSourceModules()) {
+            fail("cannot load the modules the engine provides");
+            return -1;
+        }
     }
     return 0;
 }
@@ -251,39 +312,24 @@ x86b_gptr x86bp_module(const char *name) {
 
 const char *x86bp_error(void) { return lastError.c_str(); }
 
-// From the loader's module list (PEB_LDR_DATA in the guest): no guest code runs, so this
-// also serves fault reports.
 int x86bp_describe(x86b_gptr address, char *out, size_t size) {
-    const auto ldr = api.peb ? at<uint32_t>(api.peb, 0x0c) : 0;
-    if (!ldr) return 0;
-    const x86b_gptr head = ldr + 0x0c; // InLoadOrderModuleList
-    unsigned guard = 0;
-    for (x86b_gptr entry = at<uint32_t>(head, 0); entry && entry != head && guard < 4096;
-         entry = at<uint32_t>(entry, 0), ++guard) {
-        const auto base = at<uint32_t>(entry, 0x18), length = at<uint32_t>(entry, 0x20);
-        if (address - base >= length) continue;
-        const auto nameLength = at<uint16_t>(entry, 0x2c) / 2;
-        const auto *name = guest<const uint16_t>(at<uint32_t>(entry, 0x30));
-        std::string text;
-        for (unsigned i = 0; name && i < nameLength; ++i) text += name[i] < 0x80 ? char(name[i]) : '?';
-        snprintf(out, size, "%s+0x%x", text.c_str(), address - base);
-        return 1;
-    }
-    return 0;
+    x86b_gptr entry = 0;
+    if (!moduleOf(address, nullptr, &entry)) return 0;
+    const auto nameLength = at<uint16_t>(entry, 0x2c) / 2;
+    const auto *name = guest<const uint16_t>(at<uint32_t>(entry, 0x30));
+    std::string text;
+    for (unsigned i = 0; name && i < nameLength; ++i) text += name[i] < 0x80 ? char(name[i]) : '?';
+    snprintf(out, size, "%s+0x%x", text.c_str(), address - at<uint32_t>(entry, 0x18));
+    return 1;
 }
 
 x86b_gptr x86bp_heap_alloc(size_t size, int clear) { return heapAlloc(size, clear != 0); }
-
-x86b_gptr x86bp_heap_realloc(x86b_gptr pointer, size_t size) {
-    if (!pointer) return heapAlloc(size);
-    return call(api.reallocate, X86B_STDCALL, X86B_RET_U32, {api.heap, 0, pointer, uint32_t(size)}).u32;
-}
-
+x86b_gptr x86bp_heap_realloc(x86b_gptr pointer, size_t size) { return heapRealloc(pointer, size); }
 int x86bp_heap_free(x86b_gptr pointer) { return pointer && heapFree(pointer); }
 
 size_t x86bp_heap_size(x86b_gptr pointer) {
-    const uint32_t size = call(api.size, X86B_STDCALL, X86B_RET_U32, {api.heap, 0, pointer}).u32;
-    return size == UINT32_MAX ? 0 : size;
+    const auto size = heapSize(pointer);
+    return size == Invalid ? 0 : size;
 }
 
 } // extern "C"

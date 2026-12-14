@@ -69,6 +69,71 @@ uint64_t threadId() {
 }
 
 x86b_gptr self(x86b_thread *thread) { return x86b_get_reg(thread, X86B_ECX); }
+
+// The guest's printf format in argument `index` applied to the arguments after it, by the
+// guest's msvcrt.
+std::string guestFormat(x86b_thread *t, unsigned index) {
+    const auto format = arg(t, index);
+    const auto count = win32("msvcrt.dll", "_vscprintf"), print = win32("msvcrt.dll", "_vsnprintf");
+    if (!format || !count || !print) return readA(format);
+    const auto args = x86b_get_reg(t, X86B_ESP) + 4 * (index + 2);
+    const auto length = int32_t(call(count, X86B_CDECL, X86B_RET_U32, {format, args}).u32);
+    if (length <= 0) return {};
+    const auto buffer = heapAlloc(size_t(length) + 1);
+    if (!buffer) return {};
+    call(print, X86B_CDECL, X86B_RET_U32, {buffer, uint32_t(length) + 1, format, args});
+    std::string text(guest<const char>(buffer), size_t(length));
+    heapFree(buffer);
+    return text;
+}
+
+// A word that follows a call instruction in a loaded module's code.
+bool returnAddress(uint32_t address) {
+    uint32_t size = 0;
+    const auto base = moduleOf(address, &size);
+    if (!base || address - base < 0x1000 + 7) return false;
+    const auto *code = guest<uint8_t>(address);
+    // E8 rel32, or the FF /2 encodings.
+    const auto indirect = [&](int back) { return code[-back] == 0xff && (code[1 - back] & 0x38) == 0x10; };
+    return code[-5] == 0xe8 || indirect(2) || indirect(3) || indirect(6) || indirect(7);
+}
+
+// Up to `max` return addresses from the calling thread's guest stack. Follows EBP frames;
+// where a module has no frame pointers, takes the next return address on the stack and looks
+// above it for the next frame record ([ebp] = older frame, [ebp+4] = return address).
+unsigned captureGuestStack(uint32_t *out, unsigned max) {
+    auto *thread = x86b_current_thread();
+    x86b_gptr low = 0, high = 0;
+    if (!max || !thread || x86b_stack_bounds(thread, &low, &high)) return 0;
+    x86b_cpu_context context{};
+    x86b_get_context(thread, &context);
+    const auto word = [](uint64_t slot) { return at<uint32_t>(static_cast<x86b_gptr>(slot), 0); };
+    const auto frameAt = [&](uint64_t frame, uint64_t floor) {
+        return frame >= floor && frame >= low && frame + 8 <= high && word(frame) > frame &&
+               word(frame) + 8 <= high && returnAddress(word(frame + 4));
+    };
+    unsigned found = 0;
+    uint64_t position = context.reg[X86B_ESP], frame = context.reg[X86B_EBP];
+    if (position < low || position + 4 > high) return 0;
+    if (returnAddress(word(position))) out[found++] = word(position);
+    position += 4;
+    while (found < max) {
+        if (frameAt(frame, position)) {
+            out[found++] = word(frame + 4);
+            position = frame + 8;
+            frame = word(frame);
+            continue;
+        }
+        uint64_t slot = position;
+        while (slot + 4 <= high && slot < position + 4096 && !returnAddress(word(slot))) slot += 4;
+        if (slot + 4 > high || slot >= position + 4096) break;
+        out[found++] = word(slot);
+        position = slot + 4;
+        frame = position;
+        while (frame + 8 <= high && frame < position + 4096 && !frameAt(frame, position)) frame += 4;
+    }
+    return found;
+}
 uint32_t returnTime(x86b_thread *t, double value) { x86b_set_st0(t, value); return 0; }
 uint32_t returnWide(x86b_thread *t, uint64_t value) {
     x86b_set_reg(t, X86B_EDX, value >> 32);
@@ -112,11 +177,11 @@ uint32_t methodStub(x86b_thread *t, void *context) {
 }
 
 x86b_gptr table(const Method *methods, size_t count) {
-    const auto address = allocate(count * 4);
+    const auto address = heapAlloc(count * 4);
     if (!address) return 0;
     for (size_t i = 0; i < count; ++i) {
         const auto fn = x86b_make_host_stub(methodStub, const_cast<Method *>(methods + i), methods[i].name);
-        if (!fn) { release(address); return 0; }
+        if (!fn) { heapFree(address); return 0; }
         at<x86b_gptr>(address, i * 4) = fn;
     }
     return address;
@@ -125,8 +190,8 @@ x86b_gptr table(const Method *methods, size_t count) {
 template<size_t N> x86b_gptr object(const Method (&methods)[N]) {
     auto vtable = table(methods, N);
     if (!vtable) return 0;
-    auto address = allocate(4);
-    if (!address) { release(vtable); return 0; }
+    auto address = heapAlloc(4);
+    if (!address) { heapFree(vtable); return 0; }
     at<x86b_gptr>(address, 0) = vtable;
     return address;
 }
@@ -225,7 +290,6 @@ void rebuildCommand() {
 }
 
 uint32_t cmdApi(x86b_thread *t, const Api &api) {
-    std::lock_guard loader(loaderLock);
     std::lock_guard lock(sourceLock);
     const std::string_view name(api.name);
     if (name == "CreateCmdLine") { parseCommand(readA(arg(t, 0))); return 0; }
@@ -237,7 +301,7 @@ uint32_t cmdApi(x86b_thread *t, const Api &api) {
         rebuildCommand();
         return 0;
     }
-    if (!commandText) parseCommand(commandLine);
+    if (!commandText) parseCommand(readA(kernel32("GetCommandLineA", {})));
     if (name == "GetCmdLine") return commandText;
     if (name == "ParmCount") return commandWords.size();
     if (name == "GetParm" || name == "SetParm") {
@@ -281,7 +345,6 @@ constexpr Method cmdMethods[] = {
 };
 
 uint32_t keysApi(x86b_thread *t, const Api &api) {
-    std::lock_guard loader(loaderLock);
     std::lock_guard lock(sourceLock);
     const std::string_view name(api.name);
     if (name == "AllocKeyValuesMemory") return heapAlloc(arg(t, 0), true);
@@ -435,7 +498,6 @@ uint32_t miniDumpApi(x86b_thread *t, const Api &) {
         char line[256];
         snprintf(line, sizeof(line), "  %s=0x%08x: vftable %s, class %s", names[r], value, where.c_str(), name.c_str());
         log(line);
-        if (const auto heap = heapDescribe(value); !heap.empty()) log("    " + heap);
     }
     return 0;
 }
@@ -491,12 +553,10 @@ uint32_t threadLocal(x86b_thread *t, const Api &api) {
     const auto address = self(t);
     const std::string_view name(api.name);
     auto &index = at<uint32_t>(address, 0);
-    if (name.starts_with("??0")) { index = slotAlloc(false); return address; }
-    if (name.starts_with("??1")) { slotFree(false, index); return 0; }
-    if (name.starts_with("?Set")) { slotSet(t, false, index, arg(t, 0)); return 0; }
-    x86b_gptr value = 0;
-    slotGet(t, false, index, value);
-    return value;
+    if (name.starts_with("??0")) { index = kernel32("TlsAlloc", {}); return address; }
+    if (name.starts_with("??1")) { kernel32("TlsFree", {index}); return 0; }
+    if (name.starts_with("?Set")) { kernel32("TlsSetValue", {index, arg(t, 0)}); return 0; }
+    return kernel32("TlsGetValue", {index});
 }
 
 uint32_t threadEvent(x86b_thread *t, const Api &api) {
@@ -504,18 +564,18 @@ uint32_t threadEvent(x86b_thread *t, const Api &api) {
     const std::string_view name(api.name);
     auto &handle = at<uint32_t>(address, 0);
     if (name.starts_with("??0")) {
-        handle = createEvent(arg(t, 0), false);
+        handle = kernel32("CreateEventA", {0, arg(t, 0) & 0xff, 0, 0});
         at<uint8_t>(address, 4) = 1;
         return address;
     }
     if (name.starts_with("??1")) {
-        if (at<uint8_t>(address, 4)) closeHandle(handle);
+        if (at<uint8_t>(address, 4)) kernel32("CloseHandle", {handle});
         at<uint8_t>(address, 4) = 0;
         handle = 0;
         return 0;
     }
-    if (name.starts_with("?Set")) return setEvent(handle, true);
-    return waitObjects(&handle, 1, false, arg(t, 0)) == 0;
+    if (name.starts_with("?Set")) return kernel32("SetEvent", {handle});
+    return kernel32("WaitForSingleObject", {handle, arg(t, 0)}) == 0;
 }
 
 uint32_t threadClass(x86b_thread *t, const Api &api);
@@ -540,8 +600,7 @@ uint32_t threadClass(x86b_thread *t, const Api &api) {
     const auto address = self(t);
     const std::string_view name(api.name);
     if (name.starts_with("??0")) {
-        std::lock_guard loader(loaderLock);
-        std::lock_guard lock(sourceLock);
+            std::lock_guard lock(sourceLock);
         auto &slots = name.find("CWorkerThread") != name.npos ? workerTable : threadTable;
         if (!slots) slots = table(threadMethods, std::size(threadMethods));
         at<uint32_t>(address, 0) = slots;
@@ -555,7 +614,7 @@ uint32_t threadClass(x86b_thread *t, const Api &api) {
     if (entry == workers.end()) return 0;
     auto &handle = entry->second;
     if (name.starts_with("??1")) {
-        if (handle) closeHandle(handle);
+        if (handle) kernel32("CloseHandle", {handle});
         workers.erase(entry);
     } else if (name.starts_with("?GetThreadProc")) {
         if (!workerEntry) workerEntry = x86b_make_host_stub(methodStub, const_cast<Method *>(&workerProc), workerProc.name);
@@ -563,15 +622,15 @@ uint32_t threadClass(x86b_thread *t, const Api &api) {
     } else if (name.starts_with("?GetThreadHandle")) {
         return handle;
     } else if (name.starts_with("?IsAlive") || name.starts_with("?IsThreadRunning")) {
-        return handle && waitObjects(&handle, 1, false, 0) == 258;
+        return handle && kernel32("WaitForSingleObject", {handle, 0}) == 258;
     } else if (name.starts_with("?Start")) {
-        if (handle && waitObjects(&handle, 1, false, 0) == 258) return 0;
+        if (handle && kernel32("WaitForSingleObject", {handle, 0}) == 258) return 0;
         const auto vtable = at<x86b_gptr>(address, 0);
         if (!call(at<x86b_gptr>(vtable, 8), X86B_THISCALL, X86B_RET_U32, {}, address).u32) return 0;
         const auto proc = call(at<x86b_gptr>(vtable, 20), X86B_THISCALL, X86B_RET_U32, {}, address).u32;
         if (!proc) return 0;
-        if (handle) closeHandle(handle);
-        handle = createGuestThread(proc, address, 0, 0);
+        if (handle) kernel32("CloseHandle", {handle});
+        handle = kernel32("CreateThread", {0, 0, proc, address, 0, 0});
         return handle != 0;
     }
     return 0;
@@ -600,7 +659,6 @@ uint32_t randomApi(x86b_thread *t, const Api &api) {
         }
     }
 
-    std::lock_guard loader(loaderLock);
     std::lock_guard lock(sourceLock);
     if (name.starts_with("??0CUniform")) {
         if (!randomTable) randomTable = table(randomMethods, std::size(randomMethods));
@@ -663,8 +721,7 @@ uint32_t randomApi(x86b_thread *t, const Api &api) {
 uint32_t profileApi(x86b_thread *t, const Api &api) {
     const std::string_view name(api.name);
     if (name.starts_with("?FindOrCreateCounter")) {
-        std::lock_guard loader(loaderLock);
-        std::lock_guard lock(sourceLock);
+            std::lock_guard lock(sourceLock);
         auto &counter = counters[readA(arg(t, 0))];
         if (!counter) counter = heapAlloc(4, true);
         return counter;
@@ -690,13 +747,13 @@ uint32_t platformApi(x86b_thread *t, const Api &api) {
     if (name == "ThreadSleep" || name.starts_with("?Sleep"))
         std::this_thread::sleep_for(std::chrono::milliseconds(arg(t, 0)));
     if (name == "ThreadWaitForObjects")
-        return waitObjects(guest<uint32_t>(arg(t, 1)), arg(t, 0), arg(t, 2), arg(t, 3));
+        return kernel32("WaitForMultipleObjects", {arg(t, 0), arg(t, 1), arg(t, 2) & 0xff, arg(t, 3)});
     if (name == "ThreadInterlockedAssignIf64") {
         const auto value = uint64_t(arg(t, 1)) | uint64_t(arg(t, 2)) << 32;
         auto compare = uint64_t(arg(t, 3)) | uint64_t(arg(t, 4)) << 32;
         return std::atomic_ref(at<uint64_t>(arg(t, 0), 0)).compare_exchange_strong(compare, value);
     }
-    if (name == "ReleaseThreadHandle") return closeHandle(arg(t, 0));
+    if (name == "ReleaseThreadHandle") return kernel32("CloseHandle", {arg(t, 0)});
     if (name == "MemAllocScratch") {
         const auto pointer = heapAlloc(arg(t, 0));
         if (pointer) scratch.push_back(pointer);
@@ -720,11 +777,10 @@ uint32_t platformApi(x86b_thread *t, const Api &api) {
         at<x86b_gptr>(context, 0) = arg(t, 0);
         at<uint32_t>(context, 4) = arg(t, 1);
         const auto fn = x86b_make_host_stub(methodStub, const_cast<Method *>(&thunk), thunk.name);
-        const auto thread = fn ? createGuestThread(fn, context, 0, 0) : 0;
+        const auto thread = fn ? kernel32("CreateThread", {0, 0, fn, context, 0, 0}) : 0;
         if (!thread) heapFree(context);
         return thread;
     }
-    std::lock_guard loader(loaderLock);
     std::lock_guard lock(sourceLock);
     if (name == "CommandLine_Tier0") {
         if (!commandObject) commandObject = object(cmdMethods);
@@ -735,7 +791,7 @@ uint32_t platformApi(x86b_thread *t, const Api &api) {
         return keyObject;
     }
     if (name == "Plat_GetCommandLineA") {
-        if (!commandText) parseCommand(commandLine);
+        if (!commandText) parseCommand(readA(kernel32("GetCommandLineA", {})));
         return commandText;
     }
     if (name == "GetThreadedLoadLibraryFunc") {
@@ -745,7 +801,7 @@ uint32_t platformApi(x86b_thread *t, const Api &api) {
     }
     if (name == "GetCPUInformation") {
         if (!cpuInfo) {
-            cpuInfo = allocate(24);
+            cpuInfo = heapAlloc(24, true);
             if (!cpuInfo) return 0;
             at<uint32_t>(cpuInfo, 0) = 24;
             at<uint8_t>(cpuInfo, 4) = 0x5f;
@@ -886,21 +942,16 @@ uint32_t vcrApi(x86b_thread *t, const Api &api) {
         if (arg(t, 0)) at<int32_t>(arg(t, 0), 0) = time(nullptr);
         return 0;
     }
-    if (name == "Hook_CreateThread") return createGuestThread(arg(t, 2), arg(t, 3), arg(t, 4), arg(t, 5));
-    if (name == "Hook_WaitForSingleObject") {
-        const auto handle = arg(t, 0);
-        return waitObjects(&handle, 1, false, arg(t, 1));
-    }
+    if (name == "Hook_CreateThread")
+        return kernel32("CreateThread", {arg(t, 0), arg(t, 1), arg(t, 2), arg(t, 3), arg(t, 4), arg(t, 5)});
+    if (name == "Hook_WaitForSingleObject") return kernel32("WaitForSingleObject", {arg(t, 0), arg(t, 1)});
     if (name == "Hook_WaitForMultipleObjects")
-        return waitObjects(guest<uint32_t>(arg(t, 1)), arg(t, 0), arg(t, 2), arg(t, 3));
+        return kernel32("WaitForMultipleObjects", {arg(t, 0), arg(t, 1), arg(t, 2) & 0xff, arg(t, 3)});
     if (name == "Hook_GetCommandLine") {
         const Api get{"Plat_GetCommandLineA", 0, 0, X86B_CDECL, platformApi};
         return platformApi(t, get);
     }
-    if (name == "Hook_EnterCriticalSection") {
-        const auto enter = x86bp_proc(x86bp_module("kernel32.dll"), "EnterCriticalSection", 0);
-        if (enter) call(enter, X86B_STDCALL, X86B_RET_NONE, {arg(t, 0)});
-    }
+    if (name == "Hook_EnterCriticalSection") kernel32("EnterCriticalSection", {arg(t, 0)});
     return 0;
 }
 
@@ -948,65 +999,35 @@ ApiTable sourceTable(std::string_view dll) {
     return {};
 }
 
-bool isDataImport(std::string_view name) {
-    return name == "g_pMemAlloc" || name == "g_ClockSpeed" ||
-           name == "g_ClockSpeedMillisecondsMultiplier" || name == "g_ClockSpeedSecondsMultiplier" ||
-           name == "g_Telemetry" || name == "g_VProfCurrentProfile" || name == "g_pVCR" ||
-           name == "vtune" || name == "g_pThreadPool" || name == "g_pSteamClientGameServer";
+std::vector<const char *> sourceData(std::string_view dll) {
+    if (dll == "tier0.dll")
+        return {"g_pMemAlloc", "g_ClockSpeed", "g_ClockSpeedMillisecondsMultiplier", "g_ClockSpeedSecondsMultiplier",
+                "g_Telemetry", "g_VProfCurrentProfile", "g_pVCR", "vtune"};
+    if (dll == "vstdlib.dll") return {"g_pThreadPool"};
+    if (dll == "steam_api.dll") return {"g_pSteamClientGameServer"};
+    return {};
 }
 
-x86b_gptr sourceData(std::string_view dll, std::string_view name) {
-    if (!isDataImport(name)) return 0;
-    if (name == "g_pThreadPool" ? dll != "vstdlib.dll" :
-        name == "g_pSteamClientGameServer" ? dll != "steam_api.dll" : dll != "tier0.dll")
-        return 0;
+bool initSourceData(std::string_view name, x86b_gptr value) {
     std::lock_guard lock(sourceLock);
     if (!mainId) mainId = threadId();
-    auto &value = data[std::string(name)];
-    if (value) return value;
-    value = allocate(4096);
-    if (!value) return 0;
     if (name == "g_pMemAlloc") {
         if (!memAlloc) memAlloc = object(memMethods);
-        if (!memAlloc) { release(value); return value = 0; }
         at<x86b_gptr>(value, 0) = memAlloc;
-    } else if (name == "g_ClockSpeed") {
-        at<uint64_t>(value, 0) = guestClock;
-    } else if (name == "g_ClockSpeedMillisecondsMultiplier") {
-        at<double>(value, 0) = 1000.0 / guestClock;
-    } else if (name == "g_ClockSpeedSecondsMultiplier") {
-        at<double>(value, 0) = 1.0 / guestClock;
-    } else if (name == "g_pVCR") {
-        at<x86b_gptr>(value, 0) = table(vcrMethods, std::size(vcrMethods));
-    } else if (name == "g_pThreadPool") {
-        at<x86b_gptr>(value, 0) = object(poolMethods);
+        return memAlloc != 0;
     }
-    return value;
-}
-
-void clearSource() {
-    clearSteam();
-    std::lock_guard lock(sourceLock);
-    data.clear();
-    mutexes.clear(); rwlocks.clear(); workers.clear(); streams.clear();
-    keyIds.clear(); keyNames.clear(); counters.clear(); commandWords.clear();
-    memAlloc = commandObject = keyObject = commandText = randomTable = threadTable =
-        workerTable = workerEntry = cpuInfo = noThreadedLoader = 0;
-    mainId = 0;
-    benchmark = false;
-    lastFailed = 0;
+    if (name == "g_ClockSpeed") at<uint64_t>(value, 0) = guestClock;
+    else if (name == "g_ClockSpeedMillisecondsMultiplier") at<double>(value, 0) = 1000.0 / guestClock;
+    else if (name == "g_ClockSpeedSecondsMultiplier") at<double>(value, 0) = 1.0 / guestClock;
+    else if (name == "g_pVCR") return (at<x86b_gptr>(value, 0) = table(vcrMethods, std::size(vcrMethods))) != 0;
+    else if (name == "g_pThreadPool") return (at<x86b_gptr>(value, 0) = object(poolMethods)) != 0;
+    return true;
 }
 } // namespace pe
-
-x86b_gptr x86bp_heap_alloc(size_t size, int clear) { return pe::heapAlloc(size, clear != 0); }
-x86b_gptr x86bp_heap_realloc(x86b_gptr pointer, size_t size) { return pe::heapRealloc(pointer, size); }
-int x86bp_heap_free(x86b_gptr pointer) { return pointer && pe::heapFree(pointer) ? 1 : 0; }
-size_t x86bp_heap_size(x86b_gptr pointer) { return pe::heapSize(pointer); }
 
 int x86bp_keyvalues_symbol(const char *name, int create) {
     using namespace pe;
     if (!name) return -1;
-    std::lock_guard loader(loaderLock);
     std::lock_guard lock(sourceLock);
     const auto key = lower(name);
     auto found = keyIds.find(key);
@@ -1022,7 +1043,6 @@ int x86bp_keyvalues_symbol(const char *name, int create) {
 
 x86b_gptr x86bp_keyvalues_name(int symbol) {
     using namespace pe;
-    std::lock_guard loader(loaderLock);
     std::lock_guard lock(sourceLock);
     return symbol >= 0 && size_t(symbol) < keyNames.size() ? keyNames[size_t(symbol)] : 0;
 }
