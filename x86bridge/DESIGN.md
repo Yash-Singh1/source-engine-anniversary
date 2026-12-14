@@ -18,10 +18,12 @@ generated adapters, `bridge/`) from its own directory. The engine's support for 
 (native Mapbase shaders standing in for the mod's shader DLL, a stock shader library with
 SDK 2013 combo layouts for mods shipping SDK 2013 shaders, SDK 2013 scheme keys, Windows font
 substitution, the Windows cursor, Bink video, standalone content paths, the legacy menu title) checks the same
-switch, so other games run unchanged. `pe/` maps the DLLs into the window, resolves their
-imports against a Win32 shim and an offline guest `steam_api.dll` (`pe/steam.cpp`), and runs
-their SEH. `core/` embeds FEXCore (`../thirdparty-fex`, patched by `core/patches/` on
-configure), which runs only the mod's i386 code. Every C++ interface call between engine and
+switch, so other games run unchanged. Wine owns the window: its i386 DLLs and loader, its
+`ntdll.so` and `win32u.so`, and an unmodified `wineserver` run the guest process inside the
+engine's (see Wine below). `pe/` loads the mod's DLLs through Wine's loader and provides the
+modules the engine stands behind (tier0, vstdlib, GameUI and an offline `steam_api.dll`,
+`pe/steam.cpp`) as generated DLLs. `core/` embeds FEXCore (`../thirdparty-fex`, patched by
+`core/patches/` on configure), which runs only the mod's i386 code. Every C++ interface call between engine and
 mod goes through a generated adapter: a guest proxy (g2h) is an MSVC-layout object in the
 window whose vftable entries are host stubs, and a host proxy (h2g) is a native subclass of
 the host interface whose overrides call the guest method with `x86b_call`. The records the
@@ -30,8 +32,31 @@ or aliases; the engine keeps its own native records.
 
 ```
 native engine (arm64)  <-- bridge/ adapters + window copies of records -->  mod client/server.dll
-  tier1 Sys_LoadModule -- host/ (x86bh_*, window) -- pe/ loader + Win32 shim -- core/ FEXCore (i386)
+  tier1 Sys_LoadModule -- host/ (x86bh_*, window) -- pe/ (x86bp_*) -- Wine (i386 DLLs, ntdll.so)
+                                                     core/ FEXCore (i386) <-- wine/ libx86bwine (WoW64)
 ```
+
+## Wine
+
+The guest is a Wine WoW64 process embedded in the engine's: there is no 64-bit PE side and no
+Wine loader process. `wine/patches/` (applied to the Wine checkout on configure, pinned at
+`wine-12.0-rc2`) adds the embedded mode (`include/wine/embed.h`): `__wine_embed_init` starts
+Wine in the calling thread with the window as the 32-bit address space, installs no signal
+handlers and runs no wineboot; host threads join through `__wine_embed_attach_thread`;
+callbacks and APCs call the guest directly. 32-bit images and allocations go into the window
+(`virtual.c`), and the WoW64 thunks convert guest pointers through it. The core keeps 4 GiB
+of `PROT_NONE` on each side of the window (`x86b_reserve_window`): FEX forms window base +
+register + displacement without wrapping at 32 bits, so a fault there becomes a guest access
+violation at the wrapped address.
+
+`libx86bwine.dylib` (`wine/`, LGPL, replaceable) holds Wine's WoW64 thunks built as Unix code
+and the WoW64 CPU backend over the core (`wine/cpu.c`, after FEX's WOW64 frontend): the
+`BTCpu*` functions, the system call and Unix call gates, and the `x86b_system` provider that
+gives the core Wine's memory map, thread attach and exception dispatch. The core reaches
+Wine only through that provider; `libx86bwine` finds the core's `x86b_*` in the process.
+`x86bhost.exe` (`wine/exe/`) is the process's main image. Wine makes its prefix on first use
+(`WINEPREFIX`, else `~/Library/Application Support/x86bridge/wine`); the generated DLLs are
+written to its `x86bridge/` folder before any mod DLL loads.
 
 ## Invariants a change must respect
 
@@ -57,7 +82,7 @@ native engine (arm64)  <-- bridge/ adapters + window copies of records -->  mod 
   the mod a window copy and the engine keeps its native record (`bridge/engine/`:
   `CGlobalVars` in `globals.cpp`, `ConVar` and `ConCommand` in `convars.cpp`). The core's
   transition hook (`x86b_set_transition_hook`, `sync.cpp`) runs when guest code starts or
-  resumes and when it stops; only synced stubs (the adapters) count, not the Win32 shim. On
+  resumes and when it stops; only synced stubs (the adapters) count, not the tier0 or Steam stubs. On
   the game thread (the one that first hands out the globals) it copies the globals host to
   guest and back; pointer fields convert when one side changed them, string contents are
   compared at the outermost call, and the save data record while both sides hold one.
@@ -99,10 +124,11 @@ native engine (arm64)  <-- bridge/ adapters + window copies of records -->  mod 
   `CUtlVector`, `CUtlBuffer`, ...: the converters read the mod's layout and grow its
   containers from its own heap (`bridge/runtime/utl_i386.h`, `GuestHeap_*`). Each view has
   `static_assert`s on its i386 size and field offsets; a field change must keep them.
-- **Every thread may cross both ways.** A host thread gets its own 1 MiB guest stack, TEB,
-  scratch arena and return ring on first entry. Join guest-using threads before shutdown.
+- **Every thread may cross both ways.** A host thread becomes a Wine thread (its TEB, guest
+  stack and `LdrInitializeThunk`) on first entry. Join guest-using threads before shutdown.
 - **Exceptions never cross.** g2h stubs catch native C++ exceptions, log them and return 0;
-  guest exceptions stay in the PE layer's SEH.
+  guest exceptions go to Wine's SEH, and `x86b_call` pushes a boundary frame that stops any
+  that would unwind past it.
 - **x87 runs on native doubles.** Windows runs x87 at 53-bit precision; FEX's reduced
   precision mode matches it and is much faster than 80-bit emulation.
 - **The guest never talks to Steam.** `pe/steam.cpp` answers as "Steam running, user offline,
@@ -122,8 +148,11 @@ cmake --build x86bridge/build && ctest --test-dir x86bridge/build
 
 `../thirdparty-fex` is the Zagrios FEX Darwin fork at
 `2a1728358a7025f7e0b016c01de039bd9614952e` with the External/fmt, xxhash, unordered_dense
-and range-v3 submodules. `x86bridge/pe/run-fixtures.sh` and `run-tests.sh` build and run the
-PE loader tests on their own.
+and range-v3 submodules. `X86B_WINE_SOURCE` is a Wine checkout at `wine-12.0-rc2`; the first
+configure builds it in `X86B_WINE_BUILD` (`--enable-archs=i386,aarch64`, MinGW for the PE
+side) and the build target `x86b_wine_build` rebuilds it. The tests run Wine in
+`build/wineprefix`; `tests/wine_tests.cpp` covers Win32, SEH, delay imports and the generated
+DLLs without the engine.
 
 Regenerate the adapters after a `public/` header change (`X86B_GUEST_SDK` is the Mapbase v7.0
 `sp/src`, `X86B_MINGW_INCLUDE` the i686 MinGW headers); review `bridge/generated/coverage.txt` in the diff:
@@ -152,5 +181,5 @@ python3 x86bridge/host/run_native.py --root <scratch>/stage/root --game rtbr \
 Diagnostics: fault reports go to `~/Library/Logs/x86bridge/` (`X86B_CRASH_LOG_DIR`);
 `X86B_ABI_GUARD=<dir>` makes wrong opaque, count and field-copy guesses fault and counts
 crossings; `X86B_TRACE=<substring>`, `X86B_CALL_STATS=<s>`, `X86B_FRAME_STATS=<s>`,
-`X86B_STACK_ON_MSG=<text>`, `X86B_HEAP_DEBUG=quarantine` and `X86B_DEBUG_*` log their
+`X86B_STACK_ON_MSG=<text>`, `X86BP_TRACE` (tier0 methods), `WINEDEBUG` and `X86B_DEBUG_*` log their
 subsystems; `run_native.py --lldb` attaches lldb as the game starts.
