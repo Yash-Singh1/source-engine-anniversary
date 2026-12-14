@@ -1442,6 +1442,8 @@ static KeyValues *FindBuiltinFallbackBlock( char const *pShaderName, KeyValues *
 	return NULL;
 }
 
+extern bool g_bModShadersUnavailable;
+
 inline const char *MissingShaderName()
 {
 	return (IsWindows() && !IsEmulatingGL()) ? "Wireframe_DX8" : "Wireframe_DX9";
@@ -1456,6 +1458,7 @@ KeyValues* CMaterial::InitializeShader( KeyValues &keyValues, KeyValues &patchKe
 
 	KeyValues* pCurrentFallback = &keyValues;
 	KeyValues* pFallbackSection = 0;
+	bool bShaderUnavailable = false;
 
 	char szShaderName[MAX_PATH];
 	char const* pShaderName = pCurrentFallback->GetName();
@@ -1497,6 +1500,7 @@ KeyValues* CMaterial::InitializeShader( KeyValues &keyValues, KeyValues &patchKe
 
 			pShaderName = MissingShaderName();
 			pShader = ShaderSystem()->FindShader( pShaderName );
+			bShaderUnavailable = g_bModShadersUnavailable;
 
 			if ( !CommandLine()->FindParm( "-hushasserts" ) )
 			{
@@ -1614,6 +1618,10 @@ KeyValues* CMaterial::InitializeShader( KeyValues &keyValues, KeyValues &patchKe
 			}
 		}
 	}
+
+	// A shader of a mod's library that cannot run here: the effect is missing, not wireframe.
+	if ( bShaderUnavailable && ppVars[FLAGS] )
+		ppVars[FLAGS]->SetIntValue( ppVars[FLAGS]->GetIntValue() | MATERIAL_VAR_NO_DRAW );
 
 	// Store off the shader
 	m_pShader = pShader;

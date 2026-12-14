@@ -557,6 +557,10 @@ static const char *NativeShaderDLLForForeignMod( const char *pBaseName, const ch
 
 static void UseBaseGameShaderFiles();
 
+// A Windows-only mod's shader library that cannot run here (x86bridge has no adapter for it
+// and no native build stands in): materials using its shaders draw nothing (cmaterial.cpp).
+bool g_bModShadersUnavailable = false;
+
 // A game that ships only Windows game libraries (-x86bridge, set by the launcher).
 static bool IsX86BridgeGame()
 {
@@ -783,7 +787,10 @@ bool CShaderSystem::LoadShaderDLL( const char *pFullPath, const char *pPathID, b
 	if ( !pShaderDLL )
 	{
 		if ( bModShaderDLL && IsX86BridgeGame() )
+		{
 			UseBaseGameShaderFiles();
+			g_bModShadersUnavailable = true;
+		}
 		g_pFullFileSystem->UnloadModule( hInstance );
 		return false;
 	}
