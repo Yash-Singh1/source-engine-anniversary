@@ -6,7 +6,7 @@
 // sees Steam running with a user who is offline and owns nothing: SteamAPI_Init succeeds and
 // every interface is a real object whose methods return 0, false, NULL, "" (const char *),
 // a zeroed record or k_uAPICallInvalid, apart from the few values in
-// bridge/gen/steam/overrides.txt. Callbacks never fire, as no call ever starts.
+// bridge/codegen/steam/overrides.txt. Callbacks never fire, as no call ever starts.
 //
 // The objects come from steam_abi.inc, generated from the Steamworks headers (SDK 2013's and
 // the current ones) compiled for i686 MSVC: per interface version, the vftable in slot order

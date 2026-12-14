@@ -18,7 +18,7 @@ file(GLOB x86b_generated CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/generate
 add_library(x86bridge_abi STATIC ${x86b_generated} runtime/sdk_weak.cpp runtime/sdk_conv.cpp runtime/mesh_conv.cpp runtime/datamap_conv.cpp runtime/aliases.cpp runtime/modeldata.cpp runtime/engine_refs.cpp)
 target_compile_features(x86bridge_abi PUBLIC cxx_std_17)
 target_compile_definitions(x86bridge_abi PRIVATE ${x86b_sdk_defines})
-target_include_directories(x86bridge_abi PUBLIC generated PRIVATE gen ${x86b_sdk_includes} "${PROJECT_SOURCE_DIR}/pe")
+target_include_directories(x86bridge_abi PUBLIC generated PRIVATE codegen ${x86b_sdk_includes} "${PROJECT_SOURCE_DIR}/pe")
 target_include_directories(x86bridge_abi SYSTEM PRIVATE /opt/homebrew/include /opt/homebrew/include/SDL2)
 target_compile_options(x86bridge_abi PRIVATE -fsigned-char -fms-extensions -Wno-everything)
 target_link_libraries(x86bridge_abi PUBLIC x86bridge_bridge_rt)
@@ -83,25 +83,25 @@ if(X86B_BUILD_TESTS)
     add_custom_command(
       OUTPUT "${bt_sdk_dll}"
       COMMAND "${CMAKE_COMMAND}" -E make_directory "${bt_dir}"
-      COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/gen/ssemath_fix.py" "${X86B_GUEST_SDK}"
+      COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/codegen/ssemath_fix.py" "${X86B_GUEST_SDK}"
               "${bt_dir}/ssemath-probe.h"
       COMMAND "${X86B_GUEST_CLANG}" --target=i686-pc-windows-msvc -x c++ -std=c++14 -O2 -fno-exceptions -fno-rtti
               -fms-extensions -fms-compatibility -fno-stack-protector -Wno-everything -D__GNUC__=4
               -D__GNUC_MINOR__=2 -D_X86_ -DWIN32 -D_WINDOWS -DNDEBUG -DCOMPILER_MSVC -DMAPBASE
               -DRAD_TELEMETRY_DISABLED -D_CRT_SECURE_NO_WARNINGS -DCLIENT_DLL
-              -I "${CMAKE_CURRENT_SOURCE_DIR}/gen/compat" ${sdk_guest_includes} -I "${bt_dir}"
-              -include "${CMAKE_CURRENT_SOURCE_DIR}/gen/guest-prelude.h"
+              -I "${CMAKE_CURRENT_SOURCE_DIR}/codegen/compat" ${sdk_guest_includes} -I "${bt_dir}"
+              -include "${CMAKE_CURRENT_SOURCE_DIR}/codegen/guest-prelude.h"
               -isystem "${X86B_MINGW_INCLUDE}"
               -c "${CMAKE_CURRENT_SOURCE_DIR}/tests/bt_sdk_guest.cpp" -o "${bt_dir}/bt_sdk_guest.obj"
       COMMAND "${X86B_LLD_LINK}" /dll /nodefaultlib /entry:DllMain@12 /machine:x86 /safeseh:no
               "/out:${bt_sdk_dll}" "${bt_dir}/bt_sdk_guest.obj"
-      DEPENDS tests/bt_sdk_guest.cpp gen/guest-prelude.h gen/ssemath_fix.py
+      DEPENDS tests/bt_sdk_guest.cpp codegen/guest-prelude.h codegen/ssemath_fix.py
       VERBATIM)
     add_custom_target(x86b_bt_sdk_guest DEPENDS "${bt_sdk_dll}")
     add_executable(x86b_bridge_sdk_tests tests/bridge_sdk_tests.cpp tests/sdk_link_stubs.cpp)
     target_compile_features(x86b_bridge_sdk_tests PRIVATE cxx_std_17)
     target_compile_definitions(x86b_bridge_sdk_tests PRIVATE ${x86b_sdk_defines})
-    target_include_directories(x86b_bridge_sdk_tests PRIVATE gen ${x86b_sdk_includes})
+    target_include_directories(x86b_bridge_sdk_tests PRIVATE codegen ${x86b_sdk_includes})
     target_include_directories(x86b_bridge_sdk_tests SYSTEM PRIVATE /opt/homebrew/include /opt/homebrew/include/SDL2)
     # The SDK headers do not build as C++20 (rewritten comparison operators); x86bridge_pe asks for 20.
     target_compile_options(x86b_bridge_sdk_tests PRIVATE -std=gnu++17 -fsigned-char -fms-extensions -Wno-everything)
@@ -115,7 +115,7 @@ if(X86B_BUILD_TESTS)
   # Link check for the SDK adapters: every generated interface descriptor resolves.
   add_executable(x86b_bridge_link_check tests/link_check.cpp tests/sdk_link_stubs.cpp)
   target_compile_definitions(x86b_bridge_link_check PRIVATE ${x86b_sdk_defines})
-  target_include_directories(x86b_bridge_link_check PRIVATE gen ${x86b_sdk_includes})
+  target_include_directories(x86b_bridge_link_check PRIVATE codegen ${x86b_sdk_includes})
   target_include_directories(x86b_bridge_link_check SYSTEM PRIVATE /opt/homebrew/include /opt/homebrew/include/SDL2)
   target_compile_options(x86b_bridge_link_check PRIVATE -std=gnu++17 -fsigned-char -fms-extensions -Wno-everything)
   target_compile_definitions(x86b_bridge_link_check PRIVATE ${x86b_sdk_stub_defs})
@@ -133,7 +133,7 @@ if(EXISTS "${X86B_ENGINE_BUILD}/tier1/libtier1.a")
               "${X86B_SDK_ROOT}/public/dt_recv.cpp" "${X86B_SDK_ROOT}/public/dt_utlvector_common.cpp" ${x86b_generated})
   target_compile_features(x86bridge_abi_module PRIVATE cxx_std_17)
   target_compile_definitions(x86bridge_abi_module PRIVATE ${x86b_sdk_defines})
-  target_include_directories(x86bridge_abi_module PRIVATE generated runtime gen ${x86b_sdk_includes}
+  target_include_directories(x86bridge_abi_module PRIVATE generated runtime codegen ${x86b_sdk_includes}
                              "${PROJECT_SOURCE_DIR}/include" "${PROJECT_SOURCE_DIR}/host" "${PROJECT_SOURCE_DIR}/pe")
   target_include_directories(x86bridge_abi_module SYSTEM PRIVATE /opt/homebrew/include /opt/homebrew/include/SDL2)
   target_compile_options(x86bridge_abi_module PRIVATE -fsigned-char -fms-extensions -fvisibility=hidden

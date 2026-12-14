@@ -1,11 +1,11 @@
 #!/bin/bash
 # Regenerate the bridge adapters.
 #
-#   bridge/gen/regen.sh            SDK interfaces  -> bridge/generated/
-#   bridge/gen/regen.sh test       test interfaces -> bridge/tests/generated/
-#   bridge/gen/regen.sh audit      SDK crossing inventory -> build/bridge-gen/audit/
+#   bridge/codegen/regen.sh            SDK interfaces  -> bridge/generated/
+#   bridge/codegen/regen.sh test       test interfaces -> bridge/tests/generated/
+#   bridge/codegen/regen.sh audit      SDK crossing inventory -> build/bridge-codegen/audit/
 #
-# 1. builds abidump (a clang tool, needs Homebrew LLVM) into x86bridge/build/bridge-gen,
+# 1. builds abidump (a clang tool, needs Homebrew LLVM) into x86bridge/build/bridge-codegen,
 # 2. parses the interface headers twice: guest = Mapbase v7.0 SDK headers compiled for
 #    i686-pc-windows-msvc (the ABI RTBR was built with), host = this tree's Anniversary
 #    headers compiled for arm64-apple-macos with the engine's defines,
@@ -17,7 +17,7 @@ bridge="$(dirname "$gen")"
 x86b="$(dirname "$bridge")"
 root="$(dirname "$x86b")"
 llvm="${LLVM_PREFIX:-/opt/homebrew/opt/llvm}"
-work="${X86B_GEN_WORK:-$x86b/build/bridge-gen}"
+work="${X86B_GEN_WORK:-$x86b/build/bridge-codegen}"
 guest_src="${X86B_GUEST_SDK:-/Volumes/Storage/sco/ref/mapbase-v7.0/sp/src}"
 mingw="${X86B_MINGW_INCLUDE:-/opt/homebrew/opt/mingw-w64/toolchain-i686/i686-w64-mingw32/include}"
 mkdir -p "$work"

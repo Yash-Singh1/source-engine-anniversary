@@ -1,7 +1,7 @@
 #!/bin/bash
 # Regenerate pe/steam_abi.inc, the guest Steam interface tables.
 #
-#   bridge/gen/steam/regen.sh
+#   bridge/codegen/steam/regen.sh
 #
 # For each Steamworks header set (sdk2013 = Source SDK 2013's, current = this tree's
 # public/steam) abidump compiles the headers for i686-pc-windows-msvc, the ABI the mods were
@@ -16,7 +16,7 @@ gen="$(dirname "$here")"
 x86b="$(dirname "$(dirname "$gen")")"
 root="$(dirname "$x86b")"
 llvm="${LLVM_PREFIX:-/opt/homebrew/opt/llvm}"
-work="${X86B_GEN_WORK:-$x86b/build/bridge-gen}/steam"
+work="${X86B_GEN_WORK:-$x86b/build/bridge-codegen}/steam"
 sdk2013="${X86B_STEAM_SDK2013:-/Volumes/Storage/sco/source-sdk-2013/src/public}"
 current="$root/public"
 mingw="${X86B_MINGW_INCLUDE:-/opt/homebrew/opt/mingw-w64/toolchain-i686/i686-w64-mingw32/include}"

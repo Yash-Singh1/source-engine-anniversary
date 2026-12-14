@@ -9,7 +9,7 @@ ConCommandBase	h2g/g2h	command registry	bridge-owned i386 body or the mod's obje
 ConVar	h2g/g2h	command registry	bridge-owned i386 body or the mod's object	x86bridge/bridge/engine/convars.cpp	safe-because	Engine cvar bodies (72 bytes) follow the global change callback; the mod's shadows run its setters and are refreshed from its object.
 IConVar	h2g/g2h	command registry	second vfptr of the i386 ConVar	x86bridge/bridge/engine/convars.cpp	safe-because	The hooks add or subtract 24 when translating the base subobject.
 ConCommand	h2g/g2h	command registry	bridge-owned i386 body or the mod's object	x86bridge/bridge/engine/convars.cpp	safe-because	The mod's commands get a native shadow whose Dispatch runs the mod's.
-CBaseHandle	h2g/g2h	reference and by value	unsigned long natively, uint32 in the mod	x86bridge/bridge/gen/annotations.txt	safe-because	Intlike conversions carry the index; references the engine keeps come from a return ring.
+CBaseHandle	h2g/g2h	reference and by value	unsigned long natively, uint32 in the mod	x86bridge/bridge/codegen/annotations.txt	safe-because	Intlike conversions carry the index; references the engine keeps come from a return ring.
 string_t	h2g/g2h	shared records	gstring_t	public/string_t.h	safe-because	Shared fields store a 32-bit window address. Native string_t fields require conversion.
 CCommand	h2g	command dispatch	1288-byte record and rebased argv	x86bridge/bridge/runtime/sdk_conv.cpp	safe-because	The converter copies both 512-byte buffers and fixes the pointer array.
 bf_read	h2g/g2h	bit buffer	BitBuf32	x86bridge/bridge/runtime/sdk_conv.cpp	safe-because	The payload and view move together. The host receives the updated cursor and overflow.

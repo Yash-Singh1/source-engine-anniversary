@@ -1,6 +1,6 @@
 // Test-only interfaces for the bridge adapters. The same header is compiled for the i686
 // test DLL (MSVC ABI, no CRT) and for the arm64 host test, and run through the generator
-// (bridge/gen/regen.sh test). Each declaration below exercises one ABI case.
+// (bridge/codegen/regen.sh test). Each declaration below exercises one ABI case.
 #pragma once
 
 typedef void *(*CreateInterfaceFn)(const char *pName, int *pReturnCode);

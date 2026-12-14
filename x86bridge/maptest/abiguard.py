@@ -6,7 +6,7 @@
 Runs each scenario in its own process with the sound system on but muted (run_native.py
 --muted-sound, snd_mute_losefocus 0), the user's config.cfg and the guard writing
 coverage-<pid>.tsv / hits-<pid>.tsv under <out>/guard. Afterwards
-../bridge/gen/abi_guard_report.py <out>/guard summarizes them.
+../bridge/codegen/abi_guard_report.py <out>/guard summarizes them.
 
 Scenarios: startup (startup videos, menu dialogs, achievements, options), options (video
 options applied in a map), saves (save, quick, autosave and loads), fresh (loads of those
