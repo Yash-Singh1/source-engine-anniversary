@@ -179,8 +179,9 @@ def main():
 
     install = args.install.resolve()
     # tier0 loads the host library from its own real directory, and the host library the
-    # adapters from its own: copies in the install's bin, so @loader_path finds tier0.
-    for name in ("libx86bridge_host.dylib", "libx86bridge_abi.dylib"):
+    # adapters, Wine's library and the process image from its own: copies in the install's
+    # bin, so @loader_path finds tier0.
+    for name in ("libx86bridge_host.dylib", "libx86bridge_abi.dylib", "libx86bwine.dylib", "x86bhost.exe"):
         built = args.bridge.resolve() / name
         target = install / "bin" / name
         if not built.is_file():

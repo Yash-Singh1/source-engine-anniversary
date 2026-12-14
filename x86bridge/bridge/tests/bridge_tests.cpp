@@ -179,7 +179,9 @@ int main(int argc, char **argv) {
     x86bridge::quietCrashes();
     xb::set_log(capture_log);
     if (x86b_init() != 0) return 3;
-    const x86bp_config config{.bin_directory = argv[1]};
+    x86bp_config config{};
+    config.main_image = X86B_HOST_EXE;
+    config.bin_directory = argv[1];
     if (x86bp_init(&config) != 0) return 3;
     xbtest::register_versions();
     x86b_gptr module = x86bp_load("bt_guest.dll");
@@ -447,7 +449,6 @@ int main(int argc, char **argv) {
     printf("bridge tests: %d checks, %d failures; proxies: %zu guest, %zu host, %zu entries, %zu retired\n", checks,
            failures, stats.guest_proxies, stats.host_proxies, stats.entries, stats.retired);
     x86bp_free(module);
-    x86bp_shutdown();
     x86b_shutdown();
     return failures ? 1 : 0;
 }

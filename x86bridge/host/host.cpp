@@ -62,11 +62,6 @@ __attribute__((format(printf, 1, 2))) void logf(const char *format, ...) {
     logLine(line);
 }
 
-[[noreturn]] void exitProcess(uint32_t code, void *) {
-    fflush(nullptr);
-    _exit(static_cast<int>(code & 0xff));
-}
-
 // The engine's command line after the launcher's changes (a linked -game directory),
 // without the program name. tier0 keeps it for
 // Plat_GetCommandLine; the process arguments are the fallback.
@@ -109,37 +104,26 @@ std::vector<std::string> engineArguments() {
     return words;
 }
 
-// Quote one argument by the MSVC CRT's command-line rules.
-std::string quote(const std::string &argument) {
-    if (!argument.empty() && argument.find_first_of(" \t\"") == std::string::npos) return argument;
-    std::string result = "\"";
-    size_t slashes = 0;
-    for (const char c : argument) {
-        if (c == '\\') {
-            ++slashes;
-        } else {
-            if (c == '"') result.append(slashes + 1, '\\');
-            slashes = 0;
-        }
-        result += c;
-    }
-    result.append(slashes, '\\');
-    return result + '"';
+// This library's directory, which also holds x86bhost.exe and libx86bridge_abi.dylib.
+fs::path libraryDirectory() {
+    Dl_info self{};
+    if (!dladdr(reinterpret_cast<void *>(&libraryDirectory), &self) || !self.dli_fname) return {};
+    return fs::path(self.dli_fname).parent_path();
 }
 
-std::string windowsPath(const fs::path &path) {
-    std::string result = "Z:" + path.string();
-    for (auto &c : result)
-        if (c == '/') c = '\\';
-    return result;
+// The Wine prefix: WINEPREFIX, or the bridge's own. Wine makes it on first use.
+fs::path winePrefix() {
+    if (const char *prefix = getenv("WINEPREFIX"); prefix && *prefix) return prefix;
+    const char *home = getenv("HOME");
+    const auto prefix = fs::path(home ? home : "/tmp") / "Library/Application Support/x86bridge/wine";
+    setenv("WINEPREFIX", prefix.c_str(), 1);
+    return prefix;
 }
 
 // The generated interface adapters live in libx86bridge_abi.dylib next to this library
 // (bridge/engine/abi_module.cpp). Without them every factory lookup fails.
 void attachAdapters() {
-    Dl_info self{};
-    if (!dladdr(reinterpret_cast<void *>(&attachAdapters), &self) || !self.dli_fname) return;
-    const auto path = fs::path(self.dli_fname).parent_path() / "libx86bridge_abi.dylib";
+    const auto path = libraryDirectory() / "libx86bridge_abi.dylib";
     void *module = dlopen(path.c_str(), RTLD_NOW | RTLD_GLOBAL); // the engine finds x86babi_* by name
     if (!module) {
         logf("no interface adapters: %s", dlerror());
@@ -155,10 +139,12 @@ void attachAdapters() {
         dlsym(module, "x86babi_native_module_export"));
 }
 
-int hasModule(const char *dll, void *) { return hasNativeModule && hasNativeModule(dll); }
-
-x86b_gptr resolveExport(const char *dll, const char *name, unsigned ordinal, void *) {
-    return nativeModuleExport ? nativeModuleExport(dll, name, ordinal) : 0;
+// GameUI for the mod's LoadLibrary("GameUI"): a module whose CreateInterface is the native one's.
+void provideNativeModules() {
+    if (!hasNativeModule || !nativeModuleExport || !hasNativeModule("gameui.dll")) return;
+    const char *name = "CreateInterface";
+    const x86b_gptr factory = nativeModuleExport("gameui.dll", name, 0);
+    if (!factory || !x86bp_builtin("gameui.dll", &name, &factory, 1)) logLine("cannot provide gameui.dll");
 }
 
 bool start(const fs::path &dll) {
@@ -171,15 +157,8 @@ bool start(const fs::path &dll) {
         logLine("cannot reserve the guest window");
         return false;
     }
-    uint32_t arenaStart = 0, arenaEnd = 0;
-    GuestWindow_ArenaRange(&arenaStart, &arenaEnd);
     if (x86b_init() != 0) {
         logLine("cannot start FEX");
-        return false;
-    }
-    if (x86b_claim(arenaStart, arenaEnd - arenaStart, X86B_PROT_R | X86B_PROT_W) != 0) {
-        logLine("cannot reserve the bridge's arena in the guest window");
-        x86b_shutdown();
         return false;
     }
 
@@ -192,30 +171,36 @@ bool start(const fs::path &dll) {
     if (x86b_set_crash_log_for(bin.parent_path().filename().string().c_str()) != 0)
         logLine("no crash log folder: fault reports go to stderr only");
     const auto root = fs::current_path(ec);
-    const auto executable = (ec ? bin.parent_path().parent_path() : root) / "hl2.exe";
-    std::string commandLine = quote(windowsPath(executable));
-    for (const auto &argument : engineArguments()) commandLine += ' ' + quote(argument);
-    logLine(("command line: " + commandLine).c_str());
-    const std::string binString = bin.string(), exeString = executable.string(),
-                      cwdString = (ec ? bin.parent_path() : root).string();
+    const auto image = (libraryDirectory() / "x86bhost.exe").string();
+    const auto stubs = (winePrefix() / "x86bridge").string();
+    const auto words = engineArguments();
+    std::vector<const char *> arguments;
+    for (const auto &word : words) arguments.push_back(word.c_str());
+    const std::string binString = bin.string(), cwdString = (ec ? bin.parent_path() : root).string();
     x86bp_config config{};
+    config.main_image = image.c_str();
+    config.arguments = arguments.data();
+    config.argument_count = unsigned(arguments.size());
     config.bin_directory = binString.c_str();
-    config.executable = exeString.c_str();
-    config.command_line = commandLine.c_str();
-    config.log = logLine;
-    config.exit_process = exitProcess;
     config.current_directory = cwdString.c_str();
-    config.has_module = hasModule;
-    config.resolve = resolveExport;
+    config.stub_directory = stubs.c_str();
+    config.log = logLine;
     if (x86bp_init(&config) != 0) {
-        logf("cannot start the PE loader: %s", x86bp_error());
-        x86b_shutdown();
+        logf("cannot start Wine: %s", x86bp_error());
+        return false;
+    }
+    // The arena is the window allocator's: Wine keeps out of it.
+    uint32_t arenaStart = 0, arenaEnd = 0;
+    GuestWindow_ArenaRange(&arenaStart, &arenaEnd);
+    if (x86b_map(arenaStart, arenaEnd - arenaStart, X86B_PROT_R | X86B_PROT_W) != arenaStart) {
+        logLine("cannot reserve the bridge's arena in the guest window");
         return false;
     }
     started = true;
     logf("guest window at %p, bridge arena 0x%08x-0x%08x", static_cast<void *>(x86b_base()), arenaStart,
          arenaEnd);
     attachAdapters();
+    provideNativeModules();
     return true;
 }
 

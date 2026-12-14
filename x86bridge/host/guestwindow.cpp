@@ -1,6 +1,7 @@
 // The guest window and the bridge's arena in it (include/guestwindow.h). The arena holds the
 // window copies the bridge makes of engine records; the mod's own allocations come from the
-// PE loader's heap (GuestHeap_*), which never touches the arena's range.
+// guest process heap (GuestHeap_*). Wine owns the window and keeps the arena committed for
+// this allocator (host.cpp).
 #include "guestwindow.h"
 #include "x86bridge_pe.h"
 
@@ -23,7 +24,6 @@ const uint64_t kWindowSize = (uint64_t)1 << 32;
 // and the guest heaps that grow up from 64 KiB.
 const uint32_t kArenaStart = 0x60000000u;
 const uint32_t kArenaEnd = 0x80000000u;
-const size_t kCommitStep = 1u << 20;
 const size_t kHeader = 16;
 const size_t kSlab = 256 * 1024;
 const size_t kPage = 16 * 1024;
@@ -50,8 +50,7 @@ struct FreeRun {
 
 pthread_mutex_t s_Lock = PTHREAD_MUTEX_INITIALIZER;
 pthread_once_t s_ReserveOnce = PTHREAD_ONCE_INIT;
-uint8_t *s_pBump;      // next unused arena byte
-uint8_t *s_pCommitted; // end of the committed part of the arena
+uint8_t *s_pBump; // next unused arena byte
 uint8_t *s_pArenaEnd;
 FreeBlock *s_FreeLists[kClassCount];
 uint8_t *s_pSlabCursor[kClassCount];
@@ -87,7 +86,7 @@ void Reserve() {
     munmap((void *)(nAligned + kWindowSize), kWindowSize - (nAligned - nStart));
 
     uint8_t *pBase = (uint8_t *)nAligned;
-    s_pBump = s_pCommitted = pBase + kArenaStart;
+    s_pBump = pBase + kArenaStart;
     s_pArenaEnd = pBase + kArenaEnd;
     __atomic_store_n(&g_pGuestWindowBase, pBase, __ATOMIC_RELEASE);
 }
@@ -98,15 +97,6 @@ uint8_t *TakeArena(size_t nBytes) {
     if ((size_t)(s_pArenaEnd - s_pBump) < nBytes) return NULL;
     uint8_t *pResult = s_pBump;
     s_pBump += nBytes;
-    if (s_pBump > s_pCommitted) {
-        size_t nCommit = ((s_pBump - s_pCommitted) + kCommitStep - 1) & ~(kCommitStep - 1);
-        if (nCommit > (size_t)(s_pArenaEnd - s_pCommitted)) nCommit = s_pArenaEnd - s_pCommitted;
-        if (mprotect(s_pCommitted, nCommit, PROT_READ | PROT_WRITE) != 0) {
-            s_pBump = pResult;
-            return NULL;
-        }
-        s_pCommitted += nCommit;
-    }
     return pResult;
 }
 

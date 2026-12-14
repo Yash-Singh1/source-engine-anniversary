@@ -77,6 +77,8 @@ add_subdirectory(host)
 option(X86B_BUILD_TESTS "Build standalone i386 guest and host tests" ON)
 if(X86B_BUILD_TESTS)
   enable_testing()
+  # Tests run Wine in a prefix of their own, which Wine creates on first use.
+  set(X86B_TEST_ENV "WINEPREFIX=${CMAKE_BINARY_DIR}/wineprefix")
   add_subdirectory(tests)
 endif()
 

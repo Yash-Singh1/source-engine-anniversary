@@ -192,7 +192,9 @@ int main(int argc, char **argv) {
     if (argc != 2) return 2;
     x86bridge::quietCrashes();
     if (x86b_init() != 0) return 3;
-    const x86bp_config config{.bin_directory = argv[1]};
+    x86bp_config config{};
+    config.main_image = X86B_HOST_EXE;
+    config.bin_directory = argv[1];
     if (x86bp_init(&config) != 0) return 3;
     xbgen::register_versions();
     static const xb::VersionEntry extra[] = {{"BtSdkListener001", &xbgen::IF_IGameEventListener2}};
@@ -252,7 +254,6 @@ int main(int argc, char **argv) {
 
     printf("bridge SDK tests: %d checks, %d failures\n", checks, failures);
     x86bp_free(module);
-    x86bp_shutdown();
     x86b_shutdown();
     return failures ? 1 : 0;
 }

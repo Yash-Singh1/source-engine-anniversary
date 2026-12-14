@@ -65,12 +65,13 @@ if(X86B_BUILD_TESTS)
   target_compile_options(x86b_bridge_tests PRIVATE -Wall -Wextra -Wno-unused-parameter)
   target_include_directories(x86b_bridge_tests PRIVATE tests tests/generated)
   target_link_libraries(x86b_bridge_tests PRIVATE x86bridge_bridge_rt x86bridge_pe x86bridge)
+  target_compile_definitions(x86b_bridge_tests PRIVATE X86B_HOST_EXE="${X86B_HOST_EXE}")
   add_dependencies(x86b_bridge_tests x86b_bt_guest)
   add_test(NAME x86bridge-bridge COMMAND x86b_bridge_tests "${bt_dir}")
-  set_tests_properties(x86bridge-bridge PROPERTIES TIMEOUT 60)
+  set_tests_properties(x86bridge-bridge PROPERTIES TIMEOUT 60 ENVIRONMENT "${X86B_TEST_ENV}")
   add_test(NAME x86bridge-bridge-guard COMMAND x86b_bridge_tests "${bt_dir}")
   set_tests_properties(x86bridge-bridge-guard PROPERTIES TIMEOUT 60
-                       ENVIRONMENT "X86B_ABI_GUARD=${CMAKE_CURRENT_BINARY_DIR}/abi-guard-test")
+                       ENVIRONMENT "X86B_ABI_GUARD=${CMAKE_CURRENT_BINARY_DIR}/abi-guard-test;${X86B_TEST_ENV}")
 
   # SDK smoke test: guest DLL compiled against the Mapbase v7.0 headers the mod uses.
   set(X86B_GUEST_SDK "/Volumes/Storage/sco/ref/mapbase-v7.0/sp/src" CACHE PATH "Guest SDK (Mapbase v7.0) source tree")
@@ -105,11 +106,11 @@ if(X86B_BUILD_TESTS)
     target_include_directories(x86b_bridge_sdk_tests SYSTEM PRIVATE /opt/homebrew/include /opt/homebrew/include/SDL2)
     # The SDK headers do not build as C++20 (rewritten comparison operators); x86bridge_pe asks for 20.
     target_compile_options(x86b_bridge_sdk_tests PRIVATE -std=gnu++17 -fsigned-char -fms-extensions -Wno-everything)
-    target_compile_definitions(x86b_bridge_sdk_tests PRIVATE ${x86b_sdk_stub_defs})
-    target_link_libraries(x86b_bridge_sdk_tests PRIVATE x86bridge_abi x86bridge_pe x86bridge ${x86b_engine_libs})
+    target_compile_definitions(x86b_bridge_sdk_tests PRIVATE ${x86b_sdk_stub_defs} X86B_HOST_EXE="${X86B_HOST_EXE}")
+    target_link_libraries(x86b_bridge_sdk_tests PRIVATE x86bridge_abi x86bridge_window x86bridge_pe x86bridge ${x86b_engine_libs})
     add_dependencies(x86b_bridge_sdk_tests x86b_bt_sdk_guest)
     add_test(NAME x86bridge-bridge-sdk COMMAND x86b_bridge_sdk_tests "${bt_dir}")
-    set_tests_properties(x86bridge-bridge-sdk PROPERTIES TIMEOUT 60)
+    set_tests_properties(x86bridge-bridge-sdk PROPERTIES TIMEOUT 60 ENVIRONMENT "${X86B_TEST_ENV}")
   endif()
 
   # Link check for the SDK adapters: every generated interface descriptor resolves.
