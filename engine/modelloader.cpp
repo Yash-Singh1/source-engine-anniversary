@@ -392,6 +392,53 @@ void GetMapPathNameOnDisk( char *pDiskName, const char *pFullMapName, unsigned i
 }
 
 //-----------------------------------------------------------------------------
+// The game directory a map file is found in: what precedes "/maps/" in its full
+// path, less the pak name when it is packed ("<game>/<pak>.vpk/maps/...").
+//-----------------------------------------------------------------------------
+static bool GetMapFileGameDir( const char *pFileName, char *pDir, int nDirSize )
+{
+	char szFullPath[MAX_PATH];
+	if ( !g_pFileSystem->RelativePathToFullPath( pFileName, NULL, szFullPath, sizeof( szFullPath ) ) )
+		return false;
+	V_FixSlashes( szFullPath, '/' );
+
+	char *pMaps = NULL;
+	for ( char *p = V_stristr( szFullPath, "/maps/" ); p; p = V_stristr( p + 1, "/maps/" ) )
+		pMaps = p;
+	if ( !pMaps )
+		return false;
+	*pMaps = 0;
+
+	const char *pExt = V_GetFileExtension( szFullPath );
+	if ( pExt && ( !V_stricmp( pExt, "vpk" ) || !V_stricmp( pExt, "zip" ) ) )
+		V_StripFilename( szFullPath );
+
+	V_strncpy( pDir, szFullPath, nDirSize );
+	V_AppendSlash( pDir, nDirSize );
+	return true;
+}
+
+//-----------------------------------------------------------------------------
+// A lump file patches the map it was shipped with. Lump files are found by map
+// name on every search path, so a mod that mounts another game's pak (Lost Coast's
+// maps/background01_l_0.lmp) would patch a different map of the same name. Valve's
+// own lump files don't always carry their map's revision (ep1_background01_l_0.lmp
+// says 1234), so a lump file from the map's game directory is always taken.
+//-----------------------------------------------------------------------------
+static bool LumpFileBelongsToMap( const char *pLumpFileName, const char *pMapFileName, const lumpfileheader_t &lumpHeader, const dheader_t &mapHeader )
+{
+	if ( lumpHeader.mapRevision == mapHeader.mapRevision )
+		return true;
+
+	char szLumpDir[MAX_PATH], szMapDir[MAX_PATH];
+	if ( !GetMapFileGameDir( pLumpFileName, szLumpDir, sizeof( szLumpDir ) ) ||
+		 !GetMapFileGameDir( pMapFileName, szMapDir, sizeof( szMapDir ) ) )
+		return true;
+
+	return !V_strnicmp( szLumpDir, szMapDir, V_strlen( szMapDir ) );
+}
+
+//-----------------------------------------------------------------------------
 // Returns the ref count for this bsp
 //-----------------------------------------------------------------------------
 int CMapLoadHelper::GetRefCount()
@@ -495,7 +542,13 @@ void CMapLoadHelper::Init( model_t *pMapModel, const char *loadname )
 			memset( &lumpHeader, 0, sizeof( lumpHeader ) );
 			g_pFileSystem->Read( &lumpHeader, sizeof( lumpfileheader_t ), lumpFile );
 
-			if ( lumpHeader.lumpID >= 0 && lumpHeader.lumpID < HEADER_LUMPS )
+			if ( !LumpFileBelongsToMap( lumpfilename, szNameOnDisk, lumpHeader, s_MapHeader ) )
+			{
+				DevWarning( "Ignoring lump file '%s': it comes from another game's files and was made for map revision %d, not %d\n",
+					lumpfilename, lumpHeader.mapRevision, s_MapHeader.mapRevision );
+				g_pFileSystem->Close( lumpFile );
+			}
+			else if ( lumpHeader.lumpID >= 0 && lumpHeader.lumpID < HEADER_LUMPS )
 			{
 				// We may find multiple lump files for the same lump ID. If so,
 				// close the earlier lump file, because the later one overwrites it.
