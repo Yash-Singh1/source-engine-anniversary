@@ -22,7 +22,9 @@ game's Windows release and Play runs `run <verb> <install>/<game>.exe <arguments
 -game, the player's launch options). The tool never writes into the game's folder: it links the folder's entries
 into ~/Library/Caches/source_native/<app id>, adds its own hl2_osx and native libraries to that root's bin, and
 starts the engine there with Steam's arguments. The native launcher sees the mod's Windows client.dll and runs it
-through x86bridge. An exe with no Source game directory beside it (a redistributable installer) exits 0 at once.
+through x86bridge. Sourcemods that name Source SDK Base 2013 Singleplayer (243730) run the same way once that app
+is mapped: Steam starts its hl2.exe with -game <the mod's folder>. An exe with no Source game directory beside it
+and no -game (a redistributable installer) exits 0 at once.
 Saves and settings land in the game's folder through the links; playtime, Cloud and the overlay go through the
 game's own entry.
 """
@@ -84,19 +86,26 @@ exe=${1-}
 [ $# -gt 0 ] && shift
 echo "$(date '+%%F %%T') app ${SteamAppId-?} $verb $exe $*" >> "$log"
 
-# The game's exe sits beside its Source game directories (gameinfo.txt with the Windows bin/client.dll).
+# The game's exe sits beside its Source game directories. Steam names the game with -game for a
+# sourcemods entry or a DLC; otherwise it is the directory beside the exe whose gameinfo.txt has the
+# Windows bin/client.dll.
 game=$(cd "$(dirname "$exe")" 2>/dev/null && pwd)
-mod=
-for dir in "$game"/*/; do
-  [ -f "$dir/gameinfo.txt" ] && [ -f "$dir/bin/client.dll" ] || continue
-  name=$(basename "$dir")
-  [ -z "$mod" ] && mod=$name
-  [ "$(echo "$name" | tr '[:upper:]' '[:lower:]')" = "$(basename "$game" | tr '[:upper:]' '[:lower:]')" ] && mod=$name
-done
-if [ -z "$mod" ]; then
-  echo "  no Source game beside it, skipped" >> "$log"
-  exit 0
-fi
+case " $* " in
+  *" -game "*) ;;
+  *)
+    mod=
+    for dir in "$game"/*/; do
+      [ -f "$dir/gameinfo.txt" ] && [ -f "$dir/bin/client.dll" ] || continue
+      name=$(basename "$dir")
+      [ -z "$mod" ] && mod=$name
+      [ "$(echo "$name" | tr '[:upper:]' '[:lower:]')" = "$(basename "$game" | tr '[:upper:]' '[:lower:]')" ] && mod=$name
+    done
+    if [ -z "$mod" ]; then
+      echo "  no Source game beside it, skipped" >> "$log"
+      exit 0
+    fi
+    set -- -game "$mod" "$@" ;;
+esac
 
 # The game folder seen through links, with the native engine in its bin.
 root="$HOME/Library/Caches/%(id)s/${SteamAppId:-$(basename "$game")}"
@@ -114,10 +123,6 @@ for entry in "$game"/bin/* "$tool"/bin/*; do
 done
 ln -sfn "$tool/hl2_osx" "$root/hl2_osx"
 
-case " $* " in
-  *" -game "*) ;;
-  *) set -- -game "$mod" "$@" ;;
-esac
 if [ -n "$STEAM_DYLD_INSERT_LIBRARIES" ] && [ -z "$DYLD_INSERT_LIBRARIES" ]; then
   export DYLD_INSERT_LIBRARIES="$STEAM_DYLD_INSERT_LIBRARIES"
 fi

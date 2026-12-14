@@ -40,3 +40,8 @@ Press **Play** in Steam, or run from the game directory:
 ```sh
 ./hl2_launcher -game hl2_complete
 ```
+
+## Windows-only mods
+
+Mods that ship only Windows game code run through x86bridge. To start them from Steam, see
+[x86bridge/STEAM_PLAY.md](x86bridge/STEAM_PLAY.md).
