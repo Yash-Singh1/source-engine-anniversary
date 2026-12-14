@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
 """Game root for the native engine with x86bridge in process, for unattended tests.
 
-    stage_native.py --install <waf install --destdir> --bridge <dir with libx86bridge_host.dylib>
+    stage_native.py --install <waf install --destdir> --bridge <x86bridge build>
                     [--stage <dir>] [--mod <dir> | --no-mod] [--mod-name <name>] [--fresh]
+    stage_native.py --tool <installed source_native tool> --bridge <x86bridge build> ...
 
 <stage>/root/{hl2,episodic,ep2,platform,hl2_complete,lostcoast} are real directories with one
 link per Steam file, and <stage>/root/<mod> a real directory whose large content is linked,
 so nothing the engine writes reaches the Steam or mod folders. Files the engine rewrites in
 place (cfg, sound caches, node graphs) are copied. Running the script again refreshes the
 links and keeps existing copies, so saves and configs survive; --fresh removes the root first.
-The launcher, engine and game libraries are linked from the install directory.
+The launcher, engine and game libraries are linked from the install directory, with the
+bridge libraries and x86bwine/ (Wine) from the bridge build copied into its bin. With --tool
+they all come from a Steam Play tool that `steam_play.py install --tools <dir>` wrote, laid out
+as its run script lays out a game: the stage then runs exactly what players get. Either way
+the offline Steam stub replaces libsteam_api.dylib in the source directory and the stage.
 
 hl2_complete (`-game hl2_complete`, HL2 with both episodes, as Steam starts it) is staged
 without the player's config.cfg and saves.
@@ -141,8 +146,11 @@ def link_files(source, destination):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--stage", type=Path, default=Path("/Volumes/Storage/sco/scratch-native-abi/stage"))
-    parser.add_argument("--install", type=Path, required=True)
-    parser.add_argument("--bridge", type=Path, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--install", type=Path)
+    source.add_argument("--tool", type=Path, help="an installed source_native tool (steam_play.py install --tools)")
+    parser.add_argument("--bridge", type=Path, required=True, help="the x86bridge build (the Steam stub, and"
+                        " with --install the bridge libraries)")
     mod_options = parser.add_mutually_exclusive_group()
     mod_options.add_argument("--mod", type=Path, default=MODS / "rtbr/RaisingTheBarRedux_Release")
     mod_options.add_argument("--no-mod", action="store_true", help="stage only the base game")
@@ -177,18 +185,32 @@ def main():
             if (mod.parent / name).is_dir() and (mod.parent / "hl2.exe").is_file():
                 mirror(mod.parent / name, root / name)
 
-    install = args.install.resolve()
-    # tier0 loads the host library from its own real directory, and the host library the
-    # adapters, Wine's library and the process image from its own: copies in the install's
-    # bin, so @loader_path finds tier0.
-    for name in ("libx86bridge_host.dylib", "libx86bridge_abi.dylib", "libx86bwine.dylib", "x86bhost.exe"):
-        built = args.bridge.resolve() / name
-        target = install / "bin" / name
-        if not built.is_file():
-            continue
-        if target.is_symlink() or target.exists():
-            target.unlink()
-        shutil.copy2(built, target)
+    if args.tool:
+        install = args.tool.resolve()
+        if Path.home() / "Library/Application Support/Steam" in install.parents:
+            parser.error("never the Steam Play tool Steam uses: install a copy with steam_play.py install --tools")
+        if not (install / "compatibilitytool.vdf").is_file():
+            parser.error(f"{install} is not a tool steam_play.py installed")
+    else:
+        install = args.install.resolve()
+        # tier0 loads the host library from its own real directory, and the host library the
+        # adapters and x86bwine/ from its own: copies in the install's bin, so @loader_path
+        # finds tier0.
+        for name in ("libx86bridge_host.dylib", "libx86bridge_abi.dylib", "x86bwine"):
+            built = args.bridge.resolve() / name
+            target = install / "bin" / name
+            if not built.exists():
+                continue
+            if target.is_dir() and not target.is_symlink():
+                shutil.rmtree(target)
+            elif target.is_symlink() or target.exists():
+                target.unlink()
+            if built.is_dir():
+                shutil.copytree(built, target, symlinks=True)
+            else:
+                shutil.copy2(built, target)
+        for stale in ("libx86bwine.dylib", "x86bhost.exe"):  # now in x86bwine/
+            (install / "bin" / stale).unlink(missing_ok=True)
     # Never the real Steam client: the engine's libsteam_api loads steamclient from the Steam
     # install, and a test run then registers with the user's Steam as the game (and Steam
     # Cloud syncs its config). The offline stub (steam_offline.cpp) replaces it in the
@@ -213,7 +235,7 @@ def main():
             (root / name).unlink()
         if (install / name).exists():
             (root / name).symlink_to(install / name)
-    for game in GAME_BINS:
+    for game in GAME_BINS if not args.tool else ():
         if (install / game / "bin").is_dir():
             real_directory(root / game)
             link_files(install / game / "bin", root / game / "bin")

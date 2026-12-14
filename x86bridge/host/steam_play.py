@@ -7,8 +7,9 @@ usage: steam_play.py install --build <waf install --destdir> --bridge <x86bridge
        steam_play.py status
        steam_play.py uninstall [APPID]
 
-install    write the tool, with the native engine (hl2_osx, bin/*.dylib, the x86bridge libraries) inside it, to
-           Steam's compatibilitytools.d; Steam lists it as "Source engine (native macOS)" after its next start
+install    write the tool, with the native engine (hl2_osx, bin/*.dylib, the x86bridge libraries and Wine in
+           bin/x86bwine) inside it, to Steam's compatibilitytools.d (or --tools); Steam lists it as "Source engine
+           (native macOS)" after its next start
 map        quit Steam (never while a game it started runs), make the tool the game's compatibility tool
            (CompatToolMapping in config/config.vdf) and start Steam again in the background; choosing the tool in
            the game's Properties > Compatibility does the same. With --manifest, a folder that already holds the
@@ -316,14 +317,23 @@ def game_folder(appid, override=None):
     return acf.parent / 'common' / installdir
 
 
+# Wine and its glue, LGPL, in a directory of their own (x86bridge/wine/CMakeLists.txt makes it).
+WINE_DIR = 'x86bwine'
+WINE_FILES = ('libx86bwine.dylib', 'x86bhost.exe', 'bin/wineserver', 'lib/wine/aarch64-unix/ntdll.so',
+              'lib/wine/i386-windows/kernel32.dll', 'share/wine/nls/locale.nls', 'prefix/system.reg',
+              'notices/SOURCE.txt')
+
+
 def cmd_install(args):
     build, bridge = args.build.resolve(), args.bridge.resolve()
     files = [(build / 'hl2_osx', Path('hl2_osx'))]
     files += [(lib, Path('bin') / lib.name) for lib in sorted((build / 'bin').glob('*.dylib'))]
     files += [(bridge / name, Path('bin') / name) for name in ('libx86bridge_host.dylib', 'libx86bridge_abi.dylib')]
+    files += [(bridge / WINE_DIR / name, None) for name in WINE_FILES]
     for source, _ in files:
         if not source.is_file():
             sys.exit('missing %s' % source)
+    files = [(source, rel) for source, rel in files if rel]
     # A test stage's install carries the offline Steam stub in place of the engine's libsteam_api.
     if b'x86b_offline_steam' in (build / 'bin/libsteam_api.dylib').read_bytes():
         sys.exit('%s is the offline test stub: run `waf install` again' % (build / 'bin/libsteam_api.dylib'))
@@ -334,11 +344,15 @@ def cmd_install(args):
         target = tool / rel
         target.unlink(missing_ok=True)
         shutil.copy2(source, target)
+    shutil.copytree(bridge / WINE_DIR, tool / 'bin' / WINE_DIR, symlinks=True)
     (tool / 'compatibilitytool.vdf').write_text(DECLARATION)
     (tool / 'toolmanifest.vdf').write_text(MANIFEST)
     (tool / 'run').write_text(RUN)
     (tool / 'run').chmod(0o755)
-    log('tool written with the native engine: %s (Steam lists it after its next start)' % tool)
+    size = sum(f.stat().st_size for f in tool.rglob('*') if f.is_file() and not f.is_symlink())
+    wine = sum(f.stat().st_size for f in (tool / 'bin' / WINE_DIR).rglob('*') if f.is_file() and not f.is_symlink())
+    log('tool written with the native engine: %s, %.0f MB (Wine %.0f MB); Steam lists it after its next start'
+        % (tool, size / 1e6, wine / 1e6))
 
 
 def adopted_manifest(appid, game, source):
