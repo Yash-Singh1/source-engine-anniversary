@@ -19,6 +19,559 @@ template <class Tag, typename Tag::type M> struct Robber {
     friend typename Tag::type rob(Tag) { return M; }
 };
 
+// ==== IMaterial (g2h) ========================================
+static uint32_t g2h_IMaterial_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::GetName", false);
+    if (!self) return xb::bad_this(t, "IMaterial::GetName", 0, xb::RET_U32);
+    XB_TRY
+        { const char *r_ = static_cast<::IMaterial *>(self)->GetName(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "IMaterial::GetName")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::GetTextureGroupName", false);
+    if (!self) return xb::bad_this(t, "IMaterial::GetTextureGroupName", 0, xb::RET_U32);
+    XB_TRY
+        { const char *r_ = static_cast<::IMaterial *>(self)->GetTextureGroupName(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "IMaterial::GetTextureGroupName")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::GetPreviewImageProperties", false);
+    if (!self) return xb::bad_this(t, "IMaterial::GetPreviewImageProperties", 16, xb::RET_U32);
+    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
+    auto *p2 = xb::gptr<ImageFormat>(xb::arg(t, 2));
+    auto *p3 = xb::gptr<bool>(xb::arg(t, 3));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterial *>(self)->GetPreviewImageProperties(p0, p1, p2, p3)));
+    XB_CATCH(t, "IMaterial::GetPreviewImageProperties")
+    return 16;
+}
+static uint32_t g2h_IMaterial_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::GetPreviewImage", false);
+    if (!self) return xb::bad_this(t, "IMaterial::GetPreviewImage", 16, xb::RET_U32);
+    auto *p0 = xb::gptr<unsigned char>(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    auto p3 = (int32_t)(xb::arg(t, 3));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterial *>(self)->GetPreviewImage(p0, (int)p1, (int)p2, (ImageFormat)p3)));
+    XB_CATCH(t, "IMaterial::GetPreviewImage")
+    return 16;
+}
+static uint32_t g2h_IMaterial_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::GetMappingWidth", false);
+    if (!self) return xb::bad_this(t, "IMaterial::GetMappingWidth", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterial *>(self)->GetMappingWidth()));
+    XB_CATCH(t, "IMaterial::GetMappingWidth")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::GetMappingHeight", false);
+    if (!self) return xb::bad_this(t, "IMaterial::GetMappingHeight", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterial *>(self)->GetMappingHeight()));
+    XB_CATCH(t, "IMaterial::GetMappingHeight")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::GetNumAnimationFrames", false);
+    if (!self) return xb::bad_this(t, "IMaterial::GetNumAnimationFrames", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterial *>(self)->GetNumAnimationFrames()));
+    XB_CATCH(t, "IMaterial::GetNumAnimationFrames")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::InMaterialPage", false);
+    if (!self) return xb::bad_this(t, "IMaterial::InMaterialPage", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterial *>(self)->InMaterialPage()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterial::InMaterialPage")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::GetMaterialOffset", false);
+    if (!self) return xb::bad_this(t, "IMaterial::GetMaterialOffset", 4, xb::RET_NONE);
+    auto *p0 = xb::gptr<float>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterial *>(self)->GetMaterialOffset(p0);
+    XB_CATCH(t, "IMaterial::GetMaterialOffset")
+    return 4;
+}
+static uint32_t g2h_IMaterial_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::GetMaterialScale", false);
+    if (!self) return xb::bad_this(t, "IMaterial::GetMaterialScale", 4, xb::RET_NONE);
+    auto *p0 = xb::gptr<float>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterial *>(self)->GetMaterialScale(p0);
+    XB_CATCH(t, "IMaterial::GetMaterialScale")
+    return 4;
+}
+static uint32_t g2h_IMaterial_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::GetMaterialPage", false);
+    if (!self) return xb::bad_this(t, "IMaterial::GetMaterialPage", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>((static_cast<::IMaterial *>(self)->GetMaterialPage()))), IF_IMaterial));
+    XB_CATCH(t, "IMaterial::GetMaterialPage")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::FindVar", false);
+    if (!self) return xb::bad_this(t, "IMaterial::FindVar", 12, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<bool>(xb::arg(t, 1));
+    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IMaterialVar *>(static_cast<const ::IMaterialVar *>((static_cast<::IMaterial *>(self)->FindVar((const char *)p0, p1, (bool)p2)))), IF_IMaterialVar));
+    XB_CATCH(t, "IMaterial::FindVar")
+    return 12;
+}
+static uint32_t g2h_IMaterial_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::IncrementReferenceCount", false);
+    if (!self) return xb::bad_this(t, "IMaterial::IncrementReferenceCount", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterial *>(self)->IncrementReferenceCount();
+    XB_CATCH(t, "IMaterial::IncrementReferenceCount")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_13(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::DecrementReferenceCount", false);
+    if (!self) return xb::bad_this(t, "IMaterial::DecrementReferenceCount", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterial *>(self)->DecrementReferenceCount();
+    XB_CATCH(t, "IMaterial::DecrementReferenceCount")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_14(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::GetEnumerationID", false);
+    if (!self) return xb::bad_this(t, "IMaterial::GetEnumerationID", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterial *>(self)->GetEnumerationID()));
+    XB_CATCH(t, "IMaterial::GetEnumerationID")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_15(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::GetLowResColorSample", false);
+    if (!self) return xb::bad_this(t, "IMaterial::GetLowResColorSample", 12, xb::RET_NONE);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
+    auto *p2 = xb::gptr<float>(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::IMaterial *>(self)->GetLowResColorSample((float)p0, (float)p1, p2);
+    XB_CATCH(t, "IMaterial::GetLowResColorSample")
+    return 12;
+}
+static uint32_t g2h_IMaterial_0_16(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::RecomputeStateSnapshots", false);
+    if (!self) return xb::bad_this(t, "IMaterial::RecomputeStateSnapshots", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterial *>(self)->RecomputeStateSnapshots();
+    XB_CATCH(t, "IMaterial::RecomputeStateSnapshots")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_17(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::IsTranslucent", false);
+    if (!self) return xb::bad_this(t, "IMaterial::IsTranslucent", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterial *>(self)->IsTranslucent()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterial::IsTranslucent")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_18(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::IsAlphaTested", false);
+    if (!self) return xb::bad_this(t, "IMaterial::IsAlphaTested", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterial *>(self)->IsAlphaTested()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterial::IsAlphaTested")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_19(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::IsVertexLit", false);
+    if (!self) return xb::bad_this(t, "IMaterial::IsVertexLit", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterial *>(self)->IsVertexLit()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterial::IsVertexLit")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_20(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::GetVertexFormat", false);
+    if (!self) return xb::bad_this(t, "IMaterial::GetVertexFormat", 0, xb::RET_U64);
+    XB_TRY
+        xb::ret_u64(t, (uint64_t)(static_cast<::IMaterial *>(self)->GetVertexFormat()));
+    XB_CATCH(t, "IMaterial::GetVertexFormat")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_21(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::HasProxy", false);
+    if (!self) return xb::bad_this(t, "IMaterial::HasProxy", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterial *>(self)->HasProxy()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterial::HasProxy")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_22(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::UsesEnvCubemap", false);
+    if (!self) return xb::bad_this(t, "IMaterial::UsesEnvCubemap", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterial *>(self)->UsesEnvCubemap()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterial::UsesEnvCubemap")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_23(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::NeedsTangentSpace", false);
+    if (!self) return xb::bad_this(t, "IMaterial::NeedsTangentSpace", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterial *>(self)->NeedsTangentSpace()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterial::NeedsTangentSpace")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_24(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::NeedsPowerOfTwoFrameBufferTexture", false);
+    if (!self) return xb::bad_this(t, "IMaterial::NeedsPowerOfTwoFrameBufferTexture", 4, xb::RET_U32);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterial *>(self)->NeedsPowerOfTwoFrameBufferTexture((bool)p0)) ? 1u : 0u);
+    XB_CATCH(t, "IMaterial::NeedsPowerOfTwoFrameBufferTexture")
+    return 4;
+}
+static uint32_t g2h_IMaterial_0_25(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::NeedsFullFrameBufferTexture", false);
+    if (!self) return xb::bad_this(t, "IMaterial::NeedsFullFrameBufferTexture", 4, xb::RET_U32);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterial *>(self)->NeedsFullFrameBufferTexture((bool)p0)) ? 1u : 0u);
+    XB_CATCH(t, "IMaterial::NeedsFullFrameBufferTexture")
+    return 4;
+}
+static uint32_t g2h_IMaterial_0_26(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::NeedsSoftwareSkinning", false);
+    if (!self) return xb::bad_this(t, "IMaterial::NeedsSoftwareSkinning", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterial *>(self)->NeedsSoftwareSkinning()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterial::NeedsSoftwareSkinning")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_27(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::AlphaModulate", false);
+    if (!self) return xb::bad_this(t, "IMaterial::AlphaModulate", 4, xb::RET_NONE);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    XB_TRY
+        static_cast<::IMaterial *>(self)->AlphaModulate((float)p0);
+    XB_CATCH(t, "IMaterial::AlphaModulate")
+    return 4;
+}
+static uint32_t g2h_IMaterial_0_28(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::ColorModulate", false);
+    if (!self) return xb::bad_this(t, "IMaterial::ColorModulate", 12, xb::RET_NONE);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
+    float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
+    XB_TRY
+        static_cast<::IMaterial *>(self)->ColorModulate((float)p0, (float)p1, (float)p2);
+    XB_CATCH(t, "IMaterial::ColorModulate")
+    return 12;
+}
+static uint32_t g2h_IMaterial_0_29(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::SetMaterialVarFlag", false);
+    if (!self) return xb::bad_this(t, "IMaterial::SetMaterialVarFlag", 8, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IMaterial *>(self)->SetMaterialVarFlag((MaterialVarFlags_t)p0, (bool)p1);
+    XB_CATCH(t, "IMaterial::SetMaterialVarFlag")
+    return 8;
+}
+static uint32_t g2h_IMaterial_0_30(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::GetMaterialVarFlag", false);
+    if (!self) return xb::bad_this(t, "IMaterial::GetMaterialVarFlag", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterial *>(self)->GetMaterialVarFlag((MaterialVarFlags_t)p0)) ? 1u : 0u);
+    XB_CATCH(t, "IMaterial::GetMaterialVarFlag")
+    return 4;
+}
+static uint32_t g2h_IMaterial_0_31(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::GetReflectivity", false);
+    if (!self) return xb::bad_this(t, "IMaterial::GetReflectivity", 4, xb::RET_NONE);
+    auto *p0 = xb::gptr<Vector>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterial *>(self)->GetReflectivity(*p0);
+    XB_CATCH(t, "IMaterial::GetReflectivity")
+    return 4;
+}
+static uint32_t g2h_IMaterial_0_32(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::GetPropertyFlag", false);
+    if (!self) return xb::bad_this(t, "IMaterial::GetPropertyFlag", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterial *>(self)->GetPropertyFlag((MaterialPropertyTypes_t)p0)) ? 1u : 0u);
+    XB_CATCH(t, "IMaterial::GetPropertyFlag")
+    return 4;
+}
+static uint32_t g2h_IMaterial_0_33(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::IsTwoSided", false);
+    if (!self) return xb::bad_this(t, "IMaterial::IsTwoSided", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterial *>(self)->IsTwoSided()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterial::IsTwoSided")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_34(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::SetShader", false);
+    if (!self) return xb::bad_this(t, "IMaterial::SetShader", 4, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IMaterial *>(self)->SetShader((const char *)p0);
+    XB_CATCH(t, "IMaterial::SetShader")
+    return 4;
+}
+static uint32_t g2h_IMaterial_0_35(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::GetNumPasses", false);
+    if (!self) return xb::bad_this(t, "IMaterial::GetNumPasses", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterial *>(self)->GetNumPasses()));
+    XB_CATCH(t, "IMaterial::GetNumPasses")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_36(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::GetTextureMemoryBytes", false);
+    if (!self) return xb::bad_this(t, "IMaterial::GetTextureMemoryBytes", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterial *>(self)->GetTextureMemoryBytes()));
+    XB_CATCH(t, "IMaterial::GetTextureMemoryBytes")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_37(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::Refresh", false);
+    if (!self) return xb::bad_this(t, "IMaterial::Refresh", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterial *>(self)->Refresh();
+    XB_CATCH(t, "IMaterial::Refresh")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_38(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::NeedsLightmapBlendAlpha", false);
+    if (!self) return xb::bad_this(t, "IMaterial::NeedsLightmapBlendAlpha", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterial *>(self)->NeedsLightmapBlendAlpha()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterial::NeedsLightmapBlendAlpha")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_39(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::NeedsSoftwareLighting", false);
+    if (!self) return xb::bad_this(t, "IMaterial::NeedsSoftwareLighting", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterial *>(self)->NeedsSoftwareLighting()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterial::NeedsSoftwareLighting")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_40(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::ShaderParamCount", false);
+    if (!self) return xb::bad_this(t, "IMaterial::ShaderParamCount", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterial *>(self)->ShaderParamCount()));
+    XB_CATCH(t, "IMaterial::ShaderParamCount")
+    return 0;
+}
+static std::atomic<uint32_t> n_u_IMaterial_0_41{0};
+static const xb::UnsupportedInfo u_IMaterial_0_41 = {"IMaterial", "GetShaderParams", "return IMaterialVar **: returns a pointer to pointer IMaterialVar **", 41, 0, xb::RET_U32, false, &n_u_IMaterial_0_41};
+static uint32_t g2h_IMaterial_0_42(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::IsErrorMaterial", false);
+    if (!self) return xb::bad_this(t, "IMaterial::IsErrorMaterial", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterial *>(self)->IsErrorMaterial()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterial::IsErrorMaterial")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_43(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::SetUseFixedFunctionBakedLighting", false);
+    if (!self) return xb::bad_this(t, "IMaterial::SetUseFixedFunctionBakedLighting", 4, xb::RET_NONE);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IMaterial *>(self)->SetUseFixedFunctionBakedLighting((bool)p0);
+    XB_CATCH(t, "IMaterial::SetUseFixedFunctionBakedLighting")
+    return 4;
+}
+static uint32_t g2h_IMaterial_0_44(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::GetAlphaModulation", false);
+    if (!self) return xb::bad_this(t, "IMaterial::GetAlphaModulation", 0, xb::RET_FLOAT);
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::IMaterial *>(self)->GetAlphaModulation()));
+    XB_CATCH(t, "IMaterial::GetAlphaModulation")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_45(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::GetColorModulation", false);
+    if (!self) return xb::bad_this(t, "IMaterial::GetColorModulation", 12, xb::RET_NONE);
+    auto *p0 = xb::gptr<float>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<float>(xb::arg(t, 1));
+    auto *p2 = xb::gptr<float>(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::IMaterial *>(self)->GetColorModulation(p0, p1, p2);
+    XB_CATCH(t, "IMaterial::GetColorModulation")
+    return 12;
+}
+static uint32_t g2h_IMaterial_0_46(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::GetMorphFormat", false);
+    if (!self) return xb::bad_this(t, "IMaterial::GetMorphFormat", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IMaterial *>(self)->GetMorphFormat()));
+    XB_CATCH(t, "IMaterial::GetMorphFormat")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_47(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::FindVarFast", false);
+    if (!self) return xb::bad_this(t, "IMaterial::FindVarFast", 8, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<unsigned int>(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IMaterialVar *>(static_cast<const ::IMaterialVar *>((static_cast<::IMaterial *>(self)->FindVarFast((const char *)p0, p1)))), IF_IMaterialVar));
+    XB_CATCH(t, "IMaterial::FindVarFast")
+    return 8;
+}
+static uint32_t g2h_IMaterial_0_48(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::SetShaderAndParams", false);
+    if (!self) return xb::bad_this(t, "IMaterial::SetShaderAndParams", 4, xb::RET_NONE);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    ::KeyValues *p0 = xbsdk::kv_to_host(p0_g);
+    XB_TRY
+        static_cast<::IMaterial *>(self)->SetShaderAndParams(p0);
+        xbsdk::kv_free_host(p0);
+    XB_CATCH(t, "IMaterial::SetShaderAndParams")
+    return 4;
+}
+static uint32_t g2h_IMaterial_0_49(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::GetShaderName", false);
+    if (!self) return xb::bad_this(t, "IMaterial::GetShaderName", 0, xb::RET_U32);
+    XB_TRY
+        { const char *r_ = static_cast<::IMaterial *>(self)->GetShaderName(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "IMaterial::GetShaderName")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_50(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::DeleteIfUnreferenced", false);
+    if (!self) return xb::bad_this(t, "IMaterial::DeleteIfUnreferenced", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterial *>(self)->DeleteIfUnreferenced();
+    XB_CATCH(t, "IMaterial::DeleteIfUnreferenced")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_51(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::IsSpriteCard", false);
+    if (!self) return xb::bad_this(t, "IMaterial::IsSpriteCard", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterial *>(self)->IsSpriteCard()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterial::IsSpriteCard")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_52(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::CallBindProxy", false);
+    if (!self) return xb::bad_this(t, "IMaterial::CallBindProxy", 4, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IClientRenderable>(xb::arg(t, 0), IF_IClientRenderable);
+    XB_TRY
+        static_cast<::IMaterial *>(self)->CallBindProxy(p0);
+    XB_CATCH(t, "IMaterial::CallBindProxy")
+    return 4;
+}
+static uint32_t g2h_IMaterial_0_53(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::CheckProxyReplacement", false);
+    if (!self) return xb::bad_this(t, "IMaterial::CheckProxyReplacement", 4, xb::RET_U32);
+    auto *p0 = xb::to_host<::IClientRenderable>(xb::arg(t, 0), IF_IClientRenderable);
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IMaterial *>(static_cast<const ::IMaterial *>((static_cast<::IMaterial *>(self)->CheckProxyReplacement(p0)))), IF_IMaterial));
+    XB_CATCH(t, "IMaterial::CheckProxyReplacement")
+    return 4;
+}
+static uint32_t g2h_IMaterial_0_54(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::RefreshPreservingMaterialVars", false);
+    if (!self) return xb::bad_this(t, "IMaterial::RefreshPreservingMaterialVars", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IMaterial *>(self)->RefreshPreservingMaterialVars();
+    XB_CATCH(t, "IMaterial::RefreshPreservingMaterialVars")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_55(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::WasReloadedFromWhitelist", false);
+    if (!self) return xb::bad_this(t, "IMaterial::WasReloadedFromWhitelist", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterial *>(self)->WasReloadedFromWhitelist()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterial::WasReloadedFromWhitelist")
+    return 0;
+}
+static uint32_t g2h_IMaterial_0_56(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::IsPrecached", false);
+    if (!self) return xb::bad_this(t, "IMaterial::IsPrecached", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IMaterial *>(self)->IsPrecached()) ? 1u : 0u);
+    XB_CATCH(t, "IMaterial::IsPrecached")
+    return 0;
+}
+static const xb::GuestSlot kSlots_IMaterial_0[] = {
+    {g2h_IMaterial_0_0, nullptr, "IMaterial::GetName"},
+    {g2h_IMaterial_0_1, nullptr, "IMaterial::GetTextureGroupName"},
+    {g2h_IMaterial_0_2, nullptr, "IMaterial::GetPreviewImageProperties"},
+    {g2h_IMaterial_0_3, nullptr, "IMaterial::GetPreviewImage"},
+    {g2h_IMaterial_0_4, nullptr, "IMaterial::GetMappingWidth"},
+    {g2h_IMaterial_0_5, nullptr, "IMaterial::GetMappingHeight"},
+    {g2h_IMaterial_0_6, nullptr, "IMaterial::GetNumAnimationFrames"},
+    {g2h_IMaterial_0_7, nullptr, "IMaterial::InMaterialPage"},
+    {g2h_IMaterial_0_8, nullptr, "IMaterial::GetMaterialOffset"},
+    {g2h_IMaterial_0_9, nullptr, "IMaterial::GetMaterialScale"},
+    {g2h_IMaterial_0_10, nullptr, "IMaterial::GetMaterialPage"},
+    {g2h_IMaterial_0_11, nullptr, "IMaterial::FindVar"},
+    {g2h_IMaterial_0_12, nullptr, "IMaterial::IncrementReferenceCount"},
+    {g2h_IMaterial_0_13, nullptr, "IMaterial::DecrementReferenceCount"},
+    {g2h_IMaterial_0_14, nullptr, "IMaterial::GetEnumerationID"},
+    {g2h_IMaterial_0_15, nullptr, "IMaterial::GetLowResColorSample"},
+    {g2h_IMaterial_0_16, nullptr, "IMaterial::RecomputeStateSnapshots"},
+    {g2h_IMaterial_0_17, nullptr, "IMaterial::IsTranslucent"},
+    {g2h_IMaterial_0_18, nullptr, "IMaterial::IsAlphaTested"},
+    {g2h_IMaterial_0_19, nullptr, "IMaterial::IsVertexLit"},
+    {g2h_IMaterial_0_20, nullptr, "IMaterial::GetVertexFormat"},
+    {g2h_IMaterial_0_21, nullptr, "IMaterial::HasProxy"},
+    {g2h_IMaterial_0_22, nullptr, "IMaterial::UsesEnvCubemap"},
+    {g2h_IMaterial_0_23, nullptr, "IMaterial::NeedsTangentSpace"},
+    {g2h_IMaterial_0_24, nullptr, "IMaterial::NeedsPowerOfTwoFrameBufferTexture"},
+    {g2h_IMaterial_0_25, nullptr, "IMaterial::NeedsFullFrameBufferTexture"},
+    {g2h_IMaterial_0_26, nullptr, "IMaterial::NeedsSoftwareSkinning"},
+    {g2h_IMaterial_0_27, nullptr, "IMaterial::AlphaModulate"},
+    {g2h_IMaterial_0_28, nullptr, "IMaterial::ColorModulate"},
+    {g2h_IMaterial_0_29, nullptr, "IMaterial::SetMaterialVarFlag"},
+    {g2h_IMaterial_0_30, nullptr, "IMaterial::GetMaterialVarFlag"},
+    {g2h_IMaterial_0_31, nullptr, "IMaterial::GetReflectivity"},
+    {g2h_IMaterial_0_32, nullptr, "IMaterial::GetPropertyFlag"},
+    {g2h_IMaterial_0_33, nullptr, "IMaterial::IsTwoSided"},
+    {g2h_IMaterial_0_34, nullptr, "IMaterial::SetShader"},
+    {g2h_IMaterial_0_35, nullptr, "IMaterial::GetNumPasses"},
+    {g2h_IMaterial_0_36, nullptr, "IMaterial::GetTextureMemoryBytes"},
+    {g2h_IMaterial_0_37, nullptr, "IMaterial::Refresh"},
+    {g2h_IMaterial_0_38, nullptr, "IMaterial::NeedsLightmapBlendAlpha"},
+    {g2h_IMaterial_0_39, nullptr, "IMaterial::NeedsSoftwareLighting"},
+    {g2h_IMaterial_0_40, nullptr, "IMaterial::ShaderParamCount"},
+    {xb::g2h_unsupported, &u_IMaterial_0_41, "IMaterial::GetShaderParams"},
+    {g2h_IMaterial_0_42, nullptr, "IMaterial::IsErrorMaterial"},
+    {g2h_IMaterial_0_43, nullptr, "IMaterial::SetUseFixedFunctionBakedLighting"},
+    {g2h_IMaterial_0_44, nullptr, "IMaterial::GetAlphaModulation"},
+    {g2h_IMaterial_0_45, nullptr, "IMaterial::GetColorModulation"},
+    {g2h_IMaterial_0_46, nullptr, "IMaterial::GetMorphFormat"},
+    {g2h_IMaterial_0_47, nullptr, "IMaterial::FindVarFast"},
+    {g2h_IMaterial_0_48, nullptr, "IMaterial::SetShaderAndParams"},
+    {g2h_IMaterial_0_49, nullptr, "IMaterial::GetShaderName"},
+    {g2h_IMaterial_0_50, nullptr, "IMaterial::DeleteIfUnreferenced"},
+    {g2h_IMaterial_0_51, nullptr, "IMaterial::IsSpriteCard"},
+    {g2h_IMaterial_0_52, nullptr, "IMaterial::CallBindProxy"},
+    {g2h_IMaterial_0_53, nullptr, "IMaterial::CheckProxyReplacement"},
+    {g2h_IMaterial_0_54, nullptr, "IMaterial::RefreshPreservingMaterialVars"},
+    {g2h_IMaterial_0_55, nullptr, "IMaterial::WasReloadedFromWhitelist"},
+    {g2h_IMaterial_0_56, nullptr, "IMaterial::IsPrecached"},
+};
+static const xb::GuestVTable kVT_IMaterial[] = {{0, 57, kSlots_IMaterial_0}};
+static xb::IfaceState kState_IMaterial;
+const xb::IfaceInfo IF_IMaterial = {"IMaterial", 4, 1, kVT_IMaterial, nullptr, nullptr, 0, nullptr, &kState_IMaterial};
+
 // ==== IMaterialProxy (h2g) ========================================
 struct HP_IMaterialProxy final : public ::IMaterialProxy, public xb::HostProxy {
     explicit HP_IMaterialProxy(x86b_gptr g) : xb::HostProxy(g, &IF_IMaterialProxy) {}
@@ -4360,143 +4913,5 @@ static const xb::GuestSlot kSlots_INetChannelInfo_0[] = {
 static const xb::GuestVTable kVT_INetChannelInfo[] = {{0, 26, kSlots_INetChannelInfo_0}};
 static xb::IfaceState kState_INetChannelInfo;
 const xb::IfaceInfo IF_INetChannelInfo = {"INetChannelInfo", 4, 1, kVT_INetChannelInfo, nullptr, nullptr, 0, nullptr, &kState_INetChannelInfo};
-
-// ==== INetworkStringTable (g2h) ========================================
-static std::atomic<uint32_t> n_u_INetworkStringTable_0_0{0};
-static const xb::UnsupportedInfo u_INetworkStringTable_0_0 = {"INetworkStringTable", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_INetworkStringTable_0_0};
-static uint32_t g2h_INetworkStringTable_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::INetworkStringTable>(t, 0, "INetworkStringTable::GetTableName", false);
-    if (!self) return xb::bad_this(t, "INetworkStringTable::GetTableName", 0, xb::RET_U32);
-    XB_TRY
-        { const char *r_ = static_cast<::INetworkStringTable *>(self)->GetTableName(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
-    XB_CATCH(t, "INetworkStringTable::GetTableName")
-    return 0;
-}
-static uint32_t g2h_INetworkStringTable_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::INetworkStringTable>(t, 0, "INetworkStringTable::GetTableId", false);
-    if (!self) return xb::bad_this(t, "INetworkStringTable::GetTableId", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::INetworkStringTable *>(self)->GetTableId()));
-    XB_CATCH(t, "INetworkStringTable::GetTableId")
-    return 0;
-}
-static uint32_t g2h_INetworkStringTable_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::INetworkStringTable>(t, 0, "INetworkStringTable::GetNumStrings", false);
-    if (!self) return xb::bad_this(t, "INetworkStringTable::GetNumStrings", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::INetworkStringTable *>(self)->GetNumStrings()));
-    XB_CATCH(t, "INetworkStringTable::GetNumStrings")
-    return 0;
-}
-static uint32_t g2h_INetworkStringTable_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::INetworkStringTable>(t, 0, "INetworkStringTable::GetMaxStrings", false);
-    if (!self) return xb::bad_this(t, "INetworkStringTable::GetMaxStrings", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::INetworkStringTable *>(self)->GetMaxStrings()));
-    XB_CATCH(t, "INetworkStringTable::GetMaxStrings")
-    return 0;
-}
-static uint32_t g2h_INetworkStringTable_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::INetworkStringTable>(t, 0, "INetworkStringTable::GetEntryBits", false);
-    if (!self) return xb::bad_this(t, "INetworkStringTable::GetEntryBits", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::INetworkStringTable *>(self)->GetEntryBits()));
-    XB_CATCH(t, "INetworkStringTable::GetEntryBits")
-    return 0;
-}
-static uint32_t g2h_INetworkStringTable_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::INetworkStringTable>(t, 0, "INetworkStringTable::SetTick", false);
-    if (!self) return xb::bad_this(t, "INetworkStringTable::SetTick", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::INetworkStringTable *>(self)->SetTick((int)p0);
-    XB_CATCH(t, "INetworkStringTable::SetTick")
-    return 4;
-}
-static uint32_t g2h_INetworkStringTable_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::INetworkStringTable>(t, 0, "INetworkStringTable::ChangedSinceTick", false);
-    if (!self) return xb::bad_this(t, "INetworkStringTable::ChangedSinceTick", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::INetworkStringTable *>(self)->ChangedSinceTick((int)p0)) ? 1u : 0u);
-    XB_CATCH(t, "INetworkStringTable::ChangedSinceTick")
-    return 4;
-}
-static uint32_t g2h_INetworkStringTable_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::INetworkStringTable>(t, 0, "INetworkStringTable::AddString", false);
-    if (!self) return xb::bad_this(t, "INetworkStringTable::AddString", 16, xb::RET_U32);
-    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    auto p3 = (const void *)xb::opaque_to_host(xb::arg(t, 3), nullptr);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::INetworkStringTable *>(self)->AddString((bool)p0, (const char *)p1, (int)p2, p3)));
-    XB_CATCH(t, "INetworkStringTable::AddString")
-    return 16;
-}
-static uint32_t g2h_INetworkStringTable_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::INetworkStringTable>(t, 0, "INetworkStringTable::GetString", false);
-    if (!self) return xb::bad_this(t, "INetworkStringTable::GetString", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        { const char *r_ = static_cast<::INetworkStringTable *>(self)->GetString((int)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
-    XB_CATCH(t, "INetworkStringTable::GetString")
-    return 4;
-}
-static uint32_t g2h_INetworkStringTable_0_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::INetworkStringTable>(t, 0, "INetworkStringTable::SetStringUserData", false);
-    if (!self) return xb::bad_this(t, "INetworkStringTable::SetStringUserData", 12, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (const void *)xb::opaque_to_host(xb::arg(t, 2), nullptr);
-    XB_TRY
-        static_cast<::INetworkStringTable *>(self)->SetStringUserData((int)p0, (int)p1, p2);
-    XB_CATCH(t, "INetworkStringTable::SetStringUserData")
-    return 12;
-}
-static uint32_t g2h_INetworkStringTable_0_11(x86b_thread *t, void *) {
-    auto *self = xb::self<::INetworkStringTable>(t, 0, "INetworkStringTable::GetStringUserData", false);
-    if (!self) return xb::bad_this(t, "INetworkStringTable::GetStringUserData", 8, xb::RET_U32);
-    XB_TRY
-        xbsdk::stringtable_user_data(t, static_cast<::INetworkStringTable *>(self));
-    XB_CATCH(t, "INetworkStringTable::GetStringUserData")
-    return 8;
-}
-static uint32_t g2h_INetworkStringTable_0_12(x86b_thread *t, void *) {
-    auto *self = xb::self<::INetworkStringTable>(t, 0, "INetworkStringTable::FindStringIndex", false);
-    if (!self) return xb::bad_this(t, "INetworkStringTable::FindStringIndex", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::INetworkStringTable *>(self)->FindStringIndex((const char *)p0)));
-    XB_CATCH(t, "INetworkStringTable::FindStringIndex")
-    return 4;
-}
-static uint32_t g2h_INetworkStringTable_0_13(x86b_thread *t, void *) {
-    auto *self = xb::self<::INetworkStringTable>(t, 0, "INetworkStringTable::SetStringChangedCallback", false);
-    if (!self) return xb::bad_this(t, "INetworkStringTable::SetStringChangedCallback", 8, xb::RET_NONE);
-    XB_TRY
-        xbsdk::stringtable_set_changed_callback(t, static_cast<::INetworkStringTable *>(self));
-    XB_CATCH(t, "INetworkStringTable::SetStringChangedCallback")
-    return 8;
-}
-static const xb::GuestSlot kSlots_INetworkStringTable_0[] = {
-    {xb::g2h_unsupported, &u_INetworkStringTable_0_0, "INetworkStringTable::~"},
-    {g2h_INetworkStringTable_0_1, nullptr, "INetworkStringTable::GetTableName"},
-    {g2h_INetworkStringTable_0_2, nullptr, "INetworkStringTable::GetTableId"},
-    {g2h_INetworkStringTable_0_3, nullptr, "INetworkStringTable::GetNumStrings"},
-    {g2h_INetworkStringTable_0_4, nullptr, "INetworkStringTable::GetMaxStrings"},
-    {g2h_INetworkStringTable_0_5, nullptr, "INetworkStringTable::GetEntryBits"},
-    {g2h_INetworkStringTable_0_6, nullptr, "INetworkStringTable::SetTick"},
-    {g2h_INetworkStringTable_0_7, nullptr, "INetworkStringTable::ChangedSinceTick"},
-    {g2h_INetworkStringTable_0_8, nullptr, "INetworkStringTable::AddString"},
-    {g2h_INetworkStringTable_0_9, nullptr, "INetworkStringTable::GetString"},
-    {g2h_INetworkStringTable_0_10, nullptr, "INetworkStringTable::SetStringUserData"},
-    {g2h_INetworkStringTable_0_11, nullptr, "INetworkStringTable::GetStringUserData"},
-    {g2h_INetworkStringTable_0_12, nullptr, "INetworkStringTable::FindStringIndex"},
-    {g2h_INetworkStringTable_0_13, nullptr, "INetworkStringTable::SetStringChangedCallback"},
-};
-static const xb::GuestVTable kVT_INetworkStringTable[] = {{0, 14, kSlots_INetworkStringTable_0}};
-static xb::IfaceState kState_INetworkStringTable;
-const xb::IfaceInfo IF_INetworkStringTable = {"INetworkStringTable", 4, 1, kVT_INetworkStringTable, nullptr, nullptr, 0, nullptr, &kState_INetworkStringTable};
 
 } // namespace xbgen

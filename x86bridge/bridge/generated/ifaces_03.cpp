@@ -19,6 +19,271 @@ template <class Tag, typename Tag::type M> struct Robber {
     friend typename Tag::type rob(Tag) { return M; }
 };
 
+// ==== IEngineSound (g2h) ========================================
+static uint32_t g2h_IEngineSound_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::PrecacheSound", false);
+    if (!self) return xb::bad_this(t, "IEngineSound::PrecacheSound", 12, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
+    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IEngineSound *>(self)->PrecacheSound((const char *)p0, (bool)p1, (bool)p2)) ? 1u : 0u);
+    XB_CATCH(t, "IEngineSound::PrecacheSound")
+    return 12;
+}
+static uint32_t g2h_IEngineSound_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::IsSoundPrecached", false);
+    if (!self) return xb::bad_this(t, "IEngineSound::IsSoundPrecached", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IEngineSound *>(self)->IsSoundPrecached((const char *)p0)) ? 1u : 0u);
+    XB_CATCH(t, "IEngineSound::IsSoundPrecached")
+    return 4;
+}
+static uint32_t g2h_IEngineSound_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::PrefetchSound", false);
+    if (!self) return xb::bad_this(t, "IEngineSound::PrefetchSound", 4, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IEngineSound *>(self)->PrefetchSound((const char *)p0);
+    XB_CATCH(t, "IEngineSound::PrefetchSound")
+    return 4;
+}
+static uint32_t g2h_IEngineSound_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::GetSoundDuration", false);
+    if (!self) return xb::bad_this(t, "IEngineSound::GetSoundDuration", 4, xb::RET_FLOAT);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::IEngineSound *>(self)->GetSoundDuration((const char *)p0)));
+    XB_CATCH(t, "IEngineSound::GetSoundDuration")
+    return 4;
+}
+static uint32_t g2h_IEngineSound_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::EmitSound", false);
+    if (!self) return xb::bad_this(t, "IEngineSound::EmitSound", 60, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IRecipientFilter>(xb::arg(t, 0), IF_IRecipientFilter);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    const char *p3 = xb::gptr<const char>(xb::arg(t, 3));
+    float p4; { uint32_t w = xb::arg(t, 4); memcpy(&p4, &w, 4); }
+    auto p5 = (int32_t)(xb::arg(t, 5));
+    auto p6 = (int32_t)(xb::arg(t, 6));
+    auto p7 = (int32_t)(xb::arg(t, 7));
+    auto p8 = (int32_t)(xb::arg(t, 8));
+    auto *p9 = xb::gptr<const Vector>(xb::arg(t, 9));
+    auto *p10 = xb::gptr<const Vector>(xb::arg(t, 10));
+    xbsdk::VectorAppend p11(xb::arg(t, 11));
+    auto p12 = ((xb::arg(t, 12)) & 0xff) != 0;
+    float p13; { uint32_t w = xb::arg(t, 13); memcpy(&p13, &w, 4); }
+    auto p14 = (int32_t)(xb::arg(t, 14));
+    XB_TRY
+        static_cast<::IEngineSound *>(self)->EmitSound(*p0, (int)p1, (int)p2, (const char *)p3, (float)p4, (soundlevel_t)p5, (int)p6, (int)p7, (int)p8, p9, p10, p11.get(), (bool)p12, (float)p13, (int)p14);
+        p11.copy_back();
+    XB_CATCH(t, "IEngineSound::EmitSound")
+    return 60;
+}
+static uint32_t g2h_IEngineSound_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::EmitSound", false);
+    if (!self) return xb::bad_this(t, "IEngineSound::EmitSound", 60, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IRecipientFilter>(xb::arg(t, 0), IF_IRecipientFilter);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    const char *p3 = xb::gptr<const char>(xb::arg(t, 3));
+    float p4; { uint32_t w = xb::arg(t, 4); memcpy(&p4, &w, 4); }
+    float p5; { uint32_t w = xb::arg(t, 5); memcpy(&p5, &w, 4); }
+    auto p6 = (int32_t)(xb::arg(t, 6));
+    auto p7 = (int32_t)(xb::arg(t, 7));
+    auto p8 = (int32_t)(xb::arg(t, 8));
+    auto *p9 = xb::gptr<const Vector>(xb::arg(t, 9));
+    auto *p10 = xb::gptr<const Vector>(xb::arg(t, 10));
+    xbsdk::VectorAppend p11(xb::arg(t, 11));
+    auto p12 = ((xb::arg(t, 12)) & 0xff) != 0;
+    float p13; { uint32_t w = xb::arg(t, 13); memcpy(&p13, &w, 4); }
+    auto p14 = (int32_t)(xb::arg(t, 14));
+    XB_TRY
+        static_cast<::IEngineSound *>(self)->EmitSound(*p0, (int)p1, (int)p2, (const char *)p3, (float)p4, (float)p5, (int)p6, (int)p7, (int)p8, p9, p10, p11.get(), (bool)p12, (float)p13, (int)p14);
+        p11.copy_back();
+    XB_CATCH(t, "IEngineSound::EmitSound")
+    return 60;
+}
+static uint32_t g2h_IEngineSound_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::EmitSentenceByIndex", false);
+    if (!self) return xb::bad_this(t, "IEngineSound::EmitSentenceByIndex", 60, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IRecipientFilter>(xb::arg(t, 0), IF_IRecipientFilter);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    auto p3 = (int32_t)(xb::arg(t, 3));
+    float p4; { uint32_t w = xb::arg(t, 4); memcpy(&p4, &w, 4); }
+    auto p5 = (int32_t)(xb::arg(t, 5));
+    auto p6 = (int32_t)(xb::arg(t, 6));
+    auto p7 = (int32_t)(xb::arg(t, 7));
+    auto p8 = (int32_t)(xb::arg(t, 8));
+    auto *p9 = xb::gptr<const Vector>(xb::arg(t, 9));
+    auto *p10 = xb::gptr<const Vector>(xb::arg(t, 10));
+    xbsdk::VectorAppend p11(xb::arg(t, 11));
+    auto p12 = ((xb::arg(t, 12)) & 0xff) != 0;
+    float p13; { uint32_t w = xb::arg(t, 13); memcpy(&p13, &w, 4); }
+    auto p14 = (int32_t)(xb::arg(t, 14));
+    XB_TRY
+        static_cast<::IEngineSound *>(self)->EmitSentenceByIndex(*p0, (int)p1, (int)p2, (int)p3, (float)p4, (soundlevel_t)p5, (int)p6, (int)p7, (int)p8, p9, p10, p11.get(), (bool)p12, (float)p13, (int)p14);
+        p11.copy_back();
+    XB_CATCH(t, "IEngineSound::EmitSentenceByIndex")
+    return 60;
+}
+static uint32_t g2h_IEngineSound_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::StopSound", false);
+    if (!self) return xb::bad_this(t, "IEngineSound::StopSound", 12, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    const char *p2 = xb::gptr<const char>(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::IEngineSound *>(self)->StopSound((int)p0, (int)p1, (const char *)p2);
+    XB_CATCH(t, "IEngineSound::StopSound")
+    return 12;
+}
+static uint32_t g2h_IEngineSound_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::StopAllSounds", false);
+    if (!self) return xb::bad_this(t, "IEngineSound::StopAllSounds", 4, xb::RET_NONE);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IEngineSound *>(self)->StopAllSounds((bool)p0);
+    XB_CATCH(t, "IEngineSound::StopAllSounds")
+    return 4;
+}
+static uint32_t g2h_IEngineSound_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::SetRoomType", false);
+    if (!self) return xb::bad_this(t, "IEngineSound::SetRoomType", 8, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IRecipientFilter>(xb::arg(t, 0), IF_IRecipientFilter);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IEngineSound *>(self)->SetRoomType(*p0, (int)p1);
+    XB_CATCH(t, "IEngineSound::SetRoomType")
+    return 8;
+}
+static uint32_t g2h_IEngineSound_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::SetPlayerDSP", false);
+    if (!self) return xb::bad_this(t, "IEngineSound::SetPlayerDSP", 12, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IRecipientFilter>(xb::arg(t, 0), IF_IRecipientFilter);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IEngineSound *>(self)->SetPlayerDSP(*p0, (int)p1, (bool)p2);
+    XB_CATCH(t, "IEngineSound::SetPlayerDSP")
+    return 12;
+}
+static uint32_t g2h_IEngineSound_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::EmitAmbientSound", false);
+    if (!self) return xb::bad_this(t, "IEngineSound::EmitAmbientSound", 20, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    auto p3 = (int32_t)(xb::arg(t, 3));
+    float p4; { uint32_t w = xb::arg(t, 4); memcpy(&p4, &w, 4); }
+    XB_TRY
+        static_cast<::IEngineSound *>(self)->EmitAmbientSound((const char *)p0, (float)p1, (int)p2, (int)p3, (float)p4);
+    XB_CATCH(t, "IEngineSound::EmitAmbientSound")
+    return 20;
+}
+static uint32_t g2h_IEngineSound_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::GetDistGainFromSoundLevel", false);
+    if (!self) return xb::bad_this(t, "IEngineSound::GetDistGainFromSoundLevel", 8, xb::RET_FLOAT);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
+    XB_TRY
+        xb::ret_fp(t, (double)(static_cast<::IEngineSound *>(self)->GetDistGainFromSoundLevel((soundlevel_t)p0, (float)p1)));
+    XB_CATCH(t, "IEngineSound::GetDistGainFromSoundLevel")
+    return 8;
+}
+static uint32_t g2h_IEngineSound_0_13(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::GetGuidForLastSoundEmitted", false);
+    if (!self) return xb::bad_this(t, "IEngineSound::GetGuidForLastSoundEmitted", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IEngineSound *>(self)->GetGuidForLastSoundEmitted()));
+    XB_CATCH(t, "IEngineSound::GetGuidForLastSoundEmitted")
+    return 0;
+}
+static uint32_t g2h_IEngineSound_0_14(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::IsSoundStillPlaying", false);
+    if (!self) return xb::bad_this(t, "IEngineSound::IsSoundStillPlaying", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IEngineSound *>(self)->IsSoundStillPlaying((int)p0)) ? 1u : 0u);
+    XB_CATCH(t, "IEngineSound::IsSoundStillPlaying")
+    return 4;
+}
+static uint32_t g2h_IEngineSound_0_15(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::StopSoundByGuid", false);
+    if (!self) return xb::bad_this(t, "IEngineSound::StopSoundByGuid", 4, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IEngineSound *>(self)->StopSoundByGuid((int)p0);
+    XB_CATCH(t, "IEngineSound::StopSoundByGuid")
+    return 4;
+}
+static uint32_t g2h_IEngineSound_0_16(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::SetVolumeByGuid", false);
+    if (!self) return xb::bad_this(t, "IEngineSound::SetVolumeByGuid", 8, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
+    XB_TRY
+        static_cast<::IEngineSound *>(self)->SetVolumeByGuid((int)p0, (float)p1);
+    XB_CATCH(t, "IEngineSound::SetVolumeByGuid")
+    return 8;
+}
+static std::atomic<uint32_t> n_u_IEngineSound_0_17{0};
+static const xb::UnsupportedInfo u_IEngineSound_0_17 = {"IEngineSound", "GetActiveSounds", "param 0 sndlist (CUtlVector<SndInfo_t> &): uninstantiated template CUtlVector<SndInfo_t>", 17, 4, xb::RET_NONE, false, &n_u_IEngineSound_0_17};
+static uint32_t g2h_IEngineSound_0_18(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::PrecacheSentenceGroup", false);
+    if (!self) return xb::bad_this(t, "IEngineSound::PrecacheSentenceGroup", 4, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IEngineSound *>(self)->PrecacheSentenceGroup((const char *)p0);
+    XB_CATCH(t, "IEngineSound::PrecacheSentenceGroup")
+    return 4;
+}
+static uint32_t g2h_IEngineSound_0_19(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::NotifyBeginMoviePlayback", false);
+    if (!self) return xb::bad_this(t, "IEngineSound::NotifyBeginMoviePlayback", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IEngineSound *>(self)->NotifyBeginMoviePlayback();
+    XB_CATCH(t, "IEngineSound::NotifyBeginMoviePlayback")
+    return 0;
+}
+static uint32_t g2h_IEngineSound_0_20(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::NotifyEndMoviePlayback", false);
+    if (!self) return xb::bad_this(t, "IEngineSound::NotifyEndMoviePlayback", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IEngineSound *>(self)->NotifyEndMoviePlayback();
+    XB_CATCH(t, "IEngineSound::NotifyEndMoviePlayback")
+    return 0;
+}
+static const xb::GuestSlot kSlots_IEngineSound_0[] = {
+    {g2h_IEngineSound_0_0, nullptr, "IEngineSound::PrecacheSound"},
+    {g2h_IEngineSound_0_1, nullptr, "IEngineSound::IsSoundPrecached"},
+    {g2h_IEngineSound_0_2, nullptr, "IEngineSound::PrefetchSound"},
+    {g2h_IEngineSound_0_3, nullptr, "IEngineSound::GetSoundDuration"},
+    {g2h_IEngineSound_0_4, nullptr, "IEngineSound::EmitSound"},
+    {g2h_IEngineSound_0_5, nullptr, "IEngineSound::EmitSound"},
+    {g2h_IEngineSound_0_6, nullptr, "IEngineSound::EmitSentenceByIndex"},
+    {g2h_IEngineSound_0_7, nullptr, "IEngineSound::StopSound"},
+    {g2h_IEngineSound_0_8, nullptr, "IEngineSound::StopAllSounds"},
+    {g2h_IEngineSound_0_9, nullptr, "IEngineSound::SetRoomType"},
+    {g2h_IEngineSound_0_10, nullptr, "IEngineSound::SetPlayerDSP"},
+    {g2h_IEngineSound_0_11, nullptr, "IEngineSound::EmitAmbientSound"},
+    {g2h_IEngineSound_0_12, nullptr, "IEngineSound::GetDistGainFromSoundLevel"},
+    {g2h_IEngineSound_0_13, nullptr, "IEngineSound::GetGuidForLastSoundEmitted"},
+    {g2h_IEngineSound_0_14, nullptr, "IEngineSound::IsSoundStillPlaying"},
+    {g2h_IEngineSound_0_15, nullptr, "IEngineSound::StopSoundByGuid"},
+    {g2h_IEngineSound_0_16, nullptr, "IEngineSound::SetVolumeByGuid"},
+    {xb::g2h_unsupported, &u_IEngineSound_0_17, "IEngineSound::GetActiveSounds"},
+    {g2h_IEngineSound_0_18, nullptr, "IEngineSound::PrecacheSentenceGroup"},
+    {g2h_IEngineSound_0_19, nullptr, "IEngineSound::NotifyBeginMoviePlayback"},
+    {g2h_IEngineSound_0_20, nullptr, "IEngineSound::NotifyEndMoviePlayback"},
+};
+static const xb::GuestVTable kVT_IEngineSound[] = {{0, 21, kSlots_IEngineSound_0}};
+static xb::IfaceState kState_IEngineSound;
+const xb::IfaceInfo IF_IEngineSound = {"IEngineSound", 4, 1, kVT_IEngineSound, nullptr, nullptr, 0, nullptr, &kState_IEngineSound};
+
 // ==== IEngineTrace (g2h) ========================================
 static uint32_t g2h_IEngineTrace_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::GetPointContents", false);
@@ -2539,83 +2804,5 @@ static const xb::GuestSlot kSlots_IGameUI_0[] = {
 static const xb::GuestVTable kVT_IGameUI[] = {{0, 38, kSlots_IGameUI_0}};
 static xb::IfaceState kState_IGameUI;
 const xb::IfaceInfo IF_IGameUI = {"IGameUI", 4, 1, kVT_IGameUI, nullptr, nullptr, 0, nullptr, &kState_IGameUI};
-
-// ==== IGameUIFuncs (g2h) ========================================
-static uint32_t g2h_IGameUIFuncs_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IGameUIFuncs>(t, 0, "IGameUIFuncs::IsKeyDown", false);
-    if (!self) return xb::bad_this(t, "IGameUIFuncs::IsKeyDown", 8, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<bool>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IGameUIFuncs *>(self)->IsKeyDown((const char *)p0, *p1)) ? 1u : 0u);
-    XB_CATCH(t, "IGameUIFuncs::IsKeyDown")
-    return 8;
-}
-static uint32_t g2h_IGameUIFuncs_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IGameUIFuncs>(t, 0, "IGameUIFuncs::GetBindingForButtonCode", false);
-    if (!self) return xb::bad_this(t, "IGameUIFuncs::GetBindingForButtonCode", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        { const char *r_ = static_cast<::IGameUIFuncs *>(self)->GetBindingForButtonCode((ButtonCode_t)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
-    XB_CATCH(t, "IGameUIFuncs::GetBindingForButtonCode")
-    return 4;
-}
-static uint32_t g2h_IGameUIFuncs_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IGameUIFuncs>(t, 0, "IGameUIFuncs::GetButtonCodeForBind", false);
-    if (!self) return xb::bad_this(t, "IGameUIFuncs::GetButtonCodeForBind", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IGameUIFuncs *>(self)->GetButtonCodeForBind((const char *)p0)));
-    XB_CATCH(t, "IGameUIFuncs::GetButtonCodeForBind")
-    return 4;
-}
-static uint32_t g2h_IGameUIFuncs_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IGameUIFuncs>(t, 0, "IGameUIFuncs::GetVideoModes", false);
-    if (!self) return xb::bad_this(t, "IGameUIFuncs::GetVideoModes", 8, xb::RET_NONE);
-    XB_TRY
-        xbsdk::gameuifuncs_get_video_modes(t, static_cast<::IGameUIFuncs *>(self));
-    XB_CATCH(t, "IGameUIFuncs::GetVideoModes")
-    return 8;
-}
-static uint32_t g2h_IGameUIFuncs_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IGameUIFuncs>(t, 0, "IGameUIFuncs::SetFriendsID", false);
-    if (!self) return xb::bad_this(t, "IGameUIFuncs::SetFriendsID", 8, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IGameUIFuncs *>(self)->SetFriendsID((uint)p0, (const char *)p1);
-    XB_CATCH(t, "IGameUIFuncs::SetFriendsID")
-    return 8;
-}
-static uint32_t g2h_IGameUIFuncs_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IGameUIFuncs>(t, 0, "IGameUIFuncs::GetDesktopResolution", false);
-    if (!self) return xb::bad_this(t, "IGameUIFuncs::GetDesktopResolution", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<int>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IGameUIFuncs *>(self)->GetDesktopResolution(*p0, *p1);
-    XB_CATCH(t, "IGameUIFuncs::GetDesktopResolution")
-    return 8;
-}
-static uint32_t g2h_IGameUIFuncs_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IGameUIFuncs>(t, 0, "IGameUIFuncs::IsConnectedToVACSecureServer", false);
-    if (!self) return xb::bad_this(t, "IGameUIFuncs::IsConnectedToVACSecureServer", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IGameUIFuncs *>(self)->IsConnectedToVACSecureServer()) ? 1u : 0u);
-    XB_CATCH(t, "IGameUIFuncs::IsConnectedToVACSecureServer")
-    return 0;
-}
-static const xb::GuestSlot kSlots_IGameUIFuncs_0[] = {
-    {g2h_IGameUIFuncs_0_0, nullptr, "IGameUIFuncs::IsKeyDown"},
-    {g2h_IGameUIFuncs_0_1, nullptr, "IGameUIFuncs::GetBindingForButtonCode"},
-    {g2h_IGameUIFuncs_0_2, nullptr, "IGameUIFuncs::GetButtonCodeForBind"},
-    {g2h_IGameUIFuncs_0_3, nullptr, "IGameUIFuncs::GetVideoModes"},
-    {g2h_IGameUIFuncs_0_4, nullptr, "IGameUIFuncs::SetFriendsID"},
-    {g2h_IGameUIFuncs_0_5, nullptr, "IGameUIFuncs::GetDesktopResolution"},
-    {g2h_IGameUIFuncs_0_6, nullptr, "IGameUIFuncs::IsConnectedToVACSecureServer"},
-};
-static const xb::GuestVTable kVT_IGameUIFuncs[] = {{0, 7, kSlots_IGameUIFuncs_0}};
-static xb::IfaceState kState_IGameUIFuncs;
-const xb::IfaceInfo IF_IGameUIFuncs = {"IGameUIFuncs", 4, 1, kVT_IGameUIFuncs, nullptr, nullptr, 0, nullptr, &kState_IGameUIFuncs};
 
 } // namespace xbgen

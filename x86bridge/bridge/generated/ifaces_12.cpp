@@ -19,6 +19,30 @@ template <class Tag, typename Tag::type M> struct Robber {
     friend typename Tag::type rob(Tag) { return M; }
 };
 
+// ==== ITraceFilter (h2g) ========================================
+struct HP_ITraceFilter final : public ::ITraceFilter, public xb::HostProxy {
+    explicit HP_ITraceFilter(x86b_gptr g) : xb::HostProxy(g, &IF_ITraceFilter) {}
+    ~HP_ITraceFilter() { host_proxy_destroyed(this, 0, -1); }
+    auto ShouldHitEntity(IHandleEntity * a0, int a1) -> bool override {
+        xb::Call c(this, 0, 0, "ITraceFilter::ShouldHitEntity", false);
+        c.u32(xb::to_guest(const_cast<::IHandleEntity *>(static_cast<const ::IHandleEntity *>(a0)), IF_IHandleEntity));
+        c.u32((uint32_t)a1);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto GetTraceType() const -> TraceType_t override {
+        xb::Call c(this, 0, 1, "ITraceFilter::GetTraceType", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (TraceType_t)((int32_t)(r.u32));
+    }
+};
+static void *make_host_ITraceFilter(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_ITraceFilter(g); *base = p; return static_cast<::ITraceFilter *>(p); }
+static void destroy_host_ITraceFilter(xb::HostProxy *base) { delete static_cast<HP_ITraceFilter *>(base); }
+static xb::IfaceState kState_ITraceFilter;
+const xb::IfaceInfo IF_ITraceFilter = {"ITraceFilter", 4, 0, nullptr, make_host_ITraceFilter, destroy_host_ITraceFilter, 0, nullptr, &kState_ITraceFilter};
+
 // ==== IUniformRandomStream (g2h) ========================================
 static uint32_t g2h_IUniformRandomStream_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IUniformRandomStream>(t, 0, "IUniformRandomStream::SetSeed", false);
@@ -4943,29 +4967,5 @@ static const xb::GuestSlot kSlots_IVPhysicsDebugOverlay_0[] = {
 static const xb::GuestVTable kVT_IVPhysicsDebugOverlay[] = {{0, 9, kSlots_IVPhysicsDebugOverlay_0}};
 static xb::IfaceState kState_IVPhysicsDebugOverlay;
 const xb::IfaceInfo IF_IVPhysicsDebugOverlay = {"IVPhysicsDebugOverlay", 4, 1, kVT_IVPhysicsDebugOverlay, nullptr, nullptr, 0, nullptr, &kState_IVPhysicsDebugOverlay};
-
-// ==== IVPhysicsKeyHandler (h2g) ========================================
-struct HP_IVPhysicsKeyHandler final : public ::IVPhysicsKeyHandler, public xb::HostProxy {
-    explicit HP_IVPhysicsKeyHandler(x86b_gptr g) : xb::HostProxy(g, &IF_IVPhysicsKeyHandler) {}
-    ~HP_IVPhysicsKeyHandler() { host_proxy_destroyed(this, 0, -1); }
-    auto ParseKeyValue(void * a0, const char * a1, const char * a2) -> void override {
-        xb::Call c(this, 0, 0, "IVPhysicsKeyHandler::ParseKeyValue", false);
-        static const xbsdk::TypedRecord a0_t[] = {{"solid_t", 1596, 1616, fc_solid_t_to_guest, fc_solid_t_to_host}, {"fluid_t", 568, 576, fc_fluid_t_to_guest, fc_fluid_t_to_host}, {"constraint_ragdollparams_t", 180, 180, nullptr, nullptr}, {"vehicleparams_t", 672, 672, nullptr, nullptr}, {nullptr, 0, 0, nullptr, nullptr}};
-        c.u32(xbsdk::typed_to_guest(c, (void *)a0, a0_t, false));
-        c.ptr(c.str(a1));
-        c.ptr(c.str(a2));
-        c.run(X86B_RET_NONE);
-    }
-    auto SetDefaults(void * a0) -> void override {
-        xb::Call c(this, 0, 1, "IVPhysicsKeyHandler::SetDefaults", false);
-        static const xbsdk::TypedRecord a0_t[] = {{"solid_t", 1596, 1616, fc_solid_t_to_guest, fc_solid_t_to_host}, {"fluid_t", 568, 576, fc_fluid_t_to_guest, fc_fluid_t_to_host}, {"constraint_ragdollparams_t", 180, 180, nullptr, nullptr}, {"vehicleparams_t", 672, 672, nullptr, nullptr}, {nullptr, 0, 0, nullptr, nullptr}};
-        c.u32(xbsdk::typed_to_guest(c, (void *)a0, a0_t, false));
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_IVPhysicsKeyHandler(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IVPhysicsKeyHandler(g); *base = p; return static_cast<::IVPhysicsKeyHandler *>(p); }
-static void destroy_host_IVPhysicsKeyHandler(xb::HostProxy *base) { delete static_cast<HP_IVPhysicsKeyHandler *>(base); }
-static xb::IfaceState kState_IVPhysicsKeyHandler;
-const xb::IfaceInfo IF_IVPhysicsKeyHandler = {"IVPhysicsKeyHandler", 4, 0, nullptr, make_host_IVPhysicsKeyHandler, destroy_host_IVPhysicsKeyHandler, 0, nullptr, &kState_IVPhysicsKeyHandler};
 
 } // namespace xbgen

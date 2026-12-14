@@ -19,6 +19,144 @@ template <class Tag, typename Tag::type M> struct Robber {
     friend typename Tag::type rob(Tag) { return M; }
 };
 
+// ==== INetworkStringTable (g2h) ========================================
+static std::atomic<uint32_t> n_u_INetworkStringTable_0_0{0};
+static const xb::UnsupportedInfo u_INetworkStringTable_0_0 = {"INetworkStringTable", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_INetworkStringTable_0_0};
+static uint32_t g2h_INetworkStringTable_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetworkStringTable>(t, 0, "INetworkStringTable::GetTableName", false);
+    if (!self) return xb::bad_this(t, "INetworkStringTable::GetTableName", 0, xb::RET_U32);
+    XB_TRY
+        { const char *r_ = static_cast<::INetworkStringTable *>(self)->GetTableName(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "INetworkStringTable::GetTableName")
+    return 0;
+}
+static uint32_t g2h_INetworkStringTable_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetworkStringTable>(t, 0, "INetworkStringTable::GetTableId", false);
+    if (!self) return xb::bad_this(t, "INetworkStringTable::GetTableId", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::INetworkStringTable *>(self)->GetTableId()));
+    XB_CATCH(t, "INetworkStringTable::GetTableId")
+    return 0;
+}
+static uint32_t g2h_INetworkStringTable_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetworkStringTable>(t, 0, "INetworkStringTable::GetNumStrings", false);
+    if (!self) return xb::bad_this(t, "INetworkStringTable::GetNumStrings", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::INetworkStringTable *>(self)->GetNumStrings()));
+    XB_CATCH(t, "INetworkStringTable::GetNumStrings")
+    return 0;
+}
+static uint32_t g2h_INetworkStringTable_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetworkStringTable>(t, 0, "INetworkStringTable::GetMaxStrings", false);
+    if (!self) return xb::bad_this(t, "INetworkStringTable::GetMaxStrings", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::INetworkStringTable *>(self)->GetMaxStrings()));
+    XB_CATCH(t, "INetworkStringTable::GetMaxStrings")
+    return 0;
+}
+static uint32_t g2h_INetworkStringTable_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetworkStringTable>(t, 0, "INetworkStringTable::GetEntryBits", false);
+    if (!self) return xb::bad_this(t, "INetworkStringTable::GetEntryBits", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::INetworkStringTable *>(self)->GetEntryBits()));
+    XB_CATCH(t, "INetworkStringTable::GetEntryBits")
+    return 0;
+}
+static uint32_t g2h_INetworkStringTable_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetworkStringTable>(t, 0, "INetworkStringTable::SetTick", false);
+    if (!self) return xb::bad_this(t, "INetworkStringTable::SetTick", 4, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::INetworkStringTable *>(self)->SetTick((int)p0);
+    XB_CATCH(t, "INetworkStringTable::SetTick")
+    return 4;
+}
+static uint32_t g2h_INetworkStringTable_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetworkStringTable>(t, 0, "INetworkStringTable::ChangedSinceTick", false);
+    if (!self) return xb::bad_this(t, "INetworkStringTable::ChangedSinceTick", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::INetworkStringTable *>(self)->ChangedSinceTick((int)p0)) ? 1u : 0u);
+    XB_CATCH(t, "INetworkStringTable::ChangedSinceTick")
+    return 4;
+}
+static uint32_t g2h_INetworkStringTable_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetworkStringTable>(t, 0, "INetworkStringTable::AddString", false);
+    if (!self) return xb::bad_this(t, "INetworkStringTable::AddString", 16, xb::RET_U32);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    auto p3 = (const void *)xb::opaque_to_host(xb::arg(t, 3), nullptr);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::INetworkStringTable *>(self)->AddString((bool)p0, (const char *)p1, (int)p2, p3)));
+    XB_CATCH(t, "INetworkStringTable::AddString")
+    return 16;
+}
+static uint32_t g2h_INetworkStringTable_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetworkStringTable>(t, 0, "INetworkStringTable::GetString", false);
+    if (!self) return xb::bad_this(t, "INetworkStringTable::GetString", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        { const char *r_ = static_cast<::INetworkStringTable *>(self)->GetString((int)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "INetworkStringTable::GetString")
+    return 4;
+}
+static uint32_t g2h_INetworkStringTable_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetworkStringTable>(t, 0, "INetworkStringTable::SetStringUserData", false);
+    if (!self) return xb::bad_this(t, "INetworkStringTable::SetStringUserData", 12, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = (const void *)xb::opaque_to_host(xb::arg(t, 2), nullptr);
+    XB_TRY
+        static_cast<::INetworkStringTable *>(self)->SetStringUserData((int)p0, (int)p1, p2);
+    XB_CATCH(t, "INetworkStringTable::SetStringUserData")
+    return 12;
+}
+static uint32_t g2h_INetworkStringTable_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetworkStringTable>(t, 0, "INetworkStringTable::GetStringUserData", false);
+    if (!self) return xb::bad_this(t, "INetworkStringTable::GetStringUserData", 8, xb::RET_U32);
+    XB_TRY
+        xbsdk::stringtable_user_data(t, static_cast<::INetworkStringTable *>(self));
+    XB_CATCH(t, "INetworkStringTable::GetStringUserData")
+    return 8;
+}
+static uint32_t g2h_INetworkStringTable_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetworkStringTable>(t, 0, "INetworkStringTable::FindStringIndex", false);
+    if (!self) return xb::bad_this(t, "INetworkStringTable::FindStringIndex", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::INetworkStringTable *>(self)->FindStringIndex((const char *)p0)));
+    XB_CATCH(t, "INetworkStringTable::FindStringIndex")
+    return 4;
+}
+static uint32_t g2h_INetworkStringTable_0_13(x86b_thread *t, void *) {
+    auto *self = xb::self<::INetworkStringTable>(t, 0, "INetworkStringTable::SetStringChangedCallback", false);
+    if (!self) return xb::bad_this(t, "INetworkStringTable::SetStringChangedCallback", 8, xb::RET_NONE);
+    XB_TRY
+        xbsdk::stringtable_set_changed_callback(t, static_cast<::INetworkStringTable *>(self));
+    XB_CATCH(t, "INetworkStringTable::SetStringChangedCallback")
+    return 8;
+}
+static const xb::GuestSlot kSlots_INetworkStringTable_0[] = {
+    {xb::g2h_unsupported, &u_INetworkStringTable_0_0, "INetworkStringTable::~"},
+    {g2h_INetworkStringTable_0_1, nullptr, "INetworkStringTable::GetTableName"},
+    {g2h_INetworkStringTable_0_2, nullptr, "INetworkStringTable::GetTableId"},
+    {g2h_INetworkStringTable_0_3, nullptr, "INetworkStringTable::GetNumStrings"},
+    {g2h_INetworkStringTable_0_4, nullptr, "INetworkStringTable::GetMaxStrings"},
+    {g2h_INetworkStringTable_0_5, nullptr, "INetworkStringTable::GetEntryBits"},
+    {g2h_INetworkStringTable_0_6, nullptr, "INetworkStringTable::SetTick"},
+    {g2h_INetworkStringTable_0_7, nullptr, "INetworkStringTable::ChangedSinceTick"},
+    {g2h_INetworkStringTable_0_8, nullptr, "INetworkStringTable::AddString"},
+    {g2h_INetworkStringTable_0_9, nullptr, "INetworkStringTable::GetString"},
+    {g2h_INetworkStringTable_0_10, nullptr, "INetworkStringTable::SetStringUserData"},
+    {g2h_INetworkStringTable_0_11, nullptr, "INetworkStringTable::GetStringUserData"},
+    {g2h_INetworkStringTable_0_12, nullptr, "INetworkStringTable::FindStringIndex"},
+    {g2h_INetworkStringTable_0_13, nullptr, "INetworkStringTable::SetStringChangedCallback"},
+};
+static const xb::GuestVTable kVT_INetworkStringTable[] = {{0, 14, kSlots_INetworkStringTable_0}};
+static xb::IfaceState kState_INetworkStringTable;
+const xb::IfaceInfo IF_INetworkStringTable = {"INetworkStringTable", 4, 1, kVT_INetworkStringTable, nullptr, nullptr, 0, nullptr, &kState_INetworkStringTable};
+
 // ==== INetworkStringTableContainer (g2h) ========================================
 static std::atomic<uint32_t> n_u_INetworkStringTableContainer_0_0{0};
 static const xb::UnsupportedInfo u_INetworkStringTableContainer_0_0 = {"INetworkStringTableContainer", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_INetworkStringTableContainer_0_0};
@@ -1558,133 +1696,5 @@ static void *make_host_IPhysicsCollisionSolver(x86b_gptr g, xb::HostProxy **base
 static void destroy_host_IPhysicsCollisionSolver(xb::HostProxy *base) { delete static_cast<HP_IPhysicsCollisionSolver *>(base); }
 static xb::IfaceState kState_IPhysicsCollisionSolver;
 const xb::IfaceInfo IF_IPhysicsCollisionSolver = {"IPhysicsCollisionSolver", 4, 0, nullptr, make_host_IPhysicsCollisionSolver, destroy_host_IPhysicsCollisionSolver, 0, nullptr, &kState_IPhysicsCollisionSolver};
-
-// ==== IPhysicsConstraint (g2h) ========================================
-static std::atomic<uint32_t> n_u_IPhysicsConstraint_0_0{0};
-static const xb::UnsupportedInfo u_IPhysicsConstraint_0_0 = {"IPhysicsConstraint", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IPhysicsConstraint_0_0};
-static uint32_t g2h_IPhysicsConstraint_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsConstraint>(t, 0, "IPhysicsConstraint::Activate", false);
-    if (!self) return xb::bad_this(t, "IPhysicsConstraint::Activate", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IPhysicsConstraint *>(self)->Activate();
-    XB_CATCH(t, "IPhysicsConstraint::Activate")
-    return 0;
-}
-static uint32_t g2h_IPhysicsConstraint_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsConstraint>(t, 0, "IPhysicsConstraint::Deactivate", false);
-    if (!self) return xb::bad_this(t, "IPhysicsConstraint::Deactivate", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IPhysicsConstraint *>(self)->Deactivate();
-    XB_CATCH(t, "IPhysicsConstraint::Deactivate")
-    return 0;
-}
-static uint32_t g2h_IPhysicsConstraint_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsConstraint>(t, 0, "IPhysicsConstraint::SetGameData", false);
-    if (!self) return xb::bad_this(t, "IPhysicsConstraint::SetGameData", 4, xb::RET_NONE);
-    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
-    XB_TRY
-        static_cast<::IPhysicsConstraint *>(self)->SetGameData(p0);
-    XB_CATCH(t, "IPhysicsConstraint::SetGameData")
-    return 4;
-}
-static uint32_t g2h_IPhysicsConstraint_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsConstraint>(t, 0, "IPhysicsConstraint::GetGameData", false);
-    if (!self) return xb::bad_this(t, "IPhysicsConstraint::GetGameData", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsConstraint *>(self)->GetGameData()), nullptr));
-    XB_CATCH(t, "IPhysicsConstraint::GetGameData")
-    return 0;
-}
-static uint32_t g2h_IPhysicsConstraint_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsConstraint>(t, 0, "IPhysicsConstraint::GetReferenceObject", false);
-    if (!self) return xb::bad_this(t, "IPhysicsConstraint::GetReferenceObject", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::IPhysicsObject *>(static_cast<const ::IPhysicsObject *>((static_cast<::IPhysicsConstraint *>(self)->GetReferenceObject()))), IF_IPhysicsObject));
-    XB_CATCH(t, "IPhysicsConstraint::GetReferenceObject")
-    return 0;
-}
-static uint32_t g2h_IPhysicsConstraint_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsConstraint>(t, 0, "IPhysicsConstraint::GetAttachedObject", false);
-    if (!self) return xb::bad_this(t, "IPhysicsConstraint::GetAttachedObject", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::IPhysicsObject *>(static_cast<const ::IPhysicsObject *>((static_cast<::IPhysicsConstraint *>(self)->GetAttachedObject()))), IF_IPhysicsObject));
-    XB_CATCH(t, "IPhysicsConstraint::GetAttachedObject")
-    return 0;
-}
-static uint32_t g2h_IPhysicsConstraint_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsConstraint>(t, 0, "IPhysicsConstraint::SetLinearMotor", false);
-    if (!self) return xb::bad_this(t, "IPhysicsConstraint::SetLinearMotor", 8, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    XB_TRY
-        static_cast<::IPhysicsConstraint *>(self)->SetLinearMotor((float)p0, (float)p1);
-    XB_CATCH(t, "IPhysicsConstraint::SetLinearMotor")
-    return 8;
-}
-static uint32_t g2h_IPhysicsConstraint_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsConstraint>(t, 0, "IPhysicsConstraint::SetAngularMotor", false);
-    if (!self) return xb::bad_this(t, "IPhysicsConstraint::SetAngularMotor", 8, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    XB_TRY
-        static_cast<::IPhysicsConstraint *>(self)->SetAngularMotor((float)p0, (float)p1);
-    XB_CATCH(t, "IPhysicsConstraint::SetAngularMotor")
-    return 8;
-}
-static uint32_t g2h_IPhysicsConstraint_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsConstraint>(t, 0, "IPhysicsConstraint::UpdateRagdollTransforms", false);
-    if (!self) return xb::bad_this(t, "IPhysicsConstraint::UpdateRagdollTransforms", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<const matrix3x4_t>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<const matrix3x4_t>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IPhysicsConstraint *>(self)->UpdateRagdollTransforms(*p0, *p1);
-    XB_CATCH(t, "IPhysicsConstraint::UpdateRagdollTransforms")
-    return 8;
-}
-static uint32_t g2h_IPhysicsConstraint_0_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsConstraint>(t, 0, "IPhysicsConstraint::GetConstraintTransform", false);
-    if (!self) return xb::bad_this(t, "IPhysicsConstraint::GetConstraintTransform", 8, xb::RET_U32);
-    auto *p0 = xb::gptr<matrix3x4_t>(xb::arg(t, 0));
-    auto *p1 = xb::gptr<matrix3x4_t>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IPhysicsConstraint *>(self)->GetConstraintTransform(p0, p1)) ? 1u : 0u);
-    XB_CATCH(t, "IPhysicsConstraint::GetConstraintTransform")
-    return 8;
-}
-static uint32_t g2h_IPhysicsConstraint_0_11(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsConstraint>(t, 0, "IPhysicsConstraint::GetConstraintParams", false);
-    if (!self) return xb::bad_this(t, "IPhysicsConstraint::GetConstraintParams", 4, xb::RET_U32);
-    auto *p0 = xb::gptr<constraint_breakableparams_t>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IPhysicsConstraint *>(self)->GetConstraintParams(p0)) ? 1u : 0u);
-    XB_CATCH(t, "IPhysicsConstraint::GetConstraintParams")
-    return 4;
-}
-static uint32_t g2h_IPhysicsConstraint_0_12(x86b_thread *t, void *) {
-    auto *self = xb::self<::IPhysicsConstraint>(t, 0, "IPhysicsConstraint::OutputDebugInfo", false);
-    if (!self) return xb::bad_this(t, "IPhysicsConstraint::OutputDebugInfo", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IPhysicsConstraint *>(self)->OutputDebugInfo();
-    XB_CATCH(t, "IPhysicsConstraint::OutputDebugInfo")
-    return 0;
-}
-static const xb::GuestSlot kSlots_IPhysicsConstraint_0[] = {
-    {xb::g2h_unsupported, &u_IPhysicsConstraint_0_0, "IPhysicsConstraint::~"},
-    {g2h_IPhysicsConstraint_0_1, nullptr, "IPhysicsConstraint::Activate"},
-    {g2h_IPhysicsConstraint_0_2, nullptr, "IPhysicsConstraint::Deactivate"},
-    {g2h_IPhysicsConstraint_0_3, nullptr, "IPhysicsConstraint::SetGameData"},
-    {g2h_IPhysicsConstraint_0_4, nullptr, "IPhysicsConstraint::GetGameData"},
-    {g2h_IPhysicsConstraint_0_5, nullptr, "IPhysicsConstraint::GetReferenceObject"},
-    {g2h_IPhysicsConstraint_0_6, nullptr, "IPhysicsConstraint::GetAttachedObject"},
-    {g2h_IPhysicsConstraint_0_7, nullptr, "IPhysicsConstraint::SetLinearMotor"},
-    {g2h_IPhysicsConstraint_0_8, nullptr, "IPhysicsConstraint::SetAngularMotor"},
-    {g2h_IPhysicsConstraint_0_9, nullptr, "IPhysicsConstraint::UpdateRagdollTransforms"},
-    {g2h_IPhysicsConstraint_0_10, nullptr, "IPhysicsConstraint::GetConstraintTransform"},
-    {g2h_IPhysicsConstraint_0_11, nullptr, "IPhysicsConstraint::GetConstraintParams"},
-    {g2h_IPhysicsConstraint_0_12, nullptr, "IPhysicsConstraint::OutputDebugInfo"},
-};
-static const xb::GuestVTable kVT_IPhysicsConstraint[] = {{0, 13, kSlots_IPhysicsConstraint_0}};
-static xb::IfaceState kState_IPhysicsConstraint;
-const xb::IfaceInfo IF_IPhysicsConstraint = {"IPhysicsConstraint", 4, 1, kVT_IPhysicsConstraint, nullptr, nullptr, 0, nullptr, &kState_IPhysicsConstraint};
 
 } // namespace xbgen

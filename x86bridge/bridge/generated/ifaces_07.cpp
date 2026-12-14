@@ -19,6 +19,134 @@ template <class Tag, typename Tag::type M> struct Robber {
     friend typename Tag::type rob(Tag) { return M; }
 };
 
+// ==== IPhysicsConstraint (g2h) ========================================
+static std::atomic<uint32_t> n_u_IPhysicsConstraint_0_0{0};
+static const xb::UnsupportedInfo u_IPhysicsConstraint_0_0 = {"IPhysicsConstraint", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IPhysicsConstraint_0_0};
+static uint32_t g2h_IPhysicsConstraint_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsConstraint>(t, 0, "IPhysicsConstraint::Activate", false);
+    if (!self) return xb::bad_this(t, "IPhysicsConstraint::Activate", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IPhysicsConstraint *>(self)->Activate();
+    XB_CATCH(t, "IPhysicsConstraint::Activate")
+    return 0;
+}
+static uint32_t g2h_IPhysicsConstraint_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsConstraint>(t, 0, "IPhysicsConstraint::Deactivate", false);
+    if (!self) return xb::bad_this(t, "IPhysicsConstraint::Deactivate", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IPhysicsConstraint *>(self)->Deactivate();
+    XB_CATCH(t, "IPhysicsConstraint::Deactivate")
+    return 0;
+}
+static uint32_t g2h_IPhysicsConstraint_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsConstraint>(t, 0, "IPhysicsConstraint::SetGameData", false);
+    if (!self) return xb::bad_this(t, "IPhysicsConstraint::SetGameData", 4, xb::RET_NONE);
+    auto p0 = (void *)xb::opaque_to_host(xb::arg(t, 0), nullptr);
+    XB_TRY
+        static_cast<::IPhysicsConstraint *>(self)->SetGameData(p0);
+    XB_CATCH(t, "IPhysicsConstraint::SetGameData")
+    return 4;
+}
+static uint32_t g2h_IPhysicsConstraint_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsConstraint>(t, 0, "IPhysicsConstraint::GetGameData", false);
+    if (!self) return xb::bad_this(t, "IPhysicsConstraint::GetGameData", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IPhysicsConstraint *>(self)->GetGameData()), nullptr));
+    XB_CATCH(t, "IPhysicsConstraint::GetGameData")
+    return 0;
+}
+static uint32_t g2h_IPhysicsConstraint_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsConstraint>(t, 0, "IPhysicsConstraint::GetReferenceObject", false);
+    if (!self) return xb::bad_this(t, "IPhysicsConstraint::GetReferenceObject", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IPhysicsObject *>(static_cast<const ::IPhysicsObject *>((static_cast<::IPhysicsConstraint *>(self)->GetReferenceObject()))), IF_IPhysicsObject));
+    XB_CATCH(t, "IPhysicsConstraint::GetReferenceObject")
+    return 0;
+}
+static uint32_t g2h_IPhysicsConstraint_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsConstraint>(t, 0, "IPhysicsConstraint::GetAttachedObject", false);
+    if (!self) return xb::bad_this(t, "IPhysicsConstraint::GetAttachedObject", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IPhysicsObject *>(static_cast<const ::IPhysicsObject *>((static_cast<::IPhysicsConstraint *>(self)->GetAttachedObject()))), IF_IPhysicsObject));
+    XB_CATCH(t, "IPhysicsConstraint::GetAttachedObject")
+    return 0;
+}
+static uint32_t g2h_IPhysicsConstraint_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsConstraint>(t, 0, "IPhysicsConstraint::SetLinearMotor", false);
+    if (!self) return xb::bad_this(t, "IPhysicsConstraint::SetLinearMotor", 8, xb::RET_NONE);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
+    XB_TRY
+        static_cast<::IPhysicsConstraint *>(self)->SetLinearMotor((float)p0, (float)p1);
+    XB_CATCH(t, "IPhysicsConstraint::SetLinearMotor")
+    return 8;
+}
+static uint32_t g2h_IPhysicsConstraint_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsConstraint>(t, 0, "IPhysicsConstraint::SetAngularMotor", false);
+    if (!self) return xb::bad_this(t, "IPhysicsConstraint::SetAngularMotor", 8, xb::RET_NONE);
+    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
+    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
+    XB_TRY
+        static_cast<::IPhysicsConstraint *>(self)->SetAngularMotor((float)p0, (float)p1);
+    XB_CATCH(t, "IPhysicsConstraint::SetAngularMotor")
+    return 8;
+}
+static uint32_t g2h_IPhysicsConstraint_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsConstraint>(t, 0, "IPhysicsConstraint::UpdateRagdollTransforms", false);
+    if (!self) return xb::bad_this(t, "IPhysicsConstraint::UpdateRagdollTransforms", 8, xb::RET_NONE);
+    auto *p0 = xb::gptr<const matrix3x4_t>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const matrix3x4_t>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IPhysicsConstraint *>(self)->UpdateRagdollTransforms(*p0, *p1);
+    XB_CATCH(t, "IPhysicsConstraint::UpdateRagdollTransforms")
+    return 8;
+}
+static uint32_t g2h_IPhysicsConstraint_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsConstraint>(t, 0, "IPhysicsConstraint::GetConstraintTransform", false);
+    if (!self) return xb::bad_this(t, "IPhysicsConstraint::GetConstraintTransform", 8, xb::RET_U32);
+    auto *p0 = xb::gptr<matrix3x4_t>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<matrix3x4_t>(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IPhysicsConstraint *>(self)->GetConstraintTransform(p0, p1)) ? 1u : 0u);
+    XB_CATCH(t, "IPhysicsConstraint::GetConstraintTransform")
+    return 8;
+}
+static uint32_t g2h_IPhysicsConstraint_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsConstraint>(t, 0, "IPhysicsConstraint::GetConstraintParams", false);
+    if (!self) return xb::bad_this(t, "IPhysicsConstraint::GetConstraintParams", 4, xb::RET_U32);
+    auto *p0 = xb::gptr<constraint_breakableparams_t>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IPhysicsConstraint *>(self)->GetConstraintParams(p0)) ? 1u : 0u);
+    XB_CATCH(t, "IPhysicsConstraint::GetConstraintParams")
+    return 4;
+}
+static uint32_t g2h_IPhysicsConstraint_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsConstraint>(t, 0, "IPhysicsConstraint::OutputDebugInfo", false);
+    if (!self) return xb::bad_this(t, "IPhysicsConstraint::OutputDebugInfo", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IPhysicsConstraint *>(self)->OutputDebugInfo();
+    XB_CATCH(t, "IPhysicsConstraint::OutputDebugInfo")
+    return 0;
+}
+static const xb::GuestSlot kSlots_IPhysicsConstraint_0[] = {
+    {xb::g2h_unsupported, &u_IPhysicsConstraint_0_0, "IPhysicsConstraint::~"},
+    {g2h_IPhysicsConstraint_0_1, nullptr, "IPhysicsConstraint::Activate"},
+    {g2h_IPhysicsConstraint_0_2, nullptr, "IPhysicsConstraint::Deactivate"},
+    {g2h_IPhysicsConstraint_0_3, nullptr, "IPhysicsConstraint::SetGameData"},
+    {g2h_IPhysicsConstraint_0_4, nullptr, "IPhysicsConstraint::GetGameData"},
+    {g2h_IPhysicsConstraint_0_5, nullptr, "IPhysicsConstraint::GetReferenceObject"},
+    {g2h_IPhysicsConstraint_0_6, nullptr, "IPhysicsConstraint::GetAttachedObject"},
+    {g2h_IPhysicsConstraint_0_7, nullptr, "IPhysicsConstraint::SetLinearMotor"},
+    {g2h_IPhysicsConstraint_0_8, nullptr, "IPhysicsConstraint::SetAngularMotor"},
+    {g2h_IPhysicsConstraint_0_9, nullptr, "IPhysicsConstraint::UpdateRagdollTransforms"},
+    {g2h_IPhysicsConstraint_0_10, nullptr, "IPhysicsConstraint::GetConstraintTransform"},
+    {g2h_IPhysicsConstraint_0_11, nullptr, "IPhysicsConstraint::GetConstraintParams"},
+    {g2h_IPhysicsConstraint_0_12, nullptr, "IPhysicsConstraint::OutputDebugInfo"},
+};
+static const xb::GuestVTable kVT_IPhysicsConstraint[] = {{0, 13, kSlots_IPhysicsConstraint_0}};
+static xb::IfaceState kState_IPhysicsConstraint;
+const xb::IfaceInfo IF_IPhysicsConstraint = {"IPhysicsConstraint", 4, 1, kVT_IPhysicsConstraint, nullptr, nullptr, 0, nullptr, &kState_IPhysicsConstraint};
+
 // ==== IPhysicsConstraintEvent (h2g) ========================================
 struct HP_IPhysicsConstraintEvent final : public ::IPhysicsConstraintEvent, public xb::HostProxy {
     explicit HP_IPhysicsConstraintEvent(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsConstraintEvent) {}
@@ -2275,23 +2403,5 @@ static const xb::GuestSlot kSlots_IPhysicsPlayerController_0[] = {
 static const xb::GuestVTable kVT_IPhysicsPlayerController[] = {{0, 17, kSlots_IPhysicsPlayerController_0}};
 static xb::IfaceState kState_IPhysicsPlayerController;
 const xb::IfaceInfo IF_IPhysicsPlayerController = {"IPhysicsPlayerController", 4, 1, kVT_IPhysicsPlayerController, nullptr, nullptr, 0, nullptr, &kState_IPhysicsPlayerController};
-
-// ==== IPhysicsPlayerControllerEvent (h2g) ========================================
-struct HP_IPhysicsPlayerControllerEvent final : public ::IPhysicsPlayerControllerEvent, public xb::HostProxy {
-    explicit HP_IPhysicsPlayerControllerEvent(x86b_gptr g) : xb::HostProxy(g, &IF_IPhysicsPlayerControllerEvent) {}
-    ~HP_IPhysicsPlayerControllerEvent() { host_proxy_destroyed(this, 0, -1); }
-    auto ShouldMoveTo(IPhysicsObject * a0, const Vector & a1) -> int override {
-        xb::Call c(this, 0, 0, "IPhysicsPlayerControllerEvent::ShouldMoveTo", false);
-        c.u32(xb::to_guest(const_cast<::IPhysicsObject *>(static_cast<const ::IPhysicsObject *>(a0)), IF_IPhysicsObject));
-        c.ptr(c.in((const void *)&a1, sizeof(const Vector) * (size_t)(1)));
-        x86b_value r = c.run(X86B_RET_U32);
-        (void)r;
-        return (int)((int32_t)(r.u32));
-    }
-};
-static void *make_host_IPhysicsPlayerControllerEvent(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IPhysicsPlayerControllerEvent(g); *base = p; return static_cast<::IPhysicsPlayerControllerEvent *>(p); }
-static void destroy_host_IPhysicsPlayerControllerEvent(xb::HostProxy *base) { delete static_cast<HP_IPhysicsPlayerControllerEvent *>(base); }
-static xb::IfaceState kState_IPhysicsPlayerControllerEvent;
-const xb::IfaceInfo IF_IPhysicsPlayerControllerEvent = {"IPhysicsPlayerControllerEvent", 4, 0, nullptr, make_host_IPhysicsPlayerControllerEvent, destroy_host_IPhysicsPlayerControllerEvent, 0, nullptr, &kState_IPhysicsPlayerControllerEvent};
 
 } // namespace xbgen

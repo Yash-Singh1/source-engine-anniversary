@@ -19,6 +19,351 @@ template <class Tag, typename Tag::type M> struct Robber {
     friend typename Tag::type rob(Tag) { return M; }
 };
 
+// ==== ICollideable (g2h+h2g) ========================================
+static uint32_t g2h_ICollideable_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICollideable>(t, 0, "ICollideable::GetEntityHandle", false);
+    if (!self) return xb::bad_this(t, "ICollideable::GetEntityHandle", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IHandleEntity *>(static_cast<const ::IHandleEntity *>((static_cast<::ICollideable *>(self)->GetEntityHandle()))), IF_IHandleEntity));
+    XB_CATCH(t, "ICollideable::GetEntityHandle")
+    return 0;
+}
+static uint32_t g2h_ICollideable_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICollideable>(t, 0, "ICollideable::OBBMinsPreScaled", false);
+    if (!self) return xb::bad_this(t, "ICollideable::OBBMinsPreScaled", 0, xb::RET_U32);
+    XB_TRY
+        { const Vector &r_ = static_cast<::ICollideable *>(self)->OBBMinsPreScaled(); x86b_gptr g_ = x86b_guest(&r_); xb::ret_u32(t, g_ ? g_ : xb::ret_slot(&r_, sizeof(r_))); }
+    XB_CATCH(t, "ICollideable::OBBMinsPreScaled")
+    return 0;
+}
+static uint32_t g2h_ICollideable_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICollideable>(t, 0, "ICollideable::OBBMaxsPreScaled", false);
+    if (!self) return xb::bad_this(t, "ICollideable::OBBMaxsPreScaled", 0, xb::RET_U32);
+    XB_TRY
+        { const Vector &r_ = static_cast<::ICollideable *>(self)->OBBMaxsPreScaled(); x86b_gptr g_ = x86b_guest(&r_); xb::ret_u32(t, g_ ? g_ : xb::ret_slot(&r_, sizeof(r_))); }
+    XB_CATCH(t, "ICollideable::OBBMaxsPreScaled")
+    return 0;
+}
+static uint32_t g2h_ICollideable_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICollideable>(t, 0, "ICollideable::OBBMins", false);
+    if (!self) return xb::bad_this(t, "ICollideable::OBBMins", 0, xb::RET_U32);
+    XB_TRY
+        { const Vector &r_ = static_cast<::ICollideable *>(self)->OBBMins(); x86b_gptr g_ = x86b_guest(&r_); xb::ret_u32(t, g_ ? g_ : xb::ret_slot(&r_, sizeof(r_))); }
+    XB_CATCH(t, "ICollideable::OBBMins")
+    return 0;
+}
+static uint32_t g2h_ICollideable_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICollideable>(t, 0, "ICollideable::OBBMaxs", false);
+    if (!self) return xb::bad_this(t, "ICollideable::OBBMaxs", 0, xb::RET_U32);
+    XB_TRY
+        { const Vector &r_ = static_cast<::ICollideable *>(self)->OBBMaxs(); x86b_gptr g_ = x86b_guest(&r_); xb::ret_u32(t, g_ ? g_ : xb::ret_slot(&r_, sizeof(r_))); }
+    XB_CATCH(t, "ICollideable::OBBMaxs")
+    return 0;
+}
+static uint32_t g2h_ICollideable_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICollideable>(t, 0, "ICollideable::WorldSpaceTriggerBounds", false);
+    if (!self) return xb::bad_this(t, "ICollideable::WorldSpaceTriggerBounds", 8, xb::RET_NONE);
+    auto *p0 = xb::gptr<Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<Vector>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::ICollideable *>(self)->WorldSpaceTriggerBounds(p0, p1);
+    XB_CATCH(t, "ICollideable::WorldSpaceTriggerBounds")
+    return 8;
+}
+static uint32_t g2h_ICollideable_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICollideable>(t, 0, "ICollideable::TestCollision", false);
+    if (!self) return xb::bad_this(t, "ICollideable::TestCollision", 12, xb::RET_U32);
+    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
+    auto p1 = (uint32_t)(xb::arg(t, 1));
+    alignas(16) unsigned char p2_raw[sizeof(trace_t)] = {};
+    auto *p2_h = reinterpret_cast<trace_t *>(p2_raw);
+    x86b_gptr p2_g = xb::arg(t, 2);
+    if (p2_g) fc_CGameTrace_out_in_to_host(p2_g, p2_h);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ICollideable *>(self)->TestCollision(*p0, (unsigned int)p1, *p2_h)) ? 1u : 0u);
+        if (p2_g) fc_CGameTrace_to_guest(p2_h, p2_g);
+    XB_CATCH(t, "ICollideable::TestCollision")
+    return 12;
+}
+static uint32_t g2h_ICollideable_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICollideable>(t, 0, "ICollideable::TestHitboxes", false);
+    if (!self) return xb::bad_this(t, "ICollideable::TestHitboxes", 12, xb::RET_U32);
+    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
+    auto p1 = (uint32_t)(xb::arg(t, 1));
+    alignas(16) unsigned char p2_raw[sizeof(trace_t)] = {};
+    auto *p2_h = reinterpret_cast<trace_t *>(p2_raw);
+    x86b_gptr p2_g = xb::arg(t, 2);
+    if (p2_g) fc_CGameTrace_out_in_to_host(p2_g, p2_h);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ICollideable *>(self)->TestHitboxes(*p0, (unsigned int)p1, *p2_h)) ? 1u : 0u);
+        if (p2_g) fc_CGameTrace_to_guest(p2_h, p2_g);
+    XB_CATCH(t, "ICollideable::TestHitboxes")
+    return 12;
+}
+static uint32_t g2h_ICollideable_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICollideable>(t, 0, "ICollideable::GetCollisionModelIndex", false);
+    if (!self) return xb::bad_this(t, "ICollideable::GetCollisionModelIndex", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ICollideable *>(self)->GetCollisionModelIndex()));
+    XB_CATCH(t, "ICollideable::GetCollisionModelIndex")
+    return 0;
+}
+static uint32_t g2h_ICollideable_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICollideable>(t, 0, "ICollideable::GetCollisionModel", false);
+    if (!self) return xb::bad_this(t, "ICollideable::GetCollisionModel", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::ICollideable *>(self)->GetCollisionModel()), XB_TYPE("model_t")));
+    XB_CATCH(t, "ICollideable::GetCollisionModel")
+    return 0;
+}
+static uint32_t g2h_ICollideable_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICollideable>(t, 0, "ICollideable::GetCollisionOrigin", false);
+    if (!self) return xb::bad_this(t, "ICollideable::GetCollisionOrigin", 0, xb::RET_U32);
+    XB_TRY
+        { const Vector &r_ = static_cast<::ICollideable *>(self)->GetCollisionOrigin(); x86b_gptr g_ = x86b_guest(&r_); xb::ret_u32(t, g_ ? g_ : xb::ret_slot(&r_, sizeof(r_))); }
+    XB_CATCH(t, "ICollideable::GetCollisionOrigin")
+    return 0;
+}
+static uint32_t g2h_ICollideable_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICollideable>(t, 0, "ICollideable::GetCollisionAngles", false);
+    if (!self) return xb::bad_this(t, "ICollideable::GetCollisionAngles", 0, xb::RET_U32);
+    XB_TRY
+        { const QAngle &r_ = static_cast<::ICollideable *>(self)->GetCollisionAngles(); x86b_gptr g_ = x86b_guest(&r_); xb::ret_u32(t, g_ ? g_ : xb::ret_slot(&r_, sizeof(r_))); }
+    XB_CATCH(t, "ICollideable::GetCollisionAngles")
+    return 0;
+}
+static uint32_t g2h_ICollideable_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICollideable>(t, 0, "ICollideable::CollisionToWorldTransform", false);
+    if (!self) return xb::bad_this(t, "ICollideable::CollisionToWorldTransform", 0, xb::RET_U32);
+    XB_TRY
+        { const matrix3x4_t &r_ = static_cast<::ICollideable *>(self)->CollisionToWorldTransform(); x86b_gptr g_ = x86b_guest(&r_); xb::ret_u32(t, g_ ? g_ : xb::ret_slot(&r_, sizeof(r_))); }
+    XB_CATCH(t, "ICollideable::CollisionToWorldTransform")
+    return 0;
+}
+static uint32_t g2h_ICollideable_0_13(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICollideable>(t, 0, "ICollideable::GetSolid", false);
+    if (!self) return xb::bad_this(t, "ICollideable::GetSolid", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ICollideable *>(self)->GetSolid()));
+    XB_CATCH(t, "ICollideable::GetSolid")
+    return 0;
+}
+static uint32_t g2h_ICollideable_0_14(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICollideable>(t, 0, "ICollideable::GetSolidFlags", false);
+    if (!self) return xb::bad_this(t, "ICollideable::GetSolidFlags", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ICollideable *>(self)->GetSolidFlags()));
+    XB_CATCH(t, "ICollideable::GetSolidFlags")
+    return 0;
+}
+static uint32_t g2h_ICollideable_0_15(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICollideable>(t, 0, "ICollideable::GetIClientUnknown", false);
+    if (!self) return xb::bad_this(t, "ICollideable::GetIClientUnknown", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IClientUnknown *>(static_cast<const ::IClientUnknown *>((static_cast<::ICollideable *>(self)->GetIClientUnknown()))), IF_IClientUnknown));
+    XB_CATCH(t, "ICollideable::GetIClientUnknown")
+    return 0;
+}
+static uint32_t g2h_ICollideable_0_16(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICollideable>(t, 0, "ICollideable::GetCollisionGroup", false);
+    if (!self) return xb::bad_this(t, "ICollideable::GetCollisionGroup", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::ICollideable *>(self)->GetCollisionGroup()));
+    XB_CATCH(t, "ICollideable::GetCollisionGroup")
+    return 0;
+}
+static uint32_t g2h_ICollideable_0_17(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICollideable>(t, 0, "ICollideable::WorldSpaceSurroundingBounds", false);
+    if (!self) return xb::bad_this(t, "ICollideable::WorldSpaceSurroundingBounds", 8, xb::RET_NONE);
+    auto *p0 = xb::gptr<Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<Vector>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::ICollideable *>(self)->WorldSpaceSurroundingBounds(p0, p1);
+    XB_CATCH(t, "ICollideable::WorldSpaceSurroundingBounds")
+    return 8;
+}
+static uint32_t g2h_ICollideable_0_18(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICollideable>(t, 0, "ICollideable::ShouldTouchTrigger", false);
+    if (!self) return xb::bad_this(t, "ICollideable::ShouldTouchTrigger", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ICollideable *>(self)->ShouldTouchTrigger((int)p0)) ? 1u : 0u);
+    XB_CATCH(t, "ICollideable::ShouldTouchTrigger")
+    return 4;
+}
+static uint32_t g2h_ICollideable_0_19(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICollideable>(t, 0, "ICollideable::GetRootParentToWorldTransform", false);
+    if (!self) return xb::bad_this(t, "ICollideable::GetRootParentToWorldTransform", 0, xb::RET_U32);
+    XB_TRY
+        { const matrix3x4_t *r_ = static_cast<::ICollideable *>(self)->GetRootParentToWorldTransform(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ || !r_ ? g_ : xb::ret_slot(r_, sizeof(*r_))); }
+    XB_CATCH(t, "ICollideable::GetRootParentToWorldTransform")
+    return 0;
+}
+static const xb::GuestSlot kSlots_ICollideable_0[] = {
+    {g2h_ICollideable_0_0, nullptr, "ICollideable::GetEntityHandle"},
+    {g2h_ICollideable_0_1, nullptr, "ICollideable::OBBMinsPreScaled"},
+    {g2h_ICollideable_0_2, nullptr, "ICollideable::OBBMaxsPreScaled"},
+    {g2h_ICollideable_0_3, nullptr, "ICollideable::OBBMins"},
+    {g2h_ICollideable_0_4, nullptr, "ICollideable::OBBMaxs"},
+    {g2h_ICollideable_0_5, nullptr, "ICollideable::WorldSpaceTriggerBounds"},
+    {g2h_ICollideable_0_6, nullptr, "ICollideable::TestCollision"},
+    {g2h_ICollideable_0_7, nullptr, "ICollideable::TestHitboxes"},
+    {g2h_ICollideable_0_8, nullptr, "ICollideable::GetCollisionModelIndex"},
+    {g2h_ICollideable_0_9, nullptr, "ICollideable::GetCollisionModel"},
+    {g2h_ICollideable_0_10, nullptr, "ICollideable::GetCollisionOrigin"},
+    {g2h_ICollideable_0_11, nullptr, "ICollideable::GetCollisionAngles"},
+    {g2h_ICollideable_0_12, nullptr, "ICollideable::CollisionToWorldTransform"},
+    {g2h_ICollideable_0_13, nullptr, "ICollideable::GetSolid"},
+    {g2h_ICollideable_0_14, nullptr, "ICollideable::GetSolidFlags"},
+    {g2h_ICollideable_0_15, nullptr, "ICollideable::GetIClientUnknown"},
+    {g2h_ICollideable_0_16, nullptr, "ICollideable::GetCollisionGroup"},
+    {g2h_ICollideable_0_17, nullptr, "ICollideable::WorldSpaceSurroundingBounds"},
+    {g2h_ICollideable_0_18, nullptr, "ICollideable::ShouldTouchTrigger"},
+    {g2h_ICollideable_0_19, nullptr, "ICollideable::GetRootParentToWorldTransform"},
+};
+static const xb::GuestVTable kVT_ICollideable[] = {{0, 20, kSlots_ICollideable_0}};
+struct HP_ICollideable final : public ::ICollideable, public xb::HostProxy {
+    explicit HP_ICollideable(x86b_gptr g) : xb::HostProxy(g, &IF_ICollideable) {}
+    ~HP_ICollideable() { host_proxy_destroyed(this, 0, -1); }
+    auto GetEntityHandle() -> IHandleEntity * override {
+        xb::Call c(this, 0, 0, "ICollideable::GetEntityHandle", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return xb::to_host<::IHandleEntity>(r.u32, IF_IHandleEntity);
+    }
+    auto OBBMinsPreScaled() const -> const Vector & override {
+        xb::Call c(this, 0, 1, "ICollideable::OBBMinsPreScaled", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return *xb::gptr<const Vector>(r.u32);
+    }
+    auto OBBMaxsPreScaled() const -> const Vector & override {
+        xb::Call c(this, 0, 2, "ICollideable::OBBMaxsPreScaled", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return *xb::gptr<const Vector>(r.u32);
+    }
+    auto OBBMins() const -> const Vector & override {
+        xb::Call c(this, 0, 3, "ICollideable::OBBMins", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return *xb::gptr<const Vector>(r.u32);
+    }
+    auto OBBMaxs() const -> const Vector & override {
+        xb::Call c(this, 0, 4, "ICollideable::OBBMaxs", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return *xb::gptr<const Vector>(r.u32);
+    }
+    auto WorldSpaceTriggerBounds(Vector * a0, Vector * a1) const -> void override {
+        xb::Call c(this, 0, 5, "ICollideable::WorldSpaceTriggerBounds", false);
+        c.ptr(c.inout((void *)a0, sizeof(Vector) * (size_t)(1)));
+        c.ptr(c.inout((void *)a1, sizeof(Vector) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto TestCollision(const Ray_t & a0, unsigned int a1, trace_t & a2) -> bool override {
+        xb::Call c(this, 0, 6, "ICollideable::TestCollision", false);
+        c.ptr(c.in((const void *)&a0, sizeof(const Ray_t) * (size_t)(1)));
+        c.u32((uint32_t)a1);
+        x86b_gptr a2_g = (&a2) ? xb::Scratch::alloc(84, 8) : 0;
+        if (a2_g) fc_CGameTrace_out_to_guest((&a2), a2_g);
+        c.u32(a2_g);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        if (a2_g) fc_CGameTrace_out_to_host(a2_g, const_cast<trace_t *>((&a2)));
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto TestHitboxes(const Ray_t & a0, unsigned int a1, trace_t & a2) -> bool override {
+        xb::Call c(this, 0, 7, "ICollideable::TestHitboxes", false);
+        c.ptr(c.in((const void *)&a0, sizeof(const Ray_t) * (size_t)(1)));
+        c.u32((uint32_t)a1);
+        x86b_gptr a2_g = (&a2) ? xb::Scratch::alloc(84, 8) : 0;
+        if (a2_g) fc_CGameTrace_out_to_guest((&a2), a2_g);
+        c.u32(a2_g);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        if (a2_g) fc_CGameTrace_out_to_host(a2_g, const_cast<trace_t *>((&a2)));
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto GetCollisionModelIndex() -> int override {
+        xb::Call c(this, 0, 8, "ICollideable::GetCollisionModelIndex", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto GetCollisionModel() -> const model_t * override {
+        xb::Call c(this, 0, 9, "ICollideable::GetCollisionModel", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (const model_t *)xb::opaque_to_host(r.u32, XB_TYPE("model_t"));
+    }
+    auto GetCollisionOrigin() const -> const Vector & override {
+        xb::Call c(this, 0, 10, "ICollideable::GetCollisionOrigin", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return *xb::gptr<const Vector>(r.u32);
+    }
+    auto GetCollisionAngles() const -> const QAngle & override {
+        xb::Call c(this, 0, 11, "ICollideable::GetCollisionAngles", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return *xb::gptr<const QAngle>(r.u32);
+    }
+    auto CollisionToWorldTransform() const -> const matrix3x4_t & override {
+        xb::Call c(this, 0, 12, "ICollideable::CollisionToWorldTransform", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return *xb::gptr<const matrix3x4_t>(r.u32);
+    }
+    auto GetSolid() const -> SolidType_t override {
+        xb::Call c(this, 0, 13, "ICollideable::GetSolid", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (SolidType_t)((int32_t)(r.u32));
+    }
+    auto GetSolidFlags() const -> int override {
+        xb::Call c(this, 0, 14, "ICollideable::GetSolidFlags", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto GetIClientUnknown() -> IClientUnknown * override {
+        xb::Call c(this, 0, 15, "ICollideable::GetIClientUnknown", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return xb::to_host<::IClientUnknown>(r.u32, IF_IClientUnknown);
+    }
+    auto GetCollisionGroup() const -> int override {
+        xb::Call c(this, 0, 16, "ICollideable::GetCollisionGroup", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto WorldSpaceSurroundingBounds(Vector * a0, Vector * a1) -> void override {
+        xb::Call c(this, 0, 17, "ICollideable::WorldSpaceSurroundingBounds", false);
+        c.ptr(c.inout((void *)a0, sizeof(Vector) * (size_t)(1)));
+        c.ptr(c.inout((void *)a1, sizeof(Vector) * (size_t)(1)));
+        c.run(X86B_RET_NONE);
+    }
+    auto ShouldTouchTrigger(int a0) const -> bool override {
+        xb::Call c(this, 0, 18, "ICollideable::ShouldTouchTrigger", false);
+        c.u32((uint32_t)a0);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto GetRootParentToWorldTransform() const -> const matrix3x4_t * override {
+        xb::Call c(this, 0, 19, "ICollideable::GetRootParentToWorldTransform", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return xb::gptr<const matrix3x4_t>(r.u32);
+    }
+};
+static void *make_host_ICollideable(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_ICollideable(g); *base = p; return static_cast<::ICollideable *>(p); }
+static void destroy_host_ICollideable(xb::HostProxy *base) { delete static_cast<HP_ICollideable *>(base); }
+static xb::IfaceState kState_ICollideable;
+const xb::IfaceInfo IF_ICollideable = {"ICollideable", 4, 1, kVT_ICollideable, make_host_ICollideable, destroy_host_ICollideable, 0, nullptr, &kState_ICollideable};
+
 // ==== ICollisionQuery (g2h) ========================================
 static std::atomic<uint32_t> n_u_ICollisionQuery_0_0{0};
 static const xb::UnsupportedInfo u_ICollisionQuery_0_0 = {"ICollisionQuery", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_ICollisionQuery_0_0};
@@ -1446,270 +1791,5 @@ static const xb::GuestSlot kSlots_IDebugTextureInfo_0[] = {
 static const xb::GuestVTable kVT_IDebugTextureInfo[] = {{0, 6, kSlots_IDebugTextureInfo_0}};
 static xb::IfaceState kState_IDebugTextureInfo;
 const xb::IfaceInfo IF_IDebugTextureInfo = {"IDebugTextureInfo", 4, 1, kVT_IDebugTextureInfo, nullptr, nullptr, 0, nullptr, &kState_IDebugTextureInfo};
-
-// ==== IEngineSound (g2h) ========================================
-static uint32_t g2h_IEngineSound_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::PrecacheSound", false);
-    if (!self) return xb::bad_this(t, "IEngineSound::PrecacheSound", 12, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
-    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IEngineSound *>(self)->PrecacheSound((const char *)p0, (bool)p1, (bool)p2)) ? 1u : 0u);
-    XB_CATCH(t, "IEngineSound::PrecacheSound")
-    return 12;
-}
-static uint32_t g2h_IEngineSound_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::IsSoundPrecached", false);
-    if (!self) return xb::bad_this(t, "IEngineSound::IsSoundPrecached", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IEngineSound *>(self)->IsSoundPrecached((const char *)p0)) ? 1u : 0u);
-    XB_CATCH(t, "IEngineSound::IsSoundPrecached")
-    return 4;
-}
-static uint32_t g2h_IEngineSound_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::PrefetchSound", false);
-    if (!self) return xb::bad_this(t, "IEngineSound::PrefetchSound", 4, xb::RET_NONE);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IEngineSound *>(self)->PrefetchSound((const char *)p0);
-    XB_CATCH(t, "IEngineSound::PrefetchSound")
-    return 4;
-}
-static uint32_t g2h_IEngineSound_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::GetSoundDuration", false);
-    if (!self) return xb::bad_this(t, "IEngineSound::GetSoundDuration", 4, xb::RET_FLOAT);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_fp(t, (double)(static_cast<::IEngineSound *>(self)->GetSoundDuration((const char *)p0)));
-    XB_CATCH(t, "IEngineSound::GetSoundDuration")
-    return 4;
-}
-static uint32_t g2h_IEngineSound_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::EmitSound", false);
-    if (!self) return xb::bad_this(t, "IEngineSound::EmitSound", 60, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IRecipientFilter>(xb::arg(t, 0), IF_IRecipientFilter);
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    const char *p3 = xb::gptr<const char>(xb::arg(t, 3));
-    float p4; { uint32_t w = xb::arg(t, 4); memcpy(&p4, &w, 4); }
-    auto p5 = (int32_t)(xb::arg(t, 5));
-    auto p6 = (int32_t)(xb::arg(t, 6));
-    auto p7 = (int32_t)(xb::arg(t, 7));
-    auto p8 = (int32_t)(xb::arg(t, 8));
-    auto *p9 = xb::gptr<const Vector>(xb::arg(t, 9));
-    auto *p10 = xb::gptr<const Vector>(xb::arg(t, 10));
-    xbsdk::VectorAppend p11(xb::arg(t, 11));
-    auto p12 = ((xb::arg(t, 12)) & 0xff) != 0;
-    float p13; { uint32_t w = xb::arg(t, 13); memcpy(&p13, &w, 4); }
-    auto p14 = (int32_t)(xb::arg(t, 14));
-    XB_TRY
-        static_cast<::IEngineSound *>(self)->EmitSound(*p0, (int)p1, (int)p2, (const char *)p3, (float)p4, (soundlevel_t)p5, (int)p6, (int)p7, (int)p8, p9, p10, p11.get(), (bool)p12, (float)p13, (int)p14);
-        p11.copy_back();
-    XB_CATCH(t, "IEngineSound::EmitSound")
-    return 60;
-}
-static uint32_t g2h_IEngineSound_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::EmitSound", false);
-    if (!self) return xb::bad_this(t, "IEngineSound::EmitSound", 60, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IRecipientFilter>(xb::arg(t, 0), IF_IRecipientFilter);
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    const char *p3 = xb::gptr<const char>(xb::arg(t, 3));
-    float p4; { uint32_t w = xb::arg(t, 4); memcpy(&p4, &w, 4); }
-    float p5; { uint32_t w = xb::arg(t, 5); memcpy(&p5, &w, 4); }
-    auto p6 = (int32_t)(xb::arg(t, 6));
-    auto p7 = (int32_t)(xb::arg(t, 7));
-    auto p8 = (int32_t)(xb::arg(t, 8));
-    auto *p9 = xb::gptr<const Vector>(xb::arg(t, 9));
-    auto *p10 = xb::gptr<const Vector>(xb::arg(t, 10));
-    xbsdk::VectorAppend p11(xb::arg(t, 11));
-    auto p12 = ((xb::arg(t, 12)) & 0xff) != 0;
-    float p13; { uint32_t w = xb::arg(t, 13); memcpy(&p13, &w, 4); }
-    auto p14 = (int32_t)(xb::arg(t, 14));
-    XB_TRY
-        static_cast<::IEngineSound *>(self)->EmitSound(*p0, (int)p1, (int)p2, (const char *)p3, (float)p4, (float)p5, (int)p6, (int)p7, (int)p8, p9, p10, p11.get(), (bool)p12, (float)p13, (int)p14);
-        p11.copy_back();
-    XB_CATCH(t, "IEngineSound::EmitSound")
-    return 60;
-}
-static uint32_t g2h_IEngineSound_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::EmitSentenceByIndex", false);
-    if (!self) return xb::bad_this(t, "IEngineSound::EmitSentenceByIndex", 60, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IRecipientFilter>(xb::arg(t, 0), IF_IRecipientFilter);
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    auto p3 = (int32_t)(xb::arg(t, 3));
-    float p4; { uint32_t w = xb::arg(t, 4); memcpy(&p4, &w, 4); }
-    auto p5 = (int32_t)(xb::arg(t, 5));
-    auto p6 = (int32_t)(xb::arg(t, 6));
-    auto p7 = (int32_t)(xb::arg(t, 7));
-    auto p8 = (int32_t)(xb::arg(t, 8));
-    auto *p9 = xb::gptr<const Vector>(xb::arg(t, 9));
-    auto *p10 = xb::gptr<const Vector>(xb::arg(t, 10));
-    xbsdk::VectorAppend p11(xb::arg(t, 11));
-    auto p12 = ((xb::arg(t, 12)) & 0xff) != 0;
-    float p13; { uint32_t w = xb::arg(t, 13); memcpy(&p13, &w, 4); }
-    auto p14 = (int32_t)(xb::arg(t, 14));
-    XB_TRY
-        static_cast<::IEngineSound *>(self)->EmitSentenceByIndex(*p0, (int)p1, (int)p2, (int)p3, (float)p4, (soundlevel_t)p5, (int)p6, (int)p7, (int)p8, p9, p10, p11.get(), (bool)p12, (float)p13, (int)p14);
-        p11.copy_back();
-    XB_CATCH(t, "IEngineSound::EmitSentenceByIndex")
-    return 60;
-}
-static uint32_t g2h_IEngineSound_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::StopSound", false);
-    if (!self) return xb::bad_this(t, "IEngineSound::StopSound", 12, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    const char *p2 = xb::gptr<const char>(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::IEngineSound *>(self)->StopSound((int)p0, (int)p1, (const char *)p2);
-    XB_CATCH(t, "IEngineSound::StopSound")
-    return 12;
-}
-static uint32_t g2h_IEngineSound_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::StopAllSounds", false);
-    if (!self) return xb::bad_this(t, "IEngineSound::StopAllSounds", 4, xb::RET_NONE);
-    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
-    XB_TRY
-        static_cast<::IEngineSound *>(self)->StopAllSounds((bool)p0);
-    XB_CATCH(t, "IEngineSound::StopAllSounds")
-    return 4;
-}
-static uint32_t g2h_IEngineSound_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::SetRoomType", false);
-    if (!self) return xb::bad_this(t, "IEngineSound::SetRoomType", 8, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IRecipientFilter>(xb::arg(t, 0), IF_IRecipientFilter);
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IEngineSound *>(self)->SetRoomType(*p0, (int)p1);
-    XB_CATCH(t, "IEngineSound::SetRoomType")
-    return 8;
-}
-static uint32_t g2h_IEngineSound_0_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::SetPlayerDSP", false);
-    if (!self) return xb::bad_this(t, "IEngineSound::SetPlayerDSP", 12, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IRecipientFilter>(xb::arg(t, 0), IF_IRecipientFilter);
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
-    XB_TRY
-        static_cast<::IEngineSound *>(self)->SetPlayerDSP(*p0, (int)p1, (bool)p2);
-    XB_CATCH(t, "IEngineSound::SetPlayerDSP")
-    return 12;
-}
-static uint32_t g2h_IEngineSound_0_11(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::EmitAmbientSound", false);
-    if (!self) return xb::bad_this(t, "IEngineSound::EmitAmbientSound", 20, xb::RET_NONE);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    auto p3 = (int32_t)(xb::arg(t, 3));
-    float p4; { uint32_t w = xb::arg(t, 4); memcpy(&p4, &w, 4); }
-    XB_TRY
-        static_cast<::IEngineSound *>(self)->EmitAmbientSound((const char *)p0, (float)p1, (int)p2, (int)p3, (float)p4);
-    XB_CATCH(t, "IEngineSound::EmitAmbientSound")
-    return 20;
-}
-static uint32_t g2h_IEngineSound_0_12(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::GetDistGainFromSoundLevel", false);
-    if (!self) return xb::bad_this(t, "IEngineSound::GetDistGainFromSoundLevel", 8, xb::RET_FLOAT);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    XB_TRY
-        xb::ret_fp(t, (double)(static_cast<::IEngineSound *>(self)->GetDistGainFromSoundLevel((soundlevel_t)p0, (float)p1)));
-    XB_CATCH(t, "IEngineSound::GetDistGainFromSoundLevel")
-    return 8;
-}
-static uint32_t g2h_IEngineSound_0_13(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::GetGuidForLastSoundEmitted", false);
-    if (!self) return xb::bad_this(t, "IEngineSound::GetGuidForLastSoundEmitted", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IEngineSound *>(self)->GetGuidForLastSoundEmitted()));
-    XB_CATCH(t, "IEngineSound::GetGuidForLastSoundEmitted")
-    return 0;
-}
-static uint32_t g2h_IEngineSound_0_14(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::IsSoundStillPlaying", false);
-    if (!self) return xb::bad_this(t, "IEngineSound::IsSoundStillPlaying", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::IEngineSound *>(self)->IsSoundStillPlaying((int)p0)) ? 1u : 0u);
-    XB_CATCH(t, "IEngineSound::IsSoundStillPlaying")
-    return 4;
-}
-static uint32_t g2h_IEngineSound_0_15(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::StopSoundByGuid", false);
-    if (!self) return xb::bad_this(t, "IEngineSound::StopSoundByGuid", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IEngineSound *>(self)->StopSoundByGuid((int)p0);
-    XB_CATCH(t, "IEngineSound::StopSoundByGuid")
-    return 4;
-}
-static uint32_t g2h_IEngineSound_0_16(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::SetVolumeByGuid", false);
-    if (!self) return xb::bad_this(t, "IEngineSound::SetVolumeByGuid", 8, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    XB_TRY
-        static_cast<::IEngineSound *>(self)->SetVolumeByGuid((int)p0, (float)p1);
-    XB_CATCH(t, "IEngineSound::SetVolumeByGuid")
-    return 8;
-}
-static std::atomic<uint32_t> n_u_IEngineSound_0_17{0};
-static const xb::UnsupportedInfo u_IEngineSound_0_17 = {"IEngineSound", "GetActiveSounds", "param 0 sndlist (CUtlVector<SndInfo_t> &): uninstantiated template CUtlVector<SndInfo_t>", 17, 4, xb::RET_NONE, false, &n_u_IEngineSound_0_17};
-static uint32_t g2h_IEngineSound_0_18(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::PrecacheSentenceGroup", false);
-    if (!self) return xb::bad_this(t, "IEngineSound::PrecacheSentenceGroup", 4, xb::RET_NONE);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::IEngineSound *>(self)->PrecacheSentenceGroup((const char *)p0);
-    XB_CATCH(t, "IEngineSound::PrecacheSentenceGroup")
-    return 4;
-}
-static uint32_t g2h_IEngineSound_0_19(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::NotifyBeginMoviePlayback", false);
-    if (!self) return xb::bad_this(t, "IEngineSound::NotifyBeginMoviePlayback", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IEngineSound *>(self)->NotifyBeginMoviePlayback();
-    XB_CATCH(t, "IEngineSound::NotifyBeginMoviePlayback")
-    return 0;
-}
-static uint32_t g2h_IEngineSound_0_20(x86b_thread *t, void *) {
-    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::NotifyEndMoviePlayback", false);
-    if (!self) return xb::bad_this(t, "IEngineSound::NotifyEndMoviePlayback", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::IEngineSound *>(self)->NotifyEndMoviePlayback();
-    XB_CATCH(t, "IEngineSound::NotifyEndMoviePlayback")
-    return 0;
-}
-static const xb::GuestSlot kSlots_IEngineSound_0[] = {
-    {g2h_IEngineSound_0_0, nullptr, "IEngineSound::PrecacheSound"},
-    {g2h_IEngineSound_0_1, nullptr, "IEngineSound::IsSoundPrecached"},
-    {g2h_IEngineSound_0_2, nullptr, "IEngineSound::PrefetchSound"},
-    {g2h_IEngineSound_0_3, nullptr, "IEngineSound::GetSoundDuration"},
-    {g2h_IEngineSound_0_4, nullptr, "IEngineSound::EmitSound"},
-    {g2h_IEngineSound_0_5, nullptr, "IEngineSound::EmitSound"},
-    {g2h_IEngineSound_0_6, nullptr, "IEngineSound::EmitSentenceByIndex"},
-    {g2h_IEngineSound_0_7, nullptr, "IEngineSound::StopSound"},
-    {g2h_IEngineSound_0_8, nullptr, "IEngineSound::StopAllSounds"},
-    {g2h_IEngineSound_0_9, nullptr, "IEngineSound::SetRoomType"},
-    {g2h_IEngineSound_0_10, nullptr, "IEngineSound::SetPlayerDSP"},
-    {g2h_IEngineSound_0_11, nullptr, "IEngineSound::EmitAmbientSound"},
-    {g2h_IEngineSound_0_12, nullptr, "IEngineSound::GetDistGainFromSoundLevel"},
-    {g2h_IEngineSound_0_13, nullptr, "IEngineSound::GetGuidForLastSoundEmitted"},
-    {g2h_IEngineSound_0_14, nullptr, "IEngineSound::IsSoundStillPlaying"},
-    {g2h_IEngineSound_0_15, nullptr, "IEngineSound::StopSoundByGuid"},
-    {g2h_IEngineSound_0_16, nullptr, "IEngineSound::SetVolumeByGuid"},
-    {xb::g2h_unsupported, &u_IEngineSound_0_17, "IEngineSound::GetActiveSounds"},
-    {g2h_IEngineSound_0_18, nullptr, "IEngineSound::PrecacheSentenceGroup"},
-    {g2h_IEngineSound_0_19, nullptr, "IEngineSound::NotifyBeginMoviePlayback"},
-    {g2h_IEngineSound_0_20, nullptr, "IEngineSound::NotifyEndMoviePlayback"},
-};
-static const xb::GuestVTable kVT_IEngineSound[] = {{0, 21, kSlots_IEngineSound_0}};
-static xb::IfaceState kState_IEngineSound;
-const xb::IfaceInfo IF_IEngineSound = {"IEngineSound", 4, 1, kVT_IEngineSound, nullptr, nullptr, 0, nullptr, &kState_IEngineSound};
 
 } // namespace xbgen

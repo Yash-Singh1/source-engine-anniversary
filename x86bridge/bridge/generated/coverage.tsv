@@ -393,6 +393,8 @@ IClientNetworkable	h2g	entindex() const	auto
 IClientNetworkable	h2g	ReceiveMessage(int, bf_read &)	annotated	
 IClientNetworkable	h2g	GetDataTableBasePtr()	heuristic	
 IClientNetworkable	h2g	SetDestroyedOnRecreateEntities()	auto	
+IClientRenderTargets	h2g	InitClientRenderTargets(IMaterialSystem *, IMaterialSystemHardwareConfig *)	auto	
+IClientRenderTargets	h2g	ShutdownClientRenderTargets()	auto	
 IClientRenderable	g2h	GetIClientUnknown()	auto	
 IClientRenderable	g2h	GetRenderOrigin()	auto	
 IClientRenderable	g2h	GetRenderAngles()	auto	

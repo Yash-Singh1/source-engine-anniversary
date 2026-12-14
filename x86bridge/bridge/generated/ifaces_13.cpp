@@ -19,6 +19,30 @@ template <class Tag, typename Tag::type M> struct Robber {
     friend typename Tag::type rob(Tag) { return M; }
 };
 
+// ==== IVPhysicsKeyHandler (h2g) ========================================
+struct HP_IVPhysicsKeyHandler final : public ::IVPhysicsKeyHandler, public xb::HostProxy {
+    explicit HP_IVPhysicsKeyHandler(x86b_gptr g) : xb::HostProxy(g, &IF_IVPhysicsKeyHandler) {}
+    ~HP_IVPhysicsKeyHandler() { host_proxy_destroyed(this, 0, -1); }
+    auto ParseKeyValue(void * a0, const char * a1, const char * a2) -> void override {
+        xb::Call c(this, 0, 0, "IVPhysicsKeyHandler::ParseKeyValue", false);
+        static const xbsdk::TypedRecord a0_t[] = {{"solid_t", 1596, 1616, fc_solid_t_to_guest, fc_solid_t_to_host}, {"fluid_t", 568, 576, fc_fluid_t_to_guest, fc_fluid_t_to_host}, {"constraint_ragdollparams_t", 180, 180, nullptr, nullptr}, {"vehicleparams_t", 672, 672, nullptr, nullptr}, {nullptr, 0, 0, nullptr, nullptr}};
+        c.u32(xbsdk::typed_to_guest(c, (void *)a0, a0_t, false));
+        c.ptr(c.str(a1));
+        c.ptr(c.str(a2));
+        c.run(X86B_RET_NONE);
+    }
+    auto SetDefaults(void * a0) -> void override {
+        xb::Call c(this, 0, 1, "IVPhysicsKeyHandler::SetDefaults", false);
+        static const xbsdk::TypedRecord a0_t[] = {{"solid_t", 1596, 1616, fc_solid_t_to_guest, fc_solid_t_to_host}, {"fluid_t", 568, 576, fc_fluid_t_to_guest, fc_fluid_t_to_host}, {"constraint_ragdollparams_t", 180, 180, nullptr, nullptr}, {"vehicleparams_t", 672, 672, nullptr, nullptr}, {nullptr, 0, 0, nullptr, nullptr}};
+        c.u32(xbsdk::typed_to_guest(c, (void *)a0, a0_t, false));
+        c.run(X86B_RET_NONE);
+    }
+};
+static void *make_host_IVPhysicsKeyHandler(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IVPhysicsKeyHandler(g); *base = p; return static_cast<::IVPhysicsKeyHandler *>(p); }
+static void destroy_host_IVPhysicsKeyHandler(xb::HostProxy *base) { delete static_cast<HP_IVPhysicsKeyHandler *>(base); }
+static xb::IfaceState kState_IVPhysicsKeyHandler;
+const xb::IfaceInfo IF_IVPhysicsKeyHandler = {"IVPhysicsKeyHandler", 4, 0, nullptr, make_host_IVPhysicsKeyHandler, destroy_host_IVPhysicsKeyHandler, 0, nullptr, &kState_IVPhysicsKeyHandler};
+
 // ==== IVPhysicsKeyParser (g2h) ========================================
 static std::atomic<uint32_t> n_u_IVPhysicsKeyParser_0_0{0};
 static const xb::UnsupportedInfo u_IVPhysicsKeyParser_0_0 = {"IVPhysicsKeyParser", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IVPhysicsKeyParser_0_0};
@@ -2243,30 +2267,5 @@ static const xb::GuestSlot kSlots_IVoiceServer_0[] = {
 static const xb::GuestVTable kVT_IVoiceServer[] = {{0, 4, kSlots_IVoiceServer_0}};
 static xb::IfaceState kState_IVoiceServer;
 const xb::IfaceInfo IF_IVoiceServer = {"IVoiceServer", 4, 1, kVT_IVoiceServer, nullptr, nullptr, 0, nullptr, &kState_IVoiceServer};
-
-// ==== IWorldRenderList (g2h) ========================================
-static uint32_t g2h_IWorldRenderList_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IWorldRenderList>(t, 0, "IWorldRenderList::AddRef", false);
-    if (!self) return xb::bad_this(t, "IWorldRenderList::AddRef", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IRefCounted *>(self)->AddRef()));
-    XB_CATCH(t, "IWorldRenderList::AddRef")
-    return 0;
-}
-static uint32_t g2h_IWorldRenderList_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IWorldRenderList>(t, 0, "IWorldRenderList::Release", false);
-    if (!self) return xb::bad_this(t, "IWorldRenderList::Release", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::IRefCounted *>(self)->Release()));
-    XB_CATCH(t, "IWorldRenderList::Release")
-    return 0;
-}
-static const xb::GuestSlot kSlots_IWorldRenderList_0[] = {
-    {g2h_IWorldRenderList_0_0, nullptr, "IWorldRenderList::AddRef"},
-    {g2h_IWorldRenderList_0_1, nullptr, "IWorldRenderList::Release"},
-};
-static const xb::GuestVTable kVT_IWorldRenderList[] = {{0, 2, kSlots_IWorldRenderList_0}};
-static xb::IfaceState kState_IWorldRenderList;
-const xb::IfaceInfo IF_IWorldRenderList = {"IWorldRenderList", 4, 1, kVT_IWorldRenderList, nullptr, nullptr, 0, nullptr, &kState_IWorldRenderList};
 
 } // namespace xbgen

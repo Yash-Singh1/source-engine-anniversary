@@ -79,6 +79,7 @@ IClientDLLSharedAppSystems      h2g   VClientDllSharedAppSystems001             
 IAchievementMgr                 h2g   -                                                 C,S
 IGameClientExports              h2g   GameClientExports001                              C
 IClientTools                    h2g   VCLIENTTOOLS001                                   C
+IClientRenderTargets            h2g   ClientRenderTargets001                            C
 IMaterialProxy                  h2g   *_IMaterialProxy003                               C
 IServerGameDLL                  h2g   ServerGameDLL009                                  S
 IServerGameEnts                 h2g   ServerGameEnts001                                 S

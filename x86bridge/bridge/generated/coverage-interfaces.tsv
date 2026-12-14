@@ -21,6 +21,7 @@ IClientEntityList	h2g	VClientEntityList003	root	9	6	0	3	0	0	0
 IClientLeafSystemEngine	h2g	ClientLeafSystem002	root	4	3	1	0	0	0	0
 IClientNetworkable	g2h	-	root	13	10	1	2	0	0	0
 IClientNetworkable	h2g	-	root	13	10	1	2	0	0	0
+IClientRenderTargets	h2g	ClientRenderTargets001	root	2	2	0	0	0	0	0
 IClientRenderable	g2h	-	root	45	41	1	3	0	0	0
 IClientRenderable	h2g	-	root	45	42	1	2	0	0	0
 IClientThinkable	g2h	-	root	5	4	0	1	0	0	0

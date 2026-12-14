@@ -21,6 +21,7 @@ extern const xb::IfaceInfo IF_IClientEntity; // IClientEntity: g2h+h2g
 extern const xb::IfaceInfo IF_IClientEntityList; // IClientEntityList: h2g
 extern const xb::IfaceInfo IF_IClientLeafSystemEngine; // IClientLeafSystemEngine: h2g
 extern const xb::IfaceInfo IF_IClientNetworkable; // IClientNetworkable: g2h+h2g
+extern const xb::IfaceInfo IF_IClientRenderTargets; // IClientRenderTargets: h2g
 extern const xb::IfaceInfo IF_IClientRenderable; // IClientRenderable: g2h+h2g
 extern const xb::IfaceInfo IF_IClientThinkable; // IClientThinkable: g2h+h2g
 extern const xb::IfaceInfo IF_IClientTools; // IClientTools: h2g
