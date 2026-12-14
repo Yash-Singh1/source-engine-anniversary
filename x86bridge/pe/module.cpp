@@ -130,14 +130,22 @@ x86b_value call(x86b_gptr fn, x86b_conv conv, x86b_ret result, std::initializer_
     return x86b_call(fn, &desc);
 }
 
+// Every block keeps this many bytes after the requested size. On Windows a mod's block is
+// followed by heap slack or the next block's header, so a mod that writes a few bytes past an
+// allocation goes on; in Wine's heap the same write lands in the next block's header and
+// corrupts the heap. Mapbase's Mapbase_GetChapterMaps copies each chapter name with
+// sizeof(MODCHAPTER) (68) into a 64-byte field, 4 bytes past a full CUtlVector.
+constexpr size_t BlockSlack = 8;
+
 x86b_gptr heapAlloc(size_t size, bool clear) {
     constexpr uint32_t HeapZeroMemory = 8;
-    return call(api.allocate, X86B_STDCALL, X86B_RET_U32, {api.heap, clear ? HeapZeroMemory : 0, uint32_t(size)}).u32;
+    return call(api.allocate, X86B_STDCALL, X86B_RET_U32,
+                {api.heap, clear ? HeapZeroMemory : 0, uint32_t(size + BlockSlack)}).u32;
 }
 
 x86b_gptr heapRealloc(x86b_gptr pointer, size_t size) {
     if (!pointer) return heapAlloc(size);
-    return call(api.reallocate, X86B_STDCALL, X86B_RET_U32, {api.heap, 0, pointer, uint32_t(size)}).u32;
+    return call(api.reallocate, X86B_STDCALL, X86B_RET_U32, {api.heap, 0, pointer, uint32_t(size + BlockSlack)}).u32;
 }
 
 bool heapFree(x86b_gptr pointer) {
@@ -147,7 +155,7 @@ bool heapFree(x86b_gptr pointer) {
 size_t heapSize(x86b_gptr pointer) {
     if (!pointer) return Invalid;
     const uint32_t size = call(api.size, X86B_STDCALL, X86B_RET_U32, {api.heap, 0, pointer}).u32;
-    return size == UINT32_MAX ? Invalid : size;
+    return size == UINT32_MAX || size < BlockSlack ? Invalid : size - BlockSlack;
 }
 
 x86b_gptr copyW(std::string_view text) {
