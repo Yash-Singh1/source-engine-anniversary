@@ -51,10 +51,27 @@ add_custom_command(
   VERBATIM)
 add_custom_target(x86b_guest_dlls DEPENDS "${guest}/system.dll" "${guest}/fixture.dll")
 
+# The guest Steam path (pe/steamclient.cpp): a game directory with a mod-style steam_api.dll, and
+# the stand-in for Steam for Mac's steamclient.dylib that lsteamclient's Unix half loads there.
+set(steam_game "${CMAKE_CURRENT_BINARY_DIR}/steam-game")
+set(steam_client "${CMAKE_CURRENT_BINARY_DIR}/steamclient")
+file(MAKE_DIRECTORY "${steam_game}")
+add_custom_command(
+  OUTPUT "${steam_game}/steam_api.dll"
+  COMMAND "${X86B_MINGW_CC}" -O2 -shared -o steam_api.dll "${CMAKE_CURRENT_SOURCE_DIR}/steam/steam_api.c" -ladvapi32 -lshell32
+  DEPENDS steam/steam_api.c
+  WORKING_DIRECTORY "${steam_game}"
+  VERBATIM)
+add_custom_target(x86b_steam_game DEPENDS "${steam_game}/steam_api.dll")
+add_library(x86b_fake_steamclient SHARED steam/steamclient.cpp)
+target_compile_features(x86b_fake_steamclient PRIVATE cxx_std_20)
+set_target_properties(x86b_fake_steamclient PROPERTIES OUTPUT_NAME steamclient PREFIX "" SUFFIX ".dylib"
+  LIBRARY_OUTPUT_DIRECTORY "${steam_client}")
+
 add_executable(x86b_wine_tests wine_tests.cpp)
 target_compile_options(x86b_wine_tests PRIVATE -Wall -Wextra)
 target_link_libraries(x86b_wine_tests PRIVATE x86bridge_pe)
-add_dependencies(x86b_wine_tests x86b_guest_dlls x86b_wine_prefix)
+add_dependencies(x86b_wine_tests x86b_guest_dlls x86b_wine_prefix x86b_steam_game x86b_fake_steamclient)
 
 add_test(NAME x86bridge-core COMMAND x86b_core_tests "${guest_blob}" core)
 add_test(NAME x86bridge-null-fault COMMAND x86b_core_tests "${guest_blob}" fault)
@@ -62,12 +79,16 @@ add_test(NAME x86bridge-round-trip COMMAND x86b_core_tests "${guest_blob}" bench
 add_test(NAME x86bridge-wine COMMAND x86b_wine_tests "${X86B_HOST_EXE}" "${guest}" run)
 add_test(NAME x86bridge-system-call COMMAND x86b_wine_tests "${X86B_HOST_EXE}" "${guest}" bench)
 add_test(NAME x86bridge-exit COMMAND x86b_wine_tests "${X86B_HOST_EXE}" "${guest}" exit)
+add_test(NAME x86bridge-steam COMMAND x86b_wine_tests "${X86B_HOST_EXE}" "${steam_game}" steam)
 
 # Every run starts from a new prefix, made from the template as a player's first run does.
 add_test(NAME x86bridge-new-prefix COMMAND "${CMAKE_COMMAND}" -E rm -rf "${CMAKE_BINARY_DIR}/wineprefix")
 set_tests_properties(x86bridge-new-prefix PROPERTIES FIXTURES_SETUP wineprefix)
 set_tests_properties(x86bridge-wine x86bridge-system-call x86bridge-exit PROPERTIES TIMEOUT 60
   ENVIRONMENT "${X86B_TEST_ENV}" FIXTURES_REQUIRED wineprefix)
+# Never the real Steam client: lsteamclient loads the stand-in.
+set_tests_properties(x86bridge-steam PROPERTIES TIMEOUT 60 FIXTURES_REQUIRED wineprefix
+  ENVIRONMENT "${X86B_TEST_ENV};STEAM_COMPAT_CLIENT_INSTALL_PATH=${steam_client};SteamAppId=243730")
 # The core tests start Wine without x86bp_init, which copies the template: a prefix of their own.
 set_tests_properties(x86bridge-core x86bridge-null-fault x86bridge-round-trip PROPERTIES TIMEOUT 60
   ENVIRONMENT "WINEPREFIX=${CMAKE_BINARY_DIR}/wineprefix-core")

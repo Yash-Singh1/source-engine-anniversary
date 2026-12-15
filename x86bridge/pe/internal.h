@@ -1,6 +1,7 @@
 #pragma once
 #include "x86bridge_pe.h"
 
+#include <filesystem>
 #include <initializer_list>
 #include <mutex>
 #include <string>
@@ -47,7 +48,7 @@ std::string describeAddress(x86b_gptr address);
 // Seconds since the bridge started.
 double elapsed();
 
-// Functions of the modules the engine provides (tier0, vstdlib, steam_api): host handlers
+// Functions of the modules the engine provides (tier0, vstdlib, steam_api without Steam): host handlers
 // behind guest stubs, in DLLs that builtin.cpp generates.
 using Handler = uint32_t (*)(x86b_thread *, const struct Api &);
 struct Api {
@@ -62,7 +63,7 @@ struct Api {
 };
 struct ApiTable { const Api *data; size_t size; };
 ApiTable sourceTable(std::string_view dll);
-ApiTable steamTable();
+ApiTable steamFallback();
 // The data exports of a source module, and their contents once loaded.
 std::vector<const char *> sourceData(std::string_view dll);
 bool initSourceData(std::string_view name, x86b_gptr address);
@@ -75,9 +76,15 @@ struct Builtin {
     std::vector<x86b_gptr> slots; // per function, the slot to fill
     std::vector<x86b_gptr> data;  // per data export
 };
+// Writes bytes to path unless it already holds them; a rename never changes a file another
+// process has mapped.
+bool store(const std::filesystem::path &path, const std::vector<uint8_t> &bytes);
 void setStubDirectory(const std::string &directory);
 bool loadBuiltin(const std::string &dll, const std::vector<std::string> &functions,
                  const std::vector<const char *> &data, Builtin &out);
 // tier0, vstdlib, steam_api and discord-rpc, before any mod DLL.
-bool loadSourceModules();
+bool loadSourceModules(const std::string &binDirectory, const std::string &processImage);
+// The game's own steam_api.dll, set up to reach Steam through lsteamclient (steamclient.cpp);
+// false if the game has none, and the guest gets steamFallback().
+bool loadSteamApi(const std::string &binDirectory, const std::string &processImage);
 } // namespace pe

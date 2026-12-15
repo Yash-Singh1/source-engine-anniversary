@@ -188,9 +188,51 @@ void testBuiltin() {
     const auto block = x86b_call(alloc, &sized).u32;
     require(block && x86bp_heap_size(block) >= 100, "tier0 allocation from the process heap");
     require(call(x86bp_proc(x86bp_module("vstdlib.dll"), "RandomInt", 0), {5, 5}).u32 == 5, "vstdlib RandomInt");
-    require(call(x86bp_proc(x86bp_module("steam_api.dll"), "SteamAPI_Init", 0), {}).u32 == 1, "steam_api");
+    // A game without its own steam_api.dll: Windows without Steam.
+    const auto steamApi = x86bp_module("steam_api.dll");
+    require(call(x86bp_proc(steamApi, "SteamAPI_Init", 0), {}).u32 == 0 &&
+            call(x86bp_proc(steamApi, "SteamClient", 0), {}).u32 == 0, "steam_api without Steam");
     x86bp_heap_free(block);
     puts("Generated DLLs: tier0, vstdlib, steam_api and host exports passed");
+}
+
+// The game's own steam_api.dll reaches Steam (here tests/steam/steamclient.cpp) through
+// lsteamclient: steam_api.dll -> steamclient.dll (i386 PE) -> lsteamclient.so -> steamclient.dylib.
+void testSteam() {
+    const auto steamApi = x86bp_module("steam_api.dll");
+    const auto chain = steamApi ? x86bp_proc(steamApi, "steam_chain", 0) : 0;
+    require(chain != 0, "the game's own steam_api.dll, not the generated one");
+    struct Results {
+        int32_t step, pipe, user, loggedOn;
+        uint64_t steamId;
+        uint32_t appId;
+        uint64_t query;
+        int32_t callback, callbackSize;
+        uint32_t callbackAppId;
+        uint64_t orderId;
+        int32_t authorized, freed, launch, vtableInClient;
+        char clientDll[260];
+    };
+    static_assert(sizeof(Results) == 344, "steam_api.c's struct results");
+    const auto out = x86bp_heap_alloc(sizeof(Results), 1);
+    const bool ran = call(chain, {out}).u32 == 1;
+    Results r;
+    memcpy(&r, x86b_host(out), sizeof(r));
+    x86bp_heap_free(out);
+    require(ran, ("steam_api.dll finds and starts steamclient.dll: failed at step " + std::to_string(r.step) +
+                  " (SteamClientDll " + r.clientDll + ")").c_str());
+    require(!strcmp(r.clientDll, "C:\\Program Files (x86)\\Steam\\steamclient.dll"), r.clientDll);
+    require(r.vtableInClient == 1, "ISteamClient017's vtable in steamclient.dll's .data, where lsteamclient places it");
+    require(r.pipe == 7 && r.user == 3, "ISteamClient017 CreateSteamPipe and ConnectToGlobalUser");
+    require(r.loggedOn == 1 && r.steamId == 0x0110000100abcdefull, "ISteamUser017 BLoggedOn and GetSteamID (hidden return pointer)");
+    require(r.appId == 243730, "ISteamUtils007 GetAppID");
+    require(r.query == 0x1122334455667788ull, "STEAMUGC_INTERFACE_VERSION002 CreateQueryAllUGCRequest (arguments, edx:eax)");
+    require(r.callback == 152 && r.callbackSize == 24 && r.callbackAppId == 243730 && r.orderId == 0x0123456789abcdefull &&
+            r.authorized == 1, ("MicroTxnAuthorizationResponse_t in the Windows layout: id " + std::to_string(r.callback) +
+                                ", " + std::to_string(r.callbackSize) + " bytes").c_str());
+    require(r.freed == 1, "Steam_FreeLastCallback");
+    require(r.launch <= 32, "steam:// URLs start nothing");
+    puts("Steam through lsteamclient: interfaces, calls, a callback in the Windows layout, no Steam launch passed");
 }
 
 // ExitProcess's order: the guest's own threads end, then every DLL's process detach.
@@ -244,6 +286,10 @@ int main(int argc, char **argv) {
     }
     if (mode == "exit") {
         testExit(directory);
+        return 0;
+    }
+    if (mode == "steam") {
+        testSteam();
         return 0;
     }
     testSystem(directory);

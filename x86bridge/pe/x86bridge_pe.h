@@ -21,7 +21,9 @@ typedef struct {
     // Optional initial guest working directory (a host path). The default is the host's.
     const char *current_directory;
     // Where the generated DLLs of the modules the engine provides go (a host directory,
-    // created if missing). Without it the guest gets no tier0, vstdlib or steam_api.
+    // created if missing). Without it the guest gets no tier0, vstdlib or steam_api. A game's
+    // own steam_api.dll (bin_directory, the process image's directory or its bin) is loaded
+    // instead of the generated one and reaches Steam through lsteamclient.
     const char *stub_directory;
     void (*log)(const char *);
     // Shows the guest's message boxes: UTF-8 text and caption, the MB_* style; returns the

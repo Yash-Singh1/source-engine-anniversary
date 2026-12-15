@@ -323,7 +323,7 @@ int x86bp_init(const x86bp_config *config) {
     }
     if (config->stub_directory) {
         setStubDirectory(config->stub_directory);
-        if (!loadSourceModules()) {
+        if (!loadSourceModules(config->bin_directory ? config->bin_directory : "", image)) {
             fail("cannot load the modules the engine provides");
             return -1;
         }

@@ -1450,7 +1450,7 @@ uint32_t poolExport(x86b_thread *t, const Api &api) {
 ApiTable sourceTable(std::string_view dll) {
     if (dll == "tier0.dll") return {tier, std::size(tier)};
     if (dll == "vstdlib.dll") return {vstdlib, std::size(vstdlib)};
-    if (dll == "steam_api.dll") return steamTable();
+    if (dll == "steam_api.dll") return steamFallback();
     if (dll == "discord-rpc.dll") return {discord, std::size(discord)};
     return {};
 }

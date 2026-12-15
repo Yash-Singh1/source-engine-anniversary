@@ -1,4 +1,4 @@
-// The modules the engine provides (tier0, vstdlib, steam_api, GameUI) as i386 DLLs that Wine's
+// The modules the engine provides (tier0, vstdlib, GameUI, steam_api without Steam) as i386 DLLs that Wine's
 // loader maps like any other: each function export is `jmp [slot]` through a slot the host
 // fills, and each data export is DataSize zeroed bytes. Wine binds imports only to PE files,
 // so the images are written to the stub directory and loaded from there before any mod DLL;
@@ -170,26 +170,6 @@ std::vector<uint8_t> image(const std::string &dll, const std::vector<std::string
     return w.bytes;
 }
 
-// Write the image unless the file already holds it; a rename never changes a file another
-// process has mapped.
-bool store(const fs::path &path, const std::vector<uint8_t> &bytes) {
-    std::ifstream in(path, std::ios::binary);
-    if (in) {
-        std::vector<uint8_t> current((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
-        if (current == bytes) return true;
-    }
-    std::error_code ec;
-    fs::create_directories(path.parent_path(), ec);
-    const auto temporary = path.string() + "." + std::to_string(getpid());
-    {
-        std::ofstream out(temporary, std::ios::binary | std::ios::trunc);
-        out.write(reinterpret_cast<const char *>(bytes.data()), std::streamsize(bytes.size()));
-        if (!out) return false;
-    }
-    fs::rename(temporary, path, ec);
-    return !ec;
-}
-
 uint32_t apiStub(x86b_thread *thread, void *context) {
     const auto &api = *static_cast<const Api *>(context);
     uint32_t result = api.failure;
@@ -210,6 +190,24 @@ uint32_t apiStub(x86b_thread *thread, void *context) {
 }
 
 } // namespace
+
+bool store(const std::filesystem::path &path, const std::vector<uint8_t> &bytes) {
+    std::ifstream in(path, std::ios::binary);
+    if (in) {
+        std::vector<uint8_t> current((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+        if (current == bytes) return true;
+    }
+    std::error_code ec;
+    fs::create_directories(path.parent_path(), ec);
+    const auto temporary = path.string() + "." + std::to_string(getpid());
+    {
+        std::ofstream out(temporary, std::ios::binary | std::ios::trunc);
+        out.write(reinterpret_cast<const char *>(bytes.data()), std::streamsize(bytes.size()));
+        if (!out) return false;
+    }
+    fs::rename(temporary, path, ec);
+    return !ec;
+}
 
 void setStubDirectory(const std::string &directory) { stubDirectory = directory; }
 
@@ -235,8 +233,9 @@ bool loadBuiltin(const std::string &dll, const std::vector<std::string> &functio
     return true;
 }
 
-bool loadSourceModules() {
+bool loadSourceModules(const std::string &binDirectory, const std::string &processImage) {
     for (const char *dll : {"tier0.dll", "vstdlib.dll", "steam_api.dll", "discord-rpc.dll"}) {
+        if (!strcmp(dll, "steam_api.dll") && loadSteamApi(binDirectory, processImage)) continue;
         const auto table = sourceTable(dll);
         std::vector<std::string> names;
         for (size_t i = 0; i < table.size; ++i) names.push_back(table.data[i].name);
