@@ -35,6 +35,9 @@ choose the tool in the game's own **Properties > Compatibility**.
 - Leave the mod's Steam launch options empty. Steam for Mac cannot start a tool launch that has them
   ("OS Error 260").
 - Saves and settings go into the mod's folder, as on Windows.
+- A mod's own Steam features (achievements, stats, Workshop) reach Steam through its Windows
+  `steam_api.dll` and Proton's lsteamclient, as under Proton. A mod without a `steam_api.dll` runs as on
+  Windows without Steam.
 - Logs: `~/Library/Logs/source_native.log` (what Steam asked for) and `~/Library/Logs/source_native-<app id>.log`
   (the game's console).
 - The mod's Windows side keeps its own Wine prefix in `~/Library/Application Support/x86bridge/wine`.

@@ -127,6 +127,10 @@ if [ -n "$STEAM_DYLD_INSERT_LIBRARIES" ] && [ -z "$DYLD_INSERT_LIBRARIES" ]; the
   export DYLD_INSERT_LIBRARIES="$STEAM_DYLD_INSERT_LIBRARIES"
 fi
 export DYLD_LIBRARY_PATH="$root/bin${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}"
+# A Windows mod's own Steam calls reach Steam through lsteamclient, which loads steamclient.dylib from here.
+if [ ! -f "$STEAM_COMPAT_CLIENT_INSTALL_PATH/steamclient.dylib" ]; then
+  export STEAM_COMPAT_CLIENT_INSTALL_PATH="$HOME/Library/Application Support/Steam/Steam.AppBundle/Steam/Contents/MacOS"
+fi
 ulimit -n 2048
 cd "$root" || exit 1
 game_log="$HOME/Library/Logs/%(id)s-${SteamAppId:-$(basename "$game")}.log"
@@ -326,6 +330,7 @@ def game_folder(appid, override=None):
 WINE_DIR = 'x86bwine'
 WINE_FILES = ('libx86bwine.dylib', 'x86bhost.exe', 'bin/wineserver', 'lib/wine/aarch64-unix/ntdll.so',
               'lib/wine/i386-windows/kernel32.dll', 'share/wine/nls/locale.nls', 'prefix/system.reg',
+              'steamclient.dll', 'lib/wine/i386-windows/lsteamclient.dll', 'lib/wine/aarch64-unix/lsteamclient.so',
               'notices/SOURCE.txt')
 
 

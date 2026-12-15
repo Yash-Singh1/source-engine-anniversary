@@ -2,7 +2,7 @@
 """Game root for the native engine with x86bridge in process, for unattended tests.
 
     stage_native.py --install <waf install --destdir> --bridge <x86bridge build>
-                    [--stage <dir>] [--mod <dir> | --no-mod] [--mod-name <name>] [--fresh]
+                    [--stage <dir>] [--mod <dir> | --no-mod] [--mod-name <name>] [--steam-api <dll>] [--fresh]
     stage_native.py --tool <installed source_native tool> --bridge <x86bridge build> ...
 
 <stage>/root/{hl2,episodic,ep2,platform,hl2_complete,lostcoast} are real directories with one
@@ -15,6 +15,8 @@ bridge libraries and x86bwine/ (Wine) from the bridge build copied into its bin.
 they all come from a Steam Play tool that `steam_play.py install --tools <dir>` wrote, laid out
 as its run script lays out a game: the stage then runs exactly what players get. Either way
 the offline Steam stub replaces libsteam_api.dylib in the source directory and the stage.
+--steam-api puts a game's Windows steam_api.dll at the root, beside where its hl2.exe would be,
+for a mod that uses its game's.
 
 hl2_complete (`-game hl2_complete`, HL2 with both episodes, as Steam starts it) is staged
 without the player's config.cfg and saves.
@@ -157,6 +159,7 @@ def main():
     parser.add_argument("--mod-name", default="rtbr", help="directory name of the staged mod")
     parser.add_argument("--steam", type=Path,
                         default=Path("/Volumes/Expansion/SteamLibrary/steamapps/common/Half-Life 2"))
+    parser.add_argument("--steam-api", type=Path, metavar="DLL", help="a Windows steam_api.dll to stage at the root")
     parser.add_argument("--fresh", action="store_true", help="remove the staged root first")
     args = parser.parse_args()
     mod = None if args.no_mod else args.mod.resolve()
@@ -230,6 +233,11 @@ def main():
     for appid in [root / "steam_appid.txt", *root.glob("*/steam_appid.txt")]:
         if appid.is_file() or appid.is_symlink():
             appid.unlink()
+    staged = root / "steam_api.dll"
+    if staged.is_symlink() or staged.exists():
+        staged.unlink()
+    if args.steam_api:
+        shutil.copy2(args.steam_api, staged)
     for name in ("hl2_osx", "hl2_launcher"):
         if (root / name).is_symlink():
             (root / name).unlink()

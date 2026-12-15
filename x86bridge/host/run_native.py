@@ -97,6 +97,13 @@ def main():
             sys.exit(f"{lib} is not the offline Steam stub: run stage_native.py")
     if not (root / "bin" / "libsteam_api.dylib").exists():
         sys.exit("the stage has no libsteam_api.dylib: run stage_native.py")
+    # The guest's lsteamclient loads the test double (tests/steam/steamclient.cpp) in place of
+    # Steam for Mac's steamclient.dylib.
+    client = Path(env.get("X86B_TEST_STEAMCLIENT", Path(__file__).resolve().parents[1] / "build/tests/steamclient"))
+    if b"x86b_fake_steamclient" not in (client / "steamclient.dylib").read_bytes():
+        sys.exit(f"{client}/steamclient.dylib is not the test steamclient: build x86b_fake_steamclient")
+    env["STEAM_COMPAT_CLIENT_INSTALL_PATH"] = str(client)
+    env.pop("STEAM_DYLD_INSERT_LIBRARIES", None)
     for appid in [root / "steam_appid.txt", *root.glob("*/steam_appid.txt")]:
         if appid.is_file() or appid.is_symlink():
             appid.unlink()
