@@ -384,7 +384,8 @@ const char *COM_GetModDirectory()
 // A mod that ships only 32-bit Windows libraries runs its game code and its shader library
 // in process through x86bridge, and the library's shaders cross into the guest on every draw
 // call. When the mod's library is a known open-source one, a native build of the same source
-// stands in for it, and the mod's compiled shaders (shaders/fxc/*.vcs) match it.
+// stands in for it, and the mod's compiled shaders (shaders/fxc/*.vcs) match it. Shaders the
+// mod added to that source still run through x86bridge.
 //
 // Mapbase's game_shader_dx9 registers the ConVar "mapbase_version_shaders" with the
 // Mapbase version as its default. MSVC builds that ConVar in a static constructor:
@@ -593,18 +594,40 @@ void CShaderSystem::LoadModShaderDLLs( int dxSupportLevel )
 	{
 		Q_snprintf( buf, sizeof( buf ), "game_shader_dx%d", i );
 		const char *pNative = IsX86BridgeGame() ? NativeShaderDLLForForeignMod( buf, pModShaderPathID ) : NULL;
-		if ( pNative )
+		char szModDLL[256];
+		Q_snprintf( szModDLL, sizeof( szModDLL ), "%s%s", buf, DLL_EXT_STRING );
+		if ( !pNative )
 		{
-			UseBaseGameShaderFiles();
-			if ( LoadShaderDLL( pNative, "EXECUTABLE_PATH", true ) )
-			{
-				Msg( "Mod shader library %s%s: native %s stands in\n", buf, ".dll", pNative );
-				continue;
-			}
-			Warning( "Mod shader library %s%s: cannot load native %s\n", buf, ".dll", pNative );
+			LoadShaderDLL( szModDLL, pModShaderPathID, true );
+			continue;
 		}
-		Q_strncat( buf, DLL_EXT_STRING, sizeof( buf ) );
-		LoadShaderDLL( buf, pModShaderPathID, true );
+
+		// The mod's own library may add shaders to the source it was built from. It loads
+		// first, so that FindShader (last loaded, first searched) prefers the native build for
+		// every shader both have, and stays loaded only for the shaders it adds.
+		UseBaseGameShaderFiles();
+		const bool bModLoaded = LoadShaderDLL( szModDLL, pModShaderPathID, true );
+		if ( !LoadShaderDLL( pNative, "EXECUTABLE_PATH", true ) )
+		{
+			Warning( "Mod shader library %s.dll: cannot load native %s\n", buf, pNative );
+			continue;
+		}
+		Msg( "Mod shader library %s.dll: native %s stands in\n", buf, pNative );
+		if ( !bModLoaded )
+			continue;
+
+		const ShaderDLLInfo_t &mod = m_ShaderDLLs[FindShaderDLL( szModDLL )];
+		const ShaderDLLInfo_t &native = m_ShaderDLLs[FindShaderDLL( pNative )];
+		int nAdded = 0;
+		for ( unsigned short j = mod.m_ShaderDict.First(); j != mod.m_ShaderDict.InvalidIndex(); j = mod.m_ShaderDict.Next( j ) )
+		{
+			if ( native.m_ShaderDict.Find( mod.m_ShaderDict.GetElementName( j ) ) == native.m_ShaderDict.InvalidIndex() )
+				++nAdded;
+		}
+		if ( nAdded )
+			Msg( "Mod shader library %s.dll: its %d shaders the native build lacks run through x86bridge\n", buf, nAdded );
+		else
+			UnloadShaderDLL( szModDLL );
 	}
 
 	// Now load the ones with any dx_ prefix.
