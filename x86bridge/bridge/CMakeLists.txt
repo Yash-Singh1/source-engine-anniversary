@@ -111,6 +111,39 @@ if(X86B_BUILD_TESTS)
     add_dependencies(x86b_bridge_sdk_tests x86b_bt_sdk_guest)
     add_test(NAME x86bridge-bridge-sdk COMMAND x86b_bridge_sdk_tests "${bt_dir}")
     set_tests_properties(x86bridge-bridge-sdk PROPERTIES TIMEOUT 60 ENVIRONMENT "${X86B_TEST_ENV}" FIXTURES_REQUIRED wineprefix)
+
+    # A mod shader library: built like SDK shader libraries (FAST_MATERIALVAR_ACCESS), driven the
+    # way the material system drives one.
+    set(bt_shader_dll "${bt_dir}/bt_shader_guest.dll")
+    add_custom_command(
+      OUTPUT "${bt_shader_dll}"
+      COMMAND "${CMAKE_COMMAND}" -E make_directory "${bt_dir}"
+      COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/codegen/ssemath_fix.py" "${X86B_GUEST_SDK}"
+              "${bt_dir}/ssemath-probe.h"
+      COMMAND "${X86B_GUEST_CLANG}" --target=i686-pc-windows-msvc -x c++ -std=c++14 -O2 -fno-exceptions -fno-rtti
+              -fms-extensions -fms-compatibility -fno-stack-protector -Wno-everything -D__GNUC__=4
+              -D__GNUC_MINOR__=2 -D_X86_ -DWIN32 -D_WINDOWS -DNDEBUG -DCOMPILER_MSVC -DMAPBASE
+              -DRAD_TELEMETRY_DISABLED -D_CRT_SECURE_NO_WARNINGS -DFAST_MATERIALVAR_ACCESS -DGAME_SHADER_DLL
+              -I "${CMAKE_CURRENT_SOURCE_DIR}/codegen/compat" ${sdk_guest_includes} -I "${bt_dir}"
+              -include "${CMAKE_CURRENT_SOURCE_DIR}/codegen/guest-prelude.h"
+              -isystem "${X86B_MINGW_INCLUDE}"
+              -c "${CMAKE_CURRENT_SOURCE_DIR}/tests/bt_shader_guest.cpp" -o "${bt_dir}/bt_shader_guest.obj"
+      COMMAND "${X86B_LLD_LINK}" /dll /nodefaultlib /entry:DllMain@12 /machine:x86 /safeseh:no
+              "/out:${bt_shader_dll}" "${bt_dir}/bt_shader_guest.obj"
+      DEPENDS tests/bt_shader_guest.cpp codegen/guest-prelude.h codegen/ssemath_fix.py
+      VERBATIM)
+    add_custom_target(x86b_bt_shader_guest DEPENDS "${bt_shader_dll}")
+    add_executable(x86b_bridge_shader_tests tests/bridge_shader_tests.cpp tests/sdk_link_stubs.cpp)
+    target_compile_features(x86b_bridge_shader_tests PRIVATE cxx_std_17)
+    target_compile_definitions(x86b_bridge_shader_tests PRIVATE ${x86b_sdk_defines})
+    target_include_directories(x86b_bridge_shader_tests PRIVATE codegen runtime ${x86b_sdk_includes})
+    target_include_directories(x86b_bridge_shader_tests SYSTEM PRIVATE /opt/homebrew/include /opt/homebrew/include/SDL2)
+    target_compile_options(x86b_bridge_shader_tests PRIVATE -std=gnu++17 -fsigned-char -fms-extensions -Wno-everything)
+    target_compile_definitions(x86b_bridge_shader_tests PRIVATE ${x86b_sdk_stub_defs} X86B_HOST_EXE="${X86B_HOST_EXE}")
+    target_link_libraries(x86b_bridge_shader_tests PRIVATE x86bridge_abi x86bridge_window x86bridge_pe x86bridge ${x86b_engine_libs})
+    add_dependencies(x86b_bridge_shader_tests x86b_bt_shader_guest)
+    add_test(NAME x86bridge-bridge-shader COMMAND x86b_bridge_shader_tests "${bt_dir}")
+    set_tests_properties(x86bridge-bridge-shader PROPERTIES TIMEOUT 60 ENVIRONMENT "${X86B_TEST_ENV}" FIXTURES_REQUIRED wineprefix)
   endif()
 
   # Link check for the SDK adapters: every generated interface descriptor resolves.
