@@ -6,6 +6,7 @@
 #pragma once
 
 #include "guestwindow.h"
+#include "x86bridge.h"
 
 #include <stddef.h>
 #include <string.h>
@@ -14,14 +15,14 @@
 template <class T> class gref {
   public:
     gref() = default;
-    gref(T *p) : guest_(GuestWindow_ToGuest(p)) {}
+    gref(T *p) : guest_(x86b_guest(p)) {}
     gref &operator=(T *p) {
-        guest_ = GuestWindow_ToGuest(p);
+        guest_ = x86b_guest(p);
         return *this;
     }
     operator T *() const { return Get(); }
     T *operator->() const { return Get(); }
-    T *Get() const { return static_cast<T *>(GuestWindow_ToHost(guest_)); }
+    T *Get() const { return static_cast<T *>(x86b_host(guest_)); }
     uint32_t Guest() const { return guest_; }
     void SetGuest(uint32_t g) { guest_ = g; }
 
@@ -74,7 +75,7 @@ template <class T> struct CUtlMemory_i386 {
         size_t nBytes = (size_t)m_nAllocationCount * sizeof(T);
         uint32_t nMemory = GuestHeap_Alloc(nBytes);
         if (!nMemory) return false;
-        memcpy(GuestWindow_ToHost(nMemory), m_pMemory, nBytes);
+        memcpy(x86b_host(nMemory), m_pMemory, nBytes);
         m_pMemory.SetGuest(nMemory);
         return true;
     }
@@ -98,6 +99,35 @@ template <class T> struct CUtlVector_i386 {
     }
 
     void RemoveAll() { m_Size = 0; }
+};
+
+// CUtlString (one CUtlBinaryBlock): the characters and their terminator in the mod's heap;
+// m_nActualLength counts the terminator, 0 for an empty string.
+struct CUtlString_i386 {
+    CUtlMemory_i386<char> m_Memory;
+    int m_nActualLength;
+
+    const char *Get() const { return m_nActualLength > 0 && m_Memory.m_pMemory.Guest() ? m_Memory.m_pMemory.Get() : ""; }
+
+    // A new string in the mod's heap; the previous contents are not freed.
+    bool Init(const char *s) {
+        const size_t n = s ? strlen(s) + 1 : 0;
+        const uint32_t memory = n ? GuestHeap_Alloc(n) : 0;
+        m_Memory.m_pMemory.SetGuest(memory);
+        m_Memory.m_nAllocationCount = memory ? int(n) : 0;
+        m_Memory.m_nGrowSize = 0;
+        m_nActualLength = m_Memory.m_nAllocationCount;
+        if (memory) memcpy(m_Memory.m_pMemory.Get(), s, n);
+        return n == 0 || memory != 0;
+    }
+
+    // CUtlMemory::Purge.
+    void Purge() {
+        if (!m_Memory.IsExternallyAllocated() && m_Memory.m_pMemory.Guest()) GuestHeap_Free(m_Memory.m_pMemory.Guest());
+        m_Memory.m_pMemory.SetGuest(0);
+        m_Memory.m_nAllocationCount = 0;
+        m_nActualLength = 0;
+    }
 };
 
 struct CUtlBuffer_i386 {
@@ -182,6 +212,7 @@ static_assert(sizeof(CUtlMemory_i386<int>) == 12, "CUtlMemory i386 size");
 static_assert(sizeof(CUtlVector_i386<int>) == 20, "CUtlVector i386 size");
 static_assert(offsetof(CUtlVector_i386<int>, m_Size) == 12, "CUtlVector::m_Size i386 offset");
 static_assert(offsetof(CUtlVector_i386<int>, m_pElements) == 16, "CUtlVector::m_pElements i386 offset");
+static_assert(sizeof(CUtlString_i386) == 16, "CUtlString i386 size");
 static_assert(sizeof(CUtlBuffer_i386) == 48, "CUtlBuffer i386 size");
 static_assert(offsetof(CUtlBuffer_i386, m_Get) == 12, "CUtlBuffer::m_Get i386 offset");
 static_assert(offsetof(CUtlBuffer_i386, m_Put) == 16, "CUtlBuffer::m_Put i386 offset");
