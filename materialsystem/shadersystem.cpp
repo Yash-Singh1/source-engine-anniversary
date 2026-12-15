@@ -24,6 +24,9 @@
 #include "tier1/KeyValues.h"
 #include "shader_dll_verify.h"
 #include "tier0/vprof.h"
+#if defined( OSX ) && defined( __aarch64__ )
+#include <dlfcn.h>
+#endif
 
 // NOTE: This must be the last file included!
 #include "tier0/memdbgon.h"
@@ -569,6 +572,22 @@ static bool IsX86BridgeGame()
 	return s_bX86Bridge;
 }
 
+// Whether x86bridge loaded the module: a Windows-only game's release carries Windows builds of
+// the engine's shader libraries, and those this engine does not build (stdshader_dbg,
+// stdshader_dx6-8) would otherwise load through x86bridge. The engine's own stay native.
+static bool IsX86BridgeModule( CSysModule *pModule )
+{
+#if defined( OSX ) && defined( __aarch64__ )
+	if ( !IsX86BridgeGame() )
+		return false;
+	typedef uint32 ( *ModuleBaseFn )( void *pModule );
+	ModuleBaseFn pModuleBase = (ModuleBaseFn)dlsym( RTLD_DEFAULT, "x86bh_module_base" );
+	return pModuleBase && pModuleBase( pModule ) != 0;
+#else
+	return false;
+#endif
+}
+
 void CShaderSystem::LoadModShaderDLLs( int dxSupportLevel )
 {
 	if ( IsX360() )
@@ -797,6 +816,12 @@ bool CShaderSystem::LoadShaderDLL( const char *pFullPath, const char *pPathID, b
 	CSysModule *hInstance = g_pFullFileSystem->LoadModule( pFullPath, pPathID, bValidatedDllOnly );
 	if ( !hInstance )
 		return false;
+
+	if ( !bModShaderDLL && IsX86BridgeModule( hInstance ) )
+	{
+		g_pFullFileSystem->UnloadModule( hInstance );
+		return false;
+	}
 
 	// Get at the shader DLL interface
 	CreateInterfaceFn factory = Sys_GetFactory( hInstance );
