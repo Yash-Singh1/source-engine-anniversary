@@ -161,9 +161,18 @@ struct FakeTrace : IEngineTrace {
     void EnumerateEntities(const Vector &, const Vector &, IEntityEnumerator *) override {}
     ICollideable *GetCollideable(IHandleEntity *) override { return nullptr; }
     int GetStatByIndex(int, bool) override { return 0; }
-    void GetBrushesInAABB(const Vector &, const Vector &, CUtlVector<int> *, int) override {}
+    void GetBrushesInAABB(const Vector &, const Vector &maxs, CUtlVector<int> *out, int mask) override {
+        out->AddToTail(mask);
+        out->AddToTail(7);
+        out->AddToTail(int(maxs.x));
+    }
     CPhysCollide *GetCollidableFromDisplacementsInAABB(const Vector &, const Vector &) override { return nullptr; }
-    bool GetBrushInfo(int, CUtlVector<Vector4D> *, int *) override { return false; }
+    bool GetBrushInfo(int brush, CUtlVector<Vector4D> *planes, int *contents) override {
+        planes->AddToTail(Vector4D(0, 0, 1, 2));
+        planes->AddToTail(Vector4D(1, 0, 0, float(brush)));
+        *contents = 5;
+        return true;
+    }
     bool PointOutsideWorld(const Vector &) override { return false; }
     int GetLeafContainingPoint(const Vector &) override { return 0; }
     // A native IHandleEntity the guest filter sees (as a guest proxy).
@@ -197,8 +206,9 @@ int main(int argc, char **argv) {
     config.bin_directory = argv[1];
     if (x86bp_init(&config) != 0) return 3;
     xbgen::register_versions();
-    static const xb::VersionEntry extra[] = {{"BtSdkListener001", &xbgen::IF_IGameEventListener2}};
-    xb::register_versions(extra, 1);
+    static const xb::VersionEntry extra[] = {{"BtSdkListener001", &xbgen::IF_IGameEventListener2},
+                                             {"BtSdkBot001", &xbgen::IF_IBotController}};
+    xb::register_versions(extra, 2);
     // The guest DLL's IHandleEntity (no RTTI) stands in for a server entity: engine code takes
     // every IHandleEntity as an IServerUnknown, so the bridge makes no IHandleEntity-only proxy.
     xb::add_entity_module("bt_sdk_guest.dll", true);
@@ -245,10 +255,25 @@ int main(int argc, char **argv) {
     if (listener) listener->FireGameEvent(&event);
     CHECK(event.GetInt("handled", 0) == 7 && std::string(event.GetString("by", "")) == "guest");
 
+    // CBotCmd (a polymorphic record) in i386 layout, read back after the guest's call.
+    auto *bot = static_cast<IBotController *>(factory("BtSdkBot001", nullptr));
+    CHECK(bot != nullptr);
+    if (bot) {
+        CBotCmd cmd;
+        cmd.command_number = 77;
+        cmd.viewangles.Init(1, 90, 3);
+        cmd.buttons = 8;
+        cmd.impulse = 100;
+        cmd.mousedy = -3;
+        cmd.hasbeenpredicted = true;
+        bot->RunPlayerMove(&cmd);
+        CHECK(cmd.random_seed == 4242 && cmd.forwardmove == 250.0f && cmd.command_number == 77 && cmd.mousedy == -3);
+    }
+
     x86b_call_desc none{X86B_CDECL, X86B_RET_U32, 0, 0, 0, nullptr, 0};
     const char *log = static_cast<const char *>(x86b_host(x86b_call(x86bp_proc(module, "bt_sdk_log", 0), &none).u32));
     const char *expected_log = "color:10;print:hello;wprint:wU+233;cprint:5008x;cwprint:6007wx;clear;"
-                               "event:player_hurt:12:150:crowbar:1;";
+                               "event:player_hurt:12:150:crowbar:1;move:77:90:108:-3:1;";
     CHECK(log && std::string(log) == expected_log);
     if (log && std::string(log) != expected_log) fprintf(stderr, "guest log: %s\n", log);
 

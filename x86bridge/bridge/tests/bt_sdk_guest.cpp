@@ -1,7 +1,7 @@
 // i686 smoke-test DLL compiled against the Mapbase v7.0 SDK headers (the ABI RTBR uses),
 // with no CRT. It calls host objects through the generated SDK adapters
-// (IVDebugOverlay, IUniformRandomStream, IGameEvent) and implements ICenterPrint and
-// IGameEventListener2 for the host. Built by bridge/CMakeLists.txt; run by bridge_sdk_tests.
+// (IVDebugOverlay, IUniformRandomStream, IGameEvent, IEngineTrace) and implements
+// ICenterPrint, IGameEventListener2 and IBotController for the host. Built by bridge/CMakeLists.txt; run by bridge_sdk_tests.
 #include "tier1/interface.h"
 #include "mathlib/vector.h"
 #include "Color.h"
@@ -11,6 +11,8 @@
 #include "ivguicenterprint.h"
 #include "engine/IEngineTrace.h"
 #include "gametrace.h"
+class CGlobalVars;
+#include "game/server/iplayerinfo.h"
 
 extern "C" {
 int _fltused = 0;
@@ -134,8 +136,42 @@ public:
     const CBaseHandle &GetRefEHandle() const override { return handle; }
 };
 
+// The host passes a CBotCmd it reads back after the call.
+class Bot : public IBotController {
+public:
+    void SetAbsOrigin(Vector &) override {}
+    void SetAbsAngles(QAngle &) override {}
+    void SetLocalOrigin(const Vector &) override {}
+    const Vector GetLocalOrigin() override { return Vector(0, 0, 0); }
+    void SetLocalAngles(const QAngle &) override {}
+    const QAngle GetLocalAngles() override { return QAngle(0, 0, 0); }
+    void RemoveAllItems(bool) override {}
+    void SetActiveWeapon(const char *) override {}
+    bool IsEFlagSet(int) override { return false; }
+    void RunPlayerMove(CBotCmd *cmd) override {
+        put("move:");
+        put_int(cmd->command_number);
+        put(":");
+        put_int((int)cmd->viewangles.y);
+        put(":");
+        put_int(cmd->buttons + cmd->impulse);
+        put(":");
+        put_int(cmd->mousedy);
+        put(":");
+        put_int(cmd->hasbeenpredicted);
+        put(";");
+        cmd->random_seed = 4242;
+        cmd->forwardmove = 250.0f;
+    }
+};
+
 alignas(8) static char g_center_mem[sizeof(CenterPrint)];
 alignas(8) static char g_listener_mem[sizeof(Listener)];
+alignas(8) static char g_bot_mem[sizeof(Bot)];
+// Engine-filled CUtlVectors; never destroyed (no CRT heap here), so the host grows them
+// through the bridge's mod heap.
+alignas(8) static char g_brushes_mem[sizeof(CUtlVector<int>)];
+alignas(8) static char g_planes_mem[sizeof(CUtlVector<Vector4D>)];
 
 #define CHECK(n, cond)                                                                                                 \
     do {                                                                                                               \
@@ -188,6 +224,15 @@ extern "C" __declspec(dllexport) int __cdecl bt_sdk_run(CreateInterfaceFn factor
     trace->ClipRayToEntity(ray, MASK_SOLID, &ent, &tr);
     CHECK(14, (void *)tr.m_pEnt == (void *)static_cast<IHandleEntity *>(&ent));
     CHECK(15, tr.hitbox == 5 * 100 + 9);
+
+    // CUtlVector out parameters: the host's elements land in the guest's vectors.
+    CUtlVector<int> *brushes = new (g_brushes_mem) CUtlVector<int>();
+    trace->GetBrushesInAABB(Vector(0, 0, 0), Vector(9, 9, 9), brushes, 33);
+    CHECK(16, brushes->Count() == 3 && (*brushes)[0] == 33 && (*brushes)[1] == 7 && (*brushes)[2] == 9);
+    CUtlVector<Vector4D> *planes = new (g_planes_mem) CUtlVector<Vector4D>();
+    int contents = 0;
+    CHECK(17, trace->GetBrushInfo(12, planes, &contents));
+    CHECK(18, contents == 5 && planes->Count() == 2 && (*planes)[0].z == 1 && (*planes)[1].w == 12);
     return 0;
 }
 
@@ -196,13 +241,16 @@ extern "C" __declspec(dllexport) const char *__cdecl bt_sdk_log() { return g_log
 extern "C" __declspec(dllexport) void *__cdecl CreateInterface(const char *name, int *rc) {
     static CenterPrint *center;
     static Listener *listener;
+    static Bot *bot;
     if (!center) {
         center = new (g_center_mem) CenterPrint();
         listener = new (g_listener_mem) Listener();
+        bot = new (g_bot_mem) Bot();
     }
     void *result = 0;
     if (same(name, VCENTERPRINT_INTERFACE_VERSION)) result = (ICenterPrint *)center;
     else if (same(name, "BtSdkListener001")) result = (IGameEventListener2 *)listener;
+    else if (same(name, "BtSdkBot001")) result = (IBotController *)bot;
     if (rc) *rc = result ? IFACE_OK : IFACE_FAILED;
     return result;
 }
