@@ -1680,8 +1680,15 @@ static uint32_t g2h_IShaderDynamicAPI_0_48(x86b_thread *t, void *) {
     XB_CATCH(t, "IShaderDynamicAPI::CommitPixelShaderLighting")
     return 4;
 }
-static std::atomic<uint32_t> n_u_IShaderDynamicAPI_0_49{0};
-static const xb::UnsupportedInfo u_IShaderDynamicAPI_0_49 = {"IShaderDynamicAPI", "GetVertexModifyBuilder", "mesh builder for software vertex shaders; no SDK shader calls it", 49, 0, xb::RET_U32, false, &n_u_IShaderDynamicAPI_0_49};
+static uint32_t g2h_IShaderDynamicAPI_0_49(x86b_thread *t, void *) {
+    auto *self = xb::self<::IShaderDynamicAPI>(t, 0, "IShaderDynamicAPI::GetVertexModifyBuilder", false);
+    if (!self) return xb::bad_this(t, "IShaderDynamicAPI::GetVertexModifyBuilder", 0, xb::RET_U32);
+    XB_TRY
+        (void)(static_cast<::IShaderDynamicAPI *>(self)->GetVertexModifyBuilder());
+        xb::ret_u32(t, 0);
+    XB_CATCH(t, "IShaderDynamicAPI::GetVertexModifyBuilder")
+    return 0;
+}
 static uint32_t g2h_IShaderDynamicAPI_0_50(x86b_thread *t, void *) {
     auto *self = xb::self<::IShaderDynamicAPI>(t, 0, "IShaderDynamicAPI::InFlashlightMode", false);
     if (!self) return xb::bad_this(t, "IShaderDynamicAPI::InFlashlightMode", 0, xb::RET_U32);
@@ -2211,7 +2218,7 @@ static const xb::GuestSlot kSlots_IShaderDynamicAPI_0[] = {
     {g2h_IShaderDynamicAPI_0_46, nullptr, "IShaderDynamicAPI::SetVertexShaderStateAmbientLightCube"},
     {g2h_IShaderDynamicAPI_0_47, nullptr, "IShaderDynamicAPI::SetPixelShaderStateAmbientLightCube"},
     {g2h_IShaderDynamicAPI_0_48, nullptr, "IShaderDynamicAPI::CommitPixelShaderLighting"},
-    {xb::g2h_unsupported, &u_IShaderDynamicAPI_0_49, "IShaderDynamicAPI::GetVertexModifyBuilder"},
+    {g2h_IShaderDynamicAPI_0_49, nullptr, "IShaderDynamicAPI::GetVertexModifyBuilder"},
     {g2h_IShaderDynamicAPI_0_50, nullptr, "IShaderDynamicAPI::InFlashlightMode"},
     {g2h_IShaderDynamicAPI_0_51, nullptr, "IShaderDynamicAPI::GetFlashlightState"},
     {g2h_IShaderDynamicAPI_0_52, nullptr, "IShaderDynamicAPI::InEditorMode"},

@@ -1,5 +1,5 @@
 interfaces bridged: 185 (g2h 118, h2g 76)
-g2h: 3657 methods: auto 2774, heuristic 226, annotated 600, unsupported 9, dtor 48
+g2h: 3657 methods: auto 2774, heuristic 226, annotated 601, unsupported 8, dtor 48
 h2g: 817 methods: auto 613, heuristic 72, annotated 121, unsupported 9, host-only 2
 top unsupported reasons:
       4  Perforce tool interface; SDK game code never calls it
@@ -9,5 +9,4 @@ top unsupported reasons:
       1  X360 matchmaking only (engine/matchmakinghost.cpp)
       1  the engine provides no IHaptics (novint.cpp is win32-only)
       1  implemented only by the shader API's internal temp meshes; no SDK caller
-      1  mesh builder for software vertex shaders; no SDK shader calls it
 present on one side only: IHTMLChromeController, IReplaySystem

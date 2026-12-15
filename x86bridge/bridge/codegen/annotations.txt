@@ -8,10 +8,10 @@
 #                holder name=<native stand-in in runtime/sdk_conv.h> unsupported;
 #                returns only: snapshot (record copied into the per-thread return ring), null
 #                method-level: retire param=<name>|this, cache [per=object], keeps-data
-#        ptrarray in=1: the callee only reads the array
-#   factory-record <Record> <name>...   engine record a factory hands out; same layout in both ABIs, so the mod reads a window alias
 #        count=<n> | <param> | #<index> | self.<call> | *<param> (what an int * points to after the call)
 #              | nul (a returned array that ends with a null element)
+#        ptrarray in=1: the callee only reads the array
+#   factory-record <Record> <name>...   engine record a factory hands out; same layout in both ABIs, so the mod reads a window alias
 #
 # ---- records the mod reads inline ----
 # Engine-owned records reach the mod as window copies, twins or aliases the bridge's TypeHooks
@@ -407,8 +407,9 @@ IP4::GetRevisionList method unsupported reason="Perforce tool interface; SDK gam
 IP4::GetClientList method unsupported reason="Perforce tool interface; SDK game code never calls it"
 IP4::GetFileListUsingClientSpec method unsupported reason="Perforce tool interface; SDK game code never calls it"
 IVTex::VTex method unsupported reason="vtex tool interface; SDK game code never calls it"
-# The shader API's mesh builder for software vertex shaders; no SDK shader uses it.
-IShaderDynamicAPI::GetVertexModifyBuilder method unsupported reason="mesh builder for software vertex shaders; no SDK shader calls it"
+# The shader API's mesh builder for software vertex shaders: CBaseShader::DrawElements fetches it
+# on every draw, but no SDK shader uses it.
+IShaderDynamicAPI::GetVertexModifyBuilder ret null
 # Xbox 360 matchmaking: only the engine's X360 matchmaking host calls it.
 IBaseClientDLL::SetupGameProperties method unsupported reason="X360 matchmaking only (engine/matchmakinghost.cpp)"
 # The engine's haptics device (novint.cpp) is Windows-only, so the engine offers no IHaptics.

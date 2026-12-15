@@ -2897,7 +2897,7 @@ IShaderDynamicAPI	g2h	SetPixelShaderFogParams(int)	auto
 IShaderDynamicAPI	g2h	SetVertexShaderStateAmbientLightCube()	auto	
 IShaderDynamicAPI	g2h	SetPixelShaderStateAmbientLightCube(int, bool)	auto	
 IShaderDynamicAPI	g2h	CommitPixelShaderLighting(int)	auto	
-IShaderDynamicAPI	g2h	GetVertexModifyBuilder()	unsupported	mesh builder for software vertex shaders; no SDK shader calls it
+IShaderDynamicAPI	g2h	GetVertexModifyBuilder()	annotated	
 IShaderDynamicAPI	g2h	InFlashlightMode() const	auto	
 IShaderDynamicAPI	g2h	GetFlashlightState(VMatrix &) const	annotated	
 IShaderDynamicAPI	g2h	InEditorMode() const	auto	
