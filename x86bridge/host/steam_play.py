@@ -118,8 +118,13 @@ for entry in "$game"/*; do
   [ "$name" = bin ] && continue
   ln -sfn "$entry" "$root/$name"
 done
+# The game's Windows GameUI.dll stays out: the mod's DLLs load GameUI by <cwd>/bin path first,
+# and x86bridge gives them the native one only when that path misses.
+rm -f "$root/bin/GameUI.dll" "$root/bin/gameui.dll"
 for entry in "$game"/bin/* "$tool"/bin/*; do
-  [ -e "$entry" ] && ln -sfn "$entry" "$root/bin/$(basename "$entry")"
+  name=$(basename "$entry")
+  case "$name" in [Gg][Aa][Mm][Ee][Uu][Ii].[Dd][Ll][Ll]) continue ;; esac
+  [ -e "$entry" ] && ln -sfn "$entry" "$root/bin/$name"
 done
 ln -sfn "$tool/hl2_osx" "$root/hl2_osx"
 
