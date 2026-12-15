@@ -135,7 +135,7 @@ static uint32_t g2h_IUploadGameStats_0_4(x86b_thread *t, void *) {
     auto *self = xb::self<::IUploadGameStats>(t, 0, "IUploadGameStats::GetPseudoUniqueId", false);
     if (!self) return xb::bad_this(t, "IUploadGameStats::GetPseudoUniqueId", 8, xb::RET_NONE);
     auto *p0 = xb::gptr<char>(xb::arg(t, 0));
-    auto p1 = (uint32_t)(xb::arg(t, 1));
+    auto p1 = xb::widen((uint32_t)(xb::arg(t, 1)));
     XB_TRY
         static_cast<::IUploadGameStats *>(self)->GetPseudoUniqueId(p0, (size_t)p1);
     XB_CATCH(t, "IUploadGameStats::GetPseudoUniqueId")
@@ -2788,7 +2788,7 @@ static uint32_t g2h_IVEngineServer_0_78(x86b_thread *t, void *) {
     auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::DrawMapToScratchPad", false);
     if (!self) return xb::bad_this(t, "IVEngineServer::DrawMapToScratchPad", 8, xb::RET_NONE);
     auto p0 = (IScratchPad3D *)xb::opaque_to_host(xb::arg(t, 0), XB_TYPE("IScratchPad3D"));
-    auto p1 = (uint32_t)(xb::arg(t, 1));
+    auto p1 = xb::widen((uint32_t)(xb::arg(t, 1)));
     XB_TRY
         static_cast<::IVEngineServer *>(self)->DrawMapToScratchPad(p0, (unsigned long)p1);
     XB_CATCH(t, "IVEngineServer::DrawMapToScratchPad")

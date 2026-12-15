@@ -1378,7 +1378,7 @@ static uint32_t g2h_IFileSystem_0_78(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "IFileSystem::ExtractRootKeyName", 20, xb::RET_U32);
     auto p0 = (int32_t)(xb::arg(t, 0));
     auto *p1 = xb::gptr<char>(xb::arg(t, 1));
-    auto p2 = (uint32_t)(xb::arg(t, 2));
+    auto p2 = xb::widen((uint32_t)(xb::arg(t, 2)));
     const char *p3 = xb::gptr<const char>(xb::arg(t, 3));
     const char *p4 = xb::gptr<const char>(xb::arg(t, 4));
     XB_TRY
@@ -1415,7 +1415,7 @@ static uint32_t g2h_IFileSystem_0_82(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "IFileSystem::GetFileTypeForFullPath", 12, xb::RET_U32);
     const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
     xb::WBuf p1(xb::arg(t, 1), ((size_t)((int32_t)xb::arg(t, 2)) / 2));
-    auto p2 = (uint32_t)(xb::arg(t, 2));
+    auto p2 = xb::widen((uint32_t)(xb::arg(t, 2)));
     XB_TRY
         xb::ret_u32(t, (static_cast<::IFileSystem *>(self)->GetFileTypeForFullPath((const char *)p0, p1.get(), (size_t)p2)) ? 1u : 0u);
     XB_CATCH(t, "IFileSystem::GetFileTypeForFullPath")

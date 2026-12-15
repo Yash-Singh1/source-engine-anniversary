@@ -4024,7 +4024,7 @@ static uint32_t g2h_IMaterialVar_0_6(x86b_thread *t, void *) {
 static uint32_t g2h_IMaterialVar_0_7(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialVar>(t, 0, "IMaterialVar::SetFourCCValue", false);
     if (!self) return xb::bad_this(t, "IMaterialVar::SetFourCCValue", 8, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     auto p1 = (void *)xb::opaque_to_host(xb::arg(t, 1), nullptr);
     XB_TRY
         static_cast<::IMaterialVar *>(self)->SetFourCCValue((IMaterialVar::FourCC)p0, p1);

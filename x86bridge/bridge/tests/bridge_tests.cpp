@@ -191,6 +191,9 @@ int main(int argc, char **argv) {
     }
     auto guest_factory = xb::factory_to_host(x86bp_proc(module, "CreateInterface", 0));
     test_return_slots();
+    // A 32-bit unsigned long -1 (an invalid index or handle) is the host's 64-bit -1, both ways.
+    CHECK(xb::widen(0xFFFFFFFFu) == ~0ull && xb::widen(7) == 7);
+    CHECK(xb::narrow(~0ull, false, "unsigned -1") == 0xFFFFFFFFu && !logged("unsigned -1"));
     CHECK(guest_factory != nullptr);
     int rc = -1;
     auto *root = static_cast<IBtGuestRoot *>(guest_factory("BtGuestRoot001", &rc));

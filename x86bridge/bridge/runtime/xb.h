@@ -361,6 +361,7 @@ uint32_t handle_to_guest(uint64_t host, const char *domain);
 uint64_t handle_to_host(uint32_t guest, const char *domain);
 // Narrow a 64-bit host integer to the guest's 32-bit one, logging overflow once.
 uint32_t narrow(uint64_t v, bool is_signed, const char *what);
+inline uint64_t widen(uint32_t v) { return v == 0xFFFFFFFFu ? ~0ull : v; }
 
 // CreateInterfaceFn in both directions. The guest-side callable wraps returned native
 // objects in guest proxies by factory name and vice versa.

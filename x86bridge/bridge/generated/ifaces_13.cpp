@@ -284,7 +284,7 @@ static uint32_t g2h_IVRenderView_0_13(x86b_thread *t, void *) {
     auto *self = xb::self<::IVRenderView>(t, 0, "IVRenderView::DrawWorldLists", false);
     if (!self) return xb::bad_this(t, "IVRenderView::DrawWorldLists", 12, xb::RET_NONE);
     auto *p0 = xb::to_host<::IWorldRenderList>(xb::arg(t, 0), IF_IWorldRenderList);
-    auto p1 = (uint32_t)(xb::arg(t, 1));
+    auto p1 = xb::widen((uint32_t)(xb::arg(t, 1)));
     float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
     XB_TRY
         static_cast<::IVRenderView *>(self)->DrawWorldLists(p0, (unsigned long)p1, (float)p2);
@@ -331,7 +331,7 @@ static uint32_t g2h_IVRenderView_0_18(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "IVRenderView::DrawTranslucentSurfaces", 16, xb::RET_NONE);
     auto *p0 = xb::to_host<::IWorldRenderList>(xb::arg(t, 0), IF_IWorldRenderList);
     auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (uint32_t)(xb::arg(t, 2));
+    auto p2 = xb::widen((uint32_t)(xb::arg(t, 2)));
     auto p3 = ((xb::arg(t, 3)) & 0xff) != 0;
     XB_TRY
         static_cast<::IVRenderView *>(self)->DrawTranslucentSurfaces(p0, (int)p1, (unsigned long)p2, (bool)p3);
@@ -473,7 +473,7 @@ static uint32_t g2h_IVRenderView_0_33(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "IVRenderView::LeafContainsTranslucentSurfaces", 12, xb::RET_U32);
     auto *p0 = xb::to_host<::IWorldRenderList>(xb::arg(t, 0), IF_IWorldRenderList);
     auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (uint32_t)(xb::arg(t, 2));
+    auto p2 = xb::widen((uint32_t)(xb::arg(t, 2)));
     XB_TRY
         xb::ret_u32(t, (static_cast<::IVRenderView *>(self)->LeafContainsTranslucentSurfaces(p0, (int)p1, (unsigned long)p2)) ? 1u : 0u);
     XB_CATCH(t, "IVRenderView::LeafContainsTranslucentSurfaces")
@@ -791,7 +791,7 @@ static uint32_t g2h_IVTFTexture_0_5(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "IVTFTexture::SetResourceData", 12, xb::RET_U32);
     auto p0 = (uint32_t)(xb::arg(t, 0));
     auto *p1 = xb::gptr<const void>(xb::arg(t, 1));
-    auto p2 = (uint32_t)(xb::arg(t, 2));
+    auto p2 = xb::widen((uint32_t)(xb::arg(t, 2)));
     XB_TRY
         xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IVTFTexture *>(self)->SetResourceData((uint32)p0, p1, (size_t)p2)), nullptr));
     XB_CATCH(t, "IVTFTexture::SetResourceData")
@@ -1898,7 +1898,7 @@ static uint32_t g2h_IVideoRecorder_0_9(x86b_thread *t, void *) {
     auto *self = xb::self<::IVideoRecorder>(t, 0, "IVideoRecorder::AppendAudioSamples", false);
     if (!self) return xb::bad_this(t, "IVideoRecorder::AppendAudioSamples", 8, xb::RET_U32);
     auto *p0 = xb::gptr<void>(xb::arg(t, 0));
-    auto p1 = (uint32_t)(xb::arg(t, 1));
+    auto p1 = xb::widen((uint32_t)(xb::arg(t, 1)));
     XB_TRY
         xb::ret_u32(t, (static_cast<::IVideoRecorder *>(self)->AppendAudioSamples(p0, (size_t)p1)) ? 1u : 0u);
     XB_CATCH(t, "IVideoRecorder::AppendAudioSamples")

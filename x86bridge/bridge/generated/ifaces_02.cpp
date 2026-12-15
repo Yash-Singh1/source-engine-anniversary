@@ -479,7 +479,7 @@ static uint32_t g2h_IColorCorrectionSystem_0_2(x86b_thread *t, void *) {
 static uint32_t g2h_IColorCorrectionSystem_0_3(x86b_thread *t, void *) {
     auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::RemoveLookup", false);
     if (!self) return xb::bad_this(t, "IColorCorrectionSystem::RemoveLookup", 4, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         xb::ret_u32(t, (static_cast<::IColorCorrectionSystem *>(self)->RemoveLookup((ColorCorrectionHandle_t)p0)) ? 1u : 0u);
     XB_CATCH(t, "IColorCorrectionSystem::RemoveLookup")
@@ -488,7 +488,7 @@ static uint32_t g2h_IColorCorrectionSystem_0_3(x86b_thread *t, void *) {
 static uint32_t g2h_IColorCorrectionSystem_0_4(x86b_thread *t, void *) {
     auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::SetLookupWeight", false);
     if (!self) return xb::bad_this(t, "IColorCorrectionSystem::SetLookupWeight", 8, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
     XB_TRY
         static_cast<::IColorCorrectionSystem *>(self)->SetLookupWeight((ColorCorrectionHandle_t)p0, (float)p1);
@@ -507,7 +507,7 @@ static uint32_t g2h_IColorCorrectionSystem_0_5(x86b_thread *t, void *) {
 static uint32_t g2h_IColorCorrectionSystem_0_6(x86b_thread *t, void *) {
     auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::GetLookupWeight", false);
     if (!self) return xb::bad_this(t, "IColorCorrectionSystem::GetLookupWeight", 4, xb::RET_FLOAT);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         xb::ret_fp(t, (double)(static_cast<::IColorCorrectionSystem *>(self)->GetLookupWeight((ColorCorrectionHandle_t)p0)));
     XB_CATCH(t, "IColorCorrectionSystem::GetLookupWeight")
@@ -516,7 +516,7 @@ static uint32_t g2h_IColorCorrectionSystem_0_6(x86b_thread *t, void *) {
 static uint32_t g2h_IColorCorrectionSystem_0_7(x86b_thread *t, void *) {
     auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::LockLookup", false);
     if (!self) return xb::bad_this(t, "IColorCorrectionSystem::LockLookup", 4, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         static_cast<::IColorCorrectionSystem *>(self)->LockLookup((ColorCorrectionHandle_t)p0);
     XB_CATCH(t, "IColorCorrectionSystem::LockLookup")
@@ -533,7 +533,7 @@ static uint32_t g2h_IColorCorrectionSystem_0_8(x86b_thread *t, void *) {
 static uint32_t g2h_IColorCorrectionSystem_0_9(x86b_thread *t, void *) {
     auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::UnlockLookup", false);
     if (!self) return xb::bad_this(t, "IColorCorrectionSystem::UnlockLookup", 4, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         static_cast<::IColorCorrectionSystem *>(self)->UnlockLookup((ColorCorrectionHandle_t)p0);
     XB_CATCH(t, "IColorCorrectionSystem::UnlockLookup")
@@ -550,7 +550,7 @@ static uint32_t g2h_IColorCorrectionSystem_0_10(x86b_thread *t, void *) {
 static uint32_t g2h_IColorCorrectionSystem_0_11(x86b_thread *t, void *) {
     auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::SetLookup", false);
     if (!self) return xb::bad_this(t, "IColorCorrectionSystem::SetLookup", 12, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     auto p1 = xb::load<RGBX5551_t>(xb::arg_addr(t, 1));
     auto p2 = xb::load<color24>(xb::arg_addr(t, 2));
     XB_TRY
@@ -572,7 +572,7 @@ static uint32_t g2h_IColorCorrectionSystem_0_13(x86b_thread *t, void *) {
     auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::GetLookup", false);
     if (!self) return xb::bad_this(t, "IColorCorrectionSystem::GetLookup", 12, xb::RET_SRET);
     x86b_gptr sret = xb::arg(t, 0);
-    auto p0 = (uint32_t)(xb::arg(t, 1));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 1)));
     auto p1 = xb::load<RGBX5551_t>(xb::arg_addr(t, 2));
     XB_TRY
         { color24 r_ = static_cast<::IColorCorrectionSystem *>(self)->GetLookup((ColorCorrectionHandle_t)p0, p1); memcpy(x86b_host(sret), &r_, sizeof(r_)); xb::ret_u32(t, sret); }
@@ -592,7 +592,7 @@ static uint32_t g2h_IColorCorrectionSystem_0_14(x86b_thread *t, void *) {
 static uint32_t g2h_IColorCorrectionSystem_0_15(x86b_thread *t, void *) {
     auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::LoadLookup", false);
     if (!self) return xb::bad_this(t, "IColorCorrectionSystem::LoadLookup", 8, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
     XB_TRY
         static_cast<::IColorCorrectionSystem *>(self)->LoadLookup((ColorCorrectionHandle_t)p0, (const char *)p1);
@@ -611,7 +611,7 @@ static uint32_t g2h_IColorCorrectionSystem_0_16(x86b_thread *t, void *) {
 static uint32_t g2h_IColorCorrectionSystem_0_17(x86b_thread *t, void *) {
     auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::CopyLookup", false);
     if (!self) return xb::bad_this(t, "IColorCorrectionSystem::CopyLookup", 8, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     auto *p1 = xb::gptr<const color24>(xb::arg(t, 1));
     XB_TRY
         static_cast<::IColorCorrectionSystem *>(self)->CopyLookup((ColorCorrectionHandle_t)p0, p1);
@@ -638,7 +638,7 @@ static uint32_t g2h_IColorCorrectionSystem_0_19(x86b_thread *t, void *) {
 static uint32_t g2h_IColorCorrectionSystem_0_20(x86b_thread *t, void *) {
     auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::ResetLookup", false);
     if (!self) return xb::bad_this(t, "IColorCorrectionSystem::ResetLookup", 4, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         static_cast<::IColorCorrectionSystem *>(self)->ResetLookup((ColorCorrectionHandle_t)p0);
     XB_CATCH(t, "IColorCorrectionSystem::ResetLookup")
@@ -689,7 +689,7 @@ static uint32_t g2h_IColorCorrectionSystem_0_25(x86b_thread *t, void *) {
 static uint32_t g2h_IColorCorrectionSystem_0_26(x86b_thread *t, void *) {
     auto *self = xb::self<::IColorCorrectionSystem>(t, 0, "IColorCorrectionSystem::SetResetable", false);
     if (!self) return xb::bad_this(t, "IColorCorrectionSystem::SetResetable", 8, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
     XB_TRY
         static_cast<::IColorCorrectionSystem *>(self)->SetResetable((ColorCorrectionHandle_t)p0, (bool)p1);
@@ -1466,7 +1466,7 @@ static uint32_t g2h_IDataCacheSection_0_5(x86b_thread *t, void *) {
 static uint32_t g2h_IDataCacheSection_0_6(x86b_thread *t, void *) {
     auto *self = xb::self<::IDataCacheSection>(t, 0, "IDataCacheSection::Add", false);
     if (!self) return xb::bad_this(t, "IDataCacheSection::Add", 16, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     auto *p1 = xb::gptr<const void>(xb::arg(t, 1));
     auto p2 = (uint32_t)(xb::arg(t, 2));
     uint32_t *p3_g = xb::gptr<uint32_t>(xb::arg(t, 3));
@@ -1482,7 +1482,7 @@ static uint32_t g2h_IDataCacheSection_0_6(x86b_thread *t, void *) {
 static uint32_t g2h_IDataCacheSection_0_7(x86b_thread *t, void *) {
     auto *self = xb::self<::IDataCacheSection>(t, 0, "IDataCacheSection::Find", false);
     if (!self) return xb::bad_this(t, "IDataCacheSection::Find", 4, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IDataCacheSection *>(self)->Find((DataCacheClientID_t)p0)), XB_TYPE("memhandle_t__")));
     XB_CATCH(t, "IDataCacheSection::Find")
@@ -1685,7 +1685,7 @@ static uint32_t g2h_IDataCacheSection_0_28(x86b_thread *t, void *) {
 static uint32_t g2h_IDataCacheSection_0_29(x86b_thread *t, void *) {
     auto *self = xb::self<::IDataCacheSection>(t, 0, "IDataCacheSection::AddEx", false);
     if (!self) return xb::bad_this(t, "IDataCacheSection::AddEx", 20, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     auto *p1 = xb::gptr<const void>(xb::arg(t, 1));
     auto p2 = (uint32_t)(xb::arg(t, 2));
     auto p3 = (uint32_t)(xb::arg(t, 3));

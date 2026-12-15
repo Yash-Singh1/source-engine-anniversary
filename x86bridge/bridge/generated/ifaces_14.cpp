@@ -303,7 +303,7 @@ struct HP_vgui__IClientPanel final : public ::vgui::IClientPanel, public xb::Hos
         xb::Call c(this, 0, 20, "vgui::IClientPanel::GetScheme", false);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
-        return (vgui::HScheme)((uint32_t)(r.u32));
+        return (vgui::HScheme)(xb::widen((uint32_t)(r.u32)));
     }
     auto IsProportional() -> bool override {
         xb::Call c(this, 0, 21, "vgui::IClientPanel::IsProportional", false);
@@ -1240,7 +1240,7 @@ static uint32_t g2h_vgui__IInput_0_11(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__IInput_0_12(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::IInput>(t, 0, "vgui::IInput::SetCursorOveride", false);
     if (!self) return xb::bad_this(t, "vgui::IInput::SetCursorOveride", 4, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         static_cast<::vgui::IInput *>(self)->SetCursorOveride((vgui::HCursor)p0);
     XB_CATCH(t, "vgui::IInput::SetCursorOveride")
@@ -1872,7 +1872,7 @@ static uint32_t g2h_vgui__IInputInternal_0_11(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__IInputInternal_0_12(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::IInputInternal>(t, 0, "vgui::IInputInternal::SetCursorOveride", false);
     if (!self) return xb::bad_this(t, "vgui::IInputInternal::SetCursorOveride", 4, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         static_cast<::vgui::IInput *>(self)->SetCursorOveride((vgui::HCursor)p0);
     XB_CATCH(t, "vgui::IInputInternal::SetCursorOveride")
@@ -2664,7 +2664,7 @@ static uint32_t g2h_vgui__ILocalize_0_3(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__ILocalize_0_4(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ILocalize>(t, 0, "vgui::ILocalize::GetNameByIndex", false);
     if (!self) return xb::bad_this(t, "vgui::ILocalize::GetNameByIndex", 4, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         { const char *r_ = static_cast<::ILocalize *>(self)->GetNameByIndex((StringIndex_t)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "vgui::ILocalize::GetNameByIndex")
@@ -2673,7 +2673,7 @@ static uint32_t g2h_vgui__ILocalize_0_4(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__ILocalize_0_5(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ILocalize>(t, 0, "vgui::ILocalize::GetValueByIndex", false);
     if (!self) return xb::bad_this(t, "vgui::ILocalize::GetValueByIndex", 4, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         xb::ret_u32(t, xb::intern_w(static_cast<::ILocalize *>(self)->GetValueByIndex((StringIndex_t)p0)));
     XB_CATCH(t, "vgui::ILocalize::GetValueByIndex")
@@ -2690,7 +2690,7 @@ static uint32_t g2h_vgui__ILocalize_0_6(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__ILocalize_0_7(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ILocalize>(t, 0, "vgui::ILocalize::GetNextStringIndex", false);
     if (!self) return xb::bad_this(t, "vgui::ILocalize::GetNextStringIndex", 4, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         xb::ret_u32(t, xb::narrow((uint64_t)(static_cast<::ILocalize *>(self)->GetNextStringIndex((StringIndex_t)p0)), false, "vgui::ILocalize::GetNextStringIndex"));
     XB_CATCH(t, "vgui::ILocalize::GetNextStringIndex")
@@ -2710,7 +2710,7 @@ static uint32_t g2h_vgui__ILocalize_0_8(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__ILocalize_0_9(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ILocalize>(t, 0, "vgui::ILocalize::SetValueByIndex", false);
     if (!self) return xb::bad_this(t, "vgui::ILocalize::SetValueByIndex", 8, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     xb::WStr p1(xb::arg(t, 1));
     XB_TRY
         static_cast<::ILocalize *>(self)->SetValueByIndex((StringIndex_t)p0, (wchar_t *)(p1.get()));
@@ -2746,7 +2746,7 @@ static uint32_t g2h_vgui__ILocalize_0_12(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__ILocalize_0_13(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ILocalize>(t, 0, "vgui::ILocalize::GetFileNameByIndex", false);
     if (!self) return xb::bad_this(t, "vgui::ILocalize::GetFileNameByIndex", 4, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         { const char *r_ = static_cast<::ILocalize *>(self)->GetFileNameByIndex((StringIndex_t)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "vgui::ILocalize::GetFileNameByIndex")
@@ -2774,7 +2774,7 @@ static uint32_t g2h_vgui__ILocalize_0_16(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "vgui::ILocalize::ConstructString", 16, xb::RET_NONE);
     xb::WBuf p0(xb::arg(t, 0), ((size_t)((int32_t)xb::arg(t, 1)) / 2));
     auto p1 = (int32_t)(xb::arg(t, 1));
-    auto p2 = (uint32_t)(xb::arg(t, 2));
+    auto p2 = xb::widen((uint32_t)(xb::arg(t, 2)));
     x86b_gptr p3_g = xb::arg(t, 3);
     ::KeyValues *p3 = xbsdk::kv_to_host(p3_g);
     XB_TRY
@@ -3672,7 +3672,7 @@ static uint32_t g2h_vgui__ISchemeManager_0_7(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__ISchemeManager_0_8(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ISchemeManager>(t, 0, "vgui::ISchemeManager::GetIScheme", false);
     if (!self) return xb::bad_this(t, "vgui::ISchemeManager::GetIScheme", 4, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         xb::ret_u32(t, xb::to_guest(const_cast<::vgui::IScheme *>(static_cast<const ::vgui::IScheme *>((static_cast<::vgui::ISchemeManager *>(self)->GetIScheme((vgui::HScheme)p0)))), IF_vgui__IScheme));
     XB_CATCH(t, "vgui::ISchemeManager::GetIScheme")
@@ -3719,7 +3719,7 @@ static uint32_t g2h_vgui__ISchemeManager_0_12(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__ISchemeManager_0_13(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ISchemeManager>(t, 0, "vgui::ISchemeManager::GetProportionalScaledValueEx", false);
     if (!self) return xb::bad_this(t, "vgui::ISchemeManager::GetProportionalScaledValueEx", 8, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     auto p1 = (int32_t)(xb::arg(t, 1));
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::vgui::ISchemeManager *>(self)->GetProportionalScaledValueEx((vgui::HScheme)p0, (int)p1)));
@@ -3729,7 +3729,7 @@ static uint32_t g2h_vgui__ISchemeManager_0_13(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__ISchemeManager_0_14(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ISchemeManager>(t, 0, "vgui::ISchemeManager::GetProportionalNormalizedValueEx", false);
     if (!self) return xb::bad_this(t, "vgui::ISchemeManager::GetProportionalNormalizedValueEx", 8, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     auto p1 = (int32_t)(xb::arg(t, 1));
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::vgui::ISchemeManager *>(self)->GetProportionalNormalizedValueEx((vgui::HScheme)p0, (int)p1)));

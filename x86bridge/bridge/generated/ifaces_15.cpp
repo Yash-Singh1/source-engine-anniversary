@@ -187,7 +187,7 @@ static uint32_t g2h_vgui__ISurface_0_16(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__ISurface_0_17(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ISurface>(t, 0, "vgui::ISurface::DrawSetTextFont", false);
     if (!self) return xb::bad_this(t, "vgui::ISurface::DrawSetTextFont", 4, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         static_cast<::vgui::ISurface *>(self)->DrawSetTextFont((vgui::HFont)p0);
     XB_CATCH(t, "vgui::ISurface::DrawSetTextFont")
@@ -528,7 +528,7 @@ static uint32_t g2h_vgui__ISurface_0_50(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__ISurface_0_51(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ISurface>(t, 0, "vgui::ISurface::SetCursor", false);
     if (!self) return xb::bad_this(t, "vgui::ISurface::SetCursor", 4, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         static_cast<::vgui::ISurface *>(self)->SetCursor((vgui::HCursor)p0);
     XB_CATCH(t, "vgui::ISurface::SetCursor")
@@ -665,7 +665,7 @@ static uint32_t g2h_vgui__ISurface_0_66(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__ISurface_0_67(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ISurface>(t, 0, "vgui::ISurface::SetFontGlyphSet", false);
     if (!self) return xb::bad_this(t, "vgui::ISurface::SetFontGlyphSet", 36, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
     auto p2 = (int32_t)(xb::arg(t, 2));
     auto p3 = (int32_t)(xb::arg(t, 3));
@@ -692,7 +692,7 @@ static uint32_t g2h_vgui__ISurface_0_68(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__ISurface_0_69(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ISurface>(t, 0, "vgui::ISurface::GetFontTall", false);
     if (!self) return xb::bad_this(t, "vgui::ISurface::GetFontTall", 4, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::vgui::ISurface *>(self)->GetFontTall((vgui::HFont)p0)));
     XB_CATCH(t, "vgui::ISurface::GetFontTall")
@@ -701,7 +701,7 @@ static uint32_t g2h_vgui__ISurface_0_69(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__ISurface_0_70(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ISurface>(t, 0, "vgui::ISurface::GetFontTallRequested", false);
     if (!self) return xb::bad_this(t, "vgui::ISurface::GetFontTallRequested", 4, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::vgui::ISurface *>(self)->GetFontTallRequested((vgui::HFont)p0)));
     XB_CATCH(t, "vgui::ISurface::GetFontTallRequested")
@@ -710,7 +710,7 @@ static uint32_t g2h_vgui__ISurface_0_70(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__ISurface_0_71(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ISurface>(t, 0, "vgui::ISurface::GetFontAscent", false);
     if (!self) return xb::bad_this(t, "vgui::ISurface::GetFontAscent", 8, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     auto p1 = (wchar_t)(uint16_t)(xb::arg(t, 1));
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::vgui::ISurface *>(self)->GetFontAscent((vgui::HFont)p0, (wchar_t)p1)));
@@ -720,7 +720,7 @@ static uint32_t g2h_vgui__ISurface_0_71(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__ISurface_0_72(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ISurface>(t, 0, "vgui::ISurface::IsFontAdditive", false);
     if (!self) return xb::bad_this(t, "vgui::ISurface::IsFontAdditive", 4, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         xb::ret_u32(t, (static_cast<::vgui::ISurface *>(self)->IsFontAdditive((vgui::HFont)p0)) ? 1u : 0u);
     XB_CATCH(t, "vgui::ISurface::IsFontAdditive")
@@ -729,7 +729,7 @@ static uint32_t g2h_vgui__ISurface_0_72(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__ISurface_0_73(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ISurface>(t, 0, "vgui::ISurface::GetCharABCwide", false);
     if (!self) return xb::bad_this(t, "vgui::ISurface::GetCharABCwide", 20, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     auto p1 = (int32_t)(xb::arg(t, 1));
     auto *p2 = xb::gptr<int>(xb::arg(t, 2));
     auto *p3 = xb::gptr<int>(xb::arg(t, 3));
@@ -742,7 +742,7 @@ static uint32_t g2h_vgui__ISurface_0_73(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__ISurface_0_74(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ISurface>(t, 0, "vgui::ISurface::GetCharacterWidth", false);
     if (!self) return xb::bad_this(t, "vgui::ISurface::GetCharacterWidth", 8, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     auto p1 = (int32_t)(xb::arg(t, 1));
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::vgui::ISurface *>(self)->GetCharacterWidth((vgui::HFont)p0, (int)p1)));
@@ -752,7 +752,7 @@ static uint32_t g2h_vgui__ISurface_0_74(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__ISurface_0_75(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ISurface>(t, 0, "vgui::ISurface::GetTextSize", false);
     if (!self) return xb::bad_this(t, "vgui::ISurface::GetTextSize", 16, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     xb::WStr p1(xb::arg(t, 1));
     auto *p2 = xb::gptr<int>(xb::arg(t, 2));
     auto *p3 = xb::gptr<int>(xb::arg(t, 3));
@@ -773,7 +773,7 @@ static uint32_t g2h_vgui__ISurface_0_77(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ISurface>(t, 0, "vgui::ISurface::SetNotifyIcon", false);
     if (!self) return xb::bad_this(t, "vgui::ISurface::SetNotifyIcon", 16, xb::RET_NONE);
     auto p0 = (vgui::VPANEL)xb::handle_to_host(xb::arg(t, 0), "vpanel");
-    auto p1 = (uint32_t)(xb::arg(t, 1));
+    auto p1 = xb::widen((uint32_t)(xb::arg(t, 1)));
     auto p2 = (vgui::VPANEL)xb::handle_to_host(xb::arg(t, 2), "vpanel");
     const char *p3 = xb::gptr<const char>(xb::arg(t, 3));
     XB_TRY
@@ -1212,7 +1212,7 @@ static uint32_t g2h_vgui__ISurface_0_120(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__ISurface_0_121(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ISurface>(t, 0, "vgui::ISurface::SetBitmapFontGlyphSet", false);
     if (!self) return xb::bad_this(t, "vgui::ISurface::SetBitmapFontGlyphSet", 20, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
     float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
     float p3; { uint32_t w = xb::arg(t, 3); memcpy(&p3, &w, 4); }
@@ -1280,7 +1280,7 @@ static uint32_t g2h_vgui__ISurface_0_127(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__ISurface_0_128(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ISurface>(t, 0, "vgui::ISurface::PrecacheFontCharacters", false);
     if (!self) return xb::bad_this(t, "vgui::ISurface::PrecacheFontCharacters", 8, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     xb::WStr p1(xb::arg(t, 1));
     XB_TRY
         static_cast<::vgui::ISurface *>(self)->PrecacheFontCharacters((vgui::HFont)p0, (const wchar_t *)(p1.get()));
@@ -1298,7 +1298,7 @@ static uint32_t g2h_vgui__ISurface_0_129(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__ISurface_0_130(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ISurface>(t, 0, "vgui::ISurface::GetFontName", false);
     if (!self) return xb::bad_this(t, "vgui::ISurface::GetFontName", 4, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         { const char *r_ = static_cast<::vgui::ISurface *>(self)->GetFontName((vgui::HFont)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "vgui::ISurface::GetFontName")
@@ -1307,7 +1307,7 @@ static uint32_t g2h_vgui__ISurface_0_130(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__ISurface_0_131(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ISurface>(t, 0, "vgui::ISurface::GetFontFamilyName", false);
     if (!self) return xb::bad_this(t, "vgui::ISurface::GetFontFamilyName", 4, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         { const char *r_ = static_cast<::vgui::ISurface *>(self)->GetFontFamilyName((vgui::HFont)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "vgui::ISurface::GetFontFamilyName")
@@ -1316,7 +1316,7 @@ static uint32_t g2h_vgui__ISurface_0_131(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__ISurface_0_132(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ISurface>(t, 0, "vgui::ISurface::GetKernedCharWidth", false);
     if (!self) return xb::bad_this(t, "vgui::ISurface::GetKernedCharWidth", 24, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     auto p1 = (wchar_t)(uint16_t)(xb::arg(t, 1));
     auto p2 = (wchar_t)(uint16_t)(xb::arg(t, 2));
     auto p3 = (wchar_t)(uint16_t)(xb::arg(t, 3));
@@ -2190,7 +2190,7 @@ static uint32_t g2h_vgui__IVGui_0_15(x86b_thread *t, void *) {
 static uint32_t g2h_vgui__IVGui_0_16(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::IVGui>(t, 0, "vgui::IVGui::HandleToPanel", false);
     if (!self) return xb::bad_this(t, "vgui::IVGui::HandleToPanel", 4, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         xb::ret_u32(t, xb::handle_to_guest((uint64_t)(static_cast<::vgui::IVGui *>(self)->HandleToPanel((vgui::HPanel)p0)), "vpanel"));
     XB_CATCH(t, "vgui::IVGui::HandleToPanel")

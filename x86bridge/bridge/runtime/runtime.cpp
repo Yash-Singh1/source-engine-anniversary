@@ -1616,7 +1616,7 @@ uint64_t handle_to_host(uint32_t guest, const char *domain) {
 }
 
 uint32_t narrow(uint64_t v, bool is_signed, const char *what) {
-    bool fits = is_signed ? (int64_t(v) >= INT32_MIN && int64_t(v) <= INT32_MAX) : v <= 0xFFFFFFFFull;
+    bool fits = is_signed ? (int64_t(v) >= INT32_MIN && int64_t(v) <= INT32_MAX) : (v <= 0xFFFFFFFFull || v == ~0ull);
     if (!fits) {
         static std::atomic<int> reported{0};
         if (reported.fetch_add(1) < 16) log("%s: value 0x%llx does not fit the guest's 32-bit type", what, (unsigned long long)v);

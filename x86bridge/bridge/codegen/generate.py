@@ -207,6 +207,13 @@ def scalar_cast_from_guest(g, expr):
     return f'({"int32_t" if signed else "uint32_t"})({expr})'
 
 
+def widen_from_guest(g, h, expr):
+    """A guest's 32-bit unsigned long (-1 as an invalid index or handle) is the host's 64-bit -1."""
+    if g['kind'] == 'int' and not g.get('signed') and not g.get('wchar') and g.get('size', 4) == 4 and (h.get('size') or 4) > 4:
+        return f'xb::widen({expr})'
+    return expr
+
+
 class ScalarConv(Conv):
     def g2h_param(self, ctx, i, var):
         g, h = self.g, self.h
@@ -218,7 +225,7 @@ class ScalarConv(Conv):
             return [f'double {var}; {{ uint64_t w = xb::arg(t, {i}) | (uint64_t(xb::arg(t, {i + 1})) << 32); memcpy(&{var}, &w, 8); }}'], f'({hs}){var}', 2
         if g.get('size') == 8:
             return [f'uint64_t {var} = xb::arg(t, {i}) | (uint64_t(xb::arg(t, {i + 1})) << 32);'], f'({hs}){var}', 2
-        return [f'auto {var} = {scalar_cast_from_guest(g, f"xb::arg(t, {i})")};'], f'({hs}){var}', 1
+        return [f'auto {var} = {widen_from_guest(g, h, scalar_cast_from_guest(g, f"xb::arg(t, {i})"))};'], f'({hs}){var}', 1
 
     def h2g_param(self, ctx, var):
         g, h = self.g, self.h
@@ -260,7 +267,7 @@ class ScalarConv(Conv):
             return [], 'X86B_RET_DOUBLE', f'({hs})r.d'
         if g.get('size') == 8:
             return [], 'X86B_RET_U64', f'({hs})r.u64'
-        return [], 'X86B_RET_U32', f'({hs})({scalar_cast_from_guest(g, "r.u32")})'
+        return [], 'X86B_RET_U32', f'({hs})({widen_from_guest(g, h, scalar_cast_from_guest(g, "r.u32"))})'
 
     @property
     def retkind(self):

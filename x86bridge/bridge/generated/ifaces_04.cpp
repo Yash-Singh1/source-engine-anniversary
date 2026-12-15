@@ -3048,7 +3048,7 @@ static uint32_t g2h_IMatRenderContext_0_139(x86b_thread *t, void *) {
 static uint32_t g2h_IMatRenderContext_0_140(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatRenderContext>(t, 0, "IMatRenderContext::BeginPIXEvent", false);
     if (!self) return xb::bad_this(t, "IMatRenderContext::BeginPIXEvent", 8, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
     XB_TRY
         static_cast<::IMatRenderContext *>(self)->BeginPIXEvent((unsigned long)p0, (const char *)p1);
@@ -3066,7 +3066,7 @@ static uint32_t g2h_IMatRenderContext_0_141(x86b_thread *t, void *) {
 static uint32_t g2h_IMatRenderContext_0_142(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatRenderContext>(t, 0, "IMatRenderContext::SetPIXMarker", false);
     if (!self) return xb::bad_this(t, "IMatRenderContext::SetPIXMarker", 8, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
     XB_TRY
         static_cast<::IMatRenderContext *>(self)->SetPIXMarker((unsigned long)p0, (const char *)p1);
@@ -3352,7 +3352,7 @@ static uint32_t g2h_IMatRenderContext_0_172(x86b_thread *t, void *) {
 static uint32_t g2h_IMatRenderContext_0_173(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatRenderContext>(t, 0, "IMatRenderContext::RemoveLookup", false);
     if (!self) return xb::bad_this(t, "IMatRenderContext::RemoveLookup", 4, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         xb::ret_u32(t, (static_cast<::IMatRenderContext *>(self)->RemoveLookup((ColorCorrectionHandle_t)p0)) ? 1u : 0u);
     XB_CATCH(t, "IMatRenderContext::RemoveLookup")
@@ -3361,7 +3361,7 @@ static uint32_t g2h_IMatRenderContext_0_173(x86b_thread *t, void *) {
 static uint32_t g2h_IMatRenderContext_0_174(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatRenderContext>(t, 0, "IMatRenderContext::LockLookup", false);
     if (!self) return xb::bad_this(t, "IMatRenderContext::LockLookup", 4, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         static_cast<::IMatRenderContext *>(self)->LockLookup((ColorCorrectionHandle_t)p0);
     XB_CATCH(t, "IMatRenderContext::LockLookup")
@@ -3370,7 +3370,7 @@ static uint32_t g2h_IMatRenderContext_0_174(x86b_thread *t, void *) {
 static uint32_t g2h_IMatRenderContext_0_175(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatRenderContext>(t, 0, "IMatRenderContext::LoadLookup", false);
     if (!self) return xb::bad_this(t, "IMatRenderContext::LoadLookup", 8, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
     XB_TRY
         static_cast<::IMatRenderContext *>(self)->LoadLookup((ColorCorrectionHandle_t)p0, (const char *)p1);
@@ -3380,7 +3380,7 @@ static uint32_t g2h_IMatRenderContext_0_175(x86b_thread *t, void *) {
 static uint32_t g2h_IMatRenderContext_0_176(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatRenderContext>(t, 0, "IMatRenderContext::UnlockLookup", false);
     if (!self) return xb::bad_this(t, "IMatRenderContext::UnlockLookup", 4, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         static_cast<::IMatRenderContext *>(self)->UnlockLookup((ColorCorrectionHandle_t)p0);
     XB_CATCH(t, "IMatRenderContext::UnlockLookup")
@@ -3389,7 +3389,7 @@ static uint32_t g2h_IMatRenderContext_0_176(x86b_thread *t, void *) {
 static uint32_t g2h_IMatRenderContext_0_177(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatRenderContext>(t, 0, "IMatRenderContext::SetLookupWeight", false);
     if (!self) return xb::bad_this(t, "IMatRenderContext::SetLookupWeight", 8, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
     XB_TRY
         static_cast<::IMatRenderContext *>(self)->SetLookupWeight((ColorCorrectionHandle_t)p0, (float)p1);
@@ -3407,7 +3407,7 @@ static uint32_t g2h_IMatRenderContext_0_178(x86b_thread *t, void *) {
 static uint32_t g2h_IMatRenderContext_0_179(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatRenderContext>(t, 0, "IMatRenderContext::SetResetable", false);
     if (!self) return xb::bad_this(t, "IMatRenderContext::SetResetable", 8, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
     XB_TRY
         static_cast<::IMatRenderContext *>(self)->SetResetable((ColorCorrectionHandle_t)p0, (bool)p1);
@@ -3935,7 +3935,7 @@ static uint32_t g2h_IMatSystemSurface_0_16(x86b_thread *t, void *) {
 static uint32_t g2h_IMatSystemSurface_0_17(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::DrawSetTextFont", false);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::DrawSetTextFont", 4, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         static_cast<::vgui::ISurface *>(self)->DrawSetTextFont((vgui::HFont)p0);
     XB_CATCH(t, "IMatSystemSurface::DrawSetTextFont")
@@ -4276,7 +4276,7 @@ static uint32_t g2h_IMatSystemSurface_0_50(x86b_thread *t, void *) {
 static uint32_t g2h_IMatSystemSurface_0_51(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::SetCursor", false);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::SetCursor", 4, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         static_cast<::vgui::ISurface *>(self)->SetCursor((vgui::HCursor)p0);
     XB_CATCH(t, "IMatSystemSurface::SetCursor")
@@ -4413,7 +4413,7 @@ static uint32_t g2h_IMatSystemSurface_0_66(x86b_thread *t, void *) {
 static uint32_t g2h_IMatSystemSurface_0_67(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::SetFontGlyphSet", false);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::SetFontGlyphSet", 36, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
     auto p2 = (int32_t)(xb::arg(t, 2));
     auto p3 = (int32_t)(xb::arg(t, 3));
@@ -4440,7 +4440,7 @@ static uint32_t g2h_IMatSystemSurface_0_68(x86b_thread *t, void *) {
 static uint32_t g2h_IMatSystemSurface_0_69(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::GetFontTall", false);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::GetFontTall", 4, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::vgui::ISurface *>(self)->GetFontTall((vgui::HFont)p0)));
     XB_CATCH(t, "IMatSystemSurface::GetFontTall")
@@ -4449,7 +4449,7 @@ static uint32_t g2h_IMatSystemSurface_0_69(x86b_thread *t, void *) {
 static uint32_t g2h_IMatSystemSurface_0_70(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::GetFontTallRequested", false);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::GetFontTallRequested", 4, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::vgui::ISurface *>(self)->GetFontTallRequested((vgui::HFont)p0)));
     XB_CATCH(t, "IMatSystemSurface::GetFontTallRequested")
@@ -4458,7 +4458,7 @@ static uint32_t g2h_IMatSystemSurface_0_70(x86b_thread *t, void *) {
 static uint32_t g2h_IMatSystemSurface_0_71(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::GetFontAscent", false);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::GetFontAscent", 8, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     auto p1 = (wchar_t)(uint16_t)(xb::arg(t, 1));
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::vgui::ISurface *>(self)->GetFontAscent((vgui::HFont)p0, (wchar_t)p1)));
@@ -4468,7 +4468,7 @@ static uint32_t g2h_IMatSystemSurface_0_71(x86b_thread *t, void *) {
 static uint32_t g2h_IMatSystemSurface_0_72(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::IsFontAdditive", false);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::IsFontAdditive", 4, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         xb::ret_u32(t, (static_cast<::vgui::ISurface *>(self)->IsFontAdditive((vgui::HFont)p0)) ? 1u : 0u);
     XB_CATCH(t, "IMatSystemSurface::IsFontAdditive")
@@ -4477,7 +4477,7 @@ static uint32_t g2h_IMatSystemSurface_0_72(x86b_thread *t, void *) {
 static uint32_t g2h_IMatSystemSurface_0_73(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::GetCharABCwide", false);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::GetCharABCwide", 20, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     auto p1 = (int32_t)(xb::arg(t, 1));
     auto *p2 = xb::gptr<int>(xb::arg(t, 2));
     auto *p3 = xb::gptr<int>(xb::arg(t, 3));
@@ -4490,7 +4490,7 @@ static uint32_t g2h_IMatSystemSurface_0_73(x86b_thread *t, void *) {
 static uint32_t g2h_IMatSystemSurface_0_74(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::GetCharacterWidth", false);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::GetCharacterWidth", 8, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     auto p1 = (int32_t)(xb::arg(t, 1));
     XB_TRY
         xb::ret_u32(t, (uint32_t)(static_cast<::vgui::ISurface *>(self)->GetCharacterWidth((vgui::HFont)p0, (int)p1)));
@@ -4500,7 +4500,7 @@ static uint32_t g2h_IMatSystemSurface_0_74(x86b_thread *t, void *) {
 static uint32_t g2h_IMatSystemSurface_0_75(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::GetTextSize", false);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::GetTextSize", 16, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     xb::WStr p1(xb::arg(t, 1));
     auto *p2 = xb::gptr<int>(xb::arg(t, 2));
     auto *p3 = xb::gptr<int>(xb::arg(t, 3));
@@ -4521,7 +4521,7 @@ static uint32_t g2h_IMatSystemSurface_0_77(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::SetNotifyIcon", false);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::SetNotifyIcon", 16, xb::RET_NONE);
     auto p0 = (vgui::VPANEL)xb::handle_to_host(xb::arg(t, 0), "vpanel");
-    auto p1 = (uint32_t)(xb::arg(t, 1));
+    auto p1 = xb::widen((uint32_t)(xb::arg(t, 1)));
     auto p2 = (vgui::VPANEL)xb::handle_to_host(xb::arg(t, 2), "vpanel");
     const char *p3 = xb::gptr<const char>(xb::arg(t, 3));
     XB_TRY
@@ -4960,7 +4960,7 @@ static uint32_t g2h_IMatSystemSurface_0_120(x86b_thread *t, void *) {
 static uint32_t g2h_IMatSystemSurface_0_121(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::SetBitmapFontGlyphSet", false);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::SetBitmapFontGlyphSet", 20, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
     float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
     float p3; { uint32_t w = xb::arg(t, 3); memcpy(&p3, &w, 4); }
@@ -5028,7 +5028,7 @@ static uint32_t g2h_IMatSystemSurface_0_127(x86b_thread *t, void *) {
 static uint32_t g2h_IMatSystemSurface_0_128(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::PrecacheFontCharacters", false);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::PrecacheFontCharacters", 8, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     xb::WStr p1(xb::arg(t, 1));
     XB_TRY
         static_cast<::vgui::ISurface *>(self)->PrecacheFontCharacters((vgui::HFont)p0, (const wchar_t *)(p1.get()));
@@ -5046,7 +5046,7 @@ static uint32_t g2h_IMatSystemSurface_0_129(x86b_thread *t, void *) {
 static uint32_t g2h_IMatSystemSurface_0_130(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::GetFontName", false);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::GetFontName", 4, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         { const char *r_ = static_cast<::vgui::ISurface *>(self)->GetFontName((vgui::HFont)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "IMatSystemSurface::GetFontName")
@@ -5055,7 +5055,7 @@ static uint32_t g2h_IMatSystemSurface_0_130(x86b_thread *t, void *) {
 static uint32_t g2h_IMatSystemSurface_0_131(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::GetFontFamilyName", false);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::GetFontFamilyName", 4, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     XB_TRY
         { const char *r_ = static_cast<::vgui::ISurface *>(self)->GetFontFamilyName((vgui::HFont)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
     XB_CATCH(t, "IMatSystemSurface::GetFontFamilyName")
@@ -5064,7 +5064,7 @@ static uint32_t g2h_IMatSystemSurface_0_131(x86b_thread *t, void *) {
 static uint32_t g2h_IMatSystemSurface_0_132(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::GetKernedCharWidth", false);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::GetKernedCharWidth", 24, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 0));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
     auto p1 = (wchar_t)(uint16_t)(xb::arg(t, 1));
     auto p2 = (wchar_t)(uint16_t)(xb::arg(t, 2));
     auto p3 = (wchar_t)(uint16_t)(xb::arg(t, 3));
@@ -5369,7 +5369,7 @@ static uint32_t g2h_IMatSystemSurface_0_161(x86b_thread *t, void *) {
 static uint32_t g2h_IMatSystemSurface_0_162(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::DrawColoredText", true);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::DrawColoredText", 0, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 1));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 1)));
     auto p1 = (int32_t)(xb::arg(t, 2));
     auto p2 = (int32_t)(xb::arg(t, 3));
     auto p3 = (int32_t)(xb::arg(t, 4));
@@ -5387,7 +5387,7 @@ static uint32_t g2h_IMatSystemSurface_0_162(x86b_thread *t, void *) {
 static uint32_t g2h_IMatSystemSurface_0_163(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::DrawColoredTextRect", true);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::DrawColoredTextRect", 0, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 1));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 1)));
     auto p1 = (int32_t)(xb::arg(t, 2));
     auto p2 = (int32_t)(xb::arg(t, 3));
     auto p3 = (int32_t)(xb::arg(t, 4));
@@ -5407,7 +5407,7 @@ static uint32_t g2h_IMatSystemSurface_0_163(x86b_thread *t, void *) {
 static uint32_t g2h_IMatSystemSurface_0_164(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::DrawTextHeight", true);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::DrawTextHeight", 0, xb::RET_NONE);
-    auto p0 = (uint32_t)(xb::arg(t, 1));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 1)));
     auto p1 = (int32_t)(xb::arg(t, 2));
     auto *p2 = xb::gptr<int>(xb::arg(t, 3));
     const char *p3 = xb::gptr<const char>(xb::arg(t, 4));
@@ -5421,7 +5421,7 @@ static uint32_t g2h_IMatSystemSurface_0_164(x86b_thread *t, void *) {
 static uint32_t g2h_IMatSystemSurface_0_165(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::DrawTextLen", true);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::DrawTextLen", 0, xb::RET_U32);
-    auto p0 = (uint32_t)(xb::arg(t, 1));
+    auto p0 = xb::widen((uint32_t)(xb::arg(t, 1)));
     const char *p1 = xb::gptr<const char>(xb::arg(t, 2));
     char fmtbuf_[4096];
     xb::format_guest(fmtbuf_, sizeof(fmtbuf_), p1, t, 3);

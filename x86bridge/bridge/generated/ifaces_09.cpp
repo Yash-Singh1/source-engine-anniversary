@@ -1049,7 +1049,7 @@ static uint32_t g2h_ISceneFileCache_0_6(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "ISceneFileCache::GetSceneData", 12, xb::RET_U32);
     const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
     auto *p1 = xb::gptr<byte>(xb::arg(t, 1));
-    auto p2 = (uint32_t)(xb::arg(t, 2));
+    auto p2 = xb::widen((uint32_t)(xb::arg(t, 2)));
     XB_TRY
         xb::ret_u32(t, (static_cast<::ISceneFileCache *>(self)->GetSceneData((const char *)p0, p1, (size_t)p2)) ? 1u : 0u);
     XB_CATCH(t, "ISceneFileCache::GetSceneData")
