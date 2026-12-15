@@ -142,8 +142,8 @@ DLLs are written to the prefix's `x86bridge/` folder before any mod DLL loads.
   `CUtlVector`, `CUtlBuffer`, ...: the converters read the mod's layout and grow its
   containers from its own heap (`bridge/runtime/utl_i386.h`, `GuestHeap_*`). Each view has
   `static_assert`s on its i386 size and field offsets; a field change must keep them.
-- **A mod's own shader library runs like its game DLLs** when no native build stands in for
-  it: the material system loads `game_shader_dx*.dll` through `Sys_LoadModule` and drives its
+- **A mod's own shader library runs like its game DLLs** for the shaders no native build
+  stands in for (all of them, or those a mod added to Mapbase): the material system loads `game_shader_dx*.dll` through `Sys_LoadModule` and drives its
   `IShaderDLLInternal` and `IShader` objects with the native shader API. A shader's parameter
   array crosses as guest proxies of the material's variables, whose values are copied into
   the proxies (shaders read them inline) when handed over and after a call that may change
