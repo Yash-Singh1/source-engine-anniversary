@@ -9,7 +9,9 @@
 //
 // The guest finds steam_api.dll where Windows does for a mod's DLLs: the mod's bin (Source
 // loads them with LOAD_WITH_ALTERED_SEARCH_PATH), the game's root (hl2.exe's directory), then
-// the root's bin (the launcher's PATH). A game without one gets a generated steam_api.dll that
+// the root's bin (the launcher's PATH). As engine.dll does on Windows, the loader starts Steam in
+// that steam_api.dll before any game DLL loads: SDK servers fill their CSteamAPIContext without
+// calling SteamAPI_Init themselves. A game without one gets a generated steam_api.dll that
 // behaves as steam_api does on Windows without Steam: SteamAPI_Init fails and every
 // interface is NULL.
 #include "internal.h"
@@ -159,11 +161,15 @@ bool loadSteamApi(const std::string &binDirectory, const std::string &processIma
         const auto dll = place / "steam_api.dll";
         if (!fs::is_regular_file(dll, ec)) continue;
         if (!setUpClient(processImage)) return false;
-        if (!x86bp_load(dll.c_str())) {
+        const auto module = x86bp_load(dll.c_str());
+        if (!module) {
             log("cannot load " + dll.string() + ": " + x86bp_error());
             return false;
         }
-        log("guest Steam: " + dll.string() + " through lsteamclient");
+        auto init = x86bp_proc(module, "SteamAPI_InitSafe", 0);
+        if (!init) init = x86bp_proc(module, "SteamAPI_Init", 0);
+        const bool started = init && (call(init, X86B_CDECL, X86B_RET_U32, {}).u32 & 0xff);
+        log("guest Steam: " + dll.string() + " through lsteamclient" + (started ? "" : "; SteamAPI_Init failed"));
         return true;
     }
     return false;

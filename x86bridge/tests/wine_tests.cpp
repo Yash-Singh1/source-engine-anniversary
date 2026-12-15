@@ -205,6 +205,8 @@ void testSteam() {
     const auto steamApi = x86bp_module("steam_api.dll");
     const auto chain = steamApi ? x86bp_proc(steamApi, "steam_chain", 0) : 0;
     require(chain != 0, "the game's own steam_api.dll, not the generated one");
+    require(call(x86bp_proc(steamApi, "steam_started", 0), {}).u32 == 1,
+            "the loader runs the game's SteamAPI_Init once, before any game DLL, as engine.dll does");
     struct Results {
         int32_t step, pipe, user, loggedOn;
         uint64_t steamId;

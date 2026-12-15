@@ -127,5 +127,8 @@ __declspec(dllexport) int32_t __cdecl steam_chain(struct results *out)
     return 1;
 }
 
-/* What a mod imports from steam_api.dll; the test reaches the chain through steam_chain. */
-__declspec(dllexport) int8_t __cdecl SteamAPI_Init(void) { return 0; }
+/* What a mod imports from steam_api.dll; the test reaches the chain through steam_chain.
+ * The loader starts Steam here before any game DLL, as engine.dll does: steam_started counts it. */
+static int32_t started;
+__declspec(dllexport) int8_t __cdecl SteamAPI_Init(void) { started++; return 1; }
+__declspec(dllexport) int32_t __cdecl steam_started(void) { return started; }
