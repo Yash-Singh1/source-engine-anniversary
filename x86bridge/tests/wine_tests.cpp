@@ -71,6 +71,9 @@ void testSystem(const std::string &directory) {
 
     require(call(x86bp_proc(dll, "threads", 0), {10}).u32 == 2 * (10 + 11 + 12 + 13),
             "CreateThread, WaitForMultipleObjects and thread exit codes");
+    const int32_t terminated = int32_t(call(x86bp_proc(dll, "terminate_threads", 0), {}).u32);
+    require(terminated == 1, ("TerminateThread stops a thread running its own code, one blocked in a wait and "
+                              "sleeping ones: step " + std::to_string(terminated)).c_str());
     require(int32_t(call(x86bp_proc(dll, "udp_loopback", 0), {}).u32) == 1, "WSAStartup and a UDP socket");
     require(int32_t(call(x86bp_proc(dll, "tcp_loopback", 0), {}).u32) == 1, "getaddrinfo and a TCP connection");
 
@@ -100,7 +103,7 @@ void testSystem(const std::string &directory) {
     require(x86bp_free(dll), "unload system.dll");
     // user32's start-up runs win32u's (GDI and fonts) through the WoW64 thunks.
     require(x86bp_load("user32.dll") != 0, "load user32.dll");
-    puts("GetTickCount, files, guest threads, Winsock, user32, MessageBox, CWorkerThread, CThreadMutex, GDI fonts and winmm passed");
+    puts("GetTickCount, files, guest threads, TerminateThread, Winsock, user32, MessageBox, CWorkerThread, CThreadMutex, GDI fonts and winmm passed");
 }
 
 void testFixture(const std::string &directory) {

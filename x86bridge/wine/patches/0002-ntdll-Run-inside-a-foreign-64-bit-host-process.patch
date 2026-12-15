@@ -6,29 +6,31 @@ Subject: [PATCH 2/5] ntdll: Run inside a foreign 64-bit host process.
 An embedded process (include/wine/embed.h) belongs to a host that runs the
 32-bit guest with its own CPU emulator in a 4 GiB window of its address space.
 Wine runs no wineboot there and handles only the server's signals for its own
-threads, passing them on otherwise: SIGQUIT is ignored, so a thread the server
-ends stops at its next request, and SIGUSR1 takes system APCs and suspends. Host
-threads attach through a helper thread, callbacks and APCs call the guest
-directly, and 32-bit images and allocations go into the window. The process
-runs on the service window station (no explorer, the null user driver) under
-the image name the host gives. On macOS the server it starts inherits none of
-the host's files: it outlives the host and would hold its lock files.
+threads, passing them on otherwise: SIGQUIT ends a thread Wine started, where
+the host stops its 32-bit code and in a sleep, while a host thread ends at its
+next request, and SIGUSR1 takes system APCs and suspends. Host threads attach
+through a helper thread, callbacks and APCs call the guest directly, and 32-bit
+images and allocations go into the window. The process runs on the service
+window station (no explorer, the null user driver) under the image name the
+host gives. On macOS the server it starts inherits none of the host's files: it
+outlives the host and would hold its lock files.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
  dlls/ntdll/locale.c            |  16 ++-
  dlls/ntdll/unix/env.c          |  28 ++++-
- dlls/ntdll/unix/loader.c       |  72 ++++++++++++-
- dlls/ntdll/unix/server.c       |  64 +++++++++--
- dlls/ntdll/unix/signal_arm64.c | 190 ++++++++++++++++++++++++++++++---
+ dlls/ntdll/unix/loader.c       |  72 +++++++++++-
+ dlls/ntdll/unix/server.c       |  65 ++++++++++-
+ dlls/ntdll/unix/signal_arm64.c | 201 ++++++++++++++++++++++++++++++---
  dlls/ntdll/unix/socket.c       |   3 +-
- dlls/ntdll/unix/thread.c       | 128 ++++++++++++++++++++++
- dlls/ntdll/unix/unix_private.h |   4 +
+ dlls/ntdll/unix/sync.c         |  29 ++++-
+ dlls/ntdll/unix/thread.c       | 128 +++++++++++++++++++++
+ dlls/ntdll/unix/unix_private.h |   7 ++
  dlls/ntdll/unix/virtual.c      |  82 +++++++++++---
  include/Makefile.in            |   1 +
- include/wine/embed.h           |  77 +++++++++++++
+ include/wine/embed.h           |  82 ++++++++++++++
  include/wine/unixlib.h         |   7 ++
- 12 files changed, 625 insertions(+), 47 deletions(-)
+ 13 files changed, 672 insertions(+), 49 deletions(-)
  create mode 100644 include/wine/embed.h
 
 diff --git a/dlls/ntdll/locale.c b/dlls/ntdll/locale.c
@@ -251,7 +253,7 @@ index b981480e..638fed04 100644
 +    return start_attach_helper();
 +}
 diff --git a/dlls/ntdll/unix/server.c b/dlls/ntdll/unix/server.c
-index 17848a11..43d83217 100644
+index 17848a11..d4456d4d 100644
 --- a/dlls/ntdll/unix/server.c
 +++ b/dlls/ntdll/unix/server.c
 @@ -1646,10 +1646,13 @@ static int init_thread_pipe( struct thread_data *data )
@@ -294,7 +296,7 @@ index 17848a11..43d83217 100644
      signal_start_thread( main_image_info.TransferAddress, peb, data->teb );
  }
  
-@@ -1885,7 +1894,20 @@ void server_init_thread( struct thread_data *data )
+@@ -1885,7 +1894,21 @@ void server_init_thread( struct thread_data *data )
      }
      SERVER_END_REQ;
  
@@ -308,6 +310,7 @@ index 17848a11..43d83217 100644
 +            CONTEXT context = { CONTEXT_ALL | CONTEXT_EXCEPTION_REPORTING | CONTEXT_EXCEPTION_ACTIVE };
 +            wait_suspend( &context );
 +        }
++        data->embed_started = TRUE;
 +        pthread_sigmask( SIG_UNBLOCK, &server_block_set, NULL );
 +        embed_ops->thread_start();
 +        abort_thread( 0 );
@@ -316,7 +319,7 @@ index 17848a11..43d83217 100644
      {
          init_teb_data( data );
          signal_start_thread( data->start, data->param, data->teb );
-@@ -1898,6 +1920,36 @@ void server_init_thread( struct thread_data *data )
+@@ -1898,6 +1921,36 @@ void server_init_thread( struct thread_data *data )
      }
  }
  
@@ -354,7 +357,7 @@ index 17848a11..43d83217 100644
                                           MEMORY_RESERVE_OBJECT_TYPE type )
  {
 diff --git a/dlls/ntdll/unix/signal_arm64.c b/dlls/ntdll/unix/signal_arm64.c
-index ae8b13f4..2dbedab5 100644
+index ae8b13f4..eec48303 100644
 --- a/dlls/ntdll/unix/signal_arm64.c
 +++ b/dlls/ntdll/unix/signal_arm64.c
 @@ -27,6 +27,7 @@
@@ -493,7 +496,7 @@ index ae8b13f4..2dbedab5 100644
      if (!frame->prev_frame) return STATUS_NO_CALLBACK_ACTIVE;
      user_mode_callback_return( ret_ptr, ret_len, status, data->teb );
  }
-@@ -1497,6 +1568,66 @@ static void quit_handler( int signal, siginfo_t *siginfo, void *_sigcontext )
+@@ -1497,6 +1568,77 @@ static void quit_handler( int signal, siginfo_t *siginfo, void *_sigcontext )
  }
  
  
@@ -526,13 +529,24 @@ index ae8b13f4..2dbedab5 100644
 + *		embed_quit_handler
 + *
 + * Handler for SIGQUIT in an embedded process. The server sends it to a thread it ended
-+ * while the thread was running: such a thread ends at its next server request, which
-+ * fails. Other threads get the host's handling.
++ * while the thread was running. A thread the host runs with thread_start ends as in
++ * another process: the host stops its 32-bit code (thread_quit), and a sleep ends
++ * (NtDelayExecution). A host thread ends at its next server request, which fails. Threads
++ * that are not Wine's get the host's handling.
 + */
 +static void embed_quit_handler( int signal, siginfo_t *siginfo, void *sigcontext )
 +{
-+    if (get_thread_data()) return;
-+    embed_chain_signal( &embed_old_quit, signal, siginfo, sigcontext );
++    struct thread_data *data = get_thread_data();
++
++    if (!data)
++    {
++        embed_chain_signal( &embed_old_quit, signal, siginfo, sigcontext );
++        return;
++    }
++    if (!data->embed_started) return;
++    data->embed_quit = TRUE;
++    if (data->embed_sleep) data->embed_sleep->tv_sec = data->embed_sleep->tv_nsec = 0;
++    embed_ops->thread_quit( sigcontext );
 +}
 +
 +
@@ -560,7 +574,7 @@ index ae8b13f4..2dbedab5 100644
  /***********************************************************************
   *           save_syscall_entry_frame
   *
-@@ -1692,6 +1823,16 @@ void signal_init_process( TEB *teb )
+@@ -1692,6 +1834,16 @@ void signal_init_process( TEB *teb )
  
      alloc_syscall_frame( sizeof(struct syscall_frame) );
      signal_alloc_thread( teb );
@@ -577,7 +591,7 @@ index ae8b13f4..2dbedab5 100644
  
      sig_act.sa_mask = server_block_set;
      sig_act.sa_flags = SA_SIGINFO | SA_RESTART | SA_ONSTACK;
-@@ -1735,26 +1876,22 @@ void syscall_dispatcher_return_slowpath(void)
+@@ -1735,26 +1887,22 @@ void syscall_dispatcher_return_slowpath(void)
  }
  
  /***********************************************************************
@@ -611,7 +625,7 @@ index ae8b13f4..2dbedab5 100644
          i386_context->Eax = (ULONG_PTR)entry;
          i386_context->Ebx = (arg == peb ? (ULONG_PTR)wow_peb : (ULONG_PTR)arg);
          i386_context->Esp = get_wow_teb( teb )->Tib.StackBase - 16;
-@@ -1779,6 +1916,25 @@ void init_syscall_frame( LPTHREAD_START_ROUTINE entry, void *arg, TEB *teb )
+@@ -1779,6 +1927,25 @@ void init_syscall_frame( LPTHREAD_START_ROUTINE entry, void *arg, TEB *teb )
          arm_context->Pc = pLdrSystemDllInitBlock->pRtlUserThreadStart;
          if (arm_context->Pc & 1) arm_context->Cpsr |= 0x20; /* thumb mode */
      }
@@ -651,6 +665,67 @@ index b8e11666..1ca8d554 100644
  
  union unix_sockaddr
  {
+diff --git a/dlls/ntdll/unix/sync.c b/dlls/ntdll/unix/sync.c
+index 269990c9..889e5940 100644
+--- a/dlls/ntdll/unix/sync.c
++++ b/dlls/ntdll/unix/sync.c
+@@ -2419,6 +2419,23 @@ NTSTATUS WINAPI NtYieldExecution(void)
+ }
+ 
+ 
++/* nanosleep for NtDelayExecution. The sleep makes no server request, so in an embedded
++ * process a thread the host runs with thread_start ends here when the server ends it:
++ * embed_quit_handler cuts the time left to zero. */
++static int delay_sleep( struct timespec *ts, struct timespec *rem )
++{
++    struct thread_data *data = get_thread_data();
++    int ret = 0;
++
++    if (!data->embed_started) return nanosleep( ts, rem );
++    data->embed_sleep = ts;
++    if (!data->embed_quit) ret = nanosleep( ts, rem );
++    data->embed_sleep = NULL;
++    if (data->embed_quit) abort_thread( 0 );
++    return ret;
++}
++
++
+ /******************************************************************
+  *		NtDelayExecution (NTDLL.@)
+  */
+@@ -2438,6 +2455,14 @@ NTSTATUS WINAPI NtDelayExecution( BOOLEAN alertable, const LARGE_INTEGER *timeou
+ 
+     if (!timeout || timeout->QuadPart == TIMEOUT_INFINITE)  /* sleep forever */
+     {
++        if (embed_ops)
++        {
++            for (;;)
++            {
++                struct timespec ts = { 86400, 0 };
++                delay_sleep( &ts, NULL );
++            }
++        }
+         for (;;) select( 0, NULL, NULL, NULL, NULL );
+     }
+     else if (!timeout->QuadPart)
+@@ -2451,7 +2476,7 @@ NTSTATUS WINAPI NtDelayExecution( BOOLEAN alertable, const LARGE_INTEGER *timeou
+ 
+         ts.tv_sec  = diff / TICKSPERSEC;
+         ts.tv_nsec = (diff % TICKSPERSEC) * 100;
+-        while (nanosleep( &ts, &rem ) == -1 && errno == EINTR)
++        while (delay_sleep( &ts, &rem ) == -1 && errno == EINTR)
+             ts = rem;
+     }
+     else
+@@ -2467,7 +2492,7 @@ NTSTATUS WINAPI NtDelayExecution( BOOLEAN alertable, const LARGE_INTEGER *timeou
+             if (diff <= 0) break;
+             ts.tv_sec  = diff / TICKSPERSEC;
+             ts.tv_nsec = (diff % TICKSPERSEC) * 100;
+-            if (nanosleep( &ts, NULL ) != -1 || errno != EINTR) break;
++            if (delay_sleep( &ts, NULL ) != -1 || errno != EINTR) break;
+         }
+     }
+     return STATUS_SUCCESS;
 diff --git a/dlls/ntdll/unix/thread.c b/dlls/ntdll/unix/thread.c
 index 23e2263e..9fe7a06c 100644
 --- a/dlls/ntdll/unix/thread.c
@@ -791,10 +866,20 @@ index 23e2263e..9fe7a06c 100644
   *              PsCreateSystemThread   (ntdll.so)
   */
 diff --git a/dlls/ntdll/unix/unix_private.h b/dlls/ntdll/unix/unix_private.h
-index 81b54718..79373530 100644
+index 81b54718..82637c85 100644
 --- a/dlls/ntdll/unix/unix_private.h
 +++ b/dlls/ntdll/unix/unix_private.h
-@@ -199,6 +199,7 @@ extern void *pLdrInitializeThunk;
+@@ -126,6 +126,9 @@ struct thread_data
+     void        *start;             /* thread entry point */
+     void        *param;             /* thread entry point parameter */
+     struct list  entry;             /* entry in TEB list */
++    BOOL         embed_started;     /* embedded process: a thread the host runs with thread_start */
++    volatile BOOL embed_quit;       /* embedded process: the server ended the thread (SIGQUIT) */
++    struct timespec *volatile embed_sleep;  /* embedded process: time left of a sleep (NtDelayExecution) */
+     char         debug_info[0x800]; /* debug_info structure */
+     char         signal_stack[];    /* signal stack */
+     /* char kernel_stack[] */
+@@ -199,6 +202,7 @@ extern void *pLdrInitializeThunk;
  extern void *pRtlUserThreadStart;
  extern void *p__wine_ctrl_routine;
  extern SYSTEM_DLL_INIT_BLOCK *pLdrSystemDllInitBlock;
@@ -802,7 +887,7 @@ index 81b54718..79373530 100644
  
  struct _FILE_FS_DEVICE_INFORMATION;
  
-@@ -269,6 +270,8 @@ extern void process_exit_wrapper( int status ) DECLSPEC_NORETURN;
+@@ -269,6 +273,8 @@ extern void process_exit_wrapper( int status ) DECLSPEC_NORETURN;
  extern void server_init_process( struct thread_data *data );
  extern void server_init_process_done(void);
  extern void server_init_thread( struct thread_data *data );
@@ -811,7 +896,7 @@ index 81b54718..79373530 100644
  extern int server_pipe( int fd[2] );
  
  extern void fpux_to_fpu( I386_FLOATING_SAVE_AREA *fpu, const XSAVE_FORMAT *fpux );
-@@ -356,6 +359,7 @@ extern void signal_free_thread( TEB *teb );
+@@ -356,6 +362,7 @@ extern void signal_free_thread( TEB *teb );
  extern void signal_disable_syscall_dispatch(void);
  extern void signal_init_process( TEB *teb );
  extern void DECLSPEC_NORETURN signal_start_thread( PRTL_THREAD_START_ROUTINE entry, void *arg, TEB *teb );
@@ -1095,10 +1180,10 @@ index 0f4d2670..8e1de982 100644
  	wine/fil_data.idl \
 diff --git a/include/wine/embed.h b/include/wine/embed.h
 new file mode 100644
-index 00000000..d55e9c7a
+index 00000000..ff90f11b
 --- /dev/null
 +++ b/include/wine/embed.h
-@@ -0,0 +1,77 @@
+@@ -0,0 +1,82 @@
 +/*
 + * Running Wine's 32-bit user space inside a foreign 64-bit host process
 + *
@@ -1132,6 +1217,11 @@ index 00000000..d55e9c7a
 +    /* Run a thread created by NtCreateThreadEx. The thread's WoW64 CPU area holds its
 +     * initial 32-bit context. Returns only through NtTerminateThread. */
 +    void (*thread_start)(void);
++    /* The server ended a thread thread_start runs while it was running: called in its SIGQUIT
++     * handler, with the signal context. The host stops the thread's 32-bit code and ends it
++     * with NtTerminateThread where none of its own code runs below (it may first finish a
++     * system call or a call into the host). */
++    void (*thread_quit)( void *sigcontext );
 +    /* The Unix path the process reports as its main image (its image path name, the main
 +     * module's file name and the first word of its command line), or NULL for the image
 +     * it starts from. The file need not exist. */
@@ -1161,9 +1251,9 @@ index 00000000..d55e9c7a
 +
 +/* Release the calling thread's Wine state without ending the host thread.
 + * Wine handles two signals for its threads and passes them on for others: SIGQUIT, which
-+ * the server sends a thread it ends (NtTerminateThread, NtTerminateProcess), is ignored, so
-+ * the thread ends at its next server request, as threads blocked in a wait do at once;
-+ * SIGUSR1 takes the server's system APCs and suspends. */
++ * the server sends a thread it ends (NtTerminateThread, NtTerminateProcess), ends a thread
++ * thread_start runs (thread_quit), and a host thread at its next server request, as threads
++ * blocked in a wait end at once; SIGUSR1 takes the server's system APCs and suspends. */
 +NTSYSAPI void __wine_embed_detach_thread(void);
 +
 +/* Let Wine handle a fault on a guest address: guard pages, write watches, 16K page

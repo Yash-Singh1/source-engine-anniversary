@@ -173,7 +173,7 @@ target_link_libraries(x86bwine PRIVATE
   "${X86B_WINE_BUILD}/dlls/ntdll/ntdll.so" "${X86B_WINE_BUILD}/dlls/win32u/win32u.so")
 # The core's functions resolve against the process that loads the library.
 set(core_imports x86b_base x86b_call x86b_current_thread x86b_get_reg x86b_set_reg x86b_invalidate_code
-  x86b_save_state x86b_load_state x86b_make_host_stub x86b_set_fs_base x86b_set_system x86b_simulate x86b_stop)
+  x86b_save_state x86b_load_state x86b_make_host_stub x86b_set_fs_base x86b_set_system x86b_simulate x86b_stop x86b_interrupt)
 list(TRANSFORM core_imports PREPEND "LINKER:-U,_")
 target_link_options(x86bwine PRIVATE -Wl,-dead_strip ${core_imports}
   "LINKER:-exported_symbol,_Wow64*" "LINKER:-exported_symbol,_x86bwine_*" "LINKER:-exported_symbol,_sdwhwin32"

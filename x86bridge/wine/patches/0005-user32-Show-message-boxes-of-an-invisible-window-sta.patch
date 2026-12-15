@@ -140,10 +140,10 @@ index eb57d35f..7a783d04 100644
  
  
 diff --git a/include/wine/embed.h b/include/wine/embed.h
-index d55e9c7a..10b8e6ef 100644
+index ff90f11b..af0abdf2 100644
 --- a/include/wine/embed.h
 +++ b/include/wine/embed.h
-@@ -35,6 +35,10 @@ struct wine_embed_ops
+@@ -40,6 +40,10 @@ struct wine_embed_ops
       * module's file name and the first word of its command line), or NULL for the image
       * it starts from. The file need not exist. */
      const char *image_name;

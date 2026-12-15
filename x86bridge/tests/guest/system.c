@@ -51,6 +51,64 @@ __declspec(dllexport) int threads(int value)
     return sum;
 }
 
+/* TerminateThread on threads running their own code, blocked in a wait, and sleeping
+ * (non-alertable Sleep, which waits without the server): each has stopped when
+ * TerminateThread returns (the bridge waits a second for one that has not), and its handle
+ * is signaled with the exit code. Returns 1, or a negative step. */
+static volatile LONG terminate_spins;
+
+static DWORD WINAPI terminate_spinning(void *arg)
+{
+    for (;;) terminate_spins++;
+    return 0;
+}
+
+static DWORD WINAPI terminate_waiting(void *event)
+{
+    WaitForSingleObject(event, INFINITE);
+    return 0;
+}
+
+static DWORD WINAPI terminate_sleeping(void *time)
+{
+    Sleep((DWORD)(ULONG_PTR)time);
+    return 0;
+}
+
+static int terminate_one(LPTHREAD_START_ROUTINE start, void *arg, DWORD code, int step)
+{
+    HANDLE thread = CreateThread(NULL, 0, start, arg, 0, NULL);
+    DWORD exit_code = 0, time;
+
+    if (!thread) return step;
+    if (start == terminate_spinning) while (!terminate_spins) Sleep(1);
+    else Sleep(50);
+    time = GetTickCount();
+    if (!TerminateThread(thread, code)) return step - 1;
+    if (GetTickCount() - time > 500) return step - 2;
+    if (WaitForSingleObject(thread, 5000) != WAIT_OBJECT_0) return step - 3;
+    if (!GetExitCodeThread(thread, &exit_code) || exit_code != code) return step - 4;
+    CloseHandle(thread);
+    return 1;
+}
+
+__declspec(dllexport) int terminate_threads(void)
+{
+    HANDLE event = CreateEventA(NULL, TRUE, FALSE, NULL);
+    LONG spins;
+    int result;
+
+    if ((result = terminate_one(terminate_spinning, NULL, 0x5eed, -10)) != 1) return result;
+    spins = terminate_spins;
+    Sleep(50);
+    if (terminate_spins != spins) return -20;
+    if ((result = terminate_one(terminate_waiting, event, 0xe7e47, -30)) != 1) return result;
+    if ((result = terminate_one(terminate_sleeping, (void *)INFINITE, 0x51ee9, -40)) != 1) return result;
+    if ((result = terminate_one(terminate_sleeping, (void *)600000, 0x10e9, -50)) != 1) return result;
+    CloseHandle(event);
+    return 1;
+}
+
 /* A UDP datagram to itself on the loopback interface: 1, or a negative step. */
 __declspec(dllexport) int udp_loopback(void)
 {

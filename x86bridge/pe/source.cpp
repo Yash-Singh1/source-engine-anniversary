@@ -605,8 +605,9 @@ uint32_t threadStart(x86b_thread *t, const Api &) {
     const auto vtable = at<x86b_gptr>(address, 0);
     const auto run = at<x86b_gptr>(vtable, 12);
     const auto exit = at<x86b_gptr>(vtable, 16);
-    const auto count = call(run, X86B_THISCALL, X86B_RET_U32, {}, address).u32;
-    if (exit) call(exit, X86B_THISCALL, X86B_RET_NONE, {}, address);
+    // tier0's ThreadProc: TerminateThread can end the thread in Run and OnExit.
+    const auto count = call(run, X86B_THISCALL, X86B_RET_U32, {}, address, true).u32;
+    if (exit) call(exit, X86B_THISCALL, X86B_RET_NONE, {}, address, true);
     return count;
 }
 constexpr Method workerProc{"CThread::ThreadProc", 1, threadStart, 0, X86B_RET_U32, X86B_STDCALL};
@@ -683,14 +684,8 @@ uint32_t threadClass(x86b_thread *t, const Api &api) {
         update([&](ThreadState &s) { s.handle = handle; });
         return handle != 0;
     } else if (name.starts_with("?Terminate")) {
-        // Windows stops a terminated thread wherever it is. Wine ends it at its next system
-        // call, so a thread running only its own code would run on past the unload of its
-        // module. Suspending it first takes it into Wine (the server suspends no thread it
-        // has ended), where the termination ends it.
         if (!alive()) return 0;
-        kernel32("SuspendThread", {state.handle});
         if (!kernel32("TerminateThread", {state.handle, arg(t, 0)})) return 0;
-        kernel32("WaitForSingleObject", {state.handle, 5000});
         kernel32("CloseHandle", {state.handle});
         update([&](ThreadState &s) { s.handle = 0; });
         return 1;
@@ -896,7 +891,7 @@ uint32_t platformApi(x86b_thread *t, const Api &api) {
             const auto fn = at<x86b_gptr>(data, 0);
             const auto parameter = at<uint32_t>(data, 4);
             heapFree(data);
-            return call(fn, X86B_CDECL, X86B_RET_U32, {parameter}).u32;
+            return call(fn, X86B_CDECL, X86B_RET_U32, {parameter}, 0, true).u32;
         }, 0, X86B_RET_U32, X86B_STDCALL};
         const auto context = heapAlloc(8);
         if (!context) return 0;

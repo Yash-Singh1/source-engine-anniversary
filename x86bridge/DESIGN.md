@@ -54,8 +54,12 @@ station (`__wineservice_winstation`, as Wine's services do): no explorer, the nu
 driver, no Cocoa. GDI fonts come from FreeType 2.11 (`../thirdparty/freetype`, built beside
 `win32u.so`, which dlopens it), sound from `winecoreaudio.drv`. `GetModuleFileName(NULL)` is
 the game's `hl2.exe`. Wine handles only the server's signals, for its own threads: SIGUSR1
-(system APCs such as async socket I/O, suspends) and SIGQUIT (ignored: a thread the server
-ends stops at its next server request or system call). The wineserver it starts inherits
+(system APCs such as async socket I/O, suspends) and SIGQUIT, which the server sends a thread
+it ends. A thread the guest created stops at once (`x86b_interrupt`): in the JIT as FEX stops
+a thread, after the regions FEX defers signals in, in a sleep, or when the host call it is in
+returns (host code that holds nothing calls the guest with `x86b_call_interruptible`), and
+`TerminateThread` returns once it has stopped. A host thread ends at its next server request.
+The wineserver it starts inherits
 none of the engine's files. At exit (`x86bp_shutdown`, from the host's `atexit`, without the
 adapters' transition hook, whose state is destroyed by then) the guest threads end first,
 through the server like `TerminateThread`, then `LdrShutdownProcess` detaches the DLLs.

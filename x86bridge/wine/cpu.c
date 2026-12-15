@@ -51,7 +51,7 @@ extern void x86bwine_process_init(void);
 
 static x86b_gptr syscall_gate, unix_call_gate, ready_gate, shutdown_thread;
 
-/* threads NtCreateThreadEx started, which run in the guest until they end */
+/* threads NtCreateThreadEx started, which run in the guest until they end (thread_start) */
 static __thread BOOL guest_thread;
 struct guest_thread
 {
@@ -62,9 +62,8 @@ struct guest_thread
 static struct guest_thread *guest_threads;
 static pthread_mutex_t guest_threads_mutex = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t guest_threads_cond = PTHREAD_COND_INITIALIZER;
-/* the guest's DLLs got their process detach (ExitProcess, or x86bwine_shutdown), from this thread */
+/* the guest's DLLs got their process detach (ExitProcess, or x86bwine_shutdown) */
 static BOOL process_detached;
-static x86b_thread *detaching_thread;
 /* host threads that joined Wine on their first guest call */
 static __thread BOOL attached_thread;
 
@@ -183,10 +182,6 @@ static uint32_t syscall_gate_fn( x86b_thread *thread, void *user )
     NTSTATUS status;
 
     flush_context( thread, *(ULONG *)host( esp ), esp + 4 );
-    /* A guest thread stop_guest_threads ended, at a call that need not reach the server
-     * (a non-alertable Sleep): this request fails and ends the thread. */
-    if (__builtin_expect( process_detached, 0 ) && guest_thread && thread != detaching_thread)
-        NtTerminateThread( NtCurrentThread(), 0 );
     status = Wow64SystemServiceEx( num, host( esp + 8 ));
     load_context( thread );
     x86b_set_reg( thread, X86B_EAX, status );
@@ -492,9 +487,17 @@ static void system_thread( x86b_thread *thread, int attach )
     if (!guest_thread) Wow64LdrpInitialize( NULL );
 }
 
+/* A thread NtCreateThreadEx started that the server ended, stopped where nothing of the
+ * host's runs on it (thread_quit): its request to end itself fails and ends it, as Wine
+ * ends a thread whose server connection is gone. */
+static void system_interrupt( x86b_thread *thread )
+{
+    NtTerminateThread( NtCurrentThread(), 0 );
+}
+
 static const x86b_system wine_system =
 {
-    system_query, system_map, system_protect, system_unmap, system_fault, system_thread
+    system_query, system_map, system_protect, system_unmap, system_fault, system_thread, system_interrupt
 };
 
 /* Threads the guest creates */
@@ -510,6 +513,12 @@ static void thread_start(void)
     guest_threads = entry;
     pthread_mutex_unlock( &guest_threads_mutex );
     Wow64LdrpInitialize( NULL );
+}
+
+/* The server ended a thread thread_start runs while it was running: its SIGQUIT handler. */
+static void thread_quit( void *sigcontext )
+{
+    x86b_interrupt( sigcontext );
 }
 
 /* UTF-8 copy of a counted UTF-16 string */
@@ -577,15 +586,59 @@ static NTSTATUS hard_error( NTSTATUS status, ULONG count, ULONG params_mask, voi
     return STATUS_SUCCESS;
 }
 
-static struct wine_embed_ops embed_ops = { thread_start, NULL, hard_error };
+static struct wine_embed_ops embed_ops = { thread_start, thread_quit, NULL, hard_error };
 
-/* End the threads the guest created, as ExitProcess does before the DLLs' process detach.
- * The server ends a waiting thread at once and a running one at its next system call (one
- * that runs no system call is left running). The host's threads keep running. */
+/* Wait up to the given time for the guest thread with this id to end, or with id 0 for all
+ * of them but the calling one. Returns how many are left. */
+static unsigned int wait_guest_threads( DWORD id, time_t seconds )
+{
+    x86b_thread *self = id ? NULL : x86b_current_thread();
+    struct timespec deadline;
+    struct guest_thread *entry;
+    unsigned int left;
+
+    clock_gettime( CLOCK_REALTIME, &deadline );
+    deadline.tv_sec += seconds;
+    pthread_mutex_lock( &guest_threads_mutex );
+    for (;;)
+    {
+        left = 0;
+        for (entry = guest_threads; entry; entry = entry->next)
+            if (id ? entry->id == id : entry->thread != self) left++;
+        if (!left || pthread_cond_timedwait( &guest_threads_cond, &guest_threads_mutex, &deadline ) == ETIMEDOUT)
+            break;
+    }
+    pthread_mutex_unlock( &guest_threads_mutex );
+    return left;
+}
+
+/* NtTerminateThread from the guest, before it runs. The server signals a thread's handle
+ * when it ends the thread, while a running one stops only when its SIGQUIT arrives
+ * (thread_quit). On Windows the handle is signaled once the thread has stopped: another
+ * thread NtCreateThreadEx started has stopped when the call returns, unless the call into
+ * the host it is in takes longer. */
+DECLSPEC_EXPORT void WINAPI BTCpuThreadTerm( HANDLE handle, LONG exit_code )
+{
+    THREAD_BASIC_INFORMATION info;
+    struct guest_thread *entry;
+    DWORD id;
+
+    if (NtQueryInformationThread( handle, ThreadBasicInformation, &info, sizeof(info), NULL )) return;
+    id = HandleToULong( info.ClientId.UniqueThread );
+    if (id == HandleToULong( NtCurrentTeb()->ClientId.UniqueThread )) return;
+    pthread_mutex_lock( &guest_threads_mutex );
+    for (entry = guest_threads; entry && entry->id != id; entry = entry->next) ;
+    pthread_mutex_unlock( &guest_threads_mutex );
+    if (!entry || NtTerminateThread( handle, exit_code )) return;
+    wait_guest_threads( id, 1 );
+}
+
+/* End the threads the guest created, as ExitProcess does before the DLLs' process detach:
+ * each ends at once, or when the call into the host it is in returns (thread_quit). The
+ * host's threads keep running. */
 static void stop_guest_threads(void)
 {
     x86b_thread *self = x86b_current_thread();
-    struct timespec deadline;
     struct guest_thread *entry;
     unsigned int count = 0, left;
     DWORD ids[256];
@@ -606,25 +659,14 @@ static void stop_guest_threads(void)
         NtClose( handle );
     }
 
-    clock_gettime( CLOCK_REALTIME, &deadline );
-    deadline.tv_sec += 3;
-    pthread_mutex_lock( &guest_threads_mutex );
-    for (;;)
-    {
-        left = 0;
-        for (entry = guest_threads; entry; entry = entry->next) if (entry->thread != self) left++;
-        if (!left || pthread_cond_timedwait( &guest_threads_cond, &guest_threads_mutex, &deadline ) == ETIMEDOUT)
-            break;
-    }
-    pthread_mutex_unlock( &guest_threads_mutex );
-    if (left) fprintf( stderr, "x86bwine: %u of %u guest threads still running at process detach\n", left, count );
+    if ((left = wait_guest_threads( 0, 3 )))
+        fprintf( stderr, "x86bwine: %u of %u guest threads still running at process detach\n", left, count );
 }
 
 /* NtTerminateProcess( 0, status ): the start of ExitProcess */
 DECLSPEC_EXPORT void WINAPI BTCpuProcessTerm( HANDLE handle, BOOL after, ULONG status )
 {
     if (handle || after) return;
-    detaching_thread = x86b_current_thread();
     process_detached = TRUE;
     stop_guest_threads();
 }
@@ -637,7 +679,6 @@ DECLSPEC_EXPORT int x86bwine_shutdown(void)
     struct guest_thread *entry;
 
     if (process_detached) return 0;
-    detaching_thread = x86b_current_thread();
     process_detached = TRUE;
     pthread_mutex_lock( &guest_threads_mutex );
     for (entry = guest_threads; entry; entry = entry->next) count++;

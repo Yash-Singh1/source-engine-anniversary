@@ -128,9 +128,9 @@ std::string windowsPath(std::string_view path) {
 }
 
 x86b_value call(x86b_gptr fn, x86b_conv conv, x86b_ret result, std::initializer_list<uint32_t> words,
-                x86b_gptr self) {
+                x86b_gptr self, bool interruptible) {
     const x86b_call_desc desc{conv, result, self, 0, 0, words.begin(), uint32_t(words.size())};
-    return x86b_call(fn, &desc);
+    return interruptible ? x86b_call_interruptible(fn, &desc) : x86b_call(fn, &desc);
 }
 
 // Every block keeps this many bytes after the requested size. On Windows a mod's block is
