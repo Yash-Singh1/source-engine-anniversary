@@ -143,6 +143,15 @@ DLLs are written to the prefix's `x86bridge/` folder before any mod DLL loads.
   `CUtlVector`, `CUtlBuffer`, ...: the converters read the mod's layout and grow its
   containers from its own heap (`bridge/runtime/utl_i386.h`, `GuestHeap_*`). Each view has
   `static_assert`s on its i386 size and field offsets; a field change must keep them.
+- **A mod's own shader library runs like its game DLLs** when no native build stands in for
+  it: the material system loads `game_shader_dx*.dll` through `Sys_LoadModule` and drives its
+  `IShaderDLLInternal` and `IShader` objects with the native shader API. A shader's parameter
+  array crosses as guest proxies of the material's variables, whose values are copied into
+  the proxies (shaders read them inline) when handed over and after a call that may change
+  them. The shader's per-material state is its own object behind a native stand-in
+  (`runtime/shader_conv.cpp`), and its command buffers are rewritten into the host layout. The
+  material system's settings (`MaterialSystem_Config_t`, the same layout in both ABIs) reach
+  it as a window alias of the engine's record (`factory-record` in `annotations.txt`).
 - **Every thread may cross both ways.** A host thread becomes a Wine thread (its TEB, guest
   stack and `LdrInitializeThunk`) on first entry. Join guest-using threads before shutdown.
 - **Exceptions never cross.** g2h stubs catch native C++ exceptions, log them and return 0;

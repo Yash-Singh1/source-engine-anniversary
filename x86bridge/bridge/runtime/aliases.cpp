@@ -1,7 +1,9 @@
 // Host memory the mod reaches by address but the engine allocates outside the window (the
-// save memory stack): its pages are mapped a second time into the window, shared, so both
-// sides see the same bytes, each at its own address. An alias covers the whole VM region
-// around the address (at most AliasSpan on either side) and lasts as long as the process.
+// save memory stack, engine records a factory hands out): its pages are mapped a second time
+// into the window, shared, so both sides see the same bytes, each at its own address. An alias
+// of memory of unknown extent covers the whole VM region around the address (at most
+// AliasSpan on either side); an alias of a record covers its pages. Aliases last as long as
+// the process.
 #include "sdk_headers.h"
 #include "sdk_conv.h"
 #include "eiface.h"
@@ -27,9 +29,9 @@ struct Alias {
 std::mutex g_lock;
 std::vector<Alias> g_aliases;
 
-const Alias *findHost(uintptr_t p) {
+const Alias *findHost(uintptr_t p, size_t size) {
     for (const Alias &a : g_aliases)
-        if (p >= a.host && p < a.end) return &a;
+        if (p >= a.host && p + (size ? size : 1) <= a.end) return &a;
     return nullptr;
 }
 
@@ -39,7 +41,7 @@ const Alias *findWindow(uintptr_t p) {
     return nullptr;
 }
 
-const Alias *make(uintptr_t p) {
+const Alias *make(uintptr_t p, size_t record) {
     const uintptr_t page = vm_page_size;
     mach_vm_address_t start = p;
     mach_vm_size_t size = 0;
@@ -53,8 +55,9 @@ const Alias *make(uintptr_t p) {
         return nullptr;
     }
     const uintptr_t pageOf = p & ~(page - 1);
-    const uintptr_t lo = (std::max)(uintptr_t(start), pageOf > AliasSpan ? pageOf - AliasSpan : 0);
-    const uintptr_t hi = (std::min)(uintptr_t(start + size), pageOf + AliasSpan);
+    const uintptr_t lo = record ? pageOf : (std::max)(uintptr_t(start), pageOf > AliasSpan ? pageOf - AliasSpan : 0);
+    const uintptr_t hi = record ? (p + record + page - 1) & ~(page - 1)
+                                : (std::min)(uintptr_t(start + size), pageOf + AliasSpan);
     const size_t bytes = hi - lo;
     auto *block = static_cast<char *>(GuestWindow_Alloc(bytes + page));
     if (!block) {
@@ -79,13 +82,13 @@ const Alias *make(uintptr_t p) {
 
 namespace xbsdk {
 
-x86b_gptr alias_to_guest(const void *host) {
+x86b_gptr alias_to_guest(const void *host, size_t record) {
     if (!host) return 0;
     if (x86b_gptr g = x86b_guest(host)) return g;
     const uintptr_t p = reinterpret_cast<uintptr_t>(host);
     std::lock_guard guard(g_lock);
-    const Alias *a = findHost(p);
-    if (!a) a = make(p);
+    const Alias *a = findHost(p, record);
+    if (!a) a = make(p, record);
     return a ? x86b_guest(reinterpret_cast<void *>(a->window + (p - a->host))) : 0;
 }
 

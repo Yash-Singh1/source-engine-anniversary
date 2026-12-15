@@ -19,6 +19,51 @@ template <class Tag, typename Tag::type M> struct Robber {
     friend typename Tag::type rob(Tag) { return M; }
 };
 
+// ==== IShaderInit (g2h) ========================================
+static uint32_t g2h_IShaderInit_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IShaderInit>(t, 0, "IShaderInit::LoadTexture", false);
+    if (!self) return xb::bad_this(t, "IShaderInit::LoadTexture", 12, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IMaterialVar>(xb::arg(t, 0), IF_IMaterialVar);
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::IShaderInit *>(self)->LoadTexture(p0, (const char *)p1, (int)p2);
+    XB_CATCH(t, "IShaderInit::LoadTexture")
+    return 12;
+}
+static uint32_t g2h_IShaderInit_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IShaderInit>(t, 0, "IShaderInit::LoadBumpMap", false);
+    if (!self) return xb::bad_this(t, "IShaderInit::LoadBumpMap", 8, xb::RET_NONE);
+    auto *p0 = xb::to_host<::IMaterialVar>(xb::arg(t, 0), IF_IMaterialVar);
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IShaderInit *>(self)->LoadBumpMap(p0, (const char *)p1);
+    XB_CATCH(t, "IShaderInit::LoadBumpMap")
+    return 8;
+}
+static uint32_t g2h_IShaderInit_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IShaderInit>(t, 0, "IShaderInit::LoadCubeMap", false);
+    if (!self) return xb::bad_this(t, "IShaderInit::LoadCubeMap", 12, xb::RET_NONE);
+    uint32_t *p0_g = xb::gptr<uint32_t>(xb::arg(t, 0));
+    size_t p0_n = p0_g ? (size_t)(13) : 0;
+    xb::Temp<xb_id<IMaterialVar *>> p0(p0_n);
+    for (size_t i_ = 0; i_ < p0_n; ++i_) p0[i_] = (xb_id<IMaterialVar *>)xb::to_host<::IMaterialVar>(p0_g[i_], IF_IMaterialVar);
+    auto *p1 = xb::to_host<::IMaterialVar>(xb::arg(t, 1), IF_IMaterialVar);
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::IShaderInit *>(self)->LoadCubeMap((p0_g ? p0.data() : nullptr), p1, (int)p2);
+    XB_CATCH(t, "IShaderInit::LoadCubeMap")
+    return 12;
+}
+static const xb::GuestSlot kSlots_IShaderInit_0[] = {
+    {g2h_IShaderInit_0_0, nullptr, "IShaderInit::LoadTexture"},
+    {g2h_IShaderInit_0_1, nullptr, "IShaderInit::LoadBumpMap"},
+    {g2h_IShaderInit_0_2, nullptr, "IShaderInit::LoadCubeMap"},
+};
+static const xb::GuestVTable kVT_IShaderInit[] = {{0, 3, kSlots_IShaderInit_0}};
+static xb::IfaceState kState_IShaderInit;
+const xb::IfaceInfo IF_IShaderInit = {"IShaderInit", 4, 1, kVT_IShaderInit, nullptr, nullptr, 0, nullptr, &kState_IShaderInit};
+
 // ==== IShaderShadow (g2h) ========================================
 static uint32_t g2h_IShaderShadow_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IShaderShadow>(t, 0, "IShaderShadow::SetDefaultState", false);
@@ -563,6 +608,87 @@ static const xb::GuestSlot kSlots_IShaderShadow_0[] = {
 static const xb::GuestVTable kVT_IShaderShadow[] = {{0, 52, kSlots_IShaderShadow_0}};
 static xb::IfaceState kState_IShaderShadow;
 const xb::IfaceInfo IF_IShaderShadow = {"IShaderShadow", 4, 1, kVT_IShaderShadow, nullptr, nullptr, 0, nullptr, &kState_IShaderShadow};
+
+// ==== IShaderSystem (g2h) ========================================
+static uint32_t g2h_IShaderSystem_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IShaderSystem>(t, 0, "IShaderSystem::GetShaderAPITextureBindHandle", false);
+    if (!self) return xb::bad_this(t, "IShaderSystem::GetShaderAPITextureBindHandle", 12, xb::RET_U32);
+    auto *p0 = xb::to_host<::ITexture>(xb::arg(t, 0), IF_ITexture);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        xb::ret_u32(t, xb::narrow((uint64_t)(static_cast<::IShaderSystem *>(self)->GetShaderAPITextureBindHandle(p0, (int)p1, (int)p2)), true, "IShaderSystem::GetShaderAPITextureBindHandle"));
+    XB_CATCH(t, "IShaderSystem::GetShaderAPITextureBindHandle")
+    return 12;
+}
+static uint32_t g2h_IShaderSystem_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IShaderSystem>(t, 0, "IShaderSystem::BindTexture", false);
+    if (!self) return xb::bad_this(t, "IShaderSystem::BindTexture", 16, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto *p2 = xb::to_host<::ITexture>(xb::arg(t, 2), IF_ITexture);
+    auto p3 = (int32_t)(xb::arg(t, 3));
+    XB_TRY
+        static_cast<::IShaderSystem *>(self)->BindTexture((Sampler_t)p0, (Sampler_t)p1, p2, (int)p3);
+    XB_CATCH(t, "IShaderSystem::BindTexture")
+    return 16;
+}
+static uint32_t g2h_IShaderSystem_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IShaderSystem>(t, 0, "IShaderSystem::BindTexture", false);
+    if (!self) return xb::bad_this(t, "IShaderSystem::BindTexture", 12, xb::RET_NONE);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto *p1 = xb::to_host<::ITexture>(xb::arg(t, 1), IF_ITexture);
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::IShaderSystem *>(self)->BindTexture((Sampler_t)p0, p1, (int)p2);
+    XB_CATCH(t, "IShaderSystem::BindTexture")
+    return 12;
+}
+static uint32_t g2h_IShaderSystem_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IShaderSystem>(t, 0, "IShaderSystem::TakeSnapshot", false);
+    if (!self) return xb::bad_this(t, "IShaderSystem::TakeSnapshot", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IShaderSystem *>(self)->TakeSnapshot();
+    XB_CATCH(t, "IShaderSystem::TakeSnapshot")
+    return 0;
+}
+static uint32_t g2h_IShaderSystem_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IShaderSystem>(t, 0, "IShaderSystem::DrawSnapshot", false);
+    if (!self) return xb::bad_this(t, "IShaderSystem::DrawSnapshot", 4, xb::RET_NONE);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    XB_TRY
+        static_cast<::IShaderSystem *>(self)->DrawSnapshot((bool)p0);
+    XB_CATCH(t, "IShaderSystem::DrawSnapshot")
+    return 4;
+}
+static uint32_t g2h_IShaderSystem_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IShaderSystem>(t, 0, "IShaderSystem::IsUsingGraphics", false);
+    if (!self) return xb::bad_this(t, "IShaderSystem::IsUsingGraphics", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IShaderSystem *>(self)->IsUsingGraphics()) ? 1u : 0u);
+    XB_CATCH(t, "IShaderSystem::IsUsingGraphics")
+    return 0;
+}
+static uint32_t g2h_IShaderSystem_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IShaderSystem>(t, 0, "IShaderSystem::CanUseEditorMaterials", false);
+    if (!self) return xb::bad_this(t, "IShaderSystem::CanUseEditorMaterials", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IShaderSystem *>(self)->CanUseEditorMaterials()) ? 1u : 0u);
+    XB_CATCH(t, "IShaderSystem::CanUseEditorMaterials")
+    return 0;
+}
+static const xb::GuestSlot kSlots_IShaderSystem_0[] = {
+    {g2h_IShaderSystem_0_0, nullptr, "IShaderSystem::GetShaderAPITextureBindHandle"},
+    {g2h_IShaderSystem_0_1, nullptr, "IShaderSystem::BindTexture"},
+    {g2h_IShaderSystem_0_2, nullptr, "IShaderSystem::BindTexture"},
+    {g2h_IShaderSystem_0_3, nullptr, "IShaderSystem::TakeSnapshot"},
+    {g2h_IShaderSystem_0_4, nullptr, "IShaderSystem::DrawSnapshot"},
+    {g2h_IShaderSystem_0_5, nullptr, "IShaderSystem::IsUsingGraphics"},
+    {g2h_IShaderSystem_0_6, nullptr, "IShaderSystem::CanUseEditorMaterials"},
+};
+static const xb::GuestVTable kVT_IShaderSystem[] = {{0, 7, kSlots_IShaderSystem_0}};
+static xb::IfaceState kState_IShaderSystem;
+const xb::IfaceInfo IF_IShaderSystem = {"IShaderSystem", 4, 1, kVT_IShaderSystem, nullptr, nullptr, 0, nullptr, &kState_IShaderSystem};
 
 // ==== IShadowMgr (g2h) ========================================
 static uint32_t g2h_IShadowMgr_0_0(x86b_thread *t, void *) {
@@ -2909,312 +3035,5 @@ static const xb::GuestSlot kSlots_IStudioRender_0[] = {
 static const xb::GuestVTable kVT_IStudioRender[] = {{0, 47, kSlots_IStudioRender_0}};
 static xb::IfaceState kState_IStudioRender;
 const xb::IfaceInfo IF_IStudioRender = {"IStudioRender", 4, 1, kVT_IStudioRender, nullptr, nullptr, 0, nullptr, &kState_IStudioRender};
-
-// ==== ITexture (g2h) ========================================
-static uint32_t g2h_ITexture_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetName", false);
-    if (!self) return xb::bad_this(t, "ITexture::GetName", 0, xb::RET_U32);
-    XB_TRY
-        { const char *r_ = static_cast<::ITexture *>(self)->GetName(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
-    XB_CATCH(t, "ITexture::GetName")
-    return 0;
-}
-static uint32_t g2h_ITexture_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetMappingWidth", false);
-    if (!self) return xb::bad_this(t, "ITexture::GetMappingWidth", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::ITexture *>(self)->GetMappingWidth()));
-    XB_CATCH(t, "ITexture::GetMappingWidth")
-    return 0;
-}
-static uint32_t g2h_ITexture_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetMappingHeight", false);
-    if (!self) return xb::bad_this(t, "ITexture::GetMappingHeight", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::ITexture *>(self)->GetMappingHeight()));
-    XB_CATCH(t, "ITexture::GetMappingHeight")
-    return 0;
-}
-static uint32_t g2h_ITexture_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetActualWidth", false);
-    if (!self) return xb::bad_this(t, "ITexture::GetActualWidth", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::ITexture *>(self)->GetActualWidth()));
-    XB_CATCH(t, "ITexture::GetActualWidth")
-    return 0;
-}
-static uint32_t g2h_ITexture_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetActualHeight", false);
-    if (!self) return xb::bad_this(t, "ITexture::GetActualHeight", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::ITexture *>(self)->GetActualHeight()));
-    XB_CATCH(t, "ITexture::GetActualHeight")
-    return 0;
-}
-static uint32_t g2h_ITexture_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetNumAnimationFrames", false);
-    if (!self) return xb::bad_this(t, "ITexture::GetNumAnimationFrames", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::ITexture *>(self)->GetNumAnimationFrames()));
-    XB_CATCH(t, "ITexture::GetNumAnimationFrames")
-    return 0;
-}
-static uint32_t g2h_ITexture_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::IsTranslucent", false);
-    if (!self) return xb::bad_this(t, "ITexture::IsTranslucent", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::ITexture *>(self)->IsTranslucent()) ? 1u : 0u);
-    XB_CATCH(t, "ITexture::IsTranslucent")
-    return 0;
-}
-static uint32_t g2h_ITexture_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::IsMipmapped", false);
-    if (!self) return xb::bad_this(t, "ITexture::IsMipmapped", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::ITexture *>(self)->IsMipmapped()) ? 1u : 0u);
-    XB_CATCH(t, "ITexture::IsMipmapped")
-    return 0;
-}
-static uint32_t g2h_ITexture_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetLowResColorSample", false);
-    if (!self) return xb::bad_this(t, "ITexture::GetLowResColorSample", 12, xb::RET_NONE);
-    float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
-    float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
-    auto *p2 = xb::gptr<float>(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::ITexture *>(self)->GetLowResColorSample((float)p0, (float)p1, p2);
-    XB_CATCH(t, "ITexture::GetLowResColorSample")
-    return 12;
-}
-static uint32_t g2h_ITexture_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetResourceData", false);
-    if (!self) return xb::bad_this(t, "ITexture::GetResourceData", 8, xb::RET_U32);
-    XB_TRY
-        xbsdk::texture_get_resource_data(t, static_cast<::ITexture *>(self));
-    XB_CATCH(t, "ITexture::GetResourceData")
-    return 8;
-}
-static uint32_t g2h_ITexture_0_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::IncrementReferenceCount", false);
-    if (!self) return xb::bad_this(t, "ITexture::IncrementReferenceCount", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::ITexture *>(self)->IncrementReferenceCount();
-    XB_CATCH(t, "ITexture::IncrementReferenceCount")
-    return 0;
-}
-static uint32_t g2h_ITexture_0_11(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::DecrementReferenceCount", false);
-    if (!self) return xb::bad_this(t, "ITexture::DecrementReferenceCount", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::ITexture *>(self)->DecrementReferenceCount();
-    XB_CATCH(t, "ITexture::DecrementReferenceCount")
-    return 0;
-}
-static uint32_t g2h_ITexture_0_12(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::SetTextureRegenerator", false);
-    if (!self) return xb::bad_this(t, "ITexture::SetTextureRegenerator", 4, xb::RET_NONE);
-    auto *p0 = xb::to_host<::ITextureRegenerator>(xb::arg(t, 0), IF_ITextureRegenerator);
-    XB_TRY
-        static_cast<::ITexture *>(self)->SetTextureRegenerator(p0);
-    XB_CATCH(t, "ITexture::SetTextureRegenerator")
-    return 4;
-}
-static uint32_t g2h_ITexture_0_13(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::Download", false);
-    if (!self) return xb::bad_this(t, "ITexture::Download", 8, xb::RET_NONE);
-    auto *p0 = xb::gptr<Rect_t>(xb::arg(t, 0));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::ITexture *>(self)->Download(p0, (int)p1);
-    XB_CATCH(t, "ITexture::Download")
-    return 8;
-}
-static uint32_t g2h_ITexture_0_14(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetApproximateVidMemBytes", false);
-    if (!self) return xb::bad_this(t, "ITexture::GetApproximateVidMemBytes", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::ITexture *>(self)->GetApproximateVidMemBytes()));
-    XB_CATCH(t, "ITexture::GetApproximateVidMemBytes")
-    return 0;
-}
-static uint32_t g2h_ITexture_0_15(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::IsError", false);
-    if (!self) return xb::bad_this(t, "ITexture::IsError", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::ITexture *>(self)->IsError()) ? 1u : 0u);
-    XB_CATCH(t, "ITexture::IsError")
-    return 0;
-}
-static uint32_t g2h_ITexture_0_16(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::IsVolumeTexture", false);
-    if (!self) return xb::bad_this(t, "ITexture::IsVolumeTexture", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::ITexture *>(self)->IsVolumeTexture()) ? 1u : 0u);
-    XB_CATCH(t, "ITexture::IsVolumeTexture")
-    return 0;
-}
-static uint32_t g2h_ITexture_0_17(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetMappingDepth", false);
-    if (!self) return xb::bad_this(t, "ITexture::GetMappingDepth", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::ITexture *>(self)->GetMappingDepth()));
-    XB_CATCH(t, "ITexture::GetMappingDepth")
-    return 0;
-}
-static uint32_t g2h_ITexture_0_18(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetActualDepth", false);
-    if (!self) return xb::bad_this(t, "ITexture::GetActualDepth", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::ITexture *>(self)->GetActualDepth()));
-    XB_CATCH(t, "ITexture::GetActualDepth")
-    return 0;
-}
-static uint32_t g2h_ITexture_0_19(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetImageFormat", false);
-    if (!self) return xb::bad_this(t, "ITexture::GetImageFormat", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::ITexture *>(self)->GetImageFormat()));
-    XB_CATCH(t, "ITexture::GetImageFormat")
-    return 0;
-}
-static uint32_t g2h_ITexture_0_20(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetNormalDecodeMode", false);
-    if (!self) return xb::bad_this(t, "ITexture::GetNormalDecodeMode", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::ITexture *>(self)->GetNormalDecodeMode()));
-    XB_CATCH(t, "ITexture::GetNormalDecodeMode")
-    return 0;
-}
-static uint32_t g2h_ITexture_0_21(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::IsRenderTarget", false);
-    if (!self) return xb::bad_this(t, "ITexture::IsRenderTarget", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::ITexture *>(self)->IsRenderTarget()) ? 1u : 0u);
-    XB_CATCH(t, "ITexture::IsRenderTarget")
-    return 0;
-}
-static uint32_t g2h_ITexture_0_22(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::IsCubeMap", false);
-    if (!self) return xb::bad_this(t, "ITexture::IsCubeMap", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::ITexture *>(self)->IsCubeMap()) ? 1u : 0u);
-    XB_CATCH(t, "ITexture::IsCubeMap")
-    return 0;
-}
-static uint32_t g2h_ITexture_0_23(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::IsNormalMap", false);
-    if (!self) return xb::bad_this(t, "ITexture::IsNormalMap", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::ITexture *>(self)->IsNormalMap()) ? 1u : 0u);
-    XB_CATCH(t, "ITexture::IsNormalMap")
-    return 0;
-}
-static uint32_t g2h_ITexture_0_24(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::IsProcedural", false);
-    if (!self) return xb::bad_this(t, "ITexture::IsProcedural", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::ITexture *>(self)->IsProcedural()) ? 1u : 0u);
-    XB_CATCH(t, "ITexture::IsProcedural")
-    return 0;
-}
-static uint32_t g2h_ITexture_0_25(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::DeleteIfUnreferenced", false);
-    if (!self) return xb::bad_this(t, "ITexture::DeleteIfUnreferenced", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::ITexture *>(self)->DeleteIfUnreferenced();
-    XB_CATCH(t, "ITexture::DeleteIfUnreferenced")
-    return 0;
-}
-static uint32_t g2h_ITexture_0_26(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::SwapContents", false);
-    if (!self) return xb::bad_this(t, "ITexture::SwapContents", 4, xb::RET_NONE);
-    auto *p0 = xb::to_host<::ITexture>(xb::arg(t, 0), IF_ITexture);
-    XB_TRY
-        static_cast<::ITexture *>(self)->SwapContents(p0);
-    XB_CATCH(t, "ITexture::SwapContents")
-    return 4;
-}
-static uint32_t g2h_ITexture_0_27(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::GetFlags", false);
-    if (!self) return xb::bad_this(t, "ITexture::GetFlags", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::ITexture *>(self)->GetFlags()));
-    XB_CATCH(t, "ITexture::GetFlags")
-    return 0;
-}
-static uint32_t g2h_ITexture_0_28(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::ForceLODOverride", false);
-    if (!self) return xb::bad_this(t, "ITexture::ForceLODOverride", 4, xb::RET_NONE);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        static_cast<::ITexture *>(self)->ForceLODOverride((int)p0);
-    XB_CATCH(t, "ITexture::ForceLODOverride")
-    return 4;
-}
-static uint32_t g2h_ITexture_0_29(x86b_thread *t, void *) {
-    auto *self = xb::self<::ITexture>(t, 0, "ITexture::SaveToFile", false);
-    if (!self) return xb::bad_this(t, "ITexture::SaveToFile", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::ITexture *>(self)->SaveToFile((const char *)p0)) ? 1u : 0u);
-    XB_CATCH(t, "ITexture::SaveToFile")
-    return 4;
-}
-static const xb::GuestSlot kSlots_ITexture_0[] = {
-    {g2h_ITexture_0_0, nullptr, "ITexture::GetName"},
-    {g2h_ITexture_0_1, nullptr, "ITexture::GetMappingWidth"},
-    {g2h_ITexture_0_2, nullptr, "ITexture::GetMappingHeight"},
-    {g2h_ITexture_0_3, nullptr, "ITexture::GetActualWidth"},
-    {g2h_ITexture_0_4, nullptr, "ITexture::GetActualHeight"},
-    {g2h_ITexture_0_5, nullptr, "ITexture::GetNumAnimationFrames"},
-    {g2h_ITexture_0_6, nullptr, "ITexture::IsTranslucent"},
-    {g2h_ITexture_0_7, nullptr, "ITexture::IsMipmapped"},
-    {g2h_ITexture_0_8, nullptr, "ITexture::GetLowResColorSample"},
-    {g2h_ITexture_0_9, nullptr, "ITexture::GetResourceData"},
-    {g2h_ITexture_0_10, nullptr, "ITexture::IncrementReferenceCount"},
-    {g2h_ITexture_0_11, nullptr, "ITexture::DecrementReferenceCount"},
-    {g2h_ITexture_0_12, nullptr, "ITexture::SetTextureRegenerator"},
-    {g2h_ITexture_0_13, nullptr, "ITexture::Download"},
-    {g2h_ITexture_0_14, nullptr, "ITexture::GetApproximateVidMemBytes"},
-    {g2h_ITexture_0_15, nullptr, "ITexture::IsError"},
-    {g2h_ITexture_0_16, nullptr, "ITexture::IsVolumeTexture"},
-    {g2h_ITexture_0_17, nullptr, "ITexture::GetMappingDepth"},
-    {g2h_ITexture_0_18, nullptr, "ITexture::GetActualDepth"},
-    {g2h_ITexture_0_19, nullptr, "ITexture::GetImageFormat"},
-    {g2h_ITexture_0_20, nullptr, "ITexture::GetNormalDecodeMode"},
-    {g2h_ITexture_0_21, nullptr, "ITexture::IsRenderTarget"},
-    {g2h_ITexture_0_22, nullptr, "ITexture::IsCubeMap"},
-    {g2h_ITexture_0_23, nullptr, "ITexture::IsNormalMap"},
-    {g2h_ITexture_0_24, nullptr, "ITexture::IsProcedural"},
-    {g2h_ITexture_0_25, nullptr, "ITexture::DeleteIfUnreferenced"},
-    {g2h_ITexture_0_26, nullptr, "ITexture::SwapContents"},
-    {g2h_ITexture_0_27, nullptr, "ITexture::GetFlags"},
-    {g2h_ITexture_0_28, nullptr, "ITexture::ForceLODOverride"},
-    {g2h_ITexture_0_29, nullptr, "ITexture::SaveToFile"},
-};
-static const xb::GuestVTable kVT_ITexture[] = {{0, 30, kSlots_ITexture_0}};
-static xb::IfaceState kState_ITexture;
-const xb::IfaceInfo IF_ITexture = {"ITexture", 4, 1, kVT_ITexture, nullptr, nullptr, 0, nullptr, &kState_ITexture};
-
-// ==== ITextureRegenerator (h2g) ========================================
-struct HP_ITextureRegenerator final : public ::ITextureRegenerator, public xb::HostProxy {
-    explicit HP_ITextureRegenerator(x86b_gptr g) : xb::HostProxy(g, &IF_ITextureRegenerator) {}
-    ~HP_ITextureRegenerator() { host_proxy_destroyed(this, 0, -1); }
-    auto RegenerateTextureBits(ITexture * a0, IVTFTexture * a1, Rect_t * a2) -> void override {
-        xb::Call c(this, 0, 0, "ITextureRegenerator::RegenerateTextureBits", false);
-        c.u32(xb::to_guest(const_cast<::ITexture *>(static_cast<const ::ITexture *>(a0)), IF_ITexture));
-        c.u32(xb::to_guest(const_cast<::IVTFTexture *>(static_cast<const ::IVTFTexture *>(a1)), IF_IVTFTexture));
-        c.ptr(c.inout((void *)a2, sizeof(Rect_t) * (size_t)(1)));
-        c.run(X86B_RET_NONE);
-    }
-    auto Release() -> void override {
-        xb::Call c(this, 0, 1, "ITextureRegenerator::Release", false);
-        c.run(X86B_RET_NONE);
-    }
-};
-static void *make_host_ITextureRegenerator(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_ITextureRegenerator(g); *base = p; return static_cast<::ITextureRegenerator *>(p); }
-static void destroy_host_ITextureRegenerator(xb::HostProxy *base) { delete static_cast<HP_ITextureRegenerator *>(base); }
-static xb::IfaceState kState_ITextureRegenerator;
-const xb::IfaceInfo IF_ITextureRegenerator = {"ITextureRegenerator", 4, 0, nullptr, make_host_ITextureRegenerator, destroy_host_ITextureRegenerator, 0, nullptr, &kState_ITextureRegenerator};
 
 } // namespace xbgen

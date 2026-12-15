@@ -1356,14 +1356,14 @@ struct HP_IServerEntity final : public ::IServerEntity, public xb::HostProxy {
         return xb::ret_ring<CBaseHandle>(xb::intlike_from<CBaseHandle>(r.u32 ? *xb::gptr<uint32_t>(r.u32) : 0));
     }
 private:
-    ICollideable * cache_3_{};
-    x86b_value cache_3_r_{};
-    uint32_t cache_3_vfptr_ = 0;
-    uint32_t cache_3_epoch_ = 0;
-    IServerNetworkable * cache_4_{};
-    x86b_value cache_4_r_{};
-    uint32_t cache_4_vfptr_ = 0;
-    uint32_t cache_4_epoch_ = 0;
+    mutable ICollideable * cache_3_{};
+    mutable x86b_value cache_3_r_{};
+    mutable uint32_t cache_3_vfptr_ = 0;
+    mutable uint32_t cache_3_epoch_ = 0;
+    mutable IServerNetworkable * cache_4_{};
+    mutable x86b_value cache_4_r_{};
+    mutable uint32_t cache_4_vfptr_ = 0;
+    mutable uint32_t cache_4_epoch_ = 0;
 };
 static void *make_host_IServerEntity(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IServerEntity(g); *base = p; return static_cast<::IServerEntity *>(p); }
 static void destroy_host_IServerEntity(xb::HostProxy *base) { delete static_cast<HP_IServerEntity *>(base); }

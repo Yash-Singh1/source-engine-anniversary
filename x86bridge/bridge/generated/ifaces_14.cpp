@@ -19,6 +19,351 @@ template <class Tag, typename Tag::type M> struct Robber {
     friend typename Tag::type rob(Tag) { return M; }
 };
 
+// ==== IVideoServices (g2h) ========================================
+static uint32_t g2h_IVideoServices_0_0(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVideoServices>(t, 0, "IVideoServices::Connect", false);
+    if (!self) return xb::bad_this(t, "IVideoServices::Connect", 4, xb::RET_U32);
+    auto p0 = (CreateInterfaceFn)xb::factory_to_host(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IAppSystem *>(self)->Connect(p0)) ? 1u : 0u);
+    XB_CATCH(t, "IVideoServices::Connect")
+    return 4;
+}
+static uint32_t g2h_IVideoServices_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVideoServices>(t, 0, "IVideoServices::Disconnect", false);
+    if (!self) return xb::bad_this(t, "IVideoServices::Disconnect", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IAppSystem *>(self)->Disconnect();
+    XB_CATCH(t, "IVideoServices::Disconnect")
+    return 0;
+}
+static uint32_t g2h_IVideoServices_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVideoServices>(t, 0, "IVideoServices::QueryInterface", false);
+    if (!self) return xb::bad_this(t, "IVideoServices::QueryInterface", 4, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::wrap_native_by_name(p0, (void *)(static_cast<::IAppSystem *>(self)->QueryInterface((const char *)p0))));
+    XB_CATCH(t, "IVideoServices::QueryInterface")
+    return 4;
+}
+static uint32_t g2h_IVideoServices_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVideoServices>(t, 0, "IVideoServices::Init", false);
+    if (!self) return xb::bad_this(t, "IVideoServices::Init", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IAppSystem *>(self)->Init()));
+    XB_CATCH(t, "IVideoServices::Init")
+    return 0;
+}
+static uint32_t g2h_IVideoServices_0_4(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVideoServices>(t, 0, "IVideoServices::Shutdown", false);
+    if (!self) return xb::bad_this(t, "IVideoServices::Shutdown", 0, xb::RET_NONE);
+    XB_TRY
+        static_cast<::IAppSystem *>(self)->Shutdown();
+    XB_CATCH(t, "IVideoServices::Shutdown")
+    return 0;
+}
+static uint32_t g2h_IVideoServices_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVideoServices>(t, 0, "IVideoServices::GetAvailableVideoSystemCount", false);
+    if (!self) return xb::bad_this(t, "IVideoServices::GetAvailableVideoSystemCount", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IVideoServices *>(self)->GetAvailableVideoSystemCount()));
+    XB_CATCH(t, "IVideoServices::GetAvailableVideoSystemCount")
+    return 0;
+}
+static uint32_t g2h_IVideoServices_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVideoServices>(t, 0, "IVideoServices::GetAvailableVideoSystem", false);
+    if (!self) return xb::bad_this(t, "IVideoServices::GetAvailableVideoSystem", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IVideoServices *>(self)->GetAvailableVideoSystem((int)p0)));
+    XB_CATCH(t, "IVideoServices::GetAvailableVideoSystem")
+    return 4;
+}
+static uint32_t g2h_IVideoServices_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVideoServices>(t, 0, "IVideoServices::IsVideoSystemAvailable", false);
+    if (!self) return xb::bad_this(t, "IVideoServices::IsVideoSystemAvailable", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IVideoServices *>(self)->IsVideoSystemAvailable((VideoSystem_t)p0)) ? 1u : 0u);
+    XB_CATCH(t, "IVideoServices::IsVideoSystemAvailable")
+    return 4;
+}
+static uint32_t g2h_IVideoServices_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVideoServices>(t, 0, "IVideoServices::GetVideoSystemStatus", false);
+    if (!self) return xb::bad_this(t, "IVideoServices::GetVideoSystemStatus", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IVideoServices *>(self)->GetVideoSystemStatus((VideoSystem_t)p0)));
+    XB_CATCH(t, "IVideoServices::GetVideoSystemStatus")
+    return 4;
+}
+static uint32_t g2h_IVideoServices_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVideoServices>(t, 0, "IVideoServices::GetVideoSystemFeatures", false);
+    if (!self) return xb::bad_this(t, "IVideoServices::GetVideoSystemFeatures", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IVideoServices *>(self)->GetVideoSystemFeatures((VideoSystem_t)p0)));
+    XB_CATCH(t, "IVideoServices::GetVideoSystemFeatures")
+    return 4;
+}
+static uint32_t g2h_IVideoServices_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVideoServices>(t, 0, "IVideoServices::GetVideoSystemName", false);
+    if (!self) return xb::bad_this(t, "IVideoServices::GetVideoSystemName", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        { const char *r_ = static_cast<::IVideoServices *>(self)->GetVideoSystemName((VideoSystem_t)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "IVideoServices::GetVideoSystemName")
+    return 4;
+}
+static uint32_t g2h_IVideoServices_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVideoServices>(t, 0, "IVideoServices::FindNextSystemWithFeature", false);
+    if (!self) return xb::bad_this(t, "IVideoServices::FindNextSystemWithFeature", 8, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IVideoServices *>(self)->FindNextSystemWithFeature((VideoSystemFeature_t)p0, (VideoSystem_t)p1)));
+    XB_CATCH(t, "IVideoServices::FindNextSystemWithFeature")
+    return 8;
+}
+static uint32_t g2h_IVideoServices_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVideoServices>(t, 0, "IVideoServices::GetLastResult", false);
+    if (!self) return xb::bad_this(t, "IVideoServices::GetLastResult", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IVideoServices *>(self)->GetLastResult()));
+    XB_CATCH(t, "IVideoServices::GetLastResult")
+    return 0;
+}
+static uint32_t g2h_IVideoServices_0_13(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVideoServices>(t, 0, "IVideoServices::GetSupportedFileExtensionCount", false);
+    if (!self) return xb::bad_this(t, "IVideoServices::GetSupportedFileExtensionCount", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IVideoServices *>(self)->GetSupportedFileExtensionCount((VideoSystem_t)p0)));
+    XB_CATCH(t, "IVideoServices::GetSupportedFileExtensionCount")
+    return 4;
+}
+static uint32_t g2h_IVideoServices_0_14(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVideoServices>(t, 0, "IVideoServices::GetSupportedFileExtension", false);
+    if (!self) return xb::bad_this(t, "IVideoServices::GetSupportedFileExtension", 8, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        { const char *r_ = static_cast<::IVideoServices *>(self)->GetSupportedFileExtension((VideoSystem_t)p0, (int)p1); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
+    XB_CATCH(t, "IVideoServices::GetSupportedFileExtension")
+    return 8;
+}
+static uint32_t g2h_IVideoServices_0_15(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVideoServices>(t, 0, "IVideoServices::GetSupportedFileExtensionFeatures", false);
+    if (!self) return xb::bad_this(t, "IVideoServices::GetSupportedFileExtensionFeatures", 8, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IVideoServices *>(self)->GetSupportedFileExtensionFeatures((VideoSystem_t)p0, (int)p1)));
+    XB_CATCH(t, "IVideoServices::GetSupportedFileExtensionFeatures")
+    return 8;
+}
+static uint32_t g2h_IVideoServices_0_16(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVideoServices>(t, 0, "IVideoServices::LocateVideoSystemForPlayingFile", false);
+    if (!self) return xb::bad_this(t, "IVideoServices::LocateVideoSystemForPlayingFile", 8, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IVideoServices *>(self)->LocateVideoSystemForPlayingFile((const char *)p0, (VideoSystemFeature_t)p1)));
+    XB_CATCH(t, "IVideoServices::LocateVideoSystemForPlayingFile")
+    return 8;
+}
+static uint32_t g2h_IVideoServices_0_17(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVideoServices>(t, 0, "IVideoServices::LocatePlayableVideoFile", false);
+    if (!self) return xb::bad_this(t, "IVideoServices::LocatePlayableVideoFile", 24, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    auto *p2 = xb::gptr<VideoSystem_t>(xb::arg(t, 2));
+    auto *p3 = xb::gptr<char>(xb::arg(t, 3));
+    auto p4 = (int32_t)(xb::arg(t, 4));
+    auto p5 = (int32_t)(xb::arg(t, 5));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IVideoServices *>(self)->LocatePlayableVideoFile((const char *)p0, (const char *)p1, p2, p3, (int)p4, (VideoSystemFeature_t)p5)));
+    XB_CATCH(t, "IVideoServices::LocatePlayableVideoFile")
+    return 24;
+}
+static uint32_t g2h_IVideoServices_0_18(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVideoServices>(t, 0, "IVideoServices::CreateVideoMaterial", false);
+    if (!self) return xb::bad_this(t, "IVideoServices::CreateVideoMaterial", 24, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    const char *p2 = xb::gptr<const char>(xb::arg(t, 2));
+    auto p3 = (int32_t)(xb::arg(t, 3));
+    auto p4 = (int32_t)(xb::arg(t, 4));
+    auto p5 = ((xb::arg(t, 5)) & 0xff) != 0;
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IVideoMaterial *>(static_cast<const ::IVideoMaterial *>((static_cast<::IVideoServices *>(self)->CreateVideoMaterial((const char *)p0, (const char *)p1, (const char *)p2, (VideoPlaybackFlags_t)p3, (VideoSystem_t)p4, (bool)p5)))), IF_IVideoMaterial));
+    XB_CATCH(t, "IVideoServices::CreateVideoMaterial")
+    return 24;
+}
+static uint32_t g2h_IVideoServices_0_19(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVideoServices>(t, 0, "IVideoServices::DestroyVideoMaterial", false);
+    if (!self) return xb::bad_this(t, "IVideoServices::DestroyVideoMaterial", 4, xb::RET_U32);
+    auto *p0 = xb::to_host<::IVideoMaterial>(xb::arg(t, 0), IF_IVideoMaterial);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IVideoServices *>(self)->DestroyVideoMaterial(p0)));
+    XB_CATCH(t, "IVideoServices::DestroyVideoMaterial")
+    return 4;
+}
+static uint32_t g2h_IVideoServices_0_20(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVideoServices>(t, 0, "IVideoServices::GetUniqueMaterialID", false);
+    if (!self) return xb::bad_this(t, "IVideoServices::GetUniqueMaterialID", 0, xb::RET_U32);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IVideoServices *>(self)->GetUniqueMaterialID()));
+    XB_CATCH(t, "IVideoServices::GetUniqueMaterialID")
+    return 0;
+}
+static uint32_t g2h_IVideoServices_0_21(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVideoServices>(t, 0, "IVideoServices::IsRecordCodecAvailable", false);
+    if (!self) return xb::bad_this(t, "IVideoServices::IsRecordCodecAvailable", 8, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IVideoServices *>(self)->IsRecordCodecAvailable((VideoSystem_t)p0, (VideoEncodeCodec_t)p1)));
+    XB_CATCH(t, "IVideoServices::IsRecordCodecAvailable")
+    return 8;
+}
+static uint32_t g2h_IVideoServices_0_22(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVideoServices>(t, 0, "IVideoServices::CreateVideoRecorder", false);
+    if (!self) return xb::bad_this(t, "IVideoServices::CreateVideoRecorder", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::to_guest(const_cast<::IVideoRecorder *>(static_cast<const ::IVideoRecorder *>((static_cast<::IVideoServices *>(self)->CreateVideoRecorder((VideoSystem_t)p0)))), IF_IVideoRecorder));
+    XB_CATCH(t, "IVideoServices::CreateVideoRecorder")
+    return 4;
+}
+static uint32_t g2h_IVideoServices_0_23(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVideoServices>(t, 0, "IVideoServices::DestroyVideoRecorder", false);
+    if (!self) return xb::bad_this(t, "IVideoServices::DestroyVideoRecorder", 4, xb::RET_U32);
+    auto *p0 = xb::to_host<::IVideoRecorder>(xb::arg(t, 0), IF_IVideoRecorder);
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IVideoServices *>(self)->DestroyVideoRecorder(p0)));
+    XB_CATCH(t, "IVideoServices::DestroyVideoRecorder")
+    return 4;
+}
+static uint32_t g2h_IVideoServices_0_24(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVideoServices>(t, 0, "IVideoServices::PlayVideoFileFullScreen", false);
+    if (!self) return xb::bad_this(t, "IVideoServices::PlayVideoFileFullScreen", 48, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    auto p2 = (void *)xb::opaque_to_host(xb::arg(t, 2), nullptr);
+    auto p3 = (int32_t)(xb::arg(t, 3));
+    auto p4 = (int32_t)(xb::arg(t, 4));
+    auto p5 = (int32_t)(xb::arg(t, 5));
+    auto p6 = (int32_t)(xb::arg(t, 6));
+    auto p7 = ((xb::arg(t, 7)) & 0xff) != 0;
+    float p8; { uint32_t w = xb::arg(t, 8); memcpy(&p8, &w, 4); }
+    auto p9 = (int32_t)(xb::arg(t, 9));
+    auto p10 = (int32_t)(xb::arg(t, 10));
+    auto p11 = ((xb::arg(t, 11)) & 0xff) != 0;
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IVideoServices *>(self)->PlayVideoFileFullScreen((const char *)p0, (const char *)p1, p2, (int)p3, (int)p4, (int)p5, (int)p6, (bool)p7, (float)p8, (VideoPlaybackFlags_t)p9, (VideoSystem_t)p10, (bool)p11)));
+    XB_CATCH(t, "IVideoServices::PlayVideoFileFullScreen")
+    return 48;
+}
+static uint32_t g2h_IVideoServices_0_25(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVideoServices>(t, 0, "IVideoServices::SoundDeviceCommand", false);
+    if (!self) return xb::bad_this(t, "IVideoServices::SoundDeviceCommand", 16, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (void *)xb::opaque_to_host(xb::arg(t, 1), nullptr);
+    auto p2 = (void *)xb::opaque_to_host(xb::arg(t, 2), nullptr);
+    auto p3 = (int32_t)(xb::arg(t, 3));
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IVideoServices *>(self)->SoundDeviceCommand((VideoSoundDeviceOperation_t)p0, p1, p2, (VideoSystem_t)p3)));
+    XB_CATCH(t, "IVideoServices::SoundDeviceCommand")
+    return 16;
+}
+static uint32_t g2h_IVideoServices_0_26(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVideoServices>(t, 0, "IVideoServices::GetCodecName", false);
+    if (!self) return xb::bad_this(t, "IVideoServices::GetCodecName", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::intern_w(static_cast<::IVideoServices *>(self)->GetCodecName((VideoEncodeCodec_t)p0)));
+    XB_CATCH(t, "IVideoServices::GetCodecName")
+    return 4;
+}
+static const xb::GuestSlot kSlots_IVideoServices_0[] = {
+    {g2h_IVideoServices_0_0, nullptr, "IVideoServices::Connect"},
+    {g2h_IVideoServices_0_1, nullptr, "IVideoServices::Disconnect"},
+    {g2h_IVideoServices_0_2, nullptr, "IVideoServices::QueryInterface"},
+    {g2h_IVideoServices_0_3, nullptr, "IVideoServices::Init"},
+    {g2h_IVideoServices_0_4, nullptr, "IVideoServices::Shutdown"},
+    {g2h_IVideoServices_0_5, nullptr, "IVideoServices::GetAvailableVideoSystemCount"},
+    {g2h_IVideoServices_0_6, nullptr, "IVideoServices::GetAvailableVideoSystem"},
+    {g2h_IVideoServices_0_7, nullptr, "IVideoServices::IsVideoSystemAvailable"},
+    {g2h_IVideoServices_0_8, nullptr, "IVideoServices::GetVideoSystemStatus"},
+    {g2h_IVideoServices_0_9, nullptr, "IVideoServices::GetVideoSystemFeatures"},
+    {g2h_IVideoServices_0_10, nullptr, "IVideoServices::GetVideoSystemName"},
+    {g2h_IVideoServices_0_11, nullptr, "IVideoServices::FindNextSystemWithFeature"},
+    {g2h_IVideoServices_0_12, nullptr, "IVideoServices::GetLastResult"},
+    {g2h_IVideoServices_0_13, nullptr, "IVideoServices::GetSupportedFileExtensionCount"},
+    {g2h_IVideoServices_0_14, nullptr, "IVideoServices::GetSupportedFileExtension"},
+    {g2h_IVideoServices_0_15, nullptr, "IVideoServices::GetSupportedFileExtensionFeatures"},
+    {g2h_IVideoServices_0_16, nullptr, "IVideoServices::LocateVideoSystemForPlayingFile"},
+    {g2h_IVideoServices_0_17, nullptr, "IVideoServices::LocatePlayableVideoFile"},
+    {g2h_IVideoServices_0_18, nullptr, "IVideoServices::CreateVideoMaterial"},
+    {g2h_IVideoServices_0_19, nullptr, "IVideoServices::DestroyVideoMaterial"},
+    {g2h_IVideoServices_0_20, nullptr, "IVideoServices::GetUniqueMaterialID"},
+    {g2h_IVideoServices_0_21, nullptr, "IVideoServices::IsRecordCodecAvailable"},
+    {g2h_IVideoServices_0_22, nullptr, "IVideoServices::CreateVideoRecorder"},
+    {g2h_IVideoServices_0_23, nullptr, "IVideoServices::DestroyVideoRecorder"},
+    {g2h_IVideoServices_0_24, nullptr, "IVideoServices::PlayVideoFileFullScreen"},
+    {g2h_IVideoServices_0_25, nullptr, "IVideoServices::SoundDeviceCommand"},
+    {g2h_IVideoServices_0_26, nullptr, "IVideoServices::GetCodecName"},
+};
+static const xb::GuestVTable kVT_IVideoServices[] = {{0, 27, kSlots_IVideoServices_0}};
+static xb::IfaceState kState_IVideoServices;
+const xb::IfaceInfo IF_IVideoServices = {"IVideoServices", 4, 1, kVT_IVideoServices, nullptr, nullptr, 0, nullptr, &kState_IVideoServices};
+
+// ==== IVoiceServer (g2h) ========================================
+static std::atomic<uint32_t> n_u_IVoiceServer_0_0{0};
+static const xb::UnsupportedInfo u_IVoiceServer_0_0 = {"IVoiceServer", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IVoiceServer_0_0};
+static uint32_t g2h_IVoiceServer_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVoiceServer>(t, 0, "IVoiceServer::GetClientListening", false);
+    if (!self) return xb::bad_this(t, "IVoiceServer::GetClientListening", 8, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IVoiceServer *>(self)->GetClientListening((int)p0, (int)p1)) ? 1u : 0u);
+    XB_CATCH(t, "IVoiceServer::GetClientListening")
+    return 8;
+}
+static uint32_t g2h_IVoiceServer_0_2(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVoiceServer>(t, 0, "IVoiceServer::SetClientListening", false);
+    if (!self) return xb::bad_this(t, "IVoiceServer::SetClientListening", 12, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IVoiceServer *>(self)->SetClientListening((int)p0, (int)p1, (bool)p2)) ? 1u : 0u);
+    XB_CATCH(t, "IVoiceServer::SetClientListening")
+    return 12;
+}
+static uint32_t g2h_IVoiceServer_0_3(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVoiceServer>(t, 0, "IVoiceServer::SetClientProximity", false);
+    if (!self) return xb::bad_this(t, "IVoiceServer::SetClientProximity", 12, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = ((xb::arg(t, 2)) & 0xff) != 0;
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IVoiceServer *>(self)->SetClientProximity((int)p0, (int)p1, (bool)p2)) ? 1u : 0u);
+    XB_CATCH(t, "IVoiceServer::SetClientProximity")
+    return 12;
+}
+static const xb::GuestSlot kSlots_IVoiceServer_0[] = {
+    {xb::g2h_unsupported, &u_IVoiceServer_0_0, "IVoiceServer::~"},
+    {g2h_IVoiceServer_0_1, nullptr, "IVoiceServer::GetClientListening"},
+    {g2h_IVoiceServer_0_2, nullptr, "IVoiceServer::SetClientListening"},
+    {g2h_IVoiceServer_0_3, nullptr, "IVoiceServer::SetClientProximity"},
+};
+static const xb::GuestVTable kVT_IVoiceServer[] = {{0, 4, kSlots_IVoiceServer_0}};
+static xb::IfaceState kState_IVoiceServer;
+const xb::IfaceInfo IF_IVoiceServer = {"IVoiceServer", 4, 1, kVT_IVoiceServer, nullptr, nullptr, 0, nullptr, &kState_IVoiceServer};
+
 // ==== IWorldRenderList (g2h) ========================================
 static uint32_t g2h_IWorldRenderList_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::IWorldRenderList>(t, 0, "IWorldRenderList::AddRef", false);
@@ -3491,280 +3836,5 @@ static const xb::GuestSlot kSlots_vgui__IPanel_0[] = {
 static const xb::GuestVTable kVT_vgui__IPanel[] = {{0, 61, kSlots_vgui__IPanel_0}};
 static xb::IfaceState kState_vgui__IPanel;
 const xb::IfaceInfo IF_vgui__IPanel = {"vgui::IPanel", 4, 1, kVT_vgui__IPanel, nullptr, nullptr, 0, nullptr, &kState_vgui__IPanel};
-
-// ==== vgui::IScheme (g2h) ========================================
-static std::atomic<uint32_t> n_u_vgui__IScheme_0_0{0};
-static const xb::UnsupportedInfo u_vgui__IScheme_0_0 = {"vgui::IScheme", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_vgui__IScheme_0_0};
-static uint32_t g2h_vgui__IScheme_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::vgui::IScheme>(t, 0, "vgui::IScheme::GetResourceString", false);
-    if (!self) return xb::bad_this(t, "vgui::IScheme::GetResourceString", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        { const char *r_ = static_cast<::vgui::IScheme *>(self)->GetResourceString((const char *)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
-    XB_CATCH(t, "vgui::IScheme::GetResourceString")
-    return 4;
-}
-static uint32_t g2h_vgui__IScheme_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::vgui::IScheme>(t, 0, "vgui::IScheme::GetBorder", false);
-    if (!self) return xb::bad_this(t, "vgui::IScheme::GetBorder", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::vgui::IBorder *>(static_cast<const ::vgui::IBorder *>((static_cast<::vgui::IScheme *>(self)->GetBorder((const char *)p0)))), IF_vgui__IBorder));
-    XB_CATCH(t, "vgui::IScheme::GetBorder")
-    return 4;
-}
-static uint32_t g2h_vgui__IScheme_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::vgui::IScheme>(t, 0, "vgui::IScheme::GetFont", false);
-    if (!self) return xb::bad_this(t, "vgui::IScheme::GetFont", 8, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
-    XB_TRY
-        xb::ret_u32(t, xb::narrow((uint64_t)(static_cast<::vgui::IScheme *>(self)->GetFont((const char *)p0, (bool)p1)), false, "vgui::IScheme::GetFont"));
-    XB_CATCH(t, "vgui::IScheme::GetFont")
-    return 8;
-}
-static uint32_t g2h_vgui__IScheme_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::vgui::IScheme>(t, 0, "vgui::IScheme::GetFontName", false);
-    if (!self) return xb::bad_this(t, "vgui::IScheme::GetFontName", 4, xb::RET_U32);
-    uint32_t *p0_g = xb::gptr<uint32_t>(xb::arg(t, 0));
-    vgui::HFont p0 = xb::intlike_from<vgui::HFont>(p0_g ? *p0_g : 0);
-    XB_TRY
-        { const char *r_ = static_cast<::vgui::IScheme *>(self)->GetFontName(p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ ? g_ : xb::intern(r_)); }
-    XB_CATCH(t, "vgui::IScheme::GetFontName")
-    return 4;
-}
-static uint32_t g2h_vgui__IScheme_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::vgui::IScheme>(t, 0, "vgui::IScheme::GetColor", false);
-    if (!self) return xb::bad_this(t, "vgui::IScheme::GetColor", 12, xb::RET_SRET);
-    x86b_gptr sret = xb::arg(t, 0);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 1));
-    auto p1 = xb::load<Color>(xb::arg_addr(t, 2));
-    XB_TRY
-        { Color r_ = static_cast<::vgui::IScheme *>(self)->GetColor((const char *)p0, p1); memcpy(x86b_host(sret), &r_, sizeof(r_)); xb::ret_u32(t, sret); }
-    XB_CATCH(t, "vgui::IScheme::GetColor")
-    return 12;
-}
-static uint32_t g2h_vgui__IScheme_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::vgui::IScheme>(t, 0, "vgui::IScheme::GetBorderCount", false);
-    if (!self) return xb::bad_this(t, "vgui::IScheme::GetBorderCount", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::vgui::IScheme *>(self)->GetBorderCount()));
-    XB_CATCH(t, "vgui::IScheme::GetBorderCount")
-    return 0;
-}
-static uint32_t g2h_vgui__IScheme_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::vgui::IScheme>(t, 0, "vgui::IScheme::GetBorderAtIndex", false);
-    if (!self) return xb::bad_this(t, "vgui::IScheme::GetBorderAtIndex", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::vgui::IBorder *>(static_cast<const ::vgui::IBorder *>((static_cast<::vgui::IScheme *>(self)->GetBorderAtIndex((int)p0)))), IF_vgui__IBorder));
-    XB_CATCH(t, "vgui::IScheme::GetBorderAtIndex")
-    return 4;
-}
-static uint32_t g2h_vgui__IScheme_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::vgui::IScheme>(t, 0, "vgui::IScheme::GetFontCount", false);
-    if (!self) return xb::bad_this(t, "vgui::IScheme::GetFontCount", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::vgui::IScheme *>(self)->GetFontCount()));
-    XB_CATCH(t, "vgui::IScheme::GetFontCount")
-    return 0;
-}
-static uint32_t g2h_vgui__IScheme_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::vgui::IScheme>(t, 0, "vgui::IScheme::GetFontAtIndex", false);
-    if (!self) return xb::bad_this(t, "vgui::IScheme::GetFontAtIndex", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::narrow((uint64_t)(static_cast<::vgui::IScheme *>(self)->GetFontAtIndex((int)p0)), false, "vgui::IScheme::GetFontAtIndex"));
-    XB_CATCH(t, "vgui::IScheme::GetFontAtIndex")
-    return 4;
-}
-static uint32_t g2h_vgui__IScheme_0_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::vgui::IScheme>(t, 0, "vgui::IScheme::GetColorData", false);
-    if (!self) return xb::bad_this(t, "vgui::IScheme::GetColorData", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xbsdk::kv_to_guest_cached(static_cast<::vgui::IScheme *>(self)->GetColorData()));
-    XB_CATCH(t, "vgui::IScheme::GetColorData")
-    return 0;
-}
-static const xb::GuestSlot kSlots_vgui__IScheme_0[] = {
-    {xb::g2h_unsupported, &u_vgui__IScheme_0_0, "vgui::IScheme::~"},
-    {g2h_vgui__IScheme_0_1, nullptr, "vgui::IScheme::GetResourceString"},
-    {g2h_vgui__IScheme_0_2, nullptr, "vgui::IScheme::GetBorder"},
-    {g2h_vgui__IScheme_0_3, nullptr, "vgui::IScheme::GetFont"},
-    {g2h_vgui__IScheme_0_4, nullptr, "vgui::IScheme::GetFontName"},
-    {g2h_vgui__IScheme_0_5, nullptr, "vgui::IScheme::GetColor"},
-    {g2h_vgui__IScheme_0_6, nullptr, "vgui::IScheme::GetBorderCount"},
-    {g2h_vgui__IScheme_0_7, nullptr, "vgui::IScheme::GetBorderAtIndex"},
-    {g2h_vgui__IScheme_0_8, nullptr, "vgui::IScheme::GetFontCount"},
-    {g2h_vgui__IScheme_0_9, nullptr, "vgui::IScheme::GetFontAtIndex"},
-    {g2h_vgui__IScheme_0_10, nullptr, "vgui::IScheme::GetColorData"},
-};
-static const xb::GuestVTable kVT_vgui__IScheme[] = {{0, 11, kSlots_vgui__IScheme_0}};
-static xb::IfaceState kState_vgui__IScheme;
-const xb::IfaceInfo IF_vgui__IScheme = {"vgui::IScheme", 4, 1, kVT_vgui__IScheme, nullptr, nullptr, 0, nullptr, &kState_vgui__IScheme};
-
-// ==== vgui::ISchemeManager (g2h) ========================================
-static std::atomic<uint32_t> n_u_vgui__ISchemeManager_0_0{0};
-static const xb::UnsupportedInfo u_vgui__ISchemeManager_0_0 = {"vgui::ISchemeManager", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_vgui__ISchemeManager_0_0};
-static uint32_t g2h_vgui__ISchemeManager_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::vgui::ISchemeManager>(t, 0, "vgui::ISchemeManager::LoadSchemeFromFile", false);
-    if (!self) return xb::bad_this(t, "vgui::ISchemeManager::LoadSchemeFromFile", 8, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, xb::narrow((uint64_t)(static_cast<::vgui::ISchemeManager *>(self)->LoadSchemeFromFile((const char *)p0, (const char *)p1)), false, "vgui::ISchemeManager::LoadSchemeFromFile"));
-    XB_CATCH(t, "vgui::ISchemeManager::LoadSchemeFromFile")
-    return 8;
-}
-static uint32_t g2h_vgui__ISchemeManager_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::vgui::ISchemeManager>(t, 0, "vgui::ISchemeManager::ReloadSchemes", false);
-    if (!self) return xb::bad_this(t, "vgui::ISchemeManager::ReloadSchemes", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::vgui::ISchemeManager *>(self)->ReloadSchemes();
-    XB_CATCH(t, "vgui::ISchemeManager::ReloadSchemes")
-    return 0;
-}
-static uint32_t g2h_vgui__ISchemeManager_0_3(x86b_thread *t, void *) {
-    auto *self = xb::self<::vgui::ISchemeManager>(t, 0, "vgui::ISchemeManager::ReloadFonts", false);
-    if (!self) return xb::bad_this(t, "vgui::ISchemeManager::ReloadFonts", 0, xb::RET_NONE);
-    XB_TRY
-        static_cast<::vgui::ISchemeManager *>(self)->ReloadFonts();
-    XB_CATCH(t, "vgui::ISchemeManager::ReloadFonts")
-    return 0;
-}
-static uint32_t g2h_vgui__ISchemeManager_0_4(x86b_thread *t, void *) {
-    auto *self = xb::self<::vgui::ISchemeManager>(t, 0, "vgui::ISchemeManager::GetDefaultScheme", false);
-    if (!self) return xb::bad_this(t, "vgui::ISchemeManager::GetDefaultScheme", 0, xb::RET_U32);
-    XB_TRY
-        xb::ret_u32(t, xb::narrow((uint64_t)(static_cast<::vgui::ISchemeManager *>(self)->GetDefaultScheme()), false, "vgui::ISchemeManager::GetDefaultScheme"));
-    XB_CATCH(t, "vgui::ISchemeManager::GetDefaultScheme")
-    return 0;
-}
-static uint32_t g2h_vgui__ISchemeManager_0_5(x86b_thread *t, void *) {
-    auto *self = xb::self<::vgui::ISchemeManager>(t, 0, "vgui::ISchemeManager::GetScheme", false);
-    if (!self) return xb::bad_this(t, "vgui::ISchemeManager::GetScheme", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, xb::narrow((uint64_t)(static_cast<::vgui::ISchemeManager *>(self)->GetScheme((const char *)p0)), false, "vgui::ISchemeManager::GetScheme"));
-    XB_CATCH(t, "vgui::ISchemeManager::GetScheme")
-    return 4;
-}
-static uint32_t g2h_vgui__ISchemeManager_0_6(x86b_thread *t, void *) {
-    auto *self = xb::self<::vgui::ISchemeManager>(t, 0, "vgui::ISchemeManager::GetImage", false);
-    if (!self) return xb::bad_this(t, "vgui::ISchemeManager::GetImage", 8, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::vgui::IImage *>(static_cast<const ::vgui::IImage *>((static_cast<::vgui::ISchemeManager *>(self)->GetImage((const char *)p0, (bool)p1)))), IF_vgui__IImage));
-    XB_CATCH(t, "vgui::ISchemeManager::GetImage")
-    return 8;
-}
-static uint32_t g2h_vgui__ISchemeManager_0_7(x86b_thread *t, void *) {
-    auto *self = xb::self<::vgui::ISchemeManager>(t, 0, "vgui::ISchemeManager::GetImageID", false);
-    if (!self) return xb::bad_this(t, "vgui::ISchemeManager::GetImageID", 8, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
-    XB_TRY
-        xb::ret_u32(t, xb::narrow((uint64_t)(static_cast<::vgui::ISchemeManager *>(self)->GetImageID((const char *)p0, (bool)p1)), false, "vgui::ISchemeManager::GetImageID"));
-    XB_CATCH(t, "vgui::ISchemeManager::GetImageID")
-    return 8;
-}
-static uint32_t g2h_vgui__ISchemeManager_0_8(x86b_thread *t, void *) {
-    auto *self = xb::self<::vgui::ISchemeManager>(t, 0, "vgui::ISchemeManager::GetIScheme", false);
-    if (!self) return xb::bad_this(t, "vgui::ISchemeManager::GetIScheme", 4, xb::RET_U32);
-    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
-    XB_TRY
-        xb::ret_u32(t, xb::to_guest(const_cast<::vgui::IScheme *>(static_cast<const ::vgui::IScheme *>((static_cast<::vgui::ISchemeManager *>(self)->GetIScheme((vgui::HScheme)p0)))), IF_vgui__IScheme));
-    XB_CATCH(t, "vgui::ISchemeManager::GetIScheme")
-    return 4;
-}
-static uint32_t g2h_vgui__ISchemeManager_0_9(x86b_thread *t, void *) {
-    auto *self = xb::self<::vgui::ISchemeManager>(t, 0, "vgui::ISchemeManager::Shutdown", false);
-    if (!self) return xb::bad_this(t, "vgui::ISchemeManager::Shutdown", 4, xb::RET_NONE);
-    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
-    XB_TRY
-        static_cast<::vgui::ISchemeManager *>(self)->Shutdown((bool)p0);
-    XB_CATCH(t, "vgui::ISchemeManager::Shutdown")
-    return 4;
-}
-static uint32_t g2h_vgui__ISchemeManager_0_10(x86b_thread *t, void *) {
-    auto *self = xb::self<::vgui::ISchemeManager>(t, 0, "vgui::ISchemeManager::GetProportionalScaledValue", false);
-    if (!self) return xb::bad_this(t, "vgui::ISchemeManager::GetProportionalScaledValue", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::vgui::ISchemeManager *>(self)->GetProportionalScaledValue((int)p0)));
-    XB_CATCH(t, "vgui::ISchemeManager::GetProportionalScaledValue")
-    return 4;
-}
-static uint32_t g2h_vgui__ISchemeManager_0_11(x86b_thread *t, void *) {
-    auto *self = xb::self<::vgui::ISchemeManager>(t, 0, "vgui::ISchemeManager::GetProportionalNormalizedValue", false);
-    if (!self) return xb::bad_this(t, "vgui::ISchemeManager::GetProportionalNormalizedValue", 4, xb::RET_U32);
-    auto p0 = (int32_t)(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::vgui::ISchemeManager *>(self)->GetProportionalNormalizedValue((int)p0)));
-    XB_CATCH(t, "vgui::ISchemeManager::GetProportionalNormalizedValue")
-    return 4;
-}
-static uint32_t g2h_vgui__ISchemeManager_0_12(x86b_thread *t, void *) {
-    auto *self = xb::self<::vgui::ISchemeManager>(t, 0, "vgui::ISchemeManager::LoadSchemeFromFileEx", false);
-    if (!self) return xb::bad_this(t, "vgui::ISchemeManager::LoadSchemeFromFileEx", 12, xb::RET_U32);
-    auto p0 = (vgui::VPANEL)xb::handle_to_host(xb::arg(t, 0), "vpanel");
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    const char *p2 = xb::gptr<const char>(xb::arg(t, 2));
-    XB_TRY
-        xb::ret_u32(t, xb::narrow((uint64_t)(static_cast<::vgui::ISchemeManager *>(self)->LoadSchemeFromFileEx(p0, (const char *)p1, (const char *)p2)), false, "vgui::ISchemeManager::LoadSchemeFromFileEx"));
-    XB_CATCH(t, "vgui::ISchemeManager::LoadSchemeFromFileEx")
-    return 12;
-}
-static uint32_t g2h_vgui__ISchemeManager_0_13(x86b_thread *t, void *) {
-    auto *self = xb::self<::vgui::ISchemeManager>(t, 0, "vgui::ISchemeManager::GetProportionalScaledValueEx", false);
-    if (!self) return xb::bad_this(t, "vgui::ISchemeManager::GetProportionalScaledValueEx", 8, xb::RET_U32);
-    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::vgui::ISchemeManager *>(self)->GetProportionalScaledValueEx((vgui::HScheme)p0, (int)p1)));
-    XB_CATCH(t, "vgui::ISchemeManager::GetProportionalScaledValueEx")
-    return 8;
-}
-static uint32_t g2h_vgui__ISchemeManager_0_14(x86b_thread *t, void *) {
-    auto *self = xb::self<::vgui::ISchemeManager>(t, 0, "vgui::ISchemeManager::GetProportionalNormalizedValueEx", false);
-    if (!self) return xb::bad_this(t, "vgui::ISchemeManager::GetProportionalNormalizedValueEx", 8, xb::RET_U32);
-    auto p0 = xb::widen((uint32_t)(xb::arg(t, 0)));
-    auto p1 = (int32_t)(xb::arg(t, 1));
-    XB_TRY
-        xb::ret_u32(t, (uint32_t)(static_cast<::vgui::ISchemeManager *>(self)->GetProportionalNormalizedValueEx((vgui::HScheme)p0, (int)p1)));
-    XB_CATCH(t, "vgui::ISchemeManager::GetProportionalNormalizedValueEx")
-    return 8;
-}
-static uint32_t g2h_vgui__ISchemeManager_0_15(x86b_thread *t, void *) {
-    auto *self = xb::self<::vgui::ISchemeManager>(t, 0, "vgui::ISchemeManager::DeleteImage", false);
-    if (!self) return xb::bad_this(t, "vgui::ISchemeManager::DeleteImage", 4, xb::RET_U32);
-    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
-    XB_TRY
-        xb::ret_u32(t, (static_cast<::vgui::ISchemeManager *>(self)->DeleteImage((const char *)p0)) ? 1u : 0u);
-    XB_CATCH(t, "vgui::ISchemeManager::DeleteImage")
-    return 4;
-}
-static const xb::GuestSlot kSlots_vgui__ISchemeManager_0[] = {
-    {xb::g2h_unsupported, &u_vgui__ISchemeManager_0_0, "vgui::ISchemeManager::~"},
-    {g2h_vgui__ISchemeManager_0_1, nullptr, "vgui::ISchemeManager::LoadSchemeFromFile"},
-    {g2h_vgui__ISchemeManager_0_2, nullptr, "vgui::ISchemeManager::ReloadSchemes"},
-    {g2h_vgui__ISchemeManager_0_3, nullptr, "vgui::ISchemeManager::ReloadFonts"},
-    {g2h_vgui__ISchemeManager_0_4, nullptr, "vgui::ISchemeManager::GetDefaultScheme"},
-    {g2h_vgui__ISchemeManager_0_5, nullptr, "vgui::ISchemeManager::GetScheme"},
-    {g2h_vgui__ISchemeManager_0_6, nullptr, "vgui::ISchemeManager::GetImage"},
-    {g2h_vgui__ISchemeManager_0_7, nullptr, "vgui::ISchemeManager::GetImageID"},
-    {g2h_vgui__ISchemeManager_0_8, nullptr, "vgui::ISchemeManager::GetIScheme"},
-    {g2h_vgui__ISchemeManager_0_9, nullptr, "vgui::ISchemeManager::Shutdown"},
-    {g2h_vgui__ISchemeManager_0_10, nullptr, "vgui::ISchemeManager::GetProportionalScaledValue"},
-    {g2h_vgui__ISchemeManager_0_11, nullptr, "vgui::ISchemeManager::GetProportionalNormalizedValue"},
-    {g2h_vgui__ISchemeManager_0_12, nullptr, "vgui::ISchemeManager::LoadSchemeFromFileEx"},
-    {g2h_vgui__ISchemeManager_0_13, nullptr, "vgui::ISchemeManager::GetProportionalScaledValueEx"},
-    {g2h_vgui__ISchemeManager_0_14, nullptr, "vgui::ISchemeManager::GetProportionalNormalizedValueEx"},
-    {g2h_vgui__ISchemeManager_0_15, nullptr, "vgui::ISchemeManager::DeleteImage"},
-};
-static const xb::GuestVTable kVT_vgui__ISchemeManager[] = {{0, 16, kSlots_vgui__ISchemeManager_0}};
-static xb::IfaceState kState_vgui__ISchemeManager;
-const xb::IfaceInfo IF_vgui__ISchemeManager = {"vgui::ISchemeManager", 4, 1, kVT_vgui__ISchemeManager, nullptr, nullptr, 0, nullptr, &kState_vgui__ISchemeManager};
 
 } // namespace xbgen

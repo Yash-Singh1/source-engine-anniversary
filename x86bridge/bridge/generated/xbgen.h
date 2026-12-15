@@ -133,9 +133,11 @@ extern const xb::IfaceInfo IF_IServerPluginHelpers; // IServerPluginHelpers: g2h
 extern const xb::IfaceInfo IF_IServerTools; // IServerTools: h2g
 extern const xb::IfaceInfo IF_IServerUnknown; // IServerUnknown: h2g
 extern const xb::IfaceInfo IF_IShader; // IShader: h2g
+extern const xb::IfaceInfo IF_IShaderDLLInternal; // IShaderDLLInternal: h2g
 extern const xb::IfaceInfo IF_IShaderDynamicAPI; // IShaderDynamicAPI: g2h
 extern const xb::IfaceInfo IF_IShaderInit; // IShaderInit: g2h
 extern const xb::IfaceInfo IF_IShaderShadow; // IShaderShadow: g2h
+extern const xb::IfaceInfo IF_IShaderSystem; // IShaderSystem: g2h
 extern const xb::IfaceInfo IF_IShadowMgr; // IShadowMgr: g2h
 extern const xb::IfaceInfo IF_ISoundEmitterSystemBase; // ISoundEmitterSystemBase: g2h
 extern const xb::IfaceInfo IF_ISourceVirtualReality; // ISourceVirtualReality: g2h

@@ -3992,6 +3992,7 @@ static uint32_t g2h_IMaterialVar_0_3(x86b_thread *t, void *) {
     float p0; { uint32_t w = xb::arg(t, 0); memcpy(&p0, &w, 4); }
     XB_TRY
         static_cast<::IMaterialVar *>(self)->SetFloatValue((float)p0);
+        xb::resync(self, IF_IMaterialVar);
     XB_CATCH(t, "IMaterialVar::SetFloatValue")
     return 4;
 }
@@ -4001,6 +4002,7 @@ static uint32_t g2h_IMaterialVar_0_4(x86b_thread *t, void *) {
     auto p0 = (int32_t)(xb::arg(t, 0));
     XB_TRY
         static_cast<::IMaterialVar *>(self)->SetIntValue((int)p0);
+        xb::resync(self, IF_IMaterialVar);
     XB_CATCH(t, "IMaterialVar::SetIntValue")
     return 4;
 }
@@ -4010,6 +4012,7 @@ static uint32_t g2h_IMaterialVar_0_5(x86b_thread *t, void *) {
     const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
     XB_TRY
         static_cast<::IMaterialVar *>(self)->SetStringValue((const char *)p0);
+        xb::resync(self, IF_IMaterialVar);
     XB_CATCH(t, "IMaterialVar::SetStringValue")
     return 4;
 }
@@ -4028,6 +4031,7 @@ static uint32_t g2h_IMaterialVar_0_7(x86b_thread *t, void *) {
     auto p1 = (void *)xb::opaque_to_host(xb::arg(t, 1), nullptr);
     XB_TRY
         static_cast<::IMaterialVar *>(self)->SetFourCCValue((IMaterialVar::FourCC)p0, p1);
+        xb::resync(self, IF_IMaterialVar);
     XB_CATCH(t, "IMaterialVar::SetFourCCValue")
     return 8;
 }
@@ -4056,6 +4060,7 @@ static uint32_t g2h_IMaterialVar_0_9(x86b_thread *t, void *) {
     float p3; { uint32_t w = xb::arg(t, 3); memcpy(&p3, &w, 4); }
     XB_TRY
         static_cast<::IMaterialVar *>(self)->SetVecValue((float)p0, (float)p1, (float)p2, (float)p3);
+        xb::resync(self, IF_IMaterialVar);
     XB_CATCH(t, "IMaterialVar::SetVecValue")
     return 16;
 }
@@ -4067,6 +4072,7 @@ static uint32_t g2h_IMaterialVar_0_10(x86b_thread *t, void *) {
     float p2; { uint32_t w = xb::arg(t, 2); memcpy(&p2, &w, 4); }
     XB_TRY
         static_cast<::IMaterialVar *>(self)->SetVecValue((float)p0, (float)p1, (float)p2);
+        xb::resync(self, IF_IMaterialVar);
     XB_CATCH(t, "IMaterialVar::SetVecValue")
     return 12;
 }
@@ -4077,6 +4083,7 @@ static uint32_t g2h_IMaterialVar_0_11(x86b_thread *t, void *) {
     float p1; { uint32_t w = xb::arg(t, 1); memcpy(&p1, &w, 4); }
     XB_TRY
         static_cast<::IMaterialVar *>(self)->SetVecValue((float)p0, (float)p1);
+        xb::resync(self, IF_IMaterialVar);
     XB_CATCH(t, "IMaterialVar::SetVecValue")
     return 8;
 }
@@ -4087,6 +4094,7 @@ static uint32_t g2h_IMaterialVar_0_12(x86b_thread *t, void *) {
     auto p1 = (int32_t)(xb::arg(t, 1));
     XB_TRY
         static_cast<::IMaterialVar *>(self)->SetVecValue(p0, (int)p1);
+        xb::resync(self, IF_IMaterialVar);
     XB_CATCH(t, "IMaterialVar::SetVecValue")
     return 8;
 }
@@ -4106,6 +4114,7 @@ static uint32_t g2h_IMaterialVar_0_14(x86b_thread *t, void *) {
     auto *p0 = xb::to_host<::ITexture>(xb::arg(t, 0), IF_ITexture);
     XB_TRY
         static_cast<::IMaterialVar *>(self)->SetTextureValue(p0);
+        xb::resync(self, IF_IMaterialVar);
     XB_CATCH(t, "IMaterialVar::SetTextureValue")
     return 4;
 }
@@ -4123,6 +4132,7 @@ static uint32_t g2h_IMaterialVar_0_16(x86b_thread *t, void *) {
     auto *p0 = xb::to_host<::IMaterial>(xb::arg(t, 0), IF_IMaterial);
     XB_TRY
         static_cast<::IMaterialVar *>(self)->SetMaterialValue(p0);
+        xb::resync(self, IF_IMaterialVar);
     XB_CATCH(t, "IMaterialVar::SetMaterialValue")
     return 4;
 }
@@ -4139,6 +4149,7 @@ static uint32_t g2h_IMaterialVar_0_18(x86b_thread *t, void *) {
     if (!self) return xb::bad_this(t, "IMaterialVar::SetUndefined", 0, xb::RET_NONE);
     XB_TRY
         static_cast<::IMaterialVar *>(self)->SetUndefined();
+        xb::resync(self, IF_IMaterialVar);
     XB_CATCH(t, "IMaterialVar::SetUndefined")
     return 0;
 }
@@ -4148,6 +4159,7 @@ static uint32_t g2h_IMaterialVar_0_19(x86b_thread *t, void *) {
     auto *p0 = xb::gptr<const VMatrix>(xb::arg(t, 0));
     XB_TRY
         static_cast<::IMaterialVar *>(self)->SetMatrixValue(*p0);
+        xb::resync(self, IF_IMaterialVar);
     XB_CATCH(t, "IMaterialVar::SetMatrixValue")
     return 4;
 }
@@ -4173,6 +4185,7 @@ static uint32_t g2h_IMaterialVar_0_22(x86b_thread *t, void *) {
     auto *p0 = xb::to_host<::IMaterialVar>(xb::arg(t, 0), IF_IMaterialVar);
     XB_TRY
         static_cast<::IMaterialVar *>(self)->CopyFrom(p0);
+        xb::resync(self, IF_IMaterialVar);
     XB_CATCH(t, "IMaterialVar::CopyFrom")
     return 4;
 }
@@ -4182,6 +4195,7 @@ static uint32_t g2h_IMaterialVar_0_23(x86b_thread *t, void *) {
     const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
     XB_TRY
         static_cast<::IMaterialVar *>(self)->SetValueAutodetectType((const char *)p0);
+        xb::resync(self, IF_IMaterialVar);
     XB_CATCH(t, "IMaterialVar::SetValueAutodetectType")
     return 4;
 }
@@ -4200,6 +4214,7 @@ static uint32_t g2h_IMaterialVar_0_25(x86b_thread *t, void *) {
     auto p1 = (int32_t)(xb::arg(t, 1));
     XB_TRY
         static_cast<::IMaterialVar *>(self)->SetVecComponentValue((float)p0, (int)p1);
+        xb::resync(self, IF_IMaterialVar);
     XB_CATCH(t, "IMaterialVar::SetVecComponentValue")
     return 8;
 }

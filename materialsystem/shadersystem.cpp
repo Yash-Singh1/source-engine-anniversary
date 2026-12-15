@@ -381,10 +381,10 @@ const char *COM_GetModDirectory()
 //-----------------------------------------------------------------------------
 // Native stand-ins for the shader libraries of Windows-only mods
 //
-// A mod that ships only 32-bit Windows libraries runs its game code in process through
-// x86bridge, but its shader library is not bridged: shaders run per draw call. When the
-// mod's library is a known open-source one, a native build of the same source stands in
-// for it, and the mod's compiled shaders (shaders/fxc/*.vcs) match it.
+// A mod that ships only 32-bit Windows libraries runs its game code and its shader library
+// in process through x86bridge, and the library's shaders cross into the guest on every draw
+// call. When the mod's library is a known open-source one, a native build of the same source
+// stands in for it, and the mod's compiled shaders (shaders/fxc/*.vcs) match it.
 //
 // Mapbase's game_shader_dx9 registers the ConVar "mapbase_version_shaders" with the
 // Mapbase version as its default. MSVC builds that ConVar in a static constructor:
@@ -557,8 +557,8 @@ static const char *NativeShaderDLLForForeignMod( const char *pBaseName, const ch
 
 static void UseBaseGameShaderFiles();
 
-// A Windows-only mod's shader library that cannot run here (x86bridge has no adapter for it
-// and no native build stands in): materials using its shaders draw nothing (cmaterial.cpp).
+// A Windows-only mod's shader library that does not load through x86bridge, with no native
+// build standing in: materials using its shaders draw nothing (cmaterial.cpp).
 bool g_bModShadersUnavailable = false;
 
 // A game that ships only Windows game libraries (-x86bridge, set by the launcher).
@@ -1013,9 +1013,8 @@ IShader* CShaderSystem::FindShader( char const* pShaderName )
 	}
 
 	// Source SDK mods ship their own copies of the stock shaders as "SDK_<name>" in
-	// game_shader_dx9. When that library cannot be used (a 32-bit Windows mod running
-	// in process through x86bridge, with no native build of its library), the stock
-	// shader of the same name stands in.
+	// game_shader_dx9. When a 32-bit Windows mod's library does not load through x86bridge
+	// and no native build stands in, the stock shader of the same name does.
 	if ( IsX86BridgeGame() && !V_strnicmp( pShaderName, "SDK_", 4 ) && pShaderName[4] )
 		return FindShader( pShaderName + 4 );
 

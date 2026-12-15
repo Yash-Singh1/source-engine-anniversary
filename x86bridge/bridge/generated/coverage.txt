@@ -1,13 +1,13 @@
-interfaces bridged: 183 (g2h 117, h2g 75)
-g2h: 3650 methods: auto 2773, heuristic 227, annotated 591, unsupported 11, dtor 48
-h2g: 813 methods: auto 611, heuristic 80, annotated 111, unsupported 9, host-only 2
+interfaces bridged: 185 (g2h 118, h2g 76)
+g2h: 3657 methods: auto 2774, heuristic 226, annotated 600, unsupported 9, dtor 48
+h2g: 817 methods: auto 613, heuristic 72, annotated 121, unsupported 9, host-only 2
 top unsupported reasons:
       4  Perforce tool interface; SDK game code never calls it
       4  no native caller on the mod's IRestore
       4  no native caller on the mod's ISave
-      3  shader DLL interface; mod shader DLLs do not run
       2  vtex tool interface; SDK game code never calls it
       1  X360 matchmaking only (engine/matchmakinghost.cpp)
       1  the engine provides no IHaptics (novint.cpp is win32-only)
       1  implemented only by the shader API's internal temp meshes; no SDK caller
+      1  mesh builder for software vertex shaders; no SDK shader calls it
 present on one side only: IHTMLChromeController, IReplaySystem

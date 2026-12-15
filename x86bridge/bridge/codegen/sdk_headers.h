@@ -171,6 +171,9 @@ class CBasePlayer;
 #include "replay/iclientreplay.h"
 #include "replay/iserverreplay.h"
 #include "shaderlib/ShaderDLL.h"
+// IShaderDLLInternal and IShaderSystem: the material system's side of a shader library. The SDK
+// ships no copy (its shaderlib is a prebuilt library), so both sides read the engine's.
+#include "../../../materialsystem/IShaderSystem.h"
 #include "g15/ig15.h"
 #include "particles/particles.h"
 #include "ivtex.h"

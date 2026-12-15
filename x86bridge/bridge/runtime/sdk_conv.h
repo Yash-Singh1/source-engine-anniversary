@@ -26,6 +26,7 @@ class IMatRenderContext;
 class IPhysicsCollision;
 class ISoundEmitterSystemBase;
 class IShadowMgr;
+class IShaderDynamicAPI;
 class ITexture;
 class IVRenderView;
 class IStudioRender;
@@ -332,9 +333,15 @@ void dll_save_write_fields(const xb::HostProxy *p, uint32_t off, uint32_t slot, 
 void dll_save_read_fields(const xb::HostProxy *p, uint32_t off, uint32_t slot, const char *method,
                           CSaveRestoreData *save, const char *name, void *base, datamap_t *map,
                           typedescription_t *fields, int count);
-// aliases.cpp: host memory the mod reaches by address, mapped a second time into the window.
-// alias_to_host maps an alias address back to the engine's own address (others unchanged).
-x86b_gptr alias_to_guest(const void *host);
+// shader_conv.cpp: a mod's shader library. IMaterialVar's inline value and the shaders'
+// per-material state (CBasePerMaterialContextData) cross with their objects.
+void install_shader_hooks();
+// IShaderDynamicAPI::ExecuteCommandBuffer: the shader's i386 command buffer in the host layout.
+void shaderapi_execute_command_buffer(x86b_thread *t, IShaderDynamicAPI *api);
+// aliases.cpp: host memory the mod reaches by address, mapped a second time into the window:
+// the VM region around it, or the pages of a record of `record` bytes. alias_to_host maps an
+// alias address back to the engine's own address (others unchanged).
+x86b_gptr alias_to_guest(const void *host, size_t record = 0);
 void *alias_to_host(x86b_gptr guest);
 // modeldata.cpp: studio headers, vertex files and anim blocks as window copies; sprite storage.
 void mdlcache_vertex_data(x86b_thread *t, IMDLCache *cache);

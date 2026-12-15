@@ -2,6 +2,7 @@
 # every reachable polymorphic class (see stop.txt for classes it never wraps).
 #
 # class                         dir   versions (factory names)                         side  notes
+# side: C client.dll, S server.dll, M a mod shader library
 # dir: g2h = host object the guest calls (guest proxy of a native object)
 #      mirror = engine object kept in guest layout; guest vftables only
 #      h2g = guest object the host calls (native C++ proxy of a guest object)
@@ -67,6 +68,7 @@ IVideoServices                  g2h   IVideoServices002                         
 IVTex                           g2h   VTEX_003                                          C,S
 IHaptics                        g2h   HapticsInterface001                               C
 IP4                             g2h   VP4001                                            C,S
+IShaderSystem                   g2h   ShaderSystem002                                   M
 #
 # ---- host -> game: interfaces the engine gets from the mod ----
 IBaseClientDLL                  h2g   VClient017                                        C
@@ -92,9 +94,9 @@ IBotManager                     h2g   BotManager001                             
 IPluginHelpersCheck             h2g   PluginHelpersCheck001                             S
 IServerTools                    h2g   VSERVERTOOLS002                                   S
 IServerChoreoTools              h2g   VSERVERCHOREOTOOLS001                             S
-# ShaderDLL004 is IShaderDLLInternal (materialsystem/IShaderSystem.h), whose IShader objects
-# the material system drives through the shader API; not bridged. The material system then
-# finds no interface in the mod's shader DLLs and uses the native shaders.
+# A mod's shader library (game_shader_dx*.dll): the material system draws its IShader objects
+# with the native shader API.
+IShaderDLLInternal              h2g   ShaderDLL004                                      M
 #
 # ---- engine objects kept in guest layout whose virtuals the mod calls (mirror: guest
 #      vftables only, `this` resolved through TypeHooks; ConCommandBase::SetGuestVTables) ----

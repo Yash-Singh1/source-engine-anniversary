@@ -188,25 +188,30 @@ static bool in_arena(x86b_gptr g) {
 
 // ---- versions ---------------------------------------------------------------------------------
 static std::mutex g_versions_mutex;
-static std::vector<VersionEntry> g_versions;
+static std::deque<VersionEntry> g_versions; // entries stay put: version_entry hands them out
 
 void register_versions(const VersionEntry *entries, size_t count) {
     std::lock_guard lock(g_versions_mutex);
     g_versions.insert(g_versions.end(), entries, entries + count);
 }
 
-const IfaceInfo *iface_for_version(const char *version) {
+const VersionEntry *version_entry(const char *version) {
     if (!version) return nullptr;
     std::lock_guard lock(g_versions_mutex);
     size_t len = strlen(version);
     for (auto &e : g_versions)
-        if (e.version[0] != '*' && strcmp(e.version, version) == 0) return e.iface;
+        if (e.version[0] != '*' && strcmp(e.version, version) == 0) return &e;
     for (auto &e : g_versions) {
         if (e.version[0] != '*') continue;
         size_t suffix = strlen(e.version + 1);
-        if (len > suffix && strcmp(version + len - suffix, e.version + 1) == 0) return e.iface;
+        if (len > suffix && strcmp(version + len - suffix, e.version + 1) == 0) return &e;
     }
     return nullptr;
+}
+
+const IfaceInfo *iface_for_version(const char *version) {
+    const VersionEntry *e = version_entry(version);
+    return e ? e->iface : nullptr;
 }
 
 // ---- registry -------------------------------------------------------------------------------
@@ -409,6 +414,12 @@ x86b_gptr guest_of(void *host, const IfaceInfo *iface, const char *version) {
     if (g && iface->state && !x86b_guest(host)) // a guest proxy of a native object
         if (auto sync = iface->state->sync_data.load(std::memory_order_relaxed)) sync(host, g);
     return g;
+}
+
+void resync(const void *host, const IfaceInfo &info) {
+    auto sync = info.state ? info.state->sync_data.load(std::memory_order_relaxed) : nullptr;
+    if (!sync) return;
+    if (x86b_gptr g = find_guest(const_cast<void *>(host), &info)) sync(host, g);
 }
 
 static x86b_gptr guest_of_impl(void *host, const IfaceInfo *iface, const char *version) {
@@ -1627,7 +1638,9 @@ uint32_t narrow(uint64_t v, bool is_signed, const char *what) {
 // ---- factories ------------------------------------------------------------------------------
 x86b_gptr wrap_native_by_name(const char *name, void *native) {
     if (!native) return 0;
-    const IfaceInfo *iface = iface_for_version(name);
+    const VersionEntry *entry = version_entry(name);
+    if (entry && entry->record) return entry->record(native);
+    const IfaceInfo *iface = entry ? entry->iface : nullptr;
     if (!iface) {
         log("factory: no adapter for interface %s; returning NULL to the mod", name ? name : "(null)");
         return 0;

@@ -541,10 +541,10 @@ struct HP_IServerNetworkable final : public ::IServerNetworkable, public xb::Hos
         return (PVSInfo_t *)xb::mirror_to_host(r.u32, XB_TYPE("PVSInfo_t"));
     }
 private:
-    ServerClass * cache_1_{};
-    x86b_value cache_1_r_{};
-    uint32_t cache_1_answers_ = 0;
-    uint32_t cache_1_epoch_ = 0;
+    mutable ServerClass * cache_1_{};
+    mutable x86b_value cache_1_r_{};
+    mutable uint32_t cache_1_answers_ = 0;
+    mutable uint32_t cache_1_epoch_ = 0;
 };
 static void *make_host_IServerNetworkable(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IServerNetworkable(g); *base = p; return static_cast<::IServerNetworkable *>(p); }
 static void destroy_host_IServerNetworkable(xb::HostProxy *base) { delete static_cast<HP_IServerNetworkable *>(base); }
@@ -1008,34 +1008,45 @@ struct HP_IShader final : public ::IShader, public xb::HostProxy {
     }
     auto GetFallbackShader(IMaterialVar ** a0) const -> const char * override {
         xb::Call c(this, 0, 1, "IShader::GetFallbackShader", false);
-        size_t a0_n = a0 ? (size_t)1 : 0;
+        size_t a0_n = a0 ? (size_t)((int)(this->GetNumParams())) : 0;
         x86b_gptr a0_g = a0_n ? xb::Scratch::alloc(4 * a0_n, 4) : 0;
         for (size_t i_ = 0; i_ < a0_n; ++i_) xb::gptr<uint32_t>(a0_g)[i_] = xb::to_guest(const_cast<::IMaterialVar *>((a0)[i_]), IF_IMaterialVar);
         c.u32(a0_g);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
-        for (size_t i_ = 0; i_ < a0_n; ++i_) (a0)[i_] = (xb_id<IMaterialVar *>)xb::to_host<::IMaterialVar>(xb::gptr<uint32_t>(a0_g)[i_], IF_IMaterialVar);
         return (const char *)xb::gptr<const char>(r.u32);
     }
     auto GetNumParams() const -> int override {
+        const uint32_t vfptr_ = *static_cast<const uint32_t *>(x86b_host(guest_));
+        const uint32_t epoch_ = xb::host_epoch();
+        if (vfptr_ && cache_2_answers_ == answers_) {
+            if (cache_2_epoch_ == epoch_) return cache_2_;
+            const x86b_value r = cache_2_r_;
+            cache_2_ = (int)((int32_t)(r.u32));
+            cache_2_epoch_ = epoch_;
+            return cache_2_;
+        }
         xb::Call c(this, 0, 2, "IShader::GetNumParams", false);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
-        return (int)((int32_t)(r.u32));
+        cache_2_ = (int)((int32_t)(r.u32));
+        cache_2_r_ = r;
+        cache_2_answers_ = answers_;
+        cache_2_epoch_ = epoch_;
+        return cache_2_;
     }
     auto InitShaderParams(IMaterialVar ** a0, const char * a1) -> void override {
         xb::Call c(this, 0, 3, "IShader::InitShaderParams", false);
-        size_t a0_n = a0 ? (size_t)1 : 0;
+        size_t a0_n = a0 ? (size_t)((int)(this->GetNumParams())) : 0;
         x86b_gptr a0_g = a0_n ? xb::Scratch::alloc(4 * a0_n, 4) : 0;
         for (size_t i_ = 0; i_ < a0_n; ++i_) xb::gptr<uint32_t>(a0_g)[i_] = xb::to_guest(const_cast<::IMaterialVar *>((a0)[i_]), IF_IMaterialVar);
         c.u32(a0_g);
         c.ptr(c.str(a1));
         c.run(X86B_RET_NONE);
-        for (size_t i_ = 0; i_ < a0_n; ++i_) (a0)[i_] = (xb_id<IMaterialVar *>)xb::to_host<::IMaterialVar>(xb::gptr<uint32_t>(a0_g)[i_], IF_IMaterialVar);
     }
     auto InitShaderInstance(IMaterialVar ** a0, IShaderInit * a1, const char * a2, const char * a3) -> void override {
         xb::Call c(this, 0, 4, "IShader::InitShaderInstance", false);
-        size_t a0_n = a0 ? (size_t)1 : 0;
+        size_t a0_n = a0 ? (size_t)((int)(this->GetNumParams())) : 0;
         x86b_gptr a0_g = a0_n ? xb::Scratch::alloc(4 * a0_n, 4) : 0;
         for (size_t i_ = 0; i_ < a0_n; ++i_) xb::gptr<uint32_t>(a0_g)[i_] = xb::to_guest(const_cast<::IMaterialVar *>((a0)[i_]), IF_IMaterialVar);
         c.u32(a0_g);
@@ -1043,11 +1054,10 @@ struct HP_IShader final : public ::IShader, public xb::HostProxy {
         c.ptr(c.str(a2));
         c.ptr(c.str(a3));
         c.run(X86B_RET_NONE);
-        for (size_t i_ = 0; i_ < a0_n; ++i_) (a0)[i_] = (xb_id<IMaterialVar *>)xb::to_host<::IMaterialVar>(xb::gptr<uint32_t>(a0_g)[i_], IF_IMaterialVar);
     }
     auto DrawElements(IMaterialVar ** a0, int a1, IShaderShadow * a2, IShaderDynamicAPI * a3, VertexCompressionType_t a4, CBasePerMaterialContextData ** a5) -> void override {
         xb::Call c(this, 0, 5, "IShader::DrawElements", false);
-        size_t a0_n = a0 ? (size_t)1 : 0;
+        size_t a0_n = a0 ? (size_t)((int)(this->GetNumParams())) : 0;
         x86b_gptr a0_g = a0_n ? xb::Scratch::alloc(4 * a0_n, 4) : 0;
         for (size_t i_ = 0; i_ < a0_n; ++i_) xb::gptr<uint32_t>(a0_g)[i_] = xb::to_guest(const_cast<::IMaterialVar *>((a0)[i_]), IF_IMaterialVar);
         c.u32(a0_g);
@@ -1055,12 +1065,11 @@ struct HP_IShader final : public ::IShader, public xb::HostProxy {
         c.u32(xb::to_guest(const_cast<::IShaderShadow *>(static_cast<const ::IShaderShadow *>(a2)), IF_IShaderShadow));
         c.u32(xb::to_guest(const_cast<::IShaderDynamicAPI *>(static_cast<const ::IShaderDynamicAPI *>(a3)), IF_IShaderDynamicAPI));
         c.u32((uint32_t)a4);
-        size_t a5_n = a5 ? (size_t)1 : 0;
+        size_t a5_n = a5 ? (size_t)(1) : 0;
         x86b_gptr a5_g = a5_n ? xb::Scratch::alloc(4 * a5_n, 4) : 0;
         for (size_t i_ = 0; i_ < a5_n; ++i_) xb::gptr<uint32_t>(a5_g)[i_] = xb::opaque_to_guest((const void *)((a5)[i_]), XB_TYPE("CBasePerMaterialContextData"));
         c.u32(a5_g);
         c.run(X86B_RET_NONE);
-        for (size_t i_ = 0; i_ < a0_n; ++i_) (a0)[i_] = (xb_id<IMaterialVar *>)xb::to_host<::IMaterialVar>(xb::gptr<uint32_t>(a0_g)[i_], IF_IMaterialVar);
         for (size_t i_ = 0; i_ < a5_n; ++i_) (a5)[i_] = (xb_id<CBasePerMaterialContextData *>)xb::opaque_to_host(xb::gptr<uint32_t>(a5_g)[i_], XB_TYPE("CBasePerMaterialContextData"));
     }
     auto GetParamName(int a0) const -> const char * override {
@@ -1093,49 +1102,45 @@ struct HP_IShader final : public ::IShader, public xb::HostProxy {
     }
     auto ComputeModulationFlags(IMaterialVar ** a0, IShaderDynamicAPI * a1) -> int override {
         xb::Call c(this, 0, 10, "IShader::ComputeModulationFlags", false);
-        size_t a0_n = a0 ? (size_t)1 : 0;
+        size_t a0_n = a0 ? (size_t)((int)(this->GetNumParams())) : 0;
         x86b_gptr a0_g = a0_n ? xb::Scratch::alloc(4 * a0_n, 4) : 0;
         for (size_t i_ = 0; i_ < a0_n; ++i_) xb::gptr<uint32_t>(a0_g)[i_] = xb::to_guest(const_cast<::IMaterialVar *>((a0)[i_]), IF_IMaterialVar);
         c.u32(a0_g);
         c.u32(xb::to_guest(const_cast<::IShaderDynamicAPI *>(static_cast<const ::IShaderDynamicAPI *>(a1)), IF_IShaderDynamicAPI));
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
-        for (size_t i_ = 0; i_ < a0_n; ++i_) (a0)[i_] = (xb_id<IMaterialVar *>)xb::to_host<::IMaterialVar>(xb::gptr<uint32_t>(a0_g)[i_], IF_IMaterialVar);
         return (int)((int32_t)(r.u32));
     }
     auto NeedsPowerOfTwoFrameBufferTexture(IMaterialVar ** a0, bool a1) const -> bool override {
         xb::Call c(this, 0, 11, "IShader::NeedsPowerOfTwoFrameBufferTexture", false);
-        size_t a0_n = a0 ? (size_t)1 : 0;
+        size_t a0_n = a0 ? (size_t)((int)(this->GetNumParams())) : 0;
         x86b_gptr a0_g = a0_n ? xb::Scratch::alloc(4 * a0_n, 4) : 0;
         for (size_t i_ = 0; i_ < a0_n; ++i_) xb::gptr<uint32_t>(a0_g)[i_] = xb::to_guest(const_cast<::IMaterialVar *>((a0)[i_]), IF_IMaterialVar);
         c.u32(a0_g);
         c.u32(a1 ? 1u : 0u);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
-        for (size_t i_ = 0; i_ < a0_n; ++i_) (a0)[i_] = (xb_id<IMaterialVar *>)xb::to_host<::IMaterialVar>(xb::gptr<uint32_t>(a0_g)[i_], IF_IMaterialVar);
         return (bool)(((r.u32) & 0xff) != 0);
     }
     auto NeedsFullFrameBufferTexture(IMaterialVar ** a0, bool a1) const -> bool override {
         xb::Call c(this, 0, 12, "IShader::NeedsFullFrameBufferTexture", false);
-        size_t a0_n = a0 ? (size_t)1 : 0;
+        size_t a0_n = a0 ? (size_t)((int)(this->GetNumParams())) : 0;
         x86b_gptr a0_g = a0_n ? xb::Scratch::alloc(4 * a0_n, 4) : 0;
         for (size_t i_ = 0; i_ < a0_n; ++i_) xb::gptr<uint32_t>(a0_g)[i_] = xb::to_guest(const_cast<::IMaterialVar *>((a0)[i_]), IF_IMaterialVar);
         c.u32(a0_g);
         c.u32(a1 ? 1u : 0u);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
-        for (size_t i_ = 0; i_ < a0_n; ++i_) (a0)[i_] = (xb_id<IMaterialVar *>)xb::to_host<::IMaterialVar>(xb::gptr<uint32_t>(a0_g)[i_], IF_IMaterialVar);
         return (bool)(((r.u32) & 0xff) != 0);
     }
     auto IsTranslucent(IMaterialVar ** a0) const -> bool override {
         xb::Call c(this, 0, 13, "IShader::IsTranslucent", false);
-        size_t a0_n = a0 ? (size_t)1 : 0;
+        size_t a0_n = a0 ? (size_t)((int)(this->GetNumParams())) : 0;
         x86b_gptr a0_g = a0_n ? xb::Scratch::alloc(4 * a0_n, 4) : 0;
         for (size_t i_ = 0; i_ < a0_n; ++i_) xb::gptr<uint32_t>(a0_g)[i_] = xb::to_guest(const_cast<::IMaterialVar *>((a0)[i_]), IF_IMaterialVar);
         c.u32(a0_g);
         x86b_value r = c.run(X86B_RET_U32);
         (void)r;
-        for (size_t i_ = 0; i_ < a0_n; ++i_) (a0)[i_] = (xb_id<IMaterialVar *>)xb::to_host<::IMaterialVar>(xb::gptr<uint32_t>(a0_g)[i_], IF_IMaterialVar);
         return (bool)(((r.u32) & 0xff) != 0);
     }
     auto GetParamFlags(int a0) const -> int override {
@@ -1151,11 +1156,52 @@ struct HP_IShader final : public ::IShader, public xb::HostProxy {
         (void)r;
         return (int)((int32_t)(r.u32));
     }
+private:
+    mutable int cache_2_{};
+    mutable x86b_value cache_2_r_{};
+    mutable uint32_t cache_2_answers_ = 0;
+    mutable uint32_t cache_2_epoch_ = 0;
 };
 static void *make_host_IShader(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IShader(g); *base = p; return static_cast<::IShader *>(p); }
 static void destroy_host_IShader(xb::HostProxy *base) { delete static_cast<HP_IShader *>(base); }
 static xb::IfaceState kState_IShader;
 const xb::IfaceInfo IF_IShader = {"IShader", 4, 0, nullptr, make_host_IShader, destroy_host_IShader, 0, nullptr, &kState_IShader};
+
+// ==== IShaderDLLInternal (h2g) ========================================
+struct HP_IShaderDLLInternal final : public ::IShaderDLLInternal, public xb::HostProxy {
+    explicit HP_IShaderDLLInternal(x86b_gptr g) : xb::HostProxy(g, &IF_IShaderDLLInternal) {}
+    ~HP_IShaderDLLInternal() { host_proxy_destroyed(this, 0, -1); }
+    auto Connect(CreateInterfaceFn a0, bool a1) -> bool override {
+        xb::Call c(this, 0, 0, "IShaderDLLInternal::Connect", false);
+        c.u32(xb::factory_to_guest((xb::CreateFn)a0));
+        c.u32(a1 ? 1u : 0u);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
+    }
+    auto Disconnect(bool a0) -> void override {
+        xb::Call c(this, 0, 1, "IShaderDLLInternal::Disconnect", false);
+        c.u32(a0 ? 1u : 0u);
+        c.run(X86B_RET_NONE);
+    }
+    auto ShaderCount() const -> int override {
+        xb::Call c(this, 0, 2, "IShaderDLLInternal::ShaderCount", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (int)((int32_t)(r.u32));
+    }
+    auto GetShader(int a0) -> IShader * override {
+        xb::Call c(this, 0, 3, "IShaderDLLInternal::GetShader", false);
+        c.u32((uint32_t)a0);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return xb::to_host<::IShader>(r.u32, IF_IShader);
+    }
+};
+static void *make_host_IShaderDLLInternal(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IShaderDLLInternal(g); *base = p; return static_cast<::IShaderDLLInternal *>(p); }
+static void destroy_host_IShaderDLLInternal(xb::HostProxy *base) { delete static_cast<HP_IShaderDLLInternal *>(base); }
+static xb::IfaceState kState_IShaderDLLInternal;
+const xb::IfaceInfo IF_IShaderDLLInternal = {"IShaderDLLInternal", 4, 0, nullptr, make_host_IShaderDLLInternal, destroy_host_IShaderDLLInternal, 0, nullptr, &kState_IShaderDLLInternal};
 
 // ==== IShaderDynamicAPI (g2h) ========================================
 static uint32_t g2h_IShaderDynamicAPI_0_0(x86b_thread *t, void *) {
@@ -1635,7 +1681,7 @@ static uint32_t g2h_IShaderDynamicAPI_0_48(x86b_thread *t, void *) {
     return 4;
 }
 static std::atomic<uint32_t> n_u_IShaderDynamicAPI_0_49{0};
-static const xb::UnsupportedInfo u_IShaderDynamicAPI_0_49 = {"IShaderDynamicAPI", "GetVertexModifyBuilder", "shader DLL interface; mod shader DLLs do not run", 49, 0, xb::RET_U32, false, &n_u_IShaderDynamicAPI_0_49};
+static const xb::UnsupportedInfo u_IShaderDynamicAPI_0_49 = {"IShaderDynamicAPI", "GetVertexModifyBuilder", "mesh builder for software vertex shaders; no SDK shader calls it", 49, 0, xb::RET_U32, false, &n_u_IShaderDynamicAPI_0_49};
 static uint32_t g2h_IShaderDynamicAPI_0_50(x86b_thread *t, void *) {
     auto *self = xb::self<::IShaderDynamicAPI>(t, 0, "IShaderDynamicAPI::InFlashlightMode", false);
     if (!self) return xb::bad_this(t, "IShaderDynamicAPI::InFlashlightMode", 0, xb::RET_U32);
@@ -1644,8 +1690,17 @@ static uint32_t g2h_IShaderDynamicAPI_0_50(x86b_thread *t, void *) {
     XB_CATCH(t, "IShaderDynamicAPI::InFlashlightMode")
     return 0;
 }
-static std::atomic<uint32_t> n_u_IShaderDynamicAPI_0_51{0};
-static const xb::UnsupportedInfo u_IShaderDynamicAPI_0_51 = {"IShaderDynamicAPI", "GetFlashlightState", "shader DLL interface; mod shader DLLs do not run", 51, 4, xb::RET_U32, false, &n_u_IShaderDynamicAPI_0_51};
+static uint32_t g2h_IShaderDynamicAPI_0_51(x86b_thread *t, void *) {
+    auto *self = xb::self<::IShaderDynamicAPI>(t, 0, "IShaderDynamicAPI::GetFlashlightState", false);
+    if (!self) return xb::bad_this(t, "IShaderDynamicAPI::GetFlashlightState", 4, xb::RET_U32);
+    auto *p0 = xb::gptr<VMatrix>(xb::arg(t, 0));
+    XB_TRY
+        { const FlashlightState_t *r_ = &(static_cast<::IShaderDynamicAPI *>(self)->GetFlashlightState(*p0)); x86b_gptr g_ = 0;
+          if (r_) { g_ = xb::ret_slot(xb::zero_block, 160); fc_FlashlightState_t_to_guest(r_, g_); }
+          xb::ret_u32(t, g_); }
+    XB_CATCH(t, "IShaderDynamicAPI::GetFlashlightState")
+    return 4;
+}
 static uint32_t g2h_IShaderDynamicAPI_0_52(x86b_thread *t, void *) {
     auto *self = xb::self<::IShaderDynamicAPI>(t, 0, "IShaderDynamicAPI::InEditorMode", false);
     if (!self) return xb::bad_this(t, "IShaderDynamicAPI::InEditorMode", 0, xb::RET_U32);
@@ -1885,8 +1940,22 @@ static uint32_t g2h_IShaderDynamicAPI_0_76(x86b_thread *t, void *) {
     XB_CATCH(t, "IShaderDynamicAPI::GetDXLevelDefaults")
     return 8;
 }
-static std::atomic<uint32_t> n_u_IShaderDynamicAPI_0_77{0};
-static const xb::UnsupportedInfo u_IShaderDynamicAPI_0_77 = {"IShaderDynamicAPI", "GetFlashlightStateEx", "shader DLL interface; mod shader DLLs do not run", 77, 8, xb::RET_U32, false, &n_u_IShaderDynamicAPI_0_77};
+static uint32_t g2h_IShaderDynamicAPI_0_77(x86b_thread *t, void *) {
+    auto *self = xb::self<::IShaderDynamicAPI>(t, 0, "IShaderDynamicAPI::GetFlashlightStateEx", false);
+    if (!self) return xb::bad_this(t, "IShaderDynamicAPI::GetFlashlightStateEx", 8, xb::RET_U32);
+    auto *p0 = xb::gptr<VMatrix>(xb::arg(t, 0));
+    uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
+    size_t p1_n = p1_g ? (size_t)(1) : 0;
+    xb::Temp<xb_id<ITexture *>> p1(p1_n);
+    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = nullptr;
+    XB_TRY
+        { const FlashlightState_t *r_ = &(static_cast<::IShaderDynamicAPI *>(self)->GetFlashlightStateEx(*p0, (p1_g ? p1.data() : nullptr))); x86b_gptr g_ = 0;
+          if (r_) { g_ = xb::ret_slot(xb::zero_block, 160); fc_FlashlightState_t_to_guest(r_, g_); }
+          xb::ret_u32(t, g_); }
+        for (size_t i_ = 0; i_ < p1_n; ++i_) p1_g[i_] = xb::to_guest(const_cast<::ITexture *>(p1[i_]), IF_ITexture);
+    XB_CATCH(t, "IShaderDynamicAPI::GetFlashlightStateEx")
+    return 8;
+}
 static uint32_t g2h_IShaderDynamicAPI_0_78(x86b_thread *t, void *) {
     auto *self = xb::self<::IShaderDynamicAPI>(t, 0, "IShaderDynamicAPI::GetAmbientLightCubeLuminance", false);
     if (!self) return xb::bad_this(t, "IShaderDynamicAPI::GetAmbientLightCubeLuminance", 0, xb::RET_FLOAT);
@@ -2049,9 +2118,8 @@ static uint32_t g2h_IShaderDynamicAPI_0_93(x86b_thread *t, void *) {
 static uint32_t g2h_IShaderDynamicAPI_0_94(x86b_thread *t, void *) {
     auto *self = xb::self<::IShaderDynamicAPI>(t, 0, "IShaderDynamicAPI::ExecuteCommandBuffer", false);
     if (!self) return xb::bad_this(t, "IShaderDynamicAPI::ExecuteCommandBuffer", 4, xb::RET_NONE);
-    auto *p0 = xb::gptr<uint8>(xb::arg(t, 0));
     XB_TRY
-        static_cast<::IShaderDynamicAPI *>(self)->ExecuteCommandBuffer(p0);
+        xbsdk::shaderapi_execute_command_buffer(t, static_cast<::IShaderDynamicAPI *>(self));
     XB_CATCH(t, "IShaderDynamicAPI::ExecuteCommandBuffer")
     return 4;
 }
@@ -2145,7 +2213,7 @@ static const xb::GuestSlot kSlots_IShaderDynamicAPI_0[] = {
     {g2h_IShaderDynamicAPI_0_48, nullptr, "IShaderDynamicAPI::CommitPixelShaderLighting"},
     {xb::g2h_unsupported, &u_IShaderDynamicAPI_0_49, "IShaderDynamicAPI::GetVertexModifyBuilder"},
     {g2h_IShaderDynamicAPI_0_50, nullptr, "IShaderDynamicAPI::InFlashlightMode"},
-    {xb::g2h_unsupported, &u_IShaderDynamicAPI_0_51, "IShaderDynamicAPI::GetFlashlightState"},
+    {g2h_IShaderDynamicAPI_0_51, nullptr, "IShaderDynamicAPI::GetFlashlightState"},
     {g2h_IShaderDynamicAPI_0_52, nullptr, "IShaderDynamicAPI::InEditorMode"},
     {g2h_IShaderDynamicAPI_0_53, nullptr, "IShaderDynamicAPI::GetBoundMorphFormat"},
     {g2h_IShaderDynamicAPI_0_54, nullptr, "IShaderDynamicAPI::BindStandardTexture"},
@@ -2171,7 +2239,7 @@ static const xb::GuestSlot kSlots_IShaderDynamicAPI_0[] = {
     {g2h_IShaderDynamicAPI_0_74, nullptr, "IShaderDynamicAPI::SetStencilWriteMask"},
     {g2h_IShaderDynamicAPI_0_75, nullptr, "IShaderDynamicAPI::ClearStencilBufferRectangle"},
     {g2h_IShaderDynamicAPI_0_76, nullptr, "IShaderDynamicAPI::GetDXLevelDefaults"},
-    {xb::g2h_unsupported, &u_IShaderDynamicAPI_0_77, "IShaderDynamicAPI::GetFlashlightStateEx"},
+    {g2h_IShaderDynamicAPI_0_77, nullptr, "IShaderDynamicAPI::GetFlashlightStateEx"},
     {g2h_IShaderDynamicAPI_0_78, nullptr, "IShaderDynamicAPI::GetAmbientLightCubeLuminance"},
     {g2h_IShaderDynamicAPI_0_79, nullptr, "IShaderDynamicAPI::GetDX9LightState"},
     {g2h_IShaderDynamicAPI_0_80, nullptr, "IShaderDynamicAPI::GetPixelFogCombo"},
@@ -2197,51 +2265,5 @@ static const xb::GuestSlot kSlots_IShaderDynamicAPI_0[] = {
 static const xb::GuestVTable kVT_IShaderDynamicAPI[] = {{0, 99, kSlots_IShaderDynamicAPI_0}};
 static xb::IfaceState kState_IShaderDynamicAPI;
 const xb::IfaceInfo IF_IShaderDynamicAPI = {"IShaderDynamicAPI", 4, 1, kVT_IShaderDynamicAPI, nullptr, nullptr, 0, nullptr, &kState_IShaderDynamicAPI};
-
-// ==== IShaderInit (g2h) ========================================
-static uint32_t g2h_IShaderInit_0_0(x86b_thread *t, void *) {
-    auto *self = xb::self<::IShaderInit>(t, 0, "IShaderInit::LoadTexture", false);
-    if (!self) return xb::bad_this(t, "IShaderInit::LoadTexture", 12, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IMaterialVar>(xb::arg(t, 0), IF_IMaterialVar);
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::IShaderInit *>(self)->LoadTexture(p0, (const char *)p1, (int)p2);
-    XB_CATCH(t, "IShaderInit::LoadTexture")
-    return 12;
-}
-static uint32_t g2h_IShaderInit_0_1(x86b_thread *t, void *) {
-    auto *self = xb::self<::IShaderInit>(t, 0, "IShaderInit::LoadBumpMap", false);
-    if (!self) return xb::bad_this(t, "IShaderInit::LoadBumpMap", 8, xb::RET_NONE);
-    auto *p0 = xb::to_host<::IMaterialVar>(xb::arg(t, 0), IF_IMaterialVar);
-    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
-    XB_TRY
-        static_cast<::IShaderInit *>(self)->LoadBumpMap(p0, (const char *)p1);
-    XB_CATCH(t, "IShaderInit::LoadBumpMap")
-    return 8;
-}
-static uint32_t g2h_IShaderInit_0_2(x86b_thread *t, void *) {
-    auto *self = xb::self<::IShaderInit>(t, 0, "IShaderInit::LoadCubeMap", false);
-    if (!self) return xb::bad_this(t, "IShaderInit::LoadCubeMap", 12, xb::RET_NONE);
-    uint32_t *p0_g = xb::gptr<uint32_t>(xb::arg(t, 0));
-    size_t p0_n = p0_g ? (size_t)1 : 0;
-    xb::Temp<xb_id<IMaterialVar *>> p0(p0_n);
-    for (size_t i_ = 0; i_ < p0_n; ++i_) p0[i_] = (xb_id<IMaterialVar *>)xb::to_host<::IMaterialVar>(p0_g[i_], IF_IMaterialVar);
-    auto *p1 = xb::to_host<::IMaterialVar>(xb::arg(t, 1), IF_IMaterialVar);
-    auto p2 = (int32_t)(xb::arg(t, 2));
-    XB_TRY
-        static_cast<::IShaderInit *>(self)->LoadCubeMap((p0_g ? p0.data() : nullptr), p1, (int)p2);
-        for (size_t i_ = 0; i_ < p0_n; ++i_) p0_g[i_] = xb::to_guest(const_cast<::IMaterialVar *>(p0[i_]), IF_IMaterialVar);
-    XB_CATCH(t, "IShaderInit::LoadCubeMap")
-    return 12;
-}
-static const xb::GuestSlot kSlots_IShaderInit_0[] = {
-    {g2h_IShaderInit_0_0, nullptr, "IShaderInit::LoadTexture"},
-    {g2h_IShaderInit_0_1, nullptr, "IShaderInit::LoadBumpMap"},
-    {g2h_IShaderInit_0_2, nullptr, "IShaderInit::LoadCubeMap"},
-};
-static const xb::GuestVTable kVT_IShaderInit[] = {{0, 3, kSlots_IShaderInit_0}};
-static xb::IfaceState kState_IShaderInit;
-const xb::IfaceInfo IF_IShaderInit = {"IShaderInit", 4, 1, kVT_IShaderInit, nullptr, nullptr, 0, nullptr, &kState_IShaderInit};
 
 } // namespace xbgen

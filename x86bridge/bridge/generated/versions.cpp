@@ -2,6 +2,10 @@
 #include "xbgen.h"
 #include <string.h>
 
+namespace xbsdk {
+x86b_gptr alias_to_guest(const void *host, size_t record);
+}
+
 namespace xbgen {
 static const xb::IfaceInfo *const kByName[] = {
     &IF_ConCommand,
@@ -134,9 +138,11 @@ static const xb::IfaceInfo *const kByName[] = {
     &IF_IServerTools,
     &IF_IServerUnknown,
     &IF_IShader,
+    &IF_IShaderDLLInternal,
     &IF_IShaderDynamicAPI,
     &IF_IShaderInit,
     &IF_IShaderShadow,
+    &IF_IShaderSystem,
     &IF_IShadowMgr,
     &IF_ISoundEmitterSystemBase,
     &IF_ISourceVirtualReality,
@@ -261,6 +267,7 @@ static const xb::VersionEntry kVersions[] = {
     {"VTEX_003", &IF_IVTex},
     {"HapticsInterface001", &IF_IHaptics},
     {"VP4001", &IF_IP4},
+    {"ShaderSystem002", &IF_IShaderSystem},
     {"VClient017", &IF_IBaseClientDLL},
     {"VClientPrediction001", &IF_IPrediction},
     {"VClientEntityList003", &IF_IClientEntityList},
@@ -283,6 +290,8 @@ static const xb::VersionEntry kVersions[] = {
     {"PluginHelpersCheck001", &IF_IPluginHelpersCheck},
     {"VSERVERTOOLS002", &IF_IServerTools},
     {"VSERVERCHOREOTOOLS001", &IF_IServerChoreoTools},
+    {"ShaderDLL004", &IF_IShaderDLLInternal},
+    {"VMaterialSystemConfig002", nullptr, [](const void *host) { return xbsdk::alias_to_guest(host, 128); }},
     {nullptr, nullptr}};
 void register_versions() {
     xb::register_versions(kVersions, sizeof(kVersions) / sizeof(kVersions[0]) - 1);

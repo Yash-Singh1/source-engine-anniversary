@@ -7,7 +7,9 @@
 #        policy: opaque string wstring buf podptr wbuf mirror factory iface iface_by_name handle int skip
 #                holder name=<native stand-in in runtime/sdk_conv.h> unsupported;
 #                returns only: snapshot (record copied into the per-thread return ring), null
-#                method-level: retire param=<name>|this, cache [per=object]
+#                method-level: retire param=<name>|this, cache [per=object], keeps-data
+#        ptrarray in=1: the callee only reads the array
+#   factory-record <Record> <name>...   engine record a factory hands out; same layout in both ABIs, so the mod reads a window alias
 #        count=<n> | <param> | #<index> | self.<call> | *<param> (what an int * points to after the call)
 #              | nul (a returned array that ends with a null element)
 #
@@ -399,15 +401,14 @@ IAchievementMgr::CanEarnForCurrentExpansion method host-default return=true
 IAchievementMgr::CanEarnForExpansion method host-default return=true
 
 # ---- methods no mod reaches ----
-# Tool and shader-DLL interfaces: SDK game code never calls them, and mod shader DLLs do not run.
+# Tool interfaces: SDK game code never calls them.
 IP4::GetFileList method unsupported reason="Perforce tool interface; SDK game code never calls it"
 IP4::GetRevisionList method unsupported reason="Perforce tool interface; SDK game code never calls it"
 IP4::GetClientList method unsupported reason="Perforce tool interface; SDK game code never calls it"
 IP4::GetFileListUsingClientSpec method unsupported reason="Perforce tool interface; SDK game code never calls it"
 IVTex::VTex method unsupported reason="vtex tool interface; SDK game code never calls it"
-IShaderDynamicAPI::GetVertexModifyBuilder method unsupported reason="shader DLL interface; mod shader DLLs do not run"
-IShaderDynamicAPI::GetFlashlightState method unsupported reason="shader DLL interface; mod shader DLLs do not run"
-IShaderDynamicAPI::GetFlashlightStateEx method unsupported reason="shader DLL interface; mod shader DLLs do not run"
+# The shader API's mesh builder for software vertex shaders; no SDK shader uses it.
+IShaderDynamicAPI::GetVertexModifyBuilder method unsupported reason="mesh builder for software vertex shaders; no SDK shader calls it"
 # Xbox 360 matchmaking: only the engine's X360 matchmaking host calls it.
 IBaseClientDLL::SetupGameProperties method unsupported reason="X360 matchmaking only (engine/matchmakinghost.cpp)"
 # The engine's haptics device (novint.cpp) is Windows-only, so the engine offers no IHaptics.
@@ -421,3 +422,38 @@ IRestore::GetGameSaveRestoreInfo method unsupported reason="no native caller on 
 ISave::WriteFunction method unsupported reason="no native caller on the mod's ISave"
 ISave::WriteEHandle method unsupported reason="no native caller on the mod's ISave"
 ISave::GetGameSaveRestoreInfo method unsupported reason="no native caller on the mod's ISave"
+
+# IMaterialVar's value is in data members the mod reads inline (runtime/shader_conv.cpp); a call
+# that may change it refreshes the mod's copy. These getters are not const but change nothing.
+IMaterialVar::GetTextureValue method keeps-data
+IMaterialVar::GetFourCCValue method keeps-data
+IMaterialVar::GetMaterialValue method keeps-data
+IMaterialVar::GetMatrixValue method keeps-data
+IMaterialVar::GetOwningMaterial method keeps-data
+#
+# ---- mod shader libraries (IShaderDLLInternal, IShader) ----
+# The material system's settings the library reads through MATERIALSYSTEM_CONFIG_VERSION.
+factory-record MaterialSystem_Config_t VMaterialSystemConfig002
+# A material's parameter array holds one variable per parameter its shader declares, which the
+# shader only reads. The count is fixed per shader object.
+IShader::GetNumParams method cache per=object
+IShader::GetFallbackShader #0 ptrarray count=self.GetNumParams() in=1
+IShader::InitShaderParams #0 ptrarray count=self.GetNumParams() in=1
+IShader::InitShaderInstance #0 ptrarray count=self.GetNumParams() in=1
+IShader::DrawElements #0 ptrarray count=self.GetNumParams() in=1
+IShader::ComputeModulationFlags #0 ptrarray count=self.GetNumParams() in=1
+IShader::NeedsPowerOfTwoFrameBufferTexture #0 ptrarray count=self.GetNumParams() in=1
+IShader::NeedsFullFrameBufferTexture #0 ptrarray count=self.GetNumParams() in=1
+IShader::IsTranslucent #0 ptrarray count=self.GetNumParams() in=1
+# The shader's per-material state: its own object, which the material system flags and deletes
+# (runtime/shader_conv.cpp).
+IShader::DrawElements #5 ptrarray count=1
+# The shader system sets FLAGS2 among the standard variables every parameter array starts with
+# (NUM_SHADER_MATERIAL_VARS).
+IShaderInit::LoadCubeMap #0 ptrarray count=13 in=1
+# Command buffers are in the i386 layout: pointers and texture handles are 4 bytes.
+IShaderDynamicAPI::ExecuteCommandBuffer method custom name=shaderapi_execute_command_buffer
+# The shader reads the flashlight it is drawing with until it returns.
+IShaderDynamicAPI::GetFlashlightState ret snapshot
+IShaderDynamicAPI::GetFlashlightStateEx ret snapshot
+IShaderDynamicAPI::GetFlashlightStateEx #1 ptrarray count=1 out=1

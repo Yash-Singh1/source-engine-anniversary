@@ -1930,7 +1930,7 @@ IMaterialSystemStub	g2h	SetRenderTargetFrameBufferSizeOverrides(int, int)	auto
 IMaterialSystemStub	g2h	GetRenderTargetFrameBufferDimensions(int &, int &)	auto	
 IMaterialSystemStub	g2h	GetDisplayDeviceName() const	heuristic	
 IMaterialSystemStub	g2h	SetRealMaterialSystem(IMaterialSystem *)	auto	
-IMaterialVar	g2h	GetTextureValue()	auto	
+IMaterialVar	g2h	GetTextureValue()	annotated	
 IMaterialVar	g2h	GetName() const	auto	
 IMaterialVar	g2h	GetNameAsSymbol() const	auto	
 IMaterialVar	g2h	SetFloatValue(float)	auto	
@@ -1945,16 +1945,16 @@ IMaterialVar	g2h	SetVecValue(float, float)	auto
 IMaterialVar	g2h	SetVecValue(const float *, int)	heuristic	
 IMaterialVar	g2h	GetLinearVecValue(float *, int) const	heuristic	
 IMaterialVar	g2h	SetTextureValue(ITexture *)	auto	
-IMaterialVar	g2h	GetMaterialValue()	auto	
+IMaterialVar	g2h	GetMaterialValue()	annotated	
 IMaterialVar	g2h	SetMaterialValue(IMaterial *)	auto	
 IMaterialVar	g2h	IsDefined() const	auto	
 IMaterialVar	g2h	SetUndefined()	auto	
 IMaterialVar	g2h	SetMatrixValue(const VMatrix &)	auto	
-IMaterialVar	g2h	GetMatrixValue()	auto	
+IMaterialVar	g2h	GetMatrixValue()	annotated	
 IMaterialVar	g2h	MatrixIsIdentity() const	auto	
 IMaterialVar	g2h	CopyFrom(IMaterialVar *)	auto	
 IMaterialVar	g2h	SetValueAutodetectType(const char *)	auto	
-IMaterialVar	g2h	GetOwningMaterial()	auto	
+IMaterialVar	g2h	GetOwningMaterial()	annotated	
 IMaterialVar	g2h	SetVecComponentValue(float, int)	auto	
 IMaterialVar	g2h	GetIntValueInternal() const	auto	
 IMaterialVar	g2h	GetFloatValueInternal() const	auto	
@@ -2829,21 +2829,25 @@ IServerUnknown	h2g	GetBaseEntity()	auto
 IServerUnknown	h2g	SetRefEHandle(const CBaseHandle &)	annotated	
 IServerUnknown	h2g	GetRefEHandle() const	annotated	
 IShader	h2g	GetName() const	auto	
-IShader	h2g	GetFallbackShader(IMaterialVar **) const	heuristic	
-IShader	h2g	GetNumParams() const	auto	
-IShader	h2g	InitShaderParams(IMaterialVar **, const char *)	heuristic	
-IShader	h2g	InitShaderInstance(IMaterialVar **, IShaderInit *, const char *, const char *)	heuristic	
-IShader	h2g	DrawElements(IMaterialVar **, int, IShaderShadow *, IShaderDynamicAPI *, VertexCompressionType_t, CBasePerMaterialContextData **)	heuristic	
+IShader	h2g	GetFallbackShader(IMaterialVar **) const	annotated	
+IShader	h2g	GetNumParams() const	annotated	
+IShader	h2g	InitShaderParams(IMaterialVar **, const char *)	annotated	
+IShader	h2g	InitShaderInstance(IMaterialVar **, IShaderInit *, const char *, const char *)	annotated	
+IShader	h2g	DrawElements(IMaterialVar **, int, IShaderShadow *, IShaderDynamicAPI *, VertexCompressionType_t, CBasePerMaterialContextData **)	annotated	
 IShader	h2g	GetParamName(int) const	auto	
 IShader	h2g	GetParamHelp(int) const	auto	
 IShader	h2g	GetParamType(int) const	auto	
 IShader	h2g	GetParamDefault(int) const	auto	
-IShader	h2g	ComputeModulationFlags(IMaterialVar **, IShaderDynamicAPI *)	heuristic	
-IShader	h2g	NeedsPowerOfTwoFrameBufferTexture(IMaterialVar **, bool) const	heuristic	
-IShader	h2g	NeedsFullFrameBufferTexture(IMaterialVar **, bool) const	heuristic	
-IShader	h2g	IsTranslucent(IMaterialVar **) const	heuristic	
+IShader	h2g	ComputeModulationFlags(IMaterialVar **, IShaderDynamicAPI *)	annotated	
+IShader	h2g	NeedsPowerOfTwoFrameBufferTexture(IMaterialVar **, bool) const	annotated	
+IShader	h2g	NeedsFullFrameBufferTexture(IMaterialVar **, bool) const	annotated	
+IShader	h2g	IsTranslucent(IMaterialVar **) const	annotated	
 IShader	h2g	GetParamFlags(int) const	auto	
 IShader	h2g	GetFlags() const	auto	
+IShaderDLLInternal	h2g	Connect(CreateInterfaceFn, bool)	annotated	
+IShaderDLLInternal	h2g	Disconnect(bool)	auto	
+IShaderDLLInternal	h2g	ShaderCount() const	auto	
+IShaderDLLInternal	h2g	GetShader(int)	auto	
 IShaderDynamicAPI	g2h	SetViewports(int, const ShaderViewport_t *)	heuristic	
 IShaderDynamicAPI	g2h	GetViewports(ShaderViewport_t *, int) const	heuristic	
 IShaderDynamicAPI	g2h	CurrentTime() const	auto	
@@ -2893,9 +2897,9 @@ IShaderDynamicAPI	g2h	SetPixelShaderFogParams(int)	auto
 IShaderDynamicAPI	g2h	SetVertexShaderStateAmbientLightCube()	auto	
 IShaderDynamicAPI	g2h	SetPixelShaderStateAmbientLightCube(int, bool)	auto	
 IShaderDynamicAPI	g2h	CommitPixelShaderLighting(int)	auto	
-IShaderDynamicAPI	g2h	GetVertexModifyBuilder()	unsupported	shader DLL interface; mod shader DLLs do not run
+IShaderDynamicAPI	g2h	GetVertexModifyBuilder()	unsupported	mesh builder for software vertex shaders; no SDK shader calls it
 IShaderDynamicAPI	g2h	InFlashlightMode() const	auto	
-IShaderDynamicAPI	g2h	GetFlashlightState(VMatrix &) const	unsupported	shader DLL interface; mod shader DLLs do not run
+IShaderDynamicAPI	g2h	GetFlashlightState(VMatrix &) const	annotated	
 IShaderDynamicAPI	g2h	InEditorMode() const	auto	
 IShaderDynamicAPI	g2h	GetBoundMorphFormat()	auto	
 IShaderDynamicAPI	g2h	BindStandardTexture(Sampler_t, StandardTextureId_t)	auto	
@@ -2921,7 +2925,7 @@ IShaderDynamicAPI	g2h	SetStencilTestMask(uint32)	auto
 IShaderDynamicAPI	g2h	SetStencilWriteMask(uint32)	auto	
 IShaderDynamicAPI	g2h	ClearStencilBufferRectangle(int, int, int, int, int)	auto	
 IShaderDynamicAPI	g2h	GetDXLevelDefaults(uint &, uint &)	auto	
-IShaderDynamicAPI	g2h	GetFlashlightStateEx(VMatrix &, ITexture **) const	unsupported	shader DLL interface; mod shader DLLs do not run
+IShaderDynamicAPI	g2h	GetFlashlightStateEx(VMatrix &, ITexture **) const	annotated	
 IShaderDynamicAPI	g2h	GetAmbientLightCubeLuminance()	auto	
 IShaderDynamicAPI	g2h	GetDX9LightState(LightState_t *) const	auto	
 IShaderDynamicAPI	g2h	GetPixelFogCombo()	auto	
@@ -2938,14 +2942,14 @@ IShaderDynamicAPI	g2h	PopDeformation()	auto
 IShaderDynamicAPI	g2h	GetNumActiveDeformations() const	auto	
 IShaderDynamicAPI	g2h	GetPackedDeformationInformation(int, float *, int, int, int *) const	heuristic	
 IShaderDynamicAPI	g2h	MarkUnusedVertexFields(unsigned int, int, bool *)	heuristic	
-IShaderDynamicAPI	g2h	ExecuteCommandBuffer(uint8 *)	auto	
+IShaderDynamicAPI	g2h	ExecuteCommandBuffer(uint8 *)	annotated	
 IShaderDynamicAPI	g2h	SetStandardTextureHandle(StandardTextureId_t, ShaderAPITextureHandle_t)	annotated	
 IShaderDynamicAPI	g2h	GetCurrentColorCorrection(ShaderColorCorrectionInfo_t *)	auto	
 IShaderDynamicAPI	g2h	SetPSNearAndFarZ(int)	auto	
 IShaderDynamicAPI	g2h	SetDepthFeatheringPixelShaderConstant(int, float)	auto	
 IShaderInit	g2h	LoadTexture(IMaterialVar *, const char *, int)	auto	
 IShaderInit	g2h	LoadBumpMap(IMaterialVar *, const char *)	auto	
-IShaderInit	g2h	LoadCubeMap(IMaterialVar **, IMaterialVar *, int)	heuristic	
+IShaderInit	g2h	LoadCubeMap(IMaterialVar **, IMaterialVar *, int)	annotated	
 IShaderShadow	g2h	SetDefaultState()	auto	
 IShaderShadow	g2h	DepthFunc(ShaderDepthFunc_t)	auto	
 IShaderShadow	g2h	EnableDepthWrites(bool)	auto	
@@ -2998,6 +3002,13 @@ IShaderShadow	g2h	EnableAlphaToCoverage(bool)	auto
 IShaderShadow	g2h	SetShadowDepthFiltering(Sampler_t)	auto	
 IShaderShadow	g2h	BlendOp(ShaderBlendOp_t)	auto	
 IShaderShadow	g2h	BlendOpSeparateAlpha(ShaderBlendOp_t)	auto	
+IShaderSystem	g2h	GetShaderAPITextureBindHandle(ITexture *, int, int)	annotated	
+IShaderSystem	g2h	BindTexture(Sampler_t, Sampler_t, ITexture *, int)	auto	
+IShaderSystem	g2h	BindTexture(Sampler_t, ITexture *, int)	auto	
+IShaderSystem	g2h	TakeSnapshot()	auto	
+IShaderSystem	g2h	DrawSnapshot(bool)	auto	
+IShaderSystem	g2h	IsUsingGraphics() const	auto	
+IShaderSystem	g2h	CanUseEditorMaterials() const	auto	
 IShadowMgr	g2h	CreateShadow(IMaterial *, IMaterial *, void *, int)	annotated	
 IShadowMgr	g2h	DestroyShadow(ShadowHandle_t)	auto	
 IShadowMgr	g2h	SetShadowMaterial(ShadowHandle_t, IMaterial *, IMaterial *, void *)	annotated	

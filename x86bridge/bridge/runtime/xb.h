@@ -93,15 +93,18 @@ struct IfaceState {
     std::atomic<void (*)(const void *host, x86b_gptr proxy)> sync_data{nullptr};
 };
 // Factory name -> interface. A name starting with '*' matches as a suffix
-// ("*_IMaterialProxy003").
+// ("*_IMaterialProxy003"). An entry with a record function names an engine record (not an
+// interface) that reaches the mod as the guest pointer it returns.
 struct VersionEntry {
     const char *version;
     const IfaceInfo *iface;
+    x86b_gptr (*record)(const void *host) = nullptr;
 };
 void register_versions(const VersionEntry *entries, size_t count);
 // Every generated interface (for choosing the most derived proxy of a guest object).
 void register_ifaces(const IfaceInfo *const *list, size_t count);
 const IfaceInfo *iface_for_version(const char *version);
+const VersionEntry *version_entry(const char *version);
 
 // Describes a slot the generator could not marshal. Calls log and return zero.
 enum RetKind : uint8_t { RET_NONE, RET_U32, RET_U64, RET_FLOAT, RET_DOUBLE, RET_SRET };
@@ -165,6 +168,10 @@ struct RegistryStats {
     size_t guest_proxies, host_proxies, entries, retired;
 };
 RegistryStats registry_stats();
+
+// After a call on a native object whose guest proxy carries a copy of its data members
+// (IfaceState::sync_data): refreshes that copy.
+void resync(const void *host, const IfaceInfo &info);
 
 template <class T> inline x86b_gptr to_guest(T *p, const IfaceInfo &info, const char *version = nullptr) {
     return p ? guest_of(const_cast<void *>(static_cast<const void *>(p)), &info, version) : 0;
