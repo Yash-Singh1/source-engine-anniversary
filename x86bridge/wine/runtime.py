@@ -3,12 +3,14 @@
 
     runtime.py --build <Wine build> --source <Wine source> --tag <tag> --roots <runtime.list>
                --freetype <libfreetype.6.dylib> --freetype-source <dir> --fex-source <dir>
-               --patches <dir> --out <dir>
+               --patches <dir> --lsteamclient-pe <dll> --lsteamclient-unix <so> --notproton <dir>
+               --out <dir>
 
 <out> gets Wine's installed layout (bin/wineserver, lib/wine/{aarch64-unix,i386-windows},
 share/wine/{nls,fonts}) cut down to the import closure of the i386 DLLs in --roots and the
 Unix libraries those DLLs use, FreeType beside win32u.so (Wine loads it by its leaf name,
-which dyld finds through win32u.so's @loader_path rpath), and the licence and source notices.
+which dyld finds through win32u.so's @loader_path rpath), lsteamclient (NotProton's port of
+Proton's), and the licence and source notices.
 Files come from the build tree, stripped of debug information; a file is copied again only
 when the build changed it. The rest of <out> (libx86bwine.dylib, x86bhost.exe, prefix/)
 belongs to the build and is left alone.
@@ -109,7 +111,8 @@ def sync(directory, wanted):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    for name in ("build", "source", "roots", "freetype", "freetype-source", "fex-source", "patches", "out"):
+    for name in ("build", "source", "roots", "freetype", "freetype-source", "fex-source", "patches", "lsteamclient-pe",
+                 "lsteamclient-unix", "notproton", "out"):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--tag", required=True)
     args = parser.parse_args()
@@ -120,12 +123,14 @@ def main():
     # Built i386 PE files by name: dlls/<module>/i386-windows/<file>
     available = {p.name.lower(): p for p in build.glob("dlls/*/i386-windows/*")
                  if p.suffix.lower() in (".dll", ".drv", ".acm") and p.is_file()}
+    lsteamclient = {"pe": args.lsteamclient_pe, "unix": args.lsteamclient_unix}
     roots = [line.split("#")[0].strip() for line in args.roots.read_text().splitlines()]
     roots = [root for root in roots if root]
     # Drivers with only a Unix side (winecoreaudio.drv): mmdevapi loads their .so by name.
     unix_only = [root for root in roots if root.lower() not in available
                  and (build / "dlls" / root / (root.rsplit(".", 1)[0] + ".so")).is_file()]
-    keep, missing = closure([root for root in roots if root not in unix_only], available, apisets(args.source))
+    keep, missing = closure([root for root in roots if root not in unix_only] + list(imports(lsteamclient["pe"])),
+                            available, apisets(args.source))
     if missing:
         print("runtime.py: not built, skipped: " + ", ".join(sorted(missing)), file=sys.stderr)
 
@@ -137,9 +142,10 @@ def main():
     sync(out / "lib", {"wine"})
     sync(out / "lib/wine", {"i386-windows", "aarch64-unix", "aarch64-windows"})
 
-    sync(pe_dir, keep)
+    sync(pe_dir, keep | {"lsteamclient.dll"})
     for name in keep:
         place_pe(available[name], pe_dir / name)
+    place_pe(lsteamclient["pe"], pe_dir / "lsteamclient.dll")
 
     unix = {}
     for name in [*UNIX_ALWAYS, *unix_only, *(available[n].parent.parent.name for n in keep)]:
@@ -147,6 +153,7 @@ def main():
         library = build / "dlls" / name / (stem + ".so")
         if library.is_file():
             unix[stem + ".so"] = library
+    unix["lsteamclient.so"] = lsteamclient["unix"]
     sync(unix_dir, {*unix, "libfreetype.6.dylib"})
     for name, library in unix.items():
         place_macho(library, unix_dir / name)
@@ -181,6 +188,9 @@ def main():
     shutil.copy2(args.freetype_source / "docs/FTL.TXT", notices / "FreeType-FTL.TXT")
     shutil.copy2(args.fex_source / "LICENSE", notices / "FEX-LICENSE")
     shutil.copytree(args.patches, notices / "wine-patches")
+    shutil.copy2(args.notproton / "LICENSE.lsteamclient", notices / "lsteamclient-LICENSE")
+    notproton = subprocess.run(["git", "-C", str(args.notproton), "rev-parse", "HEAD"],
+                               capture_output=True, text=True).stdout.strip()
     commit = subprocess.run(["git", "-C", str(args.source), "rev-parse", args.tag + "^{commit}"],
                             capture_output=True, text=True).stdout.strip()
     (notices / "SOURCE.txt").write_text(
@@ -191,7 +201,11 @@ def main():
         "libx86bwine.dylib holds Wine's dlls/wow64 and dlls/wow64win built as Unix code, with\n"
         "x86bridge's WoW64 CPU backend (LGPL, after FEX's WOW64 frontend, FEX-LICENSE). Its source\n"
         "is the x86bridge/wine directory of the engine's repository. Every file here can be\n"
-        "replaced by one built from modified sources.\n")
+        "replaced by one built from modified sources.\n\n"
+        "lib/wine/{i386-windows/lsteamclient.dll,aarch64-unix/lsteamclient.so} are Valve's lsteamclient from\n"
+        "Proton (lsteamclient-LICENSE) as ported to macOS by NotProton\n"
+        f"(https://github.com/NotProtonNot/NotProton, {notproton}), built with its lsteamclient/build.sh.\n"
+        "steamclient.dll forwards to lsteamclient.dll; its source is x86bridge/wine/steamclient.\n")
 
 
 if __name__ == "__main__":

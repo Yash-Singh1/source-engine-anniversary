@@ -6,6 +6,7 @@
 #                      Wine's own runtime in its installed layout, picked by runtime.py from
 #                      the build tree: wineserver, ntdll.so and the other Unix libraries, the
 #                      i386 DLLs the mods load (runtime.list and their imports), .nls, fonts
+#                      and lsteamclient (the guest's steamclient.dll and its Unix half)
 #   prefix/            the registry a new WINEPREFIX starts from (pe/prefix.cpp)
 #   notices/           licenses, our Wine patches and where the source is
 
@@ -97,6 +98,41 @@ add_custom_target(x86b_wine_build
   USES_TERMINAL)
 add_dependencies(x86b_wine_build x86b_freetype)
 
+# lsteamclient: NotProton's macOS port of Proton's, the guest's Steam client (i386) and the
+# Unix half that loads Steam for Mac's steamclient.dylib (arm64), built with NotProton's
+# lsteamclient/build.sh. The DLL builds in NotProton's own Wine tree (its scratch/, host
+# aarch64, as `make bridge` sets it up). The Unix half builds against this Wine's headers,
+# whose unixlib.h maps 32-bit pointers through the guest window: build.sh is pointed at a view
+# of this Wine (its include directories and ntdll.so) in lsteamclient/.
+set(X86B_NOTPROTON_SOURCE "/Volumes/Storage/sco/ref/notproton-lsc" CACHE PATH "NotProton checkout (lsteamclient)")
+file(GLOB lsteamclient_sources "${X86B_NOTPROTON_SOURCE}/lsteamclient/*.c" "${X86B_NOTPROTON_SOURCE}/lsteamclient/*.cpp"
+     "${X86B_NOTPROTON_SOURCE}/lsteamclient/*.sh" "${X86B_NOTPROTON_SOURCE}/lsteamclient/*.patch")
+if(NOT lsteamclient_sources)
+  message(FATAL_ERROR "NotProton checkout missing at ${X86B_NOTPROTON_SOURCE}. See DESIGN.md.")
+endif()
+set(lsteamclient_pe_build "${X86B_NOTPROTON_SOURCE}/scratch/wine-build-arm64")
+set(lsteamclient_view "${CMAKE_BINARY_DIR}/lsteamclient")
+file(MAKE_DIRECTORY "${lsteamclient_view}/wine-build/dlls/ntdll" "${lsteamclient_view}/wine-build/dlls/lsteamclient"
+     "${lsteamclient_view}/wine/dlls/lsteamclient")
+file(CREATE_LINK "${X86B_WINE_BUILD}/include" "${lsteamclient_view}/wine-build/include" SYMBOLIC)
+file(CREATE_LINK "${X86B_WINE_SOURCE}/include" "${lsteamclient_view}/wine/include" SYMBOLIC)
+file(CREATE_LINK "${X86B_WINE_BUILD}/dlls/ntdll/ntdll.so" "${lsteamclient_view}/wine-build/dlls/ntdll/ntdll.so" SYMBOLIC)
+set(X86B_LSTEAMCLIENT_PE "${lsteamclient_pe_build}/dlls/lsteamclient/i386-windows/lsteamclient.dll")
+set(X86B_LSTEAMCLIENT_UNIX "${lsteamclient_view}/wine-build/dlls/lsteamclient/lsteamclient.so")
+set(lsteamclient_stamp "${CMAKE_BINARY_DIR}/lsteamclient.stamp")
+add_custom_command(OUTPUT "${lsteamclient_stamp}"
+  COMMAND "${CMAKE_COMMAND}" -E env "WINE_BUILD=${lsteamclient_pe_build}" HOST=aarch64-apple-darwin
+          "HOST_CC=clang -arch arm64" "HOST_CXX=clang++ -arch arm64"
+          "${X86B_NOTPROTON_SOURCE}/bridge/setup-wine-tree.sh"
+  COMMAND "${CMAKE_COMMAND}" -E env "WINE_BUILD=${lsteamclient_pe_build}"
+          "${X86B_NOTPROTON_SOURCE}/lsteamclient/build.sh" --pe
+  COMMAND "${CMAKE_COMMAND}" -E env "WINE_BUILD=${lsteamclient_view}/wine-build" WINE_SRC_REL=../wine UNIX_ARCH=arm64
+          MIN_VER=${CMAKE_OSX_DEPLOYMENT_TARGET} "${X86B_NOTPROTON_SOURCE}/lsteamclient/build.sh" --unix
+  COMMAND "${CMAKE_COMMAND}" -E touch "${lsteamclient_stamp}"
+  DEPENDS ${lsteamclient_sources} x86b_wine_build
+  VERBATIM USES_TERMINAL)
+add_custom_target(x86b_lsteamclient DEPENDS "${lsteamclient_stamp}")
+
 # The directory that ships beside the bridge libraries: Wine's runtime (runtime.py), this
 # library, the process image and the prefix template. LGPL, replaceable as a whole.
 set(X86B_WINE_DIR "${CMAKE_BINARY_DIR}/x86bwine")
@@ -108,10 +144,12 @@ add_custom_target(x86b_wine_runtime
           --roots "${CMAKE_CURRENT_SOURCE_DIR}/runtime.list"
           --freetype "${X86B_FREETYPE}" --freetype-source "${freetype_source}"
           --fex-source "${X86B_FEX_SOURCE}" --patches "${CMAKE_CURRENT_SOURCE_DIR}/patches"
+          --lsteamclient-pe "${X86B_LSTEAMCLIENT_PE}" --lsteamclient-unix "${X86B_LSTEAMCLIENT_UNIX}"
+          --notproton "${X86B_NOTPROTON_SOURCE}"
           --out "${X86B_WINE_DIR}"
   BYPRODUCTS "${X86B_WINE_DIR}/lib/wine/aarch64-unix/ntdll.so" "${X86B_WINE_DIR}/bin/wineserver"
   VERBATIM)
-add_dependencies(x86b_wine_runtime x86b_wine_build)
+add_dependencies(x86b_wine_runtime x86b_wine_build x86b_lsteamclient)
 
 set(wine_sources
   dlls/wow64/file.c dlls/wow64/process.c dlls/wow64/registry.c dlls/wow64/security.c
@@ -158,3 +196,17 @@ add_custom_command(OUTPUT "${X86B_HOST_EXE}"
 add_custom_target(x86bhost_exe DEPENDS "${X86B_HOST_EXE}")
 add_dependencies(x86bwine x86bhost_exe)
 set(X86B_HOST_EXE "${X86B_HOST_EXE}" PARENT_SCOPE)
+
+# steamclient.dll: the module steam_api.dll loads, forwarding every lsteamclient.spec export
+# to lsteamclient.dll. pe/steamclient.cpp copies it into the prefix's Steam directory.
+set(steamclient_spec "${lsteamclient_view}/wine/dlls/lsteamclient/lsteamclient.spec")
+set(steamclient_def "${CMAKE_CURRENT_BINARY_DIR}/steamclient.def")
+add_custom_command(OUTPUT "${X86B_WINE_DIR}/steamclient.dll"
+  COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/steamclient/forwards.py"
+          "${steamclient_spec}" "${steamclient_def}"
+  COMMAND "${X86B_MINGW_CC}" -O2 -shared -nostdlib -Wl,-e,_DllMain@12 -o "${X86B_WINE_DIR}/steamclient.dll"
+          "${CMAKE_CURRENT_SOURCE_DIR}/steamclient/steamclient.c" "${steamclient_def}"
+  DEPENDS steamclient/steamclient.c steamclient/forwards.py "${lsteamclient_stamp}"
+  VERBATIM)
+add_custom_target(x86b_steamclient DEPENDS "${X86B_WINE_DIR}/steamclient.dll")
+add_dependencies(x86bwine x86b_steamclient)
