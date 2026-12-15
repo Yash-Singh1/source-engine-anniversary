@@ -14,6 +14,7 @@
 #endif
 
 #include "sv_steamauth.h"
+#include "cl_steamauth.h"
 #include "sv_filter.h"
 #include "inetchannel.h"
 #include "netadr.h"
@@ -861,6 +862,7 @@ void CSteam3Server::RunFrame()
 	{
 		s_fLastRunCallback = fCurtime;
 		SteamGameServer_RunCallbacks();
+		Steam3RunModCallbacks( true );
 	}
 }
 

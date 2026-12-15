@@ -10,6 +10,7 @@
 #endif
 #elif POSIX
 #include <netinet/in.h>
+#include <dlfcn.h>
 #endif
 
 #include <utlbuffer.h>
@@ -226,6 +227,21 @@ void CSteam3Client::RunFrame()
 #if !defined( NO_STEAM )
 	VPROF_BUDGET( "CSteam3Client::RunFrame", VPROF_BUDGETGROUP_STEAM );
 	SteamAPI_RunCallbacks();
+	Steam3RunModCallbacks( false );
+#endif
+}
+
+void Steam3RunModCallbacks( bool bGameServer )
+{
+#ifdef POSIX
+	static const bool s_bX86Bridge = CommandLine()->FindParm( "-x86bridge" ) != 0;
+	static void ( *s_pRun )( int );
+	if ( !s_bX86Bridge )
+		return;
+	if ( !s_pRun )
+		s_pRun = (void ( * )( int ))dlsym( RTLD_DEFAULT, "x86bh_run_steam_callbacks" );
+	if ( s_pRun )
+		s_pRun( bGameServer );
 #endif
 }
 

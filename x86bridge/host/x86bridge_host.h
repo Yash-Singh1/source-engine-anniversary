@@ -34,6 +34,11 @@ typedef void *(*x86bh_factory_adapter)(const char *module, const char *interface
 X86BH_EXPORT void x86bh_set_factory_adapter(x86bh_factory_adapter adapter, void *user);
 X86BH_EXPORT int x86bh_factories_adapted(void);
 
+// Dispatch the guest's Steam callbacks: what engine.dll does each frame on Windows, in the
+// game's own steam_api.dll (SteamAPI_RunCallbacks, or SteamGameServer_RunCallbacks with
+// game_server set). Nothing until a guest DLL has loaded steam_api.dll.
+X86BH_EXPORT void x86bh_run_steam_callbacks(int game_server);
+
 #ifdef __cplusplus
 }
 #endif

@@ -440,6 +440,18 @@ int x86bh_unload(void *handle) {
     return 0;
 }
 
+void x86bh_run_steam_callbacks(int gameServer) {
+    static x86b_gptr run[2];
+    if (!run[gameServer != 0]) {
+        const x86b_gptr steamApi = x86bp_module("steam_api.dll");
+        if (!steamApi) return;
+        run[gameServer != 0] = x86bp_proc(steamApi, gameServer ? "SteamGameServer_RunCallbacks" : "SteamAPI_RunCallbacks", 0);
+        if (!run[gameServer != 0]) return;
+    }
+    const x86b_call_desc call{X86B_CDECL, X86B_RET_NONE, 0, 0, 0, nullptr, 0};
+    x86b_call(run[gameServer != 0], &call);
+}
+
 x86b_gptr x86bh_module_base(void *handle) {
     std::lock_guard guard(lock);
     auto *module = find(handle);

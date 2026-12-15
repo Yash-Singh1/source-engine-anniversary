@@ -56,6 +56,10 @@ private:
 #ifndef SWDS
 // singleton accessor
 CSteam3Client &Steam3Client();
+
+// A Windows-only mod's own steam_api.dll under x86bridge: run its callbacks wherever the engine
+// runs its own, as engine.dll does for that DLL on Windows.
+void Steam3RunModCallbacks( bool bGameServer );
 #endif // SWDS
 
 #endif // CL_STEAMUAUTH_H
