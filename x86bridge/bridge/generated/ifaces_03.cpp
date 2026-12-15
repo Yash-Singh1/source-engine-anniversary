@@ -230,8 +230,14 @@ static uint32_t g2h_IEngineSound_0_16(x86b_thread *t, void *) {
     XB_CATCH(t, "IEngineSound::SetVolumeByGuid")
     return 8;
 }
-static std::atomic<uint32_t> n_u_IEngineSound_0_17{0};
-static const xb::UnsupportedInfo u_IEngineSound_0_17 = {"IEngineSound", "GetActiveSounds", "param 0 sndlist (CUtlVector<SndInfo_t> &): uninstantiated template CUtlVector<SndInfo_t>", 17, 4, xb::RET_NONE, false, &n_u_IEngineSound_0_17};
+static uint32_t g2h_IEngineSound_0_17(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::GetActiveSounds", false);
+    if (!self) return xb::bad_this(t, "IEngineSound::GetActiveSounds", 4, xb::RET_NONE);
+    XB_TRY
+        xbsdk::sound_get_active_sounds(t, static_cast<::IEngineSound *>(self));
+    XB_CATCH(t, "IEngineSound::GetActiveSounds")
+    return 4;
+}
 static uint32_t g2h_IEngineSound_0_18(x86b_thread *t, void *) {
     auto *self = xb::self<::IEngineSound>(t, 0, "IEngineSound::PrecacheSentenceGroup", false);
     if (!self) return xb::bad_this(t, "IEngineSound::PrecacheSentenceGroup", 4, xb::RET_NONE);
@@ -275,7 +281,7 @@ static const xb::GuestSlot kSlots_IEngineSound_0[] = {
     {g2h_IEngineSound_0_14, nullptr, "IEngineSound::IsSoundStillPlaying"},
     {g2h_IEngineSound_0_15, nullptr, "IEngineSound::StopSoundByGuid"},
     {g2h_IEngineSound_0_16, nullptr, "IEngineSound::SetVolumeByGuid"},
-    {xb::g2h_unsupported, &u_IEngineSound_0_17, "IEngineSound::GetActiveSounds"},
+    {g2h_IEngineSound_0_17, nullptr, "IEngineSound::GetActiveSounds"},
     {g2h_IEngineSound_0_18, nullptr, "IEngineSound::PrecacheSentenceGroup"},
     {g2h_IEngineSound_0_19, nullptr, "IEngineSound::NotifyBeginMoviePlayback"},
     {g2h_IEngineSound_0_20, nullptr, "IEngineSound::NotifyEndMoviePlayback"},
@@ -357,12 +363,47 @@ static uint32_t g2h_IEngineTrace_0_4(x86b_thread *t, void *) {
     XB_CATCH(t, "IEngineTrace::TraceRay")
     return 16;
 }
-static std::atomic<uint32_t> n_u_IEngineTrace_0_5{0};
-static const xb::UnsupportedInfo u_IEngineTrace_0_5 = {"IEngineTrace", "SetupLeafAndEntityListRay", "param 1 traceData (CTraceListData &): polymorphic CTraceListData is not bridged", 5, 8, xb::RET_NONE, false, &n_u_IEngineTrace_0_5};
-static std::atomic<uint32_t> n_u_IEngineTrace_0_6{0};
-static const xb::UnsupportedInfo u_IEngineTrace_0_6 = {"IEngineTrace", "SetupLeafAndEntityListBox", "param 2 traceData (CTraceListData &): polymorphic CTraceListData is not bridged", 6, 12, xb::RET_NONE, false, &n_u_IEngineTrace_0_6};
-static std::atomic<uint32_t> n_u_IEngineTrace_0_7{0};
-static const xb::UnsupportedInfo u_IEngineTrace_0_7 = {"IEngineTrace", "TraceRayAgainstLeafAndEntityList", "param 1 traceData (CTraceListData &): polymorphic CTraceListData is not bridged", 7, 20, xb::RET_NONE, false, &n_u_IEngineTrace_0_7};
+static uint32_t g2h_IEngineTrace_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::SetupLeafAndEntityListRay", false);
+    if (!self) return xb::bad_this(t, "IEngineTrace::SetupLeafAndEntityListRay", 8, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
+    xbsdk::TraceListParam p1(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IEngineTrace *>(self)->SetupLeafAndEntityListRay(*p0, *p1.get());
+        p1.copy_back();
+    XB_CATCH(t, "IEngineTrace::SetupLeafAndEntityListRay")
+    return 8;
+}
+static uint32_t g2h_IEngineTrace_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::SetupLeafAndEntityListBox", false);
+    if (!self) return xb::bad_this(t, "IEngineTrace::SetupLeafAndEntityListBox", 12, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    xbsdk::TraceListParam p2(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::IEngineTrace *>(self)->SetupLeafAndEntityListBox(*p0, *p1, *p2.get());
+        p2.copy_back();
+    XB_CATCH(t, "IEngineTrace::SetupLeafAndEntityListBox")
+    return 12;
+}
+static uint32_t g2h_IEngineTrace_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::TraceRayAgainstLeafAndEntityList", false);
+    if (!self) return xb::bad_this(t, "IEngineTrace::TraceRayAgainstLeafAndEntityList", 20, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Ray_t>(xb::arg(t, 0));
+    xbsdk::TraceListParam p1(xb::arg(t, 1));
+    auto p2 = (uint32_t)(xb::arg(t, 2));
+    auto *p3 = xb::to_host<::ITraceFilter>(xb::arg(t, 3), IF_ITraceFilter);
+    alignas(16) unsigned char p4_raw[sizeof(trace_t)] = {};
+    auto *p4_h = reinterpret_cast<trace_t *>(p4_raw);
+    x86b_gptr p4_g = xb::arg(t, 4);
+    if (p4_g) fc_CGameTrace_to_host(p4_g, p4_h);
+    XB_TRY
+        static_cast<::IEngineTrace *>(self)->TraceRayAgainstLeafAndEntityList(*p0, *p1.get(), (unsigned int)p2, p3, (p4_g ? p4_h : nullptr));
+        p1.copy_back();
+        if (p4_g) fc_CGameTrace_to_guest(p4_h, p4_g);
+    XB_CATCH(t, "IEngineTrace::TraceRayAgainstLeafAndEntityList")
+    return 20;
+}
 static uint32_t g2h_IEngineTrace_0_8(x86b_thread *t, void *) {
     auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::SweepCollideable", false);
     if (!self) return xb::bad_this(t, "IEngineTrace::SweepCollideable", 28, xb::RET_NONE);
@@ -423,8 +464,19 @@ static uint32_t g2h_IEngineTrace_0_12(x86b_thread *t, void *) {
     XB_CATCH(t, "IEngineTrace::GetStatByIndex")
     return 8;
 }
-static std::atomic<uint32_t> n_u_IEngineTrace_0_13{0};
-static const xb::UnsupportedInfo u_IEngineTrace_0_13 = {"IEngineTrace", "GetBrushesInAABB", "param 2 pOutput (CUtlVector<int> *): CUtlVector<int> with different layout: template CUtlVector<int>", 13, 16, xb::RET_NONE, false, &n_u_IEngineTrace_0_13};
+static uint32_t g2h_IEngineTrace_0_13(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::GetBrushesInAABB", false);
+    if (!self) return xb::bad_this(t, "IEngineTrace::GetBrushesInAABB", 16, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    xbsdk::UtlVectorValues<int> p2(xb::arg(t, 2));
+    auto p3 = (int32_t)(xb::arg(t, 3));
+    XB_TRY
+        static_cast<::IEngineTrace *>(self)->GetBrushesInAABB(*p0, *p1, p2.get(), (int)p3);
+        p2.copy_back();
+    XB_CATCH(t, "IEngineTrace::GetBrushesInAABB")
+    return 16;
+}
 static uint32_t g2h_IEngineTrace_0_14(x86b_thread *t, void *) {
     auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::GetCollidableFromDisplacementsInAABB", false);
     if (!self) return xb::bad_this(t, "IEngineTrace::GetCollidableFromDisplacementsInAABB", 8, xb::RET_U32);
@@ -435,8 +487,18 @@ static uint32_t g2h_IEngineTrace_0_14(x86b_thread *t, void *) {
     XB_CATCH(t, "IEngineTrace::GetCollidableFromDisplacementsInAABB")
     return 8;
 }
-static std::atomic<uint32_t> n_u_IEngineTrace_0_15{0};
-static const xb::UnsupportedInfo u_IEngineTrace_0_15 = {"IEngineTrace", "GetBrushInfo", "param 1 pPlanesOut (CUtlVector<Vector4D> *): CUtlVector<Vector4D> with different layout: template CUtlVector<Vector4D>", 15, 12, xb::RET_U32, false, &n_u_IEngineTrace_0_15};
+static uint32_t g2h_IEngineTrace_0_15(x86b_thread *t, void *) {
+    auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::GetBrushInfo", false);
+    if (!self) return xb::bad_this(t, "IEngineTrace::GetBrushInfo", 12, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    xbsdk::UtlVectorValues<Vector4D> p1(xb::arg(t, 1));
+    auto *p2 = xb::gptr<int>(xb::arg(t, 2));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IEngineTrace *>(self)->GetBrushInfo((int)p0, p1.get(), p2)) ? 1u : 0u);
+        p1.copy_back();
+    XB_CATCH(t, "IEngineTrace::GetBrushInfo")
+    return 12;
+}
 static uint32_t g2h_IEngineTrace_0_16(x86b_thread *t, void *) {
     auto *self = xb::self<::IEngineTrace>(t, 0, "IEngineTrace::PointOutsideWorld", false);
     if (!self) return xb::bad_this(t, "IEngineTrace::PointOutsideWorld", 4, xb::RET_U32);
@@ -461,17 +523,17 @@ static const xb::GuestSlot kSlots_IEngineTrace_0[] = {
     {g2h_IEngineTrace_0_2, nullptr, "IEngineTrace::ClipRayToEntity"},
     {g2h_IEngineTrace_0_3, nullptr, "IEngineTrace::ClipRayToCollideable"},
     {g2h_IEngineTrace_0_4, nullptr, "IEngineTrace::TraceRay"},
-    {xb::g2h_unsupported, &u_IEngineTrace_0_5, "IEngineTrace::SetupLeafAndEntityListRay"},
-    {xb::g2h_unsupported, &u_IEngineTrace_0_6, "IEngineTrace::SetupLeafAndEntityListBox"},
-    {xb::g2h_unsupported, &u_IEngineTrace_0_7, "IEngineTrace::TraceRayAgainstLeafAndEntityList"},
+    {g2h_IEngineTrace_0_5, nullptr, "IEngineTrace::SetupLeafAndEntityListRay"},
+    {g2h_IEngineTrace_0_6, nullptr, "IEngineTrace::SetupLeafAndEntityListBox"},
+    {g2h_IEngineTrace_0_7, nullptr, "IEngineTrace::TraceRayAgainstLeafAndEntityList"},
     {g2h_IEngineTrace_0_8, nullptr, "IEngineTrace::SweepCollideable"},
     {g2h_IEngineTrace_0_9, nullptr, "IEngineTrace::EnumerateEntities"},
     {g2h_IEngineTrace_0_10, nullptr, "IEngineTrace::EnumerateEntities"},
     {g2h_IEngineTrace_0_11, nullptr, "IEngineTrace::GetCollideable"},
     {g2h_IEngineTrace_0_12, nullptr, "IEngineTrace::GetStatByIndex"},
-    {xb::g2h_unsupported, &u_IEngineTrace_0_13, "IEngineTrace::GetBrushesInAABB"},
+    {g2h_IEngineTrace_0_13, nullptr, "IEngineTrace::GetBrushesInAABB"},
     {g2h_IEngineTrace_0_14, nullptr, "IEngineTrace::GetCollidableFromDisplacementsInAABB"},
-    {xb::g2h_unsupported, &u_IEngineTrace_0_15, "IEngineTrace::GetBrushInfo"},
+    {g2h_IEngineTrace_0_15, nullptr, "IEngineTrace::GetBrushInfo"},
     {g2h_IEngineTrace_0_16, nullptr, "IEngineTrace::PointOutsideWorld"},
     {g2h_IEngineTrace_0_17, nullptr, "IEngineTrace::GetLeafContainingPoint"},
 };
@@ -1214,10 +1276,22 @@ static uint32_t g2h_IFileSystem_0_67(x86b_thread *t, void *) {
     XB_CATCH(t, "IFileSystem::RemoveLoggingFunc")
     return 4;
 }
-static std::atomic<uint32_t> n_u_IFileSystem_0_68{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_68 = {"IFileSystem", "GetFilesystemStatistics", "return const FileSystemStatistics *: returns a pointer to FileSystemStatistics (different layout)", 68, 0, xb::RET_U32, false, &n_u_IFileSystem_0_68};
-static std::atomic<uint32_t> n_u_IFileSystem_0_69{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_69 = {"IFileSystem", "OpenEx", "param 4 ppszResolvedFilename (char **): pointer to pointer char ** needs an annotation", 69, 20, xb::RET_U32, false, &n_u_IFileSystem_0_69};
+static uint32_t g2h_IFileSystem_0_68(x86b_thread *t, void *) {
+    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::GetFilesystemStatistics", false);
+    if (!self) return xb::bad_this(t, "IFileSystem::GetFilesystemStatistics", 0, xb::RET_U32);
+    XB_TRY
+        xbsdk::fs_get_statistics(t, static_cast<::IFileSystem *>(self));
+    XB_CATCH(t, "IFileSystem::GetFilesystemStatistics")
+    return 0;
+}
+static uint32_t g2h_IFileSystem_0_69(x86b_thread *t, void *) {
+    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::OpenEx", false);
+    if (!self) return xb::bad_this(t, "IFileSystem::OpenEx", 20, xb::RET_U32);
+    XB_TRY
+        xbsdk::fs_open_ex(t, static_cast<::IFileSystem *>(self));
+    XB_CATCH(t, "IFileSystem::OpenEx")
+    return 20;
+}
 static uint32_t g2h_IFileSystem_0_70(x86b_thread *t, void *) {
     auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::ReadEx", false);
     if (!self) return xb::bad_this(t, "IFileSystem::ReadEx", 16, xb::RET_U32);
@@ -1320,8 +1394,14 @@ static uint32_t g2h_IFileSystem_0_79(x86b_thread *t, void *) {
     XB_CATCH(t, "IFileSystem::AsyncWrite")
     return 24;
 }
-static std::atomic<uint32_t> n_u_IFileSystem_0_80{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_80 = {"IFileSystem", "AsyncWriteFile", "param 1 pSrc (const CUtlBuffer *): CUtlBuffer with different layout: template CUtlMemory<unsigned char>", 80, 24, xb::RET_U32, false, &n_u_IFileSystem_0_80};
+static uint32_t g2h_IFileSystem_0_80(x86b_thread *t, void *) {
+    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncWriteFile", false);
+    if (!self) return xb::bad_this(t, "IFileSystem::AsyncWriteFile", 24, xb::RET_U32);
+    XB_TRY
+        xbsdk::fs_async_write_file(t, static_cast<::IFileSystem *>(self));
+    XB_CATCH(t, "IFileSystem::AsyncWriteFile")
+    return 24;
+}
 static uint32_t g2h_IFileSystem_0_81(x86b_thread *t, void *) {
     auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::AsyncReadMultipleCreditAlloc", false);
     if (!self) return xb::bad_this(t, "IFileSystem::AsyncReadMultipleCreditAlloc", 20, xb::RET_U32);
@@ -1578,10 +1658,22 @@ static uint32_t g2h_IFileSystem_0_106(x86b_thread *t, void *) {
     XB_CATCH(t, "IFileSystem::DestroyFileCache")
     return 4;
 }
-static std::atomic<uint32_t> n_u_IFileSystem_0_107{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_107 = {"IFileSystem", "RegisterMemoryFile", "param 0 pFile (CMemoryFileBacking *): polymorphic CMemoryFileBacking is not bridged", 107, 8, xb::RET_U32, false, &n_u_IFileSystem_0_107};
-static std::atomic<uint32_t> n_u_IFileSystem_0_108{0};
-static const xb::UnsupportedInfo u_IFileSystem_0_108 = {"IFileSystem", "UnregisterMemoryFile", "param 0 pFile (CMemoryFileBacking *): polymorphic CMemoryFileBacking is not bridged", 108, 4, xb::RET_NONE, false, &n_u_IFileSystem_0_108};
+static uint32_t g2h_IFileSystem_0_107(x86b_thread *t, void *) {
+    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::RegisterMemoryFile", false);
+    if (!self) return xb::bad_this(t, "IFileSystem::RegisterMemoryFile", 8, xb::RET_U32);
+    XB_TRY
+        xbsdk::fs_register_memory_file(t, static_cast<::IFileSystem *>(self));
+    XB_CATCH(t, "IFileSystem::RegisterMemoryFile")
+    return 8;
+}
+static uint32_t g2h_IFileSystem_0_108(x86b_thread *t, void *) {
+    auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::UnregisterMemoryFile", false);
+    if (!self) return xb::bad_this(t, "IFileSystem::UnregisterMemoryFile", 4, xb::RET_NONE);
+    XB_TRY
+        xbsdk::fs_unregister_memory_file(t, static_cast<::IFileSystem *>(self));
+    XB_CATCH(t, "IFileSystem::UnregisterMemoryFile")
+    return 4;
+}
 static uint32_t g2h_IFileSystem_0_109(x86b_thread *t, void *) {
     auto *self = xb::self<::IFileSystem>(t, 0, "IFileSystem::CacheAllVPKFileHashes", false);
     if (!self) return xb::bad_this(t, "IFileSystem::CacheAllVPKFileHashes", 8, xb::RET_NONE);
@@ -1851,8 +1943,8 @@ static const xb::GuestSlot kSlots_IFileSystem_0[] = {
     {g2h_IFileSystem_0_65, nullptr, "IFileSystem::SetWarningLevel"},
     {g2h_IFileSystem_0_66, nullptr, "IFileSystem::AddLoggingFunc"},
     {g2h_IFileSystem_0_67, nullptr, "IFileSystem::RemoveLoggingFunc"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_68, "IFileSystem::GetFilesystemStatistics"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_69, "IFileSystem::OpenEx"},
+    {g2h_IFileSystem_0_68, nullptr, "IFileSystem::GetFilesystemStatistics"},
+    {g2h_IFileSystem_0_69, nullptr, "IFileSystem::OpenEx"},
     {g2h_IFileSystem_0_70, nullptr, "IFileSystem::ReadEx"},
     {g2h_IFileSystem_0_71, nullptr, "IFileSystem::ReadFileEx"},
     {g2h_IFileSystem_0_72, nullptr, "IFileSystem::FindFileName"},
@@ -1863,7 +1955,7 @@ static const xb::GuestSlot kSlots_IFileSystem_0[] = {
     {g2h_IFileSystem_0_77, nullptr, "IFileSystem::LoadKeyValues"},
     {g2h_IFileSystem_0_78, nullptr, "IFileSystem::ExtractRootKeyName"},
     {g2h_IFileSystem_0_79, nullptr, "IFileSystem::AsyncWrite"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_80, "IFileSystem::AsyncWriteFile"},
+    {g2h_IFileSystem_0_80, nullptr, "IFileSystem::AsyncWriteFile"},
     {g2h_IFileSystem_0_81, nullptr, "IFileSystem::AsyncReadMultipleCreditAlloc"},
     {g2h_IFileSystem_0_82, nullptr, "IFileSystem::GetFileTypeForFullPath"},
     {g2h_IFileSystem_0_83, nullptr, "IFileSystem::ReadToBuffer"},
@@ -1890,8 +1982,8 @@ static const xb::GuestSlot kSlots_IFileSystem_0[] = {
     {g2h_IFileSystem_0_104, nullptr, "IFileSystem::IsFileCacheFileLoaded"},
     {g2h_IFileSystem_0_105, nullptr, "IFileSystem::IsFileCacheLoaded"},
     {g2h_IFileSystem_0_106, nullptr, "IFileSystem::DestroyFileCache"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_107, "IFileSystem::RegisterMemoryFile"},
-    {xb::g2h_unsupported, &u_IFileSystem_0_108, "IFileSystem::UnregisterMemoryFile"},
+    {g2h_IFileSystem_0_107, nullptr, "IFileSystem::RegisterMemoryFile"},
+    {g2h_IFileSystem_0_108, nullptr, "IFileSystem::UnregisterMemoryFile"},
     {g2h_IFileSystem_0_109, nullptr, "IFileSystem::CacheAllVPKFileHashes"},
     {g2h_IFileSystem_0_110, nullptr, "IFileSystem::CheckVPKFileHash"},
     {g2h_IFileSystem_0_111, nullptr, "IFileSystem::NotifyFileUnloaded"},

@@ -259,6 +259,9 @@ inline void ret_u64(x86b_thread *t, uint64_t v) {
 inline void ret_fp(x86b_thread *t, double v) { x86b_set_st0(t, v); }
 // Stable guest storage for a by-reference return (per thread ring).
 x86b_gptr ret_slot(const void *value, size_t size);
+// Host storage for a pointer array the guest returned, n elements and a null after them (per
+// thread ring of 4; callers read the array before the next such return in practice).
+void **ret_ptr_array(size_t n);
 // Guest copy of a host string, interned by content; never freed.
 x86b_gptr intern(const char *s);
 x86b_gptr intern_w(const wchar_t *s); // UTF-16 copy

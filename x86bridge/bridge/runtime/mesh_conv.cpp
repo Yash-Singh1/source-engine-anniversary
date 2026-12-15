@@ -6,6 +6,8 @@
 // gets i386 descriptors whose pointers refer to window mirrors of the locked ranges; unlock
 // and modify-end copy what the mod wrote into the native buffers before the native call.
 // Components a vertex format lacks point at a dummy with stride 0, as natively.
+// Spew and ValidateData (CMeshBuilder::End(bSpewData) and debug builds) get the locked
+// descriptor with its pointers moved into the mirrors, which hold what the mod wrote so far.
 #include "sdk_headers.h"
 #include "sdk_conv.h"
 #include "materialsystem/imesh.h"
@@ -186,6 +188,27 @@ void flushIndices(IndexMirror &m, int count) {
     if (n) memcpy(m.native.m_pIndices, m.window.host, sizeof(unsigned short) * n);
 }
 
+// The native descriptor of a lock, reading the mirror instead of the native range.
+VertexDesc_t mirroredVertices(const VertexMirror &m) {
+    VertexDesc_t d = m.native;
+    for (int k = 0; k < VertexPointers; ++k) {
+        unsigned char *&p = nativePointer(d, k);
+        if (p && m.bytes && p >= m.base && p < m.base + m.bytes)
+            p = static_cast<unsigned char *>(m.window.host) + (p - m.base);
+    }
+    return d;
+}
+IndexDesc_t mirroredIndices(const IndexMirror &m) {
+    IndexDesc_t d = m.native;
+    if (m.count) d.m_pIndices = static_cast<unsigned short *>(m.window.host);
+    return d;
+}
+Lock *lockedFor(x86b_gptr desc, const char *method) {
+    Lock *l = findLock(desc);
+    if (!l) xb::log("%s: descriptor 0x%08x was not locked", method, desc);
+    return l;
+}
+
 template <class T> T *guestAt(x86b_gptr g) { return static_cast<T *>(x86b_host(g)); }
 int arg(x86b_thread *t, int i) { return int(x86b_arg(t, uint32_t(i))); }
 bool argBool(x86b_thread *t, int i) { return (x86b_arg(t, uint32_t(i)) & 0xff) != 0; }
@@ -331,5 +354,41 @@ void indexbuffer_modify_end(x86b_thread *t, IIndexBuffer *ib) {
         desc = l->i.native;
     }
     ib->ModifyEnd(desc);
+}
+
+// IMesh::Spew / ValidateData(int nVertexCount, int nIndexCount, const MeshDesc_t &desc)
+void mesh_spew(x86b_thread *t, IMesh *mesh) {
+    if (Lock *l = lockedFor(x86b_arg(t, 2), "IMesh::Spew")) {
+        MeshDesc_t desc{};
+        static_cast<VertexDesc_t &>(desc) = mirroredVertices(l->v);
+        static_cast<IndexDesc_t &>(desc) = mirroredIndices(l->i);
+        mesh->Spew(arg(t, 0), arg(t, 1), desc);
+    }
+}
+void mesh_validate_data(x86b_thread *t, IMesh *mesh) {
+    if (Lock *l = lockedFor(x86b_arg(t, 2), "IMesh::ValidateData")) {
+        MeshDesc_t desc{};
+        static_cast<VertexDesc_t &>(desc) = mirroredVertices(l->v);
+        static_cast<IndexDesc_t &>(desc) = mirroredIndices(l->i);
+        mesh->ValidateData(arg(t, 0), arg(t, 1), desc);
+    }
+}
+
+// IVertexBuffer::Spew / ValidateData(int nVertexCount, const VertexDesc_t &desc)
+void vertexbuffer_spew(x86b_thread *t, IVertexBuffer *vb) {
+    if (Lock *l = lockedFor(x86b_arg(t, 1), "IVertexBuffer::Spew")) vb->Spew(arg(t, 0), mirroredVertices(l->v));
+}
+void vertexbuffer_validate_data(x86b_thread *t, IVertexBuffer *vb) {
+    if (Lock *l = lockedFor(x86b_arg(t, 1), "IVertexBuffer::ValidateData"))
+        vb->ValidateData(arg(t, 0), mirroredVertices(l->v));
+}
+
+// IIndexBuffer::Spew / ValidateData(int nIndexCount, const IndexDesc_t &desc)
+void indexbuffer_spew(x86b_thread *t, IIndexBuffer *ib) {
+    if (Lock *l = lockedFor(x86b_arg(t, 1), "IIndexBuffer::Spew")) ib->Spew(arg(t, 0), mirroredIndices(l->i));
+}
+void indexbuffer_validate_data(x86b_thread *t, IIndexBuffer *ib) {
+    if (Lock *l = lockedFor(x86b_arg(t, 1), "IIndexBuffer::ValidateData"))
+        ib->ValidateData(arg(t, 0), mirroredIndices(l->i));
 }
 } // namespace xbsdk

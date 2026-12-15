@@ -144,8 +144,10 @@ struct HP_IHLTVDirector final : public ::IHLTVDirector, public xb::HostProxy {
         return (float)r.f;
     }
     auto GetModEvents() -> const char ** override {
-        xb::h2g_unsupported("IHLTVDirector", "GetModEvents", "return const char **: returns a pointer to pointer const char **", __builtin_return_address(0));
-        return xb::Zero<const char **>::get();
+        xb::Call c(this, 0, 8, "IHLTVDirector::GetModEvents", false);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return [&] { const uint32_t *g_ = xb::gptr<uint32_t>(r.u32); if (!r.u32) return (const char **)nullptr; size_t n_ = 0; while (g_[n_]) ++n_; void **h_ = xb::ret_ptr_array(n_); for (size_t i_ = 0; i_ < n_; ++i_) h_[i_] = (void *)(xb::gptr<const char>(g_[i_])); h_[n_] = nullptr; return (const char **)h_; }();
     }
 };
 static void *make_host_IHLTVDirector(x86b_gptr g, xb::HostProxy **base) { auto *p = new HP_IHLTVDirector(g); *base = p; return static_cast<::IHLTVDirector *>(p); }
@@ -464,7 +466,7 @@ static uint32_t g2h_IHaptics_0_8(x86b_thread *t, void *) {
     return 0;
 }
 static std::atomic<uint32_t> n_u_IHaptics_0_9{0};
-static const xb::UnsupportedInfo u_IHaptics_0_9 = {"IHaptics", "ProcessHapticEvent", "variadic method without a trailing format string", 9, 4, xb::RET_NONE, true, &n_u_IHaptics_0_9};
+static const xb::UnsupportedInfo u_IHaptics_0_9 = {"IHaptics", "ProcessHapticEvent", "the engine provides no IHaptics (novint.cpp is win32-only)", 9, 4, xb::RET_NONE, true, &n_u_IHaptics_0_9};
 static uint32_t g2h_IHaptics_0_10(x86b_thread *t, void *) {
     auto *self = xb::self<::IHaptics>(t, 0, "IHaptics::ProcessHapticWeaponActivity", false);
     if (!self) return xb::bad_this(t, "IHaptics::ProcessHapticWeaponActivity", 8, xb::RET_NONE);
@@ -726,10 +728,22 @@ static uint32_t g2h_IIndexBuffer_0_10(x86b_thread *t, void *) {
     XB_CATCH(t, "IIndexBuffer::ModifyEnd")
     return 4;
 }
-static std::atomic<uint32_t> n_u_IIndexBuffer_0_11{0};
-static const xb::UnsupportedInfo u_IIndexBuffer_0_11 = {"IIndexBuffer", "Spew", "param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage", 11, 8, xb::RET_NONE, false, &n_u_IIndexBuffer_0_11};
-static std::atomic<uint32_t> n_u_IIndexBuffer_0_12{0};
-static const xb::UnsupportedInfo u_IIndexBuffer_0_12 = {"IIndexBuffer", "ValidateData", "param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage", 12, 8, xb::RET_NONE, false, &n_u_IIndexBuffer_0_12};
+static uint32_t g2h_IIndexBuffer_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::IIndexBuffer>(t, 0, "IIndexBuffer::Spew", false);
+    if (!self) return xb::bad_this(t, "IIndexBuffer::Spew", 8, xb::RET_NONE);
+    XB_TRY
+        xbsdk::indexbuffer_spew(t, static_cast<::IIndexBuffer *>(self));
+    XB_CATCH(t, "IIndexBuffer::Spew")
+    return 8;
+}
+static uint32_t g2h_IIndexBuffer_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::IIndexBuffer>(t, 0, "IIndexBuffer::ValidateData", false);
+    if (!self) return xb::bad_this(t, "IIndexBuffer::ValidateData", 8, xb::RET_NONE);
+    XB_TRY
+        xbsdk::indexbuffer_validate_data(t, static_cast<::IIndexBuffer *>(self));
+    XB_CATCH(t, "IIndexBuffer::ValidateData")
+    return 8;
+}
 static const xb::GuestSlot kSlots_IIndexBuffer_0[] = {
     {xb::g2h_unsupported, &u_IIndexBuffer_0_0, "IIndexBuffer::~"},
     {g2h_IIndexBuffer_0_1, nullptr, "IIndexBuffer::IndexCount"},
@@ -742,8 +756,8 @@ static const xb::GuestSlot kSlots_IIndexBuffer_0[] = {
     {g2h_IIndexBuffer_0_8, nullptr, "IIndexBuffer::Unlock"},
     {g2h_IIndexBuffer_0_9, nullptr, "IIndexBuffer::ModifyBegin"},
     {g2h_IIndexBuffer_0_10, nullptr, "IIndexBuffer::ModifyEnd"},
-    {xb::g2h_unsupported, &u_IIndexBuffer_0_11, "IIndexBuffer::Spew"},
-    {xb::g2h_unsupported, &u_IIndexBuffer_0_12, "IIndexBuffer::ValidateData"},
+    {g2h_IIndexBuffer_0_11, nullptr, "IIndexBuffer::Spew"},
+    {g2h_IIndexBuffer_0_12, nullptr, "IIndexBuffer::ValidateData"},
 };
 static const xb::GuestVTable kVT_IIndexBuffer[] = {{0, 13, kSlots_IIndexBuffer_0}};
 static xb::IfaceState kState_IIndexBuffer;
@@ -1278,8 +1292,15 @@ static uint32_t g2h_IMDLCache_0_10(x86b_thread *t, void *) {
     XB_CATCH(t, "IMDLCache::GetStudioHdr")
     return 4;
 }
-static std::atomic<uint32_t> n_u_IMDLCache_0_11{0};
-static const xb::UnsupportedInfo u_IMDLCache_0_11 = {"IMDLCache", "GetHardwareData", "return studiohwdata_t *: returns a pointer to studiohwdata_t (different layout)", 11, 4, xb::RET_U32, false, &n_u_IMDLCache_0_11};
+static uint32_t g2h_IMDLCache_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::GetHardwareData", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::GetHardwareData", 4, xb::RET_U32);
+    auto p0 = (uint16_t)(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, xb::opaque_to_guest((const void *)(static_cast<::IMDLCache *>(self)->GetHardwareData((MDLHandle_t)p0)), XB_TYPE("studiohwdata_t")));
+    XB_CATCH(t, "IMDLCache::GetHardwareData")
+    return 4;
+}
 static uint32_t g2h_IMDLCache_0_12(x86b_thread *t, void *) {
     auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::GetVCollide", false);
     if (!self) return xb::bad_this(t, "IMDLCache::GetVCollide", 4, xb::RET_U32);
@@ -1306,8 +1327,14 @@ static uint32_t g2h_IMDLCache_0_14(x86b_thread *t, void *) {
     XB_CATCH(t, "IMDLCache::GetVirtualModel")
     return 4;
 }
-static std::atomic<uint32_t> n_u_IMDLCache_0_15{0};
-static const xb::UnsupportedInfo u_IMDLCache_0_15 = {"IMDLCache", "GetAutoplayList", "param 1 pOut (unsigned short **): pointer to pointer unsigned short ** needs an annotation", 15, 8, xb::RET_U32, false, &n_u_IMDLCache_0_15};
+static uint32_t g2h_IMDLCache_0_15(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::GetAutoplayList", false);
+    if (!self) return xb::bad_this(t, "IMDLCache::GetAutoplayList", 8, xb::RET_U32);
+    XB_TRY
+        xbsdk::mdlcache_get_autoplay_list(t, static_cast<::IMDLCache *>(self));
+    XB_CATCH(t, "IMDLCache::GetAutoplayList")
+    return 8;
+}
 static uint32_t g2h_IMDLCache_0_16(x86b_thread *t, void *) {
     auto *self = xb::self<::IMDLCache>(t, 0, "IMDLCache::GetVertexData", false);
     if (!self) return xb::bad_this(t, "IMDLCache::GetVertexData", 4, xb::RET_U32);
@@ -1579,11 +1606,11 @@ static const xb::GuestSlot kSlots_IMDLCache_0[] = {
     {g2h_IMDLCache_0_8, nullptr, "IMDLCache::Release"},
     {g2h_IMDLCache_0_9, nullptr, "IMDLCache::GetRef"},
     {g2h_IMDLCache_0_10, nullptr, "IMDLCache::GetStudioHdr"},
-    {xb::g2h_unsupported, &u_IMDLCache_0_11, "IMDLCache::GetHardwareData"},
+    {g2h_IMDLCache_0_11, nullptr, "IMDLCache::GetHardwareData"},
     {g2h_IMDLCache_0_12, nullptr, "IMDLCache::GetVCollide"},
     {g2h_IMDLCache_0_13, nullptr, "IMDLCache::GetAnimBlock"},
     {g2h_IMDLCache_0_14, nullptr, "IMDLCache::GetVirtualModel"},
-    {xb::g2h_unsupported, &u_IMDLCache_0_15, "IMDLCache::GetAutoplayList"},
+    {g2h_IMDLCache_0_15, nullptr, "IMDLCache::GetAutoplayList"},
     {g2h_IMDLCache_0_16, nullptr, "IMDLCache::GetVertexData"},
     {g2h_IMDLCache_0_17, nullptr, "IMDLCache::TouchAllData"},
     {g2h_IMDLCache_0_18, nullptr, "IMDLCache::SetUserData"},
@@ -5165,8 +5192,15 @@ static uint32_t g2h_IMatSystemSurface_0_144(x86b_thread *t, void *) {
     XB_CATCH(t, "IMatSystemSurface::GetWebkitHTMLUserAgentString")
     return 0;
 }
-static std::atomic<uint32_t> n_u_IMatSystemSurface_0_145{0};
-static const xb::UnsupportedInfo u_IMatSystemSurface_0_145 = {"IMatSystemSurface", "AccessChromeHTMLController", "return void *: polymorphic IHTMLChromeController is not bridged", 145, 0, xb::RET_U32, false, &n_u_IMatSystemSurface_0_145};
+static uint32_t g2h_IMatSystemSurface_0_145(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::AccessChromeHTMLController", false);
+    if (!self) return xb::bad_this(t, "IMatSystemSurface::AccessChromeHTMLController", 0, xb::RET_U32);
+    XB_TRY
+        (void)(static_cast<::vgui::ISurface *>(self)->AccessChromeHTMLController());
+        xb::ret_u32(t, 0);
+    XB_CATCH(t, "IMatSystemSurface::AccessChromeHTMLController")
+    return 0;
+}
 static uint32_t g2h_IMatSystemSurface_0_146(x86b_thread *t, void *) {
     auto *self = xb::self<::IMatSystemSurface>(t, 0, "IMatSystemSurface::SetFullscreenViewport", false);
     if (!self) return xb::bad_this(t, "IMatSystemSurface::SetFullscreenViewport", 16, xb::RET_NONE);
@@ -5631,7 +5665,7 @@ static const xb::GuestSlot kSlots_IMatSystemSurface_0[] = {
     {g2h_IMatSystemSurface_0_142, nullptr, "IMatSystemSurface::DrawUpdateRegionTextureRGBA"},
     {g2h_IMatSystemSurface_0_143, nullptr, "IMatSystemSurface::BHTMLWindowNeedsPaint"},
     {g2h_IMatSystemSurface_0_144, nullptr, "IMatSystemSurface::GetWebkitHTMLUserAgentString"},
-    {xb::g2h_unsupported, &u_IMatSystemSurface_0_145, "IMatSystemSurface::AccessChromeHTMLController"},
+    {g2h_IMatSystemSurface_0_145, nullptr, "IMatSystemSurface::AccessChromeHTMLController"},
     {g2h_IMatSystemSurface_0_146, nullptr, "IMatSystemSurface::SetFullscreenViewport"},
     {g2h_IMatSystemSurface_0_147, nullptr, "IMatSystemSurface::GetFullscreenViewport"},
     {g2h_IMatSystemSurface_0_148, nullptr, "IMatSystemSurface::PushFullscreenViewport"},

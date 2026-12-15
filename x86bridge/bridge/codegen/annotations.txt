@@ -5,7 +5,11 @@
 #   <Iface>::<method>[(<signature>)] <target> <policy> [k=v]
 #        target: ret | <param name> | #<index> | method
 #        policy: opaque string wstring buf podptr wbuf mirror factory iface iface_by_name handle int skip
-#                unsupported; method-level: retire param=<name>|this, cache [per=object]
+#                holder name=<native stand-in in runtime/sdk_conv.h> unsupported;
+#                returns only: snapshot (record copied into the per-thread return ring), null
+#                method-level: retire param=<name>|this, cache [per=object]
+#        count=<n> | <param> | #<index> | self.<call> | *<param> (what an int * points to after the call)
+#              | nul (a returned array that ends with a null element)
 #
 # ---- records the mod reads inline ----
 # Engine-owned records reach the mod as window copies, twins or aliases the bridge's TypeHooks
@@ -43,6 +47,9 @@ IMDLCache::GetVertexData method custom name=mdlcache_vertex_data
 IMDLCache::GetAnimBlock method custom name=mdlcache_anim_block
 IVModelInfo::GetAnimBlock method custom name=modelinfo_anim_block
 IVModelInfo::GetModelExtraData method custom name=modelinfo_model_extra_data
+IMDLCache::GetAutoplayList method custom name=mdlcache_get_autoplay_list
+# studiohwdata_t crosses as its window copy (TypeHooks in modeldata.cpp).
+IMDLCache::GetHardwareData ret opaque
 IBaseClientDLL::ShutdownSprite method custom name=client_shutdown_sprite dir=h2g
 # Frame statistics (X86B_FRAME_STATS) count the client's FRAME_START stages.
 IBaseClientDLL::FrameStageNotify method custom name=client_frame_stage_notify dir=h2g
@@ -104,6 +111,15 @@ IMesh::ModifyBeginEx method custom name=mesh_modify_begin_ex
 "IIndexBuffer::Unlock(int, IndexDesc_t &)" method custom name=indexbuffer_unlock
 "IIndexBuffer::ModifyBegin(bool, int, int, IndexDesc_t &)" method custom name=indexbuffer_modify_begin
 "IIndexBuffer::ModifyEnd(IndexDesc_t &)" method custom name=indexbuffer_modify_end
+"IMesh::Spew(int, int, const MeshDesc_t &)" method custom name=mesh_spew
+"IMesh::ValidateData(int, int, const MeshDesc_t &)" method custom name=mesh_validate_data
+"IVertexBuffer::Spew(int, const VertexDesc_t &)" method custom name=vertexbuffer_spew
+"IVertexBuffer::ValidateData(int, const VertexDesc_t &)" method custom name=vertexbuffer_validate_data
+"IIndexBuffer::Spew(int, const IndexDesc_t &)" method custom name=indexbuffer_spew
+"IIndexBuffer::ValidateData(int, const IndexDesc_t &)" method custom name=indexbuffer_validate_data
+# Only the shader API's internal temp meshes implement it (every other mesh asserts and warns),
+# and no SDK code calls it.
+IMesh::CopyToMeshBuilder method unsupported reason="implemented only by the shader API's internal temp meshes; no SDK caller"
 vgui::IPanel::GetChildren method custom name=panel_get_children
 IStudioRender::LockBoneMatrices method custom name=studio_lock_bone_matrices
 IStudioRender::LockFlexWeights method custom name=studio_lock_flex_weights
@@ -177,8 +193,8 @@ IPhysicsCollision::ConvexFromVerts pVerts ptrarray count=vertCount
 IPhysicsCollision::CreateDebugMesh method custom name=physics_create_debug_mesh
 IPhysicsCollision::DestroyDebugMesh method custom name=physics_destroy_debug_mesh
 # The engine appends to the mod's CUtlVector<Vector>. Captions use the reported origins.
-IEngineSound::EmitSound pUtlVecOrigins vector-append
-IEngineSound::EmitSentenceByIndex pUtlVecOrigins vector-append
+IEngineSound::EmitSound pUtlVecOrigins holder name=VectorAppend
+IEngineSound::EmitSentenceByIndex pUtlVecOrigins holder name=VectorAppend
 # KeyValues trees are copied (the mod has its own symbol table); see KeyValuesConv.
 type KeyValues* kv mode=in
 vgui::IVGui::PostMessage #1 kv mode=own
@@ -196,6 +212,42 @@ IServerGameTags::GetTaggedConVarList #0 kv mode=inout
 # CBaseHandle wraps one 32-bit index (unsigned long, 8 bytes on arm64).
 type CBaseHandle intlike get=ToInt()
 type CBaseHandle* intlike get=ToInt()
+# Out values that are 32-bit in the guest and unsigned long on arm64.
+type size_t* intlike
+type IMaterialVar::FourCC* intlike
+# A Steam ID is its 8-byte value in both ABIs (the mod's headers leave CSteamID incomplete).
+type CSteamID* podptr
+# Fixed bit vectors are arrays of 32-bit words in both ABIs.
+type CBitVec<255>* podptr
+type CBitVec<2048>* podptr
+# The trace list the mod keeps between SetupLeafAndEntityList* and TraceRayAgainstLeafAndEntityList.
+type CTraceListData* holder name=TraceListParam
+# Mod-owned records the engine reads and fills through native stand-ins (runtime/sdk_conv.h).
+type CUtlBuffer* holder name=UtlBufferParam
+type DrawModelResults_t* holder name=DrawModelResultsParam
+type GetTriangles_Output_t* holder name=GetTrianglesParam
+type CSoundParametersInternal* holder name=SoundParamsParam
+# Hand-written bodies (runtime/sdk_conv.cpp).
+ICvar::FactoryInternalIterator method custom name=cvar_factory_internal_iterator
+ConCommand::AutoCompleteSuggest method custom name=concommand_autocomplete_suggest
+IEngineSound::GetActiveSounds method custom name=sound_get_active_sounds
+IFileSystem::OpenEx method custom name=fs_open_ex
+IFileSystem::AsyncWriteFile method custom name=fs_async_write_file
+IFileSystem::RegisterMemoryFile method custom name=fs_register_memory_file
+IFileSystem::UnregisterMemoryFile method custom name=fs_unregister_memory_file
+IFileSystem::GetFilesystemStatistics method custom name=fs_get_statistics
+IVTFTexture::GetResourceData method custom name=vtf_get_resource_data
+IQueuedLoader::QueueDynamicLoadFunctor method custom name=queuedloader_queue_dynamic_load_functor
+IPlayerInfo::GetLastUserCommand method custom name=playerinfo_get_last_user_command dir=h2g
+IBotController::RunPlayerMove method custom name=botcontroller_run_player_move dir=h2g
+IAsyncFileFetch::Start method custom name=asyncfetch_start dir=h2g
+IAsyncFileFetch::Abort method custom name=asyncfetch_abort dir=h2g
+# Records the engine keeps and the mod reads after the call.
+IMaterialSystem::GetVideoCardIdentifier ret snapshot
+IMaterialSystemStub::GetVideoCardIdentifier ret snapshot
+# The engine has no Chrome HTML controller (MatSystemSurface and vgui2's surface return NULL).
+vgui::ISurface::AccessChromeHTMLController ret null
+IMatSystemSurface::AccessChromeHTMLController ret null
 #
 # ---- typedef policies ----
 type CreateInterfaceFn factory
@@ -332,6 +384,11 @@ IInputSystem::GetEventData ret podptr count=self.GetEventCount()
 IClientRenderable::GetRenderClipPlane ret podptr count=4
 "IMaterialVar::GetVecValueInternal() const" ret podptr count=4
 IStudioRender::GetAmbientLightDirections ret podptr count=self.GetNumAmbientLightSamples()
+IMaterial::GetShaderParams ret ptrarray count=self.ShaderParamCount()
+IPhysicsEnvironment::GetObjectList ret ptrarray count=*#0
+IHLTVDirector::GetModEvents ret ptrarray count=nul
+# dlight_t *pList[MAX_DLIGHTS]: the engine fills the active lights (window aliases).
+IVEfx::CL_GetActiveDLights #0 ptrarray count=32 out=1
 
 # The engine owns both glyph vertices. The mod can crop them before submitting the glyph.
 vgui::ISurface::DrawGetUnicodeCharRenderInfo method custom name=surface_get_glyph
@@ -340,3 +397,27 @@ vgui::ISurface::DrawRenderCharFromInfo method custom name=surface_draw_glyph
 # Mapbase has one achievement list, with no expansion filter.
 IAchievementMgr::CanEarnForCurrentExpansion method host-default return=true
 IAchievementMgr::CanEarnForExpansion method host-default return=true
+
+# ---- methods no mod reaches ----
+# Tool and shader-DLL interfaces: SDK game code never calls them, and mod shader DLLs do not run.
+IP4::GetFileList method unsupported reason="Perforce tool interface; SDK game code never calls it"
+IP4::GetRevisionList method unsupported reason="Perforce tool interface; SDK game code never calls it"
+IP4::GetClientList method unsupported reason="Perforce tool interface; SDK game code never calls it"
+IP4::GetFileListUsingClientSpec method unsupported reason="Perforce tool interface; SDK game code never calls it"
+IVTex::VTex method unsupported reason="vtex tool interface; SDK game code never calls it"
+IShaderDynamicAPI::GetVertexModifyBuilder method unsupported reason="shader DLL interface; mod shader DLLs do not run"
+IShaderDynamicAPI::GetFlashlightState method unsupported reason="shader DLL interface; mod shader DLLs do not run"
+IShaderDynamicAPI::GetFlashlightStateEx method unsupported reason="shader DLL interface; mod shader DLLs do not run"
+# Xbox 360 matchmaking: only the engine's X360 matchmaking host calls it.
+IBaseClientDLL::SetupGameProperties method unsupported reason="X360 matchmaking only (engine/matchmakinghost.cpp)"
+# The engine's haptics device (novint.cpp) is Windows-only, so the engine offers no IHaptics.
+IHaptics::ProcessHapticEvent method unsupported reason="the engine provides no IHaptics (novint.cpp is win32-only)"
+# The engine and vphysics use only WriteAll/WriteFields/ReadAll/ReadFields and the plain
+# Write*/Read* calls on the mod's ISave and IRestore.
+"IRestore::StartBlock(char *)" method unsupported reason="no native caller on the mod's IRestore"
+IRestore::ReadFunction method unsupported reason="no native caller on the mod's IRestore"
+IRestore::ReadEHandle method unsupported reason="no native caller on the mod's IRestore"
+IRestore::GetGameSaveRestoreInfo method unsupported reason="no native caller on the mod's IRestore"
+ISave::WriteFunction method unsupported reason="no native caller on the mod's ISave"
+ISave::WriteEHandle method unsupported reason="no native caller on the mod's ISave"
+ISave::GetGameSaveRestoreInfo method unsupported reason="no native caller on the mod's ISave"

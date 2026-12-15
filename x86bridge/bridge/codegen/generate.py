@@ -504,11 +504,46 @@ class CustomConv(PtrConv):
         return hooks_expr(self.h)
 
 
-class VectorAppendConv(PtrConv):
-    """An engine method appends Vector elements to the guest's CUtlVector<Vector>."""
+class HolderConv(PtrConv):
+    """A guest object the engine reads or fills through a native stand-in (runtime/sdk_conv.h):
+    xbsdk::<name>(guest) builds it, get() is the native pointer (null for a null guest
+    pointer), copy_back() writes the engine's changes into the guest object."""
+
+    def __init__(self, g, h, name):
+        super().__init__(g, h)
+        self.name = name
 
     def g2h_param(self, ctx, i, var):
-        return [f'xbsdk::VectorAppend {var}(xb::arg(t, {i}));'], f'{var}.get()', 1
+        return [f'xbsdk::{self.name} {var}(xb::arg(t, {i}));'], self.host_from(f'{var}.get()'), 1
+
+    def g2h_post(self, ctx, var):
+        return [f'{var}.copy_back();']
+
+
+# Element types of CUtlVector parameters that are the same bytes in both ABIs.
+SCALAR_ELEMS = {'int', 'unsigned int', 'short', 'unsigned short', 'char', 'unsigned char', 'signed char',
+                'float', 'double', 'bool', 'byte', 'uint8', 'int8', 'uint16', 'int16', 'uint32', 'int32',
+                'uint64', 'int64'}
+
+
+class UtlVectorConv(PtrConv):
+    """CUtlVector<T> & / * the callee reads, appends to or replaces: a native vector holding the
+    guest's elements for the call, whose contents replace the guest's afterwards (grown through
+    the mod's heap, runtime/utl_i386.h). T is a plain value of identical layout or a pointer to
+    a bridged interface."""
+
+    def __init__(self, g, h, elem, iface):
+        super().__init__(g, h)
+        self.elem = elem      # host element spelling
+        self.iface = iface    # bridged interface of a pointer element, else None
+
+    def g2h_param(self, ctx, i, var):
+        if self.iface:
+            ctx.needs.add(self.iface)
+            decl = f'xbsdk::UtlVectorIfaces<::{self.iface}> {var}(xb::arg(t, {i}), IF_{mangle(self.iface)});'
+        else:
+            decl = f'xbsdk::UtlVectorValues<{self.elem}> {var}(xb::arg(t, {i}));'
+        return [decl], self.host_from(f'{var}.get()'), 1
 
     def g2h_post(self, ctx, var):
         return [f'{var}.copy_back();']
@@ -686,6 +721,9 @@ class FieldCopyConv(Conv):
         self.out_only = False
         # Annotated count=: an array of that many records (SurfInfo *pInfos, int nMaxInfos).
         self.count = None
+        # Annotated 'snapshot' on a returned pointer or reference: the guest gets a copy in the
+        # per-thread return ring (xb::ret_slot), read right after the call.
+        self.snapshot = False
 
     @property
     def dwords(self):
@@ -760,6 +798,11 @@ class FieldCopyConv(Conv):
         return 'RET_SRET' if self.byval else 'RET_U32'
 
     def g2h_ret(self, ctx, call):
+        if self.snapshot:
+            ref = '&' if not self.is_ptr else ''
+            return [f'{{ const {self.hs} *r_ = {ref}({call}); x86b_gptr g_ = 0;',
+                    f'  if (r_) {{ g_ = xb::ret_slot(xb::zero_block, {self.gsize}); fc_{self.fid}_to_guest(r_, g_); }}',
+                    '  xb::ret_u32(t, g_); }'], 'RET_U32'
         if not self.byval:
             raise Unsupported('returns a converted record by reference')
         return [f'{{ {self.hs} r_ = {call}; fc_{self.fid}_to_guest(&r_, sret); xb::ret_u32(t, sret); }}'], 'RET_SRET'
@@ -793,6 +836,8 @@ class PtrPtrConv(PtrConv):
             return f'xb::gptr<const char>({g})'
         if k == 'pod':
             return f'x86b_host({g})'
+        if k == 'mirror':
+            return f'xb::mirror_to_host({g}, {v})'
         return f'xb::opaque_to_host({g}, {v})'
 
     def to_guest(self, hv):
@@ -803,9 +848,13 @@ class PtrPtrConv(PtrConv):
             return f'xb::intern({hv})'
         if k == 'pod':
             return f'x86b_guest({hv})'
+        if k == 'mirror':
+            return f'xb::mirror_to_guest((const void *)({hv}), {v})'
         return f'xb::opaque_to_guest((const void *)({hv}), {v})'
 
     def n(self, ctx):
+        if self.count and self.count[0] == 'nul':
+            raise Unsupported('a null-terminated pointer array is only a return value')
         n = ctx.count_expr(self.count)
         if self.count_sub:
             return f'(size_t)(({n}) > {self.count_sub} ? ({n}) - {self.count_sub} : 0)'
@@ -842,6 +891,35 @@ class PtrPtrConv(PtrConv):
                 f'for (size_t i_ = 0; i_ < {var}_n; ++i_) xb::gptr<uint32_t>({var}_g)[i_] = '
                 + ('0;' if self.out else f'{self.to_guest(f"({p})[i_]")};'),
                 f'c.u32({var}_g);']
+
+    def g2h_ret(self, ctx, call):
+        # The guest gets a window copy of the array (per-thread ring, xb::ret_slot) with a null
+        # element after the last.
+        if self.elem[0] == 'iface':
+            ctx.needs.add(self.elem[1])
+        if self.count and self.count[0] == 'nul':
+            count = ['size_t n_ = 0;', 'if (r_) while (r_[n_]) ++n_;']
+        else:
+            count = [f'size_t n_ = r_ ? {self.n(ctx)} : 0;']
+        return ([f'{{ auto *r_ = {call};'] + ['  ' + l for l in count] +
+                ['  xb::Temp<uint32_t> g_(n_ + 1);',
+                 f'  for (size_t i_ = 0; i_ < n_; ++i_) g_[i_] = {self.to_guest("r_[i_]")};',
+                 '  g_[n_] = 0;',
+                 '  xb::ret_u32(t, r_ ? xb::ret_slot(g_.data(), 4 * (n_ + 1)) : 0); }'], 'RET_U32')
+
+    def h2g_ret(self, ctx):
+        # The host gets a per-thread array (xb::ret_ptr_array) with a null element after the last.
+        if self.elem[0] == 'iface':
+            ctx.needs.add(self.elem[1])
+        hs = spell(self.h)
+        if self.count and self.count[0] == 'nul':
+            count = 'size_t n_ = 0; while (g_[n_]) ++n_;'
+        else:
+            count = f'size_t n_ = {self.n(ctx)};'
+        return [], 'X86B_RET_U32', (
+            f'[&] {{ const uint32_t *g_ = xb::gptr<uint32_t>(r.u32); if (!r.u32) return ({hs})nullptr; {count} '
+            f'void **h_ = xb::ret_ptr_array(n_); for (size_t i_ = 0; i_ < n_; ++i_) h_[i_] = (void *)({self.to_host("g_[i_]")}); '
+            f'h_[n_] = nullptr; return ({hs})h_; }}()')
 
     def h2g_post(self, ctx, var):
         if not self.inout:
@@ -955,6 +1033,19 @@ class HandleConv(Conv):
         return [], 'X86B_RET_U32', f'({spell(self.h)})xb::handle_to_host(r.u32, {cstr(self.domain)})'
 
 
+class NullConv(Conv):
+    """A returned pointer the engine never sets (annotation 'null', with the reason): the call
+    is made and the guest gets null."""
+    dwords = 1
+    retkind = 'RET_U32'
+
+    def g2h_ret(self, ctx, call):
+        return [f'(void)({call});', 'xb::ret_u32(t, 0);'], 'RET_U32'
+
+    def h2g_ret(self, ctx):
+        return [], 'X86B_RET_U32', f'({spell(self.h)})nullptr'
+
+
 class SkipConv(Conv):
     """Pass a null/zero value (unused parameters such as reserved pointers)."""
 
@@ -1019,7 +1110,7 @@ class Classifier:
             if tp:
                 policy = tp
         if policy:
-            conv = self.from_policy(g, h, ctx, *policy)
+            conv = self.from_policy(g, h, ctx, *policy, ret=ret)
             conv.annotated = True
             return conv
         gk, hk = g['kind'], h['kind']
@@ -1108,6 +1199,10 @@ class Classifier:
                 return OpaqueConv(g, h)
             if rec in self.ann.mirror or hrec in self.ann.mirror:
                 return MirrorConv(g, h)
+            if not ret and rec.startswith('CUtlVector<') and rec == hrec:
+                conv = self.utlvector(g, h, rec)
+                if conv:
+                    return conv
             if gp.get('dynamic') or hp.get('dynamic') or rec in self.known_dynamic:
                 if rec in self.bridged:
                     return IfaceConv(g, h, rec)
@@ -1128,6 +1223,21 @@ class Classifier:
         if pk == 'fnptr':
             raise Unsupported(f'pointer to function pointer {h["spelling"]}')
         raise Unsupported(f'pointer to {pk}')
+
+    def utlvector(self, g, h, rec):
+        """UtlVectorConv for CUtlVector<T> with a default allocator, else None."""
+        elem = rec[len('CUtlVector<'):-1].strip()
+        if ',' in elem or '<' in elem:
+            return None
+        if elem.endswith('*'):
+            name = elem[:-1].strip()
+            return UtlVectorConv(g, h, elem, name) if name in self.bridged else None
+        if elem in SCALAR_ELEMS:
+            return UtlVectorConv(g, h, elem, None)
+        gr, hr = self.ghost['records'].get(elem), self.hhost['records'].get(elem)
+        if gr and hr and not gr.get('dynamic') and self.layouts.identical(elem):
+            return UtlVectorConv(g, h, elem, None)
+        return None
 
     def pod_array(self, g, h, ctx, ret, const):
         """Pointer to plain values: one element, or as many as an element-count parameter that
@@ -1151,8 +1261,9 @@ class Classifier:
         return conv
 
     def classify_ptrptr(self, g, h, ctx, ret, count, annotated=False):
-        """T ** and T *& where T is an interface, an opaque/incomplete type, void or const char."""
-        if ret:
+        """T ** and T *& where T is an interface, a mirrored, opaque or incomplete type, void or
+        const char. A returned array needs its length annotated (ret ptrarray count=...)."""
+        if ret and (count is None or h['kind'] != 'ptr'):
             raise Unsupported(f'returns a pointer to pointer {h["spelling"]}')
         inner_g, inner_h = g['pointee'], h['pointee']
         target_g, target_h = inner_g.get('pointee', {}), inner_h.get('pointee', {})
@@ -1164,7 +1275,7 @@ class Classifier:
             if rec in self.bridged:
                 elem = ('iface', rec)
             elif rec in self.ann.mirror:
-                raise Unsupported(f'array of mirrored {rec} pointers')
+                elem = ('mirror', hooks_expr(inner_h))
             elif not target_g.get('complete') and not target_h.get('complete') and '<' not in rec:
                 elem = ('opaque', hooks_expr(inner_h))
             elif rec.endswith('__'):
@@ -1198,7 +1309,7 @@ class Classifier:
         if isinstance(info[need], str):
             raise Unsupported(f'function pointer {h["spelling"]}: {info[need]}')
         return FnPtrConv(g, h, fid)
-    def from_policy(self, g, h, ctx, policy, args):
+    def from_policy(self, g, h, ctx, policy, args, ret=False):
         count = ctx.param_ref(args['count']) if 'count' in args else None
         if policy == 'opaque':
             return OpaqueConv(g, h)
@@ -1222,8 +1333,8 @@ class Classifier:
             return MirrorConv(g, h)
         if policy == 'custom':
             return CustomConv(g, h, args['name'])
-        if policy == 'vector-append':
-            return VectorAppendConv(g, h)
+        if policy == 'holder':
+            return HolderConv(g, h, args['name'])
         if policy == 'kv':
             return KeyValuesConv(g, h, args.get('mode', 'in'))
         if policy == 'typed':
@@ -1245,7 +1356,7 @@ class Classifier:
         if policy == 'ptrarray':
             if 'pointee' not in g or 'pointee' not in h:
                 raise Unsupported(f"ptrarray on {h['spelling']}, not a pointer to pointers")
-            conv = self.classify_ptrptr(g, h, ctx, False, count, annotated=True)
+            conv = self.classify_ptrptr(g, h, ctx, ret, count, annotated=True)
             conv.count_sub = int(args.get('count_sub', '0'))
             if args.get('out') == '1':
                 if not conv.inout:
@@ -1275,6 +1386,16 @@ class Classifier:
             conv.out_only = policy == 'out'
             conv.count = count
             return conv
+        if policy == 'snapshot':
+            if not ret or h['kind'] not in ('ptr', 'ref') or g['pointee'].get('kind') != 'record':
+                raise Unsupported("'snapshot' is for a returned pointer or reference to a record")
+            conv = self.fieldcopy(g, h, g['pointee']['record'], False)
+            conv.snapshot = True
+            return conv
+        if policy == 'null':
+            if not ret:
+                raise Unsupported("'null' is for a return value")
+            return NullConv(g, h)
         if policy == 'unsupported':
             raise Unsupported(args.get('reason', 'annotated unsupported'))
         raise Unsupported(f'unknown policy {policy}')
@@ -1322,6 +1443,12 @@ class MethodCtx:
     def param_ref(self, spec):
         if spec.isdigit():
             return ('const', spec)
+        if spec == 'nul':
+            # A returned array that ends with a null element.
+            return ('nul', None)
+        if spec.startswith('*'):
+            # The value an int * parameter points to after the call (GetObjectList's count).
+            return ('deref', self.param_ref(spec[1:])[0])
         if spec.startswith('self.'):
             # A call on the object itself (the callee's own count: GetActiveObjectCount()).
             return ('self', spec[5:])
@@ -1343,6 +1470,11 @@ class MethodCtx:
             return ref[1]
         if ref[0] == 'self':
             return f'(int)(self->{ref[1]})' if self.direction == 'g2h' else f'(int)(this->{ref[1]})'
+        if ref[0] == 'deref':
+            if self.dword_index is not None:
+                g = f'xb::arg(t, {self.dword_index[ref[1]]})'
+                return f'({g} ? *xb::gptr<int32_t>({g}) : 0)'
+            return f'({self.var_prefix}{ref[1]} ? *{self.var_prefix}{ref[1]} : 0)'
         if self.dword_index is not None:
             return f'(int32_t)xb::arg(t, {self.dword_index[ref[0]]})'
         return f'{self.var_prefix}{ref[0]}'

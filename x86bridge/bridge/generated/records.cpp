@@ -364,9 +364,6 @@ void fc_DataCacheNotification_t_out_to_guest(const void *h, x86b_gptr g) {
     memset(G + 12, 0, 4);
     memcpy(G + 16, H + 32, 4);
 }
-// CUtlVector<int>: template CUtlVector<int>
-// CUtlVector<Vector4D>: template CUtlVector<Vector4D>
-// CUtlBuffer: template CUtlMemory<unsigned char>
 // _XSESSION_SEARCHRESULT: guest 60 bytes, host 72 bytes
 static const uint16_t rgc__XSESSION_SEARCHRESULT[][2] = {{0, 60}};
 static const xb::GuardField rgf__XSESSION_SEARCHRESULT[] = {{"info.sessionID.ab", 0, 8}, {"info.hostAddress", 8, 4}, {"info.keyExchangeKey.ab", 12, 16}, {"dwOpenPublicSlots", 28, 4}, {"dwOpenPrivateSlots", 32, 4}, {"dwFilledPublicSlots", 36, 4}, {"dwFilledPrivateSlots", 40, 4}, {"cProperties", 44, 4}, {"cContexts", 48, 4}, {"pProperties", 52, 4}, {"pContexts", 56, 4}};
@@ -532,6 +529,49 @@ void fc_vgui__CharRenderInfo_out_to_guest(const void *h, x86b_gptr g) {
     { uint32_t w; memcpy(&w, H + 52, 4); uint16_t v = (uint16_t)w; memcpy(G + 40, &v, 2); }
     memcpy(G + 42, H + 56, 1);
     memcpy(G + 43, H + 57, 1);
+}
+// MaterialSystemHardwareIdentifier_t: guest 12 bytes, host 16 bytes
+static const uint16_t rgc_MaterialSystemHardwareIdentifier_t[][2] = {{0, 12}};
+static const xb::GuardField rgf_MaterialSystemHardwareIdentifier_t[] = {{"m_pCardName", 0, 4}, {"m_nVendorID", 4, 4}, {"m_nDeviceID", 8, 4}};
+static const xb::RecordGuard RG_MaterialSystemHardwareIdentifier_t = {"MaterialSystemHardwareIdentifier_t", 12, 1, rgc_MaterialSystemHardwareIdentifier_t, 3, rgf_MaterialSystemHardwareIdentifier_t};
+void fc_MaterialSystemHardwareIdentifier_t_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_MaterialSystemHardwareIdentifier_t);
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    { uint32_t v; memcpy(&v, G + 0, 4); void *p = x86b_host(v); memcpy(H + 0, &p, sizeof(p)); }
+    memcpy(H + 8, G + 4, 4);
+    memcpy(H + 12, G + 8, 4);
+}
+void fc_MaterialSystemHardwareIdentifier_t_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_MaterialSystemHardwareIdentifier_t);
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    { const void *p; memcpy(&p, H + 0, sizeof(p)); uint32_t v = (p ? (x86b_guest(p) ? x86b_guest(p) : xb::intern((const char *)p)) : 0); memcpy(G + 0, &v, 4); }
+    memcpy(G + 4, H + 8, 4);
+    memcpy(G + 8, H + 12, 4);
+}
+void fc_MaterialSystemHardwareIdentifier_t_out_to_host(x86b_gptr g, void *h) {
+    if (xb::g_abi_guard) xb::guard_record_back(g, &RG_MaterialSystemHardwareIdentifier_t);
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    { uint32_t v; memcpy(&v, G + 0, 4); if (v) { void *p = x86b_host(v); memcpy(H + 0, &p, sizeof(p)); } }
+    memcpy(H + 8, G + 4, 4);
+    memcpy(H + 12, G + 8, 4);
+}
+void fc_MaterialSystemHardwareIdentifier_t_out_in_to_host(x86b_gptr g, void *h) {
+    auto *G = static_cast<const char *>(x86b_host(g));
+    auto *H = static_cast<char *>(h);
+    memset(H + 0, 0, sizeof(void *));
+    memcpy(H + 8, G + 4, 4);
+    memcpy(H + 12, G + 8, 4);
+}
+void fc_MaterialSystemHardwareIdentifier_t_out_to_guest(const void *h, x86b_gptr g) {
+    if (xb::g_abi_guard) xb::guard_record_fill(g, &RG_MaterialSystemHardwareIdentifier_t);
+    auto *G = static_cast<char *>(x86b_host(g));
+    auto *H = static_cast<const char *>(h);
+    memset(G + 0, 0, 4);
+    memcpy(G + 4, H + 8, 4);
+    memcpy(G + 8, H + 12, 4);
 }
 // MaterialSystem_SortInfo_t: guest 8 bytes, host 16 bytes
 static const uint16_t rgc_MaterialSystem_SortInfo_t[][2] = {{0, 8}};
@@ -1085,7 +1125,6 @@ void fc_SaveRestoreFieldInfo_t_out_to_guest(const void *h, x86b_gptr g) {
     memset(G + 4, 0, 4);
     memset(G + 8, 0, 4);
 }
-// CSoundParametersInternal: template sound_interval_t<float16_with_assign>
 // studiohwdata_t: guest 16 bytes, host 24 bytes
 static const uint16_t rgc_studiohwdata_t[][2] = {{0, 16}};
 static const xb::GuardField rgf_studiohwdata_t[] = {{"m_RootLOD", 0, 4}, {"m_NumLODs", 4, 4}, {"m_pLODs", 8, 4}, {"m_NumStudioMeshes", 12, 4}};
@@ -1134,7 +1173,6 @@ void fc_studiohwdata_t_out_to_guest(const void *h, x86b_gptr g) {
     memset(G + 8, 0, 4);
     memcpy(G + 12, H + 16, 4);
 }
-// DrawModelResults_t: template CUtlVectorFixed<IMaterial *, 8>
 // DrawModelInfo_t: guest 468 bytes, host 496 bytes
 static const uint16_t rgc_DrawModelInfo_t[][2] = {{0, 37}, {40, 428}};
 static const xb::GuardField rgf_DrawModelInfo_t[] = {{"m_pStudioHdr", 0, 4}, {"m_pHardwareData", 4, 4}, {"m_Decals", 8, 4}, {"m_Skin", 12, 4}, {"m_Body", 16, 4}, {"m_HitboxSet", 20, 4}, {"m_pClientEntity", 24, 4}, {"m_Lod", 28, 4}, {"m_pColorMeshes", 32, 4}, {"m_bStaticLighting", 36, 1}, {"m_vecAmbientCube", 40, 72}, {"m_nLocalLightCount", 112, 4}, {"m_LocalLightDescs", 116, 352}};
@@ -1228,7 +1266,6 @@ void fc_DrawModelInfo_t_out_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 112, H + 140, 4);
     memcpy(G + 116, H + 144, 352);
 }
-// GetTriangles_Output_t: template CUtlVector<GetTriangles_MaterialBatch_t>
 // SurfInfo: guest 216 bytes, host 224 bytes
 static const uint16_t rgc_SurfInfo[][2] = {{0, 216}};
 static const xb::GuardField rgf_SurfInfo[] = {{"m_Verts", 0, 192}, {"m_nVerts", 192, 4}, {"m_Plane.m_Normal.x", 196, 4}, {"m_Plane.m_Normal.y", 200, 4}, {"m_Plane.m_Normal.z", 204, 4}, {"m_Plane.m_Dist", 208, 4}, {"m_pEngineData", 212, 4}};
@@ -1277,7 +1314,6 @@ void fc_SurfInfo_out_to_guest(const void *h, x86b_gptr g) {
     memcpy(G + 196, H + 200, 16);
     memset(G + 212, 0, 4);
 }
-// CBitVec<255>: template CBitVec<255>
 // CStudioHdr: template CUtlVector<const studiohdr_t *>
 // ModelRenderInfo_t: guest 68 bytes, host 88 bytes
 static const uint16_t rgc_ModelRenderInfo_t[][2] = {{0, 66}};

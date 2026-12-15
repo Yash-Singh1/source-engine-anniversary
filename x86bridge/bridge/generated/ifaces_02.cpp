@@ -810,6 +810,9 @@ static xb::IfaceState kState_IConvexInfo;
 const xb::IfaceInfo IF_IConvexInfo = {"IConvexInfo", 4, 0, nullptr, make_host_IConvexInfo, destroy_host_IConvexInfo, 0, nullptr, &kState_IConvexInfo};
 
 // ==== ICvar (g2h) ========================================
+struct Acc_ICvar__ICvar : ::ICvar {
+    static auto pm_0() { return static_cast<xb_id<ICvar::ICVarIteratorInternal *> (::ICvar::*)()>(&Acc_ICvar__ICvar::FactoryInternalIterator); }
+};
 static uint32_t g2h_ICvar_0_0(x86b_thread *t, void *) {
     auto *self = xb::self<::ICvar>(t, 0, "ICvar::Connect", false);
     if (!self) return xb::bad_this(t, "ICvar::Connect", 4, xb::RET_U32);
@@ -1119,8 +1122,14 @@ static uint32_t g2h_ICvar_0_33(x86b_thread *t, void *) {
     XB_CATCH(t, "ICvar::ProcessQueuedMaterialThreadConVarSets")
     return 0;
 }
-static std::atomic<uint32_t> n_u_ICvar_0_34{0};
-static const xb::UnsupportedInfo u_ICvar_0_34 = {"ICvar", "FactoryInternalIterator", "return ICvar::ICVarIteratorInternal *: polymorphic ICvar::ICVarIteratorInternal is not bridged", 34, 0, xb::RET_U32, false, &n_u_ICvar_0_34};
+static uint32_t g2h_ICvar_0_34(x86b_thread *t, void *) {
+    auto *self = xb::self<::ICvar>(t, 0, "ICvar::FactoryInternalIterator", false);
+    if (!self) return xb::bad_this(t, "ICvar::FactoryInternalIterator", 0, xb::RET_U32);
+    XB_TRY
+        xbsdk::cvar_factory_internal_iterator(t, static_cast<::ICvar *>(self));
+    XB_CATCH(t, "ICvar::FactoryInternalIterator")
+    return 0;
+}
 static const xb::GuestSlot kSlots_ICvar_0[] = {
     {g2h_ICvar_0_0, nullptr, "ICvar::Connect"},
     {g2h_ICvar_0_1, nullptr, "ICvar::Disconnect"},
@@ -1156,7 +1165,7 @@ static const xb::GuestSlot kSlots_ICvar_0[] = {
     {g2h_ICvar_0_31, nullptr, "ICvar::QueueMaterialThreadSetValue"},
     {g2h_ICvar_0_32, nullptr, "ICvar::HasQueuedMaterialThreadConVarSets"},
     {g2h_ICvar_0_33, nullptr, "ICvar::ProcessQueuedMaterialThreadConVarSets"},
-    {xb::g2h_unsupported, &u_ICvar_0_34, "ICvar::FactoryInternalIterator"},
+    {g2h_ICvar_0_34, nullptr, "ICvar::FactoryInternalIterator"},
 };
 static const xb::GuestVTable kVT_ICvar[] = {{0, 35, kSlots_ICvar_0}};
 static xb::IfaceState kState_ICvar;

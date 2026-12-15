@@ -710,8 +710,20 @@ static uint32_t g2h_IPhysicsEnvironment_0_46(x86b_thread *t, void *) {
     XB_CATCH(t, "IPhysicsEnvironment::GetActiveObjects")
     return 4;
 }
-static std::atomic<uint32_t> n_u_IPhysicsEnvironment_0_47{0};
-static const xb::UnsupportedInfo u_IPhysicsEnvironment_0_47 = {"IPhysicsEnvironment", "GetObjectList", "return const IPhysicsObject **: returns a pointer to pointer const IPhysicsObject **", 47, 4, xb::RET_U32, false, &n_u_IPhysicsEnvironment_0_47};
+static uint32_t g2h_IPhysicsEnvironment_0_47(x86b_thread *t, void *) {
+    auto *self = xb::self<::IPhysicsEnvironment>(t, 0, "IPhysicsEnvironment::GetObjectList", false);
+    if (!self) return xb::bad_this(t, "IPhysicsEnvironment::GetObjectList", 4, xb::RET_U32);
+    auto *p0 = xb::gptr<int>(xb::arg(t, 0));
+    XB_TRY
+        { auto *r_ = static_cast<::IPhysicsEnvironment *>(self)->GetObjectList(p0);
+          size_t n_ = r_ ? (size_t)((xb::arg(t, 0) ? *xb::gptr<int32_t>(xb::arg(t, 0)) : 0)) : 0;
+          xb::Temp<uint32_t> g_(n_ + 1);
+          for (size_t i_ = 0; i_ < n_; ++i_) g_[i_] = xb::to_guest(const_cast<::IPhysicsObject *>(r_[i_]), IF_IPhysicsObject);
+          g_[n_] = 0;
+          xb::ret_u32(t, r_ ? xb::ret_slot(g_.data(), 4 * (n_ + 1)) : 0); }
+    XB_CATCH(t, "IPhysicsEnvironment::GetObjectList")
+    return 4;
+}
 static uint32_t g2h_IPhysicsEnvironment_0_48(x86b_thread *t, void *) {
     auto *self = xb::self<::IPhysicsEnvironment>(t, 0, "IPhysicsEnvironment::TransferObject", false);
     if (!self) return xb::bad_this(t, "IPhysicsEnvironment::TransferObject", 8, xb::RET_U32);
@@ -947,7 +959,7 @@ static const xb::GuestSlot kSlots_IPhysicsEnvironment_0[] = {
     {g2h_IPhysicsEnvironment_0_44, nullptr, "IPhysicsEnvironment::SetQuickDelete"},
     {g2h_IPhysicsEnvironment_0_45, nullptr, "IPhysicsEnvironment::GetActiveObjectCount"},
     {g2h_IPhysicsEnvironment_0_46, nullptr, "IPhysicsEnvironment::GetActiveObjects"},
-    {xb::g2h_unsupported, &u_IPhysicsEnvironment_0_47, "IPhysicsEnvironment::GetObjectList"},
+    {g2h_IPhysicsEnvironment_0_47, nullptr, "IPhysicsEnvironment::GetObjectList"},
     {g2h_IPhysicsEnvironment_0_48, nullptr, "IPhysicsEnvironment::TransferObject"},
     {g2h_IPhysicsEnvironment_0_49, nullptr, "IPhysicsEnvironment::CleanupDeleteList"},
     {g2h_IPhysicsEnvironment_0_50, nullptr, "IPhysicsEnvironment::EnableDeleteQueue"},

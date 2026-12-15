@@ -804,33 +804,43 @@ namespace xbsdk {
 namespace {
 std::mutex g_copyLock;
 struct ListCopy {
-    const unsigned short *source;
     int count;
     x86b_gptr guest;
 };
-std::unordered_map<const void *, ListCopy> g_autoplay;     // per studiohdr_t
+std::unordered_map<const void *, ListCopy> g_autoplay;     // per engine list
 std::unordered_map<uint32_t, x86b_gptr> g_flashlights;      // per shadow handle
+
+// GetAutoplayList's out pointer: a window copy of the engine's list, refreshed per call.
+void autoplayToGuest(x86b_gptr outG, const unsigned short *list, int count) {
+    auto *out = static_cast<uint32_t *>(x86b_host(outG));
+    if (!out) return;
+    uint32_t g = 0;
+    if (list && count > 0) {
+        std::lock_guard guard(g_copyLock);
+        ListCopy &c = g_autoplay[list];
+        if (c.count < count || !c.guest) {
+            if (c.guest) GuestWindow_Free(x86b_host(c.guest));
+            c = {count, x86b_guest(GuestWindow_Alloc(sizeof(unsigned short) * size_t(count)))};
+        }
+        memcpy(x86b_host(c.guest), list, sizeof(unsigned short) * size_t(count));
+        g = c.guest;
+    }
+    *out = g;
+}
 } // namespace
 
 void modelinfo_get_autoplay_list(x86b_thread *t, IVModelInfo *info) {
     auto *hdr = static_cast<const studiohdr_t *>(xb::mirror_to_host(x86b_arg(t, 0), XB_TYPE("studiohdr_t")));
-    auto *out = static_cast<uint32_t *>(x86b_host(x86b_arg(t, 1)));
     unsigned short *list = nullptr;
     const int count = info->GetAutoplayList(hdr, &list);
-    if (out) {
-        uint32_t g = 0;
-        if (list && count > 0) {
-            std::lock_guard guard(g_copyLock);
-            ListCopy &c = g_autoplay[hdr];
-            if (c.source != list || c.count != count || !c.guest) {
-                if (c.guest) GuestWindow_Free(x86b_host(c.guest));
-                c = {list, count, x86b_guest(GuestWindow_Alloc(sizeof(unsigned short) * size_t(count)))};
-            }
-            memcpy(x86b_host(c.guest), list, sizeof(unsigned short) * size_t(count));
-            g = c.guest;
-        }
-        *out = g;
-    }
+    autoplayToGuest(x86b_arg(t, 1), list, count);
+    x86b_set_reg(t, X86B_EAX, uint32_t(count));
+}
+
+void mdlcache_get_autoplay_list(x86b_thread *t, IMDLCache *cache) {
+    unsigned short *list = nullptr;
+    const int count = cache->GetAutoplayList(MDLHandle_t(x86b_arg(t, 0)), &list);
+    autoplayToGuest(x86b_arg(t, 1), list, count);
     x86b_set_reg(t, X86B_EAX, uint32_t(count));
 }
 
@@ -954,10 +964,11 @@ struct ResourceCopy {
     x86b_gptr guest;
     size_t size;
 };
-std::map<std::pair<const ITexture *, uint32_t>, ResourceCopy> g_resources;
-} // namespace
+std::map<std::pair<const void *, uint32_t>, ResourceCopy> g_resources;
 
-void texture_get_resource_data(x86b_thread *t, ITexture *texture) {
+// GetResourceData(uint32 eType, size_t *pDataSize): the resource bytes as a window copy per
+// texture and type, refreshed on every call.
+template <class Texture> void resourceData(x86b_thread *t, Texture *texture) {
     const uint32_t type = x86b_arg(t, 0);
     auto *out = static_cast<uint32_t *>(x86b_host(x86b_arg(t, 1)));
     size_t size = 0;
@@ -976,6 +987,10 @@ void texture_get_resource_data(x86b_thread *t, ITexture *texture) {
     if (out) *out = uint32_t(size);
     x86b_set_reg(t, X86B_EAX, g);
 }
+} // namespace
+
+void texture_get_resource_data(x86b_thread *t, ITexture *texture) { resourceData(t, texture); }
+void vtf_get_resource_data(x86b_thread *t, IVTFTexture *texture) { resourceData(t, texture); }
 } // namespace xbsdk
 
 namespace xbsdk {
@@ -1734,4 +1749,828 @@ void engine_message_end(x86b_thread *, IVEngineServer *engine) {
 }
 
 void install_bitwriter_hooks() { xb::type_hooks("bf_write")->to_guest.store(bfWriterToGuest); }
+} // namespace xbsdk
+
+// ---- holders: native stand-ins for guest records ------------------------------------------------
+#include "engine/SndInfo.h"
+#include "tier1/functors.h"
+
+namespace xbsdk {
+namespace {
+// i386 CTraceListData: vfptr 0, m_nLeafCount 4, m_aLeafList 8, m_nEntityCount 28, m_aEntityList 32.
+struct TraceList32 {
+    uint32_t vfptr;
+    int32_t leafCount;
+    CUtlVector_i386<int> leaves;
+    int32_t entityCount;
+    CUtlVector_i386<uint32_t> entities;
+};
+static_assert(sizeof(TraceList32) == 52 && offsetof(TraceList32, leaves) == 8 && offsetof(TraceList32, entityCount) == 28 &&
+              offsetof(TraceList32, entities) == 32, "i386 CTraceListData");
+
+// Gives a guest vector at least `count` elements (CUtlVector::SetCount without constructors).
+template <class T> bool guestSetCount(CUtlVector_i386<T> &v, int count) {
+    if (count > v.m_Memory.NumAllocated() && !v.m_Memory.Grow(count - v.m_Memory.NumAllocated())) return false;
+    v.m_pElements = v.m_Memory.m_pMemory;
+    v.m_Size = count;
+    return true;
+}
+} // namespace
+
+TraceListParam::TraceListParam(x86b_gptr guest) : guest_(guest) {
+    if (!guest_) return;
+    const auto *g = xb::gptr<TraceList32>(guest_);
+    host_ = new CTraceListData(g->leaves.Count(), g->entities.Count());
+    const int leaves = MIN(g->leafCount, g->leaves.Count()), entities = MIN(g->entityCount, g->entities.Count());
+    host_->m_nLeafCount = MAX(leaves, 0);
+    for (int i = 0; i < host_->m_nLeafCount; ++i) host_->m_aLeafList[i] = g->leaves[i];
+    host_->m_nEntityCount = MAX(entities, 0);
+    for (int i = 0; i < host_->m_nEntityCount; ++i)
+        host_->m_aEntityList[i] = xb::to_host<::IHandleEntity>(g->entities[i], xbgen::IF_IHandleEntity);
+}
+
+TraceListParam::~TraceListParam() { delete host_; }
+
+void TraceListParam::copy_back() {
+    if (!host_) return;
+    auto *g = xb::gptr<TraceList32>(guest_);
+    if (host_->m_aLeafList.Count() > g->leaves.Count()) guestSetCount(g->leaves, host_->m_aLeafList.Count());
+    if (host_->m_aEntityList.Count() > g->entities.Count()) guestSetCount(g->entities, host_->m_aEntityList.Count());
+    g->leafCount = MIN(host_->m_nLeafCount, g->leaves.Count());
+    for (int i = 0; i < g->leafCount; ++i) g->leaves[i] = host_->m_aLeafList[i];
+    g->entityCount = MIN(host_->m_nEntityCount, g->entities.Count());
+    for (int i = 0; i < g->entityCount; ++i) g->entities[i] = xb::to_guest(host_->m_aEntityList[i], xbgen::IF_IHandleEntity);
+}
+
+UtlBufferParam::UtlBufferParam(x86b_gptr guest) : guest_(guest) {
+    if (!guest_) return;
+    const auto *b = guestBuffer(guest_);
+    end_ = MAX(b->m_Put, b->m_nMaxPut) - b->m_nOffset;
+    if (end_ < 0) end_ = 0;
+    host_ = new CUtlBuffer(0, end_, nativeFlags(b));
+    const unsigned char *memory = b->m_Memory.m_pMemory;
+    if (end_ > 0 && memory) host_->Put(memory, end_);
+    host_->SeekPut(CUtlBuffer::SEEK_HEAD, b->m_Put - b->m_nOffset);
+    host_->SeekGet(CUtlBuffer::SEEK_HEAD, b->m_Get - b->m_nOffset);
+}
+
+UtlBufferParam::~UtlBufferParam() { delete host_; }
+
+void UtlBufferParam::copy_back() {
+    if (!host_) return;
+    auto *b = guestBuffer(guest_);
+    const int put = host_->TellPut(), end = MAX(put, host_->TellMaxPut());
+    const auto *bytes = static_cast<const unsigned char *>(host_->Base());
+    if (!b->IsReadOnly() && end > 0) {
+        // Bytes the engine changed in place, then the ones it added (CUtlBuffer::Put grows the
+        // guest's memory as the mod's own code would).
+        const int common = MIN(end, end_);
+        unsigned char *memory = b->m_Memory.m_pMemory;
+        if (common > 0 && memory && memcmp(memory, bytes, size_t(common)) != 0) memcpy(memory, bytes, size_t(common));
+        if (end > end_) {
+            b->m_Put = end_ + b->m_nOffset;
+            b->Put(bytes + end_, end - end_);
+        }
+        if (!(b->m_Error & CUtlBuffer_i386::PUT_OVERFLOW)) {
+            b->m_Put = put + b->m_nOffset;
+            b->m_nMaxPut = MAX(b->m_nMaxPut, end + b->m_nOffset);
+        }
+    }
+    b->m_Get = host_->TellGet() + b->m_nOffset;
+    if (!host_->IsValid()) b->m_Error |= CUtlBuffer_i386::GET_OVERFLOW;
+}
+
+namespace {
+// i386 DrawModelResults_t: seven ints 0, CFastTimer 32, CUtlVectorFixed<IMaterial *, 8> 40
+// (8 pointers, m_Size 72, m_pElements 76).
+struct DrawResults32 {
+    int32_t counts[7];
+    uint32_t pad;
+    int64_t renderTime;
+    uint32_t materials[8];
+    int32_t materialCount;
+    uint32_t materialElements;
+};
+static_assert(sizeof(DrawResults32) == 80 && offsetof(DrawResults32, renderTime) == 32 &&
+              offsetof(DrawResults32, materialCount) == 72, "i386 DrawModelResults_t");
+} // namespace
+
+DrawModelResultsParam::DrawModelResultsParam(x86b_gptr guest) : guest_(guest) {
+    if (!guest_) return;
+    const auto *g = xb::gptr<DrawResults32>(guest_);
+    host_ = new DrawModelResults_t;
+    static_assert(offsetof(DrawModelResults_t, m_RenderTime) == 32, "native DrawModelResults_t");
+    memcpy(host_, g->counts, sizeof(g->counts));
+    memcpy(&host_->m_RenderTime, &g->renderTime, sizeof(g->renderTime));
+    host_->m_Materials.RemoveAll();
+    for (int i = 0; i < MIN(g->materialCount, 8); ++i)
+        host_->m_Materials.AddToTail(xb::to_host<::IMaterial>(g->materials[i], xbgen::IF_IMaterial));
+}
+
+DrawModelResultsParam::~DrawModelResultsParam() { delete host_; }
+
+void DrawModelResultsParam::copy_back() {
+    if (!host_) return;
+    auto *g = xb::gptr<DrawResults32>(guest_);
+    memcpy(g->counts, host_, sizeof(g->counts));
+    memcpy(&g->renderTime, &host_->m_RenderTime, sizeof(g->renderTime));
+    g->materialCount = MIN(host_->m_Materials.Count(), 8);
+    for (int i = 0; i < g->materialCount; ++i) g->materials[i] = xb::to_guest(host_->m_Materials[i], xbgen::IF_IMaterial);
+    g->materialElements = guest_ + offsetof(DrawResults32, materials);
+}
+
+namespace {
+static_assert(sizeof(GetTriangles_Vertex_t) == 84, "GetTriangles_Vertex_t is the same bytes in both ABIs");
+// i386 GetTriangles_MaterialBatch_t and GetTriangles_Output_t.
+struct TriangleBatch32 {
+    uint32_t material;
+    CUtlVector_i386<GetTriangles_Vertex_t> verts;
+    CUtlVector_i386<int> indices;
+};
+static_assert(sizeof(TriangleBatch32) == 44, "i386 GetTriangles_MaterialBatch_t");
+struct Triangles32 {
+    CUtlVector_i386<TriangleBatch32> batches;
+    matrix3x4_t poseToWorld[MAXSTUDIOBONES];
+};
+static_assert(sizeof(Triangles32) == 20 + 48 * MAXSTUDIOBONES, "i386 GetTriangles_Output_t");
+
+template <class T> void guestPurge(CUtlVector_i386<T> &v) {
+    if (!v.m_Memory.IsExternallyAllocated() && v.m_Memory.m_pMemory.Guest()) GuestHeap_Free(v.m_Memory.m_pMemory.Guest());
+    v.m_Memory.m_pMemory.SetGuest(0);
+    v.m_Memory.m_nAllocationCount = 0;
+    v.m_pElements.SetGuest(0);
+    v.m_Size = 0;
+}
+} // namespace
+
+GetTrianglesParam::GetTrianglesParam(x86b_gptr guest) : guest_(guest) {
+    if (guest_) host_ = new GetTriangles_Output_t;
+}
+
+GetTrianglesParam::~GetTrianglesParam() { delete host_; }
+
+void GetTrianglesParam::copy_back() {
+    if (!host_) return;
+    auto *g = xb::gptr<Triangles32>(guest_);
+    // The engine replaces the batches; the old ones' vectors go back to the mod heap.
+    for (int i = 0; i < g->batches.Count(); ++i) {
+        guestPurge(g->batches[i].verts);
+        guestPurge(g->batches[i].indices);
+    }
+    g->batches.RemoveAll();
+    for (int i = 0; i < host_->m_MaterialBatches.Count(); ++i) {
+        const GetTriangles_MaterialBatch_t &from = host_->m_MaterialBatches[i];
+        TriangleBatch32 to{};
+        to.material = xb::to_guest(from.m_pMaterial, xbgen::IF_IMaterial);
+        for (int v = 0; v < from.m_Verts.Count(); ++v)
+            if (to.verts.AddToTail(from.m_Verts[v]) < 0) break;
+        for (int k = 0; k < from.m_TriListIndices.Count(); ++k)
+            if (to.indices.AddToTail(from.m_TriListIndices[k]) < 0) break;
+        if (g->batches.AddToTail(to) < 0) {
+            guestPurge(to.verts);
+            guestPurge(to.indices);
+            break;
+        }
+    }
+    memcpy(g->poseToWorld, host_->m_PoseToWorld, sizeof(g->poseToWorld));
+}
+
+namespace {
+// CSoundParametersInternal (pack 1). i386: name lists 0 and 4 (a single SoundFile is stored in
+// the pointer field itself), counts 8 and 10, then 16 bytes of plain fields. Native: lists 0
+// and 8, counts 16 and 18, plain fields at 20. The native record is built field by field: its
+// constructor, destructor and list growth live in the sound emitter library; the lists are
+// malloc'd as that library's own (it reallocs and frees them).
+#pragma pack(push, 1)
+struct SoundParamsHost {
+    SoundFile *names, *converted;
+    uint16_t nNames, nConverted;
+    uint8_t rest[16];
+};
+#pragma pack(pop)
+static_assert(sizeof(SoundParamsHost) == sizeof(CSoundParametersInternal) && sizeof(SoundFile) == 4,
+              "native CSoundParametersInternal");
+
+SoundParamsHost *hostParams(CSoundParametersInternal *p) { return reinterpret_cast<SoundParamsHost *>(p); }
+
+void readSoundFiles(uint32_t field, uint16_t count, SoundFile *&list, uint16_t &n) {
+    n = count;
+    list = nullptr;
+    if (count == 1) {
+        memcpy(&list, &field, sizeof(SoundFile));
+    } else if (count > 1) {
+        list = static_cast<SoundFile *>(malloc(sizeof(SoundFile) * count));
+        memcpy(list, xb::gptr<const SoundFile>(field), sizeof(SoundFile) * count);
+    }
+}
+
+// A guest name list from the native one; the guest's old list is freed when it held more than one.
+void writeSoundFiles(uint32_t &field, uint16_t &count, const SoundFile *list, int n) {
+    uint32_t current = field;
+    const SoundFile *old = count == 1 ? reinterpret_cast<const SoundFile *>(&current)
+                                      : count > 1 ? xb::gptr<const SoundFile>(field) : nullptr;
+    if (n == count && (n == 0 || (old && memcmp(old, list, sizeof(SoundFile) * size_t(n)) == 0))) return;
+    if (count > 1 && field) GuestHeap_Free(field);
+    field = 0;
+    count = 0;
+    if (n == 1) {
+        memcpy(&field, list, sizeof(SoundFile));
+    } else if (n > 1) {
+        field = GuestHeap_Alloc(sizeof(SoundFile) * size_t(n));
+        if (!field) return;
+        memcpy(x86b_host(field), list, sizeof(SoundFile) * size_t(n));
+    }
+    count = uint16_t(n);
+}
+} // namespace
+
+SoundParamsParam::SoundParamsParam(x86b_gptr guest) : guest_(guest) {
+    if (!guest_) return;
+    const auto *g = xb::gptr<SoundParams32>(guest_);
+    host_ = static_cast<CSoundParametersInternal *>(calloc(1, sizeof(CSoundParametersInternal)));
+    SoundParamsHost *h = hostParams(host_);
+    readSoundFiles(g->names, g->nNames, h->names, h->nNames);
+    readSoundFiles(g->converted, g->nConverted, h->converted, h->nConverted);
+    memcpy(h->rest, g->rest, sizeof(h->rest));
+}
+
+SoundParamsParam::~SoundParamsParam() {
+    if (!host_) return;
+    SoundParamsHost *h = hostParams(host_);
+    if (h->nNames > 1) free(h->names);
+    if (h->nConverted > 1) free(h->converted);
+    free(host_);
+}
+
+void SoundParamsParam::copy_back() {
+    if (!host_) return;
+    auto *g = xb::gptr<SoundParams32>(guest_);
+    writeSoundFiles(g->names, g->nNames, host_->GetSoundNames(), host_->NumSoundNames());
+    writeSoundFiles(g->converted, g->nConverted, host_->GetConvertedNames(), host_->NumConvertedNames());
+    memcpy(g->rest, hostParams(host_)->rest, sizeof(g->rest));
+}
+} // namespace xbsdk
+
+// ---- ICvar::FactoryInternalIterator ------------------------------------------------------------
+namespace xbsdk {
+namespace {
+// The guest iterator: its vftable (virtual ~ICVarIteratorInternal, SetFirst, Next, IsValid,
+// Get), then the engine's ICvar and the current command.
+struct CvarIterator32 {
+    uint32_t vfptr, pad;
+    ICvar *cvar;
+    ConCommandBase *current;
+};
+
+CvarIterator32 *cvarIterator(x86b_thread *t) { return xb::gptr<CvarIterator32>(x86b_get_reg(t, X86B_ECX)); }
+
+uint32_t cvarIteratorDelete(x86b_thread *t, void *) {
+    const x86b_gptr self = x86b_get_reg(t, X86B_ECX);
+    if (x86b_arg(t, 0) & 1) GuestWindow_Free(x86b_host(self));
+    x86b_set_reg(t, X86B_EAX, self);
+    return 4;
+}
+uint32_t cvarIteratorSetFirst(x86b_thread *t, void *) {
+    CvarIterator32 *it = cvarIterator(t);
+    it->current = it->cvar->GetCommands();
+    return 0;
+}
+uint32_t cvarIteratorNext(x86b_thread *t, void *) {
+    CvarIterator32 *it = cvarIterator(t);
+    if (it->current) it->current = it->current->GetNext();
+    return 0;
+}
+uint32_t cvarIteratorIsValid(x86b_thread *t, void *) {
+    x86b_set_reg(t, X86B_EAX, cvarIterator(t)->current ? 1 : 0);
+    return 0;
+}
+uint32_t cvarIteratorGet(x86b_thread *t, void *) {
+    x86b_set_reg(t, X86B_EAX, xb::mirror_to_guest(cvarIterator(t)->current, XB_TYPE("ConCommandBase")));
+    return 0;
+}
+
+x86b_gptr cvarIteratorVTable() {
+    static const x86b_gptr table = [] {
+        auto *slots = static_cast<uint32_t *>(GuestWindow_Alloc(5 * sizeof(uint32_t)));
+        slots[0] = x86b_make_synced_stub(cvarIteratorDelete, nullptr, "ICVarIteratorInternal::~ICVarIteratorInternal");
+        slots[1] = x86b_make_synced_stub(cvarIteratorSetFirst, nullptr, "ICVarIteratorInternal::SetFirst");
+        slots[2] = x86b_make_synced_stub(cvarIteratorNext, nullptr, "ICVarIteratorInternal::Next");
+        slots[3] = x86b_make_synced_stub(cvarIteratorIsValid, nullptr, "ICVarIteratorInternal::IsValid");
+        slots[4] = x86b_make_synced_stub(cvarIteratorGet, nullptr, "ICVarIteratorInternal::Get");
+        return GuestWindow_ToGuest(slots);
+    }();
+    return table;
+}
+} // namespace
+
+void cvar_factory_internal_iterator(x86b_thread *t, ICvar *cvar) {
+    auto *it = static_cast<CvarIterator32 *>(GuestWindow_Alloc(sizeof(CvarIterator32)));
+    *it = {cvarIteratorVTable(), 0, cvar, nullptr};
+    x86b_set_reg(t, X86B_EAX, GuestWindow_ToGuest(it));
+}
+
+// int AutoCompleteSuggest(const char *partial, CUtlVector<CUtlString> &commands)
+void concommand_autocomplete_suggest(x86b_thread *t, ConCommand *command) {
+    CUtlVector<CUtlString> suggestions;
+    const int r = command->AutoCompleteSuggest(xb::gptr<const char>(x86b_arg(t, 0)), suggestions);
+    if (auto *out = xb::gptr<CUtlVector_i386<CUtlString_i386>>(x86b_arg(t, 1))) {
+        for (int i = 0; i < suggestions.Count(); ++i) {
+            CUtlString_i386 s{};
+            if (!s.Init(suggestions[i].Get())) break;
+            if (out->AddToTail(s) < 0) {
+                s.Purge();
+                break;
+            }
+        }
+    }
+    x86b_set_reg(t, X86B_EAX, uint32_t(r));
+}
+} // namespace xbsdk
+
+// ---- IEngineSound::GetActiveSounds ---------------------------------------------------------------
+namespace xbsdk {
+namespace {
+struct SndInfo32 {
+    int32_t guid;
+    uint32_t filename;
+    int32_t soundSource, channel, speakerEntity;
+    float volume, lastSpatializedVolume, radius;
+    int32_t pitch;
+    uint32_t origin, direction;
+    uint8_t updatePositions, isSentence, dryMix, speaker, specialDSP, fromServer, pad[2];
+};
+static_assert(sizeof(SndInfo32) == 52 && offsetof(SndInfo32, origin) == 36 && offsetof(SndInfo32, updatePositions) == 44,
+              "i386 SndInfo_t");
+} // namespace
+
+void sound_get_active_sounds(x86b_thread *t, IEngineSound *sound) {
+    CUtlVector<SndInfo_t> sounds;
+    sound->GetActiveSounds(sounds);
+    auto *out = xb::gptr<CUtlVector_i386<SndInfo32>>(x86b_arg(t, 0));
+    if (!out || sounds.Count() == 0) return;
+    // Origin and direction copies, two vectors per sound, until the thread's next call.
+    thread_local Vector *vectors = nullptr;
+    thread_local int capacity = 0;
+    if (capacity < sounds.Count()) {
+        GuestWindow_Free(vectors);
+        capacity = sounds.Count();
+        vectors = static_cast<Vector *>(GuestWindow_Alloc(sizeof(Vector) * 2 * size_t(capacity)));
+    }
+    for (int i = 0; i < sounds.Count(); ++i) {
+        const SndInfo_t &s = sounds[i];
+        SndInfo32 d{};
+        d.guid = s.m_nGuid;
+        d.filename = xb::opaque_to_guest(s.m_filenameHandle, nullptr);
+        d.soundSource = s.m_nSoundSource;
+        d.channel = s.m_nChannel;
+        d.speakerEntity = s.m_nSpeakerEntity;
+        d.volume = s.m_flVolume;
+        d.lastSpatializedVolume = s.m_flLastSpatializedVolume;
+        d.radius = s.m_flRadius;
+        d.pitch = s.m_nPitch;
+        if (s.m_pOrigin) {
+            vectors[2 * i] = *s.m_pOrigin;
+            d.origin = GuestWindow_ToGuest(&vectors[2 * i]);
+        }
+        if (s.m_pDirection) {
+            vectors[2 * i + 1] = *s.m_pDirection;
+            d.direction = GuestWindow_ToGuest(&vectors[2 * i + 1]);
+        }
+        d.updatePositions = s.m_bUpdatePositions;
+        d.isSentence = s.m_bIsSentence;
+        d.dryMix = s.m_bDryMix;
+        d.speaker = s.m_bSpeaker;
+        d.specialDSP = s.m_bSpecialDSP;
+        d.fromServer = s.m_bFromServer;
+        if (out->AddToTail(d) < 0) break;
+    }
+}
+} // namespace xbsdk
+
+// ---- IFileSystem: OpenEx, AsyncWriteFile, memory files -------------------------------------------
+namespace xbsdk {
+// FileHandle_t OpenEx(const char *pFileName, const char *pOptions, unsigned flags,
+//                     const char *pathID, char **ppszResolvedFilename)
+void fs_open_ex(x86b_thread *t, IFileSystem *fs) {
+    auto *resolvedOut = xb::gptr<uint32_t>(x86b_arg(t, 4));
+    char *resolved = nullptr;
+    FileHandle_t file = fs->OpenEx(xb::gptr<const char>(x86b_arg(t, 0)), xb::gptr<const char>(x86b_arg(t, 1)),
+                                   x86b_arg(t, 2), xb::gptr<const char>(x86b_arg(t, 3)),
+                                   resolvedOut ? &resolved : nullptr);
+    if (resolvedOut) {
+        x86b_gptr g = 0;
+        if (resolved) {
+            const size_t n = strlen(resolved) + 1;
+            if ((g = x86bp_heap_alloc(n, 0))) memcpy(x86b_host(g), resolved, n);
+            free(resolved);
+        }
+        *resolvedOut = g;
+    }
+    x86b_set_reg(t, X86B_EAX, xb::opaque_to_guest(file, nullptr));
+}
+
+// FSAsyncStatus_t AsyncWriteFile(const char *pFileName, const CUtlBuffer *pSrc, int nSrcBytes,
+//                                bool bFreeMemory, bool bAppend, FSAsyncControl_t *pControl)
+void fs_async_write_file(x86b_thread *t, IFileSystem *fs) {
+    const x86b_gptr src = x86b_arg(t, 1);
+    const int bytes = int(x86b_arg(t, 2));
+    const bool freeMemory = (x86b_arg(t, 3) & 0xff) != 0;
+    const bool append = (x86b_arg(t, 4) & 0xff) != 0;
+    const x86b_gptr controlG = x86b_arg(t, 5);
+    if (!src) {
+        x86b_set_reg(t, X86B_EAX, uint32_t(FSASYNC_ERR_FAILURE));
+        return;
+    }
+    // The write job reads Base() and deletes the native copy when it is done.
+    auto *b = guestBuffer(src);
+    auto *copy = new CUtlBuffer(0, bytes > 0 ? bytes : 0, 0);
+    const unsigned char *memory = b->m_Memory.m_pMemory;
+    if (bytes > 0 && memory) copy->Put(memory, bytes);
+    if (freeMemory) {
+        if (!b->m_Memory.IsExternallyAllocated() && b->m_Memory.m_pMemory.Guest()) x86bp_heap_free(b->m_Memory.m_pMemory.Guest());
+        if (!x86bp_heap_free(src)) xb::log("IFileSystem::AsyncWriteFile: 0x%08x is not a mod heap block; not freed", src);
+    }
+    FSAsyncControl_t control = nullptr;
+    const FSAsyncStatus_t r = fs->AsyncWriteFile(xb::gptr<const char>(x86b_arg(t, 0)), copy, bytes, true, append,
+                                                 controlG ? &control : nullptr);
+    writeControl(controlG, control);
+    x86b_set_reg(t, X86B_EAX, uint32_t(r));
+}
+
+namespace {
+// i386 CMemoryFileBacking: vfptr 0 (deleting destructor, OnFinalRelease), m_iRefs 4, m_pFS 8,
+// m_nRegistered 12, m_pFileName 16, m_pData 20, m_nLength 24.
+struct MemoryFile32 {
+    uint32_t vfptr;
+    int32_t refs;
+    uint32_t fs;
+    int32_t registered;
+    uint32_t fileName, data;
+    int32_t length;
+};
+
+void guestMemoryFileAddRef(x86b_gptr g) { __atomic_add_fetch(&xb::gptr<MemoryFile32>(g)->refs, 1, __ATOMIC_SEQ_CST); }
+
+// CRefCountServiceBase::DoRelease in the mod.
+void guestMemoryFileRelease(x86b_gptr g) {
+    if (__atomic_sub_fetch(&xb::gptr<MemoryFile32>(g)->refs, 1, __ATOMIC_SEQ_CST) != 0) return;
+    xb::Call final(g, 1u, "CMemoryFileBacking::OnFinalRelease");
+    if ((final.run(X86B_RET_U32).u32 & 0xff) == 0) return;
+    xb::Call del(g, 0u, "CMemoryFileBacking::~CMemoryFileBacking");
+    del.u32(1);
+    del.run(X86B_RET_U32);
+}
+
+class GuestMemoryFile;
+std::mutex g_memoryFileLock;
+std::unordered_map<x86b_gptr, GuestMemoryFile *> g_memoryFiles;
+
+// The native stand-in the filesystem's table holds: the guest's name and bytes read in place,
+// one guest reference for its lifetime.
+class GuestMemoryFile final : public CMemoryFileBacking {
+public:
+    GuestMemoryFile(IFileSystem *fs, x86b_gptr guest) : CMemoryFileBacking(fs), guest_(guest) {
+        const auto *g = xb::gptr<MemoryFile32>(guest);
+        m_pFileName = xb::gptr<const char>(g->fileName);
+        m_pData = xb::gptr<const char>(g->data);
+        m_nLength = g->length;
+        guestMemoryFileAddRef(guest);
+    }
+    ~GuestMemoryFile() override {
+        {
+            std::lock_guard guard(g_memoryFileLock);
+            auto it = g_memoryFiles.find(guest_);
+            if (it != g_memoryFiles.end() && it->second == this) g_memoryFiles.erase(it);
+        }
+        m_pFileName = nullptr;
+        m_pData = nullptr;
+        guestMemoryFileRelease(guest_);
+    }
+    x86b_gptr guest() const { return guest_; }
+
+private:
+    x86b_gptr guest_;
+};
+
+// The stand-in behind a file the filesystem's table holds, or null for an engine file.
+GuestMemoryFile *guestMemoryFile(CMemoryFileBacking *file) {
+    std::lock_guard guard(g_memoryFileLock);
+    for (const auto &entry : g_memoryFiles)
+        if (entry.second == file) return entry.second;
+    return nullptr;
+}
+} // namespace
+
+// bool RegisterMemoryFile(CMemoryFileBacking *pFile, CMemoryFileBacking **ppExistingFileWithRef)
+void fs_register_memory_file(x86b_thread *t, IFileSystem *fs) {
+    const x86b_gptr guest = x86b_arg(t, 0);
+    auto *existingOut = xb::gptr<uint32_t>(x86b_arg(t, 1));
+    if (!guest) {
+        x86b_set_reg(t, X86B_EAX, 0);
+        return;
+    }
+    GuestMemoryFile *file;
+    {
+        std::lock_guard guard(g_memoryFileLock);
+        GuestMemoryFile *&slot = g_memoryFiles[guest];
+        if (slot) slot->AddRef();
+        else slot = new GuestMemoryFile(fs, guest);
+        file = slot;
+    }
+    CMemoryFileBacking *existing = nullptr;
+    const bool added = fs->RegisterMemoryFile(file, &existing);
+    CMemoryFileBacking *inTable = added ? file : existing;
+    xb::gptr<MemoryFile32>(guest)->registered = added ? file->m_nRegistered : 0;
+    x86b_gptr existingG = 0;
+    if (existing) {
+        // The table's file keeps the reference the filesystem returned; the mod gets one of
+        // the guest file's own, which it releases with its own code.
+        if (GuestMemoryFile *g = guestMemoryFile(existing)) {
+            existingG = g->guest();
+            guestMemoryFileAddRef(existingG);
+            xb::gptr<MemoryFile32>(existingG)->registered = inTable->m_nRegistered;
+        } else {
+            xb::log("IFileSystem::RegisterMemoryFile: %s is an engine memory file", existing->m_pFileName);
+        }
+        existing->Release();
+    }
+    if (existingOut) *existingOut = existingG;
+    file->Release();
+    x86b_set_reg(t, X86B_EAX, added ? 1 : 0);
+}
+
+// void UnregisterMemoryFile(CMemoryFileBacking *pFile)
+void fs_unregister_memory_file(x86b_thread *t, IFileSystem *fs) {
+    const x86b_gptr guest = x86b_arg(t, 0);
+    GuestMemoryFile *file = nullptr;
+    {
+        std::lock_guard guard(g_memoryFileLock);
+        auto it = g_memoryFiles.find(guest);
+        if (it != g_memoryFiles.end()) file = it->second;
+    }
+    if (!file) {
+        xb::log("IFileSystem::UnregisterMemoryFile: 0x%08x is not registered", guest);
+        return;
+    }
+    // The table's reference keeps the stand-in alive through the call; the last unregister
+    // releases it and with it the guest reference.
+    auto *g = xb::gptr<MemoryFile32>(guest);
+    if (g->registered > 0) --g->registered;
+    fs->UnregisterMemoryFile(file);
+}
+} // namespace xbsdk
+
+namespace xbsdk {
+void fs_get_statistics(x86b_thread *t, IFileSystem *fs) {
+    const FileSystemStatistics *stats = fs->GetFilesystemStatistics();
+    if (!stats) {
+        x86b_set_reg(t, X86B_EAX, 0);
+        return;
+    }
+    const uint32_t counters[5] = {stats->nReads, stats->nWrites, stats->nBytesRead, stats->nBytesWritten, stats->nSeeks};
+    x86b_set_reg(t, X86B_EAX, xb::ret_slot(counters, sizeof(counters)));
+}
+} // namespace xbsdk
+
+// ---- IQueuedLoader::QueueDynamicLoadFunctor -------------------------------------------------------
+namespace xbsdk {
+namespace {
+// The mod's CFunctor (vftable: AddRef, Release, deleting destructor, operator()). The queue
+// takes over the caller's reference and releases it after running the functor.
+class GuestFunctor final : public CFunctor {
+public:
+    explicit GuestFunctor(x86b_gptr guest) : guest_(guest) {}
+    int AddRef() override { return ++refs_; }
+    int Release() override {
+        const int r = --refs_;
+        if (r == 0) {
+            xb::Call c(guest_, 1u, "CFunctor::Release");
+            c.run(X86B_RET_U32);
+            delete this;
+        }
+        return r;
+    }
+    void operator()() override {
+        xb::Call c(guest_, 3u, "CFunctor::operator()");
+        c.run(X86B_RET_NONE);
+    }
+
+private:
+    x86b_gptr guest_;
+    std::atomic<int> refs_{1};
+};
+} // namespace
+
+void queuedloader_queue_dynamic_load_functor(x86b_thread *t, IQueuedLoader *loader) {
+    const x86b_gptr guest = x86b_arg(t, 0);
+    if (guest) loader->QueueDynamicLoadFunctor(new GuestFunctor(guest));
+}
+} // namespace xbsdk
+
+// ---- CBotCmd (IPlayerInfo / IBotController on the mod's players) ------------------------------------
+namespace xbsdk {
+namespace {
+// i386: vfptr 0, then the fields as the native class has them after its vptr.
+struct BotCmd32 {
+    uint32_t vfptr;
+    int32_t command_number, tick_count;
+    float viewangles[3];
+    float forwardmove, sidemove, upmove;
+    int32_t buttons;
+    uint8_t impulse, pad0[3];
+    int32_t weaponselect, weaponsubtype, random_seed;
+    int16_t mousedx, mousedy;
+    uint8_t hasbeenpredicted, pad1[3];
+};
+static_assert(sizeof(BotCmd32) == 64, "i386 CBotCmd");
+
+void botCmdToHost(const BotCmd32 &g, CBotCmd &h) {
+    h.command_number = g.command_number;
+    h.tick_count = g.tick_count;
+    h.viewangles.Init(g.viewangles[0], g.viewangles[1], g.viewangles[2]);
+    h.forwardmove = g.forwardmove;
+    h.sidemove = g.sidemove;
+    h.upmove = g.upmove;
+    h.buttons = g.buttons;
+    h.impulse = g.impulse;
+    h.weaponselect = g.weaponselect;
+    h.weaponsubtype = g.weaponsubtype;
+    h.random_seed = g.random_seed;
+    h.mousedx = g.mousedx;
+    h.mousedy = g.mousedy;
+    h.hasbeenpredicted = g.hasbeenpredicted != 0;
+}
+
+void botCmdToGuest(const CBotCmd &h, BotCmd32 &g) {
+    g.command_number = h.command_number;
+    g.tick_count = h.tick_count;
+    g.viewangles[0] = h.viewangles.x;
+    g.viewangles[1] = h.viewangles.y;
+    g.viewangles[2] = h.viewangles.z;
+    g.forwardmove = h.forwardmove;
+    g.sidemove = h.sidemove;
+    g.upmove = h.upmove;
+    g.buttons = h.buttons;
+    g.impulse = h.impulse;
+    g.weaponselect = h.weaponselect;
+    g.weaponsubtype = h.weaponsubtype;
+    g.random_seed = h.random_seed;
+    g.mousedx = h.mousedx;
+    g.mousedy = h.mousedy;
+    g.hasbeenpredicted = h.hasbeenpredicted;
+}
+} // namespace
+
+CBotCmd playerinfo_get_last_user_command(const xb::HostProxy *p, uint32_t off, uint32_t slot, const char *method) {
+    xb::Call c(p, off, slot, method, false);
+    const x86b_gptr sret = c.sret(sizeof(BotCmd32));
+    c.run(X86B_RET_U32);
+    CBotCmd cmd;
+    botCmdToHost(*xb::gptr<const BotCmd32>(sret), cmd);
+    return cmd;
+}
+
+void botcontroller_run_player_move(const xb::HostProxy *p, uint32_t off, uint32_t slot, const char *method,
+                                   CBotCmd *cmd) {
+    xb::Call c(p, off, slot, method, false);
+    x86b_gptr g = 0;
+    if (cmd) {
+        // The mod reads and may adjust the command (CPlayerInfo::RunPlayerMove copies it).
+        g = xb::Scratch::alloc(sizeof(BotCmd32), 4);
+        auto *d = xb::gptr<BotCmd32>(g);
+        *d = {};
+        botCmdToGuest(*cmd, *d);
+    }
+    c.ptr(g);
+    c.run(X86B_RET_NONE);
+    if (cmd) botCmdToHost(*xb::gptr<const BotCmd32>(g), *cmd);
+}
+} // namespace xbsdk
+
+// ---- IAsyncFileFetch on a mod fetcher ---------------------------------------------------------------
+namespace xbsdk {
+namespace {
+// One in-flight request the mod's fetcher took: the native request (the filesystem job's,
+// copied), the i386 request with its strings and read buffer in the window.
+struct FetchRequest {
+    FileAsyncRequest_t native;
+    x86b_gptr guest;
+    void *buffer;
+    size_t bufferBytes;
+    void *handle;
+};
+std::mutex g_fetchLock;
+std::unordered_map<x86b_gptr, FetchRequest *> g_fetches; // by the guest request's context
+
+x86b_gptr windowString(const char *s) {
+    if (!s) return 0;
+    const size_t n = strlen(s) + 1;
+    void *p = GuestWindow_Alloc(n);
+    memcpy(p, s, n);
+    return GuestWindow_ToGuest(p);
+}
+
+void freeFetch(FetchRequest *f) {
+    auto *g = xb::gptr<AsyncRequest32>(f->guest);
+    GuestWindow_Free(xb::gptr<void>(g->filename));
+    GuestWindow_Free(xb::gptr<void>(g->pathID));
+    GuestWindow_Free(f->buffer);
+    GuestWindow_Free(g);
+    delete f;
+}
+
+FetchRequest *takeFetch(x86b_gptr context) {
+    std::lock_guard guard(g_fetchLock);
+    auto it = g_fetches.find(context);
+    if (it == g_fetches.end()) return nullptr;
+    FetchRequest *f = it->second;
+    g_fetches.erase(it);
+    return f;
+}
+
+// FSAsyncCallbackFunc_t the mod's fetcher calls: the read goes to the native request's buffer
+// (or a buffer of its allocator when the fetcher allocated one), then the job's callback runs.
+uint32_t fetchComplete(x86b_thread *t, void *) {
+    const auto *request = xb::gptr<const AsyncRequest32>(x86b_arg(t, 0));
+    const int bytesRead = int(x86b_arg(t, 1));
+    const auto status = FSAsyncStatus_t(x86b_arg(t, 2));
+    FetchRequest *f = request ? takeFetch(request->context) : nullptr;
+    if (!f) {
+        xb::log("IAsyncFileFetch callback for an unknown request");
+        return 0;
+    }
+    FileAsyncRequest_t native = f->native;
+    if (bytesRead > 0 && request->data) {
+        const void *bytes = xb::gptr<const void>(request->data);
+        if (native.pData && request->data == GuestWindow_ToGuest(f->buffer)) {
+            memcpy(native.pData, bytes, MIN(size_t(bytesRead), f->bufferBytes));
+        } else if (!native.pData) {
+            native.pData = native.pfnAlloc ? native.pfnAlloc(native.pszFilename, unsigned(bytesRead)) : malloc(size_t(bytesRead));
+            if (native.pData) memcpy(native.pData, bytes, size_t(bytesRead));
+            if (!x86bp_heap_free(request->data)) xb::log("IAsyncFileFetch: read buffer 0x%08x is not a mod heap block", request->data);
+        }
+    }
+    freeFetch(f);
+    if (native.pfnCallback) native.pfnCallback(native, bytesRead, status);
+    return 0;
+}
+} // namespace
+
+FSAsyncStatus_t asyncfetch_start(const xb::HostProxy *p, uint32_t off, uint32_t slot, const char *method,
+                                 const FileAsyncRequest_t &request, void **handle, IThreadPool *) {
+    static const x86b_gptr callback = x86b_make_synced_stub(fetchComplete, nullptr, "FSAsyncCallbackFunc_t");
+    auto *f = new FetchRequest{request, 0, nullptr, 0, nullptr};
+    if (request.pData && request.nBytes > 0) {
+        f->bufferBytes = size_t(request.nBytes);
+        f->buffer = GuestWindow_Alloc(f->bufferBytes);
+    }
+    auto *g = static_cast<AsyncRequest32 *>(GuestWindow_Alloc(sizeof(AsyncRequest32)));
+    f->guest = GuestWindow_ToGuest(g);
+    *g = {windowString(request.pszFilename), GuestWindow_ToGuest(f->buffer), request.nOffset, request.nBytes,
+          callback, f->guest, request.priority, request.flags, windowString(request.pszPathID),
+          toAsyncFile(request.hSpecificAsyncFile), 0};
+    {
+        std::lock_guard guard(g_fetchLock);
+        g_fetches[f->guest] = f;
+    }
+    // The thread pool is the engine's; the mod's fetcher gets none and completes on its own.
+    xb::Call c(p, off, slot, method, false);
+    const x86b_gptr handleG = xb::Scratch::alloc(4, 4);
+    *xb::gptr<uint32_t>(handleG) = 0;
+    c.ptr(f->guest);
+    c.ptr(handleG);
+    c.ptr(0);
+    const auto status = FSAsyncStatus_t(c.run(X86B_RET_U32).u32);
+    void *h = xb::opaque_to_host(*xb::gptr<uint32_t>(handleG));
+    if (handle) *handle = h;
+    if (status != FSASYNC_OK) {
+        if (FetchRequest *mine = takeFetch(f->guest)) freeFetch(mine);
+    } else {
+        std::lock_guard guard(g_fetchLock);
+        auto it = g_fetches.find(f->guest);
+        if (it != g_fetches.end()) it->second->handle = h;
+    }
+    return status;
+}
+
+FSAsyncStatus_t asyncfetch_abort(const xb::HostProxy *p, uint32_t off, uint32_t slot, const char *method,
+                                 void *handle) {
+    xb::Call c(p, off, slot, method, false);
+    c.ptr(xb::opaque_to_guest(handle));
+    const auto status = FSAsyncStatus_t(c.run(X86B_RET_U32).u32);
+    // An aborted request gets no callback.
+    FetchRequest *aborted = nullptr;
+    {
+        std::lock_guard guard(g_fetchLock);
+        for (auto it = g_fetches.begin(); it != g_fetches.end(); ++it) {
+            if (handle && it->second->handle == handle) {
+                aborted = it->second;
+                g_fetches.erase(it);
+                break;
+            }
+        }
+    }
+    if (aborted) freeFetch(aborted);
+    return status;
+}
 } // namespace xbsdk

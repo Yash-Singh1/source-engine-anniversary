@@ -1460,6 +1460,14 @@ x86b_gptr ret_slot(const void *value, size_t size) {
     return g;
 }
 
+void **ret_ptr_array(size_t n) {
+    thread_local std::vector<void *> ring[4];
+    thread_local unsigned next = 0;
+    auto &slot = ring[next++ & 3];
+    slot.assign(n + 1, nullptr);
+    return slot.data();
+}
+
 // ---- opaque pointers and handles ------------------------------------------------------------
 namespace {
 std::mutex g_opaque_mutex;

@@ -1444,8 +1444,15 @@ static uint32_t g2h_vgui__ISurface_0_144(x86b_thread *t, void *) {
     XB_CATCH(t, "vgui::ISurface::GetWebkitHTMLUserAgentString")
     return 0;
 }
-static std::atomic<uint32_t> n_u_vgui__ISurface_0_145{0};
-static const xb::UnsupportedInfo u_vgui__ISurface_0_145 = {"vgui::ISurface", "AccessChromeHTMLController", "return void *: polymorphic IHTMLChromeController is not bridged", 145, 0, xb::RET_U32, false, &n_u_vgui__ISurface_0_145};
+static uint32_t g2h_vgui__ISurface_0_145(x86b_thread *t, void *) {
+    auto *self = xb::self<::vgui::ISurface>(t, 0, "vgui::ISurface::AccessChromeHTMLController", false);
+    if (!self) return xb::bad_this(t, "vgui::ISurface::AccessChromeHTMLController", 0, xb::RET_U32);
+    XB_TRY
+        (void)(static_cast<::vgui::ISurface *>(self)->AccessChromeHTMLController());
+        xb::ret_u32(t, 0);
+    XB_CATCH(t, "vgui::ISurface::AccessChromeHTMLController")
+    return 0;
+}
 static uint32_t g2h_vgui__ISurface_0_146(x86b_thread *t, void *) {
     auto *self = xb::self<::vgui::ISurface>(t, 0, "vgui::ISurface::SetFullscreenViewport", false);
     if (!self) return xb::bad_this(t, "vgui::ISurface::SetFullscreenViewport", 16, xb::RET_NONE);
@@ -1649,7 +1656,7 @@ static const xb::GuestSlot kSlots_vgui__ISurface_0[] = {
     {g2h_vgui__ISurface_0_142, nullptr, "vgui::ISurface::DrawUpdateRegionTextureRGBA"},
     {g2h_vgui__ISurface_0_143, nullptr, "vgui::ISurface::BHTMLWindowNeedsPaint"},
     {g2h_vgui__ISurface_0_144, nullptr, "vgui::ISurface::GetWebkitHTMLUserAgentString"},
-    {xb::g2h_unsupported, &u_vgui__ISurface_0_145, "vgui::ISurface::AccessChromeHTMLController"},
+    {g2h_vgui__ISurface_0_145, nullptr, "vgui::ISurface::AccessChromeHTMLController"},
     {g2h_vgui__ISurface_0_146, nullptr, "vgui::ISurface::SetFullscreenViewport"},
     {g2h_vgui__ISurface_0_147, nullptr, "vgui::ISurface::GetFullscreenViewport"},
     {g2h_vgui__ISurface_0_148, nullptr, "vgui::ISurface::PushFullscreenViewport"},

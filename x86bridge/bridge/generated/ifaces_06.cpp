@@ -345,17 +345,43 @@ static uint32_t g2h_IP4_0_10(x86b_thread *t, void *) {
     return 12;
 }
 static std::atomic<uint32_t> n_u_IP4_0_11{0};
-static const xb::UnsupportedInfo u_IP4_0_11 = {"IP4", "GetFileList", "return CUtlVector<P4File_t> &: uninstantiated template CUtlVector<P4File_t>", 11, 4, xb::RET_U32, false, &n_u_IP4_0_11};
-static std::atomic<uint32_t> n_u_IP4_0_12{0};
-static const xb::UnsupportedInfo u_IP4_0_12 = {"IP4", "GetOpenedFileList", "param 1 fileList (CUtlVector<P4File_t> &): uninstantiated template CUtlVector<P4File_t>", 12, 8, xb::RET_NONE, false, &n_u_IP4_0_12};
-static std::atomic<uint32_t> n_u_IP4_0_13{0};
-static const xb::UnsupportedInfo u_IP4_0_13 = {"IP4", "GetOpenedFileList", "param 0 fileList (CUtlVector<P4File_t> &): uninstantiated template CUtlVector<P4File_t>", 13, 4, xb::RET_NONE, false, &n_u_IP4_0_13};
-static std::atomic<uint32_t> n_u_IP4_0_14{0};
-static const xb::UnsupportedInfo u_IP4_0_14 = {"IP4", "GetOpenedFileListInPath", "param 1 fileList (CUtlVector<P4File_t> &): uninstantiated template CUtlVector<P4File_t>", 14, 8, xb::RET_NONE, false, &n_u_IP4_0_14};
+static const xb::UnsupportedInfo u_IP4_0_11 = {"IP4", "GetFileList", "Perforce tool interface; SDK game code never calls it", 11, 4, xb::RET_U32, false, &n_u_IP4_0_11};
+static uint32_t g2h_IP4_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::GetOpenedFileList", false);
+    if (!self) return xb::bad_this(t, "IP4::GetOpenedFileList", 8, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    xbsdk::UtlVectorValues<P4File_t> p1(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IP4 *>(self)->GetOpenedFileList((const char *)p0, *p1.get());
+        p1.copy_back();
+    XB_CATCH(t, "IP4::GetOpenedFileList")
+    return 8;
+}
+static uint32_t g2h_IP4_0_13(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::GetOpenedFileList", false);
+    if (!self) return xb::bad_this(t, "IP4::GetOpenedFileList", 4, xb::RET_NONE);
+    xbsdk::UtlVectorValues<P4File_t> p0(xb::arg(t, 0));
+    XB_TRY
+        static_cast<::IP4 *>(self)->GetOpenedFileList(*p0.get());
+        p0.copy_back();
+    XB_CATCH(t, "IP4::GetOpenedFileList")
+    return 4;
+}
+static uint32_t g2h_IP4_0_14(x86b_thread *t, void *) {
+    auto *self = xb::self<::IP4>(t, 0, "IP4::GetOpenedFileListInPath", false);
+    if (!self) return xb::bad_this(t, "IP4::GetOpenedFileListInPath", 8, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    xbsdk::UtlVectorValues<P4File_t> p1(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::IP4 *>(self)->GetOpenedFileListInPath((const char *)p0, *p1.get());
+        p1.copy_back();
+    XB_CATCH(t, "IP4::GetOpenedFileListInPath")
+    return 8;
+}
 static std::atomic<uint32_t> n_u_IP4_0_15{0};
-static const xb::UnsupportedInfo u_IP4_0_15 = {"IP4", "GetRevisionList", "return CUtlVector<P4Revision_t> &: uninstantiated template CUtlVector<P4Revision_t>", 15, 8, xb::RET_U32, false, &n_u_IP4_0_15};
+static const xb::UnsupportedInfo u_IP4_0_15 = {"IP4", "GetRevisionList", "Perforce tool interface; SDK game code never calls it", 15, 8, xb::RET_U32, false, &n_u_IP4_0_15};
 static std::atomic<uint32_t> n_u_IP4_0_16{0};
-static const xb::UnsupportedInfo u_IP4_0_16 = {"IP4", "GetClientList", "return CUtlVector<P4Client_t> &: uninstantiated template CUtlVector<P4Client_t>", 16, 0, xb::RET_U32, false, &n_u_IP4_0_16};
+static const xb::UnsupportedInfo u_IP4_0_16 = {"IP4", "GetClientList", "Perforce tool interface; SDK game code never calls it", 16, 0, xb::RET_U32, false, &n_u_IP4_0_16};
 static uint32_t g2h_IP4_0_17(x86b_thread *t, void *) {
     auto *self = xb::self<::IP4>(t, 0, "IP4::RemovePathFromActiveClientspec", false);
     if (!self) return xb::bad_this(t, "IP4::RemovePathFromActiveClientspec", 4, xb::RET_NONE);
@@ -598,7 +624,7 @@ static uint32_t g2h_IP4_0_40(x86b_thread *t, void *) {
     return 8;
 }
 static std::atomic<uint32_t> n_u_IP4_0_41{0};
-static const xb::UnsupportedInfo u_IP4_0_41 = {"IP4", "GetFileListUsingClientSpec", "return CUtlVector<P4File_t> &: uninstantiated template CUtlVector<P4File_t>", 41, 8, xb::RET_U32, false, &n_u_IP4_0_41};
+static const xb::UnsupportedInfo u_IP4_0_41 = {"IP4", "GetFileListUsingClientSpec", "Perforce tool interface; SDK game code never calls it", 41, 8, xb::RET_U32, false, &n_u_IP4_0_41};
 static uint32_t g2h_IP4_0_42(x86b_thread *t, void *) {
     auto *self = xb::self<::IP4>(t, 0, "IP4::GetLastError", false);
     if (!self) return xb::bad_this(t, "IP4::GetLastError", 0, xb::RET_U32);
@@ -629,9 +655,9 @@ static const xb::GuestSlot kSlots_IP4_0[] = {
     {g2h_IP4_0_9, nullptr, "IP4::GetClientFilePath"},
     {g2h_IP4_0_10, nullptr, "IP4::GetLocalFilePath"},
     {xb::g2h_unsupported, &u_IP4_0_11, "IP4::GetFileList"},
-    {xb::g2h_unsupported, &u_IP4_0_12, "IP4::GetOpenedFileList"},
-    {xb::g2h_unsupported, &u_IP4_0_13, "IP4::GetOpenedFileList"},
-    {xb::g2h_unsupported, &u_IP4_0_14, "IP4::GetOpenedFileListInPath"},
+    {g2h_IP4_0_12, nullptr, "IP4::GetOpenedFileList"},
+    {g2h_IP4_0_13, nullptr, "IP4::GetOpenedFileList"},
+    {g2h_IP4_0_14, nullptr, "IP4::GetOpenedFileListInPath"},
     {xb::g2h_unsupported, &u_IP4_0_15, "IP4::GetRevisionList"},
     {xb::g2h_unsupported, &u_IP4_0_16, "IP4::GetClientList"},
     {g2h_IP4_0_17, nullptr, "IP4::RemovePathFromActiveClientspec"},

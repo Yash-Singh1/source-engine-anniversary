@@ -134,8 +134,14 @@ static uint32_t g2h_IQueuedLoader_0_11(x86b_thread *t, void *) {
     XB_CATCH(t, "IQueuedLoader::DynamicLoadMapResource")
     return 16;
 }
-static std::atomic<uint32_t> n_u_IQueuedLoader_0_12{0};
-static const xb::UnsupportedInfo u_IQueuedLoader_0_12 = {"IQueuedLoader", "QueueDynamicLoadFunctor", "param 0 pFunctor (CFunctor *): polymorphic CFunctor is not bridged", 12, 4, xb::RET_NONE, false, &n_u_IQueuedLoader_0_12};
+static uint32_t g2h_IQueuedLoader_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::IQueuedLoader>(t, 0, "IQueuedLoader::QueueDynamicLoadFunctor", false);
+    if (!self) return xb::bad_this(t, "IQueuedLoader::QueueDynamicLoadFunctor", 4, xb::RET_NONE);
+    XB_TRY
+        xbsdk::queuedloader_queue_dynamic_load_functor(t, static_cast<::IQueuedLoader *>(self));
+    XB_CATCH(t, "IQueuedLoader::QueueDynamicLoadFunctor")
+    return 4;
+}
 static uint32_t g2h_IQueuedLoader_0_13(x86b_thread *t, void *) {
     auto *self = xb::self<::IQueuedLoader>(t, 0, "IQueuedLoader::CompleteDynamicLoad", false);
     if (!self) return xb::bad_this(t, "IQueuedLoader::CompleteDynamicLoad", 0, xb::RET_U32);
@@ -241,7 +247,7 @@ static const xb::GuestSlot kSlots_IQueuedLoader_0[] = {
     {g2h_IQueuedLoader_0_9, nullptr, "IQueuedLoader::AddJob"},
     {g2h_IQueuedLoader_0_10, nullptr, "IQueuedLoader::AddMapResource"},
     {g2h_IQueuedLoader_0_11, nullptr, "IQueuedLoader::DynamicLoadMapResource"},
-    {xb::g2h_unsupported, &u_IQueuedLoader_0_12, "IQueuedLoader::QueueDynamicLoadFunctor"},
+    {g2h_IQueuedLoader_0_12, nullptr, "IQueuedLoader::QueueDynamicLoadFunctor"},
     {g2h_IQueuedLoader_0_13, nullptr, "IQueuedLoader::CompleteDynamicLoad"},
     {g2h_IQueuedLoader_0_14, nullptr, "IQueuedLoader::ClaimAnonymousJob"},
     {g2h_IQueuedLoader_0_15, nullptr, "IQueuedLoader::ClaimAnonymousJob"},
@@ -356,7 +362,7 @@ struct HP_IRestore final : public ::IRestore, public xb::HostProxy {
         c.run(X86B_RET_NONE);
     }
     auto StartBlock(char * a0) -> void override {
-        xb::h2g_unsupported("IRestore", "StartBlock", "param 0 szBlockName (char *): char * without a size parameter needs an annotation", __builtin_return_address(0));
+        xb::h2g_unsupported("IRestore", "StartBlock", "no native caller on the mod's IRestore", __builtin_return_address(0));
         return xb::Zero<void>::get();
     }
     auto StartBlock() -> void override {
@@ -529,7 +535,7 @@ struct HP_IRestore final : public ::IRestore, public xb::HostProxy {
         return (int)((int32_t)(r.u32));
     }
     auto ReadFunction(datamap_t * a0, inputfunc_t ** a1, int a2, int a3) -> int override {
-        xb::h2g_unsupported("IRestore", "ReadFunction", "param 1 pValue (inputfunc_t **): pointer to pointer inputfunc_t ** needs an annotation", __builtin_return_address(0));
+        xb::h2g_unsupported("IRestore", "ReadFunction", "no native caller on the mod's IRestore", __builtin_return_address(0));
         return xb::Zero<int>::get();
     }
     auto ReadEntityPtr(CBaseEntity ** a0, int a1, int a2) -> int override {
@@ -546,11 +552,20 @@ struct HP_IRestore final : public ::IRestore, public xb::HostProxy {
         return (int)((int32_t)(r.u32));
     }
     auto ReadEdictPtr(edict_t ** a0, int a1, int a2) -> int override {
-        xb::h2g_unsupported("IRestore", "ReadEdictPtr", "param 0 ppEdict (edict_t **): array of mirrored edict_t pointers", __builtin_return_address(0));
-        return xb::Zero<int>::get();
+        xb::Call c(this, 0, 31, "IRestore::ReadEdictPtr", false);
+        size_t a0_n = a0 ? (size_t)(a1) : 0;
+        x86b_gptr a0_g = a0_n ? xb::Scratch::alloc(4 * a0_n, 4) : 0;
+        for (size_t i_ = 0; i_ < a0_n; ++i_) xb::gptr<uint32_t>(a0_g)[i_] = xb::mirror_to_guest((const void *)((a0)[i_]), XB_TYPE("edict_t"));
+        c.u32(a0_g);
+        c.u32((uint32_t)a1);
+        c.u32((uint32_t)a2);
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        for (size_t i_ = 0; i_ < a0_n; ++i_) (a0)[i_] = (xb_id<edict_t *>)xb::mirror_to_host(xb::gptr<uint32_t>(a0_g)[i_], XB_TYPE("edict_t"));
+        return (int)((int32_t)(r.u32));
     }
     auto ReadEHandle(EHANDLE * a0, int a1, int a2) -> int override {
-        xb::h2g_unsupported("IRestore", "ReadEHandle", "param 0 pEHandle (EHANDLE *): uninstantiated template CHandle<CBaseEntity>", __builtin_return_address(0));
+        xb::h2g_unsupported("IRestore", "ReadEHandle", "no native caller on the mod's IRestore", __builtin_return_address(0));
         return xb::Zero<int>::get();
     }
     auto ReadVMatrix(VMatrix * a0, int a1, int a2) -> int override {
@@ -587,7 +602,7 @@ struct HP_IRestore final : public ::IRestore, public xb::HostProxy {
         return (bool)(((r.u32) & 0xff) != 0);
     }
     auto GetGameSaveRestoreInfo() -> CGameSaveRestoreInfo * override {
-        xb::h2g_unsupported("IRestore", "GetGameSaveRestoreInfo", "return CGameSaveRestoreInfo *: returns a pointer to CGameSaveRestoreInfo (different layout)", __builtin_return_address(0));
+        xb::h2g_unsupported("IRestore", "GetGameSaveRestoreInfo", "no native caller on the mod's IRestore", __builtin_return_address(0));
         return xb::Zero<CGameSaveRestoreInfo *>::get();
     }
 };
@@ -816,7 +831,7 @@ struct HP_ISave final : public ::ISave, public xb::HostProxy {
         c.run(X86B_RET_NONE);
     }
     auto WriteFunction(datamap_t * a0, const char * a1, inputfunc_t ** a2, int a3) -> void override {
-        xb::h2g_unsupported("ISave", "WriteFunction", "param 2 value (inputfunc_t **): pointer to pointer inputfunc_t ** needs an annotation", __builtin_return_address(0));
+        xb::h2g_unsupported("ISave", "WriteFunction", "no native caller on the mod's ISave", __builtin_return_address(0));
         return xb::Zero<void>::get();
     }
     auto WriteTime(const float * a0, int a1) -> void override {
@@ -854,11 +869,18 @@ struct HP_ISave final : public ::ISave, public xb::HostProxy {
         for (size_t i_ = 0; i_ < a1_n; ++i_) (a1)[i_] = (xb_id<CBaseEntity *>)xb::opaque_to_host(xb::gptr<uint32_t>(a1_g)[i_], XB_TYPE("CBaseEntity"));
     }
     auto WriteEdictPtr(const char * a0, edict_t ** a1, int a2) -> void override {
-        xb::h2g_unsupported("ISave", "WriteEdictPtr", "param 1 ppEdict (edict_t **): array of mirrored edict_t pointers", __builtin_return_address(0));
-        return xb::Zero<void>::get();
+        xb::Call c(this, 0, 44, "ISave::WriteEdictPtr", false);
+        c.ptr(c.str(a0));
+        size_t a1_n = a1 ? (size_t)(a2) : 0;
+        x86b_gptr a1_g = a1_n ? xb::Scratch::alloc(4 * a1_n, 4) : 0;
+        for (size_t i_ = 0; i_ < a1_n; ++i_) xb::gptr<uint32_t>(a1_g)[i_] = xb::mirror_to_guest((const void *)((a1)[i_]), XB_TYPE("edict_t"));
+        c.u32(a1_g);
+        c.u32((uint32_t)a2);
+        c.run(X86B_RET_NONE);
+        for (size_t i_ = 0; i_ < a1_n; ++i_) (a1)[i_] = (xb_id<edict_t *>)xb::mirror_to_host(xb::gptr<uint32_t>(a1_g)[i_], XB_TYPE("edict_t"));
     }
     auto WriteEHandle(const char * a0, const EHANDLE * a1, int a2) -> void override {
-        xb::h2g_unsupported("ISave", "WriteEHandle", "param 1 pEHandle (const EHANDLE *): uninstantiated template CHandle<CBaseEntity>", __builtin_return_address(0));
+        xb::h2g_unsupported("ISave", "WriteEHandle", "no native caller on the mod's ISave", __builtin_return_address(0));
         return xb::Zero<void>::get();
     }
     auto WriteEntityPtr(CBaseEntity ** a0, int a1) -> void override {
@@ -872,15 +894,21 @@ struct HP_ISave final : public ::ISave, public xb::HostProxy {
         for (size_t i_ = 0; i_ < a0_n; ++i_) (a0)[i_] = (xb_id<CBaseEntity *>)xb::opaque_to_host(xb::gptr<uint32_t>(a0_g)[i_], XB_TYPE("CBaseEntity"));
     }
     auto WriteEdictPtr(edict_t ** a0, int a1) -> void override {
-        xb::h2g_unsupported("ISave", "WriteEdictPtr", "param 0 ppEdict (edict_t **): array of mirrored edict_t pointers", __builtin_return_address(0));
-        return xb::Zero<void>::get();
+        xb::Call c(this, 0, 43, "ISave::WriteEdictPtr", false);
+        size_t a0_n = a0 ? (size_t)(a1) : 0;
+        x86b_gptr a0_g = a0_n ? xb::Scratch::alloc(4 * a0_n, 4) : 0;
+        for (size_t i_ = 0; i_ < a0_n; ++i_) xb::gptr<uint32_t>(a0_g)[i_] = xb::mirror_to_guest((const void *)((a0)[i_]), XB_TYPE("edict_t"));
+        c.u32(a0_g);
+        c.u32((uint32_t)a1);
+        c.run(X86B_RET_NONE);
+        for (size_t i_ = 0; i_ < a0_n; ++i_) (a0)[i_] = (xb_id<edict_t *>)xb::mirror_to_host(xb::gptr<uint32_t>(a0_g)[i_], XB_TYPE("edict_t"));
     }
     auto WriteEHandle(const EHANDLE * a0, int a1) -> void override {
-        xb::h2g_unsupported("ISave", "WriteEHandle", "param 0 pEHandle (const EHANDLE *): uninstantiated template CHandle<CBaseEntity>", __builtin_return_address(0));
+        xb::h2g_unsupported("ISave", "WriteEHandle", "no native caller on the mod's ISave", __builtin_return_address(0));
         return xb::Zero<void>::get();
     }
     auto GetGameSaveRestoreInfo() -> CGameSaveRestoreInfo * override {
-        xb::h2g_unsupported("ISave", "GetGameSaveRestoreInfo", "return CGameSaveRestoreInfo *: returns a pointer to CGameSaveRestoreInfo (different layout)", __builtin_return_address(0));
+        xb::h2g_unsupported("ISave", "GetGameSaveRestoreInfo", "no native caller on the mod's ISave", __builtin_return_address(0));
         return xb::Zero<CGameSaveRestoreInfo *>::get();
     }
 };
@@ -1357,8 +1385,11 @@ struct HP_IServerGCLobby final : public ::IServerGCLobby, public xb::HostProxy {
         return (bool)(((r.u32) & 0xff) != 0);
     }
     auto SteamIDAllowedToConnect(const CSteamID & a0) const -> bool override {
-        xb::h2g_unsupported("IServerGCLobby", "SteamIDAllowedToConnect", "param 0 steamId (const CSteamID &): CSteamID complete on one side only", __builtin_return_address(0));
-        return xb::Zero<bool>::get();
+        xb::Call c(this, 0, 1, "IServerGCLobby::SteamIDAllowedToConnect", false);
+        c.ptr(c.in((const void *)&a0, sizeof(const CSteamID) * (size_t)(1)));
+        x86b_value r = c.run(X86B_RET_U32);
+        (void)r;
+        return (bool)(((r.u32) & 0xff) != 0);
     }
     auto UpdateServerDetails() -> void override {
         xb::Call c(this, 0, 2, "IServerGCLobby::UpdateServerDetails", false);

@@ -574,8 +574,19 @@ static uint32_t g2h_IVEfx_0_5(x86b_thread *t, void *) {
     XB_CATCH(t, "IVEfx::CL_AllocElight")
     return 4;
 }
-static std::atomic<uint32_t> n_u_IVEfx_0_6{0};
-static const xb::UnsupportedInfo u_IVEfx_0_6 = {"IVEfx", "CL_GetActiveDLights", "param 0 pList (dlight_t **): array of mirrored dlight_t pointers", 6, 4, xb::RET_U32, false, &n_u_IVEfx_0_6};
+static uint32_t g2h_IVEfx_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVEfx>(t, 0, "IVEfx::CL_GetActiveDLights", false);
+    if (!self) return xb::bad_this(t, "IVEfx::CL_GetActiveDLights", 4, xb::RET_U32);
+    uint32_t *p0_g = xb::gptr<uint32_t>(xb::arg(t, 0));
+    size_t p0_n = p0_g ? (size_t)(32) : 0;
+    xb::Temp<xb_id<dlight_t *>> p0(p0_n);
+    for (size_t i_ = 0; i_ < p0_n; ++i_) p0[i_] = nullptr;
+    XB_TRY
+        xb::ret_u32(t, (uint32_t)(static_cast<::IVEfx *>(self)->CL_GetActiveDLights((p0_g ? p0.data() : nullptr))));
+        for (size_t i_ = 0; i_ < p0_n; ++i_) p0_g[i_] = xb::mirror_to_guest((const void *)(p0[i_]), XB_TYPE("dlight_t"));
+    XB_CATCH(t, "IVEfx::CL_GetActiveDLights")
+    return 4;
+}
 static uint32_t g2h_IVEfx_0_7(x86b_thread *t, void *) {
     auto *self = xb::self<::IVEfx>(t, 0, "IVEfx::Draw_DecalNameFromIndex", false);
     if (!self) return xb::bad_this(t, "IVEfx::Draw_DecalNameFromIndex", 4, xb::RET_U32);
@@ -601,7 +612,7 @@ static const xb::GuestSlot kSlots_IVEfx_0[] = {
     {g2h_IVEfx_0_3, nullptr, "IVEfx::PlayerDecalShoot"},
     {g2h_IVEfx_0_4, nullptr, "IVEfx::CL_AllocDlight"},
     {g2h_IVEfx_0_5, nullptr, "IVEfx::CL_AllocElight"},
-    {xb::g2h_unsupported, &u_IVEfx_0_6, "IVEfx::CL_GetActiveDLights"},
+    {g2h_IVEfx_0_6, nullptr, "IVEfx::CL_GetActiveDLights"},
     {g2h_IVEfx_0_7, nullptr, "IVEfx::Draw_DecalNameFromIndex"},
     {g2h_IVEfx_0_8, nullptr, "IVEfx::GetElightByKey"},
 };
@@ -2401,8 +2412,17 @@ static uint32_t g2h_IVEngineServer_0_40(x86b_thread *t, void *) {
     XB_CATCH(t, "IVEngineServer::StaticDecal")
     return 20;
 }
-static std::atomic<uint32_t> n_u_IVEngineServer_0_41{0};
-static const xb::UnsupportedInfo u_IVEngineServer_0_41 = {"IVEngineServer", "Message_DetermineMulticastRecipients", "param 2 playerbits (CBitVec<255> &): CBitVec<255> with different layout: template CBitVec<255>", 41, 12, xb::RET_NONE, false, &n_u_IVEngineServer_0_41};
+static uint32_t g2h_IVEngineServer_0_41(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::Message_DetermineMulticastRecipients", false);
+    if (!self) return xb::bad_this(t, "IVEngineServer::Message_DetermineMulticastRecipients", 12, xb::RET_NONE);
+    auto p0 = ((xb::arg(t, 0)) & 0xff) != 0;
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    auto *p2 = xb::gptr<CBitVec<255>>(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::IVEngineServer *>(self)->Message_DetermineMulticastRecipients((bool)p0, *p1, *p2);
+    XB_CATCH(t, "IVEngineServer::Message_DetermineMulticastRecipients")
+    return 12;
+}
 static uint32_t g2h_IVEngineServer_0_42(x86b_thread *t, void *) {
     auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::EntityMessageBegin", false);
     if (!self) return xb::bad_this(t, "IVEngineServer::EntityMessageBegin", 12, xb::RET_U32);
@@ -2774,8 +2794,15 @@ static uint32_t g2h_IVEngineServer_0_78(x86b_thread *t, void *) {
     XB_CATCH(t, "IVEngineServer::DrawMapToScratchPad")
     return 8;
 }
-static std::atomic<uint32_t> n_u_IVEngineServer_0_79{0};
-static const xb::UnsupportedInfo u_IVEngineServer_0_79 = {"IVEngineServer", "GetEntityTransmitBitsForClient", "return const CBitVec<(1 << 11)> *: uninstantiated template CBitVec<2048>", 79, 4, xb::RET_U32, false, &n_u_IVEngineServer_0_79};
+static uint32_t g2h_IVEngineServer_0_79(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetEntityTransmitBitsForClient", false);
+    if (!self) return xb::bad_this(t, "IVEngineServer::GetEntityTransmitBitsForClient", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        { const CBitVec<(1 << 11)> *r_ = static_cast<::IVEngineServer *>(self)->GetEntityTransmitBitsForClient((int)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ || !r_ ? g_ : xb::ret_slot(r_, sizeof(*r_))); }
+    XB_CATCH(t, "IVEngineServer::GetEntityTransmitBitsForClient")
+    return 4;
+}
 static uint32_t g2h_IVEngineServer_0_80(x86b_thread *t, void *) {
     auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::IsPaused", false);
     if (!self) return xb::bad_this(t, "IVEngineServer::IsPaused", 0, xb::RET_U32);
@@ -3041,10 +3068,23 @@ static uint32_t g2h_IVEngineServer_0_109(x86b_thread *t, void *) {
     XB_CATCH(t, "IVEngineServer::GetGamestatsData")
     return 0;
 }
-static std::atomic<uint32_t> n_u_IVEngineServer_0_110{0};
-static const xb::UnsupportedInfo u_IVEngineServer_0_110 = {"IVEngineServer", "GetClientSteamID", "return const CSteamID *: CSteamID complete on one side only", 110, 4, xb::RET_U32, false, &n_u_IVEngineServer_0_110};
-static std::atomic<uint32_t> n_u_IVEngineServer_0_111{0};
-static const xb::UnsupportedInfo u_IVEngineServer_0_111 = {"IVEngineServer", "GetGameServerSteamID", "return const CSteamID *: CSteamID complete on one side only", 111, 0, xb::RET_U32, false, &n_u_IVEngineServer_0_111};
+static uint32_t g2h_IVEngineServer_0_110(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetClientSteamID", false);
+    if (!self) return xb::bad_this(t, "IVEngineServer::GetClientSteamID", 4, xb::RET_U32);
+    auto *p0 = (edict_t *)xb::mirror_to_host(xb::arg(t, 0), XB_TYPE("edict_t"));
+    XB_TRY
+        { const CSteamID *r_ = static_cast<::IVEngineServer *>(self)->GetClientSteamID(p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ || !r_ ? g_ : xb::ret_slot(r_, sizeof(*r_))); }
+    XB_CATCH(t, "IVEngineServer::GetClientSteamID")
+    return 4;
+}
+static uint32_t g2h_IVEngineServer_0_111(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetGameServerSteamID", false);
+    if (!self) return xb::bad_this(t, "IVEngineServer::GetGameServerSteamID", 0, xb::RET_U32);
+    XB_TRY
+        { const CSteamID *r_ = static_cast<::IVEngineServer *>(self)->GetGameServerSteamID(); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ || !r_ ? g_ : xb::ret_slot(r_, sizeof(*r_))); }
+    XB_CATCH(t, "IVEngineServer::GetGameServerSteamID")
+    return 0;
+}
 static uint32_t g2h_IVEngineServer_0_112(x86b_thread *t, void *) {
     auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::ClientCommandKeyValues", false);
     if (!self) return xb::bad_this(t, "IVEngineServer::ClientCommandKeyValues", 8, xb::RET_NONE);
@@ -3057,8 +3097,15 @@ static uint32_t g2h_IVEngineServer_0_112(x86b_thread *t, void *) {
     XB_CATCH(t, "IVEngineServer::ClientCommandKeyValues")
     return 8;
 }
-static std::atomic<uint32_t> n_u_IVEngineServer_0_113{0};
-static const xb::UnsupportedInfo u_IVEngineServer_0_113 = {"IVEngineServer", "GetClientSteamIDByPlayerIndex", "return const CSteamID *: CSteamID complete on one side only", 113, 4, xb::RET_U32, false, &n_u_IVEngineServer_0_113};
+static uint32_t g2h_IVEngineServer_0_113(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetClientSteamIDByPlayerIndex", false);
+    if (!self) return xb::bad_this(t, "IVEngineServer::GetClientSteamIDByPlayerIndex", 4, xb::RET_U32);
+    auto p0 = (int32_t)(xb::arg(t, 0));
+    XB_TRY
+        { const CSteamID *r_ = static_cast<::IVEngineServer *>(self)->GetClientSteamIDByPlayerIndex((int)p0); x86b_gptr g_ = x86b_guest(r_); xb::ret_u32(t, g_ || !r_ ? g_ : xb::ret_slot(r_, sizeof(*r_))); }
+    XB_CATCH(t, "IVEngineServer::GetClientSteamIDByPlayerIndex")
+    return 4;
+}
 static uint32_t g2h_IVEngineServer_0_114(x86b_thread *t, void *) {
     auto *self = xb::self<::IVEngineServer>(t, 0, "IVEngineServer::GetClusterCount", false);
     if (!self) return xb::bad_this(t, "IVEngineServer::GetClusterCount", 0, xb::RET_U32);
@@ -3145,7 +3192,7 @@ static const xb::GuestSlot kSlots_IVEngineServer_0[] = {
     {g2h_IVEngineServer_0_38, nullptr, "IVEngineServer::ClientCommand"},
     {g2h_IVEngineServer_0_39, nullptr, "IVEngineServer::LightStyle"},
     {g2h_IVEngineServer_0_40, nullptr, "IVEngineServer::StaticDecal"},
-    {xb::g2h_unsupported, &u_IVEngineServer_0_41, "IVEngineServer::Message_DetermineMulticastRecipients"},
+    {g2h_IVEngineServer_0_41, nullptr, "IVEngineServer::Message_DetermineMulticastRecipients"},
     {g2h_IVEngineServer_0_42, nullptr, "IVEngineServer::EntityMessageBegin"},
     {g2h_IVEngineServer_0_43, nullptr, "IVEngineServer::UserMessageBegin"},
     {g2h_IVEngineServer_0_44, nullptr, "IVEngineServer::MessageEnd"},
@@ -3183,7 +3230,7 @@ static const xb::GuestSlot kSlots_IVEngineServer_0[] = {
     {g2h_IVEngineServer_0_76, nullptr, "IVEngineServer::CreateSpatialPartition"},
     {g2h_IVEngineServer_0_77, nullptr, "IVEngineServer::DestroySpatialPartition"},
     {g2h_IVEngineServer_0_78, nullptr, "IVEngineServer::DrawMapToScratchPad"},
-    {xb::g2h_unsupported, &u_IVEngineServer_0_79, "IVEngineServer::GetEntityTransmitBitsForClient"},
+    {g2h_IVEngineServer_0_79, nullptr, "IVEngineServer::GetEntityTransmitBitsForClient"},
     {g2h_IVEngineServer_0_80, nullptr, "IVEngineServer::IsPaused"},
     {g2h_IVEngineServer_0_81, nullptr, "IVEngineServer::ForceExactFile"},
     {g2h_IVEngineServer_0_82, nullptr, "IVEngineServer::ForceModelBounds"},
@@ -3214,10 +3261,10 @@ static const xb::GuestSlot kSlots_IVEngineServer_0[] = {
     {g2h_IVEngineServer_0_107, nullptr, "IVEngineServer::SetDedicatedServerBenchmarkMode"},
     {g2h_IVEngineServer_0_108, nullptr, "IVEngineServer::SetGamestatsData"},
     {g2h_IVEngineServer_0_109, nullptr, "IVEngineServer::GetGamestatsData"},
-    {xb::g2h_unsupported, &u_IVEngineServer_0_110, "IVEngineServer::GetClientSteamID"},
-    {xb::g2h_unsupported, &u_IVEngineServer_0_111, "IVEngineServer::GetGameServerSteamID"},
+    {g2h_IVEngineServer_0_110, nullptr, "IVEngineServer::GetClientSteamID"},
+    {g2h_IVEngineServer_0_111, nullptr, "IVEngineServer::GetGameServerSteamID"},
     {g2h_IVEngineServer_0_112, nullptr, "IVEngineServer::ClientCommandKeyValues"},
-    {xb::g2h_unsupported, &u_IVEngineServer_0_113, "IVEngineServer::GetClientSteamIDByPlayerIndex"},
+    {g2h_IVEngineServer_0_113, nullptr, "IVEngineServer::GetClientSteamIDByPlayerIndex"},
     {g2h_IVEngineServer_0_114, nullptr, "IVEngineServer::GetClusterCount"},
     {g2h_IVEngineServer_0_115, nullptr, "IVEngineServer::GetAllClusterBounds"},
     {g2h_IVEngineServer_0_116, nullptr, "IVEngineServer::CreateFakeClientEx"},

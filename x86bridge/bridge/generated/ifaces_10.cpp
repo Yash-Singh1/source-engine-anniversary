@@ -1635,7 +1635,7 @@ static uint32_t g2h_IShaderDynamicAPI_0_48(x86b_thread *t, void *) {
     return 4;
 }
 static std::atomic<uint32_t> n_u_IShaderDynamicAPI_0_49{0};
-static const xb::UnsupportedInfo u_IShaderDynamicAPI_0_49 = {"IShaderDynamicAPI", "GetVertexModifyBuilder", "return CMeshBuilder *: mesh builder holds locked buffers", 49, 0, xb::RET_U32, false, &n_u_IShaderDynamicAPI_0_49};
+static const xb::UnsupportedInfo u_IShaderDynamicAPI_0_49 = {"IShaderDynamicAPI", "GetVertexModifyBuilder", "shader DLL interface; mod shader DLLs do not run", 49, 0, xb::RET_U32, false, &n_u_IShaderDynamicAPI_0_49};
 static uint32_t g2h_IShaderDynamicAPI_0_50(x86b_thread *t, void *) {
     auto *self = xb::self<::IShaderDynamicAPI>(t, 0, "IShaderDynamicAPI::InFlashlightMode", false);
     if (!self) return xb::bad_this(t, "IShaderDynamicAPI::InFlashlightMode", 0, xb::RET_U32);
@@ -1645,7 +1645,7 @@ static uint32_t g2h_IShaderDynamicAPI_0_50(x86b_thread *t, void *) {
     return 0;
 }
 static std::atomic<uint32_t> n_u_IShaderDynamicAPI_0_51{0};
-static const xb::UnsupportedInfo u_IShaderDynamicAPI_0_51 = {"IShaderDynamicAPI", "GetFlashlightState", "return const FlashlightState_t &: returns a pointer to FlashlightState_t (different layout)", 51, 4, xb::RET_U32, false, &n_u_IShaderDynamicAPI_0_51};
+static const xb::UnsupportedInfo u_IShaderDynamicAPI_0_51 = {"IShaderDynamicAPI", "GetFlashlightState", "shader DLL interface; mod shader DLLs do not run", 51, 4, xb::RET_U32, false, &n_u_IShaderDynamicAPI_0_51};
 static uint32_t g2h_IShaderDynamicAPI_0_52(x86b_thread *t, void *) {
     auto *self = xb::self<::IShaderDynamicAPI>(t, 0, "IShaderDynamicAPI::InEditorMode", false);
     if (!self) return xb::bad_this(t, "IShaderDynamicAPI::InEditorMode", 0, xb::RET_U32);
@@ -1886,7 +1886,7 @@ static uint32_t g2h_IShaderDynamicAPI_0_76(x86b_thread *t, void *) {
     return 8;
 }
 static std::atomic<uint32_t> n_u_IShaderDynamicAPI_0_77{0};
-static const xb::UnsupportedInfo u_IShaderDynamicAPI_0_77 = {"IShaderDynamicAPI", "GetFlashlightStateEx", "return const FlashlightState_t &: returns a pointer to FlashlightState_t (different layout)", 77, 8, xb::RET_U32, false, &n_u_IShaderDynamicAPI_0_77};
+static const xb::UnsupportedInfo u_IShaderDynamicAPI_0_77 = {"IShaderDynamicAPI", "GetFlashlightStateEx", "shader DLL interface; mod shader DLLs do not run", 77, 8, xb::RET_U32, false, &n_u_IShaderDynamicAPI_0_77};
 static uint32_t g2h_IShaderDynamicAPI_0_78(x86b_thread *t, void *) {
     auto *self = xb::self<::IShaderDynamicAPI>(t, 0, "IShaderDynamicAPI::GetAmbientLightCubeLuminance", false);
     if (!self) return xb::bad_this(t, "IShaderDynamicAPI::GetAmbientLightCubeLuminance", 0, xb::RET_FLOAT);

@@ -700,8 +700,7 @@ struct HP_IPlayerInfo final : public ::IPlayerInfo, public xb::HostProxy {
         return (const int)((int32_t)(r.u32));
     }
     auto GetLastUserCommand() -> CBotCmd override {
-        xb::h2g_unsupported("IPlayerInfo", "GetLastUserCommand", "return CBotCmd: CBotCmd with different layout: CBotCmd has virtual functions", __builtin_return_address(0));
-        return xb::Zero<CBotCmd>::get();
+        return xbsdk::playerinfo_get_last_user_command(static_cast<const xb::HostProxy *>(this), 0, 23, "IPlayerInfo::GetLastUserCommand");
     }
     auto IsReplay() -> bool override {
         xb::Call c(this, 0, 24, "IPlayerInfo::IsReplay", false);

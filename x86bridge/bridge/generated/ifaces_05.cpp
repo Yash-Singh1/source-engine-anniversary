@@ -376,8 +376,19 @@ static uint32_t g2h_IMaterial_0_40(x86b_thread *t, void *) {
     XB_CATCH(t, "IMaterial::ShaderParamCount")
     return 0;
 }
-static std::atomic<uint32_t> n_u_IMaterial_0_41{0};
-static const xb::UnsupportedInfo u_IMaterial_0_41 = {"IMaterial", "GetShaderParams", "return IMaterialVar **: returns a pointer to pointer IMaterialVar **", 41, 0, xb::RET_U32, false, &n_u_IMaterial_0_41};
+static uint32_t g2h_IMaterial_0_41(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::GetShaderParams", false);
+    if (!self) return xb::bad_this(t, "IMaterial::GetShaderParams", 0, xb::RET_U32);
+    XB_TRY
+        { auto *r_ = static_cast<::IMaterial *>(self)->GetShaderParams();
+          size_t n_ = r_ ? (size_t)((int)(self->ShaderParamCount())) : 0;
+          xb::Temp<uint32_t> g_(n_ + 1);
+          for (size_t i_ = 0; i_ < n_; ++i_) g_[i_] = xb::to_guest(const_cast<::IMaterialVar *>(r_[i_]), IF_IMaterialVar);
+          g_[n_] = 0;
+          xb::ret_u32(t, r_ ? xb::ret_slot(g_.data(), 4 * (n_ + 1)) : 0); }
+    XB_CATCH(t, "IMaterial::GetShaderParams")
+    return 0;
+}
 static uint32_t g2h_IMaterial_0_42(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterial>(t, 0, "IMaterial::IsErrorMaterial", false);
     if (!self) return xb::bad_this(t, "IMaterial::IsErrorMaterial", 0, xb::RET_U32);
@@ -551,7 +562,7 @@ static const xb::GuestSlot kSlots_IMaterial_0[] = {
     {g2h_IMaterial_0_38, nullptr, "IMaterial::NeedsLightmapBlendAlpha"},
     {g2h_IMaterial_0_39, nullptr, "IMaterial::NeedsSoftwareLighting"},
     {g2h_IMaterial_0_40, nullptr, "IMaterial::ShaderParamCount"},
-    {xb::g2h_unsupported, &u_IMaterial_0_41, "IMaterial::GetShaderParams"},
+    {g2h_IMaterial_0_41, nullptr, "IMaterial::GetShaderParams"},
     {g2h_IMaterial_0_42, nullptr, "IMaterial::IsErrorMaterial"},
     {g2h_IMaterial_0_43, nullptr, "IMaterial::SetUseFixedFunctionBakedLighting"},
     {g2h_IMaterial_0_44, nullptr, "IMaterial::GetAlphaModulation"},
@@ -911,8 +922,16 @@ static uint32_t g2h_IMaterialSystem_0_27(x86b_thread *t, void *) {
     XB_CATCH(t, "IMaterialSystem::SupportsMSAAMode")
     return 4;
 }
-static std::atomic<uint32_t> n_u_IMaterialSystem_0_28{0};
-static const xb::UnsupportedInfo u_IMaterialSystem_0_28 = {"IMaterialSystem", "GetVideoCardIdentifier", "return const MaterialSystemHardwareIdentifier_t &: returns a pointer to MaterialSystemHardwareIdentifier_t (different layout)", 28, 0, xb::RET_U32, false, &n_u_IMaterialSystem_0_28};
+static uint32_t g2h_IMaterialSystem_0_28(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::GetVideoCardIdentifier", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystem::GetVideoCardIdentifier", 0, xb::RET_U32);
+    XB_TRY
+        { const MaterialSystemHardwareIdentifier_t *r_ = &(static_cast<::IMaterialSystem *>(self)->GetVideoCardIdentifier()); x86b_gptr g_ = 0;
+          if (r_) { g_ = xb::ret_slot(xb::zero_block, 12); fc_MaterialSystemHardwareIdentifier_t_to_guest(r_, g_); }
+          xb::ret_u32(t, g_); }
+    XB_CATCH(t, "IMaterialSystem::GetVideoCardIdentifier")
+    return 0;
+}
 static uint32_t g2h_IMaterialSystem_0_29(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystem>(t, 0, "IMaterialSystem::SpewDriverInfo", false);
     if (!self) return xb::bad_this(t, "IMaterialSystem::SpewDriverInfo", 0, xb::RET_NONE);
@@ -1848,7 +1867,7 @@ static const xb::GuestSlot kSlots_IMaterialSystem_0[] = {
     {g2h_IMaterialSystem_0_25, nullptr, "IMaterialSystem::GetDisplayMode"},
     {g2h_IMaterialSystem_0_26, nullptr, "IMaterialSystem::SetMode"},
     {g2h_IMaterialSystem_0_27, nullptr, "IMaterialSystem::SupportsMSAAMode"},
-    {xb::g2h_unsupported, &u_IMaterialSystem_0_28, "IMaterialSystem::GetVideoCardIdentifier"},
+    {g2h_IMaterialSystem_0_28, nullptr, "IMaterialSystem::GetVideoCardIdentifier"},
     {g2h_IMaterialSystem_0_29, nullptr, "IMaterialSystem::SpewDriverInfo"},
     {g2h_IMaterialSystem_0_30, nullptr, "IMaterialSystem::GetDXLevelDefaults"},
     {g2h_IMaterialSystem_0_31, nullptr, "IMaterialSystem::GetBackBufferDimensions"},
@@ -2875,8 +2894,16 @@ static uint32_t g2h_IMaterialSystemStub_0_27(x86b_thread *t, void *) {
     XB_CATCH(t, "IMaterialSystemStub::SupportsMSAAMode")
     return 4;
 }
-static std::atomic<uint32_t> n_u_IMaterialSystemStub_0_28{0};
-static const xb::UnsupportedInfo u_IMaterialSystemStub_0_28 = {"IMaterialSystemStub", "GetVideoCardIdentifier", "return const MaterialSystemHardwareIdentifier_t &: returns a pointer to MaterialSystemHardwareIdentifier_t (different layout)", 28, 0, xb::RET_U32, false, &n_u_IMaterialSystemStub_0_28};
+static uint32_t g2h_IMaterialSystemStub_0_28(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::GetVideoCardIdentifier", false);
+    if (!self) return xb::bad_this(t, "IMaterialSystemStub::GetVideoCardIdentifier", 0, xb::RET_U32);
+    XB_TRY
+        { const MaterialSystemHardwareIdentifier_t *r_ = &(static_cast<::IMaterialSystem *>(self)->GetVideoCardIdentifier()); x86b_gptr g_ = 0;
+          if (r_) { g_ = xb::ret_slot(xb::zero_block, 12); fc_MaterialSystemHardwareIdentifier_t_to_guest(r_, g_); }
+          xb::ret_u32(t, g_); }
+    XB_CATCH(t, "IMaterialSystemStub::GetVideoCardIdentifier")
+    return 0;
+}
 static uint32_t g2h_IMaterialSystemStub_0_29(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialSystemStub>(t, 0, "IMaterialSystemStub::SpewDriverInfo", false);
     if (!self) return xb::bad_this(t, "IMaterialSystemStub::SpewDriverInfo", 0, xb::RET_NONE);
@@ -3821,7 +3848,7 @@ static const xb::GuestSlot kSlots_IMaterialSystemStub_0[] = {
     {g2h_IMaterialSystemStub_0_25, nullptr, "IMaterialSystemStub::GetDisplayMode"},
     {g2h_IMaterialSystemStub_0_26, nullptr, "IMaterialSystemStub::SetMode"},
     {g2h_IMaterialSystemStub_0_27, nullptr, "IMaterialSystemStub::SupportsMSAAMode"},
-    {xb::g2h_unsupported, &u_IMaterialSystemStub_0_28, "IMaterialSystemStub::GetVideoCardIdentifier"},
+    {g2h_IMaterialSystemStub_0_28, nullptr, "IMaterialSystemStub::GetVideoCardIdentifier"},
     {g2h_IMaterialSystemStub_0_29, nullptr, "IMaterialSystemStub::SpewDriverInfo"},
     {g2h_IMaterialSystemStub_0_30, nullptr, "IMaterialSystemStub::GetDXLevelDefaults"},
     {g2h_IMaterialSystemStub_0_31, nullptr, "IMaterialSystemStub::GetBackBufferDimensions"},
@@ -4004,8 +4031,22 @@ static uint32_t g2h_IMaterialVar_0_7(x86b_thread *t, void *) {
     XB_CATCH(t, "IMaterialVar::SetFourCCValue")
     return 8;
 }
-static std::atomic<uint32_t> n_u_IMaterialVar_0_8{0};
-static const xb::UnsupportedInfo u_IMaterialVar_0_8 = {"IMaterialVar", "GetFourCCValue", "param 0 type (IMaterialVar::FourCC *): pointer to IMaterialVar::FourCC with different width", 8, 8, xb::RET_NONE, false, &n_u_IMaterialVar_0_8};
+static uint32_t g2h_IMaterialVar_0_8(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMaterialVar>(t, 0, "IMaterialVar::GetFourCCValue", false);
+    if (!self) return xb::bad_this(t, "IMaterialVar::GetFourCCValue", 8, xb::RET_NONE);
+    uint32_t *p0_g = xb::gptr<uint32_t>(xb::arg(t, 0));
+    IMaterialVar::FourCC p0 = xb::intlike_from<IMaterialVar::FourCC>(p0_g ? *p0_g : 0);
+    uint32_t *p1_g = xb::gptr<uint32_t>(xb::arg(t, 1));
+    size_t p1_n = p1_g ? (size_t)1 : 0;
+    xb::Temp<xb_id<void *>> p1(p1_n);
+    for (size_t i_ = 0; i_ < p1_n; ++i_) p1[i_] = (xb_id<void *>)xb::opaque_to_host(p1_g[i_], nullptr);
+    XB_TRY
+        static_cast<::IMaterialVar *>(self)->GetFourCCValue((p0_g ? &p0 : nullptr), (p1_g ? p1.data() : nullptr));
+        if (p0_g) *p0_g = (uint32_t)(p0);
+        for (size_t i_ = 0; i_ < p1_n; ++i_) p1_g[i_] = xb::opaque_to_guest((const void *)(p1[i_]), nullptr);
+    XB_CATCH(t, "IMaterialVar::GetFourCCValue")
+    return 8;
+}
 static uint32_t g2h_IMaterialVar_0_9(x86b_thread *t, void *) {
     auto *self = xb::self<::IMaterialVar>(t, 0, "IMaterialVar::SetVecValue", false);
     if (!self) return xb::bad_this(t, "IMaterialVar::SetVecValue", 16, xb::RET_NONE);
@@ -4213,7 +4254,7 @@ static const xb::GuestSlot kSlots_IMaterialVar_0[] = {
     {g2h_IMaterialVar_0_5, nullptr, "IMaterialVar::SetStringValue"},
     {g2h_IMaterialVar_0_6, nullptr, "IMaterialVar::GetStringValue"},
     {g2h_IMaterialVar_0_7, nullptr, "IMaterialVar::SetFourCCValue"},
-    {xb::g2h_unsupported, &u_IMaterialVar_0_8, "IMaterialVar::GetFourCCValue"},
+    {g2h_IMaterialVar_0_8, nullptr, "IMaterialVar::GetFourCCValue"},
     {g2h_IMaterialVar_0_9, nullptr, "IMaterialVar::SetVecValue"},
     {g2h_IMaterialVar_0_10, nullptr, "IMaterialVar::SetVecValue"},
     {g2h_IMaterialVar_0_11, nullptr, "IMaterialVar::SetVecValue"},
@@ -4309,10 +4350,22 @@ static uint32_t g2h_IMesh_0_8(x86b_thread *t, void *) {
     XB_CATCH(t, "IMesh::Unlock")
     return 8;
 }
-static std::atomic<uint32_t> n_u_IMesh_0_9{0};
-static const xb::UnsupportedInfo u_IMesh_0_9 = {"IMesh", "Spew", "param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage", 9, 8, xb::RET_NONE, false, &n_u_IMesh_0_9};
-static std::atomic<uint32_t> n_u_IMesh_0_10{0};
-static const xb::UnsupportedInfo u_IMesh_0_10 = {"IMesh", "ValidateData", "param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage", 10, 8, xb::RET_NONE, false, &n_u_IMesh_0_10};
+static uint32_t g2h_IMesh_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMesh>(t, 0, "IMesh::Spew", false);
+    if (!self) return xb::bad_this(t, "IMesh::Spew", 8, xb::RET_NONE);
+    XB_TRY
+        xbsdk::vertexbuffer_spew(t, static_cast<::IVertexBuffer *>(self));
+    XB_CATCH(t, "IMesh::Spew")
+    return 8;
+}
+static uint32_t g2h_IMesh_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMesh>(t, 0, "IMesh::ValidateData", false);
+    if (!self) return xb::bad_this(t, "IMesh::ValidateData", 8, xb::RET_NONE);
+    XB_TRY
+        xbsdk::vertexbuffer_validate_data(t, static_cast<::IVertexBuffer *>(self));
+    XB_CATCH(t, "IMesh::ValidateData")
+    return 8;
+}
 static uint32_t g2h_IMesh_0_11(x86b_thread *t, void *) {
     auto *self = xb::self<::IMesh>(t, 0, "IMesh::SetPrimitiveType", false);
     if (!self) return xb::bad_this(t, "IMesh::SetPrimitiveType", 4, xb::RET_NONE);
@@ -4353,11 +4406,23 @@ static uint32_t g2h_IMesh_0_14(x86b_thread *t, void *) {
     return 8;
 }
 static std::atomic<uint32_t> n_u_IMesh_0_15{0};
-static const xb::UnsupportedInfo u_IMesh_0_15 = {"IMesh", "CopyToMeshBuilder", "param 5 builder (CMeshBuilder &): mesh builder holds locked buffers", 15, 24, xb::RET_NONE, false, &n_u_IMesh_0_15};
-static std::atomic<uint32_t> n_u_IMesh_0_16{0};
-static const xb::UnsupportedInfo u_IMesh_0_16 = {"IMesh", "Spew", "param 2 desc (const MeshDesc_t &): mesh lock buffers need window storage", 16, 12, xb::RET_NONE, false, &n_u_IMesh_0_16};
-static std::atomic<uint32_t> n_u_IMesh_0_17{0};
-static const xb::UnsupportedInfo u_IMesh_0_17 = {"IMesh", "ValidateData", "param 2 desc (const MeshDesc_t &): mesh lock buffers need window storage", 17, 12, xb::RET_NONE, false, &n_u_IMesh_0_17};
+static const xb::UnsupportedInfo u_IMesh_0_15 = {"IMesh", "CopyToMeshBuilder", "implemented only by the shader API's internal temp meshes; no SDK caller", 15, 24, xb::RET_NONE, false, &n_u_IMesh_0_15};
+static uint32_t g2h_IMesh_0_16(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMesh>(t, 0, "IMesh::Spew", false);
+    if (!self) return xb::bad_this(t, "IMesh::Spew", 12, xb::RET_NONE);
+    XB_TRY
+        xbsdk::mesh_spew(t, static_cast<::IMesh *>(self));
+    XB_CATCH(t, "IMesh::Spew")
+    return 12;
+}
+static uint32_t g2h_IMesh_0_17(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMesh>(t, 0, "IMesh::ValidateData", false);
+    if (!self) return xb::bad_this(t, "IMesh::ValidateData", 12, xb::RET_NONE);
+    XB_TRY
+        xbsdk::mesh_validate_data(t, static_cast<::IMesh *>(self));
+    XB_CATCH(t, "IMesh::ValidateData")
+    return 12;
+}
 static uint32_t g2h_IMesh_0_18(x86b_thread *t, void *) {
     auto *self = xb::self<::IMesh>(t, 0, "IMesh::LockMesh", false);
     if (!self) return xb::bad_this(t, "IMesh::LockMesh", 12, xb::RET_NONE);
@@ -4515,10 +4580,22 @@ static uint32_t g2h_IMesh_4_10(x86b_thread *t, void *) {
     XB_CATCH(t, "IMesh::ModifyEnd")
     return 4;
 }
-static std::atomic<uint32_t> n_u_IMesh_4_11{0};
-static const xb::UnsupportedInfo u_IMesh_4_11 = {"IMesh", "Spew", "param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage", 11, 8, xb::RET_NONE, false, &n_u_IMesh_4_11};
-static std::atomic<uint32_t> n_u_IMesh_4_12{0};
-static const xb::UnsupportedInfo u_IMesh_4_12 = {"IMesh", "ValidateData", "param 1 desc (const IndexDesc_t &): mesh lock buffers need window storage", 12, 8, xb::RET_NONE, false, &n_u_IMesh_4_12};
+static uint32_t g2h_IMesh_4_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMesh>(t, 4, "IMesh::Spew", false);
+    if (!self) return xb::bad_this(t, "IMesh::Spew", 8, xb::RET_NONE);
+    XB_TRY
+        xbsdk::indexbuffer_spew(t, static_cast<::IIndexBuffer *>(self));
+    XB_CATCH(t, "IMesh::Spew")
+    return 8;
+}
+static uint32_t g2h_IMesh_4_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::IMesh>(t, 4, "IMesh::ValidateData", false);
+    if (!self) return xb::bad_this(t, "IMesh::ValidateData", 8, xb::RET_NONE);
+    XB_TRY
+        xbsdk::indexbuffer_validate_data(t, static_cast<::IIndexBuffer *>(self));
+    XB_CATCH(t, "IMesh::ValidateData")
+    return 8;
+}
 static const xb::GuestSlot kSlots_IMesh_0[] = {
     {xb::g2h_unsupported, &u_IMesh_0_0, "IMesh::~"},
     {g2h_IMesh_0_1, nullptr, "IMesh::VertexCount"},
@@ -4529,15 +4606,15 @@ static const xb::GuestSlot kSlots_IMesh_0[] = {
     {g2h_IMesh_0_6, nullptr, "IMesh::GetRoomRemaining"},
     {g2h_IMesh_0_7, nullptr, "IMesh::Lock"},
     {g2h_IMesh_0_8, nullptr, "IMesh::Unlock"},
-    {xb::g2h_unsupported, &u_IMesh_0_9, "IMesh::Spew"},
-    {xb::g2h_unsupported, &u_IMesh_0_10, "IMesh::ValidateData"},
+    {g2h_IMesh_0_9, nullptr, "IMesh::Spew"},
+    {g2h_IMesh_0_10, nullptr, "IMesh::ValidateData"},
     {g2h_IMesh_0_11, nullptr, "IMesh::SetPrimitiveType"},
     {g2h_IMesh_0_12, nullptr, "IMesh::Draw"},
     {g2h_IMesh_0_13, nullptr, "IMesh::Draw"},
     {g2h_IMesh_0_14, nullptr, "IMesh::SetColorMesh"},
     {xb::g2h_unsupported, &u_IMesh_0_15, "IMesh::CopyToMeshBuilder"},
-    {xb::g2h_unsupported, &u_IMesh_0_16, "IMesh::Spew"},
-    {xb::g2h_unsupported, &u_IMesh_0_17, "IMesh::ValidateData"},
+    {g2h_IMesh_0_16, nullptr, "IMesh::Spew"},
+    {g2h_IMesh_0_17, nullptr, "IMesh::ValidateData"},
     {g2h_IMesh_0_18, nullptr, "IMesh::LockMesh"},
     {g2h_IMesh_0_19, nullptr, "IMesh::ModifyBegin"},
     {g2h_IMesh_0_20, nullptr, "IMesh::ModifyEnd"},
@@ -4560,8 +4637,8 @@ static const xb::GuestSlot kSlots_IMesh_1[] = {
     {g2h_IMesh_4_8, nullptr, "IMesh::Unlock"},
     {g2h_IMesh_4_9, nullptr, "IMesh::ModifyBegin"},
     {g2h_IMesh_4_10, nullptr, "IMesh::ModifyEnd"},
-    {xb::g2h_unsupported, &u_IMesh_4_11, "IMesh::Spew"},
-    {xb::g2h_unsupported, &u_IMesh_4_12, "IMesh::ValidateData"},
+    {g2h_IMesh_4_11, nullptr, "IMesh::Spew"},
+    {g2h_IMesh_4_12, nullptr, "IMesh::ValidateData"},
 };
 static const xb::GuestVTable kVT_IMesh[] = {{0, 27, kSlots_IMesh_0}, {4, 13, kSlots_IMesh_1}};
 static const xb::BaseInfo kBases_IMesh[] = {

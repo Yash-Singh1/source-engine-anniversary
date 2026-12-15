@@ -797,8 +797,14 @@ static uint32_t g2h_IVTFTexture_0_5(x86b_thread *t, void *) {
     XB_CATCH(t, "IVTFTexture::SetResourceData")
     return 12;
 }
-static std::atomic<uint32_t> n_u_IVTFTexture_0_6{0};
-static const xb::UnsupportedInfo u_IVTFTexture_0_6 = {"IVTFTexture", "GetResourceData", "param 1 pDataSize (size_t *): pointer to size_t with different width", 6, 8, xb::RET_U32, false, &n_u_IVTFTexture_0_6};
+static uint32_t g2h_IVTFTexture_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVTFTexture>(t, 0, "IVTFTexture::GetResourceData", false);
+    if (!self) return xb::bad_this(t, "IVTFTexture::GetResourceData", 8, xb::RET_U32);
+    XB_TRY
+        xbsdk::vtf_get_resource_data(t, static_cast<::IVTFTexture *>(self));
+    XB_CATCH(t, "IVTFTexture::GetResourceData")
+    return 8;
+}
 static uint32_t g2h_IVTFTexture_0_7(x86b_thread *t, void *) {
     auto *self = xb::self<::IVTFTexture>(t, 0, "IVTFTexture::HasResourceEntry", false);
     if (!self) return xb::bad_this(t, "IVTFTexture::HasResourceEntry", 4, xb::RET_U32);
@@ -818,10 +824,28 @@ static uint32_t g2h_IVTFTexture_0_8(x86b_thread *t, void *) {
     XB_CATCH(t, "IVTFTexture::GetResourceTypes")
     return 8;
 }
-static std::atomic<uint32_t> n_u_IVTFTexture_0_9{0};
-static const xb::UnsupportedInfo u_IVTFTexture_0_9 = {"IVTFTexture", "Unserialize", "param 0 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>", 9, 12, xb::RET_U32, false, &n_u_IVTFTexture_0_9};
-static std::atomic<uint32_t> n_u_IVTFTexture_0_10{0};
-static const xb::UnsupportedInfo u_IVTFTexture_0_10 = {"IVTFTexture", "Serialize", "param 0 buf (CUtlBuffer &): CUtlBuffer with different layout: template CUtlMemory<unsigned char>", 10, 4, xb::RET_U32, false, &n_u_IVTFTexture_0_10};
+static uint32_t g2h_IVTFTexture_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVTFTexture>(t, 0, "IVTFTexture::Unserialize", false);
+    if (!self) return xb::bad_this(t, "IVTFTexture::Unserialize", 12, xb::RET_U32);
+    xbsdk::UtlBufferParam p0(xb::arg(t, 0));
+    auto p1 = ((xb::arg(t, 1)) & 0xff) != 0;
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IVTFTexture *>(self)->Unserialize(*p0.get(), (bool)p1, (int)p2)) ? 1u : 0u);
+        p0.copy_back();
+    XB_CATCH(t, "IVTFTexture::Unserialize")
+    return 12;
+}
+static uint32_t g2h_IVTFTexture_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVTFTexture>(t, 0, "IVTFTexture::Serialize", false);
+    if (!self) return xb::bad_this(t, "IVTFTexture::Serialize", 4, xb::RET_U32);
+    xbsdk::UtlBufferParam p0(xb::arg(t, 0));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IVTFTexture *>(self)->Serialize(*p0.get())) ? 1u : 0u);
+        p0.copy_back();
+    XB_CATCH(t, "IVTFTexture::Serialize")
+    return 4;
+}
 static uint32_t g2h_IVTFTexture_0_11(x86b_thread *t, void *) {
     auto *self = xb::self<::IVTFTexture>(t, 0, "IVTFTexture::LowResFileInfo", false);
     if (!self) return xb::bad_this(t, "IVTFTexture::LowResFileInfo", 8, xb::RET_NONE);
@@ -1218,11 +1242,11 @@ static const xb::GuestSlot kSlots_IVTFTexture_0[] = {
     {g2h_IVTFTexture_0_3, nullptr, "IVTFTexture::SetReflectivity"},
     {g2h_IVTFTexture_0_4, nullptr, "IVTFTexture::InitLowResImage"},
     {g2h_IVTFTexture_0_5, nullptr, "IVTFTexture::SetResourceData"},
-    {xb::g2h_unsupported, &u_IVTFTexture_0_6, "IVTFTexture::GetResourceData"},
+    {g2h_IVTFTexture_0_6, nullptr, "IVTFTexture::GetResourceData"},
     {g2h_IVTFTexture_0_7, nullptr, "IVTFTexture::HasResourceEntry"},
     {g2h_IVTFTexture_0_8, nullptr, "IVTFTexture::GetResourceTypes"},
-    {xb::g2h_unsupported, &u_IVTFTexture_0_9, "IVTFTexture::Unserialize"},
-    {xb::g2h_unsupported, &u_IVTFTexture_0_10, "IVTFTexture::Serialize"},
+    {g2h_IVTFTexture_0_9, nullptr, "IVTFTexture::Unserialize"},
+    {g2h_IVTFTexture_0_10, nullptr, "IVTFTexture::Serialize"},
     {g2h_IVTFTexture_0_11, nullptr, "IVTFTexture::LowResFileInfo"},
     {g2h_IVTFTexture_0_12, nullptr, "IVTFTexture::ImageFileInfo"},
     {g2h_IVTFTexture_0_13, nullptr, "IVTFTexture::FileSize"},
@@ -1315,9 +1339,9 @@ static uint32_t g2h_IVTex_0_4(x86b_thread *t, void *) {
     return 0;
 }
 static std::atomic<uint32_t> n_u_IVTex_0_5{0};
-static const xb::UnsupportedInfo u_IVTex_0_5 = {"IVTex", "VTex", "param 3 argv (char **): pointer to pointer char ** needs an annotation", 5, 16, xb::RET_U32, false, &n_u_IVTex_0_5};
+static const xb::UnsupportedInfo u_IVTex_0_5 = {"IVTex", "VTex", "vtex tool interface; SDK game code never calls it", 5, 16, xb::RET_U32, false, &n_u_IVTex_0_5};
 static std::atomic<uint32_t> n_u_IVTex_0_6{0};
-static const xb::UnsupportedInfo u_IVTex_0_6 = {"IVTex", "VTex", "param 1 argv (char **): pointer to pointer char ** needs an annotation", 6, 8, xb::RET_U32, false, &n_u_IVTex_0_6};
+static const xb::UnsupportedInfo u_IVTex_0_6 = {"IVTex", "VTex", "vtex tool interface; SDK game code never calls it", 6, 8, xb::RET_U32, false, &n_u_IVTex_0_6};
 static const xb::GuestSlot kSlots_IVTex_0[] = {
     {g2h_IVTex_0_0, nullptr, "IVTex::Connect"},
     {g2h_IVTex_0_1, nullptr, "IVTex::Disconnect"},
@@ -1399,10 +1423,22 @@ static uint32_t g2h_IVertexBuffer_0_8(x86b_thread *t, void *) {
     XB_CATCH(t, "IVertexBuffer::Unlock")
     return 8;
 }
-static std::atomic<uint32_t> n_u_IVertexBuffer_0_9{0};
-static const xb::UnsupportedInfo u_IVertexBuffer_0_9 = {"IVertexBuffer", "Spew", "param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage", 9, 8, xb::RET_NONE, false, &n_u_IVertexBuffer_0_9};
-static std::atomic<uint32_t> n_u_IVertexBuffer_0_10{0};
-static const xb::UnsupportedInfo u_IVertexBuffer_0_10 = {"IVertexBuffer", "ValidateData", "param 1 desc (const VertexDesc_t &): mesh lock buffers need window storage", 10, 8, xb::RET_NONE, false, &n_u_IVertexBuffer_0_10};
+static uint32_t g2h_IVertexBuffer_0_9(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVertexBuffer>(t, 0, "IVertexBuffer::Spew", false);
+    if (!self) return xb::bad_this(t, "IVertexBuffer::Spew", 8, xb::RET_NONE);
+    XB_TRY
+        xbsdk::vertexbuffer_spew(t, static_cast<::IVertexBuffer *>(self));
+    XB_CATCH(t, "IVertexBuffer::Spew")
+    return 8;
+}
+static uint32_t g2h_IVertexBuffer_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVertexBuffer>(t, 0, "IVertexBuffer::ValidateData", false);
+    if (!self) return xb::bad_this(t, "IVertexBuffer::ValidateData", 8, xb::RET_NONE);
+    XB_TRY
+        xbsdk::vertexbuffer_validate_data(t, static_cast<::IVertexBuffer *>(self));
+    XB_CATCH(t, "IVertexBuffer::ValidateData")
+    return 8;
+}
 static const xb::GuestSlot kSlots_IVertexBuffer_0[] = {
     {xb::g2h_unsupported, &u_IVertexBuffer_0_0, "IVertexBuffer::~"},
     {g2h_IVertexBuffer_0_1, nullptr, "IVertexBuffer::VertexCount"},
@@ -1413,8 +1449,8 @@ static const xb::GuestSlot kSlots_IVertexBuffer_0[] = {
     {g2h_IVertexBuffer_0_6, nullptr, "IVertexBuffer::GetRoomRemaining"},
     {g2h_IVertexBuffer_0_7, nullptr, "IVertexBuffer::Lock"},
     {g2h_IVertexBuffer_0_8, nullptr, "IVertexBuffer::Unlock"},
-    {xb::g2h_unsupported, &u_IVertexBuffer_0_9, "IVertexBuffer::Spew"},
-    {xb::g2h_unsupported, &u_IVertexBuffer_0_10, "IVertexBuffer::ValidateData"},
+    {g2h_IVertexBuffer_0_9, nullptr, "IVertexBuffer::Spew"},
+    {g2h_IVertexBuffer_0_10, nullptr, "IVertexBuffer::ValidateData"},
 };
 static const xb::GuestVTable kVT_IVertexBuffer[] = {{0, 11, kSlots_IVertexBuffer_0}};
 static xb::IfaceState kState_IVertexBuffer;
@@ -1766,8 +1802,25 @@ const xb::IfaceInfo IF_IVideoMaterial = {"IVideoMaterial", 4, 1, kVT_IVideoMater
 // ==== IVideoRecorder (g2h) ========================================
 static std::atomic<uint32_t> n_u_IVideoRecorder_0_0{0};
 static const xb::UnsupportedInfo u_IVideoRecorder_0_0 = {"IVideoRecorder", "~", "guest deleting a native object; ignored", 0, 4, xb::RET_U32, false, &n_u_IVideoRecorder_0_0};
-static std::atomic<uint32_t> n_u_IVideoRecorder_0_1{0};
-static const xb::UnsupportedInfo u_IVideoRecorder_0_1 = {"IVideoRecorder", "EstimateMovieFileSize", "param 0 pEstSize (size_t *): pointer to size_t with different width", 1, 40, xb::RET_U32, false, &n_u_IVideoRecorder_0_1};
+static uint32_t g2h_IVideoRecorder_0_1(x86b_thread *t, void *) {
+    auto *self = xb::self<::IVideoRecorder>(t, 0, "IVideoRecorder::EstimateMovieFileSize", false);
+    if (!self) return xb::bad_this(t, "IVideoRecorder::EstimateMovieFileSize", 40, xb::RET_U32);
+    uint32_t *p0_g = xb::gptr<uint32_t>(xb::arg(t, 0));
+    size_t p0 = xb::intlike_from<size_t>(p0_g ? *p0_g : 0);
+    auto p1 = (int32_t)(xb::arg(t, 1));
+    auto p2 = (int32_t)(xb::arg(t, 2));
+    auto p3 = xb::load<VideoFrameRate_t>(xb::arg_addr(t, 3));
+    float p4; { uint32_t w = xb::arg(t, 5); memcpy(&p4, &w, 4); }
+    auto p5 = (int32_t)(xb::arg(t, 6));
+    auto p6 = (int32_t)(xb::arg(t, 7));
+    auto p7 = (int32_t)(xb::arg(t, 8));
+    auto p8 = (int32_t)(xb::arg(t, 9));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::IVideoRecorder *>(self)->EstimateMovieFileSize((p0_g ? &p0 : nullptr), (int)p1, (int)p2, p3, (float)p4, (VideoEncodeCodec_t)p5, (int)p6, (AudioEncodeSourceFormat_t)p7, (int)p8)) ? 1u : 0u);
+        if (p0_g) *p0_g = (uint32_t)(p0);
+    XB_CATCH(t, "IVideoRecorder::EstimateMovieFileSize")
+    return 40;
+}
 static uint32_t g2h_IVideoRecorder_0_2(x86b_thread *t, void *) {
     auto *self = xb::self<::IVideoRecorder>(t, 0, "IVideoRecorder::CreateNewMovieFile", false);
     if (!self) return xb::bad_this(t, "IVideoRecorder::CreateNewMovieFile", 8, xb::RET_U32);
@@ -1903,7 +1956,7 @@ static uint32_t g2h_IVideoRecorder_0_15(x86b_thread *t, void *) {
 }
 static const xb::GuestSlot kSlots_IVideoRecorder_0[] = {
     {xb::g2h_unsupported, &u_IVideoRecorder_0_0, "IVideoRecorder::~"},
-    {xb::g2h_unsupported, &u_IVideoRecorder_0_1, "IVideoRecorder::EstimateMovieFileSize"},
+    {g2h_IVideoRecorder_0_1, nullptr, "IVideoRecorder::EstimateMovieFileSize"},
     {g2h_IVideoRecorder_0_2, nullptr, "IVideoRecorder::CreateNewMovieFile"},
     {g2h_IVideoRecorder_0_3, nullptr, "IVideoRecorder::SetMovieVideoParameters"},
     {g2h_IVideoRecorder_0_4, nullptr, "IVideoRecorder::SetMovieSourceImageParameters"},

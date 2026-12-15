@@ -70,7 +70,7 @@ def policy(conv):
         gen.PodValueConv: 'podvalue', gen.PodPtrConv: 'podptr', gen.PtrPtrConv: 'ptrarray',
         gen.FieldCopyConv: 'field-copy', gen.FnPtrConv: 'fnptr', gen.KeyValuesConv: 'kv',
         gen.TypedVoidConv: 'typed', gen.IfaceByNameConv: 'iface-by-name',
-        gen.KeptStringConv: 'kept-string', gen.VectorAppendConv: 'vector-append',
+        gen.KeptStringConv: 'kept-string', gen.HolderConv: 'holder', gen.UtlVectorConv: 'utlvector',
     }.get(type(conv), type(conv).__name__.removesuffix('Conv').lower())
     if getattr(conv, 'out', False) or getattr(conv, 'out_only', False):
         p += ':out'
@@ -85,6 +85,10 @@ def count_text(count):
         return value
     if index == 'self':
         return f'self.{value}'
+    if index == 'nul':
+        return 'up to a null element'
+    if index == 'deref':
+        return f'*#{value} after the call'
     return f'#{index} {value}'
 
 
@@ -334,8 +338,10 @@ class Audit:
             extent = 'direct (unknown bytes)'
         if getattr(conv, 'count_sub', 0):
             extent += f' - {conv.count_sub}'
-        if p == 'vector-append':
-            extent = 'native append count'
+        if p == 'holder':
+            extent = f'native stand-in {conv.name}'
+        if p == 'utlvector':
+            extent = 'native vector contents'
         record_g, record_h = records(gt) if gt else [], records(ht) if ht else []
         row = {**parent, 'role': role, 'parameter': name, 'value_flow': flow,
                'guest_type': gt.get('spelling', ''), 'host_type': ht.get('spelling', ''),

@@ -96,11 +96,11 @@ constexpr uint32_t IConVarOffset = offsetof(Var32, vtableIConVar);
 //                   12 InternalSetIntValue; IConVar at +24: 0 SetValue(int),
 //                   1 SetValue(float), 2 SetValue(const char *)
 //   ConVar_ServerBounded: 16 GetFloat, 17 GetInt, 18 GetBool
-//   ConCommand:     12 Dispatch(const CCommand &)
+//   ConCommand:     10 AutoCompleteSuggest, 11 CanAutoComplete, 12 Dispatch(const CCommand &)
 constexpr uint32_t SlotIsCommand = 1, SlotGetDLLIdentifier = 7;
 constexpr uint32_t SlotInternalSetValue = 10, SlotInternalSetFloat = 11, SlotInternalSetInt = 12;
 constexpr uint32_t SlotSetInt = 0, SlotSetFloat = 1, SlotSetString = 2;
-constexpr uint32_t SlotDispatch = 12;
+constexpr uint32_t SlotAutoCompleteSuggest = 10, SlotCanAutoComplete = 11, SlotDispatch = 12;
 
 const char *gstr(uint32_t g) { return g ? static_cast<const char *>(x86b_host(g)) : ""; }
 
@@ -181,8 +181,32 @@ public:
           m_guest(guest), m_id(id) {}
     bool IsCommand() const override { return true; }
     CVarDLLIdentifier_t GetDLLIdentifier() const override { return m_id; }
-    bool CanAutoComplete() override { return false; }
-    int AutoCompleteSuggest(const char *, CUtlVector<CUtlString> &) override { return 0; }
+    bool CanAutoComplete() override {
+        xb::Call c(m_guest, SlotCanAutoComplete, "ConCommand::CanAutoComplete");
+        return (c.run(X86B_RET_U32).u32 & 0xff) != 0;
+    }
+    // The mod fills a CUtlVector<CUtlString> of its own; its strings and storage go back to the
+    // mod heap once copied.
+    int AutoCompleteSuggest(const char *partial, CUtlVector<CUtlString> &commands) override {
+        xb::Scratch scratch;
+        const x86b_gptr listG = xb::Scratch::alloc(sizeof(CUtlVector_i386<CUtlString_i386>), 4);
+        auto *list = xb::gptr<CUtlVector_i386<CUtlString_i386>>(listG);
+        memset(static_cast<void *>(list), 0, sizeof(*list));
+        int r;
+        {
+            xb::Call c(m_guest, SlotAutoCompleteSuggest, "ConCommand::AutoCompleteSuggest");
+            c.ptr(c.str(partial));
+            c.ptr(listG);
+            r = int(c.run(X86B_RET_U32).u32);
+        }
+        for (int i = 0; i < list->Count(); ++i) {
+            commands.AddToTail(CUtlString((*list)[i].Get()));
+            (*list)[i].Purge();
+        }
+        if (!list->m_Memory.IsExternallyAllocated() && list->m_Memory.m_pMemory.Guest())
+            GuestHeap_Free(list->m_Memory.m_pMemory.Guest());
+        return r;
+    }
     void Dispatch(const CCommand &command) override {
         xb::Scratch scratch;
         xb::Call c(m_guest, SlotDispatch, "ConCommand::Dispatch");

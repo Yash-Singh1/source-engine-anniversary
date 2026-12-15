@@ -4,8 +4,10 @@
 // guest's changes back after the call. Objects already in the window pass through.
 #pragma once
 #include "xb.h"
+#include "utl_i386.h"
 #include "mathlib/vector.h"
 #include "tier1/utlvector.h"
+#include "filesystem.h"
 
 namespace vgui { class IPanel; class ISurface; }
 class CCommand;
@@ -40,11 +42,160 @@ class IDataCacheSection;
 class INetworkStringTable;
 class CEngineSprite;
 struct SpatializationInfo_t;
+class CTraceListData;
+class CUtlBuffer;
+struct DrawModelResults_t;
+struct GetTriangles_Output_t;
+struct CSoundParametersInternal;
+class ICvar;
+class ConCommand;
+class IEngineSound;
+class IVTFTexture;
+class IQueuedLoader;
+class IPlayerInfo;
+class IBotController;
+class CBotCmd;
+class IAsyncFileFetch;
+struct FileAsyncRequest_t;
+class IThreadPool;
 struct datamap_t;
 struct typedescription_t;
 class CSaveRestoreData;
 
 namespace xbsdk {
+// CUtlVector<T> & / * parameters (generator: UtlVectorConv): a native vector holding the guest
+// vector's elements for the call; its contents then replace the guest's, which grows through
+// the mod's heap. UtlVectorValues: elements of identical layout. UtlVectorIfaces: pointers to
+// a bridged interface.
+template <class T> class UtlVectorValues {
+public:
+    explicit UtlVectorValues(x86b_gptr guest) : guest_(guest) {
+        if (!guest_) return;
+        auto *v = xb::gptr<CUtlVector_i386<T>>(guest_);
+        host_.EnsureCapacity(v->Count());
+        for (int i = 0; i < v->Count(); ++i) host_.AddToTail((*v)[i]);
+    }
+    CUtlVector<T> *get() { return guest_ ? &host_ : nullptr; }
+    void copy_back() {
+        if (!guest_) return;
+        auto *v = xb::gptr<CUtlVector_i386<T>>(guest_);
+        v->RemoveAll();
+        for (int i = 0; i < host_.Count(); ++i)
+            if (v->AddToTail(host_[i]) < 0) break;
+    }
+
+private:
+    x86b_gptr guest_;
+    CUtlVector<T> host_;
+};
+
+template <class I> class UtlVectorIfaces {
+public:
+    UtlVectorIfaces(x86b_gptr guest, const xb::IfaceInfo &info) : guest_(guest), info_(info) {
+        if (!guest_) return;
+        auto *v = xb::gptr<CUtlVector_i386<uint32_t>>(guest_);
+        host_.EnsureCapacity(v->Count());
+        for (int i = 0; i < v->Count(); ++i) host_.AddToTail(xb::to_host<I>((*v)[i], info_));
+    }
+    CUtlVector<I *> *get() { return guest_ ? &host_ : nullptr; }
+    void copy_back() {
+        if (!guest_) return;
+        auto *v = xb::gptr<CUtlVector_i386<uint32_t>>(guest_);
+        v->RemoveAll();
+        for (int i = 0; i < host_.Count(); ++i)
+            if (v->AddToTail(xb::to_guest(host_[i], info_)) < 0) break;
+    }
+
+private:
+    x86b_gptr guest_;
+    const xb::IfaceInfo &info_;
+    CUtlVector<I *> host_;
+};
+
+// Holders (annotation `holder name=`): a native stand-in for a guest object the engine reads or
+// fills, built from the guest object before the call and written back into it after.
+//
+// CTraceListData & (IEngineTrace's leaf and entity lists): the guest's leaves and entities, its
+// list capacities, and the engine's additions.
+class TraceListParam {
+public:
+    explicit TraceListParam(x86b_gptr guest);
+    ~TraceListParam();
+    TraceListParam(const TraceListParam &) = delete;
+    TraceListParam &operator=(const TraceListParam &) = delete;
+    CTraceListData *get() { return host_; }
+    void copy_back();
+
+private:
+    x86b_gptr guest_;
+    CTraceListData *host_ = nullptr;
+};
+
+// CUtlBuffer & / *: the guest buffer's bytes and get/put positions; afterwards the guest takes
+// what the engine wrote (grown through the mod's heap) and where it stopped reading.
+class UtlBufferParam {
+public:
+    explicit UtlBufferParam(x86b_gptr guest);
+    ~UtlBufferParam();
+    UtlBufferParam(const UtlBufferParam &) = delete;
+    UtlBufferParam &operator=(const UtlBufferParam &) = delete;
+    CUtlBuffer *get() { return host_; }
+    void copy_back();
+
+private:
+    x86b_gptr guest_;
+    CUtlBuffer *host_ = nullptr;
+    int end_ = 0; // bytes copied in
+};
+
+// DrawModelResults_t * (studiorender's statistics and the materials it drew with).
+class DrawModelResultsParam {
+public:
+    explicit DrawModelResultsParam(x86b_gptr guest);
+    ~DrawModelResultsParam();
+    DrawModelResultsParam(const DrawModelResultsParam &) = delete;
+    DrawModelResultsParam &operator=(const DrawModelResultsParam &) = delete;
+    DrawModelResults_t *get() { return host_; }
+    void copy_back();
+
+private:
+    x86b_gptr guest_;
+    DrawModelResults_t *host_ = nullptr;
+};
+
+// GetTriangles_Output_t & (IStudioRender::GetTriangles): the engine's batches become the guest's,
+// their vertex and index vectors in the mod's heap.
+class GetTrianglesParam {
+public:
+    explicit GetTrianglesParam(x86b_gptr guest);
+    ~GetTrianglesParam();
+    GetTrianglesParam(const GetTrianglesParam &) = delete;
+    GetTrianglesParam &operator=(const GetTrianglesParam &) = delete;
+    GetTriangles_Output_t *get() { return host_; }
+    void copy_back();
+
+private:
+    x86b_gptr guest_;
+    GetTriangles_Output_t *host_ = nullptr;
+};
+
+// CSoundParametersInternal & (the sound emitter's script entries): sound names, converted names
+// and the packed parameters; the guest's name lists are freed and replaced through the mod's
+// heap when the engine changed them.
+class SoundParamsParam {
+public:
+    explicit SoundParamsParam(x86b_gptr guest);
+    ~SoundParamsParam();
+    SoundParamsParam(const SoundParamsParam &) = delete;
+    SoundParamsParam &operator=(const SoundParamsParam &) = delete;
+    CSoundParametersInternal *get() { return host_; }
+    void copy_back();
+
+private:
+    x86b_gptr guest_;
+    CSoundParametersInternal *host_ = nullptr;
+};
+
 // The sound system only appends to this vector. The mod owns its existing elements
 // and its backing storage, including any growth when the origins are copied back.
 class VectorAppend {
@@ -233,6 +384,13 @@ void indexbuffer_lock(x86b_thread *t, IIndexBuffer *ib);
 void indexbuffer_unlock(x86b_thread *t, IIndexBuffer *ib);
 void indexbuffer_modify_begin(x86b_thread *t, IIndexBuffer *ib);
 void indexbuffer_modify_end(x86b_thread *t, IIndexBuffer *ib);
+// Spew and ValidateData on a locked descriptor read the mirrors.
+void mesh_spew(x86b_thread *t, IMesh *mesh);
+void mesh_validate_data(x86b_thread *t, IMesh *mesh);
+void vertexbuffer_spew(x86b_thread *t, IVertexBuffer *vb);
+void vertexbuffer_validate_data(x86b_thread *t, IVertexBuffer *vb);
+void indexbuffer_spew(x86b_thread *t, IIndexBuffer *ib);
+void indexbuffer_validate_data(x86b_thread *t, IIndexBuffer *ib);
 
 // void * parameters whose record the call they are made in names (TypedVoidConv): vphysics'
 // key parser calls (annotation `method record type=`) and static prop physics.
@@ -255,5 +413,40 @@ struct TypedRecord {
 };
 x86b_gptr typed_to_guest(xb::Call &c, void *host, const TypedRecord *table, bool out_only);
 void physics_vcollide_load(x86b_thread *t, IPhysicsCollision *collision);
+// ICvar::FactoryInternalIterator: a guest iterator object over the engine's command list, freed
+// by the mod's delete (its virtual destructor).
+void cvar_factory_internal_iterator(x86b_thread *t, ICvar *cvar);
+// ConCommand::AutoCompleteSuggest on an engine command: the suggestions as the mod's CUtlStrings.
+void concommand_autocomplete_suggest(x86b_thread *t, ConCommand *command);
+// IEngineSound::GetActiveSounds: SndInfo_t in i386 layout; origins and directions are window
+// copies valid until the thread's next call.
+void sound_get_active_sounds(x86b_thread *t, IEngineSound *sound);
+// IFileSystem::OpenEx: the resolved name (strdup'd by the filesystem) in the mod's heap.
+void fs_open_ex(x86b_thread *t, IFileSystem *fs);
+// IFileSystem::AsyncWriteFile: a native copy of the guest buffer the write job frees; with
+// bFreeMemory the guest's buffer goes back to the mod heap now.
+void fs_async_write_file(x86b_thread *t, IFileSystem *fs);
+// IFileSystem::RegisterMemoryFile / UnregisterMemoryFile: a native CMemoryFileBacking per guest
+// one, reading the guest's name and data in place and holding one of its references.
+void fs_register_memory_file(x86b_thread *t, IFileSystem *fs);
+void fs_unregister_memory_file(x86b_thread *t, IFileSystem *fs);
+// IFileSystem::GetFilesystemStatistics: the counters (five 32-bit words) in the return ring.
+void fs_get_statistics(x86b_thread *t, IFileSystem *fs);
+// IMDLCache::GetAutoplayList: a window copy of the model's list, as IVModelInfo's.
+void mdlcache_get_autoplay_list(x86b_thread *t, IMDLCache *cache);
+// IVTFTexture::GetResourceData: a window copy per texture and resource type, refreshed per call.
+void vtf_get_resource_data(x86b_thread *t, IVTFTexture *texture);
+// IQueuedLoader::QueueDynamicLoadFunctor: a native CFunctor running the mod's functor.
+void queuedloader_queue_dynamic_load_functor(x86b_thread *t, IQueuedLoader *loader);
+// IPlayerInfo::GetLastUserCommand / IBotController::RunPlayerMove (h2g): CBotCmd in i386 layout.
+CBotCmd playerinfo_get_last_user_command(const xb::HostProxy *p, uint32_t off, uint32_t slot, const char *method);
+void botcontroller_run_player_move(const xb::HostProxy *p, uint32_t off, uint32_t slot, const char *method,
+                                   CBotCmd *cmd);
+// IAsyncFileFetch::Start (h2g): the request in i386 layout in the window until the mod's fetcher
+// calls its callback; the read lands in a window buffer copied to the native one then.
+FSAsyncStatus_t asyncfetch_start(const xb::HostProxy *p, uint32_t off, uint32_t slot, const char *method,
+                                 const FileAsyncRequest_t &request, void **handle, IThreadPool *pool);
+// IAsyncFileFetch::Abort (h2g): an aborted request gets no callback; its window copy goes now.
+FSAsyncStatus_t asyncfetch_abort(const xb::HostProxy *p, uint32_t off, uint32_t slot, const char *method, void *handle);
 void physics_vcollide_unload(x86b_thread *t, IPhysicsCollision *collision);
 } // namespace xbsdk

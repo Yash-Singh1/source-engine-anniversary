@@ -1045,8 +1045,18 @@ static uint32_t g2h_ISoundEmitterSystemBase_0_22(x86b_thread *t, void *) {
     XB_CATCH(t, "ISoundEmitterSystemBase::InternalGetParametersForSound")
     return 4;
 }
-static std::atomic<uint32_t> n_u_ISoundEmitterSystemBase_0_23{0};
-static const xb::UnsupportedInfo u_ISoundEmitterSystemBase_0_23 = {"ISoundEmitterSystemBase", "AddSound", "param 2 params (const CSoundParametersInternal &): CSoundParametersInternal with different layout: template sound_interval_t<float16_with_assign>", 23, 12, xb::RET_U32, false, &n_u_ISoundEmitterSystemBase_0_23};
+static uint32_t g2h_ISoundEmitterSystemBase_0_23(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISoundEmitterSystemBase>(t, 0, "ISoundEmitterSystemBase::AddSound", false);
+    if (!self) return xb::bad_this(t, "ISoundEmitterSystemBase::AddSound", 12, xb::RET_U32);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    xbsdk::SoundParamsParam p2(xb::arg(t, 2));
+    XB_TRY
+        xb::ret_u32(t, (static_cast<::ISoundEmitterSystemBase *>(self)->AddSound((const char *)p0, (const char *)p1, *p2.get())) ? 1u : 0u);
+        p2.copy_back();
+    XB_CATCH(t, "ISoundEmitterSystemBase::AddSound")
+    return 12;
+}
 static uint32_t g2h_ISoundEmitterSystemBase_0_24(x86b_thread *t, void *) {
     auto *self = xb::self<::ISoundEmitterSystemBase>(t, 0, "ISoundEmitterSystemBase::RemoveSound", false);
     if (!self) return xb::bad_this(t, "ISoundEmitterSystemBase::RemoveSound", 4, xb::RET_NONE);
@@ -1076,8 +1086,17 @@ static uint32_t g2h_ISoundEmitterSystemBase_0_26(x86b_thread *t, void *) {
     XB_CATCH(t, "ISoundEmitterSystemBase::RenameSound")
     return 8;
 }
-static std::atomic<uint32_t> n_u_ISoundEmitterSystemBase_0_27{0};
-static const xb::UnsupportedInfo u_ISoundEmitterSystemBase_0_27 = {"ISoundEmitterSystemBase", "UpdateSoundParameters", "param 1 params (const CSoundParametersInternal &): CSoundParametersInternal with different layout: template sound_interval_t<float16_with_assign>", 27, 8, xb::RET_NONE, false, &n_u_ISoundEmitterSystemBase_0_27};
+static uint32_t g2h_ISoundEmitterSystemBase_0_27(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISoundEmitterSystemBase>(t, 0, "ISoundEmitterSystemBase::UpdateSoundParameters", false);
+    if (!self) return xb::bad_this(t, "ISoundEmitterSystemBase::UpdateSoundParameters", 8, xb::RET_NONE);
+    const char *p0 = xb::gptr<const char>(xb::arg(t, 0));
+    xbsdk::SoundParamsParam p1(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::ISoundEmitterSystemBase *>(self)->UpdateSoundParameters((const char *)p0, *p1.get());
+        p1.copy_back();
+    XB_CATCH(t, "ISoundEmitterSystemBase::UpdateSoundParameters")
+    return 8;
+}
 static uint32_t g2h_ISoundEmitterSystemBase_0_28(x86b_thread *t, void *) {
     auto *self = xb::self<::ISoundEmitterSystemBase>(t, 0, "ISoundEmitterSystemBase::GetNumSoundScripts", false);
     if (!self) return xb::bad_this(t, "ISoundEmitterSystemBase::GetNumSoundScripts", 0, xb::RET_U32);
@@ -1122,8 +1141,17 @@ static uint32_t g2h_ISoundEmitterSystemBase_0_32(x86b_thread *t, void *) {
     XB_CATCH(t, "ISoundEmitterSystemBase::SaveChangesToSoundScript")
     return 4;
 }
-static std::atomic<uint32_t> n_u_ISoundEmitterSystemBase_0_33{0};
-static const xb::UnsupportedInfo u_ISoundEmitterSystemBase_0_33 = {"ISoundEmitterSystemBase", "ExpandSoundNameMacros", "param 0 params (CSoundParametersInternal &): CSoundParametersInternal with different layout: template sound_interval_t<float16_with_assign>", 33, 8, xb::RET_NONE, false, &n_u_ISoundEmitterSystemBase_0_33};
+static uint32_t g2h_ISoundEmitterSystemBase_0_33(x86b_thread *t, void *) {
+    auto *self = xb::self<::ISoundEmitterSystemBase>(t, 0, "ISoundEmitterSystemBase::ExpandSoundNameMacros", false);
+    if (!self) return xb::bad_this(t, "ISoundEmitterSystemBase::ExpandSoundNameMacros", 8, xb::RET_NONE);
+    xbsdk::SoundParamsParam p0(xb::arg(t, 0));
+    const char *p1 = xb::gptr<const char>(xb::arg(t, 1));
+    XB_TRY
+        static_cast<::ISoundEmitterSystemBase *>(self)->ExpandSoundNameMacros(*p0.get(), (const char *)p1);
+        p0.copy_back();
+    XB_CATCH(t, "ISoundEmitterSystemBase::ExpandSoundNameMacros")
+    return 8;
+}
 static uint32_t g2h_ISoundEmitterSystemBase_0_34(x86b_thread *t, void *) {
     auto *self = xb::self<::ISoundEmitterSystemBase>(t, 0, "ISoundEmitterSystemBase::GetActorGender", false);
     if (!self) return xb::bad_this(t, "ISoundEmitterSystemBase::GetActorGender", 4, xb::RET_U32);
@@ -1248,17 +1276,17 @@ static const xb::GuestSlot kSlots_ISoundEmitterSystemBase_0[] = {
     {g2h_ISoundEmitterSystemBase_0_20, nullptr, "ISoundEmitterSystemBase::Next"},
     {g2h_ISoundEmitterSystemBase_0_21, nullptr, "ISoundEmitterSystemBase::InvalidIndex"},
     {g2h_ISoundEmitterSystemBase_0_22, nullptr, "ISoundEmitterSystemBase::InternalGetParametersForSound"},
-    {xb::g2h_unsupported, &u_ISoundEmitterSystemBase_0_23, "ISoundEmitterSystemBase::AddSound"},
+    {g2h_ISoundEmitterSystemBase_0_23, nullptr, "ISoundEmitterSystemBase::AddSound"},
     {g2h_ISoundEmitterSystemBase_0_24, nullptr, "ISoundEmitterSystemBase::RemoveSound"},
     {g2h_ISoundEmitterSystemBase_0_25, nullptr, "ISoundEmitterSystemBase::MoveSound"},
     {g2h_ISoundEmitterSystemBase_0_26, nullptr, "ISoundEmitterSystemBase::RenameSound"},
-    {xb::g2h_unsupported, &u_ISoundEmitterSystemBase_0_27, "ISoundEmitterSystemBase::UpdateSoundParameters"},
+    {g2h_ISoundEmitterSystemBase_0_27, nullptr, "ISoundEmitterSystemBase::UpdateSoundParameters"},
     {g2h_ISoundEmitterSystemBase_0_28, nullptr, "ISoundEmitterSystemBase::GetNumSoundScripts"},
     {g2h_ISoundEmitterSystemBase_0_29, nullptr, "ISoundEmitterSystemBase::GetSoundScriptName"},
     {g2h_ISoundEmitterSystemBase_0_30, nullptr, "ISoundEmitterSystemBase::IsSoundScriptDirty"},
     {g2h_ISoundEmitterSystemBase_0_31, nullptr, "ISoundEmitterSystemBase::FindSoundScript"},
     {g2h_ISoundEmitterSystemBase_0_32, nullptr, "ISoundEmitterSystemBase::SaveChangesToSoundScript"},
-    {xb::g2h_unsupported, &u_ISoundEmitterSystemBase_0_33, "ISoundEmitterSystemBase::ExpandSoundNameMacros"},
+    {g2h_ISoundEmitterSystemBase_0_33, nullptr, "ISoundEmitterSystemBase::ExpandSoundNameMacros"},
     {g2h_ISoundEmitterSystemBase_0_34, nullptr, "ISoundEmitterSystemBase::GetActorGender"},
     {g2h_ISoundEmitterSystemBase_0_35, nullptr, "ISoundEmitterSystemBase::GenderExpandString"},
     {g2h_ISoundEmitterSystemBase_0_36, nullptr, "ISoundEmitterSystemBase::GenderExpandString"},
@@ -2100,12 +2128,42 @@ static uint32_t g2h_IStaticPropMgrClient_0_9(x86b_thread *t, void *) {
     XB_CATCH(t, "IStaticPropMgrClient::GetStaticPropMaterialColorAndLighting")
     return 16;
 }
-static std::atomic<uint32_t> n_u_IStaticPropMgrClient_0_10{0};
-static const xb::UnsupportedInfo u_IStaticPropMgrClient_0_10 = {"IStaticPropMgrClient", "GetAllStaticProps", "param 0 pOutput (CUtlVector<ICollideable *> *): uninstantiated template CUtlVector<ICollideable *>", 10, 4, xb::RET_NONE, false, &n_u_IStaticPropMgrClient_0_10};
-static std::atomic<uint32_t> n_u_IStaticPropMgrClient_0_11{0};
-static const xb::UnsupportedInfo u_IStaticPropMgrClient_0_11 = {"IStaticPropMgrClient", "GetAllStaticPropsInAABB", "param 2 pOutput (CUtlVector<ICollideable *> *): uninstantiated template CUtlVector<ICollideable *>", 11, 12, xb::RET_NONE, false, &n_u_IStaticPropMgrClient_0_11};
-static std::atomic<uint32_t> n_u_IStaticPropMgrClient_0_12{0};
-static const xb::UnsupportedInfo u_IStaticPropMgrClient_0_12 = {"IStaticPropMgrClient", "GetAllStaticPropsInOBB", "param 4 pOutput (CUtlVector<ICollideable *> *): uninstantiated template CUtlVector<ICollideable *>", 12, 20, xb::RET_NONE, false, &n_u_IStaticPropMgrClient_0_12};
+static uint32_t g2h_IStaticPropMgrClient_0_10(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStaticPropMgrClient>(t, 0, "IStaticPropMgrClient::GetAllStaticProps", false);
+    if (!self) return xb::bad_this(t, "IStaticPropMgrClient::GetAllStaticProps", 4, xb::RET_NONE);
+    xbsdk::UtlVectorIfaces<::ICollideable> p0(xb::arg(t, 0), IF_ICollideable);
+    XB_TRY
+        static_cast<::IStaticPropMgrClient *>(self)->GetAllStaticProps(p0.get());
+        p0.copy_back();
+    XB_CATCH(t, "IStaticPropMgrClient::GetAllStaticProps")
+    return 4;
+}
+static uint32_t g2h_IStaticPropMgrClient_0_11(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStaticPropMgrClient>(t, 0, "IStaticPropMgrClient::GetAllStaticPropsInAABB", false);
+    if (!self) return xb::bad_this(t, "IStaticPropMgrClient::GetAllStaticPropsInAABB", 12, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    xbsdk::UtlVectorIfaces<::ICollideable> p2(xb::arg(t, 2), IF_ICollideable);
+    XB_TRY
+        static_cast<::IStaticPropMgrClient *>(self)->GetAllStaticPropsInAABB(*p0, *p1, p2.get());
+        p2.copy_back();
+    XB_CATCH(t, "IStaticPropMgrClient::GetAllStaticPropsInAABB")
+    return 12;
+}
+static uint32_t g2h_IStaticPropMgrClient_0_12(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStaticPropMgrClient>(t, 0, "IStaticPropMgrClient::GetAllStaticPropsInOBB", false);
+    if (!self) return xb::bad_this(t, "IStaticPropMgrClient::GetAllStaticPropsInOBB", 20, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
+    auto *p3 = xb::gptr<const Vector>(xb::arg(t, 3));
+    xbsdk::UtlVectorIfaces<::ICollideable> p4(xb::arg(t, 4), IF_ICollideable);
+    XB_TRY
+        static_cast<::IStaticPropMgrClient *>(self)->GetAllStaticPropsInOBB(*p0, *p1, *p2, *p3, p4.get());
+        p4.copy_back();
+    XB_CATCH(t, "IStaticPropMgrClient::GetAllStaticPropsInOBB")
+    return 20;
+}
 static uint32_t g2h_IStaticPropMgrClient_0_13(x86b_thread *t, void *) {
     auto *self = xb::self<::IStaticPropMgrClient>(t, 0, "IStaticPropMgrClient::DrawStaticProps", false);
     if (!self) return xb::bad_this(t, "IStaticPropMgrClient::DrawStaticProps", 16, xb::RET_NONE);
@@ -2145,9 +2203,9 @@ static const xb::GuestSlot kSlots_IStaticPropMgrClient_0[] = {
     {g2h_IStaticPropMgrClient_0_7, nullptr, "IStaticPropMgrClient::AddShadowToStaticProp"},
     {g2h_IStaticPropMgrClient_0_8, nullptr, "IStaticPropMgrClient::RemoveAllShadowsFromStaticProp"},
     {g2h_IStaticPropMgrClient_0_9, nullptr, "IStaticPropMgrClient::GetStaticPropMaterialColorAndLighting"},
-    {xb::g2h_unsupported, &u_IStaticPropMgrClient_0_10, "IStaticPropMgrClient::GetAllStaticProps"},
-    {xb::g2h_unsupported, &u_IStaticPropMgrClient_0_11, "IStaticPropMgrClient::GetAllStaticPropsInAABB"},
-    {xb::g2h_unsupported, &u_IStaticPropMgrClient_0_12, "IStaticPropMgrClient::GetAllStaticPropsInOBB"},
+    {g2h_IStaticPropMgrClient_0_10, nullptr, "IStaticPropMgrClient::GetAllStaticProps"},
+    {g2h_IStaticPropMgrClient_0_11, nullptr, "IStaticPropMgrClient::GetAllStaticPropsInAABB"},
+    {g2h_IStaticPropMgrClient_0_12, nullptr, "IStaticPropMgrClient::GetAllStaticPropsInOBB"},
     {g2h_IStaticPropMgrClient_0_13, nullptr, "IStaticPropMgrClient::DrawStaticProps"},
     {g2h_IStaticPropMgrClient_0_14, nullptr, "IStaticPropMgrClient::AddColorDecalToStaticProp"},
 };
@@ -2206,21 +2264,51 @@ static uint32_t g2h_IStaticPropMgrServer_0_4(x86b_thread *t, void *) {
     XB_CATCH(t, "IStaticPropMgrServer::GetStaticPropByIndex")
     return 4;
 }
-static std::atomic<uint32_t> n_u_IStaticPropMgrServer_0_5{0};
-static const xb::UnsupportedInfo u_IStaticPropMgrServer_0_5 = {"IStaticPropMgrServer", "GetAllStaticProps", "param 0 pOutput (CUtlVector<ICollideable *> *): uninstantiated template CUtlVector<ICollideable *>", 5, 4, xb::RET_NONE, false, &n_u_IStaticPropMgrServer_0_5};
-static std::atomic<uint32_t> n_u_IStaticPropMgrServer_0_6{0};
-static const xb::UnsupportedInfo u_IStaticPropMgrServer_0_6 = {"IStaticPropMgrServer", "GetAllStaticPropsInAABB", "param 2 pOutput (CUtlVector<ICollideable *> *): uninstantiated template CUtlVector<ICollideable *>", 6, 12, xb::RET_NONE, false, &n_u_IStaticPropMgrServer_0_6};
-static std::atomic<uint32_t> n_u_IStaticPropMgrServer_0_7{0};
-static const xb::UnsupportedInfo u_IStaticPropMgrServer_0_7 = {"IStaticPropMgrServer", "GetAllStaticPropsInOBB", "param 4 pOutput (CUtlVector<ICollideable *> *): uninstantiated template CUtlVector<ICollideable *>", 7, 20, xb::RET_NONE, false, &n_u_IStaticPropMgrServer_0_7};
+static uint32_t g2h_IStaticPropMgrServer_0_5(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStaticPropMgrServer>(t, 0, "IStaticPropMgrServer::GetAllStaticProps", false);
+    if (!self) return xb::bad_this(t, "IStaticPropMgrServer::GetAllStaticProps", 4, xb::RET_NONE);
+    xbsdk::UtlVectorIfaces<::ICollideable> p0(xb::arg(t, 0), IF_ICollideable);
+    XB_TRY
+        static_cast<::IStaticPropMgrServer *>(self)->GetAllStaticProps(p0.get());
+        p0.copy_back();
+    XB_CATCH(t, "IStaticPropMgrServer::GetAllStaticProps")
+    return 4;
+}
+static uint32_t g2h_IStaticPropMgrServer_0_6(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStaticPropMgrServer>(t, 0, "IStaticPropMgrServer::GetAllStaticPropsInAABB", false);
+    if (!self) return xb::bad_this(t, "IStaticPropMgrServer::GetAllStaticPropsInAABB", 12, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    xbsdk::UtlVectorIfaces<::ICollideable> p2(xb::arg(t, 2), IF_ICollideable);
+    XB_TRY
+        static_cast<::IStaticPropMgrServer *>(self)->GetAllStaticPropsInAABB(*p0, *p1, p2.get());
+        p2.copy_back();
+    XB_CATCH(t, "IStaticPropMgrServer::GetAllStaticPropsInAABB")
+    return 12;
+}
+static uint32_t g2h_IStaticPropMgrServer_0_7(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStaticPropMgrServer>(t, 0, "IStaticPropMgrServer::GetAllStaticPropsInOBB", false);
+    if (!self) return xb::bad_this(t, "IStaticPropMgrServer::GetAllStaticPropsInOBB", 20, xb::RET_NONE);
+    auto *p0 = xb::gptr<const Vector>(xb::arg(t, 0));
+    auto *p1 = xb::gptr<const Vector>(xb::arg(t, 1));
+    auto *p2 = xb::gptr<const Vector>(xb::arg(t, 2));
+    auto *p3 = xb::gptr<const Vector>(xb::arg(t, 3));
+    xbsdk::UtlVectorIfaces<::ICollideable> p4(xb::arg(t, 4), IF_ICollideable);
+    XB_TRY
+        static_cast<::IStaticPropMgrServer *>(self)->GetAllStaticPropsInOBB(*p0, *p1, *p2, *p3, p4.get());
+        p4.copy_back();
+    XB_CATCH(t, "IStaticPropMgrServer::GetAllStaticPropsInOBB")
+    return 20;
+}
 static const xb::GuestSlot kSlots_IStaticPropMgrServer_0[] = {
     {g2h_IStaticPropMgrServer_0_0, nullptr, "IStaticPropMgrServer::CreateVPhysicsRepresentations"},
     {g2h_IStaticPropMgrServer_0_1, nullptr, "IStaticPropMgrServer::TraceRayAgainstStaticProp"},
     {g2h_IStaticPropMgrServer_0_2, nullptr, "IStaticPropMgrServer::IsStaticProp"},
     {g2h_IStaticPropMgrServer_0_3, nullptr, "IStaticPropMgrServer::IsStaticProp"},
     {g2h_IStaticPropMgrServer_0_4, nullptr, "IStaticPropMgrServer::GetStaticPropByIndex"},
-    {xb::g2h_unsupported, &u_IStaticPropMgrServer_0_5, "IStaticPropMgrServer::GetAllStaticProps"},
-    {xb::g2h_unsupported, &u_IStaticPropMgrServer_0_6, "IStaticPropMgrServer::GetAllStaticPropsInAABB"},
-    {xb::g2h_unsupported, &u_IStaticPropMgrServer_0_7, "IStaticPropMgrServer::GetAllStaticPropsInOBB"},
+    {g2h_IStaticPropMgrServer_0_5, nullptr, "IStaticPropMgrServer::GetAllStaticProps"},
+    {g2h_IStaticPropMgrServer_0_6, nullptr, "IStaticPropMgrServer::GetAllStaticPropsInAABB"},
+    {g2h_IStaticPropMgrServer_0_7, nullptr, "IStaticPropMgrServer::GetAllStaticPropsInOBB"},
 };
 static const xb::GuestVTable kVT_IStaticPropMgrServer[] = {{0, 8, kSlots_IStaticPropMgrServer_0}};
 static xb::IfaceState kState_IStaticPropMgrServer;
@@ -2511,8 +2599,25 @@ static uint32_t g2h_IStudioRender_0_28(x86b_thread *t, void *) {
     XB_CATCH(t, "IStudioRender::SetAlphaModulation")
     return 4;
 }
-static std::atomic<uint32_t> n_u_IStudioRender_0_29{0};
-static const xb::UnsupportedInfo u_IStudioRender_0_29 = {"IStudioRender", "DrawModel", "param 0 pResults (DrawModelResults_t *): DrawModelResults_t with different layout: template CUtlVectorFixed<IMaterial *, 8>", 29, 28, xb::RET_NONE, false, &n_u_IStudioRender_0_29};
+static uint32_t g2h_IStudioRender_0_29(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::DrawModel", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::DrawModel", 28, xb::RET_NONE);
+    xbsdk::DrawModelResultsParam p0(xb::arg(t, 0));
+    alignas(16) unsigned char p1_raw[sizeof(DrawModelInfo_t)] = {};
+    auto *p1_h = reinterpret_cast<DrawModelInfo_t *>(p1_raw);
+    x86b_gptr p1_g = xb::arg(t, 1);
+    if (p1_g) fc_DrawModelInfo_t_to_host(p1_g, p1_h);
+    auto *p2 = xb::gptr<matrix3x4_t>(xb::arg(t, 2));
+    auto *p3 = xb::gptr<float>(xb::arg(t, 3));
+    auto *p4 = xb::gptr<float>(xb::arg(t, 4));
+    auto *p5 = xb::gptr<const Vector>(xb::arg(t, 5));
+    auto p6 = (int32_t)(xb::arg(t, 6));
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->DrawModel(p0.get(), *p1_h, p2, p3, p4, *p5, (int)p6);
+        p0.copy_back();
+    XB_CATCH(t, "IStudioRender::DrawModel")
+    return 28;
+}
 static uint32_t g2h_IStudioRender_0_30(x86b_thread *t, void *) {
     auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::DrawModelStaticProp", false);
     if (!self) return xb::bad_this(t, "IStudioRender::DrawModelStaticProp", 12, xb::RET_NONE);
@@ -2673,10 +2778,37 @@ static uint32_t g2h_IStudioRender_0_41(x86b_thread *t, void *) {
     XB_CATCH(t, "IStudioRender::ComputeModelLod")
     return 12;
 }
-static std::atomic<uint32_t> n_u_IStudioRender_0_42{0};
-static const xb::UnsupportedInfo u_IStudioRender_0_42 = {"IStudioRender", "GetPerfStats", "param 0 pResults (DrawModelResults_t *): DrawModelResults_t with different layout: template CUtlVectorFixed<IMaterial *, 8>", 42, 12, xb::RET_NONE, false, &n_u_IStudioRender_0_42};
-static std::atomic<uint32_t> n_u_IStudioRender_0_43{0};
-static const xb::UnsupportedInfo u_IStudioRender_0_43 = {"IStudioRender", "GetTriangles", "param 2 out (GetTriangles_Output_t &): GetTriangles_Output_t with different layout: template CUtlVector<GetTriangles_MaterialBatch_t>", 43, 12, xb::RET_NONE, false, &n_u_IStudioRender_0_43};
+static uint32_t g2h_IStudioRender_0_42(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::GetPerfStats", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::GetPerfStats", 12, xb::RET_NONE);
+    xbsdk::DrawModelResultsParam p0(xb::arg(t, 0));
+    alignas(16) unsigned char p1_raw[sizeof(DrawModelInfo_t)] = {};
+    auto *p1_h = reinterpret_cast<DrawModelInfo_t *>(p1_raw);
+    x86b_gptr p1_g = xb::arg(t, 1);
+    if (p1_g) fc_DrawModelInfo_t_to_host(p1_g, p1_h);
+    xbsdk::UtlBufferParam p2(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->GetPerfStats(p0.get(), *p1_h, p2.get());
+        p0.copy_back();
+        p2.copy_back();
+    XB_CATCH(t, "IStudioRender::GetPerfStats")
+    return 12;
+}
+static uint32_t g2h_IStudioRender_0_43(x86b_thread *t, void *) {
+    auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::GetTriangles", false);
+    if (!self) return xb::bad_this(t, "IStudioRender::GetTriangles", 12, xb::RET_NONE);
+    alignas(16) unsigned char p0_raw[sizeof(DrawModelInfo_t)] = {};
+    auto *p0_h = reinterpret_cast<DrawModelInfo_t *>(p0_raw);
+    x86b_gptr p0_g = xb::arg(t, 0);
+    if (p0_g) fc_DrawModelInfo_t_to_host(p0_g, p0_h);
+    auto *p1 = xb::gptr<matrix3x4_t>(xb::arg(t, 1));
+    xbsdk::GetTrianglesParam p2(xb::arg(t, 2));
+    XB_TRY
+        static_cast<::IStudioRender *>(self)->GetTriangles(*p0_h, p1, *p2.get());
+        p2.copy_back();
+    XB_CATCH(t, "IStudioRender::GetTriangles")
+    return 12;
+}
 static uint32_t g2h_IStudioRender_0_44(x86b_thread *t, void *) {
     auto *self = xb::self<::IStudioRender>(t, 0, "IStudioRender::GetMaterialList", false);
     if (!self) return xb::bad_this(t, "IStudioRender::GetMaterialList", 12, xb::RET_U32);
@@ -2755,7 +2887,7 @@ static const xb::GuestSlot kSlots_IStudioRender_0[] = {
     {g2h_IStudioRender_0_26, nullptr, "IStudioRender::SetLODSwitchValue"},
     {g2h_IStudioRender_0_27, nullptr, "IStudioRender::SetColorModulation"},
     {g2h_IStudioRender_0_28, nullptr, "IStudioRender::SetAlphaModulation"},
-    {xb::g2h_unsupported, &u_IStudioRender_0_29, "IStudioRender::DrawModel"},
+    {g2h_IStudioRender_0_29, nullptr, "IStudioRender::DrawModel"},
     {g2h_IStudioRender_0_30, nullptr, "IStudioRender::DrawModelStaticProp"},
     {g2h_IStudioRender_0_31, nullptr, "IStudioRender::DrawStaticPropDecals"},
     {g2h_IStudioRender_0_32, nullptr, "IStudioRender::DrawStaticPropShadows"},
@@ -2768,8 +2900,8 @@ static const xb::GuestSlot kSlots_IStudioRender_0[] = {
     {g2h_IStudioRender_0_39, nullptr, "IStudioRender::AddShadow"},
     {g2h_IStudioRender_0_40, nullptr, "IStudioRender::ClearAllShadows"},
     {g2h_IStudioRender_0_41, nullptr, "IStudioRender::ComputeModelLod"},
-    {xb::g2h_unsupported, &u_IStudioRender_0_42, "IStudioRender::GetPerfStats"},
-    {xb::g2h_unsupported, &u_IStudioRender_0_43, "IStudioRender::GetTriangles"},
+    {g2h_IStudioRender_0_42, nullptr, "IStudioRender::GetPerfStats"},
+    {g2h_IStudioRender_0_43, nullptr, "IStudioRender::GetTriangles"},
     {g2h_IStudioRender_0_44, nullptr, "IStudioRender::GetMaterialList"},
     {g2h_IStudioRender_0_45, nullptr, "IStudioRender::GetMaterialListFromBodyAndSkin"},
     {g2h_IStudioRender_0_46, nullptr, "IStudioRender::DrawModelArray"},

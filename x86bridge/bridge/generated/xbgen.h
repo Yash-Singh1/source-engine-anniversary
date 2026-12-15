@@ -216,6 +216,11 @@ void fc_vgui__CharRenderInfo_to_guest(const void *host, x86b_gptr guest);
 void fc_vgui__CharRenderInfo_out_to_host(x86b_gptr guest, void *host);
 void fc_vgui__CharRenderInfo_out_in_to_host(x86b_gptr guest, void *host);
 void fc_vgui__CharRenderInfo_out_to_guest(const void *host, x86b_gptr guest);
+void fc_MaterialSystemHardwareIdentifier_t_to_host(x86b_gptr guest, void *host);   // MaterialSystemHardwareIdentifier_t
+void fc_MaterialSystemHardwareIdentifier_t_to_guest(const void *host, x86b_gptr guest);
+void fc_MaterialSystemHardwareIdentifier_t_out_to_host(x86b_gptr guest, void *host);
+void fc_MaterialSystemHardwareIdentifier_t_out_in_to_host(x86b_gptr guest, void *host);
+void fc_MaterialSystemHardwareIdentifier_t_out_to_guest(const void *host, x86b_gptr guest);
 void fc_MaterialSystem_SortInfo_t_to_host(x86b_gptr guest, void *host);   // MaterialSystem_SortInfo_t
 void fc_MaterialSystem_SortInfo_t_to_guest(const void *host, x86b_gptr guest);
 void fc_MaterialSystem_SortInfo_t_out_to_host(x86b_gptr guest, void *host);
