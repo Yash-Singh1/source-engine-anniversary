@@ -267,6 +267,16 @@ struct Runtime final : FEXCore::HLE::SyscallHandler {
 
 Runtime *runtime{};
 
+} // namespace
+
+uint64_t x86b::exit_address() { return runtime->return_gate; }
+
+x86b_thread *x86b::current_thread() {
+    return runtime ? static_cast<x86b_thread *>(pthread_getspecific(runtime->thread_key)) : nullptr;
+}
+
+namespace {
+
 void delete_thread(void *value) {
     auto *thread = static_cast<x86b_thread *>(value);
     // pthread clears the key before the destructor. Restore it so detach can call guest code.
@@ -397,6 +407,15 @@ bool dispatch_fault(x86b_thread *thread) {
     return handled;
 }
 
+[[noreturn]] void take_interrupt(x86b_thread *thread) {
+    auto &page = thread->state->InterruptFaultPage;
+    mprotect(page, sizeof(page), PROT_READ | PROT_WRITE);
+    if (runtime->system->interrupt) {
+        runtime->system->interrupt(thread);
+    }
+    fatal(thread, "an interrupted guest thread did not end");
+}
+
 // Run the guest until the outermost x86b_call level returns (call) or a handler stops it.
 void run_guest(x86b_thread *thread, bool call) {
     auto &cpu = thread->cpu();
@@ -406,6 +425,9 @@ void run_guest(x86b_thread *thread, bool call) {
         thread->fault = {};
         thread->frame().SynchronousFaultData = {};
         runtime->signals.run(*thread, *runtime->fex);
+        if (thread->interrupt.load(std::memory_order_relaxed) && thread->interruptible()) {
+            take_interrupt(thread);
+        }
         const auto fault = thread->frame().SynchronousFaultData;
         const bool is_gate = !thread->fault.reason && fault.FaultToTopAndGeneratedException &&
                              fault.TrapNo == X86_TRAPNO_GP && fault.err_code == 0;
@@ -876,6 +898,16 @@ x86b_value x86b_call(x86b_gptr function, const x86b_call_desc *desc) {
         cpu.callret_sp = previous_callret;
     }
     --thread->call_depth;
+    return result;
+}
+
+x86b_value x86b_call_interruptible(x86b_gptr function, const x86b_call_desc *desc) {
+    auto *thread = x86b_current_thread();
+    // Only while every x86b_call around it is one too.
+    const bool counted = thread && thread->interruptible();
+    if (counted) ++thread->interruptible_calls;
+    const auto result = x86b_call(function, desc);
+    if (counted) --thread->interruptible_calls;
     return result;
 }
 

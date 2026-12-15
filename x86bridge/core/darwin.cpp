@@ -95,7 +95,12 @@ FEXCore::HostFeatures host_features() {
 bool DarwinSignals::install() {
     struct sigaction action{};
     action.sa_sigaction = handle;
-    sigemptyset(&action.sa_mask);
+    // Asynchronous signals wait for the guest context the handler returns to: an interrupt
+    // (x86b_interrupt) stops guest code there.
+    sigfillset(&action.sa_mask);
+    for (const int signal : FaultSignals) {
+        sigdelset(&action.sa_mask, signal);
+    }
     action.sa_flags = SA_SIGINFO | SA_ONSTACK;
     signal_owner = this;
     for (const int signal : FaultSignals) {
@@ -155,14 +160,76 @@ void DarwinSignals::run(x86b_thread &thread, FEXCore::Context::Context &fex) {
     const uint64_t fpcr = read_fpcr();
     if (thread.guest_fpcr != fpcr) write_fpcr(thread.guest_fpcr);
     running = &thread;
-    fex.ExecuteThread(thread.state);
+    std::atomic_signal_fence(std::memory_order_seq_cst);
+    if (!thread.interrupt.load(std::memory_order_relaxed) || !thread.interruptible()) {
+        fex.ExecuteThread(thread.state);
+    }
+    // Zero until the dispatcher's next entry saves it: an interrupt before then must not
+    // return to this entry's frame.
+    thread.frame().ReturningStackLocation = 0;
+    std::atomic_signal_fence(std::memory_order_seq_cst);
     running = nullptr;
     thread.guest_fpcr = read_fpcr();
     if (thread.guest_fpcr != fpcr) write_fpcr(fpcr);
 }
 
+// Called with the thread in ExecuteThread and interruptible. Guest code stops where host
+// code holds nothing: FEX defers signals in the regions where its host code takes locks
+// (DeferredSignalRefCount), and their end stores to the interrupt fault page. Elsewhere the
+// thread leaves the JIT at once, as FEX stops a thread (SignalEvent::Stop): its host code
+// outside those regions can be abandoned.
+void DarwinSignals::stop_guest(x86b_thread &thread, ucontext_t *context) {
+    auto &ss = context->uc_mcontext->__ss;
+    auto &frame = thread.frame();
+    const uint64_t returning = frame.ReturningStackLocation;
+    if (ss.__sp - reinterpret_cast<uintptr_t>(thread.signal_stack) < SignalStackSize) {
+        return; // in another signal handler: the guest stops when it returns to guest code
+    }
+    if (!returning) {
+        thread.cpu().rip = exit_address(); // the dispatcher starts the guest there
+        return;
+    }
+    if (ss.__sp > returning) {
+        return; // leaving ExecuteThread
+    }
+    if (frame.State.DeferredSignalRefCount.Load()) {
+        mprotect(thread.state->InterruptFaultPage, sizeof(thread.state->InterruptFaultPage), PROT_NONE);
+        return;
+    }
+    const auto &config = signal_owner->GetConfig();
+    const bool in_jit = thread.fex->IsAddressInCodeBuffer(thread.state, ss.__pc);
+    ss.__sp = returning;
+    ss.__pc = in_jit ? config.ThreadStopHandlerAddressSpillSRA : config.ThreadStopHandlerAddress;
+}
+
+void DarwinSignals::interrupt(void *context) {
+    auto *thread = current_thread();
+    if (!thread) {
+        return;
+    }
+    thread->interrupt.store(true, std::memory_order_relaxed);
+    if (running == thread && thread->interruptible()) {
+        stop_guest(*thread, static_cast<ucontext_t *>(context));
+    }
+}
+
 void DarwinSignals::handle(int signal, siginfo_t *info, void *context) {
     auto *self = signal_owner;
+    if (auto *owner = current_thread(); owner && (signal == SIGBUS || signal == SIGSEGV) &&
+        reinterpret_cast<uintptr_t>(info->si_addr) - reinterpret_cast<uintptr_t>(owner->state->InterruptFaultPage) <
+            sizeof(owner->state->InterruptFaultPage)) {
+        // The end of a region FEX deferred an interrupt in. Nested regions skip the store.
+        auto *uc = static_cast<ucontext_t *>(context);
+        if (owner->frame().State.DeferredSignalRefCount.Load()) {
+            uc->uc_mcontext->__ss.__pc += 4;
+            return;
+        }
+        mprotect(owner->state->InterruptFaultPage, sizeof(owner->state->InterruptFaultPage), PROT_READ | PROT_WRITE);
+        if (running == owner && owner->interruptible()) {
+            stop_guest(*owner, uc);
+        }
+        return;
+    }
     auto *thread = running;
     if (thread) {
         const auto &config = self->GetConfig();
@@ -316,5 +383,6 @@ void DarwinSignals::handle(int signal, siginfo_t *info, void *context) {
 
 } // namespace x86b
 
+extern "C" void x86b_interrupt(void *context) { x86b::DarwinSignals::interrupt(context); }
 extern "C" void x86b_set_host_fault_filter(x86b_host_fault_filter filter) { x86b::host_fault_filter.store(filter); }
 extern "C" void x86b_set_fault_describer(x86b_fault_describer fn) { x86b::fault_describer.store(fn); }

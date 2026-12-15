@@ -69,6 +69,9 @@ typedef union { uint32_t u32; uint64_t u64; float f; double d; } x86b_value;
 // A guest exception that no guest handler takes reaches a boundary frame x86b_call adds to
 // the thread's SEH chain and aborts the process with a report: exceptions never cross.
 x86b_value x86b_call(x86b_gptr fn, const x86b_call_desc *d);
+// x86b_call from host code that holds nothing the thread's end would leave held, such as a
+// thread's start routine: x86b_interrupt may end the thread in the guest code it runs.
+x86b_value x86b_call_interruptible(x86b_gptr fn, const x86b_call_desc *d);
 
 // Called on the calling thread when control passes between host and guest code: to_guest = 1
 // before guest code starts or resumes, 0 when it stops. call = 1 when an x86b_call begins or
@@ -177,12 +180,22 @@ typedef struct {
     // A host thread gets guest state (attach = 1) or exits (0). On attach the system makes
     // the thread a guest thread and leaves it stopped on its guest stack (x86b_simulate).
     void      (*thread)(x86b_thread *t, int attach);
+    // The thread stopped for x86b_interrupt, with no x86b_call but x86b_call_interruptible
+    // active on it: the system ends the thread. Its guest state may be lost; the function
+    // does not return.
+    void      (*interrupt)(x86b_thread *t);
 } x86b_system;
 // Once, after x86b_init; the system must outlive the core.
 int  x86b_set_system(const x86b_system *system);
 // Run the guest from the thread's current state until a stub handler calls x86b_stop.
 void x86b_simulate(x86b_thread *t);
 void x86b_stop(x86b_thread *t);
+// From a signal handler on the calling thread, with its context (async-signal-safe): the
+// thread's guest code stops at once, or when the host stub it is in returns, and the
+// system's interrupt ends the thread. Where an x86b_call other than x86b_call_interruptible
+// is active on the thread, the guest code it runs goes on, and the thread stops when the
+// host code that made the call returns to guest code.
+void x86b_interrupt(void *ucontext);
 
 #ifdef __cplusplus
 }
