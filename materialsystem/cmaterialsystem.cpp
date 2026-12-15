@@ -1695,9 +1695,9 @@ static void mat_showmiplevels_Callback_f( IConVar *var, const char *pOldValue, f
 static ConVar mat_showmiplevels(	"mat_showmiplevels", "0", FCVAR_CHEAT, "color-code miplevels 2: normalmaps, 1: everything else", mat_showmiplevels_Callback_f );
 
 #if defined( OSX ) && defined( __aarch64__ ) && defined( DX_TO_GL_ABSTRACTION )
-// ToGL passes the reciprocal to glPolygonOffset as depth units. Eight units
-// give nearly flat decals a constant offset even when their depth slope is zero.
-static const char *const s_pDecalDepthBiasDefault = "-0.125";
+// ToGL passes the reciprocal to glPolygonOffset as depth units. Direct3D's
+// -1/262144 of the depth range is 64 units of a 24-bit depth buffer.
+static const char *const s_pDecalDepthBiasDefault = "-0.015625";
 #else
 static const char *const s_pDecalDepthBiasDefault = "-262144";
 #endif
