@@ -61,9 +61,10 @@ std::vector<x86b_gptr> keyNames;
 std::unordered_map<std::string, x86b_gptr> counters;
 std::vector<x86b_gptr> commandWords;
 x86b_gptr memAlloc, commandObject, keyObject, commandText, randomTable, threadTable,
-          workerTable, workerEntry, cpuInfo, noThreadedLoader;
+          workerTable, workerEntry, cpuInfo, threadedLoader;
 std::atomic<bool> benchmark;
 std::atomic<uint32_t> lastFailed;
+std::atomic<x86b_gptr> failHandler; // the mod's MemAllocFailHandler_t
 uint64_t mainId;
 thread_local std::vector<x86b_gptr> scratch;
 constexpr uint64_t guestClock = 1000000000;
@@ -212,10 +213,24 @@ uint32_t memApi(x86b_thread *t, const Api &api) {
     if (name == "heapchk") return -2; // _HEAPOK
     if (name == "Alloc" || name == "Realloc") {
         const auto size = arg(t, name == "Alloc" ? 0 : 1);
-        const auto pointer = name == "Alloc" ? heapAlloc(size) : heapRealloc(arg(t, 0), size);
+        const auto attempt = [&] { return name == "Alloc" ? heapAlloc(size) : heapRealloc(arg(t, 0), size); };
+        auto pointer = attempt();
+        // tier0 asks the mod's fail handler to free memory, and tries again once it has freed enough.
+        if (!pointer) {
+            if (const auto handler = failHandler.load();
+                handler && call(handler, X86B_CDECL, X86B_RET_U32, {size}).u32 >= size)
+                pointer = attempt();
+        }
         if (!pointer) lastFailed = size;
         return pointer;
     }
+    if (name == "SetAllocFailHandler") return failHandler.exchange(arg(t, 0));
+    if (name == "GlobalMemoryStatus") {
+        // Release tier0 has no figures on Windows: both are 0.
+        if (arg(t, 0) && arg(t, 1)) at<uint32_t>(arg(t, 0), 0) = at<uint32_t>(arg(t, 1), 0) = 0;
+        return 0;
+    }
+    // The rest are release tier0's debug-heap entry points: no effect, 0 or NULL.
     return 0;
 }
 
@@ -224,23 +239,23 @@ constexpr Method memMethods[] = {
     {"Alloc", 3, memApi}, {"Alloc", 1, memApi},
     {"Realloc", 4, memApi}, {"Realloc", 2, memApi},
     {"Free", 3, memApi}, {"Free", 1, memApi},
-    {"Expand_NoLongerSupported", 4, nullptr}, {"Expand_NoLongerSupported", 2, nullptr},
+    {"Expand_NoLongerSupported", 4, memApi}, {"Expand_NoLongerSupported", 2, memApi},
     {"GetSize", 1, memApi},
-    {"PushAllocDbgInfo", 2, nullptr}, {"PopAllocDbgInfo", 0, nullptr},
-    {"CrtSetBreakAlloc", 1, nullptr}, {"CrtSetReportMode", 2, nullptr},
+    {"PushAllocDbgInfo", 2, memApi}, {"PopAllocDbgInfo", 0, memApi},
+    {"CrtSetBreakAlloc", 1, memApi}, {"CrtSetReportMode", 2, memApi},
     {"CrtIsValidHeapPointer", 1, memApi}, {"CrtIsValidPointer", 3, memApi},
-    {"CrtCheckMemory", 0, memApi}, {"CrtSetDbgFlag", 1, nullptr},
-    {"CrtMemCheckpoint", 1, nullptr}, {"DumpStats", 0, nullptr},
-    {"DumpStatsFileBase", 1, nullptr}, {"CrtSetReportFile", 2, nullptr},
-    {"CrtSetReportHook", 1, nullptr}, {"CrtDbgReport", 5, nullptr},
-    {"heapchk", 0, memApi}, {"IsDebugHeap", 0, nullptr},
-    {"GetActualDbgInfo", 2, nullptr}, {"RegisterAllocation", 5, nullptr},
-    {"RegisterDeallocation", 5, nullptr}, {"GetVersion", 0, memApi},
-    {"CompactHeap", 0, nullptr}, {"SetAllocFailHandler", 1, nullptr},
-    {"DumpBlockStats", 1, nullptr}, {"MemoryAllocFailed", 0, memApi},
-    {"GetDebugInfoSize", 0, nullptr}, {"SaveDebugInfo", 1, nullptr},
-    {"RestoreDebugInfo", 1, nullptr}, {"InitDebugInfo", 3, nullptr},
-    {"GlobalMemoryStatus", 2, nullptr},
+    {"CrtCheckMemory", 0, memApi}, {"CrtSetDbgFlag", 1, memApi},
+    {"CrtMemCheckpoint", 1, memApi}, {"DumpStats", 0, memApi},
+    {"DumpStatsFileBase", 1, memApi}, {"CrtSetReportFile", 2, memApi},
+    {"CrtSetReportHook", 1, memApi}, {"CrtDbgReport", 5, memApi},
+    {"heapchk", 0, memApi}, {"IsDebugHeap", 0, memApi},
+    {"GetActualDbgInfo", 2, memApi}, {"RegisterAllocation", 5, memApi},
+    {"RegisterDeallocation", 5, memApi}, {"GetVersion", 0, memApi},
+    {"CompactHeap", 0, memApi}, {"SetAllocFailHandler", 1, memApi},
+    {"DumpBlockStats", 1, memApi}, {"MemoryAllocFailed", 0, memApi},
+    {"GetDebugInfoSize", 0, memApi}, {"SaveDebugInfo", 1, memApi},
+    {"RestoreDebugInfo", 1, memApi}, {"InitDebugInfo", 3, memApi},
+    {"GlobalMemoryStatus", 2, memApi},
 };
 
 x86b_gptr guestString(std::string_view value) {
@@ -597,7 +612,7 @@ uint32_t threadStart(x86b_thread *t, const Api &) {
 constexpr Method workerProc{"CThread::ThreadProc", 1, threadStart, 0, X86B_RET_U32, X86B_STDCALL};
 constexpr Method threadMethods[] = {
     {"??1CThread@@UAE@XZ", 1, threadClass}, {"?Start@CThread@@UAE_NI@Z", 1, threadClass},
-    {"?Init@CThread@@MAE_NXZ", 0, threadClass}, {"CThread::Run", 0, nullptr},
+    {"?Init@CThread@@MAE_NXZ", 0, threadClass}, {"CThread::Run", 0, threadClass},
     {"?OnExit@CThread@@MAEXXZ", 0, threadClass}, {"?GetThreadProc@CThread@@MAEP6GIPAX@ZXZ", 0, threadClass},
     {"?IsThreadRunning@CThread@@MAE_NXZ", 0, threadClass},
 };
@@ -621,6 +636,12 @@ uint32_t threadClass(x86b_thread *t, const Api &api) {
     }
     if (name.starts_with("?Init")) return 1;
     if (name.starts_with("?OnExit") || name.starts_with("?SetName")) return 0;
+    if (name == "CThread::Run") {
+        // Pure in tier0: MSVC's _purecall ends the process.
+        log("guest called the pure virtual CThread::Run");
+        kernel32("ExitProcess", {3});
+        return 0;
+    }
     ThreadState state;
     {
         std::lock_guard lock(sourceLock);
@@ -900,10 +921,27 @@ uint32_t platformApi(x86b_thread *t, const Api &api) {
         return commandText;
     }
     if (name == "GetThreadedLoadLibraryFunc") {
-        static const Method noLoader{"ThreadedLoadLibraryFunc", 0, nullptr, 0, X86B_RET_U32, X86B_CDECL};
-        if (!noThreadedLoader) noThreadedLoader = x86b_make_host_stub(methodStub, const_cast<Method *>(&noLoader), noLoader.name);
-        return noThreadedLoader;
+        // The engine's, while its loading screen has one set to keep drawing as DLLs load; else
+        // NULL, and the mod loads its DLLs inline.
+        using Loader = int (*)();
+        static const Method thunk{"ThreadedLoadLibraryFunc", 0, [](x86b_thread *, const Api &) -> uint32_t {
+            const auto get = native<Loader (*)()>("GetThreadedLoadLibraryFunc");
+            const auto loader = get ? get() : nullptr;
+            return loader ? uint32_t(loader()) : 0xffffffff; // TT_INFINITE: wait for the load
+        }, 0, X86B_RET_U32, X86B_CDECL};
+        const auto get = native<Loader (*)()>("GetThreadedLoadLibraryFunc");
+        if (!get || !get()) return 0;
+        if (!threadedLoader) threadedLoader = x86b_make_host_stub(methodStub, const_cast<Method *>(&thunk), thunk.name);
+        return threadedLoader;
     }
+    if (name == "_ExitOnFatalAssert") {
+        log("guest fatal assert failed: " + (arg(t, 0) ? readA(arg(t, 0)) : std::string("?")) + ", line " +
+            std::to_string(int32_t(arg(t, 1))) + ". Application exiting.");
+        kernel32("ExitProcess", {1});
+        return 0;
+    }
+    // Plat_IsInDebugSession: no debugger is attached to the guest. DoNewAssertDialog and
+    // ShouldUseNewAssertDialog: asserts show no dialog and do not break.
     if (name == "GetCPUInformation") {
         if (!cpuInfo) {
             cpuInfo = heapAlloc(24, true);
@@ -987,7 +1025,7 @@ constexpr Api tier[] = {
     {"CreateSimpleThread", 0, 3, X86B_CDECL, platformApi, 0, 0},
     {"DevMsg", 0, 2, X86B_CDECL, logApi, 0, 0},
     {"DevWarning", 0, 2, X86B_CDECL, logApi, 0, 0},
-    {"DoNewAssertDialog", 0, 3, X86B_CDECL, nullptr, 0, 0},
+    {"DoNewAssertDialog", 0, 3, X86B_CDECL, platformApi, 0, 0},
     {"ETWBegin", 0, 1, X86B_CDECL, platformApi, 0, 0},
     {"ETWEnd", 0, 3, X86B_CDECL, platformApi, 0, 0},
     {"Error", 0, 1, X86B_CDECL, logApi, 0, 0},
@@ -1002,21 +1040,22 @@ constexpr Api tier[] = {
     {"Plat_FloatTime", 0, 0, X86B_CDECL, platformApi, 0, 0},
     {"Plat_GetCommandLineA", 0, 0, X86B_CDECL, platformApi, 0, 0},
     {"Plat_IsInBenchmarkMode", 0, 0, X86B_CDECL, platformApi, 0, 0},
-    {"Plat_IsInDebugSession", 0, 0, X86B_CDECL, nullptr, 0, 0},
+    {"Plat_IsInDebugSession", 0, 0, X86B_CDECL, platformApi, 0, 0},
     {"Plat_MSTime", 0, 0, X86B_CDECL, platformApi, 0, 0},
     {"Plat_SetBenchmarkMode", 0, 1, X86B_CDECL, platformApi, 0, 0},
     {"ReleaseThreadHandle", 0, 1, X86B_CDECL, platformApi, 0, 0},
-    {"ShouldUseNewAssertDialog", 0, 0, X86B_CDECL, nullptr, 0, 0},
+    {"ShouldUseNewAssertDialog", 0, 0, X86B_CDECL, platformApi, 0, 0},
     {"ThreadInMainThread", 0, 0, X86B_CDECL, platformApi, 0, 0},
     {"ThreadInterlockedAssignIf64", 0, 5, X86B_CDECL, platformApi, 0, 0},
     {"ThreadSleep", 0, 1, X86B_CDECL, platformApi, 0, 0},
     {"ThreadWaitForObjects", 0, 4, X86B_CDECL, platformApi, 0, 0},
     {"Warning", 0, 1, X86B_CDECL, logApi, 0, 0},
     {"WriteMiniDump", 0, 1, X86B_CDECL, miniDumpApi, 0, 0},
-    {"_ExitOnFatalAssert", 0, 2, X86B_CDECL, nullptr, 0, 0},
+    {"_ExitOnFatalAssert", 0, 2, X86B_CDECL, platformApi, 0, 0, X86B_RET_NONE},
     {"_SpewInfo", 0, 3, X86B_CDECL, logApi, 0, 0},
     {"_SpewMessage", 0, 1, X86B_CDECL, logApi, 0, 0},
 };
+uint32_t poolExport(x86b_thread *t, const Api &api);
 constexpr Api vstdlib[] = {
     {"??0CGaussianRandomStream@@QAE@PAVIUniformRandomStream@@@Z", 0, 1, X86B_THISCALL, randomApi, 0, 0},
     {"??0CUniformRandomStream@@QAE@XZ", 0, 0, X86B_THISCALL, randomApi, 0, 0},
@@ -1024,7 +1063,8 @@ constexpr Api vstdlib[] = {
     {"?RandomFloat@CGaussianRandomStream@@QAEMMM@Z", 0, 2, X86B_THISCALL, randomApi, 0, 0},
     {"?RandomFloat@CUniformRandomStream@@UAEMMM@Z", 0, 2, X86B_THISCALL, randomApi, 0, 0},
     {"?SetSeed@CUniformRandomStream@@UAEXH@Z", 0, 1, X86B_THISCALL, randomApi, 0, 0},
-    {"DestroyThreadPool", 0, 1, X86B_CDECL, nullptr, 0, 0},
+    {"CreateThreadPool", 0, 0, X86B_CDECL, poolExport, 0, 0},
+    {"DestroyThreadPool", 0, 1, X86B_CDECL, poolExport, 0, 0, X86B_RET_NONE},
     {"KeyValuesSystem", 0, 0, X86B_CDECL, platformApi, 0, 0},
     {"RandomFloat", 0, 2, X86B_CDECL, randomApi, 0, 0},
     {"RandomInt", 0, 2, X86B_CDECL, randomApi, 0, 0},
@@ -1066,43 +1106,345 @@ uint32_t vcrApi(x86b_thread *t, const Api &api) {
         return platformApi(t, get);
     }
     if (name == "Hook_EnterCriticalSection") kernel32("EnterCriticalSection", {arg(t, 0)});
+    // With VCR off, tier0's hooks make the Win32 call they wrap.
+    static const std::pair<std::string_view, std::pair<const char *, const char *>> passes[] = {
+        {"Hook_PeekMessage", {"user32.dll", "PeekMessageA"}},
+        {"Hook_GetCursorPos", {"user32.dll", "GetCursorPos"}},
+        {"Hook_ScreenToClient", {"user32.dll", "ScreenToClient"}},
+        {"Hook_GetKeyState", {"user32.dll", "GetKeyState"}},
+        {"Hook_recvfrom", {"ws2_32.dll", "recvfrom"}},
+        {"Hook_recv", {"ws2_32.dll", "recv"}},
+        {"Hook_send", {"ws2_32.dll", "send"}},
+        {"Hook_RegOpenKeyEx", {"advapi32.dll", "RegOpenKeyExA"}},
+        {"Hook_RegSetValueEx", {"advapi32.dll", "RegSetValueExA"}},
+        {"Hook_RegQueryValueEx", {"advapi32.dll", "RegQueryValueExA"}},
+        {"Hook_RegCreateKeyEx", {"advapi32.dll", "RegCreateKeyExA"}},
+        {"Hook_RegCloseKey", {"advapi32.dll", "RegCloseKey"}},
+        {"Hook_GetNumberOfConsoleInputEvents", {"kernel32.dll", "GetNumberOfConsoleInputEvents"}},
+        {"Hook_ReadConsoleInput", {"kernel32.dll", "ReadConsoleInputA"}},
+    };
+    for (const auto &[hook, target] : passes) {
+        if (name != hook) continue;
+        const auto fn = win32(target.first, target.second);
+        if (!fn) {
+            log(std::string(target.first) + " has no " + target.second);
+            return 0;
+        }
+        uint32_t words[9] = {};
+        for (unsigned i = 0; i < api.words; ++i) words[i] = arg(t, i);
+        const auto result = call(fn, X86B_STDCALL, X86B_RET_U32,
+                                 {words[0], words[1], words[2], words[3], words[4], words[5], words[6], words[7],
+                                  words[8]}).u32;
+        // GetKeyState returns a SHORT.
+        return hook == "Hook_GetKeyState" ? uint32_t(int32_t(int16_t(result))) : result;
+    }
+    if (name == "Hook_LocalTime") {
+        // struct tm: nine ints, as localtime fills them.
+        if (const auto out = arg(t, 0)) {
+            const time_t now = time(nullptr);
+            struct tm local {};
+            localtime_r(&now, &local);
+            const int32_t fields[9] = {local.tm_sec, local.tm_min, local.tm_hour, local.tm_mday, local.tm_mon,
+                                       local.tm_year, local.tm_wday, local.tm_yday, local.tm_isdst};
+            memcpy(guest<void>(out), fields, sizeof(fields));
+        }
+        return 0;
+    }
+    if (name == "GetPercentCompleted") return returnTime(t, 0);
+    // VCR is off: GetMode is VCR_Disabled, Start records or plays nothing, PlaybackGameMsg has
+    // no message, and SetEnabled, SyncToken, Cmd_Exec, the game-message recorders and the
+    // Generic* events do nothing.
     return 0;
 }
 
 #define VCR(name, words, fn) {#name, words, fn, 0, X86B_RET_U32, X86B_CDECL}
 constexpr Method vcrMethods[] = {
-    VCR(Start, 3, nullptr), VCR(End, 0, nullptr), VCR(GetVCRTraceInterface, 0, nullptr),
-    VCR(GetMode, 0, nullptr), VCR(SetEnabled, 1, nullptr), VCR(SyncToken, 1, nullptr),
-    VCR(Hook_Sys_FloatTime, 2, vcrApi), VCR(Hook_PeekMessage, 5, nullptr),
-    VCR(Hook_RecordGameMsg, 1, nullptr), VCR(Hook_RecordEndGameMsg, 0, nullptr),
-    VCR(Hook_PlaybackGameMsg, 1, nullptr), VCR(Hook_recvfrom, 6, nullptr),
-    VCR(Hook_GetCursorPos, 1, nullptr), VCR(Hook_ScreenToClient, 2, nullptr),
-    VCR(Hook_Cmd_Exec, 1, nullptr), VCR(Hook_GetCommandLine, 0, vcrApi),
-    VCR(Hook_RegOpenKeyEx, 5, nullptr), VCR(Hook_RegSetValueEx, 6, nullptr),
-    VCR(Hook_RegQueryValueEx, 6, nullptr), VCR(Hook_RegCreateKeyEx, 9, nullptr),
-    VCR(Hook_RegCloseKey, 1, nullptr), VCR(Hook_GetNumberOfConsoleInputEvents, 2, nullptr),
-    VCR(Hook_ReadConsoleInput, 4, nullptr), VCR(Hook_LocalTime, 1, nullptr),
-    VCR(Hook_GetKeyState, 1, nullptr), VCR(Hook_recv, 4, nullptr), VCR(Hook_send, 4, nullptr),
-    VCR(GenericRecord, 3, nullptr), VCR(GenericPlayback, 4, nullptr), VCR(GenericValue, 3, nullptr),
-    {"GetPercentCompleted", 0, nullptr, 0, X86B_RET_DOUBLE, X86B_CDECL},
+    VCR(Start, 3, vcrApi), VCR(End, 0, vcrApi), VCR(GetVCRTraceInterface, 0, vcrApi),
+    VCR(GetMode, 0, vcrApi), VCR(SetEnabled, 1, vcrApi), VCR(SyncToken, 1, vcrApi),
+    VCR(Hook_Sys_FloatTime, 2, vcrApi), VCR(Hook_PeekMessage, 5, vcrApi),
+    VCR(Hook_RecordGameMsg, 1, vcrApi), VCR(Hook_RecordEndGameMsg, 0, vcrApi),
+    VCR(Hook_PlaybackGameMsg, 1, vcrApi), VCR(Hook_recvfrom, 6, vcrApi),
+    VCR(Hook_GetCursorPos, 1, vcrApi), VCR(Hook_ScreenToClient, 2, vcrApi),
+    VCR(Hook_Cmd_Exec, 1, vcrApi), VCR(Hook_GetCommandLine, 0, vcrApi),
+    VCR(Hook_RegOpenKeyEx, 5, vcrApi), VCR(Hook_RegSetValueEx, 6, vcrApi),
+    VCR(Hook_RegQueryValueEx, 6, vcrApi), VCR(Hook_RegCreateKeyEx, 9, vcrApi),
+    VCR(Hook_RegCloseKey, 1, vcrApi), VCR(Hook_GetNumberOfConsoleInputEvents, 2, vcrApi),
+    VCR(Hook_ReadConsoleInput, 4, vcrApi), VCR(Hook_LocalTime, 1, vcrApi),
+    VCR(Hook_GetKeyState, 1, vcrApi), VCR(Hook_recv, 4, vcrApi), VCR(Hook_send, 4, vcrApi),
+    VCR(GenericRecord, 3, vcrApi), VCR(GenericPlayback, 4, vcrApi), VCR(GenericValue, 3, vcrApi),
+    {"GetPercentCompleted", 0, vcrApi, 0, X86B_RET_DOUBLE, X86B_CDECL},
     VCR(Hook_CreateThread, 6, vcrApi), VCR(Hook_WaitForSingleObject, 2, vcrApi),
     VCR(Hook_EnterCriticalSection, 1, vcrApi), VCR(Hook_Time, 1, vcrApi),
-    VCR(GenericString, 2, nullptr), VCR(GenericValueVerify, 3, nullptr),
+    VCR(GenericString, 2, vcrApi), VCR(GenericValueVerify, 3, vcrApi),
     VCR(Hook_WaitForMultipleObjects, 4, vcrApi),
 };
 #undef VCR
 
-constexpr Method poolMethods[] = {
-    {"AddRef", 0, nullptr, 1}, {"Release", 0, nullptr, 1}, {"Destroy", 1, nullptr},
-    {"Start", 1, nullptr}, {"Stop", 1, nullptr, 1}, {"GetJobCount", 0, nullptr},
-    {"NumThreads", 0, nullptr}, {"NumIdleThreads", 0, nullptr},
-    {"SuspendExecution", 0, nullptr}, {"ResumeExecution", 0, nullptr},
-    {"YieldWaitEvents", 4, nullptr, 258}, {"YieldWaitJobs", 4, nullptr, 258},
-    {"Yield", 1, nullptr}, {"AddJob", 1, nullptr}, {"ExecuteHighPriorityFunctor", 1, nullptr},
-    {"AddFunctor", 4, nullptr}, {"ChangePriority", 2, nullptr}, {"ExecuteToPriority", 2, nullptr},
-    {"AbortAll", 0, nullptr}, {"Reserved1", 0, nullptr}, {"AddFunctorInternal", 4, nullptr},
-    {"GetDummyJob", 0, nullptr}, {"Distribute", 2, nullptr}, {"StartNamed", 2, nullptr},
+// vstdlib's IThreadPool as CThreadPool runs with no worker threads: a job runs on the thread
+// that adds it, and YieldWait only waits. Jobs are the mod's SDK 2013 CJob objects: vtable
+// (AddRef, Release, deleting destructor, Describe, SetDescription, DoExecute, DoAbort,
+// DoCleanup), reference count at +4, status at +8, priority at +12, CThreadMutex at +16,
+// flags at +48, pool data at +52, its CThreadEvent at +60 and description at +68, 100 bytes.
+// A CFunctorJob adds its functor at +100 and its own description at +104.
+enum : int32_t { JobOk = 0, JobPending = 1, JobInProgress = 2, JobAborted = 3, JobUnserviced = 4 };
+constexpr uint32_t FunctorJobSize = 120, NoPoolData = 0xffffffff;
+std::unordered_map<x86b_gptr, int32_t> poolSuspends;
+x86b_gptr functorJobTable, dummyJob, poolTable, sharedPool;
+
+uint32_t virtualCall(x86b_gptr object, unsigned slot, std::initializer_list<uint32_t> words = {},
+                     x86b_ret result = X86B_RET_U32) {
+    return call(at<x86b_gptr>(at<x86b_gptr>(object, 0), slot * 4), X86B_THISCALL, result, words, object).u32;
+}
+
+bool jobFinished(x86b_gptr job) {
+    const auto status = at<int32_t>(job, 8);
+    return status != JobPending && status != JobInProgress && status != JobUnserviced;
+}
+
+// Whether the code at `fn` is an MSVC deleting destructor: before its first return it tests
+// bit 0 of its flags argument ([esp+4] or [esp+8] after a push, [ebp+8] with a frame).
+// Follows one jmp thunk.
+bool deletingDestructor(x86b_gptr fn) {
+    const auto *code = guest<uint8_t>(fn);
+    if (code[0] == 0xe9) code = guest<uint8_t>(fn + 5 + at<uint32_t>(fn, 1));
+    for (unsigned i = 0; i < 48; ++i) {
+        if (code[i] == 0xc3 || (code[i] == 0xc2 && code[i + 2] == 0)) return false;
+        if (code[i] == 0xf6 && code[i + 1] == 0x44 && code[i + 2] == 0x24 && code[i + 4] == 0x01 &&
+            (code[i + 3] == 0x04 || code[i + 3] == 0x08 || code[i + 3] == 0x0c))
+            return true;
+        if (code[i] == 0xf6 && code[i + 1] == 0x45 && code[i + 2] == 0x08 && code[i + 3] == 0x01) return true;
+        if (code[i] == 0x8b && code[i + 2] == 0x24 && (code[i + 1] & 0xc7) == 0x44 &&
+            (code[i + 3] == 0x04 || code[i + 3] == 0x08)) {
+            for (unsigned j = i + 4; j < i + 12; ++j)
+                if ((code[j] == 0xa8 && code[j + 1] == 0x01) || (code[j] == 0xf6 && code[j + 2] == 0x01)) return true;
+        }
+    }
+    return false;
+}
+
+// Runs a CFunctor. SDK 2013 headers put operator() at slot 2, ahead of the destructor that
+// CRefCounted1 adds; later headers declare CFunctor's destructor first, so it is at slot 3.
+void runFunctor(x86b_gptr functor) {
+    const auto vtable = at<x86b_gptr>(functor, 0);
+    const unsigned slot = deletingDestructor(at<x86b_gptr>(vtable, 8)) ? 3 : 2;
+    virtualCall(functor, slot, {}, X86B_RET_NONE);
+}
+
+// CJob::Execute, which the SDK inlines into the mod.
+int32_t executeJob(x86b_gptr job) {
+    if (jobFinished(job)) return at<int32_t>(job, 8);
+    kernel32("EnterCriticalSection", {job + 16});
+    virtualCall(job, 0);
+    auto result = at<int32_t>(job, 8);
+    if (result == JobPending || result == JobUnserviced) {
+        at<int32_t>(job, 8) = JobInProgress;
+        result = int32_t(virtualCall(job, 5));
+        at<int32_t>(job, 8) = result;
+        virtualCall(job, 7, {}, X86B_RET_NONE);
+        if (const auto event = at<uint32_t>(job, 60)) kernel32("SetEvent", {event});
+    }
+    kernel32("LeaveCriticalSection", {job + 16});
+    virtualCall(job, 1);
+    return result;
+}
+
+uint32_t jobApi(x86b_thread *t, const Api &api);
+constexpr Method functorJobMethods[] = {
+    {"CFunctorJob::AddRef", 0, jobApi}, {"CFunctorJob::Release", 0, jobApi},
+    {"CFunctorJob::~CFunctorJob", 1, jobApi}, {"CFunctorJob::Describe", 0, jobApi},
+    {"CFunctorJob::SetDescription", 1, jobApi, 0, X86B_RET_NONE}, {"CFunctorJob::DoExecute", 0, jobApi},
+    {"CFunctorJob::DoAbort", 1, jobApi}, {"CFunctorJob::DoCleanup", 0, jobApi, 0, X86B_RET_NONE},
 };
+
+void destroyJob(x86b_gptr job) {
+    if (const auto functor = at<x86b_gptr>(job, 100)) virtualCall(functor, 1);
+    kernel32("DeleteCriticalSection", {job + 16});
+    if (const auto event = at<uint32_t>(job, 60)) kernel32("CloseHandle", {event});
+    heapFree(job);
+}
+
+uint32_t jobApi(x86b_thread *t, const Api &api) {
+    const auto job = self(t);
+    const std::string_view name(api.name);
+    std::atomic_ref references(at<int32_t>(job, 4));
+    if (name.ends_with("AddRef")) return ++references;
+    if (name.ends_with("Release")) {
+        const auto left = --references;
+        if (!left) destroyJob(job);
+        return left;
+    }
+    if (name.ends_with("~CFunctorJob")) {
+        if (arg(t, 0) & 1) destroyJob(job);
+        return job;
+    }
+    if (name.ends_with("Describe")) return job + 104;
+    if (name.ends_with("SetDescription")) {
+        const auto text = arg(t, 0) ? readA(arg(t, 0)) : std::string();
+        const auto length = std::min<size_t>(text.size(), 31);
+        memcpy(guest<char>(job + 68), text.data(), length);
+        at<char>(job, 68 + length) = 0;
+        return 0;
+    }
+    if (name.ends_with("DoExecute")) {
+        runFunctor(at<x86b_gptr>(job, 100));
+        return JobOk;
+    }
+    if (name.ends_with("DoAbort")) return JobAborted;
+    return 0;
+}
+
+// A CFunctorJob for `functor`, whose reference it takes over.
+x86b_gptr functorJob(x86b_gptr functor, x86b_gptr description, uint32_t flags) {
+    {
+        std::lock_guard lock(sourceLock);
+        if (!functorJobTable) functorJobTable = table(functorJobMethods, std::size(functorJobMethods));
+    }
+    const auto job = functorJobTable ? heapAlloc(FunctorJobSize, true) : 0;
+    if (!job) return 0;
+    at<x86b_gptr>(job, 0) = functorJobTable;
+    at<int32_t>(job, 4) = 1;
+    at<int32_t>(job, 8) = JobUnserviced;
+    at<int32_t>(job, 12) = 1; // JP_NORMAL
+    kernel32("InitializeCriticalSectionAndSpinCount", {job + 16, 4000});
+    at<uint8_t>(job, 48) = uint8_t(flags);
+    at<int8_t>(job, 49) = -1;
+    at<uint32_t>(job, 52) = NoPoolData;
+    at<uint32_t>(job, 60) = kernel32("CreateEventA", {0, 1, 0, 0});
+    at<uint8_t>(job, 64) = 1;
+    at<x86b_gptr>(job, 100) = functor;
+    if (description) {
+        const auto text = readA(description);
+        const auto length = std::min<size_t>(text.size(), 15);
+        memcpy(guest<char>(job + 104), text.data(), length);
+    }
+    return job;
+}
+
+// ThreadWaitForEvents on the CThreadEvents in `events`, as CThreadPool::YieldWait does with
+// no queued jobs to run meanwhile: it waits without a time limit.
+uint32_t waitForEvents(const std::vector<uint32_t> &handles, bool all) {
+    if (handles.empty()) return 0;
+    const auto array = heapAlloc(handles.size() * 4);
+    if (!array) return 0xffffffff;
+    for (size_t i = 0; i < handles.size(); ++i) at<uint32_t>(array, i * 4) = handles[i];
+    const auto result = kernel32("WaitForMultipleObjects", {uint32_t(handles.size()), array, all, 0xffffffff});
+    heapFree(array);
+    return result;
+}
+
+uint32_t poolApi(x86b_thread *t, const Api &api) {
+    const auto pool = self(t);
+    const std::string_view name(api.name);
+    if (name == "AddRef" || name == "Release" || name == "Stop" || name.starts_with("Start")) return 1;
+    if (name == "Destroy") return pool;
+    if (name == "SuspendExecution" || name == "ResumeExecution") {
+        std::lock_guard lock(sourceLock);
+        auto &count = poolSuspends[pool];
+        return name == "SuspendExecution" ? count++ : count--;
+    }
+    if (name == "YieldWaitEvents" || name == "YieldWaitJobs") {
+        const auto list = arg(t, 0);
+        const auto count = int32_t(arg(t, 1));
+        if (name == "YieldWaitJobs" && count > 62) return 0xffffffff; // TW_FAILED
+        std::vector<uint32_t> handles;
+        for (int32_t i = 0; i < count; ++i) {
+            const auto item = at<x86b_gptr>(list, uint32_t(i) * 4);
+            handles.push_back(at<uint32_t>(name == "YieldWaitJobs" ? item + 60 : item, 0));
+        }
+        return waitForEvents(handles, arg(t, 2) & 0xff);
+    }
+    if (name == "Yield") {
+        kernel32("Sleep", {arg(t, 0)});
+        return 0;
+    }
+    if (name == "AddJob") {
+        const auto job = arg(t, 0);
+        if (!job) return 0;
+        if (at<uint32_t>(job, 52) != NoPoolData) {
+            log("guest thread pool: a job already committed to another thread pool was added");
+            return 0;
+        }
+        executeJob(job);
+        return 0;
+    }
+    if (name == "AddFunctor" || name == "AddFunctorInternal") {
+        const auto functor = arg(t, 0), out = arg(t, 1);
+        if (!functor) return 0;
+        // AddFunctor takes its own reference; AddFunctorInternal is handed the caller's.
+        if (name == "AddFunctor") virtualCall(functor, 0);
+        const auto job = functorJob(functor, arg(t, 2), arg(t, 3));
+        if (!job) {
+            virtualCall(functor, 1);
+            if (out) at<x86b_gptr>(out, 0) = 0;
+            return 0;
+        }
+        executeJob(job);
+        if (out) at<x86b_gptr>(out, 0) = job;
+        else virtualCall(job, 1);
+        return 0;
+    }
+    if (name == "ChangePriority") {
+        if (const auto job = arg(t, 0); job && at<int32_t>(job, 12) < int32_t(arg(t, 1)))
+            at<int32_t>(job, 12) = int32_t(arg(t, 1));
+        return 0;
+    }
+    if (name == "GetDummyJob") {
+        {
+            std::lock_guard lock(sourceLock);
+            if (!dummyJob) {
+                // CDummyJob: a job that ran when it was made, and that nothing frees.
+                dummyJob = functorJob(0, 0, 0);
+                if (dummyJob) {
+                    at<int32_t>(dummyJob, 4) = 1 << 30;
+                    at<int32_t>(dummyJob, 8) = JobOk;
+                    kernel32("SetEvent", {at<uint32_t>(dummyJob, 60)});
+                }
+            }
+        }
+        if (dummyJob) virtualCall(dummyJob, 0);
+        return dummyJob;
+    }
+    // GetJobCount, NumThreads, NumIdleThreads, ExecuteToPriority and AbortAll find no threads
+    // and no queued jobs; ExecuteHighPriorityFunctor runs the functor on each thread, so on
+    // none; Distribute and Reserved1 do nothing.
+    return 0;
+}
+
+// The vtable order MSVC gives SDK 2013's IThreadPool: overloads of one name sit together where
+// the first is declared, the last declared first.
+constexpr Method poolMethods[] = {
+    {"AddRef", 0, poolApi}, {"Release", 0, poolApi}, {"Destroy", 1, poolApi},
+    {"StartNamed", 2, poolApi}, {"Start", 1, poolApi}, {"Stop", 1, poolApi}, {"GetJobCount", 0, poolApi},
+    {"NumThreads", 0, poolApi}, {"NumIdleThreads", 0, poolApi},
+    {"SuspendExecution", 0, poolApi}, {"ResumeExecution", 0, poolApi},
+    {"YieldWaitJobs", 4, poolApi}, {"YieldWaitEvents", 4, poolApi},
+    {"Yield", 1, poolApi, 0, X86B_RET_NONE}, {"AddJob", 1, poolApi, 0, X86B_RET_NONE},
+    {"ExecuteHighPriorityFunctor", 1, poolApi, 0, X86B_RET_NONE},
+    {"AddFunctor", 4, poolApi, 0, X86B_RET_NONE}, {"ChangePriority", 2, poolApi, 0, X86B_RET_NONE},
+    {"ExecuteToPriority", 2, poolApi}, {"AbortAll", 0, poolApi}, {"Reserved1", 0, poolApi, 0, X86B_RET_NONE},
+    {"AddFunctorInternal", 4, poolApi, 0, X86B_RET_NONE}, {"GetDummyJob", 0, poolApi},
+    {"Distribute", 2, poolApi, 0, X86B_RET_NONE},
+};
+
+x86b_gptr newPool() {
+    std::lock_guard lock(sourceLock);
+    if (!poolTable) poolTable = table(poolMethods, std::size(poolMethods));
+    const auto pool = poolTable ? heapAlloc(4) : 0;
+    if (pool) at<x86b_gptr>(pool, 0) = poolTable;
+    return pool;
+}
+
+uint32_t poolExport(x86b_thread *t, const Api &api) {
+    if (std::string_view(api.name) == "CreateThreadPool") return newPool();
+    // DestroyThreadPool: a pool from CreateThreadPool, never the shared one.
+    const auto pool = arg(t, 0);
+    std::lock_guard lock(sourceLock);
+    if (pool && pool != sharedPool) {
+        poolSuspends.erase(pool);
+        heapFree(pool);
+    }
+    return 0;
+}
 } // namespace
 
 ApiTable sourceTable(std::string_view dll) {
@@ -1134,7 +1476,7 @@ bool initSourceData(std::string_view name, x86b_gptr value) {
     else if (name == "g_ClockSpeedMillisecondsMultiplier") at<double>(value, 0) = 1000.0 / guestClock;
     else if (name == "g_ClockSpeedSecondsMultiplier") at<double>(value, 0) = 1.0 / guestClock;
     else if (name == "g_pVCR") return (at<x86b_gptr>(value, 0) = table(vcrMethods, std::size(vcrMethods))) != 0;
-    else if (name == "g_pThreadPool") return (at<x86b_gptr>(value, 0) = object(poolMethods)) != 0;
+    else if (name == "g_pThreadPool") return (at<x86b_gptr>(value, 0) = sharedPool = newPool()) != 0;
     return true;
 }
 } // namespace pe

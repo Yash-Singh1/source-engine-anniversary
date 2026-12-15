@@ -342,3 +342,106 @@ __declspec(dllexport) LONGLONG counter_loop(int count)
     while (count-- > 0) QueryPerformanceCounter(&value);
     return value.QuadPart;
 }
+
+/* vstdlib's g_pThreadPool as SDK 2013 code drives it. With no worker threads a job runs when
+   it is added: AddJob runs a CJob (status JOB_OK, its event set, its references balanced);
+   AddFunctor and AddFunctorInternal run CFunctors of both SDK vtable orders and hand back or
+   release the job, which releases the functor. Returns 1, or a negative step. */
+typedef struct {
+    void **vtable;
+    volatile LONG refs;
+    int status, priority;
+    char mutex[32];
+    unsigned char flags;
+    char servicing;
+    short reserved;
+    int pool_data;
+    void *pool;
+    HANDLE event;
+    char event_owned;
+    char description[32];
+    int ran, cleaned;
+} pool_job;
+typedef struct { void **vtable; volatile LONG refs; int calls, deleted; } pool_functor;
+#define POOL_SLOT(object, slot) ((*(void ***)(object))[slot])
+typedef int (__thiscall *pool_int_fn)(void *);
+typedef void (__thiscall *pool_job_fn)(void *, void *);
+typedef int (__thiscall *pool_wait_fn)(void *, void **, int, int, unsigned);
+typedef void (__thiscall *pool_functor_fn)(void *, void *, void **, const char *, unsigned);
+typedef void *(__thiscall *pool_object_fn)(void *);
+typedef void *(__thiscall *pool_ctor_fn)(void *, int);
+
+static int __thiscall job_add_ref(pool_job *self) { return InterlockedIncrement(&self->refs); }
+static int __thiscall job_release(pool_job *self) { return InterlockedDecrement(&self->refs); }
+static void *__thiscall job_destroy(pool_job *self, unsigned flags) { return self; }
+static const char *__thiscall job_describe(pool_job *self) { return self->description; }
+static void __thiscall job_set_description(pool_job *self, const char *text) { }
+static int __thiscall job_execute(pool_job *self) { self->ran++; return 0; }
+static int __thiscall job_abort(pool_job *self, int discard) { return 3; }
+static void __thiscall job_cleanup(pool_job *self) { self->cleaned++; }
+static void *job_vtable[] = { job_add_ref, job_release, job_destroy, job_describe, job_set_description,
+                              job_execute, job_abort, job_cleanup };
+
+static int __thiscall functor_add_ref(pool_functor *self) { return InterlockedIncrement(&self->refs); }
+static int __thiscall functor_release(pool_functor *self) { return InterlockedDecrement(&self->refs); }
+static void __thiscall functor_call(pool_functor *self) { self->calls++; }
+static void *__thiscall __attribute__((noinline)) functor_destroy(pool_functor *self, unsigned flags)
+{
+    if (flags & 1) self->deleted = 1;
+    return self;
+}
+static void *old_functor_vtable[] = { functor_add_ref, functor_release, functor_call, functor_destroy };
+static void *new_functor_vtable[] = { functor_add_ref, functor_release, functor_destroy, functor_call };
+
+static int pool_functors(void **pool, void **vtable, int step)
+{
+    pool_functor functor = { vtable, 1, 0, 0 };
+    void *job = NULL;
+    ((pool_functor_fn)POOL_SLOT(pool, 16))(pool, &functor, &job, "functor", 0); /* AddFunctor */
+    if (!job || functor.calls != 1 || ((int *)job)[2] != 0 || functor.refs != 2) return step - 1;
+    if (WaitForSingleObject(((HANDLE *)job)[15], 0) != WAIT_OBJECT_0) return step - 2;
+    ((pool_int_fn)(*(void ***)job)[1])(job); /* the caller's release frees the job */
+    if (functor.refs != 1 || functor.deleted) return step - 3;
+    ((pool_functor_fn)POOL_SLOT(pool, 21))(pool, &functor, NULL, NULL, 0); /* AddFunctorInternal */
+    if (functor.calls != 2 || functor.refs != 0 || functor.deleted) return step - 4;
+    return 1;
+}
+
+__declspec(dllexport) int thread_pool(void)
+{
+    HMODULE vstdlib = GetModuleHandleA("vstdlib.dll"), tier0 = GetModuleHandleA("tier0.dll");
+    void ***shared = (void ***)GetProcAddress(vstdlib, "g_pThreadPool");
+    void **(*create_pool)(void) = (void **(*)(void))GetProcAddress(vstdlib, "CreateThreadPool");
+    void (*destroy_pool)(void *) = (void (*)(void *))GetProcAddress(vstdlib, "DestroyThreadPool");
+    pool_object_fn mutex_ctor = (pool_object_fn)GetProcAddress(tier0, "??0CThreadMutex@@QAE@XZ");
+    pool_ctor_fn event_ctor = (pool_ctor_fn)GetProcAddress(tier0, "??0CThreadEvent@@QAE@_N@Z");
+    void **pool, **own, *jobs[1];
+    pool_job job;
+    int result;
+    if (!shared || !*shared || !create_pool || !destroy_pool || !mutex_ctor || !event_ctor) return -1;
+    pool = (void **)*shared;
+    if (((pool_int_fn)POOL_SLOT(pool, 7))(pool) != 0) return -2; /* NumThreads */
+    memset(&job, 0, sizeof(job));
+    job.vtable = job_vtable;
+    job.refs = 1;
+    job.status = 4; /* JOB_STATUS_UNSERVICED */
+    job.priority = 1;
+    mutex_ctor(job.mutex);
+    job.servicing = -1;
+    job.pool_data = -1;
+    event_ctor(&job.event, 1);
+    ((pool_job_fn)POOL_SLOT(pool, 14))(pool, &job); /* AddJob */
+    if (job.ran != 1 || job.cleaned != 1 || job.status != 0 || job.refs != 1) return -3;
+    if (WaitForSingleObject(job.event, 0) != WAIT_OBJECT_0) return -4;
+    jobs[0] = &job;
+    if (((pool_wait_fn)POOL_SLOT(pool, 11))(pool, jobs, 1, 1, INFINITE) != WAIT_OBJECT_0) return -5; /* YieldWait */
+    if (((pool_int_fn)POOL_SLOT(pool, 9))(pool) != 0 || ((pool_int_fn)POOL_SLOT(pool, 9))(pool) != 1) return -6;
+    if (((pool_int_fn)POOL_SLOT(pool, 10))(pool) != 2 || ((pool_int_fn)POOL_SLOT(pool, 10))(pool) != 1) return -7;
+    if ((result = pool_functors(pool, old_functor_vtable, -10)) != 1) return result;
+    if ((result = pool_functors(pool, new_functor_vtable, -20)) != 1) return result;
+    if (((int *)((pool_object_fn)POOL_SLOT(pool, 22))(pool))[2] != 0) return -8; /* GetDummyJob */
+    own = create_pool();
+    if (!own || own == pool || ((pool_int_fn)POOL_SLOT(own, 7))(own) != 0) return -9;
+    destroy_pool(own);
+    return 1;
+}
