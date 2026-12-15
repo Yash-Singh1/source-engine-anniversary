@@ -16,6 +16,7 @@
 #include <set>
 #include <string>
 #include <utility>
+#include <vector>
 
 #define EXPORT extern "C" __attribute__((visibility("default")))
 
@@ -52,7 +53,7 @@ template<int... N> void fill(void **table, std::integer_sequence<int, N...>) {
     ((table[N] = reinterpret_cast<void *>(&unimplemented<N>)), ...);
 }
 
-Object *make(const std::string &version, std::initializer_list<std::pair<int, void *>> methods) {
+Object *make(const std::string &version, const std::vector<std::pair<int, void *>> &methods) {
     auto **table = new void *[Slots];
     fill(table, std::make_integer_sequence<int, Slots>());
     for (const auto &[slot, function] : methods) table[slot] = function;
@@ -106,7 +107,8 @@ Object *interface(int32_t user, int32_t pipe, const char *version) {
     return object;
 }
 
-// ISteamClient, the slots every SteamClient0xx since 012 shares (GetISteamUGC from 014 on).
+// ISteamClient, in the layout of SteamClient017 and the versions before it, and from 018 on with
+// GetISteamGameSearch at 19, which moves every later slot down by one.
 int32_t createPipe(Object *) {
     std::lock_guard guard(lock);
     pipes.insert(Pipe);
@@ -132,20 +134,27 @@ uint32_t ipcCalls(Object *) { return 1; }
 void warningHook(Object *, void *) {}
 bool shutdownIfClosed(Object *) { return false; }
 
+void runFrame(Object *) {}
+
 Object *client(const char *version) {
     static Object *objects[64];
     const int number = atoi(version + strlen("SteamClient"));
     if (number < 12 || number >= 64) return nullptr;
     std::lock_guard guard(lock);
     if (!objects[number]) {
-        objects[number] = make(version, {
-            {0, (void *)&createPipe}, {1, (void *)&releasePipe}, {2, (void *)&connectUser},
-            {4, (void *)&releaseUser}, {5, (void *)&userInterface}, {8, (void *)&userInterface},
-            {9, (void *)&pipeInterface}, {10, (void *)&userInterface}, {11, (void *)&userInterface},
-            {12, (void *)&userInterface}, {13, (void *)&userInterface}, {15, (void *)&userInterface},
-            {16, (void *)&userInterface}, {17, (void *)&userInterface}, {18, (void *)&userInterface},
-            {20, (void *)&ipcCalls}, {21, (void *)&warningHook}, {22, (void *)&shutdownIfClosed},
-            {26, (void *)&userInterface}});
+        const int s = number >= 18;
+        std::vector<std::pair<int, void *>> methods = {
+            {0, (void *)&createPipe}, {1, (void *)&releasePipe}, {2, (void *)&connectUser}, {4, (void *)&releaseUser},
+            {9, (void *)&pipeInterface}, {19 + s, (void *)&runFrame}, {20 + s, (void *)&ipcCalls},
+            {21 + s, (void *)&warningHook}, {22 + s, (void *)&shutdownIfClosed}, {31 + s, (void *)&warningHook},
+            {32 + s, (void *)&warningHook}, {33 + s, (void *)&warningHook}};
+        // GetISteamUser .. GetISteamScreenshots, GetISteamGameSearch, GetISteamHTTP ..
+        // GetISteamHTMLSurface, GetISteamInventory .. GetISteamParties.
+        for (int slot : {5, 6, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18}) methods.push_back({slot, (void *)&userInterface});
+        if (s) methods.push_back({19, (void *)&userInterface});
+        for (int slot = 23; slot <= 30; ++slot) methods.push_back({slot + s, (void *)&userInterface});
+        for (int slot = 34; slot <= 36 + 2 * s; ++slot) methods.push_back({slot + s, (void *)&userInterface});
+        objects[number] = make(version, methods);
     }
     return objects[number];
 }
