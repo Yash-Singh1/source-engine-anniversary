@@ -4807,6 +4807,14 @@ void CShaderAPIDx8::ApplyZBias( const ShadowState_t& shaderState )
     float c = (config.m_DepthBias_Decal != 0.0f) ? 1.0f / config.m_DepthBias_Decal : 0.0f;
     float d = (config.m_DepthBias_Normal != 0.0f) ? 1.0f / config.m_DepthBias_Normal : 0.0f;
 
+#if defined( OSX ) && defined( __aarch64__ ) && defined( DX_TO_GL_ABSTRACTION )
+	// The decal and normal biases (mat_depthbias_*, dxsupport_mac.cfg) are Direct3D's fraction
+	// of the depth range; ToGL hands D3DRS_DEPTHBIAS to glPolygonOffset as depth units.
+	// -1/262144 of the range is 64 units of a 24-bit depth buffer.
+	c *= 16777216.0f;
+	d *= 16777216.0f;
+#endif
+
 	// FIXME: No longer necessary; may be necessary if you want to use cat 4.3 drivers?
 	// GR - hack for R200
 	bool bPS14Only = g_pHardwareConfig->Caps().m_SupportsPixelShaders_1_4 && !g_pHardwareConfig->Caps().m_SupportsPixelShaders_2_0;
