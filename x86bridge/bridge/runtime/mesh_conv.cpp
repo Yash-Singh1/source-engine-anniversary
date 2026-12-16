@@ -114,6 +114,23 @@ Lock *findLock(x86b_gptr desc) {
     return it == g_locks.end() ? nullptr : &it->second;
 }
 
+// The mod's inline CVertexBuilder writes colors in Direct3D's D3DCOLOR byte order (B, G, R, A);
+// with OPENGL_SWAP_COLORS (imesh.h) the native vertex formats hold R, G, B, A. Swaps red and
+// blue of the color and specular components of `count` vertices of a range laid out as m's.
+void swapVertexColors(const VertexMirror &m, unsigned char *range, size_t count) {
+#ifdef OPENGL_SWAP_COLORS
+    const size_t stride = size_t(m.native.m_ActualVertexSize);
+    for (int k : {4, 5}) {
+        unsigned char *p = nativePointer(const_cast<VertexDesc_t &>(m.native), k);
+        if (!p || !componentSize(m.native, k) || p < m.base || p + 4 > m.base + stride) continue;
+        for (unsigned char *c = range + (p - m.base), *end = c + stride * count; c < end; c += stride)
+            std::swap(c[0], c[2]);
+    }
+#else
+    (void)m, (void)range, (void)count;
+#endif
+}
+
 // Mirror a locked native vertex range of `count` vertices; `copyIn` for modify locks.
 void mirrorVertices(VertexMirror &m, const VertexDesc_t &native, int count, bool copyIn, VertexDesc32 &out) {
     m.native = native;
@@ -129,7 +146,10 @@ void mirrorVertices(VertexMirror &m, const VertexDesc_t &native, int count, bool
     auto *window = static_cast<unsigned char *>(m.window.ensure(m.bytes + 64));
     auto *dummy = static_cast<unsigned char *>(m.dummy.ensure(256));
     memset(dummy, 0, 256);
-    if (copyIn && m.bytes) memcpy(window, m.base, m.bytes);
+    if (copyIn && m.bytes) {
+        memcpy(window, m.base, m.bytes);
+        swapVertexColors(m, window, m.bytes / stride);
+    }
     static_assert(sizeof(out.sizes) == VertexSizes * sizeof(int32_t), "size fields");
     memcpy(out.sizes, &native, sizeof(out.sizes)); // the 21 leading ints share their layout
     for (int k = 0; k < VertexPointers; ++k) {
@@ -165,6 +185,7 @@ void flushVertices(VertexMirror &m, int count) {
     size_t bytes = count < 0 ? m.bytes : stride * size_t(count);
     if (bytes > m.bytes) bytes = m.bytes;
     memcpy(m.base, m.window.host, bytes);
+    swapVertexColors(m, m.base, bytes / stride);
 }
 
 void mirrorIndices(IndexMirror &m, const IndexDesc_t &native, int count, bool copyIn, IndexDesc32 &out) {
