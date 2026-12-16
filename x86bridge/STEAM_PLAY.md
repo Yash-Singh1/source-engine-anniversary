@@ -21,21 +21,29 @@ mods with Play, like on Windows.
    `waf install` puts the finished engine in the `install` folder; the last command copies it and the bridge
    into Steam's `compatibilitytools.d`. The bridge's first build downloads and compiles Wine, which takes a while.
 3. Restart Steam. The tool is listed as **Source engine (native macOS)**.
-4. Most mods run on **Source SDK Base 2013 Singleplayer**, a free app under **Library > Tools**. Open its
-   **Properties > Compatibility**, tick **Force the use of a specific Steam Play compatibility tool** and choose
-   **Source engine (native macOS)**. Steam downloads the Windows release.
 
-## Each mod
+Then follow the section for your kind of mod.
 
-1. Unpack the mod into `~/Library/Application Support/Steam/steamapps/sourcemods/`, so that its `gameinfo.txt`
+## Standalone games on Steam
+
+For mods released as their own Steam game with only a Windows version, such as Entropy : Zero 2:
+
+1. Open the game's **Properties > Compatibility** in Steam, tick **Force the use of a specific Steam Play
+   compatibility tool** and choose **Source engine (native macOS)**. Steam downloads the Windows release.
+2. Press Play.
+
+## Sourcemods
+
+For mods you download and unpack yourself, such as most mods from ModDB:
+
+1. Once: open **Source SDK Base 2013 Singleplayer** (a free app under **Library > Tools**), set its
+   **Properties > Compatibility** to **Source engine (native macOS)** as above, and let Steam install it.
+2. Unpack the mod into `~/Library/Application Support/Steam/steamapps/sourcemods/`, so that its `gameinfo.txt`
    is at `sourcemods/<mod>/gameinfo.txt`.
-2. Restart Steam. The mod appears in the library. Press Play.
+3. Restart Steam. The mod appears in the library. Press Play.
 
-Mods whose `gameinfo.txt` has `SteamAppId 220` start through Half-Life 2 instead. They need Half-Life 2 itself
-to run this engine (see the README).
-
-Standalone Source games on Steam that only have a Windows release (such as Entropy : Zero 2) work the same way:
-choose the tool in the game's own **Properties > Compatibility**.
+A mod whose `gameinfo.txt` has `SteamAppId 220` starts through Half-Life 2 instead, so it needs Half-Life 2
+installed with this engine (see the README).
 
 ## Good to know
 
