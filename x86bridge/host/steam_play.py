@@ -2,14 +2,15 @@
 """Windows-only Source games on Steam (standalone Source mods such as Entropy : Zero 2) on the native macOS engine,
 as one Steam Play tool for Steam with NotProton.
 
-usage: steam_play.py install --build <waf install --destdir> --bridge <x86bridge build> [--tools DIR]
+usage: steam_play.py install [--build <waf install --destdir>] [--bridge <x86bridge build>] [--tools DIR]
        steam_play.py map APPID [--game DIR --manifest <appmanifest_APPID.acf>]
        steam_play.py status
        steam_play.py uninstall [APPID]
 
 install    write the tool, with the native engine (hl2_osx, bin/*.dylib, the x86bridge libraries and Wine in
            bin/x86bwine) inside it, to Steam's compatibilitytools.d (or --tools); Steam lists it as "Source engine
-           (native macOS)" after its next start
+           (native macOS)" after its next start. Without --build it runs this repository's `waf install` into a
+           temporary folder; --bridge defaults to x86bridge/build
 map        quit Steam (never while a game it started runs), make the tool the game's compatibility tool
            (CompatToolMapping in config/config.vdf) and start Steam again in the background; choosing the tool in
            the game's Properties > Compatibility does the same. With --manifest, a folder that already holds the
@@ -34,10 +35,12 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
 TOOL_ID = 'source_native'
+REPO = Path(__file__).resolve().parents[2]
 DISPLAY = 'Source engine (native macOS)'
 STEAM = Path.home() / 'Library/Application Support/Steam'
 STEAM_APP = Path('/Applications/Steam.app')
@@ -340,7 +343,16 @@ WINE_FILES = ('libx86bwine.dylib', 'x86bhost.exe', 'bin/wineserver', 'lib/wine/a
 
 
 def cmd_install(args):
-    build, bridge = args.build.resolve(), args.bridge.resolve()
+    if args.build:
+        write_tool(args.build.resolve(), args.bridge.resolve(), args.tools)
+        return
+    with tempfile.TemporaryDirectory() as build:
+        subprocess.run([sys.executable, 'waf', 'install', '--destdir=' + build], cwd=REPO, check=True,
+                       stdout=subprocess.DEVNULL)
+        write_tool(Path(build), args.bridge.resolve(), args.tools)
+
+
+def write_tool(build, bridge, tools):
     files = [(build / 'hl2_osx', Path('hl2_osx'))]
     files += [(lib, Path('bin') / lib.name) for lib in sorted((build / 'bin').glob('*.dylib'))]
     files += [(bridge / name, Path('bin') / name) for name in ('libx86bridge_host.dylib', 'libx86bridge_abi.dylib')]
@@ -352,7 +364,7 @@ def cmd_install(args):
     # A test stage's install carries the offline Steam stub in place of the engine's libsteam_api.
     if b'x86b_offline_steam' in (build / 'bin/libsteam_api.dylib').read_bytes():
         sys.exit('%s is the offline test stub: run `waf install` again' % (build / 'bin/libsteam_api.dylib'))
-    tool = args.tools / TOOL_ID
+    tool = tools / TOOL_ID
     shutil.rmtree(tool / 'bin', ignore_errors=True)
     (tool / 'bin').mkdir(parents=True)
     for source, rel in files:
@@ -446,8 +458,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest='command', required=True)
     p = sub.add_parser('install')
-    p.add_argument('--build', type=Path, required=True)
-    p.add_argument('--bridge', type=Path, required=True)
+    p.add_argument('--build', type=Path, help='a waf install --destdir (default: run waf install)')
+    p.add_argument('--bridge', type=Path, default=REPO / 'x86bridge/build')
     p.add_argument('--tools', type=Path, default=TOOLS)
     p.set_defaults(run=cmd_install)
     p = sub.add_parser('map')

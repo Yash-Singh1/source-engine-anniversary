@@ -211,8 +211,7 @@ takes the libraries from a `waf install` and the bridge build instead. The run's
 `<stage>/wineprefix`.
 
 ```sh
-python3 x86bridge/host/steam_play.py install --build <scratch install> --bridge x86bridge/build \
-    --tools <scratch>/tools
+python3 x86bridge/host/steam_play.py install --tools <scratch>/tools
 python3 x86bridge/host/stage_native.py --tool <scratch>/tools/source_native --bridge x86bridge/build \
     --stage <scratch>/stage --mod <mod dir> --mod-name rtbr
 python3 x86bridge/host/run_native.py --root <scratch>/stage/root --game rtbr \
