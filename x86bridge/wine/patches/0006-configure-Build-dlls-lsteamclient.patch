@@ -1,0 +1,49 @@
+From fcc757d310badcd35d1752e82ce46c22a576dc75 Mon Sep 17 00:00:00 2001
+From: Yash Singh <saiansh2525@gmail.com>
+Date: Wed, 16 Dec 2026 01:06:57 -0600
+Subject: [PATCH] configure: Build dlls/lsteamclient.
+
+The source is Valve's lsteamclient from Proton as NotProton ported it to
+macOS, placed in dlls/lsteamclient by the embedding build before configure.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ configure    | 2 ++
+ configure.ac | 1 +
+ 2 files changed, 3 insertions(+)
+
+diff --git a/configure b/configure
+index 21a28586..b67357fb 100755
+--- a/configure
++++ b/configure
+@@ -1260,6 +1260,7 @@ enable_l3codecx_ax
+ enable_loadperf
+ enable_localspl
+ enable_localui
++enable_lsteamclient
+ enable_lz32
+ enable_lzexpand
+ enable_magnification
+@@ -22461,6 +22462,7 @@ wine_fn_config_makefile dlls/localspl enable_localspl
+ wine_fn_config_makefile dlls/localspl/tests enable_tests
+ wine_fn_config_makefile dlls/localui enable_localui
+ wine_fn_config_makefile dlls/localui/tests enable_tests
++wine_fn_config_makefile dlls/lsteamclient enable_lsteamclient
+ wine_fn_config_makefile dlls/lz32 enable_lz32
+ wine_fn_config_makefile dlls/lz32/tests enable_tests
+ wine_fn_config_makefile dlls/lzexpand.dll16 enable_lzexpand
+diff --git a/configure.ac b/configure.ac
+index 6f054530..1d64faaa 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -2811,6 +2811,7 @@ WINE_CONFIG_MAKEFILE(dlls/localspl)
+ WINE_CONFIG_MAKEFILE(dlls/localspl/tests)
+ WINE_CONFIG_MAKEFILE(dlls/localui)
+ WINE_CONFIG_MAKEFILE(dlls/localui/tests)
++WINE_CONFIG_MAKEFILE(dlls/lsteamclient)
+ WINE_CONFIG_MAKEFILE(dlls/lz32)
+ WINE_CONFIG_MAKEFILE(dlls/lz32/tests)
+ WINE_CONFIG_MAKEFILE(dlls/lzexpand.dll16)
+-- 
+2.47.0
+

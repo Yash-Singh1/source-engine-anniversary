@@ -1,0 +1,32 @@
+--- a/steamclient_structs.h
++++ b/steamclient_structs.h
+@@ -8,6 +8,14 @@
+ 
+ #include <windef.h>
+ #include <winbase.h>
++#if defined(__cplusplus) && defined(WINE_UNIX_LIB)
++/* ptr32 converts with this Wine's ULongToPtr and PtrToUlong, as Wine's own WoW64 thunks do:
++ * a Wine that keeps the 32-bit address space away from host address 0 maps it there. */
++extern "C"
++{
++#include "wine/unixlib.h"
++}
++#endif /* defined(__cplusplus) && defined(WINE_UNIX_LIB) */
+ 
+ #ifdef __cplusplus
+ #include <array>
+@@ -51,12 +59,12 @@
+     struct ptr32& operator=( const Type ptr )
+     {
+         assert( (UINT64)ptr == (UINT_PTR)ptr );
+-        this->value = (UINT_PTR)ptr;
++        this->value = PtrToUlong( ptr );
+         return *this;
+     }
+     operator Type() const
+     {
+-        return (Type)(UINT_PTR)this->value;
++        return (Type)ULongToPtr( this->value );
+     }
+ #endif /* __cplusplus */
+ };

@@ -18,33 +18,39 @@ if(NOT EXISTS "${X86B_WINE_SOURCE}/dlls/wow64/syscall.c")
   message(FATAL_ERROR "Wine checkout missing. See DESIGN.md.")
 endif()
 
-# Our patches on the pinned tag, applied in place once. The checkout must be the tag, or the
-# tag with exactly this series (applied or committed); a temporary index computes both trees.
-file(GLOB wine_patches "${CMAKE_CURRENT_SOURCE_DIR}/patches/*.patch")
-list(SORT wine_patches)
-set(wine_git "${CMAKE_COMMAND}" -E env "GIT_INDEX_FILE=${CMAKE_BINARY_DIR}/wine-patches.index"
-    git -C "${X86B_WINE_SOURCE}")
-execute_process(COMMAND git -C "${X86B_WINE_SOURCE}" rev-parse "${X86B_WINE_TAG}^{tree}"
-                OUTPUT_VARIABLE wine_tag_tree OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
-execute_process(COMMAND ${wine_git} read-tree ${X86B_WINE_TAG} COMMAND_ERROR_IS_FATAL ANY)
-foreach(patch ${wine_patches})
-  execute_process(COMMAND ${wine_git} apply --cached "${patch}" COMMAND_ERROR_IS_FATAL ANY)
-  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${patch}")
-endforeach()
-execute_process(COMMAND ${wine_git} write-tree
-                OUTPUT_VARIABLE wine_patched_tree OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
-execute_process(COMMAND ${wine_git} read-tree HEAD COMMAND_ERROR_IS_FATAL ANY)
-execute_process(COMMAND ${wine_git} add -A . COMMAND_ERROR_IS_FATAL ANY)
-execute_process(COMMAND ${wine_git} write-tree
-                OUTPUT_VARIABLE wine_tree OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
-file(REMOVE "${CMAKE_BINARY_DIR}/wine-patches.index")
-if(wine_tree STREQUAL wine_tag_tree)
-  foreach(patch ${wine_patches})
-    execute_process(COMMAND git -C "${X86B_WINE_SOURCE}" apply "${patch}" COMMAND_ERROR_IS_FATAL ANY)
+# Our patches on an upstream checkout, applied in place once. The checkout must be the pinned
+# ref, or the ref with exactly this series (applied or committed); a temporary index computes
+# both trees. Extra arguments are pathspecs the comparison leaves out.
+function(x86b_patch_checkout name source ref patch_dir)
+  file(GLOB patches "${patch_dir}/*.patch")
+  list(SORT patches)
+  set(index "${CMAKE_BINARY_DIR}/${name}-patches.index")
+  set(git_index "${CMAKE_COMMAND}" -E env "GIT_INDEX_FILE=${index}" git -C "${source}")
+  execute_process(COMMAND git -C "${source}" rev-parse "${ref}^{tree}"
+                  OUTPUT_VARIABLE ref_tree OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+  execute_process(COMMAND ${git_index} read-tree ${ref} COMMAND_ERROR_IS_FATAL ANY)
+  foreach(patch ${patches})
+    execute_process(COMMAND ${git_index} apply --cached "${patch}" COMMAND_ERROR_IS_FATAL ANY)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${patch}")
   endforeach()
-elseif(NOT wine_tree STREQUAL wine_patched_tree)
-  message(FATAL_ERROR "${X86B_WINE_SOURCE} is neither ${X86B_WINE_TAG} nor ${X86B_WINE_TAG} with wine/patches")
-endif()
+  execute_process(COMMAND ${git_index} write-tree
+                  OUTPUT_VARIABLE patched_tree OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+  execute_process(COMMAND ${git_index} read-tree HEAD COMMAND_ERROR_IS_FATAL ANY)
+  execute_process(COMMAND ${git_index} add -A -- . ${ARGN} COMMAND_ERROR_IS_FATAL ANY)
+  execute_process(COMMAND ${git_index} write-tree
+                  OUTPUT_VARIABLE tree OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+  file(REMOVE "${index}")
+  if(tree STREQUAL ref_tree)
+    foreach(patch ${patches})
+      execute_process(COMMAND git -C "${source}" apply "${patch}" COMMAND_ERROR_IS_FATAL ANY)
+    endforeach()
+  elseif(NOT tree STREQUAL patched_tree)
+    message(FATAL_ERROR "${source} is neither ${ref} nor ${ref} with ${patch_dir}")
+  endif()
+endfunction()
+
+x86b_patch_checkout(wine "${X86B_WINE_SOURCE}" ${X86B_WINE_TAG} "${CMAKE_CURRENT_SOURCE_DIR}/patches"
+                    ":(exclude)dlls/lsteamclient")
 
 # FreeType for win32u's fonts, a dylib that needs nothing outside the system.
 include(ExternalProject)
@@ -95,43 +101,25 @@ add_custom_target(x86b_wine_build
   DEPENDS "${X86B_WINE_BUILD}/Makefile"
   BYPRODUCTS "${X86B_WINE_BUILD}/dlls/ntdll/ntdll.so" "${X86B_WINE_BUILD}/dlls/win32u/win32u.so"
              "${X86B_WINE_BUILD}/include/config.h"
+             "${X86B_WINE_BUILD}/dlls/lsteamclient/i386-windows/lsteamclient.dll"
+             "${X86B_WINE_BUILD}/dlls/lsteamclient/lsteamclient.so"
   USES_TERMINAL)
 add_dependencies(x86b_wine_build x86b_freetype)
 
-# lsteamclient: NotProton's macOS port of Proton's, the guest's Steam client (i386) and the
-# Unix half that loads Steam for Mac's steamclient.dylib (arm64), built with NotProton's
-# lsteamclient/build.sh. The DLL builds in NotProton's own Wine tree (its scratch/, host
-# aarch64, as `make bridge` sets it up). The Unix half builds against this Wine's headers,
-# whose unixlib.h maps 32-bit pointers through the guest window: build.sh is pointed at a view
-# of this Wine (its include directories and ntdll.so) in lsteamclient/.
-set(X86B_NOTPROTON_SOURCE "/Volumes/Storage/sco/ref/notproton-lsc" CACHE PATH "NotProton checkout (lsteamclient)")
-file(GLOB lsteamclient_sources "${X86B_NOTPROTON_SOURCE}/lsteamclient/*.c" "${X86B_NOTPROTON_SOURCE}/lsteamclient/*.cpp"
-     "${X86B_NOTPROTON_SOURCE}/lsteamclient/*.sh" "${X86B_NOTPROTON_SOURCE}/lsteamclient/*.patch")
-if(NOT lsteamclient_sources)
-  message(FATAL_ERROR "NotProton checkout missing at ${X86B_NOTPROTON_SOURCE}. See DESIGN.md.")
-endif()
-set(lsteamclient_pe_build "${X86B_NOTPROTON_SOURCE}/scratch/wine-build-arm64")
-set(lsteamclient_view "${CMAKE_BINARY_DIR}/lsteamclient")
-file(MAKE_DIRECTORY "${lsteamclient_view}/wine-build/dlls/ntdll" "${lsteamclient_view}/wine-build/dlls/lsteamclient"
-     "${lsteamclient_view}/wine/dlls/lsteamclient")
-file(CREATE_LINK "${X86B_WINE_BUILD}/include" "${lsteamclient_view}/wine-build/include" SYMBOLIC)
-file(CREATE_LINK "${X86B_WINE_SOURCE}/include" "${lsteamclient_view}/wine/include" SYMBOLIC)
-file(CREATE_LINK "${X86B_WINE_BUILD}/dlls/ntdll/ntdll.so" "${lsteamclient_view}/wine-build/dlls/ntdll/ntdll.so" SYMBOLIC)
-set(X86B_LSTEAMCLIENT_PE "${lsteamclient_pe_build}/dlls/lsteamclient/i386-windows/lsteamclient.dll")
-set(X86B_LSTEAMCLIENT_UNIX "${lsteamclient_view}/wine-build/dlls/lsteamclient/lsteamclient.so")
-set(lsteamclient_stamp "${CMAKE_BINARY_DIR}/lsteamclient.stamp")
-add_custom_command(OUTPUT "${lsteamclient_stamp}"
-  COMMAND "${CMAKE_COMMAND}" -E env "WINE_BUILD=${lsteamclient_pe_build}" HOST=aarch64-apple-darwin
-          "HOST_CC=clang -arch arm64" "HOST_CXX=clang++ -arch arm64"
-          "${X86B_NOTPROTON_SOURCE}/bridge/setup-wine-tree.sh"
-  COMMAND "${CMAKE_COMMAND}" -E env "WINE_BUILD=${lsteamclient_pe_build}"
-          "${X86B_NOTPROTON_SOURCE}/lsteamclient/build.sh" --pe
-  COMMAND "${CMAKE_COMMAND}" -E env "WINE_BUILD=${lsteamclient_view}/wine-build" WINE_SRC_REL=../wine UNIX_ARCH=arm64
-          MIN_VER=${CMAKE_OSX_DEPLOYMENT_TARGET} "${X86B_NOTPROTON_SOURCE}/lsteamclient/build.sh" --unix
-  COMMAND "${CMAKE_COMMAND}" -E touch "${lsteamclient_stamp}"
-  DEPENDS ${lsteamclient_sources} x86b_wine_build
-  VERBATIM USES_TERMINAL)
-add_custom_target(x86b_lsteamclient DEPENDS "${lsteamclient_stamp}")
+# lsteamclient, the guest's Steam client (i386) and the Unix half that loads Steam for Mac's
+# steamclient.dylib: Valve's from Proton at the pinned commit with NotProton's macOS port
+# (lsteamclient/notproton) over it, placed in dlls/lsteamclient, which patches/ registers with
+# configure, so the Wine build builds it.
+set(X86B_PROTON_COMMIT 164e0ccd2ea2b1ec2e5d08dc97f65b184c2539ca)
+set(X86B_PROTON_LSTEAMCLIENT_DIGEST b286df1df46a70d9e2cc674676afcc6e08b1a56ce472e5add0932b86940657bf)
+file(GLOB_RECURSE lsteamclient_sources "${CMAKE_CURRENT_SOURCE_DIR}/lsteamclient/*")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${lsteamclient_sources})
+execute_process(COMMAND python3 "${CMAKE_CURRENT_SOURCE_DIR}/lsteamclient/assemble.py"
+                        --commit ${X86B_PROTON_COMMIT} --digest ${X86B_PROTON_LSTEAMCLIENT_DIGEST}
+                        --cache "${CMAKE_BINARY_DIR}/proton" --out "${X86B_WINE_SOURCE}/dlls/lsteamclient"
+                COMMAND_ERROR_IS_FATAL ANY)
+set(X86B_LSTEAMCLIENT_PE "${X86B_WINE_BUILD}/dlls/lsteamclient/i386-windows/lsteamclient.dll")
+set(X86B_LSTEAMCLIENT_UNIX "${X86B_WINE_BUILD}/dlls/lsteamclient/lsteamclient.so")
 
 # The directory that ships beside the bridge libraries: Wine's runtime (runtime.py), this
 # library, the process image and the prefix template. LGPL, replaceable as a whole.
@@ -145,11 +133,11 @@ add_custom_target(x86b_wine_runtime
           --freetype "${X86B_FREETYPE}" --freetype-source "${freetype_source}"
           --fex-source "${X86B_FEX_SOURCE}" --patches "${CMAKE_CURRENT_SOURCE_DIR}/patches"
           --lsteamclient-pe "${X86B_LSTEAMCLIENT_PE}" --lsteamclient-unix "${X86B_LSTEAMCLIENT_UNIX}"
-          --notproton "${X86B_NOTPROTON_SOURCE}"
+          --lsteamclient "${CMAKE_CURRENT_SOURCE_DIR}/lsteamclient" --proton-commit ${X86B_PROTON_COMMIT}
           --out "${X86B_WINE_DIR}"
   BYPRODUCTS "${X86B_WINE_DIR}/lib/wine/aarch64-unix/ntdll.so" "${X86B_WINE_DIR}/bin/wineserver"
   VERBATIM)
-add_dependencies(x86b_wine_runtime x86b_wine_build x86b_lsteamclient)
+add_dependencies(x86b_wine_runtime x86b_wine_build)
 
 set(wine_sources
   dlls/wow64/file.c dlls/wow64/process.c dlls/wow64/registry.c dlls/wow64/security.c
@@ -199,14 +187,14 @@ set(X86B_HOST_EXE "${X86B_HOST_EXE}" PARENT_SCOPE)
 
 # steamclient.dll: the module steam_api.dll loads, forwarding every lsteamclient.spec export
 # to lsteamclient.dll. pe/steamclient.cpp copies it into the prefix's Steam directory.
-set(steamclient_spec "${lsteamclient_view}/wine/dlls/lsteamclient/lsteamclient.spec")
+set(steamclient_spec "${X86B_WINE_SOURCE}/dlls/lsteamclient/lsteamclient.spec")
 set(steamclient_def "${CMAKE_CURRENT_BINARY_DIR}/steamclient.def")
 add_custom_command(OUTPUT "${X86B_WINE_DIR}/steamclient.dll"
   COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/steamclient/forwards.py"
           "${steamclient_spec}" "${steamclient_def}"
   COMMAND "${X86B_MINGW_CC}" -O2 -shared -nostdlib -Wl,-e,_DllMain@12 -o "${X86B_WINE_DIR}/steamclient.dll"
           "${CMAKE_CURRENT_SOURCE_DIR}/steamclient/steamclient.c" "${steamclient_def}"
-  DEPENDS steamclient/steamclient.c steamclient/forwards.py "${lsteamclient_stamp}"
+  DEPENDS steamclient/steamclient.c steamclient/forwards.py "${steamclient_spec}"
   VERBATIM)
 add_custom_target(x86b_steamclient DEPENDS "${X86B_WINE_DIR}/steamclient.dll")
 add_dependencies(x86bwine x86b_steamclient)

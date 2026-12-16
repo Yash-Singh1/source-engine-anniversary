@@ -3,8 +3,8 @@
 
     runtime.py --build <Wine build> --source <Wine source> --tag <tag> --roots <runtime.list>
                --freetype <libfreetype.6.dylib> --freetype-source <dir> --fex-source <dir>
-               --patches <dir> --lsteamclient-pe <dll> --lsteamclient-unix <so> --notproton <dir>
-               --out <dir>
+               --patches <dir> --lsteamclient-pe <dll> --lsteamclient-unix <so> --lsteamclient <dir>
+               --proton-commit <commit> --out <dir>
 
 <out> gets Wine's installed layout (bin/wineserver, lib/wine/{aarch64-unix,i386-windows},
 share/wine/{nls,fonts}) cut down to the import closure of the i386 DLLs in --roots and the
@@ -112,9 +112,10 @@ def sync(directory, wanted):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for name in ("build", "source", "roots", "freetype", "freetype-source", "fex-source", "patches", "lsteamclient-pe",
-                 "lsteamclient-unix", "notproton", "out"):
+                 "lsteamclient-unix", "lsteamclient", "out"):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--tag", required=True)
+    parser.add_argument("--proton-commit", required=True)
     args = parser.parse_args()
     if not OBJDUMP or not STRIP_PE:
         sys.exit("needs i686-w64-mingw32-objdump and -strip")
@@ -188,9 +189,7 @@ def main():
     shutil.copy2(args.freetype_source / "docs/FTL.TXT", notices / "FreeType-FTL.TXT")
     shutil.copy2(args.fex_source / "LICENSE", notices / "FEX-LICENSE")
     shutil.copytree(args.patches, notices / "wine-patches")
-    shutil.copy2(args.notproton / "LICENSE.lsteamclient", notices / "lsteamclient-LICENSE")
-    notproton = subprocess.run(["git", "-C", str(args.notproton), "rev-parse", "HEAD"],
-                               capture_output=True, text=True).stdout.strip()
+    shutil.copytree(args.lsteamclient, notices / "lsteamclient", ignore=shutil.ignore_patterns("__pycache__"))
     commit = subprocess.run(["git", "-C", str(args.source), "rev-parse", args.tag + "^{commit}"],
                             capture_output=True, text=True).stdout.strip()
     (notices / "SOURCE.txt").write_text(
@@ -203,8 +202,10 @@ def main():
         "is the x86bridge/wine directory of the engine's repository. Every file here can be\n"
         "replaced by one built from modified sources.\n\n"
         "lib/wine/{i386-windows/lsteamclient.dll,aarch64-unix/lsteamclient.so} are Valve's lsteamclient from\n"
-        "Proton (lsteamclient-LICENSE) as ported to macOS by NotProton\n"
-        f"(https://github.com/NotProtonNot/NotProton, {notproton}), built with its lsteamclient/build.sh.\n"
+        f"Proton (https://github.com/ValveSoftware/Proton, {args.proton_commit}) with NotProton's macOS\n"
+        "port over it (lsteamclient/notproton, see its README.txt and LICENSE), assembled by\n"
+        "lsteamclient/assemble.py, which also applies lsteamclient/wow64-pointers.patch, and built\n"
+        "in the Wine tree above (wine-patches/ registers dlls/lsteamclient).\n"
         "steamclient.dll forwards to lsteamclient.dll; its source is x86bridge/wine/steamclient.\n")
 
 

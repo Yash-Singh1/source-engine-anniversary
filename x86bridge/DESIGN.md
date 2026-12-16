@@ -165,7 +165,7 @@ DLLs are written to the prefix's `x86bridge/` folder before any mod DLL loads.
 - **The guest reaches Steam as under Proton** (`pe/steamclient.cpp`). The mod's own Windows
   `steam_api.dll` loads `steamclient.dll` (`wine/steamclient/`, forwarding to lsteamclient as
   Steam's legacycompat one does) through the `ActiveProcess` registry values; lsteamclient,
-  NotProton's macOS port of Proton's (`X86B_NOTPROTON_SOURCE`, built with its own scripts),
+  Proton's with NotProton's macOS port over it (`wine/lsteamclient/`, built in the Wine tree),
   converts to Steam for Mac's `steamclient.dylib` in `STEAM_COMPAT_CLIENT_INSTALL_PATH`, which
   the engine's `libsteam_api` also uses on its own pipe. A game with no `steam_api.dll` gets a
   generated one that behaves as Windows without Steam. Test runs never load Steam's client:
@@ -188,9 +188,10 @@ cmake --build x86bridge/build && ctest --test-dir x86bridge/build
 and range-v3 submodules. `X86B_WINE_SOURCE` is a Wine checkout at `wine-12.0-rc2`; the first
 build configures and builds it in `X86B_WINE_BUILD` (`--enable-archs=i386,aarch64`, MinGW for
 the PE side, `llvm-dlltool` from Homebrew LLVM) for macOS 15, like the engine.
-`X86B_NOTPROTON_SOURCE` is a NotProton checkout (branch `feat/x86bridge-lsteamclient`) whose
-`make bridge` Wine tree (`scratch/`) builds lsteamclient's DLL; its Unix half builds against
-this Wine. The tests run
+Configuring downloads Proton at `X86B_PROTON_COMMIT` (into `build/proton`) and
+`wine/lsteamclient/assemble.py` puts its lsteamclient, with the files copied from NotProton
+(`wine/lsteamclient/notproton`) over it, in the checkout's `dlls/lsteamclient`, which
+`wine/patches` registers with configure. The tests run
 Wine in `build/wineprefix`, made fresh from the template by the first test; `tests/wine_tests.cpp` covers Win32, SEH, delay imports and the generated
 DLLs without the engine.
 
