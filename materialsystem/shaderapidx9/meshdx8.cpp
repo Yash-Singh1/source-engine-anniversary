@@ -529,6 +529,9 @@ public:
 	void OverrideVertexBuffer( CVertexBuffer *pStaticVertexBuffer );
 	void OverrideIndexBuffer( CIndexBuffer *pStaticIndexBuffer );
 
+	// Stops overriding with a static mesh's buffers that are about to be deleted
+	void ReleaseOverride( const CVertexBuffer *pStaticVertexBuffer, const CIndexBuffer *pStaticIndexBuffer );
+
 	// Do I need to reset the vertex format?
 	bool NeedsVertexFormatReset(VertexFormat_t fmt) const;
 
@@ -868,6 +871,9 @@ public:
 	// Is the mesh dynamic?
 	bool IsDynamicMesh( IMesh *pMesh ) const;
 	bool IsBufferedDynamicMesh( IMesh *pMesh ) const;
+
+	// Called before a static mesh deletes its buffers
+	void ReleaseStaticMeshBuffers( CMeshDX8 *pMesh );
 
 	// Is the vertex buffer dynamic?
 	bool IsDynamicVertexBuffer( IVertexBuffer *pVertexBuffer ) const;
@@ -2471,6 +2477,7 @@ CMeshDX8::~CMeshDX8()
 	// Don't release the vertex buffer 
 	if (!g_MeshMgr.IsDynamicMesh(this))
 	{
+		g_MeshMgr.ReleaseStaticMeshBuffers( this );
 		if (m_pVertexBuffer)
 		{
 			delete m_pVertexBuffer;
@@ -3619,6 +3626,17 @@ void CDynamicMeshDX8::OverrideIndexBuffer( CIndexBuffer* pIndexBuffer )
 {
 	UseIndexBuffer( pIndexBuffer );
 	m_IndexOverride = true;
+}
+
+void CDynamicMeshDX8::ReleaseOverride( const CVertexBuffer *pStaticVertexBuffer, const CIndexBuffer *pStaticIndexBuffer )
+{
+	// The overrides stay in place after the draw that set them, until the next
+	// SetVertexFormat; a flush (HandleLateCreation) before that reads them.
+	if ( ( m_VertexOverride && m_pVertexBuffer == pStaticVertexBuffer ) ||
+		 ( m_IndexOverride && m_pIndexBuffer == pStaticIndexBuffer ) )
+	{
+		Reset();
+	}
 }
 
 
@@ -5089,6 +5107,22 @@ void CMeshMgr::MarkUnusedVertexFields( unsigned int nFlags, int nTexCoordCount, 
 bool CMeshMgr::IsDynamicMesh( IMesh* pMesh ) const
 {
 	return ( pMesh == &m_DynamicMesh ) || ( pMesh == &m_DynamicFlexMesh );
+}
+
+void CMeshMgr::ReleaseStaticMeshBuffers( CMeshDX8 *pMesh )
+{
+	CVertexBuffer *pVertexBuffer = pMesh->GetVertexBuffer();
+	CIndexBuffer *pIndexBuffer = pMesh->GetIndexBuffer();
+	m_DynamicMesh.ReleaseOverride( pVertexBuffer, pIndexBuffer );
+
+	// The stream state cache compares buffer addresses: a new buffer allocated
+	// at the same address would skip binding its D3D buffer.
+	if ( ( pVertexBuffer && g_pLastVertex == pVertexBuffer ) ||
+		 ( pIndexBuffer && g_pLastIndex == pIndexBuffer ) ||
+		 g_pLastColorMesh == pMesh )
+	{
+		ResetMeshRenderState();
+	}
 }
 
 bool CMeshMgr::IsBufferedDynamicMesh( IMesh* pMesh ) const
