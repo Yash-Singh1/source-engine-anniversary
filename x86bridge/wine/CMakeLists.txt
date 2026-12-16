@@ -10,12 +10,15 @@
 #   prefix/            the registry a new WINEPREFIX starts from (pe/prefix.cpp)
 #   notices/           licenses, our Wine patches and where the source is
 
-set(X86B_WINE_SOURCE "/Volumes/Storage/sco/ref/wine-upstream" CACHE PATH "Wine source at the pinned tag")
-set(X86B_WINE_BUILD "/Volumes/Storage/sco/ref/wine-build" CACHE PATH "Wine build directory (i386 PE + host Unix)")
+set(X86B_WINE_SOURCE "${CMAKE_BINARY_DIR}/wine-source" CACHE PATH "Wine source at the pinned tag")
+set(X86B_WINE_BUILD "${CMAKE_BINARY_DIR}/wine-build" CACHE PATH "Wine build directory (i386 PE + host Unix)")
 set(X86B_WINE_TAG wine-12.0-rc2)
 
 if(NOT EXISTS "${X86B_WINE_SOURCE}/dlls/wow64/syscall.c")
-  message(FATAL_ERROR "Wine checkout missing. See DESIGN.md.")
+  message(STATUS "Cloning Wine ${X86B_WINE_TAG} into ${X86B_WINE_SOURCE}")
+  execute_process(COMMAND git clone --depth 1 --branch ${X86B_WINE_TAG}
+                          https://gitlab.winehq.org/wine/wine.git "${X86B_WINE_SOURCE}"
+                  COMMAND_ERROR_IS_FATAL ANY)
 endif()
 
 # Our patches on an upstream checkout, applied in place once. The checkout must be the pinned
@@ -78,7 +81,10 @@ ExternalProject_Add(x86b_freetype
 # The aarch64 PE side (built by --enable-archs, not shipped) needs LLVM's dlltool.
 find_program(X86B_LLVM_DLLTOOL NAMES llvm-dlltool HINTS /opt/homebrew/opt/llvm/bin REQUIRED)
 get_filename_component(llvm_bin "${X86B_LLVM_DLLTOOL}" DIRECTORY)
-set(wine_env MACOSX_DEPLOYMENT_TARGET=${CMAKE_OSX_DEPLOYMENT_TARGET} "PATH=$ENV{PATH}:${llvm_bin}")
+# Wine needs Bison 3; macOS has 2.3.
+find_program(X86B_BISON NAMES bison HINTS /opt/homebrew/opt/bison/bin /usr/local/opt/bison/bin REQUIRED)
+get_filename_component(bison_bin "${X86B_BISON}" DIRECTORY)
+set(wine_env MACOSX_DEPLOYMENT_TARGET=${CMAKE_OSX_DEPLOYMENT_TARGET} "PATH=${bison_bin}:$ENV{PATH}:${llvm_bin}")
 set(wine_configure_args --enable-archs=i386,aarch64 --disable-tests
   --without-x --without-wayland --without-cups --without-dbus --without-gnutls --without-sdl
   --without-vulkan --without-opencl --without-gstreamer --without-ffmpeg --without-krb5

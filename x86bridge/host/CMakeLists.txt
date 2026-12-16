@@ -47,9 +47,16 @@ add_library(x86bridge_waitdebugger SHARED waitdebugger.c)
 
 # libx86bridge_inputtest.dylib (X86B_EXTRA_INSERT for run_native.py): keeps cursor changes in
 # the game process and injects SDL input on commands echoed to the console (inputtest.c).
-find_library(X86B_SDL2 NAMES SDL2-2.0.0 SDL2 PATHS /opt/homebrew/opt/sdl2-compat/lib NO_DEFAULT_PATH)
-if(X86B_SDL2)
-  add_library(x86bridge_inputtest SHARED inputtest.c)
-  target_include_directories(x86bridge_inputtest PRIVATE /opt/homebrew/opt/sdl2-compat/include)
-  target_link_libraries(x86bridge_inputtest PRIVATE ${X86B_SDL2} "-framework ApplicationServices")
+find_package(PkgConfig)
+if(PkgConfig_FOUND)
+  pkg_check_modules(X86B_SDL2 IMPORTED_TARGET sdl2)
 endif()
+if(X86B_SDL2_FOUND)
+  add_library(x86bridge_inputtest SHARED inputtest.c)
+  target_link_libraries(x86bridge_inputtest PRIVATE PkgConfig::X86B_SDL2 "-framework ApplicationServices")
+endif()
+
+# libx86bridge_nofocus.dylib (run_native.py): the game can never activate, take key focus or
+# show its windows to the user.
+add_library(x86bridge_nofocus SHARED nofocus.m)
+target_link_libraries(x86bridge_nofocus PRIVATE "-framework Cocoa" "-framework Carbon")

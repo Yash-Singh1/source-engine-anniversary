@@ -27,7 +27,6 @@ import shutil
 import sys
 from pathlib import Path
 
-MODS = Path("/Volumes/Storage/sco/mods")
 CONTENT = ("hl2", "episodic", "ep2", "platform")
 GAME_BINS = ("hl2", "episodic", "ep2", "hl2_complete", "lostcoast")
 # Content of these game dirs beyond CONTENT; their bin comes from the install.
@@ -147,18 +146,18 @@ def link_files(source, destination):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--stage", type=Path, default=Path("/Volumes/Storage/sco/scratch-native-abi/stage"))
+    parser.add_argument("--stage", type=Path, required=True)
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--install", type=Path)
     source.add_argument("--tool", type=Path, help="an installed source_native tool (steam_play.py install --tools)")
     parser.add_argument("--bridge", type=Path, required=True, help="the x86bridge build (the Steam stub, and"
                         " with --install the bridge libraries)")
-    mod_options = parser.add_mutually_exclusive_group()
-    mod_options.add_argument("--mod", type=Path, default=MODS / "rtbr/RaisingTheBarRedux_Release")
+    mod_options = parser.add_mutually_exclusive_group(required=True)
+    mod_options.add_argument("--mod", type=Path, help="the mod's folder (the one with gameinfo.txt)")
     mod_options.add_argument("--no-mod", action="store_true", help="stage only the base game")
-    parser.add_argument("--mod-name", default="rtbr", help="directory name of the staged mod")
+    parser.add_argument("--mod-name", help="directory name of the staged mod (default: the mod folder's name)")
     parser.add_argument("--steam", type=Path,
-                        default=Path("/Volumes/Expansion/SteamLibrary/steamapps/common/Half-Life 2"))
+                        default=Path.home() / "Library/Application Support/Steam/steamapps/common/Half-Life 2")
     parser.add_argument("--steam-api", type=Path, metavar="DLL", help="a Windows steam_api.dll to stage at the root")
     parser.add_argument("--fresh", action="store_true", help="remove the staged root first")
     args = parser.parse_args()
@@ -175,13 +174,16 @@ def main():
     if args.fresh and root.exists():
         shutil.rmtree(root)  # Removes links themselves; it never follows them.
     root.mkdir(parents=True, exist_ok=True)
+    # run_native.py keeps the game from writing into what the stage links to.
+    sources = [steam, *([mod.parent if (mod.parent / "hl2.exe").is_file() else mod] if mod else [])]
+    (stage / "sources.txt").write_text("".join(f"{p}\n" for p in sources))
     for name in CONTENT:
         mirror(steam / name, root / name)
     for game in EXTRA_CONTENT:
         if (steam / game / "gameinfo.txt").is_file():
             mirror_game(steam / game, root / game)
     if mod:
-        stage_mod(mod, root / args.mod_name)
+        stage_mod(mod, root / (args.mod_name or mod.name))
         # A standalone Steam mod (Entropy : Zero 2) ships Mapbase beside its game dir, and its
         # gameinfo mounts it through |all_source_engine_paths|: staged at the root like content.
         for name in ROOT_EXTRAS:

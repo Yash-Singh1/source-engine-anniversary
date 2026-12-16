@@ -19,7 +19,6 @@ add_library(x86bridge_abi STATIC ${x86b_generated} runtime/sdk_weak.cpp runtime/
 target_compile_features(x86bridge_abi PUBLIC cxx_std_17)
 target_compile_definitions(x86bridge_abi PRIVATE ${x86b_sdk_defines})
 target_include_directories(x86bridge_abi PUBLIC generated PRIVATE codegen ${x86b_sdk_includes} "${PROJECT_SOURCE_DIR}/pe")
-target_include_directories(x86bridge_abi SYSTEM PRIVATE /opt/homebrew/include /opt/homebrew/include/SDL2)
 target_compile_options(x86bridge_abi PRIVATE -fsigned-char -fms-extensions -Wno-everything)
 target_link_libraries(x86bridge_abi PUBLIC x86bridge_bridge_rt)
 # Out-of-line SDK code the converters call (tier1 bit buffers, KeyValues, CUtlBuffer):
@@ -74,7 +73,7 @@ if(X86B_BUILD_TESTS)
                        ENVIRONMENT "X86B_ABI_GUARD=${CMAKE_CURRENT_BINARY_DIR}/abi-guard-test;${X86B_TEST_ENV}" FIXTURES_REQUIRED wineprefix)
 
   # SDK smoke test: guest DLL compiled against the Mapbase v7.0 headers the mod uses.
-  set(X86B_GUEST_SDK "/Volumes/Storage/sco/ref/mapbase-v7.0/sp/src" CACHE PATH "Guest SDK (Mapbase v7.0) source tree")
+  set(X86B_GUEST_SDK "" CACHE PATH "Guest SDK (Mapbase v7.0 sp/src) for the SDK smoke test")
   set(X86B_MINGW_INCLUDE "/opt/homebrew/opt/mingw-w64/toolchain-i686/i686-w64-mingw32/include" CACHE PATH "MinGW i686 C headers")
   if(EXISTS "${X86B_GUEST_SDK}/public/tier0/platform.h" AND EXISTS "${X86B_MINGW_INCLUDE}")
     set(sdk_guest_includes public common public/tier0 public/tier1 game/shared public/game/client)

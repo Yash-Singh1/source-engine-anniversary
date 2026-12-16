@@ -3,32 +3,42 @@
 
     run_native.py [--root <stage root>] [--game <name or absolute path>] [--timeout s] [--log file] [-- engine args]
 
-Never takes focus or sound: libnofocus.dylib keeps the window invisible and
-inactive, SDL uses the dummy audio driver and the engine runs -nosound. It holds
-/Volumes/Storage/sco/mods/rtbr-scratch/game.lock while the game runs, and a
-sandbox profile makes writes into the mod and Steam folders fail.
+Never takes focus or sound: libx86bridge_nofocus.dylib keeps the window invisible
+and inactive, SDL uses the dummy audio driver and the engine runs -nosound. It holds
+~/Library/Caches/x86bridge/game.lock while the game runs, and a sandbox profile makes
+writes into Steam, its libraries and the folders the stage was made from fail.
 """
 import argparse
 import fcntl
 import os
+import re
 import subprocess
 import sys
 import tempfile
 import time
 from pathlib import Path
 
-LOCK = Path("/Volumes/Storage/sco/mods/rtbr-scratch/game.lock")
-NOFOCUS = Path(os.environ.get("NOFOCUS_DYLIB",
-                              "/Volumes/Expansion/mac-ports/blackmesa-work/playtest/nofocus/libnofocus.dylib"))
-PROTECTED = ("/Volumes/Storage/sco/mods/rtbr/RaisingTheBarRedux_Release",
-             "/Volumes/Storage/sco/mods/ez2/EntropyZero2",
-             "/Volumes/Expansion/SteamLibrary",
-             str(Path.home() / "Library/Application Support/Steam"))
+LOCK = Path.home() / "Library/Caches/x86bridge/game.lock"
+BUILD = Path(__file__).resolve().parents[1] / "build"
+NOFOCUS = BUILD / "host" / "libx86bridge_nofocus.dylib"
+STEAM = Path.home() / "Library/Application Support/Steam"
+
+
+def protected_paths(stage):
+    """Steam, every Steam library folder and what stage_native.py linked the stage from."""
+    paths = [STEAM]
+    folders = STEAM / "steamapps" / "libraryfolders.vdf"
+    if folders.is_file():
+        paths += [Path(p) for p in re.findall(r'"path"\s+"([^"]+)"', folders.read_text())]
+    sources = stage / "sources.txt"
+    if sources.is_file():
+        paths += [Path(line) for line in sources.read_text().splitlines() if line]
+    return paths
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--root", type=Path, default=Path("/Volumes/Storage/sco/scratch-native-abi/stage/root"))
+    parser.add_argument("--root", type=Path, required=True, help="<stage>/root from stage_native.py")
     parser.add_argument("--game", default="hl2")
     parser.add_argument("--timeout", type=int, default=300)
     parser.add_argument("--log", type=Path)
@@ -46,7 +56,7 @@ def main():
     parser.add_argument("args", nargs="*")
     args = parser.parse_args()
     if not NOFOCUS.is_file():
-        sys.exit(f"missing {NOFOCUS}: refusing to open a window")
+        sys.exit(f"missing {NOFOCUS}: build x86bridge, refusing to open a window")
     root = args.root.resolve()
     # The sandbox starts with the game. Only copy test cfgs inside the stage.
     cfg = root / args.game / "cfg"
@@ -56,12 +66,12 @@ def main():
             if not target.is_symlink():
                 target.write_bytes(script.read_bytes())
     profile = "(version 1)\n(allow default)\n" + "".join(
-        f'(deny file-write* (subpath "{os.path.realpath(p)}"))\n' for p in PROTECTED)
+        f'(deny file-write* (subpath "{os.path.realpath(p)}"))\n' for p in protected_paths(root.parent))
     with tempfile.NamedTemporaryFile("w", suffix=".sb", delete=False, dir=root.parent) as sb:
         sb.write(profile)
     if args.muted_sound and not args.muted_sound.is_file():
         sys.exit(f"missing {args.muted_sound}: refusing to play sound")
-    waiter = Path(__file__).resolve().parents[1] / "build" / "host" / "libx86bridge_waitdebugger.dylib"
+    waiter = BUILD / "host" / "libx86bridge_waitdebugger.dylib"
     if args.lldb and not waiter.is_file():
         sys.exit(f"missing {waiter}: build the x86bridge_waitdebugger target")
     inserts = ":".join(([str(waiter)] if args.lldb else []) + [str(NOFOCUS)] + ([str(args.muted_sound.resolve())] if args.muted_sound else [])
@@ -99,7 +109,7 @@ def main():
         sys.exit("the stage has no libsteam_api.dylib: run stage_native.py")
     # The guest's lsteamclient loads the test double (tests/steam/steamclient.cpp) in place of
     # Steam for Mac's steamclient.dylib.
-    client = Path(env.get("X86B_TEST_STEAMCLIENT", Path(__file__).resolve().parents[1] / "build/tests/steamclient"))
+    client = Path(env.get("X86B_TEST_STEAMCLIENT", BUILD / "tests/steamclient"))
     if b"x86b_fake_steamclient" not in (client / "steamclient.dylib").read_bytes():
         sys.exit(f"{client}/steamclient.dylib is not the test steamclient: build x86b_fake_steamclient")
     env["STEAM_COMPAT_CLIENT_INSTALL_PATH"] = str(client)
@@ -108,12 +118,9 @@ def main():
         if appid.is_file() or appid.is_symlink():
             appid.unlink()
     log = open(args.log, "w") if args.log else None
-    # maptest/session.py holds the lock for a whole session and says so.
-    held = os.environ.get("X86B_GAME_LOCK_HELD") == "1"
     LOCK.parent.mkdir(parents=True, exist_ok=True)
     with LOCK.open("a") as lock:
-        if not held:
-            fcntl.flock(lock, fcntl.LOCK_EX)
+        fcntl.flock(lock, fcntl.LOCK_EX)
         # Never compete with the user's own game for the disk and GPU: a game started from
         # Steam reads the same Half-Life 2 content (a USB disk), and parallel test runs made
         # its launch take minutes. Wait until it has quit.

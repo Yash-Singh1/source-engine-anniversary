@@ -18,7 +18,7 @@ x86b="$(dirname "$bridge")"
 root="$(dirname "$x86b")"
 llvm="${LLVM_PREFIX:-/opt/homebrew/opt/llvm}"
 work="${X86B_GEN_WORK:-$x86b/build/bridge-codegen}"
-guest_src="${X86B_GUEST_SDK:-/Volumes/Storage/sco/ref/mapbase-v7.0/sp/src}"
+guest_src="${X86B_GUEST_SDK:?set X86B_GUEST_SDK to a Mapbase v7.0 sp/src checkout}"
 mingw="${X86B_MINGW_INCLUDE:-/opt/homebrew/opt/mingw-w64/toolchain-i686/i686-w64-mingw32/include}"
 mkdir -p "$work"
 

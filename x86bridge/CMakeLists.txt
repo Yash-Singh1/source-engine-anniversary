@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 set(CMAKE_OSX_ARCHITECTURES arm64 CACHE STRING "x86bridge host architecture")
 set(CMAKE_OSX_DEPLOYMENT_TARGET 15.0 CACHE STRING "Minimum macOS version")
-project(x86bridge LANGUAGES C CXX)
+project(x86bridge LANGUAGES C CXX OBJC)
 
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "Darwin" OR NOT CMAKE_OSX_ARCHITECTURES STREQUAL "arm64")
   message(FATAL_ERROR "x86bridge requires macOS arm64")

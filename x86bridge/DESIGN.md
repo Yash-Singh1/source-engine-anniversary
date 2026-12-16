@@ -179,14 +179,14 @@ Build (arm64, Apple Clang, Homebrew LLVM for the test fixtures and the generator
 ```sh
 ./waf configure -T release --prefix= --build-games=hl2_complete -o build-arm64
 ./waf build -j8 && ./waf install --destdir <scratch install>
-cmake -S x86bridge -B x86bridge/build -G Ninja -DCMAKE_BUILD_TYPE=Release   # needs build-arm64
+cmake -S x86bridge -B x86bridge/build -G Ninja -DCMAKE_BUILD_TYPE=Release   # after the engine build
 cmake --build x86bridge/build && ctest --test-dir x86bridge/build
 ```
 
 `../thirdparty-fex` is the Zagrios FEX Darwin fork at
 `2a1728358a7025f7e0b016c01de039bd9614952e` with the External/fmt, xxhash, unordered_dense
-and range-v3 submodules. `X86B_WINE_SOURCE` is a Wine checkout at `wine-12.0-rc2`; the first
-build configures and builds it in `X86B_WINE_BUILD` (`--enable-archs=i386,aarch64`, MinGW for
+and range-v3 submodules. `X86B_WINE_SOURCE` (`build/wine-source`, cloned on the first configure)
+is Wine at `wine-12.0-rc2`; the first build configures and builds it in `X86B_WINE_BUILD` (`build/wine-build`, `--enable-archs=i386,aarch64`, MinGW for
 the PE side, `llvm-dlltool` from Homebrew LLVM) for macOS 15, like the engine.
 Configuring downloads Proton at `X86B_PROTON_COMMIT` (into `build/proton`) and
 `wine/lsteamclient/assemble.py` puts its lsteamclient, with the files copied from NotProton
@@ -204,7 +204,8 @@ x86bridge/bridge/codegen/regen.sh test     # test interfaces -> bridge/tests/gen
 x86bridge/bridge/codegen/regen.sh audit    # SDK crossing inventory -> build/bridge-codegen/audit
 ```
 
-Background game run (never takes focus or sound; waits while the player's game runs). With
+Background game run (never takes focus or sound, through `libx86bridge_nofocus`; waits while the
+player's game runs; writes into Steam's folders and the stage's sources fail). With
 `--tool` the stage runs what players get, the tool `steam_play.py install` writes; `--install`
 takes the libraries from a `waf install` and the bridge build instead. The run's Wine prefix is
 `<stage>/wineprefix`.
@@ -213,15 +214,13 @@ takes the libraries from a `waf install` and the bridge build instead. The run's
 python3 x86bridge/host/steam_play.py install --build <scratch install> --bridge x86bridge/build \
     --tools <scratch>/tools
 python3 x86bridge/host/stage_native.py --tool <scratch>/tools/source_native --bridge x86bridge/build \
-    --stage <scratch>/stage [--mod <mod dir> --mod-name rtbr]
+    --stage <scratch>/stage --mod <mod dir> --mod-name rtbr
 python3 x86bridge/host/run_native.py --root <scratch>/stage/root --game rtbr \
     --muted-sound x86bridge/build/host/libx86bridge_mute.dylib --timeout 300 --log run.log \
     -- +map rtbr_d1_trainstation01 +exec x86b_native_quick
 ```
 
-`host/cfg/` holds the test cfgs, `host/map_sweep.py` loads every map of a mod, and
-`maptest/` runs the ABI-guard scenarios (`abiguard.py`, summarised by
-`bridge/codegen/abi_guard_report.py`) and RTBR map tours (`tour.py`, `MAPTEST_STAGE`).
+`host/cfg/` holds the test cfgs and `host/map_sweep.py` loads every map of a mod.
 
 Diagnostics: fault reports go to `~/Library/Logs/x86bridge/` (`X86B_CRASH_LOG_DIR`);
 `X86B_ABI_GUARD=<dir>` makes wrong opaque, count and field-copy guesses fault and counts
