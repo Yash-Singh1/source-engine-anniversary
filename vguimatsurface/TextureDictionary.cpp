@@ -475,6 +475,28 @@ void CMatSystemTexture::SetTextureRGBA( const char *rgba, int wide, int tall, Im
 	Assert( wide <= m_iWide );
 	Assert( tall <= m_iTall );
 
+	// An image smaller than its power-of-two texture gets its last column and row repeated into
+	// the padding, so filtered sampling at its edges stays inside the image.
+	const int nPixelBytes = ImageLoader::SizeInBytes( format );
+	const int nPadWide = ( wide < m_iWide && !ImageLoader::IsCompressed( format ) ) ? 1 : 0;
+	const int nPadTall = ( tall < m_iTall && !ImageLoader::IsCompressed( format ) ) ? 1 : 0;
+	if ( ( nPadWide || nPadTall ) && wide > 0 && tall > 0 )
+	{
+		const int nOutWide = wide + nPadWide, nOutTall = tall + nPadTall;
+		CUtlVector<unsigned char> padded;
+		padded.SetCount( nOutWide * nOutTall * nPixelBytes );
+		for ( int y = 0; y < nOutTall; ++y )
+		{
+			const unsigned char *pSrc = (const unsigned char *)rgba + MIN( y, tall - 1 ) * wide * nPixelBytes;
+			unsigned char *pDst = padded.Base() + y * nOutWide * nPixelBytes;
+			memcpy( pDst, pSrc, wide * nPixelBytes );
+			if ( nPadWide )
+				memcpy( pDst + wide * nPixelBytes, pSrc + ( wide - 1 ) * nPixelBytes, nPixelBytes );
+		}
+		SetSubTextureRGBAEx( 0, 0, padded.Base(), nOutWide, nOutTall, format );
+		return;
+	}
+
 	// Just replace the whole thing
 	SetSubTextureRGBAEx( 0, 0, (const unsigned char *)rgba, wide, tall, format );
 }
