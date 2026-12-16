@@ -13,12 +13,13 @@ mods with Play, like on Windows.
    brew install pkg-config sdl2 freetype fontconfig jpeg-turbo libpng cmake ninja llvm lld mingw-w64 bison
    python3 ./waf configure -T release --prefix='' --build-games=hl2_complete
    python3 ./waf build
+   python3 ./waf install --destdir=install
    cmake -S x86bridge -B x86bridge/build -G Ninja -DCMAKE_BUILD_TYPE=Release
    cmake --build x86bridge/build
-   python3 x86bridge/host/steam_play.py install
+   python3 x86bridge/host/steam_play.py install --build install --bridge x86bridge/build
    ```
-   The last command puts the engine and the bridge into Steam's `compatibilitytools.d`. The bridge's first build
-   downloads and compiles Wine, which takes a while.
+   `waf install` puts the finished engine in the `install` folder; the last command copies it and the bridge
+   into Steam's `compatibilitytools.d`. The bridge's first build downloads and compiles Wine, which takes a while.
 3. Restart Steam. The tool is listed as **Source engine (native macOS)**.
 4. Most mods run on **Source SDK Base 2013 Singleplayer**, a free app under **Library > Tools**. Open its
    **Properties > Compatibility**, tick **Force the use of a specific Steam Play compatibility tool** and choose
