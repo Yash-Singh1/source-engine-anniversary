@@ -268,7 +268,7 @@ inline float4 togl_fetch( uint a, uint vid, constant togl_VSState &st, const dev
 		case 2u:	return float4( as_type<float>( w[0] ), as_type<float>( w[1] ), 0.0, 1.0 );
 		case 3u:	return float4( as_type<float>( w[0] ), as_type<float>( w[1] ), as_type<float>( w[2] ), 1.0 );
 		case 4u:	return float4( as_type<float>( w[0] ), as_type<float>( w[1] ), as_type<float>( w[2] ), as_type<float>( w[3] ) );
-		case 5u:	return unpack_unorm4x8_to_float( w[0] ).bgra;		// D3DCOLOR
+		case 5u:	return unpack_unorm4x8_to_float( w[0] );			// D3DCOLOR: imesh.h (OPENGL_SWAP_COLORS) writes red in the first byte
 		case 6u:	return float4( as_type<uchar4>( w[0] ) );			// UBYTE4
 		case 7u:	return float4( float2( as_type<short2>( w[0] ) ), 0.0, 1.0 );
 		case 8u:	return float4( as_type<short4>( uint2( w[0], w[1] ) ) );
