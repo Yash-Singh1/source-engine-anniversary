@@ -128,7 +128,15 @@ static void Unlock( int fd )
 	}
 }
 
-bool File::Open( const std::string &dir, const uint8_t build[16], int maxAgeDays, const std::string &legacyPath )
+static std::string BuildName( const uint8_t build[16] )
+{
+	char name[33];
+	for ( int i = 0; i < 16; ++i )
+		snprintf( name + i * 2, 3, "%02x", build[i] );
+	return name;
+}
+
+bool File::Open( const std::string &dir, const uint8_t build[16], int maxAgeDays )
 {
 	m_dir.clear();
 	mkdir( dir.c_str(), 0755 );
@@ -136,10 +144,7 @@ bool File::Open( const std::string &dir, const uint8_t build[16], int maxAgeDays
 	m_header.magic = kMagic;
 	m_header.version = kVersion;
 	memcpy( m_header.build, build, 16 );
-	char name[40];
-	for ( int i = 0; i < 16; i++ )
-		snprintf( name + i * 2, 3, "%02x", build[i] );
-	m_path = dir + "/" + name + ".bin";
+	m_path = dir + "/" + BuildName( build ) + ".bin";
 	m_ino = 0;
 	m_validEnd = 0;
 
@@ -148,8 +153,7 @@ bool File::Open( const std::string &dir, const uint8_t build[16], int maxAgeDays
 	if ( lstat( dir.c_str(), &directory ) || !S_ISDIR( directory.st_mode ) || access( dir.c_str(), W_OK ) )
 		return false;
 
-	// Other builds' files once nothing has written them for maxAgeDays (a build still in use keeps writing to
-	// its own), temporary files of writers that died, and the single file of the builds before this layout.
+	// Prune stale caches and abandoned temporary files only when the header matches the filename.
 	m_dir = dir;
 	const int lock = LockDir( LOCK_EX );
 	if ( lock < 0 )
@@ -174,14 +178,19 @@ bool File::Open( const std::string &dir, const uint8_t build[16], int maxAgeDays
 				continue;
 			const std::string path = dir + "/" + file;
 			struct stat st;
-			if ( stat( path.c_str(), &st ) == 0 && now - st.st_mtime > ( tmp ? 86400 : maxAge ) )
+			if ( lstat( path.c_str(), &st ) || !S_ISREG( st.st_mode ) || now - st.st_mtime <= ( tmp ? 86400 : maxAge ) )
+				continue;
+			const int fd = open( path.c_str(), O_RDONLY | O_NOFOLLOW | O_NONBLOCK );
+			if ( fd < 0 )
+				continue;
+			Header h;
+			const bool cache = read( fd, &h, sizeof( h ) ) == sizeof( h ) && h.magic == kMagic && h.version == kVersion;
+			close( fd );
+			if ( cache && file.compare( 0, 32, BuildName( h.build ) ) == 0 )
 				unlink( path.c_str() );
 		}
 		closedir( d );
 	}
-	struct stat st;
-	if ( !legacyPath.empty() && stat( legacyPath.c_str(), &st ) == 0 && now - st.st_mtime > maxAge )
-		unlink( legacyPath.c_str() );
 	Unlock( lock );
 	return true;
 }

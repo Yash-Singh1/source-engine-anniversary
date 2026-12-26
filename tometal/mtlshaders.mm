@@ -409,11 +409,11 @@ void MtlShaderCacheInit( CMtlDevice *dev )
 	MtlShaderCacheShutdown();
 	s_pool.dev = dev;
 	s_cacheHits = s_cacheMisses = s_cacheStored = s_cacheLoaded = s_cacheSaveFailures = 0;
-	char dir[PATH_MAX], legacy[PATH_MAX];
+	char dir[PATH_MAX];
 	struct { uint8 b[16]; } build;		// (blocks copy structs, not arrays)
 	const bool dumping = CommandLine()->FindParm( "-mtl_dump_shaders" ) != 0;
 	if ( !CommandLine()->FindParm( "-mtl_noxlatcache" ) && !dumping && MtlBuildId( build.b ) &&
-		ModCachePath( "mtlshadercache", dir, sizeof( dir ) ) && ModCachePath( "mtlshadercache.bin", legacy, sizeof( legacy ) ) )
+		ModCachePath( "mtlshadercache", dir, sizeof( dir ) ) )
 	{
 		s_cacheOn = true;
 		if ( !s_cacheQueue )
@@ -421,13 +421,13 @@ void MtlShaderCacheInit( CMtlDevice *dev )
 		// Read in the background: early requests can translate without waiting for disk.
 		if ( !s_cacheLoad )
 			s_cacheLoad = dispatch_group_create();
-		std::string dirPath = dir, legacyPath = legacy;
+		std::string dirPath = dir;
 		dispatch_group_async( s_cacheLoad, dispatch_get_global_queue( QOS_CLASS_UTILITY, 0 ), ^
 		{
 			const double t0 = Plat_FloatTime();
 			std::unordered_map<uint64, MtlXlatEntry> loaded;
 			bool torn = false;
-			bool opened = s_cacheFile.Open( dirPath, build.b, 14, legacyPath );
+			bool opened = s_cacheFile.Open( dirPath, build.b );
 			if ( !opened )
 			{
 				@autoreleasepool
@@ -1337,21 +1337,20 @@ static bool ModCachePath( const char *file, char *out, int len )
 	const char *game = CommandLine()->ParmValue( "-game", "" );
 	if ( game[0] && V_IsAbsolutePath( game ) )
 	{
-		// An absolute mod directory is already rooted outside the engine tree.
-		if ( strlen( game ) + 2 > sizeof( paths ) )
+		// A single absolute path can contain the search path separator.
+		if ( strlen( game ) + strlen( file ) + 2 > (size_t)len )
 			return false;
-		V_strncpy( paths, game, sizeof( paths ) );
-		V_AppendSlash( paths, sizeof( paths ) );
+		V_strncpy( out, game, len );
+		V_AppendSlash( out, len );
+		V_strcat( out, file, len );
+		return true;
 	}
-	else
-	{
-		// GetSearchPath includes the terminator in its length, even for an empty result.
-		int bytes = g_pFullFileSystem->GetSearchPath( "ROOT_MOD", false, paths, sizeof( paths ) );
-		if ( bytes <= 1 )
-			bytes = g_pFullFileSystem->GetSearchPath( "DEFAULT_WRITE_PATH", false, paths, sizeof( paths ) );
-		if ( bytes <= 1 || bytes > (int)sizeof( paths ) )
-			return false;
-	}
+	// GetSearchPath includes the terminator in its length, even for an empty result.
+	int bytes = g_pFullFileSystem->GetSearchPath( "ROOT_MOD", false, paths, sizeof( paths ) );
+	if ( bytes <= 1 )
+		bytes = g_pFullFileSystem->GetSearchPath( "DEFAULT_WRITE_PATH", false, paths, sizeof( paths ) );
+	if ( bytes <= 1 || bytes > (int)sizeof( paths ) )
+		return false;
 	for ( char *p = paths; *p; )
 	{
 		char *semi = strchr( p, ';' );

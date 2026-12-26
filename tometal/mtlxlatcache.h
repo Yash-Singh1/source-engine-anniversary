@@ -67,8 +67,8 @@ class File
 {
 public:
 	// dir: <game write path>/mtlshadercache (made if missing). Removes other builds' files not written for
-	// maxAgeDays, and the single-file cache of earlier builds (legacyPath, if given) once it is that old.
-	bool Open( const std::string &dir, const uint8_t build[16], int maxAgeDays = 14, const std::string &legacyPath = std::string() );
+	// maxAgeDays and abandoned temporary files.
+	bool Open( const std::string &dir, const uint8_t build[16], int maxAgeDays = 14 );
 	const std::string &Path() const { return m_path; }
 
 	// Reads every valid record (shared lock). *pTorn: the file ends in a record that failed its check.
