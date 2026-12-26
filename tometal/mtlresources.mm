@@ -1087,6 +1087,30 @@ HRESULT IDirect3DDevice9::StretchRect( IDirect3DSurface9* pSourceSurface, CONST 
 		( src->m_fmt == dst->m_fmt || !src->m_fmt->hasSwizzle );
 	if ( sameSize && sameFormat )
 	{
+		// A full copy out of an MSAA surface can give the resolve to
+		// the destination. The samples remain intact for subsequent
+		// draws or another read through the original attachment view.
+		if ( src->m_resolve && !src->m_nextResolve && dst->m_bRenderTarget && dst->m_rtype == D3DRTYPE_TEXTURE &&
+			dst->m_levels == 1 && sw == dw && sh == dh && sr.right - sr.left == sw && sr.bottom - sr.top == sh &&
+			srcTex.usage == dst->m_tex.usage && srcTex.storageMode == dst->m_tex.storageMode &&
+			src->m_fmt->mtlSRGB == dst->m_fmt->mtlSRGB )
+		{
+			// Both sets of previous users must finish before either
+			// allocation is used through its new owner.
+			id<MTLBlitCommandEncoder> blit = dev->FrameBlit();
+			dev->TrackWrite( src );
+			dev->TrackWrite( dst );
+			dev->EndBlit( blit );
+			id<MTLTexture> srgb = src->m_resolveSRGB;
+			src->m_resolve = dst->m_tex;
+			src->m_resolveSRGB = dst->m_texSRGB;
+			src->m_resolveStale = true;
+			dst->m_tex = srcTex;
+			dst->m_texSRGB = srgb;
+			dst->m_texSampleView = dst->m_texSampleViewSRGB = nil;
+			InvalidateCopy( dst, 0, 0 );
+			return S_OK;
+		}
 		CopyRegion( dev, src, srcSlice, pSourceSurface->m_mip, sr, dst, dstSlice, pDestSurface->m_mip, dr.left, dr.top );
 		return S_OK;
 	}

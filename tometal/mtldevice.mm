@@ -1130,15 +1130,12 @@ void CMtlDevice::EndPass()
 			// A vertex-only draw may have kept a pass with the other view.
 			// A read now needs a resolve through that last draw's view.
 			tex->m_wrongResolveView = m_passViewSrgb != m_passSrgb && tex->m_fmt->mtlSRGB != MTLPixelFormatInvalid;
+			tex->m_resolveSrgb = m_passSrgb;
 			tex->m_resolveStale = !m_passColorResolve[i] || tex->m_wrongResolveView;
 			if ( m_passLearnedMask & ( 1u << i ) )
 				m_statResolvesLearned++;
-			if ( tex->m_resolveStale )
-			{
-				tex->m_resolveSrgb = m_passSrgb;
-				if ( !m_passColorResolve[i] )
-					m_statResolvesSkipped++;
-			}
+			if ( !m_passColorResolve[i] )
+				m_statResolvesSkipped++;
 		}
 	}
 	for ( int i = 0; i < 5; i++ )

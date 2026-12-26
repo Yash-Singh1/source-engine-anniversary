@@ -984,6 +984,25 @@ static void Test( IDirect3DDevice9 &d )
 	OK( d.StretchRect( ms, nullptr, rt, nullptr, D3DTEXF_NONE ) );
 	Pixel( rt, 1, 1, 0xffbcbcbc, 1 );
 	Pixel( rt, 4, 4, 0xff808080, 1 );
+	// A full MSAA copy must leave independent surfaces. Changing the
+	// destination cannot change a second read of the original samples.
+	IDirect3DTexture9 *copyTexture;
+	IDirect3DSurface9 *copy;
+	OK( d.CreateTexture( 17, 13, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &copyTexture, nullptr ) );
+	OK( copyTexture->GetSurfaceLevel( 0, &copy ) );
+	OK( d.StretchRect( ms, nullptr, copy, nullptr, D3DTEXF_NONE ) );
+	OK( d.StretchRect( copy, nullptr, rt, nullptr, D3DTEXF_NONE ) );
+	Pixel( rt, 1, 1, 0xffbcbcbc, 1 );
+	OK( d.SetRenderTarget( 0, copy ) );
+	OK( d.Clear( 0, nullptr, 1, 0xff00ff00, 1, 0 ) );
+	OK( d.StretchRect( ms, nullptr, rt, nullptr, D3DTEXF_NONE ) );
+	Pixel( rt, 1, 1, 0xffbcbcbc, 1 );
+	Pixel( rt, 4, 4, 0xff808080, 1 );
+	OK( d.StretchRect( copy, nullptr, rt, nullptr, D3DTEXF_NONE ) );
+	Pixel( rt, 4, 4, 0xff00ff00 );
+	OK( d.SetRenderTarget( 0, ms ) );
+	copy->Release();
+	copyTexture->Release();
 	state( D3DRS_SRGBWRITEENABLE, FALSE );
 	state( D3DRS_SCISSORTESTENABLE, FALSE );
 	state( D3DRS_ADAPTIVETESS_Y, TRUE );
