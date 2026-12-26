@@ -202,6 +202,13 @@ static void Sampling( IDirect3DDevice9 &d, IDirect3DSurface9 *rt )
 		OK( d.SetTexture( 0, tex ) );
 		draw();
 		Pixel( rt, 4, 4, f.expected, 1 );
+		if ( f.format == D3DFMT_A8L8 || f.format == D3DFMT_DXT1 )
+		{
+			OK( d.SetSamplerState( 0, D3DSAMP_SRGBTEXTURE, TRUE ) );
+			draw();
+			Pixel( rt, 4, 4, f.format == D3DFMT_A8L8 ? 0x99171717 : 0, 1 );
+			OK( d.SetSamplerState( 0, D3DSAMP_SRGBTEXTURE, FALSE ) );
+		}
 		OK( d.SetTexture( 0, nullptr ) );
 		tex->Release();
 	}
@@ -275,6 +282,9 @@ static void Sampling( IDirect3DDevice9 &d, IDirect3DSurface9 *rt )
 	Pixel( rt, 4, 4, 0xff808080 );
 	OK( d.SetSamplerState( 0, D3DSAMP_MAXMIPLEVEL, 1 ) );
 	OK( d.SetSamplerState( 0, D3DSAMP_MIPFILTER, D3DTEXF_POINT ) );
+	draw();
+	Pixel( rt, 4, 4, 0xff00ff00 );
+	OK( d.SetSamplerState( 0, D3DSAMP_MIPFILTER, D3DTEXF_NONE ) );
 	draw();
 	Pixel( rt, 4, 4, 0xff00ff00 );
 	OK( d.SetSamplerState( 0, D3DSAMP_MAXMIPLEVEL, 0 ) );
@@ -585,6 +595,46 @@ static void Resources( IDirect3DDevice9 &d, IDirect3DSurface9 *rt )
 	b->Release();
 }
 
+static void Matrices()
+{
+	ID3DXMatrixStack *stack;
+	OK( D3DXCreateMatrixStack( 0, &stack ) );
+	stack->Push();
+	OK( stack->TranslateLocal( 4, 5, 6 ) );
+	OK( stack->ScaleLocal( 2, 3, 4 ) );
+	D3DXVECTOR3 x( 1, 0, 0 ), axis( 0, 0, 2 ), value;
+	OK( stack->RotateAxisLocal( &axis, 1.57079633f ) );
+	D3DXVec3TransformCoord( &value, &x, stack->GetTop() );
+	CHECK( fabsf( value.x - 4 ) < .0001f && value.y == 8 && value.z == 6 );
+	D3DXMATRIX inverse, p;
+	float det = 0;
+	CHECK( D3DXMatrixInverse( &inverse, &det, stack->GetTop() ) == &inverse );
+	CHECK( fabsf( det - 24 ) < .0001f );
+	stack->MultMatrix( &inverse );
+	D3DXVec3TransformCoord( &value, &x, stack->GetTop() );
+	CHECK( fabsf( value.x - 1 ) < .0001f && fabsf( value.y ) < .0001f && fabsf( value.z ) < .0001f );
+	stack->Pop();
+	CHECK( stack->GetTop()->m[3][0] == 0 );
+	stack->Release();
+	CHECK( D3DXMatrixPerspectiveRH( &p, 4, 2, 1, 10 ) == &p );
+	value = D3DXVECTOR3( 2, 1, -1 );
+	D3DXVec3TransformCoord( &value, &value, &p );
+	CHECK( value.x == 1 && value.y == 1 && value.z == 0 );
+	CHECK( D3DXMatrixOrthoOffCenterRH( &p, -3, 5, -1, 7, 1, 9 ) == &p );
+	value = D3DXVECTOR3( -3, 7, -9 );
+	D3DXVec3TransformCoord( &value, &value, &p );
+	CHECK( value.x == -1 && value.y == 1 && value.z == 1 );
+	CHECK( D3DXMatrixTranspose( &p, &p ) == &p );
+	CHECK( p.m[0][3] == -.25f );
+	D3DXMatrixTranslation( &p, 1, 2, 3 );
+	D3DXMATRIX other = p;
+	other.m[3][2] = 7;
+	CHECK( other != p );
+	D3DXPLANE plane = { 1, 2, 3, 4 };
+	D3DXPlaneTransform( &plane, &plane, &p );
+	CHECK( plane.a == 5 && plane.b == 10 && plane.c == 15 && plane.d == 4 );
+}
+
 static void Modes( IDirect3DDevice9 &d, D3DPRESENT_PARAMETERS pp )
 {
 	D3DGAMMARAMP ramp, actual;
@@ -610,7 +660,9 @@ static void Modes( IDirect3DDevice9 &d, D3DPRESENT_PARAMETERS pp )
 	CHECK( vp.Width == 23 && vp.Height == 15 );
 	CHECK( d.Clear( 0, nullptr, 7, 0, 1, 0 ) == D3DERR_INVALIDCALL );
 	OK( d.Clear( 0, nullptr, 1, 0xff987654, 1, 0 ) );
-	OK( d.Present( nullptr, nullptr, nullptr, nullptr ) );
+	const RECT odd = { 1, 1, 22, 14 }, invalid = { 0, 0, 24, 15 };
+	CHECK( d.Present( &invalid, nullptr, nullptr, nullptr ) == D3DERR_INVALIDCALL );
+	OK( d.Present( &odd, nullptr, nullptr, nullptr ) );
 	IDirect3DSurface9 *rt;
 	OK( d.GetRenderTarget( 0, &rt ) );
 	Pixel( rt, 22, 14, 0xff987654 );
@@ -876,6 +928,7 @@ int main( int argc, char **argv )
 		pp.Windowed = TRUE;
 		IDirect3DDevice9 d;
 		OK( d.Create( &params ) );
+		Matrices();
 		Test( d );
 		Modes( d, pp );
 	}
