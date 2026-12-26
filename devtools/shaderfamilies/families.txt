@@ -1,0 +1,13 @@
+auto:lightmappedgeneric_ps20b@BICUBIC_LIGHTMAP=0,LIGHTING_PREVIEW=0
+auto:lightmappedgeneric_vs20
+auto:vertexlit_and_unlit_generic_ps20b@LIGHTING_PREVIEW=0,CUBEMAP_SPHERE_LEGACY=0
+auto:vertexlit_and_unlit_generic_ps20b@LIGHTING_PREVIEW=0,CUBEMAP_SPHERE_LEGACY=1
+auto:vertexlit_and_unlit_generic_vs20
+auto:vertexlit_and_unlit_generic_bump_ps20b
+auto:vertexlit_and_unlit_generic_bump_vs20
+auto:skin_ps20b@FLASHLIGHT=0
+auto:skin_ps20b@FLASHLIGHT=1
+auto:skin_vs20
+auto:unlitgeneric_vs20
+auto:flashlight_ps20b
+auto:lightmappedgeneric_flashlight_vs20
