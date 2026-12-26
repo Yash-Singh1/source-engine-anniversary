@@ -682,9 +682,16 @@ static const char *MetalUnavailable()
 	if ( __builtin_available( macOS 11.0, * ) )
 	{
 		// Resolve dependencies (including libtometal) before committing to a Metal window.
-		void *pModule = dlopen( "bin/libshaderapimetal.dylib", RTLD_NOW | RTLD_LOCAL );
+		const char *pModuleName = "bin/libshaderapimetal.dylib";
+		if ( access( pModuleName, R_OK ) != 0 )
+			return "libshaderapimetal.dylib is missing or unreadable";
+
+		void *pModule = dlopen( pModuleName, RTLD_NOW | RTLD_LOCAL );
 		if ( !pModule )
-			return dlerror();
+		{
+			const char *pError = dlerror();
+			return pError ? pError : "could not load libshaderapimetal.dylib";
+		}
 
 		const char *pReason = NULL;
 		typedef void *(*CreateDeviceFn)();
@@ -730,18 +737,23 @@ static void SelectMacRenderer( IFileSystem *pFileSystem )
 	SetRendererParameter( bMetal ? "-metal" : "-opengl" );
 	if ( bMetal )
 	{
-		if ( const char *pReason = MetalUnavailable() )
-		{
-			Warning( "Renderer: %.*s. Using OpenGL for this launch.\n", (int)strcspn( pReason, "\n" ), pReason );
-			SetRendererParameter( "-opengl" );
-			return;
-		}
-
+		// Cover the library and device probes too. A handled failure clears the marker.
 		int fd = open( marker, O_WRONLY | O_CREAT | O_EXCL, 0600 );
 		if ( fd != -1 )
 		{
 			close( fd );
 			V_strncpy( s_MetalStartMarker, marker, sizeof( s_MetalStartMarker ) );
+		}
+
+		if ( const char *pReason = MetalUnavailable() )
+		{
+			Warning( "Renderer: %.*s. Using OpenGL for this launch.\n", Min( 200, (int)strcspn( pReason, "\n" ) ), pReason );
+			if ( s_MetalStartMarker[0] )
+			{
+				unlink( s_MetalStartMarker );
+				s_MetalStartMarker[0] = 0;
+			}
+			SetRendererParameter( "-opengl" );
 		}
 	}
 }
