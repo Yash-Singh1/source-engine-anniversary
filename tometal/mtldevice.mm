@@ -3451,12 +3451,18 @@ HRESULT IDirect3DDevice9::GetViewport( D3DVIEWPORT9* pViewport )
 
 HRESULT IDirect3DDevice9::BeginScene()
 {
+	if ( m_mtl->m_inScene )
+		return D3DERR_INVALIDCALL;
+	m_mtl->m_inScene = true;
 	m_mtl->BeginCommandBuffer();
 	return S_OK;
 }
 
 HRESULT IDirect3DDevice9::EndScene()
 {
+	if ( !m_mtl->m_inScene )
+		return D3DERR_INVALIDCALL;
+	m_mtl->m_inScene = false;
 	return S_OK;
 }
 

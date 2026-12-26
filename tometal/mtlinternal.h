@@ -138,6 +138,11 @@ struct MtlPresentMailbox
 
 struct CMtlTex
 {
+	uint					m_refs = 1;
+	void Release() { if ( !--m_refs ) delete this; }
+	bool					m_lockable = true;
+	bool					m_dirty = true;
+	bool					m_discard = false;
 	CMtlDevice				*m_dev = nullptr;
 	const MtlFormatInfo		*m_fmt = nullptr;
 	D3DRESOURCETYPE			m_rtype = D3DRTYPE_TEXTURE;
@@ -149,7 +154,6 @@ struct CMtlTex
 	D3DPOOL					m_pool = D3DPOOL_DEFAULT;
 	bool					m_bRenderTarget = false;
 	bool					m_bDepth = false;
-	bool					m_bSysmemOnly = false;	// offscreen plain sysmem surface: CPU memory, no Metal texture
 	bool					m_bAutoMips = false;
 	char					m_name[64] = {};
 
@@ -160,17 +164,15 @@ struct CMtlTex
 	id<MTLTexture>			m_resolve = nil;		// single-sample resolve target for an MSAA render target
 	id<MTLTexture>			m_resolveSRGB = nil;	// its sRGB view: what an sRGB-writing pass resolves into
 
-	uint					m_uiChecks = 0;
 
 	// CPU memory: sysmem surfaces, and the per-(face,mip) lock staging
-	uint8					*m_sysmem = nullptr;
-	uint					m_sysmemPitch = 0;
 	struct LockState
 	{
 		uint8				*m_data = nullptr;
 		uint				m_pitch = 0;
 		uint				m_slicePitch = 0;
 		uint				m_x = 0, m_y = 0, m_z = 0, m_w = 0, m_h = 0, m_d = 0;
+		bool				m_locked = false;
 		bool				m_readOnly = false;
 		bool				m_gpuHasData = false;	// the texture holds texels for this slice (uploaded or generated)
 		uint8				m_relocks = 0;			// locks that had to read the texels back (the copy had been freed)
@@ -489,6 +491,7 @@ struct CMtlDevice
 	std::atomic<uint64>			&m_completedSerial = m_handlerState->completedSerial;
 	dispatch_semaphore_t		m_inflight = nullptr;
 	int							m_maxInflight = 3;
+	bool						m_inScene = false;
 	// Occlusion split (mtl_occlusion_commit): after a pass that ended occlusion queries, the open command buffer is
 	// committed when the next pass starts, so the GPU runs the queries now rather than after Present. The committed part hands its frames-in-flight
 	// slot on to the rest of the frame (m_cmdSlotHandedOn): only the frame's last command buffer gives the slot back.
