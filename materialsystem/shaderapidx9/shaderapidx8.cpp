@@ -12094,6 +12094,24 @@ void CShaderAPIDx8::ReadPixels( int x, int y, int width, int height, unsigned ch
 
 	if ( IsPC() || !IsX360() )
 	{
+#if defined( DX_TO_METAL_ABSTRACTION )
+		// Plain ReadPixels needs no scaling. Consume the requested part
+		// of the current target directly before another readback can run.
+		FlushBufferedPrimitives();
+		IDirect3DSurface *target = NULL;
+		if ( SUCCEEDED( Dx9Device()->GetRenderTarget( 0, &target ) ) && target )
+		{
+			D3DLOCKED_RECT pixels;
+			const bool copied = target->ReadColorRect( x, y, width, height, &pixels );
+			if ( copied )
+				ShaderUtil()->ConvertImageFormat( (unsigned char *)pixels.pBits,
+					ImageLoader::D3DFormatToImageFormat( target->m_desc.Format ), pData, dstFormat,
+					width, height, pixels.Pitch, 0 );
+			target->Release();
+			if ( copied )
+				return;
+		}
+#endif
 		ImageFormat format;
 		IDirect3DSurface* pSurfaceBits = GetBackBufferImage( &rect, &rect, format );
 		if (pSurfaceBits)

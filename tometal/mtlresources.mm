@@ -317,6 +317,7 @@ static CMtlTex *MtlNewTex( CMtlDevice *dev, D3DRESOURCETYPE rtype, uint w, uint 
 		( fmt->blockDim > 1 && ( usage & D3DUSAGE_AUTOGENMIPMAP ) ) ||
 		![dev->m_device supportsTextureSampleCount:samples] )
 		return nullptr;
+	const double start = Plat_FloatTime();
 	CMtlTex *tex = new CMtlTex;
 	tex->m_lockable = !depth && !renderTarget;
 	tex->m_dev = dev;
@@ -395,6 +396,9 @@ static CMtlTex *MtlNewTex( CMtlDevice *dev, D3DRESOURCETYPE rtype, uint w, uint 
 	}
 
 	tex->m_locks.resize( tex->m_faces * tex->m_levels );
+	dev->m_hitchTextures++;
+	dev->m_hitchTargets += renderTarget || depth;
+	dev->m_hitchTextureMs += ( Plat_FloatTime() - start ) * 1000;
 	return tex;
 }
 
@@ -420,11 +424,16 @@ static bool MtlUploadRegion( CMtlDevice *dev, CMtlTex *tex, uint face, uint mip,
 	if ( !total || total > dev->m_device.maxBufferLength )
 		return false;
 
+	const double start = Plat_FloatTime();
 	dev->BeginCommandBuffer();
 	id<MTLBuffer> staging = nil;
 	uint stagingOffset = 0;
 	uint8 *dst;
-	if ( total <= ( 256u << 10 ) )
+	// Prefer already allocated ring space for larger uploads too. Keep
+	// one-off load bursts from permanently growing the ring pool.
+	if ( total <= ( 256u << 10 ) || ( dev->m_rings.size() <= 4 && dev->m_curRing &&
+		dev->m_curRing->m_serial == dev->m_frameSerial &&
+		total + ( ( dev->m_curRing->m_offset + 15u ) & ~15u ) <= dev->m_curRing->m_size ) )
 		dst = (uint8 *)dev->RingAlloc( total, 16, &staging, &stagingOffset );
 	else
 	{
@@ -461,6 +470,58 @@ static bool MtlUploadRegion( CMtlDevice *dev, CMtlTex *tex, uint face, uint mip,
 		[blit generateMipmapsForTexture:tex->m_tex];
 	if ( inFrame )
 		dev->EndBlit( blit );
+	dev->m_hitchUploadMs += ( Plat_FloatTime() - start ) * 1000;
+	dev->m_hitchUploadBytes += total;
+	return true;
+}
+
+static id<MTLBuffer> ReadRegion( CMtlDevice *dev, CMtlTex *tex, uint face, uint mip,
+	MTLOrigin origin, MTLSize extent, uint mtlPitch, uint rows )
+{
+	dev->ResolveForRead( tex );
+	id<MTLTexture> src = tex->m_resolve ? tex->m_resolve : tex->m_tex;
+	const size_t bytes = (size_t)mtlPitch * rows * extent.depth;
+	if ( bytes > dev->m_device.maxBufferLength )
+		return nil;
+	// Synchronous locks consume the bytes before returning, so a subsequent
+	// lock can reuse this allocation. Don't retain unusually large captures.
+	id<MTLBuffer> buf = dev->m_readbackBuffer;
+	if ( !buf || buf.length < bytes )
+	{
+		buf = [dev->m_device newBufferWithLength:bytes options:MTLResourceStorageModeShared];
+		if ( buf && bytes <= ( 16u << 20 ) )
+			dev->m_readbackBuffer = buf;
+	}
+	if ( !buf )
+		return nil;
+	dev->BeginCommandBuffer();
+	id<MTLBlitCommandEncoder> blit = dev->FrameBlit();
+	dev->TrackRead( tex );
+	[blit copyFromTexture:src sourceSlice:( tex->m_rtype == D3DRTYPE_CUBETEXTURE ? face : 0 ) sourceLevel:mip sourceOrigin:origin
+		sourceSize:extent toBuffer:buf destinationOffset:0 destinationBytesPerRow:mtlPitch destinationBytesPerImage:(size_t)mtlPitch * rows];
+	dev->EndBlit( blit );
+	dev->Commit( true );
+
+	return buf;
+}
+
+// A save thumbnail only occupies a corner of the backbuffer. Copy that
+// rectangle straight from the resolved image, without two full-size surfaces.
+bool IDirect3DSurface9::ReadColorRect( int x, int y, int width, int height, D3DLOCKED_RECT *out )
+{
+	if ( !out || !m_tex || !m_tex->m_bRenderTarget || m_tex->m_rtype == D3DRTYPE_VOLUMETEXTURE ||
+		m_tex->m_locks[m_face * m_tex->m_levels + m_mip].m_locked ||
+		( m_desc.Format != D3DFMT_A8R8G8B8 && m_desc.Format != D3DFMT_X8R8G8B8 ) ||
+		x < 0 || y < 0 || width <= 0 || height <= 0 ||
+		(uint64)x + width > m_desc.Width || (uint64)y + height > m_desc.Height ||
+		(uint64)width * height * 4 > ( 16u << 20 ) )
+		return false;
+	id<MTLBuffer> buf = ReadRegion( m_tex->m_dev, m_tex, m_face, m_mip,
+		MTLOriginMake( x, y, 0 ), MTLSizeMake( width, height, 1 ), width * 4, height );
+	if ( !buf )
+		return false;
+	out->Pitch = width * 4;
+	out->pBits = buf.contents;
 	return true;
 }
 
@@ -469,8 +530,6 @@ static bool MtlReadback( CMtlDevice *dev, CMtlTex *tex, uint face, uint mip, uin
 {
 	const MtlFormatInfo *f = tex->m_fmt;
 	const uint w = tex->MipWidth( mip ), h = tex->MipHeight( mip );
-	dev->ResolveForRead( tex );
-	id<MTLTexture> src = tex->m_resolve ? tex->m_resolve : tex->m_tex;
 	if ( f->isDepth )
 	{
 		memset( dst, 0, dstPitch * h );
@@ -479,19 +538,10 @@ static bool MtlReadback( CMtlDevice *dev, CMtlTex *tex, uint face, uint mip, uin
 	const uint mtlPitch = ( ( w + f->blockDim - 1 ) / f->blockDim ) * f->mtlBytesPerBlock;
 	const uint rows = ( h + f->blockDim - 1 ) / f->blockDim;
 	const uint depth = tex->MipDepth( mip );
-	const size_t bytes = (size_t)mtlPitch * rows * depth;
-	if ( bytes > dev->m_device.maxBufferLength )
-		return false;
-	id<MTLBuffer> buf = [dev->m_device newBufferWithLength:bytes options:MTLResourceStorageModeShared];
+	id<MTLBuffer> buf = ReadRegion( dev, tex, face, mip, MTLOriginMake( 0, 0, 0 ),
+		MTLSizeMake( w, h, depth ), mtlPitch, rows );
 	if ( !buf )
 		return false;
-	dev->BeginCommandBuffer();
-	id<MTLBlitCommandEncoder> blit = dev->FrameBlit();
-	dev->TrackRead( tex );
-	[blit copyFromTexture:src sourceSlice:( tex->m_rtype == D3DRTYPE_CUBETEXTURE ? face : 0 ) sourceLevel:mip sourceOrigin:MTLOriginMake( 0, 0, 0 )
-		sourceSize:MTLSizeMake( w, h, depth ) toBuffer:buf destinationOffset:0 destinationBytesPerRow:mtlPitch destinationBytesPerImage:(size_t)mtlPitch * rows];
-	dev->EndBlit( blit );
-	dev->Commit( true );
 
 	const uint8 *s = (const uint8 *)[buf contents];
 	for ( uint row = 0; row < rows * depth; row++ )

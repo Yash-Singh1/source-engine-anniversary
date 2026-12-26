@@ -8,6 +8,7 @@
 //==================================================================================================
 
 #include "mtlinternal.h"
+#include "tier0/frame_hitch_osx.h"
 #include "SDL.h"
 #include <pthread.h>
 #include <sys/time.h>
@@ -30,7 +31,7 @@ extern "C" void *SDLCALL SDL_Metal_GetLayer( SDL_MetalView view );
 ConVar mtl_debug( "mtl_debug", "0", FCVAR_NONE, "tometal: 1 logs pipeline builds and pass breaks" );
 static ConVar mtl_stats( "mtl_stats", "0", FCVAR_NONE, "tometal: print per-second frame statistics" );
 static ConVar mtl_present_queue( "mtl_present_queue", "1", FCVAR_NONE, "tometal: with vsync off and mtl_present_thread 0, frames waiting to be displayed before a new frame is dropped instead of shown", true, 1, true, 2 );
-static ConVar mtl_present_thread( "mtl_present_thread", "1", FCVAR_NONE, "tometal: with vsync off, 1 presents from a separate thread (the render thread never waits for a drawable; a frame is dropped while that thread is busy), 0 presents on the render thread", true, 0, true, 1 );
+static ConVar mtl_present_thread( "mtl_present_thread", "1", FCVAR_NONE, "tometal: 1 presents from a separate thread, paced by drawable presentation with vsync on, 0 presents on the render thread", true, 0, true, 1 );
 // 0 is diagnostic only: Metal's own tracking alone showed stale tiles (a black rectangle in xen_fog, a foreign
 // blob in water_expensive) in 1 of 2 capture runs. 2 never did but serialises every pass (~18 us each).
 static ConVar mtl_fence( "mtl_fence", "1", FCVAR_NONE, "tometal: ordering between encoders: 0 = Metal's own hazard tracking only, 1 = per-texture dependency fences (an encoder waits only for those that wrote what it reads, or used what it writes), 2 = one fence ordering every encoder", true, 0, true, 2 );
@@ -901,10 +902,11 @@ bool CMtlDevice::IsPassTarget( const CMtlTex *tex ) const
 bool CMtlDevice::DrawSamplesPassTarget()
 {
 	IDirect3DDevice9 *d = m_d3d;
-	CMtlShader *ps = d->m_pixelShader ? d->m_pixelShader->m_shader : nullptr;
-	if ( !m_enc )
+	if ( !m_enc || !d->m_nDirtyTextures )
 		return false;
-	for ( uint mask = MtlDrawSamplerMask( d ); mask; mask &= mask - 1 )
+	// A new pass invalidates all texture bindings. Within the same pass,
+	// only newly bound textures can introduce a feedback dependency.
+	for ( uint mask = MtlDrawSamplerMask( d ) & d->m_nDirtyTextures; mask; mask &= mask - 1 )
 	{
 		IDirect3DBaseTexture9 *bt = d->m_textures[__builtin_ctz( mask )];
 		CMtlTex *tex = bt ? bt->m_tex : nullptr;
@@ -1066,7 +1068,7 @@ void CMtlDevice::TrackUploadWrite( CMtlTex *tex )
 
 void *CMtlDevice::RingAlloc( uint size, uint align, id<MTLBuffer> *pBuf, uint *pOffset )
 {
-	if ( !m_curRing || m_curRing->m_serial != m_frameSerial || ( ( m_curRing->m_offset + align - 1 ) & ~( align - 1 ) ) + size > m_curRing->m_size )
+	if ( !m_curRing || m_curRing->m_serial != m_frameSerial || (uint64)( ( m_curRing->m_offset + align - 1 ) & ~( align - 1 ) ) + size > m_curRing->m_size )
 	{
 		// Find a ring the GPU is done with, or make one.
 		const uint64 done = CompletedSerial();
@@ -1407,8 +1409,25 @@ void CMtlDevice::EnsurePass( PassUse use )
 		!( d->m_renderStates[D3DRS_COLORWRITEENABLE] & 15 ) && color[0] && !color[1] && !color[2] && !color[3] &&
 		MtlGpu().apple )
 	{
-		if ( !m_queryColor || m_queryColor.width != width || m_queryColor.height != height ||
-			m_queryColor.pixelFormat != color[0].pixelFormat || m_queryColor.sampleCount != samples )
+		// Views of different sizes can alternate every frame. Keep a few
+		// memoryless attachments so each view can reuse its texture.
+		auto matches = [&]( id<MTLTexture> t ) {
+			return t && t.width == width && t.height == height &&
+				t.pixelFormat == color[0].pixelFormat && t.sampleCount == samples;
+		};
+		if ( !matches( m_queryColor ) )
+		{
+			m_queryColor = nil;
+			for ( id<MTLTexture> cached : m_queryColors )
+			{
+				if ( matches( cached ) )
+				{
+					m_queryColor = cached;
+					break;
+				}
+			}
+		}
+		if ( !m_queryColor )
 		{
 			MTLTextureDescriptor *td = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:color[0].pixelFormat
 				width:width height:height mipmapped:NO];
@@ -1417,6 +1436,8 @@ void CMtlDevice::EnsurePass( PassUse use )
 			td.storageMode = MTLStorageModeMemoryless;
 			td.usage = MTLTextureUsageRenderTarget;
 			m_queryColor = [m_device newTextureWithDescriptor:td];
+			if ( m_queryColor )
+				m_queryColors[m_nextQueryColor++ % ARRAYSIZE( m_queryColors )] = m_queryColor;
 		}
 		m_passQueryColor = m_queryColor != nil;
 	}
@@ -1748,10 +1769,12 @@ void CMtlDevice::FlushDrawState( MTLPrimitiveType prim )
 
 	// D3D9 chooses depth comparison from the texture bound to each 2D sampler.
 	// Both the function signature and the sampler state must change together.
-	if ( ps && ( d->m_nDirtyTextures || ( d->m_nDirty & kMtlDirtyPipeline ) ) )
+	// SetPixelShader and each new pass invalidate every binding. Otherwise
+	// retain depth classification for all unchanged samplers.
+	if ( ps && d->m_nDirtyTextures )
 	{
-		uint16 depthSamplers = 0;
-		for ( uint mask = ps->m_samplerMask; mask; mask &= mask - 1 )
+		uint16 depthSamplers = m_depthSamplers & ~d->m_nDirtyTextures;
+		for ( uint mask = ps->m_samplerMask & d->m_nDirtyTextures; mask; mask &= mask - 1 )
 		{
 			const uint i = __builtin_ctz( mask );
 			const IDirect3DBaseTexture9 *bt = d->m_textures[i];
@@ -2279,13 +2302,23 @@ void MtlHandlerState::CountShown( double presentedTime )
 
 // Draw src into the drawable and present it in cmd. As ShowPixels: NEAREST when the sizes match, LINEAR
 // otherwise (a Retina drawable over a points-sized backbuffer, a window being resized); no sRGB conversion.
-void CMtlDevice::EncodeDrawableBlit( id<MTLCommandBuffer> cmd, bool inFrame, CMtlTex *srcTex, id<MTLTexture> src, id<CAMetalDrawable> drawable, const MtlBlitRect &rect )
+void CMtlDevice::EncodeDrawableBlit( id<MTLCommandBuffer> cmd, bool inFrame, CMtlTex *srcTex, id<MTLTexture> src, id<CAMetalDrawable> drawable, const MtlBlitRect &rect, uint64 frame )
 {
 	m_drawablesInFlight.fetch_add( 1, std::memory_order_acq_rel );
 	std::shared_ptr<MtlHandlerState> hs = m_handlerState;		// the display can release the drawable after the device is gone
 	// Frames shown: counted when the drawable is presented, not when Present is called, so a frame the present
 	// path drops can never pass for a shown one.
-	[drawable addPresentedHandler:^( id<MTLDrawable> dr ) { hs->drawablesInFlight.fetch_sub( 1, std::memory_order_acq_rel ); hs->CountShown( dr.presentedTime ); }];
+	[drawable addPresentedHandler:^( id<MTLDrawable> dr )
+	{
+		hs->drawablesInFlight.fetch_sub( 1, std::memory_order_acq_rel );
+		if ( frame )
+		{
+			std::lock_guard<std::mutex> guard( hs->displayMutex );
+			hs->displayedFrame = MAX( hs->displayedFrame, frame );
+			hs->displayChanged.notify_one();
+		}
+		hs->CountShown( dr.presentedTime );
+	}];
 	id<MTLTexture> dst = drawable.texture;
 	MTLRenderPassDescriptor *rp = [MTLRenderPassDescriptor renderPassDescriptor];
 	rp.colorAttachments[0].texture = dst;
@@ -2478,7 +2511,9 @@ void CMtlDevice::PresentThreadMain()
 			// autoreleased: the pool gives it back before the next one is asked for.
 			const double t0 = Plat_FloatTime();
 			id<CAMetalDrawable> drawable = [m_layer nextDrawable];
-			m_presentThreadWaitUs.fetch_add( (uint64)( ( Plat_FloatTime() - t0 ) * 1e6 ), std::memory_order_relaxed );
+			const uint64 waitUs = (uint64)( ( Plat_FloatTime() - t0 ) * 1e6 );
+			m_presentThreadWaitUs.fetch_add( waitUs, std::memory_order_relaxed );
+			m_hitchDrawableUs.fetch_add( waitUs, std::memory_order_relaxed );
 			// A drain (Reset, a vsync change, quit) while this thread waited for the drawable: the frame is not shown,
 			// and a drain that gave up on this present has asked for a new queue (taken at the next pickup).
 			bool stale;
@@ -2496,7 +2531,7 @@ void CMtlDevice::PresentThreadMain()
 				// the slot stays in use until this command buffer completes.
 				id<MTLCommandBuffer> cmd = [queue commandBuffer];
 				cmd.label = @"tometal present";
-				EncodeDrawableBlit( cmd, false, nullptr, src, drawable, rect );
+				EncodeDrawableBlit( cmd, false, nullptr, src, drawable, rect, mb->frame[slot] );
 				[cmd addCompletedHandler:^( id<MTLCommandBuffer> cb )
 				{
 					const bool failed = cb.status == MTLCommandBufferStatusError;
@@ -2551,12 +2586,12 @@ void CMtlDevice::Present( const MtlBlitRect &rect )
 
 	CMtlTex *bb = d->m_pDefaultColorSurface ? d->m_pDefaultColorSurface->m_tex : nullptr;
 	id<MTLTexture> src = bb ? ( bb->m_resolve ? bb->m_resolve : bb->m_tex ) : nil;
-	const bool threaded = !m_vsync && m_presentThread.joinable() && mtl_present_thread.GetBool();
-	double drawableMs = 0;		// nextDrawable on this thread (vsync on, or no present thread), for the hitch line
+	const bool threaded = m_presentThread.joinable() && mtl_present_thread.GetBool();
+	double drawableMs = 0;		// nextDrawable on the render thread
 	if ( !threaded )
 	{
 		// Presenting here: the present thread must have shown what it holds first, so frames stay in order
-		// (vsync just turned on, or mtl_present_thread 0).
+		// when switching to mtl_present_thread 0.
 		DrainPresentThread();
 	}
 	if ( threaded )
@@ -2651,6 +2686,21 @@ void CMtlDevice::Present( const MtlBlitRect &rect )
 	Commit( false );
 	++m_presentCount;
 	m_statFrames++;
+	// Pace AFTER submission. The GPU can work on this frame while the previous
+	// one reaches the screen. The drawable follows the window across displays,
+	// including variable refresh rates. A skipped or hidden drawable must not
+	// stall the game for the layer's full nextDrawable timeout.
+	double paceMs = 0;
+	if ( threaded && m_vsync && m_presentCount > 1 )
+	{
+		const double start = Plat_FloatTime();
+		auto &hs = *m_handlerState;
+		std::unique_lock<std::mutex> lock( hs.displayMutex );
+		hs.displayChanged.wait_for( lock, std::chrono::milliseconds( 22 ),
+			[&] { return hs.displayedFrame >= m_presentCount - 1; } );
+		paceMs = ( Plat_FloatTime() - start ) * 1000;
+	}
+	const double asyncDrawableMs = m_hitchDrawableUs.exchange( 0, std::memory_order_relaxed ) / 1000.0;
 	const double now = Plat_FloatTime();
 
 	// Frame hitches and what the device itself waited for in them (pipeline builds, shader compiles).
@@ -2671,18 +2721,34 @@ void CMtlDevice::Present( const MtlBlitRect &rect )
 		const double frameMs = ( now - m_lastPresentTime ) * 1000.0;
 		if ( frameMs > mtl_hitch_ms.GetFloat() )
 		{
-			MtlLog( "hitch %.1f ms (present %.1f); waits: free frame %.1f, "
+			const auto &job = *Plat_FrameHitchTimes();
+			const double jobStart = job.jobStart.load();
+			const bool queued = jobStart > m_lastPresentTime;
+			const double busy = queued ? ( now - jobStart ) * 1000 : frameMs;
+			const double idle = queued ? MIN( job.idle.load(), frameMs - busy ) : 0;
+			char line[1024];
+			V_snprintf( line, sizeof( line ), "[tometal] hitch %.1f ms at %.3f (present %.1f, vsync pacing %.1f, "
+				"present thread drawable %.1f), %s %.1f busy, %.1f idle, %.1f previous tail, "
+				"%u textures (%u targets) %.1f, upload %.1f (%llu KB); waits: free frame %.1f, "
 				"drawable %.1f, %u readbacks %.1f, %u query or serial waits %.1f; GPU %.1f ms finished since the last present "
 				"(longest command buffer %.1f); %u pipeline builds %.1f ms (shader compile waits %.1f ms), %u pipeline waits %.1f ms, "
 				"%u shaders created %.1f ms, draws waited for %u translations %.1f ms (%u translated in the draw)\n",
-				frameMs, ( now - tPresentStart ) * 1000.0, m_hitchInflightUs / 1000.0,
+				frameMs, now, ( now - tPresentStart ) * 1000.0, paceMs, asyncDrawableMs,
+				queued ? "render job" : "unqueued frame", busy, idle, MAX( 0.0, frameMs - busy - idle ),
+				m_hitchTextures, m_hitchTargets, m_hitchTextureMs, m_hitchUploadMs,
+				(unsigned long long)( m_hitchUploadBytes / 1024 ), m_hitchInflightUs / 1000.0,
 				drawableMs, m_hitchReadbacks, m_hitchReadbackUs / 1000.0, m_hitchSerialWaits, m_hitchSerialUs / 1000.0,
 				hitchGpuUs / 1000.0, hitchGpuMaxUs / 1000.0,
 				nBuilds, buildMs, shaderWaitMs, nWaits, waitMs, nCreates, createMs, xlatWaits, xlatWaitUs / 1000.0, xlatInline );
+			Plat_RecordHitch( line );
+			Msg( "%s", line );
 		}
 	}
 	m_hitchInflightUs = m_hitchReadbackUs = m_hitchSerialUs = 0;
 	m_hitchReadbacks = m_hitchSerialWaits = 0;
+	m_hitchTextureMs = m_hitchUploadMs = 0;
+	m_hitchTextures = m_hitchTargets = 0;
+	m_hitchUploadBytes = 0;
 	m_lastPresentTime = now;
 
 	// Keep the translated shader cache on disk (the game may leave through _exit, skipping Shutdown).
@@ -3027,7 +3093,9 @@ HRESULT IDirect3DDevice9::Reset( D3DPRESENT_PARAMETERS *params )
 			return result;
 		}
 	}
-	m_mtl->Commit( true );
+	// Submissions retain their attachments. Retire the old surfaces at
+	// their serial and invalidate pending presents without draining the GPU.
+	m_mtl->Commit( false );
 	m_mtl->DrainPresentThread();
 	for ( uint i = 1; i < 4; ++i )
 		SetRenderTarget( i, nullptr );
@@ -3349,10 +3417,12 @@ HRESULT IDirect3DDevice9::Draw( D3DPRIMITIVETYPE type, UINT first, UINT primCoun
 		prim = MTLPrimitiveTypePoint;
 	else if ( type == D3DPT_TRIANGLEFAN )
 	{
-		indices = [m_mtl->m_device newBufferWithLength:(NSUInteger)primCount * 12 options:MTLResourceStorageModeShared];
-		if ( !indices )
+		if ( primCount > ( UINT_MAX - 0xFFFFu ) / 12 )
 			return E_OUTOFMEMORY;
-		uint32 *out = (uint32 *)indices.contents;
+		m_mtl->BeginCommandBuffer();
+		uint32 *out = (uint32 *)m_mtl->RingAlloc( primCount * 12, 16, &indices, &offset );
+		if ( !out )
+			return E_OUTOFMEMORY;
 		auto vertex = [&]( uint i ) -> uint32 {
 			if ( !ib )
 				return first + i;
@@ -3366,20 +3436,13 @@ HRESULT IDirect3DDevice9::Draw( D3DPRIMITIVETYPE type, UINT first, UINT primCoun
 		}
 		indexType = MTLIndexTypeUInt32;
 		count = primCount * 3;
-		offset = 0;
 	}
 	MtlShaderReady( m_vertexShader->m_shader );
 	if ( m_pixelShader )
 		MtlShaderReady( m_pixelShader->m_shader );
 
-	// A multisampled texture sampled (through its resolve) whose resolve is stale (mtl_msaa_lazy_resolve): resolve it
-	// first. D3D9 cannot sample a multisampled surface, so this is not expected to happen.
-	for ( uint mask = MtlDrawSamplerMask( this ); mask; mask &= mask - 1 )
-	{
-		IDirect3DBaseTexture9 *bt = m_textures[__builtin_ctz( mask )];
-		if ( bt && bt->m_tex && bt->m_tex->m_resolve && bt->m_tex->m_resolveStale )
-			m_mtl->ResolveForRead( bt->m_tex );
-	}
+	// Only standalone surfaces can be multisampled. Their reads resolve at
+	// StretchRect, readback or Present. Every bindable texture is single-sample.
 	m_mtl->EnsurePass();
 	if ( !m_mtl->m_enc )
 		return D3DERR_INVALIDCALL;

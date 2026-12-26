@@ -103,7 +103,7 @@ static const uint kMtlFencePool = 1024;		// encoder fences, by encoder id modulo
 static const uint kMtlPreWaitFrames = 300;		// CMtlDevice::m_passPreWaits: frames an unused entry is kept
 static const uint kMtlPreWaitMax = 64;
 
-// The present thread's mailbox (vsync off, mtl_present_thread 1). Present gives a free slot the completed resolve
+// The present thread's mailbox (mtl_present_thread 1). Present gives a free slot the completed resolve
 // or copies the backbuffer into it inside the frame command buffer. When that command buffer completes, the slot becomes the
 // newest finished frame; one still waiting goes back to free (the newer frame replaces it). The present thread
 // always takes the newest finished frame, so it never waits behind the frames still queued on the GPU, and the
@@ -477,6 +477,9 @@ struct MtlHandlerState
 	std::string					startMarker;
 	std::atomic<uint64>			shown{ 0 }, onScreen{ 0 };
 	void CountShown( double presentedTime );
+	std::mutex					displayMutex;
+	std::condition_variable		displayChanged;
+	uint64						displayedFrame = 0;
 	std::atomic<uint64>			completedSerial{ 0 };		// newest finished frame command buffer
 	std::atomic<uint64>			uploadCompletedSerial{ 0 };	// frame serial of the newest finished upload command buffer
 	std::atomic<uint64>			gpuEndUs{ 0 };				// latest timestamp already counted by mtl_stats
@@ -522,6 +525,8 @@ struct CMtlDevice
 	// render pass targets as bound in the open encoder
 	id<MTLTexture>				m_passColor[4] = { nil, nil, nil, nil };
 	id<MTLTexture>				m_queryColor = nil;
+	id<MTLTexture>				m_queryColors[4] = {};
+	uint						m_nextQueryColor = 0;
 	bool						m_passQueryColor = false;
 	id<MTLTexture>				m_passColorResolve[4] = { nil, nil, nil, nil };
 	uint						m_passMip[4] = {}, m_passFace[4] = {};
@@ -693,6 +698,10 @@ struct CMtlDevice
 	// query answers asked for with a flush.
 	uint64						m_hitchInflightUs = 0, m_hitchReadbackUs = 0, m_hitchSerialUs = 0;
 	uint						m_hitchReadbacks = 0, m_hitchSerialWaits = 0;
+	double						m_hitchTextureMs = 0, m_hitchUploadMs = 0;
+	uint64						m_hitchUploadBytes = 0;
+	uint						m_hitchTextures = 0, m_hitchTargets = 0;
+	id<MTLBuffer>				m_readbackBuffer = nil;
 	id<MTLBuffer>				m_zeroBuffer = nil;
 	uint32						m_vsAttr[16] = {}, m_vsStride[8] = {}, m_vsLength[8] = {};	// vertex input last sent in MtlVSState
 	uint32						m_vsLayout = 0;			// its MtlPipelineKey::layout
@@ -749,7 +758,7 @@ struct CMtlDevice
 	uint64						m_statShownLast = 0, m_statOnScreenLast = 0;	// mtl_stats: CountShown totals at the last print
 	uint64						m_presentCount = 0;
 
-	// The present thread (vsync off, mtl_present_thread 1), fed through a mailbox (MtlPresentMailbox).
+	// The present thread (mtl_present_thread 1), fed through a mailbox (MtlPresentMailbox).
 	std::thread					m_presentThread;
 	std::shared_ptr<MtlPresentMailbox>	m_mailbox;			// shared with the handlers, which can outlive the device
 	id<MTLCommandQueue>			m_presentQueue = nil;		// the thread's own queue: a drawable the display still holds
@@ -758,6 +767,7 @@ struct CMtlDevice
 	id<MTLRenderPipelineState>	m_presentPipeline = nil;	// drawable blit, made on the render thread
 	id<MTLSamplerState>			m_presentNearest = nil, m_presentLinear = nil;
 	std::atomic<uint64>			m_presentThreadShown{ 0 }, m_presentThreadNoDrawable{ 0 }, m_presentThreadWaitUs{ 0 };
+	std::atomic<uint64>			m_hitchDrawableUs{ 0 };
 	std::atomic<uint64>			m_presentThreadStale{ 0 };	// frames whose drain came while the thread waited for a drawable
 	uint64						m_statPresentReplacedLast = 0, m_statPresentFailedLast = 0;	// mtl_stats: mailbox totals at the last print
 
@@ -785,7 +795,7 @@ struct CMtlDevice
 	}
 	void Commit( bool bWait );
 	void Present( const MtlBlitRect &rect );
-	void EncodeDrawableBlit( id<MTLCommandBuffer> cmd, bool inFrame, CMtlTex *srcTex, id<MTLTexture> src, id<CAMetalDrawable> drawable, const MtlBlitRect &rect );
+	void EncodeDrawableBlit( id<MTLCommandBuffer> cmd, bool inFrame, CMtlTex *srcTex, id<MTLTexture> src, id<CAMetalDrawable> drawable, const MtlBlitRect &rect, uint64 frame = 0 );
 	bool StartPresentThread();
 	void StopPresentThread();
 	void PresentThreadMain();

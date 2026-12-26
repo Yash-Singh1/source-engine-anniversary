@@ -201,6 +201,8 @@ struct TOGL_CLASS IDirect3DVolumeTexture9 : public IDirect3DBaseTexture9					// 
 struct TOGL_CLASS IDirect3DSurface9 : public IDirect3DResource9
 {
 	virtual ~IDirect3DSurface9();
+	// Borrowed BGRA pixels, valid until the next readback on the device.
+	bool ReadColorRect( int x, int y, int width, int height, D3DLOCKED_RECT *out );
 	HRESULT TOGLMETHODCALLTYPE LockRect(D3DLOCKED_RECT* pLockedRect,CONST RECT* pRect,DWORD Flags);
 	HRESULT TOGLMETHODCALLTYPE UnlockRect();
 	HRESULT TOGLMETHODCALLTYPE GetDesc(D3DSURFACE_DESC *pDesc);

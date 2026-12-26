@@ -984,6 +984,13 @@ static void Test( IDirect3DDevice9 &d )
 	OK( d.SetRenderTarget( 0, ms ) );
 	D3DRECT corner = { 0, 0, 3, 3 };
 	OK( d.Clear( 1, &corner, 1, 0xff0000ff, 1, 0 ) );
+	D3DLOCKED_RECT crop;
+	CHECK( !ms->ReadColorRect( 16, 0, 2, 1, &crop ) );
+	CHECK( ms->ReadColorRect( 2, 2, 3, 2, &crop ) );
+	CHECK( crop.Pitch == 12 );
+	CHECK( ((DWORD *)crop.pBits)[0] == 0xff0000ff );
+	CHECK( ((DWORD *)crop.pBits)[1] == 0xff00ff00 );
+	CHECK( ((DWORD *)crop.pBits)[3] == 0xff00ff00 );
 	OK( d.StretchRect( ms, nullptr, rt, nullptr, D3DTEXF_NONE ) );
 	Pixel( rt, 1, 1, 0xff0000ff );
 	Pixel( rt, 4, 4, 0xff00ff00 );
