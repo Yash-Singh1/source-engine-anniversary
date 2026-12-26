@@ -857,14 +857,12 @@ bool CSDLMgr::CreateHiddenGameWindow( const char *pTitle, int width, int height 
 
 #ifdef OSX
 
-	GLMRendererInfoFields rendererInfo;
-	GetDisplayDB()->GetRendererInfo( 0, &rendererInfo );
-	//-----------------------------------------------------------------------------------------
-	//- enforce minimum system requirements for multiplayer branch (CSS / DOD / TF2) : no GMA950, X3100, or NV G7x.
-	if (!CommandLine()->FindParm("-glmnosystemcheck"))	// escape hatch
+	if ( GetCommandLineRenderBackend() != RENDER_BACKEND_METAL )
 	{
-		// forbidden chipsets
-		if ( rendererInfo.m_intel95x || rendererInfo.m_intel3100 || rendererInfo.m_nvG7x )
+		GLMRendererInfoFields rendererInfo;
+		GetDisplayDB()->GetRendererInfo( 0, &rendererInfo );
+		if ( !CommandLine()->FindParm( "-glmnosystemcheck" ) &&
+			 ( rendererInfo.m_intel95x || rendererInfo.m_intel3100 || rendererInfo.m_nvG7x ) )
 		{
 			Error( "This game does not support this type of graphics processor" );
 			exit(1);

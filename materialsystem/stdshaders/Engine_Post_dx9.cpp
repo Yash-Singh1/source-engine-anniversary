@@ -87,10 +87,10 @@ BEGIN_VS_SHADER_FLAGS( Engine_Post_dx9, "Engine post-processing effects (softwar
 			// writes on the way out to the framebuffer.  Hence, our colors are linear in the shader.
 			// Given this, we use the LINEAR_INPUTS combo to convert to sRGB for the purposes of color
 			// correction, since that is how the color correction textures are authored.
-			bool bLinearInput = IsOSX() && g_pHardwareConfig->CanDoSRGBReadFromRTs();
-			bool bLinearOutput = IsOSX() && !g_pHardwareConfig->FakeSRGBWrite() && g_pHardwareConfig->CanDoSRGBReadFromRTs();
+			bool bLinearInput = IsOSXOpenGL() && g_pHardwareConfig->CanDoSRGBReadFromRTs();
+			bool bLinearOutput = IsOSXOpenGL() && !g_pHardwareConfig->FakeSRGBWrite() && g_pHardwareConfig->CanDoSRGBReadFromRTs();
 
-			bool bForceSRGBReadsAndWrites = IsOSX() && g_pHardwareConfig->CanDoSRGBReadFromRTs();
+			bool bForceSRGBReadsAndWrites = IsOSXOpenGL() && g_pHardwareConfig->CanDoSRGBReadFromRTs();
 
 			pShaderShadow->EnableBlending( false );
 

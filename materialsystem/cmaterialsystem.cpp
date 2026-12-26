@@ -49,8 +49,9 @@ ConVar mat_supportflashlight( "mat_supportflashlight", "-1", 0, "0 - do not supp
 static ConVar mat_tonemapping_occlusion_use_stencil( "mat_tonemapping_occlusion_use_stencil", "0" );
 
 #ifdef DX_TO_GL_ABSTRACTION
-// In GL mode, we currently require mat_dxlevel to be between 90-92
-static ConVar mat_dxlevel( "mat_dxlevel", "92", 0, "", true, 90, true, 92, NULL );
+// The material system registers its cvars before the shader API connects.
+static const bool s_bMetal = GetCommandLineRenderBackend() == RENDER_BACKEND_METAL;
+static ConVar mat_dxlevel( "mat_dxlevel", s_bMetal ? "95" : "92", 0, "", true, 90, true, s_bMetal ? 95 : 92, NULL );
 #else
 static ConVar mat_dxlevel( "mat_dxlevel", "0", 0, "Current DirectX Level. Competitive play requires at least mat_dxlevel 90", false, 0, false, 0, NULL  );
 #endif
@@ -1710,8 +1711,8 @@ static ConVar mat_slopescaledepthbias_decal( "mat_slopescaledepthbias_decal", "-
 static ConVar mat_depthbias_decal(	"mat_depthbias_decal", "-262144", FCVAR_CHEAT );						//
 
 static ConVar mat_slopescaledepthbias_shadowmap( "mat_slopescaledepthbias_shadowmap", "16", FCVAR_CHEAT );
-#ifdef OSX
-static ConVar mat_depthbias_shadowmap(	"mat_depthbias_shadowmap", "20", FCVAR_CHEAT  );
+#if defined( OSX ) && defined( DX_TO_GL_ABSTRACTION )
+static ConVar mat_depthbias_shadowmap( "mat_depthbias_shadowmap", s_bMetal ? "0.0005" : "20", FCVAR_CHEAT );
 #else
 static ConVar mat_depthbias_shadowmap(	"mat_depthbias_shadowmap", "0.0005", FCVAR_CHEAT  );
 #endif
