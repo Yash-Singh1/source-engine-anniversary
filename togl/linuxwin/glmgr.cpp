@@ -2336,6 +2336,8 @@ void GLMContext::BeginFrame( void )
 	}
 	m_lastKnownVertexAttribMask = 0;
 	m_nNumSetVertexAttributes = 0;
+	// The first draw may use the same streams as the last frame's final draw; it must enable its attributes again.
+	ClearCurAttribs();
 #endif
 	
 	//FIXME should we also zap the m_lastKnownAttribs array ? (worst case it just sets them all again on first batch)
