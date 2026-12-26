@@ -435,7 +435,18 @@ void MtlShaderCacheInit( CMtlDevice *dev )
 			const double t0 = Plat_FloatTime();
 			std::unordered_map<uint64, MtlXlatEntry> loaded;
 			bool torn = false;
-			const bool ok = s_cacheFile.Open( dirPath, build.b, 14, legacyPath ) && s_cacheFile.Load( &loaded, &torn );
+			bool opened = s_cacheFile.Open( dirPath, build.b, 14, legacyPath );
+			if ( !opened )
+			{
+				@autoreleasepool
+				{
+					NSString *name = [NSString stringWithFormat:@"%016llx.xlat", (unsigned long long)HashString( dirPath )];
+					NSString *fallback = [MtlUserCacheDirectory() stringByAppendingPathComponent:name];
+					if ( fallback )
+						opened = s_cacheFile.Open( fallback.fileSystemRepresentation, build.b );
+				}
+			}
+			const bool ok = opened && s_cacheFile.Load( &loaded, &torn );
 			{
 				std::lock_guard<std::mutex> lock( s_cacheMutex );
 				for ( auto &it : loaded )
@@ -1344,6 +1355,8 @@ static bool ModWritePath( const char *file, char *out, int len )
 		const size_t n = strlen( p );
 		if ( n && ( p[n - 1] == '/' || p[n - 1] == '\\' ) )		// a directory, not a VPK
 		{
+			if ( n + strlen( file ) >= (size_t)len )
+				return false;
 			V_snprintf( out, len, "%s%s", p, file );
 			return true;
 		}

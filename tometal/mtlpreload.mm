@@ -146,9 +146,18 @@ struct MtlPreload
 	bool warned = false;
 };
 
+NSString *MtlUserCacheDirectory()
+{
+	NSString *cache = NSSearchPathForDirectoriesInDomains( NSCachesDirectory, NSUserDomainMask, YES ).firstObject;
+	NSString *dir = [cache stringByAppendingPathComponent:@"tometal"];
+	if ( !dir || ![[NSFileManager defaultManager] createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil] )
+		return nil;
+	return dir;
+}
+
 void CMtlDevice::InitPreload( const char *gamePath )
 {
-	// A directory per game under the user's cache directory also covers read-only installs.
+	// A list per game under the user's cache directory also covers read-only installs.
 	auto list = std::make_shared<MtlPreload>();
 	list->header = { 0x50544c4d, kVersion, HashBytes( gamePath, strlen( gamePath ) ), (uint32)m_bProgrammableBlend, 0, 0 };
 	list->queue = dispatch_queue_create( "tometal.pairs", dispatch_queue_attr_make_with_qos_class( DISPATCH_QUEUE_SERIAL, QOS_CLASS_UTILITY, 0 ) );
@@ -156,9 +165,8 @@ void CMtlDevice::InitPreload( const char *gamePath )
 	dispatch_async( list->queue, ^{
 		@autoreleasepool
 		{
-			NSString *cache = NSSearchPathForDirectoriesInDomains( NSCachesDirectory, NSUserDomainMask, YES ).firstObject;
-			NSString *dir = [cache stringByAppendingPathComponent:@"tometal"];
-			if ( !dir || ![[NSFileManager defaultManager] createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil] )
+			NSString *dir = MtlUserCacheDirectory();
+			if ( !dir )
 				return;
 			NSString *file = [NSString stringWithFormat:@"%016llx.pairs", (unsigned long long)list->header.game];
 			list->path = [dir stringByAppendingPathComponent:file].fileSystemRepresentation;

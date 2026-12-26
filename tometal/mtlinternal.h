@@ -811,6 +811,7 @@ inline void MtlShaderReady( CMtlShader *shader )		// before anything reads the t
 	if ( shader && shader->m_xlatState.load( std::memory_order_acquire ) != kMtlXlatDone )
 		MtlShaderWaitReady( shader );
 }
+NSString *MtlUserCacheDirectory();
 void MtlShaderCacheInit( CMtlDevice *dev );				// the translation cache and workers (InitPipelineCache)
 void MtlShaderDropRef( CMtlShader *sh );				// a reference let go of (the last deletes the shader)
 void MtlShaderCacheSave( bool wait );					// append this session's new translations to the cache file
