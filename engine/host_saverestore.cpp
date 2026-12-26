@@ -11,6 +11,9 @@
 // Save / Restore System
 
 #include <ctype.h>
+#ifdef OSX
+#include <atomic>
+#endif
 #ifdef _WIN32
 #include "winerror.h"
 #endif
@@ -119,7 +122,11 @@ static char g_szMapLoadOverride[32];
 
 IThreadPool *g_pSaveThread;
 
+#ifdef OSX
+static std::atomic<bool> g_bSaveInProgress{ false };
+#else
 static bool g_bSaveInProgress = false;
+#endif
 
 //-----------------------------------------------------------------------------
 
@@ -310,6 +317,10 @@ public:
 	virtual void			FinishAsyncSave() { ::FinishAsyncSave(); }
 
 	void					AddDeferredCommand( char const *pchCommand );
+#ifdef OSX
+	bool					DeferSaveWhileWriting( const CCommand &args );
+	void					CommitDangerousSave();
+#endif
 	virtual bool			StorageDeviceValid( void );
 
 	virtual bool			IsSaveInProgress();
@@ -419,6 +430,9 @@ private:
 	bool	m_bWaitingForSafeDangerousSave;
 	bool	m_bIsXSave;
 
+#ifdef OSX
+	int		m_nDeferredSaveSpawn;
+#endif
 	int		m_nDeferredCommandFrames;
 	CUtlVector< CUtlSymbol > m_sDeferredCommands;
 };
@@ -665,7 +679,10 @@ int CSaveRestore::SaveGameSlot( const char *pSaveName, const char *pSaveComment,
 	Cbuf_AddText( "mem_dump\n" );
 #endif
 
-	g_pSaveRestoreFileSystem->AsyncFinishAllWrites();
+#ifdef OSX
+	if ( !save_async.GetBool() )
+#endif
+		g_pSaveRestoreFileSystem->AsyncFinishAllWrites();
 
 	S_ExtraUpdate();
 	FinishAsyncSave();
@@ -673,6 +690,12 @@ int CSaveRestore::SaveGameSlot( const char *pSaveName, const char *pSaveComment,
 	S_ExtraUpdate();
 
 	g_AsyncSaveCallQueue.DisableQueue( !save_async.GetBool() );
+#ifdef OSX
+	// Finish earlier writes (including the last screenshot) on the save
+	// thread before it rotates the files or starts writing this slot.
+	if ( save_async.GetBool() )
+		g_AsyncSaveCallQueue.QueueCall( g_pSaveRestoreFileSystem, &ISaveRestoreFileSystem::AsyncFinishAllWrites );
+#endif
 
 	// Figure out the name for this save game
 	CalcSaveGameName( pSaveName, name, sizeof( name ) );
@@ -2889,13 +2912,30 @@ void CSaveRestore::AutoSaveDangerousIsSafe()
 {
 	if ( save_async.GetBool() && ThreadInMainThread() && g_pSaveThread )
 	{
+#ifdef OSX
+		// The command is deferred until the dangerous save is complete.
+		// Keep the queue busy until the rename finishes, too.
+		if ( m_bWaitingForSafeDangerousSave )
+		{
+			g_AsyncSaveCallQueue.DisableQueue( false );
+			g_AsyncSaveCallQueue.QueueCall( this, &CSaveRestore::CommitDangerousSave );
+			DispatchAsyncSave();
+		}
+#else
 		g_pSaveThread->QueueCall(  this, &CSaveRestore::FinishAsyncSave );
 
 		g_pSaveThread->QueueCall(  this, &CSaveRestore::AutoSaveDangerousIsSafe );
-
+#endif
 		return;
 	}
 
+#ifdef OSX
+	CommitDangerousSave();
+}
+
+void CSaveRestore::CommitDangerousSave()
+{
+#endif
 	if ( !m_bWaitingForSafeDangerousSave )
 		return;
 
@@ -2991,6 +3031,20 @@ void CSaveRestore::AutoSaveDangerousIsSafe()
 	}
 }
 
+#ifdef OSX
+// The save thread owns the call queue until its writes complete. Keep
+// subsequent requests in order and revalidate them on a later frame.
+bool CSaveRestore::DeferSaveWhileWriting( const CCommand &args )
+{
+	if ( !ThreadInMainThread() || !save_async.GetBool() ||
+		( !g_bSaveInProgress && !m_sDeferredCommands.Count() ) )
+		return false;
+
+	AddDeferredCommand( args.GetCommandString() );
+	return true;
+}
+#endif
+
 static void SaveGame( const CCommand &args )
 {
 	bool bFinishAsync = false;
@@ -3014,6 +3068,12 @@ static void SaveGame( const CCommand &args )
 			}
 		}
 	}
+
+#ifdef OSX
+	// An explicit "save ... wait" is a barrier for the following command.
+	if ( !bFinishAsync && g_SaveRestore.DeferSaveWhileWriting( args ) )
+		return;
+#endif
 
 	char szMapName[MAX_PATH];
 	if ( bRenameMap )
@@ -3131,6 +3191,10 @@ CON_COMMAND_F( minisave, "Saves game (for current level only!)", FCVAR_DONTRECOR
 	if (args.ArgC() != 2 || strstr(args[1], ".."))
 		return;
 
+#ifdef OSX
+	if ( g_SaveRestore.DeferSaveWhileWriting( args ) )
+		return;
+#endif
 	int iAdditionalSeconds = g_ServerGlobalVariables.curtime - saverestore->GetMostRecentElapsedTimeSet();
 	int iAdditionalMinutes = iAdditionalSeconds / 60;
 	iAdditionalSeconds -= iAdditionalMinutes * 60;
@@ -3177,6 +3241,10 @@ static ConVar save_huddelayframes( "save_huddelayframes", "1", 0, "Number of fra
 
 CON_COMMAND( _autosave, "Autosave" )
 {
+#ifdef OSX
+	if ( g_SaveRestore.DeferSaveWhileWriting( args ) )
+		return;
+#endif
 	AutoSave_Silent( false );
 	bool bConsole = save_console.GetBool();
 #if defined ( _X360 )
@@ -3196,6 +3264,10 @@ CON_COMMAND( _autosavedangerous, "AutoSaveDangerous" )
 	if ( saverestore->StorageDeviceValid() == false )
 		return;
 
+#ifdef OSX
+	if ( g_SaveRestore.DeferSaveWhileWriting( args ) )
+		return;
+#endif
 	AutoSave_Silent( true );
 	bool bConsole = save_console.GetBool();
 #if defined ( _X360 )
@@ -3219,6 +3291,10 @@ CON_COMMAND( autosave, "Autosave" )
 	if ( !saverestore->IsValidSave() || !sv_autosave.GetBool() )
 		return;
 
+#ifdef OSX
+	if ( g_SaveRestore.DeferSaveWhileWriting( args ) )
+		return;
+#endif
 	bool bConsole = save_console.GetBool();
 	char const *pchSaving = IsX360() ? "GAMESAVING_360" : "GAMESAVING";
 #if defined ( _X360 )
@@ -3257,6 +3333,10 @@ CON_COMMAND( autosavedangerous, "AutoSaveDangerous" )
 	if ( saverestore->StorageDeviceValid() == false )
 		return;
 
+#ifdef OSX
+	if ( g_SaveRestore.DeferSaveWhileWriting( args ) )
+		return;
+#endif
 	//Don't print out "SAVED" unless we're running on an Xbox (in which case it prints "CHECKPOINT").
 	bool bConsole = save_console.GetBool();
 	char const *pchSaving = IsX360() ? "GAMESAVING_360" : "GAMESAVING";
@@ -3283,6 +3363,10 @@ CON_COMMAND( autosavedangerous, "AutoSaveDangerous" )
 //-----------------------------------------------------------------------------
 CON_COMMAND( autosavedangerousissafe, "" )
 {
+#ifdef OSX
+	if ( g_SaveRestore.DeferSaveWhileWriting( args ) )
+		return;
+#endif
 	saverestore->AutoSaveDangerousIsSafe();	
 }
 
@@ -3446,7 +3530,14 @@ char const *CSaveRestore::GetSaveFileName()
 
 void CSaveRestore::AddDeferredCommand( char const *pchCommand )
 {
+#ifdef OSX
+	if ( m_sDeferredCommands.Count() && m_nDeferredSaveSpawn != sv.GetSpawnCount() )
+		m_sDeferredCommands.Purge();
+	m_nDeferredSaveSpawn = sv.GetSpawnCount();
+	m_nDeferredCommandFrames = clamp( save_huddelayframes.GetInt(), 1, 10 );
+#else
 	m_nDeferredCommandFrames = clamp( save_huddelayframes.GetInt(), 0, 10 );
+#endif
 	CUtlSymbol sym;
 	sym = pchCommand;
 	m_sDeferredCommands.AddToTail( sym );
@@ -3456,6 +3547,16 @@ void CSaveRestore::OnFrameRendered()
 {
 	if ( m_nDeferredCommandFrames > 0 )
 	{
+#ifdef OSX
+		if ( m_nDeferredSaveSpawn != sv.GetSpawnCount() || !sv.IsActive() )
+		{
+			m_sDeferredCommands.Purge();
+			m_nDeferredCommandFrames = 0;
+			return;
+		}
+		if ( g_bSaveInProgress )
+			return;
+#endif
 		--m_nDeferredCommandFrames;
 		if ( m_nDeferredCommandFrames == 0 )
 		{
