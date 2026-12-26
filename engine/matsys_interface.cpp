@@ -5,6 +5,9 @@
 //===========================================================================//
 
 #include "render_pch.h"
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+#include "materialsystem/macrenderer.h"
+#endif
 #include "materialsystem/imaterialsystemhardwareconfig.h"
 #include "materialsystem/materialsystem_config.h"
 #include "materialsystem/MaterialSystemUtil.h"
@@ -253,7 +256,10 @@ static const char *s_pRegistryConVars[] =
 	""
 };
 
-#if defined( OSX )
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	#define MOD_VIDEO_CONFIG_SETTINGS MAC_VIDEO_CONFIG
+	#define USE_VIDEOCONFIG_FILE 1
+#elif defined( OSX )
 	#define MOD_VIDEO_CONFIG_SETTINGS "videoconfig_mac.cfg"
 	#define USE_VIDEOCONFIG_FILE 1
 #elif defined( ANDROID )
@@ -377,6 +383,25 @@ static void WriteVideoConfigInt( const char *pName, int nEntry )
 #endif
 }
 
+
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+static void OnMacRendererChanged( IConVar *pVar, const char *, float )
+{
+	ConVarRef renderer( pVar );
+	int nMetal = renderer.GetBool() ? 1 : 0;
+	if ( !g_pFullFileSystem || ReadVideoConfigInt( MAC_RENDERER_SETTING, 1 ) == nMetal )
+		return;
+
+	WriteVideoConfigInt( MAC_RENDERER_SETTING, nMetal );
+	if ( ReadVideoConfigInt( MAC_RENDERER_SETTING, -1 ) != nMetal )
+		Warning( "Could not save the renderer in " MAC_VIDEO_CONFIG ".\n" );
+	else
+		Msg( "Renderer set to %s. Takes effect after restarting the game.\n", nMetal ? "Metal" : "OpenGL" );
+}
+
+static ConVar mat_renderer_mac( MAC_RENDERER_SETTING, "1", FCVAR_NONE,
+	"Renderer after restarting the game (1 = Metal, 0 = OpenGL).", true, 0, true, 1, OnMacRendererChanged );
+#endif
 
 static void WriteVideoConfigString( const char *pName, const char *pString )
 {
@@ -780,6 +805,10 @@ void InitMaterialSystemConfig( bool bInEditMode )
 	MaterialSystem_Config_t config = *g_pMaterialSystemConfig;
 
 #if !defined(SWDS)
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	// A renderer switch can change the reported adapter. Keep this preference across auto-config.
+	mat_renderer_mac.SetValue( ReadVideoConfigInt( MAC_RENDERER_SETTING, 1 ) != 0 ? 1 : 0 );
+#endif
 	// see if they've changed video card, or have no settings present
 	MaterialAdapterInfo_t driverInfo;
 	materials->GetDisplayAdapterInfo( materials->GetCurrentAdapter(), driverInfo );

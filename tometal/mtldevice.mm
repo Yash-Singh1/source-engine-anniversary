@@ -378,6 +378,12 @@ MTLBlendOperation MtlBlendOp( uint8 op )
 // Utility shaders (clear, present, blit)
 // ------------------------------------------------------------------------------------------------
 
+// Apply the D3D ramp only to the presented image, including in a window. The present
+// thread may be reading the previous frame while the game changes the ramp.
+static std::mutex s_gammaMutex;
+static D3DGAMMARAMP s_gammaRamp;
+static bool s_bUseGammaRamp;
+
 static const char *s_utilSource = R"MSL(
 #include <metal_stdlib>
 using namespace metal;
@@ -412,9 +418,16 @@ fragment ClearOut util_clear_fs( constant ClearParams &p [[buffer(0)]] )
 	return o;
 }
 
-fragment float4 util_blit_fs( UtilVOut in [[stage_in]], texture2d<float> src [[texture(0)]], sampler s [[sampler(0)]] )
+fragment float4 util_blit_fs( UtilVOut in [[stage_in]], texture2d<float> src [[texture(0)]], sampler s [[sampler(0)]],
+	constant ushort *ramp [[buffer(0)]], constant uint &enabled [[buffer(1)]] )
 {
-	return src.sample( s, in.uv );
+	float4 color = src.sample( s, in.uv );
+	if ( enabled )
+	{
+		uint3 index = uint3( saturate( color.rgb ) * 255.0f + 0.5f );
+		color.rgb = float3( ramp[index.r], ramp[256 + index.g], ramp[512 + index.b] ) / 65535.0f;
+	}
+	return color;
 }
 
 // StretchRect with source and destination rects: a quad in destination pixels, uv in source texels.
@@ -2529,6 +2542,7 @@ static void MtlInitShownCount()
 
 void MtlCountShown( double presentedTime )
 {
+	MtlRendererStarted();
 	s_shownPresented.fetch_add( 1, std::memory_order_relaxed );
 	if ( presentedTime > 0 )
 		s_shownOnScreen.fetch_add( 1, std::memory_order_relaxed );
@@ -2564,6 +2578,12 @@ void CMtlDevice::EncodeDrawableBlit( id<MTLCommandBuffer> cmd, bool inFrame, CMt
 	[enc setRenderPipelineState:pso];
 	[enc setFragmentTexture:src atIndex:0];
 	[enc setFragmentSamplerState:same ? nearest : linear atIndex:0];
+	{
+		std::lock_guard<std::mutex> lock( s_gammaMutex );
+		uint enabled = s_bUseGammaRamp;
+		[enc setFragmentBytes:&s_gammaRamp length:sizeof( s_gammaRamp ) atIndex:0];
+		[enc setFragmentBytes:&enabled length:sizeof( enabled ) atIndex:1];
+	}
 	[enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
 	if ( inFrame )
 		EndEncoder();
@@ -3004,8 +3024,7 @@ void CMtlDevice::Present()
 	MtlTestRecord( this, bb, src, m_presentCount + 1 );
 	TouchTexture( bb );
 	Commit( false );
-	if ( ++m_presentCount == 1 )
-		MtlRendererStarted();
+	++m_presentCount;
 	// Test harnesses (the parity tool's SDL stand-in) can count presented frames, shown or dropped, as GL's swaps.
 	static void ( *s_frameHook )( void ) = (void ( * )( void ))dlsym( RTLD_DEFAULT, "tometal_frame_hook" );
 	if ( s_frameHook )
@@ -4248,9 +4267,19 @@ HRESULT IDirect3DDevice9::SetClipPlane( DWORD Index, CONST float* pPlane )
 
 void IDirect3DDevice9::SetGammaRamp( UINT iSwapChain, DWORD Flags, CONST D3DGAMMARAMP* pRamp )
 {
-	// As ToGL: hand the ramp to the launcher, which sets the display's gamma table.
-	if ( g_pLauncherMgr )
-		g_pLauncherMgr->SetGammaRamp( pRamp->red, pRamp->green, pRamp->blue );
+	std::lock_guard<std::mutex> lock( s_gammaMutex );
+	s_bUseGammaRamp = false;
+	if ( !pRamp )
+		return;
+	s_gammaRamp = *pRamp;
+	for ( int i = 0; i < 256; ++i )
+	{
+		if ( ( pRamp->red[i] + 128 ) / 257 != i || ( pRamp->green[i] + 128 ) / 257 != i || ( pRamp->blue[i] + 128 ) / 257 != i )
+		{
+			s_bUseGammaRamp = true;
+			break;
+		}
+	}
 }
 
 void IDirect3DDevice9::AcquireThreadOwnership()

@@ -58,6 +58,13 @@
 #include "tier1/fmtstr.h"
 #include "sourcevr/isourcevirtualreality.h"
 #include "gamelink.h"
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+#include <CoreFoundation/CoreFoundation.h>
+#include <mach-o/dyld.h>
+#include <dlfcn.h>
+#include "tier1/KeyValues.h"
+#include "materialsystem/macrenderer.h"
+#endif
 
 #define VERSION_SAFE_STEAM_API_INTERFACES
 #include "steam/steam_api.h"
@@ -649,6 +656,97 @@ void ReportDirtyDiskNoMaterialSystem()
 }
 
 
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+static char s_MetalStartMarker[PATH_MAX];
+
+// Rebuild from whole arguments. RemoveParm also matches the end of a mod's directory name.
+static void SetRendererParameter( const char *pRenderer )
+{
+	CUtlVector<char *> args;
+	for ( int i = 0; i < CommandLine()->ParmCount(); ++i )
+	{
+		const char *pArg = CommandLine()->GetParm( i );
+		if ( i && ( !V_stricmp( pArg, "-metal" ) || !V_stricmp( pArg, "-opengl" ) ) )
+			continue;
+		args.AddToTail( V_strdup( pArg ) );
+	}
+	if ( pRenderer )
+		args.AddToTail( V_strdup( pRenderer ) );
+	CommandLine()->CreateCmdLine( args.Count(), args.Base() );
+	args.PurgeAndDeleteElementsArray();
+	Plat_SetCommandLine( CommandLine()->GetCmdLine() );
+}
+
+static const char *MetalUnavailable()
+{
+	if ( __builtin_available( macOS 11.0, * ) )
+	{
+		// Resolve dependencies (including libtometal) before committing to a Metal window.
+		void *pModule = dlopen( "bin/libshaderapimetal.dylib", RTLD_NOW | RTLD_LOCAL );
+		if ( !pModule )
+			return dlerror();
+
+		const char *pReason = NULL;
+		typedef void *(*CreateDeviceFn)();
+		CreateDeviceFn pCreate = (CreateDeviceFn)dlsym( pModule, "MTLCreateSystemDefaultDevice" );
+		void *pDevice = pCreate ? pCreate() : NULL;
+		if ( !dlsym( pModule, "CreateInterface" ) )
+			pReason = "shaderapimetal has no interface factory";
+		else if ( !pDevice )
+			pReason = "no Metal device";
+		if ( pDevice )
+			CFRelease( pDevice );
+		dlclose( pModule );
+		return pReason;
+	}
+	return "Metal requires macOS 11 or later";
+}
+
+static void SelectMacRenderer( IFileSystem *pFileSystem )
+{
+	if ( CommandLine()->FindParm( "-noshaderapi" ) )
+		return;
+
+	char config[PATH_MAX], marker[PATH_MAX];
+	MacVideoFile( config, sizeof( config ), MAC_VIDEO_CONFIG );
+	MacVideoFile( marker, sizeof( marker ), MAC_METAL_START_MARKER );
+	KeyValuesAD settings( "videoconfig" );
+	settings->LoadFromFile( pFileSystem, config );
+	bool bMetal = settings->GetInt( MAC_RENDERER_SETTING, 1 ) != 0;
+	const bool bForceMetal = CommandLine()->FindParm( "-metal" ) != 0;
+
+	if ( access( marker, F_OK ) == 0 )
+	{
+		// A command-line override never changes the preference, even on a retry.
+		settings->SetInt( MAC_RENDERER_SETTING, 0 );
+		if ( settings->SaveToFile( pFileSystem, config ) )
+			unlink( marker );
+		bMetal = false;
+		if ( !bForceMetal )
+			Warning( "Renderer: the previous Metal start failed before presenting a frame. Using OpenGL until Metal is selected again.\n" );
+	}
+
+	bMetal = bForceMetal || ( bMetal && !CommandLine()->FindParm( "-opengl" ) );
+	SetRendererParameter( bMetal ? "-metal" : "-opengl" );
+	if ( bMetal )
+	{
+		if ( const char *pReason = MetalUnavailable() )
+		{
+			Warning( "Renderer: %.*s. Using OpenGL for this launch.\n", (int)strcspn( pReason, "\n" ), pReason );
+			SetRendererParameter( "-opengl" );
+			return;
+		}
+
+		int fd = open( marker, O_WRONLY | O_CREAT | O_EXCL, 0600 );
+		if ( fd != -1 )
+		{
+			close( fd );
+			V_strncpy( s_MetalStartMarker, marker, sizeof( s_MetalStartMarker ) );
+		}
+	}
+}
+#endif
+
 //-----------------------------------------------------------------------------
 // Instantiate all main libraries
 //-----------------------------------------------------------------------------
@@ -656,6 +754,10 @@ bool CSourceAppSystemGroup::Create()
 {
 	IFileSystem *pFileSystem = (IFileSystem*)FindSystem( FILESYSTEM_INTERFACE_VERSION );
 	pFileSystem->InstallDirtyDiskReportFunc( ReportDirtyDiskNoMaterialSystem );
+
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	SelectMacRenderer( pFileSystem );
+#endif
 
 #ifdef WIN32
 	CoInitialize( NULL );
@@ -1526,6 +1628,10 @@ DLL_EXPORT int LauncherMain( int argc, char **argv )
 
 	g_LeakDump.m_bCheckLeaks = CommandLine()->CheckParm( "-leakcheck" ) ? true : false;
 
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	const char *pRendererOverride = CommandLine()->FindParm( "-metal" ) ? "-metal" :
+		CommandLine()->FindParm( "-opengl" ) ? "-opengl" : NULL;
+#endif
 	bool bRestart = true;
 	while ( bRestart )
 	{
@@ -1534,6 +1640,13 @@ DLL_EXPORT int LauncherMain( int argc, char **argv )
 		CSourceAppSystemGroup sourceSystems;
 		CSteamApplication steamApplication( &sourceSystems );
 		int nRetval = steamApplication.Run();
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+		// A normal quit or restart before the first drawable is not a failed start.
+		if ( s_MetalStartMarker[0] && ( nRetval == RUN_OK || nRetval == RUN_RESTART ) )
+			unlink( s_MetalStartMarker );
+		s_MetalStartMarker[0] = 0;
+		SetRendererParameter( pRendererOverride );
+#endif
 		if ( steamApplication.GetErrorStage() == CSourceAppSystemGroup::INITIALIZATION )
 		{
 			bRestart = (nRetval == INIT_RESTART);
@@ -1566,6 +1679,27 @@ DLL_EXPORT int LauncherMain( int argc, char **argv )
 			CommandLine()->RemoveParm( "-dxlevel" );
 			CommandLine()->RemoveParm( "-autoconfig" );
 			CommandLine()->RemoveParm( "+mat_hdr_level" );
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+			if ( bRestart )
+			{
+				// dyld can retain Objective-C and thread-local state across dlclose.
+				// A fresh image also reconstructs the material system for the new backend.
+				char executable[PATH_MAX];
+				uint32_t size = sizeof( executable );
+				if ( _NSGetExecutablePath( executable, &size ) != 0 )
+					Error( "Could not locate executable for restart" );
+
+				CUtlVector<char *> restartArgs;
+				restartArgs.AddToTail( executable );
+				for ( int i = 1; i < CommandLine()->ParmCount(); ++i )
+					restartArgs.AddToTail( const_cast<char *>( CommandLine()->GetParm( i ) ) );
+				restartArgs.AddToTail( NULL );
+				ReleaseSourceMutex();
+				fflush( NULL );
+				execv( executable, restartArgs.Base() );
+				Error( "Could not restart %s (%s)", executable, strerror( errno ) );
+			}
+#endif
 		}
 	}
 

@@ -1824,6 +1824,8 @@ FORCEINLINE RenderBackend_t GetCommandLineRenderBackend()
 #if defined( OSX ) && defined( PLATFORM_64BITS )
 		if ( CommandLine()->FindParm( "-metal" ) )
 			return RENDER_BACKEND_METAL;
+		if ( CommandLine()->FindParm( "-opengl" ) )
+			return RENDER_BACKEND_TOGL;
 #endif
 		bool bSteamDeck = IsSteamDeck( true );
 		ICommandLine *pCommandLine = CommandLine();
