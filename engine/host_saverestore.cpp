@@ -79,6 +79,10 @@
 #include "ixboxsystem.h"
 extern IXboxSystem *g_pXboxSystem;
 
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+#include "tier0/frame_hitch_osx.h"
+#endif
+
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
@@ -124,6 +128,28 @@ IThreadPool *g_pSaveThread;
 
 #ifdef OSX
 static std::atomic<bool> g_bSaveInProgress{ false };
+#if defined( PLATFORM_64BITS )
+// Only the main thread owns the job handle. Mandatory barriers sleep on
+// the writer's completion event instead of racing it to execute the queue.
+static CJob *s_pSaveWriter;
+static void WaitForSaveWriter()
+{
+	if ( s_pSaveWriter )
+	{
+		const double start = Plat_FloatTime();
+		s_pSaveWriter->AccessEvent()->Wait();
+		Plat_FrameHitchTimes()->main.saveWait += ( Plat_FloatTime() - start ) * 1000;
+		s_pSaveWriter->Release();
+		s_pSaveWriter = NULL;
+	}
+}
+
+static void WriteSaveAppendix( const char *path, KeyValues *appendix )
+{
+	appendix->SaveToFile( g_pFullFileSystem, path, MOD_DIR );
+	appendix->deleteThis();
+}
+#endif
 #else
 static bool g_bSaveInProgress = false;
 #endif
@@ -132,6 +158,10 @@ static bool g_bSaveInProgress = false;
 
 void FinishAsyncSave()
 {
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	if ( ThreadInMainThread() )
+		WaitForSaveWriter();
+#endif
 	ISteamRemoteStorage *pRemoteStorage = SteamClient()?(ISteamRemoteStorage *)SteamClient()->GetISteamGenericInterface(
 		SteamAPI_GetHSteamUser(), SteamAPI_GetHSteamPipe(), STEAMREMOTESTORAGE_INTERFACE_VERSION ):NULL;
 	if ( pRemoteStorage )
@@ -154,7 +184,12 @@ void DispatchAsyncSave()
 
 	if ( save_async.GetBool() )
 	{
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+		WaitForSaveWriter();
+		s_pSaveWriter = g_pSaveThread->QueueCall( &FinishAsyncSave );
+#else
 		g_pSaveThread->QueueCall( &FinishAsyncSave );
+#endif
 	}
 	else
 	{
@@ -522,7 +557,11 @@ void CSaveRestore::ForgetRecentSave()
 //-----------------------------------------------------------------------------
 char *CSaveRestore::GetSaveDir(void)
 {
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	static thread_local char szDirectory[MAX_OSPATH];
+#else
 	static char szDirectory[MAX_OSPATH];
+#endif
 	Q_memset(szDirectory, 0, MAX_OSPATH);
 	Q_strncpy(szDirectory, "save/", sizeof( szDirectory ) );
 	return szDirectory;
@@ -880,7 +919,13 @@ int CSaveRestore::SaveGameSlot( const char *pSaveName, const char *pSaveComment,
 	}
 	char szAppendixName[MAX_PATH];
 	V_sprintf_safe( szAppendixName, "%s.kv", name );
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	// The metadata belongs to this slot too. Keep the open and write off
+	// the frame thread, ordered after any rotation of the previous save.
+	g_AsyncSaveCallQueue.QueueCall( &WriteSaveAppendix, CUtlEnvelope<const char *>( szAppendixName ), pSaveAppendix );
+#else
 	pSaveAppendix->SaveToFile( g_pFullFileSystem, szAppendixName, MOD_DIR );
+#endif
 #endif
 
 	// Finish all writes and close the save game container
@@ -1460,6 +1505,16 @@ CSaveRestoreData *CSaveRestore::SaveGameStateInit( void )
 
 bool CSaveRestore::SaveGameState( bool bTransition, CSaveRestoreData **ppReturnSaveData, bool bOpenContainer, bool bIsAutosaveOrDangerous )
 {
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	const double startState = ThreadInMainThread() ? Plat_FloatTime() : 0;
+	// Host_Changelevel saves directly, outside the console command queue.
+	const bool transitionSave = bTransition && ppReturnSaveData && ThreadInMainThread();
+	if ( transitionSave )
+	{
+		WaitForSaveWriter();
+		g_AsyncSaveCallQueue.DisableQueue( !save_async.GetBool() );
+	}
+#endif
 	MDLCACHE_COARSE_LOCK_(g_pMDLCache);
 	SaveMsg( "SaveGameState...\n" );
 	int i;
@@ -1611,10 +1666,21 @@ bool CSaveRestore::SaveGameState( bool bTransition, CSaveRestoreData **ppReturnS
 
 	if ( bTransition )
 	{
-		FinishAsyncSave();
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+		// The queued writes own their serialized buffers. Overlap them
+		// with level shutdown. Host_Changelevel joins before SpawnServer.
+		if ( transitionSave && save_async.GetBool() && g_pSaveThread )
+			DispatchAsyncSave();
+		else
+#endif
+			FinishAsyncSave();
 	}
 	S_ExtraUpdate();
 
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	if ( startState )
+		Plat_FrameHitchTimes()->main.saveState += ( Plat_FloatTime() - startState ) * 1000;
+#endif
 	return bSuccess;
 }
 
