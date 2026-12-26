@@ -114,6 +114,21 @@ static void Draws( IDirect3DDevice9 &d, IDirect3DSurface9 *rt )
 	CHECK( Result( event ) == TRUE );
 	CHECK( Result( visibility ) == 25 );
 	CHECK( Result( visibility ) == 25 );
+	// Count a draw without colour writes. The next colour draw must switch
+	// back to the original attachment and preserve pixels outside its box.
+	OK( d.SetRenderState( D3DRS_COLORWRITEENABLE, 0 ) );
+	OK( visibility->Issue( D3DISSUE_BEGIN ) );
+	OK( d.DrawPrimitiveUP( D3DPT_TRIANGLELIST, 1, tri, 16 ) );
+	OK( visibility->Issue( D3DISSUE_END ) );
+	OK( d.SetRenderState( D3DRS_COLORWRITEENABLE, 15 ) );
+	const float green[] = { 0, 1, 0, 1 };
+	OK( d.SetPixelShaderConstantF( 0, green, 1 ) );
+	OK( d.DrawPrimitiveUP( D3DPT_TRIANGLELIST, 1, tri, 16 ) );
+	CHECK( Result( visibility ) == 25 );
+	Pixel( rt, 4, 4, 0xff00ff00 );
+	Pixel( rt, 10, 4, 0xffff0000 );
+	const float redAgain[] = { 1, 0, 0, 1 };
+	OK( d.SetPixelShaderConstantF( 0, redAgain, 1 ) );
 	// Keep a query open until its original visibility buffer cycles back into use.
 	OK( d.Present( nullptr, nullptr, nullptr, nullptr ) );
 	OK( visibility->Issue( D3DISSUE_BEGIN ) );

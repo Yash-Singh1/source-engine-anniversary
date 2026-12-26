@@ -613,6 +613,12 @@ void CMtlDevice::BeginEncoder( id<MTLRenderCommandEncoder> render, id<MTLBlitCom
 	m_curEncMode = MtlFenceMode();
 	m_curRender = render;
 	m_curBlit = blit;
+	// Render attachments and fragment samplers do not need to hold up
+	// vertex processing. A pass with a vertex texture takes all waits early.
+	m_waitBeforeVertex = false;
+	if ( render )
+		for ( int i = GLM_SAMPLER_COUNT; i < kMtlSamplerCount; ++i )
+			m_waitBeforeVertex |= m_d3d->m_textures[i] != nullptr;
 	const uint slot = (uint)( m_curEnc % kMtlFencePool );
 	m_encFenceId[slot] = m_curEnc;
 	m_encFenceSerial[slot] = m_frameSerial;
@@ -655,7 +661,7 @@ void CMtlDevice::WaitFence( id<MTLFence> fence, uint32 slot, bool upload )
 	{
 		if ( m_nDrawsInPass )
 			m_statMidPassWaits++;
-		[m_curRender waitForFence:fence beforeStages:MTLRenderStageVertex];
+		[m_curRender waitForFence:fence beforeStages:m_waitBeforeVertex ? MTLRenderStageVertex : MTLRenderStageFragment];
 	}
 	else
 		[m_curBlit waitForFence:fence];
@@ -703,7 +709,12 @@ bool CMtlDevice::RefNeedsWait( const MtlEncRef &ref ) const
 bool CMtlDevice::DrawNeedsNewPass()
 {
 	IDirect3DDevice9 *d = m_d3d;
-	CMtlShader *ps = d->m_pixelShader ? d->m_pixelShader->m_shader : nullptr;
+	// A vertex texture bound after the encoder began may need a fence
+	// already taken for fragment processing. Start over with vertex waits.
+	if ( m_curEncMode == 1 && !m_waitBeforeVertex )
+		for ( uint mask = MtlDrawSamplerMask( d ) >> GLM_SAMPLER_COUNT; mask; mask &= mask - 1 )
+			if ( d->m_textures[GLM_SAMPLER_COUNT + __builtin_ctz( mask )] )
+				return true;
 	if ( !m_enc || !m_nDrawsInPass || m_curEncMode != 1 || !mtl_fence_midpass.GetBool() )
 		return false;
 	bool restart = false;
@@ -1214,6 +1225,8 @@ void CMtlDevice::AddPassBox( int x0, int y0, int x1, int y1 )
 void CMtlDevice::EnsurePass( bool bForClear, bool flushing )
 {
 	IDirect3DDevice9 *d = m_d3d;
+	if ( m_enc && m_passQueryColor && ( bForClear || ( d->m_renderStates[D3DRS_COLORWRITEENABLE] & 15 ) ) )
+		EndPass();
 	// Surface bindings and the sRGB write state invalidate the pass. Between
 	// changes even the attachment views are immutable, including the resolve.
 	if ( m_enc && !d->m_bRenderTargetsDirty )
@@ -1311,12 +1324,40 @@ void CMtlDevice::EnsurePass( bool bForClear, bool flushing )
 	// deferred. Predict at encoder creation and resolve unpredicted reads on demand.
 	m_passShader = d->m_pixelShader ? (uint32)MtlShaderKeyId( d->m_pixelShader->m_shader ) : 0;
 	m_passLearnedMask = 0;
+	// A query that cannot write colour still needs its pipeline's format and
+	// sample count. Keep the real depth/stencil buffer and count visibility
+	// normally, but avoid loading and storing the unused colour samples.
+	m_passQueryColor = false;
+	if ( m_activeOcclusion && !bForClear && !flushing && !m_pendingClearColor &&
+		!( d->m_renderStates[D3DRS_COLORWRITEENABLE] & 15 ) && color[0] && !color[1] && !color[2] && !color[3] &&
+		MtlGpu().apple )
+	{
+		if ( !m_queryColor || m_queryColor.width != width || m_queryColor.height != height ||
+			m_queryColor.pixelFormat != color[0].pixelFormat || m_queryColor.sampleCount != samples )
+		{
+			MTLTextureDescriptor *td = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:color[0].pixelFormat
+				width:width height:height mipmapped:NO];
+			td.textureType = samples > 1 ? MTLTextureType2DMultisample : MTLTextureType2D;
+			td.sampleCount = samples;
+			td.storageMode = MTLStorageModeMemoryless;
+			td.usage = MTLTextureUsageRenderTarget;
+			m_queryColor = [m_device newTextureWithDescriptor:td];
+		}
+		m_passQueryColor = m_queryColor != nil;
+	}
 	MTLRenderPassDescriptor *rp = [MTLRenderPassDescriptor renderPassDescriptor];
 	for ( int i = 0; i < 4; i++ )
 	{
 		if ( !color[i] )
 			continue;
 		MTLRenderPassColorAttachmentDescriptor *ca = rp.colorAttachments[i];
+		if ( m_passQueryColor )
+		{
+			ca.texture = m_queryColor;
+			ca.loadAction = MTLLoadActionDontCare;
+			ca.storeAction = MTLStoreActionDontCare;
+			continue;
+		}
 		ca.texture = color[i];
 		ca.level = mip[i];
 		ca.slice = ( color[i].textureType == MTLTextureTypeCube ) ? face[i] : 0;

@@ -513,6 +513,8 @@ struct CMtlDevice
 
 	// render pass targets as bound in the open encoder
 	id<MTLTexture>				m_passColor[4] = { nil, nil, nil, nil };
+	id<MTLTexture>				m_queryColor = nil;
+	bool						m_passQueryColor = false;
 	id<MTLTexture>				m_passColorResolve[4] = { nil, nil, nil, nil };
 	uint						m_passMip[4] = {}, m_passFace[4] = {};
 	id<MTLTexture>				m_passDepth = nil;
@@ -612,6 +614,7 @@ struct CMtlDevice
 	uint64						m_encCount = 0;			// encoder ids handed out
 	uint64						m_curEnc = 0;			// the open frame encoder (0: none)
 	int							m_curEncMode = 0;		// mtl_fence when it began
+	bool						m_waitBeforeVertex = false;
 	id<MTLRenderCommandEncoder>	m_curRender = nil;		// it, if it is a render pass...
 	id<MTLBlitCommandEncoder>	m_curBlit = nil;		// ...or a blit
 	// The encoder (m_curEnc) or upload blit (m_uploadBlitSeq) that last waited for each fence slot (the upload
