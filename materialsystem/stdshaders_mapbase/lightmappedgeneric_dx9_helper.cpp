@@ -8,6 +8,7 @@
 
 #include "lightmappedgeneric_dx9_helper.h"
 #include "BaseVSShader.h"
+#include "../shaderlib/shaderfiles.h"
 #include "commandbuilder.h"
 #include "cpp_shader_constant_register_map.h"
 #include "convar.h"
@@ -364,6 +365,8 @@ void InitLightmappedGeneric_DX9( CBaseVSShader *pShader, IMaterialVar** params, 
 void DrawLightmappedGenericFlashlight_DX9_Internal( CBaseVSShader *pShader, IMaterialVar** params, IShaderDynamicAPI *pShaderAPI, 
 												IShaderShadow* pShaderShadow, LightmappedGenericFlashlight_DX9_Vars_t &vars )
 {
+	static const bool bHasSM3Files = ShaderPairAvailable( "sdk_lightmappedgeneric_flashlight_vs30", "sdk_lightmappedgeneric_flashlight_ps30" );
+	const bool bUseSM3 = bHasSM3Files && g_pHardwareConfig->SupportsShaderModel_3_0();
 	Assert( vars.m_bLightmappedGeneric );
 
 	bool bBump2 = vars.m_bWorldVertexTransition && vars.m_bBump && vars.m_nBumpmap2Var != -1 && params[vars.m_nBumpmap2Var]->IsTexture();
@@ -471,7 +474,7 @@ void DrawLightmappedGenericFlashlight_DX9_Internal( CBaseVSShader *pShader, IMat
 		
 		pShaderShadow->EnableSRGBWrite( true );
 
-		if ( g_pHardwareConfig->SupportsShaderModel_3_0() )
+		if ( bUseSM3 )
 		{
 			DECLARE_STATIC_VERTEX_SHADER( sdk_lightmappedgeneric_flashlight_vs30 );
 			SET_STATIC_VERTEX_SHADER_COMBO( WORLDVERTEXTRANSITION, vars.m_bWorldVertexTransition );
@@ -517,7 +520,7 @@ void DrawLightmappedGenericFlashlight_DX9_Internal( CBaseVSShader *pShader, IMat
 			nBumpMapVariant = ( vars.m_bSSBump ) ? 2 : 1;
 		}
 
-		if ( g_pHardwareConfig->SupportsShaderModel_3_0() )
+		if ( bUseSM3 )
 		{
 			DECLARE_STATIC_PIXEL_SHADER( sdk_lightmappedgeneric_flashlight_ps30 );
 			SET_STATIC_PIXEL_SHADER_COMBO( NORMALMAP, nBumpMapVariant );
@@ -663,7 +666,7 @@ void DrawLightmappedGenericFlashlight_DX9_Internal( CBaseVSShader *pShader, IMat
 		}
 #endif
 
-		if ( g_pHardwareConfig->SupportsShaderModel_3_0() )
+		if ( bUseSM3 )
 		{
 			DECLARE_DYNAMIC_VERTEX_SHADER( sdk_lightmappedgeneric_flashlight_vs30 );
 			SET_DYNAMIC_VERTEX_SHADER_COMBO( DOWATERFOG, pShaderAPI->GetSceneFogMode() == MATERIAL_FOG_LINEAR_BELOW_FOG_Z );
@@ -721,7 +724,7 @@ void DrawLightmappedGenericFlashlight_DX9_Internal( CBaseVSShader *pShader, IMat
 		vEyePos_SpecExponent[3] = params[vars.m_nPhongExponent]->GetFloatValue();
 		pShaderAPI->SetPixelShaderConstant( PSREG_EYEPOS_SPEC_EXPONENT, vEyePos_SpecExponent, 1 );
 
-		if ( g_pHardwareConfig->SupportsShaderModel_3_0() )
+		if ( bUseSM3 )
 		{
 			DECLARE_DYNAMIC_PIXEL_SHADER( sdk_lightmappedgeneric_flashlight_ps30 );
 			SET_DYNAMIC_PIXEL_SHADER_COMBO( PIXELFOGTYPE,  pShaderAPI->GetPixelFogCombo() );
@@ -773,6 +776,8 @@ void DrawLightmappedGeneric_DX9_Internal(CBaseVSShader *pShader, IMaterialVar** 
 								 CBasePerMaterialContextData **pContextDataPtr
 								 )
 {
+	static const bool bHasSM3Files = ShaderPairAvailable( "sdk_lightmappedgeneric_vs30", "sdk_lightmappedgeneric_ps30" );
+	const bool bUseSM3 = bHasSM3Files && g_pHardwareConfig->SupportsShaderModel_3_0();
 	CLightmappedGeneric_DX9_Context *pContextData = reinterpret_cast< CLightmappedGeneric_DX9_Context *> ( *pContextDataPtr );
 	if ( pShaderShadow || ( ! pContextData ) || pContextData->m_bMaterialVarsChanged  || hasFlashlight )
 	{
@@ -1091,7 +1096,7 @@ void DrawLightmappedGeneric_DX9_Internal(CBaseVSShader *pShader, IMaterialVar** 
 
 				bool bReliefMapping = false; //( bumpmap_variant == 2 ) && ( ! bSeamlessMapping );
 
-				if ( g_pHardwareConfig->SupportsShaderModel_3_0() )
+				if ( bUseSM3 )
 				{
 					DECLARE_STATIC_VERTEX_SHADER( sdk_lightmappedgeneric_vs30 );
 					SET_STATIC_VERTEX_SHADER_COMBO( ENVMAP_MASK,  hasEnvmapMask );
@@ -1134,7 +1139,7 @@ void DrawLightmappedGeneric_DX9_Internal(CBaseVSShader *pShader, IMaterialVar** 
 
 
 				//if ( g_pHardwareConfig->SupportsPixelShaders_2_b() )
-				if ( g_pHardwareConfig->SupportsShaderModel_3_0() )
+				if ( bUseSM3 )
 				{
 					DECLARE_STATIC_PIXEL_SHADER( sdk_lightmappedgeneric_ps30 );
 					SET_STATIC_PIXEL_SHADER_COMBO( BASETEXTURE2, hasBaseTexture2 );
@@ -1612,7 +1617,7 @@ void DrawLightmappedGeneric_DX9_Internal(CBaseVSShader *pShader, IMaterialVar** 
 		}
 
 		MaterialFogMode_t fogType = pShaderAPI->GetSceneFogMode();
-		if ( g_pHardwareConfig->SupportsShaderModel_3_0() )
+		if ( bUseSM3 )
 		{
 			DECLARE_DYNAMIC_VERTEX_SHADER( sdk_lightmappedgeneric_vs30 );
 			SET_DYNAMIC_VERTEX_SHADER_COMBO( DOWATERFOG,  fogType == MATERIAL_FOG_LINEAR_BELOW_FOG_Z );
@@ -1658,7 +1663,7 @@ void DrawLightmappedGeneric_DX9_Internal(CBaseVSShader *pShader, IMaterialVar** 
 
 		float envmapContrast = params[info.m_nEnvmapContrast]->GetFloatValue();
 		//if ( g_pHardwareConfig->SupportsPixelShaders_2_b() )
-		if ( g_pHardwareConfig->SupportsShaderModel_3_0() )
+		if ( bUseSM3 )
 		{
 			DECLARE_DYNAMIC_PIXEL_SHADER( sdk_lightmappedgeneric_ps30 );
 			SET_DYNAMIC_PIXEL_SHADER_COMBO( FASTPATH,  bPixelShaderFastPath || pContextData->m_bPixelShaderForceFastPathBecauseOutline );

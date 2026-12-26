@@ -6,6 +6,7 @@
 //=============================================================================
 
 #include "BaseVSShader.h"
+#include "../shaderlib/shaderfiles.h"
 #include "commandbuilder.h"
 
 #include "vr_distort_texture_ps20.inc"
@@ -83,6 +84,8 @@ BEGIN_VS_SHADER( vr_distort_texture, "Help for warp" )
 
 	SHADER_DRAW
 	{
+		static const bool bHasSM3Files = ShaderPairAvailable( "vr_distort_texture_vs30", "vr_distort_texture_ps30" );
+		static const bool bHasPS20b = ShaderFileAvailable( "vr_distort_texture_ps20b", false );
 		CVRDistortTexture_DX9_Context	*pContextData = reinterpret_cast< CVRDistortTexture_DX9_Context *> ( *pContextDataPtr );
 		bool				bNeedRegenStaticCmds = ( !pContextData ) || pShaderShadow;
 
@@ -141,12 +144,12 @@ BEGIN_VS_SHADER( vr_distort_texture, "Help for warp" )
 			nFormat |= VERTEX_POSITION;
 			pShaderShadow->VertexShaderVertexFormat( nFormat, 2, 0, 0 );
 
-			if ( !g_pHardwareConfig->SupportsShaderModel_3_0() )
+			if ( !bHasSM3Files || !g_pHardwareConfig->SupportsShaderModel_3_0() )
 			{
 				DECLARE_STATIC_VERTEX_SHADER( vr_distort_texture_vs20 );
 				SET_STATIC_VERTEX_SHADER( vr_distort_texture_vs20 );
 
-				if ( g_pHardwareConfig->SupportsPixelShaders_2_b() )
+				if ( bHasPS20b && g_pHardwareConfig->SupportsPixelShaders_2_b() )
 				{
 					DECLARE_STATIC_PIXEL_SHADER( vr_distort_texture_ps20b );
 					SET_STATIC_PIXEL_SHADER( vr_distort_texture_ps20b );
@@ -177,12 +180,12 @@ BEGIN_VS_SHADER( vr_distort_texture, "Help for warp" )
 
 			int useRenderTarget = ( params[ USERENDERTARGET ]->GetIntValue() == 0 ) ? 0 : 1;
 
-			if ( !g_pHardwareConfig->SupportsShaderModel_3_0() )
+			if ( !bHasSM3Files || !g_pHardwareConfig->SupportsShaderModel_3_0() )
 			{
 				DECLARE_DYNAMIC_VERTEX_SHADER( vr_distort_texture_vs20 );
 				SET_DYNAMIC_VERTEX_SHADER( vr_distort_texture_vs20 );
 
-				if ( g_pHardwareConfig->SupportsPixelShaders_2_b() )
+				if ( bHasPS20b && g_pHardwareConfig->SupportsPixelShaders_2_b() )
 				{
 					DECLARE_DYNAMIC_PIXEL_SHADER( vr_distort_texture_ps20b );
 					SET_DYNAMIC_PIXEL_SHADER_COMBO( CMBO_USERENDERTARGET, useRenderTarget );

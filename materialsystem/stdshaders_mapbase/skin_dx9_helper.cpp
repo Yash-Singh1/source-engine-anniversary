@@ -6,6 +6,7 @@
 //
 //===========================================================================//
 #include "BaseVSShader.h"
+#include "../shaderlib/shaderfiles.h"
 #include "skin_dx9_helper.h"
 #include "convar.h"
 #include "cpp_shader_constant_register_map.h"
@@ -245,6 +246,8 @@ void DrawSkin_DX9_Internal( CBaseVSShader *pShader, IMaterialVar** params, IShad
 	bool bHasFlashlight, VertexLitGeneric_DX9_Vars_t &info, VertexCompressionType_t vertexCompression,
 							CBasePerMaterialContextData **pContextDataPtr )
 {
+	static const bool bHasSM3Files = ShaderPairAvailable( "sdk_skin_vs30", "sdk_skin_ps30" );
+	const bool bUseSM3 = bHasSM3Files && g_pHardwareConfig->SupportsShaderModel_3_0();
 	bool bHasBaseTexture = (info.m_nBaseTexture != -1) && params[info.m_nBaseTexture]->IsTexture();
 	bool bHasBump = (info.m_nBumpmap != -1) && params[info.m_nBumpmap]->IsTexture();
 
@@ -481,7 +484,7 @@ void DrawSkin_DX9_Internal( CBaseVSShader *pShader, IMaterialVar** params, IShad
 
 
 #ifndef _X360
-		if ( !g_pHardwareConfig->SupportsShaderModel_3_0() )
+		if ( !bUseSM3 )
 #endif
 		{
 			bool bUseStaticControlFlow = g_pHardwareConfig->SupportsStaticControlFlow();
@@ -712,7 +715,7 @@ void DrawSkin_DX9_Internal( CBaseVSShader *pShader, IMaterialVar** params, IShad
 		}
 
 #ifndef _X360
-		if ( !g_pHardwareConfig->SupportsShaderModel_3_0() )
+		if ( !bUseSM3 )
 #endif
 		{
 			bool bUseStaticControlFlow = g_pHardwareConfig->SupportsStaticControlFlow();
