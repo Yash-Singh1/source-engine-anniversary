@@ -7178,7 +7178,9 @@ int D3DToGL::TranslateShader( uint32* code, CUtlBuffer *pBufDisassembledCode, bo
 	m_dwMinorVersion = D3DSHADER_VERSION_MINOR( dwToken );
 
 	const char *glslVersionText = "120";
-	const char *glslExtText = ( options & D3DToGL_OptionLegacyTextureLOD ) ? "#extension GL_ARB_shader_texture_lod : require\n" : "";
+	// GLSL 1.20 fragment shaders need the extension for texldl and texldd.
+	const char *glslExtText = ( options & D3DToGL_OptionLegacyTextureLOD ) ?
+		"#extension GL_ARB_shader_texture_lod : require\n" : "#extension GL_ARB_shader_texture_lod : enable\n";
 
 	if ( ( dwToken & 0xFFFF0000 ) == 0xFFFF0000 )
 	{
