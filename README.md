@@ -79,7 +79,7 @@ Press **Play** on Portal in Steam or run this from the `Portal` folder.
 
 The game renders with Metal on macOS 11 or later and falls back to OpenGL if Metal cannot start. To choose the renderer yourself, change **Renderer** in the video options and restart the game, or add `-metal` or `-opengl` to the launch options.
 
-On 64-bit macOS, frames longer than 50 ms are logged to the console and to `~/Library/Caches/tometal/hitches.log`. The previous 128 KiB log is kept as `hitches.log.1`. Use `host_hitch_ms` for the main thread and `mtl_hitch_ms` for Metal. Set either to `0` to disable its reports. Times for file reads and waits are included in the work that triggered them. The present thread can wait for a drawable while the game continues rendering.
+On 64-bit macOS, frames longer than 50 ms are logged to the console and to `~/Library/Caches/tometal/hitches.log`. The previous 128 KiB log is kept as `hitches.log.1`. Use `host_hitch_ms` for the main thread and `mtl_hitch_ms` for Metal. Set either to `0` to disable its reports. Times for file reads and waits are included in the work that triggered them.
 
 ## Windows-only mods
 

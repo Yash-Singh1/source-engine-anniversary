@@ -103,7 +103,7 @@ static const uint kMtlFencePool = 1024;		// encoder fences, by encoder id modulo
 static const uint kMtlPreWaitFrames = 300;		// CMtlDevice::m_passPreWaits: frames an unused entry is kept
 static const uint kMtlPreWaitMax = 64;
 
-// The present thread's mailbox (mtl_present_thread 1). Present gives a free slot the completed resolve
+// The present thread's mailbox (vsync off, mtl_present_thread 1). Present gives a free slot the completed resolve
 // or copies the backbuffer into it inside the frame command buffer. When that command buffer completes, the slot becomes the
 // newest finished frame; one still waiting goes back to free (the newer frame replaces it). The present thread
 // always takes the newest finished frame, so it never waits behind the frames still queued on the GPU, and the
@@ -477,9 +477,6 @@ struct MtlHandlerState
 	std::string					startMarker;
 	std::atomic<uint64>			shown{ 0 }, onScreen{ 0 };
 	void CountShown( double presentedTime );
-	std::mutex					displayMutex;
-	std::condition_variable		displayChanged;
-	uint64						displayedFrame = 0;
 	std::atomic<uint64>			completedSerial{ 0 };		// newest finished frame command buffer
 	std::atomic<uint64>			uploadCompletedSerial{ 0 };	// frame serial of the newest finished upload command buffer
 	std::atomic<uint64>			gpuEndUs{ 0 };				// latest timestamp already counted by mtl_stats
@@ -758,7 +755,7 @@ struct CMtlDevice
 	uint64						m_statShownLast = 0, m_statOnScreenLast = 0;	// mtl_stats: CountShown totals at the last print
 	uint64						m_presentCount = 0;
 
-	// The present thread (mtl_present_thread 1), fed through a mailbox (MtlPresentMailbox).
+	// The present thread (vsync off, mtl_present_thread 1), fed through a mailbox (MtlPresentMailbox).
 	std::thread					m_presentThread;
 	std::shared_ptr<MtlPresentMailbox>	m_mailbox;			// shared with the handlers, which can outlive the device
 	id<MTLCommandQueue>			m_presentQueue = nil;		// the thread's own queue: a drawable the display still holds
@@ -795,7 +792,7 @@ struct CMtlDevice
 	}
 	void Commit( bool bWait );
 	void Present( const MtlBlitRect &rect );
-	void EncodeDrawableBlit( id<MTLCommandBuffer> cmd, bool inFrame, CMtlTex *srcTex, id<MTLTexture> src, id<CAMetalDrawable> drawable, const MtlBlitRect &rect, uint64 frame = 0 );
+	void EncodeDrawableBlit( id<MTLCommandBuffer> cmd, bool inFrame, CMtlTex *srcTex, id<MTLTexture> src, id<CAMetalDrawable> drawable, const MtlBlitRect &rect );
 	bool StartPresentThread();
 	void StopPresentThread();
 	void PresentThreadMain();

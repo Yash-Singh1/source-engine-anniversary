@@ -31,7 +31,7 @@ extern "C" void *SDLCALL SDL_Metal_GetLayer( SDL_MetalView view );
 ConVar mtl_debug( "mtl_debug", "0", FCVAR_NONE, "tometal: 1 logs pipeline builds and pass breaks" );
 static ConVar mtl_stats( "mtl_stats", "0", FCVAR_NONE, "tometal: print per-second frame statistics" );
 static ConVar mtl_present_queue( "mtl_present_queue", "1", FCVAR_NONE, "tometal: with vsync off and mtl_present_thread 0, frames waiting to be displayed before a new frame is dropped instead of shown", true, 1, true, 2 );
-static ConVar mtl_present_thread( "mtl_present_thread", "1", FCVAR_NONE, "tometal: 1 presents from a separate thread, paced by drawable presentation with vsync on, 0 presents on the render thread", true, 0, true, 1 );
+static ConVar mtl_present_thread( "mtl_present_thread", "1", FCVAR_NONE, "tometal: with vsync off, 1 presents from a separate thread (the render thread never waits for a drawable; a frame is dropped while that thread is busy), 0 presents on the render thread", true, 0, true, 1 );
 // 0 is diagnostic only: Metal's own tracking alone showed stale tiles (a black rectangle in xen_fog, a foreign
 // blob in water_expensive) in 1 of 2 capture runs. 2 never did but serialises every pass (~18 us each).
 static ConVar mtl_fence( "mtl_fence", "1", FCVAR_NONE, "tometal: ordering between encoders: 0 = Metal's own hazard tracking only, 1 = per-texture dependency fences (an encoder waits only for those that wrote what it reads, or used what it writes), 2 = one fence ordering every encoder", true, 0, true, 2 );
@@ -2302,7 +2302,7 @@ void MtlHandlerState::CountShown( double presentedTime )
 
 // Draw src into the drawable and present it in cmd. As ShowPixels: NEAREST when the sizes match, LINEAR
 // otherwise (a Retina drawable over a points-sized backbuffer, a window being resized); no sRGB conversion.
-void CMtlDevice::EncodeDrawableBlit( id<MTLCommandBuffer> cmd, bool inFrame, CMtlTex *srcTex, id<MTLTexture> src, id<CAMetalDrawable> drawable, const MtlBlitRect &rect, uint64 frame )
+void CMtlDevice::EncodeDrawableBlit( id<MTLCommandBuffer> cmd, bool inFrame, CMtlTex *srcTex, id<MTLTexture> src, id<CAMetalDrawable> drawable, const MtlBlitRect &rect )
 {
 	m_drawablesInFlight.fetch_add( 1, std::memory_order_acq_rel );
 	std::shared_ptr<MtlHandlerState> hs = m_handlerState;		// the display can release the drawable after the device is gone
@@ -2311,12 +2311,6 @@ void CMtlDevice::EncodeDrawableBlit( id<MTLCommandBuffer> cmd, bool inFrame, CMt
 	[drawable addPresentedHandler:^( id<MTLDrawable> dr )
 	{
 		hs->drawablesInFlight.fetch_sub( 1, std::memory_order_acq_rel );
-		if ( frame )
-		{
-			std::lock_guard<std::mutex> guard( hs->displayMutex );
-			hs->displayedFrame = MAX( hs->displayedFrame, frame );
-			hs->displayChanged.notify_one();
-		}
 		hs->CountShown( dr.presentedTime );
 	}];
 	id<MTLTexture> dst = drawable.texture;
@@ -2531,7 +2525,7 @@ void CMtlDevice::PresentThreadMain()
 				// the slot stays in use until this command buffer completes.
 				id<MTLCommandBuffer> cmd = [queue commandBuffer];
 				cmd.label = @"tometal present";
-				EncodeDrawableBlit( cmd, false, nullptr, src, drawable, rect, mb->frame[slot] );
+				EncodeDrawableBlit( cmd, false, nullptr, src, drawable, rect );
 				[cmd addCompletedHandler:^( id<MTLCommandBuffer> cb )
 				{
 					const bool failed = cb.status == MTLCommandBufferStatusError;
@@ -2586,12 +2580,12 @@ void CMtlDevice::Present( const MtlBlitRect &rect )
 
 	CMtlTex *bb = d->m_pDefaultColorSurface ? d->m_pDefaultColorSurface->m_tex : nullptr;
 	id<MTLTexture> src = bb ? ( bb->m_resolve ? bb->m_resolve : bb->m_tex ) : nil;
-	const bool threaded = m_presentThread.joinable() && mtl_present_thread.GetBool();
-	double drawableMs = 0;		// nextDrawable on the render thread
+	const bool threaded = !m_vsync && m_presentThread.joinable() && mtl_present_thread.GetBool();
+	double drawableMs = 0;		// nextDrawable on this thread (vsync on, or no present thread), for the hitch line
 	if ( !threaded )
 	{
 		// Presenting here: the present thread must have shown what it holds first, so frames stay in order
-		// when switching to mtl_present_thread 0.
+		// (vsync just turned on, or mtl_present_thread 0).
 		DrainPresentThread();
 	}
 	if ( threaded )
@@ -2686,20 +2680,6 @@ void CMtlDevice::Present( const MtlBlitRect &rect )
 	Commit( false );
 	++m_presentCount;
 	m_statFrames++;
-	// Pace AFTER submission. The GPU can work on this frame while the previous
-	// one reaches the screen. The drawable follows the window across displays,
-	// including variable refresh rates. A skipped or hidden drawable must not
-	// stall the game for the layer's full nextDrawable timeout.
-	double paceMs = 0;
-	if ( threaded && m_vsync && m_presentCount > 1 )
-	{
-		const double start = Plat_FloatTime();
-		auto &hs = *m_handlerState;
-		std::unique_lock<std::mutex> lock( hs.displayMutex );
-		hs.displayChanged.wait_for( lock, std::chrono::milliseconds( 22 ),
-			[&] { return hs.displayedFrame >= m_presentCount - 1; } );
-		paceMs = ( Plat_FloatTime() - start ) * 1000;
-	}
 	const double asyncDrawableMs = m_hitchDrawableUs.exchange( 0, std::memory_order_relaxed ) / 1000.0;
 	const double now = Plat_FloatTime();
 
@@ -2727,13 +2707,13 @@ void CMtlDevice::Present( const MtlBlitRect &rect )
 			const double busy = queued ? ( now - jobStart ) * 1000 : frameMs;
 			const double idle = queued ? MIN( job.idle.load(), frameMs - busy ) : 0;
 			char line[1024];
-			V_snprintf( line, sizeof( line ), "[tometal] hitch %.1f ms at %.3f (present %.1f, vsync pacing %.1f, "
+			V_snprintf( line, sizeof( line ), "[tometal] hitch %.1f ms at %.3f (present %.1f, "
 				"present thread drawable %.1f), %s %.1f busy, %.1f idle, %.1f previous tail, "
 				"%u textures (%u targets) %.1f, upload %.1f (%llu KB); waits: free frame %.1f, "
 				"drawable %.1f, %u readbacks %.1f, %u query or serial waits %.1f; GPU %.1f ms finished since the last present "
 				"(longest command buffer %.1f); %u pipeline builds %.1f ms (shader compile waits %.1f ms), %u pipeline waits %.1f ms, "
 				"%u shaders created %.1f ms, draws waited for %u translations %.1f ms (%u translated in the draw)\n",
-				frameMs, now, ( now - tPresentStart ) * 1000.0, paceMs, asyncDrawableMs,
+				frameMs, now, ( now - tPresentStart ) * 1000.0, asyncDrawableMs,
 				queued ? "render job" : "unqueued frame", busy, idle, MAX( 0.0, frameMs - busy - idle ),
 				m_hitchTextures, m_hitchTargets, m_hitchTextureMs, m_hitchUploadMs,
 				(unsigned long long)( m_hitchUploadBytes / 1024 ), m_hitchInflightUs / 1000.0,
