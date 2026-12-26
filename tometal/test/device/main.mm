@@ -584,9 +584,25 @@ static void Resources( IDirect3DDevice9 &d, IDirect3DSurface9 *rt )
 	OK( d.GetRenderTargetData( rt, s ) );
 	Pixel( s, 8, 7, 0xff654321 );
 	CHECK( d.GetRenderTargetData( rt, t ) == D3DERR_INVALIDCALL );
+	// A deferred backbuffer clear survives unrelated offscreen work.
+	// Reading it while the other surface is still bound must flush both.
+	IDirect3DSurface9 *offscreen, *savedDepth;
+	OK( d.GetDepthStencilSurface( &savedDepth ) );
+	OK( d.CreateRenderTarget( 8, 8, fmt, D3DMULTISAMPLE_NONE, 0, TRUE, &offscreen, nullptr ) );
+	OK( d.Clear( 0, nullptr, 7, 0xff985432, .5f, 7 ) );
+	OK( d.SetRenderTarget( 0, offscreen ) );
+	OK( d.SetDepthStencilSurface( nullptr ) );
+	OK( d.Clear( 0, nullptr, 1, 0xff224466, 1, 0 ) );
+	OK( d.GetRenderTargetData( rt, s ) );
+	Pixel( s, 8, 7, 0xff985432 );
+	Pixel( offscreen, 4, 4, 0xff224466 );
+	OK( d.SetRenderTarget( 0, rt ) );
+	OK( d.SetDepthStencilSurface( savedDepth ) );
+	savedDepth->Release();
+	offscreen->Release();
 	OK( d.StretchRect( t, &r, rt, &r, D3DTEXF_NONE ) );
 	Pixel( rt, 3, 2, 0x88cceeaa );
-	Pixel( rt, 2, 2, 0xff654321 );
+	Pixel( rt, 2, 2, 0xff985432 );
 	const RECT texel = { 3, 2, 4, 3 };
 	OK( d.StretchRect( t, &texel, rt, nullptr, D3DTEXF_POINT ) );
 	Pixel( rt, 15, 10, 0x88cceeaa );

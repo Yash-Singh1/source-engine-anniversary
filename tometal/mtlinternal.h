@@ -530,10 +530,18 @@ struct CMtlDevice
 	char						m_statMaxReadersName[64] = "-";
 	uint8						m_passRgbOnly = 0;	// bit i: m_passColor[i] has no alpha (MtlRgbOnly)
 	// pending load-action clear for the next pass
-	bool						m_pendingClearColor = false, m_pendingClearDepth = false, m_pendingClearStencil = false;
-	MTLClearColor				m_pendingClearColorValue;
-	double						m_pendingClearDepthValue = 1.0;
-	uint32						m_pendingClearStencilValue = 0;
+	struct ClearState
+	{
+		bool color = false, depth = false, stencil = false, srgb = false;
+		MTLClearColor colorValue = {};
+		double depthValue = 1.0;
+		uint32 stencilValue = 0;
+		bool Any() const { return color || depth || stencil; }
+	};
+	ClearState					m_clear, m_defaultClear;
+	bool DefaultAttachments() const;
+	void BeforeRebind();
+	void RestoreDefaultClear( bool force );
 
 	// encoder dynamic state cache (reset when a pass begins)
 	id<MTLRenderPipelineState>	m_encPipeline = nil;
@@ -761,12 +769,12 @@ struct CMtlDevice
 	void EndPass();
 	// A full clear is deferred until the next draw or use of the attachments.
 	// A flush must use the sRGB state at Clear, even if it has since changed.
-	void EnsurePass( bool bForClear = false, bool flushing = false );
-	bool HasPendingClear() const { return m_pendingClearColor || m_pendingClearDepth || m_pendingClearStencil; }
+	enum PassUse { kDraw, kClearQuad, kFlushClear, kFlushDefaultClear };
+	void EnsurePass( PassUse use = kDraw );
 	void FlushPendingClear()
 	{
-		if ( HasPendingClear() )
-			EnsurePass( false, true );
+		if ( m_clear.Any() )
+			EnsurePass( kFlushClear );
 	}
 	void Commit( bool bWait );
 	void Present( const MtlBlitRect &rect );

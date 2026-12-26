@@ -7,7 +7,6 @@
 //
 //==================================================================================================
 
-#include <algorithm>
 #include "mtlinternal.h"
 #include "SDL.h"
 #include <pthread.h>
@@ -584,6 +583,7 @@ id<MTLBlitCommandEncoder> CMtlDevice::UploadBlitFor( CMtlTex *tex )
 
 id<MTLBlitCommandEncoder> CMtlDevice::FrameBlit()
 {
+	RestoreDefaultClear( true );
 	BeginCommandBuffer();
 	if ( m_enc && mtl_debug.GetInt() )
 		MtlLog( "pass break for a frame blit after %u draws\n", m_nDrawsInPass );
@@ -818,6 +818,8 @@ void CMtlDevice::PreWaitForPass( const void *ps )
 
 void CMtlDevice::ResolveForRead( CMtlTex *tex )
 {
+	if ( m_defaultClear.Any() && tex == m_d3d->m_pDefaultColorSurface->m_tex )
+		RestoreDefaultClear( true );
 	if ( !tex || !tex->m_resolve )
 		return;
 	FlushPendingClear();
@@ -1026,6 +1028,8 @@ void CMtlDevice::TrackWrite( CMtlTex *tex )
 
 bool CMtlDevice::UploadNeedsFrame( CMtlTex *tex )
 {
+	if ( m_defaultClear.Any() && tex == m_d3d->m_pDefaultColorSurface->m_tex )
+		RestoreDefaultClear( true );
 	if ( tex->m_bRenderTarget || tex->m_bDepth )
 		FlushPendingClear();
 	// The open frame already used it: the copy must land between those commands and the next ones.
@@ -1177,6 +1181,7 @@ void CMtlDevice::CommitForOcclusion()
 
 void CMtlDevice::Commit( bool bWait )
 {
+	RestoreDefaultClear( true );
 	m_splitAfterPass = false;
 	EndPass();
 	EndUploadBlit();
@@ -1237,25 +1242,75 @@ void CMtlDevice::AddPassBox( int x0, int y0, int x1, int y1 )
 	m_passBox[2] = MAX( m_passBox[2], x1 ); m_passBox[3] = MAX( m_passBox[3], y1 );
 }
 
-void CMtlDevice::EnsurePass( bool bForClear, bool flushing )
+bool CMtlDevice::DefaultAttachments() const
 {
+	return m_d3d->m_pRenderTargets[0] == m_d3d->m_pDefaultColorSurface &&
+		!m_d3d->m_pRenderTargets[1] && !m_d3d->m_pRenderTargets[2] && !m_d3d->m_pRenderTargets[3] &&
+		m_d3d->m_pDepthStencil == m_d3d->m_pDefaultDepthStencilSurface;
+}
+
+void CMtlDevice::BeforeRebind()
+{
+	if ( !m_clear.Any() )
+		return;
+	// The swap chain owns these surfaces until Reset commits the frame.
+	// Offscreen work can run before their clear without an extra store/load.
+	if ( DefaultAttachments() )
+	{
+		m_defaultClear = m_clear;
+		m_clear = {};
+	}
+	else
+		FlushPendingClear();
+}
+
+void CMtlDevice::RestoreDefaultClear( bool force )
+{
+	if ( !m_defaultClear.Any() )
+		return;
+	IDirect3DSurface9 *color = m_d3d->m_pDefaultColorSurface;
+	IDirect3DSurface9 *depth = m_d3d->m_pDefaultDepthStencilSurface;
+	auto &targets = m_d3d->m_pRenderTargets;
+	if ( !force && ( !depth || depth != m_d3d->m_pDepthStencil ) &&
+		std::find( targets, targets + 4, color ) == targets + 4 )
+		return;
+
+	EndPass();
+	m_clear = m_defaultClear;
+	m_defaultClear = {};
+	if ( !DefaultAttachments() )
+	{
+		// A read or a pass using just one of the surfaces needs the clear
+		// now, with the original bindings, before using the new ones.
+		EnsurePass( kFlushDefaultClear );
+		EndPass();
+	}
+}
+
+void CMtlDevice::EnsurePass( PassUse use )
+{
+	const bool defaults = use == kFlushDefaultClear;
+	const bool flushing = defaults || use == kFlushClear;
+	const bool bForClear = use == kClearQuad;
 	IDirect3DDevice9 *d = m_d3d;
+	if ( !flushing && m_defaultClear.Any() )
+		RestoreDefaultClear( false );
 	if ( m_enc && m_passQueryColor && ( bForClear || ( d->m_renderStates[D3DRS_COLORWRITEENABLE] & 15 ) ) )
 		EndPass();
 	// Surface bindings and the sRGB write state invalidate the pass. Between
 	// changes even the attachment views are immutable, including the resolve.
 	if ( m_enc && !d->m_bRenderTargetsDirty )
 		return;
-	const bool pending = HasPendingClear();
-	const bool srgbWrite = flushing ? m_passSrgb : d->m_renderStates[D3DRS_SRGBWRITEENABLE] != 0;
+	const bool pending = m_clear.Any();
+	const bool srgbWrite = flushing ? m_clear.srgb : d->m_renderStates[D3DRS_SRGBWRITEENABLE] != 0;
 	if ( pending && !flushing )
 	{
 		// The first draw can use a different view for a depth/stencil clear
 		// or a colour whose RGB channels are unchanged by sRGB conversion.
-		const MTLClearColor &c = m_pendingClearColorValue;
-		const bool sameColor = !m_pendingClearColor || ( ( c.red == 0 || c.red == 1 ) &&
+		const MTLClearColor &c = m_clear.colorValue;
+		const bool sameColor = !m_clear.color || ( ( c.red == 0 || c.red == 1 ) &&
 			( c.green == 0 || c.green == 1 ) && ( c.blue == 0 || c.blue == 1 ) );
-		if ( srgbWrite != m_passSrgb && ( bForClear || !sameColor ) )
+		if ( srgbWrite != m_clear.srgb && ( bForClear || !sameColor ) )
 			FlushPendingClear();
 	}
 	// A deferred clear already belongs to the current command buffer.
@@ -1271,7 +1326,7 @@ void CMtlDevice::EnsurePass( bool bForClear, bool flushing )
 	uint8 rgbOnly = 0;
 	for ( int i = 0; i < 4; i++ )
 	{
-		IDirect3DSurface9 *rt = d->m_pRenderTargets[i];
+		IDirect3DSurface9 *rt = defaults ? ( i == 0 ? d->m_pDefaultColorSurface : nullptr ) : d->m_pRenderTargets[i];
 		if ( !rt )
 			continue;
 		uint w, h, s;
@@ -1291,12 +1346,13 @@ void CMtlDevice::EnsurePass( bool bForClear, bool flushing )
 	id<MTLTexture> depth = nil;
 	bool stencil = false;
 	uint depthMip = 0;
-	if ( d->m_pDepthStencil && d->m_pDepthStencil->m_tex )
+	IDirect3DSurface9 *ds = defaults ? d->m_pDefaultDepthStencilSurface : d->m_pDepthStencil;
+	if ( ds && ds->m_tex )
 	{
-		CMtlTex *dt = d->m_pDepthStencil->m_tex;
+		CMtlTex *dt = ds->m_tex;
 		depth = dt->m_tex;
 		stencil = dt->m_fmt->hasStencil;
-		depthMip = d->m_pDepthStencil->m_mip;
+		depthMip = ds->m_mip;
 		if ( !width )
 		{
 			width = dt->MipWidth( depthMip ); height = dt->MipHeight( depthMip ); samples = dt->m_samples;
@@ -1342,7 +1398,7 @@ void CMtlDevice::EnsurePass( bool bForClear, bool flushing )
 	// sample count. Keep the real depth/stencil buffer and count visibility
 	// normally, but avoid loading and storing the unused colour samples.
 	m_passQueryColor = false;
-	if ( m_activeOcclusion && !bForClear && !flushing && !m_pendingClearColor &&
+	if ( m_activeOcclusion && !bForClear && !flushing && !m_clear.color &&
 		!( d->m_renderStates[D3DRS_COLORWRITEENABLE] & 15 ) && color[0] && !color[1] && !color[2] && !color[3] &&
 		MtlGpu().apple )
 	{
@@ -1375,9 +1431,9 @@ void CMtlDevice::EnsurePass( bool bForClear, bool flushing )
 		ca.texture = color[i];
 		ca.level = mip[i];
 		ca.slice = ( color[i].textureType == MTLTextureTypeCube ) ? face[i] : 0;
-		const bool clear = m_pendingClearColor;
+		const bool clear = m_clear.color;
 		ca.loadAction = clear ? MTLLoadActionClear : MTLLoadActionLoad;
-		ca.clearColor = m_pendingClearColorValue;
+		ca.clearColor = m_clear.colorValue;
 		bool resolving = colorTex[i]->m_resolve != nil;
 		if ( resolving && mtl_msaa_lazy_resolve.GetBool() )
 		{
@@ -1405,15 +1461,15 @@ void CMtlDevice::EnsurePass( bool bForClear, bool flushing )
 	{
 		rp.depthAttachment.texture = depth;
 		rp.depthAttachment.level = depthMip;
-		rp.depthAttachment.loadAction = m_pendingClearDepth ? MTLLoadActionClear : MTLLoadActionLoad;
-		rp.depthAttachment.clearDepth = m_pendingClearDepthValue;
+		rp.depthAttachment.loadAction = m_clear.depth ? MTLLoadActionClear : MTLLoadActionLoad;
+		rp.depthAttachment.clearDepth = m_clear.depthValue;
 		rp.depthAttachment.storeAction = MTLStoreActionStore;
 		if ( stencil )
 		{
 			rp.stencilAttachment.texture = depth;
 			rp.stencilAttachment.level = depthMip;
-			rp.stencilAttachment.loadAction = m_pendingClearStencil ? MTLLoadActionClear : MTLLoadActionLoad;
-			rp.stencilAttachment.clearStencil = m_pendingClearStencilValue;
+			rp.stencilAttachment.loadAction = m_clear.stencil ? MTLLoadActionClear : MTLLoadActionLoad;
+			rp.stencilAttachment.clearStencil = m_clear.stencilValue;
 			rp.stencilAttachment.storeAction = MTLStoreActionStore;
 		}
 	}
@@ -1519,7 +1575,7 @@ void CMtlDevice::EnsurePass( bool bForClear, bool flushing )
 	m_passHeight = height;
 	m_passSamples = samples;
 	m_passRgbOnly = rgbOnly;
-	m_pendingClearColor = m_pendingClearDepth = m_pendingClearStencil = false;
+	m_clear = {};
 	m_nDrawsInPass = 0;
 	d->m_bRenderTargetsDirty = srgbWrite != ( d->m_renderStates[D3DRS_SRGBWRITEENABLE] != 0 );
 
@@ -2089,6 +2145,7 @@ void CMtlDevice::Clear( DWORD Count, const D3DRECT *pRects, DWORD Flags, D3DCOLO
 	MTLClearColor cc = MTLClearColorMake( ( ( Color >> 16 ) & 0xFF ) / 255.0, ( ( Color >> 8 ) & 0xFF ) / 255.0,
 		( Color & 0xFF ) / 255.0, ( ( Color >> 24 ) & 0xFF ) / 255.0 );
 
+	RestoreDefaultClear( false );
 	m_statClears++;
 
 	const D3DVIEWPORT9 &vp = d->m_viewport;
@@ -2110,22 +2167,21 @@ void CMtlDevice::Clear( DWORD Count, const D3DRECT *pRects, DWORD Flags, D3DCOLO
 		( !( bDepth || bStencil ) || ( d->m_pDepthStencil->m_desc.Width == rt.Width && d->m_pDepthStencil->m_desc.Height == rt.Height ) );
 	if ( bFull && ( !m_nDrawsInPass || d->m_bRenderTargetsDirty ) )
 	{
-		// Combine consecutive clears of the same view. Finish them before
-		// rebinding the surfaces, reading the target or committing the frame.
+		// Combine consecutive full clears of the same view.
 		const bool srgb = d->m_renderStates[D3DRS_SRGBWRITEENABLE] != 0;
-		if ( m_enc || ( HasPendingClear() && m_passSrgb != srgb ) )
+		if ( m_enc || ( m_clear.Any() && m_clear.srgb != srgb ) )
 			EndPass();
-		if ( m_splitAfterPass && !HasPendingClear() )
+		if ( m_splitAfterPass && !m_clear.Any() )
 			CommitForOcclusion();
 		BeginCommandBuffer();
-		m_passSrgb = srgb;
-		if ( bColor ) { m_pendingClearColor = true; m_pendingClearColorValue = cc; }
-		if ( bDepth ) { m_pendingClearDepth = true; m_pendingClearDepthValue = Z; }
-		if ( bStencil ) { m_pendingClearStencil = true; m_pendingClearStencilValue = Stencil & 0xFF; }
+		m_clear.srgb = srgb;
+		if ( bColor ) { m_clear.color = true; m_clear.colorValue = cc; }
+		if ( bDepth ) { m_clear.depth = true; m_clear.depthValue = Z; }
+		if ( bStencil ) { m_clear.stencil = true; m_clear.stencilValue = Stencil & 0xFF; }
 		return;
 	}
 
-	EnsurePass( true );
+	EnsurePass( kClearQuad );
 	if ( !m_enc )
 		return;
 	// Otherwise draw the clear: a quad at depth Z with the stencil set to the reference, inside each box.
@@ -3120,7 +3176,7 @@ HRESULT IDirect3DDevice9::SetRenderTarget( DWORD RenderTargetIndex, IDirect3DSur
 		ResetViewportAndScissor( this, pRenderTarget->m_desc.Width, pRenderTarget->m_desc.Height );
 	if ( m_pRenderTargets[RenderTargetIndex] == pRenderTarget )
 		return S_OK;
-	m_mtl->FlushPendingClear();
+	m_mtl->BeforeRebind();
 	if ( pRenderTarget )
 		pRenderTarget->AddRef( 1 );
 	if ( m_pRenderTargets[RenderTargetIndex] )
@@ -3148,7 +3204,7 @@ HRESULT IDirect3DDevice9::SetDepthStencilSurface( IDirect3DSurface9* pNewZStenci
 		return D3DERR_INVALIDCALL;
 	if ( m_pDepthStencil == pNewZStencil )
 		return S_OK;
-	m_mtl->FlushPendingClear();
+	m_mtl->BeforeRebind();
 	if ( pNewZStencil )
 		pNewZStencil->AddRef( 1 );
 	if ( m_pDepthStencil )
