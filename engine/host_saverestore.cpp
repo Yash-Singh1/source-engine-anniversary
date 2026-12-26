@@ -781,6 +781,8 @@ int CSaveRestore::SaveGameSlot( const char *pSaveName, const char *pSaveComment,
 	// open the file to validate it exists, and to clear it
 	if ( bClearFile && !IsX360() )
 	{		
+		// The queued DoClearSaveDir may not have created the directory yet
+		Sys_mkdir( GetSaveDir() );
 		FileHandle_t pSaveFile = g_pSaveRestoreFileSystem->Open( name, "wb" );
 		if (!pSaveFile && g_pFileSystem->FileExists( name, "GAME" ) )
 		{
