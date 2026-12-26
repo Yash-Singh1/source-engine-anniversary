@@ -1,4 +1,4 @@
-// One-pixel floating-point draws through the same translator and specialization as the corpus.
+// Floating-point draws through the same translator and specialization as the corpus.
 #include <cmath>
 #include <array>
 
@@ -21,7 +21,7 @@ static int Numeric( id<MTLDevice> device, MTLCompileOptions *opts )
 {
 	using Pixel = std::array<float, 4>;
 	// Pass v0 through as position and c0 as COLOR0. SM3 deliberately declares position on o2.
-	Shader vs[3];
+	Shader vs[5];
 	vs[0].tokens = { 0xfffe0200, 0x0200001f, 0x80000000, 0x900f0000,
 		0x02000001, 0xc00f0000, 0x90e40000, 0x02000001, 0xd00f0000, 0xa0e40000, 0xffff };
 	vs[1].tokens = { 0xfffe0300, 0x0200001f, 0x80000000, 0x900f0000,
@@ -30,6 +30,12 @@ static int Numeric( id<MTLDevice> device, MTLCompileOptions *opts )
 	vs[2].tokens = vs[1].tokens;
 	vs[2].tokens.insert( vs[2].tokens.begin() + 4, { 0x0200001f, 0x8000000a, 0x900f0001 } );
 	vs[2].tokens[vs[2].tokens.size() - 2] = 0x90e40001;
+	// mov oPts, c0.w and its vs_3_0 equivalent with dcl_psize o4.
+	vs[3].tokens = vs[0].tokens;
+	vs[3].tokens.insert( vs[3].tokens.end() - 1, { 0x02000001, 0xc00f0002, 0xa0ff0000 } );
+	vs[4].tokens = vs[1].tokens;
+	vs[4].tokens.insert( vs[4].tokens.begin() + 10, { 0x0200001f, 0x80000004, 0xe00f0004 } );
+	vs[4].tokens.insert( vs[4].tokens.end() - 1, { 0x02000001, 0xe00f0004, 0xa0ff0000 } );
 	for ( auto &s : vs )
 		if ( !CompileTest( device, opts, s ) )
 			return 1;
@@ -39,6 +45,9 @@ static int Numeric( id<MTLDevice> device, MTLCompileOptions *opts )
 	desc.storageMode = MTLStorageModeShared;
 	id<MTLTexture> target = [device newTextureWithDescriptor:desc];
 	id<MTLTexture> color = [device newTextureWithDescriptor:desc];
+	desc.width = desc.height = 5;
+	id<MTLTexture> pointTarget = [device newTextureWithDescriptor:desc];
+	desc.width = desc.height = 1;
 	desc.pixelFormat = MTLPixelFormatDepth32Float;
 	desc.storageMode = MTLStorageModePrivate;
 	id<MTLTexture> depth = [device newTextureWithDescriptor:desc];
@@ -56,6 +65,7 @@ static int Numeric( id<MTLDevice> device, MTLCompileOptions *opts )
 	[init commit];
 
 	int tests = 0, failed = 0;
+	int pointWidth = 0;
 	uint32 type = 0, clip = 0;
 	bool blend = false;
 	auto draw = [&]( const char *name, int vertex, std::vector<uint32> code, Pixel input, Pixel expected, int sampler )
@@ -70,7 +80,8 @@ static int Numeric( id<MTLDevice> device, MTLCompileOptions *opts )
 			return;
 		}
 		NSError *err = nil;
-		id<MTLRenderPipelineState> pipeline = Pipeline( device, vs[vertex], ps, &err, sampler == 2 ? 1 : 0, blend );
+		const auto topology = pointWidth ? MTLPrimitiveTopologyClassPoint : MTLPrimitiveTopologyClassTriangle;
+		id<MTLRenderPipelineState> pipeline = Pipeline( device, vs[vertex], ps, &err, sampler == 2 ? 1 : 0, blend, topology );
 		if ( !pipeline )
 		{
 			fprintf( stderr, "%s: %s\n", name, err.localizedDescription.UTF8String );
@@ -79,14 +90,16 @@ static int Numeric( id<MTLDevice> device, MTLCompileOptions *opts )
 		}
 
 		MTLRenderPassDescriptor *pass = [MTLRenderPassDescriptor renderPassDescriptor];
-		pass.colorAttachments[0].texture = target;
+		pass.colorAttachments[0].texture = pointWidth ? pointTarget : target;
 		pass.colorAttachments[0].loadAction = MTLLoadActionClear;
 		pass.colorAttachments[0].storeAction = MTLStoreActionStore;
 		pass.colorAttachments[0].clearColor = MTLClearColorMake( 0, 0, 0, 0 );
 		id<MTLCommandBuffer> cmd = [queue commandBuffer];
 		id<MTLRenderCommandEncoder> enc = [cmd renderCommandEncoderWithDescriptor:pass];
 		[enc setRenderPipelineState:pipeline];
-		const float vertices[] = { -1,-1,0,1, 3,-1,0,1, -1,3,0,1 };
+		float vertices[] = { -1,-1,0,1, 3,-1,0,1, -1,3,0,1 };
+		if ( pointWidth )
+			vertices[0] = vertices[1] = 0;
 		uint32 state[144] = {};
 		state[92] = clip;
 		state[143] = 0xbf800000; // plane 5, -w
@@ -122,10 +135,30 @@ static int Numeric( id<MTLDevice> device, MTLCompileOptions *opts )
 			[enc setFragmentSamplerState:[device newSamplerStateWithDescriptor:sd] atIndex:0];
 			[enc setFragmentTexture:( sampler == 2 ? depth : color ) atIndex:0];
 		}
-		[enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+		if ( pointWidth )
+			[enc drawPrimitives:MTLPrimitiveTypePoint vertexStart:0 vertexCount:1];
+		else
+			[enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
 		[enc endEncoding];
 		[cmd commit];
 		[cmd waitUntilCompleted];
+		if ( pointWidth )
+		{
+			Pixel pixels[5][5];
+			[pointTarget getBytes:pixels bytesPerRow:sizeof( pixels[0] ) fromRegion:MTLRegionMake2D( 0, 0, 5, 5 ) mipmapLevel:0];
+			for ( int y = 0; y < 5; y++ )
+				for ( int x = 0; x < 5; x++ )
+				{
+					const bool covered = abs( x - 2 ) <= pointWidth / 2 && abs( y - 2 ) <= pointWidth / 2;
+					if ( cmd.error || pixels[y][x] != ( covered ? expected : Pixel{} ) )
+					{
+						fprintf( stderr, "%s: wrong coverage at (%d, %d)\n", name, x, y );
+						failed++;
+						return;
+					}
+				}
+			return;
+		}
 		Pixel result;
 		[target getBytes:result.data() bytesPerRow:sizeof( result ) fromRegion:MTLRegionMake2D( 0, 0, 1, 1 ) mipmapLevel:0];
 		for ( int i = 0; i < 4; i++ )
@@ -139,6 +172,27 @@ static int Numeric( id<MTLDevice> device, MTLCompileOptions *opts )
 		}
 	};
 	const Pixel raw = { -2, 0.25, 3, 1 }, clamped = { 0, 0.25, 1, 1 }, zero = {}, one = { 1, 1, 1, 1 };
+	Shader solid;
+	solid.tokens = { 0xffff0200, 0x02000001, 0x800f0800, 0xa0e40000, 0xffff };
+	if ( !CompileTest( device, opts, solid ) )
+		return 1;
+	for ( auto topology : { MTLPrimitiveTopologyClassLine, MTLPrimitiveTopologyClassTriangle } )
+	{
+		tests++;
+		NSError *err = nil;
+		if ( !Pipeline( device, vs[4], solid, &err, 0, false, topology ) )
+		{
+			fprintf( stderr, "non-point pipeline: %s\n", err.localizedDescription.UTF8String );
+			failed++;
+		}
+	}
+	const Pixel weights = { 0.25, 0.5, 1, 3 };
+	pointWidth = 1;
+	draw( "default point", 1, solid.tokens, weights, weights, 0 );
+	pointWidth = 3;
+	draw( "oPts", 3, solid.tokens, weights, weights, 0 );
+	draw( "PSIZE", 4, solid.tokens, weights, weights, 0 );
+	pointWidth = 0;
 	for ( int v = 0; v < 2; v++ )
 		for ( int p = 0; p < 2; p++ )
 			draw( "COLOR0", v, { p ? 0xffff0300u : 0xffff0200u, 0x0200001f, 0x8000000a, 0x900f0000,
@@ -210,7 +264,7 @@ static int Numeric( id<MTLDevice> device, MTLCompileOptions *opts )
 		memcpy( &data[1], &second, 4 );
 		draw( ( "D3DDECLTYPE " + std::to_string( format ) ).c_str(), 2, copy, data, expected, 0 );
 	};
-	fetch( 4, 0x80402010, 0, { 64/255.f, 32/255.f, 16/255.f, 128/255.f } );
+	fetch( 4, 0x80402010, 0, { 16/255.f, 32/255.f, 64/255.f, 128/255.f } );
 	fetch( 5, 0x80402010, 0, { 16, 32, 64, 128 } );
 	fetch( 6, 0xfffe0001, 0, { 1, -2, 0, 1 } );
 	fetch( 7, 0xfffe0001, 0xfffc0003, { 1, -2, 3, -4 } );

@@ -36,7 +36,8 @@ static bool Translate( Shader &job, std::string *msl, std::string *error )
 	return GLSLToMSL( (const char *)buf.Base(), vertex, msl, error, &job.info );
 }
 
-static id<MTLRenderPipelineState> Pipeline( id<MTLDevice> device, const Shader &vs, const Shader &ps, NSError **error, uint32 depthMask = 0, bool blend = false )
+static id<MTLRenderPipelineState> Pipeline( id<MTLDevice> device, const Shader &vs, const Shader &ps, NSError **error,
+	uint32 depthMask = 0, bool blend = false, MTLPrimitiveTopologyClass topology = MTLPrimitiveTopologyClassUnspecified )
 {
 	if ( !vs.library || !ps.library )
 		return nil;
@@ -50,7 +51,11 @@ static id<MTLRenderPipelineState> Pipeline( id<MTLDevice> device, const Shader &
 	for ( uint32 mask = ps.info.varyingMask & ~vs.info.varyingMask; mask; mask &= mask - 1 )
 		[cv setConstantValue:&off type:MTLDataTypeBool atIndex:96 + __builtin_ctz( mask )];
 	MTLRenderPipelineDescriptor *desc = [MTLRenderPipelineDescriptor new];
-	desc.vertexFunction = [vs.library newFunctionWithName:@"togl_main" constantValues:[MTLFunctionConstantValues new] error:error];
+	desc.inputPrimitiveTopology = topology;
+	MTLFunctionConstantValues *vertexConstants = [MTLFunctionConstantValues new];
+	const bool points = topology == MTLPrimitiveTopologyClassPoint;
+	[vertexConstants setConstantValue:&points type:MTLDataTypeBool atIndex:5];
+	desc.vertexFunction = [vs.library newFunctionWithName:@"togl_main" constantValues:vertexConstants error:error];
 	desc.fragmentFunction = [ps.library newFunctionWithName:@"togl_main" constantValues:cv error:error];
 	if ( !desc.vertexFunction || !desc.fragmentFunction )
 		return nil;
@@ -67,7 +72,7 @@ static void Parallel( size_t count, Func fn )
 {
 	std::atomic<size_t> next( 0 );
 	std::vector<std::thread> workers;
-	const int n = MAX( 1, (int)std::thread::hardware_concurrency() - 4 );
+	const int n = 2;
 	for ( int k = 0; k < n; k++ )
 		workers.emplace_back( [&] {
 			for ( size_t i; ( i = next++ ) < count; )
@@ -94,8 +99,6 @@ int main( int argc, char **argv )
 			fprintf( stderr, "No Metal device\n" );
 			return 2;
 		}
-		if ( @available( macOS 13.3, * ) )
-			device.shouldMaximizeConcurrentCompilation = YES;
 		MTLCompileOptions *opts = [MTLCompileOptions new];
 		opts.preserveInvariance = YES;
 		if ( ![device supportsFamily:MTLGPUFamilyApple1] )

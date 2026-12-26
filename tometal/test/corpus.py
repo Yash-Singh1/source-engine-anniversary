@@ -181,7 +181,8 @@ def write_jobs(args, output):
 	print(f"VCS files by version {dict(versions)}, v5/v6 files after deduplication {len(files)}, pairs {len(configs)}", flush=True)
 	total, fallback = 0, 0
 	keys, lookup = {}, {}
-	jobs = [(name, data, wanted.get(name, ()), args.sample) for name, data in files]
+	jobs = [(name, data, wanted.get(name, ()), args.sample) for name, data in files
+			if args.sample is not None or name in wanted]
 	with ProcessPoolExecutor(max_workers=max(1, os.cpu_count() - 4)) as pool:
 		for mounted in (False, True):
 			if mounted:
@@ -221,13 +222,17 @@ def write_jobs(args, output):
 def main():
 	parser = argparse.ArgumentParser(description=__doc__)
 	parser.add_argument("paths", nargs="+", type=Path)
-	parser.add_argument("--sample", type=int, default=0, help="combos per file plus all pairs (default all combos)")
+	selection = parser.add_mutually_exclusive_group()
+	selection.add_argument("--sample", type=int, default=0, help="combos per file plus all pairs (default all combos)")
+	selection.add_argument("--pairs-only", action="store_true", help="check only programs referenced by glshaders.cfg")
 	parser.add_argument("--mount", action="append", type=Path, default=[], help="fallback shader path for unresolved pairs")
 	parser.add_argument("--runner", type=Path, required=True)
 	parser.add_argument("--translate-only", action="store_true")
 	args = parser.parse_args()
 	if args.sample < 0:
 		parser.error("--sample must be nonnegative")
+	if args.pairs_only:
+		args.sample = None
 	with tempfile.TemporaryFile() as jobs:
 		missing = write_jobs(args, jobs)
 		jobs.seek(0)
