@@ -16,7 +16,6 @@
 #include "mtltranslation.h"
 #include "tier0/icommandline.h"
 #include "materialsystem/IShader.h"
-#include "materialsystem/macrenderer.h"
 #include "tier1/utlbuffer.h"
 #include "tier1/strtools.h"
 #include "tier1/fmtstr.h"
@@ -1324,7 +1323,7 @@ void CMtlDevice::PumpAheadLocked()
 }
 
 // ------------------------------------------------------------------------------------------------
-// The game's shader cache path, and the launcher's Metal start mark
+// The game's shader cache path
 // ------------------------------------------------------------------------------------------------
 
 // The root mod stays mounted across expansion changes. DEFAULT_WRITE_PATH
@@ -1369,22 +1368,6 @@ static bool ModCachePath( const char *file, char *out, int len )
 		p = semi + 1;
 	}
 	return false;
-}
-
-// The drawable callback can run after shutdown. Resolve the path on the game thread.
-static char s_MetalStartMarker[PATH_MAX];
-static std::atomic<bool> s_bStartPending{ false };
-
-void MtlRendererDeviceReady()
-{
-	MacVideoFile( s_MetalStartMarker, sizeof( s_MetalStartMarker ), MAC_METAL_START_MARKER );
-	s_bStartPending.store( true );
-}
-
-void MtlRendererStarted()
-{
-	if ( s_bStartPending.load() && s_bStartPending.exchange( false ) )
-		unlink( s_MetalStartMarker );
 }
 
 void CMtlDevice::InitPipelineCache()

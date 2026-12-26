@@ -458,6 +458,11 @@ struct MtlRing
 // The device reads it through the references below.
 struct MtlHandlerState
 {
+	std::string					startMarker;
+	void ( *shownHook )( double ) = nullptr;
+	bool						traceFrames = false;
+	std::atomic<uint64>			shown{ 0 }, onScreen{ 0 };
+	void CountShown( double presentedTime );
 	std::atomic<uint64>			completedSerial{ 0 };		// newest finished frame command buffer
 	std::atomic<uint64>			uploadCompletedSerial{ 0 };	// frame serial of the newest finished upload command buffer
 	std::atomic<uint64>			gpuUs{ 0 };					// mtl_stats: GPU time of the frame command buffers
@@ -714,7 +719,7 @@ struct CMtlDevice
 	bool						m_vsync = false;
 	std::atomic<int>			&m_drawablesInFlight = m_handlerState->drawablesInFlight;
 	uint64						m_presentsDropped = 0;
-	uint64						m_statShownLast = 0, m_statOnScreenLast = 0;	// mtl_stats: MtlCountShown totals at the last print
+	uint64						m_statShownLast = 0, m_statOnScreenLast = 0;	// mtl_stats: CountShown totals at the last print
 	uint64						m_presentCount = 0;
 
 	// The present thread (vsync off, mtl_present_thread 1), fed through a mailbox (MtlPresentMailbox).
@@ -752,7 +757,7 @@ struct CMtlDevice
 	void Commit( bool bWait );
 	void Present( const MtlBlitRect &rect );
 	void EncodeDrawableBlit( id<MTLCommandBuffer> cmd, bool inFrame, CMtlTex *srcTex, id<MTLTexture> src, id<CAMetalDrawable> drawable, const MtlBlitRect &rect );
-	void StartPresentThread();
+	bool StartPresentThread();
 	void StopPresentThread();
 	void PresentThreadMain();
 	void DrainPresentThread();		// frames copied so far are not shown; waits for the thread's present in flight
@@ -816,9 +821,6 @@ void MtlShaderTakeStats( uint64 *waitUs, uint *waits, uint *inline_ );	// this f
 void MtlShaderStatsLine( char *buf, int len );			// mtl_stats: translations so far
 CMtlTex *MtlNewFeedbackCopy( CMtlTex *tex, const char *name = "feedback copy" );	// mtlresources.mm: a sampled-only texture tex can be copied into
 
-void MtlCountShown( double presentedTime );	// a drawable was presented (its presented handler)
-void MtlRendererStarted();		// first frame presented: clears the launcher's Metal start mark
-void MtlRendererDeviceReady();	// device and layer up: a normal quit from now on is not a failed start
 extern std::atomic<int64> g_mtlLockCopyBytes;		// texture lock copies held (mtl_mem)
 extern std::atomic<int64> g_mtlShaderTextBytes;		// shader source text freed after creation (mtl_mem)
 extern std::atomic<int64> g_mtlShaderTokensHeld;	// D3D9 tokens of shaders not compiled yet (mtl_mem)

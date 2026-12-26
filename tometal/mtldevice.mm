@@ -23,6 +23,7 @@ extern "C" SDL_MetalView SDLCALL SDL_Metal_CreateView( SDL_Window *window );
 extern "C" void SDLCALL SDL_Metal_DestroyView( SDL_MetalView view );
 extern "C" void *SDLCALL SDL_Metal_GetLayer( SDL_MetalView view );
 #include "appframework/ilaunchermgr.h"
+#include "materialsystem/macrenderer.h"
 #include "tier0/icommandline.h"
 #include "tier1/convar.h"
 #include "tier1/strtools.h"
@@ -77,7 +78,6 @@ static ConVar mtl_log_frame( "mtl_log_frame", "0", FCVAR_NONE, "tometal: 1 logs 
 static int s_logFrame;		// 1: log draws until the next Present
 static uint64 s_drawableWaitUs;	// mtl_stats: time in nextDrawable (render thread)
 static uint s_logDraw;
-static void MtlInitShownCount();
 
 static const char *MtlTexDesc( IDirect3DBaseTexture9 *bt, char *buf, int n )
 {
@@ -395,10 +395,14 @@ bool CMtlDevice::Init( IDirect3DDevice9 *d3d, const D3DPRESENT_PARAMETERS *pp )
 	InitPipelineCache();
 	if ( m_layer )
 	{
-		StartPresentThread();
-		MtlRendererDeviceReady();
+		char marker[PATH_MAX];
+		MacVideoFile( marker, sizeof( marker ), MAC_METAL_START_MARKER );
+		m_handlerState->startMarker = marker;
+		m_handlerState->shownHook = (void ( * )( double ))dlsym( RTLD_DEFAULT, "tometal_shown_hook" );
+		m_handlerState->traceFrames = CommandLine()->FindParm( "-gl_trace_frames" ) != 0;
+		if ( !StartPresentThread() )
+			return false;
 	}
-	MtlInitShownCount();
 	MtlLog( "device %s (%s%s, %s memory, %s blending), layer drawable %.0fx%.0f, backbuffer %ux%u, %u samples\n", [[m_device name] UTF8String],
 		MtlGpu().apple ? "Apple GPU" : "Mac2 GPU", MtlGpu().emulated ? " emulated by -mtl_emulate_nonapple" : "",
 		MtlGpu().unifiedMemory ? "unified" : "discrete", m_bProgrammableBlend ? "programmable" : "fixed-function",
@@ -2205,29 +2209,17 @@ void CMtlDevice::Clear( DWORD Count, const D3DRECT *pRects, DWORD Flags, D3DCOLO
 // Present
 // ------------------------------------------------------------------------------------------------
 
-// Frames shown, as opposed to frames rendered (Present calls). Counted from each drawable's presented handler
-// (any thread): presentedTime > 0 means the display showed it; an off-screen or invisible window (the test
-// launcher's) reports 0 for every frame, so the handler count itself is "handed to the display". mtl_stats
-// prints both per second; -gl_trace_frames prints a GL_SHOWN line per drawable next to GL_PRESENT; a test
-// harness can define tometal_shown_hook. Plain globals: a handler can run after the device is gone.
-static std::atomic<uint64> s_shownPresented{ 0 }, s_shownOnScreen{ 0 };
-static void ( *s_shownHook )( double ) = nullptr;
-static bool s_shownTrace = false;
-static void MtlInitShownCount()
+// A drawable can be returned after another device has started. Only touch the
+// counters and marker captured for the device that submitted this drawable.
+void MtlHandlerState::CountShown( double presentedTime )
 {
-	s_shownHook = (void ( * )( double ))dlsym( RTLD_DEFAULT, "tometal_shown_hook" );
-	s_shownTrace = CommandLine()->FindParm( "-gl_trace_frames" ) != 0;
-}
-
-void MtlCountShown( double presentedTime )
-{
-	MtlRendererStarted();
-	s_shownPresented.fetch_add( 1, std::memory_order_relaxed );
+	if ( shown.fetch_add( 1, std::memory_order_relaxed ) == 0 )
+		unlink( startMarker.c_str() );
 	if ( presentedTime > 0 )
-		s_shownOnScreen.fetch_add( 1, std::memory_order_relaxed );
-	if ( s_shownHook )
-		s_shownHook( presentedTime );
-	if ( s_shownTrace )
+		onScreen.fetch_add( 1, std::memory_order_relaxed );
+	if ( shownHook )
+		shownHook( presentedTime );
+	if ( traceFrames )
 		printf( "GL_SHOWN %.6f %.6f\n", Plat_FloatTime(), presentedTime );
 }
 
@@ -2238,8 +2230,8 @@ void CMtlDevice::EncodeDrawableBlit( id<MTLCommandBuffer> cmd, bool inFrame, CMt
 	m_drawablesInFlight.fetch_add( 1, std::memory_order_acq_rel );
 	std::shared_ptr<MtlHandlerState> hs = m_handlerState;		// the display can release the drawable after the device is gone
 	// Frames shown: counted when the drawable is presented, not when Present is called, so a frame the present
-	// path drops can never pass for a shown one (see MtlCountShown).
-	[drawable addPresentedHandler:^( id<MTLDrawable> dr ) { hs->drawablesInFlight.fetch_sub( 1, std::memory_order_acq_rel ); MtlCountShown( dr.presentedTime ); }];
+	// path drops can never pass for a shown one.
+	[drawable addPresentedHandler:^( id<MTLDrawable> dr ) { hs->drawablesInFlight.fetch_sub( 1, std::memory_order_acq_rel ); hs->CountShown( dr.presentedTime ); }];
 	id<MTLTexture> dst = drawable.texture;
 	MTLRenderPassDescriptor *rp = [MTLRenderPassDescriptor renderPassDescriptor];
 	rp.colorAttachments[0].texture = dst;
@@ -2315,7 +2307,7 @@ void MtlPresentMailbox::PresentDone( int slot, bool failed )
 	cv.notify_all();
 }
 
-void CMtlDevice::StartPresentThread()
+bool CMtlDevice::StartPresentThread()
 {
 	// The drawable blit's pipeline and samplers come from caches only the render thread may touch.
 	MTLRenderPipelineDescriptor *desc = [MTLRenderPipelineDescriptor new];
@@ -2329,12 +2321,15 @@ void CMtlDevice::StartPresentThread()
 	m_presentNearest = GetSampler( sk );
 	sk.minF = sk.magF = D3DTEXF_LINEAR;
 	m_presentLinear = GetSampler( sk );
-	if ( !m_presentPipeline )
-		return;		// presents stay on the render thread (UtilPipeline logged why)
+	if ( !m_presentPipeline || !m_presentNearest || !m_presentLinear )
+		return false;
 	m_presentQueue = [m_device newCommandQueue];
+	if ( !m_presentQueue )
+		return true;		// The render thread can use the frame command buffer.
 	m_presentQueue.label = @"tometal present";
 	m_mailbox = std::make_shared<MtlPresentMailbox>();
 	m_presentThread = std::thread( [this] { PresentThreadMain(); } );
+	return true;
 }
 
 void CMtlDevice::StopPresentThread()
@@ -2650,7 +2645,7 @@ void CMtlDevice::Present( const MtlBlitRect &rect )
 	if ( mtl_stats.GetBool() && now - m_statLastPrint >= 1.0 )
 	{
 		const uint64 threadShown = m_presentThreadShown.exchange( 0 ), threadNoDrawable = m_presentThreadNoDrawable.exchange( 0 ), threadWaitUs = m_presentThreadWaitUs.exchange( 0 );
-		const uint64 shown = s_shownPresented.load( std::memory_order_relaxed ), onScreen = s_shownOnScreen.load( std::memory_order_relaxed );
+		const uint64 shown = m_handlerState->shown.load( std::memory_order_relaxed ), onScreen = m_handlerState->onScreen.load( std::memory_order_relaxed );
 		const double secs = now - m_statLastPrint;
 		MtlLog( "frames: %.1f rendered/s, %.1f shown/s (%.3f of rendered), %.1f on screen/s\n", m_statFrames / secs, ( shown - m_statShownLast ) / secs,
 			m_statFrames ? (double)( shown - m_statShownLast ) / m_statFrames : 0.0, ( onScreen - m_statOnScreenLast ) / secs );
