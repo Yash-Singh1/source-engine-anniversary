@@ -358,7 +358,11 @@ static CMtlTex *MtlNewTex( CMtlDevice *dev, D3DRESOURCETYPE rtype, uint w, uint 
 	MTLTextureUsage u = MTLTextureUsageShaderRead;
 	if ( renderTarget || tex->m_bDepth )
 		u |= MTLTextureUsageRenderTarget;
-	if ( fmt->mtlSRGB != MTLPixelFormatInvalid || fmt->hasSwizzle || rtype == D3DRTYPE_CUBETEXTURE || levels != 1 )
+	// All our views keep the same pixel layout, including linear/sRGB
+	// pairs, swizzles and subresources. Requesting arbitrary format
+	// reinterpretation can disable lossless compression on Apple GPUs.
+	const bool apple = MtlGpu().apple;
+	if ( !apple && ( fmt->mtlSRGB != MTLPixelFormatInvalid || fmt->hasSwizzle || rtype == D3DRTYPE_CUBETEXTURE || levels != 1 ) )
 		u |= MTLTextureUsagePixelFormatView;
 	td.usage = u;
 	if ( tex->m_bDepth && tex->m_samples == 1 && !cpuReadable )
@@ -376,10 +380,12 @@ static CMtlTex *MtlNewTex( CMtlDevice *dev, D3DRESOURCETYPE rtype, uint w, uint 
 
 	if ( tex->m_samples > 1 && !tex->m_bDepth )
 	{
-		// The single-sample copy every pass resolves into (StretchRect, Present and sampling read it).
+		// Keep the resolve eligible for the same optimizations as the render target.
 		MTLTextureDescriptor *rd = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:fmt->mtl width:tex->m_width height:tex->m_height mipmapped:NO];
 		rd.storageMode = MTLStorageModePrivate;
-		rd.usage = MTLTextureUsageShaderRead | MTLTextureUsageRenderTarget | ( fmt->mtlSRGB != MTLPixelFormatInvalid ? MTLTextureUsagePixelFormatView : 0 );
+		rd.usage = MTLTextureUsageShaderRead | MTLTextureUsageRenderTarget;
+		if ( !apple && fmt->mtlSRGB != MTLPixelFormatInvalid )
+			rd.usage |= MTLTextureUsagePixelFormatView;
 		tex->m_resolve = [dev->m_device newTextureWithDescriptor:rd];
 		if ( !tex->m_resolve )
 		{

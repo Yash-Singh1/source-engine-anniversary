@@ -232,11 +232,14 @@ static void Sampling( IDirect3DDevice9 &d, IDirect3DSurface9 *rt )
 		OK( d.SetTexture( 0, tex ) );
 		draw();
 		Pixel( rt, 4, 4, f.expected, 1 );
-		if ( f.format == D3DFMT_A8L8 || f.format == D3DFMT_DXT1 )
+		if ( f.format == D3DFMT_A8L8 || f.format == D3DFMT_DXT1 || f.format == D3DFMT_X8R8G8B8 )
 		{
 			OK( d.SetSamplerState( 0, D3DSAMP_SRGBTEXTURE, TRUE ) );
 			draw();
-			Pixel( rt, 4, 4, f.format == D3DFMT_A8L8 ? 0x99171717 : 0, 1 );
+			// The X8 view must decode RGB and still swizzle alpha to one.
+			const DWORD decoded = f.format == D3DFMT_X8R8G8B8 ? 0xff010408 :
+				( f.format == D3DFMT_A8L8 ? 0x99171717 : 0 );
+			Pixel( rt, 4, 4, decoded, 1 );
 			OK( d.SetSamplerState( 0, D3DSAMP_SRGBTEXTURE, FALSE ) );
 		}
 		OK( d.SetTexture( 0, nullptr ) );
