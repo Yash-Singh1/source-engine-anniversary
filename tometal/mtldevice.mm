@@ -3,11 +3,7 @@
 // mtldevice.mm: IDirect3DDevice9 on Metal: device creation, frames and render passes, the draw-time
 // translation of latched D3D9 state into Metal state, draws, Clear and Present.
 //
-// D3D9 semantics follow ToGL (togl/linuxwin/dxabstract.cpp, glmgr.cpp) wherever ToGL defines what the
-// Mac GL path does today, including the states ToGL ignores (separate alpha blend, blend factor,
-// two-sided stencil, per-RT colour masks): those are ignored here too, so -metal draws what GL draws.
-// GL-only conventions are not reproduced: Metal, like D3D9, has a top-left framebuffer origin and z in
-// [0,1], so there is no y flip, no z remap and no flipped present.
+// D3D9 and Metal share a top-left framebuffer origin and a [0,1] depth range.
 //
 //==================================================================================================
 
@@ -28,7 +24,6 @@ extern "C" void *SDLCALL SDL_Metal_GetLayer( SDL_MetalView view );
 #include "tier1/convar.h"
 #include "tier1/strtools.h"
 #include "tier1/fmtstr.h"
-#include "materialsystem/matqueuetimes_osx.h"
 #include <algorithm>
 
 #include "tier0/memdbgon.h"
@@ -140,38 +135,6 @@ void MtlLog( const char *fmt, ... )
 	V_vsnprintf( buf, sizeof( buf ), fmt, args );
 	va_end( args );
 	Msg( "[tometal] %s", buf );
-}
-
-// Keep routine background pipeline messages out of the game console.
-static ConVar mtl_log_console( "mtl_log_console", "0", FCVAR_NONE,
-	"tometal: 1 = routine background lines (pipelines built in the background, left out of the archive, list saved) also go to the game's console; 0 = stdout only" );
-std::atomic<uint64> g_mtlQuietLines{ 0 };
-
-void MtlLogQuiet( const char *fmt, ... )
-{
-	char buf[2048];
-	va_list args;
-	va_start( args, fmt );
-	V_vsnprintf( buf, sizeof( buf ), fmt, args );
-	va_end( args );
-	if ( mtl_log_console.GetBool() || mtl_debug.GetInt() )
-	{
-		Msg( "[tometal] %s", buf );
-		return;
-	}
-	// One line (Metal's error descriptions end with a newline of their own).
-	int len = V_strlen( buf );
-	while ( len > 0 && ( buf[len - 1] == '\n' || buf[len - 1] == '\r' || buf[len - 1] == ' ' ) )
-		buf[--len] = 0;
-	g_mtlQuietLines.fetch_add( 1, std::memory_order_relaxed );
-	static const bool s_bTerminal = isatty( fileno( stdout ) ) != 0;
-	flockfile( stdout );
-	fputs( "[tometal] ", stdout );
-	fputs( buf, stdout );
-	fputc( '\n', stdout );
-	if ( s_bTerminal )
-		fflush( stdout );		// a redirected stdout is flushed with the engine's console output at the end of each frame
-	funlockfile( stdout );
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -415,7 +378,6 @@ void CMtlDevice::LogSession()
 {
 	char line[512];
 	MtlShaderStatsLine( line, sizeof( line ) );
-	MtlLog( "session: %llu routine background lines went to stdout only (mtl_log_console 0)\n", (unsigned long long)g_mtlQuietLines.load() );
 	MtlLog( "session: %s; shaders %u compiled\n", line,
 		m_shadersCompiled.load() );
 	std::lock_guard<std::mutex> lock( m_pipelineMutex );
@@ -930,12 +892,8 @@ void CMtlDevice::ForgetTexture( CMtlTex *tex )
 }
 
 // ------------------------------------------------------------------------------------------------
-// A draw that samples a texture its own pass renders to (seen every frame: BMS's HDR chain samples
-// _rt_small16fb0 while rendering into it). D3D9 leaves it undefined; GL reads what the texture holds. On a
-// tile-based GPU the sampler reads memory the pass has not stored yet, and with lossless compression that came
-// back as garbage: NaN or foreign values that the bloom and tonemap passes spread into black or coloured
-// blocks of the composed frame, intermittently and only under load. So the pass is ended, the texture copied
-// as it is now (what GL samples), and the pass restarted on the same targets, sampling the copy.
+// On a tile-based GPU a pass may still have pending writes to its attachments.
+// End the pass and sample a snapshot when a draw reads its own target.
 // ------------------------------------------------------------------------------------------------
 
 bool CMtlDevice::IsPassTarget( const CMtlTex *tex ) const
@@ -1535,7 +1493,6 @@ void CMtlDevice::EnsurePass( bool bForClear )
 		m_encTextures[i] = nil;
 		m_encSamplers[i] = nil;
 	}
-	m_encFresh = true;
 	m_encVisOffset = ~0u;
 	m_encPSStateSet = false;
 	for ( int s = 0; s < D3D_MAX_STREAMS; s++ )
@@ -1711,7 +1668,7 @@ void CMtlDevice::FlushDrawState( MTLPrimitiveType prim )
 		}
 	}
 
-	// --- pipeline (tometal/DESIGN.md): the kind of draw picks the output mode, the values are draw-time data ---
+	// --- pipeline: the kind of draw picks the output mode, the values are draw-time data ---
 	const bool pointList = prim == MTLPrimitiveTypePoint;
 	if ( ( d->m_nDirty & kMtlDirtyPipeline ) || pointList != m_pointList )
 	{
@@ -2597,9 +2554,6 @@ void CMtlDevice::Present( const MtlBlitRect &rect )
 	uint64 xlatWaitUs;
 	uint xlatWaits, xlatInline;
 	MtlShaderTakeStats( &xlatWaitUs, &xlatWaits, &xlatInline );
-	// Where the rest of a hitch went: the render thread waiting for the main thread's frame
-	// (the material system's queue, mat_queue_mode 2) or working on it, the CPU waits counted above, and the GPU time
-	// of the frame command buffers that finished since the last present.
 	const uint64 hitchGpuUs = m_handlerState->hitchGpuUs.exchange( 0, std::memory_order_relaxed );
 	const uint64 hitchGpuMaxUs = m_handlerState->hitchGpuMaxUs.exchange( 0, std::memory_order_relaxed );
 	if ( m_lastPresentTime > 0 && mtl_hitch_ms.GetFloat() > 0 )
@@ -2607,26 +2561,11 @@ void CMtlDevice::Present( const MtlBlitRect &rect )
 		const double frameMs = ( now - m_lastPresentTime ) * 1000.0;
 		if ( frameMs > mtl_hitch_ms.GetFloat() )
 		{
-			m_hitches++;
-			m_worstHitchMs = MAX( m_worstHitchMs, frameMs );
-			static MatQueueFrameTimesFn_t s_queueTimes = (MatQueueFrameTimesFn_t)dlsym( RTLD_DEFAULT, "MatQueueFrameTimes_OSX" );
-			const MatQueueFrameTimes_t *q = s_queueTimes ? s_queueTimes() : nullptr;
-			// Queued: this frame's job began after the last present. The render thread then waited for it from the end of
-			// the job before (idle) and has worked on it since (work); single-threaded, the whole interval is the frame.
-			const bool queued = q && q->jobStart > m_lastPresentTime && q->jobPrevEnd > 0 && q->jobPrevEnd <= q->jobStart;
-			const double idleMs = queued ? ( q->jobStart - q->jobPrevEnd ) * 1000.0 : 0.0;
-			// The job before this one went on after its present returned (the rest of the main thread's frame).
-			const double tailMs = queued && m_presentReturnTime > 0 && q->jobPrevEnd > m_presentReturnTime ? ( q->jobPrevEnd - m_presentReturnTime ) * 1000.0 : 0.0;
-			const double workMs = queued ? ( now - q->jobStart ) * 1000.0 : frameMs;
-			// The engine's gate: focused game only, one hitch per host_hitch_interval (see HostHitchLogAllowed_OSX).
-			typedef bool ( *HitchLogAllowedFn_t )( int );
-			static HitchLogAllowedFn_t s_hitchAllowed = (HitchLogAllowedFn_t)dlsym( RTLD_DEFAULT, "HostHitchLogAllowed_OSX" );
-			if ( !s_hitchAllowed || s_hitchAllowed( 1 ) )
-			MtlLog( "hitch %.1f ms: render thread worked %.1f ms after the last present, %s %.1f ms for the main thread's frame, %.1f ms on it (present %.1f); waits: free frame %.1f, "
+			MtlLog( "hitch %.1f ms (present %.1f); waits: free frame %.1f, "
 				"drawable %.1f, %u readbacks %.1f, %u query or serial waits %.1f; GPU %.1f ms finished since the last present "
 				"(longest command buffer %.1f); %u pipeline builds %.1f ms (shader compile waits %.1f ms), %u pipeline waits %.1f ms, "
 				"%u shaders created %.1f ms, draws waited for %u translations %.1f ms (%u translated in the draw)\n",
-				frameMs, tailMs, queued ? "waited" : "(not queued) waited", idleMs, workMs, ( now - tPresentStart ) * 1000.0, m_hitchInflightUs / 1000.0,
+				frameMs, ( now - tPresentStart ) * 1000.0, m_hitchInflightUs / 1000.0,
 				drawableMs, m_hitchReadbacks, m_hitchReadbackUs / 1000.0, m_hitchSerialWaits, m_hitchSerialUs / 1000.0,
 				hitchGpuUs / 1000.0, hitchGpuMaxUs / 1000.0,
 				nBuilds, buildMs, shaderWaitMs, nWaits, waitMs, nCreates, createMs, xlatWaits, xlatWaitUs / 1000.0, xlatInline );
@@ -3120,7 +3059,6 @@ HRESULT IDirect3DDevice9::Present( CONST RECT* pSourceRect, CONST RECT* pDestRec
 		m_mtl->Present( rect );
 	}
 	MtlNextFramePool();
-	m_mtl->m_presentReturnTime = Plat_FloatTime();
 	static const bool bTraceFrames = CommandLine()->FindParm( "-gl_trace_frames" ) != 0;
 	if ( bTraceFrames )
 		printf( "GL_PRESENT %.6f\n", Plat_FloatTime() );

@@ -530,9 +530,8 @@ struct CMtlDevice
 	bool						m_triangles = false;
 	id<MTLTexture>				m_encTextures[kMtlSamplerCount];
 	id<MTLSamplerState>			m_encSamplers[kMtlSamplerCount];
-	bool						m_encFresh = true;
 
-	// Render pipelines (tometal/DESIGN.md). Built ahead, on Metal's compiler threads, for each shader pair of shaderapi's
+	// Render pipelines. Built ahead, on Metal's compiler threads, for each shader pair of shaderapi's
 	// pair list (WarmShaderPair) and the attachment formats its row names: the pair's general pipeline (blend mode on an
 	// Apple GPU, vertex input read at the draw) before play. A draw's own pipeline (its output mode and vertex input
 	// layout) is built in the background from its first draw, which draws with the general pipeline meanwhile; a draw
@@ -667,7 +666,6 @@ struct CMtlDevice
 	// query answers asked for with a flush.
 	uint64						m_hitchInflightUs = 0, m_hitchReadbackUs = 0, m_hitchSerialUs = 0;
 	uint						m_hitchReadbacks = 0, m_hitchSerialWaits = 0;
-	double						m_presentReturnTime = 0;	// IDirect3DDevice9::Present returned (the hitch line: the job's work after it)
 	id<MTLBuffer>				m_zeroBuffer = nil;
 	uint32						m_vsAttr[16] = {}, m_vsStride[8] = {}, m_vsLength[8] = {};	// vertex input last sent in MtlVSState
 	uint32						m_vsLayout = 0;			// its MtlPipelineKey::layout
@@ -738,8 +736,6 @@ struct CMtlDevice
 	uint						m_statDraws = 0, m_statPasses = 0, m_statClears = 0, m_statFrames = 0, m_statNoPipeline = 0, m_statNoDrawable = 0;
 	double						m_statLastPrint = 0;
 	double						m_lastPresentTime = 0, m_lastCacheSave = 0;
-	uint						m_hitches = 0;
-	double						m_worstHitchMs = 0;
 	uint						m_statPipelinesBuilt = 0;
 	double						m_statPipelineMs = 0;
 	double						m_statWorstPipelineMs = 0;
@@ -827,7 +823,6 @@ extern std::atomic<int64> g_mtlShaderTokensHeld;	// D3D9 tokens of shaders not c
 
 // Logging
 void MtlLog( const char *fmt, ... ) __attribute__( ( format( printf, 1, 2 ) ) );
-void MtlLogQuiet( const char *fmt, ... ) __attribute__( ( format( printf, 1, 2 ) ) );	// stdout only unless mtl_log_console / mtl_debug
 extern ConVar mtl_debug;
 
 #endif // TOMETAL_MTLINTERNAL_H

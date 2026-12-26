@@ -2,10 +2,8 @@
 //
 // mtlshaders.mm: D3D9 shaders on Metal, and the pipeline / depth-stencil / sampler state caches.
 //
-// Each D3D9 shader goes through ToGL's own translator (togl/linuxwin/dx9asmtogl2.cpp) with the options
-// ToGL uses on this Mac, so every per-shader D3D9 rule ToGL applies is applied here too; the GLSL it
-// produces is then rewritten into MSL (glsltomsl.cpp) and compiled asynchronously into its own library.
-// Pipelines: shaders x attachment formats x sample count x output mode (tometal/DESIGN.md).
+// The Metal build of the D3D9 translator emits GLSL for glsltomsl.cpp.
+// Shader libraries and render pipelines compile asynchronously.
 //
 //==================================================================================================
 
@@ -26,23 +24,12 @@
 #include <mach-o/loader.h>
 #include <pthread.h>
 #include <sys/sysctl.h>
-#include <errno.h>
-#include <copyfile.h>
-#include <dirent.h>
-#include <signal.h>
-#include <fcntl.h>
-#include <sys/file.h>
-#include <sys/stat.h>
-#include <unistd.h>
-#include <sys/stat.h>
-
 #include "tier0/memdbgon.h"
 
 MTLBlendFactor MtlBlendFactor( uint8 f, bool rgbOnlyTarget );
 MTLBlendOperation MtlBlendOp( uint8 op );
 
-static ConVar mtl_dump_shaders( "mtl_dump_shaders", "0", FCVAR_NONE, "tometal: write each shader's GLSL and MSL to <stage>/mtlshaders/" );
-static ConVar mtl_pipeline_log_ms( "mtl_pipeline_log_ms", "20", FCVAR_NONE, "tometal: log pipeline builds slower than this many milliseconds" );
+static ConVar mtl_dump_shaders( "mtl_dump_shaders", "0", FCVAR_NONE, "tometal: write each shader's GLSL and MSL to mtlshaders/ under DEFAULT_WRITE_PATH" );
 
 
 static uint64 HashString( const std::string &s )
@@ -939,7 +926,7 @@ static id<MTLFunction> FragmentFunction( CMtlShader *ps, uint mode, uint dstMask
 	return ps->m_fragments.emplace( fnKey, fn ).first->second;
 }
 
-// The vertex shader's function for a vertex input layout (tometal/DESIGN.md): its attributes and strides as function
+// The vertex shader's function for a vertex input layout: its attributes and strides as function
 // constants, or (layout 0) none, so it reads them from MtlVSState at the draw. Points add a point_size output.
 static id<MTLFunction> VertexFunction( CMtlDevice *dev, CMtlShader *vs, uint32 layoutId, bool pointList )
 {

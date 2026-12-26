@@ -15,7 +15,7 @@
 //             MtlVSState at buffer(1); vertex samplerN as texture(N) + sampler(N); bool constant 5 enables point size
 //   fragment: float4 pc[] at buffer(0); MtlPSState at buffer(1); samplerN as texture(N) + sampler(N)
 //   varyings: [[user(<GLSL name>)]]; COLOR<n> uses ocT<n> for all shader models
-//   output mode: function constant 0 (uint: 0 opaque, 1 alpha test, 2 blend; tometal/DESIGN.md); 1..4 (bool):
+//   output mode: function constant 0 (uint: 0 opaque, 1 alpha test, 2 blend); 1..4 (bool):
 //             blend mode reads colour target N; 96 + varying bit: input present; 120: 2D depth sampler mask.
 //
 //==================================================================================================

@@ -19,7 +19,7 @@ namespace
 // a function whose signature names an unnamed-namespace type has internal linkage, and the compiler drops it.
 const char *s_preludeHead = R"MSL(#include <metal_stdlib>
 using namespace metal;
-// The pixel shader's output mode (tometal/DESIGN.md): 0 opaque, 1 alpha test, 2 blend. togl_dstN: blend mode, and
+// The pixel shader's output mode: 0 opaque, 1 alpha test, 2 blend. togl_dstN: blend mode, and
 // colour attachment N is there and written, so the shader reads it.
 constant uint togl_mode [[function_constant( 0 )]];
 constant bool togl_dst0 [[function_constant( 1 )]];
@@ -31,7 +31,7 @@ constant bool togl_dst3 [[function_constant( 4 )]];
 #ifndef TOGL_FBFETCH
 #define TOGL_FBFETCH 1
 #endif
-// The vertex input layout of a specialised vertex function (tometal/DESIGN.md): attribute i (togl_vl<i>) and stream
+// The vertex input layout of a specialised vertex function: attribute i (togl_vl<i>) and stream
 // stride (togl_vs<s>) as MtlVSState::attr and stride give them. Not defined: the function reads them from MtlVSState.
 constant uint togl_vl0 [[function_constant( 8 )]];
 constant uint togl_vl1 [[function_constant( 9 )]];
@@ -84,7 +84,7 @@ struct togl_VSState
 	int4	vi[16];
 	int		vb[16];
 	uint	clipMask;
-	float	zfix[3];
+	float	pad[3];
 	uint	attr[16];		// stream | (D3DDECLTYPE + 1) << 3 | offset << 16
 	uint	stride[8];
 	uint	length[8];		// bytes of the stream's buffer from its offset
@@ -742,16 +742,6 @@ bool GLSLToMSL( const std::string &glsl, bool vertex, std::string *msl, std::str
 		o += "\t{\n";
 		o += body;
 		o += "\t}\n";
-		// Precise depth (mtldevice.mm, MtlPreciseDepthParams): clip z and w come from two fp32 dot products of the
-		// world position (coordinates up to ~16k) with cViewProj's z and w rows, and their rounding errors (~1e-3)
-		// are independent, so z/w carries ~20-60 depth-buffer steps of noise per vertex at a few hundred units.
-		// Surfaces closer than that z-fight per triangle (the bm_c2a5c cylinder store's OXYGEN label, 0.05 units
-		// off its door). For the standard perspective z = A * w + B; a z the shader wrote within rounding noise of
-		// that is recomputed from w, so z/w = A + B / w is exact to well under a step. Any other z (another
-		// projection, screen-space quads, oblique or orthographic views: A = 0 there) is left as it was.
-		o += "\tif ( togl_state.zfix[0] != 0.0 )\n\t{\n"
-			"\t\tconst float togl_z = fma( togl_state.zfix[0], gl_Position.w, togl_state.zfix[1] );\n"
-			"\t\tif ( abs( togl_z - gl_Position.z ) <= togl_state.zfix[2] )\n\t\t\tgl_Position.z = togl_z;\n\t}\n";
 		o += "\ttogl_VSOut togl_out;\n\ttogl_out.gl_Position = gl_Position;\n";
 		o += "\tif ( togl_points ) togl_out.pointSize = gl_PointSize;\n";
 		for ( const Varying &v : varyings )
