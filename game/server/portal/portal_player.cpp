@@ -556,7 +556,7 @@ void CPortal_Player::UpdateExpression( void )
 		return;
 	}
 
-	char szScene[256] = { 0 };
+	char szScene[MAX_PATH];
 	response->GetResponse( szScene, sizeof(szScene) );
 
 	// Ignore updates that choose the same scene
@@ -2290,16 +2290,6 @@ void CPortal_Player::PickTeam( void )
 }
 
 #endif
-
-CON_COMMAND( startadmiregloves, "Starts the admire gloves animation." )
-{
-	CPortal_Player *pPlayer = (CPortal_Player *)UTIL_GetCommandClient();
-	if( pPlayer == NULL )
-		pPlayer = GetPortalPlayer( 1 ); //last ditch effort
-
-	if( pPlayer )
-		pPlayer->StartAdmireGlovesAnimation();
-}
 
 CON_COMMAND( displayportalplayerstats, "Displays current level stats for portals placed, steps taken, and seconds taken." )
 {

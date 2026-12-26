@@ -49,7 +49,7 @@ void RegisterUserMessages()
 
 
 	//new stuff for portal
-	usermessages->Register( "EntityPortalled", sizeof( long ) + sizeof( long ) + sizeof( Vector ) + sizeof( QAngle ) ); //something got teleported through a portal
+	usermessages->Register( "EntityPortalled", 2 * sizeof( bitbuf_long_t ) + 6 * sizeof( float ) ); //something got teleported through a portal
 	usermessages->Register( "KillCam", -1 );
 
 	// Voting

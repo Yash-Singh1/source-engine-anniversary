@@ -27,6 +27,7 @@
 
 	#include "achievementmgr.h"
 	extern CAchievementMgr g_AchievementMgrPortal;
+	extern ConVar portal_disable_radios;
 #endif
 
 // memdbgon must be the last include file in a .cpp file!!!
@@ -78,6 +79,9 @@ IMPLEMENT_NETWORKCLASS_ALIASED( PortalGameRulesProxy, DT_PortalGameRulesProxy )
 
 extern ConVar	sv_robust_explosions;
 extern ConVar	sk_allow_autoaim;
+
+ConVar	sk_autoaim_scale1( "sk_autoaim_scale1", "1.0", FCVAR_REPLICATED );
+ConVar	sk_autoaim_scale2( "sk_autoaim_scale2", "1.0", FCVAR_REPLICATED );
 
 #if !defined ( CLIENT_DLL )
 extern ConVar	sv_alternateticks;
@@ -1166,6 +1170,23 @@ bool CPortalGameRules::ShouldAutoAim( CBasePlayer *pPlayer, edict_t *target )
 	return sk_allow_autoaim.GetBool() != 0;
 }
 
+//---------------------------------------------------------
+//---------------------------------------------------------
+float CPortalGameRules::GetAutoAimScale( CBasePlayer *pPlayer )
+{
+	switch( GetSkillLevel() )
+	{
+	case SKILL_EASY:
+		return sk_autoaim_scale1.GetFloat();
+
+	case SKILL_MEDIUM:
+		return sk_autoaim_scale2.GetFloat();
+
+	default:
+		return 0.0f;
+	}
+}
+
 
 //-----------------------------------------------------------------------------
 // This takes the long way around to see if a prop should emit a DLIGHT when it
@@ -1181,6 +1202,9 @@ bool CPortalGameRules::ShouldBurningPropsEmitLight()
 //---------------------------------------------------------
 bool CPortalGameRules::ShouldRemoveRadio( void )
 {
+	if ( portal_disable_radios.GetBool() )
+		return false;
+
 	IAchievement *pHeartbreaker = g_AchievementMgrPortal.GetAchievementByName( "PORTAL_BEAT_GAME" );
 	if ( pHeartbreaker && pHeartbreaker->IsAchieved() )
 		return true;

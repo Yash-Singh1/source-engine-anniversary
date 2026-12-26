@@ -12,8 +12,8 @@
 
 #include "steam_api_common.h"
 
-#if defined( HL2_LOSTCOAST )
-// The October 2024 Lost Coast build uses Steamworks 1.60's ISteamTimeline.
+// Match steamshare.cpp's pre-November client API without changing other Steamworks users.
+#if defined( HL2_LOSTCOAST ) || ( defined( CLIENT_DLL ) && !defined( HL2_EPISODIC ) )
 enum ETimelineGameMode
 {
 	k_ETimelineGameMode_Invalid = 0,
@@ -293,6 +293,6 @@ struct SteamTimelineEventRecordingExists_t
 
 #pragma pack( pop )
 
-#endif // HL2_LOSTCOAST
+#endif // Steam Timeline version
 
 #endif // ISTEAMTIMELINE_H

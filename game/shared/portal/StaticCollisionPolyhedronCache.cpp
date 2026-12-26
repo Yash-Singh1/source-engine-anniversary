@@ -16,6 +16,18 @@
 class CPolyhedron_LumpedMemory : public CPolyhedron //we'll be allocating one big chunk of memory for all our polyhedrons. No individual will own any memory.
 {
 public:
+	static size_t AllocationSize( const CPolyhedron &polyhedron )
+	{
+		size_t size = sizeof( CPolyhedron_LumpedMemory ) +
+			sizeof( Vector ) * polyhedron.iVertexCount +
+			sizeof( Polyhedron_IndexedLine_t ) * polyhedron.iLineCount +
+			sizeof( Polyhedron_IndexedLineReference_t ) * polyhedron.iIndexCount +
+			sizeof( Polyhedron_IndexedPolygon_t ) * polyhedron.iPolygonCount;
+
+		// Each packed polyhedron starts with a vtable pointer.
+		return AlignValue( size, alignof( CPolyhedron_LumpedMemory ) );
+	}
+
 	virtual void Release( void ) { };
 	static CPolyhedron_LumpedMemory *AllocateAt( void *pMemory, int iVertices, int iLines, int iIndices, int iPolygons )
 	{
@@ -186,11 +198,7 @@ void CStaticCollisionPolyhedronCache::Update( void )
 
 			if( pTempPolyhedron )
 			{
-				size_t memRequired = (sizeof( CPolyhedron_LumpedMemory )) +
-					(sizeof( Vector ) * pTempPolyhedron->iVertexCount) +
-					(sizeof( Polyhedron_IndexedLine_t ) * pTempPolyhedron->iLineCount) +
-					(sizeof( Polyhedron_IndexedLineReference_t ) * pTempPolyhedron->iIndexCount) +
-					(sizeof( Polyhedron_IndexedPolygon_t ) * pTempPolyhedron->iPolygonCount);
+				size_t memRequired = CPolyhedron_LumpedMemory::AllocationSize( *pTempPolyhedron );
 
 				Assert( memRequired < workSpaceSize );
 
@@ -255,11 +263,7 @@ void CStaticCollisionPolyhedronCache::Update( void )
 				if( pSource == NULL )
 					continue;
 				
-				size_t memRequired = (sizeof( CPolyhedron_LumpedMemory )) +
-										(sizeof( Vector ) * pSource->iVertexCount) +
-										(sizeof( Polyhedron_IndexedLine_t ) * pSource->iLineCount) +
-										(sizeof( Polyhedron_IndexedLineReference_t ) * pSource->iIndexCount) +
-										(sizeof( Polyhedron_IndexedPolygon_t ) * pSource->iPolygonCount);
+				size_t memRequired = CPolyhedron_LumpedMemory::AllocationSize( *pSource );
 
 				CPolyhedron_LumpedMemory *pDest = (CPolyhedron_LumpedMemory *)pFinalDest;
 				m_BrushPolyhedrons[i] = pDest;
@@ -322,11 +326,7 @@ void CStaticCollisionPolyhedronCache::Update( void )
 									pTempPolyhedron->pPolygons[iPolyCounter].polyNormal = matToWorldPosition.ApplyRotation( pTempPolyhedron->pPolygons[iPolyCounter].polyNormal );
 
 								
-								size_t memRequired = (sizeof( CPolyhedron_LumpedMemory )) +
-									(sizeof( Vector ) * pTempPolyhedron->iVertexCount) +
-									(sizeof( Polyhedron_IndexedLine_t ) * pTempPolyhedron->iLineCount) +
-									(sizeof( Polyhedron_IndexedLineReference_t ) * pTempPolyhedron->iIndexCount) +
-									(sizeof( Polyhedron_IndexedPolygon_t ) * pTempPolyhedron->iPolygonCount);
+								size_t memRequired = CPolyhedron_LumpedMemory::AllocationSize( *pTempPolyhedron );
 
 								Assert( memRequired < workSpaceSize );
 
@@ -415,11 +415,7 @@ void CStaticCollisionPolyhedronCache::Update( void )
 				{
 					CPolyhedron_LumpedMemory *pSource = (CPolyhedron_LumpedMemory *)m_StaticPropPolyhedrons[i];
 
-					size_t memRequired = (sizeof( CPolyhedron_LumpedMemory )) +
-											(sizeof( Vector ) * pSource->iVertexCount) +
-											(sizeof( Polyhedron_IndexedLine_t ) * pSource->iLineCount) +
-											(sizeof( Polyhedron_IndexedLineReference_t ) * pSource->iIndexCount) +
-											(sizeof( Polyhedron_IndexedPolygon_t ) * pSource->iPolygonCount);
+					size_t memRequired = CPolyhedron_LumpedMemory::AllocationSize( *pSource );
 
 					CPolyhedron_LumpedMemory *pDest = (CPolyhedron_LumpedMemory *)pFinalDest;
 					m_StaticPropPolyhedrons[i] = pDest;

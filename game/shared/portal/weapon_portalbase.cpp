@@ -205,8 +205,6 @@ void CWeaponPortalBase::DrawCrosshair()
 	if ( !player )
 		return;
 
-	Color clr = gHUD.m_clrNormal;
-
 	CHudCrosshair *crosshair = GET_HUDELEMENT( CHudCrosshair );
 	if ( !crosshair )
 		return;
@@ -223,37 +221,14 @@ void CWeaponPortalBase::DrawCrosshair()
 	// Find out if this weapon's auto-aimed onto a target
 	bool bOnTarget = ( m_iState == WEAPON_IS_ONTARGET );
 
-	if ( player->GetFOV() >= 90 )
-	{ 
-		// normal crosshairs
-		if ( bOnTarget && GetWpnData().iconAutoaim )
-		{
-			clr[3] = 255;
+	Color white( 255, 255, 255, 255 );
 
-			crosshair->SetCrosshair( GetWpnData().iconAutoaim, clr );
-		}
-		else if ( GetWpnData().iconCrosshair )
-		{
-			clr[3] = 255;
-			crosshair->SetCrosshair( GetWpnData().iconCrosshair, clr );
-		}
-		else
-		{
-			crosshair->ResetCrosshair();
-		}
-	}
+	if (bOnTarget && GetWpnData().iconZoomedAutoaim)
+		crosshair->SetCrosshair(GetWpnData().iconZoomedAutoaim, white);
+	else if ( GetWpnData().iconZoomedCrosshair )
+		crosshair->SetCrosshair( GetWpnData().iconZoomedCrosshair, white );
 	else
-	{ 
-		Color white( 255, 255, 255, 255 );
-
-		// zoomed crosshairs
-		if (bOnTarget && GetWpnData().iconZoomedAutoaim)
-			crosshair->SetCrosshair(GetWpnData().iconZoomedAutoaim, white);
-		else if ( GetWpnData().iconZoomedCrosshair )
-			crosshair->SetCrosshair( GetWpnData().iconZoomedCrosshair, white );
-		else
-			crosshair->ResetCrosshair();
-	}
+		crosshair->ResetCrosshair();
 }
 
 void CWeaponPortalBase::DoAnimationEvents( CStudioHdr *pStudioHdr )

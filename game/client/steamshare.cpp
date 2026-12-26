@@ -53,7 +53,8 @@ const char *GetWeaponTimelineIcon( C_BaseCombatWeapon *pWeapon )
 	const char *pszIcon = pWeapon->GetName();
 	if ( !V_stricmp( "weapon_physcannon", pszIcon ) )
 	{
-		pszIcon = dynamic_cast< C_BaseHLCombatWeapon * >( pWeapon )->IsUpgraded() ? "weapon_supergravgun" : "weapon_gravgun";
+		if ( C_BaseHLCombatWeapon *pHLWeapon = dynamic_cast< C_BaseHLCombatWeapon * >( pWeapon ) )
+			pszIcon = pHLWeapon->IsUpgraded() ? "weapon_supergravgun" : "weapon_gravgun";
 	}
 	return pszIcon;
 }

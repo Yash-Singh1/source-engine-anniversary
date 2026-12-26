@@ -287,8 +287,8 @@ void CHudPortalCredits::ReadNames( KeyValues *pKeyValue )
 	while ( pKVNames )
 	{
 		portalcreditname_t Credits;
-		V_strcpy_safe( Credits.szCreditName, pKVNames->GetName() );
-		V_strcpy_safe( Credits.szFontName, pKeyValue->GetString( Credits.szCreditName, "Default" ) );
+		Q_strcpy( Credits.szCreditName, pKVNames->GetName() );
+		Q_strcpy( Credits.szFontName, pKeyValue->GetString( Credits.szCreditName, "Default" ) );
 
 		Credits.flTimeInit = 0.00;
 
@@ -334,8 +334,8 @@ void CHudPortalCredits::ReadLyrics( KeyValues *pKeyValue )
 		portalcreditname_t Credits;
 		vgui::HScheme scheme = vgui::scheme()->GetScheme( "ClientScheme" );
 		vgui::HFont m_hTFont = vgui::scheme()->GetIScheme(scheme)->GetFont( "CreditsOutroText", true );
-		V_strcpy_safe( Credits.szCreditName, pKVNames->GetName());
-		V_strcpy_safe( Credits.szFontName, pKeyValue->GetString( Credits.szCreditName, "Default" ) );
+		Q_strcpy( Credits.szCreditName, pKVNames->GetName());
+		Q_strcpy( Credits.szFontName, pKeyValue->GetString( Credits.szCreditName, "Default" ) );
 
 		Credits.flTimeInit = 0.00;
 
@@ -450,8 +450,8 @@ void CHudPortalCredits::ReadAscii( KeyValues *pKeyValue )
 		//Q_strcpy( Credits.szCreditName, pKVNames->GetName());
 		//Q_strcpy( Credits.szFontName, pKeyValue->GetString( Credits.szCreditName, "Default" ) );
 
-		V_strcpy_safe( Credits.szFontName, pKVNames->GetName() );
-		V_strcpy_safe( Credits.szCreditName, pKeyValue->GetString( Credits.szFontName, "Default" ) );
+		Q_strcpy( Credits.szFontName, pKVNames->GetName() );
+		Q_strcpy( Credits.szCreditName, pKeyValue->GetString( Credits.szFontName, "Default" ) );
 
 		Credits.flTimeInit = 0.00;
 
@@ -499,7 +499,7 @@ void CHudPortalCredits::ReadParams( KeyValues *pKeyValue )
 	m_iScreenWidthAdjustment = pKeyValue->GetInt( "screenwidthadjustment", 0 );
 	m_iScreenHeightAdjustment = pKeyValue->GetInt( "screenheightadjustment", 0 );
 
-	V_strcpy_safe( m_szAsciiArtFont, pKeyValue->GetString( "asciiartfont", "Default" ) );
+	Q_strcpy( m_szAsciiArtFont, pKeyValue->GetString( "asciiartfont", "Default" ) );
 
 	m_iAAScreenXOffset = pKeyValue->GetInt( "aascreenxoffset", 0 );
 	m_iAAScreenYOffset = pKeyValue->GetInt( "aascreenyoffset", 0 );
@@ -1172,7 +1172,7 @@ void CHudPortalCredits::DrawLogo( void )
 	{
 		Q_snprintf( szLogoFont, sizeof( szLogoFont ), "WeaponIcons_Small" );
 	}
-	else if ( hl2_episodic.GetBool() )
+	else if ( IsHL2Episodic() )
 	{
 		Q_snprintf( szLogoFont, sizeof( szLogoFont ), "ClientTitleFont" );
 	}
@@ -1201,7 +1201,7 @@ void CHudPortalCredits::DrawLogo( void )
 	surface()->DrawUnicodeString( unicode );
 
 	//Adrian: This should really be exposed.
-	if ( hl2_episodic.GetBool() )
+	if ( IsHL2Episodic() )
 	{
 		g_pVGuiLocalize->ConvertANSIToUnicode( "== episode one==", unicode, sizeof( unicode ) );
 

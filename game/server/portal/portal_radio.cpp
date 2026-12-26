@@ -466,6 +466,8 @@ public:
 
 static CSpawnDinosaurHack g_SpawnRadioHack;
 
+ConVar portal_disable_radios( "portal_disable_radios", "0", FCVAR_ARCHIVE, "Disable spawning the SSTV radios." );
+
 void CSpawnDinosaurHack::LevelInitPreEntity()
 {
 	UTIL_PrecacheOther( "updateitem2", RADIO_MODEL_NAME );
@@ -476,6 +478,9 @@ void CSpawnDinosaurHack::LevelInitPreEntity()
 // Spawn all the Dinosaurs and sstv images
 void CSpawnDinosaurHack::LevelInitPostEntity() 
 {
+	if ( portal_disable_radios.GetBool() )
+		return;
+
 	if ( gpGlobals->eLoadType == MapLoad_LoadGame )
 	{
 #if defined ( RADIO_DEBUG_SERVER )

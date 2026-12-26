@@ -17,6 +17,7 @@
 #include "c_portal_player.h"
 #include "c_weapon_portalgun.h"
 #include "IGameUIFuncs.h"
+#include "inputsystem/iinputsystem.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -25,7 +26,6 @@
 
 
 static ConVar	hud_quickinfo( "hud_quickinfo", "1", FCVAR_ARCHIVE );
-static ConVar	hud_quickinfo_swap( "hud_quickinfo_swap", "0", FCVAR_ARCHIVE );
 
 extern ConVar crosshair;
 
@@ -198,6 +198,9 @@ void CHUDQuickInfo::Paint()
 	if ( pWeapon == NULL )
 		return;
 
+	// The left trigger fires the second portal on a controller
+	bool bSwapPortals = g_pInputSystem->IsSteamControllerActive();
+
 	int		xCenter	= ( ScreenWidth() - m_icon_c->Width() ) / 2;
 	int		yCenter = ( ScreenHeight() - m_icon_c->Height() ) / 2;
 
@@ -209,8 +212,10 @@ void CHUDQuickInfo::Paint()
 	m_icon_c->DrawSelf( xCenter, yCenter, clrNormal );
 
 	// adjust center for the bigger crosshairs
+	int nIconHeight = IsSteamDeck() ? 1440 : 1600;
+	float flScale = ScreenHeight() / nIconHeight + 1;
 	xCenter	= ScreenWidth() / 2;
-	yCenter = ( ScreenHeight() - m_icon_lb->Height() ) / 2;
+	yCenter = ( ScreenHeight() - m_icon_lb->Height() * flScale ) / 2;
 
 	C_WeaponPortalgun *pPortalgun = dynamic_cast<C_WeaponPortalgun*>( pWeapon );
 
@@ -327,37 +332,37 @@ void CHUDQuickInfo::Paint()
 		bPortalPlacability[0] = bPortalPlacability[1] = false;
 	}
 	
-	if ( !hud_quickinfo_swap.GetBool() )
+	if ( !bSwapPortals )
 	{
 		if ( bPortalPlacability[0] )
-			m_icon_lb->DrawSelf(xCenter - (m_icon_lb->Width() * 0.64f ), yCenter - ( m_icon_rb->Height() * 0.17f ), portal1Color);
+			m_icon_lb->DrawSelf( xCenter - (m_icon_lb->Width() * flScale * 0.64f ), yCenter - ( m_icon_rb->Height() * flScale * 0.17f ), m_icon_lb->Width() * flScale, m_icon_lb->Height() * flScale, portal1Color);
 		else
-			m_icon_lbn->DrawSelf(xCenter - (m_icon_lbn->Width() * 0.64f ), yCenter - ( m_icon_rb->Height() * 0.17f ), portal1Color);
+			m_icon_lbn->DrawSelf( xCenter - (m_icon_lbn->Width() * flScale * 0.64f ), yCenter - ( m_icon_rb->Height() * flScale * 0.17f ), m_icon_lbn->Width() * flScale, m_icon_lbn->Height() * flScale, portal1Color);
 
 		if ( bPortalPlacability[1] )
-			m_icon_rb->DrawSelf(xCenter + ( m_icon_rb->Width() * -0.35f ), yCenter + ( m_icon_rb->Height() * 0.17f ), portal2Color);
+			m_icon_rb->DrawSelf( xCenter + ( m_icon_rb->Width() * flScale * -0.35f ), yCenter + ( m_icon_rb->Height() * flScale * 0.17f ), m_icon_rb->Width() * flScale, m_icon_rb->Height() * flScale, portal2Color);
 		else
-			m_icon_rbn->DrawSelf(xCenter + ( m_icon_rbn->Width() * -0.35f ), yCenter + ( m_icon_rb->Height() * 0.17f ), portal2Color);
+			m_icon_rbn->DrawSelf( xCenter + ( m_icon_rbn->Width() * flScale * -0.35f ), yCenter + ( m_icon_rb->Height() * flScale * 0.17f ), m_icon_rb->Width() * flScale, m_icon_rb->Height() * flScale, portal2Color);
 
 		//last placed portal indicator
-		m_icon_lbe->DrawSelf( xCenter - (m_icon_lbe->Width() * 1.85f), yCenter, lastPlaced1Color );
-		m_icon_rbe->DrawSelf( xCenter + (m_icon_rbe->Width() * 0.75f), yCenter, lastPlaced2Color );
+		m_icon_lbe->DrawSelf( xCenter - (m_icon_lbe->Width() * flScale * 1.85f), yCenter, m_icon_lbe->Width() * flScale, m_icon_lbe->Height() * flScale, lastPlaced1Color );
+		m_icon_rbe->DrawSelf( xCenter + (m_icon_rbe->Width() * flScale * 0.75f), yCenter, m_icon_rbe->Width() * flScale, m_icon_rbe->Height() * flScale, lastPlaced2Color );
 	}
 	else
 	{
 		if ( bPortalPlacability[1] )
-			m_icon_lb->DrawSelf(xCenter - (m_icon_lb->Width() * 0.64f ), yCenter - ( m_icon_rb->Height() * 0.17f ), portal2Color);
+			m_icon_lb->DrawSelf( xCenter - (m_icon_lb->Width() * flScale * 0.64f ), yCenter - ( m_icon_rb->Height() * flScale * 0.17f ), m_icon_lb->Width() * flScale, m_icon_lb->Height() * flScale, portal2Color);
 		else
-			m_icon_lbn->DrawSelf(xCenter - (m_icon_lbn->Width() * 0.64f ), yCenter - ( m_icon_rb->Height() * 0.17f ), portal2Color);
+			m_icon_lbn->DrawSelf( xCenter - (m_icon_lbn->Width() * flScale * 0.64f ), yCenter - ( m_icon_rb->Height() * flScale * 0.17f ), m_icon_lbn->Width() * flScale, m_icon_lbn->Height() * flScale, portal2Color);
 
 		if ( bPortalPlacability[0] )
-			m_icon_rb->DrawSelf(xCenter + ( m_icon_rb->Width() * -0.35f ), yCenter + ( m_icon_rb->Height() * 0.17f ), portal1Color);
+			m_icon_rb->DrawSelf( xCenter + ( m_icon_rb->Width() * flScale * -0.35f ), yCenter + ( m_icon_rb->Height() * flScale * 0.17f ), m_icon_rb->Width() * flScale, m_icon_rb->Height() * flScale, portal1Color);
 		else
-			m_icon_rbn->DrawSelf(xCenter + ( m_icon_rbn->Width() * -0.35f ), yCenter + ( m_icon_rb->Height() * 0.17f ), portal1Color);
+			m_icon_rbn->DrawSelf( xCenter + ( m_icon_rbn->Width() * flScale * -0.35f ), yCenter + ( m_icon_rb->Height() * flScale * 0.17f ), m_icon_rbn->Width() * flScale, m_icon_rbn->Height() * flScale, portal1Color);
 
 		//last placed portal indicator
-		m_icon_lbe->DrawSelf( xCenter - (m_icon_lbe->Width() * 1.85f), yCenter, lastPlaced2Color );
-		m_icon_rbe->DrawSelf( xCenter + (m_icon_rbe->Width() * 0.75f), yCenter, lastPlaced1Color );
+		m_icon_lbe->DrawSelf( xCenter - (m_icon_lbe->Width() * flScale * 1.85f), yCenter, m_icon_lbe->Width() * flScale, m_icon_lbe->Height() * flScale, lastPlaced2Color );
+		m_icon_rbe->DrawSelf( xCenter + (m_icon_rbe->Width() * flScale * 0.75f), yCenter, m_icon_rbe->Width() * flScale, m_icon_rbe->Height() * flScale, lastPlaced1Color );
 	}
 }
 

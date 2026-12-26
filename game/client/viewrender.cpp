@@ -2802,6 +2802,31 @@ void CViewRender::ViewDrawScene_PortalStencil( const CViewSetup &viewIn, ViewCus
 
 	int iCurrentViewID = g_CurrentViewID;
 
+	int iRecursionLevel = g_pPortalRender->GetViewRecursionLevel();
+
+	// Each portal depth renders its water into its own textures
+	CTextureReference pPrimaryWaterReflectionTexture;
+	pPrimaryWaterReflectionTexture.Init( GetWaterReflectionTexture() );
+
+	CTextureReference pReplacementWaterReflectionTexture;
+	pReplacementWaterReflectionTexture.Init( portalrendertargets->GetWaterReflectionTextureForStencilDepth( iRecursionLevel ) );
+
+	CTextureReference pPrimaryWaterRefractionTexture;
+	pPrimaryWaterRefractionTexture.Init( GetWaterRefractionTexture() );
+
+	CTextureReference pReplacementWaterRefractionTexture;
+	pReplacementWaterRefractionTexture.Init( portalrendertargets->GetWaterRefractionTextureForStencilDepth( iRecursionLevel ) );
+
+	if ( pReplacementWaterReflectionTexture )
+	{
+		pPrimaryWaterReflectionTexture->SwapContents( pReplacementWaterReflectionTexture );
+	}
+
+	if ( pReplacementWaterRefractionTexture )
+	{
+		pPrimaryWaterRefractionTexture->SwapContents( pReplacementWaterRefractionTexture );
+	}
+
 	bool bDrew3dSkybox = false;
 	SkyboxVisibility_t nSkyboxVisible = SKYBOX_NOT_VISIBLE;
 	int iClearFlags = 0;
@@ -2892,6 +2917,17 @@ void CViewRender::ViewDrawScene_PortalStencil( const CViewSetup &viewIn, ViewCus
 	// Return to the previous view
 	SetupCurrentView( vecOldOrigin, vecOldAngles, (view_id_t)iCurrentViewID );
 	g_CurrentViewID = iCurrentViewID; //just in case the cast to view_id_t screwed up the id #
+
+	// Give the primary water textures their contents back
+	if ( pReplacementWaterReflectionTexture )
+	{
+		pPrimaryWaterReflectionTexture->SwapContents( pReplacementWaterReflectionTexture );
+	}
+
+	if ( pReplacementWaterRefractionTexture )
+	{
+		pPrimaryWaterRefractionTexture->SwapContents( pReplacementWaterRefractionTexture );
+	}
 }
 
 void CViewRender::Draw3dSkyboxworld_Portal( const CViewSetup &view, int &nClearFlags, bool &bDrew3dSkybox, SkyboxVisibility_t &nSkyboxVisible, ITexture *pRenderTarget ) 

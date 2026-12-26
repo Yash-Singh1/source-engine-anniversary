@@ -88,6 +88,8 @@ private:
 
 	virtual bool			ShouldBurningPropsEmitLight();
 
+	virtual float			GetAutoAimScale( CBasePlayer *pPlayer );
+
 	bool ShouldRemoveRadio( void );
 	
 public:

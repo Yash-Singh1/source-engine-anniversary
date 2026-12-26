@@ -678,9 +678,9 @@ bool CAchievementMgr::HasAchieved( const char *pchName )
 // Purpose: In hl2_complete, an achievement can only be earned while playing
 //			the game (expansion) its game dir filter names
 //-----------------------------------------------------------------------------
-#ifdef HL2_ANNIVERSARY_NOV2024
 bool CAchievementMgr::CanEarnForCurrentExpansion( int iAchievementID )
 {
+#ifdef HL2_ANNIVERSARY_NOV2024
 	if ( !m_bIsHL2Complete )
 		return true;
 
@@ -690,10 +690,14 @@ bool CAchievementMgr::CanEarnForCurrentExpansion( int iAchievementID )
 
 	const char *pszExpansion = hl2_expansion.GetString();
 	return CanEarnForExpansion( iAchievementID, pszExpansion );
+#else
+	return true;
+#endif
 }
 
 bool CAchievementMgr::CanEarnForExpansion( int iAchievementID, const char *pszModName )
 {
+#ifdef HL2_ANNIVERSARY_NOV2024
 	if ( m_bIsHL2Complete )
 	{
 		CBaseAchievement *pAchievement = GetAchievementByID( iAchievementID );
@@ -704,10 +708,10 @@ bool CAchievementMgr::CanEarnForExpansion( int iAchievementID, const char *pszMo
 		if ( pGameDirFilter && Q_strcmp( pszModName, pGameDirFilter ) != 0 )
 			return false;
 	}
+#endif
 
 	return true;
 }
-#endif
 
 #if defined( GAME_DLL ) || defined( HL2_LOSTCOAST )
 //-----------------------------------------------------------------------------

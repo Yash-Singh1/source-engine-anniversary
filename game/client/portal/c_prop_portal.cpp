@@ -52,7 +52,7 @@ END_RECV_TABLE()
 
 void __MsgFunc_EntityPortalled(bf_read &msg)
 {
-	long iEncodedEHandle;
+	bitbuf_long_t iEncodedEHandle;
 	int iEntity, iSerialNum;
 
 

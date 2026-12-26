@@ -208,7 +208,26 @@ static int InitializeSteamInputActions()
 //-----------------------------------------------------------------------------
 void CInput::ApplySteamControllerCameraMove( float flFrametime, QAngle &viewangles, CUserCmd *cmd, Vector2D vecPosition )
 {
-#ifdef HL2_ANNIVERSARY_NOV2024
+#ifdef PORTAL
+	extern bool g_bUpsideDown;
+	if ( g_bUpsideDown )
+	{
+		viewangles[YAW] += gHUD.GetFOVSensitivityAdjust() * sc_yaw_sensitivity.GetFloat() * vecPosition.x;
+	}
+	else
+	{
+		viewangles[YAW] -= CAM_CapYaw( gHUD.GetFOVSensitivityAdjust() * sc_yaw_sensitivity.GetFloat() * vecPosition.x * GetSCAutoAimDampening( vecPosition.x ) * sc_sensitivity_scale.GetFloat() );
+	}
+
+	if ( g_bUpsideDown )
+	{
+		viewangles[PITCH] += vecPosition.y * gHUD.GetFOVSensitivityAdjust() * sc_pitch_sensitivity.GetFloat();
+	}
+	else
+	{
+		viewangles[PITCH] -= vecPosition.y * gHUD.GetFOVSensitivityAdjust() * sc_pitch_sensitivity.GetFloat() * GetSCAutoAimDampening( vecPosition.y ) * sc_sensitivity_scale.GetFloat();
+	}
+#elif defined( HL2_ANNIVERSARY_NOV2024 )
 	viewangles[YAW] -= CAM_CapYaw( gHUD.GetFOVSensitivityAdjust() * sc_yaw_sensitivity.GetFloat() * vecPosition.x * GetSCAutoAimDampening( vecPosition.x ) * sc_sensitivity_scale.GetFloat() );
 	viewangles[PITCH] -= gHUD.GetFOVSensitivityAdjust() * vecPosition.y * sc_pitch_sensitivity.GetFloat() * GetSCAutoAimDampening( vecPosition.y ) * sc_sensitivity_scale.GetFloat();
 #else
@@ -245,11 +264,13 @@ void CInput::SteamControllerMove( float flFrametime, CUserCmd *cmd )
 		{
 			bInVehicle = true;
 		}
+#ifdef HL2_CLIENT_DLL
 		pHLPlayer = dynamic_cast< C_BaseHLPlayer * >( pPlayer );
 		if ( pHLPlayer )
 		{
 			bSprinting = pHLPlayer->IsSprinting();
 		}
+#endif
 	}
 
 	g_ActionSet = bInVehicle ? GAME_ACTION_SET_VEHICLECONTROLS : GAME_ACTION_SET_GAMECONTROLS;
@@ -447,6 +468,13 @@ void CInput::SteamControllerMove( float flFrametime, CUserCmd *cmd )
 		viewangles[PITCH] = clamp( viewangles[PITCH], -cl_pitchdown.GetFloat(), cl_pitchup.GetFloat() );
 
 		g_ControllerCurrentActionSet[i] = actionSet;
+	}
+
+	// Smart sprint is specific to HL2 players. Other games still use the view input above.
+	if ( !pHLPlayer )
+	{
+		engine->SetViewAngles( viewangles );
+		return;
 	}
 
 	float flMoveLength = vecMoveTotal.Length();
