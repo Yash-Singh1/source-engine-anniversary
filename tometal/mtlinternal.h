@@ -472,6 +472,7 @@ struct MtlHandlerState
 	void CountShown( double presentedTime );
 	std::atomic<uint64>			completedSerial{ 0 };		// newest finished frame command buffer
 	std::atomic<uint64>			uploadCompletedSerial{ 0 };	// frame serial of the newest finished upload command buffer
+	std::atomic<uint64>			gpuEndUs{ 0 };				// latest timestamp already counted by mtl_stats
 	std::atomic<uint64>			gpuUs{ 0 };					// mtl_stats: GPU time of the frame command buffers
 	std::atomic<uint64>			hitchGpuUs{ 0 };			// the hitch line: GPU time of the frame command buffers finished since the last present
 	std::atomic<uint64>			hitchGpuMaxUs{ 0 };			// and the longest of them
@@ -662,7 +663,8 @@ struct CMtlDevice
 	id<MTLTexture>				m_lastPassView[4] = {};
 	uint32						m_passShader = 0;
 	uint8						m_passLearnedMask = 0;
-	bool						m_passSrgb = false;			// the open pass's sRGB write state (its attachment views)
+	bool						m_passSrgb = false;			// the last draw's sRGB write state
+	bool						m_passViewSrgb = false;		// the attachment views at encoder creation
 	uint						m_statResolvesLearned = 0, m_statResolvesSkipped = 0, m_statResolvesLate = 0;
 	void ResolveForRead( CMtlTex *tex );
 	void LearnPreWait( CMtlTex *tex );

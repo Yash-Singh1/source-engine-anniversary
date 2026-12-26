@@ -452,11 +452,22 @@ void CMtlDevice::BeginCommandBuffer()
 	std::shared_ptr<MtlHandlerState> hs = m_handlerState;		// never the device: the handler may outlive it
 	[m_cmd addCompletedHandler:^( id<MTLCommandBuffer> cb )
 	{
-		if ( cb.GPUEndTime > cb.GPUStartTime )
+		const uint64 start = (uint64)( cb.GPUStartTime * 1e6 );
+		const uint64 end = (uint64)( cb.GPUEndTime * 1e6 );
+		if ( end > start )
 		{
-			const uint64 us = (uint64)( ( cb.GPUEndTime - cb.GPUStartTime ) * 1e6 );
-			hs->gpuUs.fetch_add( us, std::memory_order_relaxed );
-			hs->hitchGpuUs.fetch_add( us, std::memory_order_relaxed );
+			// Vertex work can overlap the preceding command buffer's fragments.
+			// Count that interval once, but keep the full latency for the maximum.
+			uint64 through = hs->gpuEndUs.load( std::memory_order_relaxed );
+			while ( through < end && !hs->gpuEndUs.compare_exchange_weak( through, end, std::memory_order_relaxed ) )
+				;
+			if ( through < end )
+			{
+				const uint64 elapsed = end - MAX( start, through );
+				hs->gpuUs.fetch_add( elapsed, std::memory_order_relaxed );
+				hs->hitchGpuUs.fetch_add( elapsed, std::memory_order_relaxed );
+			}
+			const uint64 us = end - start;
 			uint64 most = hs->hitchGpuMaxUs.load( std::memory_order_relaxed );
 			while ( us > most && !hs->hitchGpuMaxUs.compare_exchange_weak( most, us, std::memory_order_relaxed ) )
 				;
@@ -1104,13 +1115,17 @@ void CMtlDevice::EndPass()
 			if ( !m_passColorResolve[i] && !m_nDrawsInPass && !m_passClears )
 				continue;
 			tex->m_lastPassKey = tex->NextPassKey( m_passShader );
-			tex->m_resolveStale = !m_passColorResolve[i];
+			// A vertex-only draw may have kept a pass with the other view.
+			// A read now needs a resolve through that last draw's view.
+			tex->m_resolveStale = !m_passColorResolve[i] ||
+				( m_passViewSrgb != m_passSrgb && tex->m_fmt->mtlSRGB != MTLPixelFormatInvalid );
 			if ( m_passLearnedMask & ( 1u << i ) )
 				m_statResolvesLearned++;
 			if ( tex->m_resolveStale )
 			{
 				tex->m_resolveSrgb = m_passSrgb;
-				m_statResolvesSkipped++;
+				if ( !m_passColorResolve[i] )
+					m_statResolvesSkipped++;
 			}
 		}
 	}
@@ -1300,10 +1315,9 @@ void CMtlDevice::EnsurePass( bool bForClear, bool flushing )
 			same = colorTex[i] == m_passTex[i] && mip[i] == m_passMip[i] && face[i] == m_passFace[i];
 			if ( color[i] != m_passColor[i] )
 			{
-				// A vertex-only draw can't change colour. Keep the pass if
-				// no resolve through the old view is attached to it.
+				// A vertex-only draw can't change colour.
 				sameViews = false;
-				same = same && color[i] && m_passColor[i] && !d->m_pixelShader && !m_passColorResolve[i];
+				same = same && color[i] && m_passColor[i] && !d->m_pixelShader;
 			}
 		}
 		if ( same && !bForClear )
@@ -1441,7 +1455,7 @@ void CMtlDevice::EnsurePass( bool bForClear, bool flushing )
 				account( rp.colorAttachments[i], MtlPixelBytes( color[i].pixelFormat ), resolve[i] != nil );
 		if ( depth )
 			account( rp.depthAttachment, MtlPixelBytes( depth.pixelFormat ), false );
-		m_passSrgb = srgbWrite;
+		m_passViewSrgb = m_passSrgb = srgbWrite;
 	}
 	m_enc = [m_cmd renderCommandEncoderWithDescriptor:rp];
 	if ( MtlPassLabels() )

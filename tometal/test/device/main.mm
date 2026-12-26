@@ -981,16 +981,20 @@ static void Test( IDirect3DDevice9 &d )
 	OK( d.StretchRect( ms, nullptr, rt, nullptr, D3DTEXF_NONE ) );
 	Pixel( rt, 4, 4, 0x40800000, 1 );
 	// A vertex-only draw leaves the samples intact. Its sRGB write state
-	// still selects the view used for the following resolve.
-	OK( d.Clear( 0, nullptr, 1, 0, 1, 0 ) );
-	draw();
-	OK( d.SetPixelShader( nullptr ) );
-	state( D3DRS_SRGBWRITEENABLE, TRUE );
-	draw();
-	OK( d.StretchRect( ms, nullptr, rt, nullptr, D3DTEXF_NONE ) );
-	Pixel( rt, 4, 4, 0x40bc0000, 1 );
-	state( D3DRS_SRGBWRITEENABLE, FALSE );
-	OK( d.SetPixelShader( ps ) );
+	// still selects the view used for the following resolve. Repeat after
+	// the pass has learned to resolve through its original linear view.
+	for ( int i = 0; i < 2; ++i )
+	{
+		OK( d.Clear( 0, nullptr, 1, 0, 1, 0 ) );
+		draw();
+		OK( d.SetPixelShader( nullptr ) );
+		state( D3DRS_SRGBWRITEENABLE, TRUE );
+		draw();
+		OK( d.StretchRect( ms, nullptr, rt, nullptr, D3DTEXF_NONE ) );
+		Pixel( rt, 4, 4, 0x40bc0000, 1 );
+		state( D3DRS_SRGBWRITEENABLE, FALSE );
+		OK( d.SetPixelShader( ps ) );
+	}
 	state( D3DRS_ALPHAREF, 192 );
 	OK( d.Clear( 0, nullptr, 1, 0, 1, 0 ) );
 	draw();
