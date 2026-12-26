@@ -41,7 +41,7 @@ def build(bld):
 
 	defines = []
 
-	libs = ['tier0','tier1','tier2','vstdlib','mathlib','SDL2','APPKIT','METAL','QUARTZCORE','COREGRAPHICS','COREVIDEO']
+	libs = ['tier0','tier1','tier2','vstdlib','mathlib','SDL2','APPKIT','METAL','QUARTZCORE','COREGRAPHICS','COREVIDEO','IOKIT']
 
 	bld.shlib(
 		source   = source,
