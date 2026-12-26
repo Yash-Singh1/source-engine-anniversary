@@ -353,7 +353,7 @@ struct MtlPipelineKey
 	// Blend mode with factors is fixed-function: the D3D9 factors and op, and bit i of rgbOnly for a colour target i
 	// without alpha (MtlRgbOnly). Without them (an Apple GPU's general pipeline) it blends in the shader.
 	uint8		srcBlend, dstBlend, blendOp, rgbOnly;
-	uint8		srcAlpha, dstAlpha, opAlpha, reserved;
+	uint8		srcAlpha, dstAlpha, opAlpha;
 	uint32		layout;			// the vertex input the vertex function is specialised to (CMtlDevice::m_layouts), 0: read at the draw
 	uint16		depthSamplers;
 	uint16		writeMasks123;	// with writeMask: D3DCOLORWRITEENABLE1..3 for colour targets 1..3, four bits each (MtlWriteMasks123)

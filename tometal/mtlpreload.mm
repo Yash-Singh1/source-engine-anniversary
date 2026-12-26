@@ -11,7 +11,7 @@
 
 namespace
 {
-const uint32 kVersion = 1;
+const uint32 kVersion = 2;
 const size_t kMaxRows = 8192;
 
 struct PairHeader
@@ -50,7 +50,7 @@ uint64 StaticPair( const char *vs, int v, const char *ps, int p )
 
 bool ValidKey( const MtlPipelineKey &k )
 {
-	if ( !k.vs || k.layout || k.reserved || k.reservedTail || k.mode > kMtlModeBlend || k.alphaToCoverage > 1 ||
+	if ( !k.vs || k.layout || k.pointList > 1 || k.reservedTail || k.mode > kMtlModeBlend || k.alphaToCoverage > 1 ||
 		( k.samples != 1 && k.samples != 2 && k.samples != 4 && k.samples != 8 ) ||
 		( k.stencilFormat && ( k.stencilFormat != MTLPixelFormatDepth32Float_Stencil8 || k.stencilFormat != k.depthFormat ) ) ||
 		( k.depthFormat && k.depthFormat != MTLPixelFormatDepth32Float_Stencil8 && k.depthFormat != MTLPixelFormatDepth32Float &&
