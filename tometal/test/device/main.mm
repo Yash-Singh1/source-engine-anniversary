@@ -728,6 +728,16 @@ static void Test( IDirect3DDevice9 &d )
 	state( D3DRS_CULLMODE, D3DCULL_NONE );
 	const float red[] = { 1, 0, 0, 1 };
 	OK( d.SetPixelShaderConstantF( 0, red, 1 ) );
+	// Separate full clears must preserve each other's attachments. Use the
+	// linear view for the colour clear even if sRGB writes are enabled later.
+	OK( d.Clear( 0, nullptr, D3DCLEAR_TARGET, 0xff808080, 1, 0 ) );
+	OK( d.Clear( 0, nullptr, D3DCLEAR_ZBUFFER, 0, .25f, 0 ) );
+	state( D3DRS_SRGBWRITEENABLE, TRUE );
+	state( D3DRS_ZFUNC, D3DCMP_LESS );
+	draw();
+	Pixel( rt, 4, 4, 0xff808080 );
+	state( D3DRS_SRGBWRITEENABLE, FALSE );
+	state( D3DRS_ZFUNC, D3DCMP_LESSEQUAL );
 	OK( d.Clear( 0, nullptr, 7, 0xff0000ff, 1, 0 ) );
 	Pixel( rt, 4, 4, 0xff0000ff );
 	draw();
@@ -747,6 +757,29 @@ static void Test( IDirect3DDevice9 &d )
 	Pixel( rt, 4, 4, 0xffff0000 );
 	state( D3DRS_ZENABLE, FALSE );
 	state( D3DRS_STENCILENABLE, FALSE );
+	// A texture view spans every cube face and mip. Drawing to different
+	// subresources must switch attachments even when the Metal view is unchanged.
+	IDirect3DCubeTexture9 *cube;
+	OK( d.CreateCubeTexture( 8, 2, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &cube, nullptr ) );
+	IDirect3DSurface9 *faces[3];
+	for ( int i = 0; i < 3; ++i )
+	{
+		OK( cube->GetCubeMapSurface( (D3DCUBEMAP_FACES)( i != 0 ), i == 2, &faces[i] ) );
+		OK( d.SetRenderTarget( 0, faces[i] ) );
+		float color[4] = { 0, 0, 0, 1 };
+		color[i] = 1;
+		OK( d.SetPixelShaderConstantF( 0, color, 1 ) );
+		draw();
+	}
+	OK( d.SetRenderTarget( 0, rt ) );
+	for ( int i = 0; i < 3; ++i )
+	{
+		OK( d.StretchRect( faces[i], nullptr, rt, nullptr, D3DTEXF_POINT ) );
+		Pixel( rt, 6, 6, 0xff000000 | ( 0xff0000 >> ( 8 * i ) ) );
+		faces[i]->Release();
+	}
+	cube->Release();
+	OK( d.SetPixelShaderConstantF( 0, red, 1 ) );
 	// Half-pixel convention. This edge maps to D3D x=4.25, so x=4 is outside.
 	const float edge = 2.0f * 4.25f / 17.0f - 1;
 	const float clipped[][4] = { { edge, -1, .5f, 1 }, { edge, 3, .5f, 1 }, { 4, -1, .5f, 1 } };

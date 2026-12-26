@@ -1171,10 +1171,25 @@ static void *MtlLockBuffer( CMtlBuffer *b, uint offset, uint size, DWORD flags )
 {
 	CMtlDevice *dev = b->m_dev;
 	const uint64 lastUse = b->m_lastUseSerial.load( std::memory_order_relaxed );
-	const bool busy = lastUse != 0 && lastUse > dev->CompletedSerial();
+	const uint64 done = dev->CompletedSerial();
+	const bool busy = lastUse > done;
 	if ( busy && !( flags & D3DLOCK_NOOVERWRITE ) )
 	{
-		id<MTLBuffer> fresh = [dev->m_device newBufferWithLength:b->m_size options:MtlBufferOptions( b )];
+		CMtlBuffer::Backing *spare = nullptr;
+		if ( b->m_bDynamic )
+		{
+			for ( auto &slot : b->m_spares )
+			{
+				if ( slot.serial <= done )
+				{
+					spare = &slot;
+					break;
+				}
+			}
+		}
+		id<MTLBuffer> fresh = spare ? spare->buf : nil;
+		if ( !fresh )
+			fresh = [dev->m_device newBufferWithLength:b->m_size options:MtlBufferOptions( b )];
 		if ( !fresh )
 			return nullptr;
 		if ( !( flags & D3DLOCK_DISCARD ) )
@@ -1183,7 +1198,13 @@ static void *MtlLockBuffer( CMtlBuffer *b, uint offset, uint size, DWORD flags )
 			if ( b->m_bManaged )
 				[fresh didModifyRange:NSMakeRange( 0, b->m_size )];
 		}
-		dev->Retire( b->m_buf );
+		if ( spare )
+		{
+			spare->buf = b->m_buf;
+			spare->serial = lastUse;
+		}
+		else
+			dev->Retire( b->m_buf );
 		b->m_buf = fresh;
 		b->m_lastUseSerial.store( 0, std::memory_order_relaxed );
 		b->m_nRevision++;

@@ -203,15 +203,19 @@ struct CMtlTex
 	uint64					m_feedbackPass = 0;
 	bool					m_feedbackCopyFailed = false;	// MtlNewFeedbackCopy failed: sample the texture itself
 
-	// Lazy MSAA resolve (CMtlDevice::ResolveForRead, mtl_msaa_lazy_resolve): m_resolve is older than the samples (a pass
-	// stored them without resolving); m_resolveSrgb is that pass's attachment view (an sRGB view resolves in linear
-	// space), m_staleKeyPS the pixel shader at pass creation; m_resolvedByLearnPS: resolved at a pass's end because that
-	// pass was learned to be followed by a read (CMtlDevice::m_resolveLearn), not read since.
+	// Predict reads by pass number on this target within a frame. Several passes
+	// can start with the same shader, especially clears. A bit is set by a read
+	// and consumed when the corresponding pass next writes the target.
+	uint64					m_resolveReads = 0;
+	uint64					m_resolvePass = 0;
+	uint64					m_resolveFrame = ~0ull;
+	uint64 NextResolvePass( uint64 frame ) const
+	{
+		// Beyond 64 passes fall back to resolving on demand.
+		return frame == m_resolveFrame ? m_resolvePass << 1 : 1;
+	}
 	bool					m_resolveStale = false;
-	bool					m_resolveSrgb = false;
-	const void				*m_staleKeyPS = nullptr;
-	const void				*m_resolvedByLearnPS = nullptr;
-	bool					m_resolvedByLearn = false;
+	bool					m_resolveSrgb = false;	// the view of the pass that stored the samples
 
 	uint MipWidth( uint mip ) const { return MAX( 1u, m_width >> mip ); }
 	uint MipHeight( uint mip ) const { return MAX( 1u, m_height >> mip ); }
@@ -230,6 +234,10 @@ struct CMtlBuffer
 {
 	CMtlDevice				*m_dev = nullptr;
 	id<MTLBuffer>			m_buf = nil;
+	// A dynamic buffer can have a different allocation in each of the three
+	// frames in flight. Only reuse one after its last command buffer retires.
+	struct Backing { id<MTLBuffer> buf = nil; uint64 serial = 0; };
+	Backing					m_spares[2];
 	uint					m_size = 0;
 	bool					m_bDynamic = false;
 	bool					m_bIndex = false;
@@ -505,6 +513,7 @@ struct CMtlDevice
 	// render pass targets as bound in the open encoder
 	id<MTLTexture>				m_passColor[4] = { nil, nil, nil, nil };
 	id<MTLTexture>				m_passColorResolve[4] = { nil, nil, nil, nil };
+	uint						m_passMip[4] = {}, m_passFace[4] = {};
 	id<MTLTexture>				m_passDepth = nil;
 	bool						m_passHasStencil = false;
 	uint						m_passWidth = 0, m_passHeight = 0;
@@ -528,6 +537,7 @@ struct CMtlDevice
 	bool						m_triangles = false;
 	id<MTLTexture>				m_encTextures[kMtlSamplerCount];
 	id<MTLSamplerState>			m_encSamplers[kMtlSamplerCount];
+	MtlSamplerKey				m_encSamplerKeys[kMtlSamplerCount];
 
 	// Render pipelines. Built ahead, on Metal's compiler threads, for each shader pair of shaderapi's
 	// pair list (WarmShaderPair) and the attachment formats its row names: the pair's general pipeline (blend mode on an
@@ -646,16 +656,10 @@ struct CMtlDevice
 	uint						m_statNewSrgbView = 0, m_statNewDepth = 0, m_statNewSame = 0;
 	CMtlTex						*m_lastPassTex[5] = {};
 	id<MTLTexture>				m_lastPassView[4] = {};
-	// Record which passes produce a resolve that is read. On the next matching pass
-	// attach the resolve texture at encoder creation. Other passes store samples only.
-	struct ResolveLearn { CMtlTex *tex; const void *ps; uint64 lastUse; };
-	std::vector<ResolveLearn>	m_resolveLearn;
-	const void					*m_passResolveKey = nullptr;
 	uint8						m_passLearnedMask = 0;
 	bool						m_passSrgb = false;			// the open pass's sRGB write state (its attachment views)
 	uint						m_statResolvesLearned = 0, m_statResolvesSkipped = 0, m_statResolvesLate = 0;
 	void ResolveForRead( CMtlTex *tex );
-	bool ResolveLearned( CMtlTex *tex, const void *ps, bool refresh );
 	void LearnPreWait( CMtlTex *tex );
 	void PreWaitForPass( const void *ps );	// at the pass's first draw, before it is encoded
 	void ForgetTexture( CMtlTex *tex );		// a texture is destroyed: drop it from the learned tables and the pass's targets
@@ -675,6 +679,8 @@ struct CMtlDevice
 	IDirect3DVertexDeclaration9	*m_vsInputDecl = nullptr;
 	uint32						m_vsInputDeclHash = 0;
 	uint16						m_depthSamplers = 0;
+	MtlVSState					m_encVSState;
+	bool						m_encVSStateSet = false;
 	MtlPSState					m_encPSState;			// the encoder's pixel state block, and its vertex streams (the command
 	bool						m_encPSStateSet = false;	// buffer keeps those alive)
 	__unsafe_unretained id<MTLBuffer>	m_encStreams[D3D_MAX_STREAMS] = {};
@@ -749,7 +755,13 @@ struct CMtlDevice
 	// bForClear (Clear only): if the bound targets need a new pass, end the open one and note the new pass's targets
 	// and size without opening it (m_enc nil, m_passDeferred), so a whole-target clear can open it with clear load
 	// actions instead of after an empty pass that loads and stores them.
-	void EnsurePass( bool bForClear = false );
+	void EnsurePass( bool bForClear = false, bool flushing = false );
+	bool HasPendingClear() const { return m_pendingClearColor || m_pendingClearDepth || m_pendingClearStencil; }
+	void FlushPendingClear()
+	{
+		if ( HasPendingClear() )
+			EnsurePass( false, true );
+	}
 	bool						m_passDeferred = false;
 	void Commit( bool bWait );
 	void Present( const MtlBlitRect &rect );

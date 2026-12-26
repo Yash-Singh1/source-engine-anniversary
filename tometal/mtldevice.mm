@@ -793,42 +793,16 @@ void CMtlDevice::PreWaitForPass( const void *ps )
 	}
 }
 
-bool CMtlDevice::ResolveLearned( CMtlTex *tex, const void *ps, bool refresh )
-{
-	for ( size_t i = 0; i < m_resolveLearn.size(); )
-	{
-		ResolveLearn &r = m_resolveLearn[i];
-		if ( m_presentCount - r.lastUse > kMtlPreWaitFrames )
-		{
-			m_resolveLearn.erase( m_resolveLearn.begin() + i );
-			continue;
-		}
-		if ( r.tex == tex && r.ps == ps )
-		{
-			if ( refresh )
-				r.lastUse = m_presentCount;
-			return true;
-		}
-		i++;
-	}
-	return false;
-}
-
 void CMtlDevice::ResolveForRead( CMtlTex *tex )
 {
 	if ( !tex || !tex->m_resolve )
 		return;
+	FlushPendingClear();
 	if ( m_enc && IsPassTarget( tex ) )
 		EndPass();
+	tex->m_resolveReads |= tex->m_resolvePass;
 	if ( !tex->m_resolveStale )
-	{
-		if ( tex->m_resolvedByLearn )
-		{
-			ResolveLearned( tex, tex->m_resolvedByLearnPS, true );		// the learned resolve was used: keep it
-			tex->m_resolvedByLearn = false;
-		}
 		return;
-	}
 	// A pass stored the samples without resolving them: resolve in a pass of its own, through the same views.
 	BeginCommandBuffer();
 	EndPass();
@@ -846,29 +820,14 @@ void CMtlDevice::ResolveForRead( CMtlTex *tex )
 	EndEncoder();
 	[enc endEncoding];
 	tex->m_resolveStale = false;
-	tex->m_resolvedByLearn = false;
 	m_statResolvesLate++;
 	m_statResolveBytes += (uint64)tex->m_width * tex->m_height * MtlPixelBytes( ca.resolveTexture.pixelFormat );
 	m_statLoadBytes += (uint64)tex->m_width * tex->m_height * tex->m_samples * MtlPixelBytes( ca.texture.pixelFormat );
 	m_statStoreBytes += (uint64)tex->m_width * tex->m_height * tex->m_samples * MtlPixelBytes( ca.texture.pixelFormat );
-	// Next time, resolve at the end of the pass that left it stale.
-	if ( !ResolveLearned( tex, tex->m_staleKeyPS, true ) )
-	{
-		if ( m_resolveLearn.size() >= kMtlPreWaitMax )
-			m_resolveLearn.erase( m_resolveLearn.begin() );
-		m_resolveLearn.push_back( ResolveLearn{ tex, tex->m_staleKeyPS, m_presentCount } );
-	}
 }
 
 void CMtlDevice::ForgetTexture( CMtlTex *tex )
 {
-	for ( size_t i = 0; i < m_resolveLearn.size(); )
-	{
-		if ( m_resolveLearn[i].tex == tex )
-			m_resolveLearn.erase( m_resolveLearn.begin() + i );
-		else
-			i++;
-	}
 	for ( int i = 0; i < 5; i++ )
 	{
 		if ( m_lastPassTex[i] == tex )
@@ -1038,6 +997,8 @@ void CMtlDevice::TrackWrite( CMtlTex *tex )
 
 bool CMtlDevice::UploadNeedsFrame( CMtlTex *tex )
 {
+	if ( tex->m_bRenderTarget || tex->m_bDepth )
+		FlushPendingClear();
 	// The open frame already used it: the copy must land between those commands and the next ones.
 	if ( m_frameSerial && tex->m_lastUseSerial.load( std::memory_order_relaxed ) == m_frameSerial )
 		return true;
@@ -1112,6 +1073,7 @@ static bool MtlPassLabels()
 
 void CMtlDevice::EndPass()
 {
+	FlushPendingClear();
 	if ( m_enc && MtlPassLabels() )
 		m_enc.label = [NSString stringWithFormat:@"%@ | %s x%u | %s", m_enc.label, m_passFirstShader, m_nDrawsInPass, m_openPassReason];
 	if ( m_enc )
@@ -1121,20 +1083,17 @@ void CMtlDevice::EndPass()
 			CMtlTex *tex = m_passTex[i];
 			if ( !tex || !tex->m_resolve )
 				continue;
-			if ( m_passColorResolve[i] )
+			if ( !m_passColorResolve[i] && !m_nDrawsInPass && !m_passClears )
+				continue;
+			tex->m_resolvePass = tex->NextResolvePass( m_presentCount );
+			tex->m_resolveFrame = m_presentCount;
+			tex->m_resolveReads &= ~tex->m_resolvePass;
+			tex->m_resolveStale = !m_passColorResolve[i];
+			if ( m_passLearnedMask & ( 1u << i ) )
+				m_statResolvesLearned++;
+			if ( tex->m_resolveStale )
 			{
-				tex->m_resolveStale = false;
-				tex->m_resolvedByLearn = m_passLearnedMask & ( 1u << i );
-				tex->m_resolvedByLearnPS = m_passResolveKey;
-				if ( tex->m_resolvedByLearn )
-					m_statResolvesLearned++;
-			}
-			else if ( m_nDrawsInPass || m_passClears )
-			{
-				tex->m_resolveStale = true;
 				tex->m_resolveSrgb = m_passSrgb;
-				tex->m_staleKeyPS = m_passResolveKey;
-				tex->m_resolvedByLearn = false;
 				m_statResolvesSkipped++;
 			}
 		}
@@ -1248,16 +1207,35 @@ void CMtlDevice::AddPassBox( int x0, int y0, int x1, int y1 )
 	m_passBox[2] = MAX( m_passBox[2], x1 ); m_passBox[3] = MAX( m_passBox[3], y1 );
 }
 
-void CMtlDevice::EnsurePass( bool bForClear )
+void CMtlDevice::EnsurePass( bool bForClear, bool flushing )
 {
 	IDirect3DDevice9 *d = m_d3d;
-	// The pass that ended occlusion queries is over: commit it before the next one starts (mtl_occlusion_commit).
-	if ( m_splitAfterPass && !m_enc )
+	// Surface bindings and the sRGB write state invalidate the pass. Between
+	// changes even the attachment views are immutable, including the resolve.
+	if ( m_enc && !d->m_bRenderTargetsDirty )
+		return;
+	const bool pending = HasPendingClear();
+	const bool srgbWrite = flushing ? m_passSrgb : d->m_renderStates[D3DRS_SRGBWRITEENABLE] != 0;
+	if ( pending && !flushing )
+	{
+		// The first draw can use a different view for a depth/stencil clear
+		// or a colour whose RGB channels are unchanged by sRGB conversion.
+		const MTLClearColor &c = m_pendingClearColorValue;
+		const bool sameColor = !m_pendingClearColor || ( ( c.red == 0 || c.red == 1 ) &&
+			( c.green == 0 || c.green == 1 ) && ( c.blue == 0 || c.blue == 1 ) );
+		if ( srgbWrite != m_passSrgb && ( bForClear || !sameColor ) )
+		{
+			FlushPendingClear();
+		}
+		else if ( bForClear )
+			return;
+	}
+	// A deferred clear already belongs to the current command buffer.
+	if ( m_splitAfterPass && !m_enc && !pending )
 		CommitForOcclusion();
 	BeginCommandBuffer();
 	m_passDeferred = false;
 
-	const bool srgbWrite = d->m_renderStates[D3DRS_SRGBWRITEENABLE] != 0;
 	id<MTLTexture> color[4] = { nil, nil, nil, nil };
 	id<MTLTexture> resolve[4] = { nil, nil, nil, nil };
 	CMtlTex *colorTex[4] = { nullptr, nullptr, nullptr, nullptr }, *depthTex = nullptr;
@@ -1301,11 +1279,16 @@ void CMtlDevice::EnsurePass( bool bForClear )
 
 	if ( m_enc )
 	{
-		bool same = ( depth == m_passDepth );
+		// State can change and change back between draws. Each depth texture
+		// has one level, but a colour view can span many mips and cube faces.
+		bool same = depth == m_passDepth;
 		for ( int i = 0; i < 4 && same; i++ )
-			same = ( color[i] == m_passColor[i] );
-		if ( same && !d->m_bRenderTargetsDirty )
+			same = color[i] == m_passColor[i] && mip[i] == m_passMip[i] && face[i] == m_passFace[i];
+		if ( same && !bForClear )
+		{
+			d->m_bRenderTargetsDirty = false;
 			return;
+		}
 		if ( mtl_debug.GetInt() > 1 )
 			MtlLog( "pass break: targets changed after %u draws\n", m_nDrawsInPass );
 		EndPass();
@@ -1333,7 +1316,6 @@ void CMtlDevice::EnsurePass( bool bForClear )
 	}
 	// A resolve attachment requires a resolving store action, even when the action is
 	// deferred. Predict at encoder creation and resolve unpredicted reads on demand.
-	m_passResolveKey = d->m_pixelShader;
 	m_passLearnedMask = 0;
 	MTLRenderPassDescriptor *rp = [MTLRenderPassDescriptor renderPassDescriptor];
 	for ( int i = 0; i < 4; i++ )
@@ -1349,7 +1331,7 @@ void CMtlDevice::EnsurePass( bool bForClear )
 		ca.clearColor = m_pendingClearColorValue;
 		if ( resolve[i] && mtl_msaa_lazy_resolve.GetBool() )
 		{
-			if ( ResolveLearned( colorTex[i], m_passResolveKey, false ) )
+			if ( colorTex[i]->m_resolveReads & colorTex[i]->NextResolvePass( m_presentCount ) )
 				m_passLearnedMask |= 1u << i;
 			else
 				resolve[i] = nil;
@@ -1465,6 +1447,8 @@ void CMtlDevice::EnsurePass( bool bForClear )
 	{
 		m_passColor[i] = color[i];
 		m_passColorResolve[i] = resolve[i];
+		m_passMip[i] = mip[i];
+		m_passFace[i] = face[i];
 	}
 	m_passDepth = depth;
 	for ( int i = 0; i < 4; i++ )
@@ -1480,7 +1464,7 @@ void CMtlDevice::EnsurePass( bool bForClear )
 	m_passRgbOnly = rgbOnly;
 	m_pendingClearColor = m_pendingClearDepth = m_pendingClearStencil = false;
 	m_nDrawsInPass = 0;
-	d->m_bRenderTargetsDirty = false;
+	d->m_bRenderTargetsDirty = srgbWrite != ( d->m_renderStates[D3DRS_SRGBWRITEENABLE] != 0 );
 
 	// Fresh encoder: every piece of dynamic state must be set again.
 	m_encPipeline = nil;
@@ -1491,7 +1475,7 @@ void CMtlDevice::EnsurePass( bool bForClear )
 		m_encSamplers[i] = nil;
 	}
 	m_encVisOffset = ~0u;
-	m_encPSStateSet = false;
+	m_encVSStateSet = m_encPSStateSet = false;
 	for ( int s = 0; s < D3D_MAX_STREAMS; s++ )
 		m_encStreams[s] = nil;
 	d->m_nDirty |= kMtlDirtyAll;
@@ -1886,7 +1870,12 @@ void CMtlDevice::FlushDrawState( MTLPrimitiveType prim )
 		memcpy( vst.attr, m_vsAttr, sizeof( vst.attr ) );
 		memcpy( vst.stride, m_vsStride, sizeof( vst.stride ) );
 		memcpy( vst.length, m_vsLength, sizeof( vst.length ) );
-		[m_enc setVertexBytes:&vst length:sizeof( vst ) atIndex:kMtlBufVSState];
+		if ( !m_encVSStateSet || memcmp( &vst, &m_encVSState, sizeof( vst ) ) )
+		{
+			[m_enc setVertexBytes:&vst length:sizeof( vst ) atIndex:kMtlBufVSState];
+			m_encVSState = vst;
+			m_encVSStateSet = true;
+		}
 	}
 	if ( d->m_nDirty & kMtlDirtyPSState )
 	{
@@ -1969,6 +1958,9 @@ void CMtlDevice::FlushDrawState( MTLPrimitiveType prim )
 			}
 			MtlSamplerKey sk;
 			SamplerKeyFromStates( ss, shadow, &sk );
+			if ( m_encSamplers[i] && sk == m_encSamplerKeys[i] )
+				continue;
+			m_encSamplerKeys[i] = sk;
 			id<MTLSamplerState> smp = GetSampler( sk );
 			if ( smp != m_encSamplers[i] )
 			{
@@ -2062,20 +2054,15 @@ void CMtlDevice::Clear( DWORD Count, const D3DRECT *pRects, DWORD Flags, D3DCOLO
 		( !( bDepth || bStencil ) || ( m_passDepth.width == m_passWidth && m_passDepth.height == m_passHeight ) );
 	if ( bFull && m_nDrawsInPass == 0 )
 	{
+		// Consecutive full clears can share the next pass's load actions.
+		// Flush before bindings change, the frame ends or the target is read.
+		if ( m_enc )
+			EndPass();
+		m_passSrgb = d->m_renderStates[D3DRS_SRGBWRITEENABLE] != 0;
+		m_passDeferred = true;
 		if ( bColor ) { m_pendingClearColor = true; m_pendingClearColorValue = cc; }
 		if ( bDepth ) { m_pendingClearDepth = true; m_pendingClearDepthValue = Z; }
 		if ( bStencil ) { m_pendingClearStencil = true; m_pendingClearStencilValue = Stencil & 0xFF; }
-		// Restart the (empty) pass with the clears as load actions, keeping clears already pending.
-		// (A pass not opened yet, m_passDeferred, is simply opened with them.)
-		const bool c = m_pendingClearColor, dd = m_pendingClearDepth, s = m_pendingClearStencil;
-		const MTLClearColor cv = m_pendingClearColorValue;
-		const double dv = m_pendingClearDepthValue;
-		const uint32 sv = m_pendingClearStencilValue;
-		EndPass();
-		m_pendingClearColor = c; m_pendingClearDepth = dd; m_pendingClearStencil = s;
-		m_pendingClearColorValue = cv; m_pendingClearDepthValue = dv; m_pendingClearStencilValue = sv;
-		d->m_bRenderTargetsDirty = true;
-		EnsurePass();
 		return;
 	}
 
@@ -2088,6 +2075,8 @@ void CMtlDevice::Clear( DWORD Count, const D3DRECT *pRects, DWORD Flags, D3DCOLO
 	}
 
 	// Otherwise draw the clear: a quad at depth Z with the stencil set to the reference, inside each box.
+	// This can be the first draw, so take learned waits before the clear too.
+	PreWaitForPass( nullptr );
 	MTLRenderPipelineDescriptor *desc = [MTLRenderPipelineDescriptor new];
 	uint64 key = 0x434c5200ull << 32;		// 'CLR'
 	for ( int i = 0; i < 4; i++ )
@@ -3060,6 +3049,7 @@ HRESULT IDirect3DDevice9::SetRenderTarget( DWORD RenderTargetIndex, IDirect3DSur
 		ResetViewportAndScissor( this, pRenderTarget->m_desc.Width, pRenderTarget->m_desc.Height );
 	if ( m_pRenderTargets[RenderTargetIndex] == pRenderTarget )
 		return S_OK;
+	m_mtl->FlushPendingClear();
 	if ( pRenderTarget )
 		pRenderTarget->AddRef( 1 );
 	if ( m_pRenderTargets[RenderTargetIndex] )
@@ -3087,6 +3077,7 @@ HRESULT IDirect3DDevice9::SetDepthStencilSurface( IDirect3DSurface9* pNewZStenci
 		return D3DERR_INVALIDCALL;
 	if ( m_pDepthStencil == pNewZStencil )
 		return S_OK;
+	m_mtl->FlushPendingClear();
 	if ( pNewZStencil )
 		pNewZStencil->AddRef( 1 );
 	if ( m_pDepthStencil )
