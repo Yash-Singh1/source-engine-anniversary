@@ -584,6 +584,27 @@ static void Resources( IDirect3DDevice9 &d, IDirect3DSurface9 *rt )
 	s->Release();
 	t->Release();
 
+	// Only level zero is visible to callers when the GPU generates the mip chain.
+	OK( d.CreateTexture( 8, 8, 0, D3DUSAGE_AUTOGENMIPMAP, fmt, D3DPOOL_DEFAULT, &dst, nullptr ) );
+	CHECK( dst->GetLevelCount() == 1 );
+	D3DSURFACE_DESC desc;
+	CHECK( dst->GetLevelDesc( 1, &desc ) == D3DERR_INVALIDCALL );
+	CHECK( dst->GetSurfaceLevel( 1, &t ) == D3DERR_INVALIDCALL );
+	CHECK( dst->LockRect( 1, &l, nullptr, 0 ) == D3DERR_INVALIDCALL );
+	OK( dst->LockRect( 0, &l, nullptr, 0 ) );
+	memset( l.pBits, 0x5a, l.Pitch * 8 );
+	OK( dst->UnlockRect( 0 ) );
+	dst->Release();
+
+	// A luminance source must replicate red into green and blue on a format conversion.
+	OK( d.CreateOffscreenPlainSurface( 1, 1, D3DFMT_L8, D3DPOOL_DEFAULT, &s, nullptr ) );
+	OK( s->LockRect( &l, nullptr, 0 ) );
+	*(unsigned char *)l.pBits = 0x6a;
+	OK( s->UnlockRect() );
+	OK( d.StretchRect( s, nullptr, rt, nullptr, D3DTEXF_POINT ) );
+	Pixel( rt, 2, 2, 0xff6a6a6a );
+	s->Release();
+
 	IDirect3DVolumeTexture9 *volume;
 	OK( d.CreateVolumeTexture( 5, 3, 2, 1, 0, fmt, D3DPOOL_MANAGED, &volume, nullptr ) );
 	D3DLOCKED_BOX box;

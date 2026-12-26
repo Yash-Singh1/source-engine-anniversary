@@ -442,16 +442,7 @@ static void MtlUploadRegion( CMtlDevice *dev, CMtlTex *tex, uint face, uint mip,
 		sourceSize:MTLSizeMake( MIN( w, tex->MipWidth( mip ) - x ), MIN( h, tex->MipHeight( mip ) - y ), d )
 		toTexture:tex->m_tex destinationSlice:slice destinationLevel:mip destinationOrigin:MTLOriginMake( x, y, z )];
 	if ( tex->m_bAutoMips && mip == 0 && tex->m_levels > 1 )
-	{
 		[blit generateMipmapsForTexture:tex->m_tex];
-		// The other levels now hold texels a CPU copy of them doesn't: a later lock reads them back.
-		for ( uint level = 1; level < tex->m_levels; level++ )
-		{
-			CMtlTex::LockState &l = tex->m_locks[face * tex->m_levels + level];
-			l.m_gpuHasData = true;
-			MtlFreeLockCopy( l );
-		}
-	}
 	if ( inFrame )
 		dev->EndBlit( blit );
 }
@@ -615,12 +606,12 @@ D3DRESOURCETYPE IDirect3DBaseTexture9::GetType()
 
 DWORD IDirect3DBaseTexture9::GetLevelCount()
 {
-	return m_tex ? m_tex->m_levels : 1;
+	return m_tex && !m_tex->m_bAutoMips ? m_tex->m_levels : 1;
 }
 
 HRESULT IDirect3DBaseTexture9::GetLevelDesc( UINT Level, D3DSURFACE_DESC *pDesc )
 {
-	if ( !m_tex || Level >= m_tex->m_levels )
+	if ( !m_tex || Level >= GetLevelCount() )
 		return D3DERR_INVALIDCALL;
 	*pDesc = m_descZero;
 	pDesc->Width = m_tex->MipWidth( Level );
@@ -655,7 +646,7 @@ IDirect3DTexture9::~IDirect3DTexture9()
 
 static HRESULT LockRect2D( CMtlTex *tex, uint face, uint level, D3DLOCKED_RECT *lock, const RECT *rect, DWORD flags )
 {
-	if ( !lock || level >= tex->m_levels )
+	if ( !lock || level >= tex->m_levels || ( level && tex->m_bAutoMips ) )
 		return D3DERR_INVALIDCALL;
 	const RECT r = rect ? *rect : RECT{ 0, 0, (int)tex->MipWidth( level ), (int)tex->MipHeight( level ) };
 	return MtlLock( tex, face, level, r.left, r.top, 0, r.right, r.bottom, 1, flags, &lock->pBits, &lock->Pitch, nullptr );
@@ -683,7 +674,7 @@ HRESULT IDirect3DCubeTexture9::UnlockRect( D3DCUBEMAP_FACES face, UINT level )
 
 HRESULT IDirect3DTexture9::GetSurfaceLevel( UINT Level, IDirect3DSurface9** ppSurfaceLevel )
 {
-	if ( !ppSurfaceLevel || Level >= m_tex->m_levels )
+	if ( !ppSurfaceLevel || Level >= GetLevelCount() )
 		return D3DERR_INVALIDCALL;
 	*ppSurfaceLevel = NewViewSurface( m_device, m_descZero, m_tex, 0, Level );
 	return S_OK;
@@ -703,7 +694,7 @@ IDirect3DCubeTexture9::~IDirect3DCubeTexture9()
 
 HRESULT IDirect3DCubeTexture9::GetCubeMapSurface( D3DCUBEMAP_FACES FaceType, UINT Level, IDirect3DSurface9** ppCubeMapSurface )
 {
-	if ( !ppCubeMapSurface || Level >= m_tex->m_levels || (uint)FaceType >= 6 )
+	if ( !ppCubeMapSurface || Level >= GetLevelCount() || (uint)FaceType >= 6 )
 		return D3DERR_INVALIDCALL;
 	*ppCubeMapSurface = NewViewSurface( m_device, m_descZero, m_tex, FaceType, Level );
 	return S_OK;
@@ -725,7 +716,7 @@ IDirect3DVolumeTexture9::~IDirect3DVolumeTexture9()
 
 HRESULT IDirect3DVolumeTexture9::LockBox( UINT Level, D3DLOCKED_BOX* pLockedVolume, CONST D3DBOX* pBox, DWORD Flags )
 {
-	if ( !pLockedVolume || Level >= m_tex->m_levels )
+	if ( !pLockedVolume || Level >= GetLevelCount() )
 		return D3DERR_INVALIDCALL;
 	uint x0 = 0, y0 = 0, z0 = 0, x1 = m_tex->MipWidth( Level ), y1 = m_tex->MipHeight( Level ), z1 = m_tex->MipDepth( Level );
 	if ( pBox )
@@ -743,7 +734,7 @@ HRESULT IDirect3DVolumeTexture9::UnlockBox( UINT Level )
 
 HRESULT IDirect3DVolumeTexture9::GetLevelDesc( UINT Level, D3DVOLUME_DESC *pDesc )
 {
-	if ( Level >= m_tex->m_levels )
+	if ( Level >= GetLevelCount() )
 		return D3DERR_INVALIDCALL;
 	*pDesc = m_volDescZero;
 	pDesc->Width = m_tex->MipWidth( Level );
@@ -1067,7 +1058,9 @@ HRESULT IDirect3DDevice9::StretchRect( IDirect3DSurface9* pSourceSurface, CONST 
 
 	dev->BeginCommandBuffer();
 	const bool sameSize = ( sr.right - sr.left ) == ( dr.right - dr.left ) && ( sr.bottom - sr.top ) == ( dr.bottom - dr.top );
-	const bool sameFormat = srcTex.pixelFormat == dst->m_tex.pixelFormat;
+	// A raw copy between different D3D layouts would bypass the source channel mapping.
+	const bool sameFormat = srcTex.pixelFormat == dst->m_tex.pixelFormat &&
+		( src->m_fmt == dst->m_fmt || !src->m_fmt->hasSwizzle );
 	if ( sameSize && sameFormat )
 	{
 		CopyRegion( dev, src, srcSlice, pSourceSurface->m_mip, sr, dst, dstSlice, pDestSurface->m_mip, dr.left, dr.top );
@@ -1103,9 +1096,10 @@ HRESULT IDirect3DDevice9::StretchRect( IDirect3DSurface9* pSourceSurface, CONST 
 		sk.aniso = 1;
 		[enc setRenderPipelineState:pso];
 		[enc setVertexBytes:&r length:sizeof( r ) atIndex:0];
-		id<MTLTexture> view = srcTex;
+		id<MTLTexture> view = src->SampleTexture( false );
 		if ( srcTex.textureType != MTLTextureType2D || pSourceSurface->m_mip || srcTex.mipmapLevelCount > 1 )
-			view = [srcTex newTextureViewWithPixelFormat:srcTex.pixelFormat textureType:MTLTextureType2D levels:NSMakeRange( pSourceSurface->m_mip, 1 ) slices:NSMakeRange( srcSlice, 1 )];
+			view = [srcTex newTextureViewWithPixelFormat:srcTex.pixelFormat textureType:MTLTextureType2D
+				levels:NSMakeRange( pSourceSurface->m_mip, 1 ) slices:NSMakeRange( srcSlice, 1 ) swizzle:src->m_fmt->swizzle];
 		[enc setFragmentTexture:view atIndex:0];
 		[enc setFragmentSamplerState:dev->GetSampler( sk ) atIndex:0];
 		[enc drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:4];
