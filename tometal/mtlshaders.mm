@@ -13,7 +13,7 @@
 #include "glsltomsl.h"
 #include "mtlxlatcache.h"
 #include <functional>
-#include "../togl/linuxwin/dx9asmtogl2.h"
+#include "mtltranslation.h"
 #include "tier0/icommandline.h"
 #include "materialsystem/IShader.h"
 #include "materialsystem/macrenderer.h"
@@ -44,43 +44,6 @@ MTLBlendOperation MtlBlendOp( uint8 op );
 static ConVar mtl_dump_shaders( "mtl_dump_shaders", "0", FCVAR_NONE, "tometal: write each shader's GLSL and MSL to <stage>/mtlshaders/" );
 static ConVar mtl_pipeline_log_ms( "mtl_pipeline_log_ms", "20", FCVAR_NONE, "tometal: log pipeline builds slower than this many milliseconds" );
 
-
-// ToGL's name-based shader knowledge (dxabstract.cpp), unchanged.
-static uint32 CentroidMaskFromName( const char *pName )
-{
-	if ( !pName )
-		return 0;
-	if ( V_stristr( pName, "gbbrush_gbuffer_vs" ) || V_stristr( pName, "gbbrush_gbuffer_ps" ) )
-		return (0x01 << 3);
-	else if ( V_stristr( pName, "gbbrush_linux_vs" ) || V_stristr( pName, "gbbrush_linux_ps" ) ||
-		V_stristr( pName, "gbbrush_vs" ) || V_stristr( pName, "gbbrush_ps" ) ||
-		V_stristr( pName, "lightmappedcleaned_vs" ) || V_stristr( pName, "lightmappedcleaned_ps" ) ||
-		V_stristr( pName, "lightmappedgeneric_vs" ) || V_stristr( pName, "lightmappedgeneric_ps" ) )
-		return (0x01 << 2) | (0x01 << 3);
-	else if ( V_stristr( pName, "lightmappedreflective_vs" ) || V_stristr( pName, "lightmappedreflective_ps" ) )
-		return (0x01 << 6) | (0x01 << 7);
-	else if ( V_stristr( pName, "shadow_vs" ) || V_stristr( pName, "shadow_ps" ) )
-		return 0x1F;
-	else if ( V_stristr( pName, "shatteredglass_vs" ) || V_stristr( pName, "shatteredglass_ps" ) )
-		return (0x01 << 2);
-	else if ( V_stristr( pName, "water_vs" ) || V_stristr( pName, "water_ps" ) )
-		return 0xC0;
-	else if ( V_stristr( pName, "worldvertexalpha_vs" ) || V_stristr( pName, "worldvertexalpha_ps" ) ||
-		V_stristr( pName, "worldvertextransition_vs" ) || V_stristr( pName, "worldvertextransition_ps" ) )
-		return (0x01 << 1);
-	return 0;
-}
-
-static int ShadowDepthSamplerMaskFromName( const char *pName )
-{
-	if ( !pName )
-		return 0;
-	if ( V_stristr( pName, "csmshadowbuffer_ps" ) )
-		return (1<<1);
-	else if ( V_stristr( pName, "gblight_ps" ) )
-		return (1<<3);
-	return 0;
-}
 
 static uint64 HashString( const std::string &s )
 {
@@ -154,20 +117,20 @@ static void DumpShader( CMtlShader *sh )
 // - A draw that binds a shader no worker has reached yet translates it right there (that one shader only);
 //   one a worker is translating waits for it (MtlShaderReady).
 // - Each translation is kept on disk (<game write path>/mtlshadercache/<build>.bin), keyed by a hash of the tokens
-//   and of the translation's other inputs (stage, shadow and centroid masks, debug label), in a file of the
+//   and of the translation's other inputs (stage, centroid mask, debug label), in a file of the
 //   libtometal build (named after and stamped with its LC_UUID: the translator, the rewriter and their options all
 //   live in it, so any change to them uses a new file, and games of two builds never write into each other's). A
 //   later launch takes the metadata and the MSL from it and skips both translation steps.
 // - A shader compiles (newLibraryWithSource; the compiled form is in Metal's own per-app cache, keyed by the source)
 //   only once a pipeline, a pair-list row or shaderapi's preload needs it (MtlWantShader): most combos a material
 //   load makes are never drawn. Until then it keeps only its tokens (translated again for the compile, unless the
-//   cache has it); the cache holds the shaders compiled. Family programs compile when made.
+//   cache has it); the cache holds the shaders compiled.
 //
 // -mtl_xlat_threads <n>: workers (default: performance cores - 1, 2..8); 0 translates on the creating thread,
 // at creation. -mtl_noxlatcache: no translation cache. The shader dumps (-mtl_dump_shaders, mtl_dump_shaders) bypass
 // the cache: they need the GLSL.
 
-static CMtlShader *MtlCreateShaderImpl( CMtlDevice *dev, const DWORD *pFunction, bool vertex, const char *pShaderName, const char *pDebugLabel, const MtlFamilyInfo *family );
+static CMtlShader *MtlCreateShaderImpl( CMtlDevice *dev, const DWORD *pFunction, bool vertex, const char *pShaderName, const char *pDebugLabel, uint32 centroid );
 static bool ModWritePath( const char *file, char *out, int len );
 static void MtlTranslateShader( CMtlDevice *dev, CMtlShader *sh, const uint32 *tokens, uint32 count, bool drawPath );
 static void FinishShader( CMtlShader *sh, bool fromCache );
@@ -432,7 +395,6 @@ static void XlatKey( const CMtlShader *sh, const uint32 *tokens, uint32 count, u
 		mix( tokens[i] );
 	mix( count );
 	mix( sh->m_bVertex ? 1 : 0 );
-	mix( (uint32)sh->m_shadowSamplerMask );
 	mix( sh->m_centroidMask );
 	for ( unsigned char c : sh->m_label )
 		mix( c );
@@ -586,11 +548,10 @@ void MtlShaderStatsLine( char *buf, int len )
 // --- creation ---
 
 // The D3D9 token stream's length in DWORDs, through the end token, from the lengths shader model 2.0 and later
-// encode in each instruction token (bits 24-27; a comment's in bits 16-30). 0 for an older or malformed stream.
+// encode in each instruction token (bits 24-27; a comment's in bits 16-30). 0 for an unterminated stream.
 static uint32 MtlShaderTokenCount( const DWORD *p )
 {
-	if ( ( ( p[0] >> 8 ) & 0xFF ) < 2 )
-		return 0;
+	const bool legacy = ( ( p[0] >> 8 ) & 0xFF ) < 2;
 	const uint32 kMaxTokens = 1u << 22;
 	for ( uint32 i = 1; i < kMaxTokens; )
 	{
@@ -599,41 +560,50 @@ static uint32 MtlShaderTokenCount( const DWORD *p )
 			return i + 1;
 		if ( ( tok & 0xFFFF ) == 0xFFFE )
 			i += 1 + ( ( tok >> 16 ) & 0x7FFF );
+		else if ( legacy )
+		{
+			// SM1 parameter tokens have bit 31 set. DEF literals are arbitrary bit patterns.
+			if ( ( tok & 0xFFFF ) == D3DSIO_DEF )
+				i += 6;
+			else
+				do { ++i; } while ( i < kMaxTokens && ( p[i] & 0x80000000u ) );
+		}
 		else
 			i += 1 + ( ( tok >> 24 ) & 0x0F );
 	}
 	return 0;
 }
 
-static CMtlShader *MtlCreateShader( CMtlDevice *dev, const DWORD *pFunction, bool vertex, const char *pShaderName, const char *pDebugLabel, const MtlFamilyInfo *family = nullptr )
+static CMtlShader *MtlCreateShader( CMtlDevice *dev, const DWORD *pFunction, bool vertex, const char *pShaderName, const char *pDebugLabel, uint32 centroid = 0 )
 {
 	const double t0 = Plat_FloatTime();
-	CMtlShader *sh = MtlCreateShaderImpl( dev, pFunction, vertex, pShaderName, pDebugLabel, family );
+	CMtlShader *sh = MtlCreateShaderImpl( dev, pFunction, vertex, pShaderName, pDebugLabel, centroid );
 	dev->m_shaderCreateUs += (uint64)( ( Plat_FloatTime() - t0 ) * 1e6 );
 	dev->m_shaderCreates++;
 	return sh;
 }
 
-static CMtlShader *MtlCreateShaderImpl( CMtlDevice *dev, const DWORD *pFunction, bool vertex, const char *pShaderName, const char *pDebugLabel, const MtlFamilyInfo *family )
+static CMtlShader *MtlCreateShaderImpl( CMtlDevice *dev, const DWORD *pFunction, bool vertex, const char *pShaderName, const char *pDebugLabel, uint32 centroid )
 {
 	static std::atomic<uint64> s_shaderSerial{ 0 };
 	CMtlShader *sh = new CMtlShader;
 	sh->m_serial = ++s_shaderSerial;
 	sh->m_bVertex = vertex;
-	sh->m_bFamily = family != nullptr;
-	sh->m_familyInfo = family;
 	sh->m_name = pShaderName ? pShaderName : "?";
 	sh->m_label = pDebugLabel ? pDebugLabel : "";
-	sh->m_centroidMask = CentroidMaskFromName( pShaderName );
-	sh->m_shadowSamplerMask = vertex ? 0 : ShadowDepthSamplerMaskFromName( pShaderName );
+	sh->m_centroidMask = centroid;
 	memset( sh->m_attribMap, 0xBB, sizeof( sh->m_attribMap ) );
 	if ( pDebugLabel )
 		sscanf( pDebugLabel, "%*s %*s %*s %d %*s %d", &sh->m_staticIndex, &sh->m_dynamicIndex );
 
-	// On a worker: the caller's tokens are copied (shaderapi frees them). A stream whose length is not known
-	// (before shader model 2.0), or no workers: translated here, at creation.
+	// Workers need a copy of the tokens because shaderapi frees them after creation.
 	const uint32 count = MtlShaderTokenCount( pFunction );
-	if ( count && !s_pool.threads.empty() )
+	if ( !count )
+	{
+		delete sh;
+		return nullptr;
+	}
+	if ( !s_pool.threads.empty() )
 	{
 		sh->m_tokens.assign( (const uint32 *)pFunction, (const uint32 *)pFunction + count );
 		sh->m_xlatState.store( kMtlXlatQueued, std::memory_order_relaxed );
@@ -666,22 +636,17 @@ static CMtlShader *MtlCreateShaderImpl( CMtlDevice *dev, const DWORD *pFunction,
 static bool MtlTranslateText( CMtlShader *sh, const uint32 *tokens, uint64 *tPhase )
 {
 	const bool vertex = sh->m_bVertex;
-	// ToGL's options on this Mac: env params; for vertex shaders the z/y fixups (whose lines the MSL
-	// rewriter removes: they only emit the gl_Position plumbing) and gl_ClipVertex (native clip vertex
-	// mode); GL_ARB_shader_texture_lod. No bone UBO (legacy profile) and no sRGB suffix (gamma writes).
-	uint options = D3DToGL_OptionUseEnvParams | D3DToGL_OptionLegacyTextureLOD;
-	if ( vertex )
-		options |= D3DToGL_OptionDoFixupZ | D3DToGL_OptionDoFixupY | D3DToGL_OptionDoUserClipPlanes;
+	const uint options = MtlTranslationOptions( vertex );
 
 	// One translator per thread (it keeps its state in itself), so the workers translate in parallel.
 	static thread_local D3DToGL *t_translator = nullptr;
 	if ( !t_translator )
 		t_translator = new D3DToGL;
-	CUtlBuffer tempbuf( 3000, vertex ? 500000 : 50000, CUtlBuffer::TEXT_BUFFER );
-	tempbuf.EnsureCapacity( vertex ? 500000 : 50000 );
+	CUtlBuffer tempbuf( 3000, 500000, CUtlBuffer::TEXT_BUFFER );
+	tempbuf.EnsureCapacity( 500000 );
 	bool bVertexShader = false;
 	const int result = t_translator->TranslateShader( (uint32 *)tokens, &tempbuf, &bVertexShader, options,
-		vertex ? -1 : sh->m_shadowSamplerMask, sh->m_centroidMask, sh->m_label.empty() ? nullptr : (char *)sh->m_label.c_str() );
+		0, sh->m_centroidMask, sh->m_label.empty() ? nullptr : (char *)sh->m_label.c_str() );
 	if ( result != DISASM_OK || bVertexShader != vertex )
 	{
 		Warning( "tometal: translation failed for %s %s\n", sh->m_name.c_str(), sh->m_label.c_str() );
@@ -691,11 +656,9 @@ static bool MtlTranslateText( CMtlShader *sh, const uint32 *tokens, uint64 *tPha
 	ParseMetadata( sh->m_glsl.c_str(), sh );
 	{ const uint64 t = PhaseNowUs(); s_phaseUs[0] += t - *tPhase; *tPhase = t; }
 
-	// A family program (CMtlDevice::FamilyShader) reads its combo registers from the state buffer.
-	const int familyReg = sh->m_familyInfo ? sh->m_familyInfo->reg : -1, familyRegs = sh->m_familyInfo ? sh->m_familyInfo->regs : 0;
 	std::string error;
 	MSLShaderInfo info;
-	if ( !GLSLToMSL( sh->m_glsl, vertex, &sh->m_msl, &error, &info, familyReg, familyRegs ) )
+	if ( !GLSLToMSL( sh->m_glsl, vertex, &sh->m_msl, &error, &info ) )
 	{
 		Warning( "tometal: MSL rewrite failed for %s %s: %s\n", sh->m_name.c_str(), sh->m_label.c_str(), error.c_str() );
 		return false;
@@ -753,8 +716,6 @@ static void MtlTranslateShader( CMtlDevice *dev, CMtlShader *sh, const uint32 *t
 				t.m_name = sh->m_name;
 				t.m_label = sh->m_label;
 				t.m_centroidMask = sh->m_centroidMask;
-				t.m_shadowSamplerMask = sh->m_shadowSamplerMask;
-				t.m_familyInfo = sh->m_familyInfo;
 				uint64 tv = PhaseNowUs();
 				const bool ok = MtlTranslateText( &t, tokens, &tv );
 				const bool same = ok && t.m_hash == sh->m_hash && t.m_highWater == sh->m_highWater && t.m_highWaterBone == sh->m_highWaterBone &&
@@ -871,8 +832,6 @@ static void MtlStartCompile( CMtlShader *sh, const std::string &msl, bool fromCa
 				t.m_name = shp->m_name;
 				t.m_label = shp->m_label;
 				t.m_centroidMask = shp->m_centroidMask;
-				t.m_shadowSamplerMask = shp->m_shadowSamplerMask;
-				t.m_familyInfo = shp->m_familyInfo;
 				uint64 tPhase = PhaseNowUs();
 				if ( MtlTranslateText( &t, shp->m_tokens.data(), &tPhase ) )
 					source.swap( t.m_msl );
@@ -905,8 +864,6 @@ static void MtlStartCompile( CMtlShader *sh, const std::string &msl, bool fromCa
 				else
 				{
 					shp->m_library = lib;
-					if ( shp->m_bVertex )
-						shp->m_fn = [lib newFunctionWithName:@"togl_main"];
 				}
 				dispatch_group_leave( group );
 			}];
@@ -952,165 +909,28 @@ uint64 MtlTakeShaderWaitUs()
 	return s_shaderWaitUs.exchange( 0 );
 }
 
-// A family bool register's value for combo values (by MtlFamilyInfo::combos index); false when it reads a combo known
-// is false for (known: nullptr for all).
-static bool MtlFamilyBoolValue( const MtlFamilyInfo *info, const MtlFamilyBool &b, const int *values, const bool *known, bool *value )
-{
-	int stack[32];
-	int n = 0;
-	const int16 *p = info->boolcode + b.first;
-	for ( uint i = 0; i < b.len; i++, p += 2 )
-	{
-		const int op = p[0], arg = p[1];
-		if ( op == 1 )
-		{
-			if ( ( known && !known[arg] ) || n == ARRAYSIZE( stack ) )
-				return false;
-			stack[n++] = values[arg];
-			continue;
-		}
-		if ( op == 2 )
-		{
-			if ( n == ARRAYSIZE( stack ) )
-				return false;
-			stack[n++] = arg;
-			continue;
-		}
-		if ( op == 3 || op == 16 )
-		{
-			if ( n < 1 )
-				return false;
-			stack[n - 1] = op == 3 ? !stack[n - 1] : -stack[n - 1];
-			continue;
-		}
-		if ( op == 12 )
-		{
-			if ( n < 3 )
-				return false;
-			stack[n - 3] = stack[n - 3] ? stack[n - 2] : stack[n - 1];
-			n -= 2;
-			continue;
-		}
-		if ( n < 2 )
-			return false;
-		const int l = stack[n - 2], r = stack[n - 1];
-		int v;
-		switch ( op )
-		{
-		case 4: v = l && r; break;
-		case 5: v = l || r; break;
-		case 6: v = l == r; break;
-		case 7: v = l != r; break;
-		case 8: v = l < r; break;
-		case 9: v = l > r; break;
-		case 10: v = l <= r; break;
-		case 11: v = l >= r; break;
-		case 13: v = l + r; break;
-		case 14: v = l - r; break;
-		case 15: v = l * r; break;
-		default: return false;
-		}
-		stack[n - 2] = v;
-		n--;
-	}
-	if ( n != 1 )
-		return false;
-	*value = stack[0] != 0;
-	return true;
-}
-
-// A family program's variant (from 1) as function constants: its FAMILY_SPECIALIZE combos' elements of g_FamilyCombo
-// (32 + element), and the bool (64 + n) and int registers (80 + n) the family derives from them (glsltomsl.cpp).
-static void MtlFamilyVariantConstants( const MtlFamilyInfo *info, uint variant, MTLFunctionConstantValues *cv )
-{
-	const uint8 *row = info->variants + ( variant - 1 ) * info->specCombos;
-	int values[64] = {};
-	bool known[64] = {};
-	for ( uint i = 0; i < info->numCombos && i < ARRAYSIZE( values ); i++ )
-	{
-		const MtlFamilyCombo &c = info->combos[i];
-		if ( c.spec < 0 )
-			continue;
-		const int value = row[c.spec];
-		values[i] = value;
-		known[i] = true;
-		const float f = (float)value;
-		[cv setConstantValue:&f type:MTLDataTypeFloat atIndex:32 + c.slot];
-		if ( c.intReg >= 0 )
-			[cv setConstantValue:&value type:MTLDataTypeInt atIndex:80 + c.intReg];
-	}
-	for ( uint i = 0; i < info->numBools; i++ )
-	{
-		bool b;
-		if ( info->numCombos <= ARRAYSIZE( values ) && MtlFamilyBoolValue( info, info->bools[i], values, known, &b ) )
-			[cv setConstantValue:&b type:MTLDataTypeBool atIndex:64 + info->bools[i].reg];
-	}
-}
-
-// A family member's combos, bools and ints as function constants: its draws' own pipelines run the program
-// specialised to its combo, as its own shader would.
-static void MtlFamilyOwnConstants( const MtlFamilyInfo *info, const MtlFamilyValues &v, MTLFunctionConstantValues *cv )
-{
-	for ( uint i = 0; i < info->numCombos; i++ )
-	{
-		const int slot = info->combos[i].slot;
-		if ( slot >= 0 )
-			[cv setConstantValue:&v.consts[slot / 4][slot % 4] type:MTLDataTypeFloat atIndex:32 + slot];
-	}
-	for ( uint n = 0; n < 16; n++ )
-	{
-		if ( ( v.boolMask >> n ) & 1 )
-		{
-			const bool b = ( v.bools >> n ) & 1;
-			[cv setConstantValue:&b type:MTLDataTypeBool atIndex:64 + n];
-		}
-		if ( ( v.intMask >> n ) & 1 )
-		{
-			const int value = v.ints[n];
-			[cv setConstantValue:&value type:MTLDataTypeInt atIndex:80 + n];
-		}
-	}
-}
-
 static std::mutex s_fnMutex;
 
-uint16 MtlFamilyOwnId( CMtlShader *program, const MtlFamilyValues &v )
-{
-	std::lock_guard<std::mutex> lock( s_fnMutex );
-	if ( program->m_ownValues.size() >= 0x7FFF )
-		return 0;
-	program->m_ownValues.push_back( v );
-	return (uint16)program->m_ownValues.size();
-}
-
-// The pixel shader's function for an output mode (tometal/DESIGN.md): opaque, alpha test, or blend reading the colour
-// targets in dstMask; for a family program, of a variant or a member's own specialisation (0: none), without the
-// varyings in absent (the vertex function's outputs lack them). Made from the library once each (on any thread).
-static id<MTLFunction> FragmentFunction( CMtlShader *ps, uint mode, uint dstMask, uint variant, uint own, uint32 absent )
+static id<MTLFunction> FragmentFunction( CMtlShader *ps, uint mode, uint dstMask, uint32 absent, uint16 depthSamplers )
 {
 	const uint slot = mode == kMtlModeBlend ? 2 + dstMask : mode;
-	if ( !ps->m_familyInfo || ( !own && variant > ps->m_familyInfo->numVariants ) )
-		variant = 0;
-	const bool varies = ps->m_familyInfo && ( own || variant || absent );
-	const uint64 fnKey = (uint64)absent << 32 | ( own ? ( 0x10000u | own ) : variant ) << 8 | slot;
-	MtlFamilyValues ownValues;
+	const uint64 fnKey = (uint64)absent << 32 | (uint64)depthSamplers << 8 | slot;
 	{
 		std::lock_guard<std::mutex> lock( s_fnMutex );
 		if ( !ps->m_library )
 			return nil;
-		if ( !varies && ps->m_fnModes[slot] )
-			return ps->m_fnModes[slot];
-		auto it = varies ? ps->m_fnVariants.find( fnKey ) : ps->m_fnVariants.end();
-		if ( it != ps->m_fnVariants.end() )
+		auto it = ps->m_fragments.find( fnKey );
+		if ( it != ps->m_fragments.end() )
 			return it->second;
-		if ( own )
-		{
-			if ( own > ps->m_ownValues.size() )
-				return nil;
-			ownValues = ps->m_ownValues[own - 1];
-		}
 	}
 	MTLFunctionConstantValues *cv = [MTLFunctionConstantValues new];
+	for ( uint32 mask = absent; mask; mask &= mask - 1 )
+	{
+		const bool reads = false;
+		[cv setConstantValue:&reads type:MTLDataTypeBool atIndex:96 + __builtin_ctz( mask )];
+	}
+	const uint32 depthMask = depthSamplers;
+	[cv setConstantValue:&depthMask type:MTLDataTypeUInt atIndex:120];
 	const uint32 m = mode;
 	[cv setConstantValue:&m type:MTLDataTypeUInt atIndex:0];
 	for ( uint i = 0; i < 4; i++ )
@@ -1118,25 +938,12 @@ static id<MTLFunction> FragmentFunction( CMtlShader *ps, uint mode, uint dstMask
 		const bool reads = ( dstMask >> i ) & 1;
 		[cv setConstantValue:&reads type:MTLDataTypeBool atIndex:1 + i];
 	}
-	if ( own )
-		MtlFamilyOwnConstants( ps->m_familyInfo, ownValues, cv );
-	else if ( variant )
-		MtlFamilyVariantConstants( ps->m_familyInfo, variant, cv );
-	for ( uint32 m = absent; m; m &= m - 1 )
-	{
-		const bool reads = false;
-		[cv setConstantValue:&reads type:MTLDataTypeBool atIndex:96 + __builtin_ctz( m )];
-	}
 	NSError *err = nil;
 	id<MTLFunction> fn = [ps->m_library newFunctionWithName:@"togl_main" constantValues:cv error:&err];
 	if ( !fn )
 		Warning( "tometal: fragment function %s: %s\n", ps->m_name.c_str(), [[err localizedDescription] UTF8String] );
 	std::lock_guard<std::mutex> lock( s_fnMutex );
-	if ( varies )
-		return ps->m_fnVariants.emplace( fnKey, fn ).first->second;
-	if ( !ps->m_fnModes[slot] )
-		ps->m_fnModes[slot] = fn;
-	return ps->m_fnModes[slot];
+	return ps->m_fragments.emplace( fnKey, fn ).first->second;
 }
 
 // The vertex shader's function for a vertex input layout (tometal/DESIGN.md): its attributes and strides as function
@@ -1195,14 +1002,7 @@ static MTLColorWriteMask MtlWriteMask( uint8 m )
 // glDrawBuffers lists only the outputs the pixel shader writes: the other colour targets keep their contents.
 static bool MtlWritesTarget( const CMtlShader *ps, int i )
 {
-	return ( ps->m_fragDataMask & ( 1u << i ) ) || ( !ps->m_fragDataMask && i == 0 );
-}
-
-// A draw's colour targets: those its pixel shader writes, and of a family member's draw those its combo's own shader
-// writes (the program writes every output any combo has).
-static bool MtlDrawWritesTarget( const MtlPipelineKey &k, const CMtlShader *ps, int i )
-{
-	return MtlWritesTarget( ps, i ) && ( !( k.outputs & 0x10 ) || ( ( k.outputs >> i ) & 1 ) );
+	return ps && ( ps->m_fragDataMask & ( 1u << i ) );
 }
 
 static MTLRenderPipelineDescriptor *PipelineDescriptor( CMtlDevice *dev, const MtlPipelineKey &k, CMtlShader *vs, CMtlShader *ps )
@@ -1217,7 +1017,8 @@ static MTLRenderPipelineDescriptor *PipelineDescriptor( CMtlDevice *dev, const M
 	const uint fnMode = ( k.mode == kMtlModeBlend && !programmable ) ? (uint)kMtlModeAlphaTest : k.mode;
 	MTLRenderPipelineDescriptor *desc = [MTLRenderPipelineDescriptor new];
 	desc.vertexFunction = VertexFunction( dev, vs, k.layout );
-	desc.fragmentFunction = FragmentFunction( ps, fnMode, dstMask, k.variant, k.own, ps->m_bFamily ? ps->m_varyingMask & ~vs->m_varyingMask : 0 );
+	if ( ps )
+		desc.fragmentFunction = FragmentFunction( ps, fnMode, dstMask, ps->m_varyingMask & ~vs->m_varyingMask, k.depthSamplers );
 	for ( int i = 0; i < 4; i++ )
 	{
 		if ( !k.colorFormats[i] )
@@ -1225,16 +1026,19 @@ static MTLRenderPipelineDescriptor *PipelineDescriptor( CMtlDevice *dev, const M
 		MTLRenderPipelineColorAttachmentDescriptor *ca = desc.colorAttachments[i];
 		ca.pixelFormat = (MTLPixelFormat)k.colorFormats[i];
 		const uint8 mask = i == 0 ? k.writeMask : (uint8)( ( k.writeMasks123 >> ( 4 * ( i - 1 ) ) ) & 0xF );
-		ca.writeMask = !MtlDrawWritesTarget( k, ps, i ) ? MTLColorWriteMaskNone : programmable ? MTLColorWriteMaskAll : MtlWriteMask( mask );
+		ca.writeMask = !MtlWritesTarget( ps, i ) ? MTLColorWriteMaskNone : programmable ? MTLColorWriteMaskAll : MtlWriteMask( mask );
 		if ( k.mode == kMtlModeBlend && !programmable )
 		{
 			// A target without alpha in GL (GL_RGB8 for X8R8G8B8 and R8G8B8) blends with a destination alpha of 1,
 			// as D3D9 does for its X8 formats; the Metal texture behind it is BGRA8 and keeps whatever was written.
 			const bool rgbOnly = ( k.rgbOnly >> i ) & 1;
 			ca.blendingEnabled = YES;
-			ca.sourceRGBBlendFactor = ca.sourceAlphaBlendFactor = MtlBlendFactor( k.srcBlend, rgbOnly );
-			ca.destinationRGBBlendFactor = ca.destinationAlphaBlendFactor = MtlBlendFactor( k.dstBlend, rgbOnly );
-			ca.rgbBlendOperation = ca.alphaBlendOperation = MtlBlendOp( k.blendOp );
+			ca.sourceRGBBlendFactor = MtlBlendFactor( k.srcBlend, rgbOnly );
+			ca.destinationRGBBlendFactor = MtlBlendFactor( k.dstBlend, rgbOnly );
+			ca.rgbBlendOperation = MtlBlendOp( k.blendOp );
+			ca.sourceAlphaBlendFactor = MtlBlendFactor( k.srcAlpha ? k.srcAlpha : k.srcBlend, rgbOnly );
+			ca.destinationAlphaBlendFactor = MtlBlendFactor( k.dstAlpha ? k.dstAlpha : k.dstBlend, rgbOnly );
+			ca.alphaBlendOperation = MtlBlendOp( k.opAlpha ? k.opAlpha : k.blendOp );
 		}
 	}
 	desc.depthAttachmentPixelFormat = (MTLPixelFormat)k.depthFormat;
@@ -1269,7 +1073,7 @@ uint64 MtlTakePipelineBuildUs( uint *pCount )
 
 static std::string MtlPairName( const CMtlShader *vs, const CMtlShader *ps )
 {
-	return vs->m_name + " " + vs->m_label + " + " + ps->m_name + " " + ps->m_label;
+	return vs->m_name + " " + vs->m_label + " + " + ( ps ? ps->m_name + " " + ps->m_label : "depth/stencil" );
 }
 
 // A destroyed shader's pipelines can never be looked up again (keys hold serials): drop them at the next
@@ -1320,10 +1124,9 @@ MtlPipelineKey CMtlDevice::GeneralKey( const MtlPipelineKey &k ) const
 {
 	MtlPipelineKey g = k;
 	g.layout = 0;
-	g.outputs = 0;
-	g.own = 0;
-	if ( m_bProgrammableBlend )
+	if ( k.ps && m_bProgrammableBlend )
 	{
+		g.srcAlpha = g.dstAlpha = g.opAlpha = 0;
 		g.mode = kMtlModeBlend;
 		g.writeMask = g.srcBlend = g.dstBlend = g.blendOp = g.rgbOnly = 0;
 		g.writeMasks123 = 0;
@@ -1335,35 +1138,17 @@ id<MTLRenderPipelineState> CMtlDevice::GetPipeline( const MtlPipelineKey &key, C
 {
 	std::unique_lock<std::mutex> lock( m_pipelineMutex );
 	auto it = m_pipelines.find( key );
-	// The pair's general pipeline of the draw's family variant, and the general pipeline of the program (variant 0).
-	const MtlPipelineKey gk = GeneralKey( key );
-	MtlPipelineKey base = gk;
-	base.variant = 0;
+	const MtlPipelineKey base = GeneralKey( key );
 	if ( it != m_pipelines.end() && !it->second.building && ( it->second.pso || key == base ) )
 		return it->second.pso;
 	if ( key == base )
 		return FindOrBuildLocked( lock, key, vs, ps );
-	// The draw's own pipeline (or its variant's general one) is not built (yet): a general pipeline draws it, the same
-	// image, and the missing ones are built in the background.
 	if ( it == m_pipelines.end() )
 		QueueAheadLocked( key, vs, ps, true );
-	if ( !( gk == key ) && !( gk == base ) && !m_pipelines.count( gk ) )
-		QueueAheadLocked( gk, vs, ps, true );
-	for ( const MtlPipelineKey *k : { &gk, (const MtlPipelineKey *)&base } )
-	{
-		auto g = *k == key ? m_pipelines.end() : m_pipelines.find( *k );
-		if ( g != m_pipelines.end() && !g->second.building && g->second.pso )
-		{
-			m_statGeneralDraws++;
-			m_statVariantFallbacks += key.variant && k == &base;
-			return g->second.pso;
-		}
-	}
 	auto g = m_pipelines.find( base );
-	if ( g != m_pipelines.end() && !g->second.building )
+	if ( g != m_pipelines.end() && !g->second.building && !g->second.pso )
 		return FindOrBuildLocked( lock, key, vs, ps );		// the general pipeline failed
 	m_statGeneralDraws++;
-	m_statVariantFallbacks += key.variant != 0;
 	return FindOrBuildLocked( lock, base, vs, ps );
 }
 
@@ -1406,10 +1191,10 @@ id<MTLRenderPipelineState> CMtlDevice::BuildForDraw( const MtlPipelineKey &key, 
 	const double t0 = Plat_FloatTime();
 	id<MTLRenderPipelineState> pso = nil;
 	NSError *err = nil;
-	if ( MtlCompileShader( this, vs ) && MtlCompileShader( this, ps ) )
+	if ( MtlCompileShader( this, vs ) && ( !ps || MtlCompileShader( this, ps ) ) )
 	{
 		MTLRenderPipelineDescriptor *desc = PipelineDescriptor( this, key, vs, ps );
-		if ( desc.vertexFunction && desc.fragmentFunction )
+		if ( desc.vertexFunction && ( !ps || desc.fragmentFunction ) )
 			pso = [m_device newRenderPipelineStateWithDescriptor:desc error:&err];
 	}
 	const double ms = ( Plat_FloatTime() - t0 ) * 1000.0;
@@ -1433,8 +1218,8 @@ id<MTLRenderPipelineState> CMtlDevice::BuildForDraw( const MtlPipelineKey &key, 
 			pairKeys += kv.first.vs == key.vs && kv.first.ps == key.ps && !( kv.first == key );
 	}
 	// pairKeys 0: the pair is not in the pair list; otherwise the list has it for other formats or sample counts.
-	MtlLog( "pipeline built for a draw (not built ahead): %s, mode %u mask %x layout %u variant %u own %u, formats %u %u %u %u depth %u, %ux, %.1f ms; %u other keys of the pair\n",
-		MtlPairName( vs, ps ).c_str(), key.mode, key.writeMask, key.layout, key.variant, key.own, key.colorFormats[0], key.colorFormats[1], key.colorFormats[2],
+	MtlLog( "pipeline built for a draw (not built ahead): %s, mode %u mask %x layout %u, formats %u %u %u %u depth %u, %ux, %.1f ms; %u other keys of the pair\n",
+		MtlPairName( vs, ps ).c_str(), key.mode, key.writeMask, key.layout, key.colorFormats[0], key.colorFormats[1], key.colorFormats[2],
 		key.colorFormats[3], key.depthFormat, key.samples, ms, pairKeys );
 	return pso;
 }
@@ -1460,20 +1245,6 @@ void CMtlDevice::QueueAheadLocked( const MtlPipelineKey &key, CMtlShader *vs, CM
 	else
 		q.push_back( { key, vs, ps, later } );
 	( later ? m_laterQueued : m_aheadQueued )++;
-	// A family program's general pipeline that a row of the pair list names (built before play): its variants' general
-	// pipelines too (tometal/DESIGN.md). Other format sets build a variant in the background at its first draw.
-	if ( !later && !key.variant && ps->m_familyInfo && GeneralKey( key ) == key )
-	{
-		for ( uint v = 1; v <= ps->m_familyInfo->numVariants; v++ )
-		{
-			MtlPipelineKey vk = key;
-			vk.variant = v;
-			if ( m_pipelines.count( vk ) )
-				continue;
-			QueueAheadLocked( vk, vs, ps, later, false );
-			m_variantKeys++;
-		}
-	}
 	PumpAheadLocked();
 }
 
@@ -1723,14 +1494,6 @@ void CMtlDevice::WarmPair( CMtlShader *vs, CMtlShader *ps, const char *drawState
 	}
 	std::lock_guard<std::mutex> lock( m_pipelineMutex );
 	WarmKeyLocked( key, vs, ps );
-	MtlPipelineKey formats = GeneralKey( key );
-	formats.vs = formats.ps = 0;
-	// A fixed-function blend state is one draw's, not a format set to cross the family pairs with.
-	if ( !formats.srcBlend && std::find( m_listFormats.begin(), m_listFormats.end(), formats ) == m_listFormats.end() )
-		m_listFormats.push_back( formats );
-	if ( vs->m_bFamily && ps->m_bFamily &&
-		std::find( m_familyPairs.begin(), m_familyPairs.end(), std::make_pair( vs, ps ) ) == m_familyPairs.end() )
-		m_familyPairs.push_back( { vs, ps } );
 	if ( MtlBackbufferFormats( key ) )
 	{
 		// The backbuffer's formats: also at its sample count (and again at a new count, SetBackbufferSamples).
@@ -1765,70 +1528,17 @@ void CMtlDevice::SetBackbufferSamples( uint samples )
 	}
 }
 
-// A pair of family programs draws every combo of its two shaders, and the pair list names a family's combos at the
-// formats its rows happened to record: the pair's general pipeline for each other format set of the list (and the
-// backbuffer's at its sample count) is queued in the background, so a draw at formats no row of the pair names finds it
-// built. The family programs are the device's (m_families), so the pairs hold no reference.
-void CMtlDevice::CrossFamilyPairsLocked()
-{
-	for ( const auto &pair : m_familyPairs )
-	{
-		for ( const MtlPipelineKey &formats : m_listFormats )
-		{
-			MtlPipelineKey k = formats;
-			k.vs = MtlShaderKeyId( pair.first );
-			k.ps = MtlShaderKeyId( pair.second );
-			for ( uint samples : { 1u, MtlBackbufferFormats( k ) ? m_backSamples : 1u } )
-			{
-				k.samples = (uint8)samples;
-				if ( !m_pipelines.count( GeneralKey( k ) ) )
-					QueueAheadLocked( GeneralKey( k ), pair.first, pair.second, true );
-			}
-		}
-	}
-}
-
-// A pair a loaded material's state snapshot names (shaderapi, at the end of a map's loading), whose shaders are one
-// program each: a family program, or a static combo of one combo, at least one a family. No row of the lists may name it
-// (the intro effect's), and it draws every combo at any of the list's format sets: its general pipeline for each is
-// queued first in the background (a draw without its own pipeline takes the general one; without the general one it
-// builds).
-void CMtlDevice::WarmProgramPair( CMtlShader *vs, CMtlShader *ps, bool vsOneCombo, bool psOneCombo )
-{
-	if ( !( vs->m_bFamily || ps->m_bFamily ) || !( vs->m_bFamily || vsOneCombo ) || !( ps->m_bFamily || psOneCombo ) )
-		return;
-	std::lock_guard<std::mutex> lock( m_pipelineMutex );
-	if ( std::find( m_familyPairs.begin(), m_familyPairs.end(), std::make_pair( vs, ps ) ) != m_familyPairs.end() )
-		return;		// a listed family pair: CrossFamilyPairsLocked
-	for ( const MtlPipelineKey &formats : m_listFormats )
-	{
-		MtlPipelineKey k = formats;
-		k.vs = MtlShaderKeyId( vs );
-		k.ps = MtlShaderKeyId( ps );
-		for ( uint samples : { 1u, MtlBackbufferFormats( k ) ? m_backSamples : 1u } )
-		{
-			k.samples = (uint8)samples;
-			if ( !m_pipelines.count( GeneralKey( k ) ) )
-			{
-				QueueAheadLocked( GeneralKey( k ), vs, ps, true, true );
-				m_programPairKeys++;
-			}
-		}
-	}
-}
-
 // Before play (the end of a map's loading screen, through shaderapi): every pipeline queued for before play is built
 // (the specializations go on in the background).
 void CMtlDevice::WaitAheadBuilds( const char *why )
 {
 	const double t0 = Plat_FloatTime();
 	std::unique_lock<std::mutex> lock( m_pipelineMutex );
-	CrossFamilyPairsLocked();
 	const uint queued = (uint)m_aheadQueue.size() + m_aheadInFlight;
 	m_pipelineBuilt.wait( lock, [this] { return m_aheadQueue.empty() && !m_aheadInFlight; } );
-	MtlLog( "pipelines ahead (%s): %u queued before play, %u queued in the background, %u for snapshot pairs (%zu left), %u family variants, "
+	MtlLog( "pipelines ahead (%s): %u queued before play, %u queued in the background (%zu left), "
 		"%u built, %u failed, %u in all (%.0f ms compiling); waited %.0f ms for %u; %u built for draws so far\n",
-		why, m_aheadQueued, m_laterQueued, m_programPairKeys, m_aheadLater.size() + m_laterInFlight, m_variantKeys, m_aheadBuilt, m_aheadFailed,
+		why, m_aheadQueued, m_laterQueued, m_aheadLater.size() + m_laterInFlight, m_aheadBuilt, m_aheadFailed,
 		(uint)m_pipelines.size(), m_aheadMs,
 		( Plat_FloatTime() - t0 ) * 1000.0, queued, m_statPlayBuilds.load() );
 }
@@ -1837,12 +1547,6 @@ void IDirect3DDevice9::WarmPipelines( IDirect3DVertexShader9 *vs, IDirect3DPixel
 {
 	if ( m_mtl && vs && ps && vs->m_shader && ps->m_shader )
 		m_mtl->WarmPair( vs->m_shader, ps->m_shader, drawState );
-}
-
-void IDirect3DDevice9::WarmProgramPair( IDirect3DVertexShader9 *vs, IDirect3DPixelShader9 *ps, bool vsOneCombo, bool psOneCombo )
-{
-	if ( m_mtl && vs && ps && vs->m_shader && ps->m_shader )
-		m_mtl->WarmProgramPair( vs->m_shader, ps->m_shader, vsOneCombo, psOneCombo );
 }
 
 void IDirect3DDevice9::WaitPipelinesAhead( const char *pWhy )
@@ -1876,6 +1580,14 @@ id<MTLDepthStencilState> CMtlDevice::GetDepthStencil( const MtlDepthStencilKey &
 		s.readMask = k.readMask & 0xFF;
 		s.writeMask = k.writeMask & 0xFF;
 		d.frontFaceStencil = s;
+		if ( k.twoSided )
+		{
+			s = [s copy];
+			s.stencilFailureOperation = ops[MIN( (int)k.ccwSfail, 8 )];
+			s.depthFailureOperation = ops[MIN( (int)k.ccwZfail, 8 )];
+			s.depthStencilPassOperation = ops[MIN( (int)k.ccwPass, 8 )];
+			s.stencilCompareFunction = cmps[MIN( (int)k.ccwFunc, 8 )];
+		}
 		d.backFaceStencil = s;
 	}
 	id<MTLDepthStencilState> ds = [m_device newDepthStencilStateWithDescriptor:d];
@@ -1894,6 +1606,8 @@ id<MTLSamplerState> CMtlDevice::GetSampler( const MtlSamplerKey &k )
 	{
 		switch ( a )
 		{
+			case D3DTADDRESS_MIRROR: return MTLSamplerAddressModeMirrorRepeat;
+			case D3DTADDRESS_MIRRORONCE: return MTLSamplerAddressModeMirrorClampToEdge;
 			case D3DTADDRESS_WRAP:		return MTLSamplerAddressModeRepeat;
 			case D3DTADDRESS_CLAMP:		return MTLSamplerAddressModeClampToEdge;
 			case D3DTADDRESS_BORDER:	return MTLSamplerAddressModeClampToBorderColor;
@@ -1908,7 +1622,7 @@ id<MTLSamplerState> CMtlDevice::GetSampler( const MtlSamplerKey &k )
 	d.magFilter = ( k.magF >= D3DTEXF_LINEAR ) ? MTLSamplerMinMagFilterLinear : MTLSamplerMinMagFilterNearest;
 	d.mipFilter = ( k.mipF == D3DTEXF_NONE ) ? MTLSamplerMipFilterNotMipmapped : ( k.mipF == D3DTEXF_POINT ? MTLSamplerMipFilterNearest : MTLSamplerMipFilterLinear );
 	// GL_TEXTURE_MAX_ANISOTROPY_EXT is set from D3DSAMP_MAXANISOTROPY whatever the filter (Metal needs linear for it).
-	d.maxAnisotropy = ( d.minFilter == MTLSamplerMinMagFilterLinear ) ? MAX( 1, (int)k.aniso ) : 1;
+	d.maxAnisotropy = ( k.minF == D3DTEXF_ANISOTROPIC || k.magF == D3DTEXF_ANISOTROPIC ) ? MAX( 1, MIN( 16, (int)k.aniso ) ) : 1;
 	d.lodMinClamp = k.maxMip;		// D3DSAMP_MAXMIPLEVEL -> GL_TEXTURE_MIN_LOD
 	d.borderColor = ( k.border == 2 ) ? MTLSamplerBorderColorOpaqueWhite : ( k.border == 1 ? MTLSamplerBorderColorOpaqueBlack : MTLSamplerBorderColorTransparentBlack );
 	if ( k.compare )
@@ -1918,210 +1632,8 @@ id<MTLSamplerState> CMtlDevice::GetSampler( const MtlSamplerKey &k )
 	return s;
 }
 
-// ================================================================================================
-// Shader families (tometal/DESIGN.md)
-// ================================================================================================
-
-bool IDirect3DDevice9::IsFamilyShader( const char *pShaderName, bool vertex ) const
+static void MtlForgetShader( CMtlDevice *dev, CMtlShader *sh )
 {
-	return false;
-}
-
-CMtlShader *CMtlDevice::FamilyShader( const MtlFamilyInfo *info )
-{
-	std::lock_guard<std::mutex> lock( m_familyMutex );
-	auto it = m_families.find( info );
-	if ( it != m_families.end() )
-		return it->second;
-	CMtlShader *sh = MtlCreateShader( this, (const DWORD *)info->code, info->vertex, info->name, "family", info );
-	if ( !sh )
-		Warning( "tometal: shader family %s failed: its combos are translated one by one\n", info->name );
-	else
-	{
-		MtlWantShader( sh );		// every member's draws need it
-		m_familyPrograms++;
-	}
-	m_families[info] = sh;
-	return sh;
-}
-
-// The float constants ToGL's translation of a D3D9 shader of model 2.0 or later uploads (its HIGHWATER): past the
-// highest constant read that no def defines, and in a vertex shader every slot once it addresses constants relatively.
-static uint MtlConstantHighWater( const DWORD *p, bool vertex )
-{
-	const uint32 count = MtlShaderTokenCount( p );
-	uint highest = 0;
-	uint8 defined[256 / 8] = {};
-	for ( uint32 i = 1; i + 1 < count; )
-	{
-		const uint32 tok = p[i];
-		if ( ( tok & 0xFFFF ) == 0xFFFE )
-		{
-			i += 1 + ( ( tok >> 16 ) & 0x7FFF );
-			continue;
-		}
-		const uint32 op = tok & 0xFFFF, len = ( tok >> 24 ) & 0x0F;
-		if ( op == D3DSIO_DEF && i + 1 < count )
-		{
-			const uint32 reg = p[i + 1] & 0x7FF;
-			if ( reg < 256 )
-				defined[reg / 8] |= 1u << ( reg % 8 );
-		}
-		else if ( vertex && op == D3DSIO_MOVA )
-			return DXABSTRACT_VS_PARAM_SLOTS;
-		else if ( op != D3DSIO_DCL && op != D3DSIO_DEFI && op != D3DSIO_DEFB )
-		{
-			for ( uint32 k = i + 1; k <= i + len && k < count; k++ )
-			{
-				const uint32 param = p[k];
-				if ( ( ( ( param >> 28 ) & 7 ) | ( ( param >> 8 ) & 0x18 ) ) != D3DSPR_CONST )
-					continue;
-				if ( vertex && ( param & D3DSHADER_ADDRESSMODE_MASK ) )
-					return DXABSTRACT_VS_PARAM_SLOTS;
-				const uint reg = param & 0x7FF;
-				if ( reg < 256 && !( defined[reg / 8] & ( 1u << ( reg % 8 ) ) ) )
-					highest = MAX( highest, reg + 1 );
-				if ( param & D3DSHADER_ADDRESSMODE_MASK )
-					k++;		// its relative address token
-			}
-		}
-		i += 1 + len;
-	}
-	return MAX( highest, 1u );
-}
-
-// The colour outputs a D3D9 pixel shader of model 2.0 or later writes (oC<n>; ToGL's glDrawBuffers lists those).
-static uint MtlWrittenColors( const DWORD *p )
-{
-	const uint32 count = MtlShaderTokenCount( p );
-	uint mask = 0;
-	for ( uint32 i = 1; i + 1 < count; )
-	{
-		const uint32 tok = p[i];
-		if ( ( tok & 0xFFFF ) == 0xFFFE )
-		{
-			i += 1 + ( ( tok >> 16 ) & 0x7FFF );
-			continue;
-		}
-		const uint32 op = tok & 0xFFFF, len = ( tok >> 24 ) & 0x0F;
-		if ( op != D3DSIO_DCL && op != D3DSIO_DEF && op != D3DSIO_DEFI && op != D3DSIO_DEFB )
-		{
-			for ( uint32 k = i + 1; k <= i + len && k < count; k++ )
-			{
-				const uint32 param = p[k];
-				if ( ( ( ( param >> 28 ) & 7 ) | ( ( param >> 8 ) & 0x18 ) ) == D3DSPR_COLOROUT )
-					mask |= 1u << ( param & 3 );
-				if ( param & D3DSHADER_ADDRESSMODE_MASK )
-					k++;		// its relative address token
-			}
-		}
-		i += 1 + len;
-	}
-	return mask;
-}
-
-// The samplers a D3D9 shader of model 2.0 or later declares (dcl_* s<n>).
-static uint MtlDeclaredSamplers( const DWORD *p )
-{
-	const uint32 count = MtlShaderTokenCount( p );
-	uint mask = 0;
-	for ( uint32 i = 1; i + 1 < count; )
-	{
-		const uint32 tok = p[i];
-		if ( ( tok & 0xFFFF ) == 0xFFFE )
-		{
-			i += 1 + ( ( tok >> 16 ) & 0x7FFF );
-			continue;
-		}
-		const uint32 len = ( tok >> 24 ) & 0x0F;
-		if ( ( tok & 0xFFFF ) == D3DSIO_DCL && len == 2 && i + 2 < count )
-		{
-			const uint32 reg = p[i + 2];
-			if ( ( ( ( reg >> 28 ) & 7 ) | ( ( reg >> 8 ) & 0x18 ) ) == D3DSPR_SAMPLER )
-				mask |= 1u << ( reg & 0xF );
-		}
-		i += 1 + len;
-	}
-	return mask;
-}
-
-// A family member's combo values, from shaderapi's label "<ps|vs>-file <name> <ps|vs>-index <static> <ps|vs>-combo
-// <dynamic>" (CShaderManager::GetOrCreateDynamicShader; the static index counts combos, so the combo is their sum).
-// false when the label has no combo, the combo is past the family's, or it has a value the program does not.
-static bool MtlFamilyMember( const MtlFamilyInfo *info, const char *pLabel, const DWORD *pFunction, MtlFamilyValues *out )
-{
-	int nStatic = -1, nDynamic = -1;
-	if ( !pLabel || sscanf( pLabel, "%*s %*s %*s %d %*s %d", &nStatic, &nDynamic ) != 2 || nStatic < 0 || nDynamic < 0 )
-		return false;
-	uint64 combo = (uint64)nStatic + (uint64)nDynamic;
-	MtlFamilyValues v;
-	v.member = true;
-	uint8 specValues[16] = {};
-	int values[64];
-	if ( info->numCombos > ARRAYSIZE( values ) )
-		return false;
-	v.reg = info->reg;
-	v.regs = info->regs;
-	for ( uint i = 0; i < info->numCombos; i++ )
-	{
-		const MtlFamilyCombo &c = info->combos[i];
-		const uint64 span = (uint64)( c.hi - c.lo + 1 );
-		const int value = c.lo + (int)( combo % span );
-		combo /= span;
-		values[i] = value;
-		if ( c.slot >= 0 )
-			v.consts[c.slot / 4][c.slot % 4] = (float)value;
-		else if ( value != c.only )
-			return false;
-		if ( c.spec >= 0 && c.spec < (int)ARRAYSIZE( specValues ) )
-			specValues[c.spec] = (uint8)value;
-		if ( c.intReg >= 0 )
-		{
-			v.intMask |= 1u << c.intReg;
-			v.ints[c.intReg] = (uint8)value;
-		}
-	}
-	if ( combo || info->regs > ARRAYSIZE( v.consts ) )
-		return false;
-	for ( uint i = 0; i < info->numBools; i++ )
-	{
-		bool b;
-		if ( !MtlFamilyBoolValue( info, info->bools[i], values, nullptr, &b ) )
-			return false;
-		v.boolMask |= 1u << info->bools[i].reg;
-		v.bools |= (uint)b << info->bools[i].reg;
-	}
-	for ( uint i = 0; i < info->numVariants && info->specCombos <= ARRAYSIZE( specValues ); i++ )
-	{
-		if ( !memcmp( info->variants + i * info->specCombos, specValues, info->specCombos ) )
-		{
-			v.variant = (uint16)( i + 1 );
-			break;
-		}
-	}
-	v.samplerMask = info->vertex ? 0 : MtlDeclaredSamplers( pFunction );
-	v.colorOutputs = info->vertex ? 0 : (uint8)MtlWrittenColors( pFunction );
-	v.highWater = (uint16)MtlConstantHighWater( pFunction, info->vertex );
-	*out = v;
-	return true;
-}
-
-// A member of a family takes the family's program (a reference to it) and its combo's values; any other shader is made
-// from its own tokens.
-static CMtlShader *MtlShaderOrMember( CMtlDevice *dev, const DWORD *pFunction, bool vertex, const char *pShaderName, const char *pDebugLabel, MtlFamilyValues *family )
-{
-	*family = MtlFamilyValues();
-	return MtlCreateShader( dev, pFunction, vertex, pShaderName, pDebugLabel );
-}
-
-// A shader's reference let go: a member's to its family's program, which the device keeps (and its pipelines).
-static void MtlReleaseShaderOrMember( CMtlDevice *dev, CMtlShader *sh, const MtlFamilyValues &family )
-{
-	if ( family.member )
-	{
-		MtlShaderDropRef( sh );
-		return;
-	}
 	dev->ForgetShader( sh );
 	MtlReleaseShader( sh );		// cancels a queued translation, lets one in flight and a compile finish
 }
@@ -2133,15 +1645,13 @@ static void MtlReleaseShaderOrMember( CMtlDevice *dev, CMtlShader *sh, const Mtl
 HRESULT IDirect3DDevice9::CreatePixelShader( CONST DWORD* pFunction, IDirect3DPixelShader9** ppShader, const char *pShaderName, char *pDebugLabel, const uint32 *pCentroidMask )
 {
 	*ppShader = NULL;
-	MtlFamilyValues family;
-	CMtlShader *sh = MtlShaderOrMember( m_mtl, (const DWORD *)pFunction, false, pShaderName, pDebugLabel, &family );
+	CMtlShader *sh = MtlCreateShader( m_mtl, (const DWORD *)pFunction, false, pShaderName, pDebugLabel, pCentroidMask ? *pCentroidMask : 0 );
 	if ( !sh )
 		return D3DERR_INVALIDCALL;
 	IDirect3DPixelShader9 *ps = new IDirect3DPixelShader9;
 	ps->m_restype = (D3DRESOURCETYPE)0;
 	ps->m_device = this;
 	ps->m_shader = sh;
-	ps->m_family = family;
 	// (Copies for ToGL's interface, which nothing reads: the device reads the CMtlShader once it is translated.)
 	if ( sh->m_xlatState.load( std::memory_order_acquire ) == kMtlXlatDone )
 	{
@@ -2161,7 +1671,7 @@ IDirect3DPixelShader9::~IDirect3DPixelShader9()
 		m_device->ReleasedPixelShader( this );
 		if ( m_shader )
 		{
-			MtlReleaseShaderOrMember( m_device->Mtl(), m_shader, m_family );
+			MtlForgetShader( m_device->Mtl(), m_shader );
 			m_shader = NULL;
 		}
 	}
@@ -2170,15 +1680,13 @@ IDirect3DPixelShader9::~IDirect3DPixelShader9()
 HRESULT IDirect3DDevice9::CreateVertexShader( CONST DWORD* pFunction, IDirect3DVertexShader9** ppShader, const char *pShaderName, char *pDebugLabel )
 {
 	*ppShader = NULL;
-	MtlFamilyValues family;
-	CMtlShader *sh = MtlShaderOrMember( m_mtl, (const DWORD *)pFunction, true, pShaderName, pDebugLabel, &family );
+	CMtlShader *sh = MtlCreateShader( m_mtl, (const DWORD *)pFunction, true, pShaderName, pDebugLabel );
 	if ( !sh )
 		return D3DERR_INVALIDCALL;
 	IDirect3DVertexShader9 *vs = new IDirect3DVertexShader9;
 	vs->m_restype = (D3DRESOURCETYPE)0;
 	vs->m_device = this;
 	vs->m_shader = sh;
-	vs->m_family = family;
 	// (Copies for ToGL's interface, which nothing reads: the device reads the CMtlShader once it is translated.)
 	if ( sh->m_xlatState.load( std::memory_order_acquire ) == kMtlXlatDone )
 	{
@@ -2202,7 +1710,7 @@ IDirect3DVertexShader9::~IDirect3DVertexShader9()
 		m_device->ReleasedVertexShader( this );
 		if ( m_shader )
 		{
-			MtlReleaseShaderOrMember( m_device->Mtl(), m_shader, m_family );
+			MtlForgetShader( m_device->Mtl(), m_shader );
 			m_shader = NULL;
 		}
 	}
@@ -2296,8 +1804,6 @@ HRESULT IDirect3DDevice9::ValidateShaderPair( IDirect3DVertexShader9* vs, IDirec
 
 HRESULT IDirect3DDevice9::QueryShaderPair( int index, GLMShaderPairInfo *infoOut )
 {
-	// The GL program cache has no Metal equivalent to report; shaderapi's glshaders.cfg autosave is
-	// switched off under -metal (mtlinterop.mm) so the GL path's cache file is left as it is.
 	memset( infoOut, 0, sizeof( *infoOut ) );
 	infoOut->m_status = -1;
 	return S_OK;

@@ -63,19 +63,6 @@ extern COpenGLEntryPoints *gGL;
 TOGL_INTERFACE COpenGLEntryPoints *ToGLConnectLibraries( CreateInterfaceFn factory );
 TOGL_INTERFACE void ToGLDisconnectLibraries();
 
-// The Metal-backed shareable texture handle (same layout as ToGL's GLMTexSharedHandle_t in
-// cglmtex.h, which BlackMesaUI mirrors). m_nReserved = kMtlSharedHandleIOSurface marks a
-// GL_TEXTURE_RECTANGLE texture backed by an IOSurface that the Metal texture also uses.
-#define kMtlSharedHandleIOSurface	0x4d544c31	// 'MTL1'
-struct GLMTexSharedHandle_t
-{
-	void					*m_pContext;		// tometal's interop NSOpenGLContext
-	void					*m_pDisplay;
-	unsigned long			m_window;
-	uint					m_nReserved;
-	GLuint					m_texName;
-};
-
 struct TOGL_CLASS IUnknown
 {
 	int	m_refcount[2];
@@ -143,6 +130,20 @@ struct GLMShaderPairInfo
 };
 
 #define	GLM_SAMPLER_COUNT	16
+static const uint kMtlSamplerCount = GLM_SAMPLER_COUNT + 4;
+static const D3DBLEND D3DBLEND_INVBLENDFACTOR = (D3DBLEND)15;
+static const D3DPRIMITIVETYPE D3DPT_LINESTRIP = (D3DPRIMITIVETYPE)3;
+static const D3DPRIMITIVETYPE D3DPT_TRIANGLEFAN = (D3DPRIMITIVETYPE)6;
+static const D3DTEXTUREADDRESS D3DTADDRESS_MIRROR = (D3DTEXTUREADDRESS)3;
+static const D3DTEXTUREADDRESS D3DTADDRESS_MIRRORONCE = (D3DTEXTUREADDRESS)4;
+
+inline uint MtlSamplerIndex( DWORD stage )
+{
+	if ( stage < GLM_SAMPLER_COUNT )
+		return stage;
+	const uint i = stage - D3DVERTEXTEXTURESAMPLER0;
+	return i < 4 ? GLM_SAMPLER_COUNT + i : kMtlSamplerCount;
+}
 
 // Register files, as ToGL sizes them (glmgr.h kGLMProgramParam*Limit).
 #define	kMtlFloat4Limit		256
@@ -281,30 +282,9 @@ struct TOGL_CLASS IDirect3DIndexBuffer9 : public IDirect3DResource9	//was IUnkno
 	HRESULT					GetDesc(D3DINDEXBUFFER_DESC *pDesc);
 };
 
-// A shader family member (tometal/DESIGN.md): its combo's values, which its draws give the family program in the
-// state buffer (g_FamilyCombo c<reg>.. as fc[], bool b0..15, int i0..15), and its combo's constant count and samplers.
-struct MtlFamilyValues
-{
-	bool					member = false;
-	uint8					reg = 0, regs = 0;		// g_FamilyCombo: c<reg> .. c<reg + regs - 1>
-	uint16					highWater = 0;			// the float constants its combo's own shader reads (ToGL's count)
-	uint16					boolMask = 0, bools = 0;	// the bool registers the family sets, and their values
-	uint16					intMask = 0;			// the int registers the family sets
-	uint16					variant = 0;			// its program's FAMILY_SPECIALIZE variant (MtlFamilyInfo::variants, from 1), 0: none
-	uint16					own = 0;				// of such a program, its draws' own pipelines' specialisation (MtlFamilyOwnId), 0: not drawn yet
-	uint8					colorOutputs = 0;		// PS: the colour outputs its combo's own shader writes (bit n: oC<n>)
-	uint8					ints[16] = {};			// and their values (.x, a loop count)
-	uint					samplerMask = 0;
-	float					consts[8][4] = {};
-};
-
-// Whether a shader's draws put family values in the state block (a member, or a shader with family bools or ints).
-inline bool MtlHasFamilyState( const MtlFamilyValues &f ) { return f.member || f.boolMask || f.intMask; }
-
 struct TOGL_CLASS IDirect3DPixelShader9 : public IDirect3DResource9	//was IUnknown
 {
 	CMtlShader				*m_shader;
-	MtlFamilyValues			m_family;
 	uint					m_pixHighWater;		// count of active constant slots referenced by shader.
 	uint					m_pixSamplerMask;	// (1<<n) mask of samplers referenced by this pixel shader
 	uint					m_pixSamplerTypes;  // SAMPLER_TYPE_2D, etc.
@@ -316,7 +296,6 @@ struct TOGL_CLASS IDirect3DPixelShader9 : public IDirect3DResource9	//was IUnkno
 struct TOGL_CLASS IDirect3DVertexShader9 : public IDirect3DResource9	//was IUnknown
 {
 	CMtlShader				*m_shader;
-	MtlFamilyValues			m_family;
 	uint					m_vtxHighWater;		// count of active constant slots referenced by shader.
 	uint					m_vtxHighWaterBone;
 	unsigned char			m_vtxAttribMap[16];	// high nibble is usage, low nibble is usageindex, array position is attrib number
@@ -464,9 +443,6 @@ struct TOGL_CLASS IDirect3DDevice9 : public IUnknown
 	HRESULT TOGLMETHODCALLTYPE WarmShaderPair( IDirect3DVertexShader9 *vs, IDirect3DPixelShader9 *ps, const char *drawState, bool background );
 	// A row of the shader-pair list: its pipelines are built ahead, on Metal's compiler threads (tometal/DESIGN.md).
 	void WarmPipelines( IDirect3DVertexShader9 *vs, IDirect3DPixelShader9 *ps, const char *drawState );
-	// A pair a loaded material's state snapshot names, its shaders one program each (a family, or one combo).
-	void WarmProgramPair( IDirect3DVertexShader9 *vs, IDirect3DPixelShader9 *ps, bool vsOneCombo, bool psOneCombo );
-	bool IsFamilyShader( const char *pShaderName, bool vertex ) const;
 	// Returns once every pipeline queued ahead is built (the end of a map's loading screen).
 	void WaitPipelinesAhead( const char *pWhy );
 	bool CanStartShaderPreloadWorker() const;
@@ -510,6 +486,7 @@ struct TOGL_CLASS IDirect3DDevice9 : public IUnknown
 	void TOGLMETHODCALLTYPE SetSamplerStatesNonInline(DWORD Sampler, DWORD AddressU, DWORD AddressV, DWORD AddressW, DWORD MinFilter, DWORD MagFilter, DWORD MipFilter, DWORD MinLod, float LodBias );
 
 	// Draw.
+	HRESULT Draw( D3DPRIMITIVETYPE type, UINT first, UINT count, bool indexed, INT baseVertex );
 	HRESULT TOGLMETHODCALLTYPE DrawPrimitive(D3DPRIMITIVETYPE PrimitiveType,UINT StartVertex,UINT PrimitiveCount);
 	HRESULT TOGLMETHODCALLTYPE DrawIndexedPrimitive(D3DPRIMITIVETYPE PrimitiveType,INT BaseVertexIndex,UINT MinVertexIndex,UINT NumVertices,UINT startIndex,UINT primCount);
 	HRESULT TOGLMETHODCALLTYPE DrawIndexedPrimitiveUP(D3DPRIMITIVETYPE PrimitiveType,UINT MinVertexIndex,UINT NumVertices,UINT PrimitiveCount,CONST void* pIndexData,D3DFORMAT IndexDataFormat,CONST void* pVertexStreamZeroData,UINT VertexStreamZeroStride);
@@ -586,10 +563,10 @@ public:
 	IDirect3DVertexShader9		*m_vertexShader;
 	IDirect3DPixelShader9		*m_pixelShader;
 
-	IDirect3DBaseTexture9		*m_textures[GLM_SAMPLER_COUNT];
+	IDirect3DBaseTexture9		*m_textures[kMtlSamplerCount];
 
 	DWORD						m_renderStates[kMtlRenderStateCount];
-	DWORD						m_samplerStates[GLM_SAMPLER_COUNT][D3DSAMP_SHADOWFILTER + 1];
+	DWORD						m_samplerStates[kMtlSamplerCount][D3DSAMP_SHADOWFILTER + 1];
 
 	float						m_vsFloat[kMtlFloat4Limit][4];
 	int							m_vsBool[kMtlBoolLimit];
@@ -601,7 +578,7 @@ public:
 
 	D3DVIEWPORT9				m_viewport;
 	RECT						m_scissorRect;
-	float						m_clipPlanes[2][4];
+	float						m_clipPlanes[6][4];
 
 	CMtlDevice					*m_mtl;
 };
@@ -665,7 +642,7 @@ FORCEINLINE void IDirect3DDevice9::MarkRenderStateDirty( D3DRENDERSTATETYPE Stat
 			m_nDirty |= kMtlDirtyScissor;
 			break;
 		case D3DRS_BLENDFACTOR:
-			m_nDirty |= kMtlDirtyBlendColor;
+			m_nDirty |= kMtlDirtyBlendColor | kMtlDirtyPSState;
 			break;
 		default:
 			break;
@@ -681,6 +658,8 @@ FORCEINLINE HRESULT TOGLMETHODCALLTYPE IDirect3DDevice9::SetRenderStateInline( D
 	{
 		m_renderStates[State] = Value;
 		MarkRenderStateDirty( State );
+		if ( State == D3DRS_SRGBWRITEENABLE )
+			m_bRenderTargetsDirty = true;
 	}
 	return S_OK;
 }
@@ -693,9 +672,9 @@ FORCEINLINE HRESULT TOGLMETHODCALLTYPE IDirect3DDevice9::SetRenderStateConstInli
 FORCEINLINE HRESULT TOGLMETHODCALLTYPE IDirect3DDevice9::SetSamplerState( DWORD Sampler, D3DSAMPLERSTATETYPE Type, DWORD Value )
 {
 	Assert( GetCurrentOwnerThreadId() == ThreadGetCurrentId() );
-	Assert( Sampler < GLM_SAMPLER_COUNT );
-	if ( Sampler >= GLM_SAMPLER_COUNT || (uint)Type > D3DSAMP_SHADOWFILTER )
-		return SetSamplerStateNonInline( Sampler, Type, Value );
+	Sampler = MtlSamplerIndex( Sampler );
+	if ( Sampler >= kMtlSamplerCount || (uint)Type > D3DSAMP_SHADOWFILTER )
+		return D3DERR_INVALIDCALL;
 	if ( m_samplerStates[Sampler][Type] != Value )
 	{
 		m_samplerStates[Sampler][Type] = Value;
@@ -712,7 +691,9 @@ FORCEINLINE void TOGLMETHODCALLTYPE IDirect3DDevice9::SetSamplerStates(
 	float LodBias)
 {
 	Assert( GetCurrentOwnerThreadId() == ThreadGetCurrentId() );
-	Assert( Sampler < GLM_SAMPLER_COUNT );
+	Sampler = MtlSamplerIndex( Sampler );
+	if ( Sampler >= kMtlSamplerCount )
+		return;
 	DWORD *s = m_samplerStates[Sampler];
 	s[D3DSAMP_ADDRESSU] = AddressU;
 	s[D3DSAMP_ADDRESSV] = AddressV;
@@ -728,7 +709,9 @@ FORCEINLINE void TOGLMETHODCALLTYPE IDirect3DDevice9::SetSamplerStates(
 FORCEINLINE HRESULT TOGLMETHODCALLTYPE IDirect3DDevice9::SetTexture(DWORD Stage,IDirect3DBaseTexture9* pTexture)
 {
 	Assert( GetCurrentOwnerThreadId() == ThreadGetCurrentId() );
-	Assert( Stage < GLM_SAMPLER_COUNT );
+	Stage = MtlSamplerIndex( Stage );
+	if ( Stage >= kMtlSamplerCount )
+		return D3DERR_INVALIDCALL;
 	if ( m_textures[Stage] != pTexture )
 	{
 		m_textures[Stage] = pTexture;
@@ -747,7 +730,8 @@ FORCEINLINE HRESULT TOGLMETHODCALLTYPE IDirect3DDevice9::SetIndices(IDirect3DInd
 FORCEINLINE HRESULT TOGLMETHODCALLTYPE IDirect3DDevice9::SetStreamSource(UINT StreamNumber,IDirect3DVertexBuffer9* pStreamData,UINT OffsetInBytes,UINT Stride)
 {
 	Assert( GetCurrentOwnerThreadId() == ThreadGetCurrentId() );
-	Assert( StreamNumber < D3D_MAX_STREAMS );
+	if ( StreamNumber >= D3D_MAX_STREAMS )
+		return D3DERR_INVALIDCALL;
 	if ( !pStreamData )
 	{
 		OffsetInBytes = 0;
@@ -802,10 +786,9 @@ FORCEINLINE HRESULT TOGLMETHODCALLTYPE IDirect3DDevice9::SetVertexShader(IDirect
 	Assert( GetCurrentOwnerThreadId() == ThreadGetCurrentId() );
 	if ( m_vertexShader != pShader )
 	{
-		// The state block changes with a shader only for its family values (the vertex input is checked at the draw).
-		if ( ( pShader && MtlHasFamilyState( pShader->m_family ) ) || ( m_vertexShader && MtlHasFamilyState( m_vertexShader->m_family ) ) )
-			m_nDirty |= kMtlDirtyVSState;
 		m_vertexShader = pShader;
+		m_nDirtyTextures |= 0xF0000;
+		m_nDirtySamplers |= 0xF0000;
 		m_nDirty |= kMtlDirtyPipeline | kMtlDirtyVSConst;
 	}
 	return S_OK;
@@ -816,8 +799,6 @@ FORCEINLINE HRESULT TOGLMETHODCALLTYPE IDirect3DDevice9::SetPixelShader(IDirect3
 	Assert( GetCurrentOwnerThreadId() == ThreadGetCurrentId() );
 	if ( m_pixelShader != pShader )
 	{
-		if ( ( pShader && MtlHasFamilyState( pShader->m_family ) ) || ( m_pixelShader && MtlHasFamilyState( m_pixelShader->m_family ) ) )
-			m_nDirty |= kMtlDirtyPSState;
 		m_pixelShader = pShader;
 		m_nDirty |= kMtlDirtyPipeline | kMtlDirtyPSConst;
 		m_nDirtyTextures = ~0u;

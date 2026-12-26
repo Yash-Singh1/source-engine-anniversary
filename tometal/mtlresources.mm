@@ -289,8 +289,6 @@ CMtlTex::~CMtlTex()
 {
 	if ( m_dev )
 		m_dev->ForgetTexture( this );
-	if ( m_ioSurface )
-		MtlDestroySharedTexture( this );
 	for ( LockState &l : m_locks )
 		MtlFreeLockCopy( l );
 	free( m_sysmem );
@@ -778,34 +776,11 @@ HRESULT IDirect3DDevice9::CreateTexture( UINT Width, UINT Height, UINT Levels, D
 	*ppTexture = NULL;
 	const bool rt = ( Usage & D3DUSAGE_RENDERTARGET ) != 0;
 	const bool depth = ( Usage & D3DUSAGE_DEPTHSTENCIL ) != 0;
-	CMtlTex *tex;
 	if ( pSharedHandle )
-	{
-		// The Qt UI's texture: an IOSurface the engine samples and BlackMesaUI renders into with GL.
-		tex = new CMtlTex;
-		tex->m_dev = m_mtl;
-		tex->m_fmt = MtlGetFormatInfo( Format );
-		tex->m_rtype = D3DRTYPE_TEXTURE;
-		tex->m_width = Width;
-		tex->m_height = Height;
-		tex->m_levels = 1;
-		tex->m_usage = Usage;
-		tex->m_pool = Pool;
-		tex->m_locks.resize( 1 );
-		V_strncpy( tex->m_name, pDebugLabel ? pDebugLabel : "shared", sizeof( tex->m_name ) );
-		if ( !tex->m_fmt || !MtlCreateSharedTexture( m_mtl, tex ) )
-		{
-			delete tex;
-			return D3DERR_INVALIDCALL;
-		}
-		*pSharedHandle = tex->m_pSharedHandle;
-	}
-	else
-	{
-		tex = MtlNewTex( m_mtl, D3DRTYPE_TEXTURE, Width, Height, 1, Levels, Usage, Format, Pool, 1, rt, depth, false, pDebugLabel );
-		if ( !tex )
-			return D3DERR_INVALIDCALL;
-	}
+		return D3DERR_INVALIDCALL;
+	CMtlTex *tex = MtlNewTex( m_mtl, D3DRTYPE_TEXTURE, Width, Height, 1, Levels, Usage, Format, Pool, 1, rt, depth, false, pDebugLabel );
+	if ( !tex )
+		return D3DERR_INVALIDCALL;
 
 	IDirect3DTexture9 *dxtex = new IDirect3DTexture9;
 	dxtex->m_restype = D3DRTYPE_TEXTURE;
@@ -1165,7 +1140,7 @@ HRESULT IDirect3DIndexBuffer9::GetDesc( D3DINDEXBUFFER_DESC *pDesc )
 }
 
 // ------------------------------------------------------------------------------------------------
-// Vertex declarations (ToGL's CreateVertexDeclaration rules)
+// Vertex declarations
 // ------------------------------------------------------------------------------------------------
 
 HRESULT IDirect3DDevice9::CreateVertexDeclaration( CONST D3DVERTEXELEMENT9* pVertexElements, IDirect3DVertexDeclaration9** ppDecl )
@@ -1174,44 +1149,17 @@ HRESULT IDirect3DDevice9::CreateVertexDeclaration( CONST D3DVERTEXELEMENT9* pVer
 	IDirect3DVertexDeclaration9 *decl9 = new IDirect3DVertexDeclaration9;
 	decl9->m_device = this;
 	decl9->m_elemCount = 0;
-	uint streamOffsets[D3D_MAX_STREAMS];
-	memset( streamOffsets, 0, sizeof( streamOffsets ) );
 	uint64 hash = 1469598103934665603ull;
 	for ( const D3DVERTEXELEMENT9 *src = pVertexElements; src->Stream != 0xFF; src++ )
 	{
-		if ( decl9->m_elemCount >= MAX_D3DVERTEXELEMENTS || src->Stream >= D3D_MAX_STREAMS )
+		if ( decl9->m_elemCount >= MAX_D3DVERTEXELEMENTS || src->Stream >= D3D_MAX_STREAMS ||
+			src->Type >= D3DDECLTYPE_UNUSED || src->Usage > 15 || src->UsageIndex > 15 || ( src->Offset & 3 ) )
 		{
 			delete decl9;
 			return D3DERR_INVALIDCALL;
 		}
 		D3DVERTEXELEMENT9 *elem = &decl9->m_elements[decl9->m_elemCount++];
 		*elem = *src;
-		int bytes;
-		switch ( src->Type )
-		{
-			case D3DDECLTYPE_FLOAT1:	bytes = 4; break;
-			case D3DDECLTYPE_FLOAT2:	bytes = 8; break;
-			case D3DDECLTYPE_FLOAT3:	bytes = 12; break;
-			case D3DDECLTYPE_FLOAT4:	bytes = 16; break;
-			case D3DDECLTYPE_D3DCOLOR:
-			case D3DDECLTYPE_UBYTE4:
-			case D3DDECLTYPE_UBYTE4N:	bytes = 4; break;
-			case D3DDECLTYPE_SHORT2:	bytes = 4; break;
-			default:
-				// ToGL supports exactly these element types.
-				DXABSTRACT_BREAK_ON_ERROR();
-				delete decl9;
-				return D3DERR_INVALIDCALL;
-		}
-		// ToGL ignores the declared offset and packs each stream's elements in declaration order.
-		if ( elem->Offset != streamOffsets[elem->Stream] )
-		{
-			static int s_warned = 0;
-			if ( s_warned++ < 8 )
-				Warning( "tometal: vertex element offset %u differs from ToGL's packed offset %u (usage %d.%d); using ToGL's\n", elem->Offset, streamOffsets[elem->Stream], elem->Usage, elem->UsageIndex );
-		}
-		elem->Offset = (WORD)streamOffsets[elem->Stream];
-		streamOffsets[elem->Stream] += bytes;
 		const uint8 *p = (const uint8 *)elem;
 		for ( size_t i = 0; i < sizeof( *elem ); i++ )
 			hash = ( hash ^ p[i] ) * 1099511628211ull;

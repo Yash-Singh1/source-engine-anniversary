@@ -11,15 +11,9 @@
 // constants...) use Valve's. So the Apple headers see their BOOL under another name, and every tometal file
 // uses Valve's BOOL, as shaderapimetal does. YES / NO still convert.
 #define BOOL TOMETAL_OBJC_BOOL
-#define GL_SILENCE_DEPRECATION 1
 #import <AppKit/AppKit.h>
 #import <Metal/Metal.h>
 #import <QuartzCore/CAMetalLayer.h>
-#import <IOSurface/IOSurface.h>
-#import <OpenGL/OpenGL.h>
-#import <OpenGL/gl.h>
-#import <OpenGL/glext.h>
-#import <OpenGL/CGLIOSurface.h>
 #include <dispatch/dispatch.h>
 #undef BOOL
 
@@ -166,14 +160,6 @@ struct CMtlTex
 	id<MTLTexture>			m_resolve = nil;		// single-sample resolve target for an MSAA render target
 	id<MTLTexture>			m_resolveSRGB = nil;	// its sRGB view: what an sRGB-writing pass resolves into
 
-	// Shareable (Qt UI) texture: IOSurface shared with a GL rectangle texture.
-	IOSurfaceRef			m_ioSurface = nullptr;
-	GLMTexSharedHandle_t	*m_pSharedHandle = nullptr;
-	id<MTLTexture>			m_uiSnapshot[3] = { nil, nil, nil };
-	id<MTLTexture>			m_uiSnapshotSRGB[3] = { nil, nil, nil };	// sRGB views of the snapshots (what the engine samples)
-	uint64					m_uiSnapshotSerial = 0;
-	int						m_uiSnapshotIndex = 0;
-	double					m_createdTime = 0;		// shareable UI texture: when it was made (coverage log)
 	uint					m_uiChecks = 0;
 
 	// CPU memory: sysmem surfaces, and the per-(face,mip) lock staging
@@ -275,14 +261,7 @@ struct CMtlShader
 	uint64					m_hash = 0;				// hash of m_msl
 	uint64					m_serial = 0;			// creation order (from 1): its identity in pipeline keys
 	id<MTLLibrary>			m_library = nil;
-	bool					m_bFamily = false;		// a shader family's program: every combo of its shader
-	const struct MtlFamilyInfo	*m_familyInfo = nullptr;
-	id<MTLFunction>			m_fn = nil;
-	id<MTLFunction>			m_fnModes[2 + 16];		// PS: opaque, alpha test, blend by the targets it reads (FragmentFunction)
-	std::unordered_map<uint64, id<MTLFunction>>	m_fnVariants;	// PS: the same for a family variant (variant << 8 | mode slot) or own
-															// specialisation ((0x10000 | own) << 8 | mode slot), and inputs
-															// the vertex function does not write (<< 32)
-	std::vector<MtlFamilyValues>	m_ownValues;		// PS family program: its members' values by own specialisation (from 1)
+	std::unordered_map<uint64, id<MTLFunction>> m_fragments;
 	std::unordered_map<uint32, id<MTLFunction>>	m_fnLayouts;	// VS: by vertex input layout, 0 reading it at the draw (VertexFunction)
 	bool					m_bCompileFailed = false;
 	dispatch_group_t		m_compileGroup = nullptr;	// made with its MSL: left when the asynchronous compile finished
@@ -296,7 +275,6 @@ struct CMtlShader
 	uint					m_samplerTypes = 0;
 	uint					m_fragDataMask = 0;
 	uint					m_centroidMask = 0;
-	int						m_shadowSamplerMask = 0;
 	uint					m_attribMask = 0;		// VS: which attribute indices are declared
 	uint					m_varyingMask = 0;		// VS: varyings written; PS: varyings read (MSLShaderInfo::varyingMask)
 	bool					m_bWritesDepth = false;
@@ -304,62 +282,11 @@ struct CMtlShader
 	int						m_staticIndex = -1, m_dynamicIndex = -1;
 };
 
-// Shader families (tometal/DESIGN.md): one program for every combo of a shader (tometal/mtlfamilies.h, made by
-// devtools/bms_fxc/family.py). Its combos in shaderapi's numbering: value = lo + index % span, the first the fastest.
-struct MtlFamilyCombo
+inline uint MtlDrawSamplerMask( const IDirect3DDevice9 *d )
 {
-	const char	*name;
-	int			lo, hi;
-	int			slot;				// g_FamilyCombo element (c<reg + slot / 4>, component slot % 4), -1 for a single value
-	int			intReg;				// FI_<name> (the combo, a loop count): i<n>, or -1
-	int			only;				// slot -1: the value the program has (a combo of another value is not a member)
-	int			spec;				// FAMILY_SPECIALIZE: its column in MtlFamilyInfo::variants, or -1
-};
-// A bool register the family program tests: true when its combo expression (the source's #if, postfix (op, argument)
-// pairs in MtlFamilyInfo::boolcode, ops as devtools/bms_fxc/family.py's OPS) is not 0.
-struct MtlFamilyBool
-{
-	uint8		reg;
-	uint16		first, len;		// boolcode[first], len pairs
-};
-struct MtlFamilyInfo
-{
-	const char				*name;		// shaderapi's shader name
-	bool					vertex;
-	const uint32			*code;		// the family program (D3D9 tokens)
-	uint32					count;
-	uint8					reg, regs;	// g_FamilyCombo
-	const MtlFamilyCombo	*combos;
-	uint					numCombos;
-	const MtlFamilyBool		*bools;
-	uint					numBools;
-	const int16				*boolcode;
-	const uint8				*variants;	// the FAMILY_SPECIALIZE combos' values of each variant (numVariants rows of specCombos)
-	uint					numVariants, specCombos;
-};
-
-// A family member's combo values, bool and int registers in a draw's shader state (an int is a loop count: count,
-// start 0, step 1).
-inline void MtlFamilyFillState( const MtlFamilyValues &f, int bools[16], int ints[16][4], float fc[8][4] )
-{
-	if ( f.member )
-		memcpy( fc, f.consts, f.regs * 16 );
-	for ( uint m = f.boolMask; m; m &= m - 1 )
-		bools[__builtin_ctz( m )] = ( f.bools >> __builtin_ctz( m ) ) & 1;
-	for ( uint m = f.intMask; m; m &= m - 1 )
-	{
-		int *i = ints[__builtin_ctz( m )];
-		i[0] = f.ints[__builtin_ctz( m )];
-		i[1] = 0;
-		i[2] = 1;
-		i[3] = 0;
-	}
-}
-
-// The samplers a draw's pixel shader reads: a family member's are its combo's (the family program declares them all).
-inline uint MtlDrawSamplerMask( const IDirect3DPixelShader9 *ps )
-{
-	return ( !ps || !ps->m_shader ) ? 0 : ps->m_family.member ? ps->m_family.samplerMask : ps->m_shader->m_samplerMask;
+	const CMtlShader *vs = d->m_vertexShader ? d->m_vertexShader->m_shader : nullptr;
+	const CMtlShader *ps = d->m_pixelShader ? d->m_pixelShader->m_shader : nullptr;
+	return ( ps ? ps->m_samplerMask : 0 ) | ( vs ? ( vs->m_samplerMask & 15 ) << GLM_SAMPLER_COUNT : 0 );
 }
 
 // Queries
@@ -399,8 +326,6 @@ struct CMtlQuery
 // A shader's identity in pipeline keys (MtlPipelineKey::vs/ps): a serial number, never reused, not the
 // pointer (a new shader at a freed shader's address would get the old shader's pipelines).
 inline uint64 MtlShaderKeyId( const CMtlShader *sh ) { return sh ? sh->m_serial : 0; }
-// A family member's own specialisation in its program (from 1; tometal/DESIGN.md), registered at its first draw.
-uint16 MtlFamilyOwnId( CMtlShader *program, const MtlFamilyValues &v );
 
 // A vertex input layout: MtlVSState::attr of the attributes the vertex shader reads, and the strides of their streams.
 struct MtlVertexLayout
@@ -427,13 +352,9 @@ struct MtlPipelineKey
 	// Blend mode with factors is fixed-function: the D3D9 factors and op, and bit i of rgbOnly for a colour target i
 	// without alpha (MtlRgbOnly). Without them (an Apple GPU's general pipeline) it blends in the shader.
 	uint8		srcBlend, dstBlend, blendOp, rgbOnly;
+	uint8		srcAlpha, dstAlpha, opAlpha;
 	uint32		layout;			// the vertex input the vertex function is specialised to (CMtlDevice::m_layouts), 0: read at the draw
-	uint16		variant;		// a family pixel shader's variant (MtlFamilyInfo::variants, from 1), 0: none
-	uint16		own;			// a family pixel shader member's own pipeline: every combo its member's (MtlFamilyOwnId), 0: none
-	// A family member's draw: 0x10 | the colour targets its combo's own shader writes (MtlFamilyValues::colorOutputs);
-	// 0: those its pixel shader writes.
-	uint8		outputs;
-	uint8		pad;
+	uint16		depthSamplers;
 	uint16		writeMasks123;	// with writeMask: D3DCOLORWRITEENABLE1..3 for colour targets 1..3, four bits each (MtlWriteMasks123)
 
 	bool operator==( const MtlPipelineKey &o ) const { return memcmp( this, &o, sizeof( *this ) ) == 0; }
@@ -492,16 +413,14 @@ struct MtlVSState
 	uint32	clipMask;
 	float	zfix[3];		// precise depth: A, B, tolerance (MtlPreciseDepthParams); A = 0 leaves z as the shader wrote it
 	// Vertex input, pulled by the shader (glsltomsl.cpp, togl_fetch): per attribute vN the stream (bits 0-2), the type
-	// (bits 3-6, MtlAttrType; 0: not in the declaration), read at vertex 0 (bit 7), the offset (bits 16-31); per stream
+	// (bits 3-7, D3DDECLTYPE + 1, zero for a missing element), the offset (bits 16-31); per stream
 	// the stride and the bytes of its buffer from the stream offset.
 	uint32	attr[16];
 	uint32	stride[8];
 	uint32	length[8];
-	float	fc[8][4];		// a family member's g_FamilyCombo (MtlFamilyValues::consts)
+	float	extraClip[4][4];
 };
-static_assert( offsetof( MtlVSState, fc ) == 512, "MSL togl_VSState: fc is a float4 array, 16-byte aligned" );
-
-enum MtlAttrType { kMtlAttrNone = 0, kMtlAttrFloat1, kMtlAttrFloat2, kMtlAttrFloat3, kMtlAttrFloat4, kMtlAttrUNorm4, kMtlAttrUByte4, kMtlAttrShort2 };
+static_assert( offsetof( MtlVSState, extraClip ) == 512, "vertex state layout" );
 
 struct MtlPSState
 {
@@ -515,9 +434,9 @@ struct MtlPSState
 	uint32	blendSrc, blendDst, blendOp;
 	uint32	writeMask;		// bits 4i..4i+3: colour target i's D3DCOLORWRITEENABLE (MtlWriteMasks123 for 1..3)
 	uint32	targetFlags;
-	float	fc[8][4];		// a family member's g_FamilyCombo (MtlFamilyValues::consts)
+	uint32	blendSrcAlpha, blendDstAlpha, blendOpAlpha, blendFactor;
 };
-static_assert( offsetof( MtlPSState, fc ) == 352, "MSL togl_PSState: fc is a float4 array, 16-byte aligned" );
+static_assert( offsetof( MtlPSState, blendSrcAlpha ) == 352, "pixel state layout" );
 
 enum
 {
@@ -557,7 +476,6 @@ struct CMtlDevice
 	IDirect3DDevice9			*m_d3d = nullptr;
 	id<MTLDevice>				m_device = nil;
 	id<MTLCommandQueue>			m_queue = nil;
-	id<MTLCommandQueue>			m_uploadQueue = nil;	// UI snapshot copies
 	CAMetalLayer				*m_layer = nil;
 	void						*m_view = nullptr;		// NSView *
 
@@ -608,8 +526,8 @@ struct CMtlDevice
 	id<MTLRenderPipelineState>	m_encPipeline = nil;
 	id<MTLDepthStencilState>	m_encDepthStencil = nil;
 	float						m_vsZFix[3] = { 0.0f, 0.0f, 0.0f };	// precise-depth parameters last sent in MtlVSState
-	id<MTLTexture>				m_encTextures[GLM_SAMPLER_COUNT];
-	id<MTLSamplerState>			m_encSamplers[GLM_SAMPLER_COUNT];
+	id<MTLTexture>				m_encTextures[kMtlSamplerCount];
+	id<MTLSamplerState>			m_encSamplers[kMtlSamplerCount];
 	bool						m_encFresh = true;
 
 	// Render pipelines (tometal/DESIGN.md). Built ahead, on Metal's compiler threads, for each shader pair of shaderapi's
@@ -620,11 +538,6 @@ struct CMtlDevice
 	// next command buffer.
 	struct PipelineEntry { id<MTLRenderPipelineState> pso = nil; bool building = false; bool failed = false; };
 	std::mutex					m_pipelineMutex;
-	// Shader families: each family's program, made at its first member, with the device's reference (m_familyMutex).
-	std::mutex					m_familyMutex;
-	std::unordered_map<const MtlFamilyInfo *, CMtlShader *>	m_families;
-	std::atomic<uint>			m_familyMembers{ 0 }, m_familyPrograms{ 0 };	// members (no program of their own); programs made
-	CMtlShader *FamilyShader( const MtlFamilyInfo *info );
 	std::condition_variable		m_pipelineBuilt;		// an ahead build finished (m_pipelineMutex)
 	std::unordered_map<MtlPipelineKey, PipelineEntry, MtlKeyHash>	m_pipelines;	// (m_pipelineMutex)
 	std::vector<MtlVertexLayout>	m_layouts;			// MtlPipelineKey::layout - 1 (m_pipelineMutex)
@@ -645,28 +558,18 @@ struct CMtlDevice
 	uint						m_backSamples = 1;		// the backbuffer's sample count (m_pipelineMutex)
 	std::vector<std::pair<CMtlShader *, CMtlShader *>>	m_backPairs;	// pairs listed for the backbuffer's formats, with a reference
 	std::vector<MtlPipelineKey>	m_backKeys;				// and their 1x keys (m_pipelineMutex)
-	// Shader families: the format sets the pair list names (keys without shaders) and the pairs of two family programs it
-	// names. Such a pair draws every combo of its shaders, at any of those formats: CrossFamilyPairsLocked queues the
-	// formats the list does not name for it (m_pipelineMutex).
-	std::vector<MtlPipelineKey>	m_listFormats;
-	std::vector<std::pair<CMtlShader *, CMtlShader *>>	m_familyPairs;
-	void CrossFamilyPairsLocked();
-	uint						m_programPairKeys = 0;	// queued by WarmProgramPair (m_pipelineMutex)
-	uint						m_variantKeys = 0;		// family variants' general pipelines queued (m_pipelineMutex)
 	uint						m_aheadQueued = 0, m_aheadBuilt = 0, m_aheadFailed = 0;	// (m_pipelineMutex)
 	uint						m_laterQueued = 0, m_laterBuilt = 0;					// (m_pipelineMutex)
 	double						m_aheadMs = 0;			// compile time of the ahead builds, summed (m_pipelineMutex)
 	std::atomic<uint>			m_statPlayBuilds{ 0 };	// pipelines a draw had to build: none was there (or still building)
 	std::atomic<uint>			m_statPlayWaits{ 0 };	// draws that waited for an ahead build in flight
 	std::atomic<uint>			m_statGeneralDraws{ 0 };	// pipeline changes to a general pipeline, the draw's own not built yet
-	std::atomic<uint>			m_statVariantFallbacks{ 0 };	// of those, to the family program's without the draw's variant
 	void QueueAheadLocked( const MtlPipelineKey &key, CMtlShader *vs, CMtlShader *ps, bool later, bool first = false );
 	void WarmKeyLocked( const MtlPipelineKey &key, CMtlShader *vs, CMtlShader *ps );
 	MtlPipelineKey GeneralKey( const MtlPipelineKey &k ) const;
 	id<MTLRenderPipelineState> FindOrBuildLocked( std::unique_lock<std::mutex> &lock, const MtlPipelineKey &key, CMtlShader *vs, CMtlShader *ps );
 	void PumpAheadLocked();
 	void WarmPair( CMtlShader *vs, CMtlShader *ps, const char *drawState );
-	void WarmProgramPair( CMtlShader *vs, CMtlShader *ps, bool vsOneCombo, bool psOneCombo );
 	void SetBackbufferSamples( uint samples );
 	void WaitAheadBuilds( const char *why );	// a map's loading screen: every queued pipeline is built before play
 	std::unordered_map<MtlDepthStencilKey, id<MTLDepthStencilState>, MtlKeyHash>	m_depthStencils;
@@ -719,9 +622,7 @@ struct CMtlDevice
 	// Learned start-of-pass waits (mtl_fence_prewait, with mtl_fence 1). A pass restarted for a dependency
 	// (DrawNeedsNewPass) records the texture it waited for against the pass's first target and the pixel shader of
 	// its first draw; a later pass with the same target and first pixel shader waits for the texture's writer at that
-	// first draw, before anything is drawn, as the restarted pass would have, and is not broken. Black Mesa's light
-	// buffer samples each light's shadow map and the composite samples the light buffer this way, several times a
-	// frame. Waiting earlier only adds ordering (for encoders already encoded or committed, as WaitFor does); a
+	// first draw. Waiting earlier only adds ordering for encoders already encoded or committed. A
 	// texture not learned yet still restarts the pass. An entry lapses kMtlPreWaitFrames frames after a pass last
 	// sampled the texture it waited for. The shader is only a key, never dereferenced.
 	struct PassPreWait { CMtlTex *target; const void *ps; CMtlTex *tex; uint64 lastUse; };
@@ -783,6 +684,7 @@ struct CMtlDevice
 	uint64						m_vsInputShader = 0;	// and the vertex shader and declaration it was made for (serial; pointer and hash)
 	IDirect3DVertexDeclaration9	*m_vsInputDecl = nullptr;
 	uint32						m_vsInputDeclHash = 0;
+	uint16						m_depthSamplers = 0;
 	MtlPSState					m_encPSState;			// the encoder's pixel state block, and its vertex streams (the command
 	bool						m_encPSStateSet = false;	// buffer keeps those alive)
 	__unsafe_unretained id<MTLBuffer>	m_encStreams[D3D_MAX_STREAMS] = {};
@@ -928,12 +830,6 @@ void MtlShaderTakeStats( uint64 *waitUs, uint *waits, uint *inline_ );	// this f
 void MtlShaderStatsLine( char *buf, int len );			// mtl_stats: translations so far
 CMtlTex *MtlNewFeedbackCopy( CMtlTex *tex, const char *name = "feedback copy" );	// mtlresources.mm: a sampled-only texture tex can be copied into
 
-// IOSurface / GL interop (mtlinterop.mm)
-bool MtlInteropInit();
-bool MtlCreateSharedTexture( CMtlDevice *dev, CMtlTex *tex );
-void MtlDestroySharedTexture( CMtlTex *tex );
-id<MTLTexture> MtlSnapshotSharedTexture( CMtlDevice *dev, CMtlTex *tex, bool srgb );	// the caller waits for the upload fence
-bool MtlUISnapshotOnQueue();	// mtl_ui_snapshot: 1 copies in the upload command buffer, 0 on its own queue with a CPU wait
 void MtlCountShown( double presentedTime );	// a drawable was presented (its presented handler)
 void MtlRendererStarted();		// first frame presented: clears the launcher's Metal start mark
 void MtlRendererDeviceReady();	// device and layer up: a normal quit from now on is not a failed start
