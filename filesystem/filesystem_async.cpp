@@ -240,6 +240,9 @@ ASSERT_INVARIANT( FSASYNC_STATUS_UNSERVICED == (int)JOB_STATUS_UNSERVICED );
 //---------------------------------------------------------
 // A standard filesystem job
 //---------------------------------------------------------
+#if defined( OSX )
+static CInterlockedInt g_nLiveFileJobs;
+#endif
 class CFileAsyncJob : public CJob
 {
 public:
@@ -247,7 +250,13 @@ public:
 	  : CJob( priority )
 	{
 		SetFlags( GetFlags() | JF_IO );
+#if defined( OSX )
+		++g_nLiveFileJobs;
+#endif
 	}
+#if defined( OSX )
+	~CFileAsyncJob() { --g_nLiveFileJobs; }
+#endif
 
 	virtual JobStatus_t GetResult( void **ppData, int *pSize ) { *ppData = NULL; *pSize = 0; return GetStatus(); }
 	virtual bool IsWrite() const { return false; }
@@ -1019,6 +1028,12 @@ void CBaseFileSystem::AsyncFinishAll( int iToPriority )
 	if ( m_pThreadPool)
 	{
 		AUTO_LOCK( g_AsyncFinishMutex );
+#if defined( OSX )
+		// Mounting search paths repeatedly drains an empty pool at startup.
+		// Include running jobs and custom fetchers, not just queued work.
+		if ( !g_nLiveFileJobs && !m_vecAsyncFetchers.Count() && !m_pThreadPool->GetJobCount() )
+			return;
+#endif
 		m_pThreadPool->ExecuteToPriority( ConvertPriority( iToPriority ) );
 	}
 }
