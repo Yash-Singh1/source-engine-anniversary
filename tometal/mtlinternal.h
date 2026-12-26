@@ -21,6 +21,7 @@
 #include <condition_variable>
 #include <deque>
 #include <map>
+#include <set>
 #include <memory>
 #include <mutex>
 #include <thread>
@@ -261,6 +262,59 @@ struct CMtlBuffer
 	uint8 *Contents() const { return (uint8 *)[m_buf contents]; }
 };
 
+struct MtlFamilyCombo
+{
+	const char	*name;
+	int			lo, hi;
+	int			slot;				// g_FamilyCombo element (c<reg + slot / 4>, component slot % 4), -1 for a single value
+	int			intReg;				// FI_<name> (the combo, a loop count): i<n>, or -1
+	int			only;				// slot -1: the value the program has (a combo of another value is not a member)
+	int			spec;				// FAMILY_SPECIALIZE: its column in MtlFamilyInfo::variants, or -1
+};
+// A bool register the family program tests: true when its combo expression (the source's #if, postfix (op, argument)
+// pairs in MtlFamilyInfo::boolcode) is not 0.
+struct MtlFamilyBool
+{
+	uint8		reg;
+	uint16		first, len;		// boolcode[first], len pairs
+};
+struct MtlFamilyInfo
+{
+	const char				*name;		// shaderapi's shader name
+	bool					vertex;
+	const uint32			*code;		// the family program (D3D9 tokens)
+	uint32					count;
+	uint8					reg, regs;	// g_FamilyCombo
+	const MtlFamilyCombo	*combos;
+	uint					numCombos;
+	const MtlFamilyBool		*bools;
+	uint					numBools;
+	const int16				*boolcode;
+	const uint8				*variants;	// the FAMILY_SPECIALIZE combos' values of each variant (numVariants rows of specCombos)
+	uint					numVariants, specCombos;
+	uint					staticCount, dynamicCount;
+	const uint64			*hashes;
+	uint					hashCount, model, centroid;
+};
+
+// A family member's combo values, bool and int registers in a draw's shader state (an int is a loop count: count,
+// start 0, step 1).
+inline void MtlFamilyFillState( const MtlFamilyValues &f, int bools[16], int ints[16][4], float fc[8][4] )
+{
+	if ( f.member )
+		memcpy( fc, f.consts, f.regs * 16 );
+	for ( uint m = f.boolMask; m; m &= m - 1 )
+		bools[__builtin_ctz( m )] = ( f.bools >> __builtin_ctz( m ) ) & 1;
+	for ( uint m = f.intMask; m; m &= m - 1 )
+	{
+		int *i = ints[__builtin_ctz( m )];
+		i[0] = f.ints[__builtin_ctz( m )];
+		i[1] = 0;
+		i[2] = 1;
+		i[3] = 0;
+	}
+}
+
 // Shader metadata parsed from the translator's comments.
 // A shader is made in two steps: creation (on shaderapi's thread) takes a copy of the D3D9 tokens and queues
 // the translation (ToGL's translator, the MSL rewrite, the library lookup or compile start) on tometal's
@@ -272,7 +326,11 @@ enum { kMtlCompileWanted = 1, kMtlCompileReady = 2, kMtlCompileStarted = 4 };
 
 struct CMtlShader
 {
+	const MtlFamilyInfo		*m_familyInfo = nullptr;
+	std::vector<MtlFamilyValues> m_ownValues;
+	std::unordered_map<uint32, uint16> m_ownIds;
 	bool					m_bVertex = false;
+	bool					m_needsDepth = false;	// oDepth in the tokens, known before translation
 	std::atomic<int>		m_xlatState{ kMtlXlatDone };
 	std::atomic<int>		m_refs{ 1 };			// the owner's, plus one while the translation queue holds it
 	std::vector<uint32>		m_tokens;				// the D3D9 tokens until its compile starts (translated again then)
@@ -311,7 +369,9 @@ inline uint MtlDrawSamplerMask( const IDirect3DDevice9 *d )
 {
 	const CMtlShader *vs = d->m_vertexShader ? d->m_vertexShader->m_shader : nullptr;
 	const CMtlShader *ps = d->m_pixelShader ? d->m_pixelShader->m_shader : nullptr;
-	return ( ps ? ps->m_samplerMask : 0 ) | ( vs ? ( vs->m_samplerMask & 15 ) << GLM_SAMPLER_COUNT : 0 );
+	const uint pm = ps ? ( d->m_pixelShader->m_family.member ? d->m_pixelShader->m_family.samplerMask : ps->m_samplerMask ) : 0;
+	const uint vm = vs ? ( d->m_vertexShader->m_family.member ? d->m_vertexShader->m_family.samplerMask : vs->m_samplerMask ) : 0;
+	return pm | ( ( vm & 15 ) << GLM_SAMPLER_COUNT );
 }
 
 // Queries
@@ -368,7 +428,7 @@ struct MtlPipelineKey
 	uint16		depthSamplers;
 	uint16		writeMasks123;	// with writeMask: D3DCOLORWRITEENABLE1..3 for colour targets 1..3, four bits each (MtlWriteMasks123)
 
-	uint32		reservedTail;	// explicit zero bytes for hashing and recording
+	uint32		own : 14, vertexOwn : 14, outputs : 4; // zero in general pipelines and pair records
 	bool operator==( const MtlPipelineKey &o ) const { return memcmp( this, &o, sizeof( *this ) ) == 0; }
 };
 
@@ -431,8 +491,9 @@ struct MtlVSState
 	uint32	stride[8];
 	uint32	length[8];
 	float	extraClip[4][4];
+	float	fc[8][4];
 };
-static_assert( offsetof( MtlVSState, extraClip ) == 512, "vertex state layout" );
+static_assert( offsetof( MtlVSState, extraClip ) == 512 && offsetof( MtlVSState, fc ) == 576, "vertex state layout" );
 
 struct MtlPSState
 {
@@ -447,8 +508,9 @@ struct MtlPSState
 	uint32	writeMask;		// bits 4i..4i+3: colour target i's D3DCOLORWRITEENABLE (MtlWriteMasks123 for 1..3)
 	uint32	targetFlags;
 	uint32	blendSrcAlpha, blendDstAlpha, blendOpAlpha, blendFactor;
+	float	fc[8][4];
 };
-static_assert( offsetof( MtlPSState, blendSrcAlpha ) == 352, "pixel state layout" );
+static_assert( offsetof( MtlPSState, blendSrcAlpha ) == 352 && offsetof( MtlPSState, fc ) == 368, "pixel state layout" );
 
 enum
 {
@@ -599,7 +661,6 @@ struct CMtlDevice
 	std::atomic<uint>			m_statPlayWaits{ 0 };	// draws that waited for an ahead build in flight
 	std::atomic<uint>			m_statGeneralDraws{ 0 };	// pipeline changes to a general pipeline, the draw's own not built yet
 	void QueueAheadLocked( const MtlPipelineKey &key, CMtlShader *vs, CMtlShader *ps, bool later, int priority = 0 );
-	uint m_factoryQueued = 0;	// new factory builds since the previous map load (m_pipelineMutex)
 	uint m_predictions = 0;	// speculative builds since the previous map load
 	MtlPipelineKey GeneralKey( const MtlPipelineKey &k ) const;
 	id<MTLRenderPipelineState> FindOrBuildLocked( std::unique_lock<std::mutex> &lock, const MtlPipelineKey &key, CMtlShader *vs, CMtlShader *ps );
@@ -611,6 +672,9 @@ struct CMtlDevice
 	std::unordered_map<uint64, id<MTLRenderPipelineState>>						m_utilPipelines;	// clear / present / blit
 
 	id<MTLLibrary>				m_utilLibrary = nil;
+	std::vector<CMtlShader *>	m_families;		// device-owned programs, immutable after startup
+	std::set<std::pair<uint64, uint64>> m_drawMisses;
+	std::atomic<uint>			m_statDrawCompiles{ 0 };	// library compiles first requested by a draw
 	std::atomic<uint>			m_shadersCompiled{ 0 };
 	std::atomic<uint64>			m_shaderCreateUs{ 0 };		// this frame's shader creation time (shaderapi's thread)
 	std::atomic<uint>			m_shaderCreates{ 0 };
@@ -848,6 +912,7 @@ inline void MtlShaderReady( CMtlShader *shader )		// before anything reads the t
 		MtlShaderWaitReady( shader );
 }
 NSString *MtlUserCacheDirectory();
+uint16 MtlFamilyOwnId( CMtlShader *program, const MtlFamilyValues &v );
 void MtlShaderCacheInit( CMtlDevice *dev );				// the translation cache and workers (InitPipelineCache)
 void MtlShaderDropRef( CMtlShader *sh );				// a reference let go of (the last deletes the shader)
 void MtlShaderCacheSave( bool wait );					// append this session's new translations to the cache file

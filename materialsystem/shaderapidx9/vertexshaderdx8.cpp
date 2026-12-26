@@ -594,7 +594,7 @@ public:
 #if defined( DX_TO_GL_ABSTRACTION )
 	virtual void				DoStartupShaderPreloading();
 #ifdef DX_TO_METAL_ABSTRACTION
-	void WarmSnapshot( VertexShader_t vs, PixelShader_t ps, bool srgb ) override;
+	void WarmSnapshot( VertexShader_t vs, PixelShader_t ps, const ShadowState_t &state ) override;
 	void BeginMapLoad( const char *map ) override;
 	void EndMapLoad() override;
 #endif
@@ -727,6 +727,7 @@ private:
 
 #ifdef DX_TO_METAL_ABSTRACTION
 	HardwareShader_t MetalCombo( ShaderLookup_t &shader, int index, bool vertex );
+	template <typename T> void MetalPrograms( ShaderLookup_t &shader, int families, bool vertex, CUtlVector<T *> &programs );
 	bool GetMetalSnapshot( int i, ShaderLookup_t *&v, ShaderLookup_t *&p );
 	void WarmRelatedSnapshots( PixelShader_t ps, int psIndex );
 	void WarmLoadedSnapshots();
@@ -3219,7 +3220,25 @@ HardwareShader_t CShaderManager::MetalCombo( ShaderLookup_t &shader, int index, 
 	return handle;
 }
 
-void CShaderManager::WarmSnapshot( VertexShader_t vs, PixelShader_t ps, bool srgb )
+// Find one live member of each program, skipping holes in the dynamic set.
+// A non-family stage participates here only if the snapshot selects one shader.
+template <typename T>
+void CShaderManager::MetalPrograms( ShaderLookup_t &shader, int families, bool vertex, CUtlVector<T *> &programs )
+{
+	for ( int i = 0; i < shader.m_ShaderStaticCombos.m_nCount && programs.Count() < MAX( families, 1 ); ++i )
+	{
+		auto *member = (T *)MetalCombo( shader, i, vertex );
+		if ( !member || ( families && !member->m_family.member ) )
+			continue;
+		int j = 0;
+		while ( j < programs.Count() && programs[j]->m_shader != member->m_shader )
+			++j;
+		if ( j == programs.Count() )
+			programs.AddToTail( member );
+	}
+}
+
+void CShaderManager::WarmSnapshot( VertexShader_t vs, PixelShader_t ps, const ShadowState_t &state )
 {
 #ifndef DYNAMIC_SHADER_COMPILE
 	auto *device = Dx9Device();
@@ -3228,10 +3247,57 @@ void CShaderManager::WarmSnapshot( VertexShader_t vs, PixelShader_t ps, bool srg
 		return;
 	ShaderLookup_t &v = m_VertexShaderDict[vs];
 	ShaderLookup_t *p = ps == INVALID_SHADER ? nullptr : &m_PixelShaderDict[ps];
+	const bool srgb = state.m_SRGBWriteEnable;
+	bool warmed = false;
+	const int nv = device->FamilyProgramCount( m_ShaderSymbolTable.String( v.m_Name ), true, v.m_nStaticIndex );
+	const int np = p ? device->FamilyProgramCount( m_ShaderSymbolTable.String( p->m_Name ), false, p->m_nStaticIndex ) : 0;
+	// Vertex-only depth passes have no pair of dynamic sets to predict.
+	if ( !p && !nv )
+	{
+		MtlSnapshotState pass;
+		pass.srgb = srgb;
+		for ( int i = 0; i < v.m_ShaderStaticCombos.m_nCount; ++i )
+			if ( auto *vertex = (IDirect3DVertexShader9 *)MetalCombo( v, i, true ) )
+				device->WarmProgramPair( vertex, nullptr, pass );
+		return;
+	}
+	if ( ( nv || np ) && ( nv || v.m_ShaderStaticCombos.m_nCount == 1 ) && ( !p || np || p->m_ShaderStaticCombos.m_nCount == 1 ) )
+	{
+		CUtlVector<IDirect3DVertexShader9 *> vertices;
+		CUtlVector<IDirect3DPixelShader9 *> pixels;
+		MetalPrograms( v, nv, true, vertices );
+		if ( p )
+			MetalPrograms( *p, np, false, pixels );
+		else
+			pixels.AddToTail( nullptr );
+		if ( vertices.Count() && pixels.Count() )
+		{
+			MtlSnapshotState pass;
+			pass.srgb = srgb;
+			pass.alphaToCoverage = state.m_EnableAlphaToCoverage;
+			pass.writeMask = state.m_ColorWriteEnable & 15;
+			pass.alphaTest = state.m_AlphaTestEnable && state.m_AlphaFunc != D3DCMP_ALWAYS;
+			pass.blend = state.m_AlphaBlendEnable;
+			pass.src = state.m_SrcBlend;
+			pass.dst = state.m_DestBlend;
+			pass.op = state.m_BlendOp;
+			pass.srcAlpha = state.m_SeparateAlphaBlendEnable ? state.m_SrcBlendAlpha : state.m_SrcBlend;
+			pass.dstAlpha = state.m_SeparateAlphaBlendEnable ? state.m_DestBlendAlpha : state.m_DestBlend;
+			pass.opAlpha = state.m_SeparateAlphaBlendEnable ? state.m_BlendOpAlpha : state.m_BlendOp;
+			for ( uint i = 0; i < MIN( ARRAYSIZE( state.m_SamplerState ), GLM_SAMPLER_COUNT ); ++i )
+				if ( state.m_SamplerState[i].m_ShadowFilterEnable )
+					pass.shadowSamplers |= 1u << i;
+			FOR_EACH_VEC( vertices, i )
+				FOR_EACH_VEC( pixels, j )
+					device->WarmProgramPair( vertices[i], pixels[j], pass );
+			warmed = true;
+		}
+	}
+	// Some combinations of a family name may still be ordinary shaders.
+	// Recorded rows also cover unusual attachment and coverage states.
 	CUtlVector<MtlPreloadCombo> matches;
 	const bool predict = device->QueryShaderPair( m_ShaderSymbolTable.String( v.m_Name ), v.m_nStaticIndex,
 		p ? m_ShaderSymbolTable.String( p->m_Name ) : nullptr, p ? p->m_nStaticIndex : 0, matches );
-	bool warmed = false;
 	FOR_EACH_VEC( matches, i )
 	{
 		const MtlPreloadCombo &match = matches[i];
@@ -3315,7 +3381,7 @@ void CShaderManager::WarmLoadedSnapshots()
 		const ShadowState_t &state = g_pTransitionTable->GetSnapshot( i );
 		const ShadowShaderState_t &shader = g_pTransitionTable->GetSnapshotShader( i );
 		if ( !state.m_UsingFixedFunction )
-			WarmSnapshot( shader.m_VertexShader, shader.m_PixelShader, state.m_SRGBWriteEnable );
+			WarmSnapshot( shader.m_VertexShader, shader.m_PixelShader, state );
 	}
 }
 
@@ -3346,6 +3412,9 @@ void CShaderManager::EndMapLoad()
 	{
 		ShaderLookup_t *v, *p;
 		if ( !GetMetalSnapshot( i, v, p ) )
+			continue;
+		if ( device->FamilyProgramCount( m_ShaderSymbolTable.String( v->m_Name ), true, v->m_nStaticIndex ) &&
+			device->FamilyProgramCount( m_ShaderSymbolTable.String( p->m_Name ), false, p->m_nStaticIndex ) )
 			continue;
 		const int nv = v->m_ShaderStaticCombos.m_nCount, np = p->m_ShaderStaticCombos.m_nCount;
 		if ( nv < 2 || np < nv || np > 4 || np % nv )
@@ -3725,7 +3794,7 @@ void CShaderManager::SetPixelShader( PixelShader_t shader )
 	{
 #ifdef DX_TO_METAL_ABSTRACTION
 		dxshader = MetalCombo( pshLookup, pshIndex, false );
-		if ( dxshader )
+		if ( dxshader && !( (IDirect3DPixelShader9 *)dxshader )->m_family.member )
 			WarmRelatedSnapshots( shader, pshIndex );
 #else
 #ifdef DYNAMIC_SHADER_COMPILE

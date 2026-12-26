@@ -16,6 +16,10 @@
 #include "shaderapi/ishaderapi.h"
 #include "locald3dtypes.h"
 
+#ifdef DX_TO_METAL_ABSTRACTION
+struct ShadowState_t;
+#endif
+
 
 // uncomment to get dynamic compilation for HLSL shaders
 // X360 NOTE: By default, the system looks for a shared folder named "stdshaders" on the host machine and is completely compatible with -dvd. Ensure that the share is writable if you plan on generating UPDB's.
@@ -115,7 +119,7 @@ public:
 #if defined( DX_TO_GL_ABSTRACTION )
 	virtual void DoStartupShaderPreloading() = 0;
 #ifdef DX_TO_METAL_ABSTRACTION
-	virtual void WarmSnapshot( VertexShader_t vs, PixelShader_t ps, bool srgb ) = 0;
+	virtual void WarmSnapshot( VertexShader_t vs, PixelShader_t ps, const ShadowState_t &state ) = 0;
 #endif
 #endif
 };

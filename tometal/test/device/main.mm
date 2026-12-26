@@ -1,8 +1,5 @@
-// Headless D3D9 device tests. Shaders are assembled directly from instruction tokens.
-#define BOOL OBJC_TEST_BOOL
-#import <Foundation/Foundation.h>
-#undef BOOL
-#include "togl/rendermechanism.h"
+// Headless D3D9 device tests.
+#include "../../mtlinternal.h"
 #include "tier0/icommandline.h"
 #include <stdio.h>
 #include <unistd.h>
@@ -754,6 +751,153 @@ static void Modes( IDirect3DDevice9 &d, D3DPRESENT_PARAMETERS pp )
 	rt->Release();
 }
 
+// Small stock members, including the compiler comments covered by the bytecode hashes.
+// The uncompressed and compressed VS combos have identical instructions, as do
+// the regular and fast PS combos. The label chooses the values in the state buffer.
+static const DWORD familyVS[] = {
+	0xfffe0200, 0x0064fffe, 0x42415443, 0x0000001c, 0x0000015a, 0xfffe0200, 0x00000007, 0x0000001c,
+	0x00000100, 0x00000153, 0x000000a8, 0x00300002, 0x00000002, 0x000000c0, 0x00000000, 0x000000d0,
+	0x00340002, 0x00000002, 0x000000c0, 0x00000000, 0x000000e8, 0x00100002, 0x00000001, 0x000000f4,
+	0x00000000, 0x00000104, 0x003a0002, 0x00000003, 0x0000010c, 0x00000000, 0x0000011c, 0x002f0002,
+	0x00000001, 0x000000f4, 0x00000000, 0x0000012d, 0x00080002, 0x00000004, 0x00000138, 0x00000000,
+	0x00000148, 0x000d0002, 0x00000001, 0x000000f4, 0x00000000, 0x73614263, 0x78655465, 0x65727574,
+	0x6e617254, 0x726f6673, 0xabab006d, 0x00030001, 0x00040001, 0x00000002, 0x00000000, 0x74654463,
+	0x546c6961, 0x75747865, 0x72546572, 0x66736e61, 0x006d726f, 0x676f4663, 0x61726150, 0xab00736d,
+	0x00030001, 0x00040001, 0x00000001, 0x00000000, 0x646f4d63, 0xab006c65, 0x00030003, 0x00030004,
+	0x00000035, 0x00000000, 0x646f4d63, 0x74616c75, 0x436e6f69, 0x726f6c6f, 0x69566300, 0x72507765,
+	0xab006a6f, 0x00030003, 0x00040004, 0x00000001, 0x00000000, 0x65695663, 0x6f725077, 0x76005a6a,
+	0x5f325f73, 0x694d0030, 0x736f7263, 0x2074666f, 0x20295228, 0x58443344, 0x68532039, 0x72656461,
+	0x6d6f4320, 0x656c6970, 0x2e352072, 0x302e3430, 0x39332e30, 0xab003030, 0x0200001f, 0x80000000,
+	0x900f0000, 0x0200001f, 0x80000005, 0x900f0001, 0x02000001, 0x80080000, 0xa0550000, 0x03000009,
+	0x80010000, 0x90e40000, 0xa0e4003a, 0x03000009, 0x80020000, 0x90e40000, 0xa0e4003b, 0x03000009,
+	0x80040000, 0x90e40000, 0xa0e4003c, 0x03000009, 0xc0010000, 0x80e40000, 0xa0e40008, 0x03000009,
+	0xc0020000, 0x80e40000, 0xa0e40009, 0x03000009, 0xc0040000, 0x80e40000, 0xa0e4000a, 0x03000009,
+	0xc0080000, 0x80e40000, 0xa0e4000b, 0x03000009, 0x80010002, 0x80e40000, 0xa0e4000d, 0x02000001,
+	0xe0070007, 0x80e40000, 0x03000005, 0x80030001, 0x90550001, 0xa0e40031, 0x03000005, 0x80030000,
+	0x90550001, 0xa0e40035, 0x04000004, 0xe0030000, 0x90000001, 0xa0e40030, 0x80e40001, 0x04000004,
+	0xe0030003, 0x90000001, 0xa0e40034, 0x80e40000, 0x02000001, 0xe0030001, 0xa0000000, 0x02000001,
+	0xe0030002, 0xa0000000, 0x02000001, 0xd00f0000, 0xa0e4002f, 0x04000004, 0x80080000, 0x81000002,
+	0xa0ff0010, 0xa0000010, 0x02000001, 0xe0080007, 0x80000002, 0x0300000b, 0x80080000, 0x80ff0000,
+	0xa0aa0010, 0x02000001, 0xd00f0001, 0x80ff0000, 0x02000001, 0xc00f0001, 0x80ff0000, 0x0000ffff,
+};
+static const DWORD familyPS[] = {
+	0xffff0201, 0x0059fffe, 0x42415443, 0x0000001c, 0x00000135, 0xffff0201, 0x00000006, 0x0000001c,
+	0x00000100, 0x0000012e, 0x00000094, 0x00000003, 0x00020001, 0x000000a8, 0x00000000, 0x000000b8,
+	0x00010003, 0x00060001, 0x000000c8, 0x00000000, 0x000000d8, 0x001e0002, 0x007a0001, 0x000000e4,
+	0x00000000, 0x000000f4, 0x000b0002, 0x002e0001, 0x000000e4, 0x00000000, 0x00000100, 0x001d0002,
+	0x00760001, 0x000000e4, 0x00000000, 0x00000111, 0x000c0002, 0x00320001, 0x000000e4, 0x00000000,
+	0x65736142, 0x74786554, 0x53657275, 0x6c706d61, 0xab007265, 0x000c0004, 0x00010001, 0x00000001,
+	0x00000000, 0x6867694c, 0x70616d74, 0x706d6153, 0x0072656c, 0x000c0004, 0x00010001, 0x00000001,
+	0x00000000, 0x67694c63, 0x63537468, 0x00656c61, 0x00030001, 0x00040001, 0x00000001, 0x00000000,
+	0x6f465f67, 0x72615067, 0x00736d61, 0x694c5f67, 0x7261656e, 0x43676f46, 0x726f6c6f, 0x545f6700,
+	0x56746e69, 0x65756c61, 0x646e4173, 0x6867694c, 0x70616d74, 0x6c616353, 0x73700065, 0x625f325f,
+	0x63694d00, 0x6f736f72, 0x28207466, 0x48202952, 0x204c534c, 0x64616853, 0x43207265, 0x69706d6f,
+	0x2072656c, 0x312e3031, 0xababab00, 0x0200001f, 0x80000000, 0xb0030000, 0x0200001f, 0x80000000,
+	0xb0030002, 0x0200001f, 0x80000000, 0xb00f0004, 0x0200001f, 0x80000000, 0x900f0000, 0x0200001f,
+	0x90000000, 0xa00f0800, 0x0200001f, 0x90000000, 0xa00f0801, 0x03000042, 0x800f0000, 0xb0e40002,
+	0xa0e40801, 0x03000042, 0x800f0001, 0xb0e40000, 0xa0e40800, 0x04000004, 0x80080000, 0xb0ff0004,
+	0xa0ff000b, 0xa100000b, 0x0300000a, 0x80180002, 0x80ff0000, 0xa0aa000b, 0x03000005, 0x80080000,
+	0x80ff0002, 0x80ff0002, 0x03000005, 0x80070000, 0x80e40000, 0xa0e4000c, 0x03000005, 0x80070001,
+	0x80e40001, 0x90e40000, 0x03000005, 0x80070000, 0x80e40000, 0x80e40001, 0x03000005, 0x80070001,
+	0x80e40000, 0xa000001e, 0x02000001, 0x80010002, 0xa000001e, 0x04000004, 0x80070000, 0x80e40000,
+	0x81000002, 0xa0e4001d, 0x04000004, 0x80070000, 0x80ff0000, 0x80e40000, 0x80e40001, 0x03000005,
+	0x80010001, 0x90ff0000, 0xa0ff000c, 0x03000005, 0x80080000, 0x80000001, 0x80ff0001, 0x02000001,
+	0x800f0800, 0x80e40000, 0x0000ffff,
+};
+
+static void Families( IDirect3DDevice9 &d, IDirect3DSurface9 *rt, IDirect3DVertexShader9 *vs, IDirect3DPixelShader9 *ps )
+{
+	const char *vname = "unlitgeneric_vs20", *pname = "lightmappedgeneric_ps20b";
+	char v0[] = "vs-file unlitgeneric_vs20 vs-index 0 vs-combo 0";
+	char v1[] = "vs-file unlitgeneric_vs20 vs-index 0 vs-combo 1";
+	char p0[] = "ps-file lightmappedgeneric_ps20b ps-index 0 ps-combo 0";
+	char p2[] = "ps-file lightmappedgeneric_ps20b ps-index 0 ps-combo 2";
+	const uint32 centroid = 12;
+	IDirect3DVertexShader9 *a, *b;
+	IDirect3DPixelShader9 *x, *y, *replacement;
+	OK( d.CreateVertexShader( familyVS, &a, vname, v0 ) );
+	OK( d.CreateVertexShader( familyVS, &b, vname, v1 ) );
+	OK( d.CreatePixelShader( familyPS, &x, pname, p0, &centroid ) );
+	OK( d.CreatePixelShader( familyPS, &y, pname, p2 ) );
+	CHECK( a->m_family.member && b->m_family.member && a->m_shader == b->m_shader );
+	CHECK( a->m_family.consts[0][0] == 0 && b->m_family.consts[0][0] == 1 );
+	CHECK( x->m_family.member && y->m_family.member && x->m_shader == y->m_shader );
+	CHECK( x->m_family.consts[0][1] == 0 && y->m_family.consts[0][1] == 1 );
+	CHECK( x->m_family.samplerMask == 3 && x->m_family.highWater == 31 && x->m_family.colorOutputs == 1 );
+	CHECK( a->m_family.highWater == 61 );
+	CHECK( x->m_shader->m_centroidMask == centroid );
+	MtlFamilyValues f = y->m_family;
+	f.intMask |= 1u << 6;
+	f.ints[6] = 4;
+	MtlPSState block = {};
+	MtlFamilyFillState( f, block.pb, block.pi, block.fc );
+	CHECK( block.fc[0][1] == 1 && block.pi[6][0] == 4 && block.pi[6][2] == 1 );
+	for ( int i = 0; i < 16; ++i )
+		CHECK( block.pb[i] == ( ( f.bools >> i ) & 1 ) );
+	OK( d.CreatePixelShader( colorPS, &replacement, pname, p0, &centroid ) );
+	CHECK( !replacement->m_family.member && replacement->m_shader != x->m_shader );
+	replacement->Release();
+
+	MtlSnapshotState pass;
+	d.WarmProgramPair( a, ps, pass );
+	d.WarmProgramPair( vs, x, pass );
+	d.WarmProgramPair( a, x, pass );
+	d.WaitPipelinesAhead( "families" );
+	CMtlDevice *dev = d.Mtl();
+	CHECK( !dev->m_aheadFailed );
+	// The other startup programs can still be compiling in parallel with
+	// this pair. Check them all before taking the draw-time counters.
+	for ( CMtlShader *sh : dev->m_families )
+	{
+		CHECK( sh );
+		for ( int i = 0; i < 10000 && sh->m_xlatState.load() != kMtlXlatDone; ++i )
+			usleep( 100 );
+		CHECK( sh->m_xlatState.load() == kMtlXlatDone && sh->m_compileGroup );
+		CHECK( dispatch_group_wait( sh->m_compileGroup, dispatch_time( DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC ) ) == 0 && sh->m_library );
+	}
+	const uint builds = dev->m_statPlayBuilds.load(), compiled = dev->m_shadersCompiled.load();
+	const uint later = dev->m_laterBuilt;
+	const float identity[4][4] = { { 1, 0, 0, 0 }, { 0, 1, 0, 0 }, { 0, 0, 1, 0 }, { 0, 0, 0, 1 } };
+	OK( d.SetVertexShaderConstantF( 0, identity[1], 1 ) );
+	OK( d.SetVertexShaderConstantF( 8, identity[0], 4 ) );
+	OK( d.SetVertexShaderConstantF( 58, identity[0], 3 ) );
+	const float fog[] = { -1, 0, 1, 0 };
+	OK( d.SetPixelShaderConstantF( 11, fog, 1 ) );
+	OK( d.SetPixelShaderConstantF( 29, identity[1], 1 ) );
+	auto draw = [&]( IDirect3DVertexShader9 *v, IDirect3DPixelShader9 *p, DWORD expected )
+	{
+		OK( d.SetVertexShader( v ) );
+		OK( d.SetPixelShader( p ) );
+		// x and y share a program. Switching handles must invalidate all samplers
+		// before feedback and depth checks inspect the new member.
+		if ( p == y )
+		{
+			CHECK( d.m_nDirtyTextures == ~0u && d.m_nDirtySamplers == ~0u );
+			CHECK( MtlDrawSamplerMask( &d ) == y->m_family.samplerMask );
+		}
+		OK( d.Clear( 0, nullptr, 7, 0xff0000ff, 1, 0 ) );
+		OK( d.DrawPrimitiveUP( D3DPT_TRIANGLELIST, 1, tri, sizeof( tri[0] ) ) );
+		Pixel( rt, 4, 4, expected );
+	};
+	// First use runs the general pipelines. Once the jobs finish the very
+	// same draws select specialised functions. The dummy samplers read zero.
+	for ( int i = 0; i < 2; ++i )
+	{
+		draw( a, ps, 0xffff0000 );
+		draw( vs, x, 0x0000ff00 );
+		draw( b, y, 0x0000ff00 );
+		CHECK( dispatch_group_wait( dev->m_aheadGroup, dispatch_time( DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC ) ) == 0 );
+		CHECK( dev->m_laterBuilt == later + 3 && !dev->m_aheadFailed );
+	}
+	CHECK( dev->m_statPlayBuilds == builds && dev->m_shadersCompiled == compiled && dev->m_statDrawCompiles == 0 );
+	OK( d.SetVertexShader( vs ) );
+	OK( d.SetPixelShader( ps ) );
+	a->Release();
+	b->Release();
+	x->Release();
+	y->Release();
+}
+
 static void Test( IDirect3DDevice9 &d )
 {
 	IDirect3DSurface9 *rt;
@@ -773,6 +917,7 @@ static void Test( IDirect3DDevice9 &d )
 	state( D3DRS_CULLMODE, D3DCULL_NONE );
 	const float red[] = { 1, 0, 0, 1 };
 	OK( d.SetPixelShaderConstantF( 0, red, 1 ) );
+	Families( d, rt, vs, ps );
 	// Separate full clears must preserve each other's attachments. Use the
 	// linear view for the colour clear even if sRGB writes are enabled later.
 	OK( d.Clear( 0, nullptr, D3DCLEAR_TARGET, 0xff808080, 1, 0 ) );

@@ -114,6 +114,15 @@ struct CMtlDevice;
 
 // Indices into a material's already loaded static shader sets. The row is
 // opaque to shaderapi and only valid for the lifetime of this device.
+// Pipeline state available from a material snapshot before it has a render target.
+struct MtlSnapshotState
+{
+	uint16 shadowSamplers = 0;
+	uint8 writeMask = 15;
+	bool srgb = false, alphaToCoverage = false, alphaTest = false, blend = false;
+	uint8 src = 0, dst = 0, op = 0, srcAlpha = 0, dstAlpha = 0, opAlpha = 0;
+};
+
 struct MtlPreloadCombo
 {
 	int vs, ps;
@@ -281,9 +290,28 @@ struct TOGL_CLASS IDirect3DIndexBuffer9 : public IDirect3DResource9	//was IUnkno
 	HRESULT					GetDesc(D3DINDEXBUFFER_DESC *pDesc);
 };
 
+// A shader family member (tometal/DESIGN.md): its combo's values, which its draws give the family program in the
+// state buffer (g_FamilyCombo c<reg>.. as fc[], bool b0..15, int i0..15), and its combo's constant count and samplers.
+struct MtlFamilyValues
+{
+	bool					member = false;
+	uint8					reg = 0, regs = 0;		// g_FamilyCombo: c<reg> .. c<reg + regs - 1>
+	int						staticIndex = 0, dynamicIndex = 0;
+	uint64					originalKey = 0;		// combo's identity in recorded pair lists
+	uint16					highWater = 0;			// the float constants its combo's own shader reads (ToGL's count)
+	uint16					boolMask = 0, bools = 0;	// the bool registers the family sets, and their values
+	uint16					intMask = 0;			// the int registers the family sets
+	uint16					own = 0;				// index of the specialised pipeline values (MtlFamilyOwnId), 0: not drawn yet
+	uint8					colorOutputs = 0;		// PS: the colour outputs its combo's own shader writes (bit n: oC<n>)
+	uint8					ints[16] = {};			// and their values (.x, a loop count)
+	uint					samplerMask = 0;
+	float					consts[8][4] = {};
+};
+
 struct TOGL_CLASS IDirect3DPixelShader9 : public IDirect3DResource9	//was IUnknown
 {
 	CMtlShader				*m_shader;
+	MtlFamilyValues			m_family;
 	uint					m_pixHighWater;		// count of active constant slots referenced by shader.
 	uint					m_pixSamplerMask;	// (1<<n) mask of samplers referenced by this pixel shader
 	uint					m_pixSamplerTypes;  // SAMPLER_TYPE_2D, etc.
@@ -295,6 +323,7 @@ struct TOGL_CLASS IDirect3DPixelShader9 : public IDirect3DResource9	//was IUnkno
 struct TOGL_CLASS IDirect3DVertexShader9 : public IDirect3DResource9	//was IUnknown
 {
 	CMtlShader				*m_shader;
+	MtlFamilyValues			m_family;
 	uint					m_vtxHighWater;		// count of active constant slots referenced by shader.
 	uint					m_vtxHighWaterBone;
 	unsigned char			m_vtxAttribMap[16];	// high nibble is usage, low nibble is usageindex, array position is attrib number
@@ -440,6 +469,8 @@ struct TOGL_CLASS IDirect3DDevice9 : public IUnknown
 	HRESULT TOGLMETHODCALLTYPE SetVertexShaderConstantINonInline(UINT StartRegister,CONST int* pConstantData,UINT Vector4iCount);
 
 	void SelectShaderPairs( const char *map );
+	int FamilyProgramCount( const char *name, bool vertex, int staticIndex ) const;
+	void WarmProgramPair( IDirect3DVertexShader9 *vs, IDirect3DPixelShader9 *ps, const MtlSnapshotState &state );
 	// Fills matches and returns whether to try a default permutation on a miss.
 	bool QueryShaderPair( const char *vsName, int vsStatic, const char *psName, int psStatic, CUtlVector<MtlPreloadCombo> &matches );
 	bool CanPredictShaderPair();
@@ -787,6 +818,8 @@ FORCEINLINE HRESULT TOGLMETHODCALLTYPE IDirect3DDevice9::SetVertexShader(IDirect
 	Assert( GetCurrentOwnerThreadId() == ThreadGetCurrentId() );
 	if ( m_vertexShader != pShader )
 	{
+		if ( ( m_vertexShader && m_vertexShader->m_family.member ) || ( pShader && pShader->m_family.member ) )
+			m_nDirty |= kMtlDirtyVSState;
 		m_vertexShader = pShader;
 		m_nDirtyTextures |= 0xF0000;
 		m_nDirtySamplers |= 0xF0000;
@@ -798,8 +831,12 @@ FORCEINLINE HRESULT TOGLMETHODCALLTYPE IDirect3DDevice9::SetVertexShader(IDirect
 FORCEINLINE HRESULT TOGLMETHODCALLTYPE IDirect3DDevice9::SetPixelShader(IDirect3DPixelShader9* pShader)
 {
 	Assert( GetCurrentOwnerThreadId() == ThreadGetCurrentId() );
+	// Two members of one program may sample different textures. Compare the
+	// handles so depth classification and feedback checks see every new binding.
 	if ( m_pixelShader != pShader )
 	{
+		if ( ( m_pixelShader && m_pixelShader->m_family.member ) || ( pShader && pShader->m_family.member ) )
+			m_nDirty |= kMtlDirtyPSState;
 		m_pixelShader = pShader;
 		m_nDirty |= kMtlDirtyPipeline | kMtlDirtyPSConst;
 		m_nDirtyTextures = ~0u;

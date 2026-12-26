@@ -39,6 +39,6 @@ struct MSLShaderInfo
 	uint32_t	varyingMask = 0;		// the same: oT<n> bit n, ocT<n> bit 16 + n
 };
 
-bool GLSLToMSL( const std::string &glsl, bool vertex, std::string *msl, std::string *error, MSLShaderInfo *info );
+bool GLSLToMSL( const std::string &glsl, bool vertex, std::string *msl, std::string *error, MSLShaderInfo *info, int familyReg = -1, int familyRegs = 0, bool legacyColors = false );
 
 #endif // TOMETAL_GLSLTOMSL_H

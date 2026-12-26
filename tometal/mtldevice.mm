@@ -376,12 +376,12 @@ void CMtlDevice::LogSession()
 {
 	char line[512];
 	MtlShaderStatsLine( line, sizeof( line ) );
-	MtlLog( "session: %s; shaders %u compiled\n", line,
-		m_shadersCompiled.load() );
+	MtlLog( "session: %s; shaders %u compiled (%u first requested by draws)\n", line,
+		m_shadersCompiled.load(), m_statDrawCompiles.load() );
 	std::lock_guard<std::mutex> lock( m_pipelineMutex );
 	MtlLog( "session: pipelines %u: %u built ahead (%u of them draws' own in the background, %u failed, %.0f ms compiling), "
-		"%u built for draws, %u draws waited for an ahead build, %u changes to a general pipeline; %zu vertex input layouts\n",
-		(uint)m_pipelines.size(), m_aheadBuilt, m_laterBuilt, m_aheadFailed, m_aheadMs, m_statPlayBuilds.load(), m_statPlayWaits.load(),
+		"%u built for draws (%zu pairs), %u draws waited for an ahead build, %u changes to a general pipeline; %zu vertex input layouts\n",
+		(uint)m_pipelines.size(), m_aheadBuilt, m_laterBuilt, m_aheadFailed, m_aheadMs, m_statPlayBuilds.load(), m_drawMisses.size(), m_statPlayWaits.load(),
 		m_statGeneralDraws.load(), m_layouts.size() );
 }
 
@@ -414,6 +414,13 @@ void CMtlDevice::Shutdown()
 		dispatch_group_wait( m_aheadGroup, DISPATCH_TIME_FOREVER );
 	MtlShaderWorkersStop();		// they finish the shader in hand; the queued ones stay untranslated
 	LogSession();
+	for ( CMtlShader *sh : m_families )
+	{
+		if ( sh->m_compileGroup && ( sh->m_compileState.load() & kMtlCompileStarted ) )
+			dispatch_group_wait( sh->m_compileGroup, DISPATCH_TIME_FOREVER );
+		MtlShaderDropRef( sh );
+	}
+	m_families.clear();
 	MtlShaderCacheSave( true );
 	MtlShaderCacheShutdown();
 	ReapGraveyard();
@@ -1774,7 +1781,7 @@ void CMtlDevice::FlushDrawState( MTLPrimitiveType prim )
 	if ( ps && d->m_nDirtyTextures )
 	{
 		uint16 depthSamplers = m_depthSamplers & ~d->m_nDirtyTextures;
-		for ( uint mask = ps->m_samplerMask & d->m_nDirtyTextures; mask; mask &= mask - 1 )
+		for ( uint mask = MtlDrawSamplerMask( d ) & d->m_nDirtyTextures & 0xFFFF; mask; mask &= mask - 1 )
 		{
 			const uint i = __builtin_ctz( mask );
 			const IDirect3DBaseTexture9 *bt = d->m_textures[i];
@@ -1828,6 +1835,26 @@ void CMtlDevice::FlushDrawState( MTLPrimitiveType prim )
 		{
 			key.mode = ( rs[D3DRS_ALPHATESTENABLE] && rs[D3DRS_ALPHAFUNC] != D3DCMP_ALWAYS ) ? kMtlModeAlphaTest : kMtlModeOpaque;
 			key.writeMask = mask;
+		}
+		if ( vs && d->m_vertexShader->m_family.member )
+		{
+			MtlFamilyValues &f = d->m_vertexShader->m_family;
+			if ( !f.own )
+				f.own = MtlFamilyOwnId( vs, f );
+			key.vertexOwn = f.own;
+		}
+		if ( ps && d->m_pixelShader->m_family.member )
+		{
+			MtlFamilyValues &f = d->m_pixelShader->m_family;
+			if ( !f.own )
+				f.own = MtlFamilyOwnId( ps, f );
+			key.own = f.own;
+			key.outputs = f.colorOutputs;
+			if ( !( f.colorOutputs & 1 ) )
+				key.writeMask = 0;
+			for ( int i = 1; i < 4; ++i )
+				if ( !( f.colorOutputs & ( 1 << i ) ) )
+					key.writeMasks123 &= ~( 15 << ( 4 * ( i - 1 ) ) );
 		}
 		// A vertex-only draw keeps the zero write masks and uses the general layout.
 		id<MTLRenderPipelineState> pso = GetPipeline( key, vs, ps );
@@ -1984,12 +2011,14 @@ void CMtlDevice::FlushDrawState( MTLPrimitiveType prim )
 	// --- constants ---
 	if ( vs && ( d->m_nDirty & kMtlDirtyVSConst ) )
 	{
-		const uint n = MAX( 1u, MIN( (uint)kMtlFloat4Limit, vs->m_highWater ) );
+		const MtlFamilyValues &f = d->m_vertexShader->m_family;
+		const uint n = MAX( 1u, MIN( (uint)kMtlFloat4Limit, f.member ? (uint)f.highWater : vs->m_highWater ) );
 		[m_enc setVertexBytes:d->m_vsFloat length:n * 16 atIndex:kMtlBufVSConst];
 	}
 	if ( ps && ( d->m_nDirty & kMtlDirtyPSConst ) )
 	{
-		const uint n = MAX( 1u, MIN( (uint)kMtlFloat4Limit, ps->m_highWater ) );
+		const MtlFamilyValues &f = d->m_pixelShader->m_family;
+		const uint n = MAX( 1u, MIN( (uint)kMtlFloat4Limit, f.member ? (uint)f.highWater : ps->m_highWater ) );
 		[m_enc setFragmentBytes:d->m_psFloat length:n * 16 atIndex:kMtlBufPSConst];
 	}
 	if ( d->m_nDirty & ( kMtlDirtyVSState | kMtlDirtyViewport ) )
@@ -2008,6 +2037,8 @@ void CMtlDevice::FlushDrawState( MTLPrimitiveType prim )
 		vst.clipMask = rs[D3DRS_CLIPPLANEENABLE] & 63;
 		memcpy( vst.vi, d->m_vsInt, sizeof( vst.vi ) );
 		memcpy( vst.vb, d->m_vsBool, sizeof( vst.vb ) );
+		if ( vs && d->m_vertexShader->m_family.member )
+			MtlFamilyFillState( d->m_vertexShader->m_family, vst.vb, vst.vi, vst.fc );
 		memcpy( vst.attr, m_vsAttr, sizeof( vst.attr ) );
 		memcpy( vst.stride, m_vsStride, sizeof( vst.stride ) );
 		memcpy( vst.length, m_vsLength, sizeof( vst.length ) );
@@ -2024,6 +2055,8 @@ void CMtlDevice::FlushDrawState( MTLPrimitiveType prim )
 		memset( &pst, 0, sizeof( pst ) );
 		memcpy( pst.pi, d->m_psInt, sizeof( pst.pi ) );
 		memcpy( pst.pb, d->m_psBool, sizeof( pst.pb ) );
+		if ( ps && d->m_pixelShader->m_family.member )
+			MtlFamilyFillState( d->m_pixelShader->m_family, pst.pb, pst.pi, pst.fc );
 		pst.alphaRef = ( rs[D3DRS_ALPHAREF] & 0xFF ) / 255.0f;		// ToGL: Value / 255.0f
 		// The alpha test runs in the alpha test and blend modes: off, it passes everything.
 		pst.alphaFunc = rs[D3DRS_ALPHATESTENABLE] ? rs[D3DRS_ALPHAFUNC] : D3DCMP_ALWAYS;
@@ -2038,6 +2071,10 @@ void CMtlDevice::FlushDrawState( MTLPrimitiveType prim )
 		pst.blendOpAlpha = blend.opAlpha;
 		pst.blendFactor = rs[D3DRS_BLENDFACTOR];
 		pst.writeMask = ( rs[D3DRS_COLORWRITEENABLE] & 0xF ) | ( (uint32)MtlWriteMasks123( rs ) << 4 );
+		if ( ps && d->m_pixelShader->m_family.member )
+			for ( int i = 0; i < 4; ++i )
+				if ( !( d->m_pixelShader->m_family.colorOutputs & ( 1 << i ) ) )
+					pst.writeMask &= ~( 15 << ( 4 * i ) );
 		for ( int i = 0; i < 4; i++ )
 		{
 			const MtlFormatInfo *rt = ( d->m_pRenderTargets[i] && d->m_pRenderTargets[i]->m_tex ) ? d->m_pRenderTargets[i]->m_tex->m_fmt : nullptr;
@@ -2057,7 +2094,10 @@ void CMtlDevice::FlushDrawState( MTLPrimitiveType prim )
 	// --- textures and samplers ---
 	if ( d->m_nDirtyTextures | d->m_nDirtySamplers )
 	{
-		uint mask = MtlDrawSamplerMask( d ) & ( d->m_nDirtyTextures | d->m_nDirtySamplers );
+		// Metal validates the entire program signature. Bind dummy resources for inactive samplers.
+		const uint active = MtlDrawSamplerMask( d );
+		const uint declared = ( ps ? ps->m_samplerMask : 0 ) | ( vs ? ( vs->m_samplerMask & 15 ) << GLM_SAMPLER_COUNT : 0 );
+		uint mask = declared & ( d->m_nDirtyTextures | d->m_nDirtySamplers );
 		while ( mask )
 		{
 			const int i = __builtin_ctz( mask );
@@ -2067,7 +2107,7 @@ void CMtlDevice::FlushDrawState( MTLPrimitiveType prim )
 			const uint type = ( ( vertex ? vs : ps )->m_samplerTypes >> ( slot * 2 ) ) & 3;
 			const bool shadow = ( m_depthSamplers >> i ) & 1;
 			const DWORD *ss = d->m_samplerStates[i];
-			IDirect3DBaseTexture9 *bt = d->m_textures[i];
+			IDirect3DBaseTexture9 *bt = ( active & ( 1u << i ) ) ? d->m_textures[i] : nullptr;
 			id<MTLTexture> t = nil;
 			if ( bt && bt->m_tex )
 			{

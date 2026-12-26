@@ -1590,7 +1590,7 @@ StateSnapshot_t CTransitionTable::TakeSnapshot( )
 		snapshotId = CreateStateSnapshot( shadowStateId, currentShaderState );
 #ifdef DX_TO_METAL_ABSTRACTION
 		if ( !currentState.m_UsingFixedFunction )
-			ShaderManager()->WarmSnapshot( currentShaderState.m_VertexShader, currentShaderState.m_PixelShader, currentState.m_SRGBWriteEnable );
+			ShaderManager()->WarmSnapshot( currentShaderState.m_VertexShader, currentShaderState.m_PixelShader, currentState );
 #endif
 	}
 

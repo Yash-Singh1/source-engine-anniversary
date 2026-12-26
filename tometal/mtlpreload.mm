@@ -56,7 +56,7 @@ uint64 StaticPair( const char *vs, int v, const char *ps, int p )
 
 bool ValidKey( const MtlPipelineKey &k )
 {
-	if ( !k.vs || k.layout || k.pointList > 1 || k.reservedTail || k.mode > kMtlModeBlend || k.alphaToCoverage > 1 ||
+	if ( !k.vs || k.layout || k.pointList > 1 || k.own || k.vertexOwn || k.outputs || k.mode > kMtlModeBlend || k.alphaToCoverage > 1 ||
 		( k.alphaToCoverage && k.samples == 1 ) || k.writeMask > 15 || k.writeMasks123 > kMtlWriteMasks123All || k.rgbOnly > 15 ||
 		k.srcBlend > D3DBLEND_INVBLENDFACTOR || k.dstBlend > D3DBLEND_INVBLENDFACTOR || k.blendOp > D3DBLENDOP_MAX ||
 		k.srcAlpha > D3DBLEND_INVBLENDFACTOR || k.dstAlpha > D3DBLEND_INVBLENDFACTOR || k.opAlpha > D3DBLENDOP_MAX ||
@@ -232,15 +232,22 @@ void CMtlDevice::InitPreload( const char *gamePath )
 
 void CMtlDevice::RecordPair( const MtlPipelineKey &key, const CMtlShader *vs, const CMtlShader *ps )
 {
-	if ( !m_preload || vs->m_dynamicIndex < 0 || ( ps && ps->m_dynamicIndex < 0 ) )
+	// Family pairs are covered by the snapshots. For mixed pairs keep the original
+	// combo identities so the same lists work with or without the family.
+	if ( !m_preload || ( vs->m_familyInfo && ( !ps || ps->m_familyInfo ) ) )
 		return;
+	const MtlFamilyValues *v = vs->m_familyInfo ? &m_d3d->m_vertexShader->m_family : nullptr;
+	const MtlFamilyValues *p = ps && ps->m_familyInfo ? &m_d3d->m_pixelShader->m_family : nullptr;
 	PairRow r = {};
-	r.sets = StaticPair( vs->m_name.c_str(), vs->m_staticIndex, ps ? ps->m_name.c_str() : nullptr, ps ? ps->m_staticIndex : 0 );
-	r.vsCombo = vs->m_dynamicIndex;
-	r.psCombo = ps ? ps->m_dynamicIndex : -1;
+	r.vsCombo = v ? v->dynamicIndex : vs->m_dynamicIndex;
+	r.psCombo = p ? p->dynamicIndex : ps ? ps->m_dynamicIndex : -1;
+	if ( r.vsCombo < 0 || ( ps && r.psCombo < 0 ) )
+		return;
+	r.sets = StaticPair( vs->m_name.c_str(), v ? v->staticIndex : vs->m_staticIndex, ps ? ps->m_name.c_str() : nullptr,
+		p ? p->staticIndex : ps ? ps->m_staticIndex : 0 );
 	r.key = key;
-	r.key.vs = vs->m_xlatKey;
-	r.key.ps = ps ? ps->m_xlatKey : 0;
+	r.key.vs = v ? v->originalKey : vs->m_xlatKey;
+	r.key.ps = p ? p->originalKey : ps ? ps->m_xlatKey : 0;
 	std::lock_guard<std::mutex> lock( m_preload->mutex );
 	if ( m_preload->drawn.size() < kMaxRows && m_preload->seen.insert( r.key ).second )
 		m_preload->drawn.push_back( r );
@@ -340,6 +347,73 @@ bool IDirect3DDevice9::CanPredictShaderPair()
 	return m_mtl->m_bProgrammableBlend && m_mtl->m_predictions < kMaxPredictions;
 }
 
+// A snapshot fixes the shader programs and sampler states, but can be used
+// for the window, a single-sample copy or water view, HDR and shadow maps.
+void IDirect3DDevice9::WarmProgramPair( IDirect3DVertexShader9 *vertex, IDirect3DPixelShader9 *pixel, const MtlSnapshotState &state )
+{
+	CMtlShader *vs = vertex->m_shader;
+	CMtlShader *ps = pixel ? pixel->m_shader : nullptr;
+	std::lock_guard<std::mutex> lock( m_mtl->m_pipelineMutex );
+	const MtlFormatInfo *back = m_mtl->m_backColor, *depth = m_mtl->m_backDepth;
+	if ( !back )
+		return;
+	MtlPipelineKey key = {};
+	key.vs = vs->m_serial;
+	key.ps = MtlShaderKeyId( ps );
+	if ( ps )
+	{
+		key.mode = state.blend ? kMtlModeBlend : state.alphaTest ? kMtlModeAlphaTest : kMtlModeOpaque;
+		key.writeMask = state.writeMask;
+		key.writeMasks123 = kMtlWriteMasks123All;
+		if ( state.blend )
+		{
+			key.srcBlend = state.src;
+			key.dstBlend = state.dst;
+			key.blendOp = state.op;
+			key.srcAlpha = state.srcAlpha;
+			key.dstAlpha = state.dstAlpha;
+			key.opAlpha = state.opAlpha;
+		}
+	}
+	auto queue = [&]( MTLPixelFormat color, const MtlFormatInfo *z, uint samples )
+	{
+		if ( !z && ps && ps->m_needsDepth )
+			return;
+		key.colorFormats[0] = color;
+		key.depthFormat = z ? z->mtl : 0;
+		key.stencilFormat = z && z->hasStencil ? z->mtl : 0;
+		key.samples = samples;
+		key.alphaToCoverage = ps && samples > 1 && state.alphaToCoverage;
+		key.depthSamplers = 0;
+		m_mtl->QueueAheadLocked( m_mtl->GeneralKey( key ), vs, ps, false );
+		// The same material can be drawn with or without flashlight shadows.
+		if ( ps && state.shadowSamplers )
+		{
+			key.depthSamplers = state.shadowSamplers;
+			m_mtl->QueueAheadLocked( m_mtl->GeneralKey( key ), vs, ps, false );
+		}
+	};
+	const MTLPixelFormat color = state.srgb && back->mtlSRGB ? back->mtlSRGB : back->mtl;
+	// A depth-only pass can inherit the colour view from the preceding draw.
+	if ( !ps && back->mtlSRGB )
+	{
+		const MTLPixelFormat other = state.srgb ? back->mtl : back->mtlSRGB;
+		queue( other, depth, m_mtl->m_backSamples );
+		queue( other, depth, 1 );
+	}
+	queue( color, depth, m_mtl->m_backSamples );
+	queue( color, depth, 1 );
+	queue( color, nullptr, 1 );
+	for ( const auto hdr : { MTLPixelFormatRGBA16Float, MTLPixelFormatRGBA16Unorm } )
+	{
+		queue( hdr, depth, 1 );
+		queue( hdr, nullptr, 1 );
+	}
+	const MTLPixelFormat shadow = MtlGetFormatInfo( D3DFMT_X1R5G5B5 )->mtl;
+	queue( shadow, MtlGetFormatInfo( D3DFMT_D16 ), 1 );
+	queue( shadow, MtlGetFormatInfo( D3DFMT_D24X8 ), 1 );
+}
+
 bool IDirect3DDevice9::WarmShaderPair( IDirect3DVertexShader9 *vertex, IDirect3DPixelShader9 *pixel, int row, bool srgb, IDirect3DVertexShader9 *uncompressed )
 {
 	if ( !vertex || !vertex->m_shader || ( pixel && !pixel->m_shader ) )
@@ -354,7 +428,8 @@ bool IDirect3DDevice9::WarmShaderPair( IDirect3DVertexShader9 *vertex, IDirect3D
 		if ( !list || !list->ready.load( std::memory_order_acquire ) || (size_t)row >= list->loaded.size() )
 			return false;
 		k = list->loaded[row].key;
-		if ( k.vs != vs->m_xlatKey || k.ps != ( ps ? ps->m_xlatKey : 0 ) )
+		if ( k.vs != ( vs->m_familyInfo ? vertex->m_family.originalKey : vs->m_xlatKey ) ||
+			k.ps != ( ps && ps->m_familyInfo ? pixel->m_family.originalKey : ps ? ps->m_xlatKey : 0 ) )
 			return false;
 		// Factory captures use MSAA on the window. Reflections, shadow maps
 		// and post-processing passes keep their own single-sample formats.
@@ -399,10 +474,7 @@ bool IDirect3DDevice9::WarmShaderPair( IDirect3DVertexShader9 *vertex, IDirect3D
 		++m_mtl->m_predictions;
 	}
 	const int speculative = (int)kMaxRows * 2;
-	const uint before = m_mtl->m_aheadQueued;
 	m_mtl->QueueAheadLocked( k, vs, ps, false, row < 0 ? speculative : row );
-	if ( row >= 0 && (size_t)row >= m_mtl->m_preload->userRows )
-		m_mtl->m_factoryQueued += m_mtl->m_aheadQueued - before;
 	if ( uncompressed && uncompressed->m_shader && m_mtl->m_predictions < kMaxDefaults )
 	{
 		k.vs = uncompressed->m_shader->m_serial;
