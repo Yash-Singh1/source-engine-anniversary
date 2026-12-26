@@ -1117,12 +1117,15 @@ HRESULT IDirect3DDevice9::StretchRect( IDirect3DSurface9* pSourceSurface, CONST 
 	if ( !dst->m_bRenderTarget )
 		return D3DERR_INVALIDCALL;
 	{
+		if ( dev->m_defaultClear.Any() && dst == m_pDefaultColorSurface->m_tex )
+			dev->RestoreDefaultClear( true );
 		dev->EndPass();
 		MTLRenderPassDescriptor *rp = [MTLRenderPassDescriptor renderPassDescriptor];
 		rp.colorAttachments[0].texture = dst->m_tex;
 		rp.colorAttachments[0].level = pDestSurface->m_mip;
 		rp.colorAttachments[0].slice = dstSlice;
-		rp.colorAttachments[0].loadAction = MTLLoadActionLoad;
+		const bool full = !dr.left && !dr.top && dr.right == dw && dr.bottom == dh;
+		rp.colorAttachments[0].loadAction = full ? MTLLoadActionDontCare : MTLLoadActionLoad;
 		rp.colorAttachments[0].storeAction = MTLStoreActionStore;
 		id<MTLRenderCommandEncoder> enc = [dev->m_cmd renderCommandEncoderWithDescriptor:rp];
 		dev->BeginEncoder( enc, nil );

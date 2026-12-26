@@ -598,6 +598,17 @@ static void Resources( IDirect3DDevice9 &d, IDirect3DSurface9 *rt )
 	Pixel( offscreen, 4, 4, 0xff224466 );
 	OK( d.SetRenderTarget( 0, rt ) );
 	OK( d.SetDepthStencilSurface( savedDepth ) );
+	// A scaled copy uses a render encoder even when its destination
+	// is not bound. It must land after the deferred clear.
+	OK( d.Clear( 0, nullptr, 7, 0xff985432, 1, 0 ) );
+	OK( d.SetRenderTarget( 0, offscreen ) );
+	OK( d.SetDepthStencilSurface( nullptr ) );
+	const RECT corner = { 0, 0, 2, 2 };
+	OK( d.StretchRect( offscreen, nullptr, rt, &corner, D3DTEXF_POINT ) );
+	Pixel( rt, 1, 1, 0xff224466 );
+	Pixel( rt, 2, 2, 0xff985432 );
+	OK( d.SetRenderTarget( 0, rt ) );
+	OK( d.SetDepthStencilSurface( savedDepth ) );
 	savedDepth->Release();
 	offscreen->Release();
 	OK( d.StretchRect( t, &r, rt, &r, D3DTEXF_NONE ) );
