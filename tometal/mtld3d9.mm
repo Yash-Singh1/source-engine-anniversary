@@ -321,11 +321,13 @@ HRESULT IDirect3D9::CreateDevice(UINT Adapter,D3DDEVTYPE DeviceType,VD3DHWND hFo
 	if ( !ppReturnedDeviceInterface || !pPresentationParameters )
 		return D3DERR_INVALIDCALL;
 	*ppReturnedDeviceInterface = NULL;
-	const D3DPRESENT_PARAMETERS &pp = *pPresentationParameters;
+	D3DPRESENT_PARAMETERS pp = *pPresentationParameters;
+	if ( pp.Windowed && pp.BackBufferFormat == D3DFMT_UNKNOWN )
+		pp.BackBufferFormat = D3DFMT_X8R8G8B8;
 	if ( CheckDeviceType( Adapter, DeviceType, D3DFMT_X8R8G8B8, pp.BackBufferFormat, pp.Windowed ) != S_OK ||
-		 CheckDepthStencilMatch( Adapter, DeviceType, D3DFMT_X8R8G8B8, pp.BackBufferFormat, pp.AutoDepthStencilFormat ) != S_OK ||
+		 ( pp.EnableAutoDepthStencil && CheckDepthStencilMatch( Adapter, DeviceType, D3DFMT_X8R8G8B8, pp.BackBufferFormat, pp.AutoDepthStencilFormat ) != S_OK ) ||
 		 CheckDeviceMultiSampleType( Adapter, DeviceType, pp.BackBufferFormat, pp.Windowed, pp.MultiSampleType, NULL ) != S_OK ||
-		 CheckDeviceMultiSampleType( Adapter, DeviceType, pp.AutoDepthStencilFormat, pp.Windowed, pp.MultiSampleType, NULL ) != S_OK ||
+		 ( pp.EnableAutoDepthStencil && CheckDeviceMultiSampleType( Adapter, DeviceType, pp.AutoDepthStencilFormat, pp.Windowed, pp.MultiSampleType, NULL ) != S_OK ) ||
 		 pp.MultiSampleQuality != 0 )
 	{
 		return D3DERR_NOTAVAILABLE;
@@ -337,12 +339,13 @@ HRESULT IDirect3D9::CreateDevice(UINT Adapter,D3DDEVTYPE DeviceType,VD3DHWND hFo
 	devparams.m_deviceType				= DeviceType;
 	devparams.m_focusWindow				= hFocusWindow;
 	devparams.m_behaviorFlags			= BehaviorFlags;
-	devparams.m_presentationParameters	= *pPresentationParameters;
+	devparams.m_presentationParameters	= pp;
 
 	IDirect3DDevice9 *dev = new IDirect3DDevice9;
 	HRESULT result = dev->Create( &devparams );
 	if ( result == S_OK )
 	{
+		*pPresentationParameters = dev->m_params.m_presentationParameters;
 		*ppReturnedDeviceInterface = dev;
 		gl_can_query_fast.SetValue( 1 );
 	}

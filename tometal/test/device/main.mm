@@ -654,7 +654,11 @@ static void Modes( IDirect3DDevice9 &d, D3DPRESENT_PARAMETERS pp )
 	pp.MultiSampleType = D3DMULTISAMPLE_NONE;
 	pp.Windowed = TRUE;
 	pp.EnableAutoDepthStencil = FALSE;
+	pp.AutoDepthStencilFormat = D3DFMT_UNKNOWN;
 	OK( d.Reset( &pp ) );
+	IDirect3DSurface9 *unbound;
+	CHECK( d.GetDepthStencilSurface( &unbound ) == D3DERR_NOTFOUND && !unbound );
+	CHECK( d.GetRenderTarget( 1, &unbound ) == D3DERR_NOTFOUND && !unbound );
 	D3DVIEWPORT9 vp;
 	OK( d.GetViewport( &vp ) );
 	CHECK( vp.Width == 23 && vp.Height == 15 );

@@ -3148,8 +3148,9 @@ HRESULT IDirect3DDevice9::GetRenderTarget( DWORD RenderTargetIndex, IDirect3DSur
 	if ( RenderTargetIndex >= 4 || !ppRenderTarget )
 		return D3DERR_INVALIDCALL;
 	*ppRenderTarget = m_pRenderTargets[RenderTargetIndex];
-	if ( *ppRenderTarget )
-		( *ppRenderTarget )->AddRef();
+	if ( !*ppRenderTarget )
+		return D3DERR_NOTFOUND;
+	( *ppRenderTarget )->AddRef();
 	return S_OK;
 }
 
@@ -3174,8 +3175,9 @@ HRESULT IDirect3DDevice9::GetDepthStencilSurface( IDirect3DSurface9** ppZStencil
 	if ( !ppZStencilSurface )
 		return D3DERR_INVALIDCALL;
 	*ppZStencilSurface = m_pDepthStencil;
-	if ( *ppZStencilSurface )
-		( *ppZStencilSurface )->AddRef();
+	if ( !*ppZStencilSurface )
+		return D3DERR_NOTFOUND;
+	( *ppZStencilSurface )->AddRef();
 	return S_OK;
 }
 
