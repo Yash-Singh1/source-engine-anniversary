@@ -40,11 +40,15 @@ ConVar r_classic_fire( "r_classic_fire", NOV2024_ONLY( "0", FCVAR_ARCHIVE | FCVA
 //-----------------------------------------------------------------------------
 bool BIsCurrentFireTypeClassic()
 {
+#if defined( PORTAL ) || defined( HL1_CLIENT_DLL )
+	return false;
+#else
 	int nFireType = r_classic_fire.GetInt();
 	if ( nFireType == 2 )
 		return !IsHL2Episodic();
 
 	return nFireType == 1;
+#endif
 }
 
 //-----------------------------------------------------------------------------
@@ -449,7 +453,10 @@ void C_FireSmoke::Start( void )
 
 			// Create the effect of the correct size
 			m_hEffect = ParticleProp()->Create( lpszEffectName, PATTACH_ABSORIGIN );
-			m_hEffect->SetControlPoint( 0, GetAbsOrigin() );
+			if ( m_hEffect )
+			{
+				m_hEffect->SetControlPoint( 0, GetAbsOrigin() );
+			}
 		}
 	}
 }

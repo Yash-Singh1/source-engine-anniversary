@@ -1165,7 +1165,9 @@ void CHLClient::PostInit()
 
 #define GamepadUI_Log( ... ) ConColorMsg( Color( 255, 134, 44, 255 ), "[GamepadUI] " __VA_ARGS__ )
 
-	if ( IsSteamDeck() )
+	// Keep the standard menu for games such as Half-Life: Source that ship no GamepadUI layout.
+	if ( IsSteamDeck() && ( g_pFullFileSystem->FileExists( "gamepadui/mainmenu.res", "ROOT_MOD" ) ||
+		 g_pFullFileSystem->FileExists( "gamepadui/mainmenu.res" ) ) )
 	{
 		CSysModule *pGamepadUIModule = g_pFullFileSystem->LoadModule( "gamepadui", "GAMEBIN", false );
 		if ( pGamepadUIModule != NULL )

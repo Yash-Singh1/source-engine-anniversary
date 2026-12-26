@@ -209,6 +209,7 @@ BEGIN_DATADESC( CNPC_HGrunt )
 	DEFINE_FIELD( m_voicePitch, FIELD_INTEGER ),
 	DEFINE_FIELD( m_iSentence, FIELD_INTEGER ),
 	DEFINE_KEYFIELD( m_iWeapons, FIELD_INTEGER, "weapons" ),
+	DEFINE_KEYFIELD( m_SquadName, FIELD_STRING, "netname" ),
 
 	DEFINE_FIELD( m_bInBarnacleMouth, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_flLastEnemySightTime, FIELD_TIME ),

@@ -7,6 +7,7 @@
 #include "tier0/vprof.h"
 #include "server.h"
 #include "host_cmd.h"
+#include "SourceAppInfo.h"
 #include "keys.h"
 #include "screen.h"
 #include "vengineserver_impl.h"
@@ -1180,7 +1181,13 @@ AppId_t DetermineAppID( const char *pchGameDir, const char *pchBaseDir )
 		if ( !pkvGameInfo->LoadFromBuffer( "gameinfo.txt", pchBuffer ) )
 			return 0;
 
-		return pkvGameInfo->GetInt( "FileSystem/SteamAppId" );
+		// Half-Life: Source ships without steam.inf and its gameinfo.txt still lists CS:S.
+		const AppId_t appID = pkvGameInfo->GetInt( "FileSystem/SteamAppId" );
+		if ( appID == GetAppSteamAppId( k_App_CSS ) &&
+			 !V_stricmp( V_UnqualifiedFileName( pchGameDir ), GetAppModName( k_App_HL1 ) ) )
+			return GetAppSteamAppId( k_App_HL1 );
+
+		return appID;
 	}
 	else
 	{

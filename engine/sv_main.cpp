@@ -810,6 +810,7 @@ static ModDirPermissions_t g_ModDirPermissions[] =
 	{ GetAppSteamAppId( k_App_DODS ),       GetAppModName( k_App_DODS ) },
 	{ GetAppSteamAppId( k_App_HL2MP ),      GetAppModName( k_App_HL2MP ) },
 	{ GetAppSteamAppId( k_App_LOST_COAST ), GetAppModName( k_App_LOST_COAST ) },
+	{ GetAppSteamAppId( k_App_HL1 ),        GetAppModName( k_App_HL1 ) },
 	{ GetAppSteamAppId( k_App_HL1DM ),      GetAppModName( k_App_HL1DM ) },
 	{ GetAppSteamAppId( k_App_PORTAL ),     GetAppModName( k_App_PORTAL ) },
 	{ GetAppSteamAppId( k_App_HL2 ),        GetAppModName( k_App_HL2 ) },

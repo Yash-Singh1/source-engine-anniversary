@@ -27,8 +27,12 @@
 ConVar r_classic_blood( "r_classic_blood", NOV2024_ONLY( "0" ) OCT2024_ONLY( "2" ), FCVAR_REPLICATED NOV2024_ONLY( | FCVAR_ARCHIVE ), NOV2024_ONLY( "Use Classic Effects for Blood ( disabled/classic/release )" ) OCT2024_ONLY( "Use Classic Effects for Blood ( new/classic/release )" ) );
 bool BIsCurrentBloodTypeClassic()
 {
+#if defined( PORTAL ) || defined( HL1_CLIENT_DLL )
+	return false;
+#else
 	int nClassicBlood = r_classic_blood.GetInt();
 	return ( nClassicBlood == 2 ) ? !IsHL2Episodic() : ( nClassicBlood == 1 );
+#endif
 }
 CLIENTEFFECT_REGISTER_BEGIN( PrecacheEffectBloodSpray )
 CLIENTEFFECT_MATERIAL( "effects/blood_core" )
