@@ -1175,7 +1175,7 @@ void CMtlDevice::Commit( bool bWait )
 }
 
 // Resolve a D3D surface to the texture view a render pass attaches.
-static id<MTLTexture> AttachmentFor( IDirect3DSurface9 *surf, bool srgb, uint *pWidth, uint *pHeight, uint *pSamples, id<MTLTexture> __strong *pResolve, bool *pRgbOnly )
+static id<MTLTexture> AttachmentFor( IDirect3DSurface9 *surf, bool srgb, uint *pWidth, uint *pHeight, uint *pSamples, bool *pRgbOnly )
 {
 	if ( !surf || !surf->m_tex )
 		return nil;
@@ -1184,7 +1184,6 @@ static id<MTLTexture> AttachmentFor( IDirect3DSurface9 *surf, bool srgb, uint *p
 	*pWidth = tex->MipWidth( surf->m_mip );
 	*pHeight = tex->MipHeight( surf->m_mip );
 	*pSamples = tex->m_samples;
-	*pResolve = tex->ResolveTexture( srgb );
 	return tex->RenderTexture( srgb );
 }
 
@@ -1249,7 +1248,7 @@ void CMtlDevice::EnsurePass( bool bForClear, bool flushing )
 			continue;
 		uint w, h, s;
 		bool noAlpha = false;
-		color[i] = AttachmentFor( rt, srgbWrite, &w, &h, &s, &resolve[i], &noAlpha );
+		color[i] = AttachmentFor( rt, srgbWrite, &w, &h, &s, &noAlpha );
 		if ( color[i] )
 			colorTex[i] = rt->m_tex;
 		if ( color[i] && noAlpha )
@@ -1324,18 +1323,21 @@ void CMtlDevice::EnsurePass( bool bForClear, bool flushing )
 		const bool clear = m_pendingClearColor;
 		ca.loadAction = clear ? MTLLoadActionClear : MTLLoadActionLoad;
 		ca.clearColor = m_pendingClearColorValue;
-		if ( resolve[i] && mtl_msaa_lazy_resolve.GetBool() )
+		bool resolving = colorTex[i]->m_resolve != nil;
+		if ( resolving && mtl_msaa_lazy_resolve.GetBool() )
 		{
 			auto &reads = colorTex[i]->m_readPasses;
 			auto it = std::find( reads.begin(), reads.end(), colorTex[i]->NextPassKey( m_passShader ) );
 			if ( it == reads.end() )
-				resolve[i] = nil;
+				resolving = false;
 			else
 			{
 				reads.erase( it );		// ResolveForRead puts it back only if the resolve was used
 				m_passLearnedMask |= 1u << i;
 			}
 		}
+		if ( resolving )
+			resolve[i] = colorTex[i]->ResolveTexture( srgbWrite );
 		if ( resolve[i] )
 		{
 			ca.resolveTexture = resolve[i];
@@ -2468,24 +2470,41 @@ void CMtlDevice::Present( const MtlBlitRect &rect )
 		{
 			// This thread owns the slot while it writes it: (re)make its texture for this backbuffer.
 			id<MTLTexture> staging = mb->tex[slot];
-			if ( !staging || staging.width != src.width || staging.height != src.height || staging.pixelFormat != src.pixelFormat )
+			const bool rotate = bb->m_resolve && !bb->m_nextResolve;
+			if ( !staging || staging.width != src.width || staging.height != src.height || staging.pixelFormat != src.pixelFormat ||
+				( rotate && staging.usage != src.usage ) )
 			{
 				MTLTextureDescriptor *td = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:src.pixelFormat width:src.width height:src.height mipmapped:NO];
 				td.storageMode = MTLStorageModePrivate;
-				td.usage = MTLTextureUsageShaderRead;
+				td.usage = rotate ? src.usage : MTLTextureUsageShaderRead;
+				mb->resolveSRGB[slot] = nil;
 				staging = [m_device newTextureWithDescriptor:td];
 				staging.label = @"tometal present staging";
 				mb->tex[slot] = staging;
 			}
-			id<MTLBlitCommandEncoder> blit = FrameBlit();
-			TrackRead( bb );
-			[blit copyFromTexture:src toTexture:staging];
-			EndBlit( blit );
-			// When the frame completes, the copy is the newest finished frame for the thread.
+			// MSAA keeps the samples separately. Hand the resolve to the
+			// mailbox and take the free slot's texture for the next resolve.
+			// A second Present without a new resolve still reads the old one.
+			if ( rotate && staging )
+			{
+				bb->m_nextResolve = staging;
+				bb->m_nextResolveSRGB = mb->resolveSRGB[slot];
+				mb->tex[slot] = src;
+				mb->resolveSRGB[slot] = bb->m_resolveSRGB;
+			}
+			else if ( staging && staging != src )
+			{
+				id<MTLBlitCommandEncoder> blit = FrameBlit();
+				TrackRead( bb );
+				[blit copyFromTexture:src toTexture:staging];
+				EndBlit( blit );
+			}
+			// When the frame completes, the slot is ready for the thread.
+			const bool allocationFailed = !staging;
 			std::shared_ptr<MtlPresentMailbox> shared = m_mailbox;
 			[m_cmd addCompletedHandler:^( id<MTLCommandBuffer> cb )
 			{
-				shared->FrameDone( slot, gen, cb.status == MTLCommandBufferStatusError );
+				shared->FrameDone( slot, gen, allocationFailed || cb.status == MTLCommandBufferStatusError );
 			}];
 		}
 	}

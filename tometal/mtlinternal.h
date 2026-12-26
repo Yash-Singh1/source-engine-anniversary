@@ -103,8 +103,8 @@ static const uint kMtlFencePool = 1024;		// encoder fences, by encoder id modulo
 static const uint kMtlPreWaitFrames = 300;		// CMtlDevice::m_passPreWaits: frames an unused entry is kept
 static const uint kMtlPreWaitMax = 64;
 
-// The present thread's mailbox (vsync off, mtl_present_thread 1). Present copies the finished backbuffer into a
-// free staging slot inside the frame command buffer. When that command buffer completes, the slot becomes the
+// The present thread's mailbox (vsync off, mtl_present_thread 1). Present gives a free slot the completed resolve
+// or copies the backbuffer into it inside the frame command buffer. When that command buffer completes, the slot becomes the
 // newest finished frame; one still waiting goes back to free (the newer frame replaces it). The present thread
 // always takes the newest finished frame, so it never waits behind the frames still queued on the GPU, and the
 // render thread never waits for it. Slots: one per frame command buffer in flight being written
@@ -127,6 +127,7 @@ struct MtlPresentMailbox
 	uint64					frame[kMtlPresentSlots] = {};	// Present number copied into the slot
 	uint					gen[kMtlPresentSlots] = {};		// generation it was copied in
 	id<MTLTexture>			tex[kMtlPresentSlots];			// replaced only by the render thread, while it writes the slot
+	id<MTLTexture>			resolveSRGB[kMtlPresentSlots];
 	int						ready = -1;			// newest finished frame, waiting for the thread
 	int						reading = -1;		// the slot of the thread's present command buffer in flight
 	double					readingSince = 0;
@@ -171,6 +172,11 @@ struct CMtlTex
 	id<MTLTexture>			m_resolve = nil;		// single-sample resolve target for an MSAA render target
 	id<MTLTexture>			m_resolveSRGB = nil;	// its sRGB view: what an sRGB-writing pass resolves into
 
+
+	// The mailbox has the last resolve. Keep it readable until the next
+	// resolving pass, which writes the texture returned by the free slot.
+	id<MTLTexture>			m_nextResolve = nil;
+	id<MTLTexture>			m_nextResolveSRGB = nil;
 
 	// CPU memory: sysmem surfaces, and the per-(face,mip) lock staging
 	struct LockState

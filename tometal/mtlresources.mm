@@ -265,6 +265,13 @@ id<MTLTexture> CMtlTex::ResolveTexture( bool srgb )
 {
 	if ( !m_resolve )
 		return nil;
+	if ( m_nextResolve )
+	{
+		m_resolve = m_nextResolve;
+		m_resolveSRGB = m_nextResolveSRGB;
+		m_nextResolve = m_nextResolveSRGB = nil;
+		m_texSampleView = m_texSampleViewSRGB = nil;
+	}
 	id<MTLTexture> render = RenderTexture( srgb );
 	if ( render.pixelFormat == m_resolve.pixelFormat )
 		return m_resolve;
