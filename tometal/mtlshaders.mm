@@ -947,16 +947,18 @@ static id<MTLFunction> FragmentFunction( CMtlShader *ps, uint mode, uint dstMask
 }
 
 // The vertex shader's function for a vertex input layout (tometal/DESIGN.md): its attributes and strides as function
-// constants, or (layout 0) none, so it reads them from MtlVSState at the draw. Made once per layout (on any thread).
-static id<MTLFunction> VertexFunction( CMtlDevice *dev, CMtlShader *vs, uint32 layoutId )
+// constants, or (layout 0) none, so it reads them from MtlVSState at the draw. Points add a point_size output.
+static id<MTLFunction> VertexFunction( CMtlDevice *dev, CMtlShader *vs, uint32 layoutId, bool pointList )
 {
+	const uint64 fnKey = ( (uint64)layoutId << 1 ) | pointList;
 	{
 		std::lock_guard<std::mutex> lock( s_fnMutex );
-		auto it = vs->m_fnLayouts.find( layoutId );
+		auto it = vs->m_fnLayouts.find( fnKey );
 		if ( it != vs->m_fnLayouts.end() || !vs->m_library )
 			return it != vs->m_fnLayouts.end() ? it->second : nil;
 	}
 	MTLFunctionConstantValues *cv = [MTLFunctionConstantValues new];
+	[cv setConstantValue:&pointList type:MTLDataTypeBool atIndex:5];
 	MtlVertexLayout layout;
 	if ( layoutId && dev->VertexLayout( layoutId, &layout ) )
 	{
@@ -970,7 +972,7 @@ static id<MTLFunction> VertexFunction( CMtlDevice *dev, CMtlShader *vs, uint32 l
 	if ( !fn )
 		Warning( "tometal: vertex function %s: %s\n", vs->m_name.c_str(), [[err localizedDescription] UTF8String] );
 	std::lock_guard<std::mutex> lock( s_fnMutex );
-	return vs->m_fnLayouts.emplace( layoutId, fn ).first->second;
+	return vs->m_fnLayouts.emplace( fnKey, fn ).first->second;
 }
 
 // On the render thread: its own map, so a draw takes no lock for a layout it has seen.
@@ -1016,7 +1018,9 @@ static MTLRenderPipelineDescriptor *PipelineDescriptor( CMtlDevice *dev, const M
 	// Without programmable blending a blend draw blends fixed-function and keeps the alpha test of the alpha test mode.
 	const uint fnMode = ( k.mode == kMtlModeBlend && !programmable ) ? (uint)kMtlModeAlphaTest : k.mode;
 	MTLRenderPipelineDescriptor *desc = [MTLRenderPipelineDescriptor new];
-	desc.vertexFunction = VertexFunction( dev, vs, k.layout );
+	if ( k.pointList )
+		desc.inputPrimitiveTopology = MTLPrimitiveTopologyClassPoint;
+	desc.vertexFunction = VertexFunction( dev, vs, k.layout, k.pointList );
 	if ( ps )
 		desc.fragmentFunction = FragmentFunction( ps, fnMode, dstMask, ps->m_varyingMask & ~vs->m_varyingMask, k.depthSamplers );
 	for ( int i = 0; i < 4; i++ )

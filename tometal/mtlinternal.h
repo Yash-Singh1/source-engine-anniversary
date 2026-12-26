@@ -138,6 +138,11 @@ struct MtlPresentMailbox
 
 struct CMtlTex
 {
+	uint					m_refs = 1;
+	void Release() { if ( !--m_refs ) delete this; }
+	bool					m_lockable = true;
+	bool					m_dirty = true;
+	bool					m_discard = false;
 	CMtlDevice				*m_dev = nullptr;
 	const MtlFormatInfo		*m_fmt = nullptr;
 	D3DRESOURCETYPE			m_rtype = D3DRTYPE_TEXTURE;
@@ -149,7 +154,6 @@ struct CMtlTex
 	D3DPOOL					m_pool = D3DPOOL_DEFAULT;
 	bool					m_bRenderTarget = false;
 	bool					m_bDepth = false;
-	bool					m_bSysmemOnly = false;	// offscreen plain sysmem surface: CPU memory, no Metal texture
 	bool					m_bAutoMips = false;
 	char					m_name[64] = {};
 
@@ -160,17 +164,15 @@ struct CMtlTex
 	id<MTLTexture>			m_resolve = nil;		// single-sample resolve target for an MSAA render target
 	id<MTLTexture>			m_resolveSRGB = nil;	// its sRGB view: what an sRGB-writing pass resolves into
 
-	uint					m_uiChecks = 0;
 
 	// CPU memory: sysmem surfaces, and the per-(face,mip) lock staging
-	uint8					*m_sysmem = nullptr;
-	uint					m_sysmemPitch = 0;
 	struct LockState
 	{
 		uint8				*m_data = nullptr;
 		uint				m_pitch = 0;
 		uint				m_slicePitch = 0;
 		uint				m_x = 0, m_y = 0, m_z = 0, m_w = 0, m_h = 0, m_d = 0;
+		bool				m_locked = false;
 		bool				m_readOnly = false;
 		bool				m_gpuHasData = false;	// the texture holds texels for this slice (uploaded or generated)
 		uint8				m_relocks = 0;			// locks that had to read the texels back (the copy had been freed)
@@ -196,7 +198,7 @@ struct CMtlTex
 
 	// Lazy MSAA resolve (CMtlDevice::ResolveForRead, mtl_msaa_lazy_resolve): m_resolve is older than the samples (a pass
 	// stored them without resolving); m_resolveSrgb is that pass's attachment view (an sRGB view resolves in linear
-	// space), m_staleKeyPS its first draw's pixel shader; m_resolvedByLearnPS: resolved at a pass's end because that
+	// space), m_staleKeyPS the pixel shader at pass creation; m_resolvedByLearnPS: resolved at a pass's end because that
 	// pass was learned to be followed by a read (CMtlDevice::m_resolveLearn), not read since.
 	bool					m_resolveStale = false;
 	bool					m_resolveSrgb = false;
@@ -262,7 +264,7 @@ struct CMtlShader
 	uint64					m_serial = 0;			// creation order (from 1): its identity in pipeline keys
 	id<MTLLibrary>			m_library = nil;
 	std::unordered_map<uint64, id<MTLFunction>> m_fragments;
-	std::unordered_map<uint32, id<MTLFunction>>	m_fnLayouts;	// VS: by vertex input layout, 0 reading it at the draw (VertexFunction)
+	std::unordered_map<uint64, id<MTLFunction>>	m_fnLayouts;	// VS: vertex input layout and point size output
 	bool					m_bCompileFailed = false;
 	dispatch_group_t		m_compileGroup = nullptr;	// made with its MSL: left when the asynchronous compile finished
 	std::atomic<uint8>		m_compileState{ 0 };		// kMtlCompile* bits
@@ -335,9 +337,7 @@ struct MtlVertexLayout
 	bool operator==( const MtlVertexLayout &o ) const { return memcmp( this, &o, sizeof( *this ) ) == 0; }
 };
 
-// A render pipeline (tometal/DESIGN.md): the shaders, the attachment formats, the sample count, the output mode and the
-// vertex input layout.
-// Every other piece of D3D9 state is draw-time data (MtlVSState, MtlPSState).
+// Pipeline identity includes the point-size output, the vertex layout and the set of depth samplers.
 enum { kMtlModeOpaque = 0, kMtlModeAlphaTest = 1, kMtlModeBlend = 2 };
 struct MtlPipelineKey
 {
@@ -349,6 +349,7 @@ struct MtlPipelineKey
 	uint8		mode;			// kMtlMode*
 	uint8		writeMask;		// opaque and alpha test: D3DCOLORWRITEENABLE (fixed-function, keeps hidden-surface removal)
 	uint8		alphaToCoverage;
+	uint8		pointList;		// only point pipelines accept a point_size vertex output
 	// Blend mode with factors is fixed-function: the D3D9 factors and op, and bit i of rgbOnly for a colour target i
 	// without alpha (MtlRgbOnly). Without them (an Apple GPU's general pipeline) it blends in the shader.
 	uint8		srcBlend, dstBlend, blendOp, rgbOnly;
@@ -489,6 +490,7 @@ struct CMtlDevice
 	std::atomic<uint64>			&m_completedSerial = m_handlerState->completedSerial;
 	dispatch_semaphore_t		m_inflight = nullptr;
 	int							m_maxInflight = 3;
+	bool						m_inScene = false;
 	// Occlusion split (mtl_occlusion_commit): after a pass that ended occlusion queries, the open command buffer is
 	// committed when the next pass starts, so the GPU runs the queries now rather than after Present. The committed part hands its frames-in-flight
 	// slot on to the rest of the frame (m_cmdSlotHandedOn): only the frame's last command buffer gives the slot back.
@@ -652,18 +654,14 @@ struct CMtlDevice
 	uint						m_statNewSrgbView = 0, m_statNewDepth = 0, m_statNewSame = 0;
 	CMtlTex						*m_lastPassTex[5] = {};
 	id<MTLTexture>				m_lastPassView[4] = {};
-	// Lazy MSAA resolve (mtl_msaa_lazy_resolve 1): a pass stores multisampled colour without resolving it unless a read
-	// of the resolved texture is known to follow (ResolveForRead before StretchRect, readbacks and Present ends the pass
-	// with the resolve) or was learned to follow a pass of this target and first pixel shader; a read of a stale
-	// resolve first resolves it in a pass of its own (load, store and resolve, nothing drawn) and learns that pass.
-	// macOS's OpenGL resolves only when the game blits; resolving at every pass end cost about 4 ms a frame at 8x.
+	// Record which passes produce a resolve that is read. On the next matching pass
+	// attach the resolve texture at encoder creation. Other passes store samples only.
 	struct ResolveLearn { CMtlTex *tex; const void *ps; uint64 lastUse; };
 	std::vector<ResolveLearn>	m_resolveLearn;
-	uint8						m_passLazyResolveMask = 0;	// the open pass's MSAA colour attachments (store action Unknown)
-	uint8						m_passResolveHint = 0;		// of those, to resolve when it ends
+	const void					*m_passResolveKey = nullptr;
+	uint8						m_passLearnedMask = 0;
 	bool						m_passSrgb = false;			// the open pass's sRGB write state (its attachment views)
-	uint						m_passResolveSampleBytes[4] = {};
-	uint						m_statResolvesHint = 0, m_statResolvesLearned = 0, m_statResolvesSkipped = 0, m_statResolvesLate = 0;
+	uint						m_statResolvesLearned = 0, m_statResolvesSkipped = 0, m_statResolvesLate = 0;
 	void ResolveForRead( CMtlTex *tex );
 	bool ResolveLearned( CMtlTex *tex, const void *ps, bool refresh );
 	void LearnPreWait( CMtlTex *tex );
@@ -681,6 +679,7 @@ struct CMtlDevice
 	id<MTLBuffer>				m_zeroBuffer = nil;
 	uint32						m_vsAttr[16] = {}, m_vsStride[8] = {}, m_vsLength[8] = {};	// vertex input last sent in MtlVSState
 	uint32						m_vsLayout = 0;			// its MtlPipelineKey::layout
+	bool						m_pointList = false;
 	uint64						m_vsInputShader = 0;	// and the vertex shader and declaration it was made for (serial; pointer and hash)
 	IDirect3DVertexDeclaration9	*m_vsInputDecl = nullptr;
 	uint32						m_vsInputDeclHash = 0;
@@ -767,7 +766,7 @@ struct CMtlDevice
 	void StopPresentThread();
 	void PresentThreadMain();
 	void DrainPresentThread();		// frames copied so far are not shown; waits for the thread's present in flight
-	void FlushDrawState();
+	void FlushDrawState( MTLPrimitiveType prim );
 	bool EncodeDraw( MTLPrimitiveType prim, uint vertexStart, uint vertexCount, id<MTLBuffer> indexBuf, uint indexOffset, MTLIndexType indexType, uint indexCount, int baseVertex );
 	void Clear( DWORD Count, const D3DRECT *pRects, DWORD Flags, D3DCOLOR Color, float Z, DWORD Stencil );
 	void *RingAlloc( uint size, uint align, id<MTLBuffer> *pBuf, uint *pOffset );

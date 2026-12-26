@@ -2,20 +2,8 @@
 //
 // mtlresources.mm: textures, surfaces, buffers, vertex declarations and queries for the Metal device.
 //
-// Formats: each D3D9 format maps to the Metal format that holds what ToGL's GL texture holds
-// (togl/linuxwin/cglmtex.cpp g_formatDescTable), so sampling returns the same values:
-//  - L8 / A8L8 are GL luminance formats: R8 / RG8 with an (R,R,R,1) / (R,R,R,G) swizzle.
-//  - Intel and AMD GPUs (Mac2, MtlGpuCaps) have no packed 16-bit formats and no R8 / RG8 sRGB: those, and L8 / A8L8,
-//    are expanded to BGRA8 there.
-//  - X8R8G8B8 is GL_RGB8: alpha reads 1 (swizzle A = 1).
-//  - DXT1 is GL_COMPRESSED_RGB_S3TC_DXT1: alpha reads 1 (swizzle A = 1).
-//  - A2R10G10B10 / A2B10G10R10 keep ToGL's channel order (GL_RGBA / GL_BGRA with _2_10_10_10_REV).
-//  - R8G8B8 is GL_RGB8 too: expanded to BGRA8, alpha reads 1. A4R4G4B4 is expanded to BGRA8 (exact).
-//    D24S8 is Depth32Float_Stencil8.
-//  - Formats whose alpha reads 1 (GL RGB formats) blend with a destination alpha of 1, as GL and D3D9 do for
-//    targets without alpha (MtlRgbOnly, MtlPSState::targetFlags).
-// sRGB is a view of the same texture, chosen per sampler (D3DSAMP_SRGBTEXTURE) and per draw
-// (D3DRS_SRGBWRITEENABLE), as GL_EXT_texture_sRGB_decode and GL_FRAMEBUFFER_SRGB do for ToGL.
+// The texture owns the native storage. Sampling and rendering choose separate views,
+// including the sRGB interpretation and the swizzle of formats without all four channels.
 //
 //==================================================================================================
 
@@ -45,23 +33,23 @@ static const MtlFormatInfo s_formats[] =
 	{ D3DFMT_A1R5G5B5,		MTLPixelFormatBGR5A1Unorm,		MTLPixelFormatInvalid,			NOSWZ,						false,	1,		2,		2,			kMtlConvNone,			false,	false,	false },
 	{ D3DFMT_L8,			MTLPixelFormatR8Unorm,			MTLPixelFormatR8Unorm_sRGB,		SWZ( Red, Red, Red, One ),	true,	1,		1,		1,			kMtlConvNone,			false,	false,	false },
 	{ D3DFMT_A8L8,			MTLPixelFormatRG8Unorm,			MTLPixelFormatRG8Unorm_sRGB,	SWZ( Red, Red, Red, Green ),	true,	1,		2,		2,			kMtlConvNone,			false,	false,	false },
-	{ D3DFMT_DXT1,			MTLPixelFormatBC1_RGBA,			MTLPixelFormatBC1_RGBA_sRGB,	SWZ( Red, Green, Blue, One ),	true,	4,		8,		8,			kMtlConvNone,			false,	false,	false },
+	{ D3DFMT_DXT1,			MTLPixelFormatBC1_RGBA,			MTLPixelFormatBC1_RGBA_sRGB,			NOSWZ,						false,	4,		8,		8,			kMtlConvNone,			false,	false,	false },
 	{ D3DFMT_DXT3,			MTLPixelFormatBC2_RGBA,			MTLPixelFormatBC2_RGBA_sRGB,	NOSWZ,						false,	4,		16,		16,			kMtlConvNone,			false,	false,	false },
 	{ D3DFMT_DXT5,			MTLPixelFormatBC3_RGBA,			MTLPixelFormatBC3_RGBA_sRGB,	NOSWZ,						false,	4,		16,		16,			kMtlConvNone,			false,	false,	false },
 	{ D3DFMT_A16B16G16R16F,	MTLPixelFormatRGBA16Float,		MTLPixelFormatInvalid,			NOSWZ,						false,	1,		8,		8,			kMtlConvNone,			false,	false,	true },
 	{ D3DFMT_A16B16G16R16,	MTLPixelFormatRGBA16Unorm,		MTLPixelFormatInvalid,			NOSWZ,						false,	1,		8,		8,			kMtlConvNone,			false,	false,	false },
 	{ D3DFMT_A32B32G32R32F,	MTLPixelFormatRGBA32Float,		MTLPixelFormatInvalid,			NOSWZ,						false,	1,		16,		16,			kMtlConvNone,			false,	false,	true },
 	{ D3DFMT_R8G8B8,		MTLPixelFormatBGRA8Unorm,		MTLPixelFormatBGRA8Unorm_sRGB,	SWZ( Red, Green, Blue, One ),	true,	1,		3,		4,			kMtlConvRGB8ToBGRA8,	false,	false,	false },
-	{ D3DFMT_A8,			MTLPixelFormatA8Unorm,			MTLPixelFormatInvalid,			NOSWZ,						false,	1,		1,		1,			kMtlConvNone,			false,	false,	false },
+	{ D3DFMT_A8,			MTLPixelFormatR8Unorm,			MTLPixelFormatInvalid,			SWZ( Zero, Zero, Zero, Red ),	true,	1,		1,		1,			kMtlConvNone,			false,	false,	false },
 	{ D3DFMT_R5G6B5,		MTLPixelFormatB5G6R5Unorm,		MTLPixelFormatInvalid,			NOSWZ,						false,	1,		2,		2,			kMtlConvNone,			false,	false,	false },
-	{ D3DFMT_Q8W8V8U8,		MTLPixelFormatBGRA8Unorm,		MTLPixelFormatInvalid,			NOSWZ,						false,	1,		4,		4,			kMtlConvNone,			false,	false,	false },
+	{ D3DFMT_Q8W8V8U8,		MTLPixelFormatRGBA8Snorm,		MTLPixelFormatInvalid,			NOSWZ,						false,	1,		4,		4,			kMtlConvNone,			false,	false,	false },
 	{ D3DFMT_V8U8,			MTLPixelFormatRG8Snorm,			MTLPixelFormatInvalid,			NOSWZ,						false,	1,		2,		2,			kMtlConvV8U8,			false,	false,	false },
 	{ D3DFMT_R32F,			MTLPixelFormatR32Float,			MTLPixelFormatInvalid,			NOSWZ,						false,	1,		4,		4,			kMtlConvNone,			false,	false,	true },
 	{ D3DFMT_R16F,			MTLPixelFormatR16Float,			MTLPixelFormatInvalid,			NOSWZ,						false,	1,		2,		2,			kMtlConvNone,			false,	false,	true },
 	{ D3DFMT_G16R16F,		MTLPixelFormatRG16Float,		MTLPixelFormatInvalid,			NOSWZ,						false,	1,		4,		4,			kMtlConvNone,			false,	false,	true },
 	{ D3DFMT_G16R16,		MTLPixelFormatRG16Unorm,		MTLPixelFormatInvalid,			NOSWZ,						false,	1,		4,		4,			kMtlConvNone,			false,	false,	false },
-	{ D3DFMT_A2R10G10B10,	MTLPixelFormatRGB10A2Unorm,		MTLPixelFormatInvalid,			NOSWZ,						false,	1,		4,		4,			kMtlConvNone,			false,	false,	false },
-	{ D3DFMT_A2B10G10R10,	MTLPixelFormatBGR10A2Unorm,		MTLPixelFormatInvalid,			NOSWZ,						false,	1,		4,		4,			kMtlConvNone,			false,	false,	false },
+	{ D3DFMT_A2R10G10B10,	MTLPixelFormatBGR10A2Unorm,		MTLPixelFormatInvalid,			NOSWZ,						false,	1,		4,		4,			kMtlConvNone,			false,	false,	false },
+	{ D3DFMT_A2B10G10R10,	MTLPixelFormatRGB10A2Unorm,		MTLPixelFormatInvalid,			NOSWZ,						false,	1,		4,		4,			kMtlConvNone,			false,	false,	false },
 };
 
 // The Mac2 family's (Intel and AMD GPUs) replacements for Apple-only formats: the same texels in BGRA8.
@@ -240,14 +228,14 @@ id<MTLTexture> CMtlTex::SampleTexture( bool srgb )
 	{
 		if ( !m_texSampleViewSRGB )
 		{
-			if ( m_fmt->hasSwizzle && m_bRenderTarget )
+			if ( m_fmt->hasSwizzle )
 				m_texSampleViewSRGB = [base newTextureViewWithPixelFormat:m_fmt->mtlSRGB textureType:base.textureType levels:NSMakeRange( 0, base.mipmapLevelCount ) slices:NSMakeRange( 0, base.arrayLength * ( base.textureType == MTLTextureTypeCube ? 6 : 1 ) ) swizzle:m_fmt->swizzle];
 			else
 				m_texSampleViewSRGB = [base newTextureViewWithPixelFormat:m_fmt->mtlSRGB];
 		}
 		return m_texSampleViewSRGB;
 	}
-	if ( m_fmt->hasSwizzle && m_bRenderTarget )
+	if ( m_fmt->hasSwizzle )
 	{
 		// Render targets can't carry a swizzle; sample them through a swizzled view.
 		if ( !m_texSampleView )
@@ -291,7 +279,6 @@ CMtlTex::~CMtlTex()
 		m_dev->ForgetTexture( this );
 	for ( LockState &l : m_locks )
 		MtlFreeLockCopy( l );
-	free( m_sysmem );
 	delete m_feedbackCopy;
 	if ( m_dev )
 	{
@@ -313,7 +300,14 @@ static CMtlTex *MtlNewTex( CMtlDevice *dev, D3DRESOURCETYPE rtype, uint w, uint 
 		Warning( "tometal: unsupported texture format 0x%x (%s)\n", format, name ? name : "?" );
 		return nullptr;
 	}
+	if ( !w || !h || !d || w > 16384 || h > 16384 || d > 2048 ||
+		( rtype == D3DRTYPE_VOLUMETEXTURE && ( w > 2048 || h > 2048 || fmt->blockDim != 1 ) ) ||
+		( fmt->blockDim > 1 && ( renderTarget || !dev->m_device.supportsBCTextureCompression ) ) ||
+		( renderTarget && fmt->isDepth ) || ( depth && !fmt->isDepth ) ||
+		![dev->m_device supportsTextureSampleCount:samples] )
+		return nullptr;
 	CMtlTex *tex = new CMtlTex;
+	tex->m_lockable = !depth && !renderTarget;
 	tex->m_dev = dev;
 	tex->m_fmt = fmt;
 	tex->m_rtype = rtype;
@@ -353,11 +347,9 @@ static CMtlTex *MtlNewTex( CMtlDevice *dev, D3DRESOURCETYPE rtype, uint w, uint 
 	MTLTextureUsage u = MTLTextureUsageShaderRead;
 	if ( renderTarget || tex->m_bDepth )
 		u |= MTLTextureUsageRenderTarget;
-	if ( fmt->mtlSRGB != MTLPixelFormatInvalid || ( fmt->hasSwizzle && renderTarget ) )
+	if ( fmt->mtlSRGB != MTLPixelFormatInvalid || fmt->hasSwizzle || rtype == D3DRTYPE_CUBETEXTURE || levels != 1 )
 		u |= MTLTextureUsagePixelFormatView;
 	td.usage = u;
-	if ( fmt->hasSwizzle && !renderTarget )
-		td.swizzle = fmt->swizzle;
 	if ( tex->m_bDepth && tex->m_samples == 1 && !cpuReadable )
 		td.storageMode = MTLStorageModePrivate;
 
@@ -469,17 +461,18 @@ static void MtlReadback( CMtlDevice *dev, CMtlTex *tex, uint face, uint mip, uin
 	}
 	const uint mtlPitch = ( ( w + f->blockDim - 1 ) / f->blockDim ) * f->mtlBytesPerBlock;
 	const uint rows = ( h + f->blockDim - 1 ) / f->blockDim;
-	id<MTLBuffer> buf = [dev->m_device newBufferWithLength:mtlPitch * rows options:MTLResourceStorageModeShared];
+	const uint depth = tex->MipDepth( mip );
+	id<MTLBuffer> buf = [dev->m_device newBufferWithLength:mtlPitch * rows * depth options:MTLResourceStorageModeShared];
 	dev->BeginCommandBuffer();
 	id<MTLBlitCommandEncoder> blit = dev->FrameBlit();
 	dev->TrackRead( tex );
 	[blit copyFromTexture:src sourceSlice:( tex->m_rtype == D3DRTYPE_CUBETEXTURE ? face : 0 ) sourceLevel:mip sourceOrigin:MTLOriginMake( 0, 0, 0 )
-		sourceSize:MTLSizeMake( w, h, 1 ) toBuffer:buf destinationOffset:0 destinationBytesPerRow:mtlPitch destinationBytesPerImage:mtlPitch * rows];
+		sourceSize:MTLSizeMake( w, h, depth ) toBuffer:buf destinationOffset:0 destinationBytesPerRow:mtlPitch destinationBytesPerImage:mtlPitch * rows];
 	dev->EndBlit( blit );
 	dev->Commit( true );
 
 	const uint8 *s = (const uint8 *)[buf contents];
-	for ( uint row = 0; row < rows; row++ )
+	for ( uint row = 0; row < rows * depth; row++ )
 	{
 		const uint8 *in = s + row * mtlPitch;
 		uint8 *out = dst + row * dstPitch;
@@ -500,7 +493,7 @@ static bool MtlKeepLockCopy( const CMtlTex *tex, const CMtlTex::LockState &l )
 {
 	if ( tex->m_bRenderTarget || tex->m_bDepth )
 		return false;
-	return tex->m_rtype == D3DRTYPE_VOLUMETEXTURE || ( tex->m_usage & D3DUSAGE_DYNAMIC ) || l.m_relocks >= 2;
+	return tex->m_pool == D3DPOOL_SYSTEMMEM || tex->m_pool == D3DPOOL_MANAGED || tex->m_rtype == D3DRTYPE_VOLUMETEXTURE || ( tex->m_usage & D3DUSAGE_DYNAMIC ) || l.m_relocks >= 2;
 }
 
 static void MtlReleaseLockCopy( CMtlTex *tex, CMtlTex::LockState &l )
@@ -510,17 +503,33 @@ static void MtlReleaseLockCopy( CMtlTex *tex, CMtlTex::LockState &l )
 }
 
 // ToGL's CGLMTex::Lock: a CPU copy of the whole slice, valid on return; the pointer is at the region.
-static HRESULT MtlLock( CMtlTex *tex, uint face, uint mip, uint x0, uint y0, uint z0, uint x1, uint y1, uint z1, bool readback, bool discard, void **ppBits, int *pPitch, int *pSlicePitch )
+static HRESULT MtlLock( CMtlTex *tex, uint face, uint mip, uint x0, uint y0, uint z0, uint x1, uint y1, uint z1, DWORD flags, void **ppBits, int *pPitch, int *pSlicePitch )
 {
+	const bool discard = ( flags & D3DLOCK_DISCARD ) != 0;
+	const bool readOnly = ( flags & D3DLOCK_READONLY ) != 0;
+	const uint b = tex->m_fmt->blockDim;
+	if ( !tex->m_lockable || face >= tex->m_faces || mip >= tex->m_levels ||
+		x0 >= x1 || y0 >= y1 || z0 >= z1 || x1 > tex->MipWidth( mip ) || y1 > tex->MipHeight( mip ) || z1 > tex->MipDepth( mip ) ||
+		x0 % b || y0 % b || ( x1 % b && x1 != tex->MipWidth( mip ) ) || ( y1 % b && y1 != tex->MipHeight( mip ) ) ||
+		( flags & D3DLOCK_NOOVERWRITE ) || ( discard && ( readOnly || x0 || y0 || z0 || x1 != tex->MipWidth( mip ) ||
+		y1 != tex->MipHeight( mip ) || z1 != tex->MipDepth( mip ) ) ) )
+		return D3DERR_INVALIDCALL;
+	bool readback = false;
 	CMtlDevice *dev = tex->m_dev;
 	CMtlTex::LockState &l = tex->m_locks[face * tex->m_levels + mip];
+	if ( l.m_locked )
+		return D3DERR_INVALIDCALL;
 	const uint pitch = tex->D3DPitch( mip );
 	const uint rows = tex->D3DRows( mip );
 	const uint depth = ( tex->m_rtype == D3DRTYPE_VOLUMETEXTURE ) ? tex->MipDepth( mip ) : 1;
 	const uint slicePitch = pitch * rows;
 	if ( !l.m_data )
 	{
+		if ( slicePitch > UINT_MAX / depth )
+			return E_OUTOFMEMORY;
 		l.m_data = (uint8 *)calloc( 1, slicePitch * depth );
+		if ( !l.m_data )
+			return E_OUTOFMEMORY;
 		l.m_bytes = slicePitch * depth;
 		g_mtlLockCopyBytes += l.m_bytes;
 		l.m_pitch = pitch;
@@ -532,26 +541,31 @@ static HRESULT MtlLock( CMtlTex *tex, uint face, uint mip, uint x0, uint y0, uin
 		if ( hadData && !discard && l.m_relocks < 255 )
 			l.m_relocks++;
 	}
-	if ( readback && tex->m_tex && tex->m_rtype != D3DRTYPE_VOLUMETEXTURE )
+	if ( readback && tex->m_tex )
 		MtlReadback( dev, tex, face, mip, l.m_data, pitch );
 	const uint block = tex->m_fmt->blockDim;
 	l.m_x = x0; l.m_y = y0; l.m_z = z0;
 	l.m_w = x1 - x0; l.m_h = y1 - y0; l.m_d = z1 - z0;
-	l.m_readOnly = false;
+	if ( !mip && !readOnly && !( flags & D3DLOCK_NO_DIRTY_UPDATE ) )
+		tex->m_dirty = true;
+	l.m_readOnly = readOnly;
+	l.m_locked = true;
 	*ppBits = l.m_data + z0 * slicePitch + ( y0 / block ) * pitch + ( x0 / block ) * tex->m_fmt->bytesPerBlock;
 	*pPitch = pitch;
 	if ( pSlicePitch )
-		*pSlicePitch = pitch;	// ToGL reports the row pitch here too; shaderapi locks volume slices one at a time
+		*pSlicePitch = slicePitch;
 	return S_OK;
 }
 
-// bUpload false: a read-only lock ends (nothing to write back).
-static void MtlUnlock( CMtlTex *tex, uint face, uint mip, bool bUpload = true )
+static HRESULT MtlUnlock( CMtlTex *tex, uint face, uint mip )
 {
+	if ( face >= tex->m_faces || mip >= tex->m_levels )
+		return D3DERR_INVALIDCALL;
 	CMtlTex::LockState &l = tex->m_locks[face * tex->m_levels + mip];
-	if ( !l.m_data )
-		return;
-	if ( bUpload && tex->m_tex && !tex->m_bDepth )
+	if ( !l.m_locked )
+		return D3DERR_INVALIDCALL;
+	l.m_locked = false;
+	if ( !l.m_readOnly )
 	{
 		const uint block = tex->m_fmt->blockDim;
 		const uint x = ( l.m_x / block ) * block, y = ( l.m_y / block ) * block;
@@ -561,6 +575,7 @@ static void MtlUnlock( CMtlTex *tex, uint face, uint mip, bool bUpload = true )
 		l.m_gpuHasData = true;
 	}
 	MtlReleaseLockCopy( tex, l );
+	return S_OK;
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -577,7 +592,7 @@ IDirect3DBaseTexture9::~IDirect3DBaseTexture9()
 	if ( m_device )
 	{
 		m_device->ReleasedTexture( this );
-		delete m_tex;
+		m_tex->Release();
 		m_tex = NULL;
 	}
 }
@@ -605,6 +620,7 @@ HRESULT IDirect3DBaseTexture9::GetLevelDesc( UINT Level, D3DSURFACE_DESC *pDesc 
 static IDirect3DSurface9 *NewViewSurface( IDirect3DDevice9 *dev, const D3DSURFACE_DESC &desc, CMtlTex *tex, int face, int mip )
 {
 	IDirect3DSurface9 *surf = new IDirect3DSurface9;
+	tex->m_refs++;
 	surf->m_restype = (D3DRESOURCETYPE)0;	// a view of a texture, not its owner
 	surf->m_device = dev;
 	surf->m_desc = desc;
@@ -625,20 +641,38 @@ IDirect3DTexture9::~IDirect3DTexture9()
 	}
 }
 
-HRESULT IDirect3DTexture9::LockRect( UINT Level, D3DLOCKED_RECT* pLockedRect, CONST RECT* pRect, DWORD Flags )
+static HRESULT LockRect2D( CMtlTex *tex, uint face, uint level, D3DLOCKED_RECT *lock, const RECT *rect, DWORD flags )
 {
-	DXABSTRACT_BREAK_ON_ERROR();		// as ToGL: shaderapi locks the surfaces
-	return S_OK;
+	if ( !lock || level >= tex->m_levels )
+		return D3DERR_INVALIDCALL;
+	const RECT r = rect ? *rect : RECT{ 0, 0, (int)tex->MipWidth( level ), (int)tex->MipHeight( level ) };
+	return MtlLock( tex, face, level, r.left, r.top, 0, r.right, r.bottom, 1, flags, &lock->pBits, &lock->Pitch, nullptr );
 }
 
-HRESULT IDirect3DTexture9::UnlockRect( UINT Level )
+HRESULT IDirect3DTexture9::LockRect( UINT level, D3DLOCKED_RECT *lock, const RECT *rect, DWORD flags )
 {
-	DXABSTRACT_BREAK_ON_ERROR();
-	return S_OK;
+	return LockRect2D( m_tex, 0, level, lock, rect, flags );
+}
+
+HRESULT IDirect3DTexture9::UnlockRect( UINT level )
+{
+	return MtlUnlock( m_tex, 0, level );
+}
+
+HRESULT IDirect3DCubeTexture9::LockRect( D3DCUBEMAP_FACES face, UINT level, D3DLOCKED_RECT *lock, const RECT *rect, DWORD flags )
+{
+	return LockRect2D( m_tex, face, level, lock, rect, flags );
+}
+
+HRESULT IDirect3DCubeTexture9::UnlockRect( D3DCUBEMAP_FACES face, UINT level )
+{
+	return MtlUnlock( m_tex, face, level );
 }
 
 HRESULT IDirect3DTexture9::GetSurfaceLevel( UINT Level, IDirect3DSurface9** ppSurfaceLevel )
 {
+	if ( !ppSurfaceLevel || Level >= m_tex->m_levels )
+		return D3DERR_INVALIDCALL;
 	*ppSurfaceLevel = NewViewSurface( m_device, m_descZero, m_tex, 0, Level );
 	return S_OK;
 }
@@ -657,6 +691,8 @@ IDirect3DCubeTexture9::~IDirect3DCubeTexture9()
 
 HRESULT IDirect3DCubeTexture9::GetCubeMapSurface( D3DCUBEMAP_FACES FaceType, UINT Level, IDirect3DSurface9** ppCubeMapSurface )
 {
+	if ( !ppCubeMapSurface || Level >= m_tex->m_levels || (uint)FaceType >= 6 )
+		return D3DERR_INVALIDCALL;
 	*ppCubeMapSurface = NewViewSurface( m_device, m_descZero, m_tex, FaceType, Level );
 	return S_OK;
 }
@@ -677,25 +713,20 @@ IDirect3DVolumeTexture9::~IDirect3DVolumeTexture9()
 
 HRESULT IDirect3DVolumeTexture9::LockBox( UINT Level, D3DLOCKED_BOX* pLockedVolume, CONST D3DBOX* pBox, DWORD Flags )
 {
+	if ( !pLockedVolume || Level >= m_tex->m_levels )
+		return D3DERR_INVALIDCALL;
 	uint x0 = 0, y0 = 0, z0 = 0, x1 = m_tex->MipWidth( Level ), y1 = m_tex->MipHeight( Level ), z1 = m_tex->MipDepth( Level );
 	if ( pBox )
 	{
 		x0 = pBox->Left; y0 = pBox->Top; z0 = pBox->Front;
 		x1 = pBox->Right; y1 = pBox->Bottom; z1 = pBox->Back;
 	}
-	void *bits;
-	int pitch, slice;
-	MtlLock( m_tex, 0, Level, x0, y0, z0, x1, y1, z1, false, ( Flags & D3DLOCK_DISCARD ) != 0, &bits, &pitch, &slice );
-	pLockedVolume->RowPitch = pitch;
-	pLockedVolume->SlicePitch = slice;
-	pLockedVolume->pBits = bits;
-	return S_OK;
+	return MtlLock( m_tex, 0, Level, x0, y0, z0, x1, y1, z1, Flags, &pLockedVolume->pBits, &pLockedVolume->RowPitch, &pLockedVolume->SlicePitch );
 }
 
 HRESULT IDirect3DVolumeTexture9::UnlockBox( UINT Level )
 {
-	MtlUnlock( m_tex, 0, Level );
-	return S_OK;
+	return MtlUnlock( m_tex, 0, Level );
 }
 
 HRESULT IDirect3DVolumeTexture9::GetLevelDesc( UINT Level, D3DVOLUME_DESC *pDesc )
@@ -714,9 +745,9 @@ IDirect3DSurface9::~IDirect3DSurface9()
 	if ( m_device )
 	{
 		m_device->ReleasedSurface( this );
-		if ( m_restype != 0 )		// a render target / depth / plain surface owns its texture
+		if ( m_tex )
 		{
-			delete m_tex;
+			m_tex->Release();
 		}
 		m_tex = NULL;
 		m_device = NULL;
@@ -725,27 +756,12 @@ IDirect3DSurface9::~IDirect3DSurface9()
 
 HRESULT IDirect3DSurface9::LockRect( D3DLOCKED_RECT* pLockedRect, CONST RECT* pRect, DWORD Flags )
 {
-	uint x0 = 0, y0 = 0, x1 = m_tex->MipWidth( m_mip ), y1 = m_tex->MipHeight( m_mip );
-	if ( pRect )
-	{
-		x0 = pRect->left; y0 = pRect->top; x1 = pRect->right; y1 = pRect->bottom;
-	}
-	// ToGL: READONLY | NOSYSLOCK smells like a readback; force the texels out.
-	const bool readback = ( Flags & ( D3DLOCK_READONLY | D3DLOCK_NOSYSLOCK ) ) == ( D3DLOCK_READONLY | D3DLOCK_NOSYSLOCK );
-	void *bits;
-	int pitch;
-	MtlLock( m_tex, m_face, m_mip, x0, y0, 0, x1, y1, 1, readback, ( Flags & D3DLOCK_DISCARD ) != 0, &bits, &pitch, NULL );
-	m_tex->m_locks[m_face * m_tex->m_levels + m_mip].m_readOnly = ( Flags & D3DLOCK_READONLY ) != 0;
-	pLockedRect->Pitch = pitch;
-	pLockedRect->pBits = bits;
-	return S_OK;
+	return LockRect2D( m_tex, m_face, m_mip, pLockedRect, pRect, Flags );
 }
 
 HRESULT IDirect3DSurface9::UnlockRect()
 {
-	CMtlTex::LockState &l = m_tex->m_locks[m_face * m_tex->m_levels + m_mip];
-	MtlUnlock( m_tex, m_face, m_mip, !l.m_readOnly && !m_tex->m_bSysmemOnly );
-	return S_OK;
+	return MtlUnlock( m_tex, m_face, m_mip );
 }
 
 HRESULT IDirect3DSurface9::GetDesc( D3DSURFACE_DESC *pDesc )
@@ -845,8 +861,8 @@ static IDirect3DSurface9 *NewOwningSurface( IDirect3DDevice9 *dev, CMtlTex *tex,
 	memset( &surf->m_desc, 0, sizeof( surf->m_desc ) );
 	surf->m_desc.Format = Format;
 	surf->m_desc.Type = D3DRTYPE_SURFACE;
-	surf->m_desc.Usage = 0;
-	surf->m_desc.Pool = D3DPOOL_DEFAULT;
+	surf->m_desc.Usage = tex->m_usage;
+	surf->m_desc.Pool = tex->m_pool;
 	surf->m_desc.MultiSampleType = ms;
 	surf->m_desc.MultiSampleQuality = msq;
 	surf->m_desc.Width = Width;
@@ -857,10 +873,13 @@ static IDirect3DSurface9 *NewOwningSurface( IDirect3DDevice9 *dev, CMtlTex *tex,
 HRESULT IDirect3DDevice9::CreateRenderTarget( UINT Width, UINT Height, D3DFORMAT Format, D3DMULTISAMPLE_TYPE MultiSample, DWORD MultisampleQuality, BOOL Lockable, IDirect3DSurface9** ppSurface, VD3DHANDLE* pSharedHandle, char *pDebugLabel )
 {
 	*ppSurface = NULL;
+	if ( MultiSample == D3DMULTISAMPLE_NONMASKABLE || MultisampleQuality || pSharedHandle )
+		return D3DERR_INVALIDCALL;
 	CMtlTex *tex = MtlNewTex( m_mtl, D3DRTYPE_SURFACE, Width, Height, 1, 1, D3DUSAGE_RENDERTARGET, Format, D3DPOOL_DEFAULT,
 		MultiSample > 1 ? MultiSample : 1, true, false, false, pDebugLabel ? pDebugLabel : "render target" );
 	if ( !tex )
 		return D3DERR_INVALIDCALL;
+	tex->m_lockable = Lockable && tex->m_samples == 1;
 	*ppSurface = NewOwningSurface( this, tex, Format, Width, Height, MultiSample, MultisampleQuality );
 	return S_OK;
 }
@@ -868,8 +887,9 @@ HRESULT IDirect3DDevice9::CreateRenderTarget( UINT Width, UINT Height, D3DFORMAT
 HRESULT IDirect3DDevice9::CreateOffscreenPlainSurface( UINT Width, UINT Height, D3DFORMAT Format, D3DPOOL Pool, IDirect3DSurface9** ppSurface, VD3DHANDLE* pSharedHandle )
 {
 	*ppSurface = NULL;
-	// ToGL makes a renderable GL texture; readbacks land here (GetRenderTargetData) and are locked by the CPU.
-	CMtlTex *tex = MtlNewTex( m_mtl, D3DRTYPE_SURFACE, Width, Height, 1, 1, D3DUSAGE_RENDERTARGET, Format, Pool, 1, true, false, false, "offscreen plain surface" );
+	if ( Pool == D3DPOOL_MANAGED || pSharedHandle )
+		return D3DERR_INVALIDCALL;
+	CMtlTex *tex = MtlNewTex( m_mtl, D3DRTYPE_SURFACE, Width, Height, 1, 1, 0, Format, Pool, 1, false, false, false, "offscreen plain surface" );
 	if ( !tex )
 		return D3DERR_INVALIDCALL;
 	*ppSurface = NewOwningSurface( this, tex, Format, Width, Height, D3DMULTISAMPLE_NONE, 0 );
@@ -879,42 +899,139 @@ HRESULT IDirect3DDevice9::CreateOffscreenPlainSurface( UINT Width, UINT Height, 
 HRESULT IDirect3DDevice9::CreateDepthStencilSurface( UINT Width, UINT Height, D3DFORMAT Format, D3DMULTISAMPLE_TYPE MultiSample, DWORD MultisampleQuality, BOOL Discard, IDirect3DSurface9** ppSurface, VD3DHANDLE* pSharedHandle )
 {
 	*ppSurface = NULL;
-	Assert( ( Format == D3DFMT_D16 ) || ( Format == D3DFMT_D24X8 ) || ( Format == D3DFMT_D24S8 ) );
+	if ( MultiSample == D3DMULTISAMPLE_NONMASKABLE || MultisampleQuality || pSharedHandle )
+		return D3DERR_INVALIDCALL;
 	CMtlTex *tex = MtlNewTex( m_mtl, D3DRTYPE_SURFACE, Width, Height, 1, 1, D3DUSAGE_DEPTHSTENCIL, Format, D3DPOOL_DEFAULT,
 		MultiSample > 1 ? MultiSample : 1, false, true, false, "depth-stencil surface" );
 	if ( !tex )
 		return D3DERR_INVALIDCALL;
+	tex->m_discard = Discard;
 	*ppSurface = NewOwningSurface( this, tex, Format, Width, Height, MultiSample, MultisampleQuality );
 	return S_OK;
 }
 
-HRESULT IDirect3DDevice9::GetRenderTargetData( IDirect3DSurface9* pRenderTarget, IDirect3DSurface9* pDestSurface )
+static bool ValidRect( const RECT &r, uint w, uint h, uint block )
 {
-	// As ToGL: a blit; the lock that follows reads the destination back.
-	return StretchRect( pRenderTarget, NULL, pDestSurface, NULL, D3DTEXF_NONE );
+	return r.left >= 0 && r.top >= 0 && r.right > r.left && r.bottom > r.top &&
+		(uint)r.right <= w && (uint)r.bottom <= h && !( r.left % block ) && !( r.top % block ) &&
+		( !( r.right % block ) || r.right == w ) && ( !( r.bottom % block ) || r.bottom == h );
+}
+
+static bool Locked( const IDirect3DSurface9 *s )
+{
+	return s->m_tex->m_locks[s->m_face * s->m_tex->m_levels + s->m_mip].m_locked;
+}
+
+// A GPU copy supersedes any cached CPU data, including the retained copy of a dynamic texture.
+static void InvalidateCopy( CMtlTex *tex, uint face, uint level )
+{
+	CMtlTex::LockState &copy = tex->m_locks[face * tex->m_levels + level];
+	MtlFreeLockCopy( copy );
+	copy.m_gpuHasData = true;
+}
+
+static void CopyRegion( CMtlDevice *dev, CMtlTex *src, uint srcFace, uint srcLevel, const RECT &r,
+	CMtlTex *dst, uint dstFace, uint dstLevel, uint x, uint y )
+{
+	dev->BeginCommandBuffer();
+	id<MTLBlitCommandEncoder> blit = dev->FrameBlit();
+	dev->TrackRead( src );
+	dev->TrackWrite( dst );
+	[blit copyFromTexture:(src->m_resolve ? src->m_resolve : src->m_tex) sourceSlice:srcFace sourceLevel:srcLevel
+		sourceOrigin:MTLOriginMake( r.left, r.top, 0 ) sourceSize:MTLSizeMake( r.right - r.left, r.bottom - r.top, src->MipDepth( srcLevel ) )
+		toTexture:dst->m_tex destinationSlice:dstFace destinationLevel:dstLevel destinationOrigin:MTLOriginMake( x, y, 0 )];
+	if ( dst->m_bAutoMips && !dstLevel && dst->m_levels > 1 )
+		[blit generateMipmapsForTexture:dst->m_tex];
+	dev->EndBlit( blit );
+	InvalidateCopy( dst, dstFace, dstLevel );
+	dev->TouchTexture( src );
+	dev->TouchTexture( dst );
+}
+
+HRESULT IDirect3DDevice9::UpdateSurface( IDirect3DSurface9 *src, const RECT *rect, IDirect3DSurface9 *dst, const POINT *point )
+{
+	if ( !src || !dst || src->m_desc.Pool != D3DPOOL_SYSTEMMEM || dst->m_desc.Pool != D3DPOOL_DEFAULT ||
+		src->m_desc.Format != dst->m_desc.Format || src->m_tex->m_bDepth || dst->m_tex->m_samples != 1 ||
+		Locked( src ) || Locked( dst ) )
+		return D3DERR_INVALIDCALL;
+	const RECT r = rect ? *rect : RECT{ 0, 0, (int)src->m_desc.Width, (int)src->m_desc.Height };
+	const uint x = point ? point->x : 0, y = point ? point->y : 0;
+	const uint block = src->m_tex->m_fmt->blockDim;
+	if ( !ValidRect( r, src->m_desc.Width, src->m_desc.Height, block ) || x >= dst->m_desc.Width || y >= dst->m_desc.Height ||
+		!ValidRect( RECT{ (int)x, (int)y, (int)x + r.right - r.left, (int)y + r.bottom - r.top }, dst->m_desc.Width, dst->m_desc.Height, block ) )
+		return D3DERR_INVALIDCALL;
+	CopyRegion( m_mtl, src->m_tex, src->m_face, src->m_mip, r, dst->m_tex, dst->m_face, dst->m_mip, x, y );
+	return S_OK;
+}
+
+HRESULT IDirect3DDevice9::UpdateTexture( IDirect3DBaseTexture9 *from, IDirect3DBaseTexture9 *to )
+{
+	if ( !from || !to )
+		return D3DERR_INVALIDCALL;
+	CMtlTex *src = from->m_tex, *dst = to->m_tex;
+	if ( src->m_pool != D3DPOOL_SYSTEMMEM || dst->m_pool != D3DPOOL_DEFAULT || src->m_rtype != dst->m_rtype ||
+		src->m_fmt != dst->m_fmt || src->m_bDepth || ( src->m_bAutoMips && !dst->m_bAutoMips ) )
+		return D3DERR_INVALIDCALL;
+	const uint levels = dst->m_bAutoMips ? 1 : dst->m_levels;
+	if ( src->m_levels < levels )
+		return D3DERR_INVALIDCALL;
+	const uint base = dst->m_bAutoMips ? 0 : src->m_levels - levels;
+	if ( src->MipWidth( base ) != dst->m_width || src->MipHeight( base ) != dst->m_height || src->MipDepth( base ) != dst->m_depth )
+		return D3DERR_INVALIDCALL;
+	for ( CMtlTex *t : { src, dst } )
+		for ( const auto &lock : t->m_locks )
+			if ( lock.m_locked )
+				return D3DERR_INVALIDCALL;
+	if ( !src->m_dirty )
+		return S_OK;
+	for ( uint face = 0; face < dst->m_faces; ++face )
+		for ( uint level = 0; level < levels; ++level )
+		{
+			const RECT r = { 0, 0, (int)dst->MipWidth( level ), (int)dst->MipHeight( level ) };
+			CopyRegion( m_mtl, src, face, base + level, r, dst, face, level, 0, 0 );
+		}
+	src->m_dirty = false;
+	return S_OK;
+}
+
+HRESULT IDirect3DDevice9::GetRenderTargetData( IDirect3DSurface9 *src, IDirect3DSurface9 *dst )
+{
+	if ( !src || !dst || src->m_tex->m_samples != 1 || !src->m_tex->m_bRenderTarget ||
+		dst->m_desc.Pool != D3DPOOL_SYSTEMMEM || src->m_desc.Format != dst->m_desc.Format ||
+		src->m_desc.Width != dst->m_desc.Width || src->m_desc.Height != dst->m_desc.Height || Locked( src ) || Locked( dst ) )
+		return D3DERR_INVALIDCALL;
+	const RECT r = { 0, 0, (int)src->m_desc.Width, (int)src->m_desc.Height };
+	CopyRegion( m_mtl, src->m_tex, src->m_face, src->m_mip, r, dst->m_tex, dst->m_face, dst->m_mip, 0, 0 );
+	return S_OK;
 }
 
 HRESULT IDirect3DDevice9::GetFrontBufferData( UINT iSwapChain, IDirect3DSurface9* pDestSurface )
 {
-	DXABSTRACT_BREAK_ON_ERROR();	// as ToGL
-	return S_OK;
+	return D3DERR_NOTAVAILABLE;
 }
 
 HRESULT IDirect3DDevice9::StretchRect( IDirect3DSurface9* pSourceSurface, CONST RECT* pSourceRect, IDirect3DSurface9* pDestSurface, CONST RECT* pDestRect, D3DTEXTUREFILTERTYPE Filter )
 {
+	if ( !pSourceSurface || !pDestSurface || Locked( pSourceSurface ) || Locked( pDestSurface ) ||
+		( Filter != D3DTEXF_NONE && Filter != D3DTEXF_POINT && Filter != D3DTEXF_LINEAR ) )
+		return D3DERR_INVALIDCALL;
 	CMtlDevice *dev = m_mtl;
 	CMtlTex *src = pSourceSurface->m_tex, *dst = pDestSurface->m_tex;
-	if ( !src || !dst || !src->m_tex || !dst->m_tex )
-		return S_OK;
-	if ( dst->m_samples > 1 )
-	{
-		Assert( !"No path yet for blitting into an MSAA tex" );		// as ToGL
-		return S_OK;
-	}
+	if ( !src || !dst || !src->m_tex || !dst->m_tex || src == dst || dst->m_samples > 1 ||
+		src->m_pool != D3DPOOL_DEFAULT || dst->m_pool != D3DPOOL_DEFAULT || src->m_bDepth != dst->m_bDepth ||
+		src->m_fmt->blockDim != 1 || dst->m_fmt->blockDim != 1 )
+		return D3DERR_INVALIDCALL;
 	const uint sw = src->MipWidth( pSourceSurface->m_mip ), sh = src->MipHeight( pSourceSurface->m_mip );
 	const uint dw = dst->MipWidth( pDestSurface->m_mip ), dh = dst->MipHeight( pDestSurface->m_mip );
 	RECT sr = pSourceRect ? *pSourceRect : RECT{ 0, 0, (LONG)sw, (LONG)sh };
 	RECT dr = pDestRect ? *pDestRect : RECT{ 0, 0, (LONG)dw, (LONG)dh };
+	if ( !ValidRect( sr, sw, sh, 1 ) || !ValidRect( dr, dw, dh, 1 ) )
+		return D3DERR_INVALIDCALL;
+	if ( src->m_bDepth && ( dev->m_inScene || src->m_discard || dst->m_discard || src->m_fmt != dst->m_fmt ||
+		src->m_rtype != D3DRTYPE_SURFACE || dst->m_rtype != D3DRTYPE_SURFACE || src->m_samples > 1 ||
+		Filter != D3DTEXF_NONE || sw != dw || sh != dh || sr.right - sr.left != sw || sr.bottom - sr.top != sh ||
+		dr.right - dr.left != dw || dr.bottom - dr.top != dh ) )
+		return D3DERR_INVALIDCALL;
 	dev->ResolveForRead( src );		// MSAA sources: resolved now if their resolve is stale
 	id<MTLTexture> srcTex = src->m_resolve ? src->m_resolve : src->m_tex;	// MSAA sources: the resolved copy
 	const uint srcSlice = ( src->m_rtype == D3DRTYPE_CUBETEXTURE ) ? pSourceSurface->m_face : 0;
@@ -923,20 +1040,14 @@ HRESULT IDirect3DDevice9::StretchRect( IDirect3DSurface9* pSourceSurface, CONST 
 	dev->BeginCommandBuffer();
 	const bool sameSize = ( sr.right - sr.left ) == ( dr.right - dr.left ) && ( sr.bottom - sr.top ) == ( dr.bottom - dr.top );
 	const bool sameFormat = srcTex.pixelFormat == dst->m_tex.pixelFormat;
-	if ( sameSize && sameFormat && sr.right > sr.left && sr.bottom > sr.top )
+	if ( sameSize && sameFormat )
 	{
-		// glBlitFramebuffer with equal rects is an exact copy (ToGL disables sRGB for blits).
-		id<MTLBlitCommandEncoder> blit = dev->FrameBlit();
-		dev->TrackRead( src );
-		dev->TrackWrite( dst );
-		[blit copyFromTexture:srcTex sourceSlice:srcSlice sourceLevel:pSourceSurface->m_mip
-			sourceOrigin:MTLOriginMake( sr.left, sr.top, 0 ) sourceSize:MTLSizeMake( sr.right - sr.left, sr.bottom - sr.top, 1 )
-			toTexture:dst->m_tex destinationSlice:dstSlice destinationLevel:pDestSurface->m_mip destinationOrigin:MTLOriginMake( dr.left, dr.top, 0 )];
-		dev->EndBlit( blit );
+		CopyRegion( dev, src, srcSlice, pSourceSurface->m_mip, sr, dst, dstSlice, pDestSurface->m_mip, dr.left, dr.top );
+		return S_OK;
 	}
-	else if ( !dst->m_bDepth )
+	if ( !dst->m_bRenderTarget )
+		return D3DERR_INVALIDCALL;
 	{
-		// A scaling blit: draw the source rect into the destination rect, nearest or linear as GL would.
 		dev->EndPass();
 		MTLRenderPassDescriptor *rp = [MTLRenderPassDescriptor renderPassDescriptor];
 		rp.colorAttachments[0].texture = dst->m_tex;
@@ -965,13 +1076,14 @@ HRESULT IDirect3DDevice9::StretchRect( IDirect3DSurface9* pSourceSurface, CONST 
 		[enc setRenderPipelineState:pso];
 		[enc setVertexBytes:&r length:sizeof( r ) atIndex:0];
 		id<MTLTexture> view = srcTex;
-		if ( srcTex.textureType != MTLTextureType2D )
+		if ( srcTex.textureType != MTLTextureType2D || pSourceSurface->m_mip )
 			view = [srcTex newTextureViewWithPixelFormat:srcTex.pixelFormat textureType:MTLTextureType2D levels:NSMakeRange( pSourceSurface->m_mip, 1 ) slices:NSMakeRange( srcSlice, 1 )];
 		[enc setFragmentTexture:view atIndex:0];
 		[enc setFragmentSamplerState:dev->GetSampler( sk ) atIndex:0];
 		[enc drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:4];
 		dev->EndEncoder();
 		[enc endEncoding];
+		InvalidateCopy( dst, dstSlice, pDestSurface->m_mip );
 		m_bRenderTargetsDirty = true;
 	}
 	dev->TouchTexture( src );
@@ -1067,12 +1179,17 @@ IDirect3DVertexBuffer9::~IDirect3DVertexBuffer9()
 
 HRESULT IDirect3DVertexBuffer9::Lock( UINT OffsetToLock, UINT SizeToLock, void** ppbData, DWORD Flags )
 {
+	if ( !ppbData || m_vtxBuffer->m_bLocked || OffsetToLock >= m_vtxDesc.Size || SizeToLock > m_vtxDesc.Size - OffsetToLock ||
+		( ( Flags & D3DLOCK_DISCARD ) && ( Flags & ( D3DLOCK_NOOVERWRITE | D3DLOCK_READONLY ) ) ) )
+		return D3DERR_INVALIDCALL;
 	*ppbData = MtlLockBuffer( m_vtxBuffer, OffsetToLock, SizeToLock, Flags );
 	return S_OK;
 }
 
 HRESULT IDirect3DVertexBuffer9::Unlock()
 {
+	if ( !m_vtxBuffer->m_bLocked )
+		return D3DERR_INVALIDCALL;
 	MtlUnlockBuffer( m_vtxBuffer );
 	return S_OK;
 }
@@ -1116,12 +1233,17 @@ IDirect3DIndexBuffer9::~IDirect3DIndexBuffer9()
 
 HRESULT IDirect3DIndexBuffer9::Lock( UINT OffsetToLock, UINT SizeToLock, void** ppbData, DWORD Flags )
 {
+	if ( !ppbData || m_idxBuffer->m_bLocked || OffsetToLock >= m_idxDesc.Size || SizeToLock > m_idxDesc.Size - OffsetToLock ||
+		( ( Flags & D3DLOCK_DISCARD ) && ( Flags & ( D3DLOCK_NOOVERWRITE | D3DLOCK_READONLY ) ) ) )
+		return D3DERR_INVALIDCALL;
 	*ppbData = MtlLockBuffer( m_idxBuffer, OffsetToLock, SizeToLock, Flags );
 	return S_OK;
 }
 
 HRESULT IDirect3DIndexBuffer9::Unlock()
 {
+	if ( !m_idxBuffer->m_bLocked )
+		return D3DERR_INVALIDCALL;
 	MtlUnlockBuffer( m_idxBuffer );
 	return S_OK;
 }
@@ -1377,7 +1499,7 @@ HRESULT IDirect3DQuery9::GetData( void* pData, DWORD dwSize, DWORD dwGetDataFlag
 
 void IDirect3DDevice9::ReleasedTexture( IDirect3DBaseTexture9 *baseTex )
 {
-	for ( int i = 0; i < GLM_SAMPLER_COUNT; i++ )
+	for ( int i = 0; i < kMtlSamplerCount; i++ )
 	{
 		if ( m_textures[i] == baseTex )
 		{

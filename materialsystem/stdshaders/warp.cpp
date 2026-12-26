@@ -6,6 +6,7 @@
 //=============================================================================
 
 #include "BaseVSShader.h"
+#include "../shaderlib/shaderfiles.h"
 #include "commandbuilder.h"
 
 #include "warp_ps20.inc"
@@ -79,6 +80,8 @@ BEGIN_VS_SHADER( warp, "Help for warp" )
 
 	SHADER_DRAW
 	{
+		static const bool bHasSM3Files = ShaderPairAvailable( "warp_vs30", "warp_ps30" );
+		static const bool bHasPS20b = ShaderFileAvailable( "warp_ps20b", false );
 		CWarp_DX9_Context	*pContextData = reinterpret_cast< CWarp_DX9_Context *> ( *pContextDataPtr );
 		bool				bNeedRegenStaticCmds = ( !pContextData ) || pShaderShadow;
 
@@ -134,12 +137,12 @@ BEGIN_VS_SHADER( warp, "Help for warp" )
 			nFormat |= VERTEX_POSITION;
 			pShaderShadow->VertexShaderVertexFormat( nFormat, 2, 0, 0 );
 
-			if ( !g_pHardwareConfig->SupportsShaderModel_3_0() )
+			if ( !bHasSM3Files || !g_pHardwareConfig->SupportsShaderModel_3_0() )
 			{
 				DECLARE_STATIC_VERTEX_SHADER( warp_vs20 );
 				SET_STATIC_VERTEX_SHADER( warp_vs20 );
 
-				if ( g_pHardwareConfig->SupportsPixelShaders_2_b() )
+				if ( bHasPS20b && g_pHardwareConfig->SupportsPixelShaders_2_b() )
 				{
 					DECLARE_STATIC_PIXEL_SHADER( warp_ps20b );
 					SET_STATIC_PIXEL_SHADER( warp_ps20b );
@@ -215,12 +218,12 @@ BEGIN_VS_SHADER( warp, "Help for warp" )
 
 			int nDistortType = pShaderAPI->GetIntRenderingParameter( INT_RENDERPARM_DISTORTION_TYPE );
 
-			if ( !g_pHardwareConfig->SupportsShaderModel_3_0() )
+			if ( !bHasSM3Files || !g_pHardwareConfig->SupportsShaderModel_3_0() )
 			{
 				DECLARE_DYNAMIC_VERTEX_SHADER( warp_vs20 );
 				SET_DYNAMIC_VERTEX_SHADER( warp_vs20 );
 
-				if ( g_pHardwareConfig->SupportsPixelShaders_2_b() )
+				if ( bHasPS20b && g_pHardwareConfig->SupportsPixelShaders_2_b() )
 				{
 					DECLARE_DYNAMIC_PIXEL_SHADER( warp_ps20b );
 					SET_DYNAMIC_PIXEL_SHADER_COMBO( DISTORT_TYPE, nDistortType );

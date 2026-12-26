@@ -13,5 +13,5 @@ clang++ -std=c++11 -fno-strict-aliasing -fobjc-arc -Wno-deprecated-declarations 
     -L"$build/tometal" -L"$build/tier0" -ltometal -ltier0 \
     -Wl,-rpath,"$build/tometal" -Wl,-rpath,"$build/tier0" -Wl,-rpath,"$build/vstdlib"
 export MTL_DEBUG_LAYER=1
-"$out"
-"$out" -mtl_emulate_nonapple
+"$out" -mtl_xlat_threads 2
+"$out" -mtl_emulate_nonapple -mtl_xlat_threads 2
