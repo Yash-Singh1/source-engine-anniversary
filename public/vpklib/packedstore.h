@@ -272,6 +272,9 @@ public:
 	int m_cFileErrors;
 	int m_cFileErrorsCorrected;
 	int m_cFileResultsDifferent;
+#if defined( OSX )
+	CInterlockedInt m_nSlowReads;
+#endif
 
 #if defined( OSX ) && defined( PLATFORM_64BITS )
 private:
@@ -285,6 +288,9 @@ class CPackedStore
 public:
 	CPackedStore( char const *pFileBasename, char *pszFName, IBaseFileSystem *pFS, bool bOpenForWrite = false );
 
+#if defined( OSX )
+	bool HasSlowReads() const { return m_PackedStoreReadCache.m_nSlowReads >= 3; }
+#endif
 	void RegisterFileTracker( IThreadedFileMD5Processor *pFileTracker ) { m_pFileTracker = pFileTracker; m_PackedStoreReadCache.m_pFileTracker = pFileTracker; }
 
 	CPackedStoreFileHandle OpenFile( char const *pFile );

@@ -471,6 +471,9 @@ InitReturnVal_t CBaseFileSystem::Init()
 
 void CBaseFileSystem::Shutdown()
 {
+#if defined( OSX ) && defined( SUPPORT_PACKED_STORE ) && !defined( DEDICATED )
+	StopMapPrefetch();
+#endif
 	ShutdownAsync();
 #if !defined( OSX ) || !defined( PLATFORM_64BITS )
 	m_FileTracker2.ShutdownAsync();
@@ -1792,6 +1795,11 @@ void CBaseFileSystem::AddMapPackFile( const char *pPath, const char *pPathID, Se
 			return;
 		}
 	
+#if defined( OSX ) && defined( SUPPORT_PACKED_STORE ) && !defined( DEDICATED )
+		if ( nBytesRead == sizeof( header ) )
+			PrefetchMap( fullpath, fhandle );
+#endif
+
 		// Find the LUMP_PAKFILE offset
 		lump_t *packfile = &header.lumps[ LUMP_PAKFILE ];
 		if ( packfile->filelen <= sizeof( lump_t ) )

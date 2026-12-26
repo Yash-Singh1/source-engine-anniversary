@@ -60,6 +60,7 @@ $Project "FileSystem_Stdio"
 		$File	"filetracker.cpp"
 		$File	"filesystem_async.cpp"
 		$File	"filesystem_stdio.cpp"
+		$File	"vpkprefetch_osx.cpp"		[$OSXALL]
 		$File	"$SRCDIR\public\kevvaluescompiler.cpp"
 		$File	"$SRCDIR\public\zip_utils.cpp"
 		$File	"QueuedLoader.cpp"

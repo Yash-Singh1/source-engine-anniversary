@@ -833,6 +833,9 @@ CPackedStoreReadCache::CPackedStoreReadCache( IBaseFileSystem *pFS ):m_treeCache
 	m_cFileErrors = 0;
 	m_cFileErrorsCorrected = 0;
 	m_cFileResultsDifferent = 0;
+#if defined( OSX )
+	m_nSlowReads = 0;
+#endif
 	m_pFileTracker = NULL;
 }
 
@@ -1069,7 +1072,16 @@ bool CPackedStoreReadCache::BCanSatisfyFromReadCacheInternal( uint8 *pOutData, C
 			if ( cachedVPKRead.m_pubBuffer == NULL )
 				Error( "Out of memory" );
 		}
+#if defined( OSX )
+		// Leave fast volumes and warm launches alone. Several slow line
+		// fills distinguish a seek-bound archive from a single outlier.
+		const double start = Plat_FloatTime();
+#endif
 		ReadCacheLine( fHandle, cachedVPKRead );
+#if defined( OSX )
+		if ( Plat_FloatTime() - start > 0.006 )
+			++m_nSlowReads;
+#endif
 		m_cAddedToCache++;
 	}
 	else

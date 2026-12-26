@@ -918,6 +918,10 @@ protected:
 	void						AddPackFiles( const char *pPath, const CUtlSymbol &pathID, SearchPathAdd_t addType );
 	bool						PreparePackFile( CPackFile &packfile, int offsetofpackinmetafile, int64 filelen );
 #if defined( SUPPORT_PACKED_STORE )
+#if defined( OSX ) && !defined( DEDICATED )
+	void						PrefetchMap( const char *path, const CPackedStoreFileHandle &handle );
+	void						StopMapPrefetch();
+#endif
 	CPackedStoreFileHandle		FindFileInVPKs( const char *pFileName, const char *pPathID = NULL );
 #endif
 	void						AddVPKFile( const char *pPath, const char *pPathID, SearchPathAdd_t addType );
