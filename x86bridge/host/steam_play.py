@@ -7,9 +7,9 @@ usage: steam_play.py install --build <waf install --destdir> --bridge <x86bridge
        steam_play.py status
        steam_play.py uninstall [APPID]
 
-install    write the tool, with the native engine (hl2_osx, bin/*.dylib, the x86bridge libraries and Wine in
-           bin/x86bwine) inside it, to Steam's compatibilitytools.d (or --tools); Steam lists it as "Source engine
-           (native macOS)" after its next start
+install    write the tool, with the native engine (hl2_osx, bin/*.dylib, bin/tometal.pairs, the x86bridge
+           libraries and Wine in bin/x86bwine) inside it, to Steam's compatibilitytools.d (or --tools); Steam
+           lists it as "Source engine (native macOS)" after its next start
 map        quit Steam (never while a game it started runs), make the tool the game's compatibility tool
            (CompatToolMapping in config/config.vdf) and start Steam again in the background; choosing the tool in
            the game's Properties > Compatibility does the same. With --manifest, a folder that already holds the
@@ -342,7 +342,7 @@ WINE_FILES = ('libx86bwine.dylib', 'x86bhost.exe', 'bin/wineserver', 'lib/wine/a
 def cmd_install(args):
     build, bridge = args.build.resolve(), args.bridge.resolve()
     files = [(build / 'hl2_osx', Path('hl2_osx'))]
-    files += [(lib, Path('bin') / lib.name) for lib in sorted((build / 'bin').glob('*.dylib'))]
+    files += [(lib, Path('bin') / lib.name) for lib in sorted((build / 'bin').glob('*.dylib')) + [build / 'bin/tometal.pairs']]
     files += [(bridge / name, Path('bin') / name) for name in ('libx86bridge_host.dylib', 'libx86bridge_abi.dylib')]
     files += [(bridge / WINE_DIR / name, None) for name in WINE_FILES]
     for source, _ in files:
