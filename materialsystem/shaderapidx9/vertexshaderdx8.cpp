@@ -24,6 +24,11 @@ typedef int SOCKET;
 
 #include "togl/rendermechanism.h"
 #include "vertexshaderdx8.h"
+#ifdef DX_TO_METAL_ABSTRACTION
+#include "shaderapi/imetalshaderpreload.h"
+#include "TransitionTable.h"
+extern CTransitionTable *g_pTransitionTable;
+#endif
 #include "tier1/utlsymbol.h"
 #include "tier1/utlvector.h"
 #include "tier1/utldict.h"
@@ -157,7 +162,7 @@ static FILE *GetDebugFileHandle( void )
 }
 #endif // PROFILE_SHADER_CREATE
 
-#ifdef DX_TO_GL_ABSTRACTION
+#if defined( DX_TO_GL_ABSTRACTION ) && !defined( DX_TO_METAL_ABSTRACTION )
 	// mat_autoload_glshaders instructs the engine to load a cached shader table at startup
 	// it will try for glshaders.cfg first, then fall back to glbaseshaders.cfg if not found
 	// mat_autosave_glshaders instructs the engine to save out the shader table at key points
@@ -552,6 +557,9 @@ struct ShaderFileCache_t
 // Vertex + pixel shader manager
 //-----------------------------------------------------------------------------
 class CShaderManager : public IShaderManager
+#ifdef DX_TO_METAL_ABSTRACTION
+	, public IMetalShaderPreload
+#endif
 {
 public:
 	CShaderManager();
@@ -585,6 +593,10 @@ public:
 
 #if defined( DX_TO_GL_ABSTRACTION )
 	virtual void				DoStartupShaderPreloading();
+#ifdef DX_TO_METAL_ABSTRACTION
+	void WarmSnapshot( VertexShader_t vs, PixelShader_t ps, bool srgb ) override;
+	void EndMapLoad() override;
+#endif
 #endif
 
 	static void					QueuedLoaderCallback( void *pContext, void *pContext2, const void *pData, int nSize, LoaderError_t loaderError );
@@ -712,13 +724,17 @@ private:
 	void					DisassembleShader( ShaderLookup_t *pLookup, int dynamicCombo, uint8 *pByteCode );
 	void					WriteTranslatedFile( ShaderLookup_t *pLookup, int dynamicCombo, char *pFileContents, char *pFileExtension );
 
+#ifdef DX_TO_METAL_ABSTRACTION
+	HardwareShader_t MetalCombo( ShaderLookup_t &shader, int index, bool vertex );
+	void WarmLoadedSnapshots();
+#else
 	// DX_TO_GL_ABSTRACTION only, no-op otherwise
 	
 	void					SaveShaderCache( char *cacheName );	// query GLM pair cache for all active shader pairs and write them to disk in named file
 	bool					LoadShaderCache( char *cacheName );	// read named file, establish compiled shader sets for each vertex+static and pixel+static, then link pairs as listed in table
 																// return true on success, false if file not found
 
-	// old void					WarmShaderCache();
+#endif
 
 	CUtlFixedLinkedList< ShaderLookup_t > m_VertexShaderDict;
 	CUtlFixedLinkedList< ShaderLookup_t > m_PixelShaderDict;
@@ -767,6 +783,9 @@ private:
 // Singleton accessor
 //-----------------------------------------------------------------------------
 static CShaderManager s_ShaderManager;
+#ifdef DX_TO_METAL_ABSTRACTION
+EXPOSE_SINGLE_INTERFACE_GLOBALVAR( CShaderManager, IMetalShaderPreload, METAL_SHADER_PRELOAD_INTERFACE_VERSION, s_ShaderManager );
+#endif
 IShaderManager *g_pShaderManager = &s_ShaderManager;
 
 //-----------------------------------------------------------------------------
@@ -942,7 +961,7 @@ void CShaderManager::Shutdown()
 	}
 #endif
 
-#if defined (DX_TO_GL_ABSTRACTION) && !defined (ANDROID)
+#if defined (DX_TO_GL_ABSTRACTION) && !defined (ANDROID) && !defined( DX_TO_METAL_ABSTRACTION )
 
 	if (mat_autosave_glshaders.GetInt())
 	{
@@ -2927,6 +2946,7 @@ void CShaderManager::WarmShaderCache()
 #endif
 //----------------------------------------------------------------------------------old code
 
+#ifndef DX_TO_METAL_ABSTRACTION
 #ifdef DX_TO_GL_ABSTRACTION
 // if shaders are changed in a way that requires the client-side cache to be invalidated,
 // increment this string - such changes include combo changes (skips, adding combos)
@@ -3168,9 +3188,89 @@ bool	CShaderManager::LoadShaderCache( char *cacheName )
 	return false;	// have to return a value on Windows build to appease compiler
 #endif
 }
+#endif // !DX_TO_METAL_ABSTRACTION
 
 
 	
+#ifdef DX_TO_METAL_ABSTRACTION
+// Both draws and predictions resolve live bytecode through this path. A skipped
+// combo has a slot in the set but no bytecode, and must never reach the translator.
+HardwareShader_t CShaderManager::MetalCombo( ShaderLookup_t &shader, int index, bool vertex )
+{
+	ShaderStaticCombos_t &set = shader.m_ShaderStaticCombos;
+	if ( index < 0 || index >= set.m_nCount || !set.m_pHardwareShaders || ( shader.m_Flags & SHADER_FAILED_LOAD ) )
+		return INVALID_HARDWARE_SHADER;
+	HardwareShader_t &handle = set.m_pHardwareShaders[index];
+	if ( handle || !set.m_pCreationData )
+		return handle;
+	auto &data = set.m_pCreationData[index];
+	if ( !data.ByteCode.Count() )
+		return INVALID_HARDWARE_SHADER;
+	const char *name = m_ShaderSymbolTable.String( shader.m_Name );
+	char label[1024];
+	V_snprintf( label, sizeof( label ), vertex ? "vs-file %s vs-index %d vs-combo %d" : "ps-file %s ps-index %d ps-combo %d",
+		name, shader.m_nStaticIndex, index );
+	DWORD *tokens = (DWORD *)data.ByteCode.Base();
+	handle = vertex ? CreateD3DVertexShader( tokens, data.ByteCode.Count(), name, label ) :
+		CreateD3DPixelShader( tokens, data.iCentroidMask, data.ByteCode.Count(), name, label );
+	return handle;
+}
+
+void CShaderManager::WarmSnapshot( VertexShader_t vs, PixelShader_t ps, bool srgb )
+{
+#ifndef DYNAMIC_SHADER_COMPILE
+	auto *device = Dx9Device();
+	if ( !device || vs == INVALID_SHADER || !m_VertexShaderDict.IsValidIndex( vs ) ||
+		( ps != INVALID_SHADER && !m_PixelShaderDict.IsValidIndex( ps ) ) )
+		return;
+	ShaderLookup_t &v = m_VertexShaderDict[vs];
+	ShaderLookup_t *p = ps == INVALID_SHADER ? nullptr : &m_PixelShaderDict[ps];
+	CUtlVector<MtlPreloadCombo> matches;
+	const bool predict = device->QueryShaderPair( m_ShaderSymbolTable.String( v.m_Name ), v.m_nStaticIndex,
+		p ? m_ShaderSymbolTable.String( p->m_Name ) : nullptr, p ? p->m_nStaticIndex : 0, matches );
+	bool warmed = false;
+	FOR_EACH_VEC( matches, i )
+	{
+		const MtlPreloadCombo &match = matches[i];
+		auto *vertex = (IDirect3DVertexShader9 *)MetalCombo( v, match.vs, true );
+		auto *pixel = p ? (IDirect3DPixelShader9 *)MetalCombo( *p, match.ps, false ) : nullptr;
+		if ( vertex && ( !p || pixel ) )
+			warmed |= device->WarmShaderPair( vertex, pixel, match.row, srgb );
+	}
+	// A snapshot names the static sets, not their runtime indices. For small
+	// sets without a matching draw try the default permutation, never the product.
+	if ( predict && !warmed && p && v.m_ShaderStaticCombos.m_nCount <= 64 && p->m_ShaderStaticCombos.m_nCount <= 64 )
+	{
+		auto *vertex = (IDirect3DVertexShader9 *)MetalCombo( v, 0, true );
+		auto *pixel = (IDirect3DPixelShader9 *)MetalCombo( *p, 0, false );
+		if ( vertex && pixel )
+			device->WarmShaderPair( vertex, pixel, -1, srgb );
+	}
+#endif
+}
+
+// Revisit snapshots created before the asynchronous list read finished.
+void CShaderManager::WarmLoadedSnapshots()
+{
+	if ( !g_pTransitionTable )
+		return;
+	for ( int i = 0; i < g_pTransitionTable->SnapshotCount(); ++i )
+	{
+		const ShadowState_t &state = g_pTransitionTable->GetSnapshot( i );
+		const ShadowShaderState_t &shader = g_pTransitionTable->GetSnapshotShader( i );
+		if ( !state.m_UsingFixedFunction )
+			WarmSnapshot( shader.m_VertexShader, shader.m_PixelShader, state.m_SRGBWriteEnable );
+	}
+}
+
+void CShaderManager::EndMapLoad()
+{
+	WarmLoadedSnapshots();
+	if ( Dx9Device() )
+		Dx9Device()->WaitPipelinesAhead( "map" );
+}
+#endif
+
 //-----------------------------------------------------------------------------
 // Creates and destroys vertex shaders
 //-----------------------------------------------------------------------------
@@ -3270,7 +3370,9 @@ void CShaderManager::ClearVertexAndPixelShaderRefCounts()
 //-----------------------------------------------------------------------------
 void CShaderManager::PurgeUnusedVertexAndPixelShaders()
 {
-	#ifdef DX_TO_GL_ABSTRACTION
+	#ifdef DX_TO_METAL_ABSTRACTION
+		return; // Retain the live shader objects and their pipelines across map changes.
+	#elif defined( DX_TO_GL_ABSTRACTION )
 		if (mat_autosave_glshaders.GetInt())
 		{
 			SaveShaderCache("glshaders.cfg");
@@ -3410,6 +3512,9 @@ void CShaderManager::SetVertexShader( VertexShader_t shader )
 
 	if ( IsPC() && ( dxshader == INVALID_HARDWARE_SHADER ) && m_bCreateShadersOnDemand )
 	{
+#ifdef DX_TO_METAL_ABSTRACTION
+		dxshader = MetalCombo( vshLookup, vshIndex, true );
+#else
 #ifdef DYNAMIC_SHADER_COMPILE
 		ShaderStaticCombos_t::ShaderCreationData_t *pCreationData = &m_VertexShaderDict[shader].m_ShaderStaticCombos.m_pCreationData[vshIndex];
 #else
@@ -3430,6 +3535,7 @@ void CShaderManager::SetVertexShader( VertexShader_t shader )
 		m_VertexShaderDict[shader].m_ShaderStaticCombos.m_pHardwareShaders[vshIndex] = dxshader;
 #else
 		vshLookup.m_ShaderStaticCombos.m_pHardwareShaders[vshIndex] = dxshader;
+#endif
 #endif
 	}
 
@@ -3525,6 +3631,9 @@ void CShaderManager::SetPixelShader( PixelShader_t shader )
 
 	if ( IsPC() && ( dxshader == INVALID_HARDWARE_SHADER ) && m_bCreateShadersOnDemand )
 	{
+#ifdef DX_TO_METAL_ABSTRACTION
+		dxshader = MetalCombo( pshLookup, pshIndex, false );
+#else
 #ifdef DYNAMIC_SHADER_COMPILE
 		ShaderStaticCombos_t::ShaderCreationData_t *pCreationData = &m_PixelShaderDict[shader].m_ShaderStaticCombos.m_pCreationData[pshIndex];
 #else
@@ -3545,6 +3654,7 @@ void CShaderManager::SetPixelShader( PixelShader_t shader )
 		m_PixelShaderDict[shader].m_ShaderStaticCombos.m_pHardwareShaders[pshIndex] = dxshader;
 #else
 		pshLookup.m_ShaderStaticCombos.m_pHardwareShaders[pshIndex] = dxshader;
+#endif
 #endif
 	}
 
@@ -3829,10 +3939,11 @@ CON_COMMAND( mat_shadercount, "display count of all shaders and reset that count
 #if defined( DX_TO_GL_ABSTRACTION )
 void	CShaderManager::DoStartupShaderPreloading()
 {
-#ifdef ANDROID // Too slow
+#if defined( DX_TO_METAL_ABSTRACTION )
+	WarmLoadedSnapshots();
+#elif defined( ANDROID ) // Too slow
 	return;
-#endif
-
+#else
 	if (mat_autoload_glshaders.GetInt())
 	{
 		double flStartTime = Plat_FloatTime();
@@ -3857,6 +3968,7 @@ void	CShaderManager::DoStartupShaderPreloading()
 		double flEndTime = Plat_FloatTime();
 		Msg( "Precache: Took %d ms, Vertex %d, Pixel %d\n", ( int )( ( flEndTime - flStartTime ) * 1000.0 ), s_NumVertexShadersCreated, s_NumPixelShadersCreated );
 	}
+#endif
 }
 #endif
 

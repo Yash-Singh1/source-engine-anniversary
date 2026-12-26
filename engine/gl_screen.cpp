@@ -8,6 +8,9 @@
 #include "client.h"
 #include "console.h"
 #include "screen.h"
+#ifdef OSX
+#include "shaderapi/imetalshaderpreload.h"
+#endif
 #include "sound.h"
 #include "sbar.h"
 #include "debugoverlay.h"
@@ -119,6 +122,18 @@ void SCR_EndLoadingPlaque( void )
 {
 	if ( scr_drawloading )
 	{
+#ifdef OSX
+		if ( materials->GetRenderBackend() == RENDER_BACKEND_METAL )
+		{
+			auto *preload = static_cast<IMetalShaderPreload *>( materials->QueryInterface( METAL_SHADER_PRELOAD_INTERFACE_VERSION ) );
+			if ( preload )
+			{
+				MaterialLock_t lock = materials->Lock();
+				preload->EndMapLoad();
+				materials->Unlock( lock );
+			}
+		}
+#endif
 		// let the UI know we're finished
 		EngineVGui()->OnLevelLoadingFinished();
 		S_OnLoadScreen( false );

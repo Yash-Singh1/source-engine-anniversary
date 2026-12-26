@@ -102,8 +102,10 @@ static bool WriteAll( int fd, size_t offset, const std::string &data, long testL
 
 int File::LockDir( int op )
 {
+	if ( m_dir.empty() )
+		return -1;
 	const std::string lockPath = m_dir + "/.lock";
-	const int fd = open( lockPath.c_str(), O_RDWR | O_CREAT, 0644 );
+	const int fd = open( lockPath.c_str(), O_RDWR | O_CREAT | O_NOFOLLOW, 0644 );
 	if ( fd < 0 )
 		return -1;
 	while ( flock( fd, op ) != 0 )
@@ -128,7 +130,7 @@ static void Unlock( int fd )
 
 bool File::Open( const std::string &dir, const uint8_t build[16], int maxAgeDays, const std::string &legacyPath )
 {
-	m_dir = dir;
+	m_dir.clear();
 	mkdir( dir.c_str(), 0755 );
 	memset( &m_header, 0, sizeof( m_header ) );
 	m_header.magic = kMagic;
@@ -141,11 +143,20 @@ bool File::Open( const std::string &dir, const uint8_t build[16], int maxAgeDays
 	m_ino = 0;
 	m_validEnd = 0;
 
+	// A linked cache directory can point at a different installation.
+	struct stat directory;
+	if ( lstat( dir.c_str(), &directory ) || !S_ISDIR( directory.st_mode ) || access( dir.c_str(), W_OK ) )
+		return false;
+
 	// Other builds' files once nothing has written them for maxAgeDays (a build still in use keeps writing to
 	// its own), temporary files of writers that died, and the single file of the builds before this layout.
+	m_dir = dir;
 	const int lock = LockDir( LOCK_EX );
 	if ( lock < 0 )
+	{
+		m_dir.clear();
 		return false;
+	}
 	const time_t now = time( nullptr );
 	const time_t maxAge = (time_t)maxAgeDays * 86400;
 	if ( DIR *d = opendir( dir.c_str() ) )
@@ -153,8 +164,12 @@ bool File::Open( const std::string &dir, const uint8_t build[16], int maxAgeDays
 		while ( dirent *de = readdir( d ) )
 		{
 			const std::string file = de->d_name;
-			const bool bin = file.size() > 4 && file.compare( file.size() - 4, 4, ".bin" ) == 0;
-			const bool tmp = file.size() > 4 && file.compare( file.size() - 4, 4, ".tmp" ) == 0;
+			// Only <UUID>.bin and <UUID>.bin.<pid>.tmp belong to this cache.
+			if ( file.size() < 36 || strspn( file.c_str(), "0123456789abcdef" ) != 32 || file.compare( 32, 4, ".bin" ) )
+				continue;
+			const bool bin = file.size() == 36;
+			const bool tmp = file.size() > 41 && file[36] == '.' && file.compare( file.size() - 4, 4, ".tmp" ) == 0 &&
+				strspn( file.c_str() + 37, "0123456789" ) == file.size() - 41;
 			if ( ( !bin && !tmp ) || dir + "/" + file == m_path )
 				continue;
 			const std::string path = dir + "/" + file;
@@ -175,13 +190,15 @@ bool File::Load( std::unordered_map<uint64_t, Entry> *out, bool *pTorn )
 {
 	*pTorn = false;
 	const int lock = LockDir( LOCK_SH );
-	const int fd = open( m_path.c_str(), O_RDONLY );
+	if ( lock < 0 )
+		return false;
+	const int fd = open( m_path.c_str(), O_RDONLY | O_NOFOLLOW | O_NONBLOCK );
 	bool ok = true;
 	if ( fd >= 0 )
 	{
 		struct stat st;
 		std::string data;
-		if ( fstat( fd, &st ) == 0 && (size_t)st.st_size >= sizeof( Header ) && (size_t)st.st_size <= kMaxFile &&
+		if ( fstat( fd, &st ) == 0 && S_ISREG( st.st_mode ) && (size_t)st.st_size >= sizeof( Header ) && (size_t)st.st_size <= kMaxFile &&
 			ReadRange( fd, 0, (size_t)st.st_size, &data ) && memcmp( data.data(), &m_header, sizeof( Header ) ) == 0 )
 		{
 			m_ino = (uint64_t)st.st_ino;
@@ -211,12 +228,12 @@ bool File::Save( const std::string &batch, const std::function<void( std::string
 	const int lock = LockDir( LOCK_EX );
 	if ( lock < 0 )
 		return false;
-	int fd = open( m_path.c_str(), O_RDWR );
+	int fd = open( m_path.c_str(), O_RDWR | O_NOFOLLOW | O_NONBLOCK );
 	if ( fd >= 0 )
 	{
 		struct stat st;
 		Header h;
-		if ( fstat( fd, &st ) == 0 && (size_t)st.st_size >= sizeof( Header ) && (size_t)st.st_size <= kMaxFile &&
+		if ( fstat( fd, &st ) == 0 && S_ISREG( st.st_mode ) && (size_t)st.st_size >= sizeof( Header ) && (size_t)st.st_size <= kMaxFile &&
 			pread( fd, &h, sizeof( h ), 0 ) == (ssize_t)sizeof( h ) && memcmp( &h, &m_header, sizeof( h ) ) == 0 )
 		{
 			// This build's file: read what was added since this process last looked (all of it if another process
@@ -262,7 +279,7 @@ bool File::Save( const std::string &batch, const std::function<void( std::string
 	char suffix[32];
 	snprintf( suffix, sizeof( suffix ), ".%d.tmp", (int)getpid() );
 	const std::string tmp = m_path + suffix;
-	fd = open( tmp.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644 );
+	fd = open( tmp.c_str(), O_WRONLY | O_CREAT | O_EXCL, 0644 );
 	bool ok = fd >= 0 && data.size() <= kMaxFile && WriteAll( fd, 0, data, testLimit );
 	if ( fd >= 0 && close( fd ) != 0 )
 		ok = false;
@@ -274,7 +291,7 @@ bool File::Save( const std::string &batch, const std::function<void( std::string
 		m_validEnd = data.size();
 		*pRewrote = true;
 	}
-	else
+	else if ( fd >= 0 )
 		unlink( tmp.c_str() );
 	Unlock( lock );
 	return ok;
