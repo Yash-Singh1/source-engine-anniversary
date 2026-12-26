@@ -42,14 +42,15 @@ static int Numeric( id<MTLDevice> device, MTLCompileOptions *opts )
 	id<MTLCommandQueue> queue = [device newCommandQueue];
 	MTLTextureDescriptor *desc = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA32Float width:1 height:1 mipmapped:NO];
 	desc.usage = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead;
-	desc.storageMode = MTLStorageModeShared;
+	desc.storageMode = MTLStorageModePrivate;
 	id<MTLTexture> target = [device newTextureWithDescriptor:desc];
 	id<MTLTexture> color = [device newTextureWithDescriptor:desc];
 	desc.width = desc.height = 5;
 	id<MTLTexture> pointTarget = [device newTextureWithDescriptor:desc];
+	// Mac2 GPUs can share a readback buffer with the CPU even when textures must be private.
+	id<MTLBuffer> readback = [device newBufferWithLength:25 * sizeof( Pixel ) options:MTLResourceStorageModeShared];
 	desc.width = desc.height = 1;
 	desc.pixelFormat = MTLPixelFormatDepth32Float;
-	desc.storageMode = MTLStorageModePrivate;
 	id<MTLTexture> depth = [device newTextureWithDescriptor:desc];
 	MTLRenderPassDescriptor *clear = [MTLRenderPassDescriptor renderPassDescriptor];
 	clear.depthAttachment.texture = depth;
@@ -140,12 +141,18 @@ static int Numeric( id<MTLDevice> device, MTLCompileOptions *opts )
 		else
 			[enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
 		[enc endEncoding];
+		const NSUInteger side = pointWidth ? 5 : 1;
+		id<MTLBlitCommandEncoder> blit = [cmd blitCommandEncoder];
+		[blit copyFromTexture:pointWidth ? pointTarget : target sourceSlice:0 sourceLevel:0
+			sourceOrigin:MTLOriginMake( 0, 0, 0 ) sourceSize:MTLSizeMake( side, side, 1 )
+			toBuffer:readback destinationOffset:0 destinationBytesPerRow:side * sizeof( Pixel ) destinationBytesPerImage:0];
+		[blit endEncoding];
 		[cmd commit];
 		[cmd waitUntilCompleted];
 		if ( pointWidth )
 		{
 			Pixel pixels[5][5];
-			[pointTarget getBytes:pixels bytesPerRow:sizeof( pixels[0] ) fromRegion:MTLRegionMake2D( 0, 0, 5, 5 ) mipmapLevel:0];
+			memcpy( pixels, readback.contents, sizeof( pixels ) );
 			for ( int y = 0; y < 5; y++ )
 				for ( int x = 0; x < 5; x++ )
 				{
@@ -160,7 +167,7 @@ static int Numeric( id<MTLDevice> device, MTLCompileOptions *opts )
 			return;
 		}
 		Pixel result;
-		[target getBytes:result.data() bytesPerRow:sizeof( result ) fromRegion:MTLRegionMake2D( 0, 0, 1, 1 ) mipmapLevel:0];
+		memcpy( result.data(), readback.contents, sizeof( result ) );
 		for ( int i = 0; i < 4; i++ )
 		{
 			if ( cmd.error || !( result[i] == expected[i] || fabsf( result[i] - expected[i] ) < 1e-5f ) )
