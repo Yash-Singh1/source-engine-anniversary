@@ -5,6 +5,8 @@ import bz2
 import lzma
 from pathlib import Path
 import struct
+
+
 def decompress(kind, data):
     if kind == 0:
         return bz2.decompress(data)

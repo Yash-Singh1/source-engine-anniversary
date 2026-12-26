@@ -40,3 +40,30 @@ const int g_FamilyInt14 : register( i14 );
 const int g_FamilyInt15 : register( i15 );
 
 #endif // COMMON_FAMILY_FXC_H_
+
+#ifdef BICUBIC_LIGHTMAP
+// Cubic B-spline filtering on the 1024 by 512 lightmap atlas. Combine
+// adjacent weights so four bilinear reads cover the 4 by 4 footprint.
+float3 FamilyLightMapSample( sampler lightmap, float2 uv )
+{
+#if BICUBIC_LIGHTMAP
+    float2 size = float2( 1024, 512 );
+    float2 p = uv * size + 0.5;
+    float2 f = frac( p );
+    float2 base = p - f;
+    float2 w0 = ( 1 + f * ( -3 + f * ( 3 - f ) ) ) / 6;
+    float2 w1 = ( 4 + f * f * ( -6 + 3 * f ) ) / 6;
+    float2 w2 = ( 1 + f * ( 3 + f * ( 3 - 3 * f ) ) ) / 6;
+    float2 w3 = f * f * f / 6;
+    float2 lo = w0 + w1;
+    float2 hi = w2 + w3;
+    float2 a = ( base + w1 / lo - 1.5 ) / size;
+    float2 b = ( base + w3 / hi + 0.5 ) / size;
+    float3 top = lo.x * tex2D( lightmap, a ).rgb + hi.x * tex2D( lightmap, float2( b.x, a.y ) ).rgb;
+    float3 bottom = lo.x * tex2D( lightmap, float2( a.x, b.y ) ).rgb + hi.x * tex2D( lightmap, b ).rgb;
+    return lo.y * top + hi.y * bottom;
+#else
+    return tex2D( lightmap, uv ).rgb;
+#endif
+}
+#endif

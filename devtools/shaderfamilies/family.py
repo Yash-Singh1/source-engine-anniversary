@@ -25,8 +25,7 @@ from the static and dynamic combo index of the shader shaderapi asks for. FAMILY
 constants: tometal builds the program's general pipelines ahead for each set of their values that a kept combo has (the
 table's variants) and a draw takes the one its combo's values select.
 
-auto:<vcs name>[@<combo>=<value>,...] in place of a family source converts the shader's source (
-its includes inlined) by itself:
+auto:<vcs name>[@<combo>=<value>,...] in place of a family source converts the shader's source with includes inlined:
   - an #if/#elif on combos inside a function becomes an if: on a bool register holding the expression when the block
     samples a texture, takes a gradient or returns (ps_3_0), else a [branch] if on the float combos (vs_3_0, ps_3_0) or a
     plain if that fxc flattens (the 2.x profiles have no dynamic branches);
@@ -47,6 +46,7 @@ across #if lines) is refused; @<combo>=<value> pins such a combo, one program pe
 """
 import argparse
 import re
+import random
 import sys
 from pathlib import Path
 
@@ -55,6 +55,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import combos
 import fxcclient
 import stock
+import vcs
 
 REPO = Path(__file__).resolve().parents[2]
 TEXTURE_READ = re.compile(r"\btex(1D|2D|3D|CUBE)\w*\s*\(|\b(ddx|ddy|fwidth)\w*\s*\(")
@@ -149,14 +150,6 @@ def parse_expr(text):
     return node
 
 
-def expr_names(node):
-    if node[0] == "name":
-        return {node[1]}
-    if node[0] == "num":
-        return set()
-    return set().union(*(expr_names(n) for n in node[1:]))
-
-
 def eval_expr(node, values):
     kind = node[0]
     if kind == "num":
@@ -206,16 +199,6 @@ def expr_program(node):
     return out + [OPS[kind], 0]
 
 
-def expr_combos(node):
-    if node[0] == "combo":
-        return {node[1]}
-    if node[0] == "num":
-        return set()
-    return set().union(*(expr_combos(n) for n in node[1:]))
-
-
-# ---- sources
-
 def shader_source(name):
     directory = REPO / "materialsystem/stdshaders"
     sources = {f.stem.lower(): f for f in directory.glob("*.fxc")}
@@ -246,11 +229,28 @@ def merge_bindings(text, structs):
         body = "\n".join(m[1] for m in matches)
         fields = {}
         member = re.compile(r"^\s*((?:half|float)([1-4]?))\s+(\w+)\s*:\s*((?:TEXCOORD|COLOR)\d*)\s*;", re.I | re.M)
+        # Remaining #if branches are compile-time platform/profile or
+        # pinned choices. Never alias declarations across opposite arms.
+        guards = {}
         for m in member.finditer(body):
-            fields.setdefault(m[4].upper(), []).append(m)
-        for group in fields.values():
-            if len(group) == 1:
-                continue
+            path = []
+            for cond in re.finditer(r"^\s*#\s*(if|ifdef|ifndef|else|elif|endif)\b", body[:m.start()], re.M):
+                if cond[1] == "endif":
+                    path.pop()
+                elif cond[1] in ("else", "elif"):
+                    path[-1] = (path[-1][0], cond.start())
+                else:
+                    path.append((cond.start(), cond.start()))
+            groups = fields.setdefault(m[4].upper(), [])
+            guards[m] = dict(path)
+            for group in groups:
+                if not guards[group[0]] or all(all(guards[other].get(k, v) == v for k, v in path) for other in group):
+                    group.append(m)
+                    break
+            else:
+                groups.append([m])
+        aliases = {}
+        for group in (g for groups in fields.values() for g in groups if len(g) > 1):
             widest = max(group, key=lambda m: int(m[2] or 1))
             for m in group:
                 if m == widest:
@@ -260,18 +260,23 @@ def merge_bindings(text, structs):
                     view = widest[3]
                     if m[2] != widest[2]:
                         view += "." + "xyzw"[:int(m[2] or 1)]
-                    text = re.sub(rf"\.{m[3]}\b", "." + view, text)
+                    aliases[m[3]] = view
         text = re.sub(pattern, "", text)
         pos = matches[0].start()
         text = text[:pos] + "struct " + name + "\n{" + body + "};" + text[pos:]
 
+        for field, view in aliases.items():
+            # Only rewrite accesses on variables of this type.
+            for var in set(re.findall(rf"\b{name}\s+(\w+)", text)):
+                text = text[:pos] + re.sub(rf"\b{var}\.{field}\b", f"{var}.{view}", text[pos:])
+
     # Constants overlaid by mutually exclusive branches share one allocation.
-    const = re.compile(r"^\s*const\s+((?:float|HALF)([1-4]))\s+(\w+)(\[\d+\])?\s*:\s*register\(\s*(\w+)\s*\)\s*;", re.M)
+    const = re.compile(r"^\s*const\s+((?:float|HALF)([1-4]?))\s+(\w+)(\[\d+\])?\s*:\s*register\(\s*(\w+)\s*\)\s*;", re.M)
     regs = {}
     for m in const.finditer(text):
         regs.setdefault(m[5], []).append(m)
     for group in regs.values():
-        if len(group) < 2 or not any(m[3] == "SeamlessScale" or m[3].startswith("g_Outline") or m[3] == "g_EdgeSoftnessParms" for m in group):
+        if len(group) < 2 or not any(m[3] in ("SeamlessScale", "g_Time") or m[3].startswith("g_Outline") or m[3] == "g_EdgeSoftnessParms" for m in group):
             continue
         widest = max(group, key=lambda m: (bool(m[4]), m[2]))
         for m in group:
@@ -279,7 +284,7 @@ def merge_bindings(text, structs):
                 continue
             view = widest[3] + ("[0]" if widest[4] else "")
             if m[2] < widest[2]:
-                view += "." + "xyzw"[:int(m[2])]
+                view += "." + "xyzw"[:int(m[2] or 1)]
             text = text.replace(m[0], "\n#define " + m[3] + " " + view)
     return text
 
@@ -657,6 +662,9 @@ class Converter:
                 indent, typ, name, array, eq = dm.groups()
                 if SAMPLER_TYPES.match(typ):
                     raise NotStraightforward(f"a sampler declared under #if: {line.strip()}")
+                if eq == "=" and re.match(r"\s*\{[^{}]*\}\s*;", c[dm.end():]):
+                    line = line[:dm.end()] + re.sub(r"\{([^{}]*)\}", rf"{typ}(\1)", line[dm.end():], count=1)
+                    c = code_part(line)
                 level, top_comma = 0, False
                 for ch_ in c[dm.end():].split(";")[0]:
                     level += {"(": 1, ")": -1}.get(ch_, 0)
@@ -945,7 +953,6 @@ class Family:
 
     def members(self):
         """The kept combos this program serves."""
-        import vcs
         data, dynamic, keys, where = vcs.retail(self.name)
         if (self.cfg.total, self.cfg.num_dynamic) != vcs.header(data)[1:3]:
             raise ValueError(f"{self.name}: VCS combo counts differ from the index classes")
@@ -1028,7 +1035,9 @@ class Family:
         if not self.path:
             for _ in range(17):
                 try:
-                    self.compile(server)
+                    code = self.compile(server)
+                    if self.bool_base + len(self.bools) <= 16:
+                        return code
                     break
                 except NotStraightforward as e:
                     m = re.search(r"X4509: invalid register semantic 'b(\d+)'", str(e))
@@ -1083,10 +1092,10 @@ def stock_hashes(fam):
     Aliases share a block of dynamic programs but can have different static
     combo values. A given block needs indexing only once per family.
     """
-    import vcs
     data, dynamic, keys, where = vcs.retail(fam.name)
     if (fam.cfg.total, fam.cfg.num_dynamic) != vcs.header(data)[1:3]:
         raise ValueError(f"{fam.name}: VCS combo counts differ from the index classes")
+    fam.centroid = vcs.header(data)[4]
     static_pins = {n: fam.only[n] for n, _, _ in fam.cfg.static if n in fam.only}
     dynamic_pins = {n: fam.only[n] for n, _, _ in fam.cfg.dynamic if n in fam.only}
 
@@ -1108,7 +1117,7 @@ def stock_hashes(fam):
 
 def table(families, codes):
     lines = ["// Generated by devtools/shaderfamilies/family.py from materialsystem/stdshaders/*_family.fxc and auto: families: do not edit.",
-             "// Trailing fields are static count, dynamic count, sorted FNV-1a hashes, hash count and source model.", ""]
+             "// Trailing fields are static count, dynamic count, sorted FNV-1a hashes, hash count, source model and centroid mask.", ""]
     for fam, code in zip(families, codes):
         ident = fam.ident()
         hashes = stock_hashes(fam)
@@ -1155,7 +1164,7 @@ def table(families, codes):
                      f"s_family_{ident}_code, ARRAYSIZE( s_family_{ident}_code ), {fam.register}, {fam.regs}, "
                      f"s_family_{ident}_combos, ARRAYSIZE( s_family_{ident}_combos ), {bools}{variants}, "
                      f"{fam.cfg.total // fam.cfg.num_dynamic}, {fam.cfg.num_dynamic}, "
-                     f"s_family_{ident}_hashes, ARRAYSIZE( s_family_{ident}_hashes ), {fam.cfg.profile[3]} }},")
+                     f"s_family_{ident}_hashes, ARRAYSIZE( s_family_{ident}_hashes ), {fam.cfg.profile[3]}, {fam.centroid} }},")
     lines.append("};")
     return "\n".join(lines) + "\n"
 
@@ -1204,8 +1213,6 @@ def by_register(listing):
 def check(families, lists, sample, jobs, diff=False):
     """Each member combo compiled from the family source with literal values, against retail's program."""
     import equiv
-    import vcs
-    from vcs import retail
     drawn = drawn_combos(lists) if lists else {}
     pool = fxcclient.Pool(jobs)
     bad_total = 0
@@ -1218,13 +1225,12 @@ def check(families, lists, sample, jobs, diff=False):
                 print(f"{fam.ident()}: no automatic family: {e}")
                 bad_total += 1
                 continue
-            data, dynamic_count, keys, where = retail(fam.name)
+            data, dynamic_count, keys, where = vcs.retail(fam.name)
             targets = dict(keys)
             members = list(fam.members())
             if lists:
                 want = sorted(set(members).intersection(drawn.get(fam.name, ())))
             elif sample and sample < len(members):
-                import random
                 want = sorted(random.Random(42).sample(members, sample))
             else:
                 want = members
@@ -1270,6 +1276,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build")
+    b.add_argument("--jobs", type=int, choices=range(1, 7), default=6)
     b.add_argument("out", type=Path)
     b.add_argument("sources", nargs="+")
     a = sub.add_parser("asm")
@@ -1280,7 +1287,7 @@ def main():
     c.add_argument("sources", nargs="+")
     c.add_argument("--list", dest="lists", action="append", default=[])
     c.add_argument("--sample", type=int, default=0)
-    c.add_argument("--jobs", type=int, default=6)
+    c.add_argument("--jobs", type=int, choices=range(1, 7), default=6)
     c.add_argument("--diff", action="store_true", help="print the normalised difference of a mismatching combo")
     args = parser.parse_args()
     if args.cmd == "check":
@@ -1292,22 +1299,31 @@ def main():
         except NotStraightforward as e:
             raise SystemExit(f"{fam.name}: no automatic family: {e}")
         return 0
-    server = fxcclient.Server()
-    try:
-        if args.cmd == "asm":
+    if args.cmd == "asm":
+        server = fxcclient.Server()
+        try:
             fam = Family(args.source)
             try:
                 print(server.disassemble(fam.first_compile(server)))
             except NotStraightforward as e:
                 raise SystemExit(f"{fam.name}: no automatic family: {e}")
             return 0
-        families = [Family(s) for s in args.sources]
-        codes = []
-        for fam in families:
-            try:
-                codes.append(fam.first_compile(server))
-            except NotStraightforward as e:
-                raise SystemExit(f"{fam.ident()}: no automatic family: {e}")
+        finally:
+            server.close()
+
+    def compile_family(server, fam):
+        try:
+            return fam.first_compile(server)
+        except NotStraightforward as e:
+            raise SystemExit(f"{fam.ident()}: no automatic family: {e}")
+
+    families = [Family(s) for s in args.sources]
+    if len({f.ident() for f in families}) != len(families):
+        parser.error("duplicate family identifier")
+    pool = fxcclient.Pool(min(args.jobs, len(families)))
+    try:
+        codes = list(pool.map(compile_family, families))
+        server = pool.servers[0]
         args.out.write_text(table(families, codes))
         for fam, code in zip(families, codes):
             listing = server.disassemble(code)
@@ -1315,7 +1331,7 @@ def main():
             print(f"{fam.ident()}: {len(code)} bytes, {m.group(0) if m else '?'}; combos from c{fam.register}, {fam.regs} registers"
                   + (f", {len(fam.bools)} bools from b{fam.bool_base}" if fam.bools else ""))
     finally:
-        server.close()
+        pool.close()
     return 0
 
 
