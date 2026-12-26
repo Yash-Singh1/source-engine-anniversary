@@ -289,8 +289,6 @@ CMtlTex::~CMtlTex()
 {
 	if ( m_dev )
 		m_dev->ForgetTexture( this );
-	if ( m_ioSurface )
-		MtlDestroySharedTexture( this );
 	for ( LockState &l : m_locks )
 		MtlFreeLockCopy( l );
 	free( m_sysmem );
@@ -778,34 +776,11 @@ HRESULT IDirect3DDevice9::CreateTexture( UINT Width, UINT Height, UINT Levels, D
 	*ppTexture = NULL;
 	const bool rt = ( Usage & D3DUSAGE_RENDERTARGET ) != 0;
 	const bool depth = ( Usage & D3DUSAGE_DEPTHSTENCIL ) != 0;
-	CMtlTex *tex;
 	if ( pSharedHandle )
-	{
-		// The Qt UI's texture: an IOSurface the engine samples and BlackMesaUI renders into with GL.
-		tex = new CMtlTex;
-		tex->m_dev = m_mtl;
-		tex->m_fmt = MtlGetFormatInfo( Format );
-		tex->m_rtype = D3DRTYPE_TEXTURE;
-		tex->m_width = Width;
-		tex->m_height = Height;
-		tex->m_levels = 1;
-		tex->m_usage = Usage;
-		tex->m_pool = Pool;
-		tex->m_locks.resize( 1 );
-		V_strncpy( tex->m_name, pDebugLabel ? pDebugLabel : "shared", sizeof( tex->m_name ) );
-		if ( !tex->m_fmt || !MtlCreateSharedTexture( m_mtl, tex ) )
-		{
-			delete tex;
-			return D3DERR_INVALIDCALL;
-		}
-		*pSharedHandle = tex->m_pSharedHandle;
-	}
-	else
-	{
-		tex = MtlNewTex( m_mtl, D3DRTYPE_TEXTURE, Width, Height, 1, Levels, Usage, Format, Pool, 1, rt, depth, false, pDebugLabel );
-		if ( !tex )
-			return D3DERR_INVALIDCALL;
-	}
+		return D3DERR_INVALIDCALL;
+	CMtlTex *tex = MtlNewTex( m_mtl, D3DRTYPE_TEXTURE, Width, Height, 1, Levels, Usage, Format, Pool, 1, rt, depth, false, pDebugLabel );
+	if ( !tex )
+		return D3DERR_INVALIDCALL;
 
 	IDirect3DTexture9 *dxtex = new IDirect3DTexture9;
 	dxtex->m_restype = D3DRTYPE_TEXTURE;

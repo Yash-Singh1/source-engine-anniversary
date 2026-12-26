@@ -25,7 +25,6 @@ def build(bld):
 		'mtldevice.mm',
 		'mtlresources.mm',
 		'mtlshaders.mm',
-		'mtlinterop.mm',
 		'mtlxlatcache.cpp',
 		'glsltomsl.cpp',
 		'd3dx.cpp',
@@ -42,7 +41,7 @@ def build(bld):
 
 	defines = []
 
-	libs = ['tier0','tier1','tier2','vstdlib','mathlib','SDL2','APPKIT','METAL','QUARTZCORE','IOSURFACE','OPENGL','COREGRAPHICS','COREVIDEO']
+	libs = ['tier0','tier1','tier2','vstdlib','mathlib','SDL2','APPKIT','METAL','QUARTZCORE','COREGRAPHICS','COREVIDEO']
 
 	bld.shlib(
 		source   = source,

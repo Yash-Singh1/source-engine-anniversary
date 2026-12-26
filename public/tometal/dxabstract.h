@@ -63,19 +63,6 @@ extern COpenGLEntryPoints *gGL;
 TOGL_INTERFACE COpenGLEntryPoints *ToGLConnectLibraries( CreateInterfaceFn factory );
 TOGL_INTERFACE void ToGLDisconnectLibraries();
 
-// The Metal-backed shareable texture handle (same layout as ToGL's GLMTexSharedHandle_t in
-// cglmtex.h, which BlackMesaUI mirrors). m_nReserved = kMtlSharedHandleIOSurface marks a
-// GL_TEXTURE_RECTANGLE texture backed by an IOSurface that the Metal texture also uses.
-#define kMtlSharedHandleIOSurface	0x4d544c31	// 'MTL1'
-struct GLMTexSharedHandle_t
-{
-	void					*m_pContext;		// tometal's interop NSOpenGLContext
-	void					*m_pDisplay;
-	unsigned long			m_window;
-	uint					m_nReserved;
-	GLuint					m_texName;
-};
-
 struct TOGL_CLASS IUnknown
 {
 	int	m_refcount[2];
@@ -281,30 +268,9 @@ struct TOGL_CLASS IDirect3DIndexBuffer9 : public IDirect3DResource9	//was IUnkno
 	HRESULT					GetDesc(D3DINDEXBUFFER_DESC *pDesc);
 };
 
-// A shader family member (tometal/DESIGN.md): its combo's values, which its draws give the family program in the
-// state buffer (g_FamilyCombo c<reg>.. as fc[], bool b0..15, int i0..15), and its combo's constant count and samplers.
-struct MtlFamilyValues
-{
-	bool					member = false;
-	uint8					reg = 0, regs = 0;		// g_FamilyCombo: c<reg> .. c<reg + regs - 1>
-	uint16					highWater = 0;			// the float constants its combo's own shader reads (ToGL's count)
-	uint16					boolMask = 0, bools = 0;	// the bool registers the family sets, and their values
-	uint16					intMask = 0;			// the int registers the family sets
-	uint16					variant = 0;			// its program's FAMILY_SPECIALIZE variant (MtlFamilyInfo::variants, from 1), 0: none
-	uint16					own = 0;				// of such a program, its draws' own pipelines' specialisation (MtlFamilyOwnId), 0: not drawn yet
-	uint8					colorOutputs = 0;		// PS: the colour outputs its combo's own shader writes (bit n: oC<n>)
-	uint8					ints[16] = {};			// and their values (.x, a loop count)
-	uint					samplerMask = 0;
-	float					consts[8][4] = {};
-};
-
-// Whether a shader's draws put family values in the state block (a member, or a shader with family bools or ints).
-inline bool MtlHasFamilyState( const MtlFamilyValues &f ) { return f.member || f.boolMask || f.intMask; }
-
 struct TOGL_CLASS IDirect3DPixelShader9 : public IDirect3DResource9	//was IUnknown
 {
 	CMtlShader				*m_shader;
-	MtlFamilyValues			m_family;
 	uint					m_pixHighWater;		// count of active constant slots referenced by shader.
 	uint					m_pixSamplerMask;	// (1<<n) mask of samplers referenced by this pixel shader
 	uint					m_pixSamplerTypes;  // SAMPLER_TYPE_2D, etc.
@@ -316,7 +282,6 @@ struct TOGL_CLASS IDirect3DPixelShader9 : public IDirect3DResource9	//was IUnkno
 struct TOGL_CLASS IDirect3DVertexShader9 : public IDirect3DResource9	//was IUnknown
 {
 	CMtlShader				*m_shader;
-	MtlFamilyValues			m_family;
 	uint					m_vtxHighWater;		// count of active constant slots referenced by shader.
 	uint					m_vtxHighWaterBone;
 	unsigned char			m_vtxAttribMap[16];	// high nibble is usage, low nibble is usageindex, array position is attrib number
@@ -464,9 +429,6 @@ struct TOGL_CLASS IDirect3DDevice9 : public IUnknown
 	HRESULT TOGLMETHODCALLTYPE WarmShaderPair( IDirect3DVertexShader9 *vs, IDirect3DPixelShader9 *ps, const char *drawState, bool background );
 	// A row of the shader-pair list: its pipelines are built ahead, on Metal's compiler threads (tometal/DESIGN.md).
 	void WarmPipelines( IDirect3DVertexShader9 *vs, IDirect3DPixelShader9 *ps, const char *drawState );
-	// A pair a loaded material's state snapshot names, its shaders one program each (a family, or one combo).
-	void WarmProgramPair( IDirect3DVertexShader9 *vs, IDirect3DPixelShader9 *ps, bool vsOneCombo, bool psOneCombo );
-	bool IsFamilyShader( const char *pShaderName, bool vertex ) const;
 	// Returns once every pipeline queued ahead is built (the end of a map's loading screen).
 	void WaitPipelinesAhead( const char *pWhy );
 	bool CanStartShaderPreloadWorker() const;
@@ -802,9 +764,6 @@ FORCEINLINE HRESULT TOGLMETHODCALLTYPE IDirect3DDevice9::SetVertexShader(IDirect
 	Assert( GetCurrentOwnerThreadId() == ThreadGetCurrentId() );
 	if ( m_vertexShader != pShader )
 	{
-		// The state block changes with a shader only for its family values (the vertex input is checked at the draw).
-		if ( ( pShader && MtlHasFamilyState( pShader->m_family ) ) || ( m_vertexShader && MtlHasFamilyState( m_vertexShader->m_family ) ) )
-			m_nDirty |= kMtlDirtyVSState;
 		m_vertexShader = pShader;
 		m_nDirty |= kMtlDirtyPipeline | kMtlDirtyVSConst;
 	}
@@ -816,8 +775,6 @@ FORCEINLINE HRESULT TOGLMETHODCALLTYPE IDirect3DDevice9::SetPixelShader(IDirect3
 	Assert( GetCurrentOwnerThreadId() == ThreadGetCurrentId() );
 	if ( m_pixelShader != pShader )
 	{
-		if ( ( pShader && MtlHasFamilyState( pShader->m_family ) ) || ( m_pixelShader && MtlHasFamilyState( m_pixelShader->m_family ) ) )
-			m_nDirty |= kMtlDirtyPSState;
 		m_pixelShader = pShader;
 		m_nDirty |= kMtlDirtyPipeline | kMtlDirtyPSConst;
 		m_nDirtyTextures = ~0u;

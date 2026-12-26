@@ -84,8 +84,6 @@ const MtlGpuCaps &MtlGpu()
 	return s_caps;
 }
 
-static ConVar mtl_ui_snapshot( "mtl_ui_snapshot", "1", FCVAR_NONE, "tometal: the Qt UI's IOSurface is copied once per frame: 1 = by the GPU in the upload command buffer, ordered by a fence; 0 = on its own queue, the render thread waiting for it", true, 0, true, 1 );
-bool MtlUISnapshotOnQueue() { return mtl_ui_snapshot.GetBool(); }
 static ConVar mtl_fence_stage( "mtl_fence_stage", "0", FCVAR_NONE, "tometal: render passes wait for the fences they need before 0 = their vertex stage, 1 = their fragment stage (diagnostic: textures and attachments are only touched there, but only 0 has been checked for hazards)", true, 0, true, 1 );
 static MTLRenderStages MtlFenceWaitStage() { return mtl_fence_stage.GetBool() ? MTLRenderStageFragment : MTLRenderStageVertex; }
 // Metal documents that render-encoder fence waits on Apple GPUs (iOS) take effect at the encoder's start
@@ -178,9 +176,6 @@ static void MtlLogDraw( IDirect3DDevice9 *d, uint count )
 			(uint)ss[D3DSAMP_MAXANISOTROPY], (uint)ss[D3DSAMP_MAXMIPLEVEL], lodBias );
 	}
 }
-// Render targets the game renders once and then reuses: what is drawn into them is all they
-// will hold, so no draw into one is skipped for want of a pipeline. Black Mesa's static shadow map: each light's static
-// casters are rendered into it once (CNewRenderer, bStatic) and its later shadow updates copy from it.
 static bool MtlNameInList( const char *name, const char *list )
 {
 	if ( !name || !name[0] )
@@ -259,11 +254,7 @@ void MtlLog( const char *fmt, ... )
 	Msg( "[tometal] %s", buf );
 }
 
-// Routine background lines: pipelines built in the background, pipelines left out of the archive,
-// the pipeline list saved. They come in bursts while new things come into view, and every line of the game's console
-// also goes to the Qt UI's console, which the main thread then waits for (BlackMesaUIInstance::polishSyncAndRender):
-// about 22 console lines a second raise the main thread's window-event time per frame from 74 to 197 ms (median).
-// So by default they go to stdout only (the terminal, and test logs), not to the game's console.
+// Keep routine background pipeline messages out of the game console.
 static ConVar mtl_log_console( "mtl_log_console", "0", FCVAR_NONE,
 	"tometal: 1 = routine background lines (pipelines built in the background, left out of the archive, list saved) also go to the game's console; 0 = stdout only" );
 std::atomic<uint64> g_mtlQuietLines{ 0 };
@@ -459,7 +450,6 @@ bool CMtlDevice::Init( IDirect3DDevice9 *d3d, const D3DPRESENT_PARAMETERS *pp )
 		return false;
 	}
 	m_queue = [m_device newCommandQueueWithMaxCommandBufferCount:64];
-	m_uploadQueue = [m_device newCommandQueue];
 	m_queue.label = @"tometal";
 	// -mtl_test_inflight <1..3> (test only): fewer frame command buffers in flight.
 	m_maxInflight = MAX( 1, MIN( 3, CommandLine()->ParmValue( "-mtl_test_inflight", 3 ) ) );
@@ -560,14 +550,13 @@ void CMtlDevice::LogSession()
 	char line[512];
 	MtlShaderStatsLine( line, sizeof( line ) );
 	MtlLog( "session: %llu routine background lines went to stdout only (mtl_log_console 0)\n", (unsigned long long)g_mtlQuietLines.load() );
-	MtlLog( "session: %s; shaders %u compiled; %u family members (%u family programs)\n", line,
-		m_shadersCompiled.load(), m_familyMembers.load(), m_familyPrograms.load() );
+	MtlLog( "session: %s; shaders %u compiled\n", line,
+		m_shadersCompiled.load() );
 	std::lock_guard<std::mutex> lock( m_pipelineMutex );
 	MtlLog( "session: pipelines %u: %u built ahead (%u of them draws' own in the background, %u failed, %.0f ms compiling), "
-		"%u built for draws, %u draws waited for an ahead build, %u changes to a general pipeline (%u without the draw's family "
-		"variant); %zu vertex input layouts\n",
+		"%u built for draws, %u draws waited for an ahead build, %u changes to a general pipeline; %zu vertex input layouts\n",
 		(uint)m_pipelines.size(), m_aheadBuilt, m_laterBuilt, m_aheadFailed, m_aheadMs, m_statPlayBuilds.load(), m_statPlayWaits.load(),
-		m_statGeneralDraws.load(), m_statVariantFallbacks.load(), m_layouts.size() );
+		m_statGeneralDraws.load(), m_layouts.size() );
 }
 
 void CMtlDevice::Shutdown()
@@ -597,13 +586,6 @@ void CMtlDevice::Shutdown()
 	}
 	if ( m_aheadGroup )
 		dispatch_group_wait( m_aheadGroup, DISPATCH_TIME_FOREVER );
-	{
-		std::lock_guard<std::mutex> lock( m_familyMutex );
-		for ( auto &f : m_families )
-			if ( f.second )
-				MtlReleaseShader( f.second );
-		m_families.clear();
-	}
 	MtlShaderWorkersStop();		// they finish the shader in hand; the queued ones stay untranslated
 	LogSession();
 	MtlShaderCacheSave( true );
@@ -906,21 +888,6 @@ bool CMtlDevice::DrawNeedsNewPass()
 		CMtlTex *tex = bt ? bt->m_tex : nullptr;
 		if ( !tex )
 			continue;
-		if ( tex->m_ioSurface )
-		{
-			// The UI snapshot: copied by this frame's upload blit (perhaps by this very bind).
-			if ( MtlUISnapshotOnQueue() && RefNeedsWait( MtlEncRef{ kMtlUploadEnc, m_frameSerial } ) )
-			{
-				if ( MtlLogDep() )
-				{
-					CMtlTex *t = m_passTex[0] ? m_passTex[0] : m_passTex[4];
-					MtlLog( "dependency: frame %llu pass '%s' (enc %llu) draw %u samples s%d, the UI snapshot '%s'\n",
-						(unsigned long long)m_presentCount, t ? t->m_name : "?", (unsigned long long)m_curEnc, m_nDrawsInPass, __builtin_ctz( mask ), tex->m_name );
-				}
-				return true;
-			}
-			continue;
-		}
 		if ( !tex->m_readers.empty() && tex->m_readers.back().id == m_curEnc )
 			continue;		// already read (and waited for) in this pass
 		if ( RefNeedsWait( tex->m_writer ) )
@@ -1137,7 +1104,7 @@ bool CMtlDevice::DrawSamplesPassTarget()
 	{
 		IDirect3DBaseTexture9 *bt = d->m_textures[__builtin_ctz( mask )];
 		CMtlTex *tex = bt ? bt->m_tex : nullptr;
-		if ( tex && !tex->m_ioSurface && !tex->m_feedbackCopyFailed && IsPassTarget( tex ) && !( tex->m_feedbackCopy && tex->m_feedbackPass == m_curEnc ) )
+		if ( tex && !tex->m_feedbackCopyFailed && IsPassTarget( tex ) && !( tex->m_feedbackCopy && tex->m_feedbackPass == m_curEnc ) )
 			return true;
 	}
 	return false;
@@ -1153,7 +1120,7 @@ void CMtlDevice::RestartPassForFeedback()
 	{
 		IDirect3DBaseTexture9 *bt = d->m_textures[__builtin_ctz( mask )];
 		CMtlTex *tex = bt ? bt->m_tex : nullptr;
-		if ( !tex || tex->m_ioSurface || !IsPassTarget( tex ) )
+		if ( !tex || !IsPassTarget( tex ) )
 			continue;
 		bool dup = false;
 		for ( int i = 0; i < n; i++ )
@@ -1950,10 +1917,6 @@ static bool MtlVertexAttribs( IDirect3DDevice9 *d, const CMtlShader *vs, const u
 		if ( e && type != kMtlAttrNone && e->Stream < D3D_MAX_STREAMS && stride[e->Stream] > 0 )
 		{
 			attr[a] = e->Stream | ( type << 3 ) | ( (uint32)e->Offset << 16 );
-			// An element that does not fit in its stream's stride is no per-vertex data: shaderapi binds a 4 KB all-zero
-			// buffer at stride 4 to the flex/wrinkle stream (meshdx8.cpp) so the shader reads zeros, and a compressed
-			// vertex's declaration keeps a tangent past the vertex's end that only a shader family reads (in the branch
-			// for uncompressed vertices). It is read at vertex 0.
 			if ( (uint32)e->Offset + ( type <= kMtlAttrFloat4 ? type * 4 : 4 ) > stride[e->Stream] )
 				attr[a] |= 128;
 			aligned = aligned && !( e->Offset & 3 );
@@ -2058,21 +2021,6 @@ void CMtlDevice::FlushDrawState()
 		}
 		key.alphaToCoverage = ( rs[D3DRS_ADAPTIVETESS_Y] && m_passSamples > 1 ) ? 1 : 0;
 		key.layout = m_vsLayout;
-		if ( d->m_pixelShader && d->m_pixelShader->m_family.member )
-		{
-			// The general pipeline runs the family program (of the member's variant); the draw's own is specialised to
-			// the member's combo.
-			MtlFamilyValues &family = d->m_pixelShader->m_family;
-			key.variant = family.variant;
-			if ( ps )
-			{
-				if ( !family.own )
-					family.own = MtlFamilyOwnId( ps, family );
-				key.own = family.own;
-			}
-			if ( family.colorOutputs )
-				key.outputs = 0x10 | family.colorOutputs;
-		}
 		id<MTLRenderPipelineState> pso = ( vs && ps ) ? GetPipeline( key, vs, ps ) : nil;
 		if ( pso && pso != m_encPipeline )
 		{
@@ -2198,11 +2146,9 @@ void CMtlDevice::FlushDrawState()
 	}
 
 	// --- constants ---
-	// A family member uploads the constants its combo's own shader reads (its combo's values go in the state buffer).
 	if ( vs && ( d->m_nDirty & kMtlDirtyVSConst ) )
 	{
-		const MtlFamilyValues &f = d->m_vertexShader->m_family;
-		const uint n = MAX( 1u, MIN( (uint)kMtlFloat4Limit, f.member ? (uint)f.highWater : vs->m_highWater ) );
+		const uint n = MAX( 1u, MIN( (uint)kMtlFloat4Limit, vs->m_highWater ) );
 		[m_enc setVertexBytes:d->m_vsFloat length:n * 16 atIndex:kMtlBufVSConst];
 	}
 	if ( d->m_nDirty & kMtlDirtyVSConst )
@@ -2217,8 +2163,7 @@ void CMtlDevice::FlushDrawState()
 	}
 	if ( ps && ( d->m_nDirty & kMtlDirtyPSConst ) )
 	{
-		const MtlFamilyValues &f = d->m_pixelShader->m_family;
-		const uint n = MAX( 1u, MIN( (uint)kMtlFloat4Limit, f.member ? (uint)f.highWater : ps->m_highWater ) );
+		const uint n = MAX( 1u, MIN( (uint)kMtlFloat4Limit, ps->m_highWater ) );
 		[m_enc setFragmentBytes:d->m_psFloat length:n * 16 atIndex:kMtlBufPSConst];
 	}
 	if ( d->m_nDirty & ( kMtlDirtyVSState | kMtlDirtyViewport ) )
@@ -2237,8 +2182,6 @@ void CMtlDevice::FlushDrawState()
 		memcpy( vst.zfix, m_vsZFix, sizeof( vst.zfix ) );
 		memcpy( vst.vi[0], d->m_vsInt[0], sizeof( vst.vi[0] ) );		// ToGL uploads i0
 		memcpy( vst.vb, d->m_vsBool, 4 * sizeof( vst.vb[0] ) );		// ToGL uploads b0..b3
-		if ( d->m_vertexShader )
-			MtlFamilyFillState( d->m_vertexShader->m_family, vst.vb, vst.vi, vst.fc );
 		memcpy( vst.attr, m_vsAttr, sizeof( vst.attr ) );
 		memcpy( vst.stride, m_vsStride, sizeof( vst.stride ) );
 		memcpy( vst.length, m_vsLength, sizeof( vst.length ) );
@@ -2249,8 +2192,6 @@ void CMtlDevice::FlushDrawState()
 		MtlPSState pst;
 		memset( &pst, 0, sizeof( pst ) );
 		pst.pb[0] = d->m_psBool[0];		// ToGL uploads fb0 and no int
-		if ( d->m_pixelShader )
-			MtlFamilyFillState( d->m_pixelShader->m_family, pst.pb, pst.pi, pst.fc );
 		pst.alphaRef = ( rs[D3DRS_ALPHAREF] & 0xFF ) / 255.0f;		// ToGL: Value / 255.0f
 		// The alpha test runs in the alpha test and blend modes: off, it passes everything.
 		pst.alphaFunc = rs[D3DRS_ALPHATESTENABLE] ? rs[D3DRS_ALPHAFUNC] : D3DCMP_ALWAYS;
@@ -2295,23 +2236,12 @@ void CMtlDevice::FlushDrawState()
 			if ( bt && bt->m_tex )
 			{
 				CMtlTex *tex = bt->m_tex;
-				if ( tex->m_ioSurface )
-				{
-					t = MtlSnapshotSharedTexture( this, tex, ss[D3DSAMP_SRGBTEXTURE] != 0 );
-					// Copied by this frame's upload blit: wait for it, with fences 1 and 2 alike (the copy was
-					// added after this encoder's own start-of-pass wait).
-					if ( MtlUISnapshotOnQueue() && m_curEncMode && m_frameSerial > m_uploadCompletedSerial.load( std::memory_order_acquire ) )
-						WaitFence( m_uploadFence, kMtlFencePool, false );
-				}
-				else
-				{
-					// This pass renders to the texture: sample the copy made when it started (RestartPassForFeedback).
-					if ( tex->m_feedbackCopy && tex->m_feedbackPass == m_curEnc && IsPassTarget( tex ) )
-						tex = tex->m_feedbackCopy;
-					else if ( IsPassTarget( tex ) )
-						CountFeedbackBypass( tex );		// the tile hazard the copy exists to avoid
-					t = tex->SampleTexture( ss[D3DSAMP_SRGBTEXTURE] != 0 );
-				}
+				// This pass renders to the texture: sample the copy made when it started (RestartPassForFeedback).
+				if ( tex->m_feedbackCopy && tex->m_feedbackPass == m_curEnc && IsPassTarget( tex ) )
+					tex = tex->m_feedbackCopy;
+				else if ( IsPassTarget( tex ) )
+					CountFeedbackBypass( tex );		// the tile hazard the copy exists to avoid
+				t = tex->SampleTexture( ss[D3DSAMP_SRGBTEXTURE] != 0 );
 				TrackRead( tex );
 			}
 			id<MTLTexture> dummy = shadow ? m_dummyDepth : ( type == SAMPLER_TYPE_CUBE ? m_dummyTexCube : ( type == SAMPLER_TYPE_3D ? m_dummyTex3D : m_dummyTex2D ) );
@@ -3029,7 +2959,6 @@ void CMtlDevice::Present()
 	// Where the rest of a hitch went: the render thread waiting for the main thread's frame
 	// (the material system's queue, mat_queue_mode 2) or working on it, the CPU waits counted above, and the GPU time
 	// of the frame command buffers that finished since the last present.
-	extern uint64 g_mtlUISnapshotHitchUs;
 	const uint64 hitchGpuUs = m_handlerState->hitchGpuUs.exchange( 0, std::memory_order_relaxed );
 	const uint64 hitchGpuMaxUs = m_handlerState->hitchGpuMaxUs.exchange( 0, std::memory_order_relaxed );
 	if ( m_lastPresentTime > 0 && mtl_test_frametimes.GetBool() )
@@ -3062,18 +2991,17 @@ void CMtlDevice::Present()
 			static HitchLogAllowedFn_t s_hitchAllowed = (HitchLogAllowedFn_t)dlsym( RTLD_DEFAULT, "HostHitchLogAllowed_OSX" );
 			if ( !s_hitchAllowed || s_hitchAllowed( 1 ) )
 			MtlLog( "hitch %.1f ms: render thread worked %.1f ms after the last present, %s %.1f ms for the main thread's frame, %.1f ms on it (present %.1f); waits: free frame %.1f, "
-				"drawable %.1f, %u readbacks %.1f, %u query or serial waits %.1f, UI snapshots %.1f; GPU %.1f ms finished since the last present "
+				"drawable %.1f, %u readbacks %.1f, %u query or serial waits %.1f; GPU %.1f ms finished since the last present "
 				"(longest command buffer %.1f); %u pipeline builds %.1f ms (shader compile waits %.1f ms), %u pipeline waits %.1f ms, "
 				"%u shaders created %.1f ms, draws waited for %u translations %.1f ms (%u translated in the draw)\n",
 				frameMs, tailMs, queued ? "waited" : "(not queued) waited", idleMs, workMs, ( now - tPresentStart ) * 1000.0, m_hitchInflightUs / 1000.0,
-				drawableMs, m_hitchReadbacks, m_hitchReadbackUs / 1000.0, m_hitchSerialWaits, m_hitchSerialUs / 1000.0, g_mtlUISnapshotHitchUs / 1000.0,
+				drawableMs, m_hitchReadbacks, m_hitchReadbackUs / 1000.0, m_hitchSerialWaits, m_hitchSerialUs / 1000.0,
 				hitchGpuUs / 1000.0, hitchGpuMaxUs / 1000.0,
 				nBuilds, buildMs, shaderWaitMs, nWaits, waitMs, nCreates, createMs, xlatWaits, xlatWaitUs / 1000.0, xlatInline );
 		}
 	}
 	m_hitchInflightUs = m_hitchReadbackUs = m_hitchSerialUs = 0;
 	m_hitchReadbacks = m_hitchSerialWaits = 0;
-	g_mtlUISnapshotHitchUs = 0;
 	m_lastPresentTime = now;
 
 	// Keep the translated shader cache on disk (the game may leave through _exit, skipping Shutdown).
@@ -3084,7 +3012,6 @@ void CMtlDevice::Present()
 	}
 	if ( mtl_stats.GetBool() && now - m_statLastPrint >= 1.0 )
 	{
-		extern uint64 g_mtlUISnapshotWaitUs, g_mtlUISnapshots;
 		const uint64 threadShown = m_presentThreadShown.exchange( 0 ), threadNoDrawable = m_presentThreadNoDrawable.exchange( 0 ), threadWaitUs = m_presentThreadWaitUs.exchange( 0 );
 		const uint64 shown = s_shownPresented.load( std::memory_order_relaxed ), onScreen = s_shownOnScreen.load( std::memory_order_relaxed );
 		const double secs = now - m_statLastPrint;
@@ -3128,10 +3055,10 @@ void CMtlDevice::Present()
 			MtlShaderStatsLine( line, sizeof( line ) );
 			MtlLog( "%s\n", line );
 		}
-		MtlLog( "%.0f fps: %.0f draws, %.0f passes, %.0f clears per frame; %u draws without a pipeline, %u frames without a drawable; %u pipelines; UI snapshots %llu, %.2f ms waiting per frame; nextDrawable %.2f ms per frame; present thread: %llu shown, %llu without a drawable, %.2f ms in nextDrawable per shown frame; %.1f fence waits per frame (%.1f in mid-pass, %.1f pass restarts, %.1f learned at a pass start, %.1f of them sampled); %.1f restarts to sample a copy of a target; GPU %.2f ms per frame; waiting for a free frame %.2f ms per frame; attachments per frame: %.1f MB loaded, %.1f MB stored, %.1f MB resolved, %.1f passes with no draw or clear (%.1f MB of that); passes after one on the same colour targets: %.1f for another view (sRGB write), %.1f for another depth buffer, %.1f on the same attachments; MSAA resolves: %.1f before a read, %.1f learned, %.1f in a pass of their own, %.1f left out\n",
+		MtlLog( "%.0f fps: %.0f draws, %.0f passes, %.0f clears per frame; %u draws without a pipeline, %u frames without a drawable; %u pipelines; nextDrawable %.2f ms per frame; present thread: %llu shown, %llu without a drawable, %.2f ms in nextDrawable per shown frame; %.1f fence waits per frame (%.1f in mid-pass, %.1f pass restarts, %.1f learned at a pass start, %.1f of them sampled); %.1f restarts to sample a copy of a target; GPU %.2f ms per frame; waiting for a free frame %.2f ms per frame; attachments per frame: %.1f MB loaded, %.1f MB stored, %.1f MB resolved, %.1f passes with no draw or clear (%.1f MB of that); passes after one on the same colour targets: %.1f for another view (sRGB write), %.1f for another depth buffer, %.1f on the same attachments; MSAA resolves: %.1f before a read, %.1f learned, %.1f in a pass of their own, %.1f left out\n",
 			m_statFrames / ( now - m_statLastPrint ), (double)m_statDraws / MAX( 1u, m_statFrames ), (double)m_statPasses / MAX( 1u, m_statFrames ),
 			(double)m_statClears / MAX( 1u, m_statFrames ), m_statNoPipeline, m_statNoDrawable, m_statPipelinesBuilt,
-			(unsigned long long)g_mtlUISnapshots, g_mtlUISnapshotWaitUs / 1000.0 / MAX( 1u, m_statFrames ), s_drawableWaitUs / 1000.0 / MAX( 1u, m_statFrames ),
+			s_drawableWaitUs / 1000.0 / MAX( 1u, m_statFrames ),
 			(unsigned long long)threadShown, (unsigned long long)threadNoDrawable, threadWaitUs / 1000.0 / MAX( (uint64)1, threadShown ),
 			(double)m_statFenceWaits / MAX( 1u, m_statFrames ), (double)m_statMidPassWaits / MAX( 1u, m_statFrames ),
 			(double)m_statDepBreaks / MAX( 1u, m_statFrames ), (double)m_statPreWaits / MAX( 1u, m_statFrames ), (double)m_statPreWaitsSampled / MAX( 1u, m_statFrames ),
@@ -3148,7 +3075,7 @@ void CMtlDevice::Present()
 		m_statEmptyPasses = 0;
 		m_statFenceWaits = m_statMidPassWaits = m_statDepBreaks = m_statPreWaits = m_statPreWaitsSampled = m_statFeedback = 0;
 		m_statInflightWaitUs = 0;
-		g_mtlUISnapshotWaitUs = g_mtlUISnapshots = s_drawableWaitUs = 0;
+		s_drawableWaitUs = 0;
 		m_statDraws = m_statPasses = m_statClears = m_statFrames = m_statNoPipeline = m_statNoDrawable = 0;
 		m_statLastPrint = now;
 	}
@@ -3839,8 +3766,6 @@ HRESULT IDirect3DDevice9::Create( IDirect3DDevice9Params *params )
 	m_nMaxUsedVSConstantsHint = 256;
 	InitD3DStates( this );
 
-	MtlInteropInit();
-
 	m_mtl = new CMtlDevice;
 	bool bInit;
 	@autoreleasepool
@@ -4182,7 +4107,7 @@ HRESULT IDirect3DDevice9::DrawIndexedPrimitive( D3DPRIMITIVETYPE Type, INT BaseV
 			return S_OK;
 	}
 	// A pass's first draw (perhaps of a pass just restarted above): its learned waits, before it is encoded.
-	m_mtl->PreWaitForPass( m_pixelShader );		// (the draw's shader as shaderapi made it: one per family member)
+	m_mtl->PreWaitForPass( m_pixelShader );
 	m_mtl->FlushDrawState();
 
 	CMtlBuffer *ib = m_indices.m_idxBuffer->m_idxBuffer;
