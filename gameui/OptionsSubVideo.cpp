@@ -616,8 +616,11 @@ public:
 		int w = Min( m_pVSync->GetWide(), GetWide() / 2 );
 		int x = GetWide() - margin - w;
 		Label *pLabel = new Label( this, "RendererLabel", MacRendererLabel() );
+		// EditablePanel repositions children from their pin offsets when the frame grows.
+		pLabel->SetPinCorner( PIN_TOPLEFT, margin, y );
 		pLabel->SetBounds( margin, y, x - margin, h );
 		m_pRenderer = new ComboBox( this, "Renderer", 2, false );
+		m_pRenderer->SetPinCorner( PIN_TOPLEFT, x, y );
 		m_pRenderer->SetBounds( x, y, w, h );
 		m_pRenderer->AddItem( "OpenGL", NULL );
 		m_pRenderer->AddItem( "Metal", NULL );
@@ -629,6 +632,7 @@ public:
 		{
 			int rx, ry;
 			pRecommended->GetPos( rx, ry );
+			pRecommended->SetPinCorner( PIN_TOPLEFT, rx, y );
 			pRecommended->SetPos( rx, y );
 			y += pRecommended->GetTall() + 2;
 		}
@@ -640,6 +644,7 @@ public:
 				continue;
 			int bx, by;
 			buttons[i]->GetPos( bx, by );
+			buttons[i]->SetPinCorner( PIN_TOPLEFT, bx, y );
 			buttons[i]->SetPos( bx, y );
 			bottom = Max( bottom, y + buttons[i]->GetTall() );
 		}
@@ -1204,10 +1209,13 @@ public:
 		SetControlString("dxlabel", dxVer);
 
 #if defined( OSX ) && defined( PLATFORM_64BITS )
-		MaterialAdapterInfo_t adapter;
-		materials->GetDisplayAdapterInfo( materials->GetCurrentAdapter(), adapter );
-		SetControlString( "dxinstalledlabel", adapter.m_pDriverName );
-		SetControlString( "Label2", g_pVGuiLocalize->Find( "#GameUI_DisplayAdapter" ) ? "#GameUI_DisplayAdapter" : "Display adapter" );
+		if ( FindChildByName( "dxinstalledlabel" ) )
+		{
+			MaterialAdapterInfo_t adapter;
+			materials->GetDisplayAdapterInfo( materials->GetCurrentAdapter(), adapter );
+			SetControlString( "dxinstalledlabel", adapter.m_pDriverName );
+			SetControlString( "Label2", g_pVGuiLocalize->Find( "#GameUI_DisplayAdapter" ) ? "#GameUI_DisplayAdapter" : "Display adapter" );
+		}
 #else
 		// get installed version
 		char szVersion[64];

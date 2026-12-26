@@ -298,16 +298,14 @@ static int ReadVideoConfigInt( const char *pName, int nDefault )
 	AUTO_LOCK( g_VideoConfigMutex );
 	
 	// Try to make a keyvalues from the cfg file
-	KeyValues *pVideoConfig = new KeyValues( "videoconfig" );
+	KeyValuesAD pVideoConfig( "videoconfig" );
 	bool bFileExists = pVideoConfig->LoadFromFile( g_pFullFileSystem, MOD_VIDEO_CONFIG_SETTINGS, VIDEO_CONFIG_PATH_ID );
 	
 	// We probably didn't have one on disk yet, just bail.  It'll get created soon.
 	if ( !bFileExists )
 		return nDefault;
 	
-	int nInt = pVideoConfig->GetInt( pName, nDefault );
-	pVideoConfig->deleteThis();
-	return nInt;
+	return pVideoConfig->GetInt( pName, nDefault );
 #else
 	return registry->ReadInt( pName, nDefault );
 #endif
@@ -586,6 +584,9 @@ static void WriteMaterialSystemConfigToRegistry( const MaterialSystem_Config_t &
 		WriteVideoConfigInt( "ScreenDisplayIndex", conVar.GetInt() );
 	}
 #endif // USE_SDL && !SWDS
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	WriteVideoConfigInt( MAC_RENDERER_SETTING, mat_renderer_mac.GetBool() ? 1 : 0 );
+#endif
 	WriteVideoConfigInt( "ScreenWidth", config.m_VideoMode.m_Width );
 	WriteVideoConfigInt( "ScreenHeight", config.m_VideoMode.m_Height );
 	WriteVideoConfigInt( "ScreenWindowed", config.Windowed() );

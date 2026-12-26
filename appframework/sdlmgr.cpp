@@ -977,7 +977,7 @@ PseudoGLContextPtr	CSDLMgr::GetMainContext()
 PseudoGLContextPtr CSDLMgr::CreateExtraContext()
 {
 	SDLAPP_FUNC;
-	if ( !m_GLContext )
+	if ( IsOSX() && IsPlatform64Bits() && !m_GLContext )
 		return NULL;
 
 	const int *attrib = m_pixelFormatAttribs;
@@ -990,7 +990,7 @@ PseudoGLContextPtr CSDLMgr::CreateExtraContext()
 void CSDLMgr::DeleteContext( PseudoGLContextPtr hContext )
 {
 	SDLAPP_FUNC;
-	if ( !m_GLContext )
+	if ( IsOSX() && IsPlatform64Bits() && !m_GLContext )
 		return;
 	Assert( (SDL_GLContext)hContext != m_GLContext );
 	
@@ -1008,7 +1008,7 @@ void CSDLMgr::DeleteContext( PseudoGLContextPtr hContext )
 bool CSDLMgr::MakeContextCurrent( PseudoGLContextPtr hContext )
 {
 	SDLAPP_FUNC;
-	if ( !m_GLContext )
+	if ( IsOSX() && IsPlatform64Bits() && !m_GLContext )
 		return false;
 
 	// We only ever have one GL context on Linux at the moment, so don't spam these calls.
@@ -1182,8 +1182,6 @@ void CSDLMgr::UpdateMouseScaleFromWindow()
 
 	if ( nWindowWide > 0 && nWindowTall > 0 && nRenderWide > 0 && nRenderTall > 0 )
 	{
-		m_nMouseTargetX = nWindowWide / 2;
-		m_nMouseTargetY = nWindowTall / 2;
 		m_flMouseXScale = ( float )nRenderWide / ( float )nWindowWide;
 		m_flMouseYScale = ( float )nRenderTall / ( float )nWindowTall;
 	}
@@ -1204,6 +1202,9 @@ void CSDLMgr::SizeMetalWindow()
 			SDL_SetWindowSize( m_Window, wide, tall );
 	}
 	UpdateMouseScaleFromWindow();
+	SDL_GetWindowSize( m_Window, &w, &h );
+	m_nMouseTargetX = w / 2;
+	m_nMouseTargetY = h / 2;
 }
 
 #endif
@@ -1289,7 +1290,7 @@ void CSDLMgr::OnFrameRendered()
 void CSDLMgr::ShowPixels( CShowPixelsParams *params )
 {
 	SDLAPP_FUNC;
-	if ( !m_GLContext )
+	if ( IsOSX() && IsPlatform64Bits() && !m_GLContext )
 		return;
 	
 	tmZone( TELEMETRY_LEVEL0, TMZF_NONE, __FUNCTION__ );
@@ -1701,10 +1702,10 @@ void CSDLMgr::SizeWindow( int width, int tall )
 		SDL_SetWindowSize( m_Window, width, tall );
 
 #if defined( DX_TO_GL_ABSTRACTION )
-	if ( m_GLContext )
+	if ( IsOpenGL() )
 	{
-	gGL->glViewport(0, 0, (GLsizei) width, (GLsizei) tall);
-	gGL->glScissor( 0,0, (GLsizei) width, (GLsizei) tall );
+		gGL->glViewport(0, 0, (GLsizei) width, (GLsizei) tall);
+		gGL->glScissor( 0,0, (GLsizei) width, (GLsizei) tall );
 	}
 #endif
 

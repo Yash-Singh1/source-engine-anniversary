@@ -751,6 +751,11 @@ void GamepadUIWheelyWheel::OnKeyCodePressed( vgui::KeyCode code )
 
 void GamepadUIWheelyWheel::Paint()
 {
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	// Some wheel schemes have no description color for the selected (white) row.
+	if ( !V_stricmp( GetConvarName(), MAC_RENDERER_SETTING ) )
+		m_colDescriptionColor = m_colTextColor;
+#endif
 	BaseClass::Paint();
 
 	if ( m_nCurrentOption < 0 || m_nCurrentOption >= m_Options.Count() )
