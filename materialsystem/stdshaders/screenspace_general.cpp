@@ -6,6 +6,7 @@
 //=============================================================================//
 
 #include "BaseVSShader.h"
+#include "../shaderlib/shaderfiles.h"
 
 #include "screenspaceeffect_vs20.inc"
 
@@ -186,7 +187,7 @@ BEGIN_VS_SHADER_FLAGS( screenspace_general_dx9, "Help for screenspace_general", 
 					memcpy( szNewName, szPixelShader, sizeof( char ) * iLength );
 					szNewName[iLength] = 'b';
 					szNewName[iLength + 1] = '\0';
-					pShaderShadow->SetPixelShader( szNewName, 0 );
+					pShaderShadow->SetPixelShader( ShaderFileAvailable( szNewName, false ) ? szNewName : szPixelShader, 0 );
 				}
 				else
 				{

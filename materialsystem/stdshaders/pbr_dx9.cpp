@@ -6,6 +6,7 @@
 
 // Includes for all shaders
 #include "BaseVSShader.h"
+#include "../shaderlib/shaderfiles.h"
 #include "cpp_shader_constant_register_map.h"
 
 // Includes for PS30
@@ -191,6 +192,7 @@ BEGIN_VS_SHADER(PBR, "PBR shader")
     // Drawing the shader
     SHADER_DRAW
     {
+        static const bool bHasSM3Files = ShaderPairAvailable( "pbr_vs30", "pbr_ps30" );
         PBR_Vars_t info;
         SetupVars(info);
 
@@ -294,7 +296,7 @@ BEGIN_VS_SHADER(PBR, "PBR shader")
                 useParallax = 0;
             }
 
-            if (!g_pHardwareConfig->SupportsShaderModel_3_0() || mat_pbr_force_20b.GetBool())
+            if (!bHasSM3Files || !g_pHardwareConfig->SupportsShaderModel_3_0() || mat_pbr_force_20b.GetBool())
             {
                 // Setting up static vertex shader
                 DECLARE_STATIC_VERTEX_SHADER(pbr_vs20b);
@@ -489,7 +491,7 @@ BEGIN_VS_SHADER(PBR, "PBR shader")
             // Setting lightmap texture
             s_pShaderAPI->BindStandardTexture(SAMPLER_LIGHTMAP, TEXTURE_LIGHTMAP_BUMPED);
 
-            if (!g_pHardwareConfig->SupportsShaderModel_3_0() || mat_pbr_force_20b.GetBool())
+            if (!bHasSM3Files || !g_pHardwareConfig->SupportsShaderModel_3_0() || mat_pbr_force_20b.GetBool())
             {
                 // Setting up dynamic vertex shader
                 DECLARE_DYNAMIC_VERTEX_SHADER(pbr_vs20b);

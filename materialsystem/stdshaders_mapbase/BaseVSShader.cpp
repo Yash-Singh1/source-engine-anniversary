@@ -8,6 +8,7 @@
 #if !defined(_STATIC_LINKED) || defined(STDSHADER_DX8_DLL_EXPORT) || defined(STDSHADER_DX9_DLL_EXPORT)
 
 #include "BaseVSShader.h"
+#include "../shaderlib/shaderfiles.h"
 #include "mathlib/vmatrix.h"
 #include "mathlib/bumpvects.h"
 #include "cpp_shader_constant_register_map.h"
@@ -1808,6 +1809,8 @@ void CBaseVSShader::DrawFlashlight_dx80( IMaterialVar** params, IShaderDynamicAP
 void CBaseVSShader::DrawFlashlight_dx90( IMaterialVar** params, IShaderDynamicAPI *pShaderAPI, 
 										IShaderShadow* pShaderShadow, DrawFlashlight_dx90_Vars_t &vars )
 {
+	static const bool bHasSM3Files = ShaderPairAvailable( "sdk_lightmappedgeneric_flashlight_vs30", "sdk_flashlight_ps30" );
+	const bool bUseSM3 = bHasSM3Files && g_pHardwareConfig->SupportsShaderModel_3_0();
 	// FLASHLIGHTFIXME: hack . . need to fix the vertex shader so that it can deal with and without bumps for vertexlitgeneric
 	if( !vars.m_bLightmappedGeneric )
 	{
@@ -1883,7 +1886,7 @@ void CBaseVSShader::DrawFlashlight_dx90( IMaterialVar** params, IShaderDynamicAP
 
 		if( vars.m_bLightmappedGeneric )
 		{
-			if ( g_pHardwareConfig->SupportsShaderModel_3_0() )
+			if ( bUseSM3 )
 			{
 				sdk_lightmappedgeneric_flashlight_vs30_Static_Index	vshIndex;
 				vshIndex.SetWORLDVERTEXTRANSITION( vars.m_bWorldVertexTransition );
@@ -1932,7 +1935,7 @@ void CBaseVSShader::DrawFlashlight_dx90( IMaterialVar** params, IShaderDynamicAP
 			nBumpMapVariant = ( vars.m_bSSBump ) ? 2 : 1;
 		}
 
-		if ( g_pHardwareConfig->SupportsShaderModel_3_0() && vars.m_bLightmappedGeneric )
+		if ( bUseSM3 && vars.m_bLightmappedGeneric )
 		{
 			int nShadowFilterMode = g_pHardwareConfig->GetShadowFilterMode();
 
@@ -2056,7 +2059,7 @@ void CBaseVSShader::DrawFlashlight_dx90( IMaterialVar** params, IShaderDynamicAP
 
 		if( vars.m_bLightmappedGeneric )
 		{
-			if ( g_pHardwareConfig->SupportsShaderModel_3_0() )
+			if ( bUseSM3 )
 			{
 				DECLARE_DYNAMIC_VERTEX_SHADER( sdk_lightmappedgeneric_flashlight_vs30 );
 				SET_DYNAMIC_VERTEX_SHADER_COMBO( DOWATERFOG, pShaderAPI->GetSceneFogMode() == MATERIAL_FOG_LINEAR_BELOW_FOG_Z );
@@ -2117,7 +2120,7 @@ void CBaseVSShader::DrawFlashlight_dx90( IMaterialVar** params, IShaderDynamicAP
 		vEyePos_SpecExponent[3] = 0.0f;
 		pShaderAPI->SetPixelShaderConstant( PSREG_EYEPOS_SPEC_EXPONENT, vEyePos_SpecExponent, 1 );
 
-		if ( g_pHardwareConfig->SupportsShaderModel_3_0() )
+		if ( bUseSM3 )
 		{
 			DECLARE_DYNAMIC_PIXEL_SHADER( sdk_flashlight_ps30 );
 			SET_DYNAMIC_PIXEL_SHADER_COMBO( PIXELFOGTYPE,  pShaderAPI->GetPixelFogCombo() );
