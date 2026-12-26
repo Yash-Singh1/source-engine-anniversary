@@ -792,11 +792,8 @@ void CTextureManager::Init( int nFlags )
 		ImageFormat fmt = IsOpenGL() ? IMAGE_FORMAT_RGBA16161616F : IMAGE_FORMAT_UVWQ8888;
 
 
-#ifdef OSX
-		// JasonM - ridiculous hack around R500 lameness...we never use this texture on OSX anyways (right?)
-		// Now assuming this was an OSX specific workaround.
-		nTextureFlags |= TEXTUREFLAGS_POINTSAMPLE;
-#endif
+		if ( IsOSXOpenGL() )
+			nTextureFlags |= TEXTUREFLAGS_POINTSAMPLE;
 
 		// Create a normalization cubemap
 		m_pSignedNormalizationCubemap = CreateProceduralTexture( "normalizesigned", TEXTURE_GROUP_CUBE_MAP,
