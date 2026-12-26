@@ -1001,7 +1001,7 @@ static MTLColorWriteMask MtlWriteMask( uint8 m )
 // glDrawBuffers lists only the outputs the pixel shader writes: the other colour targets keep their contents.
 static bool MtlWritesTarget( const CMtlShader *ps, int i )
 {
-	return ( ps->m_fragDataMask & ( 1u << i ) ) || ( !ps->m_fragDataMask && i == 0 );
+	return ps && ( ps->m_fragDataMask & ( 1u << i ) );
 }
 
 static MTLRenderPipelineDescriptor *PipelineDescriptor( CMtlDevice *dev, const MtlPipelineKey &k, CMtlShader *vs, CMtlShader *ps )
@@ -1016,8 +1016,8 @@ static MTLRenderPipelineDescriptor *PipelineDescriptor( CMtlDevice *dev, const M
 	const uint fnMode = ( k.mode == kMtlModeBlend && !programmable ) ? (uint)kMtlModeAlphaTest : k.mode;
 	MTLRenderPipelineDescriptor *desc = [MTLRenderPipelineDescriptor new];
 	desc.vertexFunction = VertexFunction( dev, vs, k.layout );
-	desc.fragmentFunction = FragmentFunction( ps, fnMode, dstMask );
-	const uint64 fnKey = (uint64)absent << 32 | (uint64)depthSamplers << 8 | slot;
+	if ( ps )
+		desc.fragmentFunction = FragmentFunction( ps, fnMode, dstMask, ps->m_varyingMask & ~vs->m_varyingMask, k.depthSamplers );
 	for ( int i = 0; i < 4; i++ )
 	{
 		if ( !k.colorFormats[i] )
@@ -1032,9 +1032,12 @@ static MTLRenderPipelineDescriptor *PipelineDescriptor( CMtlDevice *dev, const M
 			// as D3D9 does for its X8 formats; the Metal texture behind it is BGRA8 and keeps whatever was written.
 			const bool rgbOnly = ( k.rgbOnly >> i ) & 1;
 			ca.blendingEnabled = YES;
-			ca.sourceRGBBlendFactor = ca.sourceAlphaBlendFactor = MtlBlendFactor( k.srcBlend, rgbOnly );
-			ca.destinationRGBBlendFactor = ca.destinationAlphaBlendFactor = MtlBlendFactor( k.dstBlend, rgbOnly );
-			ca.rgbBlendOperation = ca.alphaBlendOperation = MtlBlendOp( k.blendOp );
+			ca.sourceRGBBlendFactor = MtlBlendFactor( k.srcBlend, rgbOnly );
+			ca.destinationRGBBlendFactor = MtlBlendFactor( k.dstBlend, rgbOnly );
+			ca.rgbBlendOperation = MtlBlendOp( k.blendOp );
+			ca.sourceAlphaBlendFactor = MtlBlendFactor( k.srcAlpha ? k.srcAlpha : k.srcBlend, rgbOnly );
+			ca.destinationAlphaBlendFactor = MtlBlendFactor( k.dstAlpha ? k.dstAlpha : k.dstBlend, rgbOnly );
+			ca.alphaBlendOperation = MtlBlendOp( k.opAlpha ? k.opAlpha : k.blendOp );
 		}
 	}
 	desc.depthAttachmentPixelFormat = (MTLPixelFormat)k.depthFormat;
@@ -1069,7 +1072,7 @@ uint64 MtlTakePipelineBuildUs( uint *pCount )
 
 static std::string MtlPairName( const CMtlShader *vs, const CMtlShader *ps )
 {
-	return vs->m_name + " " + vs->m_label + " + " + ps->m_name + " " + ps->m_label;
+	return vs->m_name + " " + vs->m_label + " + " + ( ps ? ps->m_name + " " + ps->m_label : "depth/stencil" );
 }
 
 // A destroyed shader's pipelines can never be looked up again (keys hold serials): drop them at the next
@@ -1120,8 +1123,9 @@ MtlPipelineKey CMtlDevice::GeneralKey( const MtlPipelineKey &k ) const
 {
 	MtlPipelineKey g = k;
 	g.layout = 0;
-	if ( m_bProgrammableBlend )
+	if ( k.ps && m_bProgrammableBlend )
 	{
+		g.srcAlpha = g.dstAlpha = g.opAlpha = 0;
 		g.mode = kMtlModeBlend;
 		g.writeMask = g.srcBlend = g.dstBlend = g.blendOp = g.rgbOnly = 0;
 		g.writeMasks123 = 0;
@@ -1186,10 +1190,10 @@ id<MTLRenderPipelineState> CMtlDevice::BuildForDraw( const MtlPipelineKey &key, 
 	const double t0 = Plat_FloatTime();
 	id<MTLRenderPipelineState> pso = nil;
 	NSError *err = nil;
-	if ( MtlCompileShader( this, vs ) && MtlCompileShader( this, ps ) )
+	if ( MtlCompileShader( this, vs ) && ( !ps || MtlCompileShader( this, ps ) ) )
 	{
 		MTLRenderPipelineDescriptor *desc = PipelineDescriptor( this, key, vs, ps );
-		if ( desc.vertexFunction && desc.fragmentFunction )
+		if ( desc.vertexFunction && ( !ps || desc.fragmentFunction ) )
 			pso = [m_device newRenderPipelineStateWithDescriptor:desc error:&err];
 	}
 	const double ms = ( Plat_FloatTime() - t0 ) * 1000.0;
@@ -1590,6 +1594,14 @@ id<MTLDepthStencilState> CMtlDevice::GetDepthStencil( const MtlDepthStencilKey &
 		s.readMask = k.readMask & 0xFF;
 		s.writeMask = k.writeMask & 0xFF;
 		d.frontFaceStencil = s;
+		if ( k.twoSided )
+		{
+			s = [s copy];
+			s.stencilFailureOperation = ops[MIN( (int)k.ccwSfail, 8 )];
+			s.depthFailureOperation = ops[MIN( (int)k.ccwZfail, 8 )];
+			s.depthStencilPassOperation = ops[MIN( (int)k.ccwPass, 8 )];
+			s.stencilCompareFunction = cmps[MIN( (int)k.ccwFunc, 8 )];
+		}
 		d.backFaceStencil = s;
 	}
 	id<MTLDepthStencilState> ds = [m_device newDepthStencilStateWithDescriptor:d];
@@ -1608,6 +1620,8 @@ id<MTLSamplerState> CMtlDevice::GetSampler( const MtlSamplerKey &k )
 	{
 		switch ( a )
 		{
+			case D3DTADDRESS_MIRROR: return MTLSamplerAddressModeMirrorRepeat;
+			case D3DTADDRESS_MIRRORONCE: return MTLSamplerAddressModeMirrorClampToEdge;
 			case D3DTADDRESS_WRAP:		return MTLSamplerAddressModeRepeat;
 			case D3DTADDRESS_CLAMP:		return MTLSamplerAddressModeClampToEdge;
 			case D3DTADDRESS_BORDER:	return MTLSamplerAddressModeClampToBorderColor;
@@ -1622,7 +1636,7 @@ id<MTLSamplerState> CMtlDevice::GetSampler( const MtlSamplerKey &k )
 	d.magFilter = ( k.magF >= D3DTEXF_LINEAR ) ? MTLSamplerMinMagFilterLinear : MTLSamplerMinMagFilterNearest;
 	d.mipFilter = ( k.mipF == D3DTEXF_NONE ) ? MTLSamplerMipFilterNotMipmapped : ( k.mipF == D3DTEXF_POINT ? MTLSamplerMipFilterNearest : MTLSamplerMipFilterLinear );
 	// GL_TEXTURE_MAX_ANISOTROPY_EXT is set from D3DSAMP_MAXANISOTROPY whatever the filter (Metal needs linear for it).
-	d.maxAnisotropy = ( d.minFilter == MTLSamplerMinMagFilterLinear ) ? MAX( 1, (int)k.aniso ) : 1;
+	d.maxAnisotropy = ( k.minF == D3DTEXF_ANISOTROPIC || k.magF == D3DTEXF_ANISOTROPIC ) ? MAX( 1, MIN( 16, (int)k.aniso ) ) : 1;
 	d.lodMinClamp = k.maxMip;		// D3DSAMP_MAXMIPLEVEL -> GL_TEXTURE_MIN_LOD
 	d.borderColor = ( k.border == 2 ) ? MTLSamplerBorderColorOpaqueWhite : ( k.border == 1 ? MTLSamplerBorderColorOpaqueBlack : MTLSamplerBorderColorTransparentBlack );
 	if ( k.compare )

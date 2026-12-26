@@ -130,6 +130,20 @@ struct GLMShaderPairInfo
 };
 
 #define	GLM_SAMPLER_COUNT	16
+static const uint kMtlSamplerCount = GLM_SAMPLER_COUNT + 4;
+static const D3DBLEND D3DBLEND_INVBLENDFACTOR = (D3DBLEND)15;
+static const D3DPRIMITIVETYPE D3DPT_LINESTRIP = (D3DPRIMITIVETYPE)3;
+static const D3DPRIMITIVETYPE D3DPT_TRIANGLEFAN = (D3DPRIMITIVETYPE)6;
+static const D3DTEXTUREADDRESS D3DTADDRESS_MIRROR = (D3DTEXTUREADDRESS)3;
+static const D3DTEXTUREADDRESS D3DTADDRESS_MIRRORONCE = (D3DTEXTUREADDRESS)4;
+
+inline uint MtlSamplerIndex( DWORD stage )
+{
+	if ( stage < GLM_SAMPLER_COUNT )
+		return stage;
+	const uint i = stage - D3DVERTEXTEXTURESAMPLER0;
+	return i < 4 ? GLM_SAMPLER_COUNT + i : kMtlSamplerCount;
+}
 
 // Register files, as ToGL sizes them (glmgr.h kGLMProgramParam*Limit).
 #define	kMtlFloat4Limit		256
@@ -472,6 +486,7 @@ struct TOGL_CLASS IDirect3DDevice9 : public IUnknown
 	void TOGLMETHODCALLTYPE SetSamplerStatesNonInline(DWORD Sampler, DWORD AddressU, DWORD AddressV, DWORD AddressW, DWORD MinFilter, DWORD MagFilter, DWORD MipFilter, DWORD MinLod, float LodBias );
 
 	// Draw.
+	HRESULT Draw( D3DPRIMITIVETYPE type, UINT first, UINT count, bool indexed, INT baseVertex );
 	HRESULT TOGLMETHODCALLTYPE DrawPrimitive(D3DPRIMITIVETYPE PrimitiveType,UINT StartVertex,UINT PrimitiveCount);
 	HRESULT TOGLMETHODCALLTYPE DrawIndexedPrimitive(D3DPRIMITIVETYPE PrimitiveType,INT BaseVertexIndex,UINT MinVertexIndex,UINT NumVertices,UINT startIndex,UINT primCount);
 	HRESULT TOGLMETHODCALLTYPE DrawIndexedPrimitiveUP(D3DPRIMITIVETYPE PrimitiveType,UINT MinVertexIndex,UINT NumVertices,UINT PrimitiveCount,CONST void* pIndexData,D3DFORMAT IndexDataFormat,CONST void* pVertexStreamZeroData,UINT VertexStreamZeroStride);
@@ -548,10 +563,10 @@ public:
 	IDirect3DVertexShader9		*m_vertexShader;
 	IDirect3DPixelShader9		*m_pixelShader;
 
-	IDirect3DBaseTexture9		*m_textures[GLM_SAMPLER_COUNT];
+	IDirect3DBaseTexture9		*m_textures[kMtlSamplerCount];
 
 	DWORD						m_renderStates[kMtlRenderStateCount];
-	DWORD						m_samplerStates[GLM_SAMPLER_COUNT][D3DSAMP_SHADOWFILTER + 1];
+	DWORD						m_samplerStates[kMtlSamplerCount][D3DSAMP_SHADOWFILTER + 1];
 
 	float						m_vsFloat[kMtlFloat4Limit][4];
 	int							m_vsBool[kMtlBoolLimit];
@@ -563,7 +578,7 @@ public:
 
 	D3DVIEWPORT9				m_viewport;
 	RECT						m_scissorRect;
-	float						m_clipPlanes[2][4];
+	float						m_clipPlanes[6][4];
 
 	CMtlDevice					*m_mtl;
 };
@@ -627,7 +642,7 @@ FORCEINLINE void IDirect3DDevice9::MarkRenderStateDirty( D3DRENDERSTATETYPE Stat
 			m_nDirty |= kMtlDirtyScissor;
 			break;
 		case D3DRS_BLENDFACTOR:
-			m_nDirty |= kMtlDirtyBlendColor;
+			m_nDirty |= kMtlDirtyBlendColor | kMtlDirtyPSState;
 			break;
 		default:
 			break;
@@ -643,6 +658,8 @@ FORCEINLINE HRESULT TOGLMETHODCALLTYPE IDirect3DDevice9::SetRenderStateInline( D
 	{
 		m_renderStates[State] = Value;
 		MarkRenderStateDirty( State );
+		if ( State == D3DRS_SRGBWRITEENABLE )
+			m_bRenderTargetsDirty = true;
 	}
 	return S_OK;
 }
@@ -655,9 +672,9 @@ FORCEINLINE HRESULT TOGLMETHODCALLTYPE IDirect3DDevice9::SetRenderStateConstInli
 FORCEINLINE HRESULT TOGLMETHODCALLTYPE IDirect3DDevice9::SetSamplerState( DWORD Sampler, D3DSAMPLERSTATETYPE Type, DWORD Value )
 {
 	Assert( GetCurrentOwnerThreadId() == ThreadGetCurrentId() );
-	Assert( Sampler < GLM_SAMPLER_COUNT );
-	if ( Sampler >= GLM_SAMPLER_COUNT || (uint)Type > D3DSAMP_SHADOWFILTER )
-		return SetSamplerStateNonInline( Sampler, Type, Value );
+	Sampler = MtlSamplerIndex( Sampler );
+	if ( Sampler >= kMtlSamplerCount || (uint)Type > D3DSAMP_SHADOWFILTER )
+		return D3DERR_INVALIDCALL;
 	if ( m_samplerStates[Sampler][Type] != Value )
 	{
 		m_samplerStates[Sampler][Type] = Value;
@@ -674,7 +691,9 @@ FORCEINLINE void TOGLMETHODCALLTYPE IDirect3DDevice9::SetSamplerStates(
 	float LodBias)
 {
 	Assert( GetCurrentOwnerThreadId() == ThreadGetCurrentId() );
-	Assert( Sampler < GLM_SAMPLER_COUNT );
+	Sampler = MtlSamplerIndex( Sampler );
+	if ( Sampler >= kMtlSamplerCount )
+		return;
 	DWORD *s = m_samplerStates[Sampler];
 	s[D3DSAMP_ADDRESSU] = AddressU;
 	s[D3DSAMP_ADDRESSV] = AddressV;
@@ -690,7 +709,9 @@ FORCEINLINE void TOGLMETHODCALLTYPE IDirect3DDevice9::SetSamplerStates(
 FORCEINLINE HRESULT TOGLMETHODCALLTYPE IDirect3DDevice9::SetTexture(DWORD Stage,IDirect3DBaseTexture9* pTexture)
 {
 	Assert( GetCurrentOwnerThreadId() == ThreadGetCurrentId() );
-	Assert( Stage < GLM_SAMPLER_COUNT );
+	Stage = MtlSamplerIndex( Stage );
+	if ( Stage >= kMtlSamplerCount )
+		return D3DERR_INVALIDCALL;
 	if ( m_textures[Stage] != pTexture )
 	{
 		m_textures[Stage] = pTexture;
@@ -709,7 +730,8 @@ FORCEINLINE HRESULT TOGLMETHODCALLTYPE IDirect3DDevice9::SetIndices(IDirect3DInd
 FORCEINLINE HRESULT TOGLMETHODCALLTYPE IDirect3DDevice9::SetStreamSource(UINT StreamNumber,IDirect3DVertexBuffer9* pStreamData,UINT OffsetInBytes,UINT Stride)
 {
 	Assert( GetCurrentOwnerThreadId() == ThreadGetCurrentId() );
-	Assert( StreamNumber < D3D_MAX_STREAMS );
+	if ( StreamNumber >= D3D_MAX_STREAMS )
+		return D3DERR_INVALIDCALL;
 	if ( !pStreamData )
 	{
 		OffsetInBytes = 0;
@@ -765,6 +787,8 @@ FORCEINLINE HRESULT TOGLMETHODCALLTYPE IDirect3DDevice9::SetVertexShader(IDirect
 	if ( m_vertexShader != pShader )
 	{
 		m_vertexShader = pShader;
+		m_nDirtyTextures |= 0xF0000;
+		m_nDirtySamplers |= 0xF0000;
 		m_nDirty |= kMtlDirtyPipeline | kMtlDirtyVSConst;
 	}
 	return S_OK;

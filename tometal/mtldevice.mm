@@ -176,27 +176,7 @@ static void MtlLogDraw( IDirect3DDevice9 *d, uint count )
 			(uint)ss[D3DSAMP_MAXANISOTROPY], (uint)ss[D3DSAMP_MAXMIPLEVEL], lodBias );
 	}
 }
-static bool MtlNameInList( const char *name, const char *list )
-{
-	if ( !name || !name[0] )
-		return false;
-	const size_t n = strlen( name );
-	for ( const char *p = list; *p; )
-	{
-		while ( *p == ',' || *p == ' ' )
-			p++;
-		const char *e = p;
-		while ( *e && *e != ',' && *e != ' ' )
-			e++;
-		if ( e > p && (size_t)( e - p ) == n && !V_strnicmp( p, name, (int)n ) )
-			return true;
-		p = e;
-	}
-	return false;
-}
-
-static ConVar mtl_hitch_ms( "mtl_hitch_ms", "50", FCVAR_NONE, "tometal: log frames longer than this (ms) with what the device waited for; 0 = off" );
-
+static ConVar mtl_hitch_ms( "mtl_hitch_ms", "50", FCVAR_NONE, "tometal: log frames longer than this (ms) with what the device waited for, 0 = off" );
 // Test recorder: present-to-present times of every frame while mtl_test_frametimes is 1.
 // mtl_test_frametimes_dump <file> <label> appends "<label> <ms> <ms> ..." to <file> and clears the list; without a
 // label it only clears it. For mean and worst-1% comparisons of settings toggled in one session.
@@ -337,6 +317,8 @@ MTLBlendFactor MtlBlendFactor( uint8 f, bool rgbOnlyTarget )
 	}
 	switch ( f )
 	{
+		case D3DBLEND_BLENDFACTOR: return MTLBlendFactorBlendColor;
+		case D3DBLEND_INVBLENDFACTOR: return MTLBlendFactorOneMinusBlendColor;
 		case D3DBLEND_ZERO:			return MTLBlendFactorZero;
 		case D3DBLEND_ONE:			return MTLBlendFactorOne;
 		case D3DBLEND_SRCCOLOR:		return MTLBlendFactorSourceColor;
@@ -498,7 +480,7 @@ bool CMtlDevice::Init( IDirect3DDevice9 *d3d, const D3DPRESENT_PARAMETERS *pp )
 		m_visBuffer[i] = [m_device newBufferWithLength:8 * 4096 options:MTLResourceStorageModeShared];
 
 	// The layer: SDL's Metal view on the game window (sdlmgr creates it with SDL_WINDOW_METAL under -metal).
-	SDL_Window *window = (SDL_Window *)g_pLauncherMgr->GetWindowRef();
+	SDL_Window *window = g_pLauncherMgr ? (SDL_Window *)g_pLauncherMgr->GetWindowRef() : nullptr;
 	if ( window )
 	{
 		// The launcher decides the renderer before sdlmgr makes the window, so this is a Metal window.
@@ -513,7 +495,7 @@ bool CMtlDevice::Init( IDirect3DDevice9 *d3d, const D3DPRESENT_PARAMETERS *pp )
 			m_layer = (__bridge CAMetalLayer *)SDL_Metal_GetLayer( view );
 		}
 	}
-	if ( !m_layer )
+	if ( !m_layer && g_pLauncherMgr )
 	{
 		Warning( "tometal: no CAMetalLayer for the game window (%s)\n", SDL_GetError() );
 		return false;
@@ -526,8 +508,11 @@ bool CMtlDevice::Init( IDirect3DDevice9 *d3d, const D3DPRESENT_PARAMETERS *pp )
 	m_layer.displaySyncEnabled = NO;
 
 	InitPipelineCache();
-	StartPresentThread();
-	MtlRendererDeviceReady();
+	if ( m_layer )
+	{
+		StartPresentThread();
+		MtlRendererDeviceReady();
+	}
 	if ( CommandLine()->FindParm( "-mtl_test_pipelinekey" ) )
 		MtlTestPipelineKey( this, d3d );
 
@@ -879,10 +864,10 @@ bool CMtlDevice::DrawNeedsNewPass()
 {
 	IDirect3DDevice9 *d = m_d3d;
 	CMtlShader *ps = d->m_pixelShader ? d->m_pixelShader->m_shader : nullptr;
-	if ( !m_enc || !ps || !m_nDrawsInPass || m_curEncMode != 1 || !mtl_fence_midpass.GetBool() )
+	if ( !m_enc || !m_nDrawsInPass || m_curEncMode != 1 || !mtl_fence_midpass.GetBool() )
 		return false;
 	bool restart = false;
-	for ( uint mask = MtlDrawSamplerMask( d->m_pixelShader ) & ( d->m_nDirtyTextures | d->m_nDirtySamplers ); mask; mask &= mask - 1 )
+	for ( uint mask = MtlDrawSamplerMask( d ) & ( d->m_nDirtyTextures | d->m_nDirtySamplers ); mask; mask &= mask - 1 )
 	{
 		IDirect3DBaseTexture9 *bt = d->m_textures[__builtin_ctz( mask )];
 		CMtlTex *tex = bt ? bt->m_tex : nullptr;
@@ -1098,9 +1083,9 @@ bool CMtlDevice::DrawSamplesPassTarget()
 {
 	IDirect3DDevice9 *d = m_d3d;
 	CMtlShader *ps = d->m_pixelShader ? d->m_pixelShader->m_shader : nullptr;
-	if ( !m_enc || !ps )
+	if ( !m_enc )
 		return false;
-	for ( uint mask = MtlDrawSamplerMask( d->m_pixelShader ); mask; mask &= mask - 1 )
+	for ( uint mask = MtlDrawSamplerMask( d ); mask; mask &= mask - 1 )
 	{
 		IDirect3DBaseTexture9 *bt = d->m_textures[__builtin_ctz( mask )];
 		CMtlTex *tex = bt ? bt->m_tex : nullptr;
@@ -1114,9 +1099,9 @@ void CMtlDevice::RestartPassForFeedback()
 {
 	IDirect3DDevice9 *d = m_d3d;
 	CMtlShader *ps = d->m_pixelShader ? d->m_pixelShader->m_shader : nullptr;
-	CMtlTex *copied[16];
+	CMtlTex *copied[kMtlSamplerCount];
 	int n = 0;
-	for ( uint mask = ps ? MtlDrawSamplerMask( d->m_pixelShader ) : 0; mask; mask &= mask - 1 )
+	for ( uint mask = MtlDrawSamplerMask( d ); mask; mask &= mask - 1 )
 	{
 		IDirect3DBaseTexture9 *bt = d->m_textures[__builtin_ctz( mask )];
 		CMtlTex *tex = bt ? bt->m_tex : nullptr;
@@ -1503,16 +1488,7 @@ void CMtlDevice::EnsurePass( bool bForClear )
 		{
 			width = dt->MipWidth( depthMip ); height = dt->MipHeight( depthMip ); samples = dt->m_samples;
 		}
-		// GL (and D3D9) let a smaller depth buffer go with a larger target; Metal needs the pass inside both.
-		if ( dt->m_samples != samples )
-			depth = nil, stencil = false;
-		else
-			depthTex = dt;
-		if ( depth )
-		{
-			width = MIN( width, dt->MipWidth( depthMip ) );
-			height = MIN( height, dt->MipHeight( depthMip ) );
-		}
+		depthTex = dt;
 	}
 
 	if ( m_enc )
@@ -1522,11 +1498,6 @@ void CMtlDevice::EnsurePass( bool bForClear )
 			same = ( color[i] == m_passColor[i] );
 		if ( same && !d->m_bRenderTargetsDirty )
 			return;
-		if ( same && !m_pendingClearColor && !m_pendingClearDepth && !m_pendingClearStencil )
-		{
-			d->m_bRenderTargetsDirty = false;
-			return;
-		}
 		if ( mtl_debug.GetInt() > 1 )
 			MtlLog( "pass break: targets changed after %u draws\n", m_nDrawsInPass );
 		EndPass();
@@ -1561,7 +1532,7 @@ void CMtlDevice::EnsurePass( bool bForClear )
 		ca.texture = color[i];
 		ca.level = mip[i];
 		ca.slice = ( color[i].textureType == MTLTextureTypeCube ) ? face[i] : 0;
-		const bool clear = ( i == 0 || true ) && m_pendingClearColor;
+		const bool clear = m_pendingClearColor;
 		ca.loadAction = clear ? MTLLoadActionClear : MTLLoadActionLoad;
 		ca.clearColor = m_pendingClearColorValue;
 		if ( resolve[i] && !( mtl_diag_msaa.GetInt() & 1 ) )
@@ -1708,7 +1679,7 @@ void CMtlDevice::EnsurePass( bool bForClear )
 	// Fresh encoder: every piece of dynamic state must be set again.
 	m_encPipeline = nil;
 	m_encDepthStencil = nil;
-	for ( int i = 0; i < GLM_SAMPLER_COUNT; i++ )
+	for ( int i = 0; i < kMtlSamplerCount; i++ )
 	{
 		m_encTextures[i] = nil;
 		m_encSamplers[i] = nil;
@@ -1862,26 +1833,6 @@ void MtlTestLogQueryVariants( CMtlDevice *m, uint id )
 	}
 }
 
-// The vertex input of a draw, pulled by the vertex shader (glsltomsl.cpp, togl_fetch): per attribute the stream, type and
-// offset the declaration gives it, per stream the stride and the bytes from the stream offset. ToGL's vertex element
-// types: D3DCOLOR is four unsigned bytes in memory order, normalized (not swizzled to RGBA); UBYTE4 unnormalized;
-// SHORT2 unnormalized.
-static uint32 MtlAttrType( BYTE type )
-{
-	switch ( type )
-	{
-		case D3DDECLTYPE_FLOAT1:	return kMtlAttrFloat1;
-		case D3DDECLTYPE_FLOAT2:	return kMtlAttrFloat2;
-		case D3DDECLTYPE_FLOAT3:	return kMtlAttrFloat3;
-		case D3DDECLTYPE_FLOAT4:	return kMtlAttrFloat4;
-		case D3DDECLTYPE_D3DCOLOR:
-		case D3DDECLTYPE_UBYTE4N:	return kMtlAttrUNorm4;
-		case D3DDECLTYPE_UBYTE4:	return kMtlAttrUByte4;
-		case D3DDECLTYPE_SHORT2:	return kMtlAttrShort2;
-		default:					return kMtlAttrNone;
-	}
-}
-
 static_assert( D3D_MAX_STREAMS <= 5, "MtlVertexLayout::stride and the prelude's togl_s0..4" );
 
 // The streams' strides and the bytes of their buffers from the stream offsets; false: one is not 4-byte aligned.
@@ -1902,7 +1853,7 @@ static bool MtlStreamInput( IDirect3DDevice9 *d, uint32 *stride, uint32 *length 
 
 // The attributes the vertex shader reads, from the declaration and the strides (MtlVSState::attr); false: an element is
 // not 4-byte aligned.
-static bool MtlVertexAttribs( IDirect3DDevice9 *d, const CMtlShader *vs, const uint32 *stride, uint32 *attr )
+static bool MtlVertexAttribs( IDirect3DDevice9 *d, const CMtlShader *vs, uint32 *attr )
 {
 	IDirect3DVertexDeclaration9 *decl = d->m_pVertDecl;
 	bool aligned = true;
@@ -1913,12 +1864,9 @@ static bool MtlVertexAttribs( IDirect3DDevice9 *d, const CMtlShader *vs, const u
 		const uint8 usage = vs->m_attribMap[a];
 		const uint8 idx = ( decl && usage != 0xBB ) ? decl->m_VertexAttribDescToStreamIndex[usage] : 0xFF;
 		const D3DVERTEXELEMENT9 *e = ( idx != 0xFF ) ? &decl->m_elements[idx] : nullptr;
-		const uint32 type = e ? MtlAttrType( e->Type ) : kMtlAttrNone;
-		if ( e && type != kMtlAttrNone && e->Stream < D3D_MAX_STREAMS && stride[e->Stream] > 0 )
+		if ( e && e->Stream < D3D_MAX_STREAMS )
 		{
-			attr[a] = e->Stream | ( type << 3 ) | ( (uint32)e->Offset << 16 );
-			if ( (uint32)e->Offset + ( type <= kMtlAttrFloat4 ? type * 4 : 4 ) > stride[e->Stream] )
-				attr[a] |= 128;
+			attr[a] = e->Stream | ( ( e->Type + 1u ) << 3 ) | ( (uint32)e->Offset << 16 );
 			aligned = aligned && !( e->Offset & 3 );
 		}
 		else
@@ -1933,6 +1881,28 @@ static bool MtlVertexAttribs( IDirect3DDevice9 *d, const CMtlShader *vs, const u
 	}
 	return aligned;
 }
+
+struct MtlBlendState
+{
+	uint8 src, dst, op, srcAlpha, dstAlpha, opAlpha;
+
+	explicit MtlBlendState( const DWORD *rs )
+	{
+		const bool blend = rs[D3DRS_ALPHABLENDENABLE] != 0;
+		src = blend ? rs[D3DRS_SRCBLEND] : D3DBLEND_ONE;
+		dst = blend ? rs[D3DRS_DESTBLEND] : D3DBLEND_ZERO;
+		op = blend ? rs[D3DRS_BLENDOP] : D3DBLENDOP_ADD;
+		if ( src == D3DBLEND_BOTHSRCALPHA || src == D3DBLEND_BOTHINVSRCALPHA )
+		{
+			dst = src == D3DBLEND_BOTHSRCALPHA ? D3DBLEND_INVSRCALPHA : D3DBLEND_SRCALPHA;
+			src = src == D3DBLEND_BOTHSRCALPHA ? D3DBLEND_SRCALPHA : D3DBLEND_INVSRCALPHA;
+		}
+		const bool separate = blend && rs[D3DRS_SEPARATEALPHABLENDENABLE];
+		srcAlpha = separate ? rs[D3DRS_SRCBLENDALPHA] : src;
+		dstAlpha = separate ? rs[D3DRS_DESTBLENDALPHA] : dst;
+		opAlpha = separate ? rs[D3DRS_BLENDOPALPHA] : op;
+	}
+};
 
 void CMtlDevice::FlushDrawState()
 {
@@ -1956,7 +1926,7 @@ void CMtlDevice::FlushDrawState()
 			m_vsInputDecl = decl;
 			m_vsInputDeclHash = declHash;
 			uint32 attr[16] = {};
-			aligned = MtlVertexAttribs( d, vs, stride, attr ) && aligned;
+			aligned = MtlVertexAttribs( d, vs, attr ) && aligned;
 			if ( memcmp( attr, m_vsAttr, sizeof( attr ) ) || memcmp( stride, m_vsStride, sizeof( stride ) ) )
 			{
 				MtlVertexLayout layout;
@@ -2028,12 +1998,15 @@ void CMtlDevice::FlushDrawState()
 		if ( rs[D3DRS_ALPHABLENDENABLE] )
 		{
 			// The draw's own pipeline blends fixed-function; the general one (GeneralKey) blends in the shader.
-			// ToGL ignores D3DRS_SEPARATEALPHABLENDENABLE: alpha blends with the colour factors.
+			const MtlBlendState blend( rs );
 			key.mode = kMtlModeBlend;
 			key.writeMask = mask;
-			key.srcBlend = (uint8)rs[D3DRS_SRCBLEND];
-			key.dstBlend = (uint8)rs[D3DRS_DESTBLEND];
-			key.blendOp = (uint8)rs[D3DRS_BLENDOP];
+			key.srcBlend = blend.src;
+			key.dstBlend = blend.dst;
+			key.blendOp = blend.op;
+			key.srcAlpha = blend.srcAlpha;
+			key.dstAlpha = blend.dstAlpha;
+			key.opAlpha = blend.opAlpha;
 			key.rgbOnly = m_passRgbOnly;		// only blending reads the destination alpha
 		}
 		else
@@ -2043,7 +2016,15 @@ void CMtlDevice::FlushDrawState()
 		}
 		key.alphaToCoverage = ( rs[D3DRS_ADAPTIVETESS_Y] && m_passSamples > 1 ) ? 1 : 0;
 		key.layout = m_vsLayout;
-		id<MTLRenderPipelineState> pso = ( vs && ps ) ? GetPipeline( key, vs, ps ) : nil;
+		if ( !ps )
+		{
+			// A vertex-only pipeline still rasterizes depth and stencil. No colour attachment is writable.
+			key.mode = kMtlModeOpaque;
+			key.writeMask = key.writeMasks123 = key.alphaToCoverage = key.layout = key.depthSamplers = 0;
+			key.srcBlend = key.dstBlend = key.blendOp = key.rgbOnly = 0;
+			key.srcAlpha = key.dstAlpha = key.opAlpha = 0;
+		}
+		id<MTLRenderPipelineState> pso = GetPipeline( key, vs, ps );
 		if ( pso && pso != m_encPipeline )
 		{
 			[m_enc setRenderPipelineState:pso];
@@ -2051,6 +2032,13 @@ void CMtlDevice::FlushDrawState()
 		}
 		else if ( !pso )
 			m_encPipeline = nil;
+	}
+
+	if ( d->m_nDirty & kMtlDirtyBlendColor )
+	{
+		const DWORD c = rs[D3DRS_BLENDFACTOR];
+		[m_enc setBlendColorRed:(( c >> 16 ) & 255) / 255.f green:(( c >> 8 ) & 255) / 255.f
+			blue:(c & 255) / 255.f alpha:(( c >> 24 ) & 255) / 255.f];
 	}
 
 	// --- depth / stencil ---
@@ -2064,7 +2052,14 @@ void CMtlDevice::FlushDrawState()
 		k.stencilEnable = ( rs[D3DRS_STENCILENABLE] && m_passHasStencil ) ? 1 : 0;
 		if ( k.stencilEnable )
 		{
-			// ToGL writes the same stencil func and ops to both faces and ignores two-sided mode.
+			k.twoSided = rs[D3DRS_TWOSIDEDSTENCILMODE] != 0;
+			if ( k.twoSided )
+			{
+				k.ccwSfail = rs[D3DRS_CCW_STENCILFAIL];
+				k.ccwZfail = rs[D3DRS_CCW_STENCILZFAIL];
+				k.ccwPass = rs[D3DRS_CCW_STENCILPASS];
+				k.ccwFunc = rs[D3DRS_CCW_STENCILFUNC];
+			}
 			k.sfail = (uint8)rs[D3DRS_STENCILFAIL];
 			k.zfail = (uint8)rs[D3DRS_STENCILZFAIL];
 			k.pass = (uint8)rs[D3DRS_STENCILPASS];
@@ -2095,14 +2090,13 @@ void CMtlDevice::FlushDrawState()
 			default:			[m_enc setCullMode:MTLCullModeNone]; break;
 		}
 		[m_enc setTriangleFillMode:( rs[D3DRS_FILLMODE] == D3DFILL_WIREFRAME ) ? MTLTriangleFillModeLines : MTLTriangleFillModeFill];
-		// ToGL hands the D3D9 values to glPolygonOffset( slope, bias ) as they are; do the same.
-		const float bias = *(const float *)&rs[D3DRS_DEPTHBIAS];
+
 		const float slope = *(const float *)&rs[D3DRS_SLOPESCALEDEPTHBIAS];
-		[m_enc setDepthBias:bias slopeScale:slope clamp:0.0f];
+		[m_enc setDepthBias:0 slopeScale:slope clamp:0.0f];
 	}
 
 	// --- viewport / scissor ---
-	if ( d->m_nDirty & kMtlDirtyViewport )
+	if ( d->m_nDirty & ( kMtlDirtyViewport | kMtlDirtyRaster ) )
 	{
 		const D3DVIEWPORT9 &vp = d->m_viewport;
 		MTLViewport v;
@@ -2110,8 +2104,12 @@ void CMtlDevice::FlushDrawState()
 		v.originY = vp.Y;
 		v.width = vp.Width;
 		v.height = vp.Height;
-		v.znear = MIN( MAX( vp.MinZ, 0.0f ), 1.0f );		// GL clamps glDepthRange to [0,1]
-		v.zfar = MIN( MAX( vp.MaxZ, 0.0f ), 1.0f );
+		// D3D9 constant bias is in normalized window Z. Translate both endpoints so the
+		// slope and clip distances stay unchanged, independent of the depth representation.
+		float bias;
+		memcpy( &bias, &rs[D3DRS_DEPTHBIAS], sizeof( bias ) );
+		v.znear = vp.MinZ + (double)bias;
+		v.zfar = vp.MaxZ + (double)bias;
 		[m_enc setViewport:v];
 	}
 	if ( d->m_nDirty & ( kMtlDirtyScissor | kMtlDirtyViewport ) )
@@ -2200,10 +2198,11 @@ void CMtlDevice::FlushDrawState()
 		vst.vcscreen[2] = w;
 		vst.vcscreen[3] = h;
 		memcpy( vst.clip, d->m_clipPlanes, sizeof( vst.clip ) );
-		vst.clipMask = rs[D3DRS_CLIPPLANEENABLE] & 3;
+		memcpy( vst.extraClip, d->m_clipPlanes + 2, sizeof( vst.extraClip ) );
+		vst.clipMask = rs[D3DRS_CLIPPLANEENABLE] & 63;
 		memcpy( vst.zfix, m_vsZFix, sizeof( vst.zfix ) );
-		memcpy( vst.vi[0], d->m_vsInt[0], sizeof( vst.vi[0] ) );		// ToGL uploads i0
-		memcpy( vst.vb, d->m_vsBool, 4 * sizeof( vst.vb[0] ) );		// ToGL uploads b0..b3
+		memcpy( vst.vi, d->m_vsInt, sizeof( vst.vi ) );
+		memcpy( vst.vb, d->m_vsBool, sizeof( vst.vb ) );
 		memcpy( vst.attr, m_vsAttr, sizeof( vst.attr ) );
 		memcpy( vst.stride, m_vsStride, sizeof( vst.stride ) );
 		memcpy( vst.length, m_vsLength, sizeof( vst.length ) );
@@ -2213,18 +2212,21 @@ void CMtlDevice::FlushDrawState()
 	{
 		MtlPSState pst;
 		memset( &pst, 0, sizeof( pst ) );
-		pst.pb[0] = d->m_psBool[0];		// ToGL uploads fb0 and no int
+		memcpy( pst.pi, d->m_psInt, sizeof( pst.pi ) );
+		memcpy( pst.pb, d->m_psBool, sizeof( pst.pb ) );
 		pst.alphaRef = ( rs[D3DRS_ALPHAREF] & 0xFF ) / 255.0f;		// ToGL: Value / 255.0f
 		// The alpha test runs in the alpha test and blend modes: off, it passes everything.
 		pst.alphaFunc = rs[D3DRS_ALPHATESTENABLE] ? rs[D3DRS_ALPHAFUNC] : D3DCMP_ALWAYS;
 		const MtlFormatInfo *rt0 = ( d->m_pRenderTargets[0] && d->m_pRenderTargets[0]->m_tex ) ? d->m_pRenderTargets[0]->m_tex->m_fmt : nullptr;
 		pst.alphaSaturate = ( rt0 && rt0->isFloat ) ? 0 : 1;		// GL clamps fixed-point colour before the alpha test
-		// Blend mode (programmable blending): ToGL's blend, the colour factors and op for alpha too, and its colour mask.
-		// Blending off (a general pipeline drawing an opaque or alpha-tested draw): ONE, ZERO, ADD writes the colour.
-		const bool blend = rs[D3DRS_ALPHABLENDENABLE] != 0;
-		pst.blendSrc = blend ? rs[D3DRS_SRCBLEND] : D3DBLEND_ONE;
-		pst.blendDst = blend ? rs[D3DRS_DESTBLEND] : D3DBLEND_ZERO;
-		pst.blendOp = blend ? rs[D3DRS_BLENDOP] : D3DBLENDOP_ADD;
+		const MtlBlendState blend( rs );
+		pst.blendSrc = blend.src;
+		pst.blendDst = blend.dst;
+		pst.blendOp = blend.op;
+		pst.blendSrcAlpha = blend.srcAlpha;
+		pst.blendDstAlpha = blend.dstAlpha;
+		pst.blendOpAlpha = blend.opAlpha;
+		pst.blendFactor = rs[D3DRS_BLENDFACTOR];
 		pst.writeMask = ( rs[D3DRS_COLORWRITEENABLE] & 0xF ) | ( (uint32)MtlWriteMasks123( rs ) << 4 );
 		for ( int i = 0; i < 4; i++ )
 		{
@@ -2243,14 +2245,16 @@ void CMtlDevice::FlushDrawState()
 	}
 
 	// --- textures and samplers ---
-	if ( ps && ( d->m_nDirtyTextures | d->m_nDirtySamplers ) )
+	if ( d->m_nDirtyTextures | d->m_nDirtySamplers )
 	{
-		uint mask = MtlDrawSamplerMask( d->m_pixelShader ) & ( d->m_nDirtyTextures | d->m_nDirtySamplers );
+		uint mask = MtlDrawSamplerMask( d ) & ( d->m_nDirtyTextures | d->m_nDirtySamplers );
 		while ( mask )
 		{
 			const int i = __builtin_ctz( mask );
 			mask &= mask - 1;
-			const uint type = ( ps->m_samplerTypes >> ( i * 2 ) ) & 3;
+			const bool vertex = i >= GLM_SAMPLER_COUNT;
+			const int slot = vertex ? i - GLM_SAMPLER_COUNT : i;
+			const uint type = ( ( vertex ? vs : ps )->m_samplerTypes >> ( slot * 2 ) ) & 3;
 			const bool shadow = ( m_depthSamplers >> i ) & 1;
 			const DWORD *ss = d->m_samplerStates[i];
 			IDirect3DBaseTexture9 *bt = d->m_textures[i];
@@ -2277,7 +2281,10 @@ void CMtlDevice::FlushDrawState()
 				t = dummy;
 			if ( t != m_encTextures[i] )
 			{
-				[m_enc setFragmentTexture:t atIndex:i];
+				if ( vertex )
+					[m_enc setVertexTexture:t atIndex:slot];
+				else
+					[m_enc setFragmentTexture:t atIndex:slot];
 				m_encTextures[i] = t;
 			}
 			MtlSamplerKey sk;
@@ -2285,7 +2292,10 @@ void CMtlDevice::FlushDrawState()
 			id<MTLSamplerState> smp = GetSampler( sk );
 			if ( smp != m_encSamplers[i] )
 			{
-				[m_enc setFragmentSamplerState:smp atIndex:i];
+				if ( vertex )
+					[m_enc setVertexSamplerState:smp atIndex:slot];
+				else
+					[m_enc setFragmentSamplerState:smp atIndex:slot];
 				m_encSamplers[i] = smp;
 			}
 		}
@@ -2333,35 +2343,27 @@ void CMtlDevice::Clear( DWORD Count, const D3DRECT *pRects, DWORD Flags, D3DCOLO
 	MTLClearColor cc = MTLClearColorMake( ( ( Color >> 16 ) & 0xFF ) / 255.0, ( ( Color >> 8 ) & 0xFF ) / 255.0,
 		( Color & 0xFF ) / 255.0, ( ( Color >> 24 ) & 0xFF ) / 255.0 );
 
-	// What GL's glClear covers: the scissor box if scissoring (ToGL), else the whole target; ToGL clears
-	// each rect with the scissor box set to it. Clears ignore the colour, depth and stencil write masks.
 	BeginCommandBuffer();
 	EnsurePass( true );
 	if ( !m_enc && !m_passDeferred )
 		return;
 	m_statClears++;
 
-	struct Box { int x, y, w, h; };
-	Box boxes[16];
-	int nBoxes = 0;
-	if ( Count && pRects )
-	{
-		for ( DWORD i = 0; i < Count && nBoxes < 16; i++ )
-			boxes[nBoxes++] = { (int)pRects[i].x1, (int)pRects[i].y1, (int)( pRects[i].x2 - pRects[i].x1 ), (int)( pRects[i].y2 - pRects[i].y1 ) };
-	}
-	else if ( d->m_renderStates[D3DRS_SCISSORTESTENABLE] )
+	const D3DVIEWPORT9 &vp = d->m_viewport;
+	int left = vp.X, top = vp.Y, right = vp.X + vp.Width, bottom = vp.Y + vp.Height;
+	if ( d->m_renderStates[D3DRS_SCISSORTESTENABLE] )
 	{
 		const RECT &r = d->m_scissorRect;
-		boxes[nBoxes++] = { (int)r.left, (int)r.top, (int)( r.right - r.left ), (int)( r.bottom - r.top ) };
+		left = MAX( left, (int)r.left );
+		top = MAX( top, (int)r.top );
+		right = MIN( right, (int)r.right );
+		bottom = MIN( bottom, (int)r.bottom );
 	}
-	else
-		boxes[nBoxes++] = { 0, 0, (int)m_passWidth, (int)m_passHeight };
-
-	// Whole-target clear before anything is drawn in this pass: use load actions.
-	const bool bFull = nBoxes == 1 && boxes[0].x <= 0 && boxes[0].y <= 0 &&
-		boxes[0].x + boxes[0].w >= (int)m_passWidth && boxes[0].y + boxes[0].h >= (int)m_passHeight;
-	const bool bAllTargets = ( !bColor || m_passColor[0] ) && ( !bDepth || m_passDepth ) && ( !bStencil || m_passHasStencil );
-	if ( bFull && bAllTargets && m_nDrawsInPass == 0 )
+	if ( right <= left || bottom <= top )
+		return;
+	const bool bFull = !Count && !left && !top && right == m_passWidth && bottom == m_passHeight &&
+		( !( bDepth || bStencil ) || ( m_passDepth.width == m_passWidth && m_passDepth.height == m_passHeight ) );
+	if ( bFull && m_nDrawsInPass == 0 )
 	{
 		if ( bColor ) { m_pendingClearColor = true; m_pendingClearColorValue = cc; }
 		if ( bDepth ) { m_pendingClearDepth = true; m_pendingClearDepthValue = Z; }
@@ -2386,17 +2388,6 @@ void CMtlDevice::Clear( DWORD Count, const D3DRECT *pRects, DWORD Flags, D3DCOLO
 		EnsurePass();
 		if ( !m_enc )
 			return;
-	}
-
-	// -mtl_log_clears: partial colour clears (a black rectangle in a screenshot could be one of these).
-	static const bool s_bLogClears = CommandLine()->FindParm( "-mtl_log_clears" ) != 0;
-	if ( s_bLogClears && bColor )
-	{
-		for ( int b = 0; b < nBoxes; b++ )
-			MtlLog( "clear frame %llu: colour %08x box %d,%d %dx%d of %ux%u (%s, scissor %s, %u rects) target %p\n",
-				(unsigned long long)m_presentCount, (uint)Color, boxes[b].x, boxes[b].y, boxes[b].w, boxes[b].h, m_passWidth, m_passHeight,
-				( Count && pRects ) ? "rects" : "box", d->m_renderStates[D3DRS_SCISSORTESTENABLE] ? "on" : "off", (uint)Count,
-				(__bridge void *)m_passColor[0] );
 	}
 
 	// Otherwise draw the clear: a quad at depth Z with the stencil set to the reference, inside each box.
@@ -2442,10 +2433,18 @@ void CMtlDevice::Clear( DWORD Count, const D3DRECT *pRects, DWORD Flags, D3DCOLO
 	struct { float color[4]; float depth; float pad[3]; } params = { { (float)cc.red, (float)cc.green, (float)cc.blue, (float)cc.alpha }, Z, { 0, 0, 0 } };
 	[m_enc setVertexBytes:&params length:sizeof( params ) atIndex:0];
 	[m_enc setFragmentBytes:&params length:sizeof( params ) atIndex:0];
-	for ( int b = 0; b < nBoxes; b++ )
+	if ( m_activeOcclusion )
+		SetVisDisabled();
+	for ( DWORD b = 0; b < ( Count ? Count : 1 ); b++ )
 	{
-		int x0 = MAX( 0, boxes[b].x ), y0 = MAX( 0, boxes[b].y );
-		int x1 = MIN( (int)m_passWidth, boxes[b].x + boxes[b].w ), y1 = MIN( (int)m_passHeight, boxes[b].y + boxes[b].h );
+		int x0 = left, y0 = top, x1 = right, y1 = bottom;
+		if ( Count )
+		{
+			x0 = MAX( x0, (int)pRects[b].x1 );
+			y0 = MAX( y0, (int)pRects[b].y1 );
+			x1 = MIN( x1, (int)pRects[b].x2 );
+			y1 = MIN( y1, (int)pRects[b].y2 );
+		}
 		if ( x1 <= x0 || y1 <= y0 )
 			continue;
 		MTLScissorRect sr = { (NSUInteger)x0, (NSUInteger)y0, (NSUInteger)( x1 - x0 ), (NSUInteger)( y1 - y0 ) };
@@ -2455,6 +2454,8 @@ void CMtlDevice::Clear( DWORD Count, const D3DRECT *pRects, DWORD Flags, D3DCOLO
 	}
 	m_nDrawsInPass++;
 
+	if ( m_activeOcclusion && m_activeOcclusionSlot != ~0u )
+		SetVisCounting( m_activeOcclusionSlot );
 	// The draw state the game set is gone from the encoder: re-send all of it at the next draw.
 	m_encPipeline = nil;
 	m_encDepthStencil = nil;
@@ -3231,7 +3232,8 @@ IDirect3DDevice9::~IDirect3DDevice9()
 	if ( m_mtl )
 		m_mtl->Shutdown();
 	for ( int i = 0; i < 4; i++ )
-		SetRenderTarget( i, NULL );
+		if ( m_pRenderTargets[i] )
+			m_pRenderTargets[i]->Release( 1 );
 	SetDepthStencilSurface( NULL );
 	if ( m_pDefaultColorSurface )
 	{
@@ -3257,12 +3259,11 @@ IDirect3DDevice9::~IDirect3DDevice9()
 
 static void InitD3DStates( IDirect3DDevice9 *d )
 {
-	// ToGL starts from GL's default state (GLContextGetDefault for each state), not D3D9's defaults.
 	DWORD *rs = d->m_renderStates;
 	memset( rs, 0, sizeof( d->m_renderStates ) );
-	rs[D3DRS_ZENABLE] = FALSE;
+	rs[D3DRS_ZENABLE] = d->m_params.m_presentationParameters.EnableAutoDepthStencil;
 	rs[D3DRS_ZWRITEENABLE] = TRUE;
-	rs[D3DRS_ZFUNC] = D3DCMP_LESS;
+	rs[D3DRS_ZFUNC] = D3DCMP_LESSEQUAL;
 	rs[D3DRS_ALPHATESTENABLE] = FALSE;
 	rs[D3DRS_ALPHAFUNC] = D3DCMP_ALWAYS;
 	rs[D3DRS_ALPHAREF] = 0;
@@ -3270,7 +3271,15 @@ static void InitD3DStates( IDirect3DDevice9 *d )
 	rs[D3DRS_SRCBLEND] = D3DBLEND_ONE;
 	rs[D3DRS_DESTBLEND] = D3DBLEND_ZERO;
 	rs[D3DRS_BLENDOP] = D3DBLENDOP_ADD;
-	rs[D3DRS_CULLMODE] = D3DCULL_CW;			// ToGL Create: cull enabled, GL front face CCW
+	rs[D3DRS_SRCBLENDALPHA] = D3DBLEND_ONE;
+	rs[D3DRS_DESTBLENDALPHA] = D3DBLEND_ZERO;
+	rs[D3DRS_BLENDOPALPHA] = D3DBLENDOP_ADD;
+	rs[D3DRS_BLENDFACTOR] = 0xFFFFFFFF;
+	rs[D3DRS_MULTISAMPLEANTIALIAS] = TRUE;
+	rs[D3DRS_MULTISAMPLEMASK] = 0xFFFFFFFF;
+	rs[D3DRS_CCW_STENCILFAIL] = rs[D3DRS_CCW_STENCILZFAIL] = rs[D3DRS_CCW_STENCILPASS] = D3DSTENCILOP_KEEP;
+	rs[D3DRS_CCW_STENCILFUNC] = D3DCMP_ALWAYS;
+	rs[D3DRS_CULLMODE] = D3DCULL_CCW;
 	rs[D3DRS_FILLMODE] = D3DFILL_SOLID;
 	rs[D3DRS_STENCILENABLE] = FALSE;
 	rs[D3DRS_STENCILFAIL] = rs[D3DRS_STENCILZFAIL] = rs[D3DRS_STENCILPASS] = D3DSTENCILOP_KEEP;
@@ -3279,11 +3288,11 @@ static void InitD3DStates( IDirect3DDevice9 *d )
 	rs[D3DRS_STENCILMASK] = 0xFFFFFFFF;
 	rs[D3DRS_STENCILWRITEMASK] = 0xFFFFFFFF;
 	rs[D3DRS_COLORWRITEENABLE] = rs[D3DRS_COLORWRITEENABLE1] = rs[D3DRS_COLORWRITEENABLE2] = rs[D3DRS_COLORWRITEENABLE3] = 0xF;
-	rs[D3DRS_SCISSORTESTENABLE] = TRUE;			// ToGL Create: scissor enabled, full backbuffer box
+	rs[D3DRS_SCISSORTESTENABLE] = FALSE;
 	rs[D3DRS_SRGBWRITEENABLE] = FALSE;
 	rs[D3DRS_CLIPPLANEENABLE] = 0;
 
-	for ( int i = 0; i < GLM_SAMPLER_COUNT; i++ )
+	for ( int i = 0; i < kMtlSamplerCount; i++ )
 	{
 		DWORD *s = d->m_samplerStates[i];
 		memset( s, 0, sizeof( d->m_samplerStates[i] ) );
@@ -3302,458 +3311,12 @@ static void ResetViewportAndScissor( IDirect3DDevice9 *d, uint w, uint h )
 	d->m_viewport.X = d->m_viewport.Y = 0;
 	d->m_viewport.Width = w;
 	d->m_viewport.Height = h;
-	d->m_viewport.MinZ = 0.1f;		// ToGL's default depth range { 0.1, 1000 }, clamped by GL to [0.1, 1]
+	d->m_viewport.MinZ = 0;
 	d->m_viewport.MaxZ = 1.0f;
 	d->m_scissorRect.left = d->m_scissorRect.top = 0;
 	d->m_scissorRect.right = w;
 	d->m_scissorRect.bottom = h;
 	d->m_nDirty |= kMtlDirtyViewport | kMtlDirtyScissor;
-}
-
-// -mtl_test_msaasrgb (tests only): an sRGB-writing clear of a 4x MSAA target, read back from its resolve.
-// Run it with MTL_DEBUG_LAYER=1: Metal's validation checks that the resolve texture's format matches.
-// -mtl_test_lazyresolve (tests only): a multisampled target cleared whole, read; then a corner cleared (a quad drawn,
-// samples stored without resolving them), read again through ResolveForRead's own resolve pass.
-static void MtlTestLazyResolve( IDirect3DDevice9 *d )
-{
-	IDirect3DSurface9 *rt = NULL;
-	if ( d->CreateRenderTarget( 512, 512, D3DFMT_A8R8G8B8, (D3DMULTISAMPLE_TYPE)4, 0, FALSE, &rt, NULL, (char *)"lazy resolve test" ) != S_OK )
-		return;
-	auto read = [&]( int x, int y, uint8 *px )
-	{
-		// End the target's pass with a pass on another target first, so the read resolves in a pass of its own.
-		d->SetRenderTarget( 0, d->m_pDefaultColorSurface );
-		d->Clear( 0, NULL, D3DCLEAR_TARGET, 0xFF000000, 1.0f, 0 );
-		D3DLOCKED_RECT lr;
-		px[0] = px[1] = px[2] = px[3] = 0;
-		if ( rt->LockRect( &lr, NULL, D3DLOCK_READONLY | D3DLOCK_NOSYSLOCK ) == S_OK )
-		{
-			memcpy( px, (uint8 *)lr.pBits + y * lr.Pitch + x * 4, 4 );
-			rt->UnlockRect();
-		}
-	};
-	CMtlDevice *mtl = d->Mtl();
-	d->SetRenderTarget( 0, rt );
-	d->SetRenderState( D3DRS_SRGBWRITEENABLE, FALSE );
-	d->SetRenderState( D3DRS_SCISSORTESTENABLE, FALSE );
-	d->Clear( 0, NULL, D3DCLEAR_TARGET, 0xFF0A141E, 1.0f, 0 );			// whole: BGRA 30 20 10
-	const uint lateBefore = mtl->m_statResolvesLate;
-	uint8 a[4], b[4], c[4];
-	read( 400, 400, a );
-	d->SetRenderTarget( 0, rt );
-	D3DRECT box = { 0, 0, 16, 16 };
-	d->Clear( 1, &box, D3DCLEAR_TARGET, 0xFF285078, 1.0f, 0 );			// corner: BGRA 120 80 40
-	read( 8, 8, b );
-	read( 400, 400, c );
-	MtlLog( "lazy resolve test: whole clear read %u %u %u (want 30 20 10); corner after a partial clear %u %u %u (want 120 80 40), elsewhere %u %u %u (want 30 20 10); %u resolve passes of their own\n",
-		a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], mtl->m_statResolvesLate - lateBefore );
-	d->SetRenderState( D3DRS_SCISSORTESTENABLE, TRUE );
-	d->SetRenderTarget( 0, d->m_pDefaultColorSurface );
-	rt->Release( 0 );
-}
-
-// -mtl_test_rv4_emptypass (test only): a read of a multisampled target whose open pass has no
-// encoded draw. P1 draws B into a corner and ends without a resolve (stale); P2 opens on the same target and draws
-// nothing: (1) opened directly, as DrawIndexedPrimitive opens it before a draw it then skips; (2) through a real draw
-// of a pipeline that is not built yet (skipped). A read then ends P2 through ResolveForRead's hint.
-static void MtlTestRv4EmptyPass( IDirect3DDevice9 *d )
-{
-	const DWORD vsPos[] = { 0xFFFE0200, 0x0200001F, 0x80000000, 0x900F0000, 0x02000001, 0xC00F0000, 0x90E40000,
-		0x02000001, 0xE00F0000, 0x90E40000, 0x0000FFFF };
-	const DWORD psConst[] = { 0xFFFF0200, 0x02000001, 0x800F0800, 0xA0E40000, 0x0000FFFF };	// mov oC0, c0
-	static const D3DVERTEXELEMENT9 elems[] = { { 0, 0, D3DDECLTYPE_FLOAT4, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_POSITION, 0 }, D3DDECL_END() };
-	char label[] = "rv4 empty pass probe";
-	IDirect3DSurface9 *rt[2] = { NULL, NULL };
-	IDirect3DVertexShader9 *vs = NULL;
-	IDirect3DPixelShader9 *ps = NULL;
-	IDirect3DVertexDeclaration9 *decl = NULL;
-	IDirect3DVertexBuffer9 *vb = NULL;
-	IDirect3DIndexBuffer9 *ib = NULL;
-	if ( d->CreateRenderTarget( 64, 64, D3DFMT_A8R8G8B8, (D3DMULTISAMPLE_TYPE)4, 0, FALSE, &rt[0], NULL, (char *)"rv4 probe 1" ) != S_OK ||
-		d->CreateRenderTarget( 64, 64, D3DFMT_A8R8G8B8, (D3DMULTISAMPLE_TYPE)4, 0, FALSE, &rt[1], NULL, (char *)"rv4 probe 2" ) != S_OK ||
-		d->CreateVertexShader( vsPos, &vs, "rv4probe_pos_vs", label ) != S_OK || d->CreatePixelShader( psConst, &ps, "rv4probe_const_ps", label ) != S_OK ||
-		d->CreateVertexDeclaration( elems, &decl ) != S_OK || d->CreateVertexBuffer( 3 * 16, D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &vb, NULL ) != S_OK ||
-		d->CreateIndexBuffer( 6, D3DUSAGE_WRITEONLY, D3DFMT_INDEX16, D3DPOOL_DEFAULT, &ib, NULL ) != S_OK )
-	{
-		MtlLog( "rv4 empty pass probe: setup failed\n" );
-		return;
-	}
-	float *v;
-	vb->Lock( 0, 0, (void **)&v, D3DLOCK_DISCARD );
-	const float tri[12] = { -1, -1, 0.5f, 1, -1, 3, 0.5f, 1, 3, -1, 0.5f, 1 };
-	memcpy( v, tri, sizeof( tri ) );
-	vb->Unlock();
-	uint16 *idx;
-	ib->Lock( 0, 0, (void **)&idx, D3DLOCK_DISCARD );
-	idx[0] = 0; idx[1] = 1; idx[2] = 2;
-	ib->Unlock();
-	CMtlDevice *mtl = d->Mtl();
-	auto read = [&]( IDirect3DSurface9 *s, int x, int y, uint8 *px )
-	{
-		D3DLOCKED_RECT lr;
-		px[0] = px[1] = px[2] = px[3] = 0;
-		if ( s->LockRect( &lr, NULL, D3DLOCK_READONLY | D3DLOCK_NOSYSLOCK ) == S_OK )
-		{
-			memcpy( px, (uint8 *)lr.pBits + y * lr.Pitch + x * 4, 4 );
-			s->UnlockRect();
-		}
-	};
-	d->SetDepthStencilSurface( NULL );
-	d->SetRenderState( D3DRS_SRGBWRITEENABLE, FALSE );
-	d->SetRenderState( D3DRS_SCISSORTESTENABLE, FALSE );
-	d->SetRenderState( D3DRS_ZENABLE, FALSE );
-	d->SetRenderState( D3DRS_CULLMODE, D3DCULL_NONE );
-	const D3DVIEWPORT9 vp = { 0, 0, 64, 64, 0.0f, 1.0f };
-	D3DRECT box = { 0, 0, 32, 32 };
-	uint8 a[2][4], b[2][4], c[2][4];
-	bool staleAfter[2];
-	uint encoded = 0, skipped = 0;
-	for ( int k = 0; k < 2; k++ )
-	{
-		d->SetRenderTarget( 0, rt[k] );
-		d->SetViewport( &vp );
-		d->Clear( 0, NULL, D3DCLEAR_TARGET, 0xFF0A141E, 1.0f, 0 );		// whole: A (BGRA 30 20 10), pass open
-		read( rt[k], 40, 40, a[k] );									// resolved through the hint (open pass)
-		d->SetRenderTarget( 0, rt[k] );
-		d->SetViewport( &vp );
-		d->Clear( 1, &box, D3DCLEAR_TARGET, 0xFF285078, 1.0f, 0 );		// P1: corner B (BGRA 120 80 40), a quad
-		d->SetRenderTarget( 0, d->m_pDefaultColorSurface );				// P1 ends: stored, resolve left stale
-		d->Clear( 0, NULL, D3DCLEAR_TARGET, 0xFF000000, 1.0f, 0 );
-		d->SetRenderTarget( 0, rt[k] );
-		d->SetViewport( &vp );
-		if ( k == 0 )
-			mtl->EnsurePass();		// P2, nothing drawn (what a draw skipped for want of a pipeline leaves)
-		else
-		{
-			// P2 through a real draw whose pipeline is not built yet; it writes B as well if it is encoded.
-			const float bColor[4] = { 40 / 255.0f, 80 / 255.0f, 120 / 255.0f, 1.0f };
-			d->SetVertexDeclaration( decl );
-			d->SetStreamSource( 0, vb, 0, 16 );
-			d->SetIndices( ib );
-			d->SetVertexShader( vs );
-			d->SetPixelShader( ps );
-			d->SetPixelShaderConstantF( 0, bColor, 1 );
-			const uint64 draws = mtl->m_statDraws;
-			const uint noPipe = mtl->m_statNoPipeline;
-			d->DrawIndexedPrimitive( D3DPT_TRIANGLELIST, 0, 0, 3, 0, 1 );
-			encoded = (uint)( mtl->m_statDraws - draws );
-			skipped = mtl->m_statNoPipeline - noPipe;
-		}
-		read( rt[k], 8, 8, b[k] );		// want B
-		staleAfter[k] = rt[k]->m_tex->m_resolveStale;
-		d->SetRenderTarget( 0, d->m_pDefaultColorSurface );
-		d->Clear( 0, NULL, D3DCLEAR_TARGET, 0xFF000000, 1.0f, 0 );
-		read( rt[k], 8, 8, c[k] );		// read again with no pass open on it: through the resolve pass of its own
-	}
-	MtlLog( "rv4 empty pass probe 1 (pass opened, nothing drawn): whole %u %u %u (want 30 20 10); corner read with P2 open %u %u %u (want 120 80 40), resolve still stale after it %d; corner read again with no pass open %u %u %u\n",
-		a[0][0], a[0][1], a[0][2], b[0][0], b[0][1], b[0][2], (int)staleAfter[0], c[0][0], c[0][1], c[0][2] );
-	MtlLog( "rv4 empty pass probe 2 (a real draw: %u encoded, %u skipped for want of a pipeline): whole %u %u %u (want 30 20 10); corner read with P2 open %u %u %u (want 120 80 40), resolve still stale after it %d; corner read again with no pass open %u %u %u\n",
-		encoded, skipped, a[1][0], a[1][1], a[1][2], b[1][0], b[1][1], b[1][2], (int)staleAfter[1], c[1][0], c[1][1], c[1][2] );
-	d->SetVertexShader( NULL );
-	d->SetPixelShader( NULL );
-	d->SetStreamSource( 0, NULL, 0, 0 );
-	d->SetIndices( NULL );
-	d->SetVertexDeclaration( NULL );
-	d->SetRenderState( D3DRS_SCISSORTESTENABLE, TRUE );
-	d->SetRenderTarget( 0, d->m_pDefaultColorSurface );
-	d->SetDepthStencilSurface( d->m_pDefaultDepthStencilSurface );
-	rt[0]->Release( 0 ); rt[1]->Release( 0 );
-	ib->Release( 0 ); vb->Release( 0 ); decl->Release( 0 ); ps->Release( 0 ); vs->Release( 0 );
-}
-
-static void MtlTestMsaaSrgb( IDirect3DDevice9 *d )
-{
-	IDirect3DSurface9 *rt = NULL;
-	if ( d->CreateRenderTarget( 64, 64, D3DFMT_A8R8G8B8, (D3DMULTISAMPLE_TYPE)4, 0, FALSE, &rt, NULL, (char *)"msaa srgb test" ) != S_OK )
-	{
-		Warning( "tometal: MSAA sRGB test: no render target\n" );
-		return;
-	}
-	d->SetRenderTarget( 0, rt );
-	d->SetRenderState( D3DRS_SRGBWRITEENABLE, TRUE );
-	d->Clear( 0, NULL, D3DCLEAR_TARGET, 0xFF333333, 1.0f, 0 );		// 0.2, encoded to sRGB: 124
-	d->Mtl()->Commit( true );
-	D3DLOCKED_RECT lr;
-	uint8 px[4] = { 0, 0, 0, 0 };
-	if ( rt->LockRect( &lr, NULL, D3DLOCK_READONLY | D3DLOCK_NOSYSLOCK ) == S_OK )
-	{
-		memcpy( px, lr.pBits, 4 );
-		rt->UnlockRect();
-	}
-	MtlLog( "MSAA sRGB test: resolved pixel BGRA %u %u %u %u (0.2 written through sRGB: 124)\n", px[0], px[1], px[2], px[3] );
-	d->SetRenderState( D3DRS_SRGBWRITEENABLE, FALSE );
-	d->SetRenderTarget( 0, d->m_pDefaultColorSurface );
-	rt->Release( 0 );
-}
-
-// -mtl_test_vertexinputs (tests only): two draws into a 4x4 target through the real translation and pipeline path.
-//  A: the vertex shader reads COLOR, which the declaration lacks; D3D9 and ToGL (a disabled GL array) give (0,0,0,1).
-//  B: an SM2 vertex shader writes oD0 = (2, 0.5, -1, 1); D3D9 and GL clamp vertex colours to [0,1].
-// The pixel shader halves its colour input, so a clamped 2.0 reads 128 and an unclamped one 255.
-static void MtlTestVertexInputs( IDirect3DDevice9 *d )
-{
-	auto f = []( float v ) { DWORD w; memcpy( &w, &v, 4 ); return w; };
-	const DWORD vsMissing[] = { 0xFFFE0200, 0x0200001F, 0x80000000, 0x900F0000, 0x0200001F, 0x8000000A, 0x900F0001,
-		0x02000001, 0xC00F0000, 0x90E40000, 0x02000001, 0xD00F0000, 0x90E40001, 0x0000FFFF };
-	const DWORD vsBright[] = { 0xFFFE0200, 0x05000051, 0xA00F0000, f( 2.0f ), f( 0.5f ), f( -1.0f ), f( 1.0f ),
-		0x0200001F, 0x80000000, 0x900F0000, 0x02000001, 0xC00F0000, 0x90E40000, 0x02000001, 0xD00F0000, 0xA0E40000, 0x0000FFFF };
-	const DWORD psHalf[] = { 0xFFFF0200, 0x05000051, 0xA00F0000, f( 0.5f ), f( 0.5f ), f( 0.5f ), f( 0.5f ),
-		0x0200001F, 0x80000000, 0x900F0000, 0x03000005, 0x800F0000, 0x90E40000, 0xA0E40000, 0x02000001, 0x800F0800, 0x80E40000, 0x0000FFFF };
-	static const D3DVERTEXELEMENT9 elems[] = { { 0, 0, D3DDECLTYPE_FLOAT4, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_POSITION, 0 }, D3DDECL_END() };
-	char label[] = "vertex input test";
-	IDirect3DVertexShader9 *vs[2] = { NULL, NULL };
-	IDirect3DPixelShader9 *ps = NULL;
-	IDirect3DVertexDeclaration9 *decl = NULL;
-	IDirect3DVertexBuffer9 *vb = NULL;
-	IDirect3DIndexBuffer9 *ib = NULL;
-	IDirect3DSurface9 *rt = NULL;
-	if ( d->CreateVertexShader( vsMissing, &vs[0], "mtltest_missing_vs", label ) != S_OK || d->CreateVertexShader( vsBright, &vs[1], "mtltest_bright_vs", label ) != S_OK ||
-		d->CreatePixelShader( psHalf, &ps, "mtltest_half_ps", label ) != S_OK || d->CreateVertexDeclaration( elems, &decl ) != S_OK ||
-		d->CreateVertexBuffer( 3 * 16, D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &vb, NULL ) != S_OK ||
-		d->CreateIndexBuffer( 6, D3DUSAGE_WRITEONLY, D3DFMT_INDEX16, D3DPOOL_DEFAULT, &ib, NULL ) != S_OK ||
-		d->CreateRenderTarget( 4, 4, D3DFMT_A8R8G8B8, D3DMULTISAMPLE_NONE, 0, FALSE, &rt, NULL, label ) != S_OK )
-	{
-		Warning( "tometal: vertex input test: setup failed\n" );
-		return;
-	}
-	float *v;
-	vb->Lock( 0, 0, (void **)&v, D3DLOCK_DISCARD );
-	const float tri[12] = { -1, -1, 0.5f, 1, -1, 3, 0.5f, 1, 3, -1, 0.5f, 1 };
-	memcpy( v, tri, sizeof( tri ) );
-	vb->Unlock();
-	uint16 *idx;
-	ib->Lock( 0, 0, (void **)&idx, D3DLOCK_DISCARD );
-	idx[0] = 0; idx[1] = 1; idx[2] = 2;
-	ib->Unlock();
-	d->SetRenderTarget( 0, rt );
-	d->SetDepthStencilSurface( NULL );
-	d->SetRenderState( D3DRS_ZENABLE, FALSE );
-	d->SetRenderState( D3DRS_CULLMODE, D3DCULL_NONE );
-	d->SetRenderState( D3DRS_SCISSORTESTENABLE, FALSE );
-	const D3DVIEWPORT9 vp = { 0, 0, 4, 4, 0.0f, 1.0f };
-	d->SetViewport( &vp );
-	d->SetVertexDeclaration( decl );
-	d->SetStreamSource( 0, vb, 0, 16 );
-	d->SetIndices( ib );
-	d->SetPixelShader( ps );
-	const char *what[2] = { "missing COLOR attribute", "SM2 colour (2, 0.5, -1, 1)" };
-	const char *want[2] = { "BGRA 0 0 0 128 (reads 0,0,0,1)", "BGRA 0 64 128 128 (clamped to 1, 0.5, 0, 1)" };
-	for ( int i = 0; i < 2; i++ )
-	{
-		d->Clear( 0, NULL, D3DCLEAR_TARGET, 0x00FFFFFF, 1.0f, 0 );
-		d->SetVertexShader( vs[i] );
-		d->DrawIndexedPrimitive( D3DPT_TRIANGLELIST, 0, 0, 3, 0, 1 );
-		d->Mtl()->Commit( true );
-		D3DLOCKED_RECT lr;
-		uint8 px[4] = { 0, 0, 0, 0 };
-		if ( rt->LockRect( &lr, NULL, D3DLOCK_READONLY | D3DLOCK_NOSYSLOCK ) == S_OK )
-		{
-			memcpy( px, lr.pBits, 4 );
-			rt->UnlockRect();
-		}
-		MtlLog( "vertex input test, %s: pixel BGRA %u %u %u %u; D3D9/ToGL: %s\n", what[i], px[0], px[1], px[2], px[3], want[i] );
-	}
-	d->SetVertexShader( NULL );
-	d->SetPixelShader( NULL );
-	d->SetStreamSource( 0, NULL, 0, 0 );
-	d->SetIndices( NULL );
-	d->SetVertexDeclaration( NULL );
-	d->SetRenderState( D3DRS_ZENABLE, FALSE );
-	d->SetRenderState( D3DRS_SCISSORTESTENABLE, TRUE );
-	d->SetRenderTarget( 0, d->m_pDefaultColorSurface );
-	d->SetDepthStencilSurface( d->m_pDefaultDepthStencilSurface );
-	rt->Release( 0 ); ib->Release( 0 ); vb->Release( 0 ); decl->Release( 0 ); ps->Release( 0 ); vs[1]->Release( 0 ); vs[0]->Release( 0 );
-}
-
-// -mtl_test_prewait (tests only): learned start-of-pass waits (CMtlDevice::m_passPreWaits). Twice, in one command
-// buffer: a pass writes B; a pass on A draws without textures, then draws sampling B. The first time the pass on A is
-// restarted at that draw (B's writer was not waited for at its start) and learns B; the second time it waits for B's
-// writer at its start and is not restarted. Releasing B drops what was learned about it.
-static void MtlTestPreWait( IDirect3DDevice9 *d )
-{
-	const DWORD vsPos[] = { 0xFFFE0200, 0x0200001F, 0x80000000, 0x900F0000, 0x02000001, 0xC00F0000, 0x90E40000,
-		0x02000001, 0xE00F0000, 0x90E40000, 0x0000FFFF };
-	const DWORD psTwo[] = { 0xFFFF0200, 0x0200001F, 0x80000000, 0xB00F0000, 0x0200001F, 0x90000000, 0xA00F0800,
-		0x0200001F, 0x90000000, 0xA00F0801, 0x03000042, 0x800F0000, 0xB0E40000, 0xA0E40800, 0x03000042, 0x800F0001,
-		0xB0E40000, 0xA0E40801, 0x03000002, 0x800F0000, 0x80E40000, 0x80E40001, 0x02000001, 0x800F0800, 0x80E40000, 0x0000FFFF };
-	static const D3DVERTEXELEMENT9 elems[] = { { 0, 0, D3DDECLTYPE_FLOAT4, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_POSITION, 0 }, D3DDECL_END() };
-	char label[] = "prewait test";
-	IDirect3DVertexShader9 *vs = NULL;
-	IDirect3DPixelShader9 *ps = NULL;
-	IDirect3DVertexDeclaration9 *decl = NULL;
-	IDirect3DVertexBuffer9 *vb = NULL;
-	IDirect3DIndexBuffer9 *ib = NULL;
-	IDirect3DTexture9 *tex[2] = { NULL, NULL };
-	IDirect3DSurface9 *surf[2] = { NULL, NULL };
-	if ( d->CreateVertexShader( vsPos, &vs, "mtltest_pos_vs", label ) != S_OK || d->CreatePixelShader( psTwo, &ps, "mtltest_two_ps", label ) != S_OK ||
-		d->CreateVertexDeclaration( elems, &decl ) != S_OK || d->CreateVertexBuffer( 3 * 16, D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &vb, NULL ) != S_OK ||
-		d->CreateIndexBuffer( 6, D3DUSAGE_WRITEONLY, D3DFMT_INDEX16, D3DPOOL_DEFAULT, &ib, NULL ) != S_OK ||
-		d->CreateTexture( 16, 16, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &tex[0], NULL, label ) != S_OK ||
-		d->CreateTexture( 16, 16, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &tex[1], NULL, label ) != S_OK ||
-		tex[0]->GetSurfaceLevel( 0, &surf[0] ) != S_OK || tex[1]->GetSurfaceLevel( 0, &surf[1] ) != S_OK )
-	{
-		Warning( "tometal: prewait test: setup failed\n" );
-		return;
-	}
-	float *v;
-	vb->Lock( 0, 0, (void **)&v, D3DLOCK_DISCARD );
-	const float tri[12] = { -1, -1, 0.5f, 1, -1, 3, 0.5f, 1, 3, -1, 0.5f, 1 };
-	memcpy( v, tri, sizeof( tri ) );
-	vb->Unlock();
-	uint16 *idx;
-	ib->Lock( 0, 0, (void **)&idx, D3DLOCK_DISCARD );
-	idx[0] = 0; idx[1] = 1; idx[2] = 2;
-	ib->Unlock();
-	CMtlDevice *mtl = d->Mtl();
-	d->SetDepthStencilSurface( NULL );
-	d->SetRenderState( D3DRS_ZENABLE, FALSE );
-	d->SetRenderState( D3DRS_CULLMODE, D3DCULL_NONE );
-	d->SetRenderState( D3DRS_SCISSORTESTENABLE, FALSE );
-	const D3DVIEWPORT9 vp = { 0, 0, 16, 16, 0.0f, 1.0f };
-	d->SetVertexDeclaration( decl );
-	d->SetStreamSource( 0, vb, 0, 16 );
-	d->SetIndices( ib );
-	d->SetVertexShader( vs );
-	d->SetPixelShader( ps );
-	// Pipelines are built in the background: draw until the draw is encoded (a skipped draw does nothing).
-	auto draw = [&]()
-	{
-		for ( int i = 0; i < 4000; i++ )
-		{
-			const uint64 n = mtl->m_statDraws;
-			d->DrawIndexedPrimitive( D3DPT_TRIANGLELIST, 0, 0, 3, 0, 1 );
-			if ( mtl->m_statDraws != n )
-				return;
-			ThreadSleep( 1 );
-		}
-		Warning( "tometal: prewait test: a draw was never encoded\n" );
-	};
-	uint restarts[2], prewaits[2];
-	for ( int round = 0; round < 2; round++ )
-	{
-		const uint depBefore = mtl->m_statDepBreaks, preBefore = mtl->m_statPreWaits;
-		d->SetTexture( 0, NULL );
-		d->SetTexture( 1, NULL );
-		d->SetRenderTarget( 0, surf[1] );		// a pass that writes B
-		d->SetViewport( &vp );
-		d->Clear( 0, NULL, D3DCLEAR_TARGET, 0xFF0000FF, 1.0f, 0 );
-		draw();
-		d->SetRenderTarget( 0, surf[0] );		// the pass on A
-		d->SetViewport( &vp );
-		d->Clear( 0, NULL, D3DCLEAR_TARGET, 0xFF00FF00, 1.0f, 0 );
-		draw();		// samples nothing
-		d->SetTexture( 1, tex[1] );
-		draw();		// samples B
-		restarts[round] = mtl->m_statDepBreaks - depBefore;
-		prewaits[round] = mtl->m_statPreWaits - preBefore;
-	}
-	mtl->Commit( true );
-	d->SetTexture( 0, NULL );
-	d->SetTexture( 1, NULL );
-	auto learned = [&]() { uint n = 0; for ( const CMtlDevice::PassPreWait &p : mtl->m_passPreWaits ) n += ( p.target == tex[0]->m_tex ); return n; };
-	const uint learnedBefore = learned();
-	CMtlTex *b = tex[1]->m_tex;
-	surf[1]->Release( 0 ); tex[1]->Release( 0 );
-	uint stale = 0;
-	for ( const CMtlDevice::PassPreWait &p : mtl->m_passPreWaits )
-		stale += ( p.tex == b );
-	MtlLog( "prewait test: dependency restarts %u then %u (want 1, 0), learned waits %u then %u (want any, at least 1: the restarted pass and the next start waits are counted); entries for A %u (want 1), %u after B was released, %u left for B (want 0)\n",
-		restarts[0], restarts[1], prewaits[0], prewaits[1], learnedBefore, learned(), stale );
-	d->SetVertexShader( NULL );
-	d->SetPixelShader( NULL );
-	d->SetStreamSource( 0, NULL, 0, 0 );
-	d->SetIndices( NULL );
-	d->SetVertexDeclaration( NULL );
-	d->SetRenderState( D3DRS_SCISSORTESTENABLE, TRUE );
-	d->SetRenderTarget( 0, d->m_pDefaultColorSurface );
-	d->SetDepthStencilSurface( d->m_pDefaultDepthStencilSurface );
-	surf[0]->Release( 0 ); tex[0]->Release( 0 );
-	ib->Release( 0 ); vb->Release( 0 ); decl->Release( 0 ); ps->Release( 0 ); vs->Release( 0 );
-}
-
-// -mtl_test_feedback (tests only). In one pass on target A:
-//  draw 1 samples A: the pass restarts and samples a copy of A (RestartPassForFeedback);
-//  draw 2 samples A and B, whose writer (an earlier pass on B) the restarted pass did not wait for: the pass
-//  restarts again for that dependency. The new pass must sample a copy of A too, never A itself.
-// Counts the draws that sampled their own pass's target without the copy (CountFeedbackBypass); want 0.
-static void MtlTestFeedback( IDirect3DDevice9 *d )
-{
-	const DWORD vsPos[] = { 0xFFFE0200, 0x0200001F, 0x80000000, 0x900F0000, 0x02000001, 0xC00F0000, 0x90E40000,
-		0x02000001, 0xE00F0000, 0x90E40000, 0x0000FFFF };
-	const DWORD psTwo[] = { 0xFFFF0200, 0x0200001F, 0x80000000, 0xB00F0000, 0x0200001F, 0x90000000, 0xA00F0800,
-		0x0200001F, 0x90000000, 0xA00F0801, 0x03000042, 0x800F0000, 0xB0E40000, 0xA0E40800, 0x03000042, 0x800F0001,
-		0xB0E40000, 0xA0E40801, 0x03000002, 0x800F0000, 0x80E40000, 0x80E40001, 0x02000001, 0x800F0800, 0x80E40000, 0x0000FFFF };
-	static const D3DVERTEXELEMENT9 elems[] = { { 0, 0, D3DDECLTYPE_FLOAT4, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_POSITION, 0 }, D3DDECL_END() };
-	char label[] = "feedback test";
-	IDirect3DVertexShader9 *vs = NULL;
-	IDirect3DPixelShader9 *ps = NULL;
-	IDirect3DVertexDeclaration9 *decl = NULL;
-	IDirect3DVertexBuffer9 *vb = NULL;
-	IDirect3DIndexBuffer9 *ib = NULL;
-	IDirect3DTexture9 *tex[2] = { NULL, NULL };
-	IDirect3DSurface9 *surf[2] = { NULL, NULL };
-	if ( d->CreateVertexShader( vsPos, &vs, "mtltest_pos_vs", label ) != S_OK || d->CreatePixelShader( psTwo, &ps, "mtltest_two_ps", label ) != S_OK ||
-		d->CreateVertexDeclaration( elems, &decl ) != S_OK || d->CreateVertexBuffer( 3 * 16, D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &vb, NULL ) != S_OK ||
-		d->CreateIndexBuffer( 6, D3DUSAGE_WRITEONLY, D3DFMT_INDEX16, D3DPOOL_DEFAULT, &ib, NULL ) != S_OK ||
-		d->CreateTexture( 16, 16, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &tex[0], NULL, label ) != S_OK ||
-		d->CreateTexture( 16, 16, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &tex[1], NULL, label ) != S_OK ||
-		tex[0]->GetSurfaceLevel( 0, &surf[0] ) != S_OK || tex[1]->GetSurfaceLevel( 0, &surf[1] ) != S_OK )
-	{
-		Warning( "tometal: feedback test: setup failed\n" );
-		return;
-	}
-	float *v;
-	vb->Lock( 0, 0, (void **)&v, D3DLOCK_DISCARD );
-	const float tri[12] = { -1, -1, 0.5f, 1, -1, 3, 0.5f, 1, 3, -1, 0.5f, 1 };
-	memcpy( v, tri, sizeof( tri ) );
-	vb->Unlock();
-	uint16 *idx;
-	ib->Lock( 0, 0, (void **)&idx, D3DLOCK_DISCARD );
-	idx[0] = 0; idx[1] = 1; idx[2] = 2;
-	ib->Unlock();
-	CMtlDevice *mtl = d->Mtl();
-	const uint64 before = mtl->m_statFeedbackBypassTotal;
-	const uint restartsBefore = mtl->m_statFeedback, depBefore = mtl->m_statDepBreaks;
-	d->SetDepthStencilSurface( NULL );
-	d->SetRenderState( D3DRS_ZENABLE, FALSE );
-	d->SetRenderState( D3DRS_CULLMODE, D3DCULL_NONE );
-	d->SetRenderState( D3DRS_SCISSORTESTENABLE, FALSE );
-	const D3DVIEWPORT9 vp = { 0, 0, 16, 16, 0.0f, 1.0f };
-	d->SetVertexDeclaration( decl );
-	d->SetStreamSource( 0, vb, 0, 16 );
-	d->SetIndices( ib );
-	d->SetVertexShader( vs );
-	d->SetPixelShader( ps );
-	d->SetTexture( 0, NULL );
-	d->SetTexture( 1, NULL );
-	// A pass that writes B.
-	d->SetRenderTarget( 0, surf[1] );
-	d->SetViewport( &vp );
-	d->Clear( 0, NULL, D3DCLEAR_TARGET, 0xFF0000FF, 1.0f, 0 );
-	d->DrawIndexedPrimitive( D3DPT_TRIANGLELIST, 0, 0, 3, 0, 1 );
-	// The pass on A.
-	d->SetRenderTarget( 0, surf[0] );
-	d->SetViewport( &vp );
-	d->Clear( 0, NULL, D3DCLEAR_TARGET, 0xFF00FF00, 1.0f, 0 );
-	d->SetTexture( 0, tex[0] );
-	d->DrawIndexedPrimitive( D3DPT_TRIANGLELIST, 0, 0, 3, 0, 1 );		// samples A
-	d->SetTexture( 1, tex[1] );
-	d->DrawIndexedPrimitive( D3DPT_TRIANGLELIST, 0, 0, 3, 0, 1 );		// samples A and B
-	mtl->Commit( true );
-	MtlLog( "feedback test: %llu draws sampled their own pass's target without its copy (want 0); %u feedback restarts, %u dependency restarts\n",
-		(unsigned long long)( mtl->m_statFeedbackBypassTotal - before ), mtl->m_statFeedback - restartsBefore, mtl->m_statDepBreaks - depBefore );
-	d->SetTexture( 0, NULL );
-	d->SetTexture( 1, NULL );
-	d->SetVertexShader( NULL );
-	d->SetPixelShader( NULL );
-	d->SetStreamSource( 0, NULL, 0, 0 );
-	d->SetIndices( NULL );
-	d->SetVertexDeclaration( NULL );
-	d->SetRenderState( D3DRS_SCISSORTESTENABLE, TRUE );
-	d->SetRenderTarget( 0, d->m_pDefaultColorSurface );
-	d->SetDepthStencilSurface( d->m_pDefaultDepthStencilSurface );
-	surf[1]->Release( 0 ); surf[0]->Release( 0 ); tex[1]->Release( 0 ); tex[0]->Release( 0 );
-	ib->Release( 0 ); vb->Release( 0 ); decl->Release( 0 ); ps->Release( 0 ); vs->Release( 0 );
 }
 
 HRESULT IDirect3DDevice9::Create( IDirect3DDevice9Params *params )
@@ -3814,37 +3377,10 @@ HRESULT IDirect3DDevice9::Create( IDirect3DDevice9Params *params )
 	m_mtl->m_backbufferWidth = pp.BackBufferWidth;
 	m_mtl->m_backbufferHeight = pp.BackBufferHeight;
 	m_mtl->SetBackbufferSamples( pp.MultiSampleType );
-	if ( CommandLine()->FindParm( "-mtl_test_msaasrgb" ) )
-		MtlTestMsaaSrgb( this );
-	if ( CommandLine()->FindParm( "-mtl_test_vertexinputs" ) )
-	{
-		MtlTestVertexInputs( this );
-		ResetViewportAndScissor( this, pp.BackBufferWidth, pp.BackBufferHeight );
-	}
-	if ( CommandLine()->FindParm( "-mtl_test_feedback" ) )
-	{
-		MtlTestFeedback( this );
-		ResetViewportAndScissor( this, pp.BackBufferWidth, pp.BackBufferHeight );
-	}
-	if ( CommandLine()->FindParm( "-mtl_test_rv4_emptypass" ) )
-	{
-		MtlTestRv4EmptyPass( this );
-		ResetViewportAndScissor( this, pp.BackBufferWidth, pp.BackBufferHeight );
-	}
-	if ( CommandLine()->FindParm( "-mtl_test_lazyresolve" ) )
-	{
-		MtlTestLazyResolve( this );
-		ResetViewportAndScissor( this, pp.BackBufferWidth, pp.BackBufferHeight );
-	}
-	if ( CommandLine()->FindParm( "-mtl_test_prewait" ) )
-	{
-		MtlTestPreWait( this );
-		ResetViewportAndScissor( this, pp.BackBufferWidth, pp.BackBufferHeight );
-	}
-
 	// so GetClientRect can return sane answers
 	uint w = m_params.m_presentationParameters.BackBufferWidth, h = m_params.m_presentationParameters.BackBufferHeight;
-	g_pLauncherMgr->RenderedSize( w, h, true );
+	if ( g_pLauncherMgr )
+		g_pLauncherMgr->RenderedSize( w, h, true );
 	return S_OK;
 }
 
@@ -3889,12 +3425,19 @@ HRESULT IDirect3DDevice9::Reset( D3DPRESENT_PARAMETERS* pPresentationParameters 
 	m_mtl->m_backbufferHeight = pp.BackBufferHeight;
 	m_mtl->SetBackbufferSamples( pp.MultiSampleType );
 	uint w = pp.BackBufferWidth, h = pp.BackBufferHeight;
-	g_pLauncherMgr->RenderedSize( w, h, true );
+	if ( g_pLauncherMgr )
+		g_pLauncherMgr->RenderedSize( w, h, true );
 	return S_OK;
 }
 
 HRESULT IDirect3DDevice9::SetViewport( CONST D3DVIEWPORT9* pViewport )
 {
+	if ( !pViewport || !pViewport->Width || !pViewport->Height || !m_pRenderTargets[0] )
+		return D3DERR_INVALIDCALL;
+	const D3DSURFACE_DESC &rt = m_pRenderTargets[0]->m_desc;
+	if ( pViewport->X >= rt.Width || pViewport->Y >= rt.Height ||
+		pViewport->Width > rt.Width - pViewport->X || pViewport->Height > rt.Height - pViewport->Y )
+		return D3DERR_INVALIDCALL;
 	m_viewport = *pViewport;
 	m_nDirty |= kMtlDirtyViewport;
 	return S_OK;
@@ -3917,8 +3460,32 @@ HRESULT IDirect3DDevice9::EndScene()
 	return S_OK;
 }
 
+// Validate the final set, allowing the intermediate bindings during a target change.
+static bool ValidAttachments( IDirect3DDevice9 *d )
+{
+	if ( !d->m_pRenderTargets[0] )
+		return false;
+	const D3DSURFACE_DESC &rt = d->m_pRenderTargets[0]->m_desc;
+	for ( int i = 1; i <= 4; i++ )
+	{
+		IDirect3DSurface9 *surface = i == 4 ? d->m_pDepthStencil : d->m_pRenderTargets[i];
+		if ( !surface )
+			continue;
+		const D3DSURFACE_DESC &s = surface->m_desc;
+		if ( s.MultiSampleType != rt.MultiSampleType || s.MultiSampleQuality != rt.MultiSampleQuality ||
+			s.Width < rt.Width || s.Height < rt.Height ||
+			( i < 4 && ( s.Width != rt.Width || s.Height != rt.Height ) ) )
+			return false;
+	}
+	return true;
+}
+
 HRESULT IDirect3DDevice9::Clear( DWORD Count, CONST D3DRECT* pRects, DWORD Flags, D3DCOLOR Color, float Z, DWORD Stencil )
 {
+	if ( !ValidAttachments( this ) || ( Count != 0 ) != ( pRects != nullptr ) ||
+		( ( Flags & ( D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL ) ) && !m_pDepthStencil ) ||
+		( ( Flags & D3DCLEAR_STENCIL ) && !m_pDepthStencil->m_tex->m_fmt->hasStencil ) )
+		return D3DERR_INVALIDCALL;
 	m_mtl->m_drawsOrClears++;
 	m_mtl->Clear( Count, pRects, Flags, Color, Z, Stencil );
 	return S_OK;
@@ -3942,7 +3509,11 @@ HRESULT IDirect3DDevice9::Present( CONST RECT* pSourceRect, CONST RECT* pDestRec
 
 HRESULT IDirect3DDevice9::SetRenderTarget( DWORD RenderTargetIndex, IDirect3DSurface9* pRenderTarget )
 {
-	Assert( RenderTargetIndex < 4 );
+	if ( RenderTargetIndex >= 4 || ( !RenderTargetIndex && !pRenderTarget ) ||
+		( pRenderTarget && ( !pRenderTarget->m_tex || !pRenderTarget->m_tex->m_bRenderTarget || pRenderTarget->m_tex->m_bDepth ) ) )
+		return D3DERR_INVALIDCALL;
+	if ( RenderTargetIndex == 0 )
+		ResetViewportAndScissor( this, pRenderTarget->m_desc.Width, pRenderTarget->m_desc.Height );
 	if ( m_pRenderTargets[RenderTargetIndex] == pRenderTarget )
 		return S_OK;
 	if ( pRenderTarget )
@@ -3957,6 +3528,8 @@ HRESULT IDirect3DDevice9::SetRenderTarget( DWORD RenderTargetIndex, IDirect3DSur
 
 HRESULT IDirect3DDevice9::GetRenderTarget( DWORD RenderTargetIndex, IDirect3DSurface9** ppRenderTarget )
 {
+	if ( RenderTargetIndex >= 4 || !ppRenderTarget )
+		return D3DERR_INVALIDCALL;
 	*ppRenderTarget = m_pRenderTargets[RenderTargetIndex];
 	if ( *ppRenderTarget )
 		( *ppRenderTarget )->AddRef();
@@ -3965,6 +3538,8 @@ HRESULT IDirect3DDevice9::GetRenderTarget( DWORD RenderTargetIndex, IDirect3DSur
 
 HRESULT IDirect3DDevice9::SetDepthStencilSurface( IDirect3DSurface9* pNewZStencil )
 {
+	if ( pNewZStencil && ( !pNewZStencil->m_tex || !pNewZStencil->m_tex->m_bDepth ) )
+		return D3DERR_INVALIDCALL;
 	if ( m_pDepthStencil == pNewZStencil )
 		return S_OK;
 	if ( pNewZStencil )
@@ -4001,8 +3576,6 @@ HRESULT IDirect3DDevice9::SetRenderState( D3DRENDERSTATETYPE State, DWORD Value 
 
 HRESULT IDirect3DDevice9::SetSamplerStateNonInline( DWORD Sampler, D3DSAMPLERSTATETYPE Type, DWORD Value )
 {
-	if ( Sampler >= GLM_SAMPLER_COUNT || (uint)Type > D3DSAMP_SHADOWFILTER )
-		return S_OK;
 	return SetSamplerState( Sampler, Type, Value );
 }
 
@@ -4018,7 +3591,12 @@ HRESULT IDirect3DDevice9::SetTextureNonInline( DWORD Stage, IDirect3DBaseTexture
 
 HRESULT IDirect3DDevice9::GetTexture( DWORD Stage, IDirect3DBaseTexture9** ppTexture )
 {
+	Stage = MtlSamplerIndex( Stage );
+	if ( Stage >= kMtlSamplerCount || !ppTexture )
+		return D3DERR_INVALIDCALL;
 	*ppTexture = m_textures[Stage];
+	if ( *ppTexture )
+		( *ppTexture )->AddRef();
 	return S_OK;
 }
 
@@ -4057,6 +3635,8 @@ static bool PrimToMtl( D3DPRIMITIVETYPE type, UINT primCount, MTLPrimitiveType *
 	switch ( type )
 	{
 		case D3DPT_POINTLIST:		*prim = MTLPrimitiveTypePoint;			*count = primCount; return true;
+		case D3DPT_LINESTRIP:	    *prim = MTLPrimitiveTypeLineStrip;	    *count = primCount + 1; return true;
+		case D3DPT_TRIANGLEFAN:		*prim = MTLPrimitiveTypeTriangle;		*count = primCount + 2; return true;
 		case D3DPT_LINELIST:		*prim = MTLPrimitiveTypeLine;			*count = primCount * 2; return true;
 		case D3DPT_TRIANGLELIST:	*prim = MTLPrimitiveTypeTriangle;		*count = primCount * 3; return true;
 		case D3DPT_TRIANGLESTRIP:	*prim = MTLPrimitiveTypeTriangleStrip;	*count = primCount + 2; return true;
@@ -4066,37 +3646,63 @@ static bool PrimToMtl( D3DPRIMITIVETYPE type, UINT primCount, MTLPrimitiveType *
 
 HRESULT IDirect3DDevice9::DrawPrimitive( D3DPRIMITIVETYPE PrimitiveType, UINT StartVertex, UINT PrimitiveCount )
 {
-	// As in ToGL, the engine never draws non-indexed on this path.
-	DXABSTRACT_BREAK_ON_ERROR();
-	return S_OK;
+	return Draw( PrimitiveType, StartVertex, PrimitiveCount, false, 0 );
 }
 
-HRESULT IDirect3DDevice9::DrawPrimitiveUP( D3DPRIMITIVETYPE PrimitiveType, UINT PrimitiveCount, CONST void *pVertexStreamZeroData, UINT VertexStreamZeroStride )
+HRESULT IDirect3DDevice9::DrawIndexedPrimitive( D3DPRIMITIVETYPE type, INT base, UINT minVertex, UINT numVertices, UINT first, UINT count )
 {
-	DXABSTRACT_BREAK_ON_ERROR();
-	return S_OK;
+	if ( !numVertices || (int64)base + minVertex < 0 )
+		return D3DERR_INVALIDCALL;
+	return Draw( type, first, count, true, base );
 }
 
-HRESULT IDirect3DDevice9::DrawIndexedPrimitive( D3DPRIMITIVETYPE Type, INT BaseVertexIndex, UINT MinVertexIndex, UINT NumVertices, UINT startIndex, UINT primCount )
+HRESULT IDirect3DDevice9::Draw( D3DPRIMITIVETYPE type, UINT first, UINT primCount, bool indexed, INT base )
 {
 	Assert( m_nCurOwnerThreadId == ThreadGetCurrentId() );
-	m_mtl->m_drawsOrClears++;
-	if ( !m_indices.m_idxBuffer || !m_vertexShader || !m_pixelShader )
-		return S_OK;
-	// Shaders are translated on tometal's workers: one no worker has finished is translated (or waited for) here.
-	MtlShaderReady( m_vertexShader->m_shader );
-	MtlShaderReady( m_pixelShader->m_shader );
 	MTLPrimitiveType prim;
 	uint count;
-	// ToGL draws D3DPT_LINELIST, TRIANGLELIST and TRIANGLESTRIP, always with 16-bit indices.
-	if ( Type != D3DPT_LINELIST && Type != D3DPT_TRIANGLELIST && Type != D3DPT_TRIANGLESTRIP )
-		return S_OK;
-	if ( !PrimToMtl( Type, primCount, &prim, &count ) )
-		return S_OK;
+	if ( !m_vertexShader || ( indexed && !m_indices.m_idxBuffer ) || !ValidAttachments( this ) ||
+		!primCount || primCount > UINT_MAX / 3 || !PrimToMtl( type, primCount, &prim, &count ) )
+		return D3DERR_INVALIDCALL;
+
+	CMtlBuffer *ib = indexed ? m_indices.m_idxBuffer->m_idxBuffer : nullptr;
+	MTLIndexType indexType = ib ? ib->m_indexType : MTLIndexTypeUInt32;
+	const uint bytes = indexType == MTLIndexTypeUInt16 ? 2 : 4;
+	if ( ib && ( (uint64)first + count ) * bytes > ib->m_size )
+		return D3DERR_INVALIDCALL;
+	id<MTLBuffer> indices = ib ? ib->m_buf : nil;
+	uint offset = first * bytes;
+	if ( m_renderStates[D3DRS_FILLMODE] == D3DFILL_POINT && ( prim == MTLPrimitiveTypeTriangle || prim == MTLPrimitiveTypeTriangleStrip ) )
+		prim = MTLPrimitiveTypePoint;
+	else if ( type == D3DPT_TRIANGLEFAN )
+	{
+		indices = [m_mtl->m_device newBufferWithLength:(NSUInteger)primCount * 12 options:MTLResourceStorageModeShared];
+		if ( !indices )
+			return E_OUTOFMEMORY;
+		uint32 *out = (uint32 *)indices.contents;
+		auto vertex = [&]( uint i ) -> uint32 {
+			if ( !ib )
+				return first + i;
+			return bytes == 2 ? ( (uint16 *)ib->Contents() )[first + i] : ( (uint32 *)ib->Contents() )[first + i];
+		};
+		for ( uint i = 0; i < primCount; i++ )
+		{
+			out[3*i] = vertex( 0 );
+			out[3*i+1] = vertex( i + 1 );
+			out[3*i+2] = vertex( i + 2 );
+		}
+		indexType = MTLIndexTypeUInt32;
+		count = primCount * 3;
+		offset = 0;
+	}
+	m_mtl->m_drawsOrClears++;
+	MtlShaderReady( m_vertexShader->m_shader );
+	if ( m_pixelShader )
+		MtlShaderReady( m_pixelShader->m_shader );
 
 	// A multisampled texture sampled (through its resolve) whose resolve is stale (mtl_msaa_lazy_resolve): resolve it
 	// first. D3D9 cannot sample a multisampled surface, so this is not expected to happen.
-	for ( uint mask = MtlDrawSamplerMask( m_pixelShader ); mask; mask &= mask - 1 )
+	for ( uint mask = MtlDrawSamplerMask( this ); mask; mask &= mask - 1 )
 	{
 		IDirect3DBaseTexture9 *bt = m_textures[__builtin_ctz( mask )];
 		if ( bt && bt->m_tex && bt->m_tex->m_resolve && bt->m_tex->m_resolveStale )
@@ -4132,23 +3738,61 @@ HRESULT IDirect3DDevice9::DrawIndexedPrimitive( D3DPRIMITIVETYPE Type, INT BaseV
 	m_mtl->PreWaitForPass( m_pixelShader );
 	m_mtl->FlushDrawState();
 
-	CMtlBuffer *ib = m_indices.m_idxBuffer->m_idxBuffer;
-	ib->m_lastUseSerial.store( m_mtl->m_frameSerial, std::memory_order_relaxed );
+	if ( ib )
+		ib->m_lastUseSerial.store( m_mtl->m_frameSerial, std::memory_order_relaxed );
 	if ( s_logFrame )
 		MtlLogDraw( this, count );
-	m_mtl->EncodeDraw( prim, 0, 0, ib->m_buf, startIndex * sizeof( uint16 ), MTLIndexTypeUInt16, count, BaseVertexIndex );
-	if ( m_mtl->m_activeOcclusion && m_mtl->m_activeOcclusion->m_logId )
-	{
-		MtlLogQueryDraw( this, m_mtl, count );
-		MtlTestQueryVariants( m_mtl, prim, ib->m_buf, startIndex * sizeof( uint16 ), count, BaseVertexIndex );
-	}
-	return S_OK;
+	return m_mtl->EncodeDraw( prim, first, count, indices, offset, indexType, count, base ) ? S_OK : D3DERR_INVALIDCALL;
 }
 
-HRESULT IDirect3DDevice9::DrawIndexedPrimitiveUP( D3DPRIMITIVETYPE PrimitiveType, UINT MinVertexIndex, UINT NumVertices, UINT PrimitiveCount, CONST void* pIndexData, D3DFORMAT IndexDataFormat, CONST void* pVertexStreamZeroData, UINT VertexStreamZeroStride )
+static HRESULT DrawUP( IDirect3DDevice9 *d, D3DPRIMITIVETYPE type, uint primitives, const void *vertices, uint stride,
+	const void *indices, D3DFORMAT format, uint first, uint n )
 {
-	DXABSTRACT_BREAK_ON_ERROR();
-	return S_OK;
+	MTLPrimitiveType prim;
+	uint count;
+	if ( !vertices || !stride || !primitives || primitives > UINT_MAX / 3 || !PrimToMtl( type, primitives, &prim, &count ) ||
+		( indices && ( !n || ( format != D3DFMT_INDEX16 && format != D3DFMT_INDEX32 ) ) ) )
+		return D3DERR_INVALIDCALL;
+	const uint64 size = ( indices ? (uint64)first + n : count ) * stride;
+	if ( size > UINT_MAX || count > UINT_MAX / 4 )
+		return D3DERR_INVALIDCALL;
+	IDirect3DVertexBuffer9 *vb = nullptr;
+	IDirect3DIndexBuffer9 *ib = nullptr;
+	HRESULT hr = d->CreateVertexBuffer( size, D3DUSAGE_DYNAMIC, 0, D3DPOOL_DEFAULT, &vb, nullptr );
+	if ( hr != S_OK )
+		return hr;
+	memcpy( vb->m_vtxBuffer->Contents(), vertices, size );
+	d->SetStreamSource( 0, vb, 0, stride );
+	if ( indices )
+	{
+		const uint indexBytes = count * ( format == D3DFMT_INDEX16 ? 2 : 4 );
+		hr = d->CreateIndexBuffer( indexBytes, D3DUSAGE_DYNAMIC, format, D3DPOOL_DEFAULT, &ib, nullptr );
+		if ( hr == S_OK )
+		{
+			memcpy( ib->m_idxBuffer->Contents(), indices, indexBytes );
+			d->SetIndices( ib );
+			hr = d->DrawIndexedPrimitive( type, 0, first, n, 0, primitives );
+			ib->Release();
+		}
+		d->SetIndices( nullptr );
+	}
+	else
+		hr = d->DrawPrimitive( type, 0, primitives );
+	d->SetStreamSource( 0, nullptr, 0, 0 );
+	vb->Release();
+	return hr;
+}
+
+HRESULT IDirect3DDevice9::DrawPrimitiveUP( D3DPRIMITIVETYPE type, UINT n, CONST void *vertices, UINT stride )
+{
+	return DrawUP( this, type, n, vertices, stride, nullptr, D3DFMT_UNKNOWN, 0, 0 );
+}
+
+HRESULT IDirect3DDevice9::DrawIndexedPrimitiveUP( D3DPRIMITIVETYPE type, UINT first, UINT n, UINT primitives, CONST void *indices, D3DFORMAT format, CONST void *vertices, UINT stride )
+{
+	if ( !indices )
+		return D3DERR_INVALIDCALL;
+	return DrawUP( this, type, primitives, vertices, stride, indices, format, first, n );
 }
 
 BOOL IDirect3DDevice9::ShowCursor( BOOL bShow ) { return TRUE; }
@@ -4171,6 +3815,8 @@ void IDirect3DDevice9::RestoreGLState()
 
 HRESULT IDirect3DDevice9::SetScissorRect( CONST RECT* pRect )
 {
+	if ( !pRect || pRect->right < pRect->left || pRect->bottom < pRect->top )
+		return D3DERR_INVALIDCALL;
 	m_scissorRect = *pRect;
 	m_nDirty |= kMtlDirtyScissor;
 	return S_OK;
@@ -4184,8 +3830,8 @@ HRESULT IDirect3DDevice9::GetDeviceCaps( D3DCAPS9* pCaps )
 
 HRESULT IDirect3DDevice9::SetClipPlane( DWORD Index, CONST float* pPlane )
 {
-	if ( Index >= 2 )
-		return S_OK;
+	if ( Index >= 6 || !pPlane )
+		return D3DERR_INVALIDCALL;
 	// D3D9 clip planes with shaders are in clip space, as ToGL feeds gl_ClipVertex; Metal's
 	// [[clip_distance]] is computed from the same clip-space position.
 	memcpy( m_clipPlanes[Index], pPlane, 4 * sizeof( float ) );

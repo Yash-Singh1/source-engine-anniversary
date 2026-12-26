@@ -282,9 +282,11 @@ struct CMtlShader
 	int						m_staticIndex = -1, m_dynamicIndex = -1;
 };
 
-inline uint MtlDrawSamplerMask( const IDirect3DPixelShader9 *ps )
+inline uint MtlDrawSamplerMask( const IDirect3DDevice9 *d )
 {
-	return ( !ps || !ps->m_shader ) ? 0 : ps->m_shader->m_samplerMask;
+	const CMtlShader *vs = d->m_vertexShader ? d->m_vertexShader->m_shader : nullptr;
+	const CMtlShader *ps = d->m_pixelShader ? d->m_pixelShader->m_shader : nullptr;
+	return ( ps ? ps->m_samplerMask : 0 ) | ( vs ? ( vs->m_samplerMask & 15 ) << GLM_SAMPLER_COUNT : 0 );
 }
 
 // Queries
@@ -350,6 +352,7 @@ struct MtlPipelineKey
 	// Blend mode with factors is fixed-function: the D3D9 factors and op, and bit i of rgbOnly for a colour target i
 	// without alpha (MtlRgbOnly). Without them (an Apple GPU's general pipeline) it blends in the shader.
 	uint8		srcBlend, dstBlend, blendOp, rgbOnly;
+	uint8		srcAlpha, dstAlpha, opAlpha;
 	uint32		layout;			// the vertex input the vertex function is specialised to (CMtlDevice::m_layouts), 0: read at the draw
 	uint16		depthSamplers;
 	uint16		writeMasks123;	// with writeMask: D3DCOLORWRITEENABLE1..3 for colour targets 1..3, four bits each (MtlWriteMasks123)
@@ -410,14 +413,14 @@ struct MtlVSState
 	uint32	clipMask;
 	float	zfix[3];		// precise depth: A, B, tolerance (MtlPreciseDepthParams); A = 0 leaves z as the shader wrote it
 	// Vertex input, pulled by the shader (glsltomsl.cpp, togl_fetch): per attribute vN the stream (bits 0-2), the type
-	// (bits 3-6, MtlAttrType; 0: not in the declaration), read at vertex 0 (bit 7), the offset (bits 16-31); per stream
+	// (bits 3-7, D3DDECLTYPE + 1, zero for a missing element), the offset (bits 16-31); per stream
 	// the stride and the bytes of its buffer from the stream offset.
 	uint32	attr[16];
 	uint32	stride[8];
 	uint32	length[8];
+	float	extraClip[4][4];
 };
-
-enum MtlAttrType { kMtlAttrNone = 0, kMtlAttrFloat1, kMtlAttrFloat2, kMtlAttrFloat3, kMtlAttrFloat4, kMtlAttrUNorm4, kMtlAttrUByte4, kMtlAttrShort2 };
+static_assert( offsetof( MtlVSState, extraClip ) == 512, "vertex state layout" );
 
 struct MtlPSState
 {
@@ -431,7 +434,9 @@ struct MtlPSState
 	uint32	blendSrc, blendDst, blendOp;
 	uint32	writeMask;		// bits 4i..4i+3: colour target i's D3DCOLORWRITEENABLE (MtlWriteMasks123 for 1..3)
 	uint32	targetFlags;
+	uint32	blendSrcAlpha, blendDstAlpha, blendOpAlpha, blendFactor;
 };
+static_assert( offsetof( MtlPSState, blendSrcAlpha ) == 352, "pixel state layout" );
 
 enum
 {
@@ -521,8 +526,8 @@ struct CMtlDevice
 	id<MTLRenderPipelineState>	m_encPipeline = nil;
 	id<MTLDepthStencilState>	m_encDepthStencil = nil;
 	float						m_vsZFix[3] = { 0.0f, 0.0f, 0.0f };	// precise-depth parameters last sent in MtlVSState
-	id<MTLTexture>				m_encTextures[GLM_SAMPLER_COUNT];
-	id<MTLSamplerState>			m_encSamplers[GLM_SAMPLER_COUNT];
+	id<MTLTexture>				m_encTextures[kMtlSamplerCount];
+	id<MTLSamplerState>			m_encSamplers[kMtlSamplerCount];
 	bool						m_encFresh = true;
 
 	// Render pipelines (tometal/DESIGN.md). Built ahead, on Metal's compiler threads, for each shader pair of shaderapi's
