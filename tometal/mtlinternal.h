@@ -352,11 +352,12 @@ struct MtlPipelineKey
 	// Blend mode with factors is fixed-function: the D3D9 factors and op, and bit i of rgbOnly for a colour target i
 	// without alpha (MtlRgbOnly). Without them (an Apple GPU's general pipeline) it blends in the shader.
 	uint8		srcBlend, dstBlend, blendOp, rgbOnly;
-	uint8		srcAlpha, dstAlpha, opAlpha;
+	uint8		srcAlpha, dstAlpha, opAlpha, reserved;
 	uint32		layout;			// the vertex input the vertex function is specialised to (CMtlDevice::m_layouts), 0: read at the draw
 	uint16		depthSamplers;
 	uint16		writeMasks123;	// with writeMask: D3DCOLORWRITEENABLE1..3 for colour targets 1..3, four bits each (MtlWriteMasks123)
 
+	uint32		reservedTail;	// explicit zero bytes for hashing and recording
 	bool operator==( const MtlPipelineKey &o ) const { return memcmp( this, &o, sizeof( *this ) ) == 0; }
 };
 
@@ -536,7 +537,7 @@ struct CMtlDevice
 	// layout) is built in the background from its first draw, which draws with the general pipeline meanwhile; a draw
 	// that finds neither builds at once (counted: m_statPlayBuilds). A destroyed shader's pipelines are dropped at the
 	// next command buffer.
-	struct PipelineEntry { id<MTLRenderPipelineState> pso = nil; bool building = false; bool failed = false; };
+	struct PipelineEntry { id<MTLRenderPipelineState> pso = nil; bool building = false; bool failed = false; bool recorded = false; };
 	std::mutex					m_pipelineMutex;
 	std::condition_variable		m_pipelineBuilt;		// an ahead build finished (m_pipelineMutex)
 	std::unordered_map<MtlPipelineKey, PipelineEntry, MtlKeyHash>	m_pipelines;	// (m_pipelineMutex)
@@ -548,7 +549,7 @@ struct CMtlDevice
 	void ForgetShader( const CMtlShader *sh );
 	void PurgeDeadShaderPipelines();
 	bool						m_bProgrammableBlend = false;	// Apple GPU: the general pipeline blends in the shader ([[color(n)]], TOGL_FBFETCH)
-	struct AheadBuild { MtlPipelineKey key; CMtlShader *vs, *ps; bool later; };	// holds a reference to each shader
+	struct AheadBuild { MtlPipelineKey key; CMtlShader *vs, *ps; bool later; int priority; };	// holds a reference to each shader
 	std::deque<AheadBuild>		m_aheadQueue;			// built before play (m_pipelineMutex)
 	std::deque<AheadBuild>		m_aheadLater;			// draws' own pipelines, built in the background (m_pipelineMutex)
 	int							m_aheadInFlight = 0;	// of m_aheadQueue, handed to the Metal compiler (m_pipelineMutex)
@@ -556,20 +557,21 @@ struct CMtlDevice
 	dispatch_group_t			m_aheadGroup = nullptr;	// every ahead build; Shutdown waits for it
 	bool						m_stopAhead = false;	// (m_pipelineMutex)
 	uint						m_backSamples = 1;		// the backbuffer's sample count (m_pipelineMutex)
-	std::vector<std::pair<CMtlShader *, CMtlShader *>>	m_backPairs;	// pairs listed for the backbuffer's formats, with a reference
-	std::vector<MtlPipelineKey>	m_backKeys;				// and their 1x keys (m_pipelineMutex)
+	std::shared_ptr<struct MtlPreload> m_preload;
+	void InitPreload( const char *gamePath );
+	void RecordPair( const MtlPipelineKey &key, const CMtlShader *vs, const CMtlShader *ps );
+	void SavePairs( bool wait );
 	uint						m_aheadQueued = 0, m_aheadBuilt = 0, m_aheadFailed = 0;	// (m_pipelineMutex)
 	uint						m_laterQueued = 0, m_laterBuilt = 0;					// (m_pipelineMutex)
 	double						m_aheadMs = 0;			// compile time of the ahead builds, summed (m_pipelineMutex)
 	std::atomic<uint>			m_statPlayBuilds{ 0 };	// pipelines a draw had to build: none was there (or still building)
 	std::atomic<uint>			m_statPlayWaits{ 0 };	// draws that waited for an ahead build in flight
 	std::atomic<uint>			m_statGeneralDraws{ 0 };	// pipeline changes to a general pipeline, the draw's own not built yet
-	void QueueAheadLocked( const MtlPipelineKey &key, CMtlShader *vs, CMtlShader *ps, bool later, bool first = false );
-	void WarmKeyLocked( const MtlPipelineKey &key, CMtlShader *vs, CMtlShader *ps );
+	void QueueAheadLocked( const MtlPipelineKey &key, CMtlShader *vs, CMtlShader *ps, bool later, int priority = 0 );
+	uint m_predictions = 0;	// speculative builds since the previous map load
 	MtlPipelineKey GeneralKey( const MtlPipelineKey &k ) const;
 	id<MTLRenderPipelineState> FindOrBuildLocked( std::unique_lock<std::mutex> &lock, const MtlPipelineKey &key, CMtlShader *vs, CMtlShader *ps );
 	void PumpAheadLocked();
-	void WarmPair( CMtlShader *vs, CMtlShader *ps, const char *drawState );
 	void SetBackbufferSamples( uint samples );
 	void WaitAheadBuilds( const char *why );	// bounded wait at the end of a map load
 	std::unordered_map<MtlDepthStencilKey, id<MTLDepthStencilState>, MtlKeyHash>	m_depthStencils;
@@ -804,9 +806,7 @@ struct CMtlDevice
 };
 
 // shader compile helpers (mtlshaders.mm)
-bool MtlCompileShader( CMtlDevice *dev, CMtlShader *shader );	// waits for its library (starts its compile if need be)
-void MtlWantShader( CMtlShader *shader );						// starts its compile, now or once it is translated
-void MtlShaderWaitReady( CMtlShader *shader );			// translates it here if no worker has started it, else waits
+void MtlShaderWaitReady( CMtlShader *shader, bool draw = true );			// translates it here if no worker has started it, else waits
 inline void MtlShaderReady( CMtlShader *shader )		// before anything reads the translator's output
 {
 	if ( shader && shader->m_xlatState.load( std::memory_order_acquire ) != kMtlXlatDone )

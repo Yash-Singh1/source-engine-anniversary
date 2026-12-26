@@ -1558,6 +1558,10 @@ StateSnapshot_t CTransitionTable::TakeSnapshot( )
 	{
 		// Create entry in state transition table
 		snapshotId = CreateStateSnapshot( shadowStateId, currentShaderState );
+#ifdef DX_TO_METAL_ABSTRACTION
+		if ( !currentState.m_UsingFixedFunction )
+			ShaderManager()->WarmSnapshot( currentShaderState.m_VertexShader, currentShaderState.m_PixelShader, currentState.m_SRGBWriteEnable );
+#endif
 	}
 
 	return snapshotId;

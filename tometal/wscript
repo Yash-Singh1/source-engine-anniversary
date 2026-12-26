@@ -25,6 +25,7 @@ def build(bld):
 		'mtldevice.mm',
 		'mtlresources.mm',
 		'mtlshaders.mm',
+		'mtlpreload.mm',
 		'mtlxlatcache.cpp',
 		'glsltomsl.cpp',
 		'd3dx.cpp',

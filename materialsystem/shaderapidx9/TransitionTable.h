@@ -186,6 +186,9 @@ public:
 	void OverrideColorWriteEnable( bool bOverrideEnable, bool bColorWriteEnable );
 	void EnableLinearColorSpaceFrameBuffer( bool bEnable );
 
+#ifdef DX_TO_METAL_ABSTRACTION
+	int SnapshotCount() const { return m_SnapshotList.Count(); }
+#endif
 	// Returns a particular snapshot
 	const ShadowState_t &GetSnapshot( StateSnapshot_t snapshotId ) const;
 	const ShadowShaderState_t &GetSnapshotShader( StateSnapshot_t snapshotId ) const;

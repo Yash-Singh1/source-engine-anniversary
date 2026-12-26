@@ -114,6 +114,9 @@ public:
 
 #if defined( DX_TO_GL_ABSTRACTION )
 	virtual void DoStartupShaderPreloading() = 0;
+#ifdef DX_TO_METAL_ABSTRACTION
+	virtual void WarmSnapshot( VertexShader_t vs, PixelShader_t ps, bool srgb ) = 0;
+#endif
 #endif
 };
 

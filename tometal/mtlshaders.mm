@@ -284,7 +284,7 @@ void MtlShaderWorkersStop()
 	s_pool.stop = false;
 }
 
-void MtlShaderWaitReady( CMtlShader *sh )
+void MtlShaderWaitReady( CMtlShader *sh, bool draw )
 {
 	const uint64 t0 = PhaseNowUs();
 	int expected = kMtlXlatQueued;
@@ -293,10 +293,18 @@ void MtlShaderWaitReady( CMtlShader *sh )
 		// No worker has started it: translate it here (the queue drops it when it gets to it).
 		@autoreleasepool
 		{
-			MtlTranslateShader( s_pool.dev, sh, sh->m_tokens.data(), (uint32)sh->m_tokens.size(), true );
+			MtlTranslateShader( s_pool.dev, sh, sh->m_tokens.data(), (uint32)sh->m_tokens.size(), draw );
 		}
-		s_xlatInline++;
-		s_drawInline++;
+		if ( draw )
+		{
+			s_xlatInline++;
+			s_drawInline++;
+		}
+		else
+		{
+			s_xlatBackground++;
+			s_xlatWorkerUs += PhaseNowUs() - t0;
+		}
 		MtlFinishXlat( sh );
 	}
 	else
@@ -304,6 +312,8 @@ void MtlShaderWaitReady( CMtlShader *sh )
 		std::unique_lock<std::mutex> lock( s_pool.mutex );
 		s_pool.done.wait( lock, [sh] { return sh->m_xlatState.load( std::memory_order_acquire ) == kMtlXlatDone; } );
 	}
+	if ( !draw )
+		return;
 	const uint64 us = PhaseNowUs() - t0;
 	s_drawWaitUs += us;
 	s_drawWaits++;
@@ -333,9 +343,9 @@ static bool s_cacheOn = false;
 static dispatch_group_t s_cacheLoad = nullptr;			// left when the file has been read
 static dispatch_queue_t s_cacheQueue = nullptr;			// writes
 static std::atomic<uint> s_cacheHits{ 0 }, s_cacheMisses{ 0 }, s_cacheStored{ 0 }, s_cacheLoaded{ 0 }, s_cacheSaveFailures{ 0 };
-// -mtl_test_savefail <n> (tests): the first n saves of the translation cache and of the recipe list fail part-way, as on a
+// -mtl_test_savefail <n> (tests): the first n saves of the translation cache fail part-way, as on a
 // full disk; what they held must be written by a later save.
-static std::atomic<int> s_testCacheSaveFails{ -1 }, s_testRecipeSaveFails{ -1 };
+static std::atomic<int> s_testCacheSaveFails{ -1 };
 static bool MtlTestSaveFails( std::atomic<int> &left )
 {
 	int n = left.load();
@@ -471,6 +481,8 @@ static void MtlShaderCacheStore( const MtlXlatRecord &rec, const std::string &ms
 
 void MtlShaderCacheSave( bool wait )
 {
+	if ( s_pool.dev )
+		s_pool.dev->SavePairs( wait );
 	if ( !s_cacheOn )
 		return;
 	dispatch_block_t block = ^
@@ -586,6 +598,8 @@ static CMtlShader *MtlCreateShaderImpl( CMtlDevice *dev, const DWORD *pFunction,
 		delete sh;
 		return nullptr;
 	}
+	// Publish an immutable content identity before any worker or material sees the shader.
+	XlatKey( sh, (const uint32 *)pFunction, count, &sh->m_xlatKey, &sh->m_xlatCheck );
 	if ( !s_pool.threads.empty() )
 	{
 		sh->m_tokens.assign( (const uint32 *)pFunction, (const uint32 *)pFunction + count );
@@ -664,14 +678,11 @@ static void MtlTranslateShader( CMtlDevice *dev, CMtlShader *sh, const uint32 *t
 	uint64 tPhase = PhaseNowUs();
 	static const bool s_bDumpFromStart = CommandLine()->FindParm( "-mtl_dump_shaders" ) != 0;
 	const bool dumping = s_bDumpFromStart || mtl_dump_shaders.GetBool();
-	uint64 key = 0, check = 0;
+	const uint64 key = sh->m_xlatKey, check = sh->m_xlatCheck;
 	MtlXlatEntry cached;
 	bool fromCache = false;
 	if ( s_cacheOn && count && !dumping )
 	{
-		XlatKey( sh, tokens, count, &key, &check );
-		sh->m_xlatKey = key;
-		sh->m_xlatCheck = check;
 		sh->m_bCacheable = true;
 		if ( MtlShaderCacheFind( key, check, &cached ) && ( cached.rec.flags & 1 ) == ( vertex ? 1u : 0u ) && cached.rec.mslLen )
 		{
@@ -854,7 +865,7 @@ static void MtlStartCompile( CMtlShader *sh, const std::string &msl, bool fromCa
 	} );
 }
 
-void MtlWantShader( CMtlShader *sh )
+static void MtlWantShader( CMtlShader *sh )
 {
 	if ( MtlTryCompile( sh, kMtlCompileWanted ) )
 		MtlStartCompile( sh, std::string(), false );
@@ -862,9 +873,10 @@ void MtlWantShader( CMtlShader *sh )
 
 static std::atomic<uint64> s_shaderWaitUs{ 0 };
 
-bool MtlCompileShader( CMtlDevice *dev, CMtlShader *shader )
+static bool MtlCompileShader( CMtlShader *shader, bool draw )
 {
-	MtlShaderReady( shader );
+	if ( shader->m_xlatState.load( std::memory_order_acquire ) != kMtlXlatDone )
+		MtlShaderWaitReady( shader, draw );
 	if ( shader->m_bXlatFailed )
 		return false;
 	MtlWantShader( shader );
@@ -872,20 +884,21 @@ bool MtlCompileShader( CMtlDevice *dev, CMtlShader *shader )
 	{
 		const double t0 = Plat_FloatTime();
 		dispatch_group_wait( shader->m_compileGroup, DISPATCH_TIME_FOREVER );
-		s_shaderWaitUs += (uint64)( ( Plat_FloatTime() - t0 ) * 1e6 );
+		if ( draw )
+			s_shaderWaitUs += (uint64)( ( Plat_FloatTime() - t0 ) * 1e6 );
 	}
 	return shader->m_library != nil;
 }
 
 // Submit both stages together, but only when a pipeline has a compiler slot.
 // The caller holds the shaders until both completion handlers have run.
-static bool CompilePair( CMtlDevice *dev, CMtlShader *vs, CMtlShader *ps )
+static bool CompilePair( CMtlShader *vs, CMtlShader *ps, bool draw )
 {
 	MtlWantShader( vs );
 	if ( ps )
 		MtlWantShader( ps );
-	const bool vertex = MtlCompileShader( dev, vs );
-	const bool pixel = !ps || MtlCompileShader( dev, ps );
+	const bool vertex = MtlCompileShader( vs, draw );
+	const bool pixel = !ps || MtlCompileShader( ps, draw );
 	return vertex && pixel;
 }
 
@@ -1071,35 +1084,30 @@ void CMtlDevice::ForgetShader( const CMtlShader *sh )
 
 void CMtlDevice::PurgeDeadShaderPipelines()
 {
-	std::vector<CMtlShader *> drop;
+	std::lock_guard<std::mutex> lock( m_pipelineMutex );
+	if ( m_deadShaders.empty() )
+		return;
+	std::sort( m_deadShaders.begin(), m_deadShaders.end() );
+	auto dead = [this]( uint64 serial ) { return std::binary_search( m_deadShaders.begin(), m_deadShaders.end(), serial ); };
+	for ( auto it = m_pipelines.begin(); it != m_pipelines.end(); )
 	{
-		std::lock_guard<std::mutex> lock( m_pipelineMutex );
-		if ( m_deadShaders.empty() )
-			return;
-		std::sort( m_deadShaders.begin(), m_deadShaders.end() );
-		auto dead = [this]( uint64 serial ) { return std::binary_search( m_deadShaders.begin(), m_deadShaders.end(), serial ); };
-		for ( auto it = m_pipelines.begin(); it != m_pipelines.end(); )
-		{
-			if ( !it->second.building && ( dead( it->first.vs ) || dead( it->first.ps ) ) )
-				it = m_pipelines.erase( it );
-			else
-				++it;
-		}
-		for ( auto it = m_backPairs.begin(); it != m_backPairs.end(); )
-		{
-			if ( dead( it->first->m_serial ) || dead( it->second->m_serial ) )
-			{
-				drop.push_back( it->first );
-				drop.push_back( it->second );
-				it = m_backPairs.erase( it );
-			}
-			else
-				++it;
-		}
-		m_deadShaders.clear();
+		// In-flight jobs hold their own references and only publish to existing entries.
+		if ( dead( it->first.vs ) || dead( it->first.ps ) )
+			it = m_pipelines.erase( it );
+		else
+			++it;
 	}
-	for ( CMtlShader *sh : drop )
-		MtlShaderDropRef( sh );
+	for ( auto *q : { &m_aheadQueue, &m_aheadLater } )
+	{
+		q->erase( std::remove_if( q->begin(), q->end(), [&]( const AheadBuild &b ) {
+			if ( !dead( b.key.vs ) && !dead( b.key.ps ) )
+				return false;
+			MtlShaderDropRef( b.vs );
+			MtlShaderDropRef( b.ps );
+			return true;
+		} ), q->end() );
+	}
+	m_deadShaders.clear();
 }
 
 // The pipeline that draws a key until the key's own is built: the pair's general pipeline. It reads the vertex input at
@@ -1124,19 +1132,33 @@ id<MTLRenderPipelineState> CMtlDevice::GetPipeline( const MtlPipelineKey &key, C
 	std::unique_lock<std::mutex> lock( m_pipelineMutex );
 	auto it = m_pipelines.find( key );
 	const MtlPipelineKey base = GeneralKey( key );
+	if ( it == m_pipelines.end() || !it->second.recorded )
+	{
+		RecordPair( base, vs, ps );
+		if ( it != m_pipelines.end() )
+			it->second.recorded = true;
+	}
 	if ( it != m_pipelines.end() && !it->second.building && ( it->second.pso || key == base ) )
 		return it->second.pso;
 	if ( key == base )
 		return FindOrBuildLocked( lock, key, vs, ps );
-	if ( it == m_pipelines.end() )
-		QueueAheadLocked( key, vs, ps, true );
+	// If neither exists, spend the compiler slot on the general pipeline first.
+	// A one-off draw never needs a specialization.
+	const bool specialize = it == m_pipelines.end();
 	auto g = m_pipelines.find( base );
 	if ( g != m_pipelines.end() && !g->second.building && !g->second.pso )
-		return FindOrBuildLocked( lock, key, vs, ps );		// the general pipeline failed
-	m_statGeneralDraws++;
+		return FindOrBuildLocked( lock, key, vs, ps );
+	if ( specialize && g != m_pipelines.end() && g->second.pso )
+	{
+		QueueAheadLocked( key, vs, ps, true );
+		m_pipelines[key].recorded = true;
+	}
 	id<MTLRenderPipelineState> general = FindOrBuildLocked( lock, base, vs, ps );
 	if ( general )
+	{
+		m_statGeneralDraws++;
 		return general;
+	}
 	// The general pipeline may have failed while we were waiting for it.
 	if ( !lock.owns_lock() )
 		lock.lock();
@@ -1182,7 +1204,7 @@ id<MTLRenderPipelineState> CMtlDevice::BuildForDraw( const MtlPipelineKey &key, 
 	const double t0 = Plat_FloatTime();
 	id<MTLRenderPipelineState> pso = nil;
 	NSError *err = nil;
-	if ( CompilePair( this, vs, ps ) )
+	if ( CompilePair( vs, ps, true ) )
 	{
 		MTLRenderPipelineDescriptor *desc = PipelineDescriptor( this, key, vs, ps );
 		if ( desc.vertexFunction && ( !ps || desc.fragmentFunction ) )
@@ -1221,7 +1243,7 @@ static const int kMtlAheadInFlight = 3;		// pipelines handed to the Metal compil
 
 static const int kMtlLaterInFlight = 2;		// background specializations at once (beside play)
 
-void CMtlDevice::QueueAheadLocked( const MtlPipelineKey &key, CMtlShader *vs, CMtlShader *ps, bool later, bool first )
+void CMtlDevice::QueueAheadLocked( const MtlPipelineKey &key, CMtlShader *vs, CMtlShader *ps, bool later, int priority )
 {
 	if ( m_stopAhead || m_pipelines.count( key ) )
 		return;
@@ -1230,19 +1252,12 @@ void CMtlDevice::QueueAheadLocked( const MtlPipelineKey &key, CMtlShader *vs, CM
 	if ( ps )
 		ps->m_refs.fetch_add( 1, std::memory_order_relaxed );
 	std::deque<AheadBuild> &q = later ? m_aheadLater : m_aheadQueue;
-	if ( first )
-		q.push_front( { key, vs, ps, later } );
-	else
-		q.push_back( { key, vs, ps, later } );
+	// Earlier draws from the previous session precede speculative snapshots.
+	auto pos = std::upper_bound( q.begin(), q.end(), priority,
+		[]( int p, const AheadBuild &b ) { return p < b.priority; } );
+	q.insert( pos, { key, vs, ps, later, priority } );
 	( later ? m_laterQueued : m_aheadQueued )++;
 	PumpAheadLocked();
-}
-
-// A key of the pair list: its general pipeline, before play. The draws' own pipelines need the vertex input layout,
-// which only the draw gives.
-void CMtlDevice::WarmKeyLocked( const MtlPipelineKey &key, CMtlShader *vs, CMtlShader *ps )
-{
-	QueueAheadLocked( GeneralKey( key ), vs, ps, false );
 }
 
 void CMtlDevice::PumpAheadLocked()
@@ -1294,7 +1309,7 @@ void CMtlDevice::PumpAheadLocked()
 					std::lock_guard<std::mutex> lock( dev->m_pipelineMutex );
 					stop = dev->m_stopAhead;
 				}
-				MTLRenderPipelineDescriptor *desc = !stop && CompilePair( dev, b.vs, b.ps ) ?
+				MTLRenderPipelineDescriptor *desc = !stop && CompilePair( b.vs, b.ps, false ) ?
 					PipelineDescriptor( dev, b.key, b.vs, b.ps ) : nil;
 				if ( !desc || !desc.vertexFunction || ( b.ps && !desc.fragmentFunction ) )
 				{
@@ -1373,164 +1388,15 @@ void CMtlDevice::InitPipelineCache()
 
 	// The translation cache and workers.
 	MtlShaderCacheInit( this );
+	char gamePath[MAX_PATH];
+	if ( ModWritePath( "", gamePath, sizeof( gamePath ) ) )
+		InitPreload( gamePath );
 }
 
-// A row of shaderapi's shader-pair list (glbaseshaders_osx.cfg, glshaders.cfg): its pipelines are built ahead, for the
-// attachment formats and the kind of draw of the row's recorded draw state (ToGL's ShaderPreloadDrawState, GL values in
-// hex: mode, colour formats 0-3, depth format, samples, attribute mask, colour mask, blend src, dst, equation, depth func,
-// depth write, stencil, alpha func, sRGB write, ...). A row without one (older lists) is built for the backbuffer's
-// formats, opaque.
-static uint32 MtlFormatFromGL( uint gl, bool srgb )
-{
-	switch ( gl )
-	{
-		case 0:			return (uint32)MTLPixelFormatInvalid;
-		case 0x8058:	// GL_RGBA8
-		case 0x8C43:	// GL_SRGB8_ALPHA8
-		case 0x8051:	// GL_RGB8
-		case 0x8C41:	// GL_SRGB8
-			return (uint32)( srgb ? MTLPixelFormatBGRA8Unorm_sRGB : MTLPixelFormatBGRA8Unorm );
-		case 0x881A:	return (uint32)MTLPixelFormatRGBA16Float;
-		case 0x822D:	return (uint32)MTLPixelFormatR16Float;
-		case 0x822F:	return (uint32)MTLPixelFormatRG16Float;
-		case 0x822E:	return (uint32)MTLPixelFormatR32Float;
-		case 0x8230:	return (uint32)MTLPixelFormatRG32Float;
-		case 0x8814:	return (uint32)MTLPixelFormatRGBA32Float;
-		case 0x8059:	return (uint32)MTLPixelFormatRGB10A2Unorm;
-		case 0x88F0:	return (uint32)MTLPixelFormatDepth32Float_Stencil8;		// GL_DEPTH24_STENCIL8
-		case 0x81A5:	return (uint32)MTLPixelFormatDepth16Unorm;				// GL_DEPTH_COMPONENT16
-		default:		return ~0u;
-	}
-}
-
-// ToGL's D3D9 -> GL blend factor and equation (D3DBlendFactorToGL, D3DBlendOperationToGL) backwards; 0: none.
-static uint8 MtlD3DBlendFromGL( uint gl )
-{
-	switch ( gl )
-	{
-		case 0:			return D3DBLEND_ZERO;
-		case 1:			return D3DBLEND_ONE;
-		case 0x300:		return D3DBLEND_SRCCOLOR;
-		case 0x301:		return D3DBLEND_INVSRCCOLOR;
-		case 0x302:		return D3DBLEND_SRCALPHA;
-		case 0x303:		return D3DBLEND_INVSRCALPHA;
-		case 0x304:		return D3DBLEND_DESTALPHA;
-		case 0x305:		return D3DBLEND_INVDESTALPHA;
-		case 0x306:		return D3DBLEND_DESTCOLOR;
-		case 0x307:		return D3DBLEND_INVDESTCOLOR;
-		case 0x308:		return D3DBLEND_SRCALPHASAT;
-		default:		return 0;
-	}
-}
-
-static uint8 MtlD3DBlendOpFromGL( uint gl )
-{
-	switch ( gl )
-	{
-		case 0x8006:	return D3DBLENDOP_ADD;
-		case 0x800A:	return D3DBLENDOP_SUBTRACT;
-		case 0x800B:	return D3DBLENDOP_REVSUBTRACT;
-		case 0x8007:	return D3DBLENDOP_MIN;
-		case 0x8008:	return D3DBLENDOP_MAX;
-		default:		return 0;
-	}
-}
-
-static bool MtlBackbufferFormats( const MtlPipelineKey &k )
-{
-	return ( k.colorFormats[0] == MTLPixelFormatBGRA8Unorm_sRGB || k.colorFormats[0] == MTLPixelFormatBGRA8Unorm ) &&
-		!k.colorFormats[1] && k.depthFormat == MTLPixelFormatDepth32Float_Stencil8;
-}
-
-void CMtlDevice::WarmPair( CMtlShader *vs, CMtlShader *ps, const char *drawState )
-{
-	MtlPipelineKey key;
-	memset( &key, 0, sizeof( key ) );
-	key.vs = MtlShaderKeyId( vs );
-	key.ps = MtlShaderKeyId( ps );
-	key.samples = 1;
-	uint f[18] = {};
-	int n = 0;
-	for ( const char *p = drawState ? drawState : ""; n < 18 && *p; )
-	{
-		char *end;
-		const unsigned long v = strtoul( p, &end, 16 );
-		if ( end == p )
-			break;
-		f[n++] = (uint)v;
-		p = end;
-	}
-	if ( n == 18 )
-	{
-		const bool srgb = f[16] != 0;
-		for ( int i = 0; i < 4; i++ )
-			key.colorFormats[i] = MtlFormatFromGL( f[1 + i], srgb );
-		key.depthFormat = MtlFormatFromGL( f[5], false );
-		for ( uint32 fmt : key.colorFormats )
-			if ( fmt == ~0u )
-				return;
-		if ( key.depthFormat == ~0u )
-			return;
-		key.stencilFormat = key.depthFormat == MTLPixelFormatDepth32Float_Stencil8 ? key.depthFormat : 0;
-		const bool blend = f[9] != 0;
-		const bool alphaTest = f[15] != 0 && f[15] != 0x207;		// GL_ALWAYS
-		key.mode = blend ? kMtlModeBlend : alphaTest ? kMtlModeAlphaTest : kMtlModeOpaque;
-		key.writeMask = blend && m_bProgrammableBlend ? 0 : (uint8)( f[8] & 0xF );
-		key.writeMasks123 = blend && m_bProgrammableBlend ? 0 : kMtlWriteMasks123All;
-		if ( blend && !m_bProgrammableBlend )
-		{
-			// Fixed-function blending: the row's GL factors and equation as the draw's D3D9 ones (ToGL's mapping back).
-			key.srcBlend = MtlD3DBlendFromGL( f[9] );
-			key.dstBlend = MtlD3DBlendFromGL( f[10] );
-			key.blendOp = MtlD3DBlendOpFromGL( f[11] );
-			if ( !key.srcBlend || !key.dstBlend || !key.blendOp )
-				return;
-			for ( int i = 0; i < 4; i++ )
-				if ( f[1 + i] == 0x8051 || f[1 + i] == 0x8C41 )		// GL_RGB8, GL_SRGB8: X8R8G8B8 targets (MtlRgbOnly)
-					key.rgbOnly |= (uint8)( 1u << i );
-		}
-	}
-	else
-	{
-		key.colorFormats[0] = (uint32)MTLPixelFormatBGRA8Unorm_sRGB;
-		key.depthFormat = key.stencilFormat = (uint32)MTLPixelFormatDepth32Float_Stencil8;
-		key.writeMask = 0xF;
-		key.writeMasks123 = kMtlWriteMasks123All;
-	}
-	std::lock_guard<std::mutex> lock( m_pipelineMutex );
-	WarmKeyLocked( key, vs, ps );
-	if ( MtlBackbufferFormats( key ) )
-	{
-		// The backbuffer's formats: also at its sample count (and again at a new count, SetBackbufferSamples).
-		if ( m_backSamples > 1 )
-		{
-			MtlPipelineKey msaa = key;
-			msaa.samples = (uint8)m_backSamples;
-			WarmKeyLocked( msaa, vs, ps );
-		}
-		vs->m_refs.fetch_add( 1, std::memory_order_relaxed );
-		ps->m_refs.fetch_add( 1, std::memory_order_relaxed );
-		m_backPairs.push_back( { vs, ps } );
-		m_backKeys.push_back( key );
-	}
-}
-
-// The backbuffer's sample count (device creation, Reset): the pairs listed for its formats are built at that count.
 void CMtlDevice::SetBackbufferSamples( uint samples )
 {
 	std::lock_guard<std::mutex> lock( m_pipelineMutex );
-	samples = MAX( 1u, samples );
-	if ( samples == m_backSamples )
-		return;
-	m_backSamples = samples;
-	if ( samples == 1 )
-		return;
-	for ( size_t i = 0; i < m_backPairs.size(); i++ )
-	{
-		MtlPipelineKey k = m_backKeys[i];
-		k.samples = (uint8)samples;
-		WarmKeyLocked( k, m_backPairs[i].first, m_backPairs[i].second );
-	}
+	m_backSamples = MAX( 1u, samples );
 }
 
 // Bound the loading plaque extension. Specializations never extend the wait.
@@ -1538,6 +1404,7 @@ void CMtlDevice::WaitAheadBuilds( const char *why )
 {
 	const double t0 = Plat_FloatTime();
 	std::unique_lock<std::mutex> lock( m_pipelineMutex );
+	m_predictions = 0;
 	const uint queued = (uint)m_aheadQueue.size() + m_aheadInFlight;
 	m_pipelineBuilt.wait_for( lock, std::chrono::milliseconds( 250 ), [this] { return m_aheadQueue.empty() && !m_aheadInFlight; } );
 	MtlLog( "pipelines ahead (%s): %u queued before play, %u queued in the background (%zu left), "
@@ -1545,12 +1412,6 @@ void CMtlDevice::WaitAheadBuilds( const char *why )
 		why, m_aheadQueued, m_laterQueued, m_aheadLater.size() + m_laterInFlight, m_aheadBuilt, m_aheadFailed,
 		(uint)m_pipelines.size(), m_aheadMs,
 		( Plat_FloatTime() - t0 ) * 1000.0, queued, m_statPlayBuilds.load() );
-}
-
-void IDirect3DDevice9::WarmPipelines( IDirect3DVertexShader9 *vs, IDirect3DPixelShader9 *ps, const char *drawState )
-{
-	if ( m_mtl && vs && ps && vs->m_shader && ps->m_shader )
-		m_mtl->WarmPair( vs->m_shader, ps->m_shader, drawState );
 }
 
 void IDirect3DDevice9::WaitPipelinesAhead( const char *pWhy )
@@ -1725,19 +1586,12 @@ HRESULT IDirect3DDevice9::LinkShaderPair( IDirect3DVertexShader9* vs, IDirect3DP
 	// ToGL links the GLSL pair here. The Metal libraries compile on their own; make sure they did.
 	if ( !vs || !ps || !vs->m_shader || !ps->m_shader )
 		return D3DERR_INVALIDCALL;
-	return CompilePair( m_mtl, vs->m_shader, ps->m_shader ) ? S_OK : D3DERR_INVALIDCALL;
+	return CompilePair( vs->m_shader, ps->m_shader, false ) ? S_OK : D3DERR_INVALIDCALL;
 }
 
 HRESULT IDirect3DDevice9::ValidateShaderPair( IDirect3DVertexShader9* vs, IDirect3DPixelShader9* ps )
 {
 	return LinkShaderPair( vs, ps );
-}
-
-HRESULT IDirect3DDevice9::QueryShaderPair( int index, GLMShaderPairInfo *infoOut )
-{
-	memset( infoOut, 0, sizeof( *infoOut ) );
-	infoOut->m_status = -1;
-	return S_OK;
 }
 
 // -mtl_test_pipelinekey (tests only): a pixel shader is destroyed and another one made, which the allocator

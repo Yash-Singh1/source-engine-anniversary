@@ -1462,11 +1462,13 @@ public:
 		return DO_D3D( LinkShaderPair( vs, ps ) );
 	}
 
+#ifndef DX_TO_METAL_ABSTRACTION
 	HRESULT QueryShaderPair( int index, GLMShaderPairInfo *infoOut )
 	{
 		Assert ( !ASyncMode() );
 		return DO_D3D( QueryShaderPair( index, infoOut ) );
 	}
+#endif
 
 	void SetMaxUsedVertexShaderConstantsHint( uint nMaxReg )
 	{
