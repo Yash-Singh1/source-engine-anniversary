@@ -1793,7 +1793,12 @@ void CEngineVGui::UpdateStaticSizingPanelSize( int nWidth, int nHeight )
 	bool bWindowBorderMode = videomode->NoWindowBorder();
 
 	int nAAMode = -1;
+#if defined( OSX ) && defined( __aarch64__ )
+	// Paint runs several times a frame. Cache the reference, not the AA setting.
+	static ConVarRef mat_antialias( "mat_antialias" );
+#else
 	ConVarRef mat_antialias( "mat_antialias" );
+#endif
 	if ( mat_antialias.IsValid() )
 	{
 		nAAMode = mat_antialias.GetInt();

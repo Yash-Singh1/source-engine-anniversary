@@ -28,6 +28,10 @@
 
 class CJobThread;
 
+#if defined( OSX ) && defined( __aarch64__ )
+#define USE_JOB_WAKE_EVENT
+#endif
+
 //-----------------------------------------------------------------------------
 
 inline void ServiceJobAndRelease( CJob *pJob, int iThread = -1 )
@@ -108,7 +112,12 @@ public:
 		m_mutex.Lock();
 		if ( ++m_nItems == 1 )
 		{
+#ifdef USE_JOB_WAKE_EVENT
+			for ( int i = 0; i < m_WakeEvents.Count(); ++i )
+				m_WakeEvents[i]->Set();
+#else
 			m_JobAvailableEvent.Set();
+#endif
 		}
 		m_mutex.Unlock();
 
@@ -124,10 +133,14 @@ public:
 			*ppJob = NULL;
 			return false;
 		}
+#ifdef USE_JOB_WAKE_EVENT
+		--m_nItems;
+#else
 		if ( --m_nItems == 0 )
 		{
 			m_JobAvailableEvent.Reset();
 		}
+#endif
 		m_mutex.Unlock();
 
 		for ( int i = JP_HIGH; i >= 0; --i )
@@ -144,17 +157,35 @@ public:
 		return false;
 	}
 
+#ifdef USE_JOB_WAKE_EVENT
+	void AddWaiter( CThreadEvent *pEvent )
+	{
+		AUTO_LOCK( m_mutex );
+		m_WakeEvents.AddToTail( pEvent );
+		if ( m_nItems )
+			pEvent->Set();
+	}
+
+	void RemoveWaiter( CThreadEvent *pEvent )
+	{
+		AUTO_LOCK( m_mutex );
+		m_WakeEvents.FindAndRemove( pEvent );
+	}
+#else
 	CThreadEvent &GetEventHandle()
 	{
 		return m_JobAvailableEvent;
 	}
+#endif
 
 	void Flush()
 	{
 		// Only safe to call when system is suspended
 		m_mutex.Lock();
 		m_nItems = 0;
+#ifndef USE_JOB_WAKE_EVENT
 		m_JobAvailableEvent.Reset();
+#endif
 		CJob *pJob;
 		for ( int i = JP_HIGH; i >= 0; --i )
 		{
@@ -172,7 +203,11 @@ private:
 	int					m_nItems;
 	int					m_nMaxItems;
 	CThreadMutex		m_mutex;
+#ifdef USE_JOB_WAKE_EVENT
+	CUtlVector<CThreadEvent *> m_WakeEvents;
+#else
 	CThreadManualEvent	m_JobAvailableEvent;
+#endif
 
 } ALIGN16_POST;
 
@@ -336,7 +371,29 @@ public:
 		m_pOwner( pOwner ),
 		m_iThread( iThread )
 	{
+#ifdef USE_JOB_WAKE_EVENT
+		m_SharedQueue.AddWaiter( &m_WakeEvent );
+		m_DirectQueue.AddWaiter( &m_WakeEvent );
+#endif
 	}
+
+#ifdef USE_JOB_WAKE_EVENT
+	~CJobThread()
+	{
+		m_SharedQueue.RemoveWaiter( &m_WakeEvent );
+		m_DirectQueue.RemoveWaiter( &m_WakeEvent );
+	}
+
+	int CallWorker( unsigned message, unsigned timeout = TT_INFINITE, bool boost = true, CFunctor *pFunctor = NULL )
+	{
+		// Publish the call before waking the worker, even for a synchronous exit.
+		int result = CWorkerThread::CallWorker( message, 0, boost, pFunctor );
+		if ( result != WTCR_TIMEOUT )
+			return result;
+		m_WakeEvent.Set();
+		return timeout ? WaitForReply( timeout ) : result;
+	}
+#endif
 
 	CThreadEvent &GetIdleEvent()
 	{
@@ -377,6 +434,10 @@ private:
 #else
 		waitResult = WaitForMultipleObjects( ARRAYSIZE(waitHandles), waitHandles, FALSE, INFINITE );
 #endif
+#elif defined( USE_JOB_WAKE_EVENT )
+		// One auto-reset event covers both queues and calls from the master.
+		// Polling the queues in turn can delay a direct job by 100 ms.
+		waitResult = m_WakeEvent.Wait() ? WAIT_OBJECT_0 : WAIT_FAILED;
 #else // !win32
 		bool bSet = false;
 		int nWaitTime = 100;
@@ -448,6 +509,12 @@ private:
 					Reply( false );
 					break;
 				}
+#ifdef USE_JOB_WAKE_EVENT
+				// Calls take precedence and can consume a job's wakeup.
+				// Recheck both queues after replying or resuming.
+				if ( !bExit )
+					m_WakeEvent.Set();
+#endif
 			}
 			else
 			{
@@ -487,6 +554,9 @@ private:
 		return 0;
 	}
 
+#ifdef USE_JOB_WAKE_EVENT
+	CThreadEvent		m_WakeEvent;
+#endif
 	CJobQueue			m_DirectQueue;
 	CJobQueue &			m_SharedQueue;
 	CThreadPool *		m_pOwner;

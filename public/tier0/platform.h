@@ -1248,7 +1248,10 @@ PLATFORM_INTERFACE struct tm *		Plat_localtime( const time_t *timep, struct tm *
 
 inline uint64 Plat_Rdtsc()
 {
-#if (defined( __arm__ ) || defined( __aarch64__ )) && defined (POSIX)
+#if defined( OSX ) && defined( __aarch64__ )
+	// Cycle counters measure elapsed time. Keep the 1 GHz timebase used by tier0.
+	return clock_gettime_nsec_np( CLOCK_UPTIME_RAW );
+#elif (defined( __arm__ ) || defined( __aarch64__ )) && defined (POSIX)
 	struct timespec t;
 	clock_gettime( CLOCK_REALTIME, &t);
 	return t.tv_sec * 1000000000ULL + t.tv_nsec;

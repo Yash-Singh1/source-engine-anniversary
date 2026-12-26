@@ -141,6 +141,9 @@ inline void ThreadPause()
 	_mm_pause();
 #elif POSIX && ( defined( __i386__ ) || defined( __x86_64__ ) )
 	__asm __volatile( "pause" );
+#elif defined( OSX ) && defined( __aarch64__ )
+	// Hint to the CPU during a spin. The lock's backoff handles sleeping.
+	__asm__ __volatile__( "yield" );
 #elif POSIX
 	sched_yield();
 #elif defined( _X360 )
