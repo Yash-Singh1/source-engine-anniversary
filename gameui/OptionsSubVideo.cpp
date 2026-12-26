@@ -6,6 +6,9 @@
 //=============================================================================//
 
 #include "OptionsSubVideo.h"
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+#include "MacRendererOptions.h"
+#endif
 #include "cvarslider.h"
 #include "EngineInterface.h"
 #include "BasePanel.h"
@@ -84,6 +87,10 @@ int g_DirectXLevels[] =
 //-----------------------------------------------------------------------------
 void GetNameForDXLevel( int dxlevel, char *name, int bufferSize)
 {
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	Q_snprintf( name, bufferSize, "%s (DX %d)", materials->GetRenderBackend() == RENDER_BACKEND_METAL ? "Metal" : "OpenGL", dxlevel );
+	return;
+#endif
 	if ( ( dxlevel >= 92 ) && ( dxlevel <= 95 ) )
 	{
 		Q_snprintf( name, bufferSize, "DirectX v9.0+" );
@@ -512,47 +519,6 @@ public:
 		m_bD3D9ExMessageShown = false;
 
 		LoadControlSettings( "resource/OptionsSubVideoAdvancedDlg.res" );
-#if defined( OSX ) && defined( PLATFORM_64BITS )
-		// Valve's Anniversary optionssubvideoadvanceddlg.res added ClassicEffects
-		// at ypos=316 without shifting the legacy [$OSX] footer (Label11 at 310,
-		// OK/Cancel at 316, dialog tall=358). Shift the footer down whenever
-		// ClassicEffects overlaps the footer controls.
-		if ( m_pClassicEffects->IsVisible() )
-		{
-			int cx, cy, cw, ch;
-			m_pClassicEffects->GetBounds( cx, cy, cw, ch );
-			int classicBottom = cy + ch;
-
-			Panel *pRecLabel = FindChildByName( "Label11" );
-			Panel *pOkBtn = FindChildByName( "Button1" );
-			Panel *pCancelBtn = FindChildByName( "Button2" );
-			if ( pRecLabel && pOkBtn && pCancelBtn )
-			{
-				int rx, ry, rw, rh;
-				pRecLabel->GetBounds( rx, ry, rw, rh );
-				int bx1, by1, bw1, bh1;
-				pOkBtn->GetBounds( bx1, by1, bw1, bh1 );
-				int bx2, by2, bw2, bh2;
-				pCancelBtn->GetBounds( bx2, by2, bw2, bh2 );
-
-				if ( ry < classicBottom || by1 < classicBottom )
-				{
-					int gapToLabel = ( ch + 1 ) / 2;
-					int gapToButtons = MAX( 2, ch / 12 );
-					int bottomMargin = ( ch * 3 ) / 4;
-					int newLabelY = classicBottom + gapToLabel;
-					int newBtnY = newLabelY + rh + gapToButtons;
-					int newTall = newBtnY + bh1 + bottomMargin;
-
-					pRecLabel->SetPos( rx, newLabelY );
-					pOkBtn->SetPos( bx1, newBtnY );
-					pCancelBtn->SetPos( bx2, newBtnY );
-					SetTall( newTall );
-				}
-			}
-		}
-#endif
-		MoveToCenterOfScreen();
 		SetSizeable( false );
 
 		// the .res file decides which of the optional controls are shown
@@ -607,7 +573,7 @@ public:
 			}
 
 			Label *pFOVValue = (Label *)FindChildByName( "FOVValueLabel" );
-			if ( pFOVValue )
+			if ( pFOV && pFOVValue )
 			{
 				wchar_t szValue[16];
 				V_snwprintf( szValue, ARRAYSIZE( szValue ), L"%.0f", pFOV->GetSliderValue() );
@@ -615,10 +581,71 @@ public:
 			}
 		}
 		
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+		AddRendererOption();
+#endif
+		MoveToCenterOfScreen();
 		MarkDefaultSettingsAsRecommended();
 
 		m_bUseChanges = false;
 	}
+
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	void AddRendererOption()
+	{
+		// Mods can omit any of the footer controls. Fit the new row below the
+		// visible options, including Classic Effects and the HD content checkbox.
+		Panel *pRecommended = FindChildByName( "Label11" );
+		Panel *pOK = FindChildByName( "Button1" );
+		Panel *pCancel = FindChildByName( "Button2" );
+		int h = Max( m_pVSync->GetTall(), 20 );
+		int margin = h * 3 / 4;
+		int bottom = h;
+		for ( int i = 0; i < GetChildCount(); ++i )
+		{
+			Panel *pChild = GetChild( i );
+			if ( !pChild || !pChild->IsVisible() || pChild == pRecommended || pChild == pOK || pChild == pCancel ||
+				!V_strnicmp( pChild->GetName(), "frame_", 6 ) || !V_stricmp( pChild->GetName(), "BuildModeDialog" ) )
+				continue;
+			int x, y;
+			pChild->GetPos( x, y );
+			bottom = Max( bottom, y + pChild->GetTall() );
+		}
+
+		int y = bottom + h / 2;
+		int w = Min( m_pVSync->GetWide(), GetWide() / 2 );
+		int x = GetWide() - margin - w;
+		Label *pLabel = new Label( this, "RendererLabel", MacRendererLabel() );
+		pLabel->SetBounds( margin, y, x - margin, h );
+		m_pRenderer = new ComboBox( this, "Renderer", 2, false );
+		m_pRenderer->SetBounds( x, y, w, h );
+		m_pRenderer->AddItem( "OpenGL", NULL );
+		m_pRenderer->AddItem( "Metal", NULL );
+		m_pRenderer->SetEnabled( ConVarRef( MAC_RENDERER_SETTING, true ).IsValid() );
+		m_bRendererMessageShown = false;
+
+		y += h + h / 2;
+		if ( pRecommended && pRecommended->IsVisible() )
+		{
+			int rx, ry;
+			pRecommended->GetPos( rx, ry );
+			pRecommended->SetPos( rx, y );
+			y += pRecommended->GetTall() + 2;
+		}
+		Panel *buttons[] = { pOK, pCancel };
+		bottom = y;
+		for ( int i = 0; i < ARRAYSIZE( buttons ); ++i )
+		{
+			if ( !buttons[i] || !buttons[i]->IsVisible() )
+				continue;
+			int bx, by;
+			buttons[i]->GetPos( bx, by );
+			buttons[i]->SetPos( bx, y );
+			bottom = Max( bottom, y + buttons[i]->GetTall() );
+		}
+		SetTall( Max( GetTall(), bottom + margin ) );
+	}
+#endif
 
 	virtual void Activate()
 	{
@@ -685,6 +712,16 @@ public:
 			box->DoModal();
 		}
 
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+		if ( panel == m_pRenderer && !m_bRendererMessageShown && m_pRenderer->IsEnabled() &&
+			 m_pRenderer->GetActiveItem() != ConVarRef( MAC_RENDERER_SETTING ).GetInt() )
+		{
+			m_bRendererMessageShown = true;
+			MessageBox *box = new MessageBox( MacRendererLabel(), MacRendererRestartText(), this );
+			box->MoveToFront();
+			box->DoModal();
+		}
+#endif
 		if ( panel == m_pD3D9Ex && !m_bD3D9ExMessageShown )
 		{
 			ConVarRef mat_disable_d3d9ex( "mat_disable_d3d9ex", true );
@@ -881,6 +918,10 @@ public:
 		if ( !m_bUseChanges )
 			return;
 		
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+		if ( m_pRenderer->IsEnabled() && m_pRenderer->GetActiveItem() >= 0 )
+			ApplyChangesToConVar( MAC_RENDERER_SETTING, m_pRenderer->GetActiveItem() );
+#endif
 		KeyValues *pActiveItem = m_pDXLevel->GetActiveItemUserData();
 		if ( pActiveItem )
 		{
@@ -1039,6 +1080,10 @@ public:
 		ConVarRef r_classic_fire( "r_classic_fire" );
 
 		ResetDXLevelCombo();
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+		if ( m_pRenderer->IsEnabled() )
+			m_pRenderer->ActivateItem( ConVarRef( MAC_RENDERER_SETTING ).GetBool() ? 1 : 0 );
+#endif
 
 		m_pModelDetail->ActivateItem( 2 - clamp(r_rootlod.GetInt(), 0, 2) );
 		m_pTextureDetail->ActivateItem( 2 - clamp(mat_picmip.GetInt(), -1, 2) );
@@ -1158,6 +1203,12 @@ public:
 		GetNameForDXLevel( mat_dxlevel.GetInt(), dxVer, sizeof( dxVer ) );
 		SetControlString("dxlabel", dxVer);
 
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+		MaterialAdapterInfo_t adapter;
+		materials->GetDisplayAdapterInfo( materials->GetCurrentAdapter(), adapter );
+		SetControlString( "dxinstalledlabel", adapter.m_pDriverName );
+		SetControlString( "Label2", g_pVGuiLocalize->Find( "#GameUI_DisplayAdapter" ) ? "#GameUI_DisplayAdapter" : "Display adapter" );
+#else
 		// get installed version
 		char szVersion[64];
 		szVersion[0] = 0;
@@ -1166,6 +1217,7 @@ public:
 		sscanf(szVersion, "%d.%d.%d.%d", &os, &majorVersion, &minorVersion, &subVersion);
 		Q_snprintf(dxVer, sizeof(dxVer), "DirectX v%d.%d", majorVersion, minorVersion);
 		SetControlString("dxinstalledlabel", dxVer);
+#endif
 	}
 
 	virtual void OnCommand( const char *command )
@@ -1244,6 +1296,10 @@ private:
 	vgui::ComboBox *m_pD3D9Ex;
 	vgui::ComboBox *m_pColorCorrection;
 	vgui::ComboBox *m_pMotionBlur;
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	vgui::ComboBox *m_pRenderer;
+	bool m_bRendererMessageShown;
+#endif
 	vgui::ComboBox *m_pDXLevel;
 	vgui::CheckButton *m_pHDContent;
 	bool m_bHDContentVisible;

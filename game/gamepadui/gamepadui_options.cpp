@@ -7,6 +7,9 @@
 //===========================================================================//
 
 #include "gamepadui_options.h"
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+#include "MacRendererOptions.h"
+#endif
 #include "gamepadui_interface.h"
 #include "gamepadui_basepanel.h"
 #include "gamepadui_checkbutton.h"
@@ -1347,6 +1350,9 @@ void GamepadUIOptionsPanel::BuildOptions( const char *pszOptionsFile )
 		return;
 	}
 
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	bool bAddRenderer = ConVarRef( MAC_RENDERER_SETTING, true ).IsValid();
+#endif
 	for ( KeyValues *pTabKV = pKV->GetFirstSubKey(); pTabKV != NULL && m_nTabCount < MAX_OPTION_TABS; pTabKV = pTabKV->GetNextKey() )
 	{
 		int nTabIdx = m_nTabCount;
@@ -1376,6 +1382,22 @@ void GamepadUIOptionsPanel::BuildOptions( const char *pszOptionsFile )
 				const char *pszText = pItemKV->GetString( "text", "" );
 				const char *pszDesc = pItemKV->GetString( "description", "" );
 
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+				// Locate the video settings by their controls, independent of the tab order and language.
+				const char *pSetting = pItemKV->GetString( "convar", "" );
+				if ( bAddRenderer && ( !V_stricmp( pSetting, "_gamepadui_displaymode" ) ||
+					!V_stricmp( pSetting, "_gamepadui_resolution" ) || !V_stricmp( pSetting, "mat_vsync" ) ) )
+				{
+					GamepadUIWheelyWheel *pRenderer = new GamepadUIWheelyWheel(
+						this, this, "gamepadui/schemeoptions_wheelywheel.res", "button_pressed",
+						MacRendererLabel(), MacRendererRestartText(), MAC_RENDERER_SETTING, "", false, false );
+					pRenderer->AddOption( "Metal", 1 );
+					pRenderer->AddOption( "OpenGL", 0 );
+					pRenderer->UpdateConvar();
+					tab.m_Buttons.AddToTail( pRenderer );
+					bAddRenderer = false;
+				}
+#endif
 				if ( !V_strcmp( pszType, "checkybox" ) )
 				{
 					GamepadUICheckButton *pCheck = new GamepadUICheckButton(
