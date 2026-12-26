@@ -120,17 +120,21 @@ def main():
     log = open(args.log, "w") if args.log else None
     LOCK.parent.mkdir(parents=True, exist_ok=True)
     with LOCK.open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
         # Never compete with the user's own game for the disk and GPU: a game started from
         # Steam reads the same Half-Life 2 content (a USB disk), and parallel test runs made
-        # its launch take minutes. Wait until it has quit.
+        # its launch take minutes. Wait until it has quit, unless X86B_ALONGSIDE is set (light
+        # checks; never timings). The lock is free meanwhile, so those checks can run.
         waited = False
-        while subprocess.run(["pgrep", "-f", "steamapps/common/Half-Life 2/hl2_osx"],
-                             capture_output=True).returncode == 0:
+        while True:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            if os.environ.get("X86B_ALONGSIDE") or subprocess.run(
+                    ["pgrep", "-f", "steamapps/common/Half-Life 2/hl2_osx"], capture_output=True).returncode:
+                break
+            fcntl.flock(lock, fcntl.LOCK_UN)
             if not waited:
                 print("waiting for the user's Half-Life 2 game to quit", flush=True)
                 waited = True
-            time.sleep(30)
+            time.sleep(10)
         game = subprocess.Popen(command, cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT if log else None)
         debugger = None
         if args.lldb:

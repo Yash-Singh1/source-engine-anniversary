@@ -124,9 +124,11 @@ CON_COMMAND_F( unbind, "Unbind a key.", FCVAR_DONTRECORD )
 }
 
 
+// config_default.cfg uses these to move crouch from Ctrl to Alt and quick load from F9 to F8.
+// The 64-bit Mac build keeps the same default keys as Windows and Linux.
 CON_COMMAND_F( unbind_mac, "Unbind a key on the Mac only.", FCVAR_DONTRECORD )
 {
-	if ( IsOSX() )
+	if ( IsOSX() && !IsPlatform64Bits() )
 	{
 		ButtonCode_t b;
 		
@@ -248,7 +250,7 @@ CON_COMMAND_F( bind, "Bind a key.", FCVAR_DONTRECORD )
 
 CON_COMMAND_F( bind_mac, "Bind this key but only on Mac, not win32", FCVAR_DONTRECORD )
 {
-	if ( IsOSX() )
+	if ( IsOSX() && !IsPlatform64Bits() )
 	{
 		int i, c;
 		char cmd[1024];
