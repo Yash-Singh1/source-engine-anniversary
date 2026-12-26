@@ -23,6 +23,9 @@
 #include "gl_rsurf.h"
 #include "video/ivideoservices.h"
 #include "materialsystem/itexture.h"
+#if defined( OSX ) && !defined( SWDS )
+#include "shaderapi/imetalshaderpreload.h"
+#endif
 #include "Overlay.h"
 #include "utldict.h"
 #include "mempool.h"
@@ -3528,6 +3531,20 @@ model_t	*CModelLoader::LoadModel( model_t *mod, REFERENCETYPE *pReferencetype )
 			char szNameOnDisk[MAX_PATH];
 			GetMapPathNameOnDisk( szNameOnDisk, mod->strName, sizeof( szNameOnDisk ) );
 			g_pFileSystem->AddSearchPath( szNameOnDisk, "GAME", PATH_ADD_TO_HEAD );
+
+#if defined( OSX ) && !defined( SWDS )
+			// Prioritize this map's passes before its materials create snapshots.
+			if ( g_pMaterialSystem->GetRenderBackend() == RENDER_BACKEND_METAL )
+			{
+				auto *preload = static_cast<IMetalShaderPreload *>( g_pMaterialSystem->QueryInterface( METAL_SHADER_PRELOAD_INTERFACE_VERSION ) );
+				if ( preload )
+				{
+					MaterialLock_t lock = g_pMaterialSystem->Lock();
+					preload->BeginMapLoad( mod->strName );
+					g_pMaterialSystem->Unlock( lock );
+				}
+			}
+#endif
 
 			// the map may have explicit texture exclusion
 			// the texture state needs to be established before any loading work

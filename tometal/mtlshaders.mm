@@ -1367,10 +1367,12 @@ void CMtlDevice::InitPipelineCache()
 		InitPreload( gamePath );
 }
 
-void CMtlDevice::SetBackbufferSamples( uint samples )
+void CMtlDevice::SetPreloadBackbuffer( const CMtlTex *color, const CMtlTex *depth )
 {
 	std::lock_guard<std::mutex> lock( m_pipelineMutex );
-	m_backSamples = MAX( 1u, samples );
+	m_backSamples = color->m_samples;
+	m_backColor = color->m_fmt;
+	m_backDepth = depth ? depth->m_fmt : nullptr;
 }
 
 // Bound the loading plaque extension. Specializations never extend the wait.
@@ -1380,7 +1382,11 @@ void CMtlDevice::WaitAheadBuilds( const char *why )
 	std::unique_lock<std::mutex> lock( m_pipelineMutex );
 	m_predictions = 0;
 	const uint queued = (uint)m_aheadQueue.size() + m_aheadInFlight;
-	m_pipelineBuilt.wait_for( lock, std::chrono::milliseconds( 250 ), [this] { return m_aheadQueue.empty() && !m_aheadInFlight; } );
+	// Allow time for new factory passes that would otherwise serialize the
+	// first world frames. Cache hits and guesses don't extend the budget.
+	const uint budget = MIN( 3500u, 250u + 50u * m_factoryQueued );
+	m_factoryQueued = 0;
+	m_pipelineBuilt.wait_for( lock, std::chrono::milliseconds( budget ), [this] { return m_aheadQueue.empty() && !m_aheadInFlight; } );
 	MtlLog( "pipelines ahead (%s): %u queued before play, %u queued in the background (%zu left), "
 		"%u built, %u failed, %u in all (%.0f ms compiling); waited %.0f ms for %u; %u built for draws so far\n",
 		why, m_aheadQueued, m_laterQueued, m_aheadLater.size() + m_laterInFlight, m_aheadBuilt, m_aheadFailed,

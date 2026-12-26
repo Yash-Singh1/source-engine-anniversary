@@ -18,6 +18,8 @@ def configure(conf):
 	conf.env.append_unique('CXXFLAGS', ['-fobjc-arc'])
 
 def build(bld):
+	bld.install_files(bld.env.LIBDIR, ['tometal.pairs'])
+
 	source = [
 		'../public/tier0/memoverride.cpp',
 		'../togl/linuxwin/dx9asmtogl2.cpp',

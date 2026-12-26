@@ -36,3 +36,23 @@ depth textures bound, as for an unbound pair during preload. The numeric
 checks separately exercise depth and colour bindings, projected sampling,
 shader model combinations, vertex formats, clip distances, point sizes and blending.
 The scanner only reads game data. It stages jobs in a temporary file.
+
+## Factory pipeline list
+
+Play representative maps on an Apple GPU with 4× MSAA and the default
+programmable blending. After each clean exit, collect the game's
+`~/Library/Caches/tometal/*.pairs` recording in a directory named after the map,
+for example `recordings/d1_canals_08/walk.pairs`. Use a fresh test cache for
+each route to preserve first-use order. From the repository root, run
+
+```sh
+python3 tometal/makepairs.py recordings/*/*.pairs
+```
+
+`waf install` puts the resulting `tometal.pairs` beside `libtometal.dylib`.
+The list ranks passes within a map by frequency and first use. Other maps
+use the most common passes across maps and recorded shadow passes.
+It stores a hash of shader file names and static indices, dynamic indices,
+bytecode checksums and render state. Only loaded material snapshots with
+matching shaders can use it. Multisampled BGRA window passes follow the
+current swap chain. Single-sample offscreen passes retain their formats.

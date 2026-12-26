@@ -595,6 +595,7 @@ public:
 	virtual void				DoStartupShaderPreloading();
 #ifdef DX_TO_METAL_ABSTRACTION
 	void WarmSnapshot( VertexShader_t vs, PixelShader_t ps, bool srgb ) override;
+	void BeginMapLoad( const char *map ) override;
 	void EndMapLoad() override;
 #endif
 #endif
@@ -3237,7 +3238,11 @@ void CShaderManager::WarmSnapshot( VertexShader_t vs, PixelShader_t ps, bool srg
 		auto *vertex = (IDirect3DVertexShader9 *)MetalCombo( v, match.vs, true );
 		auto *pixel = p ? (IDirect3DPixelShader9 *)MetalCombo( *p, match.ps, false ) : nullptr;
 		if ( vertex && ( !p || pixel ) )
-			warmed |= device->WarmShaderPair( vertex, pixel, match.row, srgb );
+		{
+			// Model and shadow passes often toggle COMPRESSED_VERTS in bit 0.
+			auto *alternate = match.tryUncompressed ? (IDirect3DVertexShader9 *)MetalCombo( v, match.vs - 1, true ) : nullptr;
+			warmed |= device->WarmShaderPair( vertex, pixel, match.row, srgb, alternate );
+		}
 	}
 	// A snapshot names the static sets, not their runtime indices. For small
 	// sets without a matching draw try the default permutation, never the product.
@@ -3311,6 +3316,15 @@ void CShaderManager::WarmLoadedSnapshots()
 		const ShadowShaderState_t &shader = g_pTransitionTable->GetSnapshotShader( i );
 		if ( !state.m_UsingFixedFunction )
 			WarmSnapshot( shader.m_VertexShader, shader.m_PixelShader, state.m_SRGBWriteEnable );
+	}
+}
+
+void CShaderManager::BeginMapLoad( const char *map )
+{
+	if ( auto *device = Dx9Device() )
+	{
+		device->SelectShaderPairs( map );
+		WarmLoadedSnapshots();
 	}
 }
 

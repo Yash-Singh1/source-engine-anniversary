@@ -554,7 +554,9 @@ struct CMtlDevice
 	int							m_laterInFlight = 0;	// of m_aheadLater (m_pipelineMutex)
 	dispatch_group_t			m_aheadGroup = nullptr;	// every ahead build; Shutdown waits for it
 	bool						m_stopAhead = false;	// (m_pipelineMutex)
-	uint						m_backSamples = 1;		// the backbuffer's sample count (m_pipelineMutex)
+	// Swap chain formats used to prepare window passes (m_pipelineMutex).
+	const MtlFormatInfo *m_backColor = nullptr, *m_backDepth = nullptr;
+	uint m_backSamples = 1;
 	std::shared_ptr<struct MtlPreload> m_preload;
 	void InitPreload( const char *gamePath );
 	void RecordPair( const MtlPipelineKey &key, const CMtlShader *vs, const CMtlShader *ps );
@@ -566,11 +568,12 @@ struct CMtlDevice
 	std::atomic<uint>			m_statPlayWaits{ 0 };	// draws that waited for an ahead build in flight
 	std::atomic<uint>			m_statGeneralDraws{ 0 };	// pipeline changes to a general pipeline, the draw's own not built yet
 	void QueueAheadLocked( const MtlPipelineKey &key, CMtlShader *vs, CMtlShader *ps, bool later, int priority = 0 );
+	uint m_factoryQueued = 0;	// new factory builds since the previous map load (m_pipelineMutex)
 	uint m_predictions = 0;	// speculative builds since the previous map load
 	MtlPipelineKey GeneralKey( const MtlPipelineKey &k ) const;
 	id<MTLRenderPipelineState> FindOrBuildLocked( std::unique_lock<std::mutex> &lock, const MtlPipelineKey &key, CMtlShader *vs, CMtlShader *ps );
 	void PumpAheadLocked();
-	void SetBackbufferSamples( uint samples );
+	void SetPreloadBackbuffer( const CMtlTex *color, const CMtlTex *depth );
 	void WaitAheadBuilds( const char *why );	// bounded wait at the end of a map load
 	std::unordered_map<MtlDepthStencilKey, id<MTLDepthStencilState>, MtlKeyHash>	m_depthStencils;
 	std::unordered_map<MtlSamplerKey, id<MTLSamplerState>, MtlKeyHash>			m_samplers;

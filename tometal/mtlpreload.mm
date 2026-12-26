@@ -4,6 +4,8 @@
 // both static sets. No file name, bytecode or shader handle comes from the list.
 //
 #include "mtlinternal.h"
+#include "tier1/strtools.h"
+#include <dlfcn.h>
 #include <fcntl.h>
 #include <sys/file.h>
 #include <sys/stat.h>
@@ -13,6 +15,8 @@ namespace
 {
 const uint32 kVersion = 2;
 const size_t kMaxRows = 8192;
+const uint kStartupPairs = 16;
+const uint kCommonPairs = 104;
 const uint kMaxDefaults = 32;
 const uint kMaxPredictions = 64;
 
@@ -85,10 +89,20 @@ bool ValidKey( const MtlPipelineKey &k )
 }
 
 using Rows = std::vector<PairRow>;
+using Index = std::unordered_map<uint64, std::vector<int>>;
 
-Rows ReadRows( const std::string &path, const PairHeader &expected )
+// A zero map tag holds the cross-map ranking used on an unrecorded map.
+struct FactoryRow
 {
-	Rows rows;
+	uint64 map;
+	PairRow pair;
+};
+static_assert( sizeof( FactoryRow ) == 88, "Metal factory list layout" );
+
+template <typename T = PairRow>
+std::vector<T> ReadRows( const std::string &path, const PairHeader &expected )
+{
+	std::vector<T> rows;
 	int fd = open( path.c_str(), O_RDONLY | O_NOFOLLOW | O_NONBLOCK );
 	if ( fd < 0 )
 		return rows;
@@ -97,15 +111,30 @@ Rows ReadRows( const std::string &path, const PairHeader &expected )
 	if ( !fstat( fd, &st ) && S_ISREG( st.st_mode ) && read( fd, &h, sizeof( h ) ) == sizeof( h ) &&
 		h.magic == expected.magic && h.version == expected.version && h.game == expected.game &&
 		h.programmable == expected.programmable && h.count && h.count <= kMaxRows &&
-		st.st_size == sizeof( h ) + h.count * sizeof( PairRow ) )
+		st.st_size == sizeof( h ) + h.count * sizeof( T ) )
 	{
 		rows.resize( h.count );
-		const size_t size = rows.size() * sizeof( PairRow );
+		const size_t size = rows.size() * sizeof( T );
 		if ( read( fd, rows.data(), size ) != size || HashBytes( rows.data(), size ) != h.checksum )
 			rows.clear();
 	}
 	close( fd );
 	return rows;
+}
+
+// The read-only list lives beside this library, independent of the current
+// mod, its search paths and the user's ability to write a cache.
+std::vector<FactoryRow> ReadFactory( PairHeader header )
+{
+	Dl_info info;
+	if ( !dladdr( (const void *)&ReadFactory, &info ) || !info.dli_fname )
+		return {};
+	const char *slash = strrchr( info.dli_fname, '/' );
+	if ( !slash )
+		return {};
+	std::string path( info.dli_fname, slash + 1 );
+	header.game = 0;
+	return ReadRows<FactoryRow>( path + "tometal.pairs", header );
 }
 
 // Serialize writers across instances of the same game. The current session's
@@ -142,7 +171,10 @@ struct MtlPreload
 	std::string path;
 	dispatch_queue_t queue;
 	Rows loaded; // immutable once published
-	std::unordered_map<uint64, std::vector<int>> bySets;
+	size_t userRows = 0;
+	Index bySets;
+	std::unordered_map<uint64, Index> factory;
+	std::atomic<uint64> map{ 0 };
 	std::atomic<bool> ready{ false };
 	std::mutex mutex;
 	Rows drawn;
@@ -171,19 +203,29 @@ void CMtlDevice::InitPreload( const char *gamePath )
 		@autoreleasepool
 		{
 			NSString *dir = MtlUserCacheDirectory();
-			if ( !dir )
-				return;
-			NSString *file = [NSString stringWithFormat:@"%016llx.pairs", (unsigned long long)list->header.game];
-			list->path = [dir stringByAppendingPathComponent:file].fileSystemRepresentation;
-			list->loaded = ReadRows( list->path, list->header );
+			if ( dir )
+			{
+				NSString *file = [NSString stringWithFormat:@"%016llx.pairs", (unsigned long long)list->header.game];
+				list->path = [dir stringByAppendingPathComponent:file].fileSystemRepresentation;
+				list->loaded = ReadRows( list->path, list->header );
+			}
+			// The player's most recent draws take precedence. Both lists are
+			// matched against live material sets and checked again on bytecode.
+			list->userRows = list->loaded.size();
+			const auto factory = ReadFactory( list->header );
+			for ( const auto &f : factory )
+				list->loaded.push_back( f.pair );
 			for ( size_t i = 0; i < list->loaded.size(); ++i )
 			{
 				const PairRow &r = list->loaded[i];
 				if ( r.vsCombo >= 0 && ( r.key.ps ? r.psCombo >= 0 : r.psCombo == -1 ) && ValidKey( r.key ) )
-					list->bySets[r.sets].push_back( (int)i );
+				{
+					Index &index = i < list->userRows ? list->bySets : list->factory[factory[i - list->userRows].map];
+					index[r.sets].push_back( (int)i );
+				}
 			}
 			list->ready.store( true, std::memory_order_release );
-			MtlLog( "shader pairs: %zu loaded from %s\n", list->loaded.size(), list->path.c_str() );
+			MtlLog( "shader pairs: %zu loaded from %s, %zu factory\n", list->userRows, list->path.c_str(), factory.size() );
 		}
 	} );
 }
@@ -238,19 +280,52 @@ void CMtlDevice::SavePairs( bool wait )
 		dispatch_async( list->queue, save );
 }
 
+void IDirect3DDevice9::SelectShaderPairs( const char *map )
+{
+	if ( !m_mtl->m_preload )
+		return;
+	char name[MAX_PATH];
+	V_FileBase( map, name, sizeof( name ) );
+	V_strlower( name );
+	m_mtl->m_preload->map.store( HashBytes( name, strlen( name ) ) );
+}
+
 bool IDirect3DDevice9::QueryShaderPair( const char *vsName, int vsStatic, const char *psName, int psStatic, CUtlVector<MtlPreloadCombo> &matches )
 {
 	const auto &list = m_mtl->m_preload;
 	if ( list && list->ready.load( std::memory_order_acquire ) )
 	{
-		auto it = list->bySets.find( StaticPair( vsName, vsStatic, psName, psStatic ) );
-		if ( it != list->bySets.end() )
+		const uint64 sets = StaticPair( vsName, vsStatic, psName, psStatic );
+		auto append = [&]( const Index &index, size_t end, bool fallback )
 		{
+			auto it = index.find( sets );
+			if ( it == index.end() )
+				return;
 			for ( int i : it->second )
 			{
 				const PairRow &r = list->loaded[i];
-				matches.AddToTail( MtlPreloadCombo{ r.vsCombo, r.psCombo, i } );
+				// A flashlight can need the shadow pass and all its receivers
+				// together, even on maps where the pass was rarely recorded.
+				const bool shadow = r.key.depthSamplers || ( r.key.depthFormat && !r.key.stencilFormat );
+				if ( (size_t)i >= end && !( fallback && shadow ) )
+					continue;
+				const bool alternate = fallback && ( r.vsCombo == 1 || r.vsCombo == 3 ) && !r.key.depthSamplers;
+				matches.AddToTail( MtlPreloadCombo{ r.vsCombo, r.psCombo, i, alternate } );
 			}
+		};
+		append( list->bySets, list->userRows, false );
+		const uint64 map = list->map.load();
+		auto group = list->factory.find( map );
+		const bool fallback = group == list->factory.end();
+		if ( fallback )
+			group = list->factory.find( 0 );
+		if ( group != list->factory.end() )
+		{
+			// Before the first map, leave compiler slots for its own passes.
+			const size_t end = !map ? list->userRows + kStartupPairs :
+				fallback ? list->userRows + kCommonPairs : list->loaded.size();
+			append( group->second, end, fallback );
+			return false;
 		}
 	}
 	// Reserve room for predictions based on observed dynamic permutations.
@@ -265,20 +340,27 @@ bool IDirect3DDevice9::CanPredictShaderPair()
 	return m_mtl->m_bProgrammableBlend && m_mtl->m_predictions < kMaxPredictions;
 }
 
-bool IDirect3DDevice9::WarmShaderPair( IDirect3DVertexShader9 *vertex, IDirect3DPixelShader9 *pixel, int row, bool srgb )
+bool IDirect3DDevice9::WarmShaderPair( IDirect3DVertexShader9 *vertex, IDirect3DPixelShader9 *pixel, int row, bool srgb, IDirect3DVertexShader9 *uncompressed )
 {
 	if ( !vertex || !vertex->m_shader || ( pixel && !pixel->m_shader ) )
 		return false;
 	CMtlShader *vs = vertex->m_shader;
 	CMtlShader *ps = pixel ? pixel->m_shader : nullptr;
 	MtlPipelineKey k = {};
+	bool window = row < 0;
 	if ( row >= 0 )
 	{
 		const auto &list = m_mtl->m_preload;
 		if ( !list || !list->ready.load( std::memory_order_acquire ) || (size_t)row >= list->loaded.size() )
 			return false;
 		k = list->loaded[row].key;
-		if ( k.vs != vs->m_xlatKey || k.ps != ( ps ? ps->m_xlatKey : 0 ) || ![m_mtl->m_device supportsTextureSampleCount:k.samples] )
+		if ( k.vs != vs->m_xlatKey || k.ps != ( ps ? ps->m_xlatKey : 0 ) )
+			return false;
+		// Factory captures use MSAA on the window. Reflections, shadow maps
+		// and post-processing passes keep their own single-sample formats.
+		window = (size_t)row >= list->userRows && k.samples > 1 &&
+			( k.colorFormats[0] == MTLPixelFormatBGRA8Unorm || k.colorFormats[0] == MTLPixelFormatBGRA8Unorm_sRGB );
+		if ( !window && ![m_mtl->m_device supportsTextureSampleCount:k.samples] )
 			return false;
 	}
 	else
@@ -293,8 +375,22 @@ bool IDirect3DDevice9::WarmShaderPair( IDirect3DVertexShader9 *vertex, IDirect3D
 	k.vs = vs->m_serial;
 	k.ps = MtlShaderKeyId( ps );
 	std::lock_guard<std::mutex> lock( m_mtl->m_pipelineMutex );
-	if ( row < 0 )
+	if ( window )
+	{
+		const MtlFormatInfo *color = m_mtl->m_backColor;
+		const MtlFormatInfo *depth = m_mtl->m_backDepth;
+		if ( !color )
+			return false;
+		k.colorFormats[0] = k.colorFormats[0] == MTLPixelFormatBGRA8Unorm_sRGB && color->mtlSRGB ? color->mtlSRGB : color->mtl;
+		if ( k.depthFormat && depth )
+		{
+			k.depthFormat = depth->mtl;
+			k.stencilFormat = depth->hasStencil ? depth->mtl : 0;
+		}
 		k.samples = m_mtl->m_backSamples;
+		if ( k.samples == 1 )
+			k.alphaToCoverage = 0;
+	}
 	k = m_mtl->GeneralKey( k );
 	if ( row < 0 )
 	{
@@ -302,6 +398,19 @@ bool IDirect3DDevice9::WarmShaderPair( IDirect3DVertexShader9 *vertex, IDirect3D
 			return false;
 		++m_mtl->m_predictions;
 	}
-	m_mtl->QueueAheadLocked( k, vs, ps, false, row < 0 ? (int)kMaxRows : row );
+	const int speculative = (int)kMaxRows * 2;
+	const uint before = m_mtl->m_aheadQueued;
+	m_mtl->QueueAheadLocked( k, vs, ps, false, row < 0 ? speculative : row );
+	if ( row >= 0 && (size_t)row >= m_mtl->m_preload->userRows )
+		m_mtl->m_factoryQueued += m_mtl->m_aheadQueued - before;
+	if ( uncompressed && uncompressed->m_shader && m_mtl->m_predictions < kMaxDefaults )
+	{
+		k.vs = uncompressed->m_shader->m_serial;
+		if ( !m_mtl->m_pipelines.count( k ) )
+		{
+			++m_mtl->m_predictions;
+			m_mtl->QueueAheadLocked( k, uncompressed->m_shader, ps, false, speculative );
+		}
+	}
 	return true;
 }

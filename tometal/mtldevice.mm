@@ -2938,7 +2938,7 @@ HRESULT IDirect3DDevice9::Reset( D3DPRESENT_PARAMETERS *params )
 
 	m_mtl->m_backbufferWidth = pp.BackBufferWidth;
 	m_mtl->m_backbufferHeight = pp.BackBufferHeight;
-	m_mtl->SetBackbufferSamples( pp.MultiSampleType );
+	m_mtl->SetPreloadBackbuffer( color->m_tex, depth ? depth->m_tex : nullptr );
 	uint w = pp.BackBufferWidth, h = pp.BackBufferHeight;
 	if ( g_pLauncherMgr )
 		g_pLauncherMgr->RenderedSize( w, h, true );

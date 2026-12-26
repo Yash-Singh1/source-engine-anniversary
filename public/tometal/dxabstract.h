@@ -118,6 +118,7 @@ struct MtlPreloadCombo
 {
 	int vs, ps;
 	int row;
+	bool tryUncompressed;
 };
 
 #define	GLM_SAMPLER_COUNT	16
@@ -436,10 +437,11 @@ struct TOGL_CLASS IDirect3DDevice9 : public IUnknown
 	FORCEINLINE HRESULT TOGLMETHODCALLTYPE SetVertexShaderConstantI(UINT StartRegister,CONST int* pConstantData,UINT Vector4iCount);
 	HRESULT TOGLMETHODCALLTYPE SetVertexShaderConstantINonInline(UINT StartRegister,CONST int* pConstantData,UINT Vector4iCount);
 
+	void SelectShaderPairs( const char *map );
 	// Fills matches and returns whether to try a default permutation on a miss.
 	bool QueryShaderPair( const char *vsName, int vsStatic, const char *psName, int psStatic, CUtlVector<MtlPreloadCombo> &matches );
 	bool CanPredictShaderPair();
-	bool WarmShaderPair( IDirect3DVertexShader9 *vs, IDirect3DPixelShader9 *ps, int row, bool srgb );
+	bool WarmShaderPair( IDirect3DVertexShader9 *vs, IDirect3DPixelShader9 *ps, int row, bool srgb, IDirect3DVertexShader9 *uncompressed = nullptr );
 	void WaitPipelinesAhead( const char *pWhy );
 	HRESULT TOGLMETHODCALLTYPE LinkShaderPair( IDirect3DVertexShader9* vs, IDirect3DPixelShader9* ps );
 	HRESULT TOGLMETHODCALLTYPE ValidateShaderPair( IDirect3DVertexShader9* vs, IDirect3DPixelShader9* ps );
