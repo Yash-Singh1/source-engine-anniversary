@@ -2222,7 +2222,7 @@ void MtlCountShown( double presentedTime )
 
 // Draw src into the drawable and present it in cmd. As ShowPixels: NEAREST when the sizes match, LINEAR
 // otherwise (a Retina drawable over a points-sized backbuffer, a window being resized); no sRGB conversion.
-void CMtlDevice::EncodeDrawableBlit( id<MTLCommandBuffer> cmd, bool inFrame, CMtlTex *srcTex, id<MTLTexture> src, id<CAMetalDrawable> drawable, id<MTLRenderPipelineState> pso, id<MTLSamplerState> nearest, id<MTLSamplerState> linear )
+void CMtlDevice::EncodeDrawableBlit( id<MTLCommandBuffer> cmd, bool inFrame, CMtlTex *srcTex, id<MTLTexture> src, id<CAMetalDrawable> drawable, const MtlBlitRect &rect )
 {
 	m_drawablesInFlight.fetch_add( 1, std::memory_order_acq_rel );
 	std::shared_ptr<MtlHandlerState> hs = m_handlerState;		// the display can release the drawable after the device is gone
@@ -2232,7 +2232,8 @@ void CMtlDevice::EncodeDrawableBlit( id<MTLCommandBuffer> cmd, bool inFrame, CMt
 	id<MTLTexture> dst = drawable.texture;
 	MTLRenderPassDescriptor *rp = [MTLRenderPassDescriptor renderPassDescriptor];
 	rp.colorAttachments[0].texture = dst;
-	rp.colorAttachments[0].loadAction = MTLLoadActionDontCare;
+	const bool partial = rect.srcSize[0] != 0;
+	rp.colorAttachments[0].loadAction = partial ? MTLLoadActionClear : MTLLoadActionDontCare;
 	rp.colorAttachments[0].storeAction = MTLStoreActionStore;
 	id<MTLRenderCommandEncoder> enc = [cmd renderCommandEncoderWithDescriptor:rp];
 	// In the frame (presenting on the render thread): ordered after the passes that drew the backbuffer. The
@@ -2242,15 +2243,20 @@ void CMtlDevice::EncodeDrawableBlit( id<MTLCommandBuffer> cmd, bool inFrame, CMt
 		BeginEncoder( enc, nil );
 		TrackRead( srcTex );
 	}
-	const bool same = dst.width == src.width && dst.height == src.height;
-	[enc setRenderPipelineState:pso];
+	const bool same = !partial && dst.width == src.width && dst.height == src.height;
+	[enc setRenderPipelineState:partial ? m_presentRectPipeline : m_presentPipeline];
+	if ( partial )
+		[enc setVertexBytes:&rect length:sizeof( rect ) atIndex:0];
 	[enc setFragmentTexture:src atIndex:0];
-	[enc setFragmentSamplerState:same ? nearest : linear atIndex:0];
+	[enc setFragmentSamplerState:same ? m_presentNearest : m_presentLinear atIndex:0];
 	{
 		std::lock_guard<std::mutex> lock( m_gammaMutex );
 		[enc setFragmentBytes:&m_gamma length:sizeof( m_gamma ) atIndex:0];
 	}
-	[enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+	if ( partial )
+		[enc drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:4];
+	else
+		[enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
 	if ( inFrame )
 		EndEncoder();
 	[enc endEncoding];
@@ -2367,6 +2373,7 @@ void CMtlDevice::PresentThreadMain()
 		int slot = -1;
 		uint claimed = 0;		// the generation of the frame taken
 		id<MTLTexture> src = nil;
+		MtlBlitRect rect;
 		{
 			std::unique_lock<std::mutex> lock( mb->mutex );
 			for ( ;; )
@@ -2401,6 +2408,7 @@ void CMtlDevice::PresentThreadMain()
 			mb->reading = slot;
 			mb->readingSince = Plat_FloatTime();
 			src = mb->tex[slot];
+			rect = mb->rects[slot];
 			claimed = mb->gen[slot];
 		}
 		bool committed = false;
@@ -2428,7 +2436,7 @@ void CMtlDevice::PresentThreadMain()
 				// the slot stays in use until this command buffer completes.
 				id<MTLCommandBuffer> cmd = [queue commandBuffer];
 				cmd.label = @"tometal present";
-				EncodeDrawableBlit( cmd, false, nullptr, src, drawable, m_presentPipeline, m_presentNearest, m_presentLinear );
+				EncodeDrawableBlit( cmd, false, nullptr, src, drawable, rect );
 				[cmd addCompletedHandler:^( id<MTLCommandBuffer> cb )
 				{
 					const bool failed = cb.status == MTLCommandBufferStatusError;
@@ -2446,7 +2454,7 @@ void CMtlDevice::PresentThreadMain()
 	}
 }
 
-void CMtlDevice::Present()
+void CMtlDevice::Present( const MtlBlitRect &rect )
 {
 	const double tPresentStart = Plat_FloatTime();
 	IDirect3DDevice9 *d = m_d3d;
@@ -2507,6 +2515,7 @@ void CMtlDevice::Present()
 			if ( slot >= 0 )
 			{
 				mb->state[slot] = MtlPresentMailbox::kWriting;
+				mb->rects[slot] = rect;
 				mb->frame[slot] = m_presentCount + 1;
 				gen = mb->gen[slot] = mb->generation;
 			}
@@ -2558,7 +2567,7 @@ void CMtlDevice::Present()
 			if ( !drawable )
 				m_statNoDrawable++;
 			else
-				EncodeDrawableBlit( m_cmd, true, bb, src, drawable, m_presentPipeline, m_presentNearest, m_presentLinear );
+				EncodeDrawableBlit( m_cmd, true, bb, src, drawable, rect );
 		}
 	}
 	TouchTexture( bb );
@@ -3078,7 +3087,34 @@ HRESULT IDirect3DDevice9::Present( CONST RECT* pSourceRect, CONST RECT* pDestRec
 {
 	@autoreleasepool
 	{
-		m_mtl->Present();
+		MtlBlitRect rect = {};
+		if ( pSourceRect || pDestRect )
+		{
+			const int w = m_mtl->m_backbufferWidth, h = m_mtl->m_backbufferHeight;
+			int dw = w, dh = h;
+			if ( g_pLauncherMgr )
+				SDL_GetWindowSize( (SDL_Window *)g_pLauncherMgr->GetWindowRef(), &dw, &dh );
+			const RECT src = pSourceRect ? *pSourceRect : RECT{ 0, 0, w, h };
+			const RECT dst = pDestRect ? *pDestRect : RECT{ 0, 0, dw, dh };
+			if ( src.left < 0 || src.top < 0 || src.right > w || src.bottom > h ||
+				src.left >= src.right || src.top >= src.bottom || dst.left >= dst.right || dst.top >= dst.bottom )
+				return D3DERR_INVALIDCALL;
+			if ( dw > 0 && dh > 0 )
+			{
+				rect = { { (float)dst.left, (float)dst.top, (float)dst.right, (float)dst.bottom },
+					{ (float)src.left, (float)src.top, (float)src.right, (float)src.bottom },
+					{ (float)dw, (float)dh }, { (float)w, (float)h } };
+				if ( m_mtl->m_layer && !m_mtl->m_presentRectPipeline )
+				{
+					MTLRenderPipelineDescriptor *desc = [MTLRenderPipelineDescriptor new];
+					desc.colorAttachments[0].pixelFormat = m_mtl->m_layer.pixelFormat;
+					m_mtl->m_presentRectPipeline = m_mtl->UtilPipeline( 0x50524552ull, @"util_rect_vs", @"util_present_fs", desc );
+					if ( !m_mtl->m_presentRectPipeline )
+						return D3DERR_NOTAVAILABLE;
+				}
+			}
+		}
+		m_mtl->Present( rect );
 	}
 	MtlNextFramePool();
 	m_mtl->m_presentReturnTime = Plat_FloatTime();

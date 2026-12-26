@@ -111,12 +111,19 @@ static const uint kMtlPreWaitMax = 64;
 // (CMtlDevice::m_maxInflight, 3), the frame waiting, and the one the thread's present command buffer draws from.
 // Shared (std::shared_ptr) with the completion handlers, which can run after the device is deleted.
 static const int kMtlPresentSlots = 5;
+// Layout shared by the presentation and StretchRect vertex shader.
+struct MtlBlitRect
+{
+	float dst[4], src[4], dstSize[2], srcSize[2];
+};
+
 struct MtlPresentMailbox
 {
 	enum State { kFree, kWriting, kReady, kReading };
 	std::mutex				mutex;
 	std::condition_variable	cv;
 	State					state[kMtlPresentSlots] = {};
+	MtlBlitRect				rects[kMtlPresentSlots] = {};
 	uint64					frame[kMtlPresentSlots] = {};	// Present number copied into the slot
 	uint					gen[kMtlPresentSlots] = {};		// generation it was copied in
 	id<MTLTexture>			tex[kMtlPresentSlots];			// replaced only by the render thread, while it writes the slot
@@ -720,6 +727,7 @@ struct CMtlDevice
 	std::shared_ptr<MtlPresentMailbox>	m_mailbox;			// shared with the handlers, which can outlive the device
 	id<MTLCommandQueue>			m_presentQueue = nil;		// the thread's own queue: a drawable the display still holds
 															// never stalls the frames behind it
+	id<MTLRenderPipelineState>	m_presentRectPipeline = nil;
 	id<MTLRenderPipelineState>	m_presentPipeline = nil;	// drawable blit, made on the render thread
 	id<MTLSamplerState>			m_presentNearest = nil, m_presentLinear = nil;
 	std::atomic<uint64>			m_presentThreadShown{ 0 }, m_presentThreadNoDrawable{ 0 }, m_presentThreadWaitUs{ 0 };
@@ -747,8 +755,8 @@ struct CMtlDevice
 	void EnsurePass( bool bForClear = false );
 	bool						m_passDeferred = false;
 	void Commit( bool bWait );
-	void Present();
-	void EncodeDrawableBlit( id<MTLCommandBuffer> cmd, bool inFrame, CMtlTex *srcTex, id<MTLTexture> src, id<CAMetalDrawable> drawable, id<MTLRenderPipelineState> pso, id<MTLSamplerState> nearest, id<MTLSamplerState> linear );
+	void Present( const MtlBlitRect &rect );
+	void EncodeDrawableBlit( id<MTLCommandBuffer> cmd, bool inFrame, CMtlTex *srcTex, id<MTLTexture> src, id<CAMetalDrawable> drawable, const MtlBlitRect &rect );
 	void StartPresentThread();
 	void StopPresentThread();
 	void PresentThreadMain();

@@ -1090,7 +1090,7 @@ HRESULT IDirect3DDevice9::StretchRect( IDirect3DSurface9* pSourceSurface, CONST 
 		MTLRenderPipelineDescriptor *desc = [MTLRenderPipelineDescriptor new];
 		desc.colorAttachments[0].pixelFormat = dst->m_tex.pixelFormat;
 		id<MTLRenderPipelineState> pso = dev->UtilPipeline( 0x52454354ull ^ ( (uint64)dst->m_tex.pixelFormat << 32 ), @"util_rect_vs", @"util_blit_fs", desc );
-		struct { float dst[4]; float src[4]; float dstSize[2]; float srcSize[2]; } r =
+		const MtlBlitRect r =
 		{
 			{ (float)dr.left, (float)dr.top, (float)dr.right, (float)dr.bottom },
 			{ (float)sr.left, (float)sr.top, (float)sr.right, (float)sr.bottom },
