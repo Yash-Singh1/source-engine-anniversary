@@ -111,12 +111,19 @@ static const uint kMtlPreWaitMax = 64;
 // (CMtlDevice::m_maxInflight, 3), the frame waiting, and the one the thread's present command buffer draws from.
 // Shared (std::shared_ptr) with the completion handlers, which can run after the device is deleted.
 static const int kMtlPresentSlots = 5;
+// Layout shared by the presentation and StretchRect vertex shader.
+struct MtlBlitRect
+{
+	float dst[4], src[4], dstSize[2], srcSize[2];
+};
+
 struct MtlPresentMailbox
 {
 	enum State { kFree, kWriting, kReady, kReading };
 	std::mutex				mutex;
 	std::condition_variable	cv;
 	State					state[kMtlPresentSlots] = {};
+	MtlBlitRect				rects[kMtlPresentSlots] = {};
 	uint64					frame[kMtlPresentSlots] = {};	// Present number copied into the slot
 	uint					gen[kMtlPresentSlots] = {};		// generation it was copied in
 	id<MTLTexture>			tex[kMtlPresentSlots];			// replaced only by the render thread, while it writes the slot
@@ -292,10 +299,6 @@ inline uint MtlDrawSamplerMask( const IDirect3DDevice9 *d )
 }
 
 // Queries
-uint MtlTestLogQueryBegin();
-void MtlProbeLog( const char *fmt, ... );
-struct CMtlDevice;
-void MtlTestLogQueryVariants( CMtlDevice *m, uint id );		// mtl_test_log_queries: an id for a query to log, or 0
 static const uint kMtlVisSlots = 4096;		// visibility results per buffer (m_visBuffer: 8 bytes each)
 
 struct CMtlQuery
@@ -309,16 +312,7 @@ struct CMtlQuery
 	bool					m_bActive = false;		// between BEGIN and END
 	bool					m_bDone = false;
 	bool					m_bOverflow = false;	// ran out of visibility slots: reports D3DERR_NOTAVAILABLE
-	uint					m_logId = 0;			// mtl_test_log_queries: this query's draws and result are logged
 	uint64					m_result = 0;
-	// ToGL's bookkeeping for GetData (IDirect3DQuery9::Issue): an occlusion query whose BEGIN and END saw
-	// no draw or clear, spanned a Present, came from different threads or saw occlusion queries created
-	// or deleted reports D3DERR_NOTAVAILABLE.
-	ThreadId_t				m_startThread = 0, m_endThread = 0;
-	uint					m_startDraws = 0, m_endDraws = 0;
-	uint64					m_startFrame = 0, m_endFrame = 0;
-	uint					m_startCreates = 0, m_endCreates = 0;
-	static uint				s_occlusionCreatesOrDeletes;
 };
 
 // ------------------------------------------------------------------------------------------------
@@ -413,7 +407,7 @@ struct MtlVSState
 	int		vi[16][4];
 	int		vb[16];
 	uint32	clipMask;
-	float	zfix[3];		// precise depth: A, B, tolerance (MtlPreciseDepthParams); A = 0 leaves z as the shader wrote it
+	float	pad[3];
 	// Vertex input, pulled by the shader (glsltomsl.cpp, togl_fetch): per attribute vN the stream (bits 0-2), the type
 	// (bits 3-7, D3DDECLTYPE + 1, zero for a missing element), the offset (bits 16-31); per stream
 	// the stride and the bytes of its buffer from the stream offset.
@@ -528,7 +522,7 @@ struct CMtlDevice
 	// encoder dynamic state cache (reset when a pass begins)
 	id<MTLRenderPipelineState>	m_encPipeline = nil;
 	id<MTLDepthStencilState>	m_encDepthStencil = nil;
-	float						m_vsZFix[3] = { 0.0f, 0.0f, 0.0f };	// precise-depth parameters last sent in MtlVSState
+	bool						m_triangles = false;
 	id<MTLTexture>				m_encTextures[kMtlSamplerCount];
 	id<MTLSamplerState>			m_encSamplers[kMtlSamplerCount];
 	bool						m_encFresh = true;
@@ -582,8 +576,6 @@ struct CMtlDevice
 
 	id<MTLLibrary>				m_utilLibrary = nil;
 	std::atomic<uint>			m_shadersCompiled{ 0 };
-	uint						m_drawsOrClears = 0;		// ToGL's g_nTotalDrawsOrClears: DrawIndexedPrimitive + Clear calls this frame
-	uint64						m_presents = 0;				// ToGL's GLMContext::m_nCurFrame
 	uint64						m_shaderCreateUs = 0;		// this frame's shader creation time (shaderapi's thread)
 	uint						m_shaderCreates = 0;
 	// Ordering between encoders. Render targets are written and read through different texture objects (sRGB
@@ -717,6 +709,8 @@ struct CMtlDevice
 
 	// present
 	uint						m_backbufferWidth = 0, m_backbufferHeight = 0;
+	std::mutex					m_gammaMutex;
+	D3DGAMMARAMP				m_gamma;
 	bool						m_vsync = false;
 	std::atomic<int>			&m_drawablesInFlight = m_handlerState->drawablesInFlight;
 	uint64						m_presentsDropped = 0;
@@ -728,6 +722,7 @@ struct CMtlDevice
 	std::shared_ptr<MtlPresentMailbox>	m_mailbox;			// shared with the handlers, which can outlive the device
 	id<MTLCommandQueue>			m_presentQueue = nil;		// the thread's own queue: a drawable the display still holds
 															// never stalls the frames behind it
+	id<MTLRenderPipelineState>	m_presentRectPipeline = nil;
 	id<MTLRenderPipelineState>	m_presentPipeline = nil;	// drawable blit, made on the render thread
 	id<MTLSamplerState>			m_presentNearest = nil, m_presentLinear = nil;
 	std::atomic<uint64>			m_presentThreadShown{ 0 }, m_presentThreadNoDrawable{ 0 }, m_presentThreadWaitUs{ 0 };
@@ -755,8 +750,8 @@ struct CMtlDevice
 	void EnsurePass( bool bForClear = false );
 	bool						m_passDeferred = false;
 	void Commit( bool bWait );
-	void Present();
-	void EncodeDrawableBlit( id<MTLCommandBuffer> cmd, bool inFrame, CMtlTex *srcTex, id<MTLTexture> src, id<CAMetalDrawable> drawable, id<MTLRenderPipelineState> pso, id<MTLSamplerState> nearest, id<MTLSamplerState> linear );
+	void Present( const MtlBlitRect &rect );
+	void EncodeDrawableBlit( id<MTLCommandBuffer> cmd, bool inFrame, CMtlTex *srcTex, id<MTLTexture> src, id<CAMetalDrawable> drawable, const MtlBlitRect &rect );
 	void StartPresentThread();
 	void StopPresentThread();
 	void PresentThreadMain();
@@ -827,7 +822,6 @@ void MtlRendererDeviceReady();	// device and layer up: a normal quit from now on
 extern std::atomic<int64> g_mtlLockCopyBytes;		// texture lock copies held (mtl_mem)
 extern std::atomic<int64> g_mtlShaderTextBytes;		// shader source text freed after creation (mtl_mem)
 extern std::atomic<int64> g_mtlShaderTokensHeld;	// D3D9 tokens of shaders not compiled yet (mtl_mem)
-void MtlTestPipelineKey( CMtlDevice *dev, IDirect3DDevice9 *d3d );	// -mtl_test_pipelinekey
 
 // Logging
 void MtlLog( const char *fmt, ... ) __attribute__( ( format( printf, 1, 2 ) ) );

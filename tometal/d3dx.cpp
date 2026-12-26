@@ -1,10 +1,7 @@
 //========= Copyright Valve Corporation, All rights reserved. ============//
 //                       TOGL CODE LICENSE
 //
-// d3dx.cpp: the D3DX maths, matrix stack and D3D vector/matrix operators that libtogl exports, for
-// libtometal. Copied verbatim from togl/linuxwin/dxabstract.cpp (lines 118-262 and 6316-6710 at
-// 47d51e3b7) so shaderapimetal gets the same results as shaderapidx9; only the GL batch-timer macro
-// is defined away.
+// D3DX row-vector matrix and plane operations for the Metal device.
 //
 //==================================================================================================
 
@@ -22,7 +19,7 @@
 
 bool D3DMATRIX::operator == ( CONST D3DMATRIX& src) const 
 {
-	return V_memcmp( (void*)this, (void*)&src, sizeof(this) ) == 0;
+	return V_memcmp( (void*)this, (void*)&src, sizeof( *this ) ) == 0;
 }
 
 D3DMATRIX::operator void* ()
@@ -66,7 +63,7 @@ const float& D3DXMATRIX::operator()( int row, int column ) const
 
 bool D3DXMATRIX::operator != ( CONST D3DXMATRIX& src ) const 
 {
-	return V_memcmp( (void*)this, (void*)&src, sizeof(this) ) != 0;
+	return V_memcmp( (void*)this, (void*)&src, sizeof( *this ) ) != 0;
 }
 
 // ------------------------------------------------------------------------------------------------------------------------------ //
@@ -203,6 +200,7 @@ HRESULT D3DXCreateMatrixStack( DWORD Flags, LPD3DXMATRIXSTACK* ppStack)
 
 ID3DXMatrixStack::ID3DXMatrixStack( void )
 {
+	m_mark = false;
 	m_refcount[0] = 1;
 	m_refcount[1] = 0;
 };
@@ -268,8 +266,8 @@ void ID3DXMatrixStack::Push()
 
 void ID3DXMatrixStack::Pop()
 {
-	int elem = m_stackTop--;
-	m_stack.Remove( elem );
+	if ( m_stackTop > 0 )
+		m_stack.Remove( m_stackTop-- );
 }
 
 void ID3DXMatrixStack::LoadIdentity()
@@ -287,85 +285,53 @@ void ID3DXMatrixStack::LoadMatrix( const D3DXMATRIX *pMat )
 
 void ID3DXMatrixStack::MultMatrix( const D3DXMATRIX *pMat )
 {
-
-	// http://msdn.microsoft.com/en-us/library/bb174057(VS.85).aspx
-	//	This method right-multiplies the given matrix to the current matrix
-	//	(transformation is about the current world origin).
-	//		m_pstack[m_currentPos] = m_pstack[m_currentPos] * (*pMat);
-	//	This method does not add an item to the stack, it replaces the current
-	//  matrix with the product of the current matrix and the given matrix.
-
-
-	DXABSTRACT_BREAK_ON_ERROR();
+	D3DXMatrixMultiply( GetTop(), GetTop(), pMat );
 }
 
 void ID3DXMatrixStack::MultMatrixLocal( const D3DXMATRIX *pMat )
 {
-	//	http://msdn.microsoft.com/en-us/library/bb174058(VS.85).aspx
-	//	This method left-multiplies the given matrix to the current matrix
-	//	(transformation is about the local origin of the object).
-	//		m_pstack[m_currentPos] = (*pMat) * m_pstack[m_currentPos];
-	//	This method does not add an item to the stack, it replaces the current
-	//	matrix with the product of the given matrix and the current matrix.
-
-
-	DXABSTRACT_BREAK_ON_ERROR();
+	D3DXMatrixMultiply( GetTop(), pMat, GetTop() );
 }
 
-HRESULT ID3DXMatrixStack::ScaleLocal(FLOAT x, FLOAT y, FLOAT z)
+HRESULT ID3DXMatrixStack::ScaleLocal( FLOAT x, FLOAT y, FLOAT z )
 {
-	//	http://msdn.microsoft.com/en-us/library/bb174066(VS.85).aspx
-	//	Scale the current matrix about the object origin.
-	//	This method left-multiplies the current matrix with the computed
-	//	scale matrix. The transformation is about the local origin of the object.
-	//
-	//	D3DXMATRIX tmp;
-	//	D3DXMatrixScaling(&tmp, x, y, z);
-	//	m_stack[m_currentPos] = tmp * m_stack[m_currentPos];
-
-	DXABSTRACT_BREAK_ON_ERROR();
+	D3DXMATRIX m;
+	D3DXMatrixIdentity( &m );
+	m( 0, 0 ) = x;
+	m( 1, 1 ) = y;
+	m( 2, 2 ) = z;
+	MultMatrixLocal( &m );
 	return S_OK;
 }
 
-
-HRESULT ID3DXMatrixStack::RotateAxisLocal(CONST D3DXVECTOR3* pV, FLOAT Angle)
+HRESULT ID3DXMatrixStack::RotateAxisLocal( const D3DXVECTOR3 *v, FLOAT angle )
 {
-	//	http://msdn.microsoft.com/en-us/library/bb174062(VS.85).aspx
-	//	Left multiply the current matrix with the computed rotation
-	//	matrix, counterclockwise about the given axis with the given angle.
-	//	(rotation is about the local origin of the object)
-
-	//	D3DXMATRIX tmp;
-	//	D3DXMatrixRotationAxis( &tmp, pV, angle );
-	//	m_stack[m_currentPos] = tmp * m_stack[m_currentPos];
-	//	Because the rotation is left-multiplied to the matrix stack, the rotation
-	//	is relative to the object's local coordinate space.
-	
-	DXABSTRACT_BREAK_ON_ERROR();
+	if ( !v )
+		return D3DERR_INVALIDCALL;
+	const float length = sqrtf( D3DXVec3Dot( v, v ) );
+	if ( !length )
+		return D3DERR_INVALIDCALL;
+	const float x = v->x / length, y = v->y / length, z = v->z / length;
+	const float c = cosf( angle ), s = sinf( angle ), t = 1 - c;
+	D3DXMATRIX m;
+	D3DXMatrixIdentity( &m );
+	m( 0, 0 ) = t*x*x + c;   m( 0, 1 ) = t*x*y + s*z; m( 0, 2 ) = t*x*z - s*y;
+	m( 1, 0 ) = t*y*x - s*z; m( 1, 1 ) = t*y*y + c;   m( 1, 2 ) = t*y*z + s*x;
+	m( 2, 0 ) = t*z*x + s*y; m( 2, 1 ) = t*z*y - s*x; m( 2, 2 ) = t*z*z + c;
+	MultMatrixLocal( &m );
 	return S_OK;
 }
 
-HRESULT ID3DXMatrixStack::TranslateLocal(FLOAT x, FLOAT y, FLOAT z)
+HRESULT ID3DXMatrixStack::TranslateLocal( FLOAT x, FLOAT y, FLOAT z )
 {
-	//	http://msdn.microsoft.com/en-us/library/bb174068(VS.85).aspx
-	//	Left multiply the current matrix with the computed translation
-	//	matrix. (transformation is about the local origin of the object)
-
-	//	D3DXMATRIX tmp;
-	//	D3DXMatrixTranslation( &tmp, x, y, z );
-	//	m_stack[m_currentPos] = tmp * m_stack[m_currentPos];
-
-	DXABSTRACT_BREAK_ON_ERROR();
+	D3DXMATRIX m;
+	MultMatrixLocal( D3DXMatrixTranslation( &m, x, y, z ) );
 	return S_OK;
 }
 
-
-
-
-const char* D3DXGetPixelShaderProfile( IDirect3DDevice9 *pDevice )
+const char *D3DXGetPixelShaderProfile( IDirect3DDevice9 *pDevice )
 {
-	DXABSTRACT_BREAK_ON_ERROR();
-	return "";
+	return pDevice ? "ps_3_0" : nullptr;
 }
 
 #ifdef _MSC_VER
@@ -440,19 +406,24 @@ D3DXMATRIX* D3DXMatrixTranslation( D3DXMATRIX *pOut, FLOAT x, FLOAT y, FLOAT z )
 
 D3DXMATRIX* D3DXMatrixInverse( D3DXMATRIX *pOut, FLOAT *pDeterminant, CONST D3DXMATRIX *pM )
 {
-	Assert( sizeof( D3DXMATRIX ) == (16 * sizeof(float) ) );
-	Assert( sizeof( VMatrix ) == (16 * sizeof(float) ) );
-	Assert( pDeterminant == NULL );	// homey don't play that
-
-	VMatrix *origM = (VMatrix*)pM;
-	VMatrix *destM = (VMatrix*)pOut;
-
-	bool success = MatrixInverseGeneral( *origM, *destM ); (void)success;
-	Assert( success );
-
+	if ( pDeterminant )
+	{
+		const auto &m = pM->m;
+		auto minor = [&]( int i, int j, int k ) {
+			return m[1][i] * ( m[2][j] * m[3][k] - m[2][k] * m[3][j] )
+				- m[1][j] * ( m[2][i] * m[3][k] - m[2][k] * m[3][i] )
+				+ m[1][k] * ( m[2][i] * m[3][j] - m[2][j] * m[3][i] );
+		};
+		*pDeterminant = m[0][0] * minor( 1, 2, 3 ) - m[0][1] * minor( 0, 2, 3 )
+			+ m[0][2] * minor( 0, 1, 3 ) - m[0][3] * minor( 0, 1, 2 );
+	}
+	static_assert( sizeof( VMatrix ) == sizeof( D3DXMATRIX ), "matrix size" );
+	VMatrix inverse;
+	if ( !MatrixInverseGeneral( *(const VMatrix *)pM, inverse ) )
+		return nullptr;
+	memcpy( pOut, &inverse, sizeof( inverse ) );
 	return pOut;
 }
-
 
 D3DXMATRIX* D3DXMatrixTranspose( D3DXMATRIX *pOut, CONST D3DXMATRIX *pM )
 {
@@ -472,7 +443,7 @@ D3DXMATRIX* D3DXMatrixTranspose( D3DXMATRIX *pOut, CONST D3DXMATRIX *pM )
 		D3DXMatrixTranspose( pOut, &temp );
 	}
 
-	return NULL;
+	return pOut;
 }
 
 
@@ -500,10 +471,10 @@ D3DXPLANE* D3DXPlaneNormalize( D3DXPLANE *pOut, CONST D3DXPLANE *pP)
 D3DXVECTOR4* D3DXVec4Transform( D3DXVECTOR4 *pOut, CONST D3DXVECTOR4 *pV, CONST D3DXMATRIX *pM )
 {
 	VMatrix *mat = (VMatrix*)pM;
-	Vector4D *vIn = (Vector4D*)pV;
+	const Vector4D vIn = *(const Vector4D *)pV;
 	Vector4D *vOut = (Vector4D*)pOut;
 
-	Vector4DMultiplyTranspose( *mat, *vIn, *vOut );
+	Vector4DMultiplyTranspose( *mat, vIn, *vOut );
 
 	return pOut;
 }
@@ -522,41 +493,42 @@ D3DXVECTOR4* D3DXVec4Normalize( D3DXVECTOR4 *pOut, CONST D3DXVECTOR4 *pV )
 }
 
 
-D3DXMATRIX* D3DXMatrixOrthoOffCenterRH( D3DXMATRIX *pOut, FLOAT l, FLOAT r, FLOAT b, FLOAT t, FLOAT zn,FLOAT zf )
+D3DXMATRIX* D3DXMatrixOrthoOffCenterRH( D3DXMATRIX *out, FLOAT l, FLOAT r, FLOAT b, FLOAT t, FLOAT zn, FLOAT zf )
 {
-	DXABSTRACT_BREAK_ON_ERROR();
-	return NULL;
+	D3DXMatrixIdentity( out );
+	out->m[0][0] = 2 / ( r - l );
+	out->m[1][1] = 2 / ( t - b );
+	out->m[2][2] = 1 / ( zn - zf );
+	out->m[3][0] = ( l + r ) / ( l - r );
+	out->m[3][1] = ( t + b ) / ( b - t );
+	out->m[3][2] = zn / ( zn - zf );
+	return out;
 }
 
-
-D3DXMATRIX* D3DXMatrixPerspectiveRH( D3DXMATRIX *pOut, FLOAT w, FLOAT h, FLOAT zn, FLOAT zf )
+D3DXMATRIX* D3DXMatrixPerspectiveRH( D3DXMATRIX *out, FLOAT w, FLOAT h, FLOAT zn, FLOAT zf )
 {
-	DXABSTRACT_BREAK_ON_ERROR();
-	return NULL;
+	return D3DXMatrixPerspectiveOffCenterRH( out, -w/2, w/2, -h/2, h/2, zn, zf );
 }
 
-
-D3DXMATRIX* D3DXMatrixPerspectiveOffCenterRH( D3DXMATRIX *pOut, FLOAT l, FLOAT r, FLOAT b, FLOAT t, FLOAT zn, FLOAT zf )
+D3DXMATRIX* D3DXMatrixPerspectiveOffCenterRH( D3DXMATRIX *out, FLOAT l, FLOAT r, FLOAT b, FLOAT t, FLOAT zn, FLOAT zf )
 {
-	DXABSTRACT_BREAK_ON_ERROR();
-	return NULL;
+	memset( out, 0, sizeof( *out ) );
+	out->m[0][0] = 2 * zn / ( r - l );
+	out->m[1][1] = 2 * zn / ( t - b );
+	out->m[2][0] = ( l + r ) / ( r - l );
+	out->m[2][1] = ( t + b ) / ( t - b );
+	out->m[2][2] = zf / ( zn - zf );
+	out->m[2][3] = -1;
+	out->m[3][2] = zn * zf / ( zn - zf );
+	return out;
 }
 
-
-D3DXPLANE* D3DXPlaneTransform( D3DXPLANE *pOut, CONST D3DXPLANE *pP, CONST D3DXMATRIX *pM )
+D3DXPLANE* D3DXPlaneTransform( D3DXPLANE *out, const D3DXPLANE *p, const D3DXMATRIX *m )
 {
-	float *out = &pOut->a;
-
-	// dot dot dot
-	for( int x=0; x<4; x++ )
-	{
-		out[x] =	(pM->m[0][x] * pP->a)
-				+	(pM->m[1][x] * pP->b)
-				+	(pM->m[2][x] * pP->c)
-				+	(pM->m[3][x] * pP->d);
-	}
-	
-	return pOut;
+	const D3DXPLANE plane = *p;
+	for ( int i = 0; i < 4; ++i )
+		( *out )[i] = plane.a * m->m[0][i] + plane.b * m->m[1][i] + plane.c * m->m[2][i] + plane.d * m->m[3][i];
+	return out;
 }
 
 // ------------------------------------------------------------------------------------------------------------------------------ //

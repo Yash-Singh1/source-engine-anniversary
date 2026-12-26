@@ -32,8 +32,9 @@ static const MtlFormatInfo s_formats[] =
 	{ D3DFMT_X1R5G5B5,		MTLPixelFormatBGR5A1Unorm,		MTLPixelFormatInvalid,			SWZ( Red, Green, Blue, One ),	true,	1,		2,		2,			kMtlConvNone,			false,	false,	false },
 	{ D3DFMT_A1R5G5B5,		MTLPixelFormatBGR5A1Unorm,		MTLPixelFormatInvalid,			NOSWZ,						false,	1,		2,		2,			kMtlConvNone,			false,	false,	false },
 	{ D3DFMT_L8,			MTLPixelFormatR8Unorm,			MTLPixelFormatR8Unorm_sRGB,		SWZ( Red, Red, Red, One ),	true,	1,		1,		1,			kMtlConvNone,			false,	false,	false },
-	{ D3DFMT_A8L8,			MTLPixelFormatRG8Unorm,			MTLPixelFormatRG8Unorm_sRGB,	SWZ( Red, Red, Red, Green ),	true,	1,		2,		2,			kMtlConvNone,			false,	false,	false },
-	{ D3DFMT_DXT1,			MTLPixelFormatBC1_RGBA,			MTLPixelFormatBC1_RGBA_sRGB,			NOSWZ,						false,	4,		8,		8,			kMtlConvNone,			false,	false,	false },
+	// A8L8 needs a real alpha channel so sRGB decoding leaves alpha linear.
+	{ D3DFMT_A8L8,			MTLPixelFormatBGRA8Unorm,		MTLPixelFormatBGRA8Unorm_sRGB,	NOSWZ,						false,	1,		2,		4,			kMtlConvA8L8ToBGRA8,	false,	false,	false },
+	{ D3DFMT_DXT1,			MTLPixelFormatBC1_RGBA,			MTLPixelFormatBC1_RGBA_sRGB,		NOSWZ,						false,	4,		8,		8,			kMtlConvNone,			false,	false,	false },
 	{ D3DFMT_DXT3,			MTLPixelFormatBC2_RGBA,			MTLPixelFormatBC2_RGBA_sRGB,	NOSWZ,						false,	4,		16,		16,			kMtlConvNone,			false,	false,	false },
 	{ D3DFMT_DXT5,			MTLPixelFormatBC3_RGBA,			MTLPixelFormatBC3_RGBA_sRGB,	NOSWZ,						false,	4,		16,		16,			kMtlConvNone,			false,	false,	false },
 	{ D3DFMT_A16B16G16R16F,	MTLPixelFormatRGBA16Float,		MTLPixelFormatInvalid,			NOSWZ,						false,	1,		8,		8,			kMtlConvNone,			false,	false,	true },
@@ -59,7 +60,6 @@ static const MtlFormatInfo s_formatsMac2[] =
 	{ D3DFMT_A1R5G5B5,		MTLPixelFormatBGRA8Unorm,		MTLPixelFormatInvalid,			NOSWZ,						false,	1,		2,		4,			kMtlConv1555ToBGRA8,	false,	false,	false },
 	{ D3DFMT_R5G6B5,		MTLPixelFormatBGRA8Unorm,		MTLPixelFormatInvalid,			NOSWZ,						false,	1,		2,		4,			kMtlConv565ToBGRA8,		false,	false,	false },
 	{ D3DFMT_L8,			MTLPixelFormatBGRA8Unorm,		MTLPixelFormatBGRA8Unorm_sRGB,	NOSWZ,						false,	1,		1,		4,			kMtlConvL8ToBGRA8,		false,	false,	false },
-	{ D3DFMT_A8L8,			MTLPixelFormatBGRA8Unorm,		MTLPixelFormatBGRA8Unorm_sRGB,	NOSWZ,						false,	1,		2,		4,			kMtlConvA8L8ToBGRA8,	false,	false,	false },
 };
 
 const MtlFormatInfo *MtlGetFormatInfo( D3DFORMAT format )
@@ -303,7 +303,11 @@ static CMtlTex *MtlNewTex( CMtlDevice *dev, D3DRESOURCETYPE rtype, uint w, uint 
 	if ( !w || !h || !d || w > 16384 || h > 16384 || d > 2048 ||
 		( rtype == D3DRTYPE_VOLUMETEXTURE && ( w > 2048 || h > 2048 || fmt->blockDim != 1 ) ) ||
 		( fmt->blockDim > 1 && ( renderTarget || !dev->m_device.supportsBCTextureCompression ) ) ||
-		( renderTarget && fmt->isDepth ) || ( depth && !fmt->isDepth ) ||
+		( renderTarget && fmt->isDepth ) || depth != fmt->isDepth ||
+		( fmt->isDepth && ( rtype == D3DRTYPE_CUBETEXTURE || rtype == D3DRTYPE_VOLUMETEXTURE ) ) ||
+		( ( depth || renderTarget ) && pool != D3DPOOL_DEFAULT ) ||
+		( depth && ( levels > 1 || ( usage & D3DUSAGE_AUTOGENMIPMAP ) ) ) ||
+		( fmt->blockDim > 1 && ( usage & D3DUSAGE_AUTOGENMIPMAP ) ) ||
 		![dev->m_device supportsTextureSampleCount:samples] )
 		return nullptr;
 	CMtlTex *tex = new CMtlTex;
@@ -327,7 +331,7 @@ static CMtlTex *MtlNewTex( CMtlDevice *dev, D3DRESOURCETYPE rtype, uint w, uint 
 	for ( uint s = MAX( tex->m_width, MAX( tex->m_height, tex->m_depth ) ); s > 1; s >>= 1 )
 		maxLevels++;
 	tex->m_levels = ( levels == 0 || tex->m_bAutoMips ) ? maxLevels : MIN( levels, maxLevels );
-	if ( tex->m_samples > 1 )
+	if ( tex->m_samples > 1 || depth )
 		tex->m_levels = 1;
 
 	MTLTextureDescriptor *td = [MTLTextureDescriptor new];
@@ -370,6 +374,11 @@ static CMtlTex *MtlNewTex( CMtlDevice *dev, D3DRESOURCETYPE rtype, uint w, uint 
 		rd.storageMode = MTLStorageModePrivate;
 		rd.usage = MTLTextureUsageShaderRead | MTLTextureUsageRenderTarget | ( fmt->mtlSRGB != MTLPixelFormatInvalid ? MTLTextureUsagePixelFormatView : 0 );
 		tex->m_resolve = [dev->m_device newTextureWithDescriptor:rd];
+		if ( !tex->m_resolve )
+		{
+			delete tex;
+			return nullptr;
+		}
 	}
 
 	tex->m_locks.resize( tex->m_faces * tex->m_levels );
@@ -511,7 +520,8 @@ static HRESULT MtlLock( CMtlTex *tex, uint face, uint mip, uint x0, uint y0, uin
 	if ( !tex->m_lockable || face >= tex->m_faces || mip >= tex->m_levels ||
 		x0 >= x1 || y0 >= y1 || z0 >= z1 || x1 > tex->MipWidth( mip ) || y1 > tex->MipHeight( mip ) || z1 > tex->MipDepth( mip ) ||
 		x0 % b || y0 % b || ( x1 % b && x1 != tex->MipWidth( mip ) ) || ( y1 % b && y1 != tex->MipHeight( mip ) ) ||
-		( flags & D3DLOCK_NOOVERWRITE ) || ( discard && ( readOnly || x0 || y0 || z0 || x1 != tex->MipWidth( mip ) ||
+		( flags & D3DLOCK_NOOVERWRITE ) || ( discard && ( !( tex->m_usage & D3DUSAGE_DYNAMIC ) || readOnly ||
+		x0 || y0 || z0 || x1 != tex->MipWidth( mip ) ||
 		y1 != tex->MipHeight( mip ) || z1 != tex->MipDepth( mip ) ) ) )
 		return D3DERR_INVALIDCALL;
 	bool readback = false;
@@ -522,6 +532,8 @@ static HRESULT MtlLock( CMtlTex *tex, uint face, uint mip, uint x0, uint y0, uin
 	const uint pitch = tex->D3DPitch( mip );
 	const uint rows = tex->D3DRows( mip );
 	const uint depth = ( tex->m_rtype == D3DRTYPE_VOLUMETEXTURE ) ? tex->MipDepth( mip ) : 1;
+	if ( rows > UINT_MAX / pitch )
+		return E_OUTOFMEMORY;
 	const uint slicePitch = pitch * rows;
 	if ( !l.m_data )
 	{
@@ -534,10 +546,9 @@ static HRESULT MtlLock( CMtlTex *tex, uint face, uint mip, uint x0, uint y0, uin
 		g_mtlLockCopyBytes += l.m_bytes;
 		l.m_pitch = pitch;
 		l.m_slicePitch = slicePitch;
-		// ToGL copies the slice out of GL if GL holds data the CPU copy doesn't (a render target, a slice
-		// uploaded before, or a readback); DISCARD needs none. Unlock uploads the whole locked region.
+		// Read existing texels for a partial update, unless the lock discards the old data.
 		const bool hadData = l.m_gpuHasData && !tex->m_bRenderTarget;
-		readback = readback || tex->m_bRenderTarget || ( hadData && !discard );
+		readback = !discard && ( tex->m_bRenderTarget || hadData );
 		if ( hadData && !discard && l.m_relocks < 255 )
 			l.m_relocks++;
 	}
@@ -624,6 +635,7 @@ static IDirect3DSurface9 *NewViewSurface( IDirect3DDevice9 *dev, const D3DSURFAC
 	surf->m_restype = (D3DRESOURCETYPE)0;	// a view of a texture, not its owner
 	surf->m_device = dev;
 	surf->m_desc = desc;
+	surf->m_desc.Type = D3DRTYPE_SURFACE;
 	surf->m_desc.Width = tex->MipWidth( mip );
 	surf->m_desc.Height = tex->MipHeight( mip );
 	surf->m_tex = tex;
@@ -789,6 +801,8 @@ static void FillDescZero( D3DSURFACE_DESC *desc, D3DFORMAT format, D3DRESOURCETY
 
 HRESULT IDirect3DDevice9::CreateTexture( UINT Width, UINT Height, UINT Levels, DWORD Usage, D3DFORMAT Format, D3DPOOL Pool, IDirect3DTexture9** ppTexture, VD3DHANDLE* pSharedHandle, char *pDebugLabel )
 {
+	if ( !ppTexture )
+		return D3DERR_INVALIDCALL;
 	*ppTexture = NULL;
 	const bool rt = ( Usage & D3DUSAGE_RENDERTARGET ) != 0;
 	const bool depth = ( Usage & D3DUSAGE_DEPTHSTENCIL ) != 0;
@@ -810,7 +824,11 @@ HRESULT IDirect3DDevice9::CreateTexture( UINT Width, UINT Height, UINT Levels, D
 
 HRESULT IDirect3DDevice9::CreateCubeTexture( UINT EdgeLength, UINT Levels, DWORD Usage, D3DFORMAT Format, D3DPOOL Pool, IDirect3DCubeTexture9** ppCubeTexture, VD3DHANDLE* pSharedHandle, char *pDebugLabel )
 {
+	if ( !ppCubeTexture )
+		return D3DERR_INVALIDCALL;
 	*ppCubeTexture = NULL;
+	if ( pSharedHandle )
+		return D3DERR_INVALIDCALL;
 	const bool rt = ( Usage & D3DUSAGE_RENDERTARGET ) != 0;
 	CMtlTex *tex = MtlNewTex( m_mtl, D3DRTYPE_CUBETEXTURE, EdgeLength, EdgeLength, 1, Levels, Usage, Format, Pool, 1, rt, false, false, pDebugLabel );
 	if ( !tex )
@@ -828,7 +846,11 @@ HRESULT IDirect3DDevice9::CreateCubeTexture( UINT EdgeLength, UINT Levels, DWORD
 
 HRESULT IDirect3DDevice9::CreateVolumeTexture( UINT Width, UINT Height, UINT Depth, UINT Levels, DWORD Usage, D3DFORMAT Format, D3DPOOL Pool, IDirect3DVolumeTexture9** ppVolumeTexture, VD3DHANDLE* pSharedHandle, char *pDebugLabel )
 {
+	if ( !ppVolumeTexture )
+		return D3DERR_INVALIDCALL;
 	*ppVolumeTexture = NULL;
+	if ( pSharedHandle )
+		return D3DERR_INVALIDCALL;
 	CMtlTex *tex = MtlNewTex( m_mtl, D3DRTYPE_VOLUMETEXTURE, Width, Height, Depth, Levels, Usage, Format, Pool, 1, false, false, false, pDebugLabel );
 	if ( !tex )
 		return D3DERR_INVALIDCALL;
@@ -872,6 +894,8 @@ static IDirect3DSurface9 *NewOwningSurface( IDirect3DDevice9 *dev, CMtlTex *tex,
 
 HRESULT IDirect3DDevice9::CreateRenderTarget( UINT Width, UINT Height, D3DFORMAT Format, D3DMULTISAMPLE_TYPE MultiSample, DWORD MultisampleQuality, BOOL Lockable, IDirect3DSurface9** ppSurface, VD3DHANDLE* pSharedHandle, char *pDebugLabel )
 {
+	if ( !ppSurface )
+		return D3DERR_INVALIDCALL;
 	*ppSurface = NULL;
 	if ( MultiSample == D3DMULTISAMPLE_NONMASKABLE || MultisampleQuality || pSharedHandle )
 		return D3DERR_INVALIDCALL;
@@ -886,6 +910,8 @@ HRESULT IDirect3DDevice9::CreateRenderTarget( UINT Width, UINT Height, D3DFORMAT
 
 HRESULT IDirect3DDevice9::CreateOffscreenPlainSurface( UINT Width, UINT Height, D3DFORMAT Format, D3DPOOL Pool, IDirect3DSurface9** ppSurface, VD3DHANDLE* pSharedHandle )
 {
+	if ( !ppSurface )
+		return D3DERR_INVALIDCALL;
 	*ppSurface = NULL;
 	if ( Pool == D3DPOOL_MANAGED || pSharedHandle )
 		return D3DERR_INVALIDCALL;
@@ -898,6 +924,8 @@ HRESULT IDirect3DDevice9::CreateOffscreenPlainSurface( UINT Width, UINT Height, 
 
 HRESULT IDirect3DDevice9::CreateDepthStencilSurface( UINT Width, UINT Height, D3DFORMAT Format, D3DMULTISAMPLE_TYPE MultiSample, DWORD MultisampleQuality, BOOL Discard, IDirect3DSurface9** ppSurface, VD3DHANDLE* pSharedHandle )
 {
+	if ( !ppSurface )
+		return D3DERR_INVALIDCALL;
 	*ppSurface = NULL;
 	if ( MultiSample == D3DMULTISAMPLE_NONMASKABLE || MultisampleQuality || pSharedHandle )
 		return D3DERR_INVALIDCALL;
@@ -1062,7 +1090,7 @@ HRESULT IDirect3DDevice9::StretchRect( IDirect3DSurface9* pSourceSurface, CONST 
 		MTLRenderPipelineDescriptor *desc = [MTLRenderPipelineDescriptor new];
 		desc.colorAttachments[0].pixelFormat = dst->m_tex.pixelFormat;
 		id<MTLRenderPipelineState> pso = dev->UtilPipeline( 0x52454354ull ^ ( (uint64)dst->m_tex.pixelFormat << 32 ), @"util_rect_vs", @"util_blit_fs", desc );
-		struct { float dst[4]; float src[4]; float dstSize[2]; float srcSize[2]; } r =
+		const MtlBlitRect r =
 		{
 			{ (float)dr.left, (float)dr.top, (float)dr.right, (float)dr.bottom },
 			{ (float)sr.left, (float)sr.top, (float)sr.right, (float)sr.bottom },
@@ -1076,7 +1104,7 @@ HRESULT IDirect3DDevice9::StretchRect( IDirect3DSurface9* pSourceSurface, CONST 
 		[enc setRenderPipelineState:pso];
 		[enc setVertexBytes:&r length:sizeof( r ) atIndex:0];
 		id<MTLTexture> view = srcTex;
-		if ( srcTex.textureType != MTLTextureType2D || pSourceSurface->m_mip )
+		if ( srcTex.textureType != MTLTextureType2D || pSourceSurface->m_mip || srcTex.mipmapLevelCount > 1 )
 			view = [srcTex newTextureViewWithPixelFormat:srcTex.pixelFormat textureType:MTLTextureType2D levels:NSMakeRange( pSourceSurface->m_mip, 1 ) slices:NSMakeRange( srcSlice, 1 )];
 		[enc setFragmentTexture:view atIndex:0];
 		[enc setFragmentSamplerState:dev->GetSampler( sk ) atIndex:0];
@@ -1117,6 +1145,11 @@ static CMtlBuffer *MtlNewBuffer( CMtlDevice *dev, uint size, DWORD usage, bool i
 	// A discrete GPU reads shared buffers over the bus at every draw: static data lives in its memory (managed).
 	b->m_bManaged = !b->m_bDynamic && !MtlGpu().unifiedMemory;
 	b->m_buf = [dev->m_device newBufferWithLength:b->m_size options:MtlBufferOptions( b )];
+	if ( !b->m_buf )
+	{
+		delete b;
+		return nullptr;
+	}
 	V_strncpy( b->m_name, name, sizeof( b->m_name ) );
 	return b;
 }
@@ -1131,6 +1164,8 @@ static void *MtlLockBuffer( CMtlBuffer *b, uint offset, uint size, DWORD flags )
 	if ( busy && !( flags & D3DLOCK_NOOVERWRITE ) )
 	{
 		id<MTLBuffer> fresh = [dev->m_device newBufferWithLength:b->m_size options:MtlBufferOptions( b )];
+		if ( !fresh )
+			return nullptr;
 		if ( !( flags & D3DLOCK_DISCARD ) )
 		{
 			memcpy( [fresh contents], [b->m_buf contents], b->m_size );
@@ -1151,10 +1186,22 @@ static void *MtlLockBuffer( CMtlBuffer *b, uint offset, uint size, DWORD flags )
 
 HRESULT IDirect3DDevice9::CreateVertexBuffer( UINT Length, DWORD Usage, DWORD FVF, D3DPOOL Pool, IDirect3DVertexBuffer9** ppVertexBuffer, VD3DHANDLE* pSharedHandle )
 {
+	if ( !ppVertexBuffer )
+		return D3DERR_INVALIDCALL;
+	*ppVertexBuffer = nullptr;
+	if ( !Length || pSharedHandle )
+		return D3DERR_INVALIDCALL;
 	IDirect3DVertexBuffer9 *vb = new IDirect3DVertexBuffer9;
 	vb->m_restype = D3DRTYPE_VERTEXBUFFER;
 	vb->m_device = this;
 	vb->m_vtxBuffer = MtlNewBuffer( m_mtl, Length, Usage, false, "vb" );
+	if ( !vb->m_vtxBuffer )
+	{
+		delete vb;
+		return E_OUTOFMEMORY;
+	}
+	vb->m_vtxDesc.Format = D3DFMT_VERTEXDATA;
+	vb->m_vtxDesc.FVF = FVF;
 	vb->m_vtxDesc.Type = D3DRTYPE_VERTEXBUFFER;
 	vb->m_vtxDesc.Usage = Usage;
 	vb->m_vtxDesc.Pool = Pool;
@@ -1183,7 +1230,7 @@ HRESULT IDirect3DVertexBuffer9::Lock( UINT OffsetToLock, UINT SizeToLock, void**
 		( ( Flags & D3DLOCK_DISCARD ) && ( Flags & ( D3DLOCK_NOOVERWRITE | D3DLOCK_READONLY ) ) ) )
 		return D3DERR_INVALIDCALL;
 	*ppbData = MtlLockBuffer( m_vtxBuffer, OffsetToLock, SizeToLock, Flags );
-	return S_OK;
+	return *ppbData ? S_OK : E_OUTOFMEMORY;
 }
 
 HRESULT IDirect3DVertexBuffer9::Unlock()
@@ -1203,12 +1250,22 @@ void IDirect3DVertexBuffer9::UnlockActualSize( uint nActualSize, const void *pAc
 
 HRESULT IDirect3DDevice9::CreateIndexBuffer( UINT Length, DWORD Usage, D3DFORMAT Format, D3DPOOL Pool, IDirect3DIndexBuffer9** ppIndexBuffer, VD3DHANDLE* pSharedHandle )
 {
+	if ( !ppIndexBuffer )
+		return D3DERR_INVALIDCALL;
+	*ppIndexBuffer = nullptr;
+	if ( !Length || pSharedHandle || ( Format != D3DFMT_INDEX16 && Format != D3DFMT_INDEX32 ) )
+		return D3DERR_INVALIDCALL;
 	IDirect3DIndexBuffer9 *ib = new IDirect3DIndexBuffer9;
 	ib->m_restype = D3DRTYPE_INDEXBUFFER;
 	ib->m_device = this;
 	ib->m_idxBuffer = MtlNewBuffer( m_mtl, Length, Usage, true, "ib" );
-	ib->m_idxBuffer->m_indexType = ( Format == D3DFMT_INDEX32 ) ? MTLIndexTypeUInt32 : MTLIndexTypeUInt16;
 	ib->m_idxDesc.Format = Format;
+	if ( !ib->m_idxBuffer )
+	{
+		delete ib;
+		return E_OUTOFMEMORY;
+	}
+	ib->m_idxBuffer->m_indexType = ( Format == D3DFMT_INDEX32 ) ? MTLIndexTypeUInt32 : MTLIndexTypeUInt16;
 	ib->m_idxDesc.Type = D3DRTYPE_INDEXBUFFER;
 	ib->m_idxDesc.Usage = Usage;
 	ib->m_idxDesc.Pool = Pool;
@@ -1237,7 +1294,7 @@ HRESULT IDirect3DIndexBuffer9::Lock( UINT OffsetToLock, UINT SizeToLock, void** 
 		( ( Flags & D3DLOCK_DISCARD ) && ( Flags & ( D3DLOCK_NOOVERWRITE | D3DLOCK_READONLY ) ) ) )
 		return D3DERR_INVALIDCALL;
 	*ppbData = MtlLockBuffer( m_idxBuffer, OffsetToLock, SizeToLock, Flags );
-	return S_OK;
+	return *ppbData ? S_OK : E_OUTOFMEMORY;
 }
 
 HRESULT IDirect3DIndexBuffer9::Unlock()
@@ -1267,6 +1324,8 @@ HRESULT IDirect3DIndexBuffer9::GetDesc( D3DINDEXBUFFER_DESC *pDesc )
 
 HRESULT IDirect3DDevice9::CreateVertexDeclaration( CONST D3DVERTEXELEMENT9* pVertexElements, IDirect3DVertexDeclaration9** ppDecl )
 {
+	if ( !ppDecl || !pVertexElements )
+		return D3DERR_INVALIDCALL;
 	*ppDecl = NULL;
 	IDirect3DVertexDeclaration9 *decl9 = new IDirect3DVertexDeclaration9;
 	decl9->m_device = this;
@@ -1309,19 +1368,20 @@ IDirect3DVertexDeclaration9::~IDirect3DVertexDeclaration9()
 
 HRESULT IDirect3DDevice9::CreateQuery( D3DQUERYTYPE Type, IDirect3DQuery9** ppQuery )
 {
+	if ( ppQuery )
+		*ppQuery = nullptr;
 	if ( Type != D3DQUERYTYPE_OCCLUSION && Type != D3DQUERYTYPE_EVENT )
 	{
-		*ppQuery = NULL;
 		return D3DERR_NOTAVAILABLE;
 	}
+	if ( !ppQuery )
+		return S_OK;
 	IDirect3DQuery9 *q = new IDirect3DQuery9;
 	q->m_restype = D3DRTYPE_SURFACE;
 	q->m_device = this;
 	q->m_type = Type;
 	q->m_query = new CMtlQuery;
 	q->m_query->m_type = Type;
-	if ( Type == D3DQUERYTYPE_OCCLUSION )
-		CMtlQuery::s_occlusionCreatesOrDeletes++;
 	*ppQuery = q;
 	return S_OK;
 }
@@ -1333,36 +1393,24 @@ IDirect3DQuery9::~IDirect3DQuery9()
 		m_device->ReleasedQuery( this );
 		CMtlDevice *dev = m_device->Mtl();
 		if ( dev && dev->m_activeOcclusion == m_query )
+		{
+			dev->SetVisDisabled();
 			dev->m_activeOcclusion = nullptr;
+			dev->m_activeOcclusionSlot = ~0u;
+		}
 		if ( dev && m_query )
 			dev->ForgetQuery( m_query );
-		if ( m_query && m_query->m_type == D3DQUERYTYPE_OCCLUSION )
-			CMtlQuery::s_occlusionCreatesOrDeletes++;
 		delete m_query;
 		m_query = NULL;
 	}
 }
 
-uint CMtlQuery::s_occlusionCreatesOrDeletes = 0;
-
 HRESULT IDirect3DQuery9::Issue( DWORD dwIssueFlags )
 {
 	CMtlDevice *dev = m_device->Mtl();
 	CMtlQuery *q = m_query;
-	if ( dwIssueFlags & D3DISSUE_BEGIN )
-	{
-		q->m_startThread = ThreadGetCurrentId();
-		q->m_startDraws = dev->m_drawsOrClears;
-		q->m_startFrame = dev->m_presents;
-		q->m_startCreates = CMtlQuery::s_occlusionCreatesOrDeletes;
-	}
-	if ( dwIssueFlags & D3DISSUE_END )
-	{
-		q->m_endThread = ThreadGetCurrentId();
-		q->m_endDraws = dev->m_drawsOrClears;
-		q->m_endFrame = dev->m_presents;
-		q->m_endCreates = CMtlQuery::s_occlusionCreatesOrDeletes;
-	}
+	if ( dwIssueFlags != D3DISSUE_END && ( dwIssueFlags != D3DISSUE_BEGIN || m_type == D3DQUERYTYPE_EVENT ) )
+		return D3DERR_INVALIDCALL;
 	if ( m_type == D3DQUERYTYPE_EVENT )
 	{
 		if ( dwIssueFlags & D3DISSUE_END )
@@ -1385,7 +1433,6 @@ HRESULT IDirect3DQuery9::Issue( DWORD dwIssueFlags )
 		q->m_bDone = false;
 		q->m_bOverflow = false;
 		q->m_result = 0;
-		q->m_logId = MtlTestLogQueryBegin();
 		dev->m_activeOcclusion = q;
 		if ( dev->m_enc && dev->m_visNext < kMtlVisSlots )
 		{
@@ -1422,62 +1469,34 @@ HRESULT IDirect3DQuery9::GetData( void* pData, DWORD dwSize, DWORD dwGetDataFlag
 {
 	CMtlDevice *dev = m_device->Mtl();
 	CMtlQuery *q = m_query;
-	if ( pData && dwSize >= sizeof( DWORD ) )
-		*(DWORD *)pData = 0;
+	if ( ( pData && dwSize != sizeof( DWORD ) ) || ( !pData && dwSize ) || ( dwGetDataFlags & ~D3DGETDATA_FLUSH ) )
+		return D3DERR_INVALIDCALL;
 	if ( q->m_bActive )
 		return S_FALSE;
 	const bool flush = ( dwGetDataFlags & D3DGETDATA_FLUSH ) != 0;
-	if ( m_type == D3DQUERYTYPE_OCCLUSION )
-	{
-		const ThreadId_t self = ThreadGetCurrentId();
-		if ( q->m_startThread != self || q->m_endThread != self || q->m_startDraws == q->m_endDraws ||
-			q->m_startFrame != q->m_endFrame || q->m_startCreates != q->m_endCreates || q->m_bOverflow )
-		{
-			if ( flush && dev->m_cmd )
-				dev->Commit( false );		// ToGL glFlush()es here
-			if ( q->m_logId )
-				MtlProbeLog( "query %u: not available (threads %d draws %u..%u frames %llu..%llu overflow %d)\n", q->m_logId,
-					q->m_startThread == self && q->m_endThread == self, q->m_startDraws, q->m_endDraws,
-					(unsigned long long)q->m_startFrame, (unsigned long long)q->m_endFrame, q->m_bOverflow );
-			return D3DERR_NOTAVAILABLE;
-		}
-	}
+	if ( q->m_bOverflow )
+		return D3DERR_NOTAVAILABLE;
 	if ( !q->m_bDone )
 	{
 		if ( dev->CompletedSerial() < q->m_issueSerial )
 		{
-			// D3DGETDATA_FLUSH: ToGL waits for the answer (CGLMQuery::Complete) and returns it.
-			if ( !flush )
-				return S_FALSE;
-			dev->WaitForSerial( q->m_issueSerial );
+			if ( flush && dev->m_cmd && dev->m_frameSerial == q->m_issueSerial )
+				dev->Commit( false );
+			return S_FALSE;
 		}
 		uint64 total = q->m_harvested;
-		if ( q->m_logId )
-			MtlProbeLog( "query %u read: issued in cmd %llu, completed %llu, current cmd %llu, vis buffer %d gen %llu\n", q->m_logId,
-				(unsigned long long)q->m_issueSerial, (unsigned long long)dev->CompletedSerial(), (unsigned long long)dev->m_frameSerial,
-				dev->m_visIndex, (unsigned long long)dev->m_visBufferGen[dev->m_visIndex] );
 		for ( auto &s : q->m_slots )
 		{
-			if ( q->m_logId )
-				MtlProbeLog( "query %u read: slot %u buffer %u gen %llu (now %llu, written by cmd %llu) = %llu\n", q->m_logId, s.second & 0xFFFF, s.second >> 16,
-					(unsigned long long)s.first, (unsigned long long)dev->m_visBufferGen[s.second >> 16], (unsigned long long)dev->m_visBufferSerial[s.second >> 16],
-					(unsigned long long)( (const uint64 *)[dev->m_visBuffer[s.second >> 16] contents] )[s.second & 0xFFFF] );
 			const uint slot = s.second & 0xFFFF, buf = s.second >> 16;
 			if ( s.first != dev->m_visBufferGen[buf] )
-				dev->m_statOcclusionStale++;		// only without mtl_occlusion_harvest: another frame's count
+				dev->m_statOcclusionStale++;
 			total += ( (const uint64 *)[dev->m_visBuffer[buf] contents] )[slot];
 			dev->CountSlot( slot, ( (const uint64 *)[dev->m_visBuffer[buf] contents] )[slot] );
 		}
 		dev->ForgetQuery( q );
-		dev->m_statOcclusionReads++;
+		if ( m_type == D3DQUERYTYPE_OCCLUSION )
+			dev->m_statOcclusionReads++;
 		q->m_result = total;
-		if ( q->m_logId )
-		{
-			MtlProbeLog( "query %u: %llu samples (%llu harvested, %zu slots)\n", q->m_logId, (unsigned long long)total,
-				(unsigned long long)q->m_harvested, q->m_slots.size() );
-			MtlTestLogQueryVariants( dev, q->m_logId );
-			q->m_logId = 0;
-		}
 		q->m_bDone = true;
 	}
 	if ( pData )

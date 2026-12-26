@@ -326,7 +326,6 @@ public:
 	virtual void OnFrameRendered();
 #if defined( OSX ) && defined( PLATFORM_64BITS )
 	void UpdateMouseScaleFromWindow();
-	void SizeMetalWindow();
 #endif
 
 	virtual void SetGammaRamp( const uint16 *pRed, const uint16 *pGreen, const uint16 *pBlue );
@@ -1187,26 +1186,6 @@ void CSDLMgr::UpdateMouseScaleFromWindow()
 	}
 }
 
-// SDL window and input coordinates are points. Keep one drawable pixel per
-// backbuffer pixel in a window, including after a change of backing scale.
-void CSDLMgr::SizeMetalWindow()
-{
-	int w, h, pixelsWide, pixelsTall;
-	SDL_GetWindowSize( m_Window, &w, &h );
-	SDL_Metal_GetDrawableSize( m_Window, &pixelsWide, &pixelsTall );
-	if ( !m_bFullScreen && w > 0 && h > 0 && pixelsWide > 0 && pixelsTall > 0 )
-	{
-		int wide = ( m_WindowWidth * w + pixelsWide / 2 ) / pixelsWide;
-		int tall = ( m_WindowHeight * h + pixelsTall / 2 ) / pixelsTall;
-		if ( wide != w || tall != h )
-			SDL_SetWindowSize( m_Window, wide, tall );
-	}
-	UpdateMouseScaleFromWindow();
-	SDL_GetWindowSize( m_Window, &w, &h );
-	m_nMouseTargetX = w / 2;
-	m_nMouseTargetY = h / 2;
-}
-
 #endif
 
 void CSDLMgr::OnFrameRendered()
@@ -1694,12 +1673,7 @@ void CSDLMgr::SizeWindow( int width, int tall )
 	m_nMouseTargetY = m_WindowHeight / 2;
 	m_nWarpDelta = Max( m_WindowHeight / 3, 200 );
 
-#if defined( OSX ) && defined( PLATFORM_64BITS )
-	if ( GetCommandLineRenderBackend() == RENDER_BACKEND_METAL )
-		SizeMetalWindow();
-	else
-#endif
-		SDL_SetWindowSize( m_Window, width, tall );
+	SDL_SetWindowSize( m_Window, width, tall );
 
 #if defined( DX_TO_GL_ABSTRACTION )
 	if ( IsOpenGL() )
@@ -2057,12 +2031,6 @@ void CSDLMgr::PumpWindowsMessageLoop()
 						break;
 					}
 #if defined( OSX ) && defined( PLATFORM_64BITS )
-					case SDL_WINDOWEVENT_MOVED:
-					case SDL_WINDOWEVENT_RESTORED:
-					case SDL_WINDOWEVENT_SHOWN:
-						if ( m_WindowShownAndRaised && GetCommandLineRenderBackend() == RENDER_BACKEND_METAL )
-							SizeMetalWindow();
-						break;
 					case SDL_WINDOWEVENT_SIZE_CHANGED:
 					case SDL_WINDOWEVENT_RESIZED:
 					{

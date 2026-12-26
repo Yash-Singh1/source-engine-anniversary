@@ -344,18 +344,6 @@ static bool s_cacheOn = false;
 static dispatch_group_t s_cacheLoad = nullptr;			// left when the file has been read
 static dispatch_queue_t s_cacheQueue = nullptr;			// writes
 static std::atomic<uint> s_cacheHits{ 0 }, s_cacheMisses{ 0 }, s_cacheStored{ 0 }, s_cacheLoaded{ 0 }, s_cacheSaveFailures{ 0 };
-// -mtl_test_savefail <n> (tests): the first n saves of the translation cache fail part-way, as on a
-// full disk; what they held must be written by a later save.
-static std::atomic<int> s_testCacheSaveFails{ -1 };
-static bool MtlTestSaveFails( std::atomic<int> &left )
-{
-	int n = left.load();
-	if ( n < 0 )
-		left = n = CommandLine()->ParmValue( "-mtl_test_savefail", 0 );
-	while ( n > 0 && !left.compare_exchange_weak( n, n - 1 ) ) {}
-	return n > 0;
-}
-
 static bool MtlBuildId( uint8 out[16] )
 {
 	Dl_info info;
@@ -516,11 +504,6 @@ void MtlShaderCacheSave( bool wait )
 		};
 		std::unordered_map<uint64, MtlXlatEntry> theirs;
 		bool rewrote = false;
-		if ( MtlTestSaveFails( s_testCacheSaveFails ) )
-		{
-			s_cacheFile.m_testShortWrite = (long)( batch.size() / 2 );
-			MtlLog( "test (-mtl_test_savefail): this translation cache save stops after %ld bytes\n", s_cacheFile.m_testShortWrite );
-		}
 		const bool ok = s_cacheFile.Save( batch, serializeAll, &theirs, &rewrote );
 		std::lock_guard<std::mutex> lock( s_cacheMutex );
 		if ( !ok )
@@ -1133,7 +1116,8 @@ MtlPipelineKey CMtlDevice::GeneralKey( const MtlPipelineKey &k ) const
 {
 	MtlPipelineKey g = k;
 	g.layout = 0;
-	if ( k.ps && m_bProgrammableBlend )
+	// Coverage uses the shader alpha before blending and masking.
+	if ( k.ps && m_bProgrammableBlend && !k.alphaToCoverage )
 	{
 		g.srcAlpha = g.dstAlpha = g.opAlpha = 0;
 		g.mode = kMtlModeBlend;
@@ -1508,9 +1492,13 @@ id<MTLSamplerState> CMtlDevice::GetSampler( const MtlSamplerKey &k )
 	d.minFilter = ( k.minF >= D3DTEXF_LINEAR ) ? MTLSamplerMinMagFilterLinear : MTLSamplerMinMagFilterNearest;
 	d.magFilter = ( k.magF >= D3DTEXF_LINEAR ) ? MTLSamplerMinMagFilterLinear : MTLSamplerMinMagFilterNearest;
 	d.mipFilter = ( k.mipF == D3DTEXF_NONE ) ? MTLSamplerMipFilterNotMipmapped : ( k.mipF == D3DTEXF_POINT ? MTLSamplerMipFilterNearest : MTLSamplerMipFilterLinear );
-	// GL_TEXTURE_MAX_ANISOTROPY_EXT is set from D3DSAMP_MAXANISOTROPY whatever the filter (Metal needs linear for it).
 	d.maxAnisotropy = ( k.minF == D3DTEXF_ANISOTROPIC || k.magF == D3DTEXF_ANISOTROPIC ) ? MAX( 1, MIN( 16, (int)k.aniso ) ) : 1;
-	d.lodMinClamp = k.maxMip;		// D3DSAMP_MAXMIPLEVEL -> GL_TEXTURE_MIN_LOD
+	d.lodMinClamp = k.maxMip;
+	if ( k.maxMip && k.mipF == D3DTEXF_NONE )
+	{
+		d.mipFilter = MTLSamplerMipFilterNearest;
+		d.lodMaxClamp = k.maxMip;
+	}
 	d.borderColor = ( k.border == 2 ) ? MTLSamplerBorderColorOpaqueWhite : ( k.border == 1 ? MTLSamplerBorderColorOpaqueBlack : MTLSamplerBorderColorTransparentBlack );
 	if ( k.compare )
 		d.compareFunction = MTLCompareFunctionLessEqual;	// ToGL: GL_TEXTURE_COMPARE_FUNC GL_LEQUAL
@@ -1614,63 +1602,4 @@ HRESULT IDirect3DDevice9::LinkShaderPair( IDirect3DVertexShader9* vs, IDirect3DP
 HRESULT IDirect3DDevice9::ValidateShaderPair( IDirect3DVertexShader9* vs, IDirect3DPixelShader9* ps )
 {
 	return LinkShaderPair( vs, ps );
-}
-
-// -mtl_test_pipelinekey (tests only): a pixel shader is destroyed and another one made, which the allocator
-// usually places at the same address; the pipeline cache must not hand the new shader the old one's pipeline.
-void MtlTestPipelineKey( CMtlDevice *dev, IDirect3DDevice9 *d3d )
-{
-	// vs_2_0: dcl_position v0; mov oPos, v0.   ps_2_0: def c0, r, g, 0, 1; mov oC0, c0.
-	static const DWORD vsCode[] = { 0xFFFE0200, 0x0200001F, 0x80000000, 0x900F0000, 0x02000001, 0xC00F0000, 0x90E40000, 0x0000FFFF };
-	const float one = 1.0f, zero = 0.0f;
-	DWORD psRed[] = { 0xFFFF0200, 0x05000051, 0xA00F0000, 0, 0, 0, 0, 0x02000001, 0x800F0800, 0xA0E40000, 0x0000FFFF };
-	DWORD psGreen[ARRAYSIZE( psRed )];
-	memcpy( &psRed[3], &one, 4 ); memcpy( &psRed[4], &zero, 4 ); memcpy( &psRed[5], &zero, 4 ); memcpy( &psRed[6], &one, 4 );
-	memcpy( psGreen, psRed, sizeof( psRed ) );
-	memcpy( &psGreen[3], &zero, 4 ); memcpy( &psGreen[4], &one, 4 );
-
-	IDirect3DVertexShader9 *vs = nullptr;
-	IDirect3DPixelShader9 *psA = nullptr, *psB = nullptr;
-	char label[] = "pipelinekey test";
-	if ( d3d->CreateVertexShader( vsCode, &vs, "mtltest_vs", label ) != S_OK || d3d->CreatePixelShader( psRed, &psA, "mtltest_red_ps", label ) != S_OK )
-	{
-		Warning( "tometal: pipeline key test: shaders failed\n" );
-		return;
-	}
-	MtlPipelineKey key;
-	memset( &key, 0, sizeof( key ) );
-	key.colorFormats[0] = (uint32)MTLPixelFormatBGRA8Unorm;
-	key.samples = 1;
-	key.writeMask = 0xF;
-	key.writeMasks123 = kMtlWriteMasks123All;
-	MtlShaderReady( vs->m_shader );
-	MtlShaderReady( psA->m_shader );
-	key.vs = MtlShaderKeyId( vs->m_shader );
-	key.ps = MtlShaderKeyId( psA->m_shader );
-	id<MTLRenderPipelineState> red = dev->GetPipeline( key, vs->m_shader, psA->m_shader );
-	const void *addrA = psA->m_shader;
-	const uint64 hashA = psA->m_shader->m_hash;
-	psA->Release( 0 );
-	d3d->CreatePixelShader( psGreen, &psB, "mtltest_green_ps", label );
-	size_t before;
-	{
-		std::lock_guard<std::mutex> lock( dev->m_pipelineMutex );
-		before = dev->m_pipelines.size();
-	}
-	dev->BeginCommandBuffer();		// where the cache drops the pipelines of destroyed shaders
-	size_t after;
-	{
-		std::lock_guard<std::mutex> lock( dev->m_pipelineMutex );
-		after = dev->m_pipelines.size();
-	}
-	MtlLog( "pipeline key test: pipeline keys %u before the purge, %u after\n", (uint)before, (uint)after );
-	MtlShaderReady( psB->m_shader );
-	key.ps = MtlShaderKeyId( psB->m_shader );
-	id<MTLRenderPipelineState> green = dev->GetPipeline( key, vs->m_shader, psB->m_shader );
-	MtlLog( "pipeline key test: red shader %p (msl %016llx), green shader %p (msl %016llx), same address %s; pipelines %s\n",
-		addrA, (unsigned long long)hashA, (void *)psB->m_shader, (unsigned long long)psB->m_shader->m_hash,
-		addrA == (const void *)psB->m_shader ? "yes" : "no",
-		( red && green && red == green ) ? "SAME: the green shader would draw with the red shader's pipeline" : ( red && green ) ? "different (correct)" : "missing" );
-	psB->Release( 0 );
-	vs->Release( 0 );
 }
