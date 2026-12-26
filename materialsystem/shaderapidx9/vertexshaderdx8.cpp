@@ -942,7 +942,7 @@ void CShaderManager::Shutdown()
 	}
 #endif
 
-#if defined (DX_TO_GL_ABSTRACTION) && !defined (ANDROID)
+#if defined (DX_TO_GL_ABSTRACTION) && !defined (ANDROID) && !defined( DX_TO_METAL_ABSTRACTION )
 
 	if (mat_autosave_glshaders.GetInt())
 	{
@@ -2927,6 +2927,7 @@ void CShaderManager::WarmShaderCache()
 #endif
 //----------------------------------------------------------------------------------old code
 
+#ifndef DX_TO_METAL_ABSTRACTION
 #ifdef DX_TO_GL_ABSTRACTION
 // if shaders are changed in a way that requires the client-side cache to be invalidated,
 // increment this string - such changes include combo changes (skips, adding combos)
@@ -3168,6 +3169,7 @@ bool	CShaderManager::LoadShaderCache( char *cacheName )
 	return false;	// have to return a value on Windows build to appease compiler
 #endif
 }
+#endif // !DX_TO_METAL_ABSTRACTION
 
 
 	
@@ -3270,7 +3272,9 @@ void CShaderManager::ClearVertexAndPixelShaderRefCounts()
 //-----------------------------------------------------------------------------
 void CShaderManager::PurgeUnusedVertexAndPixelShaders()
 {
-	#ifdef DX_TO_GL_ABSTRACTION
+	#ifdef DX_TO_METAL_ABSTRACTION
+		return; // Retain the live shader objects and their pipelines across map changes.
+	#elif defined( DX_TO_GL_ABSTRACTION )
 		if (mat_autosave_glshaders.GetInt())
 		{
 			SaveShaderCache("glshaders.cfg");
@@ -3829,10 +3833,11 @@ CON_COMMAND( mat_shadercount, "display count of all shaders and reset that count
 #if defined( DX_TO_GL_ABSTRACTION )
 void	CShaderManager::DoStartupShaderPreloading()
 {
-#ifdef ANDROID // Too slow
+#if defined( DX_TO_METAL_ABSTRACTION )
+	// The device starts its own cache read when it creates the translation workers.
+#elif defined( ANDROID ) // Too slow
 	return;
-#endif
-
+#else
 	if (mat_autoload_glshaders.GetInt())
 	{
 		double flStartTime = Plat_FloatTime();
@@ -3857,6 +3862,7 @@ void	CShaderManager::DoStartupShaderPreloading()
 		double flEndTime = Plat_FloatTime();
 		Msg( "Precache: Took %d ms, Vertex %d, Pixel %d\n", ( int )( ( flEndTime - flStartTime ) * 1000.0 ), s_NumVertexShadersCreated, s_NumPixelShadersCreated );
 	}
+#endif
 }
 #endif
 

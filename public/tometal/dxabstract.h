@@ -440,17 +440,10 @@ struct TOGL_CLASS IDirect3DDevice9 : public IUnknown
 
 	// POSIX only - preheating for a specific vertex/pixel shader pair (pipeline build on Metal)
 	HRESULT TOGLMETHODCALLTYPE LinkShaderPair( IDirect3DVertexShader9* vs, IDirect3DPixelShader9* ps );
-	HRESULT TOGLMETHODCALLTYPE WarmShaderPair( IDirect3DVertexShader9 *vs, IDirect3DPixelShader9 *ps, const char *drawState, bool background );
 	// A row of the shader-pair list: its pipelines are built ahead, on Metal's compiler threads (tometal/DESIGN.md).
 	void WarmPipelines( IDirect3DVertexShader9 *vs, IDirect3DPixelShader9 *ps, const char *drawState );
-	// Returns once every pipeline queued ahead is built (the end of a map's loading screen).
+	// Bounded wait at the end of a map load.
 	void WaitPipelinesAhead( const char *pWhy );
-	bool CanStartShaderPreloadWorker() const;
-	bool StartShaderPreloadWorker();
-	bool ShaderPreloadWorkerHasCapacity();
-	bool ShaderPreloadWorkerHasWork() const;
-	int CollectShaderPreloadWorker();
-	void StopShaderPreloadWorker();
 	HRESULT TOGLMETHODCALLTYPE ValidateShaderPair( IDirect3DVertexShader9* vs, IDirect3DPixelShader9* ps );
 	HRESULT TOGLMETHODCALLTYPE QueryShaderPair( int index, GLMShaderPairInfo *infoOut );
 

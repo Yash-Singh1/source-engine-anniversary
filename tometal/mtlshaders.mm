@@ -21,6 +21,7 @@
 #include "tier1/fmtstr.h"
 #include "filesystem.h"
 #include <dlfcn.h>
+#include <chrono>
 #include <deque>
 #include <mach-o/loader.h>
 #include <pthread.h>
@@ -179,8 +180,16 @@ static std::atomic<int> s_queuedMax{ 0 };
 
 void MtlShaderDropRef( CMtlShader *sh )
 {
-	if ( sh->m_refs.fetch_sub( 1, std::memory_order_acq_rel ) == 1 )
-		delete sh;
+	if ( !sh || sh->m_refs.fetch_sub( 1, std::memory_order_acq_rel ) != 1 )
+		return;
+	// Each translation and pipeline job owns a reference until it finishes. Only the
+	// last reference can abandon a translation that was never requested for compilation.
+	if ( sh->m_compileGroup && !( sh->m_compileState.load() & kMtlCompileStarted ) )
+	{
+		g_mtlShaderTokensHeld -= (int64)( sh->m_tokens.capacity() * sizeof( uint32 ) );
+		dispatch_group_leave( sh->m_compileGroup );
+	}
+	delete sh;
 }
 
 static void MtlFinishXlat( CMtlShader *sh )
@@ -194,7 +203,7 @@ static void MtlFinishXlat( CMtlShader *sh )
 
 static void MtlXlatWorker( int index )
 {
-	pthread_set_qos_class_self_np( QOS_CLASS_USER_INITIATED, 0 );
+	pthread_set_qos_class_self_np( QOS_CLASS_UTILITY, 0 );
 	char name[32];
 	V_snprintf( name, sizeof( name ), "tometal.xlat.%d", index );
 	pthread_setname_np( name );
@@ -261,7 +270,7 @@ void MtlShaderWorkersStop()
 	for ( std::thread &t : s_pool.threads )
 		t.join();
 	s_pool.threads.clear();
-	// Shaders still queued keep their state: a draw would translate one itself, its release cancels it.
+	// Shaders still queued keep their state: a remaining owner can still translate one itself.
 	std::deque<CMtlShader *> left;
 	{
 		std::lock_guard<std::mutex> lock( s_pool.mutex );
@@ -300,30 +309,6 @@ void MtlShaderWaitReady( CMtlShader *sh )
 	s_drawWaits++;
 	s_drawWaitUsTotal += us;
 	s_drawWaitsTotal++;
-}
-
-void MtlReleaseShader( CMtlShader *sh )
-{
-	int expected = kMtlXlatQueued;
-	if ( !sh->m_xlatState.compare_exchange_strong( expected, kMtlXlatCancelled, std::memory_order_acq_rel ) &&
-		expected == kMtlXlatRunning )
-	{
-		std::unique_lock<std::mutex> lock( s_pool.mutex );
-		s_pool.done.wait( lock, [sh] { return sh->m_xlatState.load( std::memory_order_acquire ) == kMtlXlatDone; } );
-	}
-	// A compile never started is not started now; one in flight finishes first.
-	uint8 s = sh->m_compileState.load( std::memory_order_acquire );
-	while ( !( s & kMtlCompileStarted ) && !sh->m_compileState.compare_exchange_weak( s, s | kMtlCompileStarted, std::memory_order_acq_rel ) )
-		;
-	if ( !( s & kMtlCompileStarted ) && ( s & kMtlCompileReady ) )
-	{
-		g_mtlShaderTokensHeld -= (int64)( sh->m_tokens.capacity() * sizeof( uint32 ) );
-		std::vector<uint32>().swap( sh->m_tokens );
-		dispatch_group_leave( sh->m_compileGroup );
-	}
-	else if ( sh->m_compileGroup )
-		dispatch_group_wait( sh->m_compileGroup, DISPATCH_TIME_FOREVER );
-	MtlShaderDropRef( sh );
 }
 
 void MtlShaderTakeStats( uint64 *waitUs, uint *waits, uint *inline_ )
@@ -431,11 +416,11 @@ void MtlShaderCacheInit( CMtlDevice *dev )
 		s_cacheOn = true;
 		if ( !s_cacheQueue )
 			s_cacheQueue = dispatch_queue_create( "tometal.xlatcache", dispatch_queue_attr_make_with_qos_class( DISPATCH_QUEUE_SERIAL, QOS_CLASS_UTILITY, 0 ) );
-		// Read in the background: the first workers wait for it, shaderapi's thread never does.
+		// Read in the background: early requests can translate without waiting for disk.
 		if ( !s_cacheLoad )
 			s_cacheLoad = dispatch_group_create();
 		std::string dirPath = dir, legacyPath = legacy;
-		dispatch_group_async( s_cacheLoad, dispatch_get_global_queue( QOS_CLASS_USER_INITIATED, 0 ), ^
+		dispatch_group_async( s_cacheLoad, dispatch_get_global_queue( QOS_CLASS_UTILITY, 0 ), ^
 		{
 			const double t0 = Plat_FloatTime();
 			std::unordered_map<uint64, MtlXlatEntry> loaded;
@@ -458,9 +443,8 @@ void MtlShaderCacheInit( CMtlDevice *dev )
 
 static bool MtlShaderCacheFind( uint64 key, uint64 check, MtlXlatEntry *out )
 {
-	if ( !s_cacheOn )
+	if ( !s_cacheOn || dispatch_group_wait( s_cacheLoad, DISPATCH_TIME_NOW ) != 0 )
 		return false;
-	dispatch_group_wait( s_cacheLoad, DISPATCH_TIME_FOREVER );
 	std::lock_guard<std::mutex> lock( s_cacheMutex );
 	auto it = s_cache.find( key );
 	if ( it == s_cache.end() || it->second.rec.check != check )
@@ -812,7 +796,7 @@ static void MtlStartCompile( CMtlShader *sh, const std::string &msl, bool fromCa
 	CMtlShader *shp = sh;
 	dispatch_group_t group = sh->m_compileGroup;
 	std::string text = msl;
-	dispatch_async( dispatch_get_global_queue( QOS_CLASS_USER_INITIATED, 0 ), ^
+	dispatch_async( dispatch_get_global_queue( QOS_CLASS_UTILITY, 0 ), ^
 	{
 		@autoreleasepool
 		{
@@ -893,14 +877,16 @@ bool MtlCompileShader( CMtlDevice *dev, CMtlShader *shader )
 	return shader->m_library != nil;
 }
 
-bool MtlShaderCompileDone( CMtlShader *shader )
+// Submit both stages together, but only when a pipeline has a compiler slot.
+// The caller holds the shaders until both completion handlers have run.
+static bool CompilePair( CMtlDevice *dev, CMtlShader *vs, CMtlShader *ps )
 {
-	if ( shader->m_xlatState.load( std::memory_order_acquire ) != kMtlXlatDone )
-		return false;
-	if ( !shader->m_compileGroup )
-		return true;
-	return ( shader->m_compileState.load( std::memory_order_acquire ) & kMtlCompileStarted ) &&
-		dispatch_group_wait( shader->m_compileGroup, DISPATCH_TIME_NOW ) == 0;
+	MtlWantShader( vs );
+	if ( ps )
+		MtlWantShader( ps );
+	const bool vertex = MtlCompileShader( dev, vs );
+	const bool pixel = !ps || MtlCompileShader( dev, ps );
+	return vertex && pixel;
 }
 
 uint64 MtlTakeShaderWaitUs()
@@ -1148,7 +1134,13 @@ id<MTLRenderPipelineState> CMtlDevice::GetPipeline( const MtlPipelineKey &key, C
 	if ( g != m_pipelines.end() && !g->second.building && !g->second.pso )
 		return FindOrBuildLocked( lock, key, vs, ps );		// the general pipeline failed
 	m_statGeneralDraws++;
-	return FindOrBuildLocked( lock, base, vs, ps );
+	id<MTLRenderPipelineState> general = FindOrBuildLocked( lock, base, vs, ps );
+	if ( general )
+		return general;
+	// The general pipeline may have failed while we were waiting for it.
+	if ( !lock.owns_lock() )
+		lock.lock();
+	return FindOrBuildLocked( lock, key, vs, ps );
 }
 
 // A pipeline the draw cannot do without: built, or waited for if its ahead build is on the compiler.
@@ -1190,7 +1182,7 @@ id<MTLRenderPipelineState> CMtlDevice::BuildForDraw( const MtlPipelineKey &key, 
 	const double t0 = Plat_FloatTime();
 	id<MTLRenderPipelineState> pso = nil;
 	NSError *err = nil;
-	if ( MtlCompileShader( this, vs ) && ( !ps || MtlCompileShader( this, ps ) ) )
+	if ( CompilePair( this, vs, ps ) )
 	{
 		MTLRenderPipelineDescriptor *desc = PipelineDescriptor( this, key, vs, ps );
 		if ( desc.vertexFunction && ( !ps || desc.fragmentFunction ) )
@@ -1225,7 +1217,7 @@ id<MTLRenderPipelineState> CMtlDevice::BuildForDraw( const MtlPipelineKey &key, 
 
 // ---- ahead builds ----
 
-static const int kMtlAheadInFlight = 8;		// pipelines handed to the Metal compiler at once
+static const int kMtlAheadInFlight = 3;		// pipelines handed to the Metal compiler at once
 
 static const int kMtlLaterInFlight = 2;		// background specializations at once (beside play)
 
@@ -1234,10 +1226,9 @@ void CMtlDevice::QueueAheadLocked( const MtlPipelineKey &key, CMtlShader *vs, CM
 	if ( m_stopAhead || m_pipelines.count( key ) )
 		return;
 	m_pipelines[key].building = true;		// a draw that needs it now waits for this build (or takes it over)
-	MtlWantShader( vs );
-	MtlWantShader( ps );
 	vs->m_refs.fetch_add( 1, std::memory_order_relaxed );
-	ps->m_refs.fetch_add( 1, std::memory_order_relaxed );
+	if ( ps )
+		ps->m_refs.fetch_add( 1, std::memory_order_relaxed );
 	std::deque<AheadBuild> &q = later ? m_aheadLater : m_aheadQueue;
 	if ( first )
 		q.push_front( { key, vs, ps, later } );
@@ -1268,7 +1259,7 @@ void CMtlDevice::PumpAheadLocked()
 		( now ? m_aheadInFlight : m_laterInFlight )++;
 		dispatch_group_enter( m_aheadGroup );
 		CMtlDevice *dev = this;
-		dispatch_async( dispatch_get_global_queue( now ? QOS_CLASS_USER_INITIATED : QOS_CLASS_UTILITY, 0 ), ^{
+		dispatch_async( dispatch_get_global_queue( QOS_CLASS_UTILITY, 0 ), ^{
 			@autoreleasepool
 			{
 				const double t0 = Plat_FloatTime();
@@ -1303,9 +1294,9 @@ void CMtlDevice::PumpAheadLocked()
 					std::lock_guard<std::mutex> lock( dev->m_pipelineMutex );
 					stop = dev->m_stopAhead;
 				}
-				MTLRenderPipelineDescriptor *desc = !stop && MtlCompileShader( dev, b.vs ) && MtlCompileShader( dev, b.ps ) ?
+				MTLRenderPipelineDescriptor *desc = !stop && CompilePair( dev, b.vs, b.ps ) ?
 					PipelineDescriptor( dev, b.key, b.vs, b.ps ) : nil;
-				if ( !desc || !desc.vertexFunction || !desc.fragmentFunction )
+				if ( !desc || !desc.vertexFunction || ( b.ps && !desc.fragmentFunction ) )
 				{
 					finish( nil, nil );
 					return;
@@ -1542,14 +1533,13 @@ void CMtlDevice::SetBackbufferSamples( uint samples )
 	}
 }
 
-// Before play (the end of a map's loading screen, through shaderapi): every pipeline queued for before play is built
-// (the specializations go on in the background).
+// Bound the loading plaque extension. Specializations never extend the wait.
 void CMtlDevice::WaitAheadBuilds( const char *why )
 {
 	const double t0 = Plat_FloatTime();
 	std::unique_lock<std::mutex> lock( m_pipelineMutex );
 	const uint queued = (uint)m_aheadQueue.size() + m_aheadInFlight;
-	m_pipelineBuilt.wait( lock, [this] { return m_aheadQueue.empty() && !m_aheadInFlight; } );
+	m_pipelineBuilt.wait_for( lock, std::chrono::milliseconds( 250 ), [this] { return m_aheadQueue.empty() && !m_aheadInFlight; } );
 	MtlLog( "pipelines ahead (%s): %u queued before play, %u queued in the background (%zu left), "
 		"%u built, %u failed, %u in all (%.0f ms compiling); waited %.0f ms for %u; %u built for draws so far\n",
 		why, m_aheadQueued, m_laterQueued, m_aheadLater.size() + m_laterInFlight, m_aheadBuilt, m_aheadFailed,
@@ -1649,7 +1639,7 @@ id<MTLSamplerState> CMtlDevice::GetSampler( const MtlSamplerKey &k )
 static void MtlForgetShader( CMtlDevice *dev, CMtlShader *sh )
 {
 	dev->ForgetShader( sh );
-	MtlReleaseShader( sh );		// cancels a queued translation, lets one in flight and a compile finish
+	MtlShaderDropRef( sh );
 }
 
 // ================================================================================================
@@ -1735,80 +1725,7 @@ HRESULT IDirect3DDevice9::LinkShaderPair( IDirect3DVertexShader9* vs, IDirect3DP
 	// ToGL links the GLSL pair here. The Metal libraries compile on their own; make sure they did.
 	if ( !vs || !ps || !vs->m_shader || !ps->m_shader )
 		return D3DERR_INVALIDCALL;
-	return ( MtlCompileShader( m_mtl, vs->m_shader ) && MtlCompileShader( m_mtl, ps->m_shader ) ) ? S_OK : D3DERR_INVALIDCALL;
-}
-
-HRESULT IDirect3DDevice9::WarmShaderPair( IDirect3DVertexShader9 *vs, IDirect3DPixelShader9 *ps, const char *drawState, bool background )
-{
-	if ( !vs || !ps || !vs->m_shader || !ps->m_shader )
-		return D3DERR_INVALIDCALL;
-	// The pair's pipelines are built ahead, on Metal's compiler threads, once its shaders are compiled.
-	MtlWantShader( vs->m_shader );
-	MtlWantShader( ps->m_shader );
-	m_mtl->WarmPair( vs->m_shader, ps->m_shader, drawState );
-	if ( !background )
-		return LinkShaderPair( vs, ps );
-	if ( !ShaderPreloadWorkerHasCapacity() )
-		return D3DERR_INVALIDCALL;
-	vs->AddRef();
-	ps->AddRef();
-	m_mtl->m_preloadPending.push_back( { vs, ps } );
-	return S_FALSE;
-}
-
-// ToGL's worker contract: shaderapi translates only the combos the cache rows name (instead of every
-// combo of each static set) while a worker exists, and stops queuing when it has no capacity.
-bool IDirect3DDevice9::CanStartShaderPreloadWorker() const { return !CommandLine()->FindParm( "-mtl_nobgcompile" ); }
-bool IDirect3DDevice9::StartShaderPreloadWorker()
-{
-	if ( !CanStartShaderPreloadWorker() )
-		return false;
-	m_mtl->m_bPreloadWorker = true;
-	return true;
-}
-bool IDirect3DDevice9::ShaderPreloadWorkerHasCapacity() { return m_mtl->m_bPreloadWorker && m_mtl->m_preloadPending.size() < 16; }
-bool IDirect3DDevice9::ShaderPreloadWorkerHasWork() const { return !m_mtl->m_preloadPending.empty(); }
-
-static bool CompileDone( CMtlShader *sh )
-{
-	return MtlShaderCompileDone( sh );		// translated, and its library compiled
-}
-
-int IDirect3DDevice9::CollectShaderPreloadWorker()
-{
-	// As ToGL (m_shaderPreloadWorkerLinked): pairs counted when the worker stopped are reported here.
-	int warmed = m_mtl->m_preloadLinked;
-	m_mtl->m_preloadLinked = 0;
-	auto &pending = m_mtl->m_preloadPending;
-	for ( size_t i = 0; i < pending.size(); )
-	{
-		CMtlDevice::PreloadPair &p = pending[i];
-		if ( !CompileDone( p.vs->m_shader ) || !CompileDone( p.ps->m_shader ) )
-		{
-			i++;
-			continue;
-		}
-		if ( p.vs->m_shader->m_library && p.ps->m_shader->m_library )
-			warmed++;
-		p.vs->Release();
-		p.ps->Release();
-		pending[i] = pending.back();
-		pending.pop_back();
-	}
-	return warmed;
-}
-
-void IDirect3DDevice9::StopShaderPreloadWorker()
-{
-	// Nothing to stop (the compiles finish on their own); let go of the pairs.
-	m_mtl->m_preloadLinked += CollectShaderPreloadWorker();
-	for ( CMtlDevice::PreloadPair &p : m_mtl->m_preloadPending )
-	{
-		p.vs->Release();
-		p.ps->Release();
-	}
-	m_mtl->m_preloadPending.clear();
-	m_mtl->m_bPreloadWorker = false;
+	return CompilePair( m_mtl, vs->m_shader, ps->m_shader ) ? S_OK : D3DERR_INVALIDCALL;
 }
 
 HRESULT IDirect3DDevice9::ValidateShaderPair( IDirect3DVertexShader9* vs, IDirect3DPixelShader9* ps )

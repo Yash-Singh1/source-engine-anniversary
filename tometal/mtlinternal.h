@@ -241,7 +241,7 @@ struct CMtlBuffer
 // the translation (ToGL's translator, the MSL rewrite, the library lookup or compile start) on tometal's
 // translation workers, or finds it in the translation cache. Everything below "translator output" is valid
 // once m_xlatState is kMtlXlatDone: the draw path makes sure of that (MtlShaderReady) before it reads any of it.
-enum { kMtlXlatQueued = 0, kMtlXlatRunning = 1, kMtlXlatDone = 2, kMtlXlatCancelled = 3 };
+enum { kMtlXlatQueued = 0, kMtlXlatRunning = 1, kMtlXlatDone = 2 };
 // A shader's MSL compiles once something needs it (wanted) and it has the MSL (ready): whichever comes second starts it.
 enum { kMtlCompileWanted = 1, kMtlCompileReady = 2, kMtlCompileStarted = 4 };
 
@@ -571,20 +571,13 @@ struct CMtlDevice
 	void PumpAheadLocked();
 	void WarmPair( CMtlShader *vs, CMtlShader *ps, const char *drawState );
 	void SetBackbufferSamples( uint samples );
-	void WaitAheadBuilds( const char *why );	// a map's loading screen: every queued pipeline is built before play
+	void WaitAheadBuilds( const char *why );	// bounded wait at the end of a map load
 	std::unordered_map<MtlDepthStencilKey, id<MTLDepthStencilState>, MtlKeyHash>	m_depthStencils;
 	std::unordered_map<MtlSamplerKey, id<MTLSamplerState>, MtlKeyHash>			m_samplers;
 	std::unordered_map<uint64, id<MTLRenderPipelineState>>						m_utilPipelines;	// clear / present / blit
 
 	id<MTLLibrary>				m_utilLibrary = nil;
 	std::atomic<uint>			m_shadersCompiled{ 0 };
-	int							m_preloadLinked = 0;		// pairs collected by StopShaderPreloadWorker, for the next Collect
-
-	// shaderapi's background shader preload (ToGL's preload worker contract): pairs whose libraries
-	// are still compiling on the Metal compiler service; collected once both are done.
-	struct PreloadPair { IDirect3DVertexShader9 *vs; IDirect3DPixelShader9 *ps; };
-	std::vector<PreloadPair>	m_preloadPending;
-	bool						m_bPreloadWorker = false;
 	uint						m_drawsOrClears = 0;		// ToGL's g_nTotalDrawsOrClears: DrawIndexedPrimitive + Clear calls this frame
 	uint64						m_presents = 0;				// ToGL's GLMContext::m_nCurFrame
 	uint64						m_shaderCreateUs = 0;		// this frame's shader creation time (shaderapi's thread)
@@ -813,14 +806,12 @@ struct CMtlDevice
 // shader compile helpers (mtlshaders.mm)
 bool MtlCompileShader( CMtlDevice *dev, CMtlShader *shader );	// waits for its library (starts its compile if need be)
 void MtlWantShader( CMtlShader *shader );						// starts its compile, now or once it is translated
-bool MtlShaderCompileDone( CMtlShader *shader );		// no wait: false while its library is still compiling
 void MtlShaderWaitReady( CMtlShader *shader );			// translates it here if no worker has started it, else waits
 inline void MtlShaderReady( CMtlShader *shader )		// before anything reads the translator's output
 {
 	if ( shader && shader->m_xlatState.load( std::memory_order_acquire ) != kMtlXlatDone )
 		MtlShaderWaitReady( shader );
 }
-void MtlReleaseShader( CMtlShader *shader );			// the owner's reference (a queued translation is cancelled)
 void MtlShaderCacheInit( CMtlDevice *dev );				// the translation cache and workers (InitPipelineCache)
 void MtlShaderDropRef( CMtlShader *sh );				// a reference let go of (the last deletes the shader)
 void MtlShaderCacheSave( bool wait );					// append this session's new translations to the cache file
