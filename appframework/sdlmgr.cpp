@@ -326,6 +326,7 @@ public:
 	virtual void OnFrameRendered();
 #if defined( OSX ) && defined( PLATFORM_64BITS )
 	void UpdateMouseScaleFromWindow();
+	void SizeMetalWindow();
 #endif
 
 	virtual void SetGammaRamp( const uint16 *pRed, const uint16 *pGreen, const uint16 *pBlue );
@@ -739,7 +740,10 @@ void CSDLMgr::Shutdown()
 		DestroyGameWindow();
 	}
 
-	SDL_GL_UnloadLibrary();
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	if ( GetCommandLineRenderBackend() == RENDER_BACKEND_TOGL )
+#endif
+		SDL_GL_UnloadLibrary();
 	SDL_QuitSubSystem(SDL_INIT_VIDEO);
 }
 
@@ -842,7 +846,7 @@ bool CSDLMgr::CreateHiddenGameWindow( const char *pTitle, int width, int height 
 		flags |= SDL_WINDOW_VULKAN;
 #if defined( OSX ) && defined( PLATFORM_64BITS )
 	else if ( GetCommandLineRenderBackend() == RENDER_BACKEND_METAL )
-		flags |= SDL_WINDOW_METAL;
+		flags |= SDL_WINDOW_METAL | SDL_WINDOW_ALLOW_HIGHDPI;
 #endif
 #endif
 	m_Window = SDL_CreateWindow( pTitle, x, y, width, height, flags );
@@ -975,6 +979,8 @@ PseudoGLContextPtr	CSDLMgr::GetMainContext()
 PseudoGLContextPtr CSDLMgr::CreateExtraContext()
 {
 	SDLAPP_FUNC;
+	if ( !m_GLContext )
+		return NULL;
 
 	const int *attrib = m_pixelFormatAttribs;
 	for (int i = 0; i < m_pixelFormatAttribCount; i++, attrib += 2)
@@ -986,6 +992,8 @@ PseudoGLContextPtr CSDLMgr::CreateExtraContext()
 void CSDLMgr::DeleteContext( PseudoGLContextPtr hContext )
 {
 	SDLAPP_FUNC;
+	if ( !m_GLContext )
+		return;
 	Assert( (SDL_GLContext)hContext != m_GLContext );
 	
 	// Don't delete the main one.
@@ -1002,6 +1010,8 @@ void CSDLMgr::DeleteContext( PseudoGLContextPtr hContext )
 bool CSDLMgr::MakeContextCurrent( PseudoGLContextPtr hContext )
 {
 	SDLAPP_FUNC;
+	if ( !m_GLContext )
+		return false;
 
 	// We only ever have one GL context on Linux at the moment, so don't spam these calls.
 	return SDL_GL_MakeCurrent(m_Window, (SDL_GLContext)hContext ) == 0;
@@ -1174,9 +1184,28 @@ void CSDLMgr::UpdateMouseScaleFromWindow()
 
 	if ( nWindowWide > 0 && nWindowTall > 0 && nRenderWide > 0 && nRenderTall > 0 )
 	{
+		m_nMouseTargetX = nWindowWide / 2;
+		m_nMouseTargetY = nWindowTall / 2;
 		m_flMouseXScale = ( float )nRenderWide / ( float )nWindowWide;
 		m_flMouseYScale = ( float )nRenderTall / ( float )nWindowTall;
 	}
+}
+
+// SDL window and input coordinates are points. Keep one drawable pixel per
+// backbuffer pixel in a window, including after a change of backing scale.
+void CSDLMgr::SizeMetalWindow()
+{
+	int w, h, pixelsWide, pixelsTall;
+	SDL_GetWindowSize( m_Window, &w, &h );
+	SDL_Metal_GetDrawableSize( m_Window, &pixelsWide, &pixelsTall );
+	if ( !m_bFullScreen && w > 0 && h > 0 && pixelsWide > 0 && pixelsTall > 0 )
+	{
+		int wide = ( m_WindowWidth * w + pixelsWide / 2 ) / pixelsWide;
+		int tall = ( m_WindowHeight * h + pixelsTall / 2 ) / pixelsTall;
+		if ( wide != w || tall != h )
+			SDL_SetWindowSize( m_Window, wide, tall );
+	}
+	UpdateMouseScaleFromWindow();
 }
 
 #endif
@@ -1192,6 +1221,10 @@ void CSDLMgr::OnFrameRendered()
 		m_bSetMouseCursorCalled = false;
 	}
 
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	if ( !m_bHasFocus && GetCommandLineRenderBackend() == RENDER_BACKEND_METAL )
+		return;
+#endif
 	if ( m_bSetMouseVisibleCalled )
 	{
 
@@ -1258,6 +1291,8 @@ void CSDLMgr::OnFrameRendered()
 void CSDLMgr::ShowPixels( CShowPixelsParams *params )
 {
 	SDLAPP_FUNC;
+	if ( !m_GLContext )
+		return;
 	
 	tmZone( TELEMETRY_LEVEL0, TMZF_NONE, __FUNCTION__ );
 
@@ -1660,10 +1695,15 @@ void CSDLMgr::SizeWindow( int width, int tall )
 	m_nMouseTargetY = m_WindowHeight / 2;
 	m_nWarpDelta = Max( m_WindowHeight / 3, 200 );
 
-	SDL_SetWindowSize( m_Window, width, tall );
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	if ( GetCommandLineRenderBackend() == RENDER_BACKEND_METAL )
+		SizeMetalWindow();
+	else
+#endif
+		SDL_SetWindowSize( m_Window, width, tall );
 
 #if defined( DX_TO_GL_ABSTRACTION )
-	if ( IsOpenGL() )
+	if ( m_GLContext )
 	{
 	gGL->glViewport(0, 0, (GLsizei) width, (GLsizei) tall);
 	gGL->glScissor( 0,0, (GLsizei) width, (GLsizei) tall );
@@ -1976,6 +2016,10 @@ void CSDLMgr::PumpWindowsMessageLoop()
 						m_bResetVsync = true; m_nFramesToSkip = 3;
 #endif
 						m_bHasFocus = true;
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+						if ( GetCommandLineRenderBackend() == RENDER_BACKEND_METAL )
+							m_bSetMouseVisibleCalled = true;
+#endif
 						SDL_ShowCursor( m_bCursorVisible ? 1 : 0 );
 						CCocoaEvent theEvent;
 						theEvent.m_EventType = CocoaEvent_AppActivate;
@@ -1986,6 +2030,14 @@ void CSDLMgr::PumpWindowsMessageLoop()
 					case SDL_WINDOWEVENT_FOCUS_LOST:
 					{
 						m_bHasFocus = false;
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+						if ( GetCommandLineRenderBackend() == RENDER_BACKEND_METAL )
+						{
+							SDL_SetRelativeMouseMode( SDL_FALSE );
+							SDL_SetWindowGrab( m_Window, SDL_FALSE );
+							m_nAppliedMouseState = -1;
+						}
+#endif
 						SDL_ShowCursor(1);
 						CCocoaEvent theEvent;
 						theEvent.m_EventType = CocoaEvent_AppActivate;
@@ -2006,6 +2058,12 @@ void CSDLMgr::PumpWindowsMessageLoop()
 						break;
 					}
 #if defined( OSX ) && defined( PLATFORM_64BITS )
+					case SDL_WINDOWEVENT_MOVED:
+					case SDL_WINDOWEVENT_RESTORED:
+					case SDL_WINDOWEVENT_SHOWN:
+						if ( m_WindowShownAndRaised && GetCommandLineRenderBackend() == RENDER_BACKEND_METAL )
+							SizeMetalWindow();
+						break;
 					case SDL_WINDOWEVENT_SIZE_CHANGED:
 					case SDL_WINDOWEVENT_RESIZED:
 					{
@@ -2213,7 +2271,12 @@ void CSDLMgr::DisplayedSize( uint &width, uint &height )
 	SDLAPP_FUNC;
 
 	int w, h;
-	SDL_GetWindowSize(m_Window, &w, &h);
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	if ( GetCommandLineRenderBackend() == RENDER_BACKEND_METAL )
+		SDL_Metal_GetDrawableSize( m_Window, &w, &h );
+	else
+#endif
+		SDL_GetWindowSize(m_Window, &w, &h);
 	width = (uint) w;
 	height = (uint) h;
 }
@@ -2252,6 +2315,15 @@ void CSDLMgr::GetDesiredPixelFormatAttribsAndRendererInfo( uint **ptrOut, uint *
 {
 	SDLAPP_FUNC;
 
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	if ( GetCommandLineRenderBackend() == RENDER_BACKEND_METAL )
+	{
+		if ( ptrOut ) *ptrOut = NULL;
+		if ( countOut ) *countOut = 0;
+		if ( rendInfoOut ) V_memset( rendInfoOut, 0, sizeof( *rendInfoOut ) );
+		return;
+	}
+#endif
 	Assert( m_pixelFormatAttribCount > 0 );
 
 	if (ptrOut) *ptrOut = (uint *) m_pixelFormatAttribs;

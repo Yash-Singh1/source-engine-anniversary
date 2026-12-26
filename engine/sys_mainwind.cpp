@@ -929,8 +929,13 @@ bool CGame::CreateGameWindow( void )
 		Q_strncpy( windowName, "HALF-LIFE 2", sizeof(windowName) );
 	}
 
-	V_strcat( windowName, " - ", sizeof( windowName ) );
-	V_strcat( windowName, GetRenderBackendName( g_pMaterialSystem->GetRenderBackend() ), sizeof( windowName ) );
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	if ( CommandLine()->FindParm( "-dev" ) || CommandLine()->ParmValue( "+developer", 0 ) || ConVarRef( "developer" ).GetBool() )
+#endif
+	{
+		V_strcat( windowName, " - ", sizeof( windowName ) );
+		V_strcat( windowName, GetRenderBackendName( g_pMaterialSystem->GetRenderBackend() ), sizeof( windowName ) );
+	}
 
 #if PIX_ENABLE || defined( PIX_INSTRUMENTATION )
 	// PIX_ENABLE/PIX_INSTRUMENTATION is a big slowdown (that should never be checked in, but sometimes is by accident), so add this to the Window title too.
