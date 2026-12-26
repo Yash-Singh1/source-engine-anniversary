@@ -1349,7 +1349,7 @@ static bool ModCachePath( const char *file, char *out, int len )
 		return false;
 	char paths[MAX_PATH * 8] = {};
 	const char *game = CommandLine()->ParmValue( "-game", "" );
-	if ( V_IsAbsolutePath( game ) )
+	if ( game[0] && V_IsAbsolutePath( game ) )
 	{
 		// An absolute mod directory is already rooted outside the engine tree.
 		if ( strlen( game ) + 2 > sizeof( paths ) )
@@ -1357,9 +1357,15 @@ static bool ModCachePath( const char *file, char *out, int len )
 		V_strncpy( paths, game, sizeof( paths ) );
 		V_AppendSlash( paths, sizeof( paths ) );
 	}
-	else if ( !g_pFullFileSystem->GetSearchPath( "ROOT_MOD", false, paths, sizeof( paths ) ) &&
-		!g_pFullFileSystem->GetSearchPath( "DEFAULT_WRITE_PATH", false, paths, sizeof( paths ) ) )
-		return false;
+	else
+	{
+		// GetSearchPath includes the terminator in its length, even for an empty result.
+		int bytes = g_pFullFileSystem->GetSearchPath( "ROOT_MOD", false, paths, sizeof( paths ) );
+		if ( bytes <= 1 )
+			bytes = g_pFullFileSystem->GetSearchPath( "DEFAULT_WRITE_PATH", false, paths, sizeof( paths ) );
+		if ( bytes <= 1 || bytes > (int)sizeof( paths ) )
+			return false;
+	}
 	for ( char *p = paths; *p; )
 	{
 		char *semi = strchr( p, ';' );
