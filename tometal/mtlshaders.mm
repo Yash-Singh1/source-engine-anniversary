@@ -131,7 +131,7 @@ static void DumpShader( CMtlShader *sh )
 // the cache: they need the GLSL.
 
 static CMtlShader *MtlCreateShaderImpl( CMtlDevice *dev, const DWORD *pFunction, bool vertex, const char *pShaderName, const char *pDebugLabel, uint32 centroid );
-static bool ModWritePath( const char *file, char *out, int len );
+static bool ModCachePath( const char *file, char *out, int len );
 static void MtlTranslateShader( CMtlDevice *dev, CMtlShader *sh, const uint32 *tokens, uint32 count, bool drawPath );
 static void FinishShader( CMtlShader *sh, bool fromCache );
 static void MtlStartCompile( CMtlShader *sh, const std::string &msl, bool fromCache );
@@ -417,11 +417,11 @@ void MtlShaderCacheInit( CMtlDevice *dev )
 	MtlShaderCacheShutdown();
 	s_pool.dev = dev;
 	s_cacheHits = s_cacheMisses = s_cacheStored = s_cacheLoaded = s_cacheSaveFailures = 0;
-	char dir[MAX_PATH], legacy[MAX_PATH];
+	char dir[PATH_MAX], legacy[PATH_MAX];
 	struct { uint8 b[16]; } build;		// (blocks copy structs, not arrays)
 	const bool dumping = CommandLine()->FindParm( "-mtl_dump_shaders" ) != 0;
 	if ( !CommandLine()->FindParm( "-mtl_noxlatcache" ) && !dumping && MtlBuildId( build.b ) &&
-		ModWritePath( "mtlshadercache", dir, sizeof( dir ) ) && ModWritePath( "mtlshadercache.bin", legacy, sizeof( legacy ) ) )
+		ModCachePath( "mtlshadercache", dir, sizeof( dir ) ) && ModCachePath( "mtlshadercache.bin", legacy, sizeof( legacy ) ) )
 	{
 		s_cacheOn = true;
 		if ( !s_cacheQueue )
@@ -1338,14 +1338,27 @@ void CMtlDevice::PumpAheadLocked()
 }
 
 // ------------------------------------------------------------------------------------------------
-// The game's write path, and the launcher's Metal start mark
+// The game's shader cache path, and the launcher's Metal start mark
 // ------------------------------------------------------------------------------------------------
 
-// <game write directory>/<file> (where config.cfg and screenshots go).
-static bool ModWritePath( const char *file, char *out, int len )
+// The root mod stays mounted across expansion changes. DEFAULT_WRITE_PATH
+// follows the selected expansion and can differ on the next launch.
+static bool ModCachePath( const char *file, char *out, int len )
 {
-	char paths[MAX_PATH * 8];
-	if ( !g_pFullFileSystem || !g_pFullFileSystem->GetSearchPath( "DEFAULT_WRITE_PATH", false, paths, sizeof( paths ) ) )
+	if ( !g_pFullFileSystem )
+		return false;
+	char paths[MAX_PATH * 8] = {};
+	const char *game = CommandLine()->ParmValue( "-game", "" );
+	if ( V_IsAbsolutePath( game ) )
+	{
+		// An absolute mod directory is already rooted outside the engine tree.
+		if ( strlen( game ) + 2 > sizeof( paths ) )
+			return false;
+		V_strncpy( paths, game, sizeof( paths ) );
+		V_AppendSlash( paths, sizeof( paths ) );
+	}
+	else if ( !g_pFullFileSystem->GetSearchPath( "ROOT_MOD", false, paths, sizeof( paths ) ) &&
+		!g_pFullFileSystem->GetSearchPath( "DEFAULT_WRITE_PATH", false, paths, sizeof( paths ) ) )
 		return false;
 	for ( char *p = paths; *p; )
 	{
@@ -1405,8 +1418,8 @@ void CMtlDevice::InitPipelineCache()
 
 	// The translation cache and workers.
 	MtlShaderCacheInit( this );
-	char gamePath[MAX_PATH];
-	if ( ModWritePath( "", gamePath, sizeof( gamePath ) ) )
+	char gamePath[PATH_MAX];
+	if ( ModCachePath( "", gamePath, sizeof( gamePath ) ) )
 		InitPreload( gamePath );
 }
 
