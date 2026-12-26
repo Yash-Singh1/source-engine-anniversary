@@ -684,7 +684,9 @@ bool GLSLToMSL( const std::string &glsl, bool vertex, std::string *msl, std::str
 
 	if ( vertex )
 	{
+		o += "constant bool togl_points [[function_constant(5)]];\n";
 		o += "struct togl_VSOut\n{\n\tfloat4 gl_Position [[position, invariant]];\n";
+		o += "\tfloat pointSize [[point_size, function_constant(togl_points)]];\n";
 		for ( const Varying &v : varyings )
 		{
 			o += "\tfloat4 " + v.name + " [[user(" + v.name + ")]];\n";
@@ -730,6 +732,7 @@ bool GLSLToMSL( const std::string &glsl, bool vertex, std::string *msl, std::str
 			o += buf;
 		}
 		o += "\tfloat4 gl_Position = float4( 0.0 );\n";
+		o += "\tfloat gl_PointSize = 1.0;\n";
 		for ( const Varying &v : varyings )
 			o += "\tfloat4 " + v.name + " = float4( 0.0 );\n";
 		if ( writesFog )
@@ -750,6 +753,7 @@ bool GLSLToMSL( const std::string &glsl, bool vertex, std::string *msl, std::str
 			"\t\tconst float togl_z = fma( togl_state.zfix[0], gl_Position.w, togl_state.zfix[1] );\n"
 			"\t\tif ( abs( togl_z - gl_Position.z ) <= togl_state.zfix[2] )\n\t\t\tgl_Position.z = togl_z;\n\t}\n";
 		o += "\ttogl_VSOut togl_out;\n\ttogl_out.gl_Position = gl_Position;\n";
+		o += "\tif ( togl_points ) togl_out.pointSize = gl_PointSize;\n";
 		for ( const Varying &v : varyings )
 			o += "\ttogl_out." + v.name + " = " + v.name + ";\n";
 		if ( writesFog )

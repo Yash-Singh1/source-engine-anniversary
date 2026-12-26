@@ -4037,6 +4037,8 @@ void PrintToBuf( char *pOut, int nOutSize, const char *pFormat, ... )
 // (So "r0.xy" returns 2 and "r0" returns 4).
 int GetNumWriteMaskEntries( const char *pParam )
 {
+	if ( !V_stricmp( pParam, "gl_PointSize" ) )
+		return 1;
 	const char *pDot = strchr( pParam, '.' );
 	if ( pDot )
 		return V_strlen( pDot + 1 );
@@ -4072,7 +4074,7 @@ const char* GetSwizzleDot( const char *pParam )
 int GetNumSwizzleComponents( const char *pParam )
 {
 	// Special scalar output which won't accept a swizzle
-	if ( !V_stricmp( pParam, "gl_FogFragCoord" ) )
+	if ( !V_stricmp( pParam, "gl_FogFragCoord" ) || !V_stricmp( pParam, "gl_PointSize" ) )
 		return 1;
 
 	// Special scalar output which won't accept a swizzle
@@ -4798,8 +4800,7 @@ void D3DToGL::PrintUsageAndIndexToString( uint32 dwToken, char* strUsageUsageInd
 			V_snprintf( strUsageUsageIndexName, nBufLen, "vec4( gl_Normal, 0.0 )" );
 			break;
 		case D3DDECLUSAGE_PSIZE:
-			TranslationError();
-			V_snprintf( strUsageUsageIndexName, nBufLen, "_psize" );					// no analog
+			V_snprintf( strUsageUsageIndexName, nBufLen, "gl_PointSize" );
 			break;
 		case D3DDECLUSAGE_TEXCOORD:
 			V_snprintf( strUsageUsageIndexName, nBufLen, "oT%d", dwUsageIndex );
@@ -5281,6 +5282,11 @@ void D3DToGL::PrintParameterToString ( uint32 dwToken, uint32 dwSourceOrDest, ch
 					m_bDeclareVSOPos = true;
 				break;
 				
+				case D3DSRO_POINT_SIZE:
+					bAllowWriteMask = false;
+					strcat_s( pRegisterName, nBufLen, "gl_PointSize" );
+				break;
+
 				case D3DSRO_FOG:
 					bAllowWriteMask = false;
 					strcat_s( pRegisterName, nBufLen, "gl_FogFragCoord" );
@@ -5304,6 +5310,13 @@ void D3DToGL::PrintParameterToString ( uint32 dwToken, uint32 dwSourceOrDest, ch
 		case D3DSPR_TEXCRDOUT: // aliases to D3DSPR_OUTPUT
 			if ( m_bVertexShader )
 			{
+				// A vs_3_0 PSIZE declaration occupies a whole output register but is scalar.
+				if ( m_dwMajorVersion == 3 && ( m_DeclaredOutputs[dwRegNum] & D3DSP_DCL_USAGE_MASK ) == D3DDECLUSAGE_PSIZE )
+				{
+					bAllowWriteMask = false;
+					strcat_s( pRegisterName, nBufLen, "gl_PointSize" );
+					break;
+				}
 				if ( m_nVSPositionOutput == (int32) dwRegNum )
 				{
 					V_snprintf( buff, sizeof( buff ), "vTempPos" ); // This output varying is the position

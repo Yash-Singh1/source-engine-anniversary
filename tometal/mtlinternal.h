@@ -264,7 +264,7 @@ struct CMtlShader
 	uint64					m_serial = 0;			// creation order (from 1): its identity in pipeline keys
 	id<MTLLibrary>			m_library = nil;
 	std::unordered_map<uint64, id<MTLFunction>> m_fragments;
-	std::unordered_map<uint32, id<MTLFunction>>	m_fnLayouts;	// VS: by vertex input layout, 0 reading it at the draw (VertexFunction)
+	std::unordered_map<uint64, id<MTLFunction>>	m_fnLayouts;	// VS: vertex input layout and point size output
 	bool					m_bCompileFailed = false;
 	dispatch_group_t		m_compileGroup = nullptr;	// made with its MSL: left when the asynchronous compile finished
 	std::atomic<uint8>		m_compileState{ 0 };		// kMtlCompile* bits
@@ -337,9 +337,7 @@ struct MtlVertexLayout
 	bool operator==( const MtlVertexLayout &o ) const { return memcmp( this, &o, sizeof( *this ) ) == 0; }
 };
 
-// A render pipeline (tometal/DESIGN.md): the shaders, the attachment formats, the sample count, the output mode and the
-// vertex input layout.
-// Every other piece of D3D9 state is draw-time data (MtlVSState, MtlPSState).
+// Pipeline identity includes the point-size output, the vertex layout and the set of depth samplers.
 enum { kMtlModeOpaque = 0, kMtlModeAlphaTest = 1, kMtlModeBlend = 2 };
 struct MtlPipelineKey
 {
@@ -351,6 +349,7 @@ struct MtlPipelineKey
 	uint8		mode;			// kMtlMode*
 	uint8		writeMask;		// opaque and alpha test: D3DCOLORWRITEENABLE (fixed-function, keeps hidden-surface removal)
 	uint8		alphaToCoverage;
+	uint8		pointList;		// only point pipelines accept a point_size vertex output
 	// Blend mode with factors is fixed-function: the D3D9 factors and op, and bit i of rgbOnly for a colour target i
 	// without alpha (MtlRgbOnly). Without them (an Apple GPU's general pipeline) it blends in the shader.
 	uint8		srcBlend, dstBlend, blendOp, rgbOnly;
@@ -680,6 +679,7 @@ struct CMtlDevice
 	id<MTLBuffer>				m_zeroBuffer = nil;
 	uint32						m_vsAttr[16] = {}, m_vsStride[8] = {}, m_vsLength[8] = {};	// vertex input last sent in MtlVSState
 	uint32						m_vsLayout = 0;			// its MtlPipelineKey::layout
+	bool						m_pointList = false;
 	uint64						m_vsInputShader = 0;	// and the vertex shader and declaration it was made for (serial; pointer and hash)
 	IDirect3DVertexDeclaration9	*m_vsInputDecl = nullptr;
 	uint32						m_vsInputDeclHash = 0;
@@ -766,7 +766,7 @@ struct CMtlDevice
 	void StopPresentThread();
 	void PresentThreadMain();
 	void DrainPresentThread();		// frames copied so far are not shown; waits for the thread's present in flight
-	void FlushDrawState();
+	void FlushDrawState( MTLPrimitiveType prim );
 	bool EncodeDraw( MTLPrimitiveType prim, uint vertexStart, uint vertexCount, id<MTLBuffer> indexBuf, uint indexOffset, MTLIndexType indexType, uint indexCount, int baseVertex );
 	void Clear( DWORD Count, const D3DRECT *pRects, DWORD Flags, D3DCOLOR Color, float Z, DWORD Stencil );
 	void *RingAlloc( uint size, uint align, id<MTLBuffer> *pBuf, uint *pOffset );
