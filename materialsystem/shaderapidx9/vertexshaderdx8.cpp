@@ -162,7 +162,7 @@ static FILE *GetDebugFileHandle( void )
 }
 #endif // PROFILE_SHADER_CREATE
 
-#ifdef DX_TO_GL_ABSTRACTION
+#if defined( DX_TO_GL_ABSTRACTION ) && !defined( DX_TO_METAL_ABSTRACTION )
 	// mat_autoload_glshaders instructs the engine to load a cached shader table at startup
 	// it will try for glshaders.cfg first, then fall back to glbaseshaders.cfg if not found
 	// mat_autosave_glshaders instructs the engine to save out the shader table at key points
@@ -3226,7 +3226,7 @@ void CShaderManager::WarmSnapshot( VertexShader_t vs, PixelShader_t ps, bool srg
 	ShaderLookup_t &v = m_VertexShaderDict[vs];
 	ShaderLookup_t *p = ps == INVALID_SHADER ? nullptr : &m_PixelShaderDict[ps];
 	CUtlVector<MtlPreloadCombo> matches;
-	device->QueryShaderPair( m_ShaderSymbolTable.String( v.m_Name ), v.m_nStaticIndex,
+	const bool predict = device->QueryShaderPair( m_ShaderSymbolTable.String( v.m_Name ), v.m_nStaticIndex,
 		p ? m_ShaderSymbolTable.String( p->m_Name ) : nullptr, p ? p->m_nStaticIndex : 0, matches );
 	bool warmed = false;
 	FOR_EACH_VEC( matches, i )
@@ -3239,7 +3239,7 @@ void CShaderManager::WarmSnapshot( VertexShader_t vs, PixelShader_t ps, bool srg
 	}
 	// A snapshot names the static sets, not their runtime indices. For small
 	// sets without a matching draw try the default permutation, never the product.
-	if ( !warmed && p && v.m_ShaderStaticCombos.m_nCount <= 64 && p->m_ShaderStaticCombos.m_nCount <= 64 )
+	if ( predict && !warmed && p && v.m_ShaderStaticCombos.m_nCount <= 64 && p->m_ShaderStaticCombos.m_nCount <= 64 )
 	{
 		auto *vertex = (IDirect3DVertexShader9 *)MetalCombo( v, 0, true );
 		auto *pixel = (IDirect3DPixelShader9 *)MetalCombo( *p, 0, false );

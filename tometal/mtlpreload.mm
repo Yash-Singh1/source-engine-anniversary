@@ -13,6 +13,7 @@ namespace
 {
 const uint32 kVersion = 2;
 const size_t kMaxRows = 8192;
+const uint kMaxPredictions = 32;
 
 struct PairHeader
 {
@@ -51,6 +52,9 @@ uint64 StaticPair( const char *vs, int v, const char *ps, int p )
 bool ValidKey( const MtlPipelineKey &k )
 {
 	if ( !k.vs || k.layout || k.pointList > 1 || k.reservedTail || k.mode > kMtlModeBlend || k.alphaToCoverage > 1 ||
+		( k.alphaToCoverage && k.samples == 1 ) || k.writeMask > 15 || k.writeMasks123 > kMtlWriteMasks123All || k.rgbOnly > 15 ||
+		k.srcBlend > D3DBLEND_INVBLENDFACTOR || k.dstBlend > D3DBLEND_INVBLENDFACTOR || k.blendOp > D3DBLENDOP_MAX ||
+		k.srcAlpha > D3DBLEND_INVBLENDFACTOR || k.dstAlpha > D3DBLEND_INVBLENDFACTOR || k.opAlpha > D3DBLENDOP_MAX ||
 		( k.samples != 1 && k.samples != 2 && k.samples != 4 && k.samples != 8 ) ||
 		( k.stencilFormat && ( k.stencilFormat != MTLPixelFormatDepth32Float_Stencil8 || k.stencilFormat != k.depthFormat ) ) ||
 		( k.depthFormat && k.depthFormat != MTLPixelFormatDepth32Float_Stencil8 && k.depthFormat != MTLPixelFormatDepth32Float &&
@@ -63,7 +67,7 @@ bool ValidKey( const MtlPipelineKey &k )
 		{
 			case MTLPixelFormatInvalid: continue;
 			case MTLPixelFormatBGRA8Unorm: case MTLPixelFormatBGRA8Unorm_sRGB:
-			case MTLPixelFormatRGBA8Unorm: case MTLPixelFormatRGBA8Unorm_sRGB:
+			case MTLPixelFormatRGBA8Snorm:
 			case MTLPixelFormatR8Unorm: case MTLPixelFormatR8Unorm_sRGB:
 			case MTLPixelFormatRG8Unorm: case MTLPixelFormatRG8Unorm_sRGB: case MTLPixelFormatRG8Snorm:
 			case MTLPixelFormatRGB10A2Unorm: case MTLPixelFormatBGR10A2Unorm:
@@ -233,23 +237,30 @@ void CMtlDevice::SavePairs( bool wait )
 		dispatch_async( list->queue, save );
 }
 
-void IDirect3DDevice9::QueryShaderPair( const char *vsName, int vsStatic, const char *psName, int psStatic, CUtlVector<MtlPreloadCombo> &matches )
+bool IDirect3DDevice9::QueryShaderPair( const char *vsName, int vsStatic, const char *psName, int psStatic, CUtlVector<MtlPreloadCombo> &matches )
 {
 	const auto &list = m_mtl->m_preload;
-	if ( !list || !list->ready.load( std::memory_order_acquire ) )
-		return;
-	auto it = list->bySets.find( StaticPair( vsName, vsStatic, psName, psStatic ) );
-	if ( it == list->bySets.end() )
-		return;
-	for ( int i : it->second )
+	if ( list && list->ready.load( std::memory_order_acquire ) )
 	{
-		const PairRow &r = list->loaded[i];
-		matches.AddToTail( MtlPreloadCombo{ r.vsCombo, r.psCombo, i } );
+		auto it = list->bySets.find( StaticPair( vsName, vsStatic, psName, psStatic ) );
+		if ( it != list->bySets.end() )
+		{
+			for ( int i : it->second )
+			{
+				const PairRow &r = list->loaded[i];
+				matches.AddToTail( MtlPreloadCombo{ r.vsCombo, r.psCombo, i } );
+			}
+		}
 	}
+	// Stop creating and translating speculative combos once the queue is full.
+	std::lock_guard<std::mutex> lock( m_mtl->m_pipelineMutex );
+	return m_mtl->m_bProgrammableBlend && m_mtl->m_predictions < kMaxPredictions;
 }
 
 bool IDirect3DDevice9::WarmShaderPair( IDirect3DVertexShader9 *vertex, IDirect3DPixelShader9 *pixel, int row, bool srgb )
 {
+	if ( !vertex || !vertex->m_shader || ( pixel && !pixel->m_shader ) )
+		return false;
 	CMtlShader *vs = vertex->m_shader;
 	CMtlShader *ps = pixel ? pixel->m_shader : nullptr;
 	MtlPipelineKey k = {};
@@ -279,7 +290,7 @@ bool IDirect3DDevice9::WarmShaderPair( IDirect3DVertexShader9 *vertex, IDirect3D
 	k = m_mtl->GeneralKey( k );
 	if ( row < 0 )
 	{
-		if ( m_mtl->m_predictions >= 32 || m_mtl->m_pipelines.count( k ) )
+		if ( m_mtl->m_predictions >= kMaxPredictions || m_mtl->m_pipelines.count( k ) )
 			return false;
 		++m_mtl->m_predictions;
 	}
