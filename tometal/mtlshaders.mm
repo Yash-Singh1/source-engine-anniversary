@@ -1110,7 +1110,8 @@ MtlPipelineKey CMtlDevice::GeneralKey( const MtlPipelineKey &k ) const
 {
 	MtlPipelineKey g = k;
 	g.layout = 0;
-	if ( k.ps && m_bProgrammableBlend )
+	// Coverage uses the shader alpha before blending and masking.
+	if ( k.ps && m_bProgrammableBlend && !k.alphaToCoverage )
 	{
 		g.srcAlpha = g.dstAlpha = g.opAlpha = 0;
 		g.mode = kMtlModeBlend;
@@ -1619,9 +1620,13 @@ id<MTLSamplerState> CMtlDevice::GetSampler( const MtlSamplerKey &k )
 	d.minFilter = ( k.minF >= D3DTEXF_LINEAR ) ? MTLSamplerMinMagFilterLinear : MTLSamplerMinMagFilterNearest;
 	d.magFilter = ( k.magF >= D3DTEXF_LINEAR ) ? MTLSamplerMinMagFilterLinear : MTLSamplerMinMagFilterNearest;
 	d.mipFilter = ( k.mipF == D3DTEXF_NONE ) ? MTLSamplerMipFilterNotMipmapped : ( k.mipF == D3DTEXF_POINT ? MTLSamplerMipFilterNearest : MTLSamplerMipFilterLinear );
-	// GL_TEXTURE_MAX_ANISOTROPY_EXT is set from D3DSAMP_MAXANISOTROPY whatever the filter (Metal needs linear for it).
 	d.maxAnisotropy = ( k.minF == D3DTEXF_ANISOTROPIC || k.magF == D3DTEXF_ANISOTROPIC ) ? MAX( 1, MIN( 16, (int)k.aniso ) ) : 1;
-	d.lodMinClamp = k.maxMip;		// D3DSAMP_MAXMIPLEVEL -> GL_TEXTURE_MIN_LOD
+	d.lodMinClamp = k.maxMip;
+	if ( k.maxMip && k.mipF == D3DTEXF_NONE )
+	{
+		d.mipFilter = MTLSamplerMipFilterNearest;
+		d.lodMaxClamp = k.maxMip;
+	}
 	d.borderColor = ( k.border == 2 ) ? MTLSamplerBorderColorOpaqueWhite : ( k.border == 1 ? MTLSamplerBorderColorOpaqueBlack : MTLSamplerBorderColorTransparentBlack );
 	if ( k.compare )
 		d.compareFunction = MTLCompareFunctionLessEqual;	// ToGL: GL_TEXTURE_COMPARE_FUNC GL_LEQUAL

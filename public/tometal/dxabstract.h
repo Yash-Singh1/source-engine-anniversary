@@ -130,6 +130,9 @@ struct GLMShaderPairInfo
 };
 
 #define	GLM_SAMPLER_COUNT	16
+static const uint D3DVERTEXTEXTURESAMPLER1 = D3DVERTEXTEXTURESAMPLER0 + 1;
+static const uint D3DVERTEXTEXTURESAMPLER2 = D3DVERTEXTEXTURESAMPLER0 + 2;
+static const uint D3DVERTEXTEXTURESAMPLER3 = D3DVERTEXTEXTURESAMPLER0 + 3;
 static const uint kMtlSamplerCount = GLM_SAMPLER_COUNT + 4;
 static const D3DBLEND D3DBLEND_INVBLENDFACTOR = (D3DBLEND)15;
 static const D3DPRIMITIVETYPE D3DPT_LINESTRIP = (D3DPRIMITIVETYPE)3;
@@ -708,7 +711,7 @@ FORCEINLINE void TOGLMETHODCALLTYPE IDirect3DDevice9::SetSamplerStates(
 	s[D3DSAMP_MAGFILTER] = MagFilter;
 	s[D3DSAMP_MIPFILTER] = MipFilter;
 	s[D3DSAMP_MAXMIPLEVEL] = MinLod;
-	s[D3DSAMP_MIPMAPLODBIAS] = *(DWORD *)&LodBias;
+	memcpy( &s[D3DSAMP_MIPMAPLODBIAS], &LodBias, sizeof( LodBias ) );
 	m_nDirtySamplers |= 1u << Sampler;
 }
 
@@ -736,7 +739,8 @@ FORCEINLINE HRESULT TOGLMETHODCALLTYPE IDirect3DDevice9::SetIndices(IDirect3DInd
 FORCEINLINE HRESULT TOGLMETHODCALLTYPE IDirect3DDevice9::SetStreamSource(UINT StreamNumber,IDirect3DVertexBuffer9* pStreamData,UINT OffsetInBytes,UINT Stride)
 {
 	Assert( GetCurrentOwnerThreadId() == ThreadGetCurrentId() );
-	if ( StreamNumber >= D3D_MAX_STREAMS )
+	if ( StreamNumber >= D3D_MAX_STREAMS || ( pStreamData &&
+		( OffsetInBytes >= pStreamData->m_vtxDesc.Size || ( OffsetInBytes & 3 ) || ( Stride & 3 ) ) ) )
 		return D3DERR_INVALIDCALL;
 	if ( !pStreamData )
 	{
@@ -754,7 +758,8 @@ FORCEINLINE HRESULT TOGLMETHODCALLTYPE IDirect3DDevice9::SetStreamSource(UINT St
 FORCEINLINE HRESULT TOGLMETHODCALLTYPE IDirect3DDevice9::SetVertexShaderConstantF(UINT StartRegister,CONST float* pConstantData,UINT Vector4fCount)	// groups of 4 floats!
 {
 	Assert( GetCurrentOwnerThreadId() == ThreadGetCurrentId() );
-	Assert( StartRegister + Vector4fCount <= kMtlFloat4Limit );
+	if ( !pConstantData || StartRegister >= kMtlFloat4Limit || Vector4fCount > kMtlFloat4Limit - StartRegister )
+		return D3DERR_INVALIDCALL;
 	memcpy( m_vsFloat[StartRegister], pConstantData, Vector4fCount * 4 * sizeof( float ) );
 	m_nDirty |= kMtlDirtyVSConst;
 	return S_OK;
@@ -763,7 +768,8 @@ FORCEINLINE HRESULT TOGLMETHODCALLTYPE IDirect3DDevice9::SetVertexShaderConstant
 FORCEINLINE HRESULT TOGLMETHODCALLTYPE IDirect3DDevice9::SetVertexShaderConstantB(UINT StartRegister,CONST BOOL* pConstantData,UINT  BoolCount)
 {
 	Assert( GetCurrentOwnerThreadId() == ThreadGetCurrentId() );
-	Assert( StartRegister + BoolCount <= kMtlBoolLimit );
+	if ( !pConstantData || StartRegister >= kMtlBoolLimit || BoolCount > kMtlBoolLimit - StartRegister )
+		return D3DERR_INVALIDCALL;
 	memcpy( &m_vsBool[StartRegister], pConstantData, BoolCount * sizeof( int ) );
 	m_nDirty |= kMtlDirtyVSState;
 	return S_OK;
@@ -772,7 +778,8 @@ FORCEINLINE HRESULT TOGLMETHODCALLTYPE IDirect3DDevice9::SetVertexShaderConstant
 FORCEINLINE HRESULT IDirect3DDevice9::SetVertexShaderConstantI(UINT StartRegister,CONST int* pConstantData,UINT Vector4iCount)		// groups of 4 ints!
 {
 	Assert( GetCurrentOwnerThreadId() == ThreadGetCurrentId() );
-	Assert( StartRegister + Vector4iCount <= kMtlInt4Limit );
+	if ( !pConstantData || StartRegister >= kMtlInt4Limit || Vector4iCount > kMtlInt4Limit - StartRegister )
+		return D3DERR_INVALIDCALL;
 	memcpy( m_vsInt[StartRegister], pConstantData, Vector4iCount * 4 * sizeof( int ) );
 	m_nDirty |= kMtlDirtyVSState;
 	return S_OK;
@@ -781,7 +788,8 @@ FORCEINLINE HRESULT IDirect3DDevice9::SetVertexShaderConstantI(UINT StartRegiste
 FORCEINLINE HRESULT TOGLMETHODCALLTYPE IDirect3DDevice9::SetPixelShaderConstantF(UINT StartRegister,CONST float* pConstantData,UINT Vector4fCount)
 {
 	Assert( GetCurrentOwnerThreadId() == ThreadGetCurrentId() );
-	Assert( StartRegister + Vector4fCount <= kMtlFloat4Limit );
+	if ( !pConstantData || StartRegister >= kMtlFloat4Limit || Vector4fCount > kMtlFloat4Limit - StartRegister )
+		return D3DERR_INVALIDCALL;
 	memcpy( m_psFloat[StartRegister], pConstantData, Vector4fCount * 4 * sizeof( float ) );
 	m_nDirty |= kMtlDirtyPSConst;
 	return S_OK;

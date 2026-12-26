@@ -399,7 +399,7 @@ struct MtlVSState
 	int		vi[16][4];
 	int		vb[16];
 	uint32	clipMask;
-	float	zfix[3];		// precise depth: A, B, tolerance (MtlPreciseDepthParams); A = 0 leaves z as the shader wrote it
+	float	pad[3];
 	// Vertex input, pulled by the shader (glsltomsl.cpp, togl_fetch): per attribute vN the stream (bits 0-2), the type
 	// (bits 3-7, D3DDECLTYPE + 1, zero for a missing element), the offset (bits 16-31); per stream
 	// the stride and the bytes of its buffer from the stream offset.
@@ -514,7 +514,7 @@ struct CMtlDevice
 	// encoder dynamic state cache (reset when a pass begins)
 	id<MTLRenderPipelineState>	m_encPipeline = nil;
 	id<MTLDepthStencilState>	m_encDepthStencil = nil;
-	float						m_vsZFix[3] = { 0.0f, 0.0f, 0.0f };	// precise-depth parameters last sent in MtlVSState
+	bool						m_triangles = false;
 	id<MTLTexture>				m_encTextures[kMtlSamplerCount];
 	id<MTLSamplerState>			m_encSamplers[kMtlSamplerCount];
 	bool						m_encFresh = true;

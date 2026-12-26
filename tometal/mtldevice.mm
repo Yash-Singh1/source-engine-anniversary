@@ -33,35 +33,6 @@ extern "C" void *SDLCALL SDL_Metal_GetLayer( SDL_MetalView view );
 #include "tier0/memdbgon.h"
 
 ConVar mtl_debug( "mtl_debug", "0", FCVAR_NONE, "tometal: 1 logs pipeline builds and pass breaks" );
-static ConVar mtl_precise_depth( "mtl_precise_depth", "1", FCVAR_NONE, "tometal: 1 recomputes a vertex's clip z from its w for the standard perspective projection (cViewProj), so the depth of near-coplanar surfaces far from the map origin does not carry fp32 rounding noise (z-fighting labels and decals); 0 leaves z as the shader wrote it" );
-
-// Precise depth: A, B and a tolerance for the vertex-shader epilogue in glsltomsl.cpp, from cViewProj (c8..c11, one
-// row per register: c10 = z, c11 = w). For a D3D perspective projection the z row is A times the w row plus B in
-// the constant column (A = f / ( f - n ), B = -n * A); then z = A * w + B exactly, and the shader's own z differs
-// from that only by rounding. Anything else (an orthographic w row, an oblique near plane, the feature off) gives
-// A = 0: z stays as written. The tolerance covers the rounding of world coordinates up to ~32k (a few 1e-3 in clip
-// space) and stays far below any deliberate difference between projections (a viewmodel's near plane moves B by
-// several units).
-static void MtlPreciseDepthParams( const float (*c)[4], float out[3] )
-{
-	out[0] = out[1] = out[2] = 0.0f;
-	if ( !mtl_precise_depth.GetBool() )
-		return;
-	const double z[3] = { c[10][0], c[10][1], c[10][2] }, w[3] = { c[11][0], c[11][1], c[11][2] };
-	const double ww = w[0] * w[0] + w[1] * w[1] + w[2] * w[2];
-	if ( !( ww > 1e-12 ) )
-		return;
-	const double a = ( z[0] * w[0] + z[1] * w[1] + z[2] * w[2] ) / ww;
-	double r = 0.0;
-	for ( int i = 0; i < 3; i++ )
-		r += ( z[i] - a * w[i] ) * ( z[i] - a * w[i] );
-	const double b = c[10][3] - a * c[11][3];
-	if ( !( a > 0.5 && a < 2.0 ) || !( b < 0.0 ) || r > 1e-10 * ww )
-		return;
-	out[0] = (float)a;
-	out[1] = (float)b;
-	out[2] = (float)( 0.002 + 1e-6 * ( fabs( c[10][3] ) + fabs( c[11][3] ) ) );
-}
 static ConVar mtl_stats( "mtl_stats", "0", FCVAR_NONE, "tometal: print per-second frame statistics" );
 static ConVar mtl_present_queue( "mtl_present_queue", "1", FCVAR_NONE, "tometal: with vsync off and mtl_present_thread 0, frames waiting to be displayed before a new frame is dropped instead of shown", true, 1, true, 2 );
 static ConVar mtl_present_thread( "mtl_present_thread", "1", FCVAR_NONE, "tometal: with vsync off, 1 presents from a separate thread (the render thread never waits for a drawable; a frame is dropped while that thread is busy), 0 presents on the render thread", true, 0, true, 1 );
@@ -84,8 +55,6 @@ const MtlGpuCaps &MtlGpu()
 	return s_caps;
 }
 
-static ConVar mtl_fence_stage( "mtl_fence_stage", "0", FCVAR_NONE, "tometal: render passes wait for the fences they need before 0 = their vertex stage, 1 = their fragment stage (diagnostic: textures and attachments are only touched there, but only 0 has been checked for hazards)", true, 0, true, 1 );
-static MTLRenderStages MtlFenceWaitStage() { return mtl_fence_stage.GetBool() ? MTLRenderStageFragment : MTLRenderStageVertex; }
 // Metal documents that render-encoder fence waits on Apple GPUs (iOS) take effect at the encoder's start
 // (MTLRenderCommandEncoder.h); Apple-silicon Macs share that GPU. So a wait is never left after a draw: a draw
 // that needs one the pass did not take at its start gets a new pass on the same targets.
@@ -208,38 +177,6 @@ void MtlLogQuiet( const char *fmt, ... )
 // ------------------------------------------------------------------------------------------------
 // D3D9 -> Metal enum tables
 // ------------------------------------------------------------------------------------------------
-
-static MTLCompareFunction D3DCmpToMtl( DWORD f )
-{
-	switch ( f )
-	{
-		case D3DCMP_NEVER:			return MTLCompareFunctionNever;
-		case D3DCMP_LESS:			return MTLCompareFunctionLess;
-		case D3DCMP_EQUAL:			return MTLCompareFunctionEqual;
-		case D3DCMP_LESSEQUAL:		return MTLCompareFunctionLessEqual;
-		case D3DCMP_GREATER:		return MTLCompareFunctionGreater;
-		case D3DCMP_NOTEQUAL:		return MTLCompareFunctionNotEqual;
-		case D3DCMP_GREATEREQUAL:	return MTLCompareFunctionGreaterEqual;
-		case D3DCMP_ALWAYS:			return MTLCompareFunctionAlways;
-		default:					return MTLCompareFunctionAlways;
-	}
-}
-
-static MTLStencilOperation D3DStencilOpToMtl( DWORD op )
-{
-	switch ( op )
-	{
-		case D3DSTENCILOP_KEEP:		return MTLStencilOperationKeep;
-		case D3DSTENCILOP_ZERO:		return MTLStencilOperationZero;
-		case D3DSTENCILOP_REPLACE:	return MTLStencilOperationReplace;
-		case D3DSTENCILOP_INCRSAT:	return MTLStencilOperationIncrementClamp;
-		case D3DSTENCILOP_DECRSAT:	return MTLStencilOperationDecrementClamp;
-		case D3DSTENCILOP_INVERT:	return MTLStencilOperationInvert;
-		case D3DSTENCILOP_INCR:		return MTLStencilOperationIncrementWrap;
-		case D3DSTENCILOP_DECR:		return MTLStencilOperationDecrementWrap;
-		default:					return MTLStencilOperationKeep;
-	}
-}
 
 // rgbOnlyTarget: the target has no alpha, so destination alpha is 1 (GL_RGB8 / D3D9 X8 formats).
 MTLBlendFactor MtlBlendFactor( uint8 f, bool rgbOnlyTarget )
@@ -718,7 +655,7 @@ void CMtlDevice::BeginEncoder( id<MTLRenderCommandEncoder> render, id<MTLBlitCom
 	if ( m_curEncMode == 2 )
 	{
 		if ( render )
-			[render waitForFence:m_fence beforeStages:MtlFenceWaitStage()];
+			[render waitForFence:m_fence beforeStages:MTLRenderStageVertex];
 		else
 			[blit waitForFence:m_fence];
 	}
@@ -754,7 +691,7 @@ void CMtlDevice::WaitFence( id<MTLFence> fence, uint32 slot, bool upload )
 	{
 		if ( m_nDrawsInPass )
 			m_statMidPassWaits++;
-		[m_curRender waitForFence:fence beforeStages:MtlFenceWaitStage()];
+		[m_curRender waitForFence:fence beforeStages:MTLRenderStageVertex];
 	}
 	else
 		[m_curBlit waitForFence:fence];
@@ -1787,15 +1724,17 @@ void CMtlDevice::FlushDrawState( MTLPrimitiveType prim )
 		key.pointList = pointList;
 		key.vs = MtlShaderKeyId( vs );
 		key.ps = MtlShaderKeyId( ps );
-		key.depthSamplers = m_depthSamplers;
 		for ( int i = 0; i < 4; i++ )
 			key.colorFormats[i] = m_passColor[i] ? (uint32)m_passColor[i].pixelFormat : 0;
 		key.depthFormat = m_passDepth ? (uint32)m_passDepth.pixelFormat : 0;
 		key.stencilFormat = m_passHasStencil ? key.depthFormat : 0;
 		key.samples = (uint8)m_passSamples;
 		const uint8 mask = (uint8)( rs[D3DRS_COLORWRITEENABLE] & 0xF );
-		key.writeMasks123 = MtlWriteMasks123( rs );
-		if ( rs[D3DRS_ALPHABLENDENABLE] )
+		key.layout = ps ? m_vsLayout : 0;
+		key.depthSamplers = ps ? m_depthSamplers : 0;
+		key.alphaToCoverage = ps && rs[D3DRS_ADAPTIVETESS_Y] && m_passSamples > 1;
+		key.writeMasks123 = ps ? MtlWriteMasks123( rs ) : 0;
+		if ( ps && rs[D3DRS_ALPHABLENDENABLE] )
 		{
 			// The draw's own pipeline blends fixed-function; the general one (GeneralKey) blends in the shader.
 			const MtlBlendState blend( rs );
@@ -1809,21 +1748,12 @@ void CMtlDevice::FlushDrawState( MTLPrimitiveType prim )
 			key.opAlpha = blend.opAlpha;
 			key.rgbOnly = m_passRgbOnly;		// only blending reads the destination alpha
 		}
-		else
+		else if ( ps )
 		{
 			key.mode = ( rs[D3DRS_ALPHATESTENABLE] && rs[D3DRS_ALPHAFUNC] != D3DCMP_ALWAYS ) ? kMtlModeAlphaTest : kMtlModeOpaque;
 			key.writeMask = mask;
 		}
-		key.alphaToCoverage = ( rs[D3DRS_ADAPTIVETESS_Y] && m_passSamples > 1 ) ? 1 : 0;
-		key.layout = m_vsLayout;
-		if ( !ps )
-		{
-			// A vertex-only pipeline still rasterizes depth and stencil. No colour attachment is writable.
-			key.mode = kMtlModeOpaque;
-			key.writeMask = key.writeMasks123 = key.alphaToCoverage = key.layout = key.depthSamplers = 0;
-			key.srcBlend = key.dstBlend = key.blendOp = key.rgbOnly = 0;
-			key.srcAlpha = key.dstAlpha = key.opAlpha = 0;
-		}
+		// A vertex-only draw keeps the zero write masks and uses the general layout.
 		id<MTLRenderPipelineState> pso = GetPipeline( key, vs, ps );
 		if ( pso && pso != m_encPipeline )
 		{
@@ -1877,6 +1807,13 @@ void CMtlDevice::FlushDrawState( MTLPrimitiveType prim )
 	if ( d->m_nDirty & kMtlDirtyStencilRef )
 		[m_enc setStencilReferenceValue:rs[D3DRS_STENCILREF] & 0xFF];
 
+	// Depth bias affects filled and wireframe triangles, never line or point primitives.
+	const bool triangles = prim == MTLPrimitiveTypeTriangle || prim == MTLPrimitiveTypeTriangleStrip;
+	if ( m_triangles != triangles )
+	{
+		m_triangles = triangles;
+		d->m_nDirty |= kMtlDirtyRaster;
+	}
 	// --- raster ---
 	if ( d->m_nDirty & kMtlDirtyRaster )
 	{
@@ -1891,7 +1828,9 @@ void CMtlDevice::FlushDrawState( MTLPrimitiveType prim )
 		}
 		[m_enc setTriangleFillMode:( rs[D3DRS_FILLMODE] == D3DFILL_WIREFRAME ) ? MTLTriangleFillModeLines : MTLTriangleFillModeFill];
 
-		const float slope = *(const float *)&rs[D3DRS_SLOPESCALEDEPTHBIAS];
+		float slope = 0;
+		if ( triangles )
+			memcpy( &slope, &rs[D3DRS_SLOPESCALEDEPTHBIAS], sizeof( slope ) );
 		[m_enc setDepthBias:0 slopeScale:slope clamp:0.0f];
 	}
 
@@ -1906,8 +1845,9 @@ void CMtlDevice::FlushDrawState( MTLPrimitiveType prim )
 		v.height = vp.Height;
 		// D3D9 constant bias is in normalized window Z. Translate both endpoints so the
 		// slope and clip distances stay unchanged, independent of the depth representation.
-		float bias;
-		memcpy( &bias, &rs[D3DRS_DEPTHBIAS], sizeof( bias ) );
+		float bias = 0;
+		if ( triangles )
+			memcpy( &bias, &rs[D3DRS_DEPTHBIAS], sizeof( bias ) );
 		v.znear = vp.MinZ + (double)bias;
 		v.zfar = vp.MaxZ + (double)bias;
 		[m_enc setViewport:v];
@@ -1971,16 +1911,6 @@ void CMtlDevice::FlushDrawState( MTLPrimitiveType prim )
 		const uint n = MAX( 1u, MIN( (uint)kMtlFloat4Limit, vs->m_highWater ) );
 		[m_enc setVertexBytes:d->m_vsFloat length:n * 16 atIndex:kMtlBufVSConst];
 	}
-	if ( d->m_nDirty & kMtlDirtyVSConst )
-	{
-		float zfix[3];
-		MtlPreciseDepthParams( d->m_vsFloat, zfix );
-		if ( memcmp( zfix, m_vsZFix, sizeof( zfix ) ) )
-		{
-			memcpy( m_vsZFix, zfix, sizeof( zfix ) );
-			d->m_nDirty |= kMtlDirtyVSState;
-		}
-	}
 	if ( ps && ( d->m_nDirty & kMtlDirtyPSConst ) )
 	{
 		const uint n = MAX( 1u, MIN( (uint)kMtlFloat4Limit, ps->m_highWater ) );
@@ -2000,7 +1930,6 @@ void CMtlDevice::FlushDrawState( MTLPrimitiveType prim )
 		memcpy( vst.clip, d->m_clipPlanes, sizeof( vst.clip ) );
 		memcpy( vst.extraClip, d->m_clipPlanes + 2, sizeof( vst.extraClip ) );
 		vst.clipMask = rs[D3DRS_CLIPPLANEENABLE] & 63;
-		memcpy( vst.zfix, m_vsZFix, sizeof( vst.zfix ) );
 		memcpy( vst.vi, d->m_vsInt, sizeof( vst.vi ) );
 		memcpy( vst.vb, d->m_vsBool, sizeof( vst.vb ) );
 		memcpy( vst.attr, m_vsAttr, sizeof( vst.attr ) );
@@ -3091,6 +3020,8 @@ HRESULT IDirect3DDevice9::SetViewport( CONST D3DVIEWPORT9* pViewport )
 
 HRESULT IDirect3DDevice9::GetViewport( D3DVIEWPORT9* pViewport )
 {
+	if ( !pViewport )
+		return D3DERR_INVALIDCALL;
 	*pViewport = m_viewport;
 	return S_OK;
 }
@@ -3134,7 +3065,8 @@ static bool ValidAttachments( IDirect3DDevice9 *d )
 
 HRESULT IDirect3DDevice9::Clear( DWORD Count, CONST D3DRECT* pRects, DWORD Flags, D3DCOLOR Color, float Z, DWORD Stencil )
 {
-	if ( !ValidAttachments( this ) || ( Count != 0 ) != ( pRects != nullptr ) ||
+	if ( !Flags || ( Flags & ~( D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL ) ) ||
+		!ValidAttachments( this ) || ( Count != 0 ) != ( pRects != nullptr ) ||
 		( ( Flags & ( D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL ) ) && !m_pDepthStencil ) ||
 		( ( Flags & D3DCLEAR_STENCIL ) && !m_pDepthStencil->m_tex->m_fmt->hasStencil ) )
 		return D3DERR_INVALIDCALL;
@@ -3203,6 +3135,8 @@ HRESULT IDirect3DDevice9::SetDepthStencilSurface( IDirect3DSurface9* pNewZStenci
 
 HRESULT IDirect3DDevice9::GetDepthStencilSurface( IDirect3DSurface9** ppZStencilSurface )
 {
+	if ( !ppZStencilSurface )
+		return D3DERR_INVALIDCALL;
 	*ppZStencilSurface = m_pDepthStencil;
 	if ( *ppZStencilSurface )
 		( *ppZStencilSurface )->AddRef();
@@ -3212,7 +3146,7 @@ HRESULT IDirect3DDevice9::GetDepthStencilSurface( IDirect3DSurface9** ppZStencil
 HRESULT IDirect3DDevice9::SetRenderState( D3DRENDERSTATETYPE State, DWORD Value )
 {
 	if ( (uint)State >= kMtlRenderStateCount )
-		return S_OK;
+		return D3DERR_INVALIDCALL;
 	if ( m_renderStates[State] != Value )
 	{
 		m_renderStates[State] = Value;
@@ -3262,7 +3196,8 @@ void IDirect3DDevice9::SetMaxUsedVertexShaderConstantsHintNonInline( uint nMaxRe
 
 HRESULT IDirect3DDevice9::SetPixelShaderConstantB( UINT StartRegister, CONST BOOL* pConstantData, UINT BoolCount )
 {
-	Assert( StartRegister + BoolCount <= kMtlBoolLimit );
+	if ( !pConstantData || StartRegister >= kMtlBoolLimit || BoolCount > kMtlBoolLimit - StartRegister )
+		return D3DERR_INVALIDCALL;
 	memcpy( &m_psBool[StartRegister], pConstantData, BoolCount * sizeof( int ) );
 	m_nDirty |= kMtlDirtyPSState;
 	return S_OK;
@@ -3270,7 +3205,8 @@ HRESULT IDirect3DDevice9::SetPixelShaderConstantB( UINT StartRegister, CONST BOO
 
 HRESULT IDirect3DDevice9::SetPixelShaderConstantI( UINT StartRegister, CONST int* pConstantData, UINT Vector4iCount )
 {
-	Assert( StartRegister + Vector4iCount <= kMtlInt4Limit );
+	if ( !pConstantData || StartRegister >= kMtlInt4Limit || Vector4iCount > kMtlInt4Limit - StartRegister )
+		return D3DERR_INVALIDCALL;
 	memcpy( m_psInt[StartRegister], pConstantData, Vector4iCount * 4 * sizeof( int ) );
 	m_nDirty |= kMtlDirtyPSState;
 	return S_OK;
@@ -3358,7 +3294,7 @@ HRESULT IDirect3DDevice9::Draw( D3DPRIMITIVETYPE type, UINT first, UINT primCoun
 	}
 	m_mtl->EnsurePass();
 	if ( !m_mtl->m_enc )
-		return S_OK;
+		return D3DERR_INVALIDCALL;
 	// The dependency restart first: the new pass it starts has no copy of its own targets yet, so the feedback
 	// check below then copies them for it. In the other order a draw that took the copy in this pass and also
 	// needed a dependency wait would sample the live target in the restarted pass.
@@ -3373,14 +3309,14 @@ HRESULT IDirect3DDevice9::Draw( D3DPRIMITIVETYPE type, UINT first, UINT primCoun
 		m_bRenderTargetsDirty = true;
 		m_mtl->EnsurePass();
 		if ( !m_mtl->m_enc )
-			return S_OK;
+			return D3DERR_INVALIDCALL;
 	}
 	if ( m_mtl->DrawSamplesPassTarget() )
 	{
 		// The restarted pass begins with no draws, so whatever it must wait for it waits for at its start.
 		m_mtl->RestartPassForFeedback();
 		if ( !m_mtl->m_enc )
-			return S_OK;
+			return D3DERR_INVALIDCALL;
 	}
 	// A pass's first draw (perhaps of a pass just restarted above): its learned waits, before it is encoded.
 	m_mtl->PreWaitForPass( m_pixelShader );
@@ -3444,7 +3380,13 @@ HRESULT IDirect3DDevice9::DrawIndexedPrimitiveUP( D3DPRIMITIVETYPE type, UINT fi
 }
 
 BOOL IDirect3DDevice9::ShowCursor( BOOL bShow ) { return TRUE; }
-HRESULT IDirect3DDevice9::ValidateDevice( DWORD* pNumPasses ) { return S_OK; }
+HRESULT IDirect3DDevice9::ValidateDevice( DWORD* pNumPasses )
+{
+	if ( !pNumPasses || !ValidAttachments( this ) )
+		return D3DERR_INVALIDCALL;
+	*pNumPasses = 1;
+	return S_OK;
+}
 HRESULT IDirect3DDevice9::SetMaterial( CONST D3DMATERIAL9* pMaterial ) { return S_OK; }
 HRESULT IDirect3DDevice9::LightEnable( DWORD Index, BOOL Enable ) { return S_OK; }
 HRESULT IDirect3DDevice9::SetLight( DWORD Index, CONST D3DLIGHT9* ) { return S_OK; }
