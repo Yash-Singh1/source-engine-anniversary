@@ -85,6 +85,8 @@ static void ParseMetadata( const char *text, CMtlShader *sh )
 
 static void DumpShader( CMtlShader *sh )
 {
+	if ( !g_pFullFileSystem )
+		return;
 	char dir[MAX_PATH];
 	V_snprintf( dir, sizeof( dir ), "mtlshaders" );
 	g_pFullFileSystem->CreateDirHierarchy( dir, "DEFAULT_WRITE_PATH" );
@@ -395,6 +397,7 @@ void MtlShaderCacheShutdown()
 	if ( s_cacheQueue )
 		dispatch_sync( s_cacheQueue, ^{} );
 	std::lock_guard<std::mutex> lock( s_cacheMutex );
+	s_pool.dev = nullptr;
 	s_cacheOn = false;
 	s_cache.clear();
 	std::string().swap( s_cacheAppend );
@@ -631,13 +634,11 @@ static bool MtlTranslateText( CMtlShader *sh, const uint32 *tokens, uint64 *tPha
 	const uint options = MtlTranslationOptions( vertex );
 
 	// One translator per thread (it keeps its state in itself), so the workers translate in parallel.
-	static thread_local D3DToGL *t_translator = nullptr;
-	if ( !t_translator )
-		t_translator = new D3DToGL;
+	static thread_local D3DToGL translator;
 	CUtlBuffer tempbuf( 3000, 500000, CUtlBuffer::TEXT_BUFFER );
 	tempbuf.EnsureCapacity( 500000 );
 	bool bVertexShader = false;
-	const int result = t_translator->TranslateShader( (uint32 *)tokens, &tempbuf, &bVertexShader, options,
+	const int result = translator.TranslateShader( (uint32 *)tokens, &tempbuf, &bVertexShader, options,
 		0, sh->m_centroidMask, sh->m_label.empty() ? nullptr : (char *)sh->m_label.c_str() );
 	if ( result != DISASM_OK || bVertexShader != vertex )
 	{

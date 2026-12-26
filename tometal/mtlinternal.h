@@ -576,8 +576,8 @@ struct CMtlDevice
 
 	id<MTLLibrary>				m_utilLibrary = nil;
 	std::atomic<uint>			m_shadersCompiled{ 0 };
-	uint64						m_shaderCreateUs = 0;		// this frame's shader creation time (shaderapi's thread)
-	uint						m_shaderCreates = 0;
+	std::atomic<uint64>			m_shaderCreateUs{ 0 };		// this frame's shader creation time (shaderapi's thread)
+	std::atomic<uint>			m_shaderCreates{ 0 };
 	// Ordering between encoders. Render targets are written and read through different texture objects (sRGB
 	// views and the base texture), and Metal's hazard tracking between a view and its parent cannot be relied
 	// on: without explicit ordering a copy or a pass sometimes started before the last tiles of the pass it

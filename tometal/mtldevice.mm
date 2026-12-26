@@ -2592,10 +2592,8 @@ void CMtlDevice::Present( const MtlBlitRect &rect )
 	uint nWaits = 0;
 	const double waitMs = MtlTakePipelineWaitUs( &nWaits ) / 1000.0;
 	const double shaderWaitMs = MtlTakeShaderWaitUs() / 1000.0;
-	const double createMs = m_shaderCreateUs / 1000.0;
-	const uint nCreates = m_shaderCreates;
-	m_shaderCreateUs = 0;
-	m_shaderCreates = 0;
+	const double createMs = m_shaderCreateUs.exchange( 0, std::memory_order_relaxed ) / 1000.0;
+	const uint nCreates = m_shaderCreates.exchange( 0, std::memory_order_relaxed );
 	uint64 xlatWaitUs;
 	uint xlatWaits, xlatInline;
 	MtlShaderTakeStats( &xlatWaitUs, &xlatWaits, &xlatInline );
