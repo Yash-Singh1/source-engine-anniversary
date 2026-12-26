@@ -447,7 +447,7 @@ static T OverrideVideoConfigFromCommandLine( const char *pCVarName, T curVal )
 //-----------------------------------------------------------------------------
 // Reads convars from the registry
 //-----------------------------------------------------------------------------
-static void ReadMaterialSystemConfigFromRegistry( MaterialSystem_Config_t &config )
+static void ReadMaterialSystemConfigFromRegistry( MaterialSystem_Config_t &config, bool bDisplayOnly = false )
 {
 #ifndef SWDS
 	if ( IsX360() )
@@ -497,6 +497,9 @@ static void ReadMaterialSystemConfigFromRegistry( MaterialSystem_Config_t &confi
 		mat_monitorgamma.SetValue( flMonitorGamma );
 		config.m_fMonitorGamma = mat_monitorgamma.GetFloat();
 	}
+
+	if ( bDisplayOnly )
+		return;
 
 	for ( int i = 0; s_pRegistryConVars[i][0]; ++i )
 	{
@@ -845,6 +848,15 @@ void InitMaterialSystemConfig( bool bInEditMode )
 		// the stored configuration looks like it will be valid, load it in
 		ReadMaterialSystemConfigFromRegistry( config );
 	}
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	else if ( !CommandLine()->FindParm( "-autoconfig" ) && !CommandLine()->FindParm( "-dxlevel" ) &&
+		ReadVideoConfigInt( "ScreenWindowed", -1 ) != -1 )
+	{
+		// Metal and OpenGL can report different IDs for the same GPU. Recompute
+		// adapter defaults without losing the user's window mode, display or gamma.
+		ReadMaterialSystemConfigFromRegistry( config, true );
+	}
+#endif
 #endif
 
 	OverrideMaterialSystemConfigFromCommandLine( config );

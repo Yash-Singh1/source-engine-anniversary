@@ -1677,20 +1677,11 @@ DLL_EXPORT int LauncherMain( int argc, char **argv )
 		
 		if ( !bReslistCycle )
 		{
-			// Remove any overrides in case settings changed
-			CommandLine()->RemoveParm( "-w" );
-			CommandLine()->RemoveParm( "-h" );
-			CommandLine()->RemoveParm( "-width" );
-			CommandLine()->RemoveParm( "-height" );
-			CommandLine()->RemoveParm( "-sw" );
-			CommandLine()->RemoveParm( "-startwindowed" );
-			CommandLine()->RemoveParm( "-windowed" );
-			CommandLine()->RemoveParm( "-window" );
-			CommandLine()->RemoveParm( "-full" );
-			CommandLine()->RemoveParm( "-fullscreen" );
-			CommandLine()->RemoveParm( "-dxlevel" );
-			CommandLine()->RemoveParm( "-autoconfig" );
-			CommandLine()->RemoveParm( "+mat_hdr_level" );
+			// Remove any overrides in case settings changed.
+			static const char *videoOverrides[] = {
+				"-w", "-h", "-width", "-height", "-sw", "-startwindowed", "-windowed",
+				"-window", "-full", "-fullscreen", "-dxlevel", "-autoconfig", "+mat_hdr_level"
+			};
 #if defined( OSX ) && defined( PLATFORM_64BITS )
 			if ( bRestart )
 			{
@@ -1701,16 +1692,34 @@ DLL_EXPORT int LauncherMain( int argc, char **argv )
 				if ( _NSGetExecutablePath( executable, &size ) != 0 )
 					Error( "Could not locate executable for restart" );
 
+				// Work with whole arguments. RemoveParm can leave an unmatched quote
+				// on the argument after a removed switch.
 				CUtlVector<char *> restartArgs;
 				restartArgs.AddToTail( executable );
 				for ( int i = 1; i < CommandLine()->ParmCount(); ++i )
-					restartArgs.AddToTail( const_cast<char *>( CommandLine()->GetParm( i ) ) );
+				{
+					const char *pArg = CommandLine()->GetParm( i );
+					int j = 0;
+					while ( j < ARRAYSIZE( videoOverrides ) && V_stricmp( pArg, videoOverrides[j] ) )
+						++j;
+					if ( j == ARRAYSIZE( videoOverrides ) )
+						restartArgs.AddToTail( const_cast<char *>( pArg ) );
+					else if ( i + 1 < CommandLine()->ParmCount() )
+					{
+						char next = CommandLine()->GetParm( i + 1 )[0];
+						if ( next != '-' && next != '+' )
+							++i;
+					}
+				}
 				restartArgs.AddToTail( NULL );
 				ReleaseSourceMutex();
 				fflush( NULL );
 				execv( executable, restartArgs.Base() );
 				Error( "Could not restart %s (%s)", executable, strerror( errno ) );
 			}
+#else
+			for ( int i = 0; i < ARRAYSIZE( videoOverrides ); ++i )
+				CommandLine()->RemoveParm( videoOverrides[i] );
 #endif
 		}
 	}
