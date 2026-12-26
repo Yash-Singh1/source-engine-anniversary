@@ -840,6 +840,10 @@ bool CSDLMgr::CreateHiddenGameWindow( const char *pTitle, int width, int height 
 		flags |= SDL_WINDOW_OPENGL;
 	else if ( GetCommandLineRenderBackend() == RENDER_BACKEND_VULKAN )
 		flags |= SDL_WINDOW_VULKAN;
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	else if ( GetCommandLineRenderBackend() == RENDER_BACKEND_METAL )
+		flags |= SDL_WINDOW_METAL;
+#endif
 #endif
 	m_Window = SDL_CreateWindow( pTitle, x, y, width, height, flags );
 
@@ -2086,6 +2090,8 @@ void CSDLMgr::DecWindowRefCount()
 	if ( !m_nWindowRefCount )
 	{
 #if defined( DX_TO_GL_ABSTRACTION )
+		if ( m_GLContext )
+		{
 		if ( m_Window )
 		{
 			SDL_GL_MakeCurrent( m_Window, m_GLContext );
@@ -2109,6 +2115,7 @@ void CSDLMgr::DecWindowRefCount()
 #endif
 
 		m_GLContext = NULL;
+		}
 #endif // DX_TO_GL_ABSTRACTION
 
 		SDL_SetWindowFullscreen(m_Window, SDL_FALSE);  // just in case.

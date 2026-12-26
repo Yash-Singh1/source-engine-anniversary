@@ -137,6 +137,12 @@ typedef enum _D3DFORMAT
 		D3DFMT_D24X8		= 77,
 		D3DFMT_VERTEXDATA	= 100,
 		D3DFMT_INDEX32		= 102,
+		D3DFMT_A2B10G10R10	= 31,
+		D3DFMT_G16R16		= 34,
+		D3DFMT_A2R10G10B10	= 35,
+		D3DFMT_D32			= 71,
+		D3DFMT_R16F			= 111,
+		D3DFMT_G16R16F		= 112,
 
 		// adding fake D3D format names for the vendor specific ones (eases debugging/logging)
 		

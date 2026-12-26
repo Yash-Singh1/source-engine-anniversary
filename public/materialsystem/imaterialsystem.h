@@ -574,6 +574,7 @@ enum RenderBackend_t
 	RENDER_BACKEND_TOGL,
 	RENDER_BACKEND_VULKAN,
 	RENDER_BACKEND_NULL,
+	RENDER_BACKEND_METAL,
 };
 
 //-----------------------------------------------------------------------------
@@ -1820,6 +1821,10 @@ FORCEINLINE RenderBackend_t GetCommandLineRenderBackend()
 	RenderBackend_t eBackend = RENDER_BACKEND_NULL;
 	if ( !CommandLine()->FindParm( "-noshaderapi" ) )
 	{
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+		if ( CommandLine()->FindParm( "-metal" ) )
+			return RENDER_BACKEND_METAL;
+#endif
 		bool bSteamDeck = IsSteamDeck( true );
 		ICommandLine *pCommandLine = CommandLine();
 		if ( bSteamDeck )

@@ -380,6 +380,9 @@ def check_deps(conf):
 		conf.env.FRAMEWORK_COREGRAPHICS = "CoreGraphics"
 		conf.env.FRAMEWORK_COREVIDEO = "CoreVideo"
 		conf.env.FRAMEWORK_OPENGL = "OpenGL"
+		conf.env.FRAMEWORK_METAL = "Metal"
+		conf.env.FRAMEWORK_QUARTZCORE = "QuartzCore"
+		conf.env.FRAMEWORK_IOSURFACE = "IOSurface"
 		conf.env.FRAMEWORK_CARBON = "Carbon"
 		conf.env.FRAMEWORK_APPLICATIONSERVICES = "ApplicationServices"
 		conf.env.FRAMEWORK_CORESERVICES = "CoreServices"
@@ -470,6 +473,8 @@ def configure(conf):
 		projects['game'] += ['togles']
 	elif conf.env.GL:
 		projects['game'] += ['togl']
+		if conf.env.DEST_OS == 'darwin' and not conf.env.TARGET32:
+			projects['game'] += ['tometal']
 
 	if conf.env.DEST_OS == 'win32':
 		projects['game'] += ['utils/bzip2']
@@ -658,6 +663,8 @@ def build(bld):
 			projects['game'] += ['togles']
 		elif bld.env.GL:
 			projects['game'] += ['togl']
+			if bld.env.DEST_OS == 'darwin' and not bld.env.TARGET32:
+				projects['game'] += ['tometal']
 
 		bld.add_subproject(projects['game'])
 

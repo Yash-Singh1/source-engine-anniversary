@@ -908,6 +908,7 @@ static const char *GetRenderBackendName( RenderBackend_t eBackend )
 	case RENDER_BACKEND_TOGL:	return "OpenGL";
 	case RENDER_BACKEND_VULKAN:	return "Vulkan";
 	case RENDER_BACKEND_NULL:	return "Null";
+	case RENDER_BACKEND_METAL:	return "Metal";
 	default:					return "Unknown";
 	}
 }

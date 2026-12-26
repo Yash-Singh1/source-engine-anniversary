@@ -1,0 +1,58 @@
+#! /usr/bin/env python
+# encoding: utf-8
+
+# Direct3D 9 on Metal, for shaderapimetal (materialsystem/shaderapimetal)
+
+top = '.'
+PROJECT_NAME = 'tometal'
+
+def options(opt):
+	# stub
+	return
+
+def configure(conf):
+	conf.define('TOGL_DLL_EXPORT',1)
+	conf.env.append_unique('DEFINES',['strncpy=use_Q_strncpy_instead',
+		'_snprintf=use_Q_snprintf_instead',
+		'DX_TO_METAL_ABSTRACTION'])
+	conf.env.append_unique('CXXFLAGS', ['-fobjc-arc'])
+
+def build(bld):
+	source = [
+		'../public/tier0/memoverride.cpp',
+		'../togl/linuxwin/dx9asmtogl2.cpp',
+		'mtld3d9.mm',
+		'mtldevice.mm',
+		'mtlresources.mm',
+		'mtlshaders.mm',
+		'mtlinterop.mm',
+		'mtlxlatcache.cpp',
+		'glsltomsl.cpp',
+		'd3dx.cpp',
+		'mtldebug.cpp'
+	]
+
+	includes = [
+		'.',
+		'../public',
+		'../public/tier0',
+		'../public/tier1',
+		'../togl/linuxwin'
+	] + bld.env.INCLUDES_SDL2
+
+	defines = []
+
+	libs = ['tier0','tier1','tier2','vstdlib','mathlib','SDL2','APPKIT','METAL','QUARTZCORE','IOSURFACE','OPENGL','COREGRAPHICS','COREVIDEO']
+
+	bld.shlib(
+		source   = source,
+		target   = PROJECT_NAME,
+		name     = PROJECT_NAME,
+		features = 'c cxx',
+		includes = includes,
+		defines  = defines,
+		use      = libs,
+		install_path = bld.env.LIBDIR,
+		subsystem = bld.env.MSVC_SUBSYSTEM,
+		idx      = bld.get_taskgen_count()
+	)

@@ -89,3 +89,17 @@ def build(bld):
 		idx      = bld.get_taskgen_count()
 	)
 
+	# The same sources over tometal instead of togl
+	if bld.env.DEST_OS == 'darwin' and bld.env.GL and not bld.env.TARGET32:
+		bld.shlib(
+			source   = source,
+			target   = 'shaderapimetal',
+			name     = 'shaderapimetal',
+			features = 'c cxx',
+			includes = includes,
+			defines  = defines + ['DX_TO_METAL_ABSTRACTION'],
+			use      = ['tometal' if lib == 'togl' else lib for lib in libs],
+			install_path = install_path,
+			subsystem = bld.env.MSVC_SUBSYSTEM,
+			idx      = bld.get_taskgen_count()
+		)

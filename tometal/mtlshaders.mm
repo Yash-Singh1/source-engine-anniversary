@@ -15,7 +15,6 @@
 #include <functional>
 #include "../togl/linuxwin/dx9asmtogl2.h"
 #include "tier0/icommandline.h"
-#include "mtlfamilies.h"
 #include "materialsystem/IShader.h"
 #include "tier1/utlbuffer.h"
 #include "tier1/strtools.h"
@@ -1937,27 +1936,8 @@ id<MTLSamplerState> CMtlDevice::GetSampler( const MtlSamplerKey &k )
 // Shader families (tometal/DESIGN.md)
 // ================================================================================================
 
-// Whether a shader's families are on: -mtl_nofamily turns them all off (every combo its own program), -mtl_nofamily
-// <name>[,<name>...] the named shaders' (an A/B of one family's GPU cost).
-static bool MtlFamilyOn( const char *pShaderName )
-{
-	if ( !CommandLine()->FindParm( "-mtl_nofamily" ) )
-		return true;
-	const char *pList = CommandLine()->ParmValue( "-mtl_nofamily", "" );
-	if ( !*pList )
-		return false;
-	const size_t len = V_strlen( pShaderName );
-	for ( const char *p = V_strstr( pList, pShaderName ); p; p = V_strstr( p + 1, pShaderName ) )
-		if ( ( p == pList || p[-1] == ',' ) && ( p[len] == ',' || !p[len] ) )
-			return false;
-	return true;
-}
-
 bool IDirect3DDevice9::IsFamilyShader( const char *pShaderName, bool vertex ) const
 {
-	for ( const MtlFamilyInfo &info : s_mtlFamilies )
-		if ( info.vertex == vertex && !V_strcmp( info.name, pShaderName ) )
-			return MtlFamilyOn( pShaderName );
 	return false;
 }
 
@@ -2145,23 +2125,6 @@ static bool MtlFamilyMember( const MtlFamilyInfo *info, const char *pLabel, cons
 static CMtlShader *MtlShaderOrMember( CMtlDevice *dev, const DWORD *pFunction, bool vertex, const char *pShaderName, const char *pDebugLabel, MtlFamilyValues *family )
 {
 	*family = MtlFamilyValues();
-	for ( const MtlFamilyInfo &info : s_mtlFamilies )
-	{
-		// A shader can have more than one program (one per value of a combo that changes a sampler's type): the first
-		// its combo is a member of.
-		if ( !pShaderName || info.vertex != vertex || V_strcmp( info.name, pShaderName ) || !MtlFamilyOn( pShaderName ) )
-			continue;
-		if ( !MtlFamilyMember( &info, pDebugLabel, pFunction, family ) )
-			continue;
-		if ( CMtlShader *sh = dev->FamilyShader( &info ) )
-		{
-			sh->m_refs.fetch_add( 1, std::memory_order_relaxed );
-			dev->m_familyMembers.fetch_add( 1, std::memory_order_relaxed );
-			return sh;
-		}
-		*family = MtlFamilyValues();
-		break;
-	}
 	return MtlCreateShader( dev, pFunction, vertex, pShaderName, pDebugLabel );
 }
 

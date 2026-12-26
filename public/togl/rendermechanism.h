@@ -30,7 +30,15 @@
 #ifndef RENDERMECHANISM_H
 #define RENDERMECHANISM_H
 
-#if defined(DX_TO_GL_ABSTRACTION)
+#if defined(DX_TO_METAL_ABSTRACTION)
+
+#undef PROTECTED_THINGS_ENABLE
+
+#include "tier0/basetypes.h"
+#include "tier0/platform.h"
+#include "tometal/tometal_rendermechanism.h"
+
+#elif defined(DX_TO_GL_ABSTRACTION)
 
 #undef PROTECTED_THINGS_ENABLE
 

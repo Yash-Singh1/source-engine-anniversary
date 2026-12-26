@@ -556,6 +556,8 @@ static const char *GetShaderAPIDLLForBackend( RenderBackend_t eBackend )
 		return "shaderapidx9";
 	case RENDER_BACKEND_VULKAN:
 		return "shaderapivk";
+	case RENDER_BACKEND_METAL:
+		return "shaderapimetal";
 	default:
 		return "shaderapiempty";
 	}
