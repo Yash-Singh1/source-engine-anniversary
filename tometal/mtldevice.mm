@@ -1534,18 +1534,6 @@ void CMtlDevice::EnsurePass( bool bForClear )
 	d->m_nDirty |= kMtlDirtyAll;
 	d->m_nDirtyTextures = ~0u;
 	d->m_nDirtySamplers = ~0u;
-
-	if ( m_activeOcclusion )
-	{
-		if ( m_visNext < kMtlVisSlots )
-		{
-			m_activeOcclusionSlot = m_visNext++;
-			m_activeOcclusion->m_slots.push_back( std::make_pair( m_visBufferGen[m_visIndex], m_activeOcclusionSlot | ( m_visIndex << 16 ) ) );
-			SetVisCounting( m_activeOcclusionSlot );
-		}
-		else
-			m_activeOcclusion->m_bOverflow = true;
-	}
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -2050,6 +2038,23 @@ bool CMtlDevice::EncodeDraw( MTLPrimitiveType prim, uint vertexStart, uint verte
 	}
 	if ( !m_nDrawsInPass && MtlPassLabels() && m_d3d->m_pixelShader && m_d3d->m_pixelShader->m_shader )
 		V_strncpy( m_passFirstShader, m_d3d->m_pixelShader->m_shader->m_name.c_str(), sizeof( m_passFirstShader ) );
+	// Only draws write visibility results. An empty query must never read a reused slot.
+	if ( m_activeOcclusion && m_activeOcclusionSlot == ~0u )
+	{
+		if ( m_visNext < kMtlVisSlots )
+		{
+			m_activeOcclusionSlot = m_visNext++;
+			m_activeOcclusion->m_slots.push_back( std::make_pair( m_visBufferGen[m_visIndex], m_activeOcclusionSlot | ( m_visIndex << 16 ) ) );
+			if ( !m_activeOcclusion->m_bPending )
+			{
+				m_activeOcclusion->m_bPending = true;
+				m_pendingOcclusion.push_back( m_activeOcclusion );
+			}
+			SetVisCounting( m_activeOcclusionSlot );
+		}
+		else
+			m_activeOcclusion->m_bOverflow = true;
+	}
 	if ( indexBuf )
 		[m_enc drawIndexedPrimitives:prim indexCount:indexCount indexType:indexType indexBuffer:indexBuf indexBufferOffset:indexOffset instanceCount:1 baseVertex:baseVertex baseInstance:0];
 	else

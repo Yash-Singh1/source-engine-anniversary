@@ -114,6 +114,21 @@ static void Draws( IDirect3DDevice9 &d, IDirect3DSurface9 *rt )
 	CHECK( Result( event ) == TRUE );
 	CHECK( Result( visibility ) == 25 );
 	CHECK( Result( visibility ) == 25 );
+	// Keep a query open until its original visibility buffer cycles back into use.
+	OK( d.Present( nullptr, nullptr, nullptr, nullptr ) );
+	OK( visibility->Issue( D3DISSUE_BEGIN ) );
+	for ( int i = 0; i < 5; ++i )
+	{
+		if ( i == 4 )
+		{
+			const RECT smaller = { 2, 3, 4, 5 };
+			OK( d.SetScissorRect( &smaller ) );
+		}
+		OK( d.DrawPrimitiveUP( D3DPT_TRIANGLELIST, 1, tri, 16 ) );
+		OK( d.Present( nullptr, nullptr, nullptr, nullptr ) );
+	}
+	OK( visibility->Issue( D3DISSUE_END ) );
+	CHECK( Result( visibility ) == 104 );
 	OK( d.SetRenderState( D3DRS_SCISSORTESTENABLE, FALSE ) );
 	event->Release();
 	visibility->Release();

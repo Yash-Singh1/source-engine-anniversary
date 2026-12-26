@@ -1434,14 +1434,8 @@ HRESULT IDirect3DQuery9::Issue( DWORD dwIssueFlags )
 		q->m_bOverflow = false;
 		q->m_result = 0;
 		dev->m_activeOcclusion = q;
-		if ( dev->m_enc && dev->m_visNext < kMtlVisSlots )
-		{
-			dev->m_activeOcclusionSlot = dev->m_visNext++;
-			q->m_slots.push_back( std::make_pair( dev->m_visBufferGen[dev->m_visIndex], dev->m_activeOcclusionSlot | ( dev->m_visIndex << 16 ) ) );
-			dev->SetVisCounting( dev->m_activeOcclusionSlot );
-		}
-		else if ( dev->m_enc )
-			q->m_bOverflow = true;
+		dev->SetVisDisabled();
+		dev->m_activeOcclusionSlot = ~0u;
 	}
 	if ( dwIssueFlags & D3DISSUE_END )
 	{
@@ -1454,11 +1448,6 @@ HRESULT IDirect3DQuery9::Issue( DWORD dwIssueFlags )
 		q->m_bActive = false;
 		dev->BeginCommandBuffer();
 		q->m_issueSerial = dev->m_frameSerial;
-		if ( !q->m_slots.empty() && !q->m_bPending )
-		{
-			q->m_bPending = true;
-			dev->m_pendingOcclusion.push_back( q );
-		}
 		if ( !q->m_slots.empty() )
 			dev->m_splitAfterPass = true;		// commit when this pass ends (mtl_occlusion_commit)
 	}
