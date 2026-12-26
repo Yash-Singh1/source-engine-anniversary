@@ -9,7 +9,6 @@
 
 #include "mtlinternal.h"
 #include "SDL.h"
-#include <dlfcn.h>
 #include <pthread.h>
 #include <sys/time.h>
 
@@ -361,8 +360,6 @@ bool CMtlDevice::Init( IDirect3DDevice9 *d3d, const D3DPRESENT_PARAMETERS *pp )
 		char marker[PATH_MAX];
 		MacVideoFile( marker, sizeof( marker ), MAC_METAL_START_MARKER );
 		m_handlerState->startMarker = marker;
-		m_handlerState->shownHook = (void ( * )( double ))dlsym( RTLD_DEFAULT, "tometal_shown_hook" );
-		m_handlerState->traceFrames = CommandLine()->FindParm( "-gl_trace_frames" ) != 0;
 		if ( !StartPresentThread() )
 			return false;
 	}
@@ -2174,10 +2171,6 @@ void MtlHandlerState::CountShown( double presentedTime )
 		unlink( startMarker.c_str() );
 	if ( presentedTime > 0 )
 		onScreen.fetch_add( 1, std::memory_order_relaxed );
-	if ( shownHook )
-		shownHook( presentedTime );
-	if ( traceFrames )
-		printf( "GL_SHOWN %.6f %.6f\n", Plat_FloatTime(), presentedTime );
 }
 
 // Draw src into the drawable and present it in cmd. As ShowPixels: NEAREST when the sizes match, LINEAR
@@ -2536,10 +2529,6 @@ void CMtlDevice::Present( const MtlBlitRect &rect )
 	TouchTexture( bb );
 	Commit( false );
 	++m_presentCount;
-	// Test harnesses (the parity tool's SDL stand-in) can count presented frames, shown or dropped, as GL's swaps.
-	static void ( *s_frameHook )( void ) = (void ( * )( void ))dlsym( RTLD_DEFAULT, "tometal_frame_hook" );
-	if ( s_frameHook )
-		s_frameHook();
 	m_statFrames++;
 	const double now = Plat_FloatTime();
 
@@ -3059,9 +3048,6 @@ HRESULT IDirect3DDevice9::Present( CONST RECT* pSourceRect, CONST RECT* pDestRec
 		m_mtl->Present( rect );
 	}
 	MtlNextFramePool();
-	static const bool bTraceFrames = CommandLine()->FindParm( "-gl_trace_frames" ) != 0;
-	if ( bTraceFrames )
-		printf( "GL_PRESENT %.6f\n", Plat_FloatTime() );
 	return S_OK;
 }
 

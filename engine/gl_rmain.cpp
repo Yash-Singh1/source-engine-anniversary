@@ -973,9 +973,7 @@ void CRender::ViewDrawFade( byte *color, IMaterial* pFadeMaterial )
 
 	float u1 = 0.0f, u2 = 1.0f;
 	float v1 = 0.0f, v2 = 1.0f;
-#if defined( OSX ) && defined( __aarch64__ )
-	if ( !IsOpenGL() )
-#endif
+	if ( !UseWholePixelQuads() )
 	{
 		float flUOffset = 0.5f / pFadeMaterial->GetMappingWidth();
 		float flVOffset = 0.5f / pFadeMaterial->GetMappingHeight();

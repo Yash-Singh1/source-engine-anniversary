@@ -1817,6 +1817,17 @@ FORCEINLINE bool IsOSXOpenGL()
 	return IsOSX() && IsOpenGL();
 }
 
+// Screen quads cover whole pixels, so antialiasing cannot leave edge pixels partly
+// drawn. OpenGL on Intel Macs keeps the original placement.
+FORCEINLINE bool UseWholePixelQuads()
+{
+#if defined( OSX ) && defined( __aarch64__ )
+	return true;
+#else
+	return IsOSX() && !IsOpenGL();
+#endif
+}
+
 #include "tier0/icommandline.h"
 bool IsSteamDeck( bool bSteamDeckOnly );
 

@@ -459,8 +459,6 @@ struct MtlRing
 struct MtlHandlerState
 {
 	std::string					startMarker;
-	void ( *shownHook )( double ) = nullptr;
-	bool						traceFrames = false;
 	std::atomic<uint64>			shown{ 0 }, onScreen{ 0 };
 	void CountShown( double presentedTime );
 	std::atomic<uint64>			completedSerial{ 0 };		// newest finished frame command buffer

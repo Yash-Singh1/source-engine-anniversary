@@ -652,7 +652,7 @@ void CMatSystemTexture::SetMaterial( IMaterial *pMaterial )
 	float flPixelCenterX = 0.0f;
 	float flPixelCenterY = 0.0f;
 
-	if ( !IsOSXOpenGL() && m_iWide > 0.0f && m_iTall > 0.0f)
+	if ( !IsOSX() && m_iWide > 0.0f && m_iTall > 0.0f)
 	{
 		flPixelCenterX = 0.5f / m_iWide;
 		flPixelCenterY = 0.5f / m_iTall;

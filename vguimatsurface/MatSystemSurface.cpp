@@ -688,8 +688,8 @@ void CMatSystemSurface::StartDrawing( void )
 	if ( !g_bCheckedCommandLine )
 	{
 		g_bCheckedCommandLine = true;
-#if defined( OSX ) && defined( __aarch64__ )
-		if ( IsOpenGL() )
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+		if ( UseWholePixelQuads() )
 			g_flPixelOffsetX = g_flPixelOffsetY = 0.5f;
 #endif
 		

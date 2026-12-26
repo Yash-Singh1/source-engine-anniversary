@@ -1998,8 +1998,7 @@ void CMatRenderContext::DrawScreenSpaceQuad( IMaterial* pMaterial )
 	int w, h;
 	float left = -1.0f, right = 1.0f, top = 1.0f, bottom = -1.0f;
 	float s0 = 0.0f, t0 = 0.0f, s1 = 1.0f, t1 = 1.0f;
-#if defined( OSX ) && defined( __aarch64__ )
-	if ( IsOpenGL() )
+	if ( UseWholePixelQuads() )
 	{
 		int x, y;
 		GetViewport( x, y, w, h );
@@ -2011,7 +2010,6 @@ void CMatRenderContext::DrawScreenSpaceQuad( IMaterial* pMaterial )
 		bottom += 1.0f / h;
 	}
 	else
-#endif
 	{
 		GetRenderTargetDimensions( w, h );
 		if ( w == 0 || h == 0 )

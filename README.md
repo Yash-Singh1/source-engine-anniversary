@@ -75,6 +75,10 @@ Press **Play** on Portal in Steam or run this from the `Portal` folder.
 ./hl2_launcher -game portal
 ```
 
+## Renderer
+
+The game renders with Metal on macOS 11 or later and falls back to OpenGL if Metal cannot start. To choose the renderer yourself, change **Renderer** in the video options and restart the game, or add `-metal` or `-opengl` to the launch options.
+
 ## Windows-only mods
 
 Mods that ship only Windows game code run through x86bridge. To start them from Steam, see

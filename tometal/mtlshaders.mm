@@ -824,10 +824,6 @@ static void MtlStartCompile( CMtlShader *sh, const std::string &msl, bool fromCa
 				MtlRememberTranslation( shp, source );
 			MTLCompileOptions *opts = [MTLCompileOptions new];
 			opts.preserveInvariance = YES;
-			// -mtl_safe_math: IEEE math instead of Metal's default fast math (for parity experiments).
-			static const bool s_bSafeMath = CommandLine()->FindParm( "-mtl_safe_math" ) != 0;
-			if ( s_bSafeMath )
-				opts.fastMathEnabled = NO;
 			if ( !dev->m_bProgrammableBlend )
 				opts.preprocessorMacros = @{ @"TOGL_FBFETCH" : @0 };
 			[dev->m_device newLibraryWithSource:[NSString stringWithUTF8String:source.c_str()] options:opts completionHandler:^( id<MTLLibrary> lib, NSError *err )
