@@ -198,7 +198,7 @@ struct CMtlTex
 
 	// Lazy MSAA resolve (CMtlDevice::ResolveForRead, mtl_msaa_lazy_resolve): m_resolve is older than the samples (a pass
 	// stored them without resolving); m_resolveSrgb is that pass's attachment view (an sRGB view resolves in linear
-	// space), m_staleKeyPS its first draw's pixel shader; m_resolvedByLearnPS: resolved at a pass's end because that
+	// space), m_staleKeyPS the pixel shader at pass creation; m_resolvedByLearnPS: resolved at a pass's end because that
 	// pass was learned to be followed by a read (CMtlDevice::m_resolveLearn), not read since.
 	bool					m_resolveStale = false;
 	bool					m_resolveSrgb = false;
@@ -655,18 +655,14 @@ struct CMtlDevice
 	uint						m_statNewSrgbView = 0, m_statNewDepth = 0, m_statNewSame = 0;
 	CMtlTex						*m_lastPassTex[5] = {};
 	id<MTLTexture>				m_lastPassView[4] = {};
-	// Lazy MSAA resolve (mtl_msaa_lazy_resolve 1): a pass stores multisampled colour without resolving it unless a read
-	// of the resolved texture is known to follow (ResolveForRead before StretchRect, readbacks and Present ends the pass
-	// with the resolve) or was learned to follow a pass of this target and first pixel shader; a read of a stale
-	// resolve first resolves it in a pass of its own (load, store and resolve, nothing drawn) and learns that pass.
-	// macOS's OpenGL resolves only when the game blits; resolving at every pass end cost about 4 ms a frame at 8x.
+	// Record which passes produce a resolve that is read. On the next matching pass
+	// attach the resolve texture at encoder creation. Other passes store samples only.
 	struct ResolveLearn { CMtlTex *tex; const void *ps; uint64 lastUse; };
 	std::vector<ResolveLearn>	m_resolveLearn;
-	uint8						m_passLazyResolveMask = 0;	// the open pass's MSAA colour attachments (store action Unknown)
-	uint8						m_passResolveHint = 0;		// of those, to resolve when it ends
+	const void					*m_passResolveKey = nullptr;
+	uint8						m_passLearnedMask = 0;
 	bool						m_passSrgb = false;			// the open pass's sRGB write state (its attachment views)
-	uint						m_passResolveSampleBytes[4] = {};
-	uint						m_statResolvesHint = 0, m_statResolvesLearned = 0, m_statResolvesSkipped = 0, m_statResolvesLate = 0;
+	uint						m_statResolvesLearned = 0, m_statResolvesSkipped = 0, m_statResolvesLate = 0;
 	void ResolveForRead( CMtlTex *tex );
 	bool ResolveLearned( CMtlTex *tex, const void *ps, bool refresh );
 	void LearnPreWait( CMtlTex *tex );

@@ -74,6 +74,44 @@ static void Test( IDirect3DDevice9 &d )
 	Pixel( rt, 4, 4, 0xffff0000 );
 	state( D3DRS_ZENABLE, FALSE );
 	state( D3DRS_STENCILENABLE, FALSE );
+	// Store without resolving, end the pass by clearing a different surface, then read
+	// the original through a standalone resolve. Reuse it for a learned resolve and a
+	// partial clear to exercise MSAA load/store and the sRGB view across passes.
+	IDirect3DSurface9 *ms, *ds;
+	OK( d.GetDepthStencilSurface( &ds ) );
+	OK( d.CreateRenderTarget( 17, 13, D3DFMT_A8R8G8B8, D3DMULTISAMPLE_4_SAMPLES, 0, FALSE, &ms, nullptr ) );
+	OK( d.SetRenderTarget( 0, ms ) );
+	CHECK( d.Clear( 0, nullptr, 1, 0, 1, 0 ) == D3DERR_INVALIDCALL );
+	OK( d.SetDepthStencilSurface( nullptr ) );
+	CHECK( d.Clear( 0, nullptr, D3DCLEAR_STENCIL, 0, 1, 0 ) == D3DERR_INVALIDCALL );
+	OK( d.Clear( 0, nullptr, 1, 0xff00ff00, 1, 0 ) );
+	OK( d.SetRenderTarget( 0, rt ) );
+	OK( d.Clear( 0, nullptr, 1, 0, 1, 0 ) );
+	OK( d.StretchRect( ms, nullptr, rt, nullptr, D3DTEXF_NONE ) );
+	Pixel( rt, 4, 4, 0xff00ff00 );
+	OK( d.SetRenderTarget( 0, ms ) );
+	D3DRECT corner = { 0, 0, 3, 3 };
+	OK( d.Clear( 1, &corner, 1, 0xff0000ff, 1, 0 ) );
+	OK( d.StretchRect( ms, nullptr, rt, nullptr, D3DTEXF_NONE ) );
+	Pixel( rt, 1, 1, 0xff0000ff );
+	Pixel( rt, 4, 4, 0xff00ff00 );
+	const float gray[] = { .5f, .5f, .5f, 1 };
+	OK( d.SetPixelShaderConstantF( 0, gray, 1 ) );
+	draw();
+	state( D3DRS_SRGBWRITEENABLE, TRUE );
+	RECT scissor = { 0, 0, 3, 3 };
+	OK( d.SetScissorRect( &scissor ) );
+	state( D3DRS_SCISSORTESTENABLE, TRUE );
+	draw();
+	OK( d.StretchRect( ms, nullptr, rt, nullptr, D3DTEXF_NONE ) );
+	Pixel( rt, 1, 1, 0xffbcbcbc, 1 );
+	Pixel( rt, 4, 4, 0xff808080, 1 );
+	state( D3DRS_SRGBWRITEENABLE, FALSE );
+	state( D3DRS_SCISSORTESTENABLE, FALSE );
+	OK( d.SetRenderTarget( 0, rt ) );
+	OK( d.SetDepthStencilSurface( ds ) );
+	ds->Release();
+	ms->Release();
 	rt->Release();
 	decl->Release();
 	vs->Release();
@@ -97,5 +135,5 @@ int main( int argc, char **argv )
 		OK( d.Create( &params ) );
 		Test( d );
 	}
-	printf( "%s: %d checks passed\n", argc > 1 ? argv[1] : "native", checks );
+	printf( "%s: %d checks passed\n", CommandLine()->FindParm( "-mtl_emulate_nonapple" ) ? "Mac2" : "native", checks );
 }
