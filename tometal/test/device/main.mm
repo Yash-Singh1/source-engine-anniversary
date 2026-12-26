@@ -5,11 +5,12 @@
 #include "togl/rendermechanism.h"
 #include "tier0/icommandline.h"
 #include <stdio.h>
+#include <unistd.h>
 #include <stdlib.h>
 #include <string.h>
 
-static int checks;
-#define CHECK( expr ) do { ++checks; if ( !( expr ) ) { fprintf( stderr, "%s:%d: %s failed\n", __FILE__, __LINE__, #expr ); exit( 1 ); } } while ( 0 )
+static int checks, failures;
+#define CHECK( expr ) do { ++checks; if ( !( expr ) ) { fprintf( stderr, "%s:%d: %s failed\n", __FILE__, __LINE__, #expr ); _Exit( 1 ); } } while ( 0 )
 #define OK( call ) CHECK( ( call ) == S_OK )
 
 // vs_2_0 dcl_position v0, mov oPos, v0
@@ -30,10 +31,590 @@ static void Pixel( IDirect3DSurface9 *rt, int x, int y, DWORD expected, int tole
 		if ( abs( int( ( actual >> i ) & 255 ) - int( ( expected >> i ) & 255 ) ) > tolerance )
 		{
 			fprintf( stderr, "check %d pixel (%d,%d) got %08x expected %08x\n", checks, x, y, actual, expected );
-			exit( 1 );
+			++failures;
+			break;
 		}
 	}
 	++checks;
+}
+
+static DWORD Result( IDirect3DQuery9 *query )
+{
+	DWORD value = 0;
+	HRESULT hr = query->GetData( &value, sizeof( value ), D3DGETDATA_FLUSH );
+	for ( int i = 0; i < 10000 && hr == S_FALSE; ++i )
+	{
+		usleep( 100 );
+		hr = query->GetData( &value, sizeof( value ), 0 );
+	}
+	OK( hr );
+	return value;
+}
+
+static void Draws( IDirect3DDevice9 &d, IDirect3DSurface9 *rt )
+{
+	IDirect3DVertexBuffer9 *vb;
+	IDirect3DIndexBuffer9 *ib;
+	void *data;
+	OK( d.CreateVertexBuffer( 80, D3DUSAGE_DYNAMIC, 0, D3DPOOL_DEFAULT, &vb, nullptr ) );
+	OK( vb->Lock( 16, sizeof( tri ), &data, D3DLOCK_DISCARD ) );
+	memcpy( data, tri, sizeof( tri ) );
+	OK( vb->Unlock() );
+	OK( d.SetStreamSource( 0, vb, 16, 16 ) );
+	const uint32 indices[] = { 99, 1, 2, 3 };
+	OK( d.CreateIndexBuffer( sizeof( indices ), D3DUSAGE_DYNAMIC, D3DFMT_INDEX32, D3DPOOL_DEFAULT, &ib, nullptr ) );
+	OK( ib->Lock( 0, 0, &data, D3DLOCK_DISCARD ) );
+	memcpy( data, indices, sizeof( indices ) );
+	OK( ib->Unlock() );
+	OK( d.SetIndices( ib ) );
+	OK( d.Clear( 0, nullptr, 1, 0, 1, 0 ) );
+	OK( d.DrawIndexedPrimitive( D3DPT_TRIANGLELIST, -1, 1, 3, 1, 1 ) );
+	Pixel( rt, 4, 4, 0xffff0000 );
+	CHECK( d.DrawIndexedPrimitive( D3DPT_TRIANGLELIST, 0, 0, 3, 3, 1 ) == D3DERR_INVALIDCALL );
+	OK( d.DrawPrimitive( D3DPT_TRIANGLEFAN, 0, 1 ) );
+	OK( vb->Lock( 64, 16, &data, D3DLOCK_NOOVERWRITE ) );
+	const float point[] = { 2.f * 7 / 17 - 1, 1 - 2.f * 4 / 13, .5f, 1 };
+	memcpy( data, point, 16 );
+	OK( vb->Unlock() );
+	OK( d.Clear( 0, nullptr, 1, 0, 1, 0 ) );
+	OK( d.DrawPrimitive( D3DPT_POINTLIST, 3, 1 ) );
+	Pixel( rt, 7, 4, 0xffff0000 );
+	Pixel( rt, 6, 4, 0 );
+	OK( d.DrawPrimitive( D3DPT_LINESTRIP, 0, 2 ) );
+	OK( d.DrawPrimitive( D3DPT_LINELIST, 0, 1 ) );
+	OK( d.SetRenderState( D3DRS_FILLMODE, D3DFILL_WIREFRAME ) );
+	OK( d.Clear( 0, nullptr, 1, 0, 1, 0 ) );
+	OK( d.DrawPrimitive( D3DPT_TRIANGLESTRIP, 0, 1 ) );
+	Pixel( rt, 4, 4, 0 );
+	OK( d.SetRenderState( D3DRS_FILLMODE, D3DFILL_POINT ) );
+	OK( d.DrawPrimitive( D3DPT_TRIANGLELIST, 0, 1 ) );
+	Pixel( rt, 4, 4, 0 );
+	OK( d.SetRenderState( D3DRS_FILLMODE, D3DFILL_SOLID ) );
+	const uint16 fan[] = { 0, 1, 2 };
+	OK( d.DrawIndexedPrimitiveUP( D3DPT_TRIANGLEFAN, 0, 3, 1, fan, D3DFMT_INDEX16, tri, 16 ) );
+	Pixel( rt, 4, 4, 0xffff0000 );
+	ib->Release();
+	vb->Release();
+
+	IDirect3DQuery9 *visibility, *event;
+	OK( d.CreateQuery( D3DQUERYTYPE_OCCLUSION, nullptr ) );
+	OK( d.CreateQuery( D3DQUERYTYPE_OCCLUSION, &visibility ) );
+	OK( d.CreateQuery( D3DQUERYTYPE_EVENT, &event ) );
+	CHECK( event->Issue( D3DISSUE_BEGIN ) == D3DERR_INVALIDCALL );
+	OK( visibility->Issue( D3DISSUE_BEGIN ) );
+	OK( visibility->Issue( D3DISSUE_END ) );
+	CHECK( Result( visibility ) == 0 );
+	const RECT scissor = { 2, 3, 7, 8 };
+	OK( d.SetScissorRect( &scissor ) );
+	OK( d.SetRenderState( D3DRS_SCISSORTESTENABLE, TRUE ) );
+	OK( visibility->Issue( D3DISSUE_BEGIN ) );
+	OK( d.DrawPrimitiveUP( D3DPT_TRIANGLELIST, 1, tri, 16 ) );
+	OK( visibility->Issue( D3DISSUE_END ) );
+	OK( event->Issue( D3DISSUE_END ) );
+	CHECK( Result( event ) == TRUE );
+	CHECK( Result( visibility ) == 25 );
+	CHECK( Result( visibility ) == 25 );
+	OK( d.SetRenderState( D3DRS_SCISSORTESTENABLE, FALSE ) );
+	event->Release();
+	visibility->Release();
+}
+
+static void Streams( IDirect3DDevice9 &d, IDirect3DSurface9 *rt )
+{
+	const DWORD vsCode[] = { 0xfffe0300, 0x0200001f, 0x80000000, 0x900f0000,
+		0x0200001f, 0x8000000a, 0x900f0001, 0x0200001f, 0x80000000, 0xe00f0002, 0x0200001f, 0x8000000a, 0xe00f0000,
+		0x02000001, 0xe00f0002, 0x90e40000, 0x02000001, 0xe00f0000, 0x90e40001, 0xffff };
+	const DWORD psCode[] = { 0xffff0300, 0x0200001f, 0x8000000a, 0x900f0000, 0x02000001, 0x800f0800, 0x90e40000, 0xffff };
+	IDirect3DVertexShader9 *vs;
+	IDirect3DPixelShader9 *ps;
+	OK( d.CreateVertexShader( vsCode, &vs, "streams", nullptr ) );
+	OK( d.CreatePixelShader( psCode, &ps, "pass", nullptr ) );
+	OK( d.SetVertexShader( vs ) );
+	OK( d.SetPixelShader( ps ) );
+	auto draw = [&] { OK( d.DrawPrimitiveUP( D3DPT_TRIANGLELIST, 1, tri, 16 ) ); };
+	draw();
+	Pixel( rt, 4, 4, 0xff000000 );
+	IDirect3DVertexBuffer9 *vb;
+	OK( d.CreateVertexBuffer( 24, D3DUSAGE_DYNAMIC, 0, D3DPOOL_DEFAULT, &vb, nullptr ) );
+	OK( d.SetStreamSource( 1, vb, 4, 0 ) );
+	const struct { BYTE type; DWORD lo, hi, color; } cases[] = {
+		{ D3DDECLTYPE_FLOAT4, 0, 0, 0 },
+		{ D3DDECLTYPE_D3DCOLOR, 0x80402010, 0, 0x80102040 },
+		{ D3DDECLTYPE_UBYTE4, 0x01020001, 0, 0xffff00ff },
+		{ D3DDECLTYPE_UBYTE4N, 0x80402010, 0, 0x80102040 },
+		{ D3DDECLTYPE_DEC3N, 0x1ff803ff, 0, 0xff0000ff },
+		{ D3DDECLTYPE_FLOAT16_4, 0x38003c00, 0x3c000000, 0xffff8000 }
+	};
+	for ( auto &c : cases )
+	{
+		void *data;
+		OK( vb->Lock( 0, 0, &data, D3DLOCK_DISCARD ) );
+		memset( data, 0, 24 );
+		( (DWORD *)data )[2] = c.lo;
+		( (DWORD *)data )[3] = c.hi;
+		OK( vb->Unlock() );
+		const D3DVERTEXELEMENT9 elements[] = { { 0, 0, D3DDECLTYPE_FLOAT4, 0, D3DDECLUSAGE_POSITION, 0 },
+			{ 1, 4, c.type, 0, D3DDECLUSAGE_COLOR, 0 }, D3DDECL_END() };
+		IDirect3DVertexDeclaration9 *decl;
+		OK( d.CreateVertexDeclaration( elements, &decl ) );
+		OK( d.SetVertexDeclaration( decl ) );
+		draw();
+		Pixel( rt, 5, 4, c.color, 1 );
+		decl->Release();
+	}
+	OK( d.SetStreamSource( 1, nullptr, 0, 0 ) );
+	vb->Release();
+	vs->Release();
+	ps->Release();
+}
+
+static void Sampling( IDirect3DDevice9 &d, IDirect3DSurface9 *rt )
+{
+	// ps_3_0 dcl_2d s0, texld r0,c0,s0, mov oC0,r0
+	const DWORD sampleCode[] = { 0xffff0300, 0x0200001f, 0x90000000, 0xa00f0800, 0x03000042, 0x800f0000,
+		0xa0e40000, 0xa0e40800, 0x02000001, 0x800f0800, 0x80e40000, 0xffff };
+	IDirect3DPixelShader9 *sample;
+	OK( d.CreatePixelShader( sampleCode, &sample, "sample", nullptr ) );
+	OK( d.SetPixelShader( sample ) );
+	auto draw = [&] { OK( d.DrawPrimitiveUP( D3DPT_TRIANGLELIST, 1, tri, 16 ) ); };
+	const float center[] = { .5f, .5f, .5f, 1 };
+	OK( d.SetPixelShaderConstantF( 0, center, 1 ) );
+	const struct { D3DFORMAT format; DWORD data, expected; } formats[] = {
+		{ D3DFMT_A8, 0x77, 0x77000000 }, { D3DFMT_L8, 0x44, 0xff444444 },
+		{ D3DFMT_A8L8, 0x9955, 0x99555555 }, { D3DFMT_X8R8G8B8, 0x00112233, 0xff112233 },
+		{ D3DFMT_R5G6B5, 0xf800, 0xffff0000 }, { D3DFMT_A1R5G5B5, 0x83e0, 0xff00ff00 },
+		{ D3DFMT_X1R5G5B5, 0x7c00, 0xffff0000 }, { D3DFMT_A4R4G4B4, 0x9123, 0x99112233 },
+		{ D3DFMT_Q8W8V8U8, 0x7f00807f, 0xffff0000 }, { D3DFMT_V8U8, 0x7f81, 0xff00ff00 },
+		{ D3DFMT_A2R10G10B10, 0xfff00000, 0xffff0000 }, { D3DFMT_A2B10G10R10, 0xc00003ff, 0xffff0000 },
+		{ D3DFMT_DXT1, 0, 0 }
+	};
+	for ( const auto &f : formats )
+	{
+		const uint n = f.format == D3DFMT_DXT1 ? 4 : 1;
+		IDirect3DTexture9 *tex;
+		OK( d.CreateTexture( n, n, 1, 0, f.format, D3DPOOL_MANAGED, &tex, nullptr ) );
+		D3DLOCKED_RECT l;
+		OK( tex->LockRect( 0, &l, nullptr, 0 ) );
+		memcpy( l.pBits, &f.data, MIN( 4, l.Pitch ) );
+		if ( f.format == D3DFMT_DXT1 )
+			( (DWORD *)l.pBits )[1] = 0xffffffff; // c0 <= c1, all pixels select transparent black
+		OK( tex->UnlockRect( 0 ) );
+		OK( d.SetTexture( 0, tex ) );
+		draw();
+		Pixel( rt, 4, 4, f.expected, 1 );
+		OK( d.SetTexture( 0, nullptr ) );
+		tex->Release();
+	}
+
+	IDirect3DTexture9 *depth;
+	IDirect3DSurface9 *shadow, *original;
+	OK( d.GetDepthStencilSurface( &original ) );
+	OK( d.CreateTexture( 17, 13, 1, D3DUSAGE_DEPTHSTENCIL, D3DFMT_D24S8, D3DPOOL_DEFAULT, &depth, nullptr ) );
+	OK( depth->GetSurfaceLevel( 0, &shadow ) );
+	for ( int i = 0; i < 2; ++i )
+	{
+		OK( d.SetDepthStencilSurface( shadow ) );
+		OK( d.Clear( 0, nullptr, 6, 0, i ? .75f : .25f, 3 ) );
+		OK( d.SetDepthStencilSurface( original ) );
+		OK( d.SetTexture( 0, depth ) );
+		draw();
+		Pixel( rt, 4, 4, i ? 0xffffffff : 0 );
+		OK( d.SetTexture( 0, nullptr ) );
+	}
+	original->Release();
+	shadow->Release();
+	depth->Release();
+
+	// Linear filtering at the seam of two faces with constant, different colours.
+	const DWORD cubeCode[] = { 0xffff0300, 0x0200001f, 0x98000000, 0xa00f0800, 0x03000042, 0x800f0000,
+		0xa0e40000, 0xa0e40800, 0x02000001, 0x800f0800, 0x80e40000, 0xffff };
+	IDirect3DCubeTexture9 *cube;
+	IDirect3DPixelShader9 *cubePS;
+	OK( d.CreateCubeTexture( 4, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &cube, nullptr ) );
+	for ( int i = 0; i < 6; ++i )
+	{
+		D3DLOCKED_RECT l;
+		OK( cube->LockRect( (D3DCUBEMAP_FACES)i, 0, &l, nullptr, 0 ) );
+		for ( int j = 0; j < 16; ++j )
+			( (DWORD *)l.pBits )[j] = i ? 0xff0000ff : 0xffff0000;
+		OK( cube->UnlockRect( (D3DCUBEMAP_FACES)i, 0 ) );
+	}
+	OK( d.CreatePixelShader( cubeCode, &cubePS, "cube", nullptr ) );
+	OK( d.SetPixelShader( cubePS ) );
+	OK( d.SetTexture( 0, cube ) );
+	const float seam[] = { 1, 0, 1, 0 };
+	OK( d.SetPixelShaderConstantF( 0, seam, 1 ) );
+	OK( d.SetSamplerState( 0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR ) );
+	OK( d.SetSamplerState( 0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR ) );
+	draw();
+	Pixel( rt, 4, 4, 0xff800080, 1 );
+	OK( d.SetTexture( 0, nullptr ) );
+	OK( d.SetSamplerState( 0, D3DSAMP_MAGFILTER, D3DTEXF_POINT ) );
+	OK( d.SetSamplerState( 0, D3DSAMP_MINFILTER, D3DTEXF_POINT ) );
+	OK( d.SetPixelShader( sample ) );
+	OK( d.SetPixelShaderConstantF( 0, center, 1 ) );
+	cubePS->Release();
+	cube->Release();
+
+	IDirect3DTexture9 *texture;
+	OK( d.CreateTexture( 2, 2, 2, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &texture, nullptr ) );
+	for ( int i = 0; i < 2; ++i )
+	{
+		D3DLOCKED_RECT l;
+		OK( texture->LockRect( i, &l, nullptr, 0 ) );
+		for ( int j = 0; j < ( i ? 1 : 4 ); ++j )
+			( (DWORD *)l.pBits )[j] = i ? 0xff00ff00 : 0xff808080;
+		OK( texture->UnlockRect( i ) );
+	}
+	OK( d.SetTexture( 0, texture ) );
+	OK( d.SetSamplerState( 0, D3DSAMP_SRGBTEXTURE, TRUE ) );
+	draw();
+	Pixel( rt, 4, 4, 0xff373737, 1 );
+	OK( d.SetSamplerState( 0, D3DSAMP_SRGBTEXTURE, FALSE ) );
+	draw();
+	Pixel( rt, 4, 4, 0xff808080 );
+	OK( d.SetSamplerState( 0, D3DSAMP_MAXMIPLEVEL, 1 ) );
+	OK( d.SetSamplerState( 0, D3DSAMP_MIPFILTER, D3DTEXF_POINT ) );
+	draw();
+	Pixel( rt, 4, 4, 0xff00ff00 );
+	OK( d.SetSamplerState( 0, D3DSAMP_MAXMIPLEVEL, 0 ) );
+	OK( d.SetSamplerState( 0, D3DSAMP_MIPFILTER, D3DTEXF_NONE ) );
+	const float outside[] = { -1.5f, .5f, 0, 0 };
+	OK( d.SetPixelShaderConstantF( 0, outside, 1 ) );
+	OK( d.SetSamplerState( 0, D3DSAMP_BORDERCOLOR, 0xffffffff ) );
+	for ( int mode = D3DTADDRESS_WRAP; mode <= D3DTADDRESS_MIRRORONCE; ++mode )
+	{
+		OK( d.SetSamplerState( 0, D3DSAMP_ADDRESSU, mode ) );
+		draw();
+		Pixel( rt, 4, 4, mode == D3DTADDRESS_BORDER ? 0xffffffff : 0xff808080 );
+	}
+	OK( d.SetSamplerState( 0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP ) );
+	OK( d.SetSamplerState( 0, D3DSAMP_MINFILTER, D3DTEXF_ANISOTROPIC ) );
+	OK( d.SetSamplerState( 0, D3DSAMP_MAXANISOTROPY, 8 ) );
+	draw();
+	Pixel( rt, 4, 4, 0xff808080 );
+	OK( d.SetTexture( 0, nullptr ) );
+
+	// vs_3_0 fetch from the last vertex sampler at explicit level zero.
+	const DWORD vtex[] = { 0xfffe0300, 0x0200001f, 0x80000000, 0x900f0000,
+		0x0200001f, 0x80000000, 0xe00f0002, 0x0200001f, 0x8000000a, 0xe00f0000,
+		0x0200001f, 0x90000000, 0xa00f0803, 0x02000001, 0xe00f0002, 0x90e40000,
+		0x0300005f, 0x800f0000, 0xa0e40000, 0xa0e40803, 0x02000001, 0xe00f0000, 0x80e40000, 0xffff };
+	const DWORD copy[] = { 0xffff0300, 0x0200001f, 0x8000000a, 0x900f0000, 0x02000001, 0x800f0800, 0x90e40000, 0xffff };
+	IDirect3DVertexShader9 *vs;
+	IDirect3DPixelShader9 *ps;
+	OK( d.CreateVertexShader( vtex, &vs, "vertex-fetch", nullptr ) );
+	OK( d.CreatePixelShader( copy, &ps, "copy", nullptr ) );
+	OK( d.SetVertexShader( vs ) );
+	OK( d.SetPixelShader( ps ) );
+	OK( d.SetVertexShaderConstantF( 0, outside, 1 ) );
+	OK( d.SetTexture( D3DVERTEXTEXTURESAMPLER0 + 3, texture ) );
+	OK( d.SetSamplerState( D3DVERTEXTEXTURESAMPLER0 + 3, D3DSAMP_SRGBTEXTURE, TRUE ) );
+	draw();
+	Pixel( rt, 4, 4, 0xff373737, 1 );
+	OK( d.SetTexture( D3DVERTEXTEXTURESAMPLER0 + 3, nullptr ) );
+	vs->Release();
+	ps->Release();
+	sample->Release();
+	texture->Release();
+}
+
+static void Stencil( IDirect3DDevice9 &d, IDirect3DSurface9 *rt, IDirect3DPixelShader9 *ps )
+{
+	auto draw = [&]( bool reverse ) {
+		const uint16 indices[] = { 0, 2, 1 };
+		if ( reverse )
+			OK( d.DrawIndexedPrimitiveUP( D3DPT_TRIANGLELIST, 0, 3, 1, indices, D3DFMT_INDEX16, tri, 16 ) );
+		else
+			OK( d.DrawPrimitiveUP( D3DPT_TRIANGLELIST, 1, tri, 16 ) );
+	};
+	auto state = [&]( D3DRENDERSTATETYPE s, DWORD v ) { OK( d.SetRenderState( s, v ) ); };
+	state( D3DRS_STENCILENABLE, TRUE );
+	state( D3DRS_ZENABLE, FALSE );
+	auto verify = [&]( DWORD value ) {
+		state( D3DRS_STENCILREF, value );
+		state( D3DRS_STENCILFUNC, D3DCMP_EQUAL );
+		state( D3DRS_STENCILPASS, D3DSTENCILOP_KEEP );
+		OK( d.SetPixelShader( ps ) );
+		draw( false );
+		Pixel( rt, 4, 4, 0xffff0000 );
+	};
+	const struct { DWORD op, initial, expected; } ops[] = {
+		{ D3DSTENCILOP_KEEP, 7, 7 }, { D3DSTENCILOP_ZERO, 6, 0 }, { D3DSTENCILOP_REPLACE, 5, 17 },
+		{ D3DSTENCILOP_INCRSAT, 255, 255 }, { D3DSTENCILOP_DECRSAT, 0, 0 }, { D3DSTENCILOP_INVERT, 3, 252 },
+		{ D3DSTENCILOP_INCR, 255, 0 }, { D3DSTENCILOP_DECR, 0, 255 }
+	};
+	for ( const auto &op : ops )
+	{
+		OK( d.Clear( 0, nullptr, 7, 0, 1, op.initial ) );
+		state( D3DRS_STENCILREF, 17 );
+		state( D3DRS_STENCILFUNC, D3DCMP_ALWAYS );
+		state( D3DRS_STENCILPASS, op.op );
+		OK( d.SetPixelShader( nullptr ) );
+		draw( false );
+		verify( op.expected );
+	}
+	// Both faces compare against the masked nibble. Only the clockwise one
+	// increments and the reverse face zeros it, preserving the high nibble.
+	for ( int reverse = 0; reverse < 2; ++reverse )
+	{
+		OK( d.Clear( 0, nullptr, 7, 0, 1, 0xa4 ) );
+		state( D3DRS_TWOSIDEDSTENCILMODE, TRUE );
+		state( D3DRS_STENCILWRITEMASK, 15 );
+		state( D3DRS_STENCILMASK, 15 );
+		state( D3DRS_STENCILREF, 0x34 );
+		state( D3DRS_STENCILPASS, D3DSTENCILOP_INCR );
+		state( D3DRS_CCW_STENCILFUNC, D3DCMP_NEVER );
+		state( D3DRS_CCW_STENCILFAIL, D3DSTENCILOP_ZERO );
+		OK( d.SetPixelShader( nullptr ) );
+		draw( reverse );
+		state( D3DRS_TWOSIDEDSTENCILMODE, FALSE );
+		state( D3DRS_STENCILWRITEMASK, 255 );
+		state( D3DRS_STENCILMASK, 255 );
+		verify( reverse ? 0xa0 : 0xa5 );
+	}
+	// Parent stencil -> aperture -> child -> masked depth clear -> parent.
+	OK( d.Clear( 0, nullptr, 7, 0, .75f, 0 ) );
+	state( D3DRS_STENCILREF, 0 );
+	state( D3DRS_STENCILPASS, D3DSTENCILOP_INCR );
+	state( D3DRS_ZENABLE, TRUE );
+	state( D3DRS_ZFUNC, D3DCMP_LESS );
+	OK( d.SetPixelShader( nullptr ) );
+	draw( false );
+	state( D3DRS_STENCILREF, 1 );
+	state( D3DRS_STENCILPASS, D3DSTENCILOP_KEEP );
+	state( D3DRS_STENCILZFAIL, D3DSTENCILOP_INCR );
+	draw( false );
+	state( D3DRS_STENCILZFAIL, D3DSTENCILOP_KEEP );
+	state( D3DRS_STENCILREF, 2 );
+	state( D3DRS_ZFUNC, D3DCMP_ALWAYS );
+	const D3DVIEWPORT9 far = { 0, 0, 17, 13, 1, 1 };
+	OK( d.SetViewport( &far ) );
+	draw( false );
+	OK( d.SetRenderTarget( 0, rt ) );
+	state( D3DRS_STENCILPASS, D3DSTENCILOP_DECR );
+	state( D3DRS_ZWRITEENABLE, FALSE );
+	draw( false );
+	state( D3DRS_STENCILREF, 1 );
+	draw( false );
+	state( D3DRS_ZFUNC, D3DCMP_LESS );
+	verify( 0 );
+	state( D3DRS_STENCILENABLE, FALSE );
+	state( D3DRS_ZENABLE, FALSE );
+	state( D3DRS_ZWRITEENABLE, TRUE );
+}
+
+static void Blend( IDirect3DDevice9 &d, IDirect3DSurface9 *rt, IDirect3DPixelShader9 *ps )
+{
+	auto state = [&]( D3DRENDERSTATETYPE s, DWORD v ) { OK( d.SetRenderState( s, v ) ); };
+	auto draw = [&] { OK( d.DrawPrimitiveUP( D3DPT_TRIANGLELIST, 1, tri, sizeof( tri[0] ) ) ); };
+	const float src[] = { .75f, .25f, .5f, .5f };
+	OK( d.SetPixelShaderConstantF( 0, src, 1 ) );
+	state( D3DRS_ALPHABLENDENABLE, TRUE );
+	state( D3DRS_BLENDOP, D3DBLENDOP_ADD );
+	state( D3DRS_DESTBLEND, D3DBLEND_ZERO );
+	state( D3DRS_BLENDFACTOR, 0x4080c0ff );
+	const float factors[][4] = {
+		{ 0, 0, 0, 0 }, { 1, 1, 1, 1 }, { .75, .25, .5, .5 }, { .25, .75, .5, .5 },
+		{ .5, .5, .5, .5 }, { .5, .5, .5, .5 }, { .75, .75, .75, .75 }, { .25, .25, .25, .25 },
+		{ .25, .5, .75, .75 }, { .75, .5, .25, .25 }, { .25, .25, .25, 1 },
+		{ .5, .5, .5, .5 }, { .5, .5, .5, .5 }, { .5, .75, 1, .25 }, { .5, .25, 0, .75 }
+	};
+	const float dst[] = { .25f, .5f, .75f, .75f };
+	for ( int f = 1; f <= 15; ++f )
+	{
+		state( D3DRS_SRCBLEND, f );
+		OK( d.Clear( 0, nullptr, 1, 0xbf4080bf, 1, 0 ) );
+		draw();
+		DWORD expected = 0;
+		for ( int c = 0; c < 4; ++c )
+		{
+			const float v = src[c] * factors[f-1][c] + ( ( f == 12 || f == 13 ) ? dst[c] * .5f : 0 );
+			expected |= DWORD( 255 * v + .5f ) << ( c == 3 ? 24 : 16 - c * 8 );
+		}
+		Pixel( rt, 4, 4, expected, 2 );
+	}
+	state( D3DRS_SRCBLEND, D3DBLEND_ONE );
+	state( D3DRS_DESTBLEND, D3DBLEND_ONE );
+	const DWORD expected[] = { 0xffffbfff, 0x00800000, 0x40004040, 0x80404080, 0xbfbf80bf };
+	for ( int op = 1; op <= 5; ++op )
+	{
+		state( D3DRS_BLENDOP, op );
+		OK( d.Clear( 0, nullptr, 1, 0xbf4080bf, 1, 0 ) );
+		draw();
+		Pixel( rt, 4, 4, expected[op-1], 2 );
+	}
+	state( D3DRS_ALPHABLENDENABLE, FALSE );
+	state( D3DRS_BLENDOP, D3DBLENDOP_ADD );
+	const DWORD outputs[] = { 0xffff0200, 0x02000001, 0x800f0800, 0xa0e40000, 0x02000001, 0x800f0801, 0xa0e40000, 0xffff };
+	IDirect3DPixelShader9 *mrt;
+	IDirect3DSurface9 *other;
+	OK( d.CreatePixelShader( outputs, &mrt, "mrt", nullptr ) );
+	OK( d.CreateRenderTarget( 17, 13, D3DFMT_A8R8G8B8, D3DMULTISAMPLE_NONE, 0, TRUE, &other, nullptr ) );
+	OK( d.SetRenderTarget( 1, other ) );
+	OK( d.SetPixelShader( mrt ) );
+	state( D3DRS_COLORWRITEENABLE, 1 );
+	state( D3DRS_COLORWRITEENABLE1, 10 );
+	OK( d.Clear( 0, nullptr, 1, 0, 1, 0 ) );
+	draw();
+	Pixel( rt, 4, 4, 0x00bf0000, 1 );
+	Pixel( other, 4, 4, 0x80004000, 1 );
+	OK( d.SetRenderTarget( 1, nullptr ) );
+	OK( d.SetPixelShader( ps ) );
+	state( D3DRS_COLORWRITEENABLE, 15 );
+	state( D3DRS_COLORWRITEENABLE1, 15 );
+	mrt->Release();
+	other->Release();
+}
+
+static void Registers( IDirect3DDevice9 &d, IDirect3DSurface9 *rt )
+{
+	// In each stage b15 guards a loop over i15.x. The VS starts with c0, the
+	// PS starts with interpolated COLOR0. Each iteration adds the stage's c0.
+	const DWORD vsCode[] = { 0xfffe0300, 0x0200001f, 0x80000000, 0x900f0000,
+		0x0200001f, 0x80000000, 0xe00f0002, 0x0200001f, 0x8000000a, 0xe00f0000,
+		0x02000001, 0xe00f0002, 0x90e40000, 0x02000001, 0x800f0000, 0xa0e40000,
+		0x01000028, 0xe0e4080f, 0x0200001b, 0xf0e40800, 0xf0e4000f,
+		0x03000002, 0x800f0000, 0x80e40000, 0xa0e40000, 0x0000001d, 0x0000002b,
+		0x02000001, 0xe00f0000, 0x80e40000, 0xffff };
+	const DWORD psCode[] = { 0xffff0300, 0x0200001f, 0x8000000a, 0x900f0000,
+		0x02000001, 0x800f0000, 0x90e40000, 0x01000028, 0xe0e4080f, 0x0200001b, 0xf0e40800, 0xf0e4000f,
+		0x03000002, 0x800f0000, 0x80e40000, 0xa0e40000, 0x0000001d, 0x0000002b,
+		0x02000001, 0x800f0800, 0x80e40000, 0xffff };
+	IDirect3DVertexShader9 *vs;
+	IDirect3DPixelShader9 *ps;
+	OK( d.CreateVertexShader( vsCode, &vs, "registers", nullptr ) );
+	OK( d.CreatePixelShader( psCode, &ps, "registers", nullptr ) );
+	OK( d.SetVertexShader( vs ) );
+	OK( d.SetPixelShader( ps ) );
+	const float red[] = { .125f, 0, 0, 0 }, green[] = { 0, .25f, 0, 0 };
+	OK( d.SetVertexShaderConstantF( 0, red, 1 ) );
+	OK( d.SetPixelShaderConstantF( 0, green, 1 ) );
+	int loops[16][4] = {};
+	loops[15][0] = 2;
+	loops[15][2] = 1;
+	OK( d.SetVertexShaderConstantI( 0, &loops[0][0], 16 ) );
+	loops[15][0] = 3;
+	OK( d.SetPixelShaderConstantI( 0, &loops[0][0], 16 ) );
+	BOOL enabled[16] = {};
+	for ( int mask = 0; mask < 4; ++mask )
+	{
+		enabled[15] = mask & 1;
+		OK( d.SetVertexShaderConstantB( 0, enabled, 16 ) );
+		enabled[15] = ( mask >> 1 ) & 1;
+		OK( d.SetPixelShaderConstantB( 0, enabled, 16 ) );
+		OK( d.DrawPrimitiveUP( D3DPT_TRIANGLELIST, 1, tri, 16 ) );
+		Pixel( rt, 4, 4, ( mask & 1 ? 0x00600000 : 0x00200000 ) | ( mask & 2 ? 0x0000bf00 : 0 ), 1 );
+	}
+	vs->Release();
+	ps->Release();
+}
+
+static void Resources( IDirect3DDevice9 &d, IDirect3DSurface9 *rt )
+{
+	IDirect3DTexture9 *src, *dst;
+	const D3DFORMAT fmt = D3DFMT_A8R8G8B8;
+	OK( d.CreateTexture( 17, 13, 1, 0, fmt, D3DPOOL_SYSTEMMEM, &src, nullptr ) );
+	OK( d.CreateTexture( 17, 13, 1, D3DUSAGE_DYNAMIC, fmt, D3DPOOL_DEFAULT, &dst, nullptr ) );
+	D3DLOCKED_RECT l;
+	OK( src->LockRect( 0, &l, nullptr, 0 ) );
+	CHECK( l.Pitch >= 17*4 );
+	for ( int i = 0; i < 13; ++i )
+		memset( (char *)l.pBits + l.Pitch * i, i, 17*4 );
+	CHECK( src->LockRect( 0, &l, nullptr, 0 ) == D3DERR_INVALIDCALL );
+	OK( src->UnlockRect( 0 ) );
+	CHECK( src->UnlockRect( 0 ) == D3DERR_INVALIDCALL );
+	const RECT r = { 3, 2, 6, 5 };
+	OK( src->LockRect( 0, &l, &r, 0 ) );
+	*(DWORD *)l.pBits = 0x88cceeaa;
+	OK( src->UnlockRect( 0 ) );
+	OK( d.UpdateTexture( src, dst ) );
+	IDirect3DSurface9 *s, *t;
+	OK( src->GetSurfaceLevel( 0, &s ) );
+	OK( dst->GetSurfaceLevel( 0, &t ) );
+	Pixel( t, 3, 2, 0x88cceeaa );
+	Pixel( t, 2, 2, 0x02020202 );
+	const POINT pt = { 7, 1 };
+	OK( d.UpdateSurface( s, &r, t, &pt ) );
+	Pixel( t, 7, 1, 0x88cceeaa );
+	CHECK( d.UpdateSurface( t, nullptr, s, nullptr ) == D3DERR_INVALIDCALL );
+	CHECK( dst->LockRect( 0, &l, &r, D3DLOCK_DISCARD ) == D3DERR_INVALIDCALL );
+	CHECK( dst->LockRect( 1, &l, nullptr, 0 ) == D3DERR_INVALIDCALL );
+	OK( d.Clear( 0, nullptr, 1, 0xff654321, 1, 0 ) );
+	OK( d.GetRenderTargetData( rt, s ) );
+	Pixel( s, 8, 7, 0xff654321 );
+	CHECK( d.GetRenderTargetData( rt, t ) == D3DERR_INVALIDCALL );
+	OK( d.StretchRect( t, &r, rt, &r, D3DTEXF_NONE ) );
+	Pixel( rt, 3, 2, 0x88cceeaa );
+	Pixel( rt, 2, 2, 0xff654321 );
+	const RECT texel = { 3, 2, 4, 3 };
+	OK( d.StretchRect( t, &texel, rt, nullptr, D3DTEXF_POINT ) );
+	Pixel( rt, 15, 10, 0x88cceeaa );
+	CHECK( d.StretchRect( t, nullptr, t, nullptr, D3DTEXF_LINEAR ) == D3DERR_INVALIDCALL );
+	const RECT invalid = { -1, 1, 5, 5 };
+	CHECK( d.StretchRect( t, &invalid, rt, nullptr, D3DTEXF_POINT ) == D3DERR_INVALIDCALL );
+	src->Release();
+	dst->Release();
+	Pixel( t, 7, 1, 0x88cceeaa );
+	s->Release();
+	t->Release();
+
+	IDirect3DVolumeTexture9 *volume;
+	OK( d.CreateVolumeTexture( 5, 3, 2, 1, 0, fmt, D3DPOOL_MANAGED, &volume, nullptr ) );
+	D3DLOCKED_BOX box;
+	OK( volume->LockBox( 0, &box, nullptr, 0 ) );
+	CHECK( box.RowPitch == 20 && box.SlicePitch == 60 );
+	*(DWORD *)( (char *)box.pBits + box.SlicePitch + box.RowPitch + 8 ) = 0x12345678;
+	OK( volume->UnlockBox( 0 ) );
+	D3DBOX region = {};
+	region.Left = 2; region.Right = 3; region.Top = 1; region.Bottom = 2; region.Front = 1; region.Back = 2;
+	OK( volume->LockBox( 0, &box, &region, D3DLOCK_READONLY ) );
+	CHECK( *(DWORD *)box.pBits == 0x12345678 );
+	OK( volume->UnlockBox( 0 ) );
+	volume->Release();
+
+	IDirect3DSurface9 *a, *b;
+	OK( d.CreateDepthStencilSurface( 17, 13, D3DFMT_D24S8, D3DMULTISAMPLE_NONE, 0, FALSE, &a, nullptr ) );
+	OK( d.CreateDepthStencilSurface( 17, 13, D3DFMT_D24S8, D3DMULTISAMPLE_NONE, 0, FALSE, &b, nullptr ) );
+	OK( d.StretchRect( a, nullptr, b, nullptr, D3DTEXF_NONE ) );
+	CHECK( d.StretchRect( a, &r, b, &r, D3DTEXF_NONE ) == D3DERR_INVALIDCALL );
+	OK( d.BeginScene() );
+	CHECK( d.StretchRect( a, nullptr, b, nullptr, D3DTEXF_NONE ) == D3DERR_INVALIDCALL );
+	OK( d.EndScene() );
+	a->Release();
+	b->Release();
+}
+
+static void Modes( IDirect3DDevice9 &d, D3DPRESENT_PARAMETERS pp )
+{
+	D3DGAMMARAMP ramp, actual;
+	d.GetGammaRamp( 0, &ramp );
+	CHECK( ramp.red[150] == 150 * 257 && ramp.blue[255] == 65535 );
+	ramp.green[150] = 12345;
+	d.SetGammaRamp( 0, D3DSGR_NO_CALIBRATION, &ramp );
+	d.GetGammaRamp( 0, &actual );
+	CHECK( !memcmp( &actual, &ramp, sizeof( ramp ) ) );
+	pp.MultiSampleType = D3DMULTISAMPLE_4_SAMPLES;
+	pp.BackBufferWidth = 23;
+	pp.BackBufferHeight = 15;
+	pp.Windowed = FALSE;
+	OK( d.Reset( &pp ) );
+	OK( d.Clear( 0, nullptr, 7, 0xff987654, 1, 0 ) );
+	OK( d.Present( nullptr, nullptr, nullptr, nullptr ) );
+	pp.MultiSampleType = D3DMULTISAMPLE_NONE;
+	pp.Windowed = TRUE;
+	pp.EnableAutoDepthStencil = FALSE;
+	OK( d.Reset( &pp ) );
+	D3DVIEWPORT9 vp;
+	OK( d.GetViewport( &vp ) );
+	CHECK( vp.Width == 23 && vp.Height == 15 );
+	CHECK( d.Clear( 0, nullptr, 7, 0, 1, 0 ) == D3DERR_INVALIDCALL );
+	OK( d.Clear( 0, nullptr, 1, 0xff987654, 1, 0 ) );
+	OK( d.Present( nullptr, nullptr, nullptr, nullptr ) );
+	IDirect3DSurface9 *rt;
+	OK( d.GetRenderTarget( 0, &rt ) );
+	Pixel( rt, 22, 14, 0xff987654 );
+	rt->Release();
 }
 
 static void Test( IDirect3DDevice9 &d )
@@ -74,6 +655,147 @@ static void Test( IDirect3DDevice9 &d )
 	Pixel( rt, 4, 4, 0xffff0000 );
 	state( D3DRS_ZENABLE, FALSE );
 	state( D3DRS_STENCILENABLE, FALSE );
+	// Half-pixel convention. This edge maps to D3D x=4.25, so x=4 is outside.
+	const float edge = 2.0f * 4.25f / 17.0f - 1;
+	const float clipped[][4] = { { edge, -1, .5f, 1 }, { edge, 3, .5f, 1 }, { 4, -1, .5f, 1 } };
+	OK( d.Clear( 0, nullptr, 1, 0, 1, 0 ) );
+	OK( d.DrawPrimitiveUP( D3DPT_TRIANGLELIST, 1, clipped, 16 ) );
+	Pixel( rt, 4, 5, 0 );
+	Pixel( rt, 5, 5, 0xffff0000 );
+
+	for ( int plane = 0; plane < 6; ++plane )
+	{
+		const float clip[] = { 1, 0, 0, 0 };
+		OK( d.SetClipPlane( plane, clip ) );
+		state( D3DRS_CLIPPLANEENABLE, 1 << plane );
+		OK( d.Clear( 0, nullptr, 1, 0, 1, 0 ) );
+		draw();
+		Pixel( rt, 3, 4, 0 );
+		Pixel( rt, 12, 4, 0xffff0000 );
+	}
+	state( D3DRS_CLIPPLANEENABLE, 0 );
+	CHECK( d.SetClipPlane( 6, red ) == D3DERR_INVALIDCALL );
+
+	// Intersect the viewport, scissor and every explicit clear rectangle. Ordinary
+	// clears ignore channel masks, alpha test and depth/stencil write enables.
+	OK( d.Clear( 0, nullptr, 7, 0, 1, 0 ) );
+	const D3DVIEWPORT9 inner = { 2, 2, 11, 8, .25f, .5f };
+	const RECT box = { 0, 3, 8, 12 };
+	OK( d.SetViewport( &inner ) );
+	OK( d.SetScissorRect( &box ) );
+	state( D3DRS_SCISSORTESTENABLE, TRUE );
+	state( D3DRS_COLORWRITEENABLE, 0 );
+	state( D3DRS_STENCILWRITEMASK, 0 );
+	state( D3DRS_ZWRITEENABLE, FALSE );
+	D3DRECT rects[20] = {};
+	rects[19] = { 0, 0, 16, 12 };
+	OK( d.Clear( 20, rects, 7, 0xffabcdef, .375f, 9 ) );
+	Pixel( rt, 2, 3, 0xffabcdef );
+	Pixel( rt, 1, 3, 0 );
+	Pixel( rt, 3, 2, 0 );
+	Pixel( rt, 7, 9, 0xffabcdef );
+	Pixel( rt, 8, 9, 0 );
+	Pixel( rt, 7, 10, 0 );
+	state( D3DRS_COLORWRITEENABLE, 15 );
+	state( D3DRS_ZENABLE, TRUE );
+	state( D3DRS_STENCILENABLE, TRUE );
+	state( D3DRS_STENCILREF, 9 );
+	state( D3DRS_ZFUNC, D3DCMP_LESSEQUAL );
+	draw();
+	Pixel( rt, 4, 4, 0xffff0000 );
+	OK( d.SetRenderTarget( 0, rt ) );
+	D3DVIEWPORT9 vp;
+	RECT full;
+	OK( d.GetViewport( &vp ) );
+	OK( d.GetScissorRect( &full ) );
+	CHECK( !vp.X && !vp.Y && vp.Width == 17 && vp.Height == 13 && vp.MinZ == 0 && vp.MaxZ == 1 );
+	CHECK( !full.left && !full.top && full.right == 17 && full.bottom == 13 );
+	state( D3DRS_STENCILENABLE, FALSE );
+	state( D3DRS_STENCILWRITEMASK, 255 );
+	state( D3DRS_SCISSORTESTENABLE, FALSE );
+
+	// A slope of 1/34 in window Z increases the test depth by 1/34 with slope scale 1.
+	auto bits = []( float f ) { DWORD word; memcpy( &word, &f, 4 ); return word; };
+	const float slope[][4] = { { -1, -1, 0, 1 }, { -1, 3, 0, 1 }, { 3, -1, 1, 1 } };
+	state( D3DRS_SLOPESCALEDEPTHBIAS, bits( 1 ) );
+	OK( d.Clear( 0, nullptr, 3, 0, 4.5f / 34, 0 ) );
+	OK( d.DrawPrimitiveUP( D3DPT_TRIANGLELIST, 1, slope, 16 ) );
+	Pixel( rt, 3, 4, 0xffff0000 );
+	Pixel( rt, 4, 4, 0 );
+	state( D3DRS_SLOPESCALEDEPTHBIAS, 0 );
+	IDirect3DSurface9 *originalZ;
+	OK( d.GetDepthStencilSurface( &originalZ ) );
+	const D3DFORMAT formats[] = { D3DFMT_D16, D3DFMT_D24X8, D3DFMT_D24S8, D3DFMT_D32 };
+	for ( D3DFORMAT fmt : formats )
+	{
+		IDirect3DSurface9 *z;
+		OK( d.CreateDepthStencilSurface( 17, 13, fmt, D3DMULTISAMPLE_NONE, 0, FALSE, &z, nullptr ) );
+		OK( d.SetDepthStencilSurface( z ) );
+		for ( int sign = -1; sign <= 1; sign += 2 )
+		{
+			state( D3DRS_DEPTHBIAS, bits( sign * .125f ) );
+			OK( d.Clear( 0, nullptr, 3, 0, .5f + sign * .125f - .001f, 0 ) );
+			draw();
+			Pixel( rt, 4, 4, 0 );
+			OK( d.Clear( 0, nullptr, 3, 0, .5f + sign * .125f + .001f, 0 ) );
+			draw();
+			Pixel( rt, 4, 4, 0xffff0000 );
+		}
+		// A vertex on a clip boundary remains visible when bias pulls it inward.
+		for ( int end = 0; end <= 1; ++end )
+		{
+			float boundary[3][4];
+			memcpy( boundary, tri, sizeof( tri ) );
+			for ( auto &v : boundary )
+				v[2] = end;
+			state( D3DRS_DEPTHBIAS, bits( end ? -.125f : .125f ) );
+			OK( d.Clear( 0, nullptr, 3, 0, end ? .876f : .126f, 0 ) );
+			OK( d.DrawPrimitiveUP( D3DPT_TRIANGLELIST, 1, boundary, 16 ) );
+			Pixel( rt, 4, 4, 0xffff0000 );
+			OK( d.Clear( 0, nullptr, 3, 0, end ? .874f : .124f, 0 ) );
+			OK( d.DrawPrimitiveUP( D3DPT_TRIANGLELIST, 1, boundary, 16 ) );
+			Pixel( rt, 4, 4, 0 );
+		}
+		z->Release();
+	}
+	state( D3DRS_DEPTHBIAS, 0 );
+	state( D3DRS_ZENABLE, FALSE );
+	state( D3DRS_ZWRITEENABLE, TRUE );
+	OK( d.SetDepthStencilSurface( originalZ ) );
+	originalZ->Release();
+
+	// Independent equations, dynamic blend constant, and masked channels.
+	state( D3DRS_ALPHABLENDENABLE, TRUE );
+	state( D3DRS_SEPARATEALPHABLENDENABLE, TRUE );
+	state( D3DRS_SRCBLEND, D3DBLEND_BLENDFACTOR );
+	state( D3DRS_DESTBLEND, D3DBLEND_INVBLENDFACTOR );
+	state( D3DRS_SRCBLENDALPHA, D3DBLEND_ONE );
+	state( D3DRS_DESTBLENDALPHA, D3DBLEND_ONE );
+	state( D3DRS_BLENDOPALPHA, D3DBLENDOP_SUBTRACT );
+	for ( int r = 16; r < 250; r += 80 )
+	{
+		state( D3DRS_BLENDFACTOR, ( r << 16 ) | 64 );
+		OK( d.Clear( 0, nullptr, 1, 0x400000ff, 1, 0 ) );
+		draw();
+		Pixel( rt, 4, 4, 0xbf0000bf | ( r << 16 ), 1 );
+	}
+	state( D3DRS_ALPHABLENDENABLE, FALSE );
+	state( D3DRS_SEPARATEALPHABLENDENABLE, FALSE );
+	state( D3DRS_ALPHATESTENABLE, TRUE );
+	state( D3DRS_ALPHAREF, 255 );
+	for ( int f = 1; f <= 8; ++f )
+	{
+		state( D3DRS_ALPHAFUNC, f );
+		OK( d.Clear( 0, nullptr, 1, 0, 1, 0 ) );
+		draw();
+		const bool passes = f == D3DCMP_EQUAL || f == D3DCMP_LESSEQUAL || f == D3DCMP_GREATEREQUAL || f == D3DCMP_ALWAYS;
+		Pixel( rt, 4, 4, passes ? 0xffff0000 : 0 );
+	}
+	state( D3DRS_ALPHATESTENABLE, FALSE );
+
+	Draws( d, rt );
+	Stencil( d, rt, ps );
+	Blend( d, rt, ps );
 	// Store without resolving, end the pass by clearing a different surface, then read
 	// the original through a standalone resolve. Reuse it for a learned resolve and a
 	// partial clear to exercise MSAA load/store and the sRGB view across passes.
@@ -108,10 +830,31 @@ static void Test( IDirect3DDevice9 &d )
 	Pixel( rt, 4, 4, 0xff808080, 1 );
 	state( D3DRS_SRGBWRITEENABLE, FALSE );
 	state( D3DRS_SCISSORTESTENABLE, FALSE );
+	state( D3DRS_ADAPTIVETESS_Y, TRUE );
+	state( D3DRS_ALPHATESTENABLE, TRUE );
+	state( D3DRS_ALPHAFUNC, D3DCMP_GREATER );
+	state( D3DRS_ALPHAREF, 64 );
+	const float coverage[] = { 1, 0, 0, .5f };
+	OK( d.SetPixelShaderConstantF( 0, coverage, 1 ) );
+	OK( d.Clear( 0, nullptr, 1, 0, 1, 0 ) );
+	draw();
+	OK( d.StretchRect( ms, nullptr, rt, nullptr, D3DTEXF_NONE ) );
+	Pixel( rt, 4, 4, 0x40800000, 1 );
+	state( D3DRS_ALPHAREF, 192 );
+	OK( d.Clear( 0, nullptr, 1, 0, 1, 0 ) );
+	draw();
+	OK( d.StretchRect( ms, nullptr, rt, nullptr, D3DTEXF_NONE ) );
+	Pixel( rt, 4, 4, 0 );
+	state( D3DRS_ADAPTIVETESS_Y, FALSE );
+	state( D3DRS_ALPHATESTENABLE, FALSE );
 	OK( d.SetRenderTarget( 0, rt ) );
 	OK( d.SetDepthStencilSurface( ds ) );
 	ds->Release();
 	ms->Release();
+	Sampling( d, rt );
+	Registers( d, rt );
+	Streams( d, rt );
+	Resources( d, rt );
 	rt->Release();
 	decl->Release();
 	vs->Release();
@@ -134,6 +877,9 @@ int main( int argc, char **argv )
 		IDirect3DDevice9 d;
 		OK( d.Create( &params ) );
 		Test( d );
+		Modes( d, pp );
 	}
+	if ( failures )
+		return 1;
 	printf( "%s: %d checks passed\n", CommandLine()->FindParm( "-mtl_emulate_nonapple" ) ? "Mac2" : "native", checks );
 }
