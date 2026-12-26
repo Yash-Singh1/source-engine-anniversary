@@ -394,17 +394,18 @@ CMtlTex *MtlNewFeedbackCopy( CMtlTex *t, const char *name )
 }
 
 // Upload (face, mip, region) from D3D-layout memory to the texture, converting if needed.
-static void MtlUploadRegion( CMtlDevice *dev, CMtlTex *tex, uint face, uint mip, uint x, uint y, uint z, uint w, uint h, uint d, const uint8 *src, uint srcPitch, uint srcSlicePitch )
+static bool MtlUploadRegion( CMtlDevice *dev, CMtlTex *tex, uint face, uint mip, uint x, uint y, uint z, uint w, uint h, uint d, const uint8 *src, uint srcPitch, uint srcSlicePitch )
 {
 	const MtlFormatInfo *f = tex->m_fmt;
 	const uint block = f->blockDim;
 	const uint blocksW = ( w + block - 1 ) / block;
 	const uint blocksH = ( h + block - 1 ) / block;
 	const uint dstPitch = blocksW * f->mtlBytesPerBlock;
-	const uint dstSlice = dstPitch * blocksH;
-	const uint total = dstSlice * d;
-	if ( !total )
-		return;
+	// Converted formats can need a larger staging buffer than the D3D lock.
+	const size_t dstSlice = (size_t)dstPitch * blocksH;
+	const size_t total = dstSlice * d;
+	if ( !total || total > dev->m_device.maxBufferLength )
+		return false;
 
 	dev->BeginCommandBuffer();
 	id<MTLBuffer> staging = nil;
@@ -417,6 +418,8 @@ static void MtlUploadRegion( CMtlDevice *dev, CMtlTex *tex, uint face, uint mip,
 		staging = [dev->m_device newBufferWithLength:total options:MTLResourceStorageModeShared | MTLResourceCPUCacheModeWriteCombined];
 		dst = (uint8 *)[staging contents];
 	}
+	if ( !dst )
+		return false;
 
 	for ( uint zz = 0; zz < d; zz++ )
 	{
@@ -445,10 +448,11 @@ static void MtlUploadRegion( CMtlDevice *dev, CMtlTex *tex, uint face, uint mip,
 		[blit generateMipmapsForTexture:tex->m_tex];
 	if ( inFrame )
 		dev->EndBlit( blit );
+	return true;
 }
 
 // Read (face, mip) of the texture back into the lock staging memory (D3D layout). Waits for the GPU.
-static void MtlReadback( CMtlDevice *dev, CMtlTex *tex, uint face, uint mip, uint8 *dst, uint dstPitch )
+static bool MtlReadback( CMtlDevice *dev, CMtlTex *tex, uint face, uint mip, uint8 *dst, uint dstPitch )
 {
 	const MtlFormatInfo *f = tex->m_fmt;
 	const uint w = tex->MipWidth( mip ), h = tex->MipHeight( mip );
@@ -456,28 +460,34 @@ static void MtlReadback( CMtlDevice *dev, CMtlTex *tex, uint face, uint mip, uin
 	id<MTLTexture> src = tex->m_resolve ? tex->m_resolve : tex->m_tex;
 	if ( f->isDepth )
 	{
-		memset( dst, 0, dstPitch * h );		// ToGL never reads depth back for the engine
-		return;
+		memset( dst, 0, dstPitch * h );
+		return true;
 	}
 	const uint mtlPitch = ( ( w + f->blockDim - 1 ) / f->blockDim ) * f->mtlBytesPerBlock;
 	const uint rows = ( h + f->blockDim - 1 ) / f->blockDim;
 	const uint depth = tex->MipDepth( mip );
-	id<MTLBuffer> buf = [dev->m_device newBufferWithLength:mtlPitch * rows * depth options:MTLResourceStorageModeShared];
+	const size_t bytes = (size_t)mtlPitch * rows * depth;
+	if ( bytes > dev->m_device.maxBufferLength )
+		return false;
+	id<MTLBuffer> buf = [dev->m_device newBufferWithLength:bytes options:MTLResourceStorageModeShared];
+	if ( !buf )
+		return false;
 	dev->BeginCommandBuffer();
 	id<MTLBlitCommandEncoder> blit = dev->FrameBlit();
 	dev->TrackRead( tex );
 	[blit copyFromTexture:src sourceSlice:( tex->m_rtype == D3DRTYPE_CUBETEXTURE ? face : 0 ) sourceLevel:mip sourceOrigin:MTLOriginMake( 0, 0, 0 )
-		sourceSize:MTLSizeMake( w, h, depth ) toBuffer:buf destinationOffset:0 destinationBytesPerRow:mtlPitch destinationBytesPerImage:mtlPitch * rows];
+		sourceSize:MTLSizeMake( w, h, depth ) toBuffer:buf destinationOffset:0 destinationBytesPerRow:mtlPitch destinationBytesPerImage:(size_t)mtlPitch * rows];
 	dev->EndBlit( blit );
 	dev->Commit( true );
 
 	const uint8 *s = (const uint8 *)[buf contents];
 	for ( uint row = 0; row < rows * depth; row++ )
 	{
-		const uint8 *in = s + row * mtlPitch;
+		const uint8 *in = s + (size_t)row * mtlPitch;
 		uint8 *out = dst + row * dstPitch;
 		MtlRowFromMetal( f, in, out, w, MIN( dstPitch, mtlPitch ) );
 	}
+	return true;
 }
 
 // The CPU copy of a slice lives from Lock to Unlock, as ToGL's backing store does for 2D and cube textures
@@ -543,8 +553,11 @@ static HRESULT MtlLock( CMtlTex *tex, uint face, uint mip, uint x0, uint y0, uin
 		if ( hadData && !discard && l.m_relocks < 255 )
 			l.m_relocks++;
 	}
-	if ( readback && tex->m_tex )
-		MtlReadback( dev, tex, face, mip, l.m_data, pitch );
+	if ( readback && !MtlReadback( dev, tex, face, mip, l.m_data, pitch ) )
+	{
+		MtlFreeLockCopy( l );
+		return E_OUTOFMEMORY;
+	}
 	const uint block = tex->m_fmt->blockDim;
 	l.m_x = x0; l.m_y = y0; l.m_z = z0;
 	l.m_w = x1 - x0; l.m_h = y1 - y0; l.m_d = z1 - z0;
@@ -573,7 +586,11 @@ static HRESULT MtlUnlock( CMtlTex *tex, uint face, uint mip )
 		const uint x = ( l.m_x / block ) * block, y = ( l.m_y / block ) * block;
 		const uint w = l.m_w + ( l.m_x - x ), h = l.m_h + ( l.m_y - y );
 		const uint8 *src = l.m_data + l.m_z * l.m_slicePitch + ( y / block ) * l.m_pitch + ( x / block ) * tex->m_fmt->bytesPerBlock;
-		MtlUploadRegion( tex->m_dev, tex, face, mip, x, y, l.m_z, MAX( 1u, w ), MAX( 1u, h ), MAX( 1u, l.m_d ), src, l.m_pitch, l.m_slicePitch );
+		if ( !MtlUploadRegion( tex->m_dev, tex, face, mip, x, y, l.m_z, w, h, l.m_d, src, l.m_pitch, l.m_slicePitch ) )
+		{
+			MtlFreeLockCopy( l );
+			return E_OUTOFMEMORY;
+		}
 		l.m_gpuHasData = true;
 	}
 	MtlReleaseLockCopy( tex, l );

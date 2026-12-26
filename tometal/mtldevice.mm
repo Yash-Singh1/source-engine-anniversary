@@ -1126,6 +1126,11 @@ void *CMtlDevice::RingAlloc( uint size, uint align, id<MTLBuffer> *pBuf, uint *p
 			ring->m_size = MAX( 4u << 20, ( size + 0xFFFF ) & ~0xFFFFu );
 			ring->m_buf = [m_device newBufferWithLength:ring->m_size options:MTLResourceStorageModeShared | MTLResourceCPUCacheModeWriteCombined];
 			m_curRing = nullptr;	// emplace_back may have moved the vector
+			if ( !ring->m_buf )
+			{
+				m_rings.pop_back();
+				return nullptr;
+			}
 		}
 		ring->m_offset = 0;
 		ring->m_serial = m_frameSerial;
