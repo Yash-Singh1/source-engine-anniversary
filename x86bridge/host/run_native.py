@@ -127,8 +127,9 @@ def main():
         waited = False
         while True:
             fcntl.flock(lock, fcntl.LOCK_EX)
+            # "[x]" keeps the pattern from matching another runner's pgrep.
             if os.environ.get("X86B_ALONGSIDE") or subprocess.run(
-                    ["pgrep", "-f", "steamapps/common/Half-Life 2/hl2_osx"], capture_output=True).returncode:
+                    ["pgrep", "-f", "steamapps/common/Half-Life 2/hl2_os[x]"], capture_output=True).returncode:
                 break
             fcntl.flock(lock, fcntl.LOCK_UN)
             if not waited:
