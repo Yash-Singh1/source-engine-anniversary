@@ -12,13 +12,11 @@
 //
 // MSL interface (must match tometal/mtlinternal.h):
 //   vertex:   attributes vN pulled from the streams at buffer(2..6) (MtlVSState::attr); float4 vc[] at buffer(0);
-//             MtlVSState at buffer(1) (a shader family's combo registers: its fc[]; PS likewise)
+//             MtlVSState at buffer(1); vertex samplerN as texture(N) + sampler(N)
 //   fragment: float4 pc[] at buffer(0); MtlPSState at buffer(1); samplerN as texture(N) + sampler(N)
-//   varyings: [[user(<GLSL name>)]]; SM2 colours as user(gl_Color) / user(gl_SecondaryColor)
+//   varyings: [[user(<GLSL name>)]]; COLOR<n> uses ocT<n> for all shader models
 //   output mode: function constant 0 (uint: 0 opaque, 1 alpha test, 2 blend; tometal/DESIGN.md); 1..4 (bool):
-//             blend mode reads colour target N; a shader family's variant: 32.. its combo register elements, 64.. its
-//             bools, 80.. its ints; 96 + its varyingMask bit: a family program's varying input (false: the vertex function
-//             does not write it, read as 0)
+//             blend mode reads colour target N; 96 + varying bit: input present; 120: 2D depth sampler mask.
 //
 //==================================================================================================
 #ifndef TOMETAL_GLSLTOMSL_H
@@ -41,9 +39,6 @@ struct MSLShaderInfo
 	uint32_t	varyingMask = 0;		// the same: oT<n> bit n, ocT<n> bit 16 + n
 };
 
-// familyReg, familyRegs: a shader family's program (tometal/DESIGN.md) reads those float constants from the state
-// buffer's fc[] (MtlVSState / MtlPSState).
-bool GLSLToMSL( const std::string &glsl, bool vertex, std::string *msl, std::string *error, MSLShaderInfo *info,
-	int familyReg = -1, int familyRegs = 0 );
+bool GLSLToMSL( const std::string &glsl, bool vertex, std::string *msl, std::string *error, MSLShaderInfo *info );
 
 #endif // TOMETAL_GLSLTOMSL_H

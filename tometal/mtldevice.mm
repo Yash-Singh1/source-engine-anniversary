@@ -1989,6 +1989,27 @@ void CMtlDevice::FlushDrawState()
 		}
 	}
 
+	// D3D9 chooses depth comparison from the texture bound to each 2D sampler.
+	// Both the function signature and the sampler state must change together.
+	if ( ps && ( d->m_nDirtyTextures || ( d->m_nDirty & kMtlDirtyPipeline ) ) )
+	{
+		uint16 depthSamplers = 0;
+		for ( uint mask = ps->m_samplerMask; mask; mask &= mask - 1 )
+		{
+			const uint i = __builtin_ctz( mask );
+			const IDirect3DBaseTexture9 *bt = d->m_textures[i];
+			if ( ( ( ps->m_samplerTypes >> ( 2 * i ) ) & 3 ) == SAMPLER_TYPE_2D &&
+				bt && bt->m_tex && bt->m_tex->m_fmt->isDepth )
+				depthSamplers |= 1u << i;
+		}
+		if ( depthSamplers != m_depthSamplers )
+		{
+			d->m_nDirty |= kMtlDirtyPipeline;
+			d->m_nDirtySamplers |= depthSamplers ^ m_depthSamplers;
+			m_depthSamplers = depthSamplers;
+		}
+	}
+
 	// --- pipeline (tometal/DESIGN.md): the kind of draw picks the output mode, the values are draw-time data ---
 	if ( d->m_nDirty & kMtlDirtyPipeline )
 	{
@@ -1996,6 +2017,7 @@ void CMtlDevice::FlushDrawState()
 		memset( &key, 0, sizeof( key ) );
 		key.vs = MtlShaderKeyId( vs );
 		key.ps = MtlShaderKeyId( ps );
+		key.depthSamplers = m_depthSamplers;
 		for ( int i = 0; i < 4; i++ )
 			key.colorFormats[i] = m_passColor[i] ? (uint32)m_passColor[i].pixelFormat : 0;
 		key.depthFormat = m_passDepth ? (uint32)m_passDepth.pixelFormat : 0;
@@ -2229,7 +2251,7 @@ void CMtlDevice::FlushDrawState()
 			const int i = __builtin_ctz( mask );
 			mask &= mask - 1;
 			const uint type = ( ps->m_samplerTypes >> ( i * 2 ) ) & 3;
-			const bool shadow = ( ps->m_shadowSamplerMask >> i ) & 1;
+			const bool shadow = ( m_depthSamplers >> i ) & 1;
 			const DWORD *ss = d->m_samplerStates[i];
 			IDirect3DBaseTexture9 *bt = d->m_textures[i];
 			id<MTLTexture> t = nil;

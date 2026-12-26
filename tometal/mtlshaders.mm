@@ -13,7 +13,7 @@
 #include "glsltomsl.h"
 #include "mtlxlatcache.h"
 #include <functional>
-#include "../togl/linuxwin/dx9asmtogl2.h"
+#include "mtltranslation.h"
 #include "tier0/icommandline.h"
 #include "materialsystem/IShader.h"
 #include "tier1/utlbuffer.h"
@@ -43,43 +43,6 @@ MTLBlendOperation MtlBlendOp( uint8 op );
 static ConVar mtl_dump_shaders( "mtl_dump_shaders", "0", FCVAR_NONE, "tometal: write each shader's GLSL and MSL to <stage>/mtlshaders/" );
 static ConVar mtl_pipeline_log_ms( "mtl_pipeline_log_ms", "20", FCVAR_NONE, "tometal: log pipeline builds slower than this many milliseconds" );
 
-
-// ToGL's name-based shader knowledge (dxabstract.cpp), unchanged.
-static uint32 CentroidMaskFromName( const char *pName )
-{
-	if ( !pName )
-		return 0;
-	if ( V_stristr( pName, "gbbrush_gbuffer_vs" ) || V_stristr( pName, "gbbrush_gbuffer_ps" ) )
-		return (0x01 << 3);
-	else if ( V_stristr( pName, "gbbrush_linux_vs" ) || V_stristr( pName, "gbbrush_linux_ps" ) ||
-		V_stristr( pName, "gbbrush_vs" ) || V_stristr( pName, "gbbrush_ps" ) ||
-		V_stristr( pName, "lightmappedcleaned_vs" ) || V_stristr( pName, "lightmappedcleaned_ps" ) ||
-		V_stristr( pName, "lightmappedgeneric_vs" ) || V_stristr( pName, "lightmappedgeneric_ps" ) )
-		return (0x01 << 2) | (0x01 << 3);
-	else if ( V_stristr( pName, "lightmappedreflective_vs" ) || V_stristr( pName, "lightmappedreflective_ps" ) )
-		return (0x01 << 6) | (0x01 << 7);
-	else if ( V_stristr( pName, "shadow_vs" ) || V_stristr( pName, "shadow_ps" ) )
-		return 0x1F;
-	else if ( V_stristr( pName, "shatteredglass_vs" ) || V_stristr( pName, "shatteredglass_ps" ) )
-		return (0x01 << 2);
-	else if ( V_stristr( pName, "water_vs" ) || V_stristr( pName, "water_ps" ) )
-		return 0xC0;
-	else if ( V_stristr( pName, "worldvertexalpha_vs" ) || V_stristr( pName, "worldvertexalpha_ps" ) ||
-		V_stristr( pName, "worldvertextransition_vs" ) || V_stristr( pName, "worldvertextransition_ps" ) )
-		return (0x01 << 1);
-	return 0;
-}
-
-static int ShadowDepthSamplerMaskFromName( const char *pName )
-{
-	if ( !pName )
-		return 0;
-	if ( V_stristr( pName, "csmshadowbuffer_ps" ) )
-		return (1<<1);
-	else if ( V_stristr( pName, "gblight_ps" ) )
-		return (1<<3);
-	return 0;
-}
 
 static uint64 HashString( const std::string &s )
 {
@@ -153,7 +116,7 @@ static void DumpShader( CMtlShader *sh )
 // - A draw that binds a shader no worker has reached yet translates it right there (that one shader only);
 //   one a worker is translating waits for it (MtlShaderReady).
 // - Each translation is kept on disk (<game write path>/mtlshadercache/<build>.bin), keyed by a hash of the tokens
-//   and of the translation's other inputs (stage, shadow and centroid masks, debug label), in a file of the
+//   and of the translation's other inputs (stage, centroid mask, debug label), in a file of the
 //   libtometal build (named after and stamped with its LC_UUID: the translator, the rewriter and their options all
 //   live in it, so any change to them uses a new file, and games of two builds never write into each other's). A
 //   later launch takes the metadata and the MSL from it and skips both translation steps.
@@ -166,7 +129,7 @@ static void DumpShader( CMtlShader *sh )
 // at creation. -mtl_noxlatcache: no translation cache. The shader dumps (-mtl_dump_shaders, mtl_dump_shaders) bypass
 // the cache: they need the GLSL.
 
-static CMtlShader *MtlCreateShaderImpl( CMtlDevice *dev, const DWORD *pFunction, bool vertex, const char *pShaderName, const char *pDebugLabel );
+static CMtlShader *MtlCreateShaderImpl( CMtlDevice *dev, const DWORD *pFunction, bool vertex, const char *pShaderName, const char *pDebugLabel, uint32 centroid );
 static bool ModWritePath( const char *file, char *out, int len );
 static void MtlTranslateShader( CMtlDevice *dev, CMtlShader *sh, const uint32 *tokens, uint32 count, bool drawPath );
 static void FinishShader( CMtlShader *sh, bool fromCache );
@@ -431,7 +394,6 @@ static void XlatKey( const CMtlShader *sh, const uint32 *tokens, uint32 count, u
 		mix( tokens[i] );
 	mix( count );
 	mix( sh->m_bVertex ? 1 : 0 );
-	mix( (uint32)sh->m_shadowSamplerMask );
 	mix( sh->m_centroidMask );
 	for ( unsigned char c : sh->m_label )
 		mix( c );
@@ -585,11 +547,10 @@ void MtlShaderStatsLine( char *buf, int len )
 // --- creation ---
 
 // The D3D9 token stream's length in DWORDs, through the end token, from the lengths shader model 2.0 and later
-// encode in each instruction token (bits 24-27; a comment's in bits 16-30). 0 for an older or malformed stream.
+// encode in each instruction token (bits 24-27; a comment's in bits 16-30). 0 for an unterminated stream.
 static uint32 MtlShaderTokenCount( const DWORD *p )
 {
-	if ( ( ( p[0] >> 8 ) & 0xFF ) < 2 )
-		return 0;
+	const bool legacy = ( ( p[0] >> 8 ) & 0xFF ) < 2;
 	const uint32 kMaxTokens = 1u << 22;
 	for ( uint32 i = 1; i < kMaxTokens; )
 	{
@@ -598,22 +559,30 @@ static uint32 MtlShaderTokenCount( const DWORD *p )
 			return i + 1;
 		if ( ( tok & 0xFFFF ) == 0xFFFE )
 			i += 1 + ( ( tok >> 16 ) & 0x7FFF );
+		else if ( legacy )
+		{
+			// SM1 parameter tokens have bit 31 set. DEF literals are arbitrary bit patterns.
+			if ( ( tok & 0xFFFF ) == D3DSIO_DEF )
+				i += 6;
+			else
+				do { ++i; } while ( i < kMaxTokens && ( p[i] & 0x80000000u ) );
+		}
 		else
 			i += 1 + ( ( tok >> 24 ) & 0x0F );
 	}
 	return 0;
 }
 
-static CMtlShader *MtlCreateShader( CMtlDevice *dev, const DWORD *pFunction, bool vertex, const char *pShaderName, const char *pDebugLabel )
+static CMtlShader *MtlCreateShader( CMtlDevice *dev, const DWORD *pFunction, bool vertex, const char *pShaderName, const char *pDebugLabel, uint32 centroid = 0 )
 {
 	const double t0 = Plat_FloatTime();
-	CMtlShader *sh = MtlCreateShaderImpl( dev, pFunction, vertex, pShaderName, pDebugLabel );
+	CMtlShader *sh = MtlCreateShaderImpl( dev, pFunction, vertex, pShaderName, pDebugLabel, centroid );
 	dev->m_shaderCreateUs += (uint64)( ( Plat_FloatTime() - t0 ) * 1e6 );
 	dev->m_shaderCreates++;
 	return sh;
 }
 
-static CMtlShader *MtlCreateShaderImpl( CMtlDevice *dev, const DWORD *pFunction, bool vertex, const char *pShaderName, const char *pDebugLabel )
+static CMtlShader *MtlCreateShaderImpl( CMtlDevice *dev, const DWORD *pFunction, bool vertex, const char *pShaderName, const char *pDebugLabel, uint32 centroid )
 {
 	static std::atomic<uint64> s_shaderSerial{ 0 };
 	CMtlShader *sh = new CMtlShader;
@@ -621,16 +590,19 @@ static CMtlShader *MtlCreateShaderImpl( CMtlDevice *dev, const DWORD *pFunction,
 	sh->m_bVertex = vertex;
 	sh->m_name = pShaderName ? pShaderName : "?";
 	sh->m_label = pDebugLabel ? pDebugLabel : "";
-	sh->m_centroidMask = CentroidMaskFromName( pShaderName );
-	sh->m_shadowSamplerMask = vertex ? 0 : ShadowDepthSamplerMaskFromName( pShaderName );
+	sh->m_centroidMask = centroid;
 	memset( sh->m_attribMap, 0xBB, sizeof( sh->m_attribMap ) );
 	if ( pDebugLabel )
 		sscanf( pDebugLabel, "%*s %*s %*s %d %*s %d", &sh->m_staticIndex, &sh->m_dynamicIndex );
 
-	// On a worker: the caller's tokens are copied (shaderapi frees them). A stream whose length is not known
-	// (before shader model 2.0), or no workers: translated here, at creation.
+	// Workers need a copy of the tokens because shaderapi frees them after creation.
 	const uint32 count = MtlShaderTokenCount( pFunction );
-	if ( count && !s_pool.threads.empty() )
+	if ( !count )
+	{
+		delete sh;
+		return nullptr;
+	}
+	if ( !s_pool.threads.empty() )
 	{
 		sh->m_tokens.assign( (const uint32 *)pFunction, (const uint32 *)pFunction + count );
 		sh->m_xlatState.store( kMtlXlatQueued, std::memory_order_relaxed );
@@ -663,22 +635,17 @@ static CMtlShader *MtlCreateShaderImpl( CMtlDevice *dev, const DWORD *pFunction,
 static bool MtlTranslateText( CMtlShader *sh, const uint32 *tokens, uint64 *tPhase )
 {
 	const bool vertex = sh->m_bVertex;
-	// ToGL's options on this Mac: env params; for vertex shaders the z/y fixups (whose lines the MSL
-	// rewriter removes: they only emit the gl_Position plumbing) and gl_ClipVertex (native clip vertex
-	// mode); GL_ARB_shader_texture_lod. No bone UBO (legacy profile) and no sRGB suffix (gamma writes).
-	uint options = D3DToGL_OptionUseEnvParams | D3DToGL_OptionLegacyTextureLOD;
-	if ( vertex )
-		options |= D3DToGL_OptionDoFixupZ | D3DToGL_OptionDoFixupY | D3DToGL_OptionDoUserClipPlanes;
+	const uint options = MtlTranslationOptions( vertex );
 
 	// One translator per thread (it keeps its state in itself), so the workers translate in parallel.
 	static thread_local D3DToGL *t_translator = nullptr;
 	if ( !t_translator )
 		t_translator = new D3DToGL;
-	CUtlBuffer tempbuf( 3000, vertex ? 500000 : 50000, CUtlBuffer::TEXT_BUFFER );
-	tempbuf.EnsureCapacity( vertex ? 500000 : 50000 );
+	CUtlBuffer tempbuf( 3000, 500000, CUtlBuffer::TEXT_BUFFER );
+	tempbuf.EnsureCapacity( 500000 );
 	bool bVertexShader = false;
 	const int result = t_translator->TranslateShader( (uint32 *)tokens, &tempbuf, &bVertexShader, options,
-		vertex ? -1 : sh->m_shadowSamplerMask, sh->m_centroidMask, sh->m_label.empty() ? nullptr : (char *)sh->m_label.c_str() );
+		0, sh->m_centroidMask, sh->m_label.empty() ? nullptr : (char *)sh->m_label.c_str() );
 	if ( result != DISASM_OK || bVertexShader != vertex )
 	{
 		Warning( "tometal: translation failed for %s %s\n", sh->m_name.c_str(), sh->m_label.c_str() );
@@ -748,7 +715,6 @@ static void MtlTranslateShader( CMtlDevice *dev, CMtlShader *sh, const uint32 *t
 				t.m_name = sh->m_name;
 				t.m_label = sh->m_label;
 				t.m_centroidMask = sh->m_centroidMask;
-				t.m_shadowSamplerMask = sh->m_shadowSamplerMask;
 				uint64 tv = PhaseNowUs();
 				const bool ok = MtlTranslateText( &t, tokens, &tv );
 				const bool same = ok && t.m_hash == sh->m_hash && t.m_highWater == sh->m_highWater && t.m_highWaterBone == sh->m_highWaterBone &&
@@ -865,7 +831,6 @@ static void MtlStartCompile( CMtlShader *sh, const std::string &msl, bool fromCa
 				t.m_name = shp->m_name;
 				t.m_label = shp->m_label;
 				t.m_centroidMask = shp->m_centroidMask;
-				t.m_shadowSamplerMask = shp->m_shadowSamplerMask;
 				uint64 tPhase = PhaseNowUs();
 				if ( MtlTranslateText( &t, shp->m_tokens.data(), &tPhase ) )
 					source.swap( t.m_msl );
@@ -898,8 +863,6 @@ static void MtlStartCompile( CMtlShader *sh, const std::string &msl, bool fromCa
 				else
 				{
 					shp->m_library = lib;
-					if ( shp->m_bVertex )
-						shp->m_fn = [lib newFunctionWithName:@"togl_main"];
 				}
 				dispatch_group_leave( group );
 			}];
@@ -947,17 +910,26 @@ uint64 MtlTakeShaderWaitUs()
 
 static std::mutex s_fnMutex;
 
-static id<MTLFunction> FragmentFunction( CMtlShader *ps, uint mode, uint dstMask )
+static id<MTLFunction> FragmentFunction( CMtlShader *ps, uint mode, uint dstMask, uint32 absent, uint16 depthSamplers )
 {
 	const uint slot = mode == kMtlModeBlend ? 2 + dstMask : mode;
+	const uint64 fnKey = (uint64)absent << 32 | (uint64)depthSamplers << 8 | slot;
 	{
 		std::lock_guard<std::mutex> lock( s_fnMutex );
 		if ( !ps->m_library )
 			return nil;
-		if ( ps->m_fnModes[slot] )
-			return ps->m_fnModes[slot];
+		auto it = ps->m_fragments.find( fnKey );
+		if ( it != ps->m_fragments.end() )
+			return it->second;
 	}
 	MTLFunctionConstantValues *cv = [MTLFunctionConstantValues new];
+	for ( uint32 mask = absent; mask; mask &= mask - 1 )
+	{
+		const bool reads = false;
+		[cv setConstantValue:&reads type:MTLDataTypeBool atIndex:96 + __builtin_ctz( mask )];
+	}
+	const uint32 depthMask = depthSamplers;
+	[cv setConstantValue:&depthMask type:MTLDataTypeUInt atIndex:120];
 	const uint32 m = mode;
 	[cv setConstantValue:&m type:MTLDataTypeUInt atIndex:0];
 	for ( uint i = 0; i < 4; i++ )
@@ -970,9 +942,7 @@ static id<MTLFunction> FragmentFunction( CMtlShader *ps, uint mode, uint dstMask
 	if ( !fn )
 		Warning( "tometal: fragment function %s: %s\n", ps->m_name.c_str(), [[err localizedDescription] UTF8String] );
 	std::lock_guard<std::mutex> lock( s_fnMutex );
-	if ( !ps->m_fnModes[slot] )
-		ps->m_fnModes[slot] = fn;
-	return ps->m_fnModes[slot];
+	return ps->m_fragments.emplace( fnKey, fn ).first->second;
 }
 
 // The vertex shader's function for a vertex input layout (tometal/DESIGN.md): its attributes and strides as function
@@ -1047,6 +1017,7 @@ static MTLRenderPipelineDescriptor *PipelineDescriptor( CMtlDevice *dev, const M
 	MTLRenderPipelineDescriptor *desc = [MTLRenderPipelineDescriptor new];
 	desc.vertexFunction = VertexFunction( dev, vs, k.layout );
 	desc.fragmentFunction = FragmentFunction( ps, fnMode, dstMask );
+	const uint64 fnKey = (uint64)absent << 32 | (uint64)depthSamplers << 8 | slot;
 	for ( int i = 0; i < 4; i++ )
 	{
 		if ( !k.colorFormats[i] )
@@ -1674,7 +1645,7 @@ static void MtlForgetShader( CMtlDevice *dev, CMtlShader *sh )
 HRESULT IDirect3DDevice9::CreatePixelShader( CONST DWORD* pFunction, IDirect3DPixelShader9** ppShader, const char *pShaderName, char *pDebugLabel, const uint32 *pCentroidMask )
 {
 	*ppShader = NULL;
-	CMtlShader *sh = MtlCreateShader( m_mtl, (const DWORD *)pFunction, false, pShaderName, pDebugLabel );
+	CMtlShader *sh = MtlCreateShader( m_mtl, (const DWORD *)pFunction, false, pShaderName, pDebugLabel, pCentroidMask ? *pCentroidMask : 0 );
 	if ( !sh )
 		return D3DERR_INVALIDCALL;
 	IDirect3DPixelShader9 *ps = new IDirect3DPixelShader9;

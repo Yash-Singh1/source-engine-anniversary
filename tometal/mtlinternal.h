@@ -261,8 +261,7 @@ struct CMtlShader
 	uint64					m_hash = 0;				// hash of m_msl
 	uint64					m_serial = 0;			// creation order (from 1): its identity in pipeline keys
 	id<MTLLibrary>			m_library = nil;
-	id<MTLFunction>			m_fn = nil;
-	id<MTLFunction>			m_fnModes[2 + 16];		// PS: opaque, alpha test, blend by the targets it reads (FragmentFunction)
+	std::unordered_map<uint64, id<MTLFunction>> m_fragments;
 	std::unordered_map<uint32, id<MTLFunction>>	m_fnLayouts;	// VS: by vertex input layout, 0 reading it at the draw (VertexFunction)
 	bool					m_bCompileFailed = false;
 	dispatch_group_t		m_compileGroup = nullptr;	// made with its MSL: left when the asynchronous compile finished
@@ -276,7 +275,6 @@ struct CMtlShader
 	uint					m_samplerTypes = 0;
 	uint					m_fragDataMask = 0;
 	uint					m_centroidMask = 0;
-	int						m_shadowSamplerMask = 0;
 	uint					m_attribMask = 0;		// VS: which attribute indices are declared
 	uint					m_varyingMask = 0;		// VS: varyings written; PS: varyings read (MSLShaderInfo::varyingMask)
 	bool					m_bWritesDepth = false;
@@ -353,6 +351,7 @@ struct MtlPipelineKey
 	// without alpha (MtlRgbOnly). Without them (an Apple GPU's general pipeline) it blends in the shader.
 	uint8		srcBlend, dstBlend, blendOp, rgbOnly;
 	uint32		layout;			// the vertex input the vertex function is specialised to (CMtlDevice::m_layouts), 0: read at the draw
+	uint16		depthSamplers;
 	uint16		writeMasks123;	// with writeMask: D3DCOLORWRITEENABLE1..3 for colour targets 1..3, four bits each (MtlWriteMasks123)
 
 	bool operator==( const MtlPipelineKey &o ) const { return memcmp( this, &o, sizeof( *this ) ) == 0; }
@@ -680,6 +679,7 @@ struct CMtlDevice
 	uint64						m_vsInputShader = 0;	// and the vertex shader and declaration it was made for (serial; pointer and hash)
 	IDirect3DVertexDeclaration9	*m_vsInputDecl = nullptr;
 	uint32						m_vsInputDeclHash = 0;
+	uint16						m_depthSamplers = 0;
 	MtlPSState					m_encPSState;			// the encoder's pixel state block, and its vertex streams (the command
 	bool						m_encPSStateSet = false;	// buffer keeps those alive)
 	__unsafe_unretained id<MTLBuffer>	m_encStreams[D3D_MAX_STREAMS] = {};
