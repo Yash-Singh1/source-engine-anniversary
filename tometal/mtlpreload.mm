@@ -13,7 +13,8 @@ namespace
 {
 const uint32 kVersion = 2;
 const size_t kMaxRows = 8192;
-const uint kMaxPredictions = 32;
+const uint kMaxDefaults = 32;
+const uint kMaxPredictions = 64;
 
 struct PairHeader
 {
@@ -252,7 +253,14 @@ bool IDirect3DDevice9::QueryShaderPair( const char *vsName, int vsStatic, const 
 			}
 		}
 	}
-	// Stop creating and translating speculative combos once the queue is full.
+	// Reserve room for predictions based on observed dynamic permutations.
+	std::lock_guard<std::mutex> lock( m_mtl->m_pipelineMutex );
+	return m_mtl->m_bProgrammableBlend && m_mtl->m_predictions < kMaxDefaults;
+}
+
+// Stop creating and translating speculative combos once the queue is full.
+bool IDirect3DDevice9::CanPredictShaderPair()
+{
 	std::lock_guard<std::mutex> lock( m_mtl->m_pipelineMutex );
 	return m_mtl->m_bProgrammableBlend && m_mtl->m_predictions < kMaxPredictions;
 }

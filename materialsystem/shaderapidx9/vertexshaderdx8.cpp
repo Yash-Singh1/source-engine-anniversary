@@ -726,6 +726,8 @@ private:
 
 #ifdef DX_TO_METAL_ABSTRACTION
 	HardwareShader_t MetalCombo( ShaderLookup_t &shader, int index, bool vertex );
+	bool GetMetalSnapshot( int i, ShaderLookup_t *&v, ShaderLookup_t *&p );
+	void WarmRelatedSnapshots( PixelShader_t ps, int psIndex );
 	void WarmLoadedSnapshots();
 #else
 	// DX_TO_GL_ABSTRACTION only, no-op otherwise
@@ -3249,6 +3251,55 @@ void CShaderManager::WarmSnapshot( VertexShader_t vs, PixelShader_t ps, bool srg
 #endif
 }
 
+// Fixed-function and depth-only passes don't have a pair to predict.
+// INVALID_SHADER is distinct from the dictionaries' invalid index.
+bool CShaderManager::GetMetalSnapshot( int i, ShaderLookup_t *&v, ShaderLookup_t *&p )
+{
+	const ShadowShaderState_t &shader = g_pTransitionTable->GetSnapshotShader( i );
+	if ( g_pTransitionTable->GetSnapshot( i ).m_UsingFixedFunction ||
+		shader.m_VertexShader == INVALID_SHADER || shader.m_PixelShader == INVALID_SHADER ||
+		!m_VertexShaderDict.IsValidIndex( shader.m_VertexShader ) ||
+		!m_PixelShaderDict.IsValidIndex( shader.m_PixelShader ) )
+		return false;
+	v = &m_VertexShaderDict[shader.m_VertexShader];
+	p = &m_PixelShaderDict[shader.m_PixelShader];
+	return true;
+}
+
+// A new pass often selects the same fog, lighting and shadow permutations
+// across several materials. Once we know the dynamic indices, try them on
+// other snapshots of the same shader files, including large combo sets.
+void CShaderManager::WarmRelatedSnapshots( PixelShader_t ps, int psIndex )
+{
+	auto *device = Dx9Device();
+	if ( !device || !g_pTransitionTable || !device->CanPredictShaderPair() )
+		return;
+	const int current = g_pTransitionTable->CurrentSnapshot();
+	const int count = g_pTransitionTable->SnapshotCount();
+	if ( current < 0 || current >= count )
+		return;
+	ShaderLookup_t *activeVS, *activePS;
+	if ( !GetMetalSnapshot( current, activeVS, activePS ) || activePS != &m_PixelShaderDict[ps] )
+		return;
+	int remaining = 8;
+	for ( int i = 0; i < count && remaining; ++i )
+	{
+		ShaderLookup_t *v, *p;
+		if ( !GetMetalSnapshot( i, v, p ) || p == activePS || v->m_Name != activeVS->m_Name || p->m_Name != activePS->m_Name )
+			continue;
+		auto *pixel = (IDirect3DPixelShader9 *)MetalCombo( *p, psIndex, false );
+		if ( !pixel )
+			continue;
+		auto *vertex = (IDirect3DVertexShader9 *)MetalCombo( *v, m_nVertexShaderIndex, true );
+		if ( vertex && device->WarmShaderPair( vertex, pixel, -1, g_pTransitionTable->GetSnapshot( i ).m_SRGBWriteEnable ) )
+		{
+			--remaining;
+			if ( !device->CanPredictShaderPair() )
+				break;
+		}
+	}
+}
+
 // Revisit snapshots created before the asynchronous list read finished.
 void CShaderManager::WarmLoadedSnapshots()
 {
@@ -3266,8 +3317,35 @@ void CShaderManager::WarmLoadedSnapshots()
 void CShaderManager::EndMapLoad()
 {
 	WarmLoadedSnapshots();
-	if ( Dx9Device() )
-		Dx9Device()->WaitPipelinesAhead( "map" );
+	auto *device = Dx9Device();
+	if ( !device )
+		return;
+	device->WaitPipelinesAhead( "map" );
+#ifndef DYNAMIC_SHADER_COMPILE
+	// Some passes are only enabled by a change in lighting. For small
+	// sets, try matching dynamic bits (e.g. fog) across stages after
+	// the recorded pairs. These predictions don't extend the load wait.
+	if ( !g_pTransitionTable || !device->CanPredictShaderPair() )
+		return;
+	int remaining = 16;
+	for ( int i = 0; i < g_pTransitionTable->SnapshotCount(); ++i )
+	{
+		ShaderLookup_t *v, *p;
+		if ( !GetMetalSnapshot( i, v, p ) )
+			continue;
+		const int nv = v->m_ShaderStaticCombos.m_nCount, np = p->m_ShaderStaticCombos.m_nCount;
+		if ( nv < 2 || np < nv || np > 4 || np % nv )
+			continue;
+		const bool srgb = g_pTransitionTable->GetSnapshot( i ).m_SRGBWriteEnable;
+		for ( int j = 1; j < np; ++j )
+		{
+			auto *vertex = (IDirect3DVertexShader9 *)MetalCombo( *v, j % nv, true );
+			auto *pixel = (IDirect3DPixelShader9 *)MetalCombo( *p, j, false );
+			if ( vertex && pixel && device->WarmShaderPair( vertex, pixel, -1, srgb ) && --remaining == 0 )
+				return;
+		}
+	}
+#endif
 }
 #endif
 
@@ -3633,6 +3711,8 @@ void CShaderManager::SetPixelShader( PixelShader_t shader )
 	{
 #ifdef DX_TO_METAL_ABSTRACTION
 		dxshader = MetalCombo( pshLookup, pshIndex, false );
+		if ( dxshader )
+			WarmRelatedSnapshots( shader, pshIndex );
 #else
 #ifdef DYNAMIC_SHADER_COMPILE
 		ShaderStaticCombos_t::ShaderCreationData_t *pCreationData = &m_PixelShaderDict[shader].m_ShaderStaticCombos.m_pCreationData[pshIndex];

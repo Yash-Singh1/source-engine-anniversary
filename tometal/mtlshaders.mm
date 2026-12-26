@@ -1222,7 +1222,7 @@ id<MTLRenderPipelineState> CMtlDevice::BuildForDraw( const MtlPipelineKey &key, 
 
 // ---- ahead builds ----
 
-static const int kMtlAheadInFlight = 3;		// pipelines handed to the Metal compiler at once
+static const int kMtlAheadInFlight = 8;		// pipelines handed to the Metal compiler at once
 
 static const int kMtlLaterInFlight = 2;		// background specializations at once (beside play)
 
@@ -1355,6 +1355,8 @@ static bool ModCachePath( const char *file, char *out, int len )
 
 void CMtlDevice::InitPipelineCache()
 {
+	if ( @available( macOS 13.3, * ) )
+		m_device.shouldMaximizeConcurrentCompilation = YES;
 	m_aheadGroup = dispatch_group_create();
 	m_bProgrammableBlend = MtlGpu().apple && !CommandLine()->FindParm( "-mtl_noprogrammableblend" );
 

@@ -438,6 +438,7 @@ struct TOGL_CLASS IDirect3DDevice9 : public IUnknown
 
 	// Fills matches and returns whether to try a default permutation on a miss.
 	bool QueryShaderPair( const char *vsName, int vsStatic, const char *psName, int psStatic, CUtlVector<MtlPreloadCombo> &matches );
+	bool CanPredictShaderPair();
 	bool WarmShaderPair( IDirect3DVertexShader9 *vs, IDirect3DPixelShader9 *ps, int row, bool srgb );
 	void WaitPipelinesAhead( const char *pWhy );
 	HRESULT TOGLMETHODCALLTYPE LinkShaderPair( IDirect3DVertexShader9* vs, IDirect3DPixelShader9* ps );
