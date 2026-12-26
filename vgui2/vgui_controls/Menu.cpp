@@ -2287,10 +2287,8 @@ void Menu::OnCursorMoved(int x, int y)
 	
 	// chain up
 	CallParentFunction(new KeyValues("OnCursorMoved", "x", x, "y", y));
-#if !( defined( OSX ) && defined( PLATFORM_64BITS ) )
 	RequestFocus();
 	InvalidateLayout();
-#endif
 }
 
 //-----------------------------------------------------------------------------
@@ -2763,5 +2761,3 @@ void Menu::Validate( CValidator &validator, char *pchName )
 	validator.Pop();
 }
 #endif // DBGFLAG_VALIDATE
-
-

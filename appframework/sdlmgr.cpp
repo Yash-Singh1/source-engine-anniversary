@@ -326,7 +326,6 @@ public:
 	virtual void OnFrameRendered();
 #if defined( OSX ) && defined( PLATFORM_64BITS )
 	void UpdateMouseScaleFromWindow();
-	void PrintScreenInfo();
 #endif
 
 	virtual void SetGammaRamp( const uint16 *pRed, const uint16 *pGreen, const uint16 *pBlue );
@@ -1176,25 +1175,6 @@ void CSDLMgr::UpdateMouseScaleFromWindow()
 	}
 }
 
-void CSDLMgr::PrintScreenInfo()
-{
-	int nWindowWide = 0, nWindowTall = 0, nDrawWide = 0, nDrawTall = 0, nX = 0, nY = 0;
-	SDL_GetWindowSize( m_Window, &nWindowWide, &nWindowTall );
-	SDL_GL_GetDrawableSize( m_Window, &nDrawWide, &nDrawTall );
-	SDL_GetWindowPosition( m_Window, &nX, &nY );
-	int nDisplay = SDL_GetWindowDisplayIndex( m_Window );
-	SDL_Rect bounds = { 0, 0, 0, 0 }, usable = { 0, 0, 0, 0 };
-	SDL_GetDisplayBounds( nDisplay, &bounds );
-	SDL_GetDisplayUsableBounds( nDisplay, &usable );
-	Msg( "launcher: window %dx%d at %d,%d drawable %dx%d flags 0x%x fullscreen %d\n", nWindowWide, nWindowTall, nX, nY, nDrawWide, nDrawTall, ( unsigned )SDL_GetWindowFlags( m_Window ), m_bFullScreen ? 1 : 0 );
-	Msg( "launcher: display %d bounds %d,%d %dx%d usable %d,%d %dx%d\n", nDisplay, bounds.x, bounds.y, bounds.w, bounds.h, usable.x, usable.y, usable.w, usable.h );
-	Msg( "launcher: SizeWindow %dx%d rendered %dx%d mouse scale %.4f %.4f\n", m_WindowWidth, m_WindowHeight, m_renderedWidth, m_rendererHeight, m_flMouseXScale, m_flMouseYScale );
-}
-
-CON_COMMAND( mac_launcherinfo, "Print the launcher's window, display and mouse scaling state." )
-{
-	static_cast< CSDLMgr * >( g_pLauncherMgr )->PrintScreenInfo();
-}
 #endif
 
 void CSDLMgr::OnFrameRendered()

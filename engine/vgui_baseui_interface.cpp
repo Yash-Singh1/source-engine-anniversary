@@ -1820,6 +1820,12 @@ void CEngineVGui::UpdateStaticSizingPanelSize( int nWidth, int nHeight )
 
 	staticSizingPanel->SetBounds( 0, 0, nPanelWidth, nPanelHeight );
 
+	// The view resizes this panel only while a map renders, and the menu's title font is sized by it.
+	if ( staticClientDLLPanel )
+	{
+		staticClientDLLPanel->SetSize( nWidth, nHeight );
+	}
+
 	vgui::ivgui()->RunFrame();
 	g_pMatSystemSurface->ResetFontCaches();
 	vgui::scheme()->ReloadFonts();
