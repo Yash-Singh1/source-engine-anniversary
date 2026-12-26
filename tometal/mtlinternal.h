@@ -277,11 +277,8 @@ struct CMtlShader
 	id<MTLLibrary>			m_library = nil;
 	bool					m_bFamily = false;		// a shader family's program: every combo of its shader
 	const struct MtlFamilyInfo	*m_familyInfo = nullptr;
-	id<MTLFunction>			m_fn = nil;
 	id<MTLFunction>			m_fnModes[2 + 16];		// PS: opaque, alpha test, blend by the targets it reads (FragmentFunction)
-	std::unordered_map<uint64, id<MTLFunction>>	m_fnVariants;	// PS: the same for a family variant (variant << 8 | mode slot) or own
-															// specialisation ((0x10000 | own) << 8 | mode slot), and inputs
-															// the vertex function does not write (<< 32)
+	std::unordered_map<uint64, id<MTLFunction>>	m_fnVariants;	// PS specializations by missing inputs, depth samplers, variant and mode
 	std::vector<MtlFamilyValues>	m_ownValues;		// PS family program: its members' values by own specialisation (from 1)
 	std::unordered_map<uint32, id<MTLFunction>>	m_fnLayouts;	// VS: by vertex input layout, 0 reading it at the draw (VertexFunction)
 	bool					m_bCompileFailed = false;
@@ -296,7 +293,6 @@ struct CMtlShader
 	uint					m_samplerTypes = 0;
 	uint					m_fragDataMask = 0;
 	uint					m_centroidMask = 0;
-	int						m_shadowSamplerMask = 0;
 	uint					m_attribMask = 0;		// VS: which attribute indices are declared
 	uint					m_varyingMask = 0;		// VS: varyings written; PS: varyings read (MSLShaderInfo::varyingMask)
 	bool					m_bWritesDepth = false;
@@ -432,6 +428,7 @@ struct MtlPipelineKey
 	uint16		own;			// a family pixel shader member's own pipeline: every combo its member's (MtlFamilyOwnId), 0: none
 	// A family member's draw: 0x10 | the colour targets its combo's own shader writes (MtlFamilyValues::colorOutputs);
 	// 0: those its pixel shader writes.
+	uint16		depthSamplers;	// 2D pixel samplers bound to depth textures, zero during preload
 	uint8		outputs;
 	uint8		pad;
 	uint16		writeMasks123;	// with writeMask: D3DCOLORWRITEENABLE1..3 for colour targets 1..3, four bits each (MtlWriteMasks123)
@@ -783,6 +780,7 @@ struct CMtlDevice
 	uint64						m_vsInputShader = 0;	// and the vertex shader and declaration it was made for (serial; pointer and hash)
 	IDirect3DVertexDeclaration9	*m_vsInputDecl = nullptr;
 	uint32						m_vsInputDeclHash = 0;
+	uint16						m_depthSamplers = 0;
 	MtlPSState					m_encPSState;			// the encoder's pixel state block, and its vertex streams (the command
 	bool						m_encPSStateSet = false;	// buffer keeps those alive)
 	__unsafe_unretained id<MTLBuffer>	m_encStreams[D3D_MAX_STREAMS] = {};

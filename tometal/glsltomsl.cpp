@@ -85,9 +85,10 @@ struct togl_VSState
 	int		vb[16];
 	uint	clipMask;
 	float	zfix[3];
-	uint	attr[16];		// stream | type << 3 | read vertex 0 << 7 | offset << 16
+	uint	attr[16];		// stream | (D3DDECLTYPE + 1) << 3 | offset << 16
 	uint	stride[8];
 	uint	length[8];		// bytes of the stream's buffer from its offset
+	float4	extraClip[4];
 };
 
 struct togl_PSState
@@ -102,6 +103,7 @@ struct togl_PSState
 	uint	blendOp;		// D3DBLENDOP
 	uint	writeMask;		// bits 4i..4i+3: colour target i's D3DCOLORWRITEENABLE (1..3: D3DRS_COLORWRITEENABLE1..3)
 	uint	targetFlags;	// bit i: target i is floating point; bit 4 + i: target i has no alpha
+	uint	blendSrcAlpha, blendDstAlpha, blendOpAlpha, blendFactor;
 };
 
 namespace {
@@ -109,6 +111,9 @@ namespace {
 
 const char *s_prelude = R"MSL(
 // GLSL names over MSL types and functions, so ToGL's GLSL body compiles unchanged.
+typedef bool2 bvec2;
+typedef bool3 bvec3;
+typedef bool4 bvec4;
 typedef float2 vec2;
 typedef float3 vec3;
 typedef float4 vec4;
@@ -192,8 +197,8 @@ inline bool togl_alpha_pass( float a, constant togl_PSState &s )
 	}
 }
 
-// D3D9 blending as ToGL sets it up (the colour factors and op for alpha too), on one colour target.
-inline float4 togl_blend_factor( uint f, float4 s, float4 d )
+// D3D9 blending on one colour target.
+inline float4 togl_blend_factor( uint f, float4 s, float4 d, float4 factor )
 {
 	switch ( f )
 	{
@@ -207,8 +212,19 @@ inline float4 togl_blend_factor( uint f, float4 s, float4 d )
 		case 9:		return d;							// DESTCOLOR
 		case 10:	return 1.0 - d;						// INVDESTCOLOR
 		case 11:	return float4( float3( min( s.a, 1.0 - d.a ) ), 1.0 );	// SRCALPHASAT
+		case 14:	return factor;								// BLENDFACTOR
+		case 15:	return 1.0 - factor;						// INVBLENDFACTOR
 		default:	return float4( 1.0 );				// ONE
 	}
+}
+
+inline float4 togl_blend_op( uint op, float4 s, float4 d, uint src, uint dst, float4 factor )
+{
+	if ( op == 4u ) return min( s, d );
+	if ( op == 5u ) return max( s, d );
+	const float4 a = s * togl_blend_factor( src, s, d, factor );
+	const float4 b = d * togl_blend_factor( dst, s, d, factor );
+	return op == 2u ? a - b : op == 3u ? b - a : a + b;
 }
 
 inline float4 togl_blend( float4 s, float4 d, uint i, constant togl_PSState &st )
@@ -217,15 +233,9 @@ inline float4 togl_blend( float4 s, float4 d, uint i, constant togl_PSState &st 
 		s = saturate( s );		// a fixed-point target blends the clamped colour
 	if ( ( st.targetFlags >> ( 4u + i ) ) & 1u )
 		d.a = 1.0;				// a target without alpha (X8 formats) blends with a destination alpha of 1
-	float4 r;
-	switch ( st.blendOp )
-	{
-		case 2:		r = s * togl_blend_factor( st.blendSrc, s, d ) - d * togl_blend_factor( st.blendDst, s, d ); break;	// SUBTRACT
-		case 3:		r = d * togl_blend_factor( st.blendDst, s, d ) - s * togl_blend_factor( st.blendSrc, s, d ); break;	// REVSUBTRACT
-		case 4:		r = min( s, d ); break;		// MIN
-		case 5:		r = max( s, d ); break;		// MAX
-		default:	r = s * togl_blend_factor( st.blendSrc, s, d ) + d * togl_blend_factor( st.blendDst, s, d ); break;
-	}
+	const float4 factor = unpack_unorm4x8_to_float( st.blendFactor ).bgra;
+	float4 r = togl_blend_op( st.blendOp, s, d, st.blendSrc, st.blendDst, factor );
+	r.a = togl_blend_op( st.blendOpAlpha, s, d, st.blendSrcAlpha, st.blendDstAlpha, factor ).a;
 	const uint m = st.writeMask >> ( 4u * i );
 	return select( d, r, bool4( ( m & 1u ) != 0, ( m & 2u ) != 0, ( m & 4u ) != 0, ( m & 8u ) != 0 ) );
 }
@@ -241,14 +251,15 @@ inline uint togl_vstride( uint s, constant togl_VSState &st )
 inline float4 togl_fetch( uint a, uint vid, constant togl_VSState &st, const device uchar *s0, const device uchar *s1,
 	const device uchar *s2, const device uchar *s3, const device uchar *s4 )
 {
-	const uint type = ( a >> 3 ) & 15u;
+	const uint type = ( a >> 3 ) & 31u;
 	if ( type == 0u )
-		return float4( 0.0, 0.0, 0.0, 1.0 );		// not in the declaration: GL's current attribute value
+		return float4( 0.0, 0.0, 0.0, 1.0 );
 	const uint stream = a & 7u;
-	const uint size = type <= 4u ? type * 4u : 4u;
-	const uint at = ( ( a & 128u ) ? 0u : vid * togl_vstride( stream, st ) ) + ( a >> 16 );
-	if ( at + size > st.length[stream] )
-		return float4( 0.0, 0.0, 0.0, type <= 3u || type == 7u ? 1.0 : 0.0 );
+	const bool wide = type == 8u || type == 11u || type == 13u || type == 17u;
+	const uint size = type <= 4u ? type * 4u : wide ? 8u : 4u;
+	const uint at = vid * togl_vstride( stream, st ) + ( a >> 16 );
+	if ( at > st.length[stream] || size > st.length[stream] - at )
+		return float4( 0.0, 0.0, 0.0, ( type == 4u || type == 5u || type == 6u || type == 9u || wide ) ? 0.0 : 1.0 );
 	const device uchar *b = stream == 0u ? s0 : stream == 1u ? s1 : stream == 2u ? s2 : stream == 3u ? s3 : s4;
 	const device uint *w = (const device uint *)( b + at );
 	switch ( type )
@@ -257,9 +268,24 @@ inline float4 togl_fetch( uint a, uint vid, constant togl_VSState &st, const dev
 		case 2u:	return float4( as_type<float>( w[0] ), as_type<float>( w[1] ), 0.0, 1.0 );
 		case 3u:	return float4( as_type<float>( w[0] ), as_type<float>( w[1] ), as_type<float>( w[2] ), 1.0 );
 		case 4u:	return float4( as_type<float>( w[0] ), as_type<float>( w[1] ), as_type<float>( w[2] ), as_type<float>( w[3] ) );
-		case 5u:	return unpack_unorm4x8_to_float( w[0] );		// D3DCOLOR, UBYTE4N: bytes in memory order
-		case 6u:	return float4( as_type<uchar4>( w[0] ) );		// UBYTE4
-		default:	return float4( float2( as_type<short2>( w[0] ) ), 0.0, 1.0 );	// SHORT2
+		case 5u:	return unpack_unorm4x8_to_float( w[0] ).bgra;		// D3DCOLOR
+		case 6u:	return float4( as_type<uchar4>( w[0] ) );			// UBYTE4
+		case 7u:	return float4( float2( as_type<short2>( w[0] ) ), 0.0, 1.0 );
+		case 8u:	return float4( as_type<short4>( uint2( w[0], w[1] ) ) );
+		case 9u:	return unpack_unorm4x8_to_float( w[0] );			// UBYTE4N
+		case 10u:	return float4( unpack_snorm2x16_to_float( w[0] ), 0.0, 1.0 );
+		case 11u:	return float4( unpack_snorm2x16_to_float( w[0] ), unpack_snorm2x16_to_float( w[1] ) );
+		case 12u:	return float4( unpack_unorm2x16_to_float( w[0] ), 0.0, 1.0 );
+		case 13u:	return float4( unpack_unorm2x16_to_float( w[0] ), unpack_unorm2x16_to_float( w[1] ) );
+		case 14u:	return float4( float3( ( uint3( w[0] ) >> uint3( 0, 10, 20 ) ) & 1023u ), 1.0 );
+		case 15u:
+		{
+			const int3 v = int3( uint3( w[0] ) << uint3( 22, 12, 2 ) ) >> 22;
+			return float4( max( float3( v ) / 511.0, float3( -1.0 ) ), 1.0 );
+		}
+		case 16u:	return float4( float2( as_type<half2>( w[0] ) ), 0.0, 1.0 );
+		case 17u:	return float4( as_type<half4>( uint2( w[0], w[1] ) ) );
+		default:	return float4( 0.0, 0.0, 0.0, 1.0 );
 	}
 }
 )MSL";
@@ -404,33 +430,7 @@ int ParseIndex( const std::string &name, const char *prefix )
 	return atoi( p );
 }
 
-// A shader family's variant (tometal/DESIGN.md): function constants that replace its combo register elements (32 + the
-// element), bool registers (64 + n) and int registers (80 + n) where the pipeline defines them; the others are read
-// from the state buffer.
-std::string FamilyVariantConstants( int familyRegs )
-{
-	std::string o;
-	char buf[256];
-	for ( int i = 0; i < familyRegs * 4; i++ )
-	{
-		snprintf( buf, sizeof( buf ), "constant float togl_fs%d [[function_constant( %d )]];\nconstant bool togl_fd%d = is_function_constant_defined( togl_fs%d );\n"
-			"constant float togl_fv%d = togl_fd%d ? togl_fs%d : 0.0;\n", i, 32 + i, i, i, i, i, i );
-		o += buf;
-	}
-	for ( int i = 0; i < 16; i++ )
-	{
-		snprintf( buf, sizeof( buf ), "constant bool togl_bs%d [[function_constant( %d )]];\nconstant bool togl_bd%d = is_function_constant_defined( togl_bs%d );\n"
-			"constant bool togl_bv%d = togl_bd%d ? togl_bs%d : false;\n", i, 64 + i, i, i, i, i, i );
-		o += buf;
-		snprintf( buf, sizeof( buf ), "constant int togl_is%d [[function_constant( %d )]];\nconstant bool togl_id%d = is_function_constant_defined( togl_is%d );\n"
-			"constant int togl_iv%d = togl_id%d ? togl_is%d : 0;\n", i, 80 + i, i, i, i, i, i );
-		o += buf;
-	}
-	return o;
-}
-
-// A varying's bit in MSLShaderInfo::varyingMask: oT<n> n, ocT<n> 16 + n; -1 for the colours, which every vertex
-// function writes.
+// A varying's bit in MSLShaderInfo::varyingMask: oT<n> n, ocT<n> 16 + n.
 int VaryingSlot( const std::string &name )
 {
 	int n = -1;
@@ -442,25 +442,9 @@ int VaryingSlot( const std::string &name )
 	return -1;
 }
 
-// The family program's combo registers at the start of its function: togl_fc<k> for c<familyReg + k>.
-std::string FamilyComboRegisters( int familyRegs )
-{
-	std::string o;
-	char buf[320];
-	for ( int k = 0; k < familyRegs; k++ )
-	{
-		const int e = 4 * k;
-		snprintf( buf, sizeof( buf ), "\tconst float4 togl_fc%d = float4( togl_fd%d ? togl_fv%d : togl_state.fc[%d].x, togl_fd%d ? togl_fv%d : togl_state.fc[%d].y, "
-			"togl_fd%d ? togl_fv%d : togl_state.fc[%d].z, togl_fd%d ? togl_fv%d : togl_state.fc[%d].w );\n",
-			k, e, e, k, e + 1, e + 1, k, e + 2, e + 2, k, e + 3, e + 3, k );
-		o += buf;
-	}
-	return o;
-}
-
 } // namespace
 
-bool GLSLToMSL( const std::string &glsl, bool vertex, std::string *msl, std::string *error, MSLShaderInfo *info, int familyReg, int familyRegs )
+bool GLSLToMSL( const std::string &glsl, bool vertex, std::string *msl, std::string *error, MSLShaderInfo *info )
 {
 	*info = MSLShaderInfo();
 	info->vertex = vertex;
@@ -610,38 +594,6 @@ bool GLSLToMSL( const std::string &glsl, bool vertex, std::string *msl, std::str
 	}
 	body = ReplaceAll( body, "discard;", "discard_fragment();" );
 
-	// A family program's combo registers (g_FamilyCombo, read directly) are togl_fc<k>: the state buffer's fc[], or a
-	// variant's function constants.
-	if ( familyRegs > 0 )
-	{
-		const std::string bank = vertex ? "vc[" : "pc[";
-		std::string out;
-		out.reserve( body.size() );
-		size_t pos = 0;
-		for ( size_t at; ( at = body.find( bank, pos ) ) != std::string::npos; )
-		{
-			const size_t digits = at + bank.size();
-			size_t end = digits;
-			while ( end < body.size() && isdigit( (unsigned char)body[end] ) )
-				end++;
-			const int reg = end > digits && end < body.size() && body[end] == ']' ? atoi( body.c_str() + digits ) : -1;
-			const bool prefixOk = at == 0 || !IsIdentChar( body[at - 1] );
-			out.append( body, pos, at - pos );
-			if ( prefixOk && reg >= familyReg && reg < familyReg + familyRegs )
-			{
-				out += "togl_fc" + std::to_string( reg - familyReg );
-				pos = end + 1;
-			}
-			else
-			{
-				out += bank;
-				pos = digits;
-			}
-		}
-		out.append( body, pos, std::string::npos );
-		body.swap( out );
-	}
-
 	auto sampler = [&]( const std::string &arg, std::string *t, std::string *s ) -> bool
 	{
 		if ( ParseIndex( arg, "sampler" ) < 0 )
@@ -653,34 +605,44 @@ bool GLSLToMSL( const std::string &glsl, bool vertex, std::string *msl, std::str
 	auto rewriteTex = [&]( std::string &code ) -> bool
 	{
 		std::string t, s;
-		if ( !RewriteCalls( code, "texture2D", [&]( const std::vector<std::string> &a, std::string *r )
-			{ if ( a.size() != 2 || !sampler( a[0], &t, &s ) ) return false; *r = t + ".sample( " + s + ", ( " + a[1] + " ) )"; return true; }, error ) )
-			return false;
-		if ( !RewriteCalls( code, "texture2DProj", [&]( const std::vector<std::string> &a, std::string *r )
-			{ if ( a.size() != 2 || !sampler( a[0], &t, &s ) ) return false; *r = t + ".sample( " + s + ", ( " + a[1] + " ).xy / ( " + a[1] + " ).w )"; return true; }, error ) )
-			return false;
-		if ( !RewriteCalls( code, "texture2DLod", [&]( const std::vector<std::string> &a, std::string *r )
-			{ if ( a.size() != 3 || !sampler( a[0], &t, &s ) ) return false; *r = t + ".sample( " + s + ", ( " + a[1] + " ), level( " + a[2] + " ) )"; return true; }, error ) )
-			return false;
-		if ( !RewriteCalls( code, "texture2DGradARB", [&]( const std::vector<std::string> &a, std::string *r )
-			{ if ( a.size() != 4 || !sampler( a[0], &t, &s ) ) return false; *r = t + ".sample( " + s + ", ( " + a[1] + " ), gradient2d( " + a[2] + ", " + a[3] + " ) )"; return true; }, error ) )
-			return false;
-		// GL's shadow2D returns (r, r, r, 1) with the default DEPTH_TEXTURE_MODE (LUMINANCE).
-		if ( !RewriteCalls( code, "shadow2D", [&]( const std::vector<std::string> &a, std::string *r )
-			{ if ( a.size() != 2 || !sampler( a[0], &t, &s ) ) return false; *r = "float4( float3( " + t + ".sample_compare( " + s + ", ( " + a[1] + " ).xy, ( " + a[1] + " ).z ) ), 1.0 )"; return true; }, error ) )
-			return false;
-		if ( !RewriteCalls( code, "shadow2DLod", [&]( const std::vector<std::string> &a, std::string *r )
-			{ if ( a.size() != 3 || !sampler( a[0], &t, &s ) ) return false; *r = "float4( float3( " + t + ".sample_compare( " + s + ", ( " + a[1] + " ).xy, ( " + a[1] + " ).z, level( " + a[2] + " ) ) ), 1.0 )"; return true; }, error ) )
-			return false;
-		if ( !RewriteCalls( code, "shadow2DGradARB", [&]( const std::vector<std::string> &a, std::string *r )
-			{ if ( a.size() != 4 || !sampler( a[0], &t, &s ) ) return false; *r = "float4( float3( " + t + ".sample_compare( " + s + ", ( " + a[1] + " ).xy, ( " + a[1] + " ).z, gradient2d( " + a[2] + ", " + a[3] + " ) ) ), 1.0 )"; return true; }, error ) )
-			return false;
-		if ( !RewriteCalls( code, "texture3D", [&]( const std::vector<std::string> &a, std::string *r )
-			{ if ( a.size() != 2 || !sampler( a[0], &t, &s ) ) return false; *r = t + ".sample( " + s + ", ( " + a[1] + " ) )"; return true; }, error ) )
-			return false;
-		if ( !RewriteCalls( code, "textureCube", [&]( const std::vector<std::string> &a, std::string *r )
-			{ if ( a.size() != 2 || !sampler( a[0], &t, &s ) ) return false; *r = t + ".sample( " + s + ", ( " + a[1] + " ) )"; return true; }, error ) )
-			return false;
+		static const struct { const char *call, *gradient; bool shadow; } types[] =
+		{
+			{ "texture2D", "gradient2d", false }, { "textureCube", "gradientcube", false },
+			{ "texture3D", "gradient3d", false }, { "shadow2D", "gradient2d", true },
+		};
+		for ( const auto &type : types )
+		{
+			if ( code.find( type.call ) == std::string::npos )
+				continue;
+			for ( const char *suffix : { "", "Lod", "GradARB" } )
+			{
+				const std::string fn = std::string( type.call ) + suffix;
+				if ( !RewriteCalls( code, fn.c_str(), [&]( const std::vector<std::string> &a, std::string *r )
+				{
+					const bool grad = suffix[0] == 'G', lod = suffix[0] == 'L';
+					if ( a.size() < 2 || a.size() > 4 || ( grad != ( a.size() == 4 ) ) || ( lod && a.size() != 3 ) || !sampler( a[0], &t, &s ) )
+						return false;
+					const std::string coord = "( " + a[1] + " )";
+					const bool dynamic = !vertex && !strcmp( type.call, "texture2D" );
+					std::string call = t + ".sample( " + s + ", " + coord + ( dynamic ? ".xy" : "" );
+					std::string extra;
+					if ( grad )
+						extra = ", " + std::string( type.gradient ) + "( " + a[2] + ", " + a[3] + " )";
+					else if ( a.size() == 3 )
+						extra = std::string( lod ? ", level( " : ", bias( " ) + a[2] + " )";
+					call += extra + " )";
+					if ( dynamic || type.shadow )
+					{
+						const std::string depth = dynamic ? a[0] + "_depth" : t;
+						const std::string compare = "float4( " + depth + ".sample_compare( " + s + ", " + coord + ".xy, " + coord + ".z" + extra + " ) )";
+						call = dynamic ? "( " + a[0] + "_compare ? " + compare + " : " + call + " )" : compare;
+					}
+					*r = call;
+					return true;
+				}, error ) )
+					return false;
+			}
+		}
 		return true;
 	};
 	if ( !rewriteTex( body ) )
@@ -705,10 +667,6 @@ bool GLSLToMSL( const std::string &glsl, bool vertex, std::string *msl, std::str
 		info->writesDepth = true;
 	const bool usesFragCoord = body.find( "togl_screenSpacePixelLocation" ) != std::string::npos || body.find( "gl_FragCoord" ) != std::string::npos;
 	const bool usesFrontFacing = body.find( "gl_FrontFacing" ) != std::string::npos;
-	const bool usesColor = body.find( "gl_Color" ) != std::string::npos;
-	const bool usesSecondaryColor = body.find( "gl_SecondaryColor" ) != std::string::npos;
-	const bool writesFrontColor = body.find( "gl_FrontColor" ) != std::string::npos;
-	const bool writesFrontSecondary = body.find( "gl_FrontSecondaryColor" ) != std::string::npos;
 	const bool writesFog = body.find( "gl_FogFragCoord" ) != std::string::npos;
 
 	for ( const Sampler &s : samplers )
@@ -717,24 +675,7 @@ bool GLSLToMSL( const std::string &glsl, bool vertex, std::string *msl, std::str
 	// ---- assemble ----
 	std::string o;
 	o.reserve( header.size() + body.size() + 4096 );
-	if ( familyRegs > 0 )
-	{
-		// A family program's state also carries its combo registers (MtlVSState::fc, MtlPSState::fc, at the end).
-		std::string head = s_preludeHead;
-		head = ReplaceAll( head, "\tuint\tlength[8];\t\t// bytes of the stream's buffer from its offset\n};",
-			"\tuint\tlength[8];\t\t// bytes of the stream's buffer from its offset\n\tfloat4\tfc[8];\n};" );
-		head = ReplaceAll( head, "\tuint\ttargetFlags;\t// bit i: target i is floating point; bit 4 + i: target i has no alpha\n};",
-			"\tuint\ttargetFlags;\t// bit i: target i is floating point; bit 4 + i: target i has no alpha\n\tfloat4\tfc[8];\n};" );
-		if ( head.find( "fc[8]" ) == std::string::npos || head.find( "fc[8]", head.find( "fc[8]" ) + 1 ) == std::string::npos )
-		{
-			*error = "family state struct";
-			return false;
-		}
-		o += head;
-		o += FamilyVariantConstants( familyRegs );
-	}
-	else
-		o += s_preludeHead;
+	o += s_preludeHead;
 	o += s_prelude;
 	o += keptHeader;
 	o += "\n";
@@ -751,17 +692,13 @@ bool GLSLToMSL( const std::string &glsl, bool vertex, std::string *msl, std::str
 			if ( VaryingSlot( v.name ) >= 0 )
 				info->varyingMask |= 1u << VaryingSlot( v.name );
 		}
-		// SM2 colours always go out (a PS reading gl_Color must find them, as GL's built-in varyings do).
-		o += "\tfloat4 gl_FrontColor [[user(gl_Color)]];\n\tfloat4 gl_FrontSecondaryColor [[user(gl_SecondaryColor)]];\n";
-		info->varyings.push_back( "gl_Color" );
-		info->varyings.push_back( "gl_SecondaryColor" );
 		if ( writesFog )
 		{
 			o += "\tfloat gl_FogFragCoord [[user(gl_Fog)]];\n";
 			info->varyings.push_back( "gl_Fog" );
 		}
 		if ( info->usesClip )
-			o += "\tfloat togl_clip [[clip_distance]] [2];\n";
+			o += "\tfloat togl_clip [[clip_distance]] [6];\n";
 		o += "};\n\n";
 		o += "vertex togl_VSOut togl_main( uint togl_vid [[vertex_id]], constant float4 *vc [[buffer(0)]], constant togl_VSState &togl_state [[buffer(1)]]";
 		if ( !attribs.empty() )
@@ -782,29 +719,19 @@ bool GLSLToMSL( const std::string &glsl, bool vertex, std::string *msl, std::str
 		o += "\tfloat4 vcscreen = togl_state.vcscreen;\n";
 		for ( int i : ints )
 		{
-			// The device fills the register ToGL uploads (i0, the light count) and a shader family's own; the rest stay 0.
 			char buf[160];
-			if ( familyRegs > 0 )
-				snprintf( buf, sizeof( buf ), "\tint i%d = togl_id%d ? togl_iv%d : togl_state.vi[%d].x;\n", i, i, i, i );
-			else
-				snprintf( buf, sizeof( buf ), "\tint i%d = togl_state.vi[%d].x;\n", i, i );
+			snprintf( buf, sizeof( buf ), "\tint i%d = togl_state.vi[%d].x;\n", i, i );
 			o += buf;
 		}
 		for ( int b : bools )
 		{
-			// The device fills the registers ToGL uploads (b0..b3) and a shader family's own; the rest stay 0.
 			char buf[160];
-			if ( familyRegs > 0 )
-				snprintf( buf, sizeof( buf ), "\tbool b%d = togl_bd%d ? togl_bv%d : togl_state.vb[%d] != 0;\n", b, b, b, b );
-			else
-				snprintf( buf, sizeof( buf ), "\tbool b%d = togl_state.vb[%d] != 0;\n", b, b );
+			snprintf( buf, sizeof( buf ), "\tbool b%d = togl_state.vb[%d] != 0;\n", b, b );
 			o += buf;
 		}
-		o += FamilyComboRegisters( familyRegs );
 		o += "\tfloat4 gl_Position = float4( 0.0 );\n";
 		for ( const Varying &v : varyings )
 			o += "\tfloat4 " + v.name + " = float4( 0.0 );\n";
-		o += "\tfloat4 gl_FrontColor = float4( 0.0 );\n\tfloat4 gl_FrontSecondaryColor = float4( 0.0 );\n";
 		if ( writesFog )
 			o += "\tfloat gl_FogFragCoord = 0.0;\n";
 		if ( info->usesClip )
@@ -825,8 +752,6 @@ bool GLSLToMSL( const std::string &glsl, bool vertex, std::string *msl, std::str
 		o += "\ttogl_VSOut togl_out;\n\ttogl_out.gl_Position = gl_Position;\n";
 		for ( const Varying &v : varyings )
 			o += "\ttogl_out." + v.name + " = " + v.name + ";\n";
-		// GL clamps the vertex colours to [0,1] (D3D9 vs_1/2 does the same for oD0/oD1).
-		o += "\ttogl_out.gl_FrontColor = saturate( gl_FrontColor );\n\ttogl_out.gl_FrontSecondaryColor = saturate( gl_FrontSecondaryColor );\n";
 		if ( writesFog )
 			o += "\ttogl_out.gl_FogFragCoord = gl_FogFragCoord;\n";
 		if ( info->usesClip )
@@ -834,25 +759,37 @@ bool GLSLToMSL( const std::string &glsl, bool vertex, std::string *msl, std::str
 			// D3D9 user clip planes, in clip space as ToGL hands them to gl_ClipVertex; disabled planes clip nothing.
 			o += "\ttogl_out.togl_clip[0] = ( togl_state.clipMask & 1u ) ? dot( togl_clipVertex, togl_state.clip[0] ) : 1.0;\n";
 			o += "\ttogl_out.togl_clip[1] = ( togl_state.clipMask & 2u ) ? dot( togl_clipVertex, togl_state.clip[1] ) : 1.0;\n";
+			for ( int plane = 2; plane < 6; plane++ )
+			{
+				char buf[192];
+				snprintf( buf, sizeof( buf ), "\ttogl_out.togl_clip[%d] = ( togl_state.clipMask & %du ) ? dot( togl_clipVertex, togl_state.extraClip[%d] ) : 1.0;\n",
+					plane, 1 << plane, plane - 2 );
+				o += buf;
+			}
 		}
 		o += "\treturn togl_out;\n}\n";
 	}
 	else
 	{
-		// A family program reads every varying any of its combos reads; a pipeline whose vertex function does not write
-		// one (its combo never reads it) leaves it out: function constant 96 + its slot false.
-		if ( familyRegs > 0 )
+		// Missing VS outputs must be removed from the fragment interface at specialization.
+		for ( const Varying &v : varyings )
 		{
-			for ( const Varying &v : varyings )
-			{
-				const int slot = VaryingSlot( v.name );
-				if ( slot < 0 )
-					continue;
-				char buf[256];
-				snprintf( buf, sizeof( buf ), "constant bool togl_hv%d [[function_constant( %d )]];\nconstant bool togl_in%d = is_function_constant_defined( togl_hv%d ) ? togl_hv%d : true;\n",
-					slot, 96 + slot, slot, slot, slot );
-				o += buf;
-			}
+			const int slot = VaryingSlot( v.name );
+			if ( slot < 0 )
+				continue;
+			char buf[256];
+			snprintf( buf, sizeof( buf ), "constant bool togl_hv%d [[function_constant( %d )]];\nconstant bool togl_in%d = is_function_constant_defined( togl_hv%d ) ? togl_hv%d : true;\n",
+				slot, 96 + slot, slot, slot, slot );
+			o += buf;
+		}
+		o += "constant uint togl_depthMask [[function_constant(120)]];\n";
+		for ( const Sampler &s : samplers )
+		{
+			if ( s.type != "texture2d<float>" )
+				continue;
+			const std::string name = "sampler" + std::to_string( s.index );
+			o += "constant bool " + name + "_compare = ( togl_depthMask & " + std::to_string( 1u << s.index ) + "u ) != 0;\n";
+			o += "constant bool " + name + "_color = !" + name + "_compare;\n";
 		}
 		o += "struct togl_PSIn\n{\n";
 		if ( usesFragCoord || info->writesDepth )
@@ -862,21 +799,11 @@ bool GLSLToMSL( const std::string &glsl, bool vertex, std::string *msl, std::str
 		for ( const Varying &v : varyings )
 		{
 			const int slot = VaryingSlot( v.name );
-			const std::string gate = familyRegs > 0 && slot >= 0 ? ", function_constant( togl_in" + std::to_string( slot ) + " )" : "";
+			const std::string gate = slot >= 0 ? ", function_constant( togl_in" + std::to_string( slot ) + " )" : "";
 			o += "\tfloat4 " + v.name + " [[user(" + v.name + ")" + ( v.centroid ? ", centroid_perspective" : "" ) + gate + "]];\n";
 			info->varyings.push_back( v.name );
 			if ( slot >= 0 )
 				info->varyingMask |= 1u << slot;
-		}
-		if ( usesColor )
-		{
-			o += "\tfloat4 gl_Color [[user(gl_Color)]];\n";
-			info->varyings.push_back( "gl_Color" );
-		}
-		if ( usesSecondaryColor )
-		{
-			o += "\tfloat4 gl_SecondaryColor [[user(gl_SecondaryColor)]];\n";
-			info->varyings.push_back( "gl_SecondaryColor" );
 		}
 		o += "};\n\nstruct togl_PSOut\n{\n";
 		for ( int i = 0; i < 4; i++ )
@@ -893,7 +820,7 @@ bool GLSLToMSL( const std::string &glsl, bool vertex, std::string *msl, std::str
 		if ( !info->fragDataMask && !info->writesDepth )
 			o += "\tfloat4 c0 [[color(0)]];\n";
 		o += "};\n\n";
-		const bool emptyIn = varyings.empty() && !usesColor && !usesSecondaryColor && !usesFragCoord && !usesFrontFacing && !info->writesDepth;
+		const bool emptyIn = varyings.empty() && !usesFragCoord && !usesFrontFacing && !info->writesDepth;
 		o += "fragment togl_PSOut togl_main( ";
 		o += emptyIn ? "" : "togl_PSIn togl_in [[stage_in]], ";
 		o += "constant float4 *pc [[buffer(0)]], constant togl_PSState &togl_state [[buffer(1)]]";
@@ -912,9 +839,16 @@ bool GLSLToMSL( const std::string &glsl, bool vertex, std::string *msl, std::str
 		o += "\n#endif\n";
 		for ( const Sampler &s : samplers )
 		{
-			char buf[192];
-			snprintf( buf, sizeof( buf ), ", %s sampler%d_t [[texture(%d)]], sampler sampler%d_s [[sampler(%d)]]", s.type.c_str(), s.index, s.index, s.index, s.index );
-			o += buf;
+			const std::string index = std::to_string( s.index );
+			const std::string name = "sampler" + index;
+			if ( s.type == "texture2d<float>" )
+			{
+				o += ", texture2d<float> " + name + "_t [[texture(" + index + "), function_constant(" + name + "_color)]]";
+				o += ", depth2d<float> " + name + "_depth [[texture(" + index + "), function_constant(" + name + "_compare)]]";
+			}
+			else
+				o += ", " + s.type + " " + name + "_t [[texture(" + index + ")]]";
+			o += ", sampler " + name + "_s [[sampler(" + index + ")]]";
 		}
 		o += " )\n{\n";
 		if ( usesFragCoord || info->writesDepth )
@@ -924,36 +858,23 @@ bool GLSLToMSL( const std::string &glsl, bool vertex, std::string *msl, std::str
 		for ( const Varying &v : varyings )
 		{
 			const int slot = VaryingSlot( v.name );
-			if ( familyRegs > 0 && slot >= 0 )
+			if ( slot >= 0 )
 				o += "\tfloat4 " + v.name + " = togl_in" + std::to_string( slot ) + " ? togl_in." + v.name + " : float4( 0.0 );\n";
 			else
 				o += "\tfloat4 " + v.name + " = togl_in." + v.name + ";\n";
 		}
-		if ( usesColor )
-			o += "\tfloat4 gl_Color = togl_in.gl_Color;\n";
-		if ( usesSecondaryColor )
-			o += "\tfloat4 gl_SecondaryColor = togl_in.gl_SecondaryColor;\n";
 		for ( int i : ints )
 		{
-			// ToGL uploads no pixel shader int: the device fills a shader family's own, the rest stay 0.
 			char buf[160];
-			if ( familyRegs > 0 )
-				snprintf( buf, sizeof( buf ), "\tint i%d = togl_id%d ? togl_iv%d : togl_state.pi[%d].x;\n", i, i, i, i );
-			else
-				snprintf( buf, sizeof( buf ), "\tint i%d = togl_state.pi[%d].x;\n", i, i );
+			snprintf( buf, sizeof( buf ), "\tint i%d = togl_state.pi[%d].x;\n", i, i );
 			o += buf;
 		}
 		for ( int b : bools )
 		{
-			// The device fills the register ToGL uploads (fb0) and a shader family's own; the rest stay 0.
 			char buf[160];
-			if ( familyRegs > 0 )
-				snprintf( buf, sizeof( buf ), "\tbool fb%d = togl_bd%d ? togl_bv%d : togl_state.pb[%d] != 0;\n", b, b, b, b );
-			else
-				snprintf( buf, sizeof( buf ), "\tbool fb%d = togl_state.pb[%d] != 0;\n", b, b );
+			snprintf( buf, sizeof( buf ), "\tbool fb%d = togl_state.pb[%d] != 0;\n", b, b );
 			o += buf;
 		}
-		o += FamilyComboRegisters( familyRegs );
 		o += "\tfloat4 gl_FragData[4] = { float4( 0.0 ), float4( 0.0 ), float4( 0.0 ), float4( 0.0 ) };\n";
 		if ( info->writesDepth )
 			o += "\tfloat gl_FragDepth = gl_FragCoord.z;\n";
