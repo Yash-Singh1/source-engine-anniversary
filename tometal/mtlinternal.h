@@ -203,17 +203,12 @@ struct CMtlTex
 	uint64					m_feedbackPass = 0;
 	bool					m_feedbackCopyFailed = false;	// MtlNewFeedbackCopy failed: sample the texture itself
 
-	// Predict reads by pass number on this target within a frame. Several passes
-	// can start with the same shader, especially clears. A bit is set by a read
-	// and consumed when the corresponding pass next writes the target.
-	uint64					m_resolveReads = 0;
-	uint64					m_resolvePass = 0;
-	uint64					m_resolveFrame = ~0ull;
-	uint64 NextResolvePass( uint64 frame ) const
-	{
-		// Beyond 64 passes fall back to resolving on demand.
-		return frame == m_resolveFrame ? m_resolvePass << 1 : 1;
-	}
+	// A pass that produced a read is likely to do so again. Identify it by
+	// the shaders at the start of this and the preceding pass on the target.
+	// A collision only predicts an extra resolve or an on-demand one.
+	std::vector<uint64>		m_readPasses;
+	uint64					m_lastPassKey = 0;
+	uint64 NextPassKey( uint32 shader ) const { return ( m_lastPassKey << 32 ) | shader; }
 	bool					m_resolveStale = false;
 	bool					m_resolveSrgb = false;	// the view of the pass that stored the samples
 
@@ -656,6 +651,7 @@ struct CMtlDevice
 	uint						m_statNewSrgbView = 0, m_statNewDepth = 0, m_statNewSame = 0;
 	CMtlTex						*m_lastPassTex[5] = {};
 	id<MTLTexture>				m_lastPassView[4] = {};
+	uint32						m_passShader = 0;
 	uint8						m_passLearnedMask = 0;
 	bool						m_passSrgb = false;			// the open pass's sRGB write state (its attachment views)
 	uint						m_statResolvesLearned = 0, m_statResolvesSkipped = 0, m_statResolvesLate = 0;
@@ -752,9 +748,8 @@ struct CMtlDevice
 	void Shutdown();
 	void BeginCommandBuffer();
 	void EndPass();
-	// bForClear (Clear only): if the bound targets need a new pass, end the open one and note the new pass's targets
-	// and size without opening it (m_enc nil, m_passDeferred), so a whole-target clear can open it with clear load
-	// actions instead of after an empty pass that loads and stores them.
+	// A full clear is deferred until the next draw or use of the attachments.
+	// A flush must use the sRGB state at Clear, even if it has since changed.
 	void EnsurePass( bool bForClear = false, bool flushing = false );
 	bool HasPendingClear() const { return m_pendingClearColor || m_pendingClearDepth || m_pendingClearStencil; }
 	void FlushPendingClear()
@@ -762,7 +757,6 @@ struct CMtlDevice
 		if ( HasPendingClear() )
 			EnsurePass( false, true );
 	}
-	bool						m_passDeferred = false;
 	void Commit( bool bWait );
 	void Present( const MtlBlitRect &rect );
 	void EncodeDrawableBlit( id<MTLCommandBuffer> cmd, bool inFrame, CMtlTex *srcTex, id<MTLTexture> src, id<CAMetalDrawable> drawable, const MtlBlitRect &rect );
