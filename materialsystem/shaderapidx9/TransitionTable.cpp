@@ -307,6 +307,10 @@ void CTransitionTable::Reset()
 	m_ShadowStateDict.RemoveAll();
 	m_SnapshotDict.RemoveAll();
 	m_UniqueTransitions.RemoveAll();
+#if defined( OSX )
+	for ( auto &bucket : m_TransitionPrefixes )
+		bucket.RemoveAll();
+#endif
 	m_CurrentShadowId = -1;
 	m_CurrentSnapshotId = -1;
 	m_DefaultStateSnapshot = -1;
@@ -1232,6 +1236,15 @@ void CTransitionTable::CreateTransitionTableEntry( int to, int from )
 	{
 		transition.m_FirstOperation = firstElem;
 		m_UniqueTransitions.Insert( transition );
+#if defined( OSX )
+		for ( unsigned int i = 0; i + 3 <= numOps; ++i )
+		{
+			TransitionList_t suffix;
+			suffix.m_FirstOperation = firstElem + i;
+			suffix.m_NumOperations = numOps - i;
+			m_TransitionPrefixes[TransitionBucket( firstElem + i )].AddToTail( suffix );
+		}
+#endif
 		Assert( (int)firstElem + (int)numOps < 16777215 );
 
 		if( (int)firstElem + (int)numOps >= 16777215 )
@@ -1333,6 +1346,23 @@ unsigned int CTransitionTable::FindIdenticalTransitionList( unsigned int firstEl
 		if ( !memcmp( pCurrOp, pTestOp, numOps * sizeof(TransitionOp_t) ) )
 			return nFirstTest;	
 	}
+
+#if defined( OSX )
+	// Snapshot creation compares every pair of shadow states. Restrict the
+	// sublist search to matching prefixes, then verify all operation bytes.
+	if ( numOps >= 3 )
+	{
+		const CUtlVector<TransitionList_t> &bucket = m_TransitionPrefixes[TransitionBucket( firstElem )];
+		FOR_EACH_VEC( bucket, i )
+		{
+			const TransitionList_t &list = bucket[i];
+			if ( list.m_NumOperations >= numOps && !memcmp( &m_TransitionOps[firstElem],
+				&m_TransitionOps[list.m_FirstOperation], numOps * sizeof( TransitionOp_t ) ) )
+				return list.m_FirstOperation;
+		}
+		return INVALID_TRANSITION_OP;
+	}
+#endif
 
 	// Look for a common list
 	const TransitionOp_t &op = m_TransitionOps[firstElem];

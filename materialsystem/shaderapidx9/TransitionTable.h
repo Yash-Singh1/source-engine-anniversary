@@ -353,6 +353,16 @@ private:
 	// List of unique transitions
 	CUtlSortVector< TransitionList_t, UniqueSnapshotLessFunc >	m_UniqueTransitions;
 
+#if defined( OSX )
+	// Index each possible start of a shared sequence by its first three ops.
+	CUtlVector<TransitionList_t> m_TransitionPrefixes[2048];
+	unsigned int TransitionBucket( unsigned int first ) const
+	{
+		const TransitionOp_t *ops = &m_TransitionOps[first];
+		return ( ( ops[0].m_nBits * 31u + ops[1].m_nBits ) * 31u + ops[2].m_nBits ) % ARRAYSIZE( m_TransitionPrefixes );
+	}
+#endif
+
 	// Stores all state transition operations
 	CUtlVector< TransitionOp_t > m_TransitionOps;
 
