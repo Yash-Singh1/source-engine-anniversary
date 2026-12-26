@@ -857,7 +857,11 @@ bool CShaderDeviceMgrDx8::ComputeCapsFromD3D( HardwareCaps_t *pCaps, int nAdapte
 
 	if ( pCaps->m_SupportsPixelShaders )
 	{
-		if ( pCaps->m_SupportsPixelShaders_2_0 )
+		if ( pCaps->m_SupportsShaderModel_3_0 && g_pMaterialSystem->GetRenderBackend() == RENDER_BACKEND_METAL )
+		{
+			pCaps->m_NumPixelShaderConstants = 224;
+		}
+		else if ( pCaps->m_SupportsPixelShaders_2_0 )
 		{
 			pCaps->m_NumPixelShaderConstants = 32;
 		}
