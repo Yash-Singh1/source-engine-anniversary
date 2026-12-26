@@ -4,7 +4,7 @@
    Request:  u32 op (1, 2 or 4 compile), str include_dir, str source_name, str profile,
              u32 ndefines, ndefines * (str name, str value)      str = u32 length + bytes
              or u32 op 3 (disassemble), str bytecode
-   Reply:    u32 hresult, u32 length, bytes (bytecode, preprocessed text or listing), u32 length, errors */
+   Reply:    u32 hresult, u32 length, bytes (bytecode or listing), u32 length, errors */
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -130,9 +130,8 @@ int main(int argc, char **argv)
     HMODULE compiler = LoadLibraryA("d3dcompiler_47.dll");
     CompileFn compile = (CompileFn)GetProcAddress(compiler, "D3DCompile");
     D3DXCompileFn family = (D3DXCompileFn)GetProcAddress(d3dx, "D3DXCompileShader");
-    D3DXCompileFn legacy = D3DXCompileShader;
     DisassembleFn disassemble = (DisassembleFn)GetProcAddress(d3dx, "D3DXDisassembleShader");
-    if (!family || !compile || !legacy || !disassemble) { fprintf(stderr, "missing exports\n"); return 1; }
+    if (!family || !compile || !disassemble) { fprintf(stderr, "missing exports\n"); return 1; }
     for (;;) {
         DWORD op, count;
         if (!read_u32(&op)) break;
@@ -164,7 +163,7 @@ int main(int argc, char **argv)
             if (op == 2)
                 hr = compile(text, size, NULL, macros, &g_include, "main", profile, 0, 0, &out, &errors);
             else
-                hr = (op == 4 ? legacy : family)(text, size, macros, &g_include, "main", profile, 0, &out, &errors, NULL);
+                hr = (op == 4 ? D3DXCompileShader : family)(text, size, macros, &g_include, "main", profile, 0, &out, &errors, NULL);
         }
         write_u32((DWORD)hr);
         write_buffer(out);

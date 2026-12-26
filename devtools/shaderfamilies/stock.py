@@ -36,13 +36,49 @@ def source(cfg, lines):
     text = water(cfg.name, text)
     if cfg.name == "lightmappedgeneric_ps20b":
         text = text.replace("= LightMapSample( LightmapSampler,", "= FamilyLightMapSample( LightmapSampler,")
+    if cfg.name == "downsample_nohdr_ps20b":
+        # Truncating float4 to float3 is ambiguous beside the float2 overload.
+        text = text.replace("Shape( GammaToLinear(", "Shape( (float3)GammaToLinear(")
     if cfg.name == "spritecard_ps20b":
         # The compile-time guard spans only the first half of if/else.
         text = text.replace("#if ADDBASETEXTURE2\n\tif ( bAddBaseTexture2 )", "if ( bAddBaseTexture2 )")
         text = text.replace("\telse\n#endif\n\t{\n#if ADDSELF", "\telse\n\t{\n#if ADDSELF")
+    if cfg.name == "portalstaticoverlay_ps20b":
+        # When the static texture is absent the alpha mask moves from
+        # sampler/texcoord 1 to sampler/texcoord 0.
+        start = text.index("#if( HASSTATICTEXTURE )")
+        end = text.index("float4 worldPos_projPosZ", start)
+        text = text[:start] + """
+sampler StaticTextureSampler : register( s0 );
+sampler AlphaMaskSampler : register( s1 );
+struct PS_INPUT
+{
+    float4 vProjPos : POSITION;
+    float2 vStaticTexCoord : TEXCOORD0;
+    float2 vAlphaMaskTexCoord : TEXCOORD1;
+    """ + text[end:]
+        text = text.replace("tex2D( AlphaMaskSampler, i.vAlphaMaskTexCoord ).a",
+                            "( HASSTATICTEXTURE ? tex2D( AlphaMaskSampler, i.vAlphaMaskTexCoord ).a : "
+                            "tex2D( StaticTextureSampler, i.vStaticTexCoord ).a )")
+    if cfg.name in ("portal_refract_ps20b", "introscreenspaceeffect_ps20b"):
+        # Early returns force subsequent gradient instructions into dynamic flow.
+        start = text.rindex("float4 main(")
+        main = text[start:].replace("return ", "outputColor = ")
+        main = main.replace("{", "{\n    float4 outputColor = 0;", 1)
+        text = text[:start] + main[:main.rindex("}")] + "    return outputColor;\n}\n"
+    if cfg.name == "skin_ps20b":
+        # Delay fog until after the lighting passes to reduce live temporaries.
+        fog = re.search(r"float fogFactor = CalcPixelFogFactor\([^;]+;", text)[0]
+        text = text.replace(fog, "").replace("#if WRITEWATERFOGTODESTALPHA", fog + "\n#if WRITEWATERFOGTODESTALPHA")
     if cfg.name == "refract_ps20b":
         # BLUR ranges from 0 to 1. The preceding branch already handles 1.
         text = text.replace("#elif (BLUR>0)", "#elif 0")
+        text = text.replace("return FinalOutput( fMaskedResult, pixelFogFactor, PIXELFOGTYPE, TONEMAP_SCALE_NONE );", "")
+        text = text.replace("return FinalOutput( float4( result, resultAlpha )", """
+#if MASKED
+    return FinalOutput( fMaskedResult, pixelFogFactor, PIXELFOGTYPE, TONEMAP_SCALE_NONE );
+#endif
+    return FinalOutput( float4( result, resultAlpha )""")
     if ("PIXELFOGTYPE", 0, 2) in cfg.dynamic:
         # GetPixelFogCombo1(true) selects radial fog at index 2. Compute
         # distance before projection, using the full eye and world positions.

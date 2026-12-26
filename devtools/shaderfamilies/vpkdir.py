@@ -1,16 +1,10 @@
 #!/usr/bin/env python3
-"""Read Valve VPK (v1/v2) directory files.
-
-    vpkdir.py list  <x_dir.vpk> [regex]       path, archive index, size
-    vpkdir.py archives <x_dir.vpk> <regex>... archive indices holding matches
-    vpkdir.py extract <x_dir.vpk> <outdir> <regex>...
-                                              copy matching files out of the
-                                              archives next to the _dir.vpk
-"""
+"""Extract shader archives from Valve VPK v1/v2 directories into SHADER_ARCHIVES."""
+import argparse
+from pathlib import Path
 import os
 import re
 import struct
-import sys
 
 
 def read_cstr(f):
@@ -26,7 +20,7 @@ def entries(path):
     """Yield (name, archive_index, preload_bytes, offset, length)."""
     with open(path, "rb") as f:
         sig, ver = struct.unpack("<II", f.read(8))
-        if sig != 0x55AA1234:
+        if sig != 0x55AA1234 or ver not in (1, 2):
             raise ValueError(f"{path}: not a VPK directory")
         tree_size, = struct.unpack("<I", f.read(4))
         header = 12
@@ -60,50 +54,34 @@ def archive_path(dirpath, idx):
     return re.sub(r"_dir\.vpk$", f"_{idx:03d}.vpk", dirpath)
 
 
-def main(argv):
-    if len(argv) < 3:
-        print(__doc__)
-        return 2
-    cmd, dirpath = argv[1], argv[2]
-    if cmd == "list":
-        rx = re.compile(argv[3] if len(argv) > 3 else ".")
-        for name, idx, pre, off, length in entries(dirpath):
-            if rx.search(name):
-                print(f"{idx:5d} {len(pre) + length:12d} {name}")
-    elif cmd == "archives":
-        rxs = [re.compile(r) for r in argv[3:]]
-        need = {}
-        for name, idx, pre, off, length in entries(dirpath):
-            if any(r.search(name) for r in rxs) and length:
-                need[idx] = need.get(idx, 0) + length
-        for idx in sorted(need):
-            print(f"{idx} {need[idx]}")
-    elif cmd == "extract":
-        outdir = argv[3]
-        rxs = [re.compile(r) for r in argv[4:]]
-        n = 0
-        for name, idx, pre, off, length in entries(dirpath):
-            if not any(r.search(name) for r in rxs):
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directories", nargs="+", metavar="PACK_dir.vpk")
+    args = parser.parse_args()
+    dest = Path(os.environ["SHADER_ARCHIVES"])
+    dest.mkdir(parents=True, exist_ok=True)
+    for directory in args.directories:
+        count = 0
+        for name, index, preload, offset, length in entries(directory):
+            match = re.fullmatch(r"shaders/fxc/(\w+\.vcs)", name.lower())
+            if not match:
                 continue
-            data = pre
-            if length and not os.path.exists(archive_path(dirpath, idx)):
-                print(f"skipped {name}: archive {idx} not present", file=sys.stderr)
-                continue
+            data = preload
             if length:
-                with open(archive_path(dirpath, idx), "rb") as a:
-                    a.seek(off)
-                    data += a.read(length)
-            dst = os.path.join(outdir, name)
-            os.makedirs(os.path.dirname(dst), exist_ok=True)
-            with open(dst, "wb") as o:
-                o.write(data)
-            n += 1
-        print(f"extracted {n} files", file=sys.stderr)
-    else:
-        print(__doc__)
-        return 2
-    return 0
+                with open(archive_path(directory, index), "rb") as stream:
+                    stream.seek(offset)
+                    data += stream.read(length)
+            if len(data) != len(preload) + length:
+                raise ValueError(f"{directory}: short read for {name}")
+            path = dest / match[1]
+            if path.exists():
+                if path.read_bytes() != data:
+                    raise ValueError(f"{directory}: different build of {name}, use a separate SHADER_ARCHIVES")
+            else:
+                path.write_bytes(data)
+            count += 1
+        print(f"{directory}: {count} shaders")
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    main()

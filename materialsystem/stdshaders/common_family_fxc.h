@@ -1,4 +1,4 @@
-// Shader families (tometal/DESIGN.md): one program for every combo of a shader. devtools/shaderfamilies/family.py defines
+// Shader families: one program for every combo of a shader. devtools/shaderfamilies/family.py defines
 // each combo as an element of g_FamilyCombo, FB_<combo> (the combo is not 0) as g_FamilyBool<i> for the combos a
 // FAMILY_BOOL line names, and FI_<combo> as g_FamilyInt<i> for a FAMILY_INT line's; tometal fills them from the combo
 // a draw selects.

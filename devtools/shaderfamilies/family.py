@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shader families (tometal/DESIGN.md): one program for every combo of a shader, compiled once.
+"""Shader families: one program for every combo of a shader, compiled once.
 
 A family source (materialsystem/stdshaders/*_family.fxc) starts with
     // FAMILY: "<vcs name>" "<the shader's .fxc>" "<first combo register>"
@@ -19,7 +19,7 @@ a loop count (rep / loop take one); the vertex shader's start at i1 (ToGL's ligh
 A FAMILY_ONLY combo is that literal in the program: the program serves only the
 combos with that value, the others keep their own programs, or another program of the same source given as
 FAMILY.fxc@<combo>=<value>[,...] (more FAMILY_ONLY values: a shader whose combo changes a sampler's type is one program per
-value; tometal takes the first program a combo is a member of). The program is compiled with the retail compiler
+value; tometal takes the first program a combo is a member of). The program is compiled with D3DX9_42
 (fxcclient) and goes through tometal's usual D3D9 -> GLSL -> MSL path at runtime; tometal fills g_FamilyCombo
 from the static and dynamic combo index of the shader shaderapi asks for. FAMILY_SPECIALIZE combos are also function
 constants: tometal builds the program's general pipelines ahead for each set of their values that a kept combo has (the
@@ -27,8 +27,7 @@ table's variants) and a draw takes the one its combo's values select.
 
 auto:<vcs name>[@<combo>=<value>,...] in place of a family source converts the shader's source with includes inlined:
   - an #if/#elif on combos inside a function becomes an if: on a bool register holding the expression when the block
-    samples a texture, takes a gradient or returns (ps_3_0), else a [branch] if on the float combos (vs_3_0, ps_3_0) or a
-    plain if that fxc flattens (the 2.x profiles have no dynamic branches);
+    samples a texture, takes a gradient or returns (ps_3_0), else a [branch] if on the float combos;
   - an #elif in such a chain that only pinned combos decide is left out when false and is the chain's else when true;
   - a variable declared inside such a block (or several, `float3 a, b;`) is declared before it (zero) and assigned
     inside;
@@ -45,9 +44,10 @@ across #if lines) is refused; @<combo>=<value> pins such a combo, one program pe
         drawn combos, or N kept combos) compiled from the family source with its values as literals against retail's program
 """
 import argparse
-import re
 import random
+import re
 import sys
+from functools import cache
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -199,12 +199,19 @@ def expr_program(node):
     return out + [OPS[kind], 0]
 
 
-def shader_source(name):
+@cache
+def shader_sources():
     directory = REPO / "materialsystem/stdshaders"
-    sources = {f.stem.lower(): f for f in directory.glob("*.fxc")}
-    if name in sources:
-        return sources[name]
-    return sources[re.sub(r"_vs20$", "_vsxx", re.sub(r"_ps20b?$", "_ps2x", name))]
+    return {f.stem.lower(): f for f in directory.glob("*.fxc")}
+
+
+def shader_source(name):
+    sources = shader_sources()
+    for candidate in (name, re.sub(r"_ps(?:20b?|30)$", "_ps2x", name), re.sub(r"_vs30$", "_vs20", name),
+                      re.sub(r"_vs(?:20|30)$", "_vsxx", name)):
+        if candidate in sources:
+            return sources[candidate]
+    raise SystemExit(f"{name}: shader source not found")
 
 
 def code_part(line):
@@ -356,7 +363,6 @@ class Converter:
         self.text = "".join(source)
         n = len(lines)
         ps3 = self.profile == "ps_3_0"
-        flat = self.profile not in ("ps_3_0", "vs_3_0")
 
         # Pass 1: block comments, brace contexts, function bodies, preprocessor chains.
         code = []
@@ -475,7 +481,7 @@ class Converter:
         hoisted = {}				# (block line, name) -> type
         chains = []					# open #if chains
         file_groups = []			# open file-scope chains: dict(combo, conds, branch)
-        fdefs, fdecls = {}, {}		# under the outermost open file-scope #if on combos: name -> [(condition, body | out index)]
+        fdefs, fdecls, functions_by_signature = {}, {}, {}		# under the outermost open file-scope #if on combos: name -> [(condition, body | out index)]
         fsamplers = {}				# sampler register -> (type, name) declared under file-scope #if on combos
         for i, line in enumerate(lines):
             c = code[i]
@@ -520,16 +526,14 @@ class Converter:
                         if kind_at[i] == "struct" and open_at[i] in struct_at:
                             self.structs.add(struct_at[open_at[i]])
                         if not any(g["combo"] for g in file_groups):
-                            fdefs, fdecls = {}, {}
+                            fdefs, fdecls, functions_by_signature = {}, {}, {}
                         file_groups.append(dict(combo=True, conds=[expr], branch=0))
                         chains.append(dict(combo="file"))
                         continue
                     end = chain_end[i]
-                    mode = "flat" if flat else "bool" if ps3 and samples(i, end) and i not in self.demote else "float"
+                    mode = "bool" if ps3 and samples(i, end) and i not in self.demote else "float"
                     if mode == "bool":
                         self.bool_chains.append(i)
-                    if flat and re.search(r"\breturn\b", "\n".join(code[i:end + 1])):
-                        raise NotStraightforward(f"a return under #if {expr} (no flow control in {self.profile})")
                     chains.append(dict(combo=True, mode=mode, depth=depth_at[i], out=len(out), line=i))
                     self.cur_chain = i
                     file_groups.append(dict(combo=False))
@@ -588,6 +592,7 @@ class Converter:
                 g = file_groups.pop()
                 if ch["combo"] == "file":
                     if not any(g["combo"] for g in file_groups):
+                        self.merge_functions(out, functions_by_signature)
                         for at, text in sorted(self.merged(out, fdefs, fdecls), key=lambda x: -x[0]):
                             out.insert(at, text)
                             inserts = [(k + (k >= at), d) for k, d in inserts]
@@ -607,6 +612,17 @@ class Converter:
                     continue
                 if not c.lstrip().startswith("#") and self.uses(c):
                     raise NotStraightforward(f"a combo outside a function body: {line.strip()}")
+                if not depth_at[i] and any(g["combo"] for g in file_groups):
+                    struct = re.match(r"\s*struct\s+(\w+)", c)
+                    if struct:
+                        self.structs.add(struct[1])
+                    # An overload with different arguments remains an overload.
+                    # Two conditional definitions of one signature need a dispatcher.
+                    header = re.fullmatch(r"\s*(\w+)\s+(\w+)\s*\(([^()]*)\)\s*(:\s*\w+)?\s*", c)
+                    if header:
+                        signature = " ".join(c.split())
+                        functions_by_signature.setdefault(signature, []).append(
+                            (header, self.file_condition(file_groups), len(out)))
                 fm = FILE_DECL.match(c)
                 sm = re.match(r"^\s*(sampler\w*)\s+(\w+)\s*:\s*register\s*\(\s*s(\d+)\s*\)", c)
                 if sm and any(g["combo"] for g in file_groups):
@@ -635,8 +651,6 @@ class Converter:
                 c = line
             for name in self.variable:
                 if re.search(rf"\bfor\s*\(.*<=?\s*\(?\s*{name}\s*\)?\s*;", c):
-                    if self.profile.startswith("ps_2"):
-                        raise NotStraightforward(f"a loop bounded by {name} (no loops in {self.profile})")
                     if name not in self.ints:
                         self.ints.append(name)
                     line = re.sub(rf"(<=?\s*\(?\s*){name}\b", rf"\1FI_{name}", line)
@@ -728,8 +742,6 @@ class Converter:
             if negated and alone:
                 return f"if ( FAMILY_EB{self.bool_register(tree)} ) {{ }} else {{"
             return f"{head}if ( FAMILY_EB{self.bool_register(fold(self.resolve(parse_expr(expr))))} ) {{"
-        if mode == "flat":
-            return f"{head}if ( {self.c_expr(expr)} ) {{"
         return f"{head}FAMILY_BRANCH if ( {self.c_expr(expr)} ) {{"
 
     def constant_value(self, expr):
@@ -784,6 +796,27 @@ class Converter:
             if g["conds"][g["branch"]] is not None:
                 parts.append(f"( {self.c_expr(g['conds'][g['branch']])} )")
         return " && ".join(parts) or "1"
+
+    def merge_functions(self, out, functions):
+        for signature, cases in functions.items():
+            if len(cases) < 2:
+                continue
+            header = cases[0][0]
+            name, params = header[2], header[3].strip()
+            if header[1] == "void" or re.search(r"\b(inout|out)\b|[=\[\]]", params):
+                raise NotStraightforward(f"cannot dispatch {signature}")
+            args = ", ".join(p.split()[-1] for p in params.split(",") if p.strip())
+            out.extend([signature, "{"])
+            for k, (decl, cond, at) in enumerate(cases):
+                impl = f"{name}__impl{k}"
+                out[at] = f"{decl[1]} {impl}( {params} )"
+                call = f"return {impl}( {args} );"
+                if k < len(cases) - 1:
+                    # A static bool branch also permits texture reads in the callee.
+                    tree = fold(self.resolve(parse_expr(cond)))
+                    call = f"if ( FAMILY_EB{self.bool_register(tree)} ) {call}"
+                out.append("    " + call)
+            out.append("}")
 
     def merged(self, out, fdefs, fdecls):
         """The outermost file-scope #if on combos ends. A name declared or defined under more than one condition becomes
@@ -1037,6 +1070,7 @@ class Family:
                 try:
                     code = self.compile(server)
                     if self.bool_base + len(self.bools) <= 16:
+                        self.check_limits()
                         return code
                     break
                 except NotStraightforward as e:
@@ -1291,6 +1325,8 @@ def main():
     c.add_argument("--diff", action="store_true", help="print the normalised difference of a mismatching combo")
     args = parser.parse_args()
     if args.cmd == "check":
+        if args.sample < 0:
+            parser.error("--sample must be nonnegative")
         return check([Family(s) for s in args.sources], args.lists, args.sample, args.jobs, args.diff)
     if args.cmd == "source":
         fam = Family(args.source)

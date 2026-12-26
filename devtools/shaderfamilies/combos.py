@@ -1,4 +1,5 @@
 """Read combo numbering from the same generated index classes as stdshaders."""
+from functools import cache
 from math import prod
 from pathlib import Path
 import re
@@ -17,6 +18,11 @@ def read_input(path):
     return lines
 
 
+@cache
+def index_files(directory):
+    return {path.stem.lower(): path for path in directory.glob("*.inc")}
+
+
 class Config:
     def __init__(self, path, name):
         self.path = Path(path)
@@ -24,7 +30,7 @@ class Config:
         self.profile = PROFILES[name.split("_")[-1]]
         # The installed shaders include radial fog and bicubic lightmaps. Their
         # combo order is recorded in include/, even when the .fxc omits them.
-        inc = self.path.parent / "include" / (name + ".inc")
+        inc = index_files(self.path.parent / "include")[name]
         text = inc.read_text(encoding="latin-1")
         static, dynamic = re.split(r"class \w+_Dynamic_Index", text)
         self.dynamic = self.indices(dynamic, 1)
