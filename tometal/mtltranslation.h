@@ -5,7 +5,7 @@
 
 inline uint32 MtlTranslationOptions( bool vertex )
 {
-	uint32 options = D3DToGL_OptionUseEnvParams | D3DToGL_OptionLegacyTextureLOD | D3DToGL_OptionMetal;
+	uint32 options = D3DToGL_OptionUseEnvParams;
 	if ( vertex )
 		options |= D3DToGL_OptionDoFixupZ | D3DToGL_OptionDoFixupY | D3DToGL_OptionDoUserClipPlanes;
 	return options;

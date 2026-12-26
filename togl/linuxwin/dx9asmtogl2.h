@@ -270,7 +270,11 @@ public:
 #define DISASM_OK      0
 #define DISASM_ERROR   1
 
+#ifdef DX_TO_METAL_ABSTRACTION
 #define MAX_SHADER_CONSTANTS	2048
+#else
+#define MAX_SHADER_CONSTANTS	512
+#endif
 
 #define MAX_DECLARED_OUTPUTS	32
 #define MAX_DECLARED_INPUTS	32
@@ -290,8 +294,6 @@ public:
 #define D3DToGL_OptionSRGBWriteSuffix			0x0400		// Tack sRGB conversion suffix on to pixel shaders
 #define D3DToGL_OptionGenerateBoneUniformBuffer	0x0800		// if enabled, the vertex shader "bone" registers (all regs DXABSTRACT_VS_FIRST_BONE_SLOT and higher) will be separated out into another uniform buffer (vcbone)
 #define D3DToGL_OptionUseBindlessTexturing		0x1000
-#define D3DToGL_OptionLegacyTextureLOD			0x2000
-#define D3DToGL_OptionMetal					0x4000
 #define D3DToGL_OptionSpew						0x80000000
 
 // Code for which component of the "dummy" address register is needed by an instruction
@@ -310,7 +312,7 @@ private:
 
 	// Vertex shader or pixel shader, and version (necessary because some opcodes alias)
 	bool m_bVertexShader;
-	bool m_bMetal;
+#ifdef DX_TO_METAL_ABSTRACTION
 	char m_PS11Write[2][64];
 	void Handle_PS11( uint32 instruction );
 	bool m_bTranslationFailed;
@@ -323,6 +325,7 @@ private:
 	uint32 m_nDefBoolMask;
 	uint32 m_nDefBoolValues;
 	int m_nLoopStart[16], m_nLoopStep[16];
+#endif
 	uint32 m_dwMinorVersion;
 	uint32 m_dwMajorVersion;
 
