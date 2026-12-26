@@ -659,7 +659,13 @@ void ReportDirtyDiskNoMaterialSystem()
 #if defined( OSX ) && defined( PLATFORM_64BITS )
 static char s_MetalStartMarker[PATH_MAX];
 
-// Rebuild from whole arguments. RemoveParm also matches the end of a mod's directory name.
+static const char *MacRendererOverride()
+{
+	return CommandLine()->FindParm( "-metal" ) ? "-metal" : CommandLine()->FindParm( "-opengl" ) ? "-opengl" : NULL;
+}
+
+// RemoveParm can match a mod's directory name or leave a trailing quote on
+// the next argument. Filter the unsupported video options as whole arguments.
 static void SetRendererParameter( const char *pRenderer )
 {
 	CUtlVector<char *> args;
@@ -668,6 +674,16 @@ static void SetRendererParameter( const char *pRenderer )
 		const char *pArg = CommandLine()->GetParm( i );
 		if ( i && ( !V_stricmp( pArg, "-metal" ) || !V_stricmp( pArg, "-opengl" ) ) )
 			continue;
+		if ( i && ( !V_stricmp( pArg, "-dxlevel" ) || !V_stricmp( pArg, "+mat_hdr_level" ) || !V_stricmp( pArg, "+mat_dxlevel" ) ) )
+		{
+			if ( i + 1 < CommandLine()->ParmCount() )
+			{
+				char next = CommandLine()->GetParm( i + 1 )[0];
+				if ( next != '-' && next != '+' )
+					++i;
+			}
+			continue;
+		}
 		args.AddToTail( V_strdup( pArg ) );
 	}
 	if ( pRenderer )
@@ -1393,7 +1409,10 @@ DLL_EXPORT int LauncherMain( int argc, char **argv )
 #endif
 
 	// No -dxlevel or +mat_hdr_level allowed on POSIX
-#ifdef POSIX	
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	if ( CommandLine()->FindParm( "-dxlevel" ) || CommandLine()->FindParm( "+mat_hdr_level" ) || CommandLine()->FindParm( "+mat_dxlevel" ) )
+		SetRendererParameter( MacRendererOverride() );
+#elif defined( POSIX )
 	CommandLine()->RemoveParm( "-dxlevel" );
 	CommandLine()->RemoveParm( "+mat_hdr_level" );
 	CommandLine()->RemoveParm( "+mat_dxlevel" );
@@ -1630,7 +1649,11 @@ DLL_EXPORT int LauncherMain( int argc, char **argv )
 	// If game is not run from Steam then add -insecure in order to avoid client timeout message
 	if ( NULL == CommandLine()->CheckParm( "-steam" ) )
 	{
-		CommandLine()->AppendParm( "-insecure", NULL );
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+		// Re-appending an existing flag on restart can damage the quoted argument after it.
+		if ( !CommandLine()->FindParm( "-insecure" ) )
+#endif
+			CommandLine()->AppendParm( "-insecure", NULL );
 	}
 
 	// Figure out the directory the executable is running from
@@ -1641,8 +1664,7 @@ DLL_EXPORT int LauncherMain( int argc, char **argv )
 	g_LeakDump.m_bCheckLeaks = CommandLine()->CheckParm( "-leakcheck" ) ? true : false;
 
 #if defined( OSX ) && defined( PLATFORM_64BITS )
-	const char *pRendererOverride = CommandLine()->FindParm( "-metal" ) ? "-metal" :
-		CommandLine()->FindParm( "-opengl" ) ? "-opengl" : NULL;
+	const char *pRendererOverride = MacRendererOverride();
 #endif
 	bool bRestart = true;
 	while ( bRestart )
