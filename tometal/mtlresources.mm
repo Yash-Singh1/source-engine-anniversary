@@ -1309,19 +1309,20 @@ IDirect3DVertexDeclaration9::~IDirect3DVertexDeclaration9()
 
 HRESULT IDirect3DDevice9::CreateQuery( D3DQUERYTYPE Type, IDirect3DQuery9** ppQuery )
 {
+	if ( ppQuery )
+		*ppQuery = nullptr;
 	if ( Type != D3DQUERYTYPE_OCCLUSION && Type != D3DQUERYTYPE_EVENT )
 	{
-		*ppQuery = NULL;
 		return D3DERR_NOTAVAILABLE;
 	}
+	if ( !ppQuery )
+		return S_OK;
 	IDirect3DQuery9 *q = new IDirect3DQuery9;
 	q->m_restype = D3DRTYPE_SURFACE;
 	q->m_device = this;
 	q->m_type = Type;
 	q->m_query = new CMtlQuery;
 	q->m_query->m_type = Type;
-	if ( Type == D3DQUERYTYPE_OCCLUSION )
-		CMtlQuery::s_occlusionCreatesOrDeletes++;
 	*ppQuery = q;
 	return S_OK;
 }
@@ -1333,36 +1334,24 @@ IDirect3DQuery9::~IDirect3DQuery9()
 		m_device->ReleasedQuery( this );
 		CMtlDevice *dev = m_device->Mtl();
 		if ( dev && dev->m_activeOcclusion == m_query )
+		{
+			dev->SetVisDisabled();
 			dev->m_activeOcclusion = nullptr;
+			dev->m_activeOcclusionSlot = ~0u;
+		}
 		if ( dev && m_query )
 			dev->ForgetQuery( m_query );
-		if ( m_query && m_query->m_type == D3DQUERYTYPE_OCCLUSION )
-			CMtlQuery::s_occlusionCreatesOrDeletes++;
 		delete m_query;
 		m_query = NULL;
 	}
 }
 
-uint CMtlQuery::s_occlusionCreatesOrDeletes = 0;
-
 HRESULT IDirect3DQuery9::Issue( DWORD dwIssueFlags )
 {
 	CMtlDevice *dev = m_device->Mtl();
 	CMtlQuery *q = m_query;
-	if ( dwIssueFlags & D3DISSUE_BEGIN )
-	{
-		q->m_startThread = ThreadGetCurrentId();
-		q->m_startDraws = dev->m_drawsOrClears;
-		q->m_startFrame = dev->m_presents;
-		q->m_startCreates = CMtlQuery::s_occlusionCreatesOrDeletes;
-	}
-	if ( dwIssueFlags & D3DISSUE_END )
-	{
-		q->m_endThread = ThreadGetCurrentId();
-		q->m_endDraws = dev->m_drawsOrClears;
-		q->m_endFrame = dev->m_presents;
-		q->m_endCreates = CMtlQuery::s_occlusionCreatesOrDeletes;
-	}
+	if ( dwIssueFlags != D3DISSUE_END && ( dwIssueFlags != D3DISSUE_BEGIN || m_type == D3DQUERYTYPE_EVENT ) )
+		return D3DERR_INVALIDCALL;
 	if ( m_type == D3DQUERYTYPE_EVENT )
 	{
 		if ( dwIssueFlags & D3DISSUE_END )
@@ -1385,7 +1374,6 @@ HRESULT IDirect3DQuery9::Issue( DWORD dwIssueFlags )
 		q->m_bDone = false;
 		q->m_bOverflow = false;
 		q->m_result = 0;
-		q->m_logId = MtlTestLogQueryBegin();
 		dev->m_activeOcclusion = q;
 		if ( dev->m_enc && dev->m_visNext < kMtlVisSlots )
 		{
@@ -1422,46 +1410,24 @@ HRESULT IDirect3DQuery9::GetData( void* pData, DWORD dwSize, DWORD dwGetDataFlag
 {
 	CMtlDevice *dev = m_device->Mtl();
 	CMtlQuery *q = m_query;
-	if ( pData && dwSize >= sizeof( DWORD ) )
-		*(DWORD *)pData = 0;
+	if ( ( pData && dwSize != sizeof( DWORD ) ) || ( !pData && dwSize ) || ( dwGetDataFlags & ~D3DGETDATA_FLUSH ) )
+		return D3DERR_INVALIDCALL;
 	if ( q->m_bActive )
 		return S_FALSE;
 	const bool flush = ( dwGetDataFlags & D3DGETDATA_FLUSH ) != 0;
-	if ( m_type == D3DQUERYTYPE_OCCLUSION )
-	{
-		const ThreadId_t self = ThreadGetCurrentId();
-		if ( q->m_startThread != self || q->m_endThread != self || q->m_startDraws == q->m_endDraws ||
-			q->m_startFrame != q->m_endFrame || q->m_startCreates != q->m_endCreates || q->m_bOverflow )
-		{
-			if ( flush && dev->m_cmd )
-				dev->Commit( false );		// ToGL glFlush()es here
-			if ( q->m_logId )
-				MtlProbeLog( "query %u: not available (threads %d draws %u..%u frames %llu..%llu overflow %d)\n", q->m_logId,
-					q->m_startThread == self && q->m_endThread == self, q->m_startDraws, q->m_endDraws,
-					(unsigned long long)q->m_startFrame, (unsigned long long)q->m_endFrame, q->m_bOverflow );
-			return D3DERR_NOTAVAILABLE;
-		}
-	}
+	if ( q->m_bOverflow )
+		return D3DERR_NOTAVAILABLE;
 	if ( !q->m_bDone )
 	{
 		if ( dev->CompletedSerial() < q->m_issueSerial )
 		{
-			// D3DGETDATA_FLUSH: ToGL waits for the answer (CGLMQuery::Complete) and returns it.
-			if ( !flush )
-				return S_FALSE;
-			dev->WaitForSerial( q->m_issueSerial );
+			if ( flush && dev->m_cmd && dev->m_frameSerial == q->m_issueSerial )
+				dev->Commit( false );
+			return S_FALSE;
 		}
 		uint64 total = q->m_harvested;
-		if ( q->m_logId )
-			MtlProbeLog( "query %u read: issued in cmd %llu, completed %llu, current cmd %llu, vis buffer %d gen %llu\n", q->m_logId,
-				(unsigned long long)q->m_issueSerial, (unsigned long long)dev->CompletedSerial(), (unsigned long long)dev->m_frameSerial,
-				dev->m_visIndex, (unsigned long long)dev->m_visBufferGen[dev->m_visIndex] );
 		for ( auto &s : q->m_slots )
 		{
-			if ( q->m_logId )
-				MtlProbeLog( "query %u read: slot %u buffer %u gen %llu (now %llu, written by cmd %llu) = %llu\n", q->m_logId, s.second & 0xFFFF, s.second >> 16,
-					(unsigned long long)s.first, (unsigned long long)dev->m_visBufferGen[s.second >> 16], (unsigned long long)dev->m_visBufferSerial[s.second >> 16],
-					(unsigned long long)( (const uint64 *)[dev->m_visBuffer[s.second >> 16] contents] )[s.second & 0xFFFF] );
 			const uint slot = s.second & 0xFFFF, buf = s.second >> 16;
 			if ( s.first != dev->m_visBufferGen[buf] )
 				dev->m_statOcclusionStale++;		// only without mtl_occlusion_harvest: another frame's count
@@ -1469,15 +1435,9 @@ HRESULT IDirect3DQuery9::GetData( void* pData, DWORD dwSize, DWORD dwGetDataFlag
 			dev->CountSlot( slot, ( (const uint64 *)[dev->m_visBuffer[buf] contents] )[slot] );
 		}
 		dev->ForgetQuery( q );
-		dev->m_statOcclusionReads++;
+		if ( m_type == D3DQUERYTYPE_OCCLUSION )
+			dev->m_statOcclusionReads++;
 		q->m_result = total;
-		if ( q->m_logId )
-		{
-			MtlProbeLog( "query %u: %llu samples (%llu harvested, %zu slots)\n", q->m_logId, (unsigned long long)total,
-				(unsigned long long)q->m_harvested, q->m_slots.size() );
-			MtlTestLogQueryVariants( dev, q->m_logId );
-			q->m_logId = 0;
-		}
 		q->m_bDone = true;
 	}
 	if ( pData )

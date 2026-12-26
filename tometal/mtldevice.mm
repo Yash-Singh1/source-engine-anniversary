@@ -108,26 +108,6 @@ static ConVar mtl_log_frame( "mtl_log_frame", "0", FCVAR_NONE, "tometal: 1 logs 
 static int s_logFrame;		// 1: log draws until the next Present
 static uint64 s_drawableWaitUs;	// mtl_stats: time in nextDrawable (render thread)
 static uint s_logDraw;
-// Test switches (off by default; read once in Init)
-static int s_testGpuFail;		// -mtl_test_gpufail <n>: frame n's command buffer fails on the GPU (simulated)
-static int s_testGpuFailFrom;	// -mtl_test_gpufail_from <n>: every frame's from n on (a GPU that stopped)
-static int s_testStuckPresent;	// -mtl_test_stuckpresent <n>: the present thread's n-th present command buffer never completes
-// -mtl_test_stuckdrain (with -mtl_test_stuckpresent): once that present is committed, the render thread drains the
-// present thread at its next Present, as a Reset or a vsync change would while the present is stuck; the thread's own
-// timeout for a stuck present is 10 s instead of 3, so the drain gives up first.
-static bool s_testStuckDrain;
-static std::atomic<int> s_testStuckCommitted{ 0 };		// 1: the stuck present is committed; 2: the test drain ran
-static bool s_testLateHandler;	// -mtl_test_latehandler: handlers that run after quit began run 200 ms late; report those after the device was deleted
-static std::atomic<int> s_testDeviceDeleted{ 0 }, s_testLateWrites{ 0 }, s_testQuitting{ 0 };
-static void MtlTestLateHandler( const char *what )
-{
-	// Only handlers still to run once quit began are delayed (200 ms): the window a slow handler hits at quit.
-	if ( !s_testLateHandler || !s_testQuitting.load() )
-		return;
-	usleep( 200000 );
-	if ( s_testDeviceDeleted.load() )
-		fprintf( stderr, "[tometal] test (-mtl_test_latehandler): %s handler ran after the device was deleted (%d so far); it writes only MtlHandlerState / the present mailbox, which it holds\n", what, ++s_testLateWrites );
-}
 static void MtlInitShownCount();
 
 static const char *MtlTexDesc( IDirect3DBaseTexture9 *bt, char *buf, int n )
@@ -176,46 +156,6 @@ static void MtlLogDraw( IDirect3DDevice9 *d, uint count )
 	}
 }
 static ConVar mtl_hitch_ms( "mtl_hitch_ms", "50", FCVAR_NONE, "tometal: log frames longer than this (ms) with what the device waited for, 0 = off" );
-// Test recorder: present-to-present times of every frame while mtl_test_frametimes is 1.
-// mtl_test_frametimes_dump <file> <label> appends "<label> <ms> <ms> ..." to <file> and clears the list; without a
-// label it only clears it. For mean and worst-1% comparisons of settings toggled in one session.
-// A third argument "t" writes "<label> <unix time of Plat_FloatTime 0> <present time>:<ms> ..." instead, so that frames
-// can be matched with the console's timestamps (to tell play frames from level loads).
-static ConVar mtl_test_frametimes( "mtl_test_frametimes", "0", FCVAR_HIDDEN, "tometal test: record every frame's present-to-present time" );
-static std::mutex s_frameTimesMutex;
-static CUtlVector<float> s_frameTimes;
-static CUtlVector<double> s_frameStamps;
-
-CON_COMMAND_F( mtl_test_frametimes_dump, "tometal test: append the recorded frame times to <file> as <label>, then clear them", FCVAR_HIDDEN )
-{
-	std::lock_guard<std::mutex> lock( s_frameTimesMutex );
-	if ( args.ArgC() > 2 )
-	{
-		if ( FILE *fp = fopen( args[1], "a" ) )
-		{
-			fprintf( fp, "%s", args[2] );
-			if ( args.ArgC() > 3 && !V_strcmp( args[3], "t" ) )
-			{
-				struct timeval tv;
-				gettimeofday( &tv, nullptr );
-				fprintf( fp, " %.3f", tv.tv_sec + tv.tv_usec / 1e6 - Plat_FloatTime() );
-				FOR_EACH_VEC( s_frameTimes, i )
-					fprintf( fp, " %.3f:%.3f", s_frameStamps[i], s_frameTimes[i] );
-			}
-			else
-			{
-				FOR_EACH_VEC( s_frameTimes, i )
-					fprintf( fp, " %.3f", s_frameTimes[i] );
-			}
-			fprintf( fp, "\n" );
-			fclose( fp );
-			Msg( "mtl_test_frametimes_dump: %d frames as %s\n", s_frameTimes.Count(), args[2] );
-		}
-	}
-	s_frameTimes.RemoveAll();
-	s_frameStamps.RemoveAll();
-}
-
 uint64 MtlTakeShaderWaitUs();
 uint64 MtlTakePipelineBuildUs( uint *pCount );
 uint64 MtlTakePipelineWaitUs( uint *pCount );
@@ -432,8 +372,6 @@ bool CMtlDevice::Init( IDirect3DDevice9 *d3d, const D3DPRESENT_PARAMETERS *pp )
 	}
 	m_queue = [m_device newCommandQueueWithMaxCommandBufferCount:64];
 	m_queue.label = @"tometal";
-	// -mtl_test_inflight <1..3> (test only): fewer frame command buffers in flight.
-	m_maxInflight = MAX( 1, MIN( 3, CommandLine()->ParmValue( "-mtl_test_inflight", 3 ) ) );
 	m_inflight = dispatch_semaphore_create( m_maxInflight );
 
 	NSError *err = nil;
@@ -512,15 +450,7 @@ bool CMtlDevice::Init( IDirect3DDevice9 *d3d, const D3DPRESENT_PARAMETERS *pp )
 		StartPresentThread();
 		MtlRendererDeviceReady();
 	}
-	if ( CommandLine()->FindParm( "-mtl_test_pipelinekey" ) )
-		MtlTestPipelineKey( this, d3d );
-
 	MtlInitShownCount();
-	s_testGpuFail = CommandLine()->ParmValue( "-mtl_test_gpufail", 0 );
-	s_testGpuFailFrom = CommandLine()->ParmValue( "-mtl_test_gpufail_from", 0 );
-	s_testStuckPresent = CommandLine()->ParmValue( "-mtl_test_stuckpresent", 0 );
-	s_testStuckDrain = CommandLine()->FindParm( "-mtl_test_stuckdrain" ) != 0;
-	s_testLateHandler = CommandLine()->FindParm( "-mtl_test_latehandler" ) != 0;
 	MtlLog( "device %s (%s%s, %s memory, %s blending), layer drawable %.0fx%.0f, backbuffer %ux%u, %u samples\n", [[m_device name] UTF8String],
 		MtlGpu().apple ? "Apple GPU" : "Mac2 GPU", MtlGpu().emulated ? " emulated by -mtl_emulate_nonapple" : "",
 		MtlGpu().unifiedMemory ? "unified" : "discrete", m_bProgrammableBlend ? "programmable" : "fixed-function",
@@ -610,7 +540,6 @@ void CMtlDevice::BeginCommandBuffer()
 	std::shared_ptr<MtlHandlerState> hs = m_handlerState;		// never the device: the handler may outlive it
 	[m_cmd addCompletedHandler:^( id<MTLCommandBuffer> cb )
 	{
-		MtlTestLateHandler( "a frame command buffer's completed" );
 		if ( cb.GPUEndTime > cb.GPUStartTime )
 		{
 			const uint64 us = (uint64)( ( cb.GPUEndTime - cb.GPUStartTime ) * 1e6 );
@@ -1130,7 +1059,7 @@ void CMtlDevice::RestartPassForFeedback()
 }
 
 // A draw sampled a texture its own pass renders to without the copy (RestartPassForFeedback was skipped or
-// failed): the stale-tile hazard. Counted for tests and mtl_stats (-mtl_test_feedback builds the case).
+// failed): the stale-tile hazard. Counted for tests and mtl_stats.
 void CMtlDevice::CountFeedbackBypass( CMtlTex *tex )
 {
 	if ( !m_statFeedbackBypassTotal++ )
@@ -1688,114 +1617,6 @@ static void SamplerKeyFromStates( const DWORD *s, bool shadow, MtlSamplerKey *k 
 	k->maxMip = (uint8)MIN( 255u, (uint)s[D3DSAMP_MAXMIPLEVEL] );
 	k->compare = shadow ? 1 : 0;
 	k->border = ( s[D3DSAMP_BORDERCOLOR] & 0xFF000000 ) ? ( ( s[D3DSAMP_BORDERCOLOR] & 0x00FFFFFF ) ? 2 : 1 ) : 0;
-}
-
-static std::string s_probeLog;		// mtl_test_log_queries: kept in memory, printed by mtl_test_dump_queries
-void MtlProbeLog( const char *fmt, ... )
-{
-	char buf[1024];
-	va_list args;
-	va_start( args, fmt );
-	vsnprintf( buf, sizeof( buf ), fmt, args );
-	va_end( args );
-	s_probeLog += buf;
-}
-CON_COMMAND( mtl_test_dump_queries, "tometal test: print what mtl_test_log_queries recorded" )
-{
-	size_t start = 0;
-	while ( start < s_probeLog.size() )
-	{
-		size_t end = s_probeLog.find( '\n', start );
-		if ( end == std::string::npos )
-			end = s_probeLog.size();
-		MtlLog( "%s\n", s_probeLog.substr( start, end - start ).c_str() );
-		start = end + 1;
-	}
-	s_probeLog.clear();
-}
-static ConVar mtl_test_log_queries( "mtl_test_log_queries", "0", FCVAR_HIDDEN, "tometal test: log the draws and the counts of the next this many occlusion queries" );
-static uint s_logQueryId;
-uint MtlTestLogQueryBegin()
-{
-	const int n = mtl_test_log_queries.GetInt();
-	if ( n <= 0 )
-		return 0;
-	mtl_test_log_queries.SetValue( n - 1 );
-	return ++s_logQueryId;
-}
-
-// mtl_test_log_queries: an occlusion query's draw, with the screen box of a 36-index draw taken as the occlusion
-// tracker's unit cube through writez_vs20's cModelViewProj (c4..c7).
-static void MtlLogQueryDraw( IDirect3DDevice9 *d, CMtlDevice *m, uint count )
-{
-	const DWORD *rs = d->m_renderStates;
-	const float (*c)[4] = d->m_vsFloat;
-	float lo[3] = { 1e30f, 1e30f, 1e30f }, hi[3] = { -1e30f, -1e30f, -1e30f }, wmin = 1e30f;
-	for ( int i = 0; i < 8 && count == 36; i++ )
-	{
-		const float v[4] = { ( i & 1 ) ? 1.0f : -1.0f, ( i & 2 ) ? 1.0f : -1.0f, ( i & 4 ) ? 1.0f : -1.0f, 1.0f };
-		float p[4];
-		for ( int r = 0; r < 4; r++ )
-			p[r] = v[0] * c[4 + r][0] + v[1] * c[4 + r][1] + v[2] * c[4 + r][2] + v[3] * c[4 + r][3];
-		wmin = MIN( wmin, p[3] );
-		if ( p[3] <= 0.0f )
-			continue;
-		const float s[3] = { ( p[0] / p[3] * 0.5f + 0.5f ) * d->m_viewport.Width, ( 0.5f - p[1] / p[3] * 0.5f ) * d->m_viewport.Height, p[2] / p[3] };
-		for ( int k = 0; k < 3; k++ )
-			lo[k] = MIN( lo[k], s[k] ), hi[k] = MAX( hi[k], s[k] );
-	}
-	CMtlTex *dt = ( d->m_pDepthStencil ) ? d->m_pDepthStencil->m_tex : nullptr;
-	MtlProbeLog( "query %u draw (%u idx): screen x %.0f..%.0f y %.0f..%.0f z %.5f..%.5f wmin %.2f | cull %u clip %u z %u/%u func %u stencil %u write %x | "
-		"pass %ux%u x%u depth %s (surface %s x%u) colour0 %s | viewport %u %u %u %u z %.2f..%.2f scissor %u\n",
-		m->m_activeOcclusion ? m->m_activeOcclusion->m_logId : 0, count, lo[0], hi[0], lo[1], hi[1], lo[2], hi[2], wmin,
-		(uint)rs[D3DRS_CULLMODE], (uint)rs[D3DRS_CLIPPLANEENABLE], (uint)rs[D3DRS_ZENABLE], (uint)rs[D3DRS_ZWRITEENABLE], (uint)rs[D3DRS_ZFUNC],
-		(uint)rs[D3DRS_STENCILENABLE], (uint)rs[D3DRS_COLORWRITEENABLE],
-		m->m_passWidth, m->m_passHeight, m->m_passSamples, m->m_passDepth ? "yes" : "NONE", dt ? dt->m_name : "-", dt ? (uint)dt->m_samples : 0u,
-		d->m_pRenderTargets[0] && d->m_pRenderTargets[0]->m_tex ? d->m_pRenderTargets[0]->m_tex->m_name : "-",
-		(uint)d->m_viewport.X, (uint)d->m_viewport.Y, (uint)d->m_viewport.Width, (uint)d->m_viewport.Height, d->m_viewport.MinZ, d->m_viewport.MaxZ,
-		(uint)rs[D3DRS_SCISSORTESTENABLE] );
-}
-
-// mtl_test_log_queries: the same draw again into spare visibility slots, once with the depth test ALWAYS and once
-// with culling off, to tell "nothing rasterized" from "everything failed the depth test".
-struct MtlProbeSlots { uint id, buf; uint64 gen; uint always, nocull; };
-static std::vector<MtlProbeSlots> s_probeSlots;
-void MtlTestQueryVariants( CMtlDevice *m, MTLPrimitiveType prim, id<MTLBuffer> ib, uint ibOffset, uint count, int baseVertex )
-{
-	CMtlQuery *q = m->m_activeOcclusion;
-	if ( !m->m_enc || !m->m_encPipeline || m->m_visNext + 2 > kMtlVisSlots )
-		return;
-	MtlProbeSlots ps = { q->m_logId, (uint)m->m_visIndex, m->m_visBufferGen[m->m_visIndex], m->m_visNext++, m->m_visNext++ };
-	MtlDepthStencilKey k;
-	memset( &k, 0, sizeof( k ) );
-	k.depthEnable = 1;
-	k.depthFunc = D3DCMP_ALWAYS;
-	m->SetVisCounting( ps.always );
-	[m->m_enc setDepthStencilState:m->GetDepthStencil( k )];
-	[m->m_enc drawIndexedPrimitives:prim indexCount:count indexType:MTLIndexTypeUInt16 indexBuffer:ib indexBufferOffset:ibOffset instanceCount:1 baseVertex:baseVertex baseInstance:0];
-	[m->m_enc setDepthStencilState:m->m_encDepthStencil];
-	m->SetVisCounting( ps.nocull );
-	[m->m_enc setCullMode:MTLCullModeNone];
-	[m->m_enc drawIndexedPrimitives:prim indexCount:count indexType:MTLIndexTypeUInt16 indexBuffer:ib indexBufferOffset:ibOffset instanceCount:1 baseVertex:baseVertex baseInstance:0];
-	m->m_d3d->m_nDirty |= kMtlDirtyRaster;
-	m->SetVisCounting( m->m_activeOcclusionSlot );
-	s_probeSlots.push_back( ps );
-}
-void MtlTestLogQueryVariants( CMtlDevice *m, uint id )
-{
-	for ( size_t i = 0; i < s_probeSlots.size(); i++ )
-	{
-		const MtlProbeSlots &ps = s_probeSlots[i];
-		if ( ps.id != id )
-			continue;
-		const uint64 *c = (const uint64 *)[m->m_visBuffer[ps.buf] contents];
-		if ( ps.gen == m->m_visBufferGen[ps.buf] )
-			MtlProbeLog( "query %u variants: depth ALWAYS %llu samples, cull none %llu samples\n", id, (unsigned long long)c[ps.always], (unsigned long long)c[ps.nocull] );
-		else
-			MtlProbeLog( "query %u variants: buffer reused\n", id );
-		s_probeSlots.erase( s_probeSlots.begin() + i );
-		return;
-	}
 }
 
 static_assert( D3D_MAX_STREAMS <= 5, "MtlVertexLayout::stride and the prelude's togl_s0..4" );
@@ -2464,7 +2285,7 @@ void CMtlDevice::EncodeDrawableBlit( id<MTLCommandBuffer> cmd, bool inFrame, CMt
 	std::shared_ptr<MtlHandlerState> hs = m_handlerState;		// the display can release the drawable after the device is gone
 	// Frames shown: counted when the drawable is presented, not when Present is called, so a frame the present
 	// path drops can never pass for a shown one (see MtlCountShown).
-	[drawable addPresentedHandler:^( id<MTLDrawable> dr ) { MtlTestLateHandler( "a drawable's presented" ); hs->drawablesInFlight.fetch_sub( 1, std::memory_order_acq_rel ); MtlCountShown( dr.presentedTime ); }];
+	[drawable addPresentedHandler:^( id<MTLDrawable> dr ) { hs->drawablesInFlight.fetch_sub( 1, std::memory_order_acq_rel ); MtlCountShown( dr.presentedTime ); }];
 	id<MTLTexture> dst = drawable.texture;
 	MTLRenderPassDescriptor *rp = [MTLRenderPassDescriptor renderPassDescriptor];
 	rp.colorAttachments[0].texture = dst;
@@ -2594,7 +2415,6 @@ void CMtlDevice::PresentThreadMain()
 	MtlPresentMailbox *mb = m_mailbox.get();
 	std::shared_ptr<MtlPresentMailbox> shared = m_mailbox;
 	id<MTLCommandQueue> queue = m_presentQueue;
-	uint64 presents = 0;
 	for ( ;; )
 	{
 		int slot = -1;
@@ -2615,8 +2435,7 @@ void CMtlDevice::PresentThreadMain()
 				}
 				if ( mb->ready >= 0 && mb->reading < 0 )
 					break;
-				// (-mtl_test_stuckdrain waits 10 s here, so that the drain, which starts later, gives up first.)
-				if ( mb->reading >= 0 && Plat_FloatTime() - mb->readingSince > ( s_testStuckDrain ? 10.0 : 3.0 ) )
+				if ( mb->reading >= 0 && Plat_FloatTime() - mb->readingSince > 3.0 )
 				{
 					// Its present command buffer never completed (a GPU fault on that queue): everything behind it
 					// on that queue would wait too. Give it up and present on a new queue.
@@ -2663,14 +2482,6 @@ void CMtlDevice::PresentThreadMain()
 				id<MTLCommandBuffer> cmd = [queue commandBuffer];
 				cmd.label = @"tometal present";
 				EncodeDrawableBlit( cmd, false, nullptr, src, drawable, m_presentPipeline, m_presentNearest, m_presentLinear );
-				if ( s_testStuckPresent && ++presents == (uint64)s_testStuckPresent )
-				{
-					// -mtl_test_stuckpresent: this command buffer waits for an event nobody signals.
-					id<MTLEvent> never = [m_device newEvent];
-					[cmd encodeWaitForEvent:never value:1];
-					MtlLog( "test (-mtl_test_stuckpresent): present %llu never completes\n", (unsigned long long)presents );
-					s_testStuckCommitted = 1;
-				}
 				[cmd addCompletedHandler:^( id<MTLCommandBuffer> cb )
 				{
 					const bool failed = cb.status == MTLCommandBufferStatusError;
@@ -2686,115 +2497,6 @@ void CMtlDevice::PresentThreadMain()
 		if ( !committed )
 			mb->PresentDone( slot, false );
 	}
-}
-
-// -mtl_test_record <dir> (tests only): `mtl_test_record <n>` records the next n frames as they were rendered, without
-// waiting for the GPU. A jpeg or screenshot reads the frame back and so drains the frames in flight, which hides any
-// hazard between frames. Here the frame's own command buffer copies the resolved backbuffer into a shared buffer (after
-// everything the frame drew, as the copy that is shown), and a background queue writes a 480x300 PPM of it,
-// <dir>/f<frame>.ppm. With no free buffer the frame is not recorded (counted).
-static ConVar mtl_test_record( "mtl_test_record", "0", FCVAR_HIDDEN, "tometal test (-mtl_test_record <dir>): record the next n frames, as rendered and unsynchronised, as small PPMs" );
-struct MtlRecorder
-{
-	std::mutex mutex;
-	std::vector<id<MTLBuffer>> free;
-	dispatch_queue_t queue = nil;
-	char dir[MAX_PATH];
-	uint width = 0, height = 0;
-	int remaining = 0;
-	std::atomic<int> written{ 0 }, dropped{ 0 };
-};
-static MtlRecorder *s_recorder;
-
-static void MtlTestRecord( CMtlDevice *dev, CMtlTex *bb, id<MTLTexture> src, uint64 frame )
-{
-	static const char *s_dir = CommandLine()->ParmValue( "-mtl_test_record", (const char *)nullptr );
-	if ( !s_dir || !src || src.textureType != MTLTextureType2D || !dev->m_cmd )
-		return;
-	if ( !s_recorder )
-	{
-		s_recorder = new MtlRecorder;
-		V_strncpy( s_recorder->dir, s_dir, sizeof( s_recorder->dir ) );
-		s_recorder->queue = dispatch_queue_create( "tometal.testrecord", DISPATCH_QUEUE_SERIAL );
-	}
-	MtlRecorder *rec = s_recorder;
-	if ( mtl_test_record.GetInt() > 0 )
-	{
-		rec->remaining = mtl_test_record.GetInt();
-		mtl_test_record.SetValue( 0 );
-		MtlLog( "test (-mtl_test_record): recording %d frames from frame %llu into %s\n", rec->remaining, (unsigned long long)frame, rec->dir );
-	}
-	if ( rec->remaining <= 0 )
-		return;
-	const uint w = (uint)src.width, h = (uint)src.height;
-	id<MTLBuffer> buf = nil;
-	{
-		std::lock_guard<std::mutex> lock( rec->mutex );
-		if ( w != rec->width || h != rec->height )
-		{
-			rec->free.clear();
-			rec->width = w; rec->height = h;
-			for ( int i = 0; i < 24; i++ )
-				rec->free.push_back( [dev->m_device newBufferWithLength:(NSUInteger)w * h * 4 options:MTLResourceStorageModeShared] );
-		}
-		if ( !rec->free.empty() )
-		{
-			buf = rec->free.back();
-			rec->free.pop_back();
-		}
-	}
-	const bool last = --rec->remaining == 0;
-	if ( buf )
-	{
-		id<MTLBlitCommandEncoder> blit = dev->FrameBlit();
-		dev->TrackRead( bb );
-		[blit copyFromTexture:src sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake( 0, 0, 0 ) sourceSize:MTLSizeMake( w, h, 1 )
-			toBuffer:buf destinationOffset:0 destinationBytesPerRow:w * 4 destinationBytesPerImage:(NSUInteger)w * h * 4];
-		dev->EndBlit( blit );
-		const bool bgra = src.pixelFormat == MTLPixelFormatBGRA8Unorm || src.pixelFormat == MTLPixelFormatBGRA8Unorm_sRGB;
-		[dev->m_cmd addCompletedHandler:^( id<MTLCommandBuffer> )
-		{
-			dispatch_async( rec->queue, ^{
-				const uint ow = 480, oh = 300;
-				std::vector<uint8> out( ow * oh * 3 );
-				const uint8 *p = (const uint8 *)buf.contents;
-				for ( uint y = 0; y < oh; y++ )
-					for ( uint x = 0; x < ow; x++ )
-					{
-						// Box average of the source pixels that fall in this output pixel.
-						const uint x0 = x * w / ow, x1 = MAX( x0 + 1, ( x + 1 ) * w / ow ), y0 = y * h / oh, y1 = MAX( y0 + 1, ( y + 1 ) * h / oh );
-						uint s[3] = { 0, 0, 0 }, n = 0;
-						for ( uint yy = y0; yy < y1; yy++ )
-							for ( uint xx = x0; xx < x1; xx++, n++ )
-							{
-								const uint8 *q = p + ( (size_t)yy * w + xx ) * 4;
-								s[0] += bgra ? q[2] : q[0]; s[1] += q[1]; s[2] += bgra ? q[0] : q[2];
-							}
-						for ( int c = 0; c < 3; c++ )
-							out[( y * ow + x ) * 3 + c] = (uint8)( s[c] / n );
-					}
-				char path[MAX_PATH];
-				V_snprintf( path, sizeof( path ), "%s/f%06llu.ppm", rec->dir, (unsigned long long)frame );
-				if ( FILE *f = fopen( path, "wb" ) )
-				{
-					fprintf( f, "P6\n%u %u\n255\n", ow, oh );
-					fwrite( out.data(), 1, out.size(), f );
-					fclose( f );
-					rec->written++;
-				}
-				std::lock_guard<std::mutex> lock( rec->mutex );
-				if ( buf.length == (NSUInteger)rec->width * rec->height * 4 )
-					rec->free.push_back( buf );
-			} );
-		}];
-	}
-	else
-		rec->dropped++;
-	if ( last )		// logged from the writer queue once every recorded frame before it is written
-		[dev->m_cmd addCompletedHandler:^( id<MTLCommandBuffer> )
-		{
-			dispatch_async( rec->queue, ^{ MtlLog( "test (-mtl_test_record): done, %d frames written, %d not recorded (no free buffer)\n", rec->written.load(), rec->dropped.load() ); } );
-		}];
 }
 
 void CMtlDevice::Present()
@@ -2816,13 +2518,6 @@ void CMtlDevice::Present()
 		MtlLog( "---- logging the draws of the next frame\n" );
 	}
 
-	if ( s_testStuckDrain && s_testStuckCommitted == 1 )
-	{
-		s_testStuckCommitted = 2;
-		MtlLog( "test (-mtl_test_stuckdrain): draining the present thread while its present is stuck\n" );
-		DrainPresentThread();
-		MtlLog( "test (-mtl_test_stuckdrain): drain returned\n" );
-	}
 	static ConVarRef mat_vsync( "mat_vsync" );
 	const bool vsync = mat_vsync.IsValid() ? mat_vsync.GetBool() : false;
 	if ( vsync != m_vsync )
@@ -2881,18 +2576,11 @@ void CMtlDevice::Present()
 			TrackRead( bb );
 			[blit copyFromTexture:src toTexture:staging];
 			EndBlit( blit );
-			static bool s_testFailed = false;		// the first frame from n on
-			const bool testFail = ( s_testGpuFail && !s_testFailed && m_presentCount + 1 >= (uint64)s_testGpuFail ) ||
-				( s_testGpuFailFrom && m_presentCount + 1 >= (uint64)s_testGpuFailFrom );
-			if ( testFail && !s_testFailed )
-				MtlLog( "test (-mtl_test_gpufail%s): frame %llu's command buffer is treated as failed on the GPU%s\n", s_testGpuFailFrom ? "_from" : "",
-					(unsigned long long)( m_presentCount + 1 ), s_testGpuFailFrom ? ", and every one after it" : "" );
-			s_testFailed = s_testFailed || testFail;
 			// When the frame completes, the copy is the newest finished frame for the thread.
 			std::shared_ptr<MtlPresentMailbox> shared = m_mailbox;
 			[m_cmd addCompletedHandler:^( id<MTLCommandBuffer> cb )
 			{
-				shared->FrameDone( slot, gen, testFail || cb.status == MTLCommandBufferStatusError );
+				shared->FrameDone( slot, gen, cb.status == MTLCommandBufferStatusError );
 			}];
 		}
 	}
@@ -2919,7 +2607,6 @@ void CMtlDevice::Present()
 				EncodeDrawableBlit( m_cmd, true, bb, src, drawable, m_presentPipeline, m_presentNearest, m_presentLinear );
 		}
 	}
-	MtlTestRecord( this, bb, src, m_presentCount + 1 );
 	TouchTexture( bb );
 	Commit( false );
 	if ( ++m_presentCount == 1 )
@@ -2949,15 +2636,6 @@ void CMtlDevice::Present()
 	// of the frame command buffers that finished since the last present.
 	const uint64 hitchGpuUs = m_handlerState->hitchGpuUs.exchange( 0, std::memory_order_relaxed );
 	const uint64 hitchGpuMaxUs = m_handlerState->hitchGpuMaxUs.exchange( 0, std::memory_order_relaxed );
-	if ( m_lastPresentTime > 0 && mtl_test_frametimes.GetBool() )
-	{
-		std::lock_guard<std::mutex> lock( s_frameTimesMutex );
-		if ( s_frameTimes.Count() < 1000000 )
-		{
-			s_frameTimes.AddToTail( (float)( ( now - m_lastPresentTime ) * 1000.0 ) );
-			s_frameStamps.AddToTail( now );
-		}
-	}
 	if ( m_lastPresentTime > 0 && mtl_hitch_ms.GetFloat() > 0 )
 	{
 		const double frameMs = ( now - m_lastPresentTime ) * 1000.0;
@@ -3070,10 +2748,6 @@ void CMtlDevice::Present()
 	NextVisBuffer();
 }
 
-static ConVar mtl_occlusion_harvest( "mtl_occlusion_harvest", "1", FCVAR_NONE,
-	"tometal: take pending occlusion counts out of a visibility buffer before it is written again (0: read it whenever "
-	"GetData asks, as before, and count the reads that came after the buffer was reused)" );
-
 // The 4 visibility buffers rotate with Present. A query polled 4 or more frames after it ended found its slot
 // already written by a later frame (another frame's count: glows flickered). Before a buffer is used again, the
 // counts still waiting in it are added to their queries; each slot carries the buffer's generation.
@@ -3081,7 +2755,7 @@ void CMtlDevice::NextVisBuffer()
 {
 	m_visIndex = ( m_visIndex + 1 ) & 3;
 	m_visNext = 0;
-	if ( !m_pendingOcclusion.empty() && mtl_occlusion_harvest.GetBool() )
+	if ( !m_pendingOcclusion.empty() )
 	{
 		WaitForSerial( m_visBufferSerial[m_visIndex] );		// done long ago (3 frames in flight); not a stall
 		const uint64 *counts = (const uint64 *)[m_visBuffer[m_visIndex] contents];
@@ -3193,7 +2867,6 @@ IDirect3DDevice9::IDirect3DDevice9()
 IDirect3DDevice9::~IDirect3DDevice9()
 {
 	MtlEndFramePool();
-	s_testQuitting = 1;
 	if ( m_mtl )
 		m_mtl->Shutdown();
 	for ( int i = 0; i < 4; i++ )
@@ -3212,12 +2885,6 @@ IDirect3DDevice9::~IDirect3DDevice9()
 	}
 	delete m_mtl;
 	m_mtl = NULL;
-	if ( s_testLateHandler )
-	{
-		s_testDeviceDeleted = 1;
-		usleep( 500000 );		// let late handlers run before the process goes on to exit
-		fprintf( stderr, "[tometal] test (-mtl_test_latehandler): %d handlers ran after the device was deleted, 0 of them wrote into it\n", s_testLateWrites.load() );
-	}
 	if ( g_pMtlD3DDevice == this )
 		g_pMtlD3DDevice = NULL;
 }
@@ -3457,7 +3124,6 @@ HRESULT IDirect3DDevice9::Clear( DWORD Count, CONST D3DRECT* pRects, DWORD Flags
 		( ( Flags & ( D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL ) ) && !m_pDepthStencil ) ||
 		( ( Flags & D3DCLEAR_STENCIL ) && !m_pDepthStencil->m_tex->m_fmt->hasStencil ) )
 		return D3DERR_INVALIDCALL;
-	m_mtl->m_drawsOrClears++;
 	m_mtl->Clear( Count, pRects, Flags, Color, Z, Stencil );
 	return S_OK;
 }
@@ -3469,8 +3135,6 @@ HRESULT IDirect3DDevice9::Present( CONST RECT* pSourceRect, CONST RECT* pDestRec
 		m_mtl->Present();
 	}
 	MtlNextFramePool();
-	m_mtl->m_drawsOrClears = 0;
-	m_mtl->m_presents++;
 	m_mtl->m_presentReturnTime = Plat_FloatTime();
 	static const bool bTraceFrames = CommandLine()->FindParm( "-gl_trace_frames" ) != 0;
 	if ( bTraceFrames )
@@ -3666,7 +3330,6 @@ HRESULT IDirect3DDevice9::Draw( D3DPRIMITIVETYPE type, UINT first, UINT primCoun
 		count = primCount * 3;
 		offset = 0;
 	}
-	m_mtl->m_drawsOrClears++;
 	MtlShaderReady( m_vertexShader->m_shader );
 	if ( m_pixelShader )
 		MtlShaderReady( m_pixelShader->m_shader );

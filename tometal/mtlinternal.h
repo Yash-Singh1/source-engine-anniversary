@@ -292,10 +292,6 @@ inline uint MtlDrawSamplerMask( const IDirect3DDevice9 *d )
 }
 
 // Queries
-uint MtlTestLogQueryBegin();
-void MtlProbeLog( const char *fmt, ... );
-struct CMtlDevice;
-void MtlTestLogQueryVariants( CMtlDevice *m, uint id );		// mtl_test_log_queries: an id for a query to log, or 0
 static const uint kMtlVisSlots = 4096;		// visibility results per buffer (m_visBuffer: 8 bytes each)
 
 struct CMtlQuery
@@ -309,16 +305,7 @@ struct CMtlQuery
 	bool					m_bActive = false;		// between BEGIN and END
 	bool					m_bDone = false;
 	bool					m_bOverflow = false;	// ran out of visibility slots: reports D3DERR_NOTAVAILABLE
-	uint					m_logId = 0;			// mtl_test_log_queries: this query's draws and result are logged
 	uint64					m_result = 0;
-	// ToGL's bookkeeping for GetData (IDirect3DQuery9::Issue): an occlusion query whose BEGIN and END saw
-	// no draw or clear, spanned a Present, came from different threads or saw occlusion queries created
-	// or deleted reports D3DERR_NOTAVAILABLE.
-	ThreadId_t				m_startThread = 0, m_endThread = 0;
-	uint					m_startDraws = 0, m_endDraws = 0;
-	uint64					m_startFrame = 0, m_endFrame = 0;
-	uint					m_startCreates = 0, m_endCreates = 0;
-	static uint				s_occlusionCreatesOrDeletes;
 };
 
 // ------------------------------------------------------------------------------------------------
@@ -588,8 +575,6 @@ struct CMtlDevice
 	struct PreloadPair { IDirect3DVertexShader9 *vs; IDirect3DPixelShader9 *ps; };
 	std::vector<PreloadPair>	m_preloadPending;
 	bool						m_bPreloadWorker = false;
-	uint						m_drawsOrClears = 0;		// ToGL's g_nTotalDrawsOrClears: DrawIndexedPrimitive + Clear calls this frame
-	uint64						m_presents = 0;				// ToGL's GLMContext::m_nCurFrame
 	uint64						m_shaderCreateUs = 0;		// this frame's shader creation time (shaderapi's thread)
 	uint						m_shaderCreates = 0;
 	// Ordering between encoders. Render targets are written and read through different texture objects (sRGB
@@ -835,7 +820,6 @@ void MtlRendererDeviceReady();	// device and layer up: a normal quit from now on
 extern std::atomic<int64> g_mtlLockCopyBytes;		// texture lock copies held (mtl_mem)
 extern std::atomic<int64> g_mtlShaderTextBytes;		// shader source text freed after creation (mtl_mem)
 extern std::atomic<int64> g_mtlShaderTokensHeld;	// D3D9 tokens of shaders not compiled yet (mtl_mem)
-void MtlTestPipelineKey( CMtlDevice *dev, IDirect3DDevice9 *d3d );	// -mtl_test_pipelinekey
 
 // Logging
 void MtlLog( const char *fmt, ... ) __attribute__( ( format( printf, 1, 2 ) ) );
