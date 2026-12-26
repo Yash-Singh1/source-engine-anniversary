@@ -329,6 +329,15 @@ fragment float4 util_blit_fs( UtilVOut in [[stage_in]], texture2d<float> src [[t
 	return src.sample( s, in.uv );
 }
 
+// Gamma affects scanout only, including when a window scales the backbuffer.
+fragment float4 util_present_fs( UtilVOut in [[stage_in]], texture2d<float> src [[texture(0)]], sampler s [[sampler(0)]],
+	constant ushort *ramp [[buffer(0)]] )
+{
+	float4 c = src.sample( s, in.uv );
+	uint3 index = uint3( round( saturate( c.rgb ) * 255.0 ) );
+	return float4( float3( ramp[index.r], ramp[256 + index.g], ramp[512 + index.b] ) / 65535.0, 1.0 );
+}
+
 // StretchRect with source and destination rects: a quad in destination pixels, uv in source texels.
 struct BlitRect { float4 dst; float4 src; float2 dstSize; float2 srcSize; };
 vertex UtilVOut util_rect_vs( uint vid [[vertex_id]], constant BlitRect &r [[buffer(0)]] )
@@ -364,6 +373,8 @@ id<MTLRenderPipelineState> CMtlDevice::UtilPipeline( uint64 key, NSString *vs, N
 bool CMtlDevice::Init( IDirect3DDevice9 *d3d, const D3DPRESENT_PARAMETERS *pp )
 {
 	m_d3d = d3d;
+	for ( uint i = 0; i < 256; ++i )
+		m_gamma.red[i] = m_gamma.green[i] = m_gamma.blue[i] = i * 257;
 	m_device = MTLCreateSystemDefaultDevice();
 	if ( !m_device )
 	{
@@ -2306,6 +2317,10 @@ void CMtlDevice::EncodeDrawableBlit( id<MTLCommandBuffer> cmd, bool inFrame, CMt
 	[enc setRenderPipelineState:pso];
 	[enc setFragmentTexture:src atIndex:0];
 	[enc setFragmentSamplerState:same ? nearest : linear atIndex:0];
+	{
+		std::lock_guard<std::mutex> lock( m_gammaMutex );
+		[enc setFragmentBytes:&m_gamma length:sizeof( m_gamma ) atIndex:0];
+	}
 	[enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
 	if ( inFrame )
 		EndEncoder();
@@ -2359,7 +2374,7 @@ void CMtlDevice::StartPresentThread()
 	// The drawable blit's pipeline and samplers come from caches only the render thread may touch.
 	MTLRenderPipelineDescriptor *desc = [MTLRenderPipelineDescriptor new];
 	desc.colorAttachments[0].pixelFormat = m_layer.pixelFormat;
-	m_presentPipeline = UtilPipeline( 0x50524553ull ^ ( (uint64)m_layer.pixelFormat << 32 ), @"util_fullscreen_vs", @"util_blit_fs", desc );
+	m_presentPipeline = UtilPipeline( 0x50524553ull ^ ( (uint64)m_layer.pixelFormat << 32 ), @"util_fullscreen_vs", @"util_present_fs", desc );
 	MtlSamplerKey sk;
 	memset( &sk, 0, sizeof( sk ) );
 	sk.addrU = sk.addrV = sk.addrW = D3DTADDRESS_CLAMP;
@@ -2521,6 +2536,13 @@ void CMtlDevice::Present()
 		MtlLog( "---- logging the draws of the next frame\n" );
 	}
 
+	if ( !m_layer )
+	{
+		Commit( false );
+		++m_presentCount;
+		NextVisBuffer();
+		return;
+	}
 	static ConVarRef mat_vsync( "mat_vsync" );
 	const bool vsync = mat_vsync.IsValid() ? mat_vsync.GetBool() : false;
 	if ( vsync != m_vsync )
@@ -2970,6 +2992,65 @@ HRESULT IDirect3DDevice9::Create( IDirect3DDevice9Params *params )
 	m_pDefaultColorSurface = NULL;
 	m_pDefaultDepthStencilSurface = NULL;
 	m_bRenderTargetsDirty = true;
+	m_mtl = new CMtlDevice;
+	bool bInit;
+	@autoreleasepool
+	{
+		bInit = m_mtl->Init( this, &pp );
+	}
+	if ( !bInit )
+		return (HRESULT)-1;
+
+	return Reset( &m_params.m_presentationParameters );
+}
+
+HRESULT IDirect3DDevice9::Reset( D3DPRESENT_PARAMETERS *params )
+{
+	if ( !params || m_mtl->m_inScene )
+		return D3DERR_INVALIDCALL;
+	D3DPRESENT_PARAMETERS pp = *params;
+	if ( pp.Windowed && pp.BackBufferFormat == D3DFMT_UNKNOWN )
+		pp.BackBufferFormat = D3DFMT_X8R8G8B8;
+	if ( pp.Windowed && ( !pp.BackBufferWidth || !pp.BackBufferHeight ) && g_pLauncherMgr )
+	{
+		int width = 0, height = 0;
+		SDL_GetWindowSize( (SDL_Window *)g_pLauncherMgr->GetWindowRef(), &width, &height );
+		if ( !pp.BackBufferWidth ) pp.BackBufferWidth = width;
+		if ( !pp.BackBufferHeight ) pp.BackBufferHeight = height;
+	}
+	MtlLog( "IDirect3DDevice9::Reset: BackBufWidth: %u, BackBufHeight: %u, D3DFMT: %u, MultisampleType: %u, windowed: %d\n",
+		pp.BackBufferWidth, pp.BackBufferHeight, pp.BackBufferFormat, pp.MultiSampleType, pp.Windowed );
+
+	// Construct the complete new set before replacing a working swap chain.
+	IDirect3DSurface9 *color = nullptr, *depth = nullptr;
+	HRESULT result = CreateRenderTarget( pp.BackBufferWidth, pp.BackBufferHeight, pp.BackBufferFormat, pp.MultiSampleType,
+		pp.MultiSampleQuality, TRUE, &color, nullptr, (char *)"InternalRT0" );
+	if ( result != S_OK )
+		return result;
+	if ( pp.EnableAutoDepthStencil )
+	{
+		result = CreateDepthStencilSurface( pp.BackBufferWidth, pp.BackBufferHeight, pp.AutoDepthStencilFormat, pp.MultiSampleType,
+			pp.MultiSampleQuality, TRUE, &depth, nullptr );
+		if ( result != S_OK )
+		{
+			color->Release();
+			return result;
+		}
+	}
+	m_mtl->Commit( true );
+	m_mtl->DrainPresentThread();
+	for ( uint i = 1; i < 4; ++i )
+		SetRenderTarget( i, nullptr );
+	SetRenderTarget( 0, color );
+	SetDepthStencilSurface( depth );
+	if ( m_pDefaultColorSurface )
+		m_pDefaultColorSurface->Release();
+	if ( m_pDefaultDepthStencilSurface )
+		m_pDefaultDepthStencilSurface->Release();
+	m_pDefaultColorSurface = color;
+	m_pDefaultDepthStencilSurface = depth;
+	m_params.m_presentationParameters = pp;
+	*params = pp;
 	m_pVertDecl = NULL;
 	memset( m_streams, 0, sizeof( m_streams ) );
 	m_indices.m_idxBuffer = NULL;
@@ -2986,76 +3067,6 @@ HRESULT IDirect3DDevice9::Create( IDirect3DDevice9Params *params )
 	m_nMaxUsedVSConstantsHint = 256;
 	InitD3DStates( this );
 
-	m_mtl = new CMtlDevice;
-	bool bInit;
-	@autoreleasepool
-	{
-		bInit = m_mtl->Init( this, &pp );
-	}
-	if ( !bInit )
-		return (HRESULT)-1;
-
-	HRESULT result = CreateRenderTarget( pp.BackBufferWidth, pp.BackBufferHeight, pp.BackBufferFormat, pp.MultiSampleType,
-		pp.MultiSampleQuality, true, &m_pDefaultColorSurface, NULL, (char *)"InternalRT0" );
-	if ( result != S_OK )
-		return result;
-	SetRenderTarget( 0, m_pDefaultColorSurface );
-
-	Assert( pp.EnableAutoDepthStencil );
-	result = CreateDepthStencilSurface( pp.BackBufferWidth, pp.BackBufferHeight, pp.AutoDepthStencilFormat, pp.MultiSampleType,
-		pp.MultiSampleQuality, TRUE, &m_pDefaultDepthStencilSurface, NULL );
-	if ( result != S_OK )
-		return result;
-	SetDepthStencilSurface( m_pDefaultDepthStencilSurface );
-
-	ResetViewportAndScissor( this, pp.BackBufferWidth, pp.BackBufferHeight );
-	m_mtl->m_backbufferWidth = pp.BackBufferWidth;
-	m_mtl->m_backbufferHeight = pp.BackBufferHeight;
-	m_mtl->SetBackbufferSamples( pp.MultiSampleType );
-	// so GetClientRect can return sane answers
-	uint w = m_params.m_presentationParameters.BackBufferWidth, h = m_params.m_presentationParameters.BackBufferHeight;
-	if ( g_pLauncherMgr )
-		g_pLauncherMgr->RenderedSize( w, h, true );
-	return S_OK;
-}
-
-HRESULT IDirect3DDevice9::Reset( D3DPRESENT_PARAMETERS* pPresentationParameters )
-{
-	MtlLog( "IDirect3DDevice9::Reset: BackBufWidth: %u, BackBufHeight: %u, D3DFMT: %u, MultisampleType: %u\n",
-		pPresentationParameters->BackBufferWidth, pPresentationParameters->BackBufferHeight,
-		pPresentationParameters->BackBufferFormat, pPresentationParameters->MultiSampleType );
-
-	m_mtl->Commit( true );
-	m_mtl->DrainPresentThread();		// nothing of the old size is still being shown
-	m_params.m_presentationParameters = *pPresentationParameters;
-	const D3DPRESENT_PARAMETERS &pp = m_params.m_presentationParameters;
-
-	if ( m_pDefaultColorSurface )
-	{
-		m_pDefaultColorSurface->Release( 0 );
-		m_pDefaultColorSurface = NULL;
-	}
-	HRESULT result = CreateRenderTarget( pp.BackBufferWidth, pp.BackBufferHeight, pp.BackBufferFormat, pp.MultiSampleType,
-		pp.MultiSampleQuality, true, &m_pDefaultColorSurface, NULL, (char *)"InternalRT0" );
-	if ( result != S_OK )
-		return result;
-	SetDepthStencilSurface( NULL );
-	SetRenderTarget( 0, m_pDefaultColorSurface );
-
-	if ( m_pDefaultDepthStencilSurface )
-	{
-		m_pDefaultDepthStencilSurface->Release( 0 );
-		m_pDefaultDepthStencilSurface = NULL;
-	}
-	result = CreateDepthStencilSurface( pp.BackBufferWidth, pp.BackBufferHeight, pp.AutoDepthStencilFormat, pp.MultiSampleType,
-		pp.MultiSampleQuality, TRUE, &m_pDefaultDepthStencilSurface, NULL );
-	if ( result != S_OK )
-		return result;
-	SetDepthStencilSurface( m_pDefaultDepthStencilSurface );
-
-	// As ToGL: back to GL's default states, then viewport and scissor at the new size.
-	InitD3DStates( this );
-	ResetViewportAndScissor( this, pp.BackBufferWidth, pp.BackBufferHeight );
 	m_mtl->m_backbufferWidth = pp.BackBufferWidth;
 	m_mtl->m_backbufferHeight = pp.BackBufferHeight;
 	m_mtl->SetBackbufferSamples( pp.MultiSampleType );
@@ -3450,6 +3461,14 @@ void IDirect3DDevice9::RestoreGLState()
 	m_bRenderTargetsDirty = true;
 }
 
+HRESULT IDirect3DDevice9::GetScissorRect( RECT *rect )
+{
+	if ( !rect )
+		return D3DERR_INVALIDCALL;
+	*rect = m_scissorRect;
+	return S_OK;
+}
+
 HRESULT IDirect3DDevice9::SetScissorRect( CONST RECT* pRect )
 {
 	if ( !pRect || pRect->right < pRect->left || pRect->bottom < pRect->top )
@@ -3478,9 +3497,18 @@ HRESULT IDirect3DDevice9::SetClipPlane( DWORD Index, CONST float* pPlane )
 
 void IDirect3DDevice9::SetGammaRamp( UINT iSwapChain, DWORD Flags, CONST D3DGAMMARAMP* pRamp )
 {
-	// As ToGL: hand the ramp to the launcher, which sets the display's gamma table.
-	if ( g_pLauncherMgr )
-		g_pLauncherMgr->SetGammaRamp( pRamp->red, pRamp->green, pRamp->blue );
+	if ( iSwapChain || !pRamp )
+		return;
+	std::lock_guard<std::mutex> lock( m_mtl->m_gammaMutex );
+	m_mtl->m_gamma = *pRamp;
+}
+
+void IDirect3DDevice9::GetGammaRamp( UINT swapChain, D3DGAMMARAMP *ramp )
+{
+	if ( swapChain || !ramp )
+		return;
+	std::lock_guard<std::mutex> lock( m_mtl->m_gammaMutex );
+	*ramp = m_mtl->m_gamma;
 }
 
 void IDirect3DDevice9::AcquireThreadOwnership()

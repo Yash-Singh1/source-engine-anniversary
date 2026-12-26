@@ -707,6 +707,8 @@ struct CMtlDevice
 
 	// present
 	uint						m_backbufferWidth = 0, m_backbufferHeight = 0;
+	std::mutex					m_gammaMutex;
+	D3DGAMMARAMP				m_gamma;
 	bool						m_vsync = false;
 	std::atomic<int>			&m_drawablesInFlight = m_handlerState->drawablesInFlight;
 	uint64						m_presentsDropped = 0;
