@@ -41,6 +41,40 @@ Press **Play** in Steam, or run from the game directory:
 ./hl2_launcher -game hl2_complete
 ```
 
+## Half-Life: Source
+
+Install Half-Life: Source in Steam. It shares the `Half-Life 2` folder with HL2 and keeps its own game libraries in `hl1/bin`.
+
+After cloning the repository and installing the [dependencies](#building--installing), run these commands from the repository. Adjust `--destdir` if your Steam library is elsewhere.
+
+```sh
+python3 ./waf configure -T release --prefix='' --build-games=hl1
+python3 ./waf build
+python3 ./waf install --destdir="$HOME/Library/Application Support/Steam/steamapps/common/Half-Life 2"
+```
+
+Press **Play** on Half-Life: Source in Steam or run this from the `Half-Life 2` folder.
+
+```sh
+./hl2_launcher -game hl1
+```
+
+## Portal
+
+Install Portal in Steam. After cloning the repository and installing the [dependencies](#building--installing), run these commands from the repository. Adjust `--destdir` if your Steam library is elsewhere.
+
+```sh
+python3 ./waf configure -T release --prefix='' --build-games=portal
+python3 ./waf build
+python3 ./waf install --destdir="$HOME/Library/Application Support/Steam/steamapps/common/Portal"
+```
+
+Press **Play** on Portal in Steam or run this from the `Portal` folder.
+
+```sh
+./hl2_launcher -game portal
+```
+
 ## Windows-only mods
 
 Mods that ship only Windows game code run through x86bridge. To start them from Steam, see
