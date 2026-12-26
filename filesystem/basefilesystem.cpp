@@ -472,7 +472,9 @@ InitReturnVal_t CBaseFileSystem::Init()
 void CBaseFileSystem::Shutdown()
 {
 	ShutdownAsync();
+#if !defined( OSX ) || !defined( PLATFORM_64BITS )
 	m_FileTracker2.ShutdownAsync();
+#endif
 
 #ifndef _X360
 	if( m_pLogFile )
@@ -520,6 +522,10 @@ void CBaseFileSystem::Shutdown()
 	UnloadCompiledKeyValues();
 
 	RemoveAllSearchPaths();
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	// VPK caches join their outstanding hash jobs before freeing buffers.
+	m_FileTracker2.ShutdownAsync();
+#endif
 	Trace_DumpUnclosedFiles();
 	BaseClass::Shutdown();
 }

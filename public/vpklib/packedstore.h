@@ -239,8 +239,12 @@ public:
 	void RetryAllBadCacheLines();
 
 
-	// cache 64 MB total
+	// Each buffer holds one 1 MiB hash fraction.
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	static const int k_nCacheBuffersToKeep = 32;
+#else
 	static const int k_nCacheBuffersToKeep = 4;
+#endif
 	static const int k_cubCacheBufferSize = 0x00100000; // 1MB
 	static const int k_nCacheBufferMask = 0x7FF00000;
 
@@ -268,6 +272,12 @@ public:
 	int m_cFileErrors;
 	int m_cFileErrorsCorrected;
 	int m_cFileResultsDifferent;
+
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+private:
+	friend class CPackedStore;
+	void ReleaseBuffers();
+#endif
 };
 
 class CPackedStore

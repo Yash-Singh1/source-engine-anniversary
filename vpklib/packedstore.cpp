@@ -451,6 +451,10 @@ void CPackedStore::GetDataFileName( char *pchFileNameOut, int cchFileNameOut, in
 
 CPackedStore::~CPackedStore( void )
 {
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	m_PackedStoreReadCache.ReleaseBuffers();
+#endif
+
 	for( int i = 0; i < ARRAYSIZE( m_pExtensionData ) ; i++ )
 	{
 		m_pExtensionData[i].Purge();
@@ -832,6 +836,22 @@ CPackedStoreReadCache::CPackedStoreReadCache( IBaseFileSystem *pFS ):m_treeCache
 	m_pFileTracker = NULL;
 }
 
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+void CPackedStoreReadCache::ReleaseBuffers()
+{
+	for ( int i = 0; i < m_cItemsInCache; ++i )
+	{
+		CachedVPKRead_t &cached = m_treeCachedVPKRead[m_rgCurrentCacheIndex[i]];
+		if ( cached.m_hMD5RequestHandle )
+		{
+			m_pFileTracker->BlockUntilMD5RequestComplete( cached.m_hMD5RequestHandle, &cached.m_md5Value );
+			CheckMd5Result( cached );
+		}
+		free( cached.m_pubBuffer );
+	}
+}
+#endif
+
 // check if the read request can be satisfied from the read cache we have in 1MB chunks
 bool CPackedStoreReadCache::BCanSatisfyFromReadCache( uint8 *pOutData, CPackedStoreFileHandle &handle, FileHandleTracker_t &fHandle, int nDesiredPos, int nNumBytes, int &nRead )
 {
@@ -873,6 +893,13 @@ bool CPackedStoreReadCache::ReadCacheLine( FileHandleTracker_t &fHandle, CachedV
 		SetFilePointer ( fHandle.m_hFileHandle, cachedVPKRead.m_nFileFraction, NULL,  FILE_BEGIN); 
 	ReadFile( fHandle.m_hFileHandle, cachedVPKRead.m_pubBuffer, k_cubCacheBufferSize, (LPDWORD) &cachedVPKRead.m_cubBuffer, NULL );
 	SetFilePointer ( fHandle.m_hFileHandle, fHandle.m_nCurOfs, NULL,  FILE_BEGIN); 
+#elif defined( OSX ) && defined( PLATFORM_64BITS )
+	// This handle belongs to the archive. Keep its cursor at the end of
+	// the read so adjacent cache fills can continue without seeking.
+	if ( cachedVPKRead.m_nFileFraction != fHandle.m_nCurOfs )
+		m_pFileSystem->Seek( fHandle.m_hFileHandle, cachedVPKRead.m_nFileFraction, FILESYSTEM_SEEK_HEAD );
+	cachedVPKRead.m_cubBuffer = m_pFileSystem->Read( cachedVPKRead.m_pubBuffer, k_cubCacheBufferSize, fHandle.m_hFileHandle );
+	fHandle.m_nCurOfs = cachedVPKRead.m_nFileFraction + cachedVPKRead.m_cubBuffer;
 #else
 	m_pFileSystem->Seek( fHandle.m_hFileHandle, cachedVPKRead.m_nFileFraction, FILESYSTEM_SEEK_HEAD );
 	cachedVPKRead.m_cubBuffer = m_pFileSystem->Read( cachedVPKRead.m_pubBuffer, k_cubCacheBufferSize, fHandle.m_hFileHandle );
