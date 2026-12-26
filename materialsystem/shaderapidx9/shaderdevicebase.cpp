@@ -748,6 +748,11 @@ bool CShaderDeviceMgrBase::GetRecommendedConfigurationInfo( int nAdapter, int nD
 	KeyValues *pDXLevelAndVendorKeyValue = FindDXLevelAndVendorSpecificConfig( pCfg, nDXLevel, nVendorID );
 	// Next, override with device-specific overrides
 	KeyValues *pCardKeyValues = FindCardSpecificConfig( pCfg, nVendorID, nDeviceID );
+#if defined( DX_TO_METAL_ABSTRACTION )
+	// dxsupport.cfg has no Apple GPUs. Give them its defaults for cards newer than the file.
+	if ( !pCardKeyValues )
+		pCardKeyValues = FindCardSpecificConfig( pCfg, VENDORID_ATI, 0xffff );
+#endif
 
 	// Apply 
 	if ( pCardKeyValues && ReadHexValue( pCardKeyValues, "MinDeviceID" ) == 0 && ReadHexValue( pCardKeyValues, "MaxDeviceID" ) == 0xffff )
