@@ -209,12 +209,19 @@ struct CMtlTex
 	uint64					m_feedbackPass = 0;
 	bool					m_feedbackCopyFailed = false;	// MtlNewFeedbackCopy failed: sample the texture itself
 
-	// A pass that produced a read is likely to do so again. Identify it by
-	// the shaders at the start of this and the preceding pass on the target.
-	// A collision only predicts an extra resolve or an on-demand one.
+	// Count distinct resolved images read this frame. Passes can come and
+	// go between reads, or use the same shader before and after a read.
 	std::vector<uint64>		m_readPasses;
 	uint64					m_lastPassKey = 0;
-	uint64 NextPassKey( uint32 shader ) const { return ( m_lastPassKey << 32 ) | shader; }
+	uint64					m_readFrame = 0;
+	uint32					m_readCount = 0;
+	bool					m_passRead = false;
+	bool					m_wrongResolveView = false;
+	uint64 NextPassKey( uint32 shader, uint64 frame ) const
+	{
+		const uint32 phase = frame == m_readFrame ? ( m_readCount << 1 ) | m_passRead : 0;
+		return ( (uint64)phase << 32 ) | shader;
+	}
 	bool					m_resolveStale = false;
 	bool					m_resolveSrgb = false;	// the view of the pass that stored the samples
 

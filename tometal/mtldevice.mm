@@ -825,12 +825,19 @@ void CMtlDevice::ResolveForRead( CMtlTex *tex )
 	FlushPendingClear();
 	if ( m_enc && IsPassTarget( tex ) )
 		EndPass();
-	auto &reads = tex->m_readPasses;
-	if ( std::find( reads.begin(), reads.end(), tex->m_lastPassKey ) == reads.end() )
+	if ( !tex->m_passRead )
 	{
-		if ( reads.size() == 64 )
-			reads.erase( reads.begin() );
-		reads.push_back( tex->m_lastPassKey );
+		tex->m_passRead = true;
+		tex->m_readCount = tex->m_readFrame == m_presentCount ? tex->m_readCount + 1 : 1;
+		tex->m_readFrame = m_presentCount;
+		// An attachment resolve cannot reproduce a different final view.
+		auto &reads = tex->m_readPasses;
+		if ( !tex->m_wrongResolveView && std::find( reads.begin(), reads.end(), tex->m_lastPassKey ) == reads.end() )
+		{
+			if ( reads.size() == 64 )
+				reads.erase( reads.begin() );
+			reads.push_back( tex->m_lastPassKey );
+		}
 	}
 	if ( !tex->m_resolveStale )
 		return;
@@ -1118,11 +1125,12 @@ void CMtlDevice::EndPass()
 				continue;
 			if ( !m_passColorResolve[i] && !m_nDrawsInPass && !m_passClears )
 				continue;
-			tex->m_lastPassKey = tex->NextPassKey( m_passShader );
+			tex->m_lastPassKey = tex->NextPassKey( m_passShader, m_presentCount );
+			tex->m_passRead = false;
 			// A vertex-only draw may have kept a pass with the other view.
 			// A read now needs a resolve through that last draw's view.
-			tex->m_resolveStale = !m_passColorResolve[i] ||
-				( m_passViewSrgb != m_passSrgb && tex->m_fmt->mtlSRGB != MTLPixelFormatInvalid );
+			tex->m_wrongResolveView = m_passViewSrgb != m_passSrgb && tex->m_fmt->mtlSRGB != MTLPixelFormatInvalid;
+			tex->m_resolveStale = !m_passColorResolve[i] || tex->m_wrongResolveView;
 			if ( m_passLearnedMask & ( 1u << i ) )
 				m_statResolvesLearned++;
 			if ( tex->m_resolveStale )
@@ -1438,7 +1446,7 @@ void CMtlDevice::EnsurePass( PassUse use )
 		if ( resolving && mtl_msaa_lazy_resolve.GetBool() )
 		{
 			auto &reads = colorTex[i]->m_readPasses;
-			auto it = std::find( reads.begin(), reads.end(), colorTex[i]->NextPassKey( m_passShader ) );
+			auto it = std::find( reads.begin(), reads.end(), colorTex[i]->NextPassKey( m_passShader, m_presentCount ) );
 			if ( it == reads.end() )
 				resolving = false;
 			else
