@@ -851,7 +851,9 @@ bool CShaderSystem::LoadShaderDLL( const char *pFullPath, const char *pPathID, b
 	}
 
 	// Allow the DLL to try to connect to interfaces it needs
-	if ( !pShaderDLL->Connect( Sys_GetFactoryThis(), false ) )
+	extern void *ShaderFactory( const char *, int * );
+	CreateInterfaceFn shaderFactory = g_pMaterialSystem->GetRenderBackend() == RENDER_BACKEND_METAL ? ShaderFactory : Sys_GetFactoryThis();
+	if ( !pShaderDLL->Connect( shaderFactory, false ) )
 	{
 		g_pFullFileSystem->UnloadModule( hInstance );
 		return false;

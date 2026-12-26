@@ -72,7 +72,7 @@ static void InitShaderAPICVars( )
 //-----------------------------------------------------------------------------
 // Read dx support levels
 //-----------------------------------------------------------------------------
-#if defined( DX_TO_GL_ABSTRACTION )
+#if defined( DX_TO_GL_ABSTRACTION ) && !defined( DX_TO_METAL_ABSTRACTION )
 	#if defined( OSX )
 		// OSX
 		#define SUPPORT_CFG_FILE "dxsupport_mac.cfg"
@@ -570,6 +570,10 @@ KeyValues *CShaderDeviceMgrBase::ReadDXSupportKeyValues()
 //-----------------------------------------------------------------------------
 void CShaderDeviceMgrBase::ReadDXSupportLevels( HardwareCaps_t &caps )
 {
+	// Legacy PCI driver profiles cannot determine Metal's feature level.
+	if ( g_pMaterialSystem->GetRenderBackend() == RENDER_BACKEND_METAL )
+		return;
+
 	// See if the file tells us otherwise
 	KeyValues *pCfg = ReadDXSupportKeyValues();
 	if ( !pCfg )
@@ -617,6 +621,9 @@ void CShaderDeviceMgrBase::ReadDXSupportLevels( HardwareCaps_t &caps )
 void CShaderDeviceMgrBase::LoadHardwareCaps( KeyValues *pGroup, HardwareCaps_t &caps )
 {
 	if( !pGroup )
+		return;
+
+	if ( g_pMaterialSystem->GetRenderBackend() == RENDER_BACKEND_METAL )
 		return;
 
 	// don't just blanket kill clip planes on POSIX, only shoot them down if we're running ARB, or asked for nouserclipplanes.

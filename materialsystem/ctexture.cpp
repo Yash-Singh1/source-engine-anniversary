@@ -1489,7 +1489,7 @@ ImageFormat CTexture::ComputeActualFormat( ImageFormat srcFormat )
 	// turned off, or if the source texture is not compressed.
 
 #ifdef DX_TO_GL_ABSTRACTION
-	if ( ( srcFormat == IMAGE_FORMAT_UVWQ8888 ) || ( srcFormat == IMAGE_FORMAT_UV88 ) || ( srcFormat == IMAGE_FORMAT_UVLX8888 )  )
+	if ( IsOpenGL() && ( srcFormat == IMAGE_FORMAT_UVWQ8888 || srcFormat == IMAGE_FORMAT_UV88 || srcFormat == IMAGE_FORMAT_UVLX8888 ) )
 	{
 		// Danger, this is going to blow up on the Mac.  You better know what you're
 		// doing with these exotic formats...which were introduced in 1999
@@ -1541,12 +1541,8 @@ int CTexture::ComputeActualMipCount() const
 
 	// Unless ALLMIPS is set, we stop mips at 32x32
 	const int nMaxMipSize = 32;
-	// Clamp border textures on Posix to fix L4D2 flashlight cookie issue
-#ifdef DX_TO_GL_ABSTRACTION
-	if ( ( false && !g_bForceTextureAllMips && !( m_nFlags & TEXTUREFLAGS_ALL_MIPS ) ) || ( true && ( m_nFlags & TEXTUREFLAGS_BORDER ) ) )
-#else
-	if ( ( true && !g_bForceTextureAllMips && !( m_nFlags & TEXTUREFLAGS_ALL_MIPS ) ) || ( false && ( m_nFlags & TEXTUREFLAGS_BORDER ) ) )
-#endif
+	// Clamp border textures on GL to prevent the flashlight cookie from bleeding.
+	if ( IsOpenGL() ? ( m_nFlags & TEXTUREFLAGS_BORDER ) != 0 : ( !g_bForceTextureAllMips && !( m_nFlags & TEXTUREFLAGS_ALL_MIPS ) ) )
 	{
 		int nNumMipLevels = 1;
 		int h = m_nActualWidth;

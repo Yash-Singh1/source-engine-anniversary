@@ -15,6 +15,8 @@
 #include "shaderlib_cvar.h"
 #include "mathlib/mathlib.h"
 #include "tier1/tier1.h"
+#include "filesystem.h"
+#include "shaderfiles.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -54,6 +56,23 @@ const MaterialSystem_Config_t *g_pConfig;
 // Interfaces/structures local to shaderlib
 //-----------------------------------------------------------------------------
 IShaderSystem* g_pSLShaderSystem;
+static IFileSystem *s_pShaderFileSystem;
+
+bool ShaderFileAvailable( const char *pName, bool bVertex )
+{
+	if ( !s_pShaderFileSystem )
+		return true;
+
+	// Follow CShaderManager::OpenFileAndLoadHeader, including native stock shader mounts.
+	char path[MAX_PATH];
+	for ( int i = 0; i < 2; ++i )
+	{
+		V_snprintf( path, sizeof( path ), "shaders/%s/%s.vcs", i ? "fxc" : ( bVertex ? "vsh" : "psh" ), pName );
+		if ( s_pShaderFileSystem->FileExists( path, "GAME" ) || s_pShaderFileSystem->FileExists( path, "NATIVE_SHADERS" ) )
+			return true;
+	}
+	return false;
+}
 
 
 // Pattern necessary because shaders register themselves in global constructors
@@ -111,6 +130,8 @@ bool CShaderDLL::Connect( CreateInterfaceFn factory, bool bIsMaterialSystem )
 
 	if ( !bIsMaterialSystem )
 	{
+		if ( g_pMaterialSystem && g_pMaterialSystem->GetRenderBackend() == RENDER_BACKEND_METAL )
+			s_pShaderFileSystem = (IFileSystem *)factory( FILESYSTEM_INTERFACE_VERSION, NULL );
 		ConnectTier1Libraries( &factory, 1 );
   		InitShaderLibCVars( factory );
 	}
@@ -123,6 +144,7 @@ void CShaderDLL::Disconnect( bool bIsMaterialSystem )
 	if ( !bIsMaterialSystem )
 	{
 		ConVar_Unregister();
+		s_pShaderFileSystem = NULL;
 		DisconnectTier1Libraries();
 	}
 

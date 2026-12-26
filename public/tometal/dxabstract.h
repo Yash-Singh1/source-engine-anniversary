@@ -177,6 +177,8 @@ struct TOGL_CLASS IDirect3DCubeTexture9 : public IDirect3DBaseTexture9						// "
 {
 	IDirect3DSurface9		*m_surfZero[6];			// surfs of top level.
 	virtual ~IDirect3DCubeTexture9();
+	HRESULT LockRect( D3DCUBEMAP_FACES face, UINT level, D3DLOCKED_RECT *lock, const RECT *rect, DWORD flags );
+	HRESULT UnlockRect( D3DCUBEMAP_FACES face, UINT level );
 	HRESULT TOGLMETHODCALLTYPE GetCubeMapSurface(D3DCUBEMAP_FACES FaceType,UINT Level,IDirect3DSurface9** ppCubeMapSurface);
 	HRESULT TOGLMETHODCALLTYPE GetLevelDesc(UINT Level,D3DSURFACE_DESC *pDesc);
 };
@@ -398,6 +400,8 @@ struct TOGL_CLASS IDirect3DDevice9 : public IUnknown
 	HRESULT TOGLMETHODCALLTYPE SetDepthStencilSurface(IDirect3DSurface9* pNewZStencil);
 	HRESULT TOGLMETHODCALLTYPE GetDepthStencilSurface(IDirect3DSurface9** ppZStencilSurface);
 
+	HRESULT UpdateSurface( IDirect3DSurface9 *src, const RECT *rect, IDirect3DSurface9 *dst, const POINT *point );
+	HRESULT UpdateTexture( IDirect3DBaseTexture9 *src, IDirect3DBaseTexture9 *dst );
 	HRESULT TOGLMETHODCALLTYPE GetRenderTargetData(IDirect3DSurface9* pRenderTarget,IDirect3DSurface9* pDestSurface);
 	HRESULT TOGLMETHODCALLTYPE GetFrontBufferData(UINT iSwapChain,IDirect3DSurface9* pDestSurface);
 	HRESULT TOGLMETHODCALLTYPE StretchRect(IDirect3DSurface9* pSourceSurface,CONST RECT* pSourceRect,IDirect3DSurface9* pDestSurface,CONST RECT* pDestRect,D3DTEXTUREFILTERTYPE Filter);

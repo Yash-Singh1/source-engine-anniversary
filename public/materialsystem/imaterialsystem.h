@@ -1812,6 +1812,11 @@ FORCEINLINE bool IsOpenGL( void )
 #endif
 }
 
+FORCEINLINE bool IsOSXOpenGL()
+{
+	return IsOSX() && IsOpenGL();
+}
+
 #include "tier0/icommandline.h"
 bool IsSteamDeck( bool bSteamDeckOnly );
 

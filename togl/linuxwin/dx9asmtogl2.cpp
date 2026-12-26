@@ -4037,6 +4037,8 @@ void PrintToBuf( char *pOut, int nOutSize, const char *pFormat, ... )
 // (So "r0.xy" returns 2 and "r0" returns 4).
 int GetNumWriteMaskEntries( const char *pParam )
 {
+	if ( !V_stricmp( pParam, "gl_PointSize" ) )
+		return 1;
 	const char *pDot = strchr( pParam, '.' );
 	if ( pDot )
 		return V_strlen( pDot + 1 );
@@ -4072,7 +4074,7 @@ const char* GetSwizzleDot( const char *pParam )
 int GetNumSwizzleComponents( const char *pParam )
 {
 	// Special scalar output which won't accept a swizzle
-	if ( !V_stricmp( pParam, "gl_FogFragCoord" ) )
+	if ( !V_stricmp( pParam, "gl_FogFragCoord" ) || !V_stricmp( pParam, "gl_PointSize" ) )
 		return 1;
 
 	// Special scalar output which won't accept a swizzle
@@ -4798,8 +4800,7 @@ void D3DToGL::PrintUsageAndIndexToString( uint32 dwToken, char* strUsageUsageInd
 			V_snprintf( strUsageUsageIndexName, nBufLen, "vec4( gl_Normal, 0.0 )" );
 			break;
 		case D3DDECLUSAGE_PSIZE:
-			TranslationError();
-			V_snprintf( strUsageUsageIndexName, nBufLen, "_psize" );					// no analog
+			V_snprintf( strUsageUsageIndexName, nBufLen, "gl_PointSize" );
 			break;
 		case D3DDECLUSAGE_TEXCOORD:
 			V_snprintf( strUsageUsageIndexName, nBufLen, "oT%d", dwUsageIndex );
@@ -5092,7 +5093,15 @@ void D3DToGL::PrintParameterToString ( uint32 dwToken, uint32 dwSourceOrDest, ch
 		case D3DSPR_INPUT:
 			if ( !m_bVertexShader && ( dwSourceOrDest == SRC_REGISTER ) )
 			{
-				if ( m_dwMajorVersion == 3 )
+				if ( m_dwMajorVersion == 3 && ( dwToken & D3DSHADER_ADDRESSMODE_MASK ) )
+				{
+					const uint32 address = GetNextToken();
+					if ( GetRegType( address ) != D3DSPR_LOOP )
+						m_bTranslationFailed = true;
+					m_bRelativePixelInput = true;
+					V_snprintf( buff, sizeof( buff ), "togl_inputs[togl_inputIndex(aL + %d)]", dwRegNum );
+				}
+				else if ( m_dwMajorVersion == 3 )
 				{
 					V_snprintf( buff, sizeof( buff ), "oTempT%d", dwRegNum );
 				}
@@ -5273,6 +5282,11 @@ void D3DToGL::PrintParameterToString ( uint32 dwToken, uint32 dwSourceOrDest, ch
 					m_bDeclareVSOPos = true;
 				break;
 				
+				case D3DSRO_POINT_SIZE:
+					bAllowWriteMask = false;
+					strcat_s( pRegisterName, nBufLen, "gl_PointSize" );
+				break;
+
 				case D3DSRO_FOG:
 					bAllowWriteMask = false;
 					strcat_s( pRegisterName, nBufLen, "gl_FogFragCoord" );
@@ -5296,6 +5310,13 @@ void D3DToGL::PrintParameterToString ( uint32 dwToken, uint32 dwSourceOrDest, ch
 		case D3DSPR_TEXCRDOUT: // aliases to D3DSPR_OUTPUT
 			if ( m_bVertexShader )
 			{
+				// A vs_3_0 PSIZE declaration occupies a whole output register but is scalar.
+				if ( m_dwMajorVersion == 3 && ( m_DeclaredOutputs[dwRegNum] & D3DSP_DCL_USAGE_MASK ) == D3DDECLUSAGE_PSIZE )
+				{
+					bAllowWriteMask = false;
+					strcat_s( pRegisterName, nBufLen, "gl_PointSize" );
+					break;
+				}
 				if ( m_nVSPositionOutput == (int32) dwRegNum )
 				{
 					V_snprintf( buff, sizeof( buff ), "vTempPos" ); // This output varying is the position
@@ -6984,6 +7005,13 @@ void D3DToGL::WriteGLSLInputVariableAssignments()
 {
 	if ( m_bVertexShader )
 		return;
+	if ( m_bRelativePixelInput )
+	{
+		// ps_3_0 has v0..v9. Undeclared and out-of-range reads return zero.
+		StrcatToHeaderCode( "int togl_inputIndex( int i ) { return i >= 0 && i < 10 ? i : 10; }\n" );
+		StrcatToAttribCode( "vec4 togl_inputs[11];\n" );
+		StrcatToAttribCode( "for ( int i = 0; i < 11; ++i ) togl_inputs[i] = vec4( 0.0 );\n" );
+	}
 		
 	for ( int i=0; i < ARRAYSIZE( m_DeclaredInputs ); i++ )
 	{
@@ -7003,6 +7031,8 @@ void D3DToGL::WriteGLSLInputVariableAssignments()
 		{
 			PrintToBufWithIndents( *m_pBufAttribCode, "vec4 oTempT%d = oT%d;\n", i, dwUsageIndex );
 		}
+		if ( m_bRelativePixelInput && i < 10 )
+			PrintToBufWithIndents( *m_pBufAttribCode, "togl_inputs[%d] = oTempT%d;\n", i, i );
 	}
 }
 
@@ -7077,6 +7107,7 @@ int D3DToGL::TranslateShader( uint32* code, CUtlBuffer *pBufDisassembledCode, bo
 
 	m_bTranslationFailed = false;
 	m_bNeedsZeroConstant = false;
+	m_bRelativePixelInput = false;
 	m_bPredicate = false;
 	m_pPredicateToken = NULL;
 	m_bMetal = ( options & D3DToGL_OptionMetal ) != 0;
@@ -7178,7 +7209,9 @@ int D3DToGL::TranslateShader( uint32* code, CUtlBuffer *pBufDisassembledCode, bo
 	m_dwMinorVersion = D3DSHADER_VERSION_MINOR( dwToken );
 
 	const char *glslVersionText = "120";
-	const char *glslExtText = ( options & D3DToGL_OptionLegacyTextureLOD ) ? "#extension GL_ARB_shader_texture_lod : require\n" : "";
+	// GLSL 1.20 fragment shaders need the extension for texldl and texldd.
+	const char *glslExtText = ( options & D3DToGL_OptionLegacyTextureLOD ) ?
+		"#extension GL_ARB_shader_texture_lod : require\n" : "#extension GL_ARB_shader_texture_lod : enable\n";
 
 	if ( ( dwToken & 0xFFFF0000 ) == 0xFFFF0000 )
 	{

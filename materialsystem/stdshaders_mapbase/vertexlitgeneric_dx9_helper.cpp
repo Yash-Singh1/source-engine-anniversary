@@ -6,6 +6,7 @@
 //
 //===========================================================================//
 #include "BaseVSShader.h"
+#include "../shaderlib/shaderfiles.h"
 #include "vertexlitgeneric_dx9_helper.h"
 #include "skin_dx9_helper.h"
 
@@ -396,6 +397,8 @@ static void DrawVertexLitGeneric_DX9_Internal( CBaseVSShader *pShader, IMaterial
 											   CBasePerMaterialContextData **pContextDataPtr ) 
 
 {
+	static const bool bHasSM3Files = ShaderPairAvailable( "sdk_vertexlit_and_unlit_generic_vs30", "sdk_vertexlit_and_unlit_generic_ps30" );
+	static const bool bHasBumpSM3Files = ShaderPairAvailable( "sdk_vertexlit_and_unlit_generic_bump_vs30", "sdk_vertexlit_and_unlit_generic_bump_ps30" );
 	CVertexLitGeneric_DX9_Context *pContextData = reinterpret_cast< CVertexLitGeneric_DX9_Context *> ( *pContextDataPtr );
 
 /*^*/ // 	printf("\t\t>DrawVertexLitGeneric_DX9_Internal\n");
@@ -415,6 +418,8 @@ static void DrawVertexLitGeneric_DX9_Internal( CBaseVSShader *pShader, IMaterial
 
 	bool bIsAlphaTested = IS_FLAG_SET( MATERIAL_VAR_ALPHATEST ) != 0;
 	bool bHasDiffuseWarp = (!bHasFlashlight || IsX360() ) && hasDiffuseLighting && (info.m_nDiffuseWarpTexture != -1) && params[info.m_nDiffuseWarpTexture]->IsTexture();
+	const bool bUseSM3 = g_pHardwareConfig->SupportsShaderModel_3_0() &&
+		( ( bHasBump || bHasDiffuseWarp ) ? bHasBumpSM3Files : bHasSM3Files );
 
 
 	//bool bNoCull = IS_FLAG_SET( MATERIAL_VAR_NOCULL );
@@ -600,7 +605,7 @@ static void DrawVertexLitGeneric_DX9_Internal( CBaseVSShader *pShader, IMaterial
 					pShaderShadow->EnableSRGBRead( SHADER_SAMPLER0, true );
 
 				// If we're on OSX GL on a crappy OS which can't do sRGB from render targets, check to see if we're reading from one...
-				if ( IsOSX() && !g_pHardwareConfig->CanDoSRGBReadFromRTs() )
+				if ( IsOSXOpenGL() && !g_pHardwareConfig->CanDoSRGBReadFromRTs() )
 				{
 					ITexture *pBaseTexture = params[info.m_nBaseTexture]->GetTextureValue();
 					if ( pBaseTexture && pBaseTexture->IsRenderTarget() )
@@ -714,7 +719,7 @@ static void DrawVertexLitGeneric_DX9_Internal( CBaseVSShader *pShader, IMaterial
 			if ( bHasBump || bHasDiffuseWarp )
 			{
 #ifndef _X360
-				if ( !g_pHardwareConfig->SupportsShaderModel_3_0() )
+				if ( !bUseSM3 )
 #endif
 				{
 					bool bUseStaticControlFlow = g_pHardwareConfig->SupportsStaticControlFlow();
@@ -816,7 +821,7 @@ static void DrawVertexLitGeneric_DX9_Internal( CBaseVSShader *pShader, IMaterial
 				}
 
 #ifndef _X360
-				if ( !g_pHardwareConfig->SupportsShaderModel_3_0() )
+				if ( !bUseSM3 )
 #endif
 				{
 					bool bUseStaticControlFlow = g_pHardwareConfig->SupportsStaticControlFlow();
@@ -1371,7 +1376,7 @@ static void DrawVertexLitGeneric_DX9_Internal( CBaseVSShader *pShader, IMaterial
 		if ( bHasBump || bHasDiffuseWarp )
 		{
 #ifndef _X360
-			if ( !g_pHardwareConfig->SupportsShaderModel_3_0() )
+			if ( !bUseSM3 )
 #endif
 			{
 				bool bUseStaticControlFlow = g_pHardwareConfig->SupportsStaticControlFlow();
@@ -1443,7 +1448,7 @@ static void DrawVertexLitGeneric_DX9_Internal( CBaseVSShader *pShader, IMaterial
 			}
 
 #ifndef _X360
-			if ( !g_pHardwareConfig->SupportsShaderModel_3_0() )
+			if ( !bUseSM3 )
 #endif
 			{
 				bool bUseStaticControlFlow = g_pHardwareConfig->SupportsStaticControlFlow();

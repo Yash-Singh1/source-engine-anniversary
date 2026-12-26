@@ -6,6 +6,7 @@
 //=============================================================================//
 
 #include "BaseVSShader.h"
+#include "../shaderlib/shaderfiles.h"
 
 #include "screenspaceeffect_vs20.inc"
 
@@ -47,61 +48,23 @@ BEGIN_VS_SHADER_FLAGS( screenspace_general_dx9, "Help for screenspace_general", 
 
     SHADER_INIT
 	{
-		if ( params[BASETEXTURE]->IsDefined() )
+		const int textures[] = { BASETEXTURE, TEXTURE1, TEXTURE2, TEXTURE3 };
+		const int linearReads[] = { LINEARREAD_BASETEXTURE, LINEARREAD_TEXTURE1, LINEARREAD_TEXTURE2, LINEARREAD_TEXTURE3 };
+		for ( int i = 0; i < ARRAYSIZE( textures ); ++i )
 		{
-#ifdef POSIX
-			ImageFormat fmt = params[BASETEXTURE]->GetTextureValue()->GetImageFormat();
-			bool bSRGB;
-			if ( ( fmt == IMAGE_FORMAT_RGBA16161616F ) || ( fmt == IMAGE_FORMAT_RGBA16161616 ) )
-				bSRGB = false;
-			else
-				bSRGB = !params[LINEARREAD_BASETEXTURE]->IsDefined() || !params[LINEARREAD_BASETEXTURE]->GetIntValue();
-			LoadTexture( BASETEXTURE, bSRGB ? TEXTUREFLAGS_SRGB : 0 );
-#else
-			LoadTexture( BASETEXTURE );
-#endif // POSIX
-		}
-		if ( params[TEXTURE1]->IsDefined() )
-		{
-#ifdef POSIX
-			ImageFormat fmt = params[TEXTURE1]->GetTextureValue()->GetImageFormat();
-			bool bSRGB;
-			if ( ( fmt == IMAGE_FORMAT_RGBA16161616F ) || ( fmt == IMAGE_FORMAT_RGBA16161616 ) )
-				bSRGB = false;
-			else
-				bSRGB = !params[LINEARREAD_TEXTURE1]->IsDefined() || !params[LINEARREAD_TEXTURE1]->GetIntValue();
-			LoadTexture( TEXTURE1, bSRGB ? TEXTUREFLAGS_SRGB : 0 );
-#else
-			LoadTexture( TEXTURE1 );
-#endif // POSIX
-		}
-		if ( params[TEXTURE2]->IsDefined() )
-		{
-#ifdef POSIX
-			ImageFormat fmt = params[TEXTURE2]->GetTextureValue()->GetImageFormat();
-			bool bSRGB;
-			if ( ( fmt == IMAGE_FORMAT_RGBA16161616F ) || ( fmt == IMAGE_FORMAT_RGBA16161616 ) )
-				bSRGB = false;
-			else
-				bSRGB = !params[LINEARREAD_TEXTURE2]->IsDefined() || !params[LINEARREAD_TEXTURE2]->GetIntValue();
-			LoadTexture( TEXTURE2, bSRGB ? TEXTUREFLAGS_SRGB : 0 );
-#else
-			LoadTexture( TEXTURE2 );
-#endif // POSIX
-		}
-		if ( params[TEXTURE3]->IsDefined() )
-		{
-#ifdef POSIX
-			ImageFormat fmt = params[TEXTURE3]->GetTextureValue()->GetImageFormat();
-			bool bSRGB;
-			if ( ( fmt == IMAGE_FORMAT_RGBA16161616F ) || ( fmt == IMAGE_FORMAT_RGBA16161616 ) )
-				bSRGB = false;
-			else
-				bSRGB = !params[LINEARREAD_TEXTURE3]->IsDefined() || !params[LINEARREAD_TEXTURE3]->GetIntValue();
-			LoadTexture( TEXTURE3, bSRGB ? TEXTUREFLAGS_SRGB : 0 );
-#else
-			LoadTexture( TEXTURE3 );
-#endif // POSIX
+			int texture = textures[i];
+			if ( !params[texture]->IsDefined() )
+				continue;
+
+			bool bSRGB = false;
+			if ( IsPosix() && IsOpenGL() )
+			{
+				ImageFormat fmt = params[texture]->GetTextureValue()->GetImageFormat();
+				IMaterialVar *pLinear = params[linearReads[i]];
+				bSRGB = fmt != IMAGE_FORMAT_RGBA16161616F && fmt != IMAGE_FORMAT_RGBA16161616 &&
+					( !pLinear->IsDefined() || !pLinear->GetIntValue() );
+			}
+			LoadTexture( texture, bSRGB ? TEXTUREFLAGS_SRGB : 0 );
 		}
 	}
 	
@@ -224,7 +187,7 @@ BEGIN_VS_SHADER_FLAGS( screenspace_general_dx9, "Help for screenspace_general", 
 					memcpy( szNewName, szPixelShader, sizeof( char ) * iLength );
 					szNewName[iLength] = 'b';
 					szNewName[iLength + 1] = '\0';
-					pShaderShadow->SetPixelShader( szNewName, 0 );
+					pShaderShadow->SetPixelShader( ShaderFileAvailable( szNewName, false ) ? szNewName : szPixelShader, 0 );
 				}
 				else
 				{

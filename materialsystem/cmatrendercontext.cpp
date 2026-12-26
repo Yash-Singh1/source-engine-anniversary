@@ -1995,60 +1995,35 @@ void CMatRenderContext::GetLightmapDimensions( int *w, int *h )
 
 void CMatRenderContext::DrawScreenSpaceQuad( IMaterial* pMaterial )
 {
-#if defined( OSX ) && defined( __aarch64__ )
-	int x, y, w, h;
-	GetViewport( x, y, w, h );
-	if ( w <= 0 || h <= 0 )
-		return;
-
-	// ToGL moves these D3D9 edges by half a pixel after flipping Y.
-	const float left = -1.0f - 1.0f / w;
-	const float right = 1.0f - 1.0f / w;
-	const float top = 1.0f + 1.0f / h;
-	const float bottom = -1.0f + 1.0f / h;
-	const float s0 = 0.0f, t0 = 0.0f, s1 = 1.0f, t1 = 1.0f;
-#else
-	const float left = -1.0f, right = 1.0f;
-	const float top = 1.0f, bottom = -1.0f;
-
-	// This is required because the texture coordinates for NVidia reading
-	// out of non-power-of-two textures is borked
 	int w, h;
-
-	GetRenderTargetDimensions( w, h );
-	if ( ( w == 0 ) || ( h == 0 ) )
-		return;
-
-	// This is the size of the back-buffer we're reading from.
-	int bw, bh;
-	bw = w; bh = h;
-
-	/* FIXME: Get this to work in hammer/engine integration
-	if ( m_pRenderTargetTexture )
+	float left = -1.0f, right = 1.0f, top = 1.0f, bottom = -1.0f;
+	float s0 = 0.0f, t0 = 0.0f, s1 = 1.0f, t1 = 1.0f;
+#if defined( OSX ) && defined( __aarch64__ )
+	if ( IsOpenGL() )
 	{
+		int x, y;
+		GetViewport( x, y, w, h );
+		if ( w <= 0 || h <= 0 )
+			return;
+		left -= 1.0f / w;
+		right -= 1.0f / w;
+		top += 1.0f / h;
+		bottom += 1.0f / h;
 	}
 	else
-	{
-		MaterialVideoMode_t mode;
-		GetDisplayMode( mode );
-		if ( ( mode.m_Width == 0 ) || ( mode.m_Height == 0 ) )
-			return;
-		bw = mode.m_Width;
-		bh = mode.m_Height;
-	}
-	*/
-
-	float s0, t0;
-	float s1, t1;
-		 	  
-	float flOffsetS = (bw != 0.0f) ? 1.0f / bw : 0.0f;
-	float flOffsetT = (bh != 0.0f) ? 1.0f / bh : 0.0f;
-	s0 = 0.5f * flOffsetS;
-	t0 = 0.5f * flOffsetT;
-	s1 = (w-0.5f) * flOffsetS;
-	t1 = (h-0.5f) * flOffsetT;
 #endif
-	
+	{
+		GetRenderTargetDimensions( w, h );
+		if ( w == 0 || h == 0 )
+			return;
+		float flOffsetS = 1.0f / w;
+		float flOffsetT = 1.0f / h;
+		s0 = 0.5f * flOffsetS;
+		t0 = 0.5f * flOffsetT;
+		s1 = (w-0.5f) * flOffsetS;
+		t1 = (h-0.5f) * flOffsetT;
+	}
+
 	Bind( pMaterial );
 	IMesh* pMesh = GetDynamicMesh( true );
 

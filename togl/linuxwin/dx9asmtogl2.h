@@ -315,6 +315,7 @@ private:
 	void Handle_PS11( uint32 instruction );
 	bool m_bTranslationFailed;
 	bool m_bNeedsZeroConstant;
+	bool m_bRelativePixelInput;
 	bool m_bPredicate;
 	uint32 *m_pPredicateToken;
 	uint32 m_nColorMask;
