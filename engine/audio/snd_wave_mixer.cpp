@@ -692,6 +692,18 @@ int CAudioMixerWave::MixDataToDevice_( IAudioDevice *pDevice, channel_t *pChanne
 			// compute number of new samples to load at 'rate' so we can 
 			// output 'sampleCount' samples, from m_fsample_index to fsample_index_end (inclusive)
 			int sample_load_request = GetSampleLoadRequest( rate, sampleCountOut, bInterpolated_pitch );
+#ifdef OSX
+			CAudioSource &source = m_pData->Source();
+			if ( source.GetType() == CAudioSource::AUDIO_SOURCE_WAV &&
+				static_cast<CAudioSourceWave &>( source ).WaitingForSamples( m_sample_max_loaded, sample_load_request ) )
+			{
+				// Leave the remainder silent and resume at this input sample.
+				// Account for the output time so a sentence won't retry this word
+				// in a loop. Recheck any forced end when we actually mix it.
+				m_finished = false;
+				return outputOffset - startingOffset + sampleCount;
+			}
+#endif
 
 			// return pointer to a new copy buffer (g_temppaintbuffer) loaded with sample_load_request samples +
 			// first sample(s), which are always the last sample(s) from the previous load.

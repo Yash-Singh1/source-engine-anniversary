@@ -474,6 +474,10 @@ bool CAsyncWaveData::IsCurrentlyLoading()
 	if ( m_bLoaded )
 		return true;
 	FSAsyncStatus_t status = g_pFileSystem->AsyncStatus( m_hAsyncControl );
+#ifdef OSX
+	if ( status == FSASYNC_STATUS_PENDING )
+		return true;
+#endif
 	if ( status == FSASYNC_STATUS_INPROGRESS || status == FSASYNC_OK )
 		return true;
 	return false;

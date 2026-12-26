@@ -67,6 +67,9 @@ public:
 	const char				*GetName();
 
 	virtual bool			IsAsyncLoad();
+#ifdef OSX
+	bool					WaitingForSamples( int samplePosition, int sampleCount );
+#endif
 
 	virtual void			CheckAudioSourceCache();
 

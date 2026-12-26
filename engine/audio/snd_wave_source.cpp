@@ -253,6 +253,20 @@ bool CAudioSourceWave::IsAsyncLoad()
 	return ( m_nCachedDataSize > 0 ) ? false : true;
 }
 
+#ifdef OSX
+// Memory waves can play a cached prefix while the rest loads. Check the
+// whole request, since LoadMixBuffer retries a short read in the same mix.
+bool CAudioSourceWave::WaitingForSamples( int samplePosition, int sampleCount )
+{
+	if ( m_format != WAVE_FORMAT_PCM || IsStreaming() || !sampleCount || m_nCachedDataSize <= 0 )
+		return false;
+
+	const int position = ConvertLoopedPosition( samplePosition );
+	const int end = MIN( position + sampleCount, m_sampleCount );
+	return position < end && end * m_sampleSize > m_nCachedDataSize && GetCacheStatus() == AUDIO_LOADING;
+}
+#endif
+
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------

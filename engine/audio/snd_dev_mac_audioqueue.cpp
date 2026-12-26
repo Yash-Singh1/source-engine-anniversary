@@ -8,6 +8,8 @@
 #include <AudioToolbox/AudioQueue.h>
 #include <AudioToolbox/AudioFile.h>
 #include <AudioToolbox/AudioFormat.h>
+#include <mach/mach_time.h>
+#include <atomic>
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -82,12 +84,12 @@ private:
 	CInterlockedInt	m_deviceSampleCount;
 
 	int			m_buffersSent;
-	int			m_buffersCompleted;
+	std::atomic<int> m_buffersCompleted;
 	int			m_pauseCount;
 	bool		m_bSoundsShutdown;
 	
 	bool m_bFailed;
-	bool m_bRunning;
+	std::atomic<bool> m_bRunning;
 	
 	
 };
@@ -180,9 +182,9 @@ void AudioQueueIsRunningCallback( void* inClientData, AudioQueueRef inAQ, AudioQ
     CAudioDeviceAudioQueue* audioqueue = (CAudioDeviceAudioQueue*)inClientData;
 	
 	UInt32 running = 0;
-	UInt32 size;
-	OSStatus err = AudioQueueGetProperty(inAQ, kAudioQueueProperty_IsRunning, &running, &size);
-	audioqueue->SetRunning( running != 0 );
+	UInt32 size = sizeof( running );
+	if ( AudioQueueGetProperty( inAQ, kAudioQueueProperty_IsRunning, &running, &size ) == noErr )
+		audioqueue->SetRunning( running != 0 );
 	//DevWarning( "AudioQueueStart %d\n", running );
 }
 
@@ -325,13 +327,7 @@ void CAudioDeviceAudioQueue::PaintEnd( void )
 {
 	int	cblocks = 4 << 1; 
 
-	if ( m_bRunning && m_buffersSent == m_buffersCompleted )
-	{
-		// We are running the audio queue but have become starved of buffers.
-		// Stop the audio queue so we force a restart of it.
-		AudioQueueStop( m_Queue, true );
-		m_bRunning = false;
-	}
+	bool starved = m_bRunning && m_buffersSent == m_buffersCompleted;
 
 	//
 	// submit a few new sound blocks
@@ -344,11 +340,30 @@ void CAudioDeviceAudioQueue::PaintEnd( void )
 		m_Buffers[iBuf]->mAudioDataByteSize = BUFFER_SIZE;
 		Q_memcpy( m_Buffers[iBuf]->mAudioData, (char *)m_sndBuffers + iBuf*BUFFER_SIZE, BUFFER_SIZE);
 		
-		// Queue the buffer for playback.
-		OSStatus err = AudioQueueEnqueueBuffer( m_Queue, m_Buffers[iBuf], 0, NULL);
+		// Stop/Start synchronously waits for the audio server. Keep the queue
+		// running and give the first buffer after a gap a new start time so
+		// the queue doesn't discard samples to catch up to its old timeline.
+		OSStatus err;
+		if ( starved )
+		{
+			mach_timebase_info_data_t timebase;
+			mach_timebase_info( &timebase );
+			AudioTimeStamp start = {};
+			start.mFlags = kAudioTimeStampHostTimeValid;
+			start.mHostTime = mach_absolute_time() + 5000000ull * timebase.denom / timebase.numer;
+			err = AudioQueueEnqueueBufferWithParameters( m_Queue, m_Buffers[iBuf], 0, NULL, 0, 0, 0, NULL, &start, NULL );
+			starved = false;
+			if ( err != noErr )
+				err = AudioQueueEnqueueBuffer( m_Queue, m_Buffers[iBuf], 0, NULL );
+		}
+		else
+		{
+			err = AudioQueueEnqueueBuffer( m_Queue, m_Buffers[iBuf], 0, NULL );
+		}
 		if ( err != noErr) 
 		{
 			DevMsg( "Failed to AudioQueueEnqueueBuffer output %d\n", (int)err );
+			break;
 		}
 		
 		m_buffersSent++;
