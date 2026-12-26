@@ -112,21 +112,12 @@ struct CMtlShader;
 struct CMtlQuery;
 struct CMtlDevice;
 
-// ToGL's shader-pair record (cglmprogram.h), kept with the same layout for QueryShaderPair.
-constexpr int kGLMShaderDrawStateLength = 320;
-struct GLMShaderPairInfo
+// Indices into a material's already loaded static shader sets. The row is
+// opaque to shaderapi and only valid for the lifetime of this device.
+struct MtlPreloadCombo
 {
-	int		m_status;		// -1 means req'd index was out of bounds (loop stop..)  0 means not present.  1 means present/active.
-
-	char	m_vsName[ 128 ];
-	int		m_vsStaticIndex;
-	int		m_vsDynamicIndex;
-
-	char	m_psName[ 128 ];
-	int		m_psStaticIndex;
-	int		m_psDynamicIndex;
-	char	m_drawState[kGLMShaderDrawStateLength];
-	bool	m_bDrawStateFromPreload;	// m_drawState came from a warm-up row, not from a draw
+	int vs, ps;
+	int row;
 };
 
 #define	GLM_SAMPLER_COUNT	16
@@ -442,21 +433,12 @@ struct TOGL_CLASS IDirect3DDevice9 : public IUnknown
 	FORCEINLINE HRESULT TOGLMETHODCALLTYPE SetVertexShaderConstantI(UINT StartRegister,CONST int* pConstantData,UINT Vector4iCount);
 	HRESULT TOGLMETHODCALLTYPE SetVertexShaderConstantINonInline(UINT StartRegister,CONST int* pConstantData,UINT Vector4iCount);
 
-	// POSIX only - preheating for a specific vertex/pixel shader pair (pipeline build on Metal)
-	HRESULT TOGLMETHODCALLTYPE LinkShaderPair( IDirect3DVertexShader9* vs, IDirect3DPixelShader9* ps );
-	HRESULT TOGLMETHODCALLTYPE WarmShaderPair( IDirect3DVertexShader9 *vs, IDirect3DPixelShader9 *ps, const char *drawState, bool background );
-	// A row of the shader-pair list: its pipelines are built ahead, on Metal's compiler threads (tometal/DESIGN.md).
-	void WarmPipelines( IDirect3DVertexShader9 *vs, IDirect3DPixelShader9 *ps, const char *drawState );
-	// Returns once every pipeline queued ahead is built (the end of a map's loading screen).
+	// Fills matches and returns whether to try a default permutation on a miss.
+	bool QueryShaderPair( const char *vsName, int vsStatic, const char *psName, int psStatic, CUtlVector<MtlPreloadCombo> &matches );
+	bool WarmShaderPair( IDirect3DVertexShader9 *vs, IDirect3DPixelShader9 *ps, int row, bool srgb );
 	void WaitPipelinesAhead( const char *pWhy );
-	bool CanStartShaderPreloadWorker() const;
-	bool StartShaderPreloadWorker();
-	bool ShaderPreloadWorkerHasCapacity();
-	bool ShaderPreloadWorkerHasWork() const;
-	int CollectShaderPreloadWorker();
-	void StopShaderPreloadWorker();
+	HRESULT TOGLMETHODCALLTYPE LinkShaderPair( IDirect3DVertexShader9* vs, IDirect3DPixelShader9* ps );
 	HRESULT TOGLMETHODCALLTYPE ValidateShaderPair( IDirect3DVertexShader9* vs, IDirect3DPixelShader9* ps );
-	HRESULT TOGLMETHODCALLTYPE QueryShaderPair( int index, GLMShaderPairInfo *infoOut );
 
 	// vertex buffers
 	HRESULT TOGLMETHODCALLTYPE CreateVertexDeclaration(CONST D3DVERTEXELEMENT9* pVertexElements,IDirect3DVertexDeclaration9** ppDecl);
