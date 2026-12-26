@@ -22,6 +22,10 @@
 
 #include <time.h>
 
+#if defined( OSX )
+#include "SaveGameCache_osx.h"
+#endif
+
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
@@ -281,13 +285,15 @@ void CBaseSaveGameDialog::ScanSavedGames()
 			Q_snprintf( szFileName, sizeof( szFileName ), "%s/save/%s", m_strOverrideMod.Get(), pFileName );
 		}
 
+#if !defined( OSX )
 		// Only load save games from the current mod's save dir
 		if( !g_pFullFileSystem->FileExists( szFileName, pszPathID ) )
 		{
 			pFileName = g_pFullFileSystem->FindNext( handle );
 			continue;
 		}
-		
+#endif
+
 		SaveGameDescription_t save;
 		if ( ParseSaveData( szFileName, pFileName, save ) )
 		{
@@ -355,6 +361,12 @@ bool CBaseSaveGameDialog::ParseSaveData( char const *pszFileName, char const *ps
 	Q_strncpy( save.szShortName, pszShortName, sizeof(save.szShortName) );
 	Q_strncpy( save.szFileName, pszFileName, sizeof(save.szFileName) );
 
+#if defined( OSX )
+	if ( !ReadCachedSaveHeader( pszFileName, pszPathID, szMapName, szComment, SaveReadNameAndComment ) )
+		return false;
+	// Only an override mod uses the Workshop campaign appendix.
+	KeyValues *pAppendix = m_strOverrideMod.IsEmpty() ? NULL : GetSaveAppendix( pszFileName, pszPathID );
+#else
 	FileHandle_t fh = g_pFullFileSystem->Open( pszFileName, "rb", pszPathID );
 	if (fh == FILESYSTEM_INVALID_HANDLE)
 		return false;
@@ -369,6 +381,7 @@ bool CBaseSaveGameDialog::ParseSaveData( char const *pszFileName, char const *ps
 		pAppendix->deleteThis();
 		return false;
 	}
+#endif
 
 	Q_strncpy( save.szMapName, szMapName, sizeof(save.szMapName) );
 

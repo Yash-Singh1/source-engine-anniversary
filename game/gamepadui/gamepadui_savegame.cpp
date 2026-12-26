@@ -24,6 +24,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#if defined( OSX )
+#include "SaveGameCache_osx.h"
+#endif
+
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
@@ -488,7 +492,9 @@ void GamepadUISaveGamePanel::ScanSavedGames()
 		else
 			V_snprintf( szFileName, sizeof( szFileName ), "%s/save/%s", m_strOverrideMod.Get(), pFileName );
 
+#if !defined( OSX )
 		if ( g_pFullFileSystem->FileExists( szFileName, pszPathID ) )
+#endif
 		{
 			SaveGameDescription_t save;
 			memset( &save, 0, sizeof( save ) );
@@ -550,6 +556,10 @@ bool GamepadUISaveGamePanel::ParseSaveData( const char *pszFileName, const char 
 	V_strncpy( save.szShortName, pszShortName, sizeof( save.szShortName ) );
 	V_strncpy( save.szFileName, pszFileName, sizeof( save.szFileName ) );
 
+#if defined( OSX )
+	if ( !ReadCachedSaveHeader( pszFileName, pszPathID, szMapName, szComment, SaveReadNameAndComment ) )
+		return false;
+#else
 	FileHandle_t fh = g_pFullFileSystem->Open( pszFileName, "rb", pszPathID );
 	if ( fh == FILESYSTEM_INVALID_HANDLE )
 		return false;
@@ -559,6 +569,7 @@ bool GamepadUISaveGamePanel::ParseSaveData( const char *pszFileName, const char 
 
 	if ( !nReadOk )
 		return false;
+#endif
 
 	V_strncpy( save.szMapName, szMapName, sizeof( save.szMapName ) );
 
