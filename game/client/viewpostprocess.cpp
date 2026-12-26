@@ -2030,7 +2030,7 @@ static void DrawPyroPost( IMaterial *pMaterial,
 	// Match DrawScreenSpaceRectangle's D3D9 pixel edges under ToGL.
 	float flOffset = 0.5f;
 #else
-	float flOffset = IsPosix() ? 0.0f : 0.5f;
+	float flOffset = ( IsPosix() && IsOpenGL() ) ? 0.0f : 0.5f;
 #endif
 
 	float flLeftX = nDestX - flOffset;

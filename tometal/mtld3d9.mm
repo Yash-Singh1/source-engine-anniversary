@@ -12,7 +12,6 @@
 #include "tier1/tier1.h"
 #include "tier2/tier2.h"
 #include "mathlib/mathlib.h"
-#include "materialsystem/IShader.h"
 
 #include "tier0/memdbgon.h"
 
@@ -76,7 +75,10 @@ IDirect3D9::~IDirect3D9()
 
 UINT IDirect3D9::GetAdapterCount()
 {
-	return MetalDevice() ? MAX( 0, SDL_GetNumVideoDisplays() ) : 0;
+	if ( !MetalDevice() )
+		return 0;
+	const int displays = SDL_GetNumVideoDisplays();
+	return MAX( 0, displays );
 }
 
 HRESULT IDirect3D9::GetDeviceCaps( UINT Adapter, D3DDEVTYPE DeviceType, D3DCAPS9 *pCaps )
@@ -87,10 +89,15 @@ HRESULT IDirect3D9::GetDeviceCaps( UINT Adapter, D3DDEVTYPE DeviceType, D3DCAPS9
 	Q_memset( pCaps, 0, sizeof( *pCaps ) );
 	pCaps->DeviceType = DeviceType;
 	pCaps->Caps2 = D3DCAPS2_DYNAMICTEXTURES;
-	pCaps->DevCaps = D3DDEVCAPS_HWTRANSFORMANDLIGHT;
+	pCaps->DevCaps = D3DDEVCAPS_HWTRANSFORMANDLIGHT | D3DDEVCAPS_HWRASTERIZATION;
+	const DWORD D3DPMISCCAPS_INDEPENDENTWRITEMASKS = 0x00004000;
+	const DWORD D3DPMISCCAPS_SEPARATEALPHABLEND = 0x00020000;
+	pCaps->PrimitiveMiscCaps = D3DPMISCCAPS_MASKZ | D3DPMISCCAPS_CULLNONE | D3DPMISCCAPS_CULLCW | D3DPMISCCAPS_CULLCCW |
+		D3DPMISCCAPS_COLORWRITEENABLE | D3DPMISCCAPS_BLENDOP | D3DPMISCCAPS_INDEPENDENTWRITEMASKS |
+		D3DPMISCCAPS_SEPARATEALPHABLEND | D3DPMISCCAPS_MRTINDEPENDENTBITDEPTHS;
 	pCaps->DevCaps2 = D3DDEVCAPS2_STREAMOFFSET;
 	pCaps->TextureCaps = D3DPTEXTURECAPS_CUBEMAP | D3DPTEXTURECAPS_MIPCUBEMAP | D3DPTEXTURECAPS_PROJECTED | D3DPTEXTURECAPS_ALPHA;
-	pCaps->RasterCaps = D3DPRASTERCAPS_SCISSORTEST | D3DPRASTERCAPS_SLOPESCALEDEPTHBIAS | D3DPRASTERCAPS_DEPTHBIAS;
+	pCaps->RasterCaps = D3DPRASTERCAPS_ZTEST | D3DPRASTERCAPS_SCISSORTEST | D3DPRASTERCAPS_SLOPESCALEDEPTHBIAS | D3DPRASTERCAPS_DEPTHBIAS;
 	pCaps->TextureFilterCaps = D3DPTFILTERCAPS_MINFANISOTROPIC | D3DPTFILTERCAPS_MAGFANISOTROPIC;
 
 	// Mac2 and Apple silicon share these texture limits.
@@ -104,13 +111,13 @@ HRESULT IDirect3D9::GetDeviceCaps( UINT Adapter, D3DDEVTYPE DeviceType, D3DCAPS9
 	// ShaderAPI tests ADD and MODULATE2X for overbright lighting even on the programmable path.
 	pCaps->TextureOpCaps = D3DTEXOPCAPS_ADD | D3DTEXOPCAPS_MODULATE2X;
 	pCaps->MaxActiveLights = 4;
-	pCaps->MaxUserClipPlanes = CommandLine()->CheckParm( "-nouserclip" ) ? 0 : 2;
+	pCaps->MaxUserClipPlanes = CommandLine()->CheckParm( "-nouserclip" ) ? 0 : 6;
 	pCaps->MaxPrimitiveCount = 0x200000;
 	pCaps->MaxStreams = D3D_MAX_STREAMS;
 	pCaps->NumSimultaneousRTs = 4;
 	pCaps->VertexShaderVersion = 0xfffe0300;
 	pCaps->PixelShaderVersion = 0xffff0300;
-	pCaps->MaxVertexShaderConst = DXABSTRACT_VS_PARAM_SLOTS;
+	pCaps->MaxVertexShaderConst = kMtlFloat4Limit;
 	pCaps->PS20Caps.NumInstructionSlots = 512;
 	pCaps->MaxVertexShader30InstructionSlots = 32768;
 	pCaps->MaxPixelShader30InstructionSlots = 32768;
@@ -217,6 +224,7 @@ HRESULT IDirect3D9::CheckDeviceFormat( UINT Adapter, D3DDEVTYPE DeviceType, D3DF
 	DWORD supported = 0;
 	if ( !surface )
 	{
+		supported |= D3DUSAGE_QUERY_VERTEXTEXTURE;
 		if ( !( Usage & D3DUSAGE_RENDERTARGET ) )
 			supported |= D3DUSAGE_DYNAMIC;
 		if ( info->mtlSRGB != MTLPixelFormatInvalid )
@@ -235,7 +243,6 @@ HRESULT IDirect3D9::CheckDeviceFormat( UINT Adapter, D3DDEVTYPE DeviceType, D3DF
 			supported |= D3DUSAGE_QUERY_SRGBWRITE;
 	}
 
-	// Vertex samplers are not bound by the device.
 	return ( Usage & ~supported ) ? D3DERR_NOTAVAILABLE : S_OK;
 }
 
@@ -243,7 +250,8 @@ UINT IDirect3D9::GetAdapterModeCount( UINT Adapter, D3DFORMAT Format )
 {
 	if ( Adapter >= GetAdapterCount() || Format != D3DFMT_X8R8G8B8 )
 		return 0;
-	return MAX( 0, SDL_GetNumDisplayModes( Adapter ) );
+	const int modes = SDL_GetNumDisplayModes( Adapter );
+	return MAX( 0, modes );
 }
 
 static void SetMode( D3DDISPLAYMODE *out, const SDL_DisplayMode &mode )
@@ -257,7 +265,7 @@ static void SetMode( D3DDISPLAYMODE *out, const SDL_DisplayMode &mode )
 HRESULT IDirect3D9::EnumAdapterModes( UINT Adapter, D3DFORMAT Format, UINT Mode, D3DDISPLAYMODE *pMode )
 {
 	SDL_DisplayMode mode;
-	if ( !pMode || Mode >= GetAdapterModeCount( Adapter, Format ) || SDL_GetDisplayMode( Adapter, Mode, &mode ) != 0 )
+	if ( !pMode || Adapter >= GetAdapterCount() || Format != D3DFMT_X8R8G8B8 || SDL_GetDisplayMode( Adapter, Mode, &mode ) != 0 )
 		return D3DERR_INVALIDCALL;
 	SetMode( pMode, mode );
 	return S_OK;
@@ -310,14 +318,15 @@ static ConVar gl_can_query_fast( "gl_can_query_fast", "0" );
 
 HRESULT IDirect3D9::CreateDevice(UINT Adapter,D3DDEVTYPE DeviceType,VD3DHWND hFocusWindow,DWORD BehaviorFlags,D3DPRESENT_PARAMETERS* pPresentationParameters,IDirect3DDevice9** ppReturnedDeviceInterface)
 {
+	if ( !ppReturnedDeviceInterface || !pPresentationParameters )
+		return D3DERR_INVALIDCALL;
 	*ppReturnedDeviceInterface = NULL;
-	if ( DeviceType == D3DDEVTYPE_NULLREF )
-	{
-		Error( "tometal: the NULL device is not supported" );
-		return E_FAIL;
-	}
-	if ( CheckDeviceType( Adapter, DeviceType, D3DFMT_X8R8G8B8, pPresentationParameters->BackBufferFormat, pPresentationParameters->Windowed ) != S_OK ||
-		 CheckDepthStencilMatch( Adapter, DeviceType, D3DFMT_X8R8G8B8, pPresentationParameters->BackBufferFormat, pPresentationParameters->AutoDepthStencilFormat ) != S_OK )
+	const D3DPRESENT_PARAMETERS &pp = *pPresentationParameters;
+	if ( CheckDeviceType( Adapter, DeviceType, D3DFMT_X8R8G8B8, pp.BackBufferFormat, pp.Windowed ) != S_OK ||
+		 CheckDepthStencilMatch( Adapter, DeviceType, D3DFMT_X8R8G8B8, pp.BackBufferFormat, pp.AutoDepthStencilFormat ) != S_OK ||
+		 CheckDeviceMultiSampleType( Adapter, DeviceType, pp.BackBufferFormat, pp.Windowed, pp.MultiSampleType, NULL ) != S_OK ||
+		 CheckDeviceMultiSampleType( Adapter, DeviceType, pp.AutoDepthStencilFormat, pp.Windowed, pp.MultiSampleType, NULL ) != S_OK ||
+		 pp.MultiSampleQuality != 0 )
 	{
 		return D3DERR_NOTAVAILABLE;
 	}

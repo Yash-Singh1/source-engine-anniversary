@@ -648,7 +648,8 @@ void CHardwareConfig::SetupHardwareCaps( int nDXLevel, const HardwareCaps_t &act
 
 	// Slam the support level to what we were requested
 	m_Caps.m_nDXSupportLevel = nDXLevel;
-	if ( m_Caps.m_nDXSupportLevel != m_Caps.m_nMaxDXSupportLevel || CommandLine()->ParmValue( "-maxdxlevel", 0 ) > 0 )
+	if ( m_Caps.m_nDXSupportLevel != m_Caps.m_nMaxDXSupportLevel ||
+		 ( CommandLine()->ParmValue( "-maxdxlevel", 0 ) > 0 && !( nDXLevel == 95 && g_pMaterialSystem->GetRenderBackend() == RENDER_BACKEND_METAL ) ) )
 	{
 		// We're falling back to some other dx level
 		ForceCapsToDXLevel( &m_Caps, m_Caps.m_nDXSupportLevel, m_ActualCaps );
@@ -846,7 +847,7 @@ bool CHardwareConfig::SupportsShaderModel_3_0() const
 int CHardwareConfig::GetShadowFilterMode() const
 {
 
-#ifdef DX_TO_GL_ABSTRACTION
+#if defined( DX_TO_GL_ABSTRACTION ) && !defined( DX_TO_METAL_ABSTRACTION )
 	if ( !m_Caps.m_bSupportsShadowDepthTextures )
 		return 0;
 #else	

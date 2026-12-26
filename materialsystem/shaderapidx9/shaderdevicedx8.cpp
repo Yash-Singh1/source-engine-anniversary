@@ -405,7 +405,7 @@ void CShaderDeviceMgrDx8::InitAdapterInfo()
 //--------------------------------------------------------------------------------
 void CShaderDeviceMgrDx8::CheckBorderColorSupport( HardwareCaps_t *pCaps, int nAdapter )
 {
-#ifdef DX_TO_GL_ABSTRACTION
+#if defined( DX_TO_GL_ABSTRACTION ) && !defined( DX_TO_METAL_ABSTRACTION )
 	if( true )
 #else
 	if( IsX360() )
@@ -442,6 +442,12 @@ void CShaderDeviceMgrDx8::CheckVendorDependentShadowMappingSupport( HardwareCaps
 #if defined( _X360 )
 	pCaps->m_ShadowDepthTextureFormat = ReverseDepthOnX360() ? IMAGE_FORMAT_X360_DST24F : IMAGE_FORMAT_X360_DST24;
 	pCaps->m_bSupportsShadowDepthTextures = true;
+	pCaps->m_bSupportsFetch4 = false;
+	return;
+#elif defined( DX_TO_METAL_ABSTRACTION )
+	pCaps->m_bSupportsShadowDepthTextures = m_pD3D->CheckDeviceFormat( nAdapter, DX8_DEVTYPE,
+		D3DFMT_X8R8G8B8, D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_TEXTURE, D3DFMT_D16 ) == S_OK;
+	pCaps->m_ShadowDepthTextureFormat = pCaps->m_bSupportsShadowDepthTextures ? IMAGE_FORMAT_NV_DST16 : IMAGE_FORMAT_UNKNOWN;
 	pCaps->m_bSupportsFetch4 = false;
 	return;
 #elif defined ( DX_TO_GL_ABSTRACTION )
@@ -620,7 +626,7 @@ void CShaderDeviceMgrDx8::CheckVendorDependentAlphaToCoverage( HardwareCaps_t *p
 
 ConVar mat_hdr_level( "mat_hdr_level", "2", FCVAR_ARCHIVE );
 ConVar mat_slopescaledepthbias_shadowmap( "mat_slopescaledepthbias_shadowmap", "16", FCVAR_CHEAT );
-#ifdef DX_TO_GL_ABSTRACTION
+#if defined( DX_TO_GL_ABSTRACTION ) && !defined( DX_TO_METAL_ABSTRACTION )
 ConVar mat_depthbias_shadowmap(	"mat_depthbias_shadowmap", "20", FCVAR_CHEAT | FCVAR_DEVELOPMENTONLY );
 #else
 ConVar mat_depthbias_shadowmap(	"mat_depthbias_shadowmap", "0.0005", FCVAR_CHEAT  );
@@ -730,7 +736,7 @@ bool CShaderDeviceMgrDx8::ComputeCapsFromD3D( HardwareCaps_t *pCaps, int nAdapte
 	}
 
 	// Slam 3.0 shaders off for Intel
-	if ( pCaps->m_VendorID == VENDORID_INTEL )
+	if ( pCaps->m_VendorID == VENDORID_INTEL && g_pMaterialSystem->GetRenderBackend() != RENDER_BACKEND_METAL )
 	{
 		pCaps->m_SupportsShaderModel_3_0 = false;
 	}
@@ -774,7 +780,7 @@ bool CShaderDeviceMgrDx8::ComputeCapsFromD3D( HardwareCaps_t *pCaps, int nAdapte
 		pCaps->m_SupportsVertexShaders_2_0 = true;
 	}
 
-#ifdef OSX
+#if defined( OSX ) && !defined( DX_TO_METAL_ABSTRACTION )
 	// Static control flow is disabled by default on OSX (the Mac version of togl has known bugs preventing this path from working properly that we've fixed in togl linux/win)
 	pCaps->m_bSupportsStaticControlFlow = CommandLine()->CheckParm( "-glslcontrolflow" ) != NULL;
 #else
@@ -851,7 +857,11 @@ bool CShaderDeviceMgrDx8::ComputeCapsFromD3D( HardwareCaps_t *pCaps, int nAdapte
 
 	if ( pCaps->m_SupportsPixelShaders )
 	{
-		if ( pCaps->m_SupportsPixelShaders_2_0 )
+		if ( pCaps->m_SupportsShaderModel_3_0 && g_pMaterialSystem->GetRenderBackend() == RENDER_BACKEND_METAL )
+		{
+			pCaps->m_NumPixelShaderConstants = 224;
+		}
+		else if ( pCaps->m_SupportsPixelShaders_2_0 )
 		{
 			pCaps->m_NumPixelShaderConstants = 32;
 		}
@@ -1030,7 +1040,15 @@ bool CShaderDeviceMgrDx8::ComputeCapsFromD3D( HardwareCaps_t *pCaps, int nAdapte
 	// NVidia wants fog color to be specified in linear space
 	if ( IsPC() && pCaps->m_SupportsSRGB )
 	{
-		if ( pCaps->m_VendorID == VENDORID_NVIDIA )
+		if ( g_pMaterialSystem->GetRenderBackend() == RENDER_BACKEND_METAL )
+		{
+			// Metal blends on linear values when rendering to an sRGB view.
+			pCaps->m_bFogColorSpecifiedInLinearSpace = true;
+			pCaps->m_bFogColorAlwaysLinearSpace = true;
+			pCaps->m_bDX10Card = true;
+			pCaps->m_bDX10Blending = true;
+		}
+		else if ( pCaps->m_VendorID == VENDORID_NVIDIA )
 		{
 			pCaps->m_bFogColorSpecifiedInLinearSpace = true;
 
@@ -1550,7 +1568,11 @@ int CShaderDeviceMgrDx8::GetVidMemBytes( int nAdapter ) const
 #elif defined (DX_TO_GL_ABSTRACTION)
 	D3DADAPTER_IDENTIFIER9 devIndentifier;
 	D3D()->GetAdapterIdentifier( nAdapter, D3DENUM_WHQL_LEVEL, &devIndentifier );
+#ifdef DX_TO_METAL_ABSTRACTION
+	return MIN( devIndentifier.VideoMemory, (DWORD)INT_MAX );
+#else
 	return devIndentifier.VideoMemory;
+#endif
 #else
 	// FIXME: This currently ignores the adapter
 	uint64 nBytes = ::GetVidMemBytes();
@@ -2088,6 +2110,12 @@ void CShaderDeviceDx8::SpewDriverInfo() const
 	Warning( "m_NumBooleanVertexShaderConstants: %d\n", g_pHardwareConfig->Caps().m_NumBooleanVertexShaderConstants );
 	Warning( "m_NumIntegerVertexShaderConstants: %d\n", g_pHardwareConfig->Caps().m_NumIntegerVertexShaderConstants );
 	Warning( "m_TextureMemorySize: %d\n", g_pHardwareConfig->Caps().m_TextureMemorySize );
+#ifdef DX_TO_METAL_ABSTRACTION
+	Warning( "Static control flow: %d, linear fog: %d, sRGB blending: %d, shadow depth textures: %d, vertex textures: %d\n",
+		g_pHardwareConfig->SupportsStaticControlFlow(), g_pHardwareConfig->SpecifiesFogColorInLinearSpace(),
+		g_pHardwareConfig->UsesSRGBCorrectBlending(), g_pHardwareConfig->Caps().m_bSupportsShadowDepthTextures,
+		g_pHardwareConfig->Caps().m_bSupportsVertexTextures );
+#endif
 	Warning( "m_MaxNumLights: %d\n", g_pHardwareConfig->Caps().m_MaxNumLights );
 	Warning( "m_SupportsHardwareLighting: %s\n", g_pHardwareConfig->Caps().m_SupportsHardwareLighting ? "yes" : "no" );
 	Warning( "m_MaxBlendMatrices: %d\n", g_pHardwareConfig->Caps().m_MaxBlendMatrices );

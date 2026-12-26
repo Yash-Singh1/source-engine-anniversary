@@ -4807,7 +4807,7 @@ void CShaderAPIDx8::ApplyZBias( const ShadowState_t& shaderState )
     float c = (config.m_DepthBias_Decal != 0.0f) ? 1.0f / config.m_DepthBias_Decal : 0.0f;
     float d = (config.m_DepthBias_Normal != 0.0f) ? 1.0f / config.m_DepthBias_Normal : 0.0f;
 
-#if defined( OSX ) && defined( __aarch64__ ) && defined( DX_TO_GL_ABSTRACTION )
+#if defined( OSX ) && defined( __aarch64__ ) && defined( DX_TO_GL_ABSTRACTION ) && !defined( DX_TO_METAL_ABSTRACTION )
 	// The decal and normal biases (mat_depthbias_*, dxsupport_mac.cfg) are Direct3D's fraction
 	// of the depth range; ToGL hands D3DRS_DEPTHBIAS to glPolygonOffset as depth units.
 	// -1/262144 of the range is 64 units of a 24-bit depth buffer.
@@ -6064,7 +6064,7 @@ bool CShaderAPIDx8::ShouldUsePixelFogForMode( MaterialFogMode_t fogMode )
 	if( fogMode == MATERIAL_FOG_NONE )
 		return false;
 
-	if( IsX360() || IsPosix() ) // Always use pixel fog on X360 and Posix
+	if ( IsX360() || ( IsPosix() && IsOpenGL() ) )
 		return true;
 
 	if( g_pHardwareConfig->Caps().m_nDXSupportLevel < 90 ) //pixel fog not available until at least ps2.0

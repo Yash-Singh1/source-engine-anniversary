@@ -47,7 +47,7 @@ BEGIN_VS_SHADER_FLAGS( IntroScreenSpaceEffect, "Help for IntroScreenSpaceEffect"
 			pShaderShadow->EnableTexture( SHADER_SAMPLER1, true );
 
 			// On OpenGL OSX, we MUST do sRGB reads from the bloom and full framebuffer textures AND sRGB writes on the way out to the framebuffer.
-			if ( params[ENABLESRGB]->GetIntValue() || IsOSX() )
+			if ( params[ENABLESRGB]->GetIntValue() || IsOSXOpenGL() )
 			{
 				pShaderShadow->EnableSRGBRead( SHADER_SAMPLER0, true );
 				pShaderShadow->EnableSRGBRead( SHADER_SAMPLER1, true );
@@ -55,7 +55,7 @@ BEGIN_VS_SHADER_FLAGS( IntroScreenSpaceEffect, "Help for IntroScreenSpaceEffect"
 			}
 
 			// Only need the adapter if the shader expects sRGB values and we're forced to do an sRGB read by the API/Hardware
-			bool bNeedsSRGBAdapter = ( params[ENABLESRGB]->GetIntValue() == 0 ) && IsOSX() && !g_pHardwareConfig->FakeSRGBWrite() && g_pHardwareConfig->CanDoSRGBReadFromRTs();
+			bool bNeedsSRGBAdapter = ( params[ENABLESRGB]->GetIntValue() == 0 ) && IsOSXOpenGL() && !g_pHardwareConfig->FakeSRGBWrite() && g_pHardwareConfig->CanDoSRGBReadFromRTs();
 
 			pShaderShadow->VertexShaderVertexFormat( VERTEX_POSITION, 1, 0, 0 );
 

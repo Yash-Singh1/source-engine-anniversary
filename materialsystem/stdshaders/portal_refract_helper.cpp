@@ -72,7 +72,7 @@ void DrawPortalRefract( CBaseVSShader *pShader, IMaterialVar** params,
 		SET_STATIC_VERTEX_SHADER( portal_refract_vs20 );
 
 		// On Leopard / 10.5.8, we can't do an sRGB read from a render target, so we must fake it in shader code
-		bool bShaderSRGBRead = IsOSX() && !g_pHardwareConfig->CanDoSRGBReadFromRTs();
+		bool bShaderSRGBRead = IsOSXOpenGL() && !g_pHardwareConfig->CanDoSRGBReadFromRTs();
 		
 		// Pixel Shader
 		if( g_pHardwareConfig->SupportsPixelShaders_2_b() || g_pHardwareConfig->ShouldAlwaysUseShaderModel2bShaders() ) // Always send OpenGL / Posix down this path
