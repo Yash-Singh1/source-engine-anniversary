@@ -985,8 +985,19 @@ public:
 	virtual void			CacheLoad( void );
 	virtual void			CacheUnload( void );
 
-	// by definition, should already be in memory
-	virtual void			Prefetch() {}
+	virtual void			Prefetch()
+	{
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+		// A memory wave may only have its prefix resident. Queue the rest
+		// at low priority, sharing the normal cache and eviction policy.
+		if ( m_pSfx && !m_hCache )
+		{
+			CheckAudioSourceCache();
+			if ( m_dataSize > m_nCachedDataSize )
+				m_hCache = wavedatacache->AsyncLoadCache( m_pSfx->GetFileName(), m_dataSize, m_dataStart, true );
+		}
+#endif
+	}
 
 	virtual void			ParseChunk( IterateRIFF &walk, int chunkName );
 	void					ParseDataChunk( IterateRIFF &walk );

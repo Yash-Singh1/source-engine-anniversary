@@ -35,6 +35,11 @@
 #include "vgui_baseui_interface.h"
 #include "clockdriftmgr.h"
 #include "snd_audio_source.h"
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+#include "audio/snd_sfx.h"
+#include "soundchars.h"
+#endif
+
 #include "vgui_controls/Controls.h"
 #include "vgui/ILocalize.h"
 #include "download.h"
@@ -58,6 +63,11 @@ static ConVar cl_timeout( "cl_timeout", "30", FCVAR_ARCHIVE, "After this many se
 	   ConVar cl_logofile( "cl_logofile", "materials/decals/spraylogo.vtf", FCVAR_ARCHIVE, "Spraypoint logo decal." ); // TODO must be more generic
 static ConVar cl_soundfile( "cl_soundfile", "sound/player/jingle.wav", FCVAR_ARCHIVE, "Jingle sound file." );
 static ConVar cl_forcepreload( "cl_forcepreload", "0", FCVAR_ARCHIVE, "Whether we should force preloading." );
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+static ConVar cl_preload_level_assets( "cl_preload_level_assets", "1", 0,
+	"Load single-player model materials and short sounds during signon" );
+#endif
+
 static ConVar cl_allowdownload ( "cl_allowdownload", "1", FCVAR_ARCHIVE, "Client downloads customization files" );
 static ConVar cl_downloadfilter( "cl_downloadfilter", "all", FCVAR_ARCHIVE, "Determines which files can be downloaded from the server (all, none, nosounds, mapsonly)" );
 
@@ -833,6 +843,12 @@ void CClientState::SetModel( int tableIndex )
 	const CPrecacheUserData *data = CL_GetPrecacheUserData( m_pModelPrecacheTable, tableIndex );
 
 	bool bLoadNow = ( data && ( data->flags & RES_PRELOAD ) ) || IsX360();
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	// Initial string-table callbacks run before CacheUsedMaterials. Leave
+	// dynamic additions and the explicit -nopreload switches alone.
+	if ( m_nMaxClients == 1 && m_nSignonState == SIGNONSTATE_NEW && cl_preload_level_assets.GetBool() )
+		bLoadNow = true;
+#endif
 	if ( CommandLine()->FindParm( "-nopreload" ) ||	CommandLine()->FindParm( "-nopreloadmodels" ))
 	{
 		bLoadNow = false;
@@ -1013,6 +1029,14 @@ void CClientState::SetSound( int tableIndex )
 	const CPrecacheUserData *data = CL_GetPrecacheUserData( m_pSoundPrecacheTable, tableIndex );
 
 	bool bLoadNow = ( data && ( data->flags & RES_PRELOAD ) ) || IsX360();
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	const char *soundName = m_pSoundPrecacheTable->GetString( tableIndex );
+	const bool warmSound = m_nMaxClients == 1 && m_nSignonState == SIGNONSTATE_NEW &&
+		cl_preload_level_assets.GetBool() && soundName && *soundName &&
+		!TestSoundChar( soundName, CHAR_USERVOX ) && !TestSoundChar( soundName, CHAR_SENTENCE ) &&
+		!TestSoundChar( soundName, CHAR_STREAM );
+	bLoadNow |= warmSound;
+#endif
 	if ( CommandLine()->FindParm( "-nopreload" ) ||	CommandLine()->FindParm( "-nopreloadsounds" ))
 	{
 		bLoadNow = false;
@@ -1025,7 +1049,14 @@ void CClientState::SetSound( int tableIndex )
 	if ( bLoadNow )
 	{
 		char const *name = m_pSoundPrecacheTable->GetString( tableIndex );
-		p->SetSound( S_PrecacheSound( name ) );
+		CSfxTable *sfx = S_PrecacheSound( name );
+		p->SetSound( sfx );
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+		if ( warmSound && sfx && sfx->pSource && !sfx->pSource->IsStreaming() &&
+			sfx->pSource->GetType() == CAudioSource::AUDIO_SOURCE_WAV &&
+			sfx->pSource->DataSize() > 0 && sfx->pSource->DataSize() <= ( 64 << 10 ) )
+			sfx->pSource->Prefetch();
+#endif
 	}
 	else
 	{
