@@ -12,7 +12,7 @@
 //
 // MSL interface (must match tometal/mtlinternal.h):
 //   vertex:   attributes vN pulled from the streams at buffer(2..6) (MtlVSState::attr); float4 vc[] at buffer(0);
-//             MtlVSState at buffer(1); vertex samplerN as texture(N) + sampler(N)
+//             MtlVSState at buffer(1); vertex samplerN as texture(N) + sampler(N); bool constant 5 enables point size
 //   fragment: float4 pc[] at buffer(0); MtlPSState at buffer(1); samplerN as texture(N) + sampler(N)
 //   varyings: [[user(<GLSL name>)]]; COLOR<n> uses ocT<n> for all shader models
 //   output mode: function constant 0 (uint: 0 opaque, 1 alpha test, 2 blend; tometal/DESIGN.md); 1..4 (bool):

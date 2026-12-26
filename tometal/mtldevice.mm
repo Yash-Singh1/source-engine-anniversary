@@ -1690,7 +1690,7 @@ struct MtlBlendState
 	}
 };
 
-void CMtlDevice::FlushDrawState()
+void CMtlDevice::FlushDrawState( MTLPrimitiveType prim )
 {
 	IDirect3DDevice9 *d = m_d3d;
 	CMtlShader *vs = d->m_vertexShader ? d->m_vertexShader->m_shader : nullptr;
@@ -1767,10 +1767,13 @@ void CMtlDevice::FlushDrawState()
 	}
 
 	// --- pipeline (tometal/DESIGN.md): the kind of draw picks the output mode, the values are draw-time data ---
-	if ( d->m_nDirty & kMtlDirtyPipeline )
+	const bool pointList = prim == MTLPrimitiveTypePoint;
+	if ( ( d->m_nDirty & kMtlDirtyPipeline ) || pointList != m_pointList )
 	{
+		m_pointList = pointList;
 		MtlPipelineKey key;
 		memset( &key, 0, sizeof( key ) );
+		key.pointList = pointList;
 		key.vs = MtlShaderKeyId( vs );
 		key.ps = MtlShaderKeyId( ps );
 		key.depthSamplers = m_depthSamplers;
@@ -3370,7 +3373,7 @@ HRESULT IDirect3DDevice9::Draw( D3DPRIMITIVETYPE type, UINT first, UINT primCoun
 	}
 	// A pass's first draw (perhaps of a pass just restarted above): its learned waits, before it is encoded.
 	m_mtl->PreWaitForPass( m_pixelShader );
-	m_mtl->FlushDrawState();
+	m_mtl->FlushDrawState( prim );
 
 	if ( ib )
 		ib->m_lastUseSerial.store( m_mtl->m_frameSerial, std::memory_order_relaxed );
