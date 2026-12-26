@@ -51,6 +51,13 @@ public:
 	bool ReadConsoleLogFile( CUtlBuffer& buf );
 	FileHandle_t GetConsoleLogFileHandleForAppend();
 	void CloseFileIfOpen();
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	void FlushIfOpen()
+	{
+		if ( m_fh != FILESYSTEM_INVALID_HANDLE )
+			g_pFileSystem->Flush( m_fh );
+	}
+#endif
 
 private:
 	FileHandle_t m_fh;
@@ -421,6 +428,21 @@ bool GetConsoleLogFileData( CUtlBuffer& buf )
 	return GetConsoleLogManager().ReadConsoleLogFile( buf );
 }
 
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+// A frame can emit hundreds of messages during precache. Flush the
+// current handle once, leaving startup and other threads unbuffered.
+static thread_local bool s_batchLog, s_logDirty;
+void Con_BatchLog( bool batch )
+{
+	s_batchLog = batch;
+	if ( !batch && s_logDirty )
+	{
+		s_logDirty = false;
+		GetConsoleLogManager().FlushIfOpen();
+	}
+}
+#endif
+
 /*
 ================
 Con_DebugLog
@@ -462,6 +484,13 @@ void Con_DebugLog( const char *fmt, ...)
 		g_pFileSystem->Write( data, strlen(data), fh );
 		// Now that we don't close the file we need to flush it in order
 		// to make sure that the data makes it to the file system.
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+		if ( s_batchLog )
+		{
+			s_logDirty = true;
+			return;
+		}
+#endif
 		g_pFileSystem->Flush( fh );
 	}
 }

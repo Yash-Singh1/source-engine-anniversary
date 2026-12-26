@@ -1367,6 +1367,41 @@ void CVideoMode_Common::AdjustWindow( int nWidth, int nHeight, int nBPP, bool bW
 	if ( g_bTextMode )
 		return;
 
+#if defined( OSX ) && defined( PLATFORM_64BITS ) && defined( USE_SDL )
+	if ( GetCommandLineRenderBackend() == RENDER_BACKEND_METAL && !m_bVROverride )
+	{
+		// Desktop fullscreen is sized by Cocoa. Leave the chosen render
+		// resolution alone when the window moves between backing scales.
+		g_pLauncherMgr->SetWindowFullScreen( !bWindowed, nWidth, nHeight );
+		if ( bWindowed )
+		{
+			SDL_Window *window = (SDL_Window *)g_pLauncherMgr->GetWindowRef();
+			SDL_SetWindowBordered( window, bNoWindowBorder || CommandLine()->FindParm( "-noborder" ) ? SDL_FALSE : SDL_TRUE );
+			CenterEngineWindow( game->GetMainWindow(), nWidth, nHeight );
+			SDL_PumpEvents();
+			int width, height, pixelsWide, pixelsTall;
+			SDL_GetWindowSize( window, &width, &height );
+			SDL_Metal_GetDrawableSize( window, &pixelsWide, &pixelsTall );
+			if ( width > 0 && height > 0 && pixelsWide > 0 && pixelsTall > 0 )
+			{
+				width = Max( 1, (int)( ( (int64)nWidth * width + pixelsWide / 2 ) / pixelsWide ) );
+				height = Max( 1, (int)( ( (int64)nHeight * height + pixelsTall / 2 ) / pixelsTall ) );
+			}
+			else
+			{
+				width = nWidth;
+				height = nHeight;
+			}
+			g_pLauncherMgr->SizeWindow( width, height );
+			CenterEngineWindow( game->GetMainWindow(), width, height );
+		}
+		game->SetWindowSize( nWidth, nHeight );
+		UpdateWindowPosition();
+		MarkClientViewRectDirty();
+		return;
+	}
+#endif
+
 	// Use Change Display Settings to go full screen
 	ChangeDisplaySettingsToFullscreen( nWidth, nHeight, nBPP );
 
@@ -2259,6 +2294,7 @@ public:
     virtual void        SetGameWindow( void *hWnd );
 #if defined( OSX ) && defined( PLATFORM_64BITS )
     void                RebuildModeList( void );
+    void                SyncMacFullscreen();
 #endif
     virtual bool        SetMode( int nWidth, int nHeight, bool bWindowed, bool bNoWindowBorder );
     virtual void        ReleaseVideo( void );
@@ -2752,6 +2788,27 @@ void CVideoMode_MaterialSystem::RebuildModeList( void )
     {
         qsort( (void *)&m_rgModeList[0], m_nNumModes, sizeof(vmode_t), VideoModeCompare );
     }
+}
+
+// The SDL manager follows native fullscreen changes. A display move
+// alone needs no device reset, the layer scales the selected backbuffer.
+void CVideoMode_MaterialSystem::SyncMacFullscreen()
+{
+	if ( !m_bSetModeOnce || m_bVROverride || InEditMode() || !g_pMaterialSystemConfig )
+		return;
+	const bool windowed = !g_pLauncherMgr->IsWindowFullScreen();
+	if ( windowed != g_pMaterialSystemConfig->Windowed() && GetCommandLineRenderBackend() == RENDER_BACKEND_METAL )
+	{
+		MaterialSystem_Config_t config = *g_pMaterialSystemConfig;
+		config.SetFlag( MATSYS_VIDCFG_FLAGS_WINDOWED, windowed );
+		OverrideMaterialSystemConfig( config );
+	}
+}
+
+void VideoMode_SyncMacFullscreen()
+{
+	if ( videomode )
+		static_cast<CVideoMode_MaterialSystem *>( videomode )->SyncMacFullscreen();
 }
 
 void VideoMode_RebuildModeList( void )

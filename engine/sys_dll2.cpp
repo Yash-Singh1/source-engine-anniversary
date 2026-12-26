@@ -99,6 +99,10 @@
 #include "xbox/xboxstubs.h"
 #endif
 
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+#include "tier0/frame_hitch_osx.h"
+#endif
+
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 #include "tier0/memalloc.h"
@@ -1268,6 +1272,9 @@ static void MoveConsoleWindowToFront()
 //-----------------------------------------------------------------------------
 void CEngineAPI::PumpMessages()
 {
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	const double pumpStart = Plat_FloatTime();
+#endif
 	// This message pumping happens in SDL if SDL is enabled.
 #if defined( PLATFORM_WINDOWS ) && !defined( USE_SDL )
 	MSG msg;
@@ -1280,10 +1287,17 @@ void CEngineAPI::PumpMessages()
 
 #if defined( USE_SDL )
 	g_pLauncherMgr->PumpWindowsMessageLoop();
+#if defined( OSX ) && defined( PLATFORM_64BITS ) && !defined( SWDS )
+	extern void VideoMode_SyncMacFullscreen();
+	VideoMode_SyncMacFullscreen();
+#endif
 #endif
 
 	// Get input from attached devices
 	g_pInputSystem->PollInputState();
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	Plat_FrameHitchTimes()->main.pump += ( Plat_FloatTime() - pumpStart ) * 1000;
+#endif
 
 	if ( IsX360() )
 	{

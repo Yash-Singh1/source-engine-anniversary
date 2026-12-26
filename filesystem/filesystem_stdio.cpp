@@ -32,6 +32,10 @@
 #undef WaitForSingleObject
 #endif
 
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+#include "tier0/frame_hitch_osx.h"
+#endif
+
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
@@ -418,7 +422,19 @@ FILE *CFileSystem_Stdio::FS_fopen( const char *filenameT, const char *options, u
 	}
 #endif
 
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	const double start = ThreadInMainThread() ? Plat_FloatTime() : 0;
+#endif
 	pFile = CStdioFile::FS_fopen( filename, options, size );
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	if ( start )
+	{
+		auto &timing = Plat_FrameHitchTimes()->main;
+		timing.opens += ( Plat_FloatTime() - start ) * 1000;
+		++timing.openCount;
+	}
+#endif
+
 
 	return (FILE *)pFile;
 }
@@ -489,7 +505,20 @@ size_t CFileSystem_Stdio::FS_fread( void *dest, size_t destSize, size_t size, FI
 	}
 
 	CStdFilesystemFile *pFile = ((CStdFilesystemFile *)fp);
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	const double start = ThreadInMainThread() ? Plat_FloatTime() : 0;
+#endif
 	size_t nBytesRead = pFile->FS_fread( dest, destSize, size);
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	if ( start )
+	{
+		auto &timing = Plat_FrameHitchTimes()->main;
+		timing.reads += ( Plat_FloatTime() - start ) * 1000;
+		++timing.readCount;
+		timing.bytes += nBytesRead;
+	}
+#endif
+
 
 	Trace_FRead( nBytesRead, fp );
 

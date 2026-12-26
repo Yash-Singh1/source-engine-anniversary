@@ -151,6 +151,7 @@ $Project "tier0"
 			}
 		}
 		$File	"platform.cpp"		[$WINDOWS||$X360]
+		$File	"frame_hitch_osx.cpp"	[$OSXALL]
 		$File	"platform_posix.cpp"		[$POSIX]
 		$File	"pmc360.cpp"		[$X360]
 		$File	"pme.cpp"			[$WINDOWS]

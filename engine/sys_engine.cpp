@@ -39,6 +39,12 @@
 #include "../dedicated/console/TextConsoleUnix.h"
 #endif
 
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+#include "tier0/frame_hitch_osx.h"
+#include <mach/mach_time.h>
+extern void Con_BatchLog( bool batch );
+#endif
+
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
@@ -293,6 +299,9 @@ bool CEngine::FilterTime( float dt )
 //-----------------------------------------------------------------------------
 void CEngine::Frame( void )
 {
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	const double sleepStart = Plat_FloatTime();
+#endif
 	// yield the CPU for a little while when paused, minimized, or not the focus
 	// FIXME:  Move this to main windows message pump?
 	if ( IsPC() && !game->IsActiveApp() && !sv.IsDedicated() && engine_no_focus_sleep.GetInt() > 0 )
@@ -336,6 +345,22 @@ void CEngine::Frame( void )
 			break;
 		}
 
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+		if ( !sv.IsDedicated() )
+		{
+			// Sleep most of the remaining fraction too. Recheck FilterTime
+			// after waking so an early wake never breaks the requested cap.
+			static const double ticksPerSecond = [] {
+				mach_timebase_info_data_t info;
+				mach_timebase_info( &info );
+				return 1e9 * info.denom / info.numer;
+			}();
+			const double remaining = m_flMinFrameTime - m_flFrameTime - 0.00015;
+			if ( remaining > 0 )
+				mach_wait_until( mach_absolute_time() + (uint64)( remaining * ticksPerSecond ) );
+			continue;
+		}
+#endif
 		if ( IsPC() && ( !sv.IsDedicated() || host_timer_spin_ms.GetFloat() != 0 ) )
 		{
 			// ThreadSleep may be imprecise. On non-dedicated servers, we busy-sleep
@@ -385,6 +410,11 @@ void CEngine::Frame( void )
 		}
 	}
 
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	auto &timing = Plat_FrameHitchTimes()->main;
+	timing.sleep += ( Plat_FloatTime() - sleepStart ) * 1000;
+	const double start = Plat_FloatTime();
+#endif
 	if ( ShouldSerializeAsync() )
 	{
 		static ConVar *pSyncReportConVar = g_pCVar->FindVar( "fs_report_sync_opens" );
@@ -421,6 +451,9 @@ void CEngine::Frame( void )
 	PostUpdateProfile();
 #endif
 	TelemetryTick();
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	timing.frameStart += ( Plat_FloatTime() - start ) * 1000;
+#endif
 
 	{ // profile scope
 
@@ -441,7 +474,15 @@ void CEngine::Frame( void )
 	case DLL_CLOSE:				// closing down dll
 	case DLL_RESTART:			// engine is shutting down but will restart right away
 		// Run the engine frame
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+		Con_BatchLog( true );
+#endif
 		HostState_Frame( m_flFrameTime );
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+		const double flushStart = Plat_FloatTime();
+		Con_BatchLog( false );
+		timing.flush += ( Plat_FloatTime() - flushStart ) * 1000;
+#endif
 		break;
 	}
 

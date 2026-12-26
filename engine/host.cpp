@@ -143,6 +143,11 @@ extern IXboxSystem *g_pXboxSystem;
 extern ConVar cl_cloud_settings;
 extern ConVar cl_logofile;
 
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+#include "tier0/frame_hitch_osx.h"
+static ConVar host_hitch_ms( "host_hitch_ms", "50", 0, "Report main-thread frames above this duration in milliseconds (0 disables)" );
+#endif
+
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
@@ -2421,6 +2426,38 @@ void CFrameTimer::MarkFrame()
 	float fs_exec = (deltas[FRAME_SEGMENT_CMD_EXECUTE])*1000.0;
 
 	ResetDeltas();
+
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	static double lastMark;
+	static int lastTick;
+	const double now = Plat_FloatTime();
+	const double wall = lastMark ? ( now - lastMark ) * 1000 : 0;
+	const int ticks = host_tickcount - lastTick;
+	lastMark = now;
+	lastTick = host_tickcount;
+	FrameHitchTimes &times = *Plat_FrameHitchTimes();
+	const auto main = times.main;
+	times.main = {};
+	if ( host_hitch_ms.GetFloat() > 0 && wall > host_hitch_ms.GetFloat() )
+	{
+		char map[64], line[1024];
+		Q_FileBase( host_map.GetString(), map, sizeof( map ) );
+		for ( char *c = map; *c; ++c )
+			if ( !V_isalnum( *c ) && *c != '-' && *c != '_' )
+				*c = '_';
+		Q_snprintf( line, sizeof( line ), "[frame] hitch %.1f ms at %.3f map %s: server %.1f (%d ticks), client %.1f, "
+			"client DLL %.1f, render %.1f, sound %.1f, input %.1f, commands %.1f, sleep %.1f, events %.1f, "
+			"frame start %.1f, console flush %.1f, queue wait %.1f, material lock %.1f, "
+			"save state %.1f, save wait %.1f, %u opens %.1f, "
+			"%u reads %.1f (%llu KB), last render job %.1f busy, %.1f idle\n",
+			wall, now, map, fs_server, ticks, fs_client, fs_cldll, fs_render, fs_sound, fs_input, fs_exec,
+			main.sleep, main.pump, main.frameStart, main.flush, main.queueWait, main.lockWait, main.saveState, main.saveWait,
+			main.openCount, main.opens, main.readCount, main.reads, (unsigned long long)( main.bytes / 1024 ),
+			times.busy.load(), times.idle.load() );
+		Plat_RecordHitch( line );
+		Msg( "%s", line );
+	}
+#endif
 
 	frameTime = host_frametime;
 	//frameTime /= 1000.0;

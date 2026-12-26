@@ -31,6 +31,10 @@
 #include "xbox/xbox_win32stubs.h"
 #endif
 
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+#include "tier0/frame_hitch_osx.h"
+#endif
+
 // NOTE: This must be the last file included!!!
 #include "tier0/memdbgon.h"
 
@@ -3431,11 +3435,23 @@ void CMaterialSystem::ThreadExecuteQueuedContext( CMatQueuedRenderContext *pCont
 
 	Assert( m_bThreadHasOwnership );
 
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	auto &timing = *Plat_FrameHitchTimes();
+	static double lastEnd;
+	const double start = Plat_FloatTime();
+	timing.idle = lastEnd ? ( start - lastEnd ) * 1000 : 0;
+	timing.jobStart = start;
+#endif
 	m_nRenderThreadID = ThreadGetCurrentId(); 
 	m_pRenderContext.Set( &m_HardwareRenderContext );
 	pContext->EndQueue( true );
 	m_pRenderContext.Set( NULL );
 	m_nRenderThreadID = (uintp)-1;
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	lastEnd = Plat_FloatTime();
+	timing.busy = ( lastEnd - start ) * 1000;
+	timing.jobStart = 0;
+#endif
 }
 
 IThreadPool *CMaterialSystem::CreateMatQueueThreadPool()
@@ -3580,7 +3596,13 @@ void CMaterialSystem::EndFrame( void )
 
 			if ( m_pActiveAsyncJob && !m_pActiveAsyncJob->IsFinished() )
 			{
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+				const double waitStart = Plat_FloatTime();
+#endif
 				m_pActiveAsyncJob->WaitForFinish(TT_INFINITE, pThreadPool);
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+				Plat_FrameHitchTimes()->main.queueWait += ( Plat_FloatTime() - waitStart ) * 1000;
+#endif
 
 				// Sync with GPU if we had a job for it, even if it finished early on CPU!
 				if ( !IsPC() && g_config.ForceHWSync() )
@@ -4677,6 +4699,9 @@ void CMaterialSystem::ThreadAcquire( bool bForce )
 //-----------------------------------------------------------------------------------------------------
 MaterialLock_t CMaterialSystem::Lock()
 {
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	const double lockStart = m_ThreadMode != MATERIAL_SINGLE_THREADED && ThreadInMainThread() ? Plat_FloatTime() : 0;
+#endif
 	double flStartTime = 0.0;
 #define do_report mat_queue_report.GetInt()
 
@@ -4717,6 +4742,10 @@ MaterialLock_t CMaterialSystem::Lock()
 	}
 
 	g_pShaderAPI->ShaderLock();
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	if ( lockStart )
+		Plat_FrameHitchTimes()->main.lockWait += ( Plat_FloatTime() - lockStart ) * 1000;
+#endif
 
 	if ( do_report )
 	{

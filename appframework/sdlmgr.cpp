@@ -1200,7 +1200,7 @@ void CSDLMgr::OnFrameRendered()
 	}
 
 #if defined( OSX ) && defined( PLATFORM_64BITS )
-	if ( !m_bHasFocus && GetCommandLineRenderBackend() == RENDER_BACKEND_METAL )
+	if ( !m_bHasFocus )
 		return;
 #endif
 	if ( m_bSetMouseVisibleCalled )
@@ -1612,7 +1612,14 @@ void CSDLMgr::SetWindowFullScreen( bool bFullScreen, int nWidth, int nHeight )
 
 			// Move the window to the upper left of whatever display we're on, then size to fullscreen.
 			SDL_SetWindowPosition( m_Window, x, y );
-			SizeWindow( nWidth, nHeight );
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+			// SDL desktop fullscreen takes the display's point size. Keep the
+			// window restored on that display even for a larger Retina backbuffer.
+			if ( GetCommandLineRenderBackend() == RENDER_BACKEND_METAL )
+				SizeWindow( Min( nWidth, mode.w ), Min( nHeight, mode.h ) );
+			else
+#endif
+				SizeWindow( nWidth, nHeight );
 
 			sdl_displayindex_fullscreen.SetValue( displayIndex );
 		}
@@ -1705,6 +1712,35 @@ void CSDLMgr::handleKeyInput( const SDL_Event &event )
 	Assert( ( event.type == SDL_KEYDOWN ) || ( event.type == SDL_KEYUP ) );
 
 	const bool bPressed = ( event.type == SDL_KEYDOWN );
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	// Cocoa handles application shortcuts after SDL reports the keystroke.
+	// Consume both halves without swallowing ordinary text editing shortcuts.
+	static bool shortcut[SDL_NUM_SCANCODES];
+	const auto &key = event.key.keysym;
+	if ( (unsigned)key.scancode < SDL_NUM_SCANCODES )
+	{
+		bool &held = shortcut[key.scancode];
+		if ( !bPressed && held )
+		{
+			held = false;
+			return;
+		}
+		if ( bPressed && !event.key.repeat )
+			held = ( key.mod & KMOD_GUI ) && ( key.sym == SDLK_q || key.sym == SDLK_h ||
+				key.sym == SDLK_m || key.sym == SDLK_TAB || key.scancode == SDL_SCANCODE_GRAVE ||
+				( key.sym == SDLK_f && ( key.mod & KMOD_CTRL ) ) );
+		if ( held )
+		{
+			if ( !event.key.repeat && key.sym == SDLK_q && !( key.mod & ( KMOD_ALT | KMOD_CTRL | KMOD_SHIFT ) ) )
+			{
+				CCocoaEvent quit = {};
+				quit.m_EventType = CocoaEvent_AppQuit;
+				PostEvent( quit );
+			}
+			return;
+		}
+	}
+#endif
 
 	// !!! FIXME: we should be getting text input from a different event...
 	CCocoaEvent theEvent;
@@ -1818,6 +1854,10 @@ void CSDLMgr::PumpWindowsMessageLoop()
 
 	SDL_Event event;
 	int nEventsProcessed = 0;
+#if defined( OSX ) && defined( PLATFORM_64BITS )
+	bool updateScale = true;
+#endif
+
 	while ( SDL_PollEvent(&event) && nEventsProcessed < 100 )
 	{
 		nEventsProcessed++;
@@ -1861,7 +1901,11 @@ void CSDLMgr::PumpWindowsMessageLoop()
 				}
 
 #if defined( OSX ) && defined( PLATFORM_64BITS )
-				UpdateMouseScaleFromWindow();
+				if ( updateScale )
+				{
+					UpdateMouseScaleFromWindow();
+					updateScale = false;
+				}
 #endif
 				CCocoaEvent theEvent;
 				theEvent.m_EventType = CocoaEvent_MouseMove;
@@ -1940,7 +1984,11 @@ void CSDLMgr::PumpWindowsMessageLoop()
 				}
 
 #if defined( OSX ) && defined( PLATFORM_64BITS )
-				UpdateMouseScaleFromWindow();
+				if ( updateScale )
+				{
+					UpdateMouseScaleFromWindow();
+					updateScale = false;
+				}
 #endif
 				CCocoaEvent theEvent;
 				theEvent.m_EventType = (bPressed) ? CocoaEvent_MouseButtonDown : CocoaEvent_MouseButtonUp;
@@ -1989,8 +2037,7 @@ void CSDLMgr::PumpWindowsMessageLoop()
 #endif
 						m_bHasFocus = true;
 #if defined( OSX ) && defined( PLATFORM_64BITS )
-						if ( GetCommandLineRenderBackend() == RENDER_BACKEND_METAL )
-							m_bSetMouseVisibleCalled = true;
+						m_bSetMouseVisibleCalled = true;
 #endif
 						SDL_ShowCursor( m_bCursorVisible ? 1 : 0 );
 						CCocoaEvent theEvent;
@@ -2003,12 +2050,9 @@ void CSDLMgr::PumpWindowsMessageLoop()
 					{
 						m_bHasFocus = false;
 #if defined( OSX ) && defined( PLATFORM_64BITS )
-						if ( GetCommandLineRenderBackend() == RENDER_BACKEND_METAL )
-						{
-							SDL_SetRelativeMouseMode( SDL_FALSE );
-							SDL_SetWindowGrab( m_Window, SDL_FALSE );
-							m_nAppliedMouseState = -1;
-						}
+						SDL_SetRelativeMouseMode( SDL_FALSE );
+						SDL_SetWindowGrab( m_Window, SDL_FALSE );
+						m_nAppliedMouseState = -1;
 #endif
 						SDL_ShowCursor(1);
 						CCocoaEvent theEvent;
@@ -2030,10 +2074,27 @@ void CSDLMgr::PumpWindowsMessageLoop()
 						break;
 					}
 #if defined( OSX ) && defined( PLATFORM_64BITS )
+					case SDL_WINDOWEVENT_MOVED:
+					case SDL_WINDOWEVENT_RESTORED:
 					case SDL_WINDOWEVENT_SIZE_CHANGED:
 					case SDL_WINDOWEVENT_RESIZED:
 					{
-						UpdateMouseScaleFromWindow();
+						updateScale = true;
+						if ( !m_Window || !m_WindowShownAndRaised || event.window.windowID != SDL_GetWindowID( m_Window ) )
+							break;
+						const Uint32 flags = SDL_GetWindowFlags( m_Window );
+						if ( !( flags & SDL_WINDOW_METAL ) || ( flags & ( SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED ) ) )
+							break;
+						// Read the final state, since Cocoa may have coalesced several
+						// moves or completed a fullscreen animation since this event.
+						const int display = SDL_GetWindowDisplayIndex( m_Window );
+						if ( display >= 0 )
+						{
+							m_bFullScreen = ( flags & SDL_WINDOW_FULLSCREEN ) != 0;
+							if ( sdl_displayindex.GetInt() != display )
+								sdl_displayindex.SetValue( display );
+							sdl_displayindex_fullscreen.SetValue( m_bFullScreen ? display : -1 );
+						}
 						break;
 					}
 #endif

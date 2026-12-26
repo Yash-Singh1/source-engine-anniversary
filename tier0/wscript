@@ -70,6 +70,9 @@ def build(bld):
 			'vcrmode_posix.cpp'
 		]
 
+	if bld.env.DEST_OS == 'darwin':
+		source += ['frame_hitch_osx.cpp']
+
 	includes = [
 		'.',
 		'../public',
