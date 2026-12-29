@@ -21,6 +21,21 @@ SDK_NAME = "MacOSX10.9.sdk"
 THIRDPARTY_DIR = "thirdparty-osx32-5"
 MIN_OSX = "10.6"
 RETAIL_DEPOT = "/Volumes/Expansion/mac-ports/hl2-anniversary-depot/depots/223/19307283"
+# Half-Life: Source and Portal Mac libraries are older drops than the Anniversary depot.
+DEPOT_BUILDS = {
+    "280": "2019-09-26",
+    "403": "2024-12-09",
+}
+
+
+def depot_build(depot, default=None):
+    return DEPOT_BUILDS.get(str(depot), default or os.path.basename(RETAIL_DEPOT))
+
+
+def retail_module_path(mod, depots=None, default_build=None):
+    r = mod["retail"]
+    root = depots or os.path.dirname(os.path.dirname(RETAIL_DEPOT))
+    return os.path.join(root, str(r["depot"]), depot_build(r["depot"], default_build), r["path"])
 
 # Depot 223's hl2mp client/server.dylib are a May 2014 build from the Source SDK
 # 2013 mp tree (53e78c50): Xcode 5.1, i.e. clang-503.0.38 and ld64-236.3

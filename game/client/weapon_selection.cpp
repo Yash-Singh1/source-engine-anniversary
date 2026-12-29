@@ -35,10 +35,14 @@ int GetFastSwitchType()
 {
 	int nType = hud_fastswitch.GetInt();
 #ifndef HL2_ANNIVERSARY_NOV2024
+#ifndef HL1_CLIENT_DLL
+#line 38
 	if ( g_pInputSystem->IsSteamControllerActive() )
 	{
 		nType = HUDTYPE_PLUS;
 	}
+#endif
+#line 42
 #else
 	if ( !g_pInputSystem->IsMouseKeyboardActive() )
 	{

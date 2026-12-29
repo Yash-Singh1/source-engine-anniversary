@@ -957,7 +957,11 @@ void CInput::ControllerMove( float frametime, CUserCmd *cmd )
 	}
 
 	JoyStickMove( frametime, cmd);
+#ifndef HL1_CLIENT_DLL
+#line 960
 	SteamControllerMove( frametime, cmd );
+#endif
+#line 961
 
 	// NVNT if we have a haptic device..
 	if(haptics && haptics->HasDevice())
@@ -1206,8 +1210,14 @@ void CInput::CreateMove ( int sequence_number, float input_sample_frametime, boo
 #ifdef SIXENSE
 	if ( in_joystick.GetInt() || g_pSixenseInput->IsEnabled() )
 #else
+#ifdef HL1_CLIENT_DLL
+	if ( in_joystick.GetInt() )
+#else
+#line 1209
 	if ( g_pInputSystem->IsSteamControllerActive() || in_joystick.GetInt() )
 #endif
+#endif
+#line 1211
 	{
 		if ( cmd->forwardmove > 0 )
 		{
@@ -1713,8 +1723,12 @@ static ConCommand toggle_duck( "toggle_duck", IN_DuckToggle );
 // Xbox 360 stub commands
 static ConCommand xboxmove("xmove", IN_XboxStub);
 static ConCommand xboxlook("xlook", IN_XboxStub);
+#ifndef HL1_CLIENT_DLL
+#line 1726
 ConVar sc_last_used_input( "sc_last_used_input", "0", 0 );
 ConVar sc_controller_mode( "sc_controller_mode", "0", 0 );
+#endif
+#line 1728
 
 /*
 ============
@@ -1757,8 +1771,12 @@ void CInput::Init_All (void)
 #endif
 #line 1760
 
+#ifndef HL1_CLIENT_DLL
+#line 1761
 	SetLastUsedInput( 0 );
 	m_flMouseMoveSinceControllerMode = 0;
+#endif
+#line 1763
 
 	// Initialize inputs
 	if ( IsPC() )

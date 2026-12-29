@@ -32,6 +32,8 @@ retail_games = {
 	'hl2': games['episodic'],
 	'episodic': games['episodic'],
 	'lostcoast': games['hl2'],
+	'portal': games['portal'],
+	'hl1': games['hl1'],
 }
 
 def options(opt):

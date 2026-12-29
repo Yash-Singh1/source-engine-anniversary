@@ -38,8 +38,12 @@ public:
 
 class ConVar;
 
+#ifndef HL1_CLIENT_DLL
+#line 41
 extern ConVar sc_controller_mode;
 extern ConVar sc_last_used_input;
+#endif
+#line 43
 
 class CInput : public IInput
 {
@@ -117,11 +121,15 @@ public:
 
 	virtual	bool		EnableJoystickMode();
 
+#ifndef HL1_CLIENT_DLL
+#line 120
 	virtual void		SetControllerModeActive( bool bActive ) { sc_controller_mode.SetValue( bActive ); }
 	virtual bool		ControllerModeActive( void );
 	virtual void		SetLastUsedInput( int nInputType ) { sc_last_used_input.SetValue( nInputType ); }
 	virtual int			GetLastUsedInput( void ) { return sc_last_used_input.GetInt(); }
 	virtual void		SteamInput_SetSampleTime( float frametime );
+#endif
+#line 125
 
 // Private Implementation
 private:
@@ -157,9 +165,13 @@ private:
 	float		ScaleAxisValue( const float axisValue, const float axisThreshold );
 	void		UpdateQuickTurnAndCameraReset( QAngle &viewangles, float frametime );
 	QAngle		DoAutoAimMagnetism( QAngle viewangles, int nAutoAimMode, float flMagnetism, float flScale );
+#ifndef HL1_CLIENT_DLL
+#line 160
 	void		ApplySteamControllerCameraMove( float flFrametime, QAngle &viewangles, CUserCmd *cmd, Vector2D vecPosition );
 	static void	UpdateSteamInputCameraAngles( uint64 controller, QAngle &angles );
 	virtual void SteamControllerMove( float frametime, CUserCmd *cmd );
+#endif
+#line 163
 	virtual float JoyStickAdjustYaw( float flSpeed ) { return flSpeed; }
 
 	// Call this to get the cursor position. The call will be logged in the VCR file if there is one.
@@ -217,8 +229,12 @@ private:
 	bool		m_fJoystickAdvancedInit;
 	// Used to support hotplugging by reinitializing the advanced joystick system when we toggle between some/none joysticks.
 	bool		m_fHadJoysticks;
+#ifndef HL1_CLIENT_DLL
+#line 220
 	// Mouse movement while in controller mode; enough of it leaves controller mode
 	float		m_flMouseMoveSinceControllerMode;
+#endif
+#line 222
 
 	// Accumulated mouse deltas
 	float		m_flAccumulatedMouseXMovement;
@@ -226,7 +242,11 @@ private:
 	float		m_flPreviousMouseXPosition;
 	float		m_flPreviousMouseYPosition;
 	float		m_flRemainingJoystickSampleTime;
+#ifndef HL1_CLIENT_DLL
+#line 229
 	float		m_flRemainingSteamInputSampleTime;
+#endif
+#line 230
 	float		m_flKeyboardSampleTime;
 
 #ifdef HL2_ANNIVERSARY_NOV2024

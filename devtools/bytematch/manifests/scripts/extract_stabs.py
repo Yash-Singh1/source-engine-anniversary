@@ -21,6 +21,8 @@ from collections import Counter, OrderedDict
 
 DEPOTS = "/Volumes/Expansion/mac-ports/hl2-anniversary-depot/depots"
 BUILD = "19307283"
+# depots of other apps, by the date of their newest object
+BUILDS = {"403": "2024-12-09", "280": "2019-09-26"}
 SRC_ROOT_RE = re.compile(r"^/Users/buildbot/buildslave/(rel_[a-z0-9_]+)/build/src/")
 
 # (key, depot, relative path). Episodic 380/420 dylibs are byte-identical; the
@@ -69,6 +71,10 @@ MODULES = [
     ("lostcoast/server", "340", "lostcoast/bin/server.dylib"),
     ("episodic/client", "380", "episodic/bin/client.dylib"),
     ("episodic/server", "380", "episodic/bin/server.dylib"),
+    ("portal/client", "403", "portal/bin/client.dylib"),
+    ("portal/server", "403", "portal/bin/server.dylib"),
+    ("hl1/client", "280", "hl1/bin/client.dylib"),
+    ("hl1/server", "280", "hl1/bin/server.dylib"),
 ]
 ALIASES = {
     "episodic/client": [("420", "episodic/bin/client.dylib")],
@@ -306,7 +312,8 @@ OBJ_KEYS = ("index", "oso", "kind", "archive", "member", "xcode_target", "stem",
 
 
 def build_docs(key, depot, rel):
-    path = os.path.join(DEPOTS, depot, BUILD, rel)
+    build = BUILDS.get(depot, BUILD)
+    path = os.path.join(DEPOTS, depot, build, rel)
     raw, info, objs, stab_count, unstabbed = extract(path)
     archives = OrderedDict()
     for o in objs:
@@ -324,7 +331,7 @@ def build_docs(key, depot, rel):
     by_addr = [o["index"] for o in sorted((o for o in objs if o["first_addr"]),
                                           key=lambda o: int(o["first_addr"], 16))]
     doc = OrderedDict(
-        module=key, depot=depot, build=BUILD, path=rel,
+        module=key, depot=depot, build=build, path=rel,
         aliases=[f"{d}/{BUILD}/{p}" for d, p in ALIASES.get(key, [])],
         sha256=hashlib.sha256(raw).hexdigest(), size=len(raw),
         macho=info,

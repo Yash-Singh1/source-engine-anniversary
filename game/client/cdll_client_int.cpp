@@ -1021,7 +1021,10 @@ int CHLClient::Init( CreateInterfaceFn appSystemFactory, CreateInterfaceFn physi
 	IGameSystem::Add( ClientSoundscapeSystem() );
 	IGameSystem::Add( PerfVisualBenchmark() );
 	IGameSystem::Add( MumbleSystem() );
+#ifndef HL1_CLIENT_DLL
+#line 1024
 	IGameSystem::Add( SteamShareSystem() );
+#endif
 #line 1021
 	#if defined( TF_CLIENT_DLL )
 	IGameSystem::Add( CustomTextureToolCacheGameSystem() );
@@ -1166,6 +1169,8 @@ void CHLClient::PostInit()
 	}
 #endif
 
+#ifndef HL1_CLIENT_DLL
+#line 1164
 #define GamepadUI_Log( ... ) ConColorMsg( Color( 255, 134, 44, 255 ), "[GamepadUI] " __VA_ARGS__ )
 
 	if ( IsSteamDeck() )
@@ -1202,6 +1207,8 @@ void CHLClient::PostInit()
 			GamepadUI_Log( "Unable to load gamepadui module\n" );
 		}
 	}
+#endif
+#line 1200
 
 #ifdef HL2_ANNIVERSARY_NOV2024
 	if ( materials )
@@ -1267,7 +1274,11 @@ void CHLClient::Shutdown( void )
 	UncacheAllMaterials();
 
 	IGameSystem::ShutdownAllSystems();
+#ifndef HL1_CLIENT_DLL
+#line 1206
 	if ( g_pGamepadUI ) g_pGamepadUI->Shutdown();
+#endif
+#line 1207
 	gHUD.Shutdown();
 	VGui_Shutdown();
 
@@ -1355,7 +1366,11 @@ void CHLClient::HudUpdate( bool bActive )
 	// I don't think this is necessary any longer, but I will leave it until
 	// I can check into this further.
 	C_BaseTempEntity::CheckDynamicTempEnts();
+#ifndef HL1_CLIENT_DLL
+#line 1294
 	if ( g_pGamepadUI ) g_pGamepadUI->OnUpdate( frametime );
+#endif
+#line 1295
 #ifdef SIXENSE
 	// If we're not connected, update sixense so we can move the mouse cursor when in the menus
 	if( !engine->IsConnected() || engine->IsPaused() )
@@ -1702,7 +1717,11 @@ void CHLClient::LevelInitPreEntity( char const* pMapName )
 	g_RagdollLVManager.SetLowViolence( pMapName );
 
 	gHUD.LevelInit();
+#ifndef HL1_CLIENT_DLL
+#line 1720
 	if ( g_pGamepadUI ) g_pGamepadUI->OnLevelInitializePreEntity();
+#endif
+#line 1721
 #if defined( REPLAY_ENABLED )
 	// Initialize replay ragdoll recorder
 	if ( !engine->IsPlayingDemo() )
@@ -1721,7 +1740,11 @@ void CHLClient::LevelInitPostEntity( )
 	IGameSystem::LevelInitPostEntityAllSystems();
 	C_PhysPropClientside::RecreateAll();
 	internalCenterPrint->Clear();
+#ifndef HL1_CLIENT_DLL
+#line 1739
 	if ( g_pGamepadUI ) g_pGamepadUI->OnLevelInitializePostEntity();
+#endif
+#line 1740
 }
 #line 1666
 
@@ -1788,7 +1811,11 @@ void CHLClient::LevelShutdown( void )
 	ParticleMgr()->RemoveAllEffects();
 	
 	StopAllRumbleEffects();
+#ifndef HL1_CLIENT_DLL
+#line 1730
 	if ( g_pGamepadUI ) g_pGamepadUI->OnLevelShutdown();
+#endif
+#line 1731
 	gHUD.LevelShutdown();
 
 	internalCenterPrint->Clear();

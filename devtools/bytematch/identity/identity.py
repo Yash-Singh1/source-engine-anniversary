@@ -262,7 +262,7 @@ def load_manifest():
     return m
 
 
-GAME_SUFFIXES = ('hl2mp', 'lostcoast', 'episodic', 'hl2')
+GAME_SUFFIXES = ('hl2mp', 'lostcoast', 'episodic', 'portal', 'hl2', 'hl1')
 
 
 def split_game_target(target):
@@ -279,7 +279,12 @@ def retail_path(depot, mod):
         return p
     mod_depot = mod['retail'].get('depot')
     if mod_depot:
-        alt = os.path.join(os.path.dirname(os.path.dirname(depot)), mod_depot, os.path.basename(depot), rel)
+        import retailflags
+        depots = os.path.dirname(os.path.dirname(depot))
+        alt = os.path.join(depots, str(mod_depot), retailflags.depot_build(mod_depot), rel)
+        if os.path.exists(alt):
+            return alt
+        alt = os.path.join(depots, str(mod_depot), os.path.basename(depot), rel)
         if os.path.exists(alt):
             return alt
     return p

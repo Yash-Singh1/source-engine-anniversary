@@ -46,8 +46,7 @@ ARCHIVE_USER = {"libappframework.a": "bin/launcher", "libparticles.a": "episodic
 
 
 def retail_file(mod):
-    r = mod["retail"]
-    return os.path.join(DEPOTS, r["depot"], os.path.basename(rf.RETAIL_DEPOT), r["path"])
+    return rf.retail_module_path(mod, DEPOTS)
 
 
 def is_macho_exe(path):

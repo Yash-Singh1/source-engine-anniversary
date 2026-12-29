@@ -372,23 +372,16 @@ bool CPortalRenderable_FlatBasic::CalcFrustumThroughPortal( const Vector &ptCurr
 
 			if( i2 < i3 )
 			{
-				VPlane *v2 = &Planes[iMinSideFirstPoint];
-
-				for( int i = 0; i < (iVertCount - iMinSideFirstPoint); i++ )
-					v2[i] = v2[i+1];
+				memcpy( &Planes[iMinSideFirstPoint], &Planes[iMinSideFirstPoint + 1], sizeof( VPlane ) * (iVertCount - iMinSideFirstPoint) );
 			}
 
 			if( i3 < i4 ) //not the last point in the array
 			{
 				int iElementShift = (iOldVertCount - i4);
-				float *l3 = &fLineLengthSqr[i3];
 
 				//eliminate p3, we merged p2+p3 and already stored the result in p2
-				for( int i = 0; i < iElementShift; i++ )
-				{
-					p3[i] = p3[i+1];
-					l3[i] = l3[i+1];
-				}
+				memcpy( &pInVerts[i3], &pInVerts[i3 + 1], sizeof( Vector ) * iElementShift );
+				memcpy( &fLineLengthSqr[i3], &fLineLengthSqr[i3 + 1], sizeof( float ) * iElementShift );
 			}
 		}
 

@@ -40,6 +40,8 @@ MODULE_TARGETS = {
     "episodic/client": ("client", "episodic"), "episodic/server": ("server", "episodic"),
     "lostcoast/client": ("client", "hl2"), "lostcoast/server": ("server", "hl2"),
     "hl2mp/client": ("client", "hl2mp"), "hl2mp/server": ("server", "hl2mp"),
+    "portal/client": ("client", "portal"), "portal/server": ("server", "portal"),
+    "hl1/client": ("client", "hl1"), "hl1/server": ("server", "hl1"),
 }
 ARCHIVE_TARGETS = {
     "libappframework.a": "appframework", "libbitmap.a": "bitmap", "libbzip2.a": "bzip2",
@@ -83,6 +85,8 @@ MODULE_VPCS = {
     "episodic/client": ("sdk", "game/client/client_episodic.vpc"),
     "episodic/server": ("sdk", "game/server/server_episodic.vpc"),
     "hl2mp/client": ("ours", "game/client/client_hl2mp.vpc"), "hl2mp/server": ("ours", "game/server/server_hl2mp.vpc"),
+    "portal/client": ("ours", "game/client/client_portal.vpc"), "portal/server": ("ours", "game/server/server_portal.vpc"),
+    "hl1/client": ("ours", "game/client/client_hl1.vpc"), "hl1/server": ("ours", "game/server/server_hl1.vpc"),
 }
 # From src/devtools/base.xcconfig + release.xcconfig in source-sdk-2013 (singleplayer HEAD).
 XCCONFIG_DEFINES = ["_DLL_EXT=.dylib", "NO_MALLOC_OVERRIDE=1", "VPROF_LEVEL=1", "NO_HOOK_MALLOC=1",
@@ -186,7 +190,7 @@ def lis_len(seq):
 
 def our_targets():
     out = {}
-    for games in ("hl2", "episodic", "hl2mp"):
+    for games in ("hl2", "episodic", "hl2mp", "portal", "hl1"):
         tgs, errors = waf_sources.evaluate(ROOT, waf_sources.all_subprojects(ROOT), games=games)
         if errors:
             print("wscript errors:", errors, file=sys.stderr)

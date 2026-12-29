@@ -538,12 +538,16 @@ void CRumbleEffects::StartEffect( unsigned char effectIndex, unsigned char rumbl
 		return;
 	}
 
+#ifndef HL1_CLIENT_DLL
+#line 541
 	static ConVarRef joy_vibration( "joy_vibration" );
 	if ( !input->ControllerModeActive() )
 		return;
 
 	if ( joy_vibration.IsValid() && !joy_vibration.GetBool() )
 		return;
+#endif
+#line 547
 
 	int priority = 1;
 	RumbleChannel_t *pChannel = NULL;
@@ -773,6 +777,15 @@ void CRumbleEffects::UpdateEffects( float curtime )
 	fLeftMotor *= cl_rumblescale.GetFloat();
 	fRightMotor *= cl_rumblescale.GetFloat();
 
+#ifdef HL1_CLIENT_DLL
+	if( engine->IsPaused() )
+	{
+		// Send nothing when paused.
+		fLeftMotor = 0.0f;
+		fRightMotor = 0.0f;
+	}
+#else
+#line 776
 	static ConVarRef joy_vibration( "joy_vibration" );
 	if( engine->IsPaused() || !input->ControllerModeActive() || ( joy_vibration.IsValid() && !joy_vibration.GetBool() ) )
 	{
@@ -780,6 +793,8 @@ void CRumbleEffects::UpdateEffects( float curtime )
 		fLeftMotor = 0.0f;
 		fRightMotor = 0.0f;
 	}
+#endif
+#line 783
 
 	inputsystem->SetRumble( fLeftMotor, fRightMotor );
 }

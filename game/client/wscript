@@ -28,6 +28,8 @@ retail_games = {
 	'hl2': games['episodic'],
 	'episodic': games['episodic'],
 	'lostcoast': games['hl2'],
+	'portal': games['portal'],
+	'hl1': games['hl1'],
 }
 
 def configure(conf):
@@ -110,7 +112,7 @@ def build(bld):
 
 	if retail and retail_module:
 		import retail_manifest
-		retail_manifest.RETAIL_DEAD.setdefault(retail_module, [
+		dead = [
 			('common/language.cpp', 'common/randoverride.cpp'),
 			('game/shared/debugoverlay_shared.cpp', 'game/shared/decals.cpp'),
 			('game/shared/ehandle.cpp', 'game/shared/entitylist_base.cpp'),
@@ -121,11 +123,14 @@ def build(bld):
 			('public/ScratchPadUtils.cpp', 'public/sentence.cpp'),
 			('game/client/baseclientrendertargets.cpp', 'game/client/basepresence.cpp'),
 			('game/client/fx_cube.cpp', 'game/client/fx_discreetline.cpp'),
-			('game/client/hl2/hud_flashlight.cpp', 'game/client/hl2/hud_hdrdemo.cpp'),
 			('game/client/hud_basetimer.cpp', 'game/client/hud_chat.cpp'),
 			('game/client/hud_bitmapnumericdisplay.cpp', 'game/client/hud_chat.cpp'),
 			('game/client/vgui_basepanel.cpp', 'game/client/vgui_bitmapbutton.cpp'),
-		])
+		]
+		# HL1 links hl1_hud_flashlight.cpp; the HL2 flashlight object is not in that retail binary.
+		if bld.env.GAMES != 'hl1':
+			dead.insert(-3, ('game/client/hl2/hud_flashlight.cpp', 'game/client/hl2/hud_hdrdemo.cpp'))
+		retail_manifest.RETAIL_DEAD.setdefault(retail_module, dead)
 		retail_manifest.RETAIL_STLIB_BEFORE.setdefault(retail_module, [
 			('jpeg', 'tier1'),
 			('png', 'vgui_controls'),

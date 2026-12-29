@@ -112,12 +112,16 @@ public:
 
 	virtual	bool		EnableJoystickMode() = 0;
 
+#ifndef HL1_CLIENT_DLL
+#line 115
 	// Steam Input
 	virtual void		SetControllerModeActive( bool bActive ) = 0;
 	virtual bool		ControllerModeActive( void ) = 0;
 	virtual void		SetLastUsedInput( int nInputType ) = 0;
 	virtual int			GetLastUsedInput( void ) = 0;
 	virtual void		SteamInput_SetSampleTime( float frametime ) = 0;
+#endif
+#line 121
 };
 
 extern ::IInput *input;

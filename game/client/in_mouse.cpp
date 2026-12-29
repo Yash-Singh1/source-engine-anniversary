@@ -724,6 +724,8 @@ void CInput::MouseMove( CUserCmd *cmd )
 		// Filter, etc. the delta values and place into mouse_x and mouse_y
 		GetMouseDelta( mx, my, &mouse_x, &mouse_y );
 
+#ifndef HL1_CLIENT_DLL
+#line 727
 		// Enough mouse movement leaves controller mode
 		if ( ControllerModeActive() )
 		{
@@ -734,6 +736,8 @@ void CInput::MouseMove( CUserCmd *cmd )
 				m_flMouseMoveSinceControllerMode = 0;
 			}
 		}
+#endif
+#line 737
 
 		// Apply scaling factor
 		ScaleMouse( &mouse_x, &mouse_y );

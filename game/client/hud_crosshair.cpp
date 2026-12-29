@@ -265,7 +265,13 @@ void CHudCrosshair::Paint( void )
 #else
 	Color clr = m_clrCrosshair;
 
+#ifdef HL1_CLIENT_DLL
+	int iScreenDiv = 1600;
+#else
+#line 268
 	int iScreenDiv = IsSteamDeck() ? 1440 : 1600;
+#endif
+#line 269
 
 	flPlayerScale = ( ScreenHeight() / iScreenDiv ) + 1;
 	if ( m_pCrosshair->bRenderUsingFont )
